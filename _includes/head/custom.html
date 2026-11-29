@@ -1,0 +1,190 @@
+{% include base_path %}
+
+<!-- =========================================================
+     THEME BOOTSTRAP
+     Applies the stored or OS colour scheme before the first paint, so dark mode
+     users do not see a white flash while main.min.js is still downloading.
+     /assets/js/_main.js keeps the same rule and takes over once jQuery is ready.
+     Do not add a // line comment to an inline script on this site: the compress
+     layout collapses the script onto one line and the comment eats the rest.
+     ========================================================= -->
+
+<script>
+(function () {
+  try {
+    var stored = localStorage.getItem("theme");
+    var dark = (stored === "dark") ||
+      (stored !== "light" && window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  } catch (e) { /* private mode or blocked storage: keep the default theme */ }
+})();
+</script>
+
+<!-- start custom head snippets -->
+
+<!-- Google Scholar (Highwire Press) tags: a page lists them in its front matter as
+     scholar_meta: [[citation_title, "..."], ...] (not citation: the theme prints that as
+     "Recommended citation"); tools/make_pdf_pages.py writes such pages -->
+{% if page.scholar_meta %}{% for c in page.scholar_meta %}<meta name="{{ c[0] }}" content="{{ c[1] | escape }}">
+{% endfor %}{% endif %}
+
+<!-- schema.org JSON-LD: book, paper and thesis pages carry it ready-made in front matter
+     (json_ld, written by tools/make_pdf_pages.py); course pages get a Course built here -->
+{% if page.json_ld %}<script type="application/ld+json">{{ page.json_ld }}</script>
+{% endif %}
+<!-- Language-address copies (tools/make_tr_pages.py): ui_lang opens the interface in that language
+     (Turkish copies of English pages, English copies of Turkish games, and the Turkish games themselves);
+     on Turkish pages "Continue with" links go to the Turkish addresses -->
+{% if page.ui_lang %}<script>window.PZ_PAGE_LANG = {{ page.ui_lang | jsonify }}; window.PZ_TR_URLS = {{ site.data.tr_urls | jsonify }};</script>
+{% endif %}<!-- Course material (slides, notes, questions, simulators): front matter gives hreflang
+     (the same page in the other language), resource (schema.org learningResourceType) and
+     course (name, url); a page without them gets none of this -->
+{% if page.hreflang %}{% for h in page.hreflang %}<link rel="alternate" hreflang="{{ h[0] }}" href="{{ h[1] | absolute_url }}">
+{% endfor %}{% if page.hreflang.en %}<link rel="alternate" hreflang="x-default" href="{{ page.hreflang.en | absolute_url }}">
+{% endif %}{% endif %}
+{% if page.resource %}
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "LearningResource",
+ "name": {{ page.title | jsonify }},
+ "description": {{ page.excerpt | strip_html | strip_newlines | strip | jsonify }},
+ "url": {{ page.url | absolute_url | jsonify }},
+ "inLanguage": {{ page.lang | default: "en" | jsonify }},
+ "learningResourceType": {{ page.resource | jsonify }},
+ "educationalLevel": "Undergraduate",
+ "isAccessibleForFree": true,
+ {% if page.og_image %}"image": {{ page.og_image | jsonify }},{% endif %}
+ "author": {"@type": "Person", "name": "Sercan Külcü", "url": {{ "/" | absolute_url | jsonify }}}
+ {% if page.course %}, "isPartOf": {"@type": "Course", "name": {{ page.course.name | jsonify }}, "url": {{ page.course.url | absolute_url | jsonify }}}{% endif %}}
+</script>
+{% endif %}
+<!-- Browser apps (/apps/...): web_app is the schema.org applicationCategory, written by
+     tools/make_app_pages.py together with seo_title and og_image -->
+{% if page.web_app %}
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication",
+ "name": {{ page.title | jsonify }},
+ "description": {{ page.excerpt | strip_html | strip_newlines | strip | jsonify }},
+ "url": {{ page.url | absolute_url | jsonify }},
+ "applicationCategory": {{ page.web_app | jsonify }},
+ "operatingSystem": "Any",
+ "browserRequirements": "Requires a modern web browser with JavaScript",
+ "isAccessibleForFree": true,
+ "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+ {% if page.og_image %}"image": {{ page.og_image | jsonify }},{% endif %}
+ "author": {"@type": "Person", "name": "Sercan Külcü", "url": {{ "/" | absolute_url | jsonify }}}}
+</script>
+{% endif %}
+<!-- Browser games (/game/...): game_genre is written by tools/make_game_pages.py -->
+{% if page.game_genre %}
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "VideoGame",
+ "name": {{ page.title | jsonify }},
+ "description": {{ page.excerpt | strip_html | strip_newlines | strip | jsonify }},
+ "url": {{ page.url | absolute_url | jsonify }},
+ "genre": {{ page.game_genre | jsonify }},
+ "inLanguage": {{ page.lang | default: "en" | jsonify }},
+ "gamePlatform": "Web browser",
+ "applicationCategory": "Game",
+ "operatingSystem": "Any",
+ "isAccessibleForFree": true,
+ "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+ {% if page.og_image %}"image": {{ page.og_image | jsonify }},{% endif %}
+ "author": {"@type": "Person", "name": "Sercan Külcü", "url": {{ "/" | absolute_url | jsonify }}}}
+</script>
+{% endif %}
+{% if page.collection == "teaching" %}
+{% assign course_desc = page.excerpt | markdownify | strip_html | strip_newlines | strip %}
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Course",
+ "name": {{ page.title | jsonify }},
+ "description": {{ course_desc | jsonify }},
+ "url": {{ page.url | absolute_url | jsonify }},
+ {% if page.og_image %}"image": {{ page.og_image | jsonify }},{% endif %}
+ "inLanguage": {{ page.course_language | default: "tr" | jsonify }},
+ "educationalLevel": {{ page.type | default: "Undergraduate" | jsonify }},
+ "isAccessibleForFree": true,
+ "provider": {"@type": "CollegeOrUniversity", "name": "Giresun University", "sameAs": "https://www.giresun.edu.tr"},
+ "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Onsite",
+   "location": {{ page.location | default: "Giresun, Turkey" | jsonify }},
+   "instructor": {"@type": "Person", "name": "Sercan Külcü", "url": {{ "/" | absolute_url | jsonify }}}}
+ {% if page.textbook %}, "workExample": {"@type": "Book", "name": {{ page.textbook.name | jsonify }}, "url": {{ page.textbook.url | absolute_url | jsonify }}}{% endif %}}
+</script>
+{% endif %}
+
+<!-- Support for Academicons -->
+<link rel="preload" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css"></noscript>
+
+<!-- Support for Font Awesome -->
+<link rel="stylesheet" href="{{ base_path }}/assets/css/fontawesome.css">
+
+<!-- favicon: kahve fincanı + baykuş (images/favicon.svg); PNG/ICO boyutları ondan üretilir -->
+<link rel="apple-touch-icon" sizes="180x180" href="{{ base_path }}/images/apple-touch-icon-180x180.png"/>
+<link rel="icon" type="image/svg+xml" href="{{ base_path }}/images/favicon.svg"/>
+<link rel="icon" type="image/png" href="{{ base_path }}/images/favicon-32x32.png" sizes="32x32"/>
+<link rel="icon" type="image/png" href="{{ base_path }}/images/favicon-192x192.png" sizes="192x192"/>
+{% assign pz_tool = false %}{% if page.url contains "/apps/" or page.url contains "/game/" or page.url == "/games/" %}{% assign pz_tool = true %}{% endif %}
+{% if pz_tool %}<link rel="manifest" href="{{ base_path }}/apps.webmanifest"/>{% else %}<link rel="manifest" href="{{ base_path }}/manifest.json"/>{% endif %}
+<link rel="icon" href="/assets/icons/favicon.ico"/>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#474747" media="(prefers-color-scheme: dark)"/>
+
+<!-- end custom head snippets -->
+
+<!-- =========================================================
+     SERVICE WORKER
+     ========================================================= -->
+
+<script>
+if ("serviceWorker" in navigator) {
+
+  window.addEventListener("load", function () {
+
+    navigator.serviceWorker
+      .getRegistration("/")
+      .then(function (existingRegistration) {
+
+        if (existingRegistration) {
+
+          console.log(
+            "Service worker has already registered:",
+            existingRegistration.scope
+          );
+
+          return null;
+        }
+
+        return navigator.serviceWorker.register(
+          "/service-worker.js",
+          { scope: "/" }
+        );
+
+      })
+      .then(function (registration) {
+
+        if (registration) {
+
+          console.log(
+            "Service worker registered:",
+            registration.scope
+          );
+
+        }
+
+      })
+      .catch(function (error) {
+
+        console.error(
+          "Service worker registration failed:",
+          error
+        );
+
+      });
+
+  });
+
+}
+</script>

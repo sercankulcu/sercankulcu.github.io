@@ -1,0 +1,835 @@
+---
+# tools/make_tr_pages.py writes this copy of apps/image-compressor-resizer.html; edit that page, then run the script.
+layout: without-sidebar
+title: "Görsel Sıkıştırıcı ve Dönüştürücü"
+permalink: /apps/tr/gorsel-sikistir/
+excerpt: "Görselleri toplu olarak boyutlandırın, sıkıştırın ve JPEG, PNG ya da WebP'ye çevirin."
+lang: tr
+ui_lang: tr
+seo_title: "Görsel Sıkıştırma ve Dönüştürme · JPG, PNG, WebP"
+og_image: https://sercankulcu.github.io/images/apps/image-compressor-resizer.jpg
+web_app: MultimediaApplication
+hreflang: {en: "/apps/image-compressor-resizer/", tr: "/apps/tr/gorsel-sikistir/"}
+---
+<script>window.PZ_I18N_ORIG = {"lang": "en", "strings": {"auto": "auto", "chooseAria": "Choose images", "clear": "Clear", "close": "Close", "dropHint": "JPEG · PNG · WebP · GIF · BMP, or paste with Ctrl+V", "dropTitle": "Drop images here or click to browse", "gridAria": "Selected images", "height": "Height (px)", "help": "\n      \u003cp>Resize, compress and convert images to JPEG, PNG or WebP locally in your browser. One image or many at once.\u003c\/p>\n      \u003ch3>Steps\u003c\/h3>\n      \u003col>\n        \u003cli>Drop images on the box or click it to browse. You can add several at once (JPEG, PNG, WebP, GIF, BMP and other images your browser can open).\u003c\/li>\n        \u003cli>Choose the \u003cb>Output format\u003c\/b> and, for JPEG or WebP, a \u003cb>Quality\u003c\/b>. Lower quality gives smaller files. PNG is lossless, so quality is not used.\u003c\/li>\n        \u003cli>Optionally \u003cb>Resize\u003c\/b>\u003a by the \u003cb>Longest edge\u003c\/b> (the image fits in a square of that size), or by \u003cb>Width \/ height\u003c\/b>. With \u003cb>Keep aspect ratio\u003c\/b> on, the image fits inside the box and you may leave one value empty; with it off, the image is stretched to exactly that size.\u003c\/li>\n        \u003cli>Press \u003cb>Process all\u003c\/b>. Each card shows the old and new size and gets its own \u003cb>Download\u003c\/b> button; the status line sums up the total saving.\u003c\/li>\n        \u003cli>Press \u003cb>Download ZIP\u003c\/b> to save every result at once, or \u003cb>Clear\u003c\/b> to start over.\u003c\/li>\n      \u003c\/ol>\n      \u003ch3>Notes\u003c\/h3>\n      \u003cul>\n        \u003cli>\u003cb>Do not enlarge smaller images\u003c\/b> leaves images that are already smaller than the target as they are.\u003c\/li>\n        \u003cli>With \u003cb>Keep the original if the output is larger\u003c\/b> on, a file whose result would be bigger than the original keeps its original file (format and dimensions unchanged); the card says so. Turn it off to always get the converted file.\u003c\/li>\n        \u003cli>JPEG has no transparency, so transparent areas become white.\u003c\/li>\n        \u003cli>Images are processed in your browser and are never uploaded. EXIF metadata is not kept in the output.\u003c\/li>\n        \u003cli>You can paste images with Ctrl+V, and pass the results on to another image tool with the \u003cb>Continue with\u003c\/b> buttons.\u003c\/li>\n      \u003c\/ul>\n      \u003cp>TR \/ EN switches the interface language; the choice is remembered for all tools.\u003c\/p>\n    ", "howTo": "How to use", "keepOrig": "Keep the original if the output is larger", "keepRatio": "Keep aspect ratio", "longEdge": "Longest edge (px)", "noUpscale": "Do not enlarge smaller images", "outFormat": "Output format", "pngHint": "PNG is lossless, so quality is not used.", "processAll": "Process all", "quality": "Quality", "resize": "Resize", "resizeBox": "Width \/ height", "resizeLong": "Longest edge", "resizeNone": "Keep original dimensions", "title": "Image Compressor & Converter", "width": "Width (px)", "zip": "Download ZIP"}};</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+.ic-app,
+.ic-app *,
+.ic-app *::before,
+.ic-app *::after { box-sizing: border-box; }
+
+.ic-app {
+  --ic-accent: var(--tool-primary);
+  --ic-ok: #1b7a45;
+  --ic-err: #c62828;
+  --ic-info: var(--tool-primary);
+  width: min(960px, calc(100% - 24px));
+  margin: .5rem auto 1.5rem;
+  color: var(--global-text-color);
+  font-family: inherit;
+}
+
+:root[data-theme="dark"] .ic-app {
+  --ic-ok: #7fdca6;
+  --ic-err: #ff9a9a;
+  --ic-info: color-mix(in srgb, var(--global-link-color) 50%, #fff);
+}
+
+.ic-app [hidden] { display: none !important; }
+
+.ic-app :focus-visible {
+  outline: 3px solid var(--global-link-color);
+  outline-offset: 2px;
+}
+
+.ic-panel {
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid var(--global-border-color);
+  border-radius: 18px;
+  background: var(--global-bg-color);
+  box-shadow: 0 12px 35px rgba(0,0,0,.07);
+}
+
+.ic-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.ic-hero h1 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.6rem); font-weight: 750; line-height: 1.15; letter-spacing: -.02em; }
+.ic-help{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--global-border-color);border-radius:50%;
+  background:transparent;color:var(--global-text-color);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+.ic-hero-actions{display:flex;gap:8px;flex:0 0 auto}
+.ic-lang{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--global-border-color);border-radius:50%;
+  background:transparent;color:var(--global-text-color);font:inherit;font-weight:800;font-size:.8rem;cursor:pointer}
+.ic-dialog{width:min(560px,calc(100vw - 24px));max-height:min(80vh,720px);padding:0;border:1px solid var(--global-border-color);
+  border-radius:16px;background:var(--global-bg-color);color:var(--global-text-color);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ic-dialog::backdrop{background:rgba(0,0,0,.45)}
+.ic-dialog-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 16px;border-bottom:1px solid var(--global-border-color);background:var(--global-bg-color)}
+.ic-dialog-head h2{margin:0;font-size:1.1rem}
+.ic-dialog-close{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:1.5rem;cursor:pointer}
+.ic-dialog-body{padding:14px 18px 18px;overflow:auto;line-height:1.55}
+.ic-dialog-body p{margin:0 0 .6em}
+.ic-dialog-body h3{margin:1em 0 .35em;font-size:.95rem}
+.ic-dialog-body ul,.ic-dialog-body ol{margin:.2em 0 .6em;padding-left:1.2em}
+@media (prefers-reduced-motion: no-preference){.ic-dialog[open]{animation:ic-pop .16s ease-out}
+  @keyframes ic-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
+.ic-drop {
+  position: relative;
+  padding: 36px 20px;
+  border: 2px dashed color-mix(in srgb, var(--global-text-color) 22%, transparent);
+  border-radius: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .18s, background .18s;
+}
+.ic-drop:hover, .ic-drop.over {
+  border-color: var(--global-link-color);
+  background: color-mix(in srgb, var(--global-link-color) 5%, transparent);
+}
+.ic-drop.over { border-style: solid; }
+.ic-drop:focus-within {
+  outline: 3px solid var(--global-link-color);
+  outline-offset: 2px;
+}
+.ic-drop input[type=file] {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+}
+.ic-drop-icon { font-size: 2.2rem; margin-bottom: 10px; }
+.ic-drop-text { font-size: .88rem; color: var(--global-text-color-light); }
+.ic-drop-text strong { display: block; font-size: 1rem; font-weight: 700; margin-bottom: 4px; color: var(--global-text-color); }
+.ic-drop-count { display: block; margin-top: 8px; color: var(--ic-info); font-size: .85rem; font-weight: 800; }
+.ic-drop-count:empty { display: none; }
+
+.ic-options {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, var(--global-text-color) 10%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--global-text-color) 3%, transparent);
+}
+.ic-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+
+.ic-opt { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 160px; }
+.ic-opt label { font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; opacity: .82; }
+.ic-opt select, .ic-opt input[type=number], .ic-opt input[type=range] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--global-border-color);
+  border-radius: 9px;
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+  font: inherit;
+  font-size: .85rem;
+}
+.ic-opt select { cursor: pointer; }
+.ic-opt input[type=range] { padding: 0; border: 0; background: transparent; box-shadow: none; cursor: ew-resize; accent-color: var(--global-link-color); }
+.ic-opt input[type=range]:disabled { cursor: not-allowed; }
+.ic-quality-opt.is-off .ic-quality-row { opacity: .5; }
+.ic-quality-row { display: flex; align-items: center; gap: 8px; }
+.ic-quality-row input { flex: 1; }
+.ic-quality-val { font-size: .82rem; font-weight: 700; min-width: 38px; text-align: right; }
+.ic-quality-hint { font-size: .75rem; opacity: .8; }
+
+.ic-checks { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.ic-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.ic-check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--global-link-color);
+}
+
+.ic-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.ic-btn {
+  padding: 0 22px;
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.ic-btn:hover { opacity: .82; }
+.ic-btn.primary { background: var(--ic-accent); color: #fff; }
+.ic-btn.ghost {
+  background: color-mix(in srgb, var(--global-text-color) 8%, transparent);
+  color: var(--global-text-color);
+}
+.ic-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.ic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.ic-card {
+  border: 1px solid var(--global-border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--global-text-color) 3%, transparent);
+}
+.ic-card-img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  display: block;
+  background: color-mix(in srgb, var(--global-text-color) 6%, transparent);
+}
+.ic-card-body { padding: 10px 12px; }
+.ic-card-name { font-size: .78rem; font-weight: 600; margin: 0 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ic-card-meta { font-size: .76rem; opacity: .82; margin: 0 0 8px; line-height: 1.45; }
+.ic-card-note { font-size: .74rem; font-weight: 700; color: var(--ic-info); margin: -4px 0 8px; line-height: 1.4; }
+.ic-card-dl {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--ic-accent);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: opacity .15s;
+}
+.ic-card-dl:hover { opacity: .82; }
+.ic-card-dl:disabled {
+  background: color-mix(in srgb, var(--global-text-color) 10%, transparent);
+  color: var(--global-text-color);
+  opacity: .75;
+  cursor: not-allowed;
+}
+
+.ic-status {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-left: 4px solid transparent;
+  border-radius: 10px;
+  font-size: .85rem;
+  font-weight: 600;
+  display: none;
+}
+.ic-status.info { background: color-mix(in srgb, var(--global-link-color) 10%, transparent); border-left-color: var(--global-link-color); color: var(--ic-info); display: block; }
+.ic-status.success { background: color-mix(in srgb, #3aaa6f 12%, transparent); border-left-color: #3aaa6f; color: var(--ic-ok); display: block; }
+.ic-status.error { background: color-mix(in srgb, #e05252 12%, transparent); border-left-color: #e05252; color: var(--ic-err); display: block; }
+
+@media(max-width: 600px) {
+  .ic-opt { min-width: 100%; }
+  .ic-opt.ic-half { min-width: calc(50% - 8px); }
+  .ic-actions { flex-direction: column; width: 100%; }
+  .ic-opt select, .ic-opt input[type=number] { font-size: 16px; }
+  .ic-options { padding: 14px; }
+  .ic-drop { padding: 26px 14px; }
+  .ic-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ic-app *, .ic-app *::before, .ic-app *::after { transition-duration: .001ms !important; }
+}
+</style>
+
+<div class="ic-app">
+  <div class="ic-panel">
+    <header class="ic-hero">
+      <h1 data-i18n="title">Görsel Sıkıştırıcı ve Dönüştürücü</h1>
+      <div class="ic-hero-actions">
+        <button class="ic-lang" data-lang-toggle></button>
+        <button class="ic-help" id="ic-help" type="button" aria-haspopup="dialog" aria-controls="ic-help-dialog"
+                data-i18n-attr="aria-label:howTo" aria-label="Nasıl kullanılır">?</button>
+      </div>
+    </header>
+
+    <div class="ic-drop" id="ic-drop">
+      <input type="file" id="ic-input" multiple accept="image/*" data-i18n-attr="aria-label:chooseAria" aria-label="Görselleri seçin">
+      <div class="ic-drop-icon" aria-hidden="true">🖼</div>
+      <div class="ic-drop-text">
+        <strong data-i18n="dropTitle">Görselleri buraya bırakın ya da seçin</strong>
+        <span data-i18n="dropHint">JPEG · PNG · WebP · GIF · BMP ya da Ctrl+V ile yapıştırın</span>
+        <span class="ic-drop-count" id="ic-drop-count"></span>
+      </div>
+    </div>
+
+    <div class="ic-options">
+      <div class="ic-row">
+        <div class="ic-opt">
+          <label for="ic-format" data-i18n="outFormat">Çıktı biçimi</label>
+          <select id="ic-format">
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/png">PNG</option>
+            <option value="image/webp" selected>WebP</option>
+          </select>
+        </div>
+        <div class="ic-opt ic-quality-opt" id="ic-quality-opt">
+          <label for="ic-quality" data-i18n="quality">Kalite</label>
+          <div class="ic-quality-row">
+            <input type="range" id="ic-quality" min="10" max="100" value="82" step="1" aria-describedby="ic-quality-hint">
+            <span class="ic-quality-val" id="ic-quality-val">82%</span>
+          </div>
+          <span class="ic-quality-hint" id="ic-quality-hint" hidden data-i18n="pngHint">PNG kayıpsızdır, kalite ayarı kullanılmaz.</span>
+        </div>
+      </div>
+
+      <div class="ic-row">
+        <div class="ic-opt">
+          <label for="ic-resize" data-i18n="resize">Boyutlandır</label>
+          <select id="ic-resize">
+            <option value="none" data-i18n="resizeNone">Özgün ölçüleri koru</option>
+            <option value="long" data-i18n="resizeLong">En uzun kenar</option>
+            <option value="box" data-i18n="resizeBox">Genişlik / yükseklik</option>
+          </select>
+        </div>
+        <div class="ic-opt" id="ic-long-opt" hidden>
+          <label for="ic-long" data-i18n="longEdge">En uzun kenar (px)</label>
+          <input type="number" id="ic-long" min="1" step="1" inputmode="numeric" value="1920">
+        </div>
+        <div class="ic-opt ic-half" id="ic-width-opt" hidden>
+          <label for="ic-width" data-i18n="width">Genişlik (px)</label>
+          <input type="number" id="ic-width" min="1" step="1" inputmode="numeric" data-i18n-attr="placeholder:auto" placeholder="otomatik">
+        </div>
+        <div class="ic-opt ic-half" id="ic-height-opt" hidden>
+          <label for="ic-height" data-i18n="height">Yükseklik (px)</label>
+          <input type="number" id="ic-height" min="1" step="1" inputmode="numeric" data-i18n-attr="placeholder:auto" placeholder="otomatik">
+        </div>
+      </div>
+
+      <div class="ic-checks">
+        <label class="ic-check" id="ic-ratio-wrap" hidden>
+          <input type="checkbox" id="ic-ratio" checked>
+          <span data-i18n="keepRatio">En-boy oranını koru</span>
+        </label>
+        <label class="ic-check" id="ic-noup-wrap" hidden>
+          <input type="checkbox" id="ic-noup" checked>
+          <span data-i18n="noUpscale">Küçük görselleri büyütme</span>
+        </label>
+        <label class="ic-check">
+          <input type="checkbox" id="ic-keep" checked>
+          <span data-i18n="keepOrig">Çıktı daha büyükse özgünü koru</span>
+        </label>
+      </div>
+
+      <div class="ic-actions">
+        <button class="ic-btn primary" id="ic-process-btn" type="button" disabled data-i18n="processAll">Tümünü işle</button>
+        <button class="ic-btn ghost" id="ic-zip-btn" type="button" disabled data-i18n="zip">ZIP indir</button>
+        <button class="ic-btn ghost" id="ic-clear-btn" type="button" disabled data-i18n="clear">Temizle</button>
+      </div>
+    </div>
+
+    <div id="ic-next"></div>
+
+    <div class="ic-status" id="ic-status" role="status" aria-live="polite"></div>
+
+    <div class="ic-grid" id="ic-grid" role="group" data-i18n-attr="aria-label:gridAria" aria-label="Seçilen görseller"></div>
+  </div>
+
+  <dialog class="ic-dialog" id="ic-help-dialog" aria-labelledby="ic-help-title">
+    <div class="ic-dialog-head">
+      <h2 id="ic-help-title" data-i18n="howTo">Nasıl kullanılır</h2>
+      <button class="ic-dialog-close" type="button" data-close data-i18n-attr="aria-label:close" aria-label="Kapat">×</button>
+    </div>
+    <div class="ic-dialog-body" data-i18n-html="help">
+      <p>Görselleri tarayıcınızda boyutlandırın, sıkıştırın ve JPEG, PNG ya da WebP biçimine dönüştürün. Tek görsel ya da aynı anda birçoğu.</p>
+      <h3>Adımlar</h3>
+      <ol>
+        <li>Görselleri kutuya bırakın ya da kutuya tıklayıp seçin. Aynı anda birden çok görsel ekleyebilirsiniz (JPEG, PNG, WebP, GIF, BMP ve tarayıcınızın açabildiği öteki görseller).</li>
+        <li><b>Çıktı biçimi</b>ni ve JPEG ya da WebP için <b>Kalite</b>yi seçin. Düşük kalite daha küçük dosya verir. PNG kayıpsızdır, kalite ayarı kullanılmaz.</li>
+        <li>İsterseniz <b>Boyutlandır</b>: <b>En uzun kenar</b>a göre (görsel bu boyda bir kareye sığar) ya da <b>Genişlik / yükseklik</b>e göre. <b>En-boy oranını koru</b> açıkken görsel kutunun içine sığdırılır ve değerlerden birini boş bırakabilirsiniz; kapalıyken görsel tam o ölçüye gerilir.</li>
+        <li><b>Tümünü işle</b>'ye basın. Her kart eski ve yeni boyutu gösterir ve kendi <b>İndir</b> düğmesini alır; durum satırı toplam kazancı özetler.</li>
+        <li>Bütün sonuçları tek seferde kaydetmek için <b>ZIP indir</b>'e, baştan başlamak için <b>Temizle</b>'ye basın.</li>
+      </ol>
+      <h3>Notlar</h3>
+      <ul>
+        <li><b>Küçük görselleri büyütme</b>, hedeften zaten küçük olan görselleri olduğu gibi bırakır.</li>
+        <li><b>Çıktı daha büyükse özgünü koru</b> açıkken sonucu özgünden büyük çıkan dosya için özgün dosya verilir (biçim ve ölçüler değişmez); kart bunu belirtir. Her zaman dönüştürülmüş dosyayı almak için kapatın.</li>
+        <li>JPEG saydamlığı desteklemez, saydam alanlar beyaz olur.</li>
+        <li>Görseller tarayıcınızda işlenir, hiçbir yere yüklenmez. Çıktıda EXIF bilgisi korunmaz.</li>
+        <li>Görselleri Ctrl+V ile yapıştırabilir, sonuçları <b>Şununla devam et</b> düğmeleriyle başka bir görsel aracına aktarabilirsiniz.</li>
+      </ul>
+      <p>TR / EN düğmesi arayüz dilini değiştirir; seçim bütün araçlar için hatırlanır.</p>
+    </div>
+  </dialog>
+</div>
+
+<script src="/assets/js/tool-handoff.js"></script>
+<script src="/assets/js/tool-i18n.js?v=2"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+
+  /* Output size for an image of w x h.
+     o.mode: "none" | "long" | "box"; o.long, o.width, o.height: numbers (0 or NaN = not set);
+     o.keepRatio: fit inside the box; o.noUpscale: never larger than the original. */
+  function fitSize(w, h, o) {
+    let tw = w, th = h;
+    const set = v => v > 0 && isFinite(v);
+    if (o.mode === "long" && set(o.long)) {
+      let s = o.long / Math.max(w, h);
+      if (o.noUpscale) s = Math.min(s, 1);
+      tw = w * s; th = h * s;
+    } else if (o.mode === "box") {
+      if (o.keepRatio) {
+        const sx = set(o.width) ? o.width / w : Infinity;
+        const sy = set(o.height) ? o.height / h : Infinity;
+        let s = Math.min(sx, sy);
+        if (!isFinite(s)) s = 1;
+        if (o.noUpscale) s = Math.min(s, 1);
+        tw = w * s; th = h * s;
+      } else {
+        tw = set(o.width) ? o.width : w;
+        th = set(o.height) ? o.height : h;
+        if (o.noUpscale) { tw = Math.min(tw, w); th = Math.min(th, h); }
+      }
+    }
+    return { w: Math.max(1, Math.round(tw)), h: Math.max(1, Math.round(th)) };
+  }
+
+  const I18N = {
+    en: ToolI18n.harvest({
+      countOne: "1 image selected · {size}", countMany: "{n} images selected · {size}",
+      noValid: "No valid image files found.",
+      readyOne: "1 image ready. Choose the settings and press Process all.", readyMany: "{n} images ready. Choose the settings and press Process all.",
+      loadedOne: "Loaded {name} from the previous tool", loadedMany: "Loaded {n} images from the previous tool",
+      changed: "Settings changed. Press Process all again.",
+      badLong: "Enter a longest edge of at least 1 pixel.", badBox: "Enter a width or a height of at least 1 pixel.",
+      download: "Download", dlProcessFirst: "Download {name} (process first)", dlName: "Download {name}",
+      processing: "Processing {i}/{n}…",
+      summaryOne: "1 image · {from} → {to} ({pct})", summaryMany: "{n} images · {from} → {to} ({pct})",
+      failed: "{fail} could not be processed", allFailed: "None of the images could be processed.",
+      pctLess: "−{n}%", pctMore: "+{n}%",
+      kept: "Original kept: the output ({size}) was larger.",
+      noZip: "JSZip not loaded. Try refreshing.", zipping: "Creating ZIP…",
+      zipDone: "ZIP downloaded.", zipFail: "Failed to create ZIP: {msg}"
+    }),
+    tr: {
+      title: "Görsel Sıkıştırıcı ve Dönüştürücü", howTo: "Nasıl kullanılır", close: "Kapat",
+      chooseAria: "Görselleri seçin", dropTitle: "Görselleri buraya bırakın ya da seçin",
+      dropHint: "JPEG · PNG · WebP · GIF · BMP ya da Ctrl+V ile yapıştırın", outFormat: "Çıktı biçimi", quality: "Kalite",
+      pngHint: "PNG kayıpsızdır, kalite ayarı kullanılmaz.",
+      resize: "Boyutlandır", resizeNone: "Özgün ölçüleri koru", resizeLong: "En uzun kenar", resizeBox: "Genişlik / yükseklik",
+      longEdge: "En uzun kenar (px)", width: "Genişlik (px)", height: "Yükseklik (px)", auto: "otomatik",
+      keepRatio: "En-boy oranını koru", noUpscale: "Küçük görselleri büyütme",
+      keepOrig: "Çıktı daha büyükse özgünü koru",
+      processAll: "Tümünü işle", zip: "ZIP indir", clear: "Temizle", gridAria: "Seçilen görseller",
+      countOne: "1 görsel seçildi · {size}", countMany: "{n} görsel seçildi · {size}",
+      noValid: "Geçerli görsel dosyası bulunamadı.",
+      readyOne: "1 görsel hazır. Ayarları seçip Tümünü işle'ye basın.", readyMany: "{n} görsel hazır. Ayarları seçip Tümünü işle'ye basın.",
+      loadedOne: "{name} önceki araçtan alındı", loadedMany: "{n} görsel önceki araçtan alındı",
+      changed: "Ayarlar değişti. Tümünü işle'ye yeniden basın.",
+      badLong: "En uzun kenar en az 1 piksel olmalı.", badBox: "Genişlik ya da yükseklikten biri en az 1 piksel olmalı.",
+      download: "İndir", dlProcessFirst: "{name} dosyasını indir (önce işleyin)", dlName: "{name} dosyasını indir",
+      processing: "İşleniyor {i}/{n}…",
+      summaryOne: "1 görsel · {from} → {to} ({pct})", summaryMany: "{n} görsel · {from} → {to} ({pct})",
+      failed: "{fail} görsel işlenemedi", allFailed: "Görsellerin hiçbiri işlenemedi.",
+      pctLess: "−%{n}", pctMore: "+%{n}",
+      kept: "Özgün korundu: çıktı ({size}) daha büyüktü.",
+      noZip: "JSZip yüklenemedi. Sayfayı yenileyin.", zipping: "ZIP hazırlanıyor…",
+      zipDone: "ZIP indirildi.", zipFail: "ZIP oluşturulamadı: {msg}",
+      help: `
+      <p>Görselleri tarayıcınızda boyutlandırın, sıkıştırın ve JPEG, PNG ya da WebP biçimine dönüştürün. Tek görsel ya da aynı anda birçoğu.</p>
+      <h3>Adımlar</h3>
+      <ol>
+        <li>Görselleri kutuya bırakın ya da kutuya tıklayıp seçin. Aynı anda birden çok görsel ekleyebilirsiniz (JPEG, PNG, WebP, GIF, BMP ve tarayıcınızın açabildiği öteki görseller).</li>
+        <li><b>Çıktı biçimi</b>ni ve JPEG ya da WebP için <b>Kalite</b>yi seçin. Düşük kalite daha küçük dosya verir. PNG kayıpsızdır, kalite ayarı kullanılmaz.</li>
+        <li>İsterseniz <b>Boyutlandır</b>: <b>En uzun kenar</b>a göre (görsel bu boyda bir kareye sığar) ya da <b>Genişlik / yükseklik</b>e göre. <b>En-boy oranını koru</b> açıkken görsel kutunun içine sığdırılır ve değerlerden birini boş bırakabilirsiniz; kapalıyken görsel tam o ölçüye gerilir.</li>
+        <li><b>Tümünü işle</b>'ye basın. Her kart eski ve yeni boyutu gösterir ve kendi <b>İndir</b> düğmesini alır; durum satırı toplam kazancı özetler.</li>
+        <li>Bütün sonuçları tek seferde kaydetmek için <b>ZIP indir</b>'e, baştan başlamak için <b>Temizle</b>'ye basın.</li>
+      </ol>
+      <h3>Notlar</h3>
+      <ul>
+        <li><b>Küçük görselleri büyütme</b>, hedeften zaten küçük olan görselleri olduğu gibi bırakır.</li>
+        <li><b>Çıktı daha büyükse özgünü koru</b> açıkken sonucu özgünden büyük çıkan dosya için özgün dosya verilir (biçim ve ölçüler değişmez); kart bunu belirtir. Her zaman dönüştürülmüş dosyayı almak için kapatın.</li>
+        <li>JPEG saydamlığı desteklemez, saydam alanlar beyaz olur.</li>
+        <li>Görseller tarayıcınızda işlenir, hiçbir yere yüklenmez. Çıktıda EXIF bilgisi korunmaz.</li>
+        <li>Görselleri Ctrl+V ile yapıştırabilir, sonuçları <b>Şununla devam et</b> düğmeleriyle başka bir görsel aracına aktarabilirsiniz.</li>
+      </ul>
+      <p>TR / EN düğmesi arayüz dilini değiştirir; seçim bütün araçlar için hatırlanır.</p>
+    `
+    }
+  };
+  let i18n = null;
+  const T = (k, v) => i18n ? i18n.t(k, v) : I18N.en[k];
+
+  const helpDialog = $("ic-help-dialog");
+  $("ic-help").addEventListener("click", () => helpDialog.showModal());
+  helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
+
+  const dropEl = $("ic-drop");
+  const inputEl = $("ic-input");
+  const formatSel = $("ic-format");
+  const qualityEl = $("ic-quality");
+  const qualityOpt = $("ic-quality-opt");
+  const resizeSel = $("ic-resize");
+  const longEl = $("ic-long");
+  const widthEl = $("ic-width");
+  const heightEl = $("ic-height");
+  const ratioEl = $("ic-ratio");
+  const noUpEl = $("ic-noup");
+  const keepEl = $("ic-keep");
+  const processBtn = $("ic-process-btn");
+  const zipBtn = $("ic-zip-btn");
+  const clearBtn = $("ic-clear-btn");
+  const grid = $("ic-grid");
+  const status = $("ic-status");
+
+  const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+  /* the merged format converter is the same tool now */
+  const NEXT_OPTS = { exclude: [] };
+
+  let files = [];
+  /* results[i]: { blob, name, kept, outSize, ow, oh, w, h } or null */
+  let results = [];
+  let previewUrls = [];
+  let runToken = 0;
+  let busy = false;
+
+  function revokePreviews() {
+    previewUrls.forEach(u => URL.revokeObjectURL(u));
+    previewUrls = [];
+  }
+
+  function formatBytes(n) {
+    const loc = i18n && i18n.lang === "tr" ? "tr-TR" : "en-US";
+    const num = v => v.toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return num(n / 1024) + " KB";
+    return num(n / 1024 / 1024) + " MB";
+  }
+
+  function pctText(from, to) {
+    if (!from) return "0%";
+    const p = Math.round((1 - to / from) * 100);
+    return p >= 0 ? T("pctLess", { n: p }) : T("pctMore", { n: -p });
+  }
+
+  /* status parts: [key, vars or () => vars]; vars are rebuilt on a language switch */
+  let lastStatus = null;
+  function statusText(parts) {
+    return parts.map(p => T(p[0], typeof p[1] === "function" ? p[1]() : p[1])).join(". ");
+  }
+  function showStatus(parts, type = "info") {
+    lastStatus = { parts, type };
+    status.textContent = statusText(parts);
+    status.className = "ic-status " + type;
+  }
+  function hideStatus() { lastStatus = null; status.className = "ic-status"; }
+
+  function syncOptions() {
+    const isPng = formatSel.value === "image/png";
+    qualityEl.disabled = isPng;
+    qualityOpt.classList.toggle("is-off", isPng);
+    $("ic-quality-hint").hidden = !isPng;
+    const mode = resizeSel.value;
+    $("ic-long-opt").hidden = mode !== "long";
+    $("ic-width-opt").hidden = mode !== "box";
+    $("ic-height-opt").hidden = mode !== "box";
+    $("ic-ratio-wrap").hidden = mode !== "box";
+    $("ic-noup-wrap").hidden = mode === "none";
+  }
+
+  function readOptions() {
+    return {
+      mode: resizeSel.value,
+      long: Math.round(Number(longEl.value)),
+      width: Math.round(Number(widthEl.value)),
+      height: Math.round(Number(heightEl.value)),
+      keepRatio: ratioEl.checked,
+      noUpscale: noUpEl.checked
+    };
+  }
+
+  function updateCount() {
+    $("ic-drop-count").textContent = files.length
+      ? T(files.length > 1 ? "countMany" : "countOne", { n: files.length, size: formatBytes(files.reduce((sum, f) => sum + f.size, 0)) })
+      : "";
+  }
+
+  function clearNext() {
+    const next = $("ic-next");
+    next.innerHTML = "";
+    next.classList.remove("tool-next");
+  }
+
+  function showNext() {
+    if (!window.ToolHandoff || !results.some(Boolean)) return;
+    ToolHandoff.renderNext($("ic-next"), "image", () => results
+      .filter(Boolean)
+      .map(r => ({ blob: r.blob, name: r.name })), NEXT_OPTS);
+  }
+
+  function addFiles(list, note) {
+    const imgs = [...list].filter(f => f.type.startsWith("image/"));
+    if (!imgs.length) { showStatus([["noValid"]], "error"); return; }
+    runToken++;
+    busy = false;
+    files = [...files, ...imgs];
+    results = files.map(() => null);
+    clearNext();
+    renderGrid();
+    updateCount();
+    processBtn.disabled = false;
+    zipBtn.disabled = true;
+    clearBtn.disabled = false;
+    showStatus((note ? [note] : []).concat([[files.length > 1 ? "readyMany" : "readyOne", { n: files.length }]]), "info");
+  }
+
+  function renderGrid() {
+    revokePreviews();
+    grid.innerHTML = "";
+    files.forEach((file, i) => {
+      const card = document.createElement("div");
+      card.className = "ic-card";
+
+      const img = document.createElement("img");
+      img.className = "ic-card-img";
+      img.alt = file.name;
+      img.loading = "lazy";
+      img.decoding = "async";
+      const previewUrl = URL.createObjectURL(file);
+      previewUrls.push(previewUrl);
+      img.src = previewUrl;
+
+      const body = document.createElement("div");
+      body.className = "ic-card-body";
+
+      const name = document.createElement("p");
+      name.className = "ic-card-name";
+      name.title = file.name;
+      name.textContent = file.name;
+
+      const meta = document.createElement("p");
+      meta.className = "ic-card-meta";
+      meta.id = `ic-meta-${i}`;
+
+      const note = document.createElement("p");
+      note.className = "ic-card-note";
+      note.id = `ic-note-${i}`;
+      note.hidden = true;
+
+      const dl = document.createElement("button");
+      dl.className = "ic-card-dl";
+      dl.type = "button";
+      dl.id = `ic-dl-${i}`;
+      dl.addEventListener("click", () => { if (results[i]) downloadBlob(results[i].blob, results[i].name); });
+
+      body.append(name, meta, note, dl);
+      card.append(img, body);
+      grid.appendChild(card);
+      labelCard(i);
+    });
+  }
+
+  function labelCard(i) {
+    const dl = $(`ic-dl-${i}`), meta = $(`ic-meta-${i}`), note = $(`ic-note-${i}`), file = files[i], r = results[i];
+    if (!dl || !file) return;
+    dl.disabled = !r || busy;
+    dl.textContent = T("download");
+    dl.setAttribute("aria-label", r ? T("dlName", { name: r.name }) : T("dlProcessFirst", { name: file.name }));
+    if (!r) {
+      meta.textContent = formatBytes(file.size);
+      note.hidden = true;
+      return;
+    }
+    const fmt = r.kept ? (file.name.match(/\.([^.]+)$/) || ["", "?"])[1] : (EXT[r.blob.type] || "png");
+    meta.textContent = r.kept
+      ? `${formatBytes(file.size)} · ${fmt.toUpperCase()} · ${r.ow} × ${r.oh}`
+      : `${formatBytes(file.size)} → ${formatBytes(r.blob.size)} (${pctText(file.size, r.blob.size)}) · ${fmt.toUpperCase()} · ${r.w} × ${r.h}`;
+    note.hidden = !r.kept;
+    note.textContent = r.kept ? T("kept", { size: formatBytes(r.outSize) }) : "";
+  }
+
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Cannot load image")); };
+      img.src = url;
+    });
+  }
+
+  async function processImage(file, opts, fmt, quality, keepOrig) {
+    const img = await loadImage(file);
+    const ow = img.naturalWidth, oh = img.naturalHeight;
+    if (!ow || !oh) throw new Error("Empty image");
+    const size = fitSize(ow, oh, opts);
+    const canvas = document.createElement("canvas");
+    canvas.width = size.w;
+    canvas.height = size.h;
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    if (fmt === "image/jpeg") {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, size.w, size.h);
+    }
+    ctx.drawImage(img, 0, 0, size.w, size.h);
+    const blob = await new Promise((resolve, reject) =>
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error("Encoding failed")), fmt, quality));
+    canvas.width = canvas.height = 0;
+    if (keepOrig && blob.size > file.size) {
+      return { blob: file, name: file.name, kept: true, outSize: blob.size, ow, oh, w: ow, h: oh };
+    }
+    return { blob, name: file.name.replace(/\.[^.]+$/, "") + "." + (EXT[blob.type] || "png"), kept: false, outSize: blob.size, ow, oh, w: size.w, h: size.h };
+  }
+
+  async function processAll() {
+    const opts = readOptions();
+    if (opts.mode === "long" && !(opts.long >= 1)) { showStatus([["badLong"]], "error"); longEl.focus(); return; }
+    if (opts.mode === "box" && !(opts.width >= 1) && !(opts.height >= 1)) { showStatus([["badBox"]], "error"); widthEl.focus(); return; }
+    const fmt = formatSel.value;
+    const quality = fmt === "image/png" ? undefined : Number(qualityEl.value) / 100;
+    const keepOrig = keepEl.checked;
+
+    const token = ++runToken;
+    busy = true;
+    processBtn.disabled = true;
+    zipBtn.disabled = true;
+    clearNext();
+    results = files.map(() => null);
+    files.forEach((f, i) => labelCard(i));
+
+    const n = files.length;
+    for (let i = 0; i < n; i++) {
+      showStatus([["processing", { i: i + 1, n }]], "info");
+      let r = null;
+      try { r = await processImage(files[i], opts, fmt, quality, keepOrig); } catch (e) { r = null; }
+      if (token !== runToken) return;
+      results[i] = r;
+    }
+
+    busy = false;
+    processBtn.disabled = false;
+    files.forEach((f, i) => labelCard(i));
+    const done = files.map((f, i) => [f, results[i]]).filter(p => p[1]);
+    const ok = done.length, fail = n - ok;
+    if (!ok) { showStatus([["allFailed"]], "error"); return; }
+    zipBtn.disabled = false;
+    showNext();
+    const from = done.reduce((s, p) => s + p[0].size, 0);
+    const to = done.reduce((s, p) => s + p[1].blob.size, 0);
+    const parts = [[ok > 1 ? "summaryMany" : "summaryOne", () => ({ n: ok, from: formatBytes(from), to: formatBytes(to), pct: pctText(from, to) })]];
+    if (fail) parts.push(["failed", { fail }]);
+    showStatus(parts, fail ? "info" : "success");
+  }
+
+  function invalidate() {
+    syncOptions();
+    const wasBusy = busy;
+    if (busy) { runToken++; busy = false; processBtn.disabled = !files.length; }
+    if (!wasBusy && !results.some(Boolean)) return;
+    results = files.map(() => null);
+    clearNext();
+    zipBtn.disabled = true;
+    files.forEach((f, i) => labelCard(i));
+    showStatus([["changed"]], "info");
+  }
+
+  function downloadBlob(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  async function downloadZip() {
+    if (typeof JSZip === "undefined") { showStatus([["noZip"]], "error"); return; }
+    zipBtn.disabled = true;
+    showStatus([["zipping"]], "info");
+
+    const zip = new JSZip();
+    const used = new Set();
+    results.forEach(r => {
+      if (!r) return;
+      let name = r.name;
+      for (let k = 2; used.has(name.toLowerCase()); k++) {
+        name = /\.[^.]+$/.test(r.name) ? r.name.replace(/(\.[^.]+)$/, `-${k}$1`) : `${r.name}-${k}`;
+      }
+      used.add(name.toLowerCase());
+      zip.file(name, r.blob);
+    });
+
+    try {
+      const zipBlob = await zip.generateAsync({ type: "blob" });
+      downloadBlob(zipBlob, "images.zip");
+      showStatus([["zipDone"]], "success");
+    } catch (e) {
+      showStatus([["zipFail", { msg: e.message }]], "error");
+    }
+    zipBtn.disabled = !results.some(Boolean);
+  }
+
+  function clearAll() {
+    runToken++;
+    busy = false;
+    files = []; results = [];
+    clearNext();
+    revokePreviews();
+    grid.innerHTML = "";
+    updateCount();
+    processBtn.disabled = true;
+    zipBtn.disabled = true;
+    clearBtn.disabled = true;
+    hideStatus();
+    inputEl.value = "";
+    inputEl.focus();
+  }
+
+  qualityEl.addEventListener("input", () => { $("ic-quality-val").textContent = qualityEl.value + "%"; invalidate(); });
+  [formatSel, resizeSel, ratioEl, noUpEl, keepEl].forEach(el => el.addEventListener("change", invalidate));
+  [longEl, widthEl, heightEl].forEach(el => el.addEventListener("input", invalidate));
+
+  inputEl.addEventListener("change", () => { if (inputEl.files.length) addFiles(inputEl.files); inputEl.value = ""; });
+  processBtn.addEventListener("click", processAll);
+  zipBtn.addEventListener("click", downloadZip);
+  clearBtn.addEventListener("click", clearAll);
+
+  dropEl.addEventListener("dragover", e => { e.preventDefault(); dropEl.classList.add("over"); });
+  dropEl.addEventListener("dragleave", () => dropEl.classList.remove("over"));
+  dropEl.addEventListener("drop", e => {
+    e.preventDefault();
+    dropEl.classList.remove("over");
+    if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+
+  syncOptions();
+
+  if (window.ToolHandoff) {
+    ToolHandoff.onPaste(list => addFiles(list));
+    ToolHandoff.take().then(list => {
+      const imgs = (list || []).filter(f => f.type.startsWith("image/"));
+      if (imgs.length) {
+        addFiles(imgs, imgs.length === 1
+          ? ["loadedOne", { name: imgs[0].name }]
+          : ["loadedMany", { n: imgs.length }]);
+      }
+    });
+  }
+
+  i18n = ToolI18n.setup(I18N, () => {
+    if (!i18n) return;
+    updateCount();
+    files.forEach((f, i) => labelCard(i));
+    if (lastStatus) status.textContent = statusText(lastStatus.parts);
+    if ($("ic-next").classList.contains("tool-next")) showNext();
+  });
+})();
+</script>
