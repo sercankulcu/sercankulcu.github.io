@@ -117,6 +117,143 @@ printf("[%*d]\n", 6, 42);       /* [    42] width from an argument */</code></pr
   <p>The compiler does check, though, when it can see the format string as a literal. This is one of the most valuable warnings <code>-Wall</code> provides:</p>
 <pre><code>warning: format '%d' expects argument of type 'int',
          but argument 2 has type 'double' [-Wformat=]</code></pre>
+<!-- c-try:printf begin -->
+<div class="c-wk-try" id="try-printf">
+  <p class="c-wk-try-h">Try it: one conversion specification</p>
+  <div class="c-wk-try-row">
+    <label>Format <input id="tp-fmt" value="[%-8.3f]" spellcheck="false" aria-label="Format string"></label>
+    <label>Argument type <select id="tp-type" aria-label="Argument type"><option value="int">int</option><option value="double" selected>double</option><option value="char">char</option><option value="str">string</option></select></label>
+    <label>Value <input id="tp-val" value="3.14159" spellcheck="false" aria-label="Argument value"></label>
+  </div>
+  <div class="c-wk-try-row c-wk-try-ex"><span>Examples:</span>
+    <button type="button" data-f="[%5d]" data-t="int" data-v="42">%5d</button>
+    <button type="button" data-f="[%-5d]" data-t="int" data-v="42">%-5d</button>
+    <button type="button" data-f="[%05d]" data-t="int" data-v="-42">%05d</button>
+    <button type="button" data-f="[%+d]" data-t="int" data-v="42">%+d</button>
+    <button type="button" data-f="[%#x]" data-t="int" data-v="255">%#x</button>
+    <button type="button" data-f="[%.2e]" data-t="double" data-v="12345.678">%.2e</button>
+    <button type="button" data-f="[%g]" data-t="double" data-v="0.0001234">%g</button>
+    <button type="button" data-f="[%10.3s]" data-t="str" data-v="pointer">%10.3s</button>
+  </div>
+  <div class="c-wk-try-out" id="tp-out" aria-live="polite"></div>
+  <p class="c-wk-try-n">One conversion per format, plus literal text. Spaces in the output are shown as &middot;. The flags, width and precision follow the C standard; length modifiers l, ll and z are accepted and do not change the result here.</p>
+</div>
+<script>
+(function () {
+  var FM = document.getElementById("tp-fmt"), TY = document.getElementById("tp-type"), VA = document.getElementById("tp-val"), O = document.getElementById("tp-out");
+  var RX = /%([-+ #0]*)(\d+)?(?:\.(\d*))?(hh|h|ll|l|z)?([diuxXoceEfFgGs%])/;
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function pad(body, sign, f, w, zeroOk) {
+    var len = sign.length + body.length;
+    if (w <= len) return sign + body;
+    if (f.indexOf("-") >= 0) return sign + body + new Array(w - len + 1).join(" ");
+    if (f.indexOf("0") >= 0 && zeroOk) return sign + new Array(w - len + 1).join("0") + body;
+    return new Array(w - len + 1).join(" ") + sign + body;
+  }
+  /* the exact decimal digits of a double, so ties round to even as C's printf does */
+  function exact(x) {
+    var dv = new DataView(new ArrayBuffer(8)); dv.setFloat64(0, x);
+    var hi = dv.getUint32(0), lo = dv.getUint32(4), e = (hi >>> 20) & 2047;
+    var m = BigInt(hi & 1048575) * BigInt(4294967296) + BigInt(lo), s, pt;
+    if (e === 0) e = 1; else m += BigInt(2) ** BigInt(52);
+    e -= 1075;
+    if (e >= 0) { s = (m * BigInt(2) ** BigInt(e)).toString(); pt = s.length; }
+    else { s = (m * BigInt(5) ** BigInt(-e)).toString(); pt = s.length + e; }
+    if (pt < 1) { s = new Array(2 - pt).join("0") + s; pt = 1; }
+    return { d: s, p: pt };
+  }
+  function roundTo(d, n) {
+    if (n >= d.length) return { d: d + new Array(n - d.length + 1).join("0"), c: 0 };
+    var keep = d.slice(0, n), nx = d.charAt(n), rest = d.slice(n + 1), up = false;
+    if (nx > "5") up = true;
+    else if (nx === "5") up = /[1-9]/.test(rest) || (keep.length ? +keep.charAt(keep.length - 1) % 2 === 1 : true);
+    if (!up) return { d: keep, c: 0 };
+    var a = keep.split(""), i = a.length - 1;
+    while (i >= 0 && a[i] === "9") { a[i] = "0"; i--; }
+    if (i >= 0) { a[i] = String(+a[i] + 1); return { d: a.join(""), c: 0 }; }
+    return { d: "1" + a.join(""), c: 1 };
+  }
+  function fixed(x, p) {
+    var E = exact(x), r = roundTo(E.d, E.p + p), ip = E.p + r.c, s = r.d;
+    var a = s.slice(0, ip).replace(/^0+(?=\d)/, ""), b = s.slice(ip);
+    return p > 0 ? a + "." + b : a;
+  }
+  function expo(x, p, up) {
+    var X = 0, mant;
+    if (x === 0) mant = "0" + new Array(p + 1).join("0");
+    else {
+      var E = exact(x), lead = E.d.match(/^0*/)[0].length, dg = E.d.slice(lead);
+      X = E.p - lead - 1;
+      var r = roundTo(dg, p + 1); X += r.c; mant = r.d.slice(0, p + 1);
+    }
+    var e = String(Math.abs(X)); if (e.length < 2) e = "0" + e;
+    return { s: mant.charAt(0) + (p > 0 ? "." + mant.slice(1) : "") + (up ? "E" : "e") + (X < 0 ? "-" : "+") + e, x: X };
+  }
+  function fmtDouble(x, c, f, p) {
+    var up = c === "E" || c === "G" || c === "F";
+    if (!isFinite(x)) return isNaN(x) ? (up ? "NAN" : "nan") : (up ? "INF" : "inf");
+    if (p === null) p = 6;
+    if (c === "f" || c === "F") return fixed(x, p) + (p === 0 && f.indexOf("#") >= 0 ? "." : "");
+    if (c === "e" || c === "E") { var q = expo(x, p, up).s; return p === 0 && f.indexOf("#") >= 0 ? q.replace(/(?=[eE])/, ".") : q; }
+    var P = p === 0 ? 1 : p, X = expo(x, P - 1, up).x, r;
+    r = (P > X && X >= -4) ? fixed(x, P - 1 - X) : expo(x, P - 1, up).s;
+    if (f.indexOf("#") >= 0 && r.indexOf(".") < 0) r = r.replace(/(?=[eE]|$)/, ".");
+    if (f.indexOf("#") < 0) r = r.replace(/(\.\d*?)0+(?=$|[eE])/, "$1").replace(/\.(?=$|[eE])/, "");
+    return r;
+  }
+  function run() {
+    var fmt = FM.value, m = RX.exec(fmt), t = TY.value, raw = VA.value, notes = [];
+    if (!m) { O.innerHTML = "<b>No conversion specification found.</b> Write one, such as %d or %8.2f."; return; }
+    var f = m[1] || "", w = m[2] ? +m[2] : 0, p = m[3] === undefined ? null : (m[3] === "" ? 0 : +m[3]), c = m[5], out, sign = "";
+    var isInt = "diuxXoc".indexOf(c) >= 0, isDbl = "eEfFgG".indexOf(c) >= 0;
+    if (c === "%") out = "%";
+    else if ((isInt && t !== "int" && !(c === "c" && t === "char")) || (isDbl && t !== "double") || (c === "s" && t !== "str")) {
+      O.innerHTML = "<p><b>Type mismatch:</b> %" + esc(c) + " expects " + (c === "s" ? "a char *" : isDbl ? "a double" : "an int") +
+        " but the argument is " + (t === "str" ? "a string" : t === "char" ? "a char (promoted to int)" : "a" + (t === "int" ? "n int" : " double")) +
+        ". That is undefined behavior; <code>-Wall</code> warns about it.</p>"; return;
+    } else if (c === "s") { out = p === null ? raw : raw.slice(0, p); }
+    else if (c === "c") { out = t === "char" ? raw.charAt(0) || "?" : String.fromCharCode((parseInt(raw, 10) || 0) & 255); }
+    else if (isInt) {
+      var v = parseInt(raw, 10);
+      if (isNaN(v)) { O.innerHTML = "<b>The value is not an integer.</b>"; return; }
+      if (v > 2147483647 || v < -2147483648) { O.innerHTML = "<b>The value does not fit in a 32-bit int.</b>"; return; }
+      if (c === "d" || c === "i") {
+        sign = v < 0 ? "-" : (f.indexOf("+") >= 0 ? "+" : (f.indexOf(" ") >= 0 ? " " : ""));
+        out = String(Math.abs(v));
+      } else {
+        var u = v < 0 ? v + 4294967296 : v;
+        if (v < 0) notes.push("A negative int printed with %" + c + " is shown as the unsigned value with the same bits, " + u + ".");
+        out = u.toString(c === "o" ? 8 : c === "u" ? 10 : 16); if (c === "X") out = out.toUpperCase();
+        if (f.indexOf("#") >= 0 && u !== 0 && c !== "u") { if (c === "o") out = "0" + out; else sign = c === "X" ? "0X" : "0x"; }
+      }
+      if (p !== null) { while (out.length < p) out = "0" + out; if (p === 0 && v === 0) out = ""; }
+    } else {
+      var x = Number(raw);
+      if (raw.trim() === "" || isNaN(x)) { O.innerHTML = "<b>The value is not a number.</b>"; return; }
+      out = fmtDouble(Math.abs(x), c, f, p);
+      sign = (x < 0 || (x === 0 && 1 / x < 0)) ? "-" : (f.indexOf("+") >= 0 ? "+" : (f.indexOf(" ") >= 0 ? " " : ""));
+    }
+    var zeroOk = c !== "s" && c !== "c" && c !== "%" && !(isInt && p !== null);
+    if (c !== "s" && c !== "c") out = pad(out, sign, f, w, zeroOk); else out = pad(out, "", f, w, false);
+    var res = fmt.slice(0, m.index) + out + fmt.slice(m.index + m[0].length);
+    var parts = [];
+    if (f) parts.push("flags <code>" + esc(f) + "</code>");
+    if (w) parts.push("width " + w);
+    if (p !== null) parts.push("precision " + p);
+    if (m[4]) parts.push("length <code>" + m[4] + "</code>");
+    parts.push("conversion <code>" + esc(c) + "</code>");
+    O.innerHTML = "<p class=\"c-wk-try-res\">" + esc(res).replace(/ /g, "<span class=\"sp\">&middot;</span>") + "</p>" +
+      "<p>" + parts.join(", ") + "; " + res.length + " characters printed.</p>" +
+      (notes.length ? "<p>" + notes.join(" ") + "</p>" : "");
+  }
+  [FM, VA].forEach(function (e) { e.addEventListener("input", run); }); TY.addEventListener("change", run);
+  Array.prototype.forEach.call(document.querySelectorAll("#try-printf button"), function (b) {
+    b.addEventListener("click", function () { FM.value = b.getAttribute("data-f"); TY.value = b.getAttribute("data-t"); VA.value = b.getAttribute("data-v"); run(); });
+  });
+  run();
+})();
+</script>
+<!-- c-try:printf end -->
 </section>
 
 <section>

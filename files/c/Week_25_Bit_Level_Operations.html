@@ -144,6 +144,51 @@ if (flags &amp; (FLAG_READ | FLAG_WRITE)) {
     /* at least ONE is set */
 }</code></pre>
   <p>The difference is easy to get wrong and easy to state: comparing against the mask tests "all", comparing against zero tests "any".</p>
+<!-- c-try:bitops begin -->
+<div class="c-wk-try" id="try-bitops">
+  <p class="c-wk-try-h">Try it: operators and idioms on 8 bits</p>
+  <div class="c-wk-try-bitrow"><b>a</b><span id="tx-a"></span><code id="tx-av"></code></div>
+  <div class="c-wk-try-bitrow"><b>b</b><span id="tx-b"></span><code id="tx-bv"></code></div>
+  <div class="c-wk-try-row">
+    <label>shift n <input type="number" id="tx-n" value="2" min="0" max="7" aria-label="Shift count"></label>
+    <label>bit k <input type="number" id="tx-k" value="3" min="0" max="7" aria-label="Bit index"></label>
+  </div>
+  <div class="c-wk-try-out" id="tx-out" aria-live="polite"></div>
+  <p class="c-wk-try-n">Click a bit to flip it. a and b are unsigned char values (0&ndash;255); results are shown after conversion back to 8 bits, as storing them in an unsigned char would do. Bit 7 is on the left.</p>
+</div>
+<script>
+(function () {
+  var a = 0xB4, b = 0x3C, N = document.getElementById("tx-n"), K = document.getElementById("tx-k"), O = document.getElementById("tx-out");
+  function bin(v) { var s = (v & 255).toString(2); while (s.length < 8) s = "0" + s; return s.slice(0, 4) + " " + s.slice(4); }
+  function hx(v) { return "0x" + ("0" + (v & 255).toString(16).toUpperCase()).slice(-2); }
+  function bits(id, v, set) {
+    var el = document.getElementById(id), h = "";
+    for (var i = 7; i >= 0; i--) h += "<button type=\"button\" data-i=\"" + i + "\" class=\"" + ((v >> i) & 1 ? "on" : "") + "\" aria-label=\"bit " + i + "\">" + ((v >> i) & 1) + "</button>";
+    el.innerHTML = h;
+    Array.prototype.forEach.call(el.querySelectorAll("button"), function (bt) {
+      bt.addEventListener("click", function () { set(v ^ (1 << +bt.getAttribute("data-i"))); });
+    });
+  }
+  function row(label, v, note) { return "<tr><th><code>" + label + "</code></th><td><code>" + bin(v) + "</code></td><td><code>" + hx(v) + "</code></td><td>" + (v & 255) + "</td><td>" + (note || "") + "</td></tr>"; }
+  function draw() {
+    var n = Math.max(0, Math.min(7, +N.value || 0)), k = Math.max(0, Math.min(7, +K.value || 0)), pc = 0, t = a;
+    while (t) { t &= t - 1; pc++; }
+    bits("tx-a", a, function (v) { a = v; draw(); }); bits("tx-b", b, function (v) { b = v; draw(); });
+    document.getElementById("tx-av").textContent = hx(a) + " = " + a; document.getElementById("tx-bv").textContent = hx(b) + " = " + b;
+    O.innerHTML = "<table><tr><th>expression</th><th>binary</th><th>hex</th><th>dec</th><th></th></tr>" +
+      row("a &amp; b", a & b, "1 where both are 1") + row("a | b", a | b, "1 where either is 1") + row("a ^ b", a ^ b, "1 where they differ") +
+      row("~a", ~a, "every bit flipped") + row("a &lt;&lt; " + n, a << n, (a << n) > 255 ? "bits shifted out of the top are lost" : "") +
+      row("a &gt;&gt; " + n, a >> n, "zeros enter from the left (unsigned)") +
+      row("a | (1u &lt;&lt; " + k + ")", a | (1 << k), "set bit " + k) + row("a &amp; ~(1u &lt;&lt; " + k + ")", a & ~(1 << k), "clear bit " + k) +
+      row("a ^ (1u &lt;&lt; " + k + ")", a ^ (1 << k), "toggle bit " + k) +
+      "<tr><th><code>(a &gt;&gt; " + k + ") &amp; 1u</code></th><td colspan=\"4\">" + ((a >> k) & 1) + " &mdash; bit " + k + " of a is " + ((a >> k) & 1 ? "set" : "clear") + "</td></tr>" +
+      "<tr><th>popcount(a)</th><td colspan=\"4\">" + pc + " bits set (Kernighan's loop runs " + pc + " times)</td></tr></table>";
+  }
+  N.addEventListener("input", draw); K.addEventListener("input", draw);
+  draw();
+})();
+</script>
+<!-- c-try:bitops end -->
 </section>
 
 <section>

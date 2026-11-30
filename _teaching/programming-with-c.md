@@ -24,10 +24,10 @@ Every week is anchored to a worked example that is built and explained in the le
 
 ## The book
 
-The whole course as a single PDF: 760 pages, fifty-six chapters in four parts, with the
+The whole course as a single PDF: 783 pages, fifty-six chapters in four parts, with the
 worked examples, the figures and the self-check questions and answers in place.
 
-[📕 Programming with C: Procedural Thinking and Practice (PDF, 5.9 MB)](https://sercankulcu.github.io/courses-pdfs/c/Programming-with-C.pdf)
+[📕 Programming with C: Procedural Thinking and Practice (PDF, 6.0 MB)](https://sercankulcu.github.io/courses-pdfs/c/Programming-with-C.pdf)
 
 It is generated from the notes on this site, so the two never drift apart; the listings are
 the same ones the companion repository compiles on every change.
@@ -50,21 +50,12 @@ Most weeks are plain standard C and build the same way on Linux, macOS and Windo
 
 ---
 
-## Announcements  
-
-There are currently no announcements.
-
----
-
 ## Course resources  
 
 - **references**  
   [cppreference — C](https://en.cppreference.com/w/c) | 
   [Beej's Guide to C Programming](https://beej.us/guide/bgc/) | 
   [comp.lang.c FAQ](http://c-faq.com)
-
-- **course webpages**  
-  [V22.0201 Computer Systems Organization](https://cs.nyu.edu/~gottlieb/courses/cso/class-notes.html)
 
 - **standards**  
   [ISO/IEC JTC1/SC22/WG14 — the C standards committee](https://www.open-std.org/jtc1/sc22/wg14/)
@@ -85,6 +76,18 @@ There are currently no announcements.
 
 * Prerequisites for preparation [html](/files/c/C_Procedural_Programming_Prerequisites.html)
 * Key figures who have shaped the field [html](/files/c/C_Procedural_Programming_Important_People.html)
+* Dictionary of terms used in the notes [html](/files/c/Dictionary.html)
+
+---
+
+## Study Questions
+
+One deck per level, with multiple-choice, output and classic questions and their answers. Every program in an output question was compiled and run.
+
+* Basic (weeks 1–14) [slides](/files/c/slides/Part_1_Basic_Study_Questions.html)
+* Intermediate (weeks 15–28) [slides](/files/c/slides/Part_2_Intermediate_Study_Questions.html)
+* Advanced (weeks 29–42) [slides](/files/c/slides/Part_3_Advanced_Study_Questions.html)
+* Professional (weeks 43–56) [slides](/files/c/slides/Part_4_Professional_Study_Questions.html)
 
 ---
 

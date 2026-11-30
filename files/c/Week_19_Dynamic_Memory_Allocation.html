@@ -422,6 +422,49 @@ SUMMARY: AddressSanitizer: 22 byte(s) leaked in 1 allocation(s).</code></pre>
 if (a-&gt;data == NULL) return false;</code></pre>
 
   <p>It works, until <code>realloc</code> fails. Then <code>a-&gt;data</code> is <code>NULL</code>, the old block is still allocated, and the only pointer to it has been destroyed. Simulating this is awkward on a desktop, which is the point: the bug is invisible in testing and fires exactly when memory is scarce.</p>
+<!-- c-try:grow begin -->
+<div class="c-wk-try" id="try-grow">
+  <p class="c-wk-try-h">Try it: a growable array</p>
+  <div class="c-wk-try-row">
+    <button type="button" id="tg-push">push(x)</button>
+    <button type="button" id="tg-push10">push 10 more</button>
+    <button type="button" id="tg-reset">reset</button>
+    <label>Growth <select id="tg-mode" aria-label="Growth rule"><option value="2" selected>capacity &times; 2</option><option value="1">capacity + 1</option></select></label>
+  </div>
+  <div class="c-wk-try-arr" id="tg-arr" aria-live="polite"></div>
+  <div class="c-wk-try-out" id="tg-out"></div>
+  <p class="c-wk-try-n">When the array is full, push calls realloc with a larger capacity; the allocator may move the block, copying every element. The block addresses are made up for the picture.</p>
+</div>
+<script>
+(function () {
+  var n, cap, copies, reallocs, addr, log;
+  var A = document.getElementById("tg-arr"), O = document.getElementById("tg-out"), M = document.getElementById("tg-mode");
+  function reset() { n = 0; cap = 0; copies = 0; reallocs = 0; addr = 0; log = []; draw(); }
+  function push() {
+    if (n === cap) {
+      var nc = cap === 0 ? 1 : (M.value === "2" ? cap * 2 : cap + 1);
+      reallocs++; copies += n; addr = 4096 + reallocs * 256;
+      log.unshift("realloc to capacity " + nc + ": " + (n ? n + " element" + (n > 1 ? "s" : "") + " copied to a new block" : "first block allocated"));
+      cap = nc;
+    }
+    n++;
+  }
+  function draw() {
+    var h = "";
+    for (var i = 0; i < cap; i++) h += "<span class=\"" + (i < n ? "u" : "f") + "\">" + (i < n ? i + 1 : "") + "</span>";
+    A.innerHTML = cap ? "<em>data &rarr; 0x" + addr.toString(16) + "</em>" + h : "<em>data = NULL</em>";
+    O.innerHTML = "<table><tr><th>size</th><td>" + n + "</td><th>capacity</th><td>" + cap + "</td></tr>" +
+      "<tr><th>realloc calls</th><td>" + reallocs + "</td><th>elements copied</th><td>" + copies + (n ? " (" + (copies / n).toFixed(2) + " per push)" : "") + "</td></tr></table>" +
+      (log.length ? "<p>" + log.slice(0, 3).join("<br>") + "</p>" : "");
+  }
+  document.getElementById("tg-push").addEventListener("click", function () { push(); draw(); });
+  document.getElementById("tg-push10").addEventListener("click", function () { for (var i = 0; i < 10; i++) push(); draw(); });
+  document.getElementById("tg-reset").addEventListener("click", reset);
+  M.addEventListener("change", reset);
+  reset();
+})();
+</script>
+<!-- c-try:grow end -->
 </section>
 
 <section>

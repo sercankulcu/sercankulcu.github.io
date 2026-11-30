@@ -223,6 +223,68 @@ not equal</code></pre>
 
   <h3>The special values</h3>
   <p>Some bit patterns are reserved. Infinity results from overflow or division by zero; NaN — Not a Number — results from an undefined operation such as 0.0/0.0. NaN has a property that catches everyone once: <strong>it is not equal to itself</strong>, so <code>x != x</code> is a valid NaN test.</p>
+<!-- c-try:bits begin -->
+<div class="c-wk-try" id="try-bits">
+  <p class="c-wk-try-h">Try it: the bits behind a value</p>
+  <div class="c-wk-try-row">
+    <label>Integer <input id="tb-int" value="-5" spellcheck="false" aria-label="Integer value"></label>
+    <label>Width <select id="tb-w" aria-label="Width in bits"><option>8</option><option>16</option><option selected>32</option></select></label>
+  </div>
+  <div class="c-wk-try-out" id="tb-int-out" aria-live="polite"></div>
+  <div class="c-wk-try-row">
+    <label>float <input id="tb-f" value="0.1" spellcheck="false" aria-label="Floating-point value"></label>
+  </div>
+  <div class="c-wk-try-out" id="tb-f-out" aria-live="polite"></div>
+  <p class="c-wk-try-n">Integers may be written in decimal or with 0x. A value that does not fit is reduced modulo 2<sup>w</sup>, which is what converting it to an unsigned type of that width does.</p>
+</div>
+<script>
+(function () {
+  var I = document.getElementById("tb-int"), W = document.getElementById("tb-w"), IO = document.getElementById("tb-int-out");
+  var F = document.getElementById("tb-f"), FO = document.getElementById("tb-f-out");
+  function grp(s, k) { var o = []; for (var i = 0; i < s.length; i += k) o.push(s.slice(i, i + k)); return o.join(" "); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function ints() {
+    var w = +W.value, t = I.value.trim().toLowerCase(), neg = false, v;
+    if (t.charAt(0) === "-") { neg = true; t = t.slice(1); }
+    if (/^0x[0-9a-f]+$/.test(t)) v = parseInt(t.slice(2), 16);
+    else if (/^[0-9]+$/.test(t)) v = parseInt(t, 10);
+    else { IO.innerHTML = "<b>Not an integer.</b>"; return; }
+    if (neg) v = -v;
+    var m = Math.pow(2, w), u = ((v % m) + m) % m, s = u >= m / 2 ? u - m : u;
+    var fits = v >= -m / 2 && v < m;
+    var b = u.toString(2); while (b.length < w) b = "0" + b;
+    var h = u.toString(16).toUpperCase(); while (h.length < w / 4) h = "0" + h;
+    IO.innerHTML = "<table><tr><th>binary</th><td><code>" + grp(b, 4) + "</code></td></tr>" +
+      "<tr><th>hex</th><td><code>0x" + h + "</code></td></tr>" +
+      "<tr><th>octal</th><td><code>0" + u.toString(8) + "</code></td></tr>" +
+      "<tr><th>as unsigned</th><td>" + u + "</td></tr>" +
+      "<tr><th>as signed (two's complement)</th><td>" + s + "</td></tr></table>" +
+      (fits ? "" : "<p><b>" + esc(I.value) + " does not fit in " + w + " bits;</b> the bits shown are the value modulo 2<sup>" + w + "</sup>.</p>") +
+      (b.charAt(0) === "1" ? "<p>The top bit is 1: read as signed it carries the weight &minus;2<sup>" + (w - 1) + "</sup>.</p>" : "");
+  }
+  function flt() {
+    var t = F.value.trim().toLowerCase(), x;
+    if (t === "inf" || t === "infinity") x = Infinity; else if (t === "-inf" || t === "-infinity") x = -Infinity;
+    else if (t === "nan") x = NaN; else x = Number(t);
+    if (t === "" || (isNaN(x) && t !== "nan")) { FO.innerHTML = "<b>Not a number.</b>"; return; }
+    var dv = new DataView(new ArrayBuffer(4)); dv.setFloat32(0, x);
+    var u = dv.getUint32(0), b = u.toString(2); while (b.length < 32) b = "0" + b;
+    var sg = b.charAt(0), ex = b.slice(1, 9), fr = b.slice(9), e = parseInt(ex, 2), stored = dv.getFloat32(0), kind;
+    if (e === 255) kind = parseInt(fr, 2) ? "NaN (exponent all ones, fraction not zero)" : "infinity (exponent all ones, fraction zero)";
+    else if (e === 0) kind = parseInt(fr, 2) ? "subnormal: value = 0." + "fraction &times; 2<sup>&minus;126</sup>" : "zero";
+    else kind = "normal: value = (&minus;1)<sup>" + sg + "</sup> &times; 1.fraction &times; 2<sup>" + e + " &minus; 127 = " + (e - 127) + "</sup>";
+    var st = isFinite(stored) ? stored.toPrecision(9).replace(/\.?0+$/, "").replace(/\.?0+e/, "e") : String(stored);
+    FO.innerHTML = "<p class=\"c-wk-try-bits\"><span class=\"s\">" + sg + "</span> <span class=\"e\">" + ex + "</span> <span class=\"m\">" + grp(fr, 4) + "</span></p>" +
+      "<table><tr><th>sign &middot; exponent &middot; fraction</th><td>" + sg + " &middot; " + e + " &middot; 0x" + parseInt(fr, 2).toString(16).toUpperCase() + "</td></tr>" +
+      "<tr><th>hex of the 4 bytes</th><td><code>0x" + ("0000000" + u.toString(16).toUpperCase()).slice(-8) + "</code></td></tr>" +
+      "<tr><th>reading</th><td>" + kind + "</td></tr>" +
+      "<tr><th>value actually stored</th><td><code>" + esc(st) + "</code>" + (isFinite(x) && stored !== x ? " (not exactly " + esc(F.value.trim()) + ")" : "") + "</td></tr></table>";
+  }
+  I.addEventListener("input", ints); W.addEventListener("change", ints); F.addEventListener("input", flt);
+  ints(); flt();
+})();
+</script>
+<!-- c-try:bits end -->
 </section>
 
 <section>

@@ -57,6 +57,8 @@ def _read(n):
 
 
 def _transform(body, n, title):
+    # "Try it" araclari (tools/c_try.py) tarayici ister; kitapta yer almaz
+    body = re.sub(r'<!-- c-try:(\w+) begin -->.*?<!-- c-try:\1 end -->\n?', '', body, flags=re.S)
     b = weeks_to_chapters(body)
     b = re.sub(r'<link[^>]*>', '', b)
     b = re.sub(r'<div class="c-wk-next">.*?</div>', '', b, flags=re.S)   # web gezinme
@@ -177,9 +179,42 @@ def _appendix(fname, uid, label):
     # goreli baglar sitedeki adrese
     b = re.sub(r'\bhref="(?!https?:|#|mailto:)([^"]*)"',
                lambda m: 'href="https://sercankulcu.github.io/files/c/%s"' % m.group(1), b)
-    page = ('<section class="bk-chapter bk-extra" id="%s">\n<p class="bk-part">%s</p>\n<h1>%s</h1>\n%s\n'
-            '</section>' % (uid, label, html.escape(title), b))
+    # sitede kapali baslayan ayrintilar (0fr satir) baskida tasip ust uste biniyordu: kitapta acik, kartlar bolunmez
+    fix = ('<style>.bk-extra .c-people-details{grid-template-rows:1fr!important}'
+           '.bk-extra .c-people-details>div{overflow:visible}'
+           '.bk-extra .c-people-grid{display:block}'
+           '.bk-extra .c-people-card{break-inside:avoid;margin-bottom:1rem}</style>\n')
+    page = ('<section class="bk-chapter bk-extra" id="%s">\n<p class="bk-part">%s</p>\n<h1>%s</h1>\n%s%s\n'
+            '</section>' % (uid, label, html.escape(title), fix, b))
     return {'id': uid, 'label': label, 'title': title, 'header': title, 'html': page}
+
+
+def _dictionary(uid, label):
+    """Ek C: terim sozlugu. Sitedeki Dictionary.html tablosu kitap sutunundan genis (son sutun
+    kaydirilmiyor ve Chrome butun kitabi kucultuyor); kitapta harflere gore gruplanmis liste basilir.
+    Kaynak, sayfayi da ureten tools/c_glossary_terms.json."""
+    import json
+    rows = json.load(io.open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                          'c_glossary_terms.json'), encoding='utf-8'))
+    rows.sort(key=lambda r: (r['term'].lstrip('#_-.').lower(), r['week']))
+    out, cur = [], None
+    for r in rows:
+        k = r['term'].lstrip('#_-.')[:1].upper()
+        k = k if k.isalpha() else '#'
+        if k != cur:
+            out.append('<h3 class="bk-gl-l">%s</h3>' % k)
+            cur = k
+        out.append('<p class="bk-gl"><strong>%s</strong> <span class="bk-gl-ch">%d</span><br>%s</p>'
+                   % (html.escape(r['term']), r['week'], html.escape(r['def'])))
+    style = ('<style>.bk-gl{margin:0 0 .45em;break-inside:avoid;font-size:.92em;line-height:1.35}'
+             '.bk-gl-ch{color:#777;font-size:.85em}.bk-gl-l{margin:.9em 0 .3em;font-size:1.05em}'
+             '.bk-gl-cols{column-count:2;column-gap:1.6em}</style>')
+    lead = ('<p>The terms the chapters introduce, each with a one-sentence definition. The number after a '
+            'term is the chapter that explains it. A searchable version is at '
+            '<span class="u">sercankulcu.github.io/files/c/Dictionary.html</span>.</p>')
+    page = ('<section class="bk-chapter bk-extra" id="%s">\n<p class="bk-part">%s</p>\n<h1>Dictionary of Terms</h1>\n'
+            '%s%s<div class="bk-gl-cols">%s</div>\n</section>' % (uid, label, style, lead, '\n'.join(out)))
+    return {'id': uid, 'label': label, 'title': 'Dictionary of Terms', 'header': 'Dictionary of Terms', 'html': page}
 
 
 def date_text(d):
@@ -199,5 +234,6 @@ def load():
              for k, (a, b, name, sub) in enumerate(PARTS)]
     return {'front': FRONT, 'parts': parts, 'chapters': chapters,
             'appendices': [_appendix('C_Procedural_Programming_Prerequisites.html', 'app-prereq', 'Appendix A'),
-                           _appendix('C_Procedural_Programming_Important_People.html', 'app-people', 'Appendix B')],
+                           _appendix('C_Procedural_Programming_Important_People.html', 'app-people', 'Appendix B'),
+                           _dictionary('app-dict', 'Appendix C')],
             'tail': ''}

@@ -229,6 +229,59 @@ void outer(void)
   <div class="c-wk-trap">
     <p><strong>Stack overflow is not reported gracefully.</strong> The stack grows downward into an unmapped guard page and the program receives a fatal signal. There is no <code>NULL</code> to check and no error code. Sanitizers detect it — <code>-fsanitize=address</code> reports <em>stack-overflow</em> — but the language itself gives you nothing.</p>
   </div>
+<!-- c-try:memmap begin -->
+<div class="c-wk-try" id="try-mem">
+  <p class="c-wk-try-h">Try it: where every object lives</p>
+  <div class="c-wk-try-mem">
+    <pre class="c-wk-try-src" id="tm-src"></pre>
+    <div class="c-wk-try-regions" id="tm-reg"></div>
+  </div>
+  <div class="c-wk-try-row">
+    <button type="button" id="tm-prev">&larr; Back</button>
+    <button type="button" id="tm-next">Next &rarr;</button>
+    <span id="tm-pos" aria-live="polite"></span>
+  </div>
+  <p class="c-wk-try-n" id="tm-note"></p>
+</div>
+<script>
+(function () {
+  var SRC = ["int counter = 3;", "int total;", "const char *msg = \"hi\";", "", "int square(int x)", "{", "    int r = x * x;", "    return r;", "}", "",
+    "int main(void)", "{", "    static int calls;", "    int a = 4;", "    int *p = malloc(sizeof *p);", "    *p = square(a);", "    calls++;", "    free(p);", "    return 0;", "}"];
+  var G = { text: ["square()", "main()"], rodata: ["\"hi\""], data: ["counter = 3", "msg &rarr; \"hi\""], bss: ["total = 0", "calls = 0"] };
+  var S = [
+    { l: [0, 1, 2, 12], heap: [], stack: [], n: "Before main runs, the loader has already set up the static regions: initialized globals in .data, zeroed ones (and the static local calls) in .bss, the string literal in .rodata, the code in .text. Nothing is on the heap and the stack holds no frame of ours." },
+    { l: [10], heap: [], stack: [["main", []]], n: "main is called: its frame is pushed on the stack. Its locals a and p get space in that frame." },
+    { l: [13], heap: [], stack: [["main", ["a = 4", "p = ?"]]], n: "a is an automatic variable in main's frame. p is declared but not yet assigned." },
+    { l: [14], heap: ["block: 4 bytes, value ?"], stack: [["main", ["a = 4", "p &rarr; heap block"]]], n: "malloc reserves a block on the heap. The block has no name; the only way to it is the address stored in p, which itself lives on the stack." },
+    { l: [4, 6], heap: ["block: 4 bytes, value ?"], stack: [["main", ["a = 4", "p &rarr; heap block"]], ["square", ["x = 4", "r = 16"]]], n: "square is called: a new frame is pushed above main's. Its parameter x is a copy of a; r lives in square's frame." },
+    { l: [15], heap: ["block: 4 bytes, value 16"], stack: [["main", ["a = 4", "p &rarr; heap block"]]], n: "square returns: its frame is popped and r no longer exists. The returned value 16 is stored into the heap block through p." },
+    { l: [16], heap: ["block: 4 bytes, value 16"], stack: [["main", ["a = 4", "p &rarr; heap block"]]], n: "calls lives in .bss, not in the frame, so it keeps its value between calls of main's code; here it becomes 1.", bss: ["total = 0", "calls = 1"] },
+    { l: [17], heap: [], stack: [["main", ["a = 4", "p &rarr; freed (dangling)"]]], n: "free returns the block to the allocator. p still holds the old address: it is now dangling and must not be used.", bss: ["total = 0", "calls = 1"] },
+    { l: [18], heap: [], stack: [], n: "main returns: its frame is popped. The static regions live until the program ends.", bss: ["total = 0", "calls = 1"] }
+  ];
+  var k = 0, src = document.getElementById("tm-src"), reg = document.getElementById("tm-reg");
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function box(name, items, cls) {
+    return "<div class=\"r " + cls + "\"><b>" + name + "</b>" + (items.length ? items.map(function (x) { return "<span>" + x + "</span>"; }).join("") : "<i>empty</i>") + "</div>";
+  }
+  function draw() {
+    var s = S[k];
+    src.innerHTML = SRC.map(function (t, i) { return "<span" + (s.l.indexOf(i) >= 0 ? " class=\"on\"" : "") + ">" + (esc(t) || " ") + "</span>"; }).join("\n");
+    var st = s.stack.slice().reverse().map(function (f) { return "<span class=\"fr\"><em>" + f[0] + "()</em> " + (f[1].join(", ") || "&nbsp;") + "</span>"; });
+    reg.innerHTML = "<div class=\"r stack\"><b>stack &darr; grows down</b>" + (st.join("") || "<i>no frames</i>") + "</div>" +
+      "<div class=\"gap\">&#8942;</div>" + box("heap &uarr;", s.heap, "heap") + box(".bss", s.bss || G.bss, "bss") +
+      box(".data", G.data, "data") + box(".rodata", G.rodata, "rodata") + box(".text", G.text, "text");
+    document.getElementById("tm-pos").textContent = "Step " + (k + 1) + " of " + S.length;
+    document.getElementById("tm-note").textContent = "";
+    document.getElementById("tm-note").innerHTML = s.n;
+    document.getElementById("tm-prev").disabled = k === 0; document.getElementById("tm-next").disabled = k === S.length - 1;
+  }
+  document.getElementById("tm-prev").addEventListener("click", function () { if (k > 0) { k--; draw(); } });
+  document.getElementById("tm-next").addEventListener("click", function () { if (k < S.length - 1) { k++; draw(); } });
+  draw();
+})();
+</script>
+<!-- c-try:memmap end -->
 </section>
 
 <section>
