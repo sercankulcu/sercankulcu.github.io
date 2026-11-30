@@ -1,0 +1,370 @@
+---
+layout: without-sidebar
+title: "Bölüm 39: Biyoenformatik — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_39_Biyoenformatik_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 39 ders notu: Biyoenformatik dersinin sorusu, tarihçesi ve temel kavramları; Needleman-Wunsch dizi hizalama, k-mer ve de Bruijn çizgesiyle genom birleştirme, çoklu test düzeltmesi; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_39_Biyoenformatik_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_39_Bioinformatics_Lecture_Notes.html
+seo_title: "Bölüm 39: Biyoenformatik · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 39: Biyoenformatik</h1>
+  <p class="nt-lead">Bir hastadan alınan bakteri dizilendiğinde elimize milyonlarca kısa DNA parçası geçer; hiçbirinin nereye ait olduğu, hangi genin parçası olduğu yazılı değildir. Bu parçaları bir genom olarak birleştirmek, genleri veritabanındaki bilinen dizilerle karşılaştırmak ve binlerce gen arasından gerçekten değişenleri ayırmak gerekir. Biyoenformatik bu işleri algoritma ve istatistikle yapma dersidir. Bu not dersi tanıtır ve üç çekirdek fikrini, yani dizi hizalamayı, genom birleştirmeyi ve çoklu testi, elle hesaplanabilen küçük örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_39_Biyoenformatik.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_39_Biyoenformatik.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Biyolojik veri</dt>
+    <dd>DNA, RNA ve proteini harf dizisi olarak modellemek; k-mer sayısını hesaplamak.</dd>
+    <dt>Dizi hizalama</dt>
+    <dd>İki kısa diziyi Needleman-Wunsch ile hizalamak; puan tablosunu doldurup geriye izlemek.</dd>
+    <dt>Genom birleştirme</dt>
+    <dd>Kısa okumalardan k-mer'leri çıkarıp de Bruijn çizgesini kurmak ve tekrarların neden belirsizlik yarattığını açıklamak.</dd>
+    <dt>Çoklu test</dt>
+    <dd>Bonferroni ve Benjamini-Hochberg düzeltmelerini küçük bir p-değeri listesine uygulamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Biyoenformatiği makine öğrenmesi, veri madenciliği, olasılıksal modeller ve tıbbi görüntü işlemeden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">39.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">39.1.1 Önce biyoloji, sonra bilgisayar</a></li>
+        <li><a href="#s1-2">39.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">39.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">39.3 Temel kavramlar</a></li>
+    <li><a href="#s4">39.4 İkili dizi hizalama: Needleman-Wunsch</a>
+      <ol>
+        <li><a href="#s4-1">39.4.1 Global ve yerel hizalama</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">39.5 Kısa okumalardan genom: k-mer'ler ve de Bruijn çizgesi</a></li>
+    <li><a href="#s6">39.6 Binlerce gen sınanınca: çoklu test</a></li>
+    <li><a href="#s7">39.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">39.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">39.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">39.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">39.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">39.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">39.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">39.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">39.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">39.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">39.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">39.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">39.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">39.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">39.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">39.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">39.12 Özet</a></li>
+    <li><a href="#s13">39.13 Kendini Dene</a></li>
+    <li><a href="#s14">39.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">39.15 İleri okuma</a></li>
+    <li><a href="#s16">39.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">39.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Biyolojik diziler ve moleküler veriler hesaplamayla nasıl çözümlenir?</strong></p></blockquote>
+<p>Biyoenformatik, DNA, RNA ve protein dizileri gibi biyolojik verileri algoritma ve istatistikle çözümler. Ders <b>dizi hizalama</b>, genom birleştirme, gen ifadesi analizi ve protein yapısı tahmini gibi problemleri, bu verinin büyüklüğü ve gürültüsüyle başa çıkan yöntemlerle ele alır.</p>
+<p>Bir canlının genomu, dört harfli (A, C, G, T) çok uzun bir dizidir: insanda yaklaşık üç milyar harf. Proteinler ise yirmi harfli (amino asit) dizilerdir. Biyoenformatik bu dizileri bir metin gibi ele alır, ama sıradan metinden iki farkı vardır. Birincisi, dizilerin benzerliği anlamlıdır: iki dizi benzerse çoğunlukla ortak bir atadan gelirler ve benzer iş görürler. İkincisi, veri hem çok büyük hem gürültülüdür: dizileme cihazı kısa parçalar okur ve zaman zaman yanlış harf verir.</p>
+<p>Bu yüzden dersin sorusu üç parçaya ayrılır. Dizileri nasıl karşılaştırırız (hizalama)? Kısa okumalardan bütün diziyi nasıl kurarız (birleştirme)? Binlerce ölçümden hangi bulgulara güveniriz (istatistik)? İlk ikisi algoritma ve veri yapısı sorusudur; üçüncüsü istatistik sorusudur. Ders bu üçünü, dizilemeden yorumlamaya uzanan tek bir iş akışında birleştirir.</p>
+<h3 id="s1-1"><span class="nt-num">39.1.1</span>Önce biyoloji, sonra bilgisayar</h3>
+<p>Bilgi DNA'dan RNA'ya, oradan proteine akar: bir genin DNA dizisi RNA'ya yazılır, RNA'nın her üç harfi bir amino asidi belirler. Ders için bu özet yeter; asıl iş, bu dizilerin bilgisayarda nasıl karşılaştırıldığı ve sayıldığıdır. Biyoloji bilgisi bir ön koşuldur, ama dersin ağırlığı algoritmada ve istatistiktedir.</p>
+<h3 id="s1-2"><span class="nt-num">39.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Biyoenformatik</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>biyoloji, algoritma ve istatistik</td></tr><tr><td>Girdi</td><td>DNA, protein dizileri, ifade verisi</td></tr><tr><td>Çıktı</td><td>hizalama, yapı, işlev tahmini</td></tr><tr><td>Başarı ölçütü</td><td>biyolojik geçerlilik</td></tr><tr><td>Matematik yükü</td><td>orta-yüksek</td></tr><tr><td>Veri ihtiyacı</td><td>çok büyük dizi verisi</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">39.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1953</td><td>Watson ve Crick, Franklin'in verilerinden de yararlanarak DNA'nın çift sarmal yapısını önerir.</td></tr><tr><td>1970</td><td>Needleman ve Wunsch dinamik programlamayla global dizi hizalama algoritmasını yayımlar.</td></tr><tr><td>1981</td><td>Smith ve Waterman yerel dizi hizalama algoritmasını yayımlar.</td></tr><tr><td>1990</td><td>BLAST yayımlanır: büyük veritabanlarında hızlı, sezgisel benzerlik araması.</td></tr><tr><td>2003</td><td>İnsan Genom Projesi tamamlanır; dizileme maliyeti hızla düşmeye başlar.</td></tr><tr><td>2020</td><td>AlphaFold 2, CASP14'te protein yapısını deneysel yöntemlere yakın doğrulukla tahmin eder.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">39.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Dizi hizalama</strong></td><td>Global ve yerel hizalama; puanlama matrisleri.</td></tr><tr><td><strong>Dizi veritabanları</strong></td><td>GenBank, UniProt, PDB; benzerlik araması.</td></tr><tr><td><strong>Saklı Markov modeli</strong></td><td>Gen bulma ve protein ailesi profilleri.</td></tr><tr><td><strong>Genom birleştirme</strong></td><td>Kısa okumalardan genomu kurmak; de Bruijn çizgesi.</td></tr><tr><td><strong>Gen ifadesi</strong></td><td>RNA-seq ile hangi genin ne kadar çalıştığını ölçmek.</td></tr><tr><td><strong>Filogenetik</strong></td><td>Dizilerden türlerin akrabalık ağacını kurmak.</td></tr><tr><td><strong>Protein yapısı</strong></td><td>Amino asit dizisinden üç boyutlu biçimi tahmin.</td></tr><tr><td><strong>Çoklu test</strong></td><td>Binlerce gen sınanınca yanlış keşif oranını denetlemek.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">39.4</span>İkili dizi hizalama: Needleman-Wunsch</h2>
+<p>İki dizinin ne kadar benzediğini söylemek için onları harf harf alt alta koyarız; eşleşmeyen yerlere boşluk (gap) ekleyebiliriz. Her hizalamaya bir puan veririz: eşleşme ödüllendirilir, uyuşmazlık ve boşluk cezalandırılır. Amaç en yüksek puanlı hizalamayı bulmaktır. Bütün hizalamaları denemek mümkün değildir, çünkü sayıları dizi uzunluğuyla çok hızlı büyür. Needleman-Wunsch algoritması bunu <strong>dinamik programlamayla</strong>, iki uzunluğun çarpımı kadar işlemde çözer.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 39.1 (Needleman-Wunsch özyinelemesi)</span>
+  <p><span class="m">F(i, j)</span>, birinci dizinin ilk <span class="m">i</span> harfi ile ikinci dizinin ilk <span class="m">j</span> harfinin en iyi hizalama puanıdır. <span class="m">F(i, j) = max { F(i−1, j−1) + s(a<sub>i</sub>, b<sub>j</sub>), F(i−1, j) + g, F(i, j−1) + g }</span>. Burada <span class="m">s</span> eşleşme ya da uyuşmazlık puanı, <span class="m">g</span> boşluk cezasıdır. Başlangıç: <span class="m">F(i, 0) = i · g</span>, <span class="m">F(0, j) = j · g</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 39.1: GACTA ile GATA'yı hizalamak</span>
+  <p>Eşleşme <span class="m">+1</span>, uyuşmazlık <span class="m">−1</span>, boşluk <span class="m">g = −2</span> olsun. Satırlar GACTA, sütunlar GATA harflerine karşılık gelir.</p><ol class="nt-steps"><li><strong>Kenarlar.</strong> İlk satır <span class="m">0, −2, −4, −6, −8</span>, ilk sütun <span class="m">0, −2, −4, −6, −8, −10</span>: bir diziyi tamamen boşlukla karşılamanın bedeli.</li><li><strong>Bir hücre.</strong> <span class="m">F(1, 1)</span> için G ile G eşleşir: <span class="m">F(0,0) + 1 = 1</span>; boşlukla yollar <span class="m">−2 − 2 = −4</span> verir. En büyük değer 1.</li><li><strong>Tablonun tamamı.</strong> Her satır, <span class="m">F(i, 0)</span> ile başlar:<br>G: <span class="m">−2, 1, −1, −3, −5</span><br>A: <span class="m">−4, −1, 2, 0, −2</span><br>C: <span class="m">−6, −3, 0, 1, −1</span><br>T: <span class="m">−8, −5, −2, 1, 0</span><br>A: <span class="m">−10, −7, −4, −1, 2</span></li><li><strong>Sonuç.</strong> Sağ alt hücre <span class="m">F(5, 4) = 2</span>: en iyi hizalama puanı.</li><li><strong>Geriye izleme.</strong> Sağ alttan, her hücrede değerin hangi komşudan geldiğine bakarak başa dönülür. Yol şu hizalamayı verir:<br><span class="m">GACTA<br>GA-TA</span><br>Dört eşleşme <span class="m">+4</span>, bir boşluk <span class="m">−2</span>: toplam 2.</li></ol><p>C harfi ikinci dizide karşılıksız kaldı; biyolojide bu, evrim sırasında bir harfin silinmesi (delesyon) olarak yorumlanabilir.</p>
+</div>
+<p>İki dizi <span class="m">n</span> ve <span class="m">m</span> uzunluğundaysa tabloda <span class="m">n · m</span> hücre doldurulur. Bu küçük tabloyu elle doldurmak dersin ilk alıştırmasıdır; Biopython gibi araçlar aynı işi çok daha uzun dizilerde yapar.</p>
+<h3 id="s4-1"><span class="nt-num">39.4.1</span>Global ve yerel hizalama</h3>
+<p>Needleman-Wunsch dizilerin <em>tamamını</em> hizalar (global hizalama). Ama iki protein yalnızca küçük bir bölgede, örneğin bir enzimin etkin yerinde, benzer olabilir; geri kalanı birbirinden bağımsızdır. Smith-Waterman algoritması (yerel hizalama) tabloda negatif değerleri sıfıra çeker ve en iyi <em>alt bölgeyi</em> arar. <span class="m">GATA</span> dizisini, GACTA'nın iki yanına üçer C eklenmiş <span class="m">CCCGACTACCC</span> ile karşılaştıralım (aynı puanlarla): global puan <span class="m">−10</span>, yerel puan <span class="m">2</span> çıkar. Yan taraftaki uyumsuz kısımlar global hizalamayı cezalandırır, yerel hizalama onları yok sayar. Büyük veritabanlarında BLAST, yerel hizalamanın hızlı ve sezgisel bir sürümünü kullanır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Yüksek puanı doğrudan biyolojik akrabalık saymak. Puan, seçilen puanlama şemasına (eşleşme, uyuşmazlık, boşluk) ve dizi uzunluğuna bağlıdır; uzun dizilerin tesadüfen yüksek puan alması mümkündür. Bu yüzden BLAST puanı bir <em>E-değeri</em> ile birlikte verir: bu puana tesadüfen kaç kez rastlanması beklenir. Anlamlılığı söylenmeden verilen bir hizalama puanı yorumlanmaz.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">39.5</span>Kısa okumalardan genom: k-mer'ler ve de Bruijn çizgesi</h2>
+<p>Dizileme cihazları bir genomu bütün olarak okuyamaz; yüzlerce harflik milyonlarca <em>okuma</em> üretir. Genomu bir yapboz gibi bu okumalardan kurmak gerekir. En yaygın yöntemin temeli <strong>k-mer</strong>'lerdir: uzunluğu <span class="m">k</span> olan ardışık alt diziler. Uzunluğu <span class="m">L</span> olan bir dizide <span class="m">L − k + 1</span> tane k-mer bulunur (aynı olanlar da sayılır). K-mer sayım tablosu karma tabloyla kolayca kurulur; ders burada Veri Yapıları bilgisini kullanır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 39.2 (de Bruijn çizgesi)</span>
+  <p>Düğümleri uzunluğu <span class="m">k − 1</span> olan dizilerdir. Her k-mer, ilk <span class="m">k − 1</span> harfinin düğümünden son <span class="m">k − 1</span> harfinin düğümüne giden bir <em>kenar</em> olur. Genom, bu çizgedeki her kenardan <strong>bir kez</strong> geçen bir yola, yani Euler yoluna karşılık gelir.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 39.2: On harfli bir diziyi geri kurmak</span>
+  <p>Gerçek genom <span class="m">ATGGCGTGCA</span> (10 harf), <span class="m">k = 3</span> olsun. Genomu bilmiyoruz; yalnızca k-mer'leri görüyoruz.</p><ol class="nt-steps"><li><strong>k-mer sayısı.</strong> <span class="m">10 − 3 + 1 = 8</span>: ATG, TGG, GGC, GCG, CGT, GTG, TGC, GCA.</li><li><strong>Kenarlar.</strong> Her k-mer ilk iki harfinin düğümünden son iki harfinin düğümüne gider: AT→TG, TG→GG, GG→GC, GC→CG, CG→GT, GT→TG, TG→GC, GC→CA.</li><li><strong>Başlangıç.</strong> AT düğümüne giren kenar yok, o yüzden yol AT'den başlar; CA'dan çıkan kenar yok, yol orada biter.</li><li><strong>Yolu izlemek.</strong> AT→TG'ye varınca iki seçenek vardır: TG→GG ya da TG→GC. Bütün kenarlardan geçen iki yol bulunur:<br><span class="m">AT, TG, GG, GC, CG, GT, TG, GC, CA</span> → ATGGCGTGCA<br><span class="m">AT, TG, GC, CG, GT, TG, GG, GC, CA</span> → ATGCGTGGCA</li><li><strong>Yorum.</strong> İki yol da sekiz kenarın hepsini kullanır; yani iki farklı dizi aynı k-mer kümesini üretir.</li></ol><p>Belirsizliğin kaynağı tekrardır: TG ve GC ikişer kez geçer. Tekrar <span class="m">k</span>'dan uzunsa yolun hangi sırayla izleneceği k-mer'lerden anlaşılamaz.</p>
+</div>
+<p>Gerçek genomlar tekrarlarla doludur; bu yüzden birleştiriciler çoğu zaman tek bir genom yerine, belirsizliğin başladığı yerlerde duran <em>kontigler</em> (kesintisiz parçalar) üretir. Daha büyük <span class="m">k</span> tekrarları ayırır ama okumalardan daha az k-mer çıkarır; daha küçük <span class="m">k</span> ise çizgeyi karıştırır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Okumalarda hata olmadığını varsaymak. Dizilemede bir harf yanlış okunursa, o harfi kapsayan <em>bütün</em> k-mer'ler bozulur. Yukarıdaki dizide beşinci harf C yerine A okunsaydı (<span class="m">ATGGAGTGCA</span>) k-mer kümesinden GGC, GCG ve CGT çıkar, yerine GGA, GAG ve AGT girerdi: <span class="m">k = 3</span> tane k-mer değişir. Bu yüzden çok az görülen k-mer'ler çoğu kez hata sayılıp elenir.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">39.6</span>Binlerce gen sınanınca: çoklu test</h2>
+<p>RNA-seq deneyinde her gen için iki grup arasında (örneğin hasta ve sağlıklı) ifade farkını sınarız ve her gen için bir p-değeri elde ederiz. Tek bir testte <span class="m">p &lt; 0,05</span> alışılmış eşiktir: fark yokken bile %5 yanlış alarmı kabul ederiz. Ama deneyde yaklaşık 20 000 gen sınanır. Hiçbir gen gerçekte değişmese bile <span class="m">20 000 × 0,05 = 1000</span> gen "anlamlı" çıkar. Çoklu test problemi budur.</p>
+<p>Küçük sayılarda da etki görülür: birbirinden bağımsız 20 testin hepsinde fark yoksa bile en az bir yanlış alarm olasılığı <span class="m">1 − 0,95<sup>20</sup> ≈ 0,64</span>'tür.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 39.3 (İki düzeltme)</span>
+  <p><strong>Bonferroni</strong>: <span class="m">m</span> test varsa eşik <span class="m">α / m</span> alınır; böylece <em>hiç</em> yanlış keşif olmama olasılığı korunur. <strong>Benjamini-Hochberg (BH)</strong>: p-değerleri küçükten büyüğe sıralanır (<span class="m">p<sub>(1)</sub> ≤ … ≤ p<sub>(m)</sub></span>); <span class="m">p<sub>(i)</sub> ≤ (i / m) · q</span> koşulunu sağlayan en büyük <span class="m">i</span> bulunur ve ilk <span class="m">i</span> gen ilan edilir. Bu, <em>yanlış keşif oranını</em> (FDR) <span class="m">q</span> düzeyinde tutar.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 39.3: On gen, iki düzeltme</span>
+  <p><span class="m">m = 10</span> gen, sıralı p-değerleri (değerler temsilidir): <span class="m">0,001, 0,008, 0,012, 0,021, 0,034, 0,041, 0,20, 0,35, 0,62, 0,90</span>. <span class="m">α = q = 0,05</span>.</p><ol class="nt-steps"><li><strong>Düzeltmesiz.</strong> <span class="m">p &lt; 0,05</span> olan altı gen vardır.</li><li><strong>Bonferroni.</strong> Eşik <span class="m">0,05 / 10 = 0,005</span>; yalnızca <span class="m">0,001</span> altında kalır. Bir gen.</li><li><strong>BH eşikleri.</strong> <span class="m">(i / 10) · 0,05</span>: <span class="m">0,005, 0,010, 0,015, 0,020, 0,025, 0,030, …</span></li><li><strong>Karşılaştırma.</strong> <span class="m">0,001 ≤ 0,005</span> ✓, <span class="m">0,008 ≤ 0,010</span> ✓, <span class="m">0,012 ≤ 0,015</span> ✓, <span class="m">0,021 ≤ 0,020</span> ✗, ve sonrası da ✗. Koşulu sağlayan en büyük sıra <span class="m">i = 3</span>.</li><li><strong>Sonuç.</strong> BH ilk üç geni ilan eder.</li></ol><p>Altı, üç ve bir: düzeltmesiz yöntem en çok keşfi ama en çok yanlış alarmı verir; Bonferroni en temkinlisidir; BH ikisinin arasındadır. Genomikte BH çok yaygındır, çünkü birkaç yanlış keşfi göze alıp daha çok gerçek bulguyu yakalamak ister.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>"p-değeri 0,03, yani bulgunun gerçek olma olasılığı %97" demek. p-değeri, fark olmadığı durumda bu kadar uç bir sonucun görülme olasılığıdır; bulgunun doğru olma olasılığı değildir. Binlerce testte küçük p-değerlerinin bir kısmı tesadüfle de çıkar; düzeltme bu yüzden gerekir.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">39.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">39.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Diziyi
+oku → Temizle ve
+birleştir → Hizala → Çözümle → Yorumla" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Diziyi</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">oku</text><text class="lbl" x="61.6" y="92" text-anchor="middle">dizileme</text><text class="lbl" x="61.6" y="109" text-anchor="middle">cihazı</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Temizle ve</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">birleştir</text><text class="lbl" x="210.8" y="92" text-anchor="middle">kalite, genom</text><text class="lbl" x="210.8" y="109" text-anchor="middle">birleştirme</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Hizala</text><text class="lbl" x="360.0" y="92" text-anchor="middle">referansa,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">veritabanına</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Çözümle</text><text class="lbl" x="509.2" y="92" text-anchor="middle">varyant, ifade,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">motif</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Yorumla</text><text class="lbl" x="658.4" y="92" text-anchor="middle">biyolojik</text><text class="lbl" x="658.4" y="109" text-anchor="middle">işlev</text></svg>
+<figcaption>Şekil 39.1: Biyoenformatik projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Hastadan alınan bir bakteri dizilenir, kısa okumalar bir genoma birleştirilir ve genler BLAST ile veritabanındaki bilinen dizilerle karşılaştırılır. Antibiyotik direnci genleri bulunursa hekime hangi ilacın işe yaramayacağı bildirilir.</p>
+<h3 id="s7-2"><span class="nt-num">39.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Moleküler biyoloji özeti ve biyolojik veritabanları</li>
+  <li>İkili hizalama: Needleman-Wunsch, Smith-Waterman</li>
+  <li>Puanlama matrisleri ve BLAST ile benzerlik araması</li>
+  <li>Çoklu dizi hizalama</li>
+  <li>Saklı Markov modelleri ve gen bulma</li>
+  <li>Motif bulma</li>
+  <li>Genom birleştirme: de Bruijn çizgeleri</li>
+  <li>Okuma eşleme ve varyant çağırma</li>
+  <li>Filogenetik ağaçlar</li>
+  <li>RNA-seq ile gen ifadesi ve çoklu test</li>
+  <li>Gen ifadesinde kümeleme ve sınıflandırma</li>
+  <li>Protein yapısı tahmini ve AlphaFold</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">39.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>Biopython ile dizi işlemek</li>
+  <li>BLAST ile benzerlik araması</li>
+  <li>BWA ve SAMtools ile okuma eşleme</li>
+  <li>Bioconductor ile ifade analizi</li>
+  <li>hizalama algoritması yazmak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">39.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_39_Biyoenformatik.html#dene-iki-gen-parcasini-hizala">Dene: İki Gen Parçasını Hizala</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: İki türün aynı genindeki DNA parçaları ne kadar benziyor? Needleman-Wunsch tablosu en iyi hizalamayı bulur. Dizileri ve puanları değiştirin, bir hücreye tıklayıp hesabına bakın.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">39.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">39.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td><td>gen ifadesi sınıflandırma, protein yapısı</td></tr><tr><td><a href="Bolum_25_Veri_Madenciligi_Ders_Notu.html">Veri Madenciliği</a></td><td>dizi motifleri, kümeleme</td></tr><tr><td><a href="/teaching/algorithms/">Algoritmalar</a></td><td>dinamik programlama: dizi hizalamanın temelindeki yöntem</td></tr><tr><td><a href="/teaching/data-structures/">Veri Yapıları</a></td><td>karma tablolar, ağaçlar ve çizgeler: k-mer sayımı ve genom birleştirme</td></tr><tr><td>Biyoloji</td><td>DNA, RNA, protein ve gen ifadesinin temel işleyişi</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">39.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>İki dizinin en uzun ortak alt dizisini dinamik programlamayla bulabiliyor musun?</td><td>Algoritmalar dersindeki dinamik programlama</td></tr><tr><td>Bilginin DNA'dan RNA'ya, oradan proteine nasıl aktarıldığını açıklayabiliyor musun?</td><td>Lise biyolojisi ya da moleküler biyolojiye kısa bir giriş</td></tr><tr><td>Bir metindeki tüm k uzunluklu alt dizileri karma tabloyla sayabiliyor musun?</td><td>Veri Yapıları dersindeki karma tablolar</td></tr><tr><td>Bir sınıflandırıcıyı eğitip bir kümeleme sonucunu yorumlayabiliyor musun?</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">39.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Biyoenformatik dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="526.6" y="100.0" width="134.4" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><a class="ai-node" href="Bolum_25_Veri_Madenciligi_Ders_Notu.html"><rect x="292.8" y="325.0" width="134.4" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Veri Madenciliği</text></a><a class="ai-node" href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html"><rect x="18.3" y="100.0" width="215.8" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Olasılıksal Grafik Modeller</text></a><g class="ai-center"><rect x="278.5" y="168.0" width="163.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Biyoenformatik</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 39.2: Biyoenformatik dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">39.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>uygulama</td><td>Bu ders <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> yöntemlerini uygular</td><td>gen ifadesi sınıflandırma, protein yapısı</td></tr><tr><td>uygulama</td><td>Bu ders <a href="Bolum_25_Veri_Madenciligi_Ders_Notu.html">Veri Madenciliği</a> yöntemlerini uygular</td><td>dizi motifleri, kümeleme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html">Olasılıksal Grafik Modeller</a> ile yöntem paylaşır</td><td>dizi hizalamada saklı Markov modeli</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">39.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ genel amaçlı öğrenme yöntemleri geliştirir; bu ders onları dizi ve ifade verisine biyolojik bilgiyle birlikte uygular.</li>
+  <li><strong><a href="Bolum_25_Veri_Madenciligi_Ders_Notu.html">Veri Madenciliği</a>:</strong> Veri madenciliği her türlü veride örüntü arar; bu ders DNA ve protein dizilerine özgü hizalama ve motif yöntemlerini kullanır.</li>
+  <li><strong><a href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html">Olasılıksal Grafik Modeller</a>:</strong> Olasılıksal grafik modeller genel bir çerçevedir; bu ders saklı Markov modelini gen bulma ve protein ailelerinde kullanır.</li>
+  <li><strong><a href="Bolum_20_Tibbi_Goruntu_Isleme_Ders_Notu.html">Tıbbi Görüntü İşleme</a>:</strong> Tıbbi görüntü işleme organ ve dokunun görüntüsünü çözümler; bu ders moleküler düzeyde dizi ve ifade verisini çözümler.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">39.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">39.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Kişiye özel tıp</td><td>Genetik varyantlara göre tedavi seçimi.</td></tr><tr><td>Salgın takibi</td><td>Virüs genomlarıyla yayılma yolunu izlemek.</td></tr><tr><td>İlaç keşfi</td><td>Hedef protein ve molekül etkileşimini öngörmek.</td></tr><tr><td>Kanser genomiği</td><td>Tümöre özgü mutasyonları bulmak.</td></tr><tr><td>Tarım</td><td>Verimli ve dayanıklı bitki çeşidi ıslahı.</td></tr><tr><td>Evrim çalışmaları</td><td>Türler arası akrabalığı dizilerle kurmak.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">39.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Genetik mahremiyet</td><td>Genom kişiyi ve akrabalarını tanımlar; anonim sayılan genetik veriden kimliğin yeniden çıkarılabildiği gösterildi.</td></tr><tr><td>Kökene göre yanlı veri</td><td>Genom veritabanları ağırlıkla Avrupa kökenli bireylerden oluşur; risk skorları başka kökenlerde daha az isabetlidir.</td></tr><tr><td>Toplu işleme etkisi</td><td>Örnekler farklı gün ya da cihazda işlenince oluşan teknik fark, biyolojik bir bulgu gibi görünebilir.</td></tr><tr><td>Klinik aşırı yorum</td><td>Anlamı belirsiz bir varyantı hastalık nedeni saymak, hastayı gereksiz tedaviye ya da kaygıya yöneltebilir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">39.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> BLAST, Biopython, Bioconductor (R), BWA, SAMtools, HMMER, PyMOL.</p>
+<p><strong>Tanınmış veri setleri:</strong> GenBank, UniProt, Protein Data Bank (PDB), Gene Expression Omnibus (GEO), 1000 Genom Projesi, The Cancer Genome Atlas (TCGA).</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">39.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Bir gen, bir özellik demektir.</em></p><p>Çoğu özellik birçok genin ve çevrenin ortak etkisidir; tek genin belirlediği özellikler azdır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Genom dizilenince işlevi de bilinir.</em></p><p>Dizi yalnızca bir harf dizisidir; genlerin ne yaptığını bulmak ayrı ve zor bir çözümlemedir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Biyoenformatik yalnız biyologlar içindir.</em></p><p>Alanın çekirdeği algoritma, veri yapısı ve istatistiktir; bilgisayar mühendisleri merkezdedir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Binlerce gen sınanınca anlamlı çıkanlar gerçektir.</em></p><p>Çoklu test yanlış pozitifleri çoğaltır; yanlış keşif oranı gibi düzeltmeler gerekir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">39.12</span>Özet</h2>
+<ul>
+  <li>Biyoenformatik DNA, RNA ve protein dizilerini algoritma ve istatistikle çözümler; veri çok büyük ve gürültülüdür.</li>
+  <li>Needleman-Wunsch iki diziyi dinamik programlamayla, <span class="m">n · m</span> hücrelik bir puan tablosuyla hizalar; Smith-Waterman aynı fikirle yerel bölgeyi bulur, BLAST bunu hızlandırır.</li>
+  <li>Uzunluğu <span class="m">L</span> olan bir dizide <span class="m">L − k + 1</span> k-mer vardır; genom birleştirmede k-mer'ler de Bruijn çizgesinin kenarları, genom ise bir Euler yoludur.</li>
+  <li>Tekrarlar ve okuma hataları birleştirmeyi belirsiz kılar; sonuç çoğu zaman tek bir genom değil kontigler olur.</li>
+  <li>Binlerce gen sınanınca düzeltmesiz p-değerleri çok yanlış alarm üretir; Bonferroni ve Benjamini-Hochberg bunu denetler.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">39.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Eşleşme +1, uyuşmazlık −1, boşluk −2 puanıyla AGCT ile AGT'yi Needleman-Wunsch ile hizalayın. Puan ve hizalama nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>Tablo (satırlar A, G, C, T; her satırın ilk değeri kenar sütunu): A: <span class="m">−2, 1, −1, −3</span>; G: <span class="m">−4, −1, 2, 0</span>; C: <span class="m">−6, −3, 0, 1</span>; T: <span class="m">−8, −5, −2, 1</span>. Puan <span class="m">F(4, 3) = 1</span>. Hizalama: <span class="m">AGCT / AG-T</span>; üç eşleşme <span class="m">+3</span>, bir boşluk <span class="m">−2</span>, toplam 1.</p>
+    </details>
+  </li>
+  <li>
+    <p>Needleman-Wunsch tablosunda bir hücrenin çaprazındaki hücre 3, üstündeki 2, solundaki 1'dir. O hücrenin iki harfi uyuşmuyor (puan −1); boşluk −2. Hücre değeri kaçtır?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">max { 3 − 1, 2 − 2, 1 − 2 } = max { 2, 0, −1 } = 2</span>. Değer çaprazdan, yani uyuşmazlıkla gelir.</p>
+    </details>
+  </li>
+  <li>
+    <p>GATTACA dizisinde <span class="m">k = 3</span> için kaç k-mer vardır, hangileridir? Dördüncü harf (T) yanlış okunsaydı kaç k-mer etkilenirdi?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">7 − 3 + 1 = 5</span> k-mer: GAT, ATT, TTA, TAC, ACA. Dördüncü harfi kapsayan k-mer'ler ATT, TTA ve TAC'tir (ikinci, üçüncü ve dördüncü konumdan başlayanlar); yani üç k-mer etkilenir (<span class="m">k = 3</span>).</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir RNA-seq deneyinde 5000 gen sınanıyor, <span class="m">α = 0,05</span>. Bonferroni eşiği nedir? Hiçbir gen gerçekten değişmiyorsa düzeltmesiz yöntemle kaç gen "anlamlı" çıkması beklenir?</p>
+    <details><summary>Cevap</summary>
+      <p>Eşik <span class="m">0,05 / 5000 = 0,00001 (10<sup>−5</sup>)</span>. Düzeltmesiz beklenen yanlış alarm <span class="m">5000 × 0,05 = 250</span> gendir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Beş genin sıralı p-değerleri <span class="m">0,004, 0,010, 0,030, 0,040, 0,300</span>; <span class="m">q = α = 0,05</span>. Bonferroni ve BH kaç gen ilan eder?</p>
+    <details><summary>Cevap</summary>
+      <p>Bonferroni eşiği <span class="m">0,05 / 5 = 0,01</span>: <span class="m">0,004</span> ve <span class="m">0,010</span> eşiğin altında ya da eşittir, yani iki gen. BH eşikleri <span class="m">0,01, 0,02, 0,03, 0,04, 0,05</span>: <span class="m">0,004 ≤ 0,01</span>, <span class="m">0,010 ≤ 0,02</span>, <span class="m">0,030 ≤ 0,03</span>, <span class="m">0,040 ≤ 0,04</span> sağlanır, <span class="m">0,300 ≤ 0,05</span> sağlanmaz. En büyük sıra 4, yani dört gen.</p>
+    </details>
+  </li>
+  <li>
+    <p>İki proteinin yalnızca ortadaki küçük bir bölgesi benzerse, global mi yerel hizalama mı kullanılmalıdır? Neden?</p>
+    <details><summary>Cevap</summary>
+      <p>Yerel hizalama. Global hizalama benzer olmayan yan bölgeleri de cezalandırır; notta GATA ile CCCGACTACCC örneğinde global puan −10, yerel puan 2'dir. Yerel hizalama ortak bölgeyi yan taraflardan bağımsız bulur.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">39.14</span>Bu dersten sonra</h2>
+<p>Biyoenformatik makine öğrenmesini, veri madenciliğini ve olasılıksal modelleri tek bir uygulama alanında buluşturur. Bu dersten sonra hesaplamalı genomik, yapısal biyoloji ve protein dil modelleri ya da tıbbi görüntü işleme gibi sağlık alanındaki komşu dersler doğal devamdır.</p>
+<p><strong>İlgili meslekler:</strong> Biyoenformatik uzmanı, Hesaplamalı biyolog, Genomik veri bilimci, Biyoistatistikçi, İlaç keşfinde YZ araştırmacısı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">39.15</span>İleri okuma</h2>
+<ul>
+  <li>N. C. Jones ve P. A. Pevzner, <em>An Introduction to Bioinformatics Algorithms</em> (2004): hizalama, genom birleştirme ve motif bulmayı algoritma gözüyle, adım adım anlatır.</li>
+  <li>P. Compeau ve P. Pevzner, <em>Bioinformatics Algorithms: An Active Learning Approach</em> (3. baskı, 2018): de Bruijn çizgeleriyle genom birleştirmeyi bu notun örneğinden daha ayrıntılı işler.</li>
+  <li>R. Durbin, S. Eddy, A. Krogh ve G. Mitchison, <em>Biological Sequence Analysis</em> (1998): dizi hizalama ve saklı Markov modellerini olasılıksal bir çerçevede verir.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">39.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Durbin, Eddy, Krogh ve Mitchison, <em>Biological Sequence Analysis</em>, Cambridge University Press, 1998.</li>
+  <li>Jones ve Pevzner, <em>An Introduction to Bioinformatics Algorithms</em>, MIT Press, 2004.</li>
+  <li>Compeau ve Pevzner, <em>Bioinformatics Algorithms: An Active Learning Approach</em>, 3. baskı, Active Learning Publishers, 2018.</li>
+  <li>Altschul ve ark., "Basic Local Alignment Search Tool", <em>Journal of Molecular Biology</em> 215(3), 1990.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_39_Biyoenformatik.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_39_Biyoenformatik.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

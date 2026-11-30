@@ -1,0 +1,378 @@
+---
+layout: without-sidebar
+title: "Chapter 2: Artificial Intelligence — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_02_Artificial_Intelligence_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 2 lecture notes: the question, history and core concepts of Artificial Intelligence; intelligent agents and rationality, A* search in a state space, decisions under uncertainty; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_02_Yapay_Zeka_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_02_Artificial_Intelligence_Lecture_Notes.html
+seo_title: "Chapter 2: Artificial Intelligence · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 2: Artificial Intelligence</h1>
+  <p class="nt-lead">When we tell a warehouse robot to go from shelf A to shelf B, it has a map, a goal and hundreds of possible routes. We do not draw the route; the robot chooses it. Artificial intelligence is the course about that choosing: designing an <em>agent</em> that perceives its environment and finds the action that best serves its goal. Sometimes the choice is made by searching through paths, sometimes by logical inference, and sometimes by computing probabilities from incomplete information. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_02_Artificial_Intelligence.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_02_Artificial_Intelligence.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Agent and environment</dt>
+    <dd>Describe a problem by its sensors, actuators, environment and performance measure; classify an environment by properties such as observability and determinism.</dd>
+    <dt>Rationality</dt>
+    <dd>Compute the performance of a simple agent under a measure and compare two agents by it.</dd>
+    <dt>Search</dt>
+    <dd>Trace breadth-first search and A* by hand on a small graph; check whether a heuristic function is admissible.</dd>
+    <dt>Uncertainty</dt>
+    <dd>Update a belief with a new observation using Bayes' rule and choose the action with the highest expected utility.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates artificial intelligence from machine learning, expert systems, optimization and multi-agent systems.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">2.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">2.1.1 Every problem starts with an environment</a></li>
+        <li><a href="#s1-2">2.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">2.2 A short history</a></li>
+    <li><a href="#s3">2.3 Core concepts</a></li>
+    <li><a href="#s4">2.4 Intelligent agents and rationality</a></li>
+    <li><a href="#s5">2.5 State-space search and A*</a>
+      <ol>
+        <li><a href="#s5-1">2.5.1 How is a heuristic chosen?</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">2.6 Decisions under uncertainty</a></li>
+    <li><a href="#s7">2.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">2.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">2.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">2.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">2.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">2.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">2.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">2.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">2.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">2.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">2.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">2.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">2.10.1 Applications</a></li>
+        <li><a href="#s10-2">2.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">2.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">2.11 Common misconceptions</a></li>
+    <li><a href="#s12">2.12 Summary</a></li>
+    <li><a href="#s13">2.13 Test Yourself</a></li>
+    <li><a href="#s14">2.14 After this course</a></li>
+    <li><a href="#s15">2.15 Further reading</a></li>
+    <li><a href="#s16">2.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">2.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How does a machine act intelligently by searching, reasoning and planning?</strong></p></blockquote>
+<p>Artificial intelligence studies how to design <b>intelligent agents</b> that perceive their environment and choose the action that best serves their goal. The course brings search, logical inference, probabilistic reasoning, planning and learning into one framework. Machine learning is part of that framework, not all of it.</p>
+<p>An AI course does not teach a single algorithm; it teaches a point of view: seeing intelligent behavior as a loop between an <em>agent</em> and its environment. The agent perceives, chooses an action based on what it knows, carries it out, and the environment changes. The rest of the course lists what can stand behind the word "chooses": searching states systematically, deriving conclusions from rules, reasoning with probability, or building a sequence of actions.</p>
+<p>Two consequences of this view matter. First, "intelligent" is tied to a measure: an agent is rational if it tries to maximize the performance measure it was given. Whether it thinks like a human stays in the background. Second, the same agent framework describes very different problems in one language: a chess engine, a route planner and a diagnosis system are all agents that choose actions from what they perceive; only their environments and measures differ.</p>
+<h3 id="s1-1"><span class="nt-num">2.1.1</span>Every problem starts with an environment</h3>
+<p>Before choosing an algorithm for a problem, we question its environment. Can the agent see all of it? Is the outcome of an action certain, or does it depend on chance? Does the environment change while the agent is thinking? The answers decide which technique will work: in a fully observable, deterministic environment search is enough; in a partially observable or random one we need probability. The three core sections below follow this order: agent and measure first, then search, then uncertainty.</p>
+<h3 id="s1-2"><span class="nt-num">2.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Artificial Intelligence</th></tr></thead><tbody><tr><td>Approach</td><td>search, logic, probability and learning combined</td></tr><tr><td>Input</td><td>problem definition: states, actions, goal</td></tr><tr><td>Output</td><td>action sequence, plan or decision</td></tr><tr><td>Success measure</td><td>reaching the goal, cost, rationality</td></tr><tr><td>Math load</td><td>medium: logic, probability, graphs</td></tr><tr><td>Data needs</td><td>little; often a model and knowledge suffice</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">2.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1950</td><td>Turing proposes the imitation game (the Turing test) in "Computing Machinery and Intelligence".</td></tr><tr><td>1956</td><td>Dartmouth summer workshop: the name "artificial intelligence" is coined and the field is born.</td></tr><tr><td>1980s</td><td>Expert systems (MYCIN, XCON) go commercial; unmet expectations bring an "AI winter".</td></tr><tr><td>1997</td><td>Deep Blue beats Kasparov at chess: powerful search and a hand-written evaluation.</td></tr><tr><td>2016</td><td>AlphaGo beats Lee Sedol at Go: tree search, deep networks and reinforcement learning together.</td></tr><tr><td>2022</td><td>Large language models reach a mass audience through chat interfaces.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">2.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Intelligent agent</strong></td><td>Perceives the environment through sensors, acts on it through actuators.</td></tr><tr><td><strong>Rationality</strong></td><td>Choosing the action expected to maximize the performance measure.</td></tr><tr><td><strong>State-space search</strong></td><td>BFS, DFS, A*; heuristic functions.</td></tr><tr><td><strong>Adversarial search</strong></td><td>Minimax and alpha-beta pruning in games.</td></tr><tr><td><strong>Constraint satisfaction</strong></td><td>Variables, domains, constraints: Sudoku, timetabling.</td></tr><tr><td><strong>Logic and knowledge</strong></td><td>Propositional and first-order logic, inference rules.</td></tr><tr><td><strong>Uncertainty</strong></td><td>Bayes' rule, Bayesian networks, decision theory.</td></tr><tr><td><strong>Planning</strong></td><td>Building a sequence of actions from start to goal.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">2.4</span>Intelligent agents and rationality</h2>
+<p>An agent is anything that perceives its environment through <em>sensors</em> and acts on it through <em>actuators</em>. Its behavior is an <em>agent function</em>: a mapping from the sequence of percepts so far to an action. A common template for describing an agent is known as PEAS: performance measure, environment, actuators, sensors.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 2.1 (Rational agent)</span>
+  <p>For each percept sequence, a rational agent selects the action that is expected to <strong>maximize the expected value of its performance measure</strong>, given what it has perceived so far. Rationality does not mean knowing everything or never making mistakes; it means doing the best with the information at hand.</p>
+</div>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Element</th><th>Robot vacuum example</th></tr></thead><tbody><tr><td>Performance measure</td><td>number of clean squares at each time step</td></tr><tr><td>Environment</td><td>a two-square room (A and B), each square dirty or clean</td></tr><tr><td>Actuators</td><td>suck, move to the other square</td></tr><tr><td>Sensors</td><td>which square it is in and whether that square is dirty</td></tr></tbody></table>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 2.1: Comparing two agents by a measure</span>
+  <p>The room has two squares. The robot starts in <strong>A</strong> and both squares are dirty. There are four time steps; at the end of each step the number of clean squares is scored. We try three agents:</p><ol class="nt-steps"><li><strong>Reflex agent:</strong> if its square is dirty it sucks, otherwise it moves to the other square. Step 1: sucks A, clean squares 1. Step 2: moves to B, clean 1. Step 3: sucks B, clean 2. Step 4: moves to A, clean 2. Total <span class="m">1 + 1 + 2 + 2 = 6</span>.</li><li><strong>Always-suck agent:</strong> never moves, sucks A. Clean squares 1 at every step. Total <span class="m">4 × 1 = 4</span>.</li><li><strong>Always-move agent:</strong> never sucks. Clean squares always 0. Total <span class="m">0</span>.</li></ol><p>By this measure the ranking is reflex (6), always-suck (4), always-move (0). A simple rule is rational when it serves the measure well; but the same rule may not score the same in another environment, for example a room where dirt reappears. An agent is judged together with its environment.</p>
+</div>
+<p>The properties of an environment tell us how complex the agent must be. Let us compare four commonly asked questions for two environments.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Property</th><th>Chess</th><th>Driving a taxi</th></tr></thead><tbody><tr><td>Is the environment fully observable?</td><td>yes, the board is in view</td><td>no, other drivers' intentions are hidden</td></tr><tr><td>Is the outcome of an action certain?</td><td>yes</td><td>no, traffic and road conditions are random</td></tr><tr><td>Does the environment change while the agent thinks?</td><td>no (without a clock)</td><td>yes, traffic keeps moving</td></tr><tr><td>Are the states discrete?</td><td>yes</td><td>no, position and speed are continuous</td></tr></tbody></table>
+</div>
+<p>This is why chess suits search, while driving a taxi needs perception, prediction and probability. The order of the course follows it: fully observable, deterministic environments first, then uncertainty.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Choosing a performance measure that rewards what is easy to measure rather than what we want. If we score the robot above by "amount of dirt sucked", a robot that dumps dirt and sucks it up again gets the highest score and the room is never cleaned. The measure should reward the desired state of the environment (clean squares), not how the agent behaves.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">2.5</span>State-space search and A*</h2>
+<p>When the environment is fully observable and actions are certain, the agent can try out the outcome in its head. The problem is set up as a <em>state space</em>: an initial state, the actions available in each state with their costs, and a goal test. A solution is a sequence of actions from the start to the goal; search expands states systematically to find it. Uninformed searches look only at cost: breadth-first search (BFS) finds the path with the fewest actions, uniform-cost search the cheapest path. <strong>A*</strong> also uses a heuristic function that estimates how far the goal still is.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 2.2 (A* search)</span>
+  <p>For each node we compute <span class="m">f(n) = g(n) + h(n)</span>, where <span class="m">g(n)</span> is the cost so far from the start to n and <span class="m">h(n)</span> is an estimate of the remaining cost from n to the goal. At every step the node with the smallest <span class="m">f</span> is expanded. If <span class="m">h</span> never overestimates the true cost (it is <em>admissible</em>), A* finds the cheapest path.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 2.2: A* on a four-node graph</span>
+  <p>Edge costs: S–A 1, S–B 4, A–B 2, A–G 12, B–G 5. Start S, goal G. Heuristic values <span class="m">h(S) = 7, h(A) = 6, h(B) = 5, h(G) = 0</span>. The true remaining costs are 8 from S, 7 from A and 5 from B, so no h value exceeds them: h is admissible.</p><ol class="nt-steps"><li><strong>Expand S</strong> (<span class="m">f = 0 + 7 = 7</span>). Neighbors: A, <span class="m">g = 1, f = 1 + 6 = 7</span>; B, <span class="m">g = 4, f = 4 + 5 = 9</span>.</li><li><strong>Expand A</strong> (smallest f = 7). Reaching B through A is cheaper: <span class="m">g = 1 + 2 = 3</span>, <span class="m">f = 3 + 5 = 8</span>. G gets <span class="m">g = 1 + 12 = 13, f = 13</span>.</li><li><strong>Expand B</strong> (<span class="m">f = 8</span>). G through B: <span class="m">g = 3 + 5 = 8, f = 8</span>, better than the earlier 13.</li><li><strong>Expand G</strong> (<span class="m">f = 8</span>) and the goal is found. The path is S → A → B → G with cost <span class="m">8</span>.</li></ol><p>Comparison: BFS looks for the fewest actions; S → A → G (cost 13) and S → B → G (cost 9) have two actions each, while the cheapest path (8) has three and looks worse to it. Greedy search, which looks only at <span class="m">h</span>, picks B after S because its h is smaller and reaches G at cost 9. A* adds g and h and finds the cheapest path, 8.</p>
+</div>
+<h3 id="s5-1"><span class="nt-num">2.5.1</span>How is a heuristic chosen?</h3>
+<p>A good h is close to the truth but never above it. For a robot moving on a grid, Manhattan distance is an admissible estimate, because obstacles can only lengthen the path. The same holds for the 8-puzzle: sum each tile's distance to its goal square (row difference + column difference). The closer h is to the truth, the fewer nodes A* expands. If h is always 0, A* becomes uniform-cost search.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Choosing a generous heuristic "to be a good estimate". In the graph above, if <span class="m">h(B)</span> is taken as 12 instead of 5, B's f becomes 15. After A is expanded, G with <span class="m">f = 13</span> is expanded before B (<span class="m">f = 3 + 12 = 15</span>) and A* returns the path of cost 13, although the cheapest is 8. An h that exceeds the true cost can make search miss the cheapest path.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">2.6</span>Decisions under uncertainty</h2>
+<p>In real environments sensors are noisy and the full state is hidden. The agent keeps only a <em>belief</em>: a probability distribution over possible states. When a new observation arrives, the belief is updated with <strong>Bayes' rule</strong>; then the agent picks an action by looking at the utility of its outcomes.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 2.3 (Bayes' rule and expected utility)</span>
+  <p><span class="m">P(H | O) = P(O | H) · P(H) / P(O)</span>; here H is a hypothesis (for example "there is an obstacle ahead") and O is the observation. The <strong>expected utility</strong> of an action is the utility of each outcome times its probability, summed: <span class="m">EU(a) = Σ P(s) · U(s, a)</span>. A rational agent picks the action with the largest EU.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 2.3: A robot sensing an obstacle</span>
+  <p>The probability that there is an obstacle ahead of a robot is <span class="m">P(O) = 0.2</span>. The front sensor raises an alarm 90% of the time when there is an obstacle and 10% of the time when there is none. The alarm sounds. (The values are illustrative.)</p><ol class="nt-steps"><li><strong>Probability of an alarm.</strong> <span class="m">P(alarm) = 0.9 · 0.2 + 0.1 · 0.8 = 0.18 + 0.08 = 0.26</span>.</li><li><strong>Update.</strong> <span class="m">P(O | alarm) = 0.18 / 0.26 ≈ 0.69</span>. The belief rose from 0.20 to 0.69.</li><li><strong>Utilities.</strong> Braking costs 1 unit if there is no obstacle (an unnecessary stop) and 0 if there is one. Continuing costs 100 units if there is an obstacle (a crash) and 0 if there is none.</li><li><strong>Expected utilities.</strong> <span class="m">EU(brake) = −1 · 0.31 ≈ −0.31</span>; <span class="m">EU(continue) = −100 · 0.69 ≈ −69.2</span>. The robot brakes.</li><li><strong>A second alarm.</strong> If the sensor errors are independent, the second alarm multiplies the odds by the likelihood ratio (90/10 = 9): odds 2.25 × 9 = 20.25, so <span class="m">P(O) ≈ 0.95</span>.</li></ol><p>Braking is the right decision even at a small belief: continuing is better only when <span class="m">P(O) &lt; 1/101 ≈ 0.01</span>. Because a crash is so costly, the robot slows down even when it is not sure about the obstacle.</p>
+</div>
+<p>Three things connect here: an observation changes the belief, utility judges the outcomes, and a rational agent weighs both together. This framework extends to Bayesian networks, Markov decision processes and reinforcement learning.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Treating the obstacle as certain once the alarm sounds, or reasoning "the alarm is 90% accurate, so the obstacle is 90% likely". The 90% is <span class="m">P(alarm | obstacle)</span>, not <span class="m">P(obstacle | alarm)</span>; the difference between them is the prior. Here the prior was 0.2, so the result is 0.69; if obstacles were very rare, the same alarm would give much less confidence.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">2.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">2.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Perceive → Represent → Search or
+infer → Choose → Act" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Perceive</text><text class="lbl" x="61.6" y="92" text-anchor="middle">sensors</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Represent</text><text class="lbl" x="210.8" y="92" text-anchor="middle">state,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">knowledge base</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Search or</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">infer</text><text class="lbl" x="360.0" y="92" text-anchor="middle">search, logic,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">probability</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Choose</text><text class="lbl" x="509.2" y="92" text-anchor="middle">performance</text><text class="lbl" x="509.2" y="109" text-anchor="middle">measure</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Act</text><text class="lbl" x="658.4" y="92" text-anchor="middle">actuators</text></svg>
+<figcaption>Figure 2.1: A typical workflow in Artificial Intelligence</figcaption>
+</figure>
+<p>A navigation app senses its location, represents the road network as a graph, searches routes with A*, picks the fastest one and guides the driver by voice. Nothing in this loop is "learned"; the system is still AI.</p>
+<h3 id="s7-2"><span class="nt-num">2.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Intelligent agents and types of environments</li>
+  <li>Uninformed search: BFS, DFS, uniform-cost search</li>
+  <li>Heuristic search: greedy best-first and A*</li>
+  <li>Local search: hill climbing, simulated annealing</li>
+  <li>Adversarial search: minimax and alpha-beta pruning</li>
+  <li>Constraint satisfaction problems and backtracking</li>
+  <li>Propositional logic and inference by resolution</li>
+  <li>First-order logic and knowledge representation</li>
+  <li>Classical planning: STRIPS and PDDL</li>
+  <li>Probability, Bayes' rule and Bayesian networks</li>
+  <li>Decision theory and Markov decision processes</li>
+  <li>Learning from examples and reinforcement learning</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">2.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>formulating problems as state spaces</li>
+  <li>implementing A* with heuristics</li>
+  <li>logic programming in Prolog</li>
+  <li>writing planning problems in PDDL</li>
+  <li>building Bayesian networks with pgmpy</li>
+  <li>comparing algorithms by complexity</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">2.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_02_Artificial_Intelligence.html#try-it-a-warehouse-robot-finds-its-way">Try It: A Warehouse Robot Finds Its Way</a> slide in the presentation lets you solve a typical problem of this course yourself: A warehouse robot must travel from cell R between the shelves to the item in cell H. Click a cell to add or remove a shelf; compare how many cells the two search methods examine.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">2.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">2.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>reasoning under uncertainty, Bayes' rule</td></tr><tr><td><a href="/teaching/data-structures/?lang=en">Data Structures</a></td><td>stacks, queues, priority queues and graphs: the building blocks of search</td></tr><tr><td><a href="/teaching/algorithms/?lang=en">Algorithms</a></td><td>graph search, shortest paths and complexity analysis</td></tr><tr><td>Discrete Mathematics</td><td>propositional logic, sets and proof techniques</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">2.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you trace BFS and DFS on a graph step by step on paper?</td><td>Graphs and queues from a data structures course</td></tr><tr><td>Can you explain a priority queue and big-O notation?</td><td>Complexity analysis from an algorithms course</td></tr><tr><td>Can you build a truth table with "and", "or" and "implies"?</td><td>Propositional logic from discrete mathematics</td></tr><tr><td>Can you explain conditional probability and Bayes' rule?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">2.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Artificial Intelligence" style="max-width:720px"><path d="M360.0 190.0 L474.8 37.6" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L619.2 126.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L637.2 253.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L474.8 342.4" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L245.2 342.4" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L104.5 253.1" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L82.8 126.9" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L245.2 37.6" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><a class="ai-node" href="Chapter_03_Machine_Learning_Lecture_Notes.html"><rect x="407.6" y="22.6" width="134.4" height="30" rx="15"/><text class="txt" x="474.8" y="42.6" text-anchor="middle" style="font-size:13.5px">Machine Learning</text></a><a class="ai-node" href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html"><rect x="522.4" y="111.9" width="193.6" height="30" rx="15"/><text class="txt" x="619.2" y="131.9" text-anchor="middle" style="font-size:13.5px">Probability &amp; Statistics</text></a><a class="ai-node" href="Chapter_33_Optimization_Lecture_Notes.html"><rect x="584.8" y="238.1" width="104.8" height="30" rx="15"/><text class="txt" x="637.2" y="258.1" text-anchor="middle" style="font-size:13.5px">Optimization</text></a><a class="ai-node" href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html"><rect x="455.7" y="327.4" width="38.2" height="30" rx="15"/><text class="txt" x="474.8" y="347.4" text-anchor="middle" style="font-size:13.5px">NLP</text></a><a class="ai-node" href="Chapter_09_Fuzzy_Logic_Lecture_Notes.html"><rect x="196.5" y="327.4" width="97.4" height="30" rx="15"/><text class="txt" x="245.2" y="347.4" text-anchor="middle" style="font-size:13.5px">Fuzzy Logic</text></a><a class="ai-node" href="Chapter_10_Evolutionary_and_Metaheuristic_Optimization_Lecture_Notes.html"><rect x="4.0" y="238.1" width="201.0" height="30" rx="15"/><text class="txt" x="104.5" y="258.1" text-anchor="middle" style="font-size:13.5px">Evolutionary Optimization</text></a><a class="ai-node" href="Chapter_11_Expert_Systems_Lecture_Notes.html"><rect x="23.0" y="111.9" width="119.6" height="30" rx="15"/><text class="txt" x="82.8" y="131.9" text-anchor="middle" style="font-size:13.5px">Expert Systems</text></a><a class="ai-node" href="Chapter_14_Multi_Agent_Systems_Lecture_Notes.html"><rect x="166.9" y="22.6" width="156.6" height="30" rx="15"/><text class="txt" x="245.2" y="42.6" text-anchor="middle" style="font-size:13.5px">Multi-Agent Systems</text></a><g class="ai-center"><rect x="235.8" y="168.0" width="248.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Artificial Intelligence</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 2.2: Neighbors of Artificial Intelligence and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">2.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>subfield</td><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a> is a subfield of this course</td><td>an agent that learns from data; statistical generalization instead of search</td></tr><tr><td>subfield</td><td><a href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html">Natural Language Processing and Text Mining</a> is a subfield of this course</td><td>language understanding and generation</td></tr><tr><td>subfield</td><td><a href="Chapter_09_Fuzzy_Logic_Lecture_Notes.html">Fuzzy Logic and Fuzzy Systems</a> is a subfield of this course</td><td>approximate reasoning</td></tr><tr><td>subfield</td><td><a href="Chapter_10_Evolutionary_and_Metaheuristic_Optimization_Lecture_Notes.html">Evolutionary and Metaheuristic Optimization</a> is a subfield of this course</td><td>heuristic search</td></tr><tr><td>subfield</td><td><a href="Chapter_11_Expert_Systems_Lecture_Notes.html">Expert Systems and Knowledge Representation</a> is a subfield of this course</td><td>symbolic AI, logic and rules</td></tr><tr><td>subfield</td><td><a href="Chapter_14_Multi_Agent_Systems_Lecture_Notes.html">Multi-Agent Systems</a> is a subfield of this course</td><td>the agent concept, collective decisions</td></tr><tr><td>builds on</td><td>This course builds on <a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>reasoning under uncertainty, Bayes' rule</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_33_Optimization_Lecture_Notes.html">Optimization</a></td><td>state-space search, constraint satisfaction</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">2.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> AI can find how to reach a goal by search or inference; ML learns the same behavior by generalizing from data.</li>
+  <li><strong><a href="Chapter_11_Expert_Systems_Lecture_Notes.html">Expert Systems and Knowledge Representation</a>:</strong> Expert systems are one approach within AI (rules and logic); AI also covers search, probability and learning.</li>
+  <li><strong><a href="Chapter_33_Optimization_Lecture_Notes.html">Optimization</a>:</strong> Optimization solves a problem already stated mathematically; AI starts by modeling it as agent, environment and goal.</li>
+  <li><strong><a href="Chapter_14_Multi_Agent_Systems_Lecture_Notes.html">Multi-Agent Systems</a>:</strong> AI focuses on the decisions of a single agent; multi-agent systems study agents that affect one another.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">2.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">2.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Games</td><td>Chess and Go engines, computer opponents in games.</td></tr><tr><td>Route planning</td><td>Navigation, logistics, paths of warehouse robots.</td></tr><tr><td>Scheduling</td><td>Class timetables, flight crews and shift plans.</td></tr><tr><td>Virtual assistants</td><td>Systems that understand speech and turn it into tasks.</td></tr><tr><td>Autonomous vehicles</td><td>Where perception, prediction and planning meet.</td></tr><tr><td>Decision support</td><td>Diagnosis suggestions in medicine, fault diagnosis in engineering.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">2.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>The wrong performance measure</td><td>An agent maximizes its measure literally: a route planner that only minimizes travel time can push traffic onto side streets past schools.</td></tr><tr><td>Search that does not scale</td><td>State spaces grow exponentially; a search that takes seconds on a toy problem runs out of memory and time at real size.</td></tr><tr><td>An incomplete knowledge base</td><td>A system that treats whatever is missing from its rules as false draws confident but wrong conclusions from one forgotten rule.</td></tr><tr><td>Responsibility for autonomy</td><td>When an autonomous car or weapon system decides on its own, it becomes unclear who answers for its mistakes.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">2.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> Python, Prolog, PDDL planners, Google OR-Tools, Gymnasium, pgmpy (Bayesian networks).</p>
+<p><strong>Classic example problems:</strong> 8-puzzle, n-queens, Sudoku, Wumpus world, Traveling salesman, Chess and Go.</p>
+<p>An AI course usually gives a <b>problem definition</b> instead of a dataset: once states, actions and the goal are known, the solution is found by search.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">2.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>AI and machine learning are the same thing.</em></p><p>ML is a subfield of AI. Search, planning and logic are AI even without learning.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>AI aims to think like humans.</em></p><p>The course mostly aims at <b>acting rationally</b>; imitating humans is only one approach.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Chess engines learn by playing.</em></p><p>Classic engines like Deep Blue use search and a hand-written evaluation; learning is not required.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Chatbots are all of AI.</em></p><p>Large language models come from NLP and generative models; AI is a much broader field.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">2.12</span>Summary</h2>
+<ul>
+  <li>Artificial intelligence studies agents that perceive an environment and choose actions; an agent is described by PEAS: performance measure, environment, actuators, sensors.</li>
+  <li>A rational agent chooses the action that maximizes the expected value of its performance measure given what it knows; if the measure is chosen wrongly, the agent does the wrong thing well.</li>
+  <li>In fully observable, deterministic environments a problem is set up as a state space; BFS finds the path with the fewest actions, uniform-cost search the cheapest, and A* narrows the search with a heuristic function.</li>
+  <li>If the heuristic never exceeds the true cost (admissible), A* returns the cheapest path; if it does, the returned path may not be the cheapest.</li>
+  <li>Under uncertainty an agent updates its belief with Bayes' rule and picks the action with the highest expected utility; the prior and the cost of actions matter as much as the observation.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">2.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Write the PEAS description of a garden-watering robot and describe its environment on four properties (observable, deterministic, discrete, changing while the agent thinks).</p>
+    <details><summary>Answer</summary>
+      <p>Performance measure: time the soil moisture stays in the desired range, water used. Actuators: valve, wheels. Sensors: moisture and rain sensors, position. Environment: because it depends on rain and sun it is partially observable, random, continuous and changes while the agent thinks.</p>
+    </details>
+  </li>
+  <li>
+    <p>A reflex agent ("if dirty, suck; otherwise move to the other square") starts in B of a two-square room; B is clean and A is dirty. Score the number of clean squares at each of four steps. What is the total?</p>
+    <details><summary>Answer</summary>
+      <p>Step 1: B is clean, moves to A; clean squares 1 (B). Step 2: A is dirty, sucks; clean 2. Step 3: A is clean, moves to B; clean 2. Step 4: moves to A; clean 2. Total <span class="m">1 + 2 + 2 + 2 = 7</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In a tree where every state has 3 actions, the goal is at depth 4. How many nodes does BFS generate in the worst case?</p>
+    <details><summary>Answer</summary>
+      <p>The number of nodes at depths 0 to 4 is 1, 3, 9, 27, 81. Total <span class="m">1 + 3 + 9 + 27 + 81 = 121</span>. This grows exponentially with depth: at depth 8 it is 9841, which is why heuristic search is needed.</p>
+    </details>
+  </li>
+  <li>
+    <p>In the 8-puzzle the start state is "2 8 3 / 1 6 4 / 7 _ 5" and the goal is "1 2 3 / 8 _ 4 / 7 6 5". Find the number of misplaced tiles and the Manhattan sum.</p>
+    <details><summary>Answer</summary>
+      <p>The misplaced tiles are 2, 8, 1 and 6: count 4. Manhattan: 2 is one column away (1), 8 is two squares away (2), 1 is one square away (1), 6 is one square away (1); 3, 4, 5 and 7 are in place. Total <span class="m">1 + 2 + 1 + 1 = 5</span>. The Manhattan sum is larger than the misplaced count (5 &gt; 4) and does not exceed the true cost; both are admissible, but Manhattan is more informative.</p>
+    </details>
+  </li>
+  <li>
+    <p>For a burglar alarm, P(burglar) = 0.01; the alarm sounds with probability 0.95 if there is a burglar and 0.05 if there is none. What is the probability of a burglary when the alarm sounds? Compare with your intuition.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">P(alarm) = 0.95 · 0.01 + 0.05 · 0.99 = 0.0095 + 0.0495 = 0.059</span>. <span class="m">P(burglar | alarm) = 0.0095 / 0.059 ≈ 0.16</span>. Although the alarm is 95% sensitive, the event is so rare that there is a burglar only about one time in six.</p>
+    </details>
+  </li>
+  <li>
+    <p>The probability of rain is 0.3. Taking an umbrella has utility 0 in rain and −1 without rain (the nuisance of carrying it). Not taking it has utility −10 in rain and 0 without. Which is chosen? Above which probability of rain is taking the umbrella worthwhile?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">EU(take) = −1 · 0.7 = −0.7</span>; <span class="m">EU(leave) = −10 · 0.3 = −3</span>. The umbrella is taken. They are equal when <span class="m">10p = 1 − p</span>, that is <span class="m">p = 1/11 ≈ 0.09</span>; above that probability, taking it is better.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">2.14</span>After this course</h2>
+<p>AI is the roof of this guide: machine learning, natural language processing, fuzzy logic, evolutionary optimization, expert systems and multi-agent systems are its branches. To decide which branch interests you, a good start is to see this course's search, logic and uncertainty topics first.</p>
+<p><strong>Courses that build on or extend this one:</strong> <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>, <a href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html">Natural Language Processing and Text Mining</a>, <a href="Chapter_09_Fuzzy_Logic_Lecture_Notes.html">Fuzzy Logic and Fuzzy Systems</a>, <a href="Chapter_10_Evolutionary_and_Metaheuristic_Optimization_Lecture_Notes.html">Evolutionary and Metaheuristic Optimization</a>, <a href="Chapter_11_Expert_Systems_Lecture_Notes.html">Expert Systems and Knowledge Representation</a>, <a href="Chapter_14_Multi_Agent_Systems_Lecture_Notes.html">Multi-Agent Systems</a>.</p>
+<p><strong>Related careers:</strong> AI engineer, Researcher, Game AI developer, Robotics software engineer, Decision support specialist.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">2.15</span>Further reading</h2>
+<ul>
+  <li>S. Russell and P. Norvig, <em>Artificial Intelligence: A Modern Approach</em> (4th ed., 2020): presents the agent framework, search and probabilistic reasoning at the level closest to a course; the agent and PEAS vocabulary of these notes comes from it.</li>
+  <li>D. Poole and A. Mackworth, <em>Artificial Intelligence: Foundations of Computational Agents</em> (3rd ed., 2023): covers the same topics from an agent point of view with many worked examples.</li>
+  <li>N. Nilsson, <em>The Quest for Artificial Intelligence</em> (2010): a readable account of the history of the field and where its ideas came from.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">2.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Russell and Norvig, <em>Artificial Intelligence: A Modern Approach</em>, 4th ed., Pearson, 2020.</li>
+  <li>Poole and Mackworth, <em>Artificial Intelligence: Foundations of Computational Agents</em>, 3rd ed., Cambridge University Press, 2023.</li>
+  <li>Nilsson, <em>The Quest for Artificial Intelligence</em>, Cambridge University Press, 2010 (history of the field).</li>
+  <li>Turing, "Computing Machinery and Intelligence", <em>Mind</em> 59(236), 1950.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_02_Artificial_Intelligence.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_02_Artificial_Intelligence.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

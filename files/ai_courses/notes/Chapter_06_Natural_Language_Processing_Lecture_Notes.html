@@ -1,0 +1,374 @@
+---
+layout: without-sidebar
+title: "Chapter 6: Natural Language Processing and Text Mining — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_06_Natural_Language_Processing_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 6 lecture notes: the question and core concepts of Natural Language Processing and Text Mining; tokenization and TF-IDF, n-gram language models and smoothing, text classification with naive Bayes; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_06_Natural_Language_Processing_Lecture_Notes.html
+seo_title: "Chapter 6: Natural Language Processing and Text Mining · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 6: Natural Language Processing and Text Mining</h1>
+  <p class="nt-lead">An online store receives thousands of product reviews a day, and the negative ones must reach customer service at once. Reading them one by one is impossible, and to a computer a review is only a string of characters. Natural language processing teaches how to turn that string into numbers first, and then to reason about the numbers with probability. These notes introduce the course and work through its three core ideas with small examples you can compute by hand: turning text into vectors, predicting the next word, and classifying text.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_06_Natural_Language_Processing.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_06_Natural_Language_Processing.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Quantifying text</dt>
+    <dd>Split a text into tokens; compute a bag-of-words and TF-IDF vector by hand and find the cosine similarity between two documents.</dd>
+    <dt>Language model</dt>
+    <dd>Estimate bigram probabilities by counting a corpus, and compute the probability and perplexity of a sentence.</dd>
+    <dt>Smoothing</dt>
+    <dd>Explain why unseen n-grams get zero probability and apply add-one smoothing.</dd>
+    <dt>Text classification</dt>
+    <dd>Classify a short text with naive Bayes; state the limits of the bag-of-words assumption.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates natural language processing from speech recognition, information retrieval, data mining and generative models.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">6.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">6.1.1 Why is Turkish a topic of its own?</a></li>
+        <li><a href="#s1-2">6.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">6.2 A short history</a></li>
+    <li><a href="#s3">6.3 Core concepts</a></li>
+    <li><a href="#s4">6.4 Turning text into numbers: tokenization and TF-IDF</a></li>
+    <li><a href="#s5">6.5 Language models: n-grams and smoothing</a></li>
+    <li><a href="#s6">6.6 Text classification: naive Bayes</a></li>
+    <li><a href="#s7">6.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">6.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">6.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">6.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">6.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">6.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">6.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">6.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">6.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">6.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">6.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">6.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">6.10.1 Applications</a></li>
+        <li><a href="#s10-2">6.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">6.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">6.11 Common misconceptions</a></li>
+    <li><a href="#s12">6.12 Summary</a></li>
+    <li><a href="#s13">6.13 Test Yourself</a></li>
+    <li><a href="#s14">6.14 After this course</a></li>
+    <li><a href="#s15">6.15 Further reading</a></li>
+    <li><a href="#s16">6.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">6.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How does a computer analyze, understand and generate human language?</strong></p></blockquote>
+<p>Natural language processing studies how computers analyze, understand and generate human language; text mining extracts information and patterns from large collections of text. At the heart of the course are <b>text representation</b>, which turns text into numbers, and language models that predict the next word.</p>
+<p>The examples in machine learning are mostly numbers: the floor area of a house, a patient's blood pressure. Language is not numbers. "The film was very good" is not a measurement but a sequence of symbols of varying length; the vocabulary grows without bound, order changes meaning ("Ann saw Bob" and "Bob saw Ann" say different things with the same words), and the same thing can be written in countless ways. The question of the course is therefore twofold: <em>how do we turn text into numbers a machine can process, and which properties of language can we capture with those numbers?</em></p>
+<p>The course answers in three layers. The first is <em>text preprocessing</em>: cutting the text into pieces and bringing words to a normal form. The second is <em>representation</em>: turning the pieces into numbers as word counts, TF-IDF weights or embedding vectors. The third is <em>modeling</em>: building a language model, a classifier or a transformer on top of those numbers. The three core sections below work through the classic, hand-traceable forms of these layers; transformers are the same ideas at a much larger scale.</p>
+<h3 id="s1-1"><span class="nt-num">6.1.1</span>Why is Turkish a topic of its own?</h3>
+<p>In English a word is mostly delimited by spaces and takes few forms (<em>book, books</em>). Turkish is agglutinative: from the root <em>kitap</em> ("book") hundreds of forms such as <em>kitaplarımızdan</em> ("from our books") are derived, and in a word count each of them looks like a separate "word". For Turkish, tokenization and morphological analysis are therefore separate steps to take before counting. The Turkish examples in the course keep reminding us of this difference.</p>
+<h3 id="s1-2"><span class="nt-num">6.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Natural Language Processing and Text Mining</th></tr></thead><tbody><tr><td>Approach</td><td>linguistics, statistics and deep learning</td></tr><tr><td>Input</td><td>text</td></tr><tr><td>Output</td><td>label, translation, summary, answer</td></tr><tr><td>Success measure</td><td>accuracy, BLEU, human evaluation</td></tr><tr><td>Math load</td><td>medium</td></tr><tr><td>Data needs</td><td>large text corpora</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">6.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1954</td><td>Georgetown-IBM experiment: more than sixty Russian sentences are translated into English automatically.</td></tr><tr><td>1966</td><td>Weizenbaum's ELIZA imitates a therapist with simple pattern matching.</td></tr><tr><td>1990s</td><td>Statistical methods replace rule-based systems; IBM's translation models lead the way.</td></tr><tr><td>2013</td><td>Mikolov et al.'s word2vec embeds words as vectors that reflect meaning.</td></tr><tr><td>2017</td><td>The transformer architecture is introduced, followed by pretrained models such as BERT and GPT.</td></tr><tr><td>2022</td><td>Large language models reach a mass audience through chat interfaces.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">6.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Tokenization</strong></td><td>Splitting text into word or subword units.</td></tr><tr><td><strong>Morphology</strong></td><td>Root and suffix analysis; critical in agglutinative languages like Turkish.</td></tr><tr><td><strong>Bag of words</strong></td><td>Representing text by word counts, ignoring order.</td></tr><tr><td><strong>TF-IDF</strong></td><td>High weight for words frequent in a document but rare in the corpus.</td></tr><tr><td><strong>Word embeddings</strong></td><td>Words with similar meanings lie close in vector space.</td></tr><tr><td><strong>Language model</strong></td><td>A model that predicts the probability of the next word.</td></tr><tr><td><strong>Named entity recognition</strong></td><td>Finding names of people, places and organizations in text.</td></tr><tr><td><strong>Topic modeling</strong></td><td>Finding hidden topics in documents with methods such as LDA.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">6.4</span>Turning text into numbers: tokenization and TF-IDF</h2>
+<p>The first job is to split the text into <em>tokens</em>. Splitting on spaces is not enough: punctuation sticks to words, a token like "Ankara'da" carries a root and a suffix together, and upper and lower case split the same word in two. So tokenization is followed by <em>normalization</em>: lowercasing, stripping punctuation and, if needed, stemming. In Turkish, splitting words into root and suffixes (morphology) is an extra step.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Word</th><th>Analysis</th><th>Meaning</th></tr></thead><tbody><tr><td>evlerimizden</td><td>ev + ler + imiz + den</td><td>house, plural, "our", ablative (from)</td></tr><tr><td>kitaplarımızdan</td><td>kitap + lar + ımız + dan</td><td>book, plural, "our", ablative (from)</td></tr><tr><td>gidemedim</td><td>git + eme + di + m</td><td>go, inability-negation, past, "I"</td></tr></tbody></table>
+</div>
+<p>The simplest way to turn text into a vector is the <strong>bag of words</strong>: for every word in a vocabulary we write how many times it occurs in the document and ignore the order. But raw counts have a flaw: words that occur everywhere, like "film" and "very", get large numbers, while the words that actually tell documents apart are rarer. TF-IDF corrects this.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 6.1 (TF-IDF)</span>
+  <p><span class="m">tf-idf(t, d) = tf(t, d) × idf(t)</span>, where <span class="m">tf(t, d)</span> is the count of term <span class="m">t</span> in document <span class="m">d</span>, <span class="m">idf(t) = log<sub>10</sub>(N / df(t))</span>, <span class="m">N</span> is the number of documents and <span class="m">df(t)</span> is the number of documents containing the term. (The base of the logarithm and the smoothing variants differ between books; the ordering of the results stays the same.)</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 6.1: TF-IDF and cosine in a three-document corpus</span>
+  <p>Corpus: <span class="m">D1 = "film very good"</span>, <span class="m">D2 = "film very bad"</span>, <span class="m">D3 = "good good music"</span>. Number of documents <span class="m">N = 3</span>.</p><ol class="nt-steps"><li><strong>Document frequency.</strong> film, very, good: <span class="m">df = 2</span>; bad, music: <span class="m">df = 1</span>.</li><li><strong>IDF.</strong> <span class="m">log<sub>10</sub>(3/2) ≈ 0.176</span> (film, very, good); <span class="m">log<sub>10</sub>(3/1) ≈ 0.477</span> (bad, music).</li><li><strong>D1 vector.</strong> Each term occurs once: film 0.176; very 0.176; good 0.176; length <span class="m">√3 · 0.176 ≈ 0.305</span>.</li><li><strong>D2 vector.</strong> film 0.176; very 0.176; bad 0.477; length <span class="m">√(0.031 + 0.031 + 0.228) ≈ 0.538</span>.</li><li><strong>Cosine similarity.</strong> The shared terms are film and very: dot product <span class="m">0.176<sup>2</sup> + 0.176<sup>2</sup> ≈ 0.062</span>; <span class="m">cos(D1, D2) = 0.062 / (0.305 · 0.538) ≈ 0.38</span>.</li><li><strong>Comparison.</strong> With raw counts the cosine of the same two documents is <span class="m">2 / (√3 · √3) ≈ 0.67</span>. TF-IDF lowers the weight of shared but non-distinctive words, so the similarity drops from 0.67 to 0.38. D2 and D3 share no word at all: the cosine is 0.</li></ol><p>In D3 "good" occurs twice, so its TF-IDF is <span class="m">2 · 0.176 ≈ 0.352</span> and that of "music" is <span class="m">0.477</span>: count and rarity together set the weight.</p>
+</div>
+<p>Cosine similarity is the cosine of the angle between two vectors; it does not depend on length, so long and short documents are compared fairly. The information retrieval course (<a href="Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html">Information Retrieval</a>) uses the same vector-space idea for the similarity between a query and a document; embeddings replace count vectors with dense vectors that carry meaning.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Assuming that lowercasing is the same in every language. In many programming languages the default conversion maps <span class="m">I → i</span>; in Turkish the correct rule is <span class="m">I → ı</span> and <span class="m">İ → i</span>. The word "IŞIK" ("light") becomes "işik" under the default conversion and cannot be found in a dictionary. For Turkish text a locale-aware lowercasing or a custom mapping is used.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">6.5</span>Language models: n-grams and smoothing</h2>
+<p>A <strong>language model</strong> assigns probabilities to word sequences. After "the weather today is very" a word like "nice" is far more likely than "plate"; a language model turns this intuition into a number. The probability of a sequence is split by the chain rule into a product of conditional probabilities: <span class="m">P(w<sub>1</sub>…w<sub>n</sub>) = Π P(w<sub>i</sub> | w<sub>1</sub>…w<sub>i−1</sub>)</span>. Counting the whole history is impossible, so an <strong>n-gram</strong> model looks only at the last few words. A bigram model uses <span class="m">P(w<sub>i</sub> | w<sub>i−1</sub>)</span>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 6.2 (Bigram probability (maximum likelihood))</span>
+  <p><span class="m">P(b | a) = count(a b) / count(a)</span>: the share of times that <span class="m">a</span> is followed by <span class="m">b</span>. Sentence-start <span class="m">&lt;s&gt;</span> and sentence-end <span class="m">&lt;/s&gt;</span> markers are added.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 6.2: Bigram probabilities and perplexity</span>
+  <p>A three-sentence corpus (Turkish words, glossed in brackets): <span class="m">&lt;s&gt; ben kitap okurum &lt;/s&gt;</span> (I read books), <span class="m">&lt;s&gt; ben film izlerim &lt;/s&gt;</span> (I watch films), <span class="m">&lt;s&gt; sen kitap okursun &lt;/s&gt;</span> (you read books).</p><ol class="nt-steps"><li><strong>Counts.</strong> <span class="m">&lt;s&gt;</span> occurs 3 times, "ben" 2 times, "kitap" 2 times, "okurum" once.</li><li><strong>Probabilities.</strong> <span class="m">P(ben | &lt;s&gt;) = 2/3</span>; <span class="m">P(kitap | ben) = 1/2</span>; <span class="m">P(okurum | kitap) = 1/2</span>; <span class="m">P(&lt;/s&gt; | okurum) = 1</span>.</li><li><strong>Sentence probability.</strong> <span class="m">P("ben kitap okurum") = 2/3 · 1/2 · 1/2 · 1 = 1/6 ≈ 0.167</span>.</li><li><strong>Perplexity.</strong> Four probabilities were multiplied, so four words (including &lt;/s&gt;) were predicted. <span class="m">PP = (1/6)<sup>−1/4</sup> = 6<sup>1/4</sup> ≈ 1.57</span>. At each step the model is on average as unsure as if choosing among about 1.57 options; the smaller, the better.</li><li><strong>Unseen bigram.</strong> "sen film" is not in the corpus: <span class="m">P(film | sen) = 0/1 = 0</span>. If one factor of the product is zero, the whole sentence gets zero probability, even a plausible one like "sen film okurum".</li></ol>
+</div>
+<p>The remedy for zero probabilities is <strong>smoothing</strong>. The simplest form is add-one (Laplace) smoothing: 1 is added to every bigram count and the denominator grows by the vocabulary size <span class="m">V</span>: <span class="m">P(b | a) = (count(a b) + 1) / (count(a) + V)</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 6.3: Add-one smoothing</span>
+  <p>In the same corpus the vocabulary is <span class="m">V = 8</span> (ben, kitap, okurum, film, izlerim, sen, okursun, &lt;/s&gt;).</p><ol class="nt-steps"><li><strong>Seen bigram.</strong> <span class="m">P(kitap | ben) = (1 + 1) / (2 + 8) = 0.2</span> (0.5 before smoothing).</li><li><strong>Unseen bigram.</strong> <span class="m">P(film | sen) = (0 + 1) / (1 + 8) ≈ 0.111</span>; no longer zero.</li><li><strong>New sentence.</strong> For "sen film okurum": <span class="m">P(sen | &lt;s&gt;) = (1+1)/(3+8) ≈ 0.182</span>; <span class="m">P(film | sen) ≈ 0.111</span>; <span class="m">P(okurum | film) = 1/9 ≈ 0.111</span>; <span class="m">P(&lt;/s&gt; | okurum) = (1+1)/(1+8) ≈ 0.222</span>. The product is <span class="m">≈ 0.0005</span>, the perplexity <span class="m">≈ 6.69</span>.</li><li><strong>The price.</strong> The same smoothing also changes the probability of a seen sentence: for "ben kitap okurum" it falls from 1/6 to about 0.0024 and the perplexity rises from 1.57 to 4.51. Setting aside mass for unseen events takes it from the seen ones.</li></ol><p>With a tiny corpus the price is large; with a real corpus V is large, counts are high and the effect is much milder. In practice finer smoothing methods such as Kneser-Ney are used.</p>
+</div>
+<p>Transformers and large language models answer the same question: what is the probability of the next word? The differences are that the history is not limited to the last word or two, and that the probabilities are computed by a neural network instead of by counting (<a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a>). The quality of a language model is still measured by perplexity.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Comparing perplexity between models with different vocabularies, or measuring a model on the sentences it was trained on. A model with a small vocabulary looks easy; the value on training sentences does not reflect real performance. Perplexity is measured on a held-out test corpus with the same vocabulary.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">6.6</span>Text classification: naive Bayes</h2>
+<p>Text classification assigns a class to a document: positive/negative, spam/normal, sports/economy. A classic and surprisingly strong method is <strong>naive Bayes</strong>. With Bayes' rule, for a document <span class="m">d</span> we write <span class="m">P(c | d) ∝ P(c) · P(d | c)</span>; the "naive" assumption is that the words of the document are independent of one another given the class: <span class="m">P(d | c) = Π P(w<sub>i</sub> | c)</span>. This is the bag-of-words idea restated in terms of probability. (For Bayes' rule and conditional probability see <a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a>.)</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 6.3 (Multinomial naive Bayes with add-one smoothing)</span>
+  <p><span class="m">P(c) = number of documents in class c / total number of documents</span>; <span class="m">P(w | c) = (count of w in class c + 1) / (total number of words in class c + V)</span>. The chosen class is the one that maximizes <span class="m">P(c) · Π P(w<sub>i</sub> | c)</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 6.4: A sentiment classifier on three-word reviews</span>
+  <p>Training corpus (five reviews): positive: <span class="m">"very good film"</span>, <span class="m">"good good"</span>; negative: <span class="m">"bad film"</span>, <span class="m">"very bad"</span>, <span class="m">"bad bad film"</span>. Vocabulary <span class="m">V = 4</span> (very, good, film, bad). Test review: <span class="m">"good film"</span>.</p><ol class="nt-steps"><li><strong>Priors.</strong> <span class="m">P(positive) = 2/5</span>, <span class="m">P(negative) = 3/5</span>.</li><li><strong>Word counts.</strong> The positive class has 5 words in total: good 3, very 1, film 1. The negative class has 7 words in total: bad 4, film 2, very 1.</li><li><strong>Positive likelihoods.</strong> <span class="m">P(good | positive) = (3+1)/(5+4) = 4/9</span>; <span class="m">P(film | positive) = (1+1)/9 = 2/9</span>.</li><li><strong>Negative likelihoods.</strong> <span class="m">P(good | negative) = (0+1)/(7+4) = 1/11</span>; <span class="m">P(film | negative) = (2+1)/11 = 3/11</span>.</li><li><strong>Scores.</strong> Positive: <span class="m">2/5 · 4/9 · 2/9 ≈ 0.0395</span>. Negative: <span class="m">3/5 · 1/11 · 3/11 ≈ 0.0149</span>.</li><li><strong>Decision.</strong> Normalizing gives <span class="m">P(positive | d) = 0.0395 / (0.0395 + 0.0149) ≈ 0.73</span>. Although the negative class has the larger prior, the positive word "good" tips the choice to positive.</li></ol><p>For the review "good bad" the scores are 0.0198 (positive) and 0.0248 (negative); the probabilities are about 0.44 and 0.56: on a mixed review the model is undecided and picks negative by a small margin.</p>
+</div>
+<p>Smoothing is needed here too: had we never seen "good" in the negative class, <span class="m">P(good | negative) = 0</span> and every review containing "good", whatever else it said, would get zero score for the negative class. In long documents many small probabilities are multiplied, so to avoid underflow the sum of logarithms is taken instead of the product. Evaluation uses accuracy, precision, recall and F1 (<a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>).</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Forgetting that a bag of words sees neither order nor negation. In the review "the film is not good" the model counts "good" as positive evidence, and "not" alone is weak evidence. Remedies are to mark negation ("good_NOT"), to add bigram features, or to move to transformer models that see the context.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">6.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">6.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Collect
+text → Preprocess → Represent → Model → Evaluate" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Collect</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">text</text><text class="lbl" x="61.6" y="92" text-anchor="middle">corpus</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Preprocess</text><text class="lbl" x="210.8" y="92" text-anchor="middle">tokenizing,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">stemming</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Represent</text><text class="lbl" x="360.0" y="92" text-anchor="middle">TF-IDF,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">embeddings</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Model</text><text class="lbl" x="509.2" y="92" text-anchor="middle">classifier,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">transformer</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Evaluate</text><text class="lbl" x="658.4" y="92" text-anchor="middle">F1, BLEU</text></svg>
+<figcaption>Figure 6.1: A typical workflow in Natural Language Processing and Text Mining</figcaption>
+</figure>
+<p>An online store collects product reviews, tokenizes the text and analyzes suffixes, turns the reviews into vectors with a pretrained transformer, trains a positive/negative sentiment classifier and measures it with the F1 score. The result shows which topics the complaints cluster around.</p>
+<h3 id="s7-2"><span class="nt-num">6.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Regular expressions, tokenization, normalization</li>
+  <li>Morphology: stemming and morphological analysis</li>
+  <li>N-gram language models and smoothing</li>
+  <li>Text classification: naive Bayes, logistic regression</li>
+  <li>Vector semantics: TF-IDF and word2vec</li>
+  <li>Part-of-speech tagging and hidden Markov models</li>
+  <li>Named entity recognition and sequence labeling (CRF)</li>
+  <li>Syntactic parsing: dependency trees</li>
+  <li>Language modeling with recurrent networks</li>
+  <li>Transformers, BERT and pretraining</li>
+  <li>Machine translation and evaluation with BLEU</li>
+  <li>Topic modeling (LDA) and information extraction</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">6.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>text processing with spaCy and NLTK</li>
+  <li>cleaning text with regular expressions</li>
+  <li>Turkish morphology with Zemberek</li>
+  <li>word embeddings with Gensim</li>
+  <li>fine-tuning a Hugging Face model</li>
+  <li>evaluating with F1 and BLEU</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">6.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_06_Natural_Language_Processing.html#try-it-is-the-customer-review-positive">Try It: Is the Customer Review Positive?</a> slide in the presentation lets you solve a typical problem of this course yourself: An online store gets thousands of reviews a day; negative ones should go straight to customer service. Pick a sample review or write your own; the model scores the words one by one.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">6.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">6.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html">Artificial Intelligence</a></td><td>language understanding and generation</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/?lang=en">Programming</a></td><td>string handling, file reading and regular expressions in Python</td></tr><tr><td><a href="/teaching/data-structures/?lang=en">Data Structures</a></td><td>dictionaries, hash tables and tries: for storing a vocabulary</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">6.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you process strings in Python and search text with a regex?</td><td>An intro programming course, then a short regex tutorial</td></tr><tr><td>Can you count word frequencies using a dictionary (hash table)?</td><td>Hash tables from a data structures course</td></tr><tr><td>Can you explain conditional probability and Bayes' rule?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you evaluate a classifier with precision, recall and F1?</td><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">6.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Natural Language Processing and Text Mining" style="max-width:720px"><path d="M360.0 190.0 L490.2 41.3" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L652.5 153.3" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L594.5 292.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 355.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L125.5 292.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L71.2 153.3" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L229.8 41.3" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html"><rect x="397.1" y="26.3" width="186.2" height="30" rx="15"/><text class="txt" x="490.2" y="46.3" text-anchor="middle" style="font-size:13.5px">Artificial Intelligence</text></a><a class="ai-node" href="Chapter_05_Deep_Learning_Lecture_Notes.html"><rect x="596.4" y="138.3" width="112.2" height="30" rx="15"/><text class="txt" x="652.5" y="158.3" text-anchor="middle" style="font-size:13.5px">Deep Learning</text></a><a class="ai-node" href="Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html"><rect x="523.6" y="277.9" width="141.8" height="30" rx="15"/><text class="txt" x="594.5" y="297.9" text-anchor="middle" style="font-size:13.5px">IR &amp; Recommenders</text></a><a class="ai-node" href="Chapter_25_Data_Mining_Lecture_Notes.html"><rect x="311.3" y="340.0" width="97.4" height="30" rx="15"/><text class="txt" x="360.0" y="360.0" text-anchor="middle" style="font-size:13.5px">Data Mining</text></a><a class="ai-node" href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html"><rect x="58.3" y="277.9" width="134.4" height="30" rx="15"/><text class="txt" x="125.5" y="297.9" text-anchor="middle" style="font-size:13.5px">Speech and Audio</text></a><a class="ai-node" href="Chapter_12_Probabilistic_Graphical_Models_Lecture_Notes.html"><rect x="4.0" y="138.3" width="134.4" height="30" rx="15"/><text class="txt" x="71.2" y="158.3" text-anchor="middle" style="font-size:13.5px">Graphical Models</text></a><a class="ai-node" href="Chapter_13_Generative_Models_Lecture_Notes.html"><rect x="158.9" y="26.3" width="141.8" height="30" rx="15"/><text class="txt" x="229.8" y="46.3" text-anchor="middle" style="font-size:13.5px">Generative Models</text></a><g class="ai-center"><rect x="330.8" y="168.0" width="58.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">NLP</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 6.2: Neighbors of Natural Language Processing and Text Mining and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">6.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>subfield</td><td>This course is a subfield of <a href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html">Artificial Intelligence</a></td><td>language understanding and generation</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a></td><td>word embeddings, transformer architecture</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_12_Probabilistic_Graphical_Models_Lecture_Notes.html">Probabilistic Graphical Models</a></td><td>hidden Markov model, conditional random field</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a></td><td>text generation</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html">Speech Recognition and Audio Processing</a></td><td>language model, speech to text</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a></td><td>text classification, topic modeling</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html">Information Retrieval and Recommender Systems</a></td><td>text representation, TF-IDF, semantic search</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">6.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html">Speech Recognition and Audio Processing</a>:</strong> Speech recognition goes from the sound wave to text; NLP analyzes meaning once the text is available.</li>
+  <li><strong><a href="Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html">Information Retrieval and Recommender Systems</a>:</strong> Information retrieval fetches the documents most relevant to a query; NLP analyzes and generates the language inside them in detail.</li>
+  <li><strong><a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a>:</strong> Data mining looks for patterns in any kind of data; this course handles the structure specific to language (words, suffixes, sentences).</li>
+  <li><strong><a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a>:</strong> Generative models produce all kinds of samples, including images and audio; NLP also covers understanding and analysis tasks.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">6.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">6.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Machine translation</td><td>Automatic translation between languages.</td></tr><tr><td>Sentiment analysis</td><td>Finding the attitude in reviews and posts.</td></tr><tr><td>Question answering</td><td>Finding answers in documents or a knowledge base.</td></tr><tr><td>Summarization</td><td>Making a long text short and to the point.</td></tr><tr><td>Chat assistants</td><td>Systems that talk with users in natural language.</td></tr><tr><td>Document classification</td><td>Sorting news, petitions or emails by topic.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">6.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Hallucination</td><td>Language models fluently invent sources that do not exist; in the US, lawyers have filed briefs citing case law a chatbot made up.</td></tr><tr><td>Stereotypes in embeddings</td><td>Embeddings produce analogies like "man is to programmer as woman is to homemaker"; translation renders neutral pronouns by stereotype.</td></tr><tr><td>Low-resource languages</td><td>Models work best in English; on Turkish and languages with little data the same system makes noticeably more errors.</td></tr><tr><td>Surveillance through text</td><td>Emails, messages and posts are personal data under GDPR and similar laws; text mining can also be used to monitor and profile people.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">6.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> NLTK, spaCy, Hugging Face Transformers, Gensim, Stanza, Zemberek (Turkish).</p>
+<p><strong>Well-known datasets:</strong> Penn Treebank, CoNLL-2003, SQuAD, GLUE, IMDb movie reviews, Wikipedia dumps.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">6.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>The model understands text like a human.</em></p><p>Language models learn statistical patterns; fluent text is not always correct or consistent.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Any method built for English works for Turkish.</em></p><p>In agglutinative Turkish one root takes hundreds of forms; tokenization and morphology need separate care.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Large language models ended classic NLP.</em></p><p>TF-IDF, regular expressions and small models are still fast, cheap and enough for most jobs.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Text mining is just counting words.</em></p><p>Counting is the start; extracting entities, relations and topics requires language structure.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">6.12</span>Summary</h2>
+<ul>
+  <li>Natural language processing first splits text into tokens and normalizes it, then turns it into numbers; in agglutinative Turkish, root-suffix analysis is a separate step.</li>
+  <li>A bag of words records counts, while TF-IDF gives high weight to words frequent in a document but rare in the corpus; documents are compared as vectors by cosine similarity.</li>
+  <li>A language model assigns probabilities to word sequences; a bigram probability is the ratio <span class="m">count(a b) / count(a)</span> and quality is measured by perplexity.</li>
+  <li>Unseen n-grams get zero probability; smoothing such as add-one fixes this, but takes probability mass from seen events.</li>
+  <li>Naive Bayes classifies a document by assuming words are independent given the class; it is fast, but sees neither order nor negation.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">6.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>"Kitaplarımızdan" is three words in English ("from our books"). Why does a tokenizer that splits on spaces cause trouble in Turkish text?</p>
+    <details><summary>Answer</summary>
+      <p>In Turkish suffixes attach to the word; "kitaplarımızdan" becomes one token, and "kitap", "kitaplar", "kitaplarımız" count as different words. The vocabulary swells, each form stays rare and the statistics of one root are scattered. Morphological analysis or subword tokenization solves this.</p>
+    </details>
+  </li>
+  <li>
+    <p>In a corpus of 100 documents the word "model" occurs in 10 documents and the word "and" in 100. If each occurs 3 times in a document, what are their TF-IDF values (base-10 logarithm)?</p>
+    <details><summary>Answer</summary>
+      <p>idf(model) = log<sub>10</sub>(100/10) = 1, TF-IDF = 3 · 1 = 3. idf(and) = log<sub>10</sub>(100/100) = 0, TF-IDF = 3 · 0 = 0. A word that occurs in every document does not distinguish anything, so its weight is zero.</p>
+    </details>
+  </li>
+  <li>
+    <p>In a corpus the word "ben" occurs 4 times; it is followed by "okurum" 3 times and by "giderim" once. The vocabulary is V = 10. What are P(okurum | ben) and P(yüzerim | ben) by maximum likelihood and by add-one smoothing?</p>
+    <details><summary>Answer</summary>
+      <p>Maximum likelihood: P(okurum | ben) = 3/4 = 0.75; P(yüzerim | ben) = 0/4 = 0. Add-one: P(okurum | ben) = (3+1)/(4+10) = 4/14 ≈ 0.286; P(yüzerim | ben) = (0+1)/14 ≈ 0.071. The unseen bigram is no longer zero, and the probability of the seen one went down.</p>
+    </details>
+  </li>
+  <li>
+    <p>A language model gives a 4-word test sentence probability 0.0016. What is its perplexity? What probability would it have had if every word had received the same probability?</p>
+    <details><summary>Answer</summary>
+      <p>PP = (0.0016)<sup>−1/4</sup>. Since 0.2<sup>4</sup> = 0.0016, PP = 1/0.2 = 5. With the same probability for every word it would be 0.2 (that is, 1/5) per word: the model is as unsure as if choosing among 5 equally likely options at each step.</p>
+    </details>
+  </li>
+  <li>
+    <p>How does the naive Bayes classifier trained on the corpus of this chapter classify the one-word review "bad"? Compute the positive and negative probabilities.</p>
+    <details><summary>Answer</summary>
+      <p>Positive score: P(positive) · P(bad | positive) = 2/5 · (0+1)/9 ≈ 0.0444. Negative score: 3/5 · (4+1)/11 ≈ 0.2727. Normalizing, P(negative | d) = 0.2727 / (0.0444 + 0.2727) ≈ 0.86 and P(positive | d) ≈ 0.14: the review is classified as negative.</p>
+    </details>
+  </li>
+  <li>
+    <p>A call center wants to extract customer complaints from recorded calls. Which courses handle turning the audio into text, and finding the complaint topic in the text?</p>
+    <details><summary>Answer</summary>
+      <p>Turning audio into text is the job of speech recognition (<a href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html">Speech and Audio Processing</a>). Finding the complaint topic in the resulting text (classification, topic modeling, entity recognition) is the job of natural language processing and text mining. The two courses work in sequence: audio becomes text first, then the language is analyzed.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">6.14</span>After this course</h2>
+<p>After NLP you can move to spoken language with speech recognition, to semantic search with information retrieval, or to the inner workings of large language models with generative models. The Explainable AI and AI Ethics course covers the bias and reliability problems of language models.</p>
+<p><strong>Related careers:</strong> NLP engineer, Computational linguist, Data scientist, Search and recommendation engineer, Researcher.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">6.15</span>Further reading</h2>
+<ul>
+  <li>D. Jurafsky and J. H. Martin, <em>Speech and Language Processing</em> (3rd ed., online draft): covers n-gram language models, smoothing, text classification with naive Bayes and vector semantics at textbook level.</li>
+  <li>J. Eisenstein, <em>Introduction to Natural Language Processing</em> (2019): a modern view that runs from bags of words to neural networks.</li>
+  <li>S. Bird, E. Klein and E. Loper, <em>Natural Language Processing with Python</em> (2009): shows tokenization, classification and language processing with NLTK code.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">6.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Jurafsky and Martin, <em>Speech and Language Processing</em>, 2nd ed., Prentice Hall, 2009.</li>
+  <li>Manning and Schütze, <em>Foundations of Statistical Natural Language Processing</em>, MIT Press, 1999.</li>
+  <li>Bird, Klein and Loper, <em>Natural Language Processing with Python</em>, O'Reilly, 2009.</li>
+  <li>Eisenstein, <em>Introduction to Natural Language Processing</em>, MIT Press, 2019.</li>
+  <li>Vaswani et al., "Attention Is All You Need", <em>Advances in Neural Information Processing Systems</em> 30, 2017.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_06_Natural_Language_Processing.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_06_Natural_Language_Processing.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

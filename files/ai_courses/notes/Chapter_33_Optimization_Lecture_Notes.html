@@ -1,0 +1,377 @@
+---
+layout: without-sidebar
+title: "Chapter 33: Optimization — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_33_Optimization_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 33 lecture notes: the question, history and core concepts of Optimization; linear programming solved graphically, convexity and Lagrange multipliers, step size in gradient descent and Newton's method; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_33_Optimizasyon_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_33_Optimization_Lecture_Notes.html
+seo_title: "Chapter 33: Optimization · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 33: Optimization</h1>
+  <p class="nt-lead">A factory makes two products; machine hours and labor are limited, and the profit differs by product. The manager's question is simple: how many of each should we make? An engineer training a neural network is asking a similar question: which values of millions of weights make the loss smallest? Optimization is the course that writes both questions in the same language, an objective function and constraints, and solves them. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_33_Optimization.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_33_Optimization.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Formulating problems</dt>
+    <dd>Write a problem stated in words as variables, an objective function and constraints.</dd>
+    <dt>Linear programming</dt>
+    <dd>Solve a two-variable linear program graphically and show that the optimum lies at a vertex.</dd>
+    <dt>Convexity and optimality</dt>
+    <dd>Check whether a function is convex; solve a simple equality-constrained problem with a Lagrange multiplier.</dd>
+    <dt>Gradient methods</dt>
+    <dd>Carry out a few steps of gradient descent by hand, show how step size affects convergence, and tell a Newton step apart.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates optimization from machine learning, evolutionary optimization, reinforcement learning and artificial intelligence.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">33.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">33.1.1 Two sides of the course</a></li>
+        <li><a href="#s1-2">33.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">33.2 A short history</a></li>
+    <li><a href="#s3">33.3 Core concepts</a></li>
+    <li><a href="#s4">33.4 Objective, constraints and linear programming</a>
+      <ol>
+        <li><a href="#s4-1">33.4.1 Shadow price: the value of a constraint</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">33.5 Convexity and optimality conditions</a>
+      <ol>
+        <li><a href="#s5-1">33.5.1 A constrained problem: the Lagrange multiplier</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">33.6 Gradient descent, step size and Newton's method</a></li>
+    <li><a href="#s7">33.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">33.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">33.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">33.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">33.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">33.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">33.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">33.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">33.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">33.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">33.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">33.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">33.10.1 Applications</a></li>
+        <li><a href="#s10-2">33.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">33.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">33.11 Common misconceptions</a></li>
+    <li><a href="#s12">33.12 Summary</a></li>
+    <li><a href="#s13">33.13 Test Yourself</a></li>
+    <li><a href="#s14">33.14 After this course</a></li>
+    <li><a href="#s15">33.15 Further reading</a></li>
+    <li><a href="#s16">33.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">33.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How do we find the values that make an objective function best?</strong></p></blockquote>
+<p>Optimization studies how to find the values that minimize or maximize an <b>objective function</b> while respecting constraints. Training an AI model means searching for the weights that minimize a loss function, so an optimization method runs inside every learning algorithm.</p>
+<p>The question of optimization is: <em>among the values I can choose, without breaking the limits I must respect, which is best?</em> "Best" is measured by a number: cost, loss, profit, time. The formula that gives this number is the <strong>objective function</strong>. The values we may choose are the <em>variables</em>, and the limits we must respect are the <em>constraints</em>. Splitting a problem into these three parts is the first habit of the course: what am I choosing, what am I minimizing or maximizing, and what limits apply?</p>
+<p>The same problem can often be written in several ways, and the way it is written decides whether it is easy or hard to solve. If the objective and constraints are linear, the problem is a linear program and is solved reliably even at very large scale. If the objective is a convex function, every local optimum is also the global optimum, so a method cannot "get stuck". Outside these easy classes (neural network losses, integer decisions) the guarantees weaken, and intuition, experiments and a good choice of method come into play.</p>
+<h3 id="s1-1"><span class="nt-num">33.1.1</span>Two sides of the course</h3>
+<p>The course joins two traditions in one theory: operations research (production, transport, scheduling) and machine learning (loss functions, stochastic gradient). The first focuses on constrained, usually linear or convex problems; the second on problems with very many variables that are unconstrained but not convex. Their shared tools are the gradient, the Hessian and convexity. The <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a> course uses training as a given; this course opens up the mathematics behind it.</p>
+<h3 id="s1-2"><span class="nt-num">33.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Optimization</th></tr></thead><tbody><tr><td>Approach</td><td>mathematical model of objective and constraints</td></tr><tr><td>Input</td><td>objective function and constraints</td></tr><tr><td>Output</td><td>optimal or near-optimal solution</td></tr><tr><td>Success measure</td><td>objective value, convergence rate</td></tr><tr><td>Math load</td><td>the theory itself</td></tr><tr><td>Data needs</td><td>none</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">33.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1847</td><td>Cauchy proposes steepest descent (gradient descent) for solving systems of equations.</td></tr><tr><td>1947</td><td>Dantzig develops the simplex method for linear programming.</td></tr><tr><td>1951</td><td>Kuhn and Tucker publish optimality conditions for constrained problems (KKT).</td></tr><tr><td>1957</td><td>Bellman's book Dynamic Programming is published.</td></tr><tr><td>1984</td><td>Karmarkar introduces a polynomial-time interior point method for linear programming.</td></tr><tr><td>2014</td><td>Kingma and Ba propose Adam, soon widely used to train deep networks.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">33.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Objective function</strong></td><td>The cost or loss to be minimized.</td></tr><tr><td><strong>Constraints</strong></td><td>Equalities and inequalities a solution must satisfy.</td></tr><tr><td><strong>Linear programming</strong></td><td>Linear objective and constraints; the simplex method.</td></tr><tr><td><strong>Convexity</strong></td><td>Every local optimum is also the global optimum.</td></tr><tr><td><strong>Gradient descent</strong></td><td>Small steps against the slope.</td></tr><tr><td><strong>Stochastic gradient</strong></td><td>Using a small part of the data at each step.</td></tr><tr><td><strong>Lagrange multipliers</strong></td><td>Folding constraints into the objective; KKT conditions.</td></tr><tr><td><strong>Integer programming</strong></td><td>Integer variables; often very hard.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">33.4</span>Objective, constraints and linear programming</h2>
+<p>A <em>linear program</em> maximizes or minimizes a linear objective function over a region bounded by linear inequalities. With two variables we can draw the problem in the plane: each inequality is a half-plane, and their intersection is a polygon called the <strong>feasible region</strong>. The lines of constant objective value are parallel; we slide such a line in the direction of increasing profit and look at the last point of the region it touches.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 33.1 (Vertex theorem)</span>
+  <p>If the feasible region is bounded and not empty, the best value of a linear objective is attained at a <strong>vertex</strong> of the region. So it is enough to try the vertices; the simplex method does this systematically by moving from vertex to vertex along edges.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 33.1: A production plan</span>
+  <p>A workshop makes two products; <span class="m">x</span> and <span class="m">y</span> are the quantities. Profit is <span class="m">2x + 3y</span> (the values are illustrative). Machine time: <span class="m">x + y ≤ 4</span>; labor: <span class="m">x + 3y ≤ 6</span>; also <span class="m">x, y ≥ 0</span>. Maximize the profit.</p><ol class="nt-steps"><li><strong>Find the vertices.</strong> The axes and the two lines give four vertices: <span class="m">(0, 0)</span>; <span class="m">x + y = 4</span> meets <span class="m">y = 0</span> at <span class="m">(4, 0)</span>; <span class="m">x + 3y = 6</span> meets <span class="m">x = 0</span> at <span class="m">(0, 2)</span>; the two lines meet where, subtracting, <span class="m">2y = 2</span>, so <span class="m">y = 1</span> and <span class="m">x = 3</span>.</li><li><strong>Evaluate the objective.</strong> <span class="m">(0,0) → 0</span>, <span class="m">(4,0) → 8</span>, <span class="m">(3,1) → 9</span>, <span class="m">(0,2) → 6</span>.</li><li><strong>Pick the best.</strong> The largest profit is <span class="m">9</span> at the vertex <span class="m">(3, 1)</span>: 3 units of the first product, 1 of the second. Both constraints are fully used there.</li></ol><p>The number of vertices grows quickly with variables and constraints, so real problems use the simplex or an interior point method instead of counting vertices.</p>
+</div>
+<h3 id="s4-1"><span class="nt-num">33.4.1</span>Shadow price: the value of a constraint</h3>
+<p>The most useful by-product of linear programming is <strong>sensitivity</strong> information. If machine time goes from 4 hours to 5, the feasible region grows. The new vertex is where <span class="m">x + y = 5</span> meets <span class="m">x + 3y = 6</span>: <span class="m">y = 0.5</span>, <span class="m">x = 4.5</span>; profit <span class="m">2·4.5 + 3·0.5 = 10.5</span>. One extra hour of machine time raised the profit by <span class="m">1.5</span>. This number is the <em>shadow price</em> of the machine constraint and equals the matching variable of the dual problem: from <span class="m">y<sub>1</sub> + y<sub>2</sub> = 2</span> and <span class="m">y<sub>1</sub> + 3y<sub>2</sub> = 3</span> we get <span class="m">y<sub>1</sub> = 1.5</span>, <span class="m">y<sub>2</sub> = 0.5</span>. A shadow price holds for small changes and answers the question "what is the most worth paying for one more unit of this resource?"</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Solving an integer problem as a linear one and rounding the result. In the classic knapsack example let the values be 60, 100, 120, the weights 10, 20, 30 and the capacity 50; each item can be taken once. In the linear relaxation the first two items are taken whole and two thirds of the third: value <span class="m">60 + 100 + 80 = 240</span>. But if items cannot be split, the first two give <span class="m">160</span>, the last two give <span class="m">220</span>; the best is <span class="m">220</span>. Rounding the fractional solution (dropping the third item) gives <span class="m">160</span>, far from the best.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">33.5</span>Convexity and optimality conditions</h2>
+<p>Convexity is the most important structural property in optimization. A <em>set</em> is convex if it contains the line segment joining any two of its points. A <em>function</em> is convex if the chord between any two points of its graph lies on or above the graph.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 33.2 (Convex function)</span>
+  <p>For all <span class="m">a, b</span> and <span class="m">0 ≤ t ≤ 1</span>: <span class="m">f(ta + (1−t)b) ≤ t·f(a) + (1−t)·f(b)</span>. For a twice-differentiable function this means the second derivative (the Hessian, in several variables) is nowhere negative. In a convex problem every local minimum is also a global minimum.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 33.2: Checking convexity</span>
+  <p>Let us test two functions with the midpoint criterion (<span class="m">t = 1/2</span>).</p><ol class="nt-steps"><li><strong><span class="m">f(x) = x<sup>2</sup></span>.</strong> <span class="m">a = 1</span>, <span class="m">b = 3</span>: the midpoint is 2, <span class="m">f(2) = 4</span>; the middle of the chord is <span class="m">(1 + 9)/2 = 5</span>. <span class="m">4 ≤ 5</span> holds. Also <span class="m">f″ = 2 ≥ 0</span>: convex.</li><li><strong><span class="m">f(x) = x<sup>4</sup> − 2x<sup>2</sup></span>.</strong> <span class="m">a = −1</span>, <span class="m">b = 1</span>: the midpoint is 0, <span class="m">f(0) = 0</span>; the middle of the chord is <span class="m">(−1 + −1)/2 = −1</span>. <span class="m">0 ≤ −1</span> fails: not convex. Indeed <span class="m">f″(x) = 12x<sup>2</sup> − 4</span> is negative near the origin.</li><li><strong>Consequence.</strong> The second function has two separate valleys, <span class="m">x = −1</span> and <span class="m">x = 1</span>, both with <span class="m">f = −1</span>. Gradient descent picks the valley according to its starting point. In a convex problem there is no such dilemma.</li></ol>
+</div>
+<h3 id="s5-1"><span class="nt-num">33.5.1</span>A constrained problem: the Lagrange multiplier</h3>
+<p>When the constraint is an equality, at the optimum the gradient of the objective is parallel to the gradient of the constraint: the objective cannot improve any further along the constraint surface. We write this by setting the gradient of <span class="m">L(x, λ) = f(x) − λ·g(x)</span> to zero; <span class="m">λ</span> is the Lagrange multiplier. The generalization of the same idea to inequality constraints is the KKT conditions.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 33.3: Solving with a Lagrange multiplier</span>
+  <p>Minimize <span class="m">x<sup>2</sup> + y<sup>2</sup></span> subject to <span class="m">x + y = 2</span>. In other words, find the point of the line closest to the origin.</p><ol class="nt-steps"><li><strong>Lagrangian.</strong> <span class="m">L = x<sup>2</sup> + y<sup>2</sup> − λ(x + y − 2)</span>.</li><li><strong>Set derivatives to zero.</strong> <span class="m">∂L/∂x = 2x − λ = 0</span>, <span class="m">∂L/∂y = 2y − λ = 0</span>; so <span class="m">x = y = λ/2</span>.</li><li><strong>Insert the constraint.</strong> <span class="m">x + y = λ = 2</span>, hence <span class="m">x = y = 1</span>, <span class="m">f = 2</span>.</li><li><strong>Interpret the multiplier.</strong> With the constraint <span class="m">x + y = c</span> we would get <span class="m">x = y = c/2</span> and <span class="m">f = c<sup>2</sup>/2</span>; at <span class="m">c = 2</span>, <span class="m">df/dc = c = 2 = λ</span>. The multiplier is the effect on the objective of relaxing the constraint by one unit, the same idea as the shadow price in a linear program.</li></ol>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Assuming every point with zero gradient is a minimum. For <span class="m">f(x) = x<sup>3</sup></span> we have <span class="m">f′(0) = 0</span> but 0 is neither a minimum nor a maximum; for <span class="m">f(x, y) = x<sup>2</sup> − y<sup>2</sup></span> the origin is a saddle point. A zero gradient is only a candidate; in a convex problem the candidate is certainly a minimum, in general the second derivative (the Hessian) must be checked as well.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">33.6</span>Gradient descent, step size and Newton's method</h2>
+<p>When we cannot find the solution by a formula we proceed iteratively: choose a point, decide a direction and a step size, move to the new point. <strong>Gradient descent</strong> uses the negative gradient as the direction: <span class="m">x ← x − η·f′(x)</span>. The step size <span class="m">η</span> (the learning rate in machine learning) decides the success of the method; too small and it is slow, too large and it overshoots the minimum.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 33.4: The effect of step size</span>
+  <p>For <span class="m">f(x) = x<sup>2</sup></span> we have <span class="m">f′(x) = 2x</span>, so the update is <span class="m">x ← (1 − 2η)·x</span>. Start at <span class="m">x = 1</span>.</p><ul><li><span class="m">η = 0.1</span>: <span class="m">x ← 0.8x</span>; the steps <span class="m">0.8, 0.64, 0.512, …</span> approach zero slowly.</li><li><span class="m">η = 0.5</span>: <span class="m">x ← 0</span>; the solution in one step.</li><li><span class="m">η = 1</span>: <span class="m">x ← −x</span>; <span class="m">1, −1, 1, …</span> oscillates in place.</li><li><span class="m">η = 1.1</span>: <span class="m">x ← −1.2x</span>; <span class="m">1, −1.2, 1.44, …</span> diverges.</li></ul><p>General rule: it converges when <span class="m">|1 − 2η| &lt; 1</span>, that is <span class="m">0 &lt; η &lt; 1</span>. The more curved the function, the smaller the allowed step: for <span class="m">f(x) = 5x<sup>2</sup></span> the condition is <span class="m">η &lt; 0.2</span>.</p>
+</div>
+<p>The method that takes curvature into account is <strong>Newton's method</strong>. It approximates the function at the current point by a parabola and jumps to the bottom of the parabola: <span class="m">x ← x − f′(x)/f″(x)</span>. In several variables the Hessian matrix replaces <span class="m">f″</span>; quasi-Newton methods such as BFGS estimate the Hessian without computing it.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 33.5: Newton versus gradient descent</span>
+  <p><span class="m">f(x) = e<sup>x</sup> − 2x</span> is convex; <span class="m">f′(x) = e<sup>x</sup> − 2</span>, <span class="m">f″(x) = e<sup>x</sup></span>. The minimum is at <span class="m">x* = ln 2 ≈ 0.6931</span>. Both methods start at <span class="m">x = 0</span>.</p><ol class="nt-steps"><li><strong>Newton.</strong> <span class="m">x<sub>1</sub> = 0 − (1 − 2)/1 = 1</span>; <span class="m">x<sub>2</sub> = 1 − 0.718/2.718 ≈ 0.7358</span>; <span class="m">x<sub>3</sub> ≈ 0.6940</span>; <span class="m">x<sub>4</sub> ≈ 0.69315</span>.</li><li><strong>Gradient descent, <span class="m">η = 0.5</span>.</strong> <span class="m">x<sub>1</sub> = 0 − 0.5(1 − 2) = 0.5</span>; <span class="m">x<sub>2</sub> ≈ 0.6756</span>; <span class="m">x<sub>3</sub> ≈ 0.6930</span>; <span class="m">x<sub>4</sub> ≈ 0.69315</span>.</li><li><strong>Reading.</strong> Here <span class="m">η = 0.5</span> happens to be a good choice: at the minimum <span class="m">f″(ln 2) = 2</span>, so <span class="m">1/f″ = 0.5</span> and gradient descent resembles a Newton step. Newton tunes its own step size to the curvature; in gradient descent a person does the tuning.</li></ol><p>At every step Newton must compute the Hessian and invert it; with millions of variables this is expensive. That is why deep learning prefers methods that use only the gradient, such as stochastic gradient, momentum and Adam.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Assuming one fixed learning rate will work on every problem. In the example above <span class="m">η = 1.1</span> diverges on one function and <span class="m">η = 0.1</span> converges slowly; on a function with different curvature the same number behaves quite differently. The step size is tuned to the curvature of the problem, and the loss curve is watched.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">33.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">33.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Model → Classify → Pick method → Solve → Validate" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Model</text><text class="lbl" x="61.6" y="92" text-anchor="middle">variables,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">goal, limits</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Classify</text><text class="lbl" x="210.8" y="92" text-anchor="middle">linear?</text><text class="lbl" x="210.8" y="109" text-anchor="middle">convex?</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Pick method</text><text class="lbl" x="360.0" y="92" text-anchor="middle">simplex,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">gradient, ...</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Solve</text><text class="lbl" x="509.2" y="92" text-anchor="middle">watch</text><text class="lbl" x="509.2" y="109" text-anchor="middle">convergence</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Validate</text><text class="lbl" x="658.4" y="92" text-anchor="middle">sensitivity,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">constraints</text></svg>
+<figcaption>Figure 33.1: A typical workflow in Optimization</figcaption>
+</figure>
+<p>Training a neural network is an optimization problem: the variables are the weights and the objective is the average loss. The problem is not convex, so stochastic gradient descent on mini-batches or Adam is used, and the loss curve is watched on a validation set.</p>
+<h3 id="s7-2"><span class="nt-num">33.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Formulating problems: variables, objective, constraints</li>
+  <li>Linear programming and the simplex method</li>
+  <li>Duality and sensitivity analysis</li>
+  <li>Convex sets and convex functions</li>
+  <li>Convex problems: QP, SOCP, SDP</li>
+  <li>Optimality conditions: Lagrange and KKT</li>
+  <li>Gradient descent and step size selection</li>
+  <li>Newton and quasi-Newton methods (BFGS)</li>
+  <li>Constrained optimization and interior point methods</li>
+  <li>Stochastic gradient, momentum and Adam</li>
+  <li>Integer programming and branch and bound</li>
+  <li>Dynamic programming</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">33.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>modeling convex problems in CVXPY</li>
+  <li>writing linear models with PuLP</li>
+  <li>using scipy.optimize</li>
+  <li>proving convexity</li>
+  <li>monitoring and tuning convergence</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">33.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_33_Optimization.html#try-it-training-a-price-model">Try It: Training a Price Model</a> slide in the presentation lets you solve a typical problem of this course yourself: A model predicts house prices as “price = w·area + b”; gradient descent moves its two weights toward the lowest loss. Click the map to set the start and change the learning rate.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">33.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">33.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>gradient, Hessian, convexity</td></tr><tr><td>Calculus</td><td>derivatives, partial derivatives and Taylor series: the language of gradients and Hessians</td></tr><tr><td><a href="/teaching/algorithms/?lang=en">Algorithms</a></td><td>dynamic programming, greedy methods and complexity</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">33.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you compute the gradient of a function of several variables?</td><td>Partial derivatives and the chain rule from calculus</td></tr><tr><td>Can you write the Taylor expansion of a function up to the second term?</td><td>Taylor series from calculus</td></tr><tr><td>Can you multiply a matrix by a vector and solve a linear system?</td><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td></tr><tr><td>Can you update NumPy arrays step by step inside a loop in Python?</td><td>An intro programming course, then a short NumPy tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">33.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Optimization" style="max-width:720px"><path d="M360.0 190.0 L495.0 60.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L630.0 190.0" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L495.0 319.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L225.0 319.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L104.5 190.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L225.0 60.1" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><a class="ai-node" href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html"><rect x="401.9" y="45.1" width="186.2" height="30" rx="15"/><text class="txt" x="495.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Artificial Intelligence</text></a><a class="ai-node" href="Chapter_03_Machine_Learning_Lecture_Notes.html"><rect x="562.8" y="175.0" width="134.4" height="30" rx="15"/><text class="txt" x="630.0" y="195.0" text-anchor="middle" style="font-size:13.5px">Machine Learning</text></a><a class="ai-node" href="Chapter_04_Neural_Networks_Lecture_Notes.html"><rect x="431.5" y="304.9" width="127.0" height="30" rx="15"/><text class="txt" x="495.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Neural Networks</text></a><a class="ai-node" href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html"><rect x="135.6" y="304.9" width="178.8" height="30" rx="15"/><text class="txt" x="225.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Reinforcement Learning</text></a><a class="ai-node" href="Chapter_10_Evolutionary_and_Metaheuristic_Optimization_Lecture_Notes.html"><rect x="4.0" y="175.0" width="201.0" height="30" rx="15"/><text class="txt" x="104.5" y="195.0" text-anchor="middle" style="font-size:13.5px">Evolutionary Optimization</text></a><a class="ai-node" href="Chapter_31_Linear_Algebra_Lecture_Notes.html"><rect x="165.2" y="45.1" width="119.6" height="30" rx="15"/><text class="txt" x="225.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Linear Algebra</text></a><g class="ai-center"><rect x="288.0" y="168.0" width="144.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Optimization</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 33.2: Neighbors of Optimization and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">33.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a> builds on this course</td><td>loss minimization, regularization</td></tr><tr><td>builds on</td><td><a href="Chapter_04_Neural_Networks_Lecture_Notes.html">Artificial Neural Networks</a> builds on this course</td><td>gradient descent, learning rate</td></tr><tr><td>builds on</td><td>This course builds on <a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>gradient, Hessian, convexity</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html">Artificial Intelligence</a></td><td>state-space search, constraint satisfaction</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html">Reinforcement Learning</a></td><td>dynamic programming, policy gradient</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_10_Evolutionary_and_Metaheuristic_Optimization_Lecture_Notes.html">Evolutionary and Metaheuristic Optimization</a></td><td>derivative-free and global optimization</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">33.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_10_Evolutionary_and_Metaheuristic_Optimization_Lecture_Notes.html">Evolutionary and Metaheuristic Optimization</a>:</strong> Evolutionary methods search without derivatives; this course teaches methods that exploit problem structure (derivatives, convexity).</li>
+  <li><strong><a href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html">Artificial Intelligence</a>:</strong> AI starts by modeling a problem as an agent and an environment; optimization solves a mathematically stated problem.</li>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> ML lowers training loss but also wants success on new data; optimization only makes the given objective as good as possible.</li>
+  <li><strong><a href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html">Reinforcement Learning</a>:</strong> Reinforcement learning maximizes reward by trial and error; here the objective function is written down explicitly from the start.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">33.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">33.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Model training</td><td>Finding the weights that minimize the loss.</td></tr><tr><td>SVM</td><td>The maximum-margin separator: a convex problem.</td></tr><tr><td>Hyperparameter search</td><td>Choosing learning rate and regularization.</td></tr><tr><td>Logistics</td><td>Routing, transport and warehouse location.</td></tr><tr><td>Scheduling</td><td>Shifts, production and timetables.</td></tr><tr><td>Portfolio selection</td><td>Balancing return against risk.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">33.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>The wrong objective</td><td>Optimizing what is measurable can defeat the real goal: a system that maximizes clicks alone promotes clickbait.</td></tr><tr><td>A forgotten constraint</td><td>A constraint left out of the model is ignored: the cheapest route may use a banned road, the best rota may skip legal rest.</td></tr><tr><td>Fragile optima</td><td>An optimum computed from estimated parameters can degrade badly under small errors; Markowitz portfolios are notoriously sensitive.</td></tr><tr><td>Poor scaling</td><td>Variables on wildly different scales slow a solver down or can lead it to a false "infeasible" verdict.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">33.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> SciPy (scipy.optimize), CVXPY, Google OR-Tools, PuLP, Gurobi, PyTorch (torch.optim).</p>
+<p><strong>Classic example problems:</strong> Diet problem, Transportation problem, Knapsack problem, Traveling salesman, Markowitz portfolio, Rosenbrock function.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">33.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Gradient descent always finds the best solution.</em></p><p>On non-convex problems it can get stuck in a local optimum or at a saddle point.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>The larger the learning rate, the faster.</em></p><p>Too large a step overshoots the minimum and the loss diverges; too small a step drags training out.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Integer problems are solved by rounding.</em></p><p>Rounding the linear solution can break constraints or land far from the optimum.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>The lowest loss means the best model.</em></p><p>Driving training loss to zero can mean overfitting; in AI the goal is generalization.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">33.12</span>Summary</h2>
+<ul>
+  <li>Optimization searches for the values of the variables that minimize or maximize an objective function while respecting constraints; a problem is written as variables, objective and constraints.</li>
+  <li>The optimum of a linear program lies at a vertex of the feasible region; the shadow price of a constraint tells the value of a resource. Integer problems are not solved by rounding.</li>
+  <li>In a convex problem every local minimum is global; convexity is checked with the midpoint criterion or the second derivative.</li>
+  <li>In an equality-constrained problem the Lagrange multiplier is an extra unknown solved together with the constraint; its value is the effect on the objective of relaxing the constraint. A zero gradient is only a candidate.</li>
+  <li>In gradient descent the step size is decisive (too large and it diverges); Newton's method uses curvature and converges in few steps but each step is expensive.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">33.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Maximize <span class="m">x + 2y</span> subject to <span class="m">x + y ≤ 3</span>, <span class="m">y ≤ 2</span>, <span class="m">x, y ≥ 0</span>. Find the vertices and solve.</p>
+    <details><summary>Answer</summary>
+      <p>Vertices: <span class="m">(0,0)</span>, <span class="m">(3,0)</span>, <span class="m">(1,2)</span> (<span class="m">y = 2</span> meets <span class="m">x + y = 3</span>), <span class="m">(0,2)</span>. Objective values <span class="m">0, 3, 5, 4</span>. The best is <span class="m">(1, 2)</span>, value 5.</p>
+    </details>
+  </li>
+  <li>
+    <p>Is <span class="m">f(x) = x<sup>3</sup></span> convex, using the points <span class="m">a = −2</span>, <span class="m">b = 0</span> and the midpoint criterion?</p>
+    <details><summary>Answer</summary>
+      <p>The midpoint is <span class="m">−1</span>, <span class="m">f(−1) = −1</span>; the middle of the chord is <span class="m">(−8 + 0)/2 = −4</span>. <span class="m">−1 ≤ −4</span> fails, so <span class="m">x<sup>3</sup></span> is not convex (<span class="m">f″ = 6x</span> takes negative values).</p>
+    </details>
+  </li>
+  <li>
+    <p>Minimize <span class="m">x<sup>2</sup> + 2y<sup>2</sup></span> subject to <span class="m">x + y = 3</span>. Solve with a Lagrange multiplier.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">2x = λ</span>, <span class="m">4y = λ</span>; so <span class="m">x = 2y</span>. From the constraint <span class="m">3y = 3</span>, <span class="m">y = 1</span>, <span class="m">x = 2</span>, <span class="m">f = 4 + 2 = 6</span>, <span class="m">λ = 4</span>. (With <span class="m">x + y = c</span> we get <span class="m">f = 2c<sup>2</sup>/3</span>, whose derivative at <span class="m">c = 3</span> is 4: it agrees with λ.)</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">f(x) = (x − 3)<sup>2</sup></span>, start at <span class="m">x = 0</span>, <span class="m">η = 0.25</span>. Take two gradient descent steps. How many steps does Newton's method need?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">f′(x) = 2(x − 3)</span>. <span class="m">x<sub>1</sub> = 0 − 0.25·(−6) = 1.5</span>; <span class="m">f′(1.5) = −3</span>, <span class="m">x<sub>2</sub> = 1.5 + 0.75 = 2.25</span>. Newton: <span class="m">f″ = 2</span>, <span class="m">x<sub>1</sub> = 0 − (−6)/2 = 3</span>; for a quadratic function, the exact solution in one step.</p>
+    </details>
+  </li>
+  <li>
+    <p>Gradient descent on <span class="m">f(x) = 5x<sup>2</sup></span> with <span class="m">η = 0.25</span> starts at <span class="m">x = 1</span>. Does it converge?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">f′ = 10x</span>, the update is <span class="m">x ← (1 − 10η)x = −1.5x</span>. The iterates <span class="m">1, −1.5, 2.25, …</span> grow in size: it diverges. Convergence needs <span class="m">|1 − 10η| &lt; 1</span>, that is <span class="m">η &lt; 0.2</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>A logistics company finds 7.6 trucks in the solution of a linear program, but the number of trucks must be an integer. Is rounding to 8 enough? Think of the knapsack example (values 60, 100, 120; weights 10, 20, 30; capacity 50).</p>
+    <details><summary>Answer</summary>
+      <p>Not always. In the knapsack the linear solution has value 240 while the best integer solution is 220; and rounding can even fall to 160 (60 below the best). Rounding can break constraints or stay far from the optimum, which is why integer programming and methods such as branch and bound are needed.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">33.14</span>After this course</h2>
+<p>After this course, how training works in machine learning and neural networks becomes clear. From here you can move to evolutionary and metaheuristic optimization for problems without derivatives, reinforcement learning for sequential decisions, and operations research for allocating resources.</p>
+<p><strong>Courses that build on or extend this one:</strong> <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>, <a href="Chapter_04_Neural_Networks_Lecture_Notes.html">Artificial Neural Networks</a>.</p>
+<p><strong>Related careers:</strong> Operations researcher, Machine learning engineer, Logistics and planning analyst, Quantitative analyst.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">33.15</span>Further reading</h2>
+<ul>
+  <li>S. Boyd and L. Vandenberghe, <em>Convex Optimization</em> (2004), Chapters 2–4: convex sets, functions and problems, in far more depth and with more examples than these notes; the book is free to download from the authors' page.</li>
+  <li>D. Bertsimas and J. Tsitsiklis, <em>Introduction to Linear Optimization</em> (1997): teaches the simplex method, duality and sensitivity analysis step by step.</li>
+  <li>J. Nocedal and S. Wright, <em>Numerical Optimization</em> (2nd ed., 2006): gives gradient, Newton and quasi-Newton methods, step size selection and convergence analysis.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">33.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Boyd and Vandenberghe, <em>Convex Optimization</em>, Cambridge University Press, 2004.</li>
+  <li>Nocedal and Wright, <em>Numerical Optimization</em>, 2nd ed., Springer, 2006.</li>
+  <li>Bertsimas and Tsitsiklis, <em>Introduction to Linear Optimization</em>, Athena Scientific, 1997.</li>
+  <li>Bottou, Curtis and Nocedal, "Optimization Methods for Large-Scale Machine Learning", <em>SIAM Review</em> 60(2), 2018.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_33_Optimization.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_33_Optimization.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

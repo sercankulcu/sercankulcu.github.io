@@ -1,0 +1,374 @@
+---
+layout: without-sidebar
+title: "Bölüm 6: Doğal Dil İşleme ve Metin Madenciliği — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 6 ders notu: Doğal Dil İşleme ve Metin Madenciliği dersinin sorusu ve temel kavramları; belirteçleme ve TF-IDF, n-gram dil modelleri ve yumuşatma, Naive Bayes ile metin sınıflandırma; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_06_Natural_Language_Processing_Lecture_Notes.html
+seo_title: "Bölüm 6: Doğal Dil İşleme ve Metin Madenciliği · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 6: Doğal Dil İşleme ve Metin Madenciliği</h1>
+  <p class="nt-lead">Bir e-ticaret sitesine günde binlerce ürün yorumu gelir ve olumsuz olanların hemen müşteri hizmetlerine ulaşması gerekir. Yorumları tek tek okumak olanaksızdır; üstelik bilgisayar için bir yorum yalnızca harf dizisidir. Doğal dil işleme, bu harf dizisini önce sayılara çevirmeyi, sonra sayılar üzerinde olasılıkla akıl yürütmeyi öğretir. Bu not dersi tanıtır ve dersin üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir: metni vektöre çevirmek, sıradaki sözcüğü tahmin etmek ve metni sınıflandırmak.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_06_Dogal_Dil_Isleme.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_06_Dogal_Dil_Isleme.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Metni sayılaştırma</dt>
+    <dd>Bir metni belirteçlere ayırmak; sözcük torbası ve TF-IDF vektörünü elle hesaplamak, iki belge arasındaki kosinüs benzerliğini bulmak.</dd>
+    <dt>Dil modeli</dt>
+    <dd>Bir derlemden bigram olasılıklarını sayarak kestirmek ve bir cümlenin olasılığını ile şaşkınlığını (perplexity) hesaplamak.</dd>
+    <dt>Yumuşatma</dt>
+    <dd>Görülmemiş n-gramların neden sıfır olasılık verdiğini açıklamak ve toplama-bir yumuşatmasını uygulamak.</dd>
+    <dt>Metin sınıflandırma</dt>
+    <dd>Naive Bayes ile küçük bir metni sınıflandırmak; sözcük torbası varsayımının sınırlarını söylemek.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Doğal dil işlemeyi konuşma tanıma, bilgi erişimi, veri madenciliği ve üretken modellerden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">6.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">6.1.1 Neden Türkçe ayrı bir konu?</a></li>
+        <li><a href="#s1-2">6.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">6.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">6.3 Temel kavramlar</a></li>
+    <li><a href="#s4">6.4 Metni sayılara çevirmek: belirteçleme ve TF-IDF</a></li>
+    <li><a href="#s5">6.5 Dil modelleri: n-gram ve yumuşatma</a></li>
+    <li><a href="#s6">6.6 Metin sınıflandırma: Naive Bayes</a></li>
+    <li><a href="#s7">6.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">6.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">6.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">6.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">6.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">6.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">6.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">6.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">6.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">6.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">6.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">6.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">6.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">6.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">6.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">6.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">6.12 Özet</a></li>
+    <li><a href="#s13">6.13 Kendini Dene</a></li>
+    <li><a href="#s14">6.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">6.15 İleri okuma</a></li>
+    <li><a href="#s16">6.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">6.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bilgisayar insan dilini nasıl çözümler, anlar ve üretir?</strong></p></blockquote>
+<p>Doğal dil işleme, bilgisayarın insan dilini çözümlemesini, anlamasını ve üretmesini inceler; metin madenciliği ise büyük metin yığınlarından bilgi ve örüntü çıkarır. Dersin merkezinde metni sayılara çeviren <b>metin temsili</b> ve sıradaki sözcüğü tahmin eden dil modelleri vardır.</p>
+<p>Makine öğrenmesi dersindeki örnekler çoğunlukla sayılardan oluşur: bir evin metrekaresi, bir hastanın tansiyonu. Dil ise sayı değildir. "Film çok güzeldi" cümlesi bir ölçüm değil, uzunluğu değişen bir simge dizisidir; sözcükler sınırsız çoğalır, sıra anlamı değiştirir ("Ali Ayşe'yi gördü" ile "Ayşe Ali'yi gördü" aynı sözcüklerle farklı şeyler söyler) ve aynı şey sayısız biçimde yazılabilir. Dersin sorusu bu yüzden iki parçalıdır: <em>metni makinenin işleyebileceği sayılara nasıl çeviririz ve bu sayılarla dilin hangi özelliğini yakalayabiliriz?</em></p>
+<p>Ders bu soruya üç katmanda yanıt verir. İlk katman <em>metin ön işlemedir</em>: metni parçalara ayırmak ve sözcükleri normal biçime getirmek. İkinci katman <em>temsildir</em>: parçaları sözcük sayıları, TF-IDF ağırlıkları ya da gömme vektörleri olarak sayılara dökmek. Üçüncü katman <em>modellemedir</em>: bu sayıların üzerinde bir dil modeli, bir sınıflandırıcı ya da bir dönüştürücü kurmak. Aşağıdaki üç çekirdek bölüm bu katmanların klasik, el ile izlenebilen biçimlerini işler; dönüştürücüler aynı fikirlerin çok daha büyük ölçekli halidir.</p>
+<h3 id="s1-1"><span class="nt-num">6.1.1</span>Neden Türkçe ayrı bir konu?</h3>
+<p>İngilizcede bir sözcük çoğunlukla boşluklarla sınırlıdır ve az sayıda biçim alır (<em>book, books</em>). Türkçe eklemelidir: <em>kitap</em> kökünden <em>kitaplarımızdan</em> gibi yüzlerce biçim türetilir ve bu biçimlerin her biri sözcük sayımında ayrı bir "sözcük" gibi görünür. Bu yüzden Türkçe için belirteçleme ve biçimbilim çözümlemesi, sayım yapmadan önce atılması gereken ayrı adımlardır. Dersin Türkçe örnekleri bu farkı sık sık hatırlatır.</p>
+<h3 id="s1-2"><span class="nt-num">6.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Doğal Dil İşleme ve Metin Madenciliği</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>dilbilim, istatistik ve derin öğrenme</td></tr><tr><td>Girdi</td><td>metin</td></tr><tr><td>Çıktı</td><td>etiket, çeviri, özet, yanıt</td></tr><tr><td>Başarı ölçütü</td><td>doğruluk, BLEU, insan değerlendirmesi</td></tr><tr><td>Matematik yükü</td><td>orta</td></tr><tr><td>Veri ihtiyacı</td><td>çok metin (derlem)</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">6.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1954</td><td>Georgetown-IBM deneyi: altmışı aşkın Rusça cümle otomatik olarak İngilizceye çevrilir.</td></tr><tr><td>1966</td><td>Weizenbaum'un ELIZA programı basit kalıp eşlemeyle bir terapisti taklit eder.</td></tr><tr><td>1990'lar</td><td>İstatistiksel yöntemler kural tabanlı sistemlerin yerini alır; IBM çeviri modelleri öne çıkar.</td></tr><tr><td>2013</td><td>Mikolov ve arkadaşlarının word2vec yöntemi sözcükleri anlamı yansıtan vektörlere gömer.</td></tr><tr><td>2017</td><td>Dönüştürücü (transformer) mimarisi tanıtılır; ardından BERT ve GPT gibi önceden eğitilmiş modeller gelir.</td></tr><tr><td>2022</td><td>Büyük dil modelleri sohbet arayüzleriyle geniş kitlelere ulaşır.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">6.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Belirteçleme</strong></td><td>Metni sözcük ya da alt sözcük birimlerine bölmek.</td></tr><tr><td><strong>Biçimbilim</strong></td><td>Kök ve ek çözümleme; Türkçe gibi eklemeli dillerde kritik.</td></tr><tr><td><strong>Sözcük torbası</strong></td><td>Sırayı yok sayıp sözcük sayılarıyla metni temsil etmek.</td></tr><tr><td><strong>TF-IDF</strong></td><td>Belgede sık, derlemde seyrek sözcüklere yüksek ağırlık.</td></tr><tr><td><strong>Sözcük gömmeleri</strong></td><td>Anlamca yakın sözcükler vektör uzayında yakın durur.</td></tr><tr><td><strong>Dil modeli</strong></td><td>Sıradaki sözcüğün olasılığını tahmin eden model.</td></tr><tr><td><strong>Varlık tanıma</strong></td><td>Metindeki kişi, yer ve kurum adlarını bulmak.</td></tr><tr><td><strong>Konu modelleme</strong></td><td>LDA gibi yöntemlerle belgelerdeki gizli konuları bulmak.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">6.4</span>Metni sayılara çevirmek: belirteçleme ve TF-IDF</h2>
+<p>İlk iş metni <em>belirteçlere</em> (token) bölmektir. Boşluğa göre bölmek yetmez: noktalama sözcüğe yapışık gelir, "Ankara'da" tek parçada kök ile eki taşır, büyük ve küçük harf aynı sözcüğü ikiye böler. Bu yüzden belirteçlemeden sonra <em>normalleştirme</em> yapılır: küçük harfe çevirme, noktalamayı ayıklama, gerekirse kök bulma. Türkçede kök ve ek çözümlemesi (biçimbilim) ek bir adımdır.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Sözcük</th><th>Çözümleme</th><th>Anlamı</th></tr></thead><tbody><tr><td>evlerimizden</td><td>ev + ler + imiz + den</td><td>ev, çoğul, "bizim", ayrılma durumu</td></tr><tr><td>kitaplarımızdan</td><td>kitap + lar + ımız + dan</td><td>kitap, çoğul, "bizim", ayrılma durumu</td></tr><tr><td>gidemedim</td><td>git + eme + di + m</td><td>git, yetersizlik-olumsuzluk, geçmiş, "ben"</td></tr></tbody></table>
+</div>
+<p>Metni bir vektöre çevirmenin en yalın yolu <strong>sözcük torbasıdır</strong> (bag of words): bir sözlükteki her sözcük için o sözcüğün belgede kaç kez geçtiğini yazarız, sırayı yok sayarız. Ama ham sayımın bir kusuru var: "film" ve "çok" gibi her yerde geçen sözcükler büyük sayılar alır, oysa belgeyi ayırt etmeye yarayan sözcükler daha seyrektir. TF-IDF bunu düzeltir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 6.1 (TF-IDF)</span>
+  <p><span class="m">tf-idf(t, d) = tf(t, d) × idf(t)</span>; burada <span class="m">tf(t, d)</span> terimin <span class="m">d</span> belgesindeki sayısı, <span class="m">idf(t) = log<sub>10</sub>(N / df(t))</span>, <span class="m">N</span> belge sayısı ve <span class="m">df(t)</span> terimi içeren belge sayısıdır. (Logaritmanın tabanı ve yumuşatma biçimleri kitaptan kitaba değişir; sonuçların sırası aynı kalır.)</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 6.1: Üç belgelik derlemde TF-IDF ve kosinüs</span>
+  <p>Derlem: <span class="m">D1 = "film çok güzel"</span>, <span class="m">D2 = "film çok kötü"</span>, <span class="m">D3 = "güzel güzel müzik"</span>. Belge sayısı <span class="m">N = 3</span>.</p><ol class="nt-steps"><li><strong>Belge sıklığı.</strong> film, çok, güzel: <span class="m">df = 2</span>; kötü, müzik: <span class="m">df = 1</span>.</li><li><strong>IDF.</strong> <span class="m">log<sub>10</sub>(3/2) ≈ 0,176</span> (film, çok, güzel); <span class="m">log<sub>10</sub>(3/1) ≈ 0,477</span> (kötü, müzik).</li><li><strong>D1 vektörü.</strong> Her terim bir kez geçer: film 0,176; çok 0,176; güzel 0,176; uzunluk <span class="m">√3 · 0,176 ≈ 0,305</span>.</li><li><strong>D2 vektörü.</strong> film 0,176; çok 0,176; kötü 0,477; uzunluk <span class="m">√(0,031 + 0,031 + 0,228) ≈ 0,538</span>.</li><li><strong>Kosinüs benzerliği.</strong> Ortak terimler film ve çok: iç çarpım <span class="m">0,176<sup>2</sup> + 0,176<sup>2</sup> ≈ 0,062</span>; <span class="m">cos(D1, D2) = 0,062 / (0,305 · 0,538) ≈ 0,38</span>.</li><li><strong>Karşılaştırma.</strong> Ham sayımla aynı iki belgenin kosinüsü <span class="m">2 / (√3 · √3) ≈ 0,67</span> çıkar. TF-IDF ortak ama ayırt edici olmayan sözcüklerin ağırlığını düşürdüğü için benzerlik 0,67'den 0,38'e iner. D2 ile D3 hiç ortak sözcük taşımaz: kosinüs 0.</li></ol><p>D3'te "güzel" iki kez geçtiği için TF-IDF değeri <span class="m">2 · 0,176 ≈ 0,352</span>, "müzik" ise <span class="m">0,477</span> olur: sayım ve seyreklik birlikte ağırlığı belirler.</p>
+</div>
+<p>Kosinüs benzerliği iki vektör arasındaki açının kosinüsüdür; uzunluktan bağımsızdır, bu yüzden uzun ve kısa belgeler adil karşılaştırılır. Bilgi erişimi dersi (<a href="Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri_Ders_Notu.html">Bilgi Erişimi</a>) aynı vektör uzayı fikrini sorguyla belge arasındaki benzerlik için kullanır; gömmeler ise sayım vektörlerinin yerine anlam taşıyan yoğun vektörler koyar.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Küçük harfe çevirmeyi her dilde aynı sanmak. Birçok programlama dilinde varsayılan dönüşüm <span class="m">I → i</span> yapar; Türkçede doğrusu <span class="m">I → ı</span> ve <span class="m">İ → i</span>'dir. "IŞIK" sözcüğü varsayılan dönüşümle "işik" olur ve sözlükte bulunamaz. Türkçe metinde dil ayarlı bir küçültme ya da özel bir eşleme kullanılır.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">6.5</span>Dil modelleri: n-gram ve yumuşatma</h2>
+<p>Bir <strong>dil modeli</strong> sözcük dizilerine olasılık atar. "Bugün hava çok" ifadesinden sonra "güzel" gelmesi "tabak" gelmesinden çok daha olasıdır; dil modeli bu sezgiyi sayıya döker. Dizinin olasılığı zincir kuralıyla koşullu olasılıkların çarpımına ayrılır: <span class="m">P(w<sub>1</sub>…w<sub>n</sub>) = Π P(w<sub>i</sub> | w<sub>1</sub>…w<sub>i−1</sub>)</span>. Bütün geçmişi saymak olanaksızdır, bu yüzden <strong>n-gram</strong> modeli yalnızca son birkaç sözcüğe bakar. Bigram modelinde <span class="m">P(w<sub>i</sub> | w<sub>i−1</sub>)</span> kullanılır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 6.2 (Bigram olasılığı (en çok olabilirlik))</span>
+  <p><span class="m">P(b | a) = sayı(a b) / sayı(a)</span>: <span class="m">a</span> sözcüğünden sonra <span class="m">b</span> gelme oranı. Cümle başı <span class="m">&lt;s&gt;</span> ve cümle sonu <span class="m">&lt;/s&gt;</span> imleri eklenir.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 6.2: Bigram olasılıkları ve şaşkınlık</span>
+  <p>Üç cümlelik derlem: <span class="m">&lt;s&gt; ben kitap okurum &lt;/s&gt;</span>, <span class="m">&lt;s&gt; ben film izlerim &lt;/s&gt;</span>, <span class="m">&lt;s&gt; sen kitap okursun &lt;/s&gt;</span>.</p><ol class="nt-steps"><li><strong>Sayımlar.</strong> <span class="m">&lt;s&gt;</span> 3 kez, "ben" 2 kez, "kitap" 2 kez, "okurum" 1 kez geçer.</li><li><strong>Olasılıklar.</strong> <span class="m">P(ben | &lt;s&gt;) = 2/3</span>; <span class="m">P(kitap | ben) = 1/2</span>; <span class="m">P(okurum | kitap) = 1/2</span>; <span class="m">P(&lt;/s&gt; | okurum) = 1</span>.</li><li><strong>Cümle olasılığı.</strong> <span class="m">P("ben kitap okurum") = 2/3 · 1/2 · 1/2 · 1 = 1/6 ≈ 0,167</span>.</li><li><strong>Şaşkınlık.</strong> Dört olasılık çarpıldı, yani dört sözcük (&lt;/s&gt; dahil) tahmin edildi. <span class="m">PP = (1/6)<sup>−1/4</sup> = 6<sup>1/4</sup> ≈ 1,57</span>. Model her adımda ortalama yaklaşık 1,57 seçenek arasında kalmış gibidir; ne kadar küçükse o kadar iyi.</li><li><strong>Görülmemiş bigram.</strong> "sen film" derlemde yok: <span class="m">P(film | sen) = 0/1 = 0</span>. Çarpımın bir çarpanı sıfırsa bütün cümle sıfır olasılık alır, "sen film okurum" gibi akla yatkın bir cümle bile.</li></ol>
+</div>
+<p>Sıfır olasılık sorununun çaresi <strong>yumuşatmadır</strong>. En yalın biçimi toplama-bir (Laplace) yumuşatmasıdır: her bigram sayısına 1 eklenir, payda sözcük dağarcığı <span class="m">V</span> kadar büyütülür: <span class="m">P(b | a) = (sayı(a b) + 1) / (sayı(a) + V)</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 6.3: Toplama-bir yumuşatma</span>
+  <p>Aynı derlemde dağarcık <span class="m">V = 8</span> (ben, kitap, okurum, film, izlerim, sen, okursun, &lt;/s&gt;).</p><ol class="nt-steps"><li><strong>Görülmüş bigram.</strong> <span class="m">P(kitap | ben) = (1 + 1) / (2 + 8) = 0,2</span> (yumuşatmadan önce 0,5).</li><li><strong>Görülmemiş bigram.</strong> <span class="m">P(film | sen) = (0 + 1) / (1 + 8) ≈ 0,111</span>; artık sıfır değil.</li><li><strong>Yeni cümle.</strong> "sen film okurum" için: <span class="m">P(sen | &lt;s&gt;) = (1+1)/(3+8) ≈ 0,182</span>; <span class="m">P(film | sen) ≈ 0,111</span>; <span class="m">P(okurum | film) = 1/9 ≈ 0,111</span>; <span class="m">P(&lt;/s&gt; | okurum) = (1+1)/(1+8) ≈ 0,222</span>. Çarpım <span class="m">≈ 0,0005</span>, şaşkınlık <span class="m">≈ 6,69</span>.</li><li><strong>Bedel.</strong> Aynı yumuşatma, görülmüş cümlenin olasılığını da değiştirir: "ben kitap okurum" için olasılık 1/6'dan yaklaşık 0,0024'e, şaşkınlık 1,57'den 4,51'e çıkar. Görülmemiş olaylara pay ayırmak görülmüş olayların payını kısar.</li></ol><p>Küçük derlemde bu bedel büyüktür; gerçek derlemde V büyük, sayımlar yüksektir ve etki çok daha yumuşak kalır. Pratikte Kneser-Ney gibi daha ince yumuşatma yöntemleri kullanılır.</p>
+</div>
+<p>Dönüştürücüler ve büyük dil modelleri aynı soruyu yanıtlar: sıradaki sözcüğün olasılığı nedir? Fark, geçmişin son bir iki sözcükle sınırlanmaması ve olasılıkların sayımla değil sinir ağıyla hesaplanmasıdır (<a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a>). Dil modelinin başarısı yine şaşkınlıkla ölçülür.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Şaşkınlığı farklı dağarcıkları olan modeller arasında karşılaştırmak ya da modeli eğitildiği cümlelerde ölçmek. Dağarcığı küçük model kolay görünür; eğitim cümlelerindeki değer ise gerçek başarıyı yansıtmaz. Şaşkınlık, ayrılmış bir test derleminde ve aynı dağarcıkla ölçülür.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">6.6</span>Metin sınıflandırma: Naive Bayes</h2>
+<p>Metin sınıflandırma bir belgeye sınıf atar: olumlu/olumsuz, istenmeyen/normal, spor/ekonomi. Klasik ve şaşırtıcı biçimde güçlü bir yöntem <strong>Naive Bayes</strong>'tir. Bayes kuralı ile bir <span class="m">d</span> belgesi için <span class="m">P(c | d) ∝ P(c) · P(d | c)</span> yazılır; "naif" varsayım, belgedeki sözcüklerin sınıf verildiğinde birbirinden bağımsız olduğudur: <span class="m">P(d | c) = Π P(w<sub>i</sub> | c)</span>. Bu, sözcük torbası fikrinin olasılıkla yeniden söylenmesidir. (Bayes kuralı ve koşullu olasılık için <a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a>.)</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 6.3 (Çok terimli Naive Bayes, toplama-bir yumuşatmalı)</span>
+  <p><span class="m">P(c) = c sınıfındaki belge sayısı / toplam belge sayısı</span>; <span class="m">P(w | c) = (c sınıfında w sayısı + 1) / (c sınıfındaki toplam sözcük sayısı + V)</span>. Seçilen sınıf <span class="m">P(c) · Π P(w<sub>i</sub> | c)</span> değerini en büyük yapandır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 6.4: Üç sözcükten oluşan yorum sınıflandırıcısı</span>
+  <p>Eğitim derlemi (beş yorum): olumlu: <span class="m">"çok güzel film"</span>, <span class="m">"güzel güzel"</span>; olumsuz: <span class="m">"kötü film"</span>, <span class="m">"çok kötü"</span>, <span class="m">"kötü kötü film"</span>. Dağarcık <span class="m">V = 4</span> (çok, güzel, film, kötü). Test yorumu: <span class="m">"güzel film"</span>.</p><ol class="nt-steps"><li><strong>Öncüller.</strong> <span class="m">P(olumlu) = 2/5</span>, <span class="m">P(olumsuz) = 3/5</span>.</li><li><strong>Sözcük sayıları.</strong> Olumlu sınıfta toplam 5 sözcük: güzel 3, çok 1, film 1. Olumsuz sınıfta toplam 7 sözcük: kötü 4, film 2, çok 1.</li><li><strong>Olumlu olabilirlikler.</strong> <span class="m">P(güzel | olumlu) = (3+1)/(5+4) = 4/9</span>; <span class="m">P(film | olumlu) = (1+1)/9 = 2/9</span>.</li><li><strong>Olumsuz olabilirlikler.</strong> <span class="m">P(güzel | olumsuz) = (0+1)/(7+4) = 1/11</span>; <span class="m">P(film | olumsuz) = (2+1)/11 = 3/11</span>.</li><li><strong>Puanlar.</strong> Olumlu: <span class="m">2/5 · 4/9 · 2/9 ≈ 0,0395</span>. Olumsuz: <span class="m">3/5 · 1/11 · 3/11 ≈ 0,0149</span>.</li><li><strong>Karar.</strong> Normalleştirince <span class="m">P(olumlu | d) = 0,0395 / (0,0395 + 0,0149) ≈ 0,73</span>. Olumsuz sınıfın öncülü büyük olduğu hâlde olumlu sözcük "güzel" olumlu sınıfı seçtirir.</li></ol><p>"güzel kötü" yorumu için puanlar 0,0198 (olumlu) ve 0,0248 (olumsuz) çıkar; olasılıklar yaklaşık 0,44 ve 0,56: karışık yorumda model kararsız kalır ve çok küçük bir farkla olumsuzu seçer.</p>
+</div>
+<p>Yumuşatma burada da gereklidir: "güzel" sözcüğünü olumsuz sınıfta hiç görmemiş olsaydık <span class="m">P(güzel | olumsuz) = 0</span> olur ve içinde "güzel" geçen her yorum, ne yazılırsa yazılsın, olumsuz sınıf için sıfır puan alırdı. Uzun belgelerde birçok küçük olasılık çarpıldığı için taşma olmasın diye çarpım yerine logaritmaların toplamı alınır. Değerlendirme için doğruluk, kesinlik, duyarlılık ve F1 kullanılır (<a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>).</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Sözcük torbasının sırayı ve olumsuzlamayı görmediğini unutmak. "Film güzel değil" yorumunda model "güzel" sözcüğünü olumlu kanıt sayar; "değil" tek başına zayıf bir kanıttır. Çözüm olumsuzlama işaretlemek ("güzel_DEĞİL"), bigram özellikleri eklemek ya da bağlamı gören dönüştürücü modellere geçmektir.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">6.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">6.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Metni
+topla → Ön işle → Temsil et → Modelle → Değerlendir" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Metni</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">topla</text><text class="lbl" x="61.6" y="92" text-anchor="middle">derlem</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Ön işle</text><text class="lbl" x="210.8" y="92" text-anchor="middle">belirteçleme,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">kök bulma</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Temsil et</text><text class="lbl" x="360.0" y="92" text-anchor="middle">TF-IDF,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">gömmeler</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Modelle</text><text class="lbl" x="509.2" y="92" text-anchor="middle">sınıflandırıcı,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">dönüştürücü</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Değerlendir</text><text class="lbl" x="658.4" y="92" text-anchor="middle">F1, BLEU</text></svg>
+<figcaption>Şekil 6.1: Doğal Dil İşleme ve Metin Madenciliği projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir e-ticaret sitesi ürün yorumlarını toplar, metni belirteçlere ayırıp ekleri çözümler, yorumları önceden eğitilmiş bir dönüştürücüyle vektöre çevirir, olumlu ve olumsuz duygu sınıflandırıcısı eğitir ve F1 puanıyla ölçer. Sonuç, şikâyetlerin hangi konularda toplandığını gösterir.</p>
+<h3 id="s7-2"><span class="nt-num">6.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Düzenli ifadeler, belirteçleme, normalleştirme</li>
+  <li>Biçimbilim: kök bulma ve ek çözümleme</li>
+  <li>n-gram dil modelleri ve yumuşatma</li>
+  <li>Naive Bayes ve lojistik regresyonla metin sınıflandırma</li>
+  <li>Vektör anlambilimi: TF-IDF ve word2vec</li>
+  <li>Sözcük türü etiketleme ve gizli Markov modelleri</li>
+  <li>Varlık tanıma ve dizi etiketleme (CRF)</li>
+  <li>Sözdizimsel çözümleme: bağlılık ağaçları</li>
+  <li>Yinelemeli ağlarla dil modelleme</li>
+  <li>Dönüştürücüler, BERT ve önceden eğitme</li>
+  <li>Makine çevirisi ve BLEU ile değerlendirme</li>
+  <li>Konu modelleme (LDA) ve bilgi çıkarımı</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">6.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>spaCy ve NLTK ile metin işleme</li>
+  <li>düzenli ifadelerle metin temizlemek</li>
+  <li>Zemberek ile Türkçe biçimbilim</li>
+  <li>Gensim ile sözcük gömmeleri</li>
+  <li>Hugging Face modeline ince ayar</li>
+  <li>F1 ve BLEU ile değerlendirme</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">6.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_06_Dogal_Dil_Isleme.html#dene-musteri-yorumu-olumlu-mu">Dene: Müşteri Yorumu Olumlu mu?</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Bir e-ticaret sitesine günde binlerce yorum geliyor; olumsuzlar hemen müşteri hizmetlerine gitmeli. Hazır bir yorum seçin ya da kendiniz yazın; model sözcükleri tek tek puanlar.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">6.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">6.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a></td><td>dil anlama ve üretme</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>Python ile dizgi işleme, dosya okuma ve düzenli ifadeler</td></tr><tr><td><a href="/teaching/data-structures/">Veri Yapıları</a></td><td>sözlük, hash tablosu ve trie: sözcük dağarcığını tutmak için</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">6.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Python'da dizgi işleyip düzenli ifadeyle metin arayabiliyor musun?</td><td>Programlamaya giriş, ardından düzenli ifadelere kısa bir giriş</td></tr><tr><td>Sözlük (hash tablosu) kullanarak sözcük sıklığı sayabiliyor musun?</td><td>Veri Yapıları dersindeki hash tablosu konusu</td></tr><tr><td>Koşullu olasılığı ve Bayes kuralını açıklayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>Bir sınıflandırıcıyı kesinlik, duyarlılık ve F1 ile ölçebiliyor musun?</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">6.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Doğal Dil İşleme ve Metin Madenciliği dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L490.2 41.3" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L652.5 153.3" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L594.5 292.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 355.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L125.5 292.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L111.9 153.3" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L229.8 41.3" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_02_Yapay_Zeka_Ders_Notu.html"><rect x="445.2" y="26.3" width="90.0" height="30" rx="15"/><text class="txt" x="490.2" y="46.3" text-anchor="middle" style="font-size:13.5px">Yapay Zekâ</text></a><a class="ai-node" href="Bolum_05_Derin_Ogrenme_Ders_Notu.html"><rect x="596.4" y="138.3" width="112.2" height="30" rx="15"/><text class="txt" x="652.5" y="158.3" text-anchor="middle" style="font-size:13.5px">Derin Öğrenme</text></a><a class="ai-node" href="Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri_Ders_Notu.html"><rect x="505.1" y="277.9" width="178.8" height="30" rx="15"/><text class="txt" x="594.5" y="297.9" text-anchor="middle" style="font-size:13.5px">Bilgi Erişimi ve Öneri</text></a><a class="ai-node" href="Bolum_25_Veri_Madenciligi_Ders_Notu.html"><rect x="292.8" y="340.0" width="134.4" height="30" rx="15"/><text class="txt" x="360.0" y="360.0" text-anchor="middle" style="font-size:13.5px">Veri Madenciliği</text></a><a class="ai-node" href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html"><rect x="39.8" y="277.9" width="171.4" height="30" rx="15"/><text class="txt" x="125.5" y="297.9" text-anchor="middle" style="font-size:13.5px">Konuşma ve Ses İşleme</text></a><a class="ai-node" href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html"><rect x="4.0" y="138.3" width="215.8" height="30" rx="15"/><text class="txt" x="111.9" y="158.3" text-anchor="middle" style="font-size:13.5px">Olasılıksal Grafik Modeller</text></a><a class="ai-node" href="Bolum_13_Uretken_Modeller_Ders_Notu.html"><rect x="162.6" y="26.3" width="134.4" height="30" rx="15"/><text class="txt" x="229.8" y="46.3" text-anchor="middle" style="font-size:13.5px">Üretken Modeller</text></a><g class="ai-center"><rect x="269.0" y="168.0" width="182.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Doğal Dil İşleme</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 6.2: Doğal Dil İşleme ve Metin Madenciliği dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">6.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>alt alan</td><td>Bu ders, <a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a> dersinin alt alanıdır</td><td>dil anlama ve üretme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a> ile yöntem paylaşır</td><td>sözcük gömmeleri, dönüştürücü (transformer) mimarisi</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html">Olasılıksal Grafik Modeller</a> ile yöntem paylaşır</td><td>saklı Markov modeli, koşullu rastgele alan</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a> ile yöntem paylaşır</td><td>metin üretimi</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html">Konuşma Tanıma ve Ses İşleme</a> ile yöntem paylaşır</td><td>dil modeli, konuşmadan metne</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_25_Veri_Madenciligi_Ders_Notu.html">Veri Madenciliği</a> ile yöntem paylaşır</td><td>metin sınıflandırma, konu modelleme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri_Ders_Notu.html">Bilgi Erişimi ve Öneri Sistemleri</a> ile yöntem paylaşır</td><td>metin temsili, TF-IDF, anlamsal arama</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">6.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html">Konuşma Tanıma ve Ses İşleme</a>:</strong> Konuşma tanıma ses dalgasından metne ulaşır; NLP metin elde edildikten sonra anlamı çözümler.</li>
+  <li><strong><a href="Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri_Ders_Notu.html">Bilgi Erişimi ve Öneri Sistemleri</a>:</strong> Bilgi erişimi sorguya en ilgili belgeyi getirir; NLP belgenin içindeki dili ayrıntılı olarak çözümler ve üretir.</li>
+  <li><strong><a href="Bolum_25_Veri_Madenciligi_Ders_Notu.html">Veri Madenciliği</a>:</strong> Veri madenciliği her tür veride örüntü arar; bu ders dilin kendine özgü yapısını (sözcük, ek, cümle) işler.</li>
+  <li><strong><a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a>:</strong> Üretken modeller görüntü ve ses dahil her türlü örnek üretir; NLP dili anlama ve çözümleme görevlerini de kapsar.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">6.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">6.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Makine çevirisi</td><td>Diller arasında otomatik çeviri.</td></tr><tr><td>Duygu çözümlemesi</td><td>Yorum ve paylaşımlardaki tutumu bulmak.</td></tr><tr><td>Soru yanıtlama</td><td>Belgeden ya da bilgi tabanından yanıt bulmak.</td></tr><tr><td>Özetleme</td><td>Uzun metni kısa ve öz hâle getirmek.</td></tr><tr><td>Sohbet asistanları</td><td>Kullanıcıyla doğal dilde konuşan sistemler.</td></tr><tr><td>Belge sınıflandırma</td><td>Haber, dilekçe ya da e-postayı konusuna ayırmak.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">6.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Uydurma (halüsinasyon)</td><td>Dil modelleri var olmayan kaynakları akıcı biçimde uydurur; ABD'de avukatların mahkemeye uydurma içtihat sunduğu davalar oldu.</td></tr><tr><td>Gömmelerdeki kalıp yargılar</td><td>Gömmeler "erkek-programcı, kadın-ev hanımı" benzetmesi kurar; çeviri sistemleri cinsiyetsiz "o"yu kalıp yargıyla çevirir.</td></tr><tr><td>Az kaynaklı diller</td><td>Modeller en iyi İngilizcede çalışır; Türkçe ve verisi az dillerde aynı sistem belirgin biçimde daha çok hata yapar.</td></tr><tr><td>Metinle gözetim</td><td>E-posta, mesaj ve paylaşımlar kişisel veridir (KVKK); metin madenciliği kişileri izlemek ve fişlemek için de kullanılabilir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">6.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> NLTK, spaCy, Hugging Face Transformers, Gensim, Stanza, Zemberek (Türkçe).</p>
+<p><strong>Tanınmış veri setleri:</strong> Penn Treebank, CoNLL-2003, SQuAD, GLUE, IMDb film yorumları, Wikipedia dökümleri.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">6.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Model metni insan gibi anlar.</em></p><p>Dil modelleri istatistiksel örüntü öğrenir; akıcı metin her zaman doğru ya da tutarlı değildir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>İngilizce için yapılan her yöntem Türkçede de çalışır.</em></p><p>Eklemeli Türkçede bir kök yüzlerce biçim alır; belirteçleme ve biçimbilim ayrı ele alınır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Büyük dil modelleri çıkınca klasik NLP bitti.</em></p><p>TF-IDF, düzenli ifadeler ve küçük modeller hâlâ hızlı, ucuz ve çoğu iş için yeterlidir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Metin madenciliği sözcük saymaktır.</em></p><p>Sayım başlangıçtır; varlık, ilişki ve konu çıkarmak dilin yapısını gerektirir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">6.12</span>Özet</h2>
+<ul>
+  <li>Doğal dil işleme metni önce belirteçlere ayırıp normalleştirir, sonra sayılara çevirir; eklemeli Türkçede kök-ek çözümlemesi ayrı bir adımdır.</li>
+  <li>Sözcük torbası sayıları, TF-IDF ise belgede sık ama derlemde seyrek sözcüklere yüksek ağırlık verir; belgeler vektör olarak kosinüs benzerliğiyle karşılaştırılır.</li>
+  <li>Dil modeli sözcük dizisine olasılık atar; bigram olasılığı <span class="m">sayı(a b) / sayı(a)</span> oranıdır ve kalitesi şaşkınlıkla ölçülür.</li>
+  <li>Görülmemiş n-gramlar sıfır olasılık verir; toplama-bir gibi yumuşatma bu sorunu giderir, ama görülmüş olayların payını kısar.</li>
+  <li>Naive Bayes, sözcüklerin sınıf verildiğinde bağımsız olduğunu varsayarak belgeyi sınıflandırır; hızlıdır, ama sırayı ve olumsuzlamayı görmez.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">6.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>"Kitaplarımızdan" sözcüğü İngilizcede "from our books" olarak üç sözcüktür. Boşluğa göre bölen bir belirteçleyici Türkçe metinde neden sorun çıkarır?</p>
+    <details><summary>Cevap</summary>
+      <p>Türkçede ekler sözcüğe yapışık gelir; "kitaplarımızdan" tek belirteç olur ve "kitap", "kitaplar", "kitaplarımız" ayrı sözcükler sayılır. Sözlük şişer, her biçim seyrek kalır ve aynı kökün istatistiği dağılır. Biçimbilim çözümlemesi ya da alt sözcük belirteçleme bunu çözer.</p>
+    </details>
+  </li>
+  <li>
+    <p>100 belgelik bir derlemde "model" sözcüğü 10 belgede, "ve" sözcüğü 100 belgede geçiyor. Her ikisi de bir belgede 3 kez geçiyorsa TF-IDF değerleri (log<sub>10</sub> tabanında) nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>idf(model) = log<sub>10</sub>(100/10) = 1, TF-IDF = 3 · 1 = 3. idf(ve) = log<sub>10</sub>(100/100) = 0, TF-IDF = 3 · 0 = 0. Her belgede geçen sözcük ayırt edici olmadığı için ağırlığı sıfırdır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir derlemde "ben" sözcüğü 4 kez geçiyor; bunların 3'ünde ardından "okurum", 1'inde "giderim" geliyor. Dağarcık V = 10. P(okurum | ben) ve P(yüzerim | ben) en çok olabilirlik ve toplama-bir yumuşatmayla nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>En çok olabilirlik: P(okurum | ben) = 3/4 = 0,75; P(yüzerim | ben) = 0/4 = 0. Toplama-bir: P(okurum | ben) = (3+1)/(4+10) = 4/14 ≈ 0,286; P(yüzerim | ben) = (0+1)/14 ≈ 0,071. Görülmemiş bigram artık sıfır değil, görülen bigramın olasılığı ise düştü.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir dil modeli 4 sözcüklük bir test cümlesine 0,0016 olasılık veriyor. Şaşkınlığı nedir? Her sözcüğe aynı olasılığı verseydi bu olasılık ne olurdu?</p>
+    <details><summary>Cevap</summary>
+      <p>PP = (0,0016)<sup>−1/4</sup>. 0,2<sup>4</sup> = 0,0016 olduğundan PP = 1/0,2 = 5. Her sözcüğe aynı olasılık verilseydi bu olasılık 0,2 (yani 1/5) olurdu: model her adımda eşit olasılıklı 5 seçenek arasında kalmış gibidir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bölümdeki derlemle eğitilen Naive Bayes sınıflandırıcısı tek sözcüklü "kötü" yorumunu nasıl sınıflandırır? Olumlu ve olumsuz olasılıkları hesaplayın.</p>
+    <details><summary>Cevap</summary>
+      <p>Olumlu puan: P(olumlu) · P(kötü | olumlu) = 2/5 · (0+1)/9 ≈ 0,0444. Olumsuz puan: 3/5 · (4+1)/11 ≈ 0,2727. Normalleştirince P(olumsuz | d) = 0,2727 / (0,0444 + 0,2727) ≈ 0,86, P(olumlu | d) ≈ 0,14: yorum olumsuz sınıflanır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir çağrı merkezi, kayıtlı görüşmelerden müşteri şikâyetlerini ayıklamak istiyor. Ses kaydını yazıya çevirmek ve yazıdaki şikâyet konusunu bulmak hangi derslerin işidir?</p>
+    <details><summary>Cevap</summary>
+      <p>Ses kaydını yazıya çevirmek konuşma tanımanın işidir (<a href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html">Konuşma ve Ses İşleme</a>). Elde edilen metinde şikâyet konusunu bulmak (sınıflandırma, konu modelleme, varlık tanıma) doğal dil işleme ve metin madenciliğinin işidir. İki ders ardışık çalışır: ses önce metne dönüşür, sonra dil çözümlenir.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">6.14</span>Bu dersten sonra</h2>
+<p>NLP'den sonra konuşma tanıma ile sözlü dile, bilgi erişimi ile anlamsal aramaya, üretken modeller ile büyük dil modellerinin iç yapısına geçilebilir. Açıklanabilir YZ ve etik dersi ise dil modellerinin yanlılık ve güvenilirlik sorunlarını ele alır.</p>
+<p><strong>İlgili meslekler:</strong> NLP mühendisi, Hesaplamalı dilbilimci, Veri bilimci, Arama ve öneri mühendisi, Araştırmacı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">6.15</span>İleri okuma</h2>
+<ul>
+  <li>D. Jurafsky ve J. H. Martin, <em>Speech and Language Processing</em> (3. baskı, çevrim içi taslak): n-gram dil modellerini, yumuşatmayı, Naive Bayes ile metin sınıflandırmayı ve vektör anlambilimini ders kitabı düzeyinde işler.</li>
+  <li>J. Eisenstein, <em>Introduction to Natural Language Processing</em> (2019): sözcük torbasından sinir ağlarına uzanan modern bir bakış sunar.</li>
+  <li>S. Bird, E. Klein ve E. Loper, <em>Natural Language Processing with Python</em> (2009): belirteçleme, sınıflandırma ve dil işlemeyi NLTK kodlarıyla gösterir.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">6.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Jurafsky ve Martin, <em>Speech and Language Processing</em>, 2. baskı, Prentice Hall, 2009.</li>
+  <li>Manning ve Schütze, <em>Foundations of Statistical Natural Language Processing</em>, MIT Press, 1999.</li>
+  <li>Bird, Klein ve Loper, <em>Natural Language Processing with Python</em>, O'Reilly, 2009.</li>
+  <li>Eisenstein, <em>Introduction to Natural Language Processing</em>, MIT Press, 2019.</li>
+  <li>Vaswani ve ark., "Attention Is All You Need", <em>Advances in Neural Information Processing Systems</em> 30, 2017.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_06_Dogal_Dil_Isleme.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_06_Dogal_Dil_Isleme.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

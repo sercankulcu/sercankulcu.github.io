@@ -1,0 +1,381 @@
+---
+layout: without-sidebar
+title: "Chapter 16: Digital Signal Processing — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_16_Digital_Signal_Processing_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 16 lecture notes: the question, history and core concepts of Digital Signal Processing; sampling and aliasing, convolution and filters, the discrete Fourier transform and the FFT; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_16_Sayisal_Sinyal_Isleme_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_16_Digital_Signal_Processing_Lecture_Notes.html
+seo_title: "Chapter 16: Digital Signal Processing · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 16: Digital Signal Processing</h1>
+  <p class="nt-lead">A phone microphone turns sound into thousands of numbers every second; an ECG band records a heartbeat as a sequence of numbers too. Hum, vibration and noise are mixed into those numbers, and removing them does not require learning anything: exact rules are enough. Digital signal processing is the course that shows how a signal that has become a sequence of numbers is measured, filtered and split into its frequencies. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_16_Digital_Signal_Processing.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_16_Digital_Signal_Processing.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Sampling</dt>
+    <dd>Determine a sufficient sampling rate for a signal and compute the frequency at which aliasing will appear.</dd>
+    <dt>Convolution</dt>
+    <dd>Convolve two short sequences by hand and interpret the result as a system's response to its input.</dd>
+    <dt>Filters</dt>
+    <dd>Say from the frequency response which frequencies a simple FIR filter passes and which it suppresses.</dd>
+    <dt>Fourier transform</dt>
+    <dd>Compute a four-point DFT by hand and show with operation counts why the FFT is needed.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates signal processing from image processing, speech recognition, time series analysis and information theory.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">16.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">16.1.1 Two languages: time and frequency</a></li>
+        <li><a href="#s1-2">16.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">16.2 A short history</a></li>
+    <li><a href="#s3">16.3 Core concepts</a></li>
+    <li><a href="#s4">16.4 Sampling and aliasing</a>
+      <ol>
+        <li><a href="#s4-1">16.4.1 Quantization: the second loss</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">16.5 Convolution and filters</a></li>
+    <li><a href="#s6">16.6 The discrete Fourier transform and the FFT</a>
+      <ol>
+        <li><a href="#s6-1">16.6.1 Resolution and leakage</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">16.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">16.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">16.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">16.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">16.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">16.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">16.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">16.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">16.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">16.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">16.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">16.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">16.10.1 Applications</a></li>
+        <li><a href="#s10-2">16.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">16.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">16.11 Common misconceptions</a></li>
+    <li><a href="#s12">16.12 Summary</a></li>
+    <li><a href="#s13">16.13 Test Yourself</a></li>
+    <li><a href="#s14">16.14 After this course</a></li>
+    <li><a href="#s15">16.15 Further reading</a></li>
+    <li><a href="#s16">16.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">16.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How are sampled signals analyzed, filtered and transformed?</strong></p></blockquote>
+<p>Digital signal processing analyzes, filters and transforms audio, vibration, ECG or radio signals that have been <b>sampled</b> at regular intervals, using mathematical transforms. The course rests on exact mathematics, not learning; it is the common foundation of the audio, image and communications courses.</p>
+<p>Signals in nature are continuous: sound pressure, voltage and temperature take a value at every instant. A computer can only store a sequence of numbers. The course opens with this question: if we measure a continuous signal at regular intervals, do we lose information? The answer is surprising: if we sample faster than twice the highest frequency in the signal we lose nothing; if we sample slower, the loss takes the form of the signal silently turning into a different signal.</p>
+<p>The second question is: once we have a sequence of numbers, what can we do with it? We want to delete part of it, smooth part of it, or isolate certain oscillations. For linear time-invariant systems all of these jobs reduce to a single operation, convolution. Once the rule of convolution is known, writing a filter, adding an echo or reducing noise all happen in the same framework.</p>
+<h3 id="s1-1"><span class="nt-num">16.1.1</span>Two languages: time and frequency</h3>
+<p>The same signal can be viewed in two ways. In the time view, the signal is the numbers in order. In the frequency view, the signal is a sum of sinusoids oscillating at different rates, each with an amplitude. The Fourier transform is the bridge between the two views. Some questions are hard in one language and easy in the other: removing 50 Hz hum in time is difficult, while in frequency it is enough to delete a single line. Much of the course is about moving back and forth between these two languages. The same tools carried to two dimensions become <a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a>; combined with language models they become <a href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html">Speech and Audio Processing</a>.</p>
+<h3 id="s1-2"><span class="nt-num">16.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Digital Signal Processing</th></tr></thead><tbody><tr><td>Approach</td><td>mathematical transforms and filters</td></tr><tr><td>Input</td><td>sampled signal</td></tr><tr><td>Output</td><td>filtered signal, spectrum</td></tr><tr><td>Success measure</td><td>signal-to-noise ratio, frequency response</td></tr><tr><td>Math load</td><td>high: complex numbers, Fourier</td></tr><tr><td>Data needs</td><td>no learning; the signal suffices</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">16.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1822</td><td>In his book on heat, Fourier proposes writing functions as sums of sinusoids.</td></tr><tr><td>1949</td><td>Shannon publishes sampling theory: a band-limited signal sampled fast enough is recovered exactly.</td></tr><tr><td>1965</td><td>Cooley and Tukey publish the fast Fourier transform (FFT); computing spectra becomes practical.</td></tr><tr><td>1974</td><td>Ahmed, Natarajan and Rao introduce the discrete cosine transform (DCT); JPEG and MP3 build on it.</td></tr><tr><td>1975</td><td>Oppenheim and Schafer's Digital Signal Processing appears; the field becomes a standard course.</td></tr><tr><td>1978</td><td>Texas Instruments' Speak &amp; Spell brings single-chip digital speech synthesis into homes.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">16.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Sampling</strong></td><td>Measuring a continuous signal at equal intervals to get a sequence of numbers.</td></tr><tr><td><strong>Nyquist criterion</strong></td><td>Sample faster than twice the highest frequency.</td></tr><tr><td><strong>Aliasing</strong></td><td>With undersampling, a high frequency shows up as a low one.</td></tr><tr><td><strong>Quantization</strong></td><td>Rounding amplitude to a finite number of levels; bit depth.</td></tr><tr><td><strong>Convolution</strong></td><td>The response of a linear time-invariant system to its input.</td></tr><tr><td><strong>Fourier and FFT</strong></td><td>A fast way to split a signal into frequency components.</td></tr><tr><td><strong>FIR and IIR filters</strong></td><td>Low-pass, high-pass and band-pass digital filters.</td></tr><tr><td><strong>z-transform</strong></td><td>Poles and zeros of a filter; stability analysis.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">16.4</span>Sampling and aliasing</h2>
+<p>If we measure a continuous signal every <span class="m">T<sub>s</sub></span> seconds, our sampling rate is <span class="m">f<sub>s</sub> = 1/T<sub>s</sub></span>. If the highest frequency in the signal is <span class="m">f<sub>max</sub></span>, then when <span class="m">f<sub>s</sub> &gt; 2 f<sub>max</sub></span> the signal can be reconstructed exactly from its samples. This is the Nyquist criterion. The frequency <span class="m">f<sub>s</sub>/2</span> is called the Nyquist frequency.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 16.1 (Aliasing)</span>
+  <p>If the sampling rate is too low, a sinusoid at frequency <span class="m">f</span> appears in the samples at <span class="m">|f − k · f<sub>s</sub>|</span>, where <span class="m">k</span> is the integer that brings the result between <span class="m">0</span> and <span class="m">f<sub>s</sub>/2</span>. From the samples alone it is impossible to tell the two sinusoids apart.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 16.1: The same eight samples from two different signals</span>
+  <p>We take <span class="m">f<sub>s</sub> = 8</span> samples per second; the two signals are <span class="m">x<sub>1</sub>(t) = cos(2π · 1 · t)</span> and <span class="m">x<sub>2</sub>(t) = cos(2π · 7 · t)</span>. Let us compute the first eight samples (<span class="m">t = n/8</span>).</p><ol class="nt-steps"><li><strong>1 Hz.</strong> <span class="m">cos(2πn/8)</span> for <span class="m">n = 0…7</span>: 1; 0.71; 0; −0.71; −1; −0.71; 0; 0.71.</li><li><strong>7 Hz.</strong> <span class="m">cos(2π · 7n/8)</span>: the angle is <span class="m">2πn − 2πn/8</span>, and since cosine is even and <span class="m">2π</span>-periodic the value equals <span class="m">cos(2πn/8)</span>. The same eight numbers: 1; 0.71; 0; −0.71; −1; −0.71; 0; 0.71.</li><li><strong>Result.</strong> The samples of the two signals are identical. By the formula: <span class="m">|7 − 1 · 8| = 1 Hz</span>. There is no way to tell from the samples that 7 Hz was ever there; the signal looks like 1 Hz.</li></ol><p>The Nyquist frequency is <span class="m">8/2 = 4 Hz</span>. Because 7 Hz is above this limit it is "folded" down to 1 Hz. Another example: 3 Hz and 5 Hz also give identical samples at <span class="m">f<sub>s</sub> = 8</span> (1; −0.71; 0; 0.71; −1; 0.71; 0; −0.71).</p>
+</div>
+<p>Real systems prevent this by placing a low-pass filter (an anti-aliasing filter) <em>before</em> the sampler: frequencies above <span class="m">f<sub>s</sub>/2</span> are suppressed before sampling. Once aliasing has happened after sampling, it cannot be undone. A higher sampling rate is not always better: beyond the Nyquist limit no new information arrives, only more data and computation.</p>
+<h3 id="s4-1"><span class="nt-num">16.4.1</span>Quantization: the second loss</h3>
+<p>Sampling discretizes time; <em>quantization</em> discretizes amplitude. A B-bit converter rounds the amplitude to <span class="m">2<sup>B</sup></span> levels. Over the range ±1, 8 bits give a step of <span class="m">2/256 = 0.0078125</span>; the error is at most half a step. Each extra bit halves the error, which raises the signal-to-noise ratio by about 6 dB.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Believing that "if the highest frequency is 4 kHz, sampling at 4 kHz is enough". The criterion asks for twice that: <span class="m">f<sub>s</sub> &gt; 8 kHz</span>. For example, <span class="m">sin(2π · 4000 · t)</span> sampled at exactly 8 kHz gives all-zero samples: the signal looks as if it were not there at all.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">16.5</span>Convolution and filters</h2>
+<p>A system is <em>linear</em> and <em>time-invariant</em> (LTI) if summing inputs sums the outputs, and shifting the input shifts the output by the same amount. Such a system is completely determined by one sequence: its response to a single unit impulse, <span class="m">h[n]</span>. Since every input is a sum of scaled and shifted impulses, the output is the <strong>convolution</strong> of the input with <span class="m">h</span>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 16.2 (Convolution)</span>
+  <p><span class="m">y[n] = Σ<sub>k</sub> h[k] · x[n − k]</span>. The convolution of two sequences of lengths <span class="m">N</span> and <span class="m">M</span> has length <span class="m">N + M − 1</span>. If <span class="m">h</span> has finite length, the system is called an FIR (finite impulse response) filter.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 16.2: A three-point sum and a two-point average</span>
+  <p>First a small convolution: <span class="m">x = [1, 2, 3]</span>, <span class="m">h = [1, 1, 1]</span>.</p><ol class="nt-steps"><li>Length <span class="m">3 + 3 − 1 = 5</span>.</li><li><span class="m">y[0] = 1</span>.</li><li><span class="m">y[1] = 1 + 2 = 3</span>.</li><li><span class="m">y[2] = 1 + 2 + 3 = 6</span>.</li><li><span class="m">y[3] = 2 + 3 = 5</span>; <span class="m">y[4] = 3</span>.</li></ol><p>The result is <span class="m">[1, 3, 6, 5, 3]</span>. Now take <span class="m">h = [0.5, 0.5]</span> (a two-point moving average) with <span class="m">x = [2, 4, 6, 4, 2, 0]</span>: each output is the average of the current and the previous sample; the result is <span class="m">[1, 3, 5, 5, 3, 1, 0]</span>. The sharp peak is smoothed: two 5s in place of a single 6. Applied to <span class="m">x = [1, −1, 1, −1]</span>, which changes sign at every step, the same filter gives <span class="m">[0.5, 0, 0, 0, −0.5]</span>: the middle values are zero, so the fastest oscillation has been removed completely (the two end values come from the sequence starting and ending).</p>
+</div>
+<p>This example shows what a filter does at the level of <em>frequency</em>. Since every signal is a sum of sinusoids, to understand a filter we look at how much each sinusoid is amplified as it passes through; this is the <strong>frequency response</strong> <span class="m">H(ω)</span>. Here <span class="m">ω = 2πf/f<sub>s</sub></span> in radians per sample; the Nyquist frequency corresponds to <span class="m">ω = π</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 16.3: Frequency response of the moving average</span>
+  <p>For <span class="m">h = [0.5, 0.5]</span>, <span class="m">H(ω) = 0.5 + 0.5 e<sup>−jω</sup></span>.</p><ol class="nt-steps"><li>Magnitude <span class="m">|H(ω)| = |cos(ω/2)|</span>.</li><li><span class="m">ω = 0</span> (a constant signal): <span class="m">|H| = 1</span>; passes unchanged.</li><li><span class="m">ω = π/2</span> (<span class="m">f<sub>s</sub>/4</span>): <span class="m">|H| = cos(π/4) ≈ 0.71</span>.</li><li><span class="m">ω = π</span> (the fastest oscillation): <span class="m">|H| = cos(π/2) = 0</span>; fully suppressed.</li></ol><p>So the moving average is a <em>low-pass</em> filter. The difference filter <span class="m">h = [1, −1]</span> gives <span class="m">|H(ω)| = 2|sin(ω/2)|</span>: 0 at <span class="m">ω = 0</span> and 2 at <span class="m">ω = π</span>; it passes high frequencies and cuts the constant value (high-pass).</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Believing that a filter "recognizes" noise and deletes it. A filter looks only at frequency. If the noise lies in the same frequency band as the signal, no linear filter can separate them; lengthening the window reduces noise but also smears sharp detail in the signal, such as the R peak in an ECG.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">16.6</span>The discrete Fourier transform and the FFT</h2>
+<p>To look through the frequency eye, we split a sequence of <span class="m">N</span> samples into <span class="m">N</span> complex sinusoids. This operation is the <em>discrete Fourier transform</em> (DFT). The <span class="m">k</span>-th output measures the component of the sequence at frequency <span class="m">k · f<sub>s</sub>/N</span>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 16.3 (Discrete Fourier transform)</span>
+  <p><span class="m">X[k] = Σ<sub>n=0</sub><sup>N−1</sup> x[n] · e<sup>−j2πkn/N</sup></span>, <span class="m">k = 0, …, N−1</span>. The magnitude <span class="m">|X[k]|</span> gives the size of the component at that frequency; for a real signal, <span class="m">k</span> and <span class="m">N − k</span> are two faces of the same component.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 16.4: A four-point DFT</span>
+  <p><span class="m">x = [1, 2, 3, 4]</span>, <span class="m">N = 4</span>. The transform factors are powers of <span class="m">e<sup>−j2π/4</sup> = −j</span>.</p><ol class="nt-steps"><li><span class="m">X[0] = 1 + 2 + 3 + 4 = 10</span> (the sum, i.e. 4 times the mean).</li><li><span class="m">X[1] = 1 + 2(−j) + 3(−1) + 4(j) = −2 + 2j</span>.</li><li><span class="m">X[2] = 1 − 2 + 3 − 4 = −2</span>.</li><li><span class="m">X[3] = 1 + 2(j) + 3(−1) + 4(−j) = −2 − 2j</span>.</li><li><strong>Check.</strong> Parseval: <span class="m">Σ|x|<sup>2</sup> = 1 + 4 + 9 + 16 = 30</span> and <span class="m">(1/N) Σ|X|<sup>2</sup> = (100 + 8 + 4 + 8)/4 = 30</span>. Both sides agree.</li></ol><p>A more intuitive example: <span class="m">x = [1, 0, −1, 0]</span> is one period of a cosine at <span class="m">f<sub>s</sub>/4</span>. Its DFT is <span class="m">X = [0, 2, 0, 2]</span>. All the energy sits at <span class="m">k = 1</span> and <span class="m">k = 3 = N − 1</span>; that is the cosine's one frequency.</p>
+</div>
+<p>If we compute the definition directly, each <span class="m">X[k]</span> takes <span class="m">N</span> multiplications, about <span class="m">N<sup>2</sup></span> operations in all. The 1965 algorithm of Cooley and Tukey splits the sequence into even- and odd-numbered samples and applies the same step recursively, bringing the count down to the order of <span class="m">N log<sub>2</sub> N</span>. For <span class="m">N = 1024</span>, <span class="m">N<sup>2</sup> = 1,048,576</span> while <span class="m">N log<sub>2</sub> N = 10,240</span>: about 100 times fewer operations. The result is the same; the FFT is not a separate transform but a fast way to compute the DFT.</p>
+<h3 id="s6-1"><span class="nt-num">16.6.1</span>Resolution and leakage</h3>
+<p>The DFT's frequency step is <span class="m">f<sub>s</sub>/N</span>; to separate two close frequencies you need a longer record. For <span class="m">f<sub>s</sub> = 8000 Hz</span> and <span class="m">N = 1024</span> the step is <span class="m">8000/1024 ≈ 7.81 Hz</span>. Also, if the record does not contain a whole number of periods of a sinusoid, energy "leaks" into neighboring bins (spectral leakage); to reduce it we multiply the sequence by a window (such as Hann) that tapers toward the ends.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Believing that every line in a spectrum is a real frequency component. In an unwindowed FFT, leakage produces lines and peaks that are not actually there; interpreting a spectrum without choosing a suitable window leads to wrong diagnoses.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">16.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">16.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Sample → Transform → Filter → Analyze → Convert
+back" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Sample</text><text class="lbl" x="61.6" y="92" text-anchor="middle">ADC, sampling</text><text class="lbl" x="61.6" y="109" text-anchor="middle">rate</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Transform</text><text class="lbl" x="210.8" y="92" text-anchor="middle">FFT,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">spectrum</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Filter</text><text class="lbl" x="360.0" y="92" text-anchor="middle">FIR / IIR</text><text class="lbl" x="360.0" y="109" text-anchor="middle">filter</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Analyze</text><text class="lbl" x="509.2" y="92" text-anchor="middle">peaks, energy,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">features</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="40.0" text-anchor="middle">Convert</text><text class="txt" x="658.4" y="58.0" text-anchor="middle">back</text><text class="lbl" x="658.4" y="92" text-anchor="middle">DAC or</text><text class="lbl" x="658.4" y="109" text-anchor="middle">next step</text></svg>
+<figcaption>Figure 16.1: A typical workflow in Digital Signal Processing</figcaption>
+</figure>
+<p>An ECG device samples the heart signal 360 times per second. The spectrum shows 50 Hz mains noise; a notch filter suppresses only that frequency. R peaks are found in the cleaned signal and heart rate is computed from the time between them. No step involves learning.</p>
+<h3 id="s7-2"><span class="nt-num">16.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Discrete-time signals and systems</li>
+  <li>Linear time-invariant systems and convolution</li>
+  <li>Sampling, aliasing and reconstruction</li>
+  <li>Discrete-time Fourier transform, frequency response</li>
+  <li>The z-transform: poles, zeros and stability</li>
+  <li>The discrete Fourier transform (DFT) and the FFT</li>
+  <li>Windowing and spectral leakage</li>
+  <li>FIR filter design: the window method</li>
+  <li>IIR filter design: Butterworth, Chebyshev</li>
+  <li>Sample-rate conversion: decimation, interpolation</li>
+  <li>Short-time Fourier transform and spectrograms</li>
+  <li>Quantization noise and fixed-point implementation</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">16.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>designing filters with scipy.signal</li>
+  <li>plotting spectra in MATLAB or Octave</li>
+  <li>reading pole-zero diagrams</li>
+  <li>choosing a suitable sampling rate</li>
+  <li>filtering and interpreting a real signal</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">16.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_16_Digital_Signal_Processing.html#try-it-cleaning-a-noisy-pulse">Try It: Cleaning a Noisy Pulse</a> slide in the presentation lets you solve a typical problem of this course yourself: A chest-strap ECG samples at 200 Hz; 50 Hz mains hum and muscle noise have crept into the recording. Change the moving-average window length and watch the signal in both time and frequency.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">16.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">16.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td>Calculus</td><td>integrals, series and complex numbers: the language of the Fourier transform</td></tr><tr><td>Differential Equations</td><td>behavior and stability of linear systems</td></tr><tr><td><a href="/teaching/programming-with-c/?lang=en">Programming with C</a></td><td>to write real-time filters on embedded devices</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">16.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you write a complex number in polar form and explain Euler's formula?</td><td>Complex numbers and Euler's formula from calculus</td></tr><tr><td>Can you read the amplitude, frequency and phase of a sinusoid from its plot?</td><td>A quick review of trigonometry and sinusoid graphs</td></tr><tr><td>Can you evaluate a sum (Σ) and a simple integral?</td><td>Series and integrals from calculus</td></tr><tr><td>Can you generate an array in Python or MATLAB and plot it?</td><td>Intro programming, then a short NumPy and Matplotlib tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">16.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Digital Signal Processing" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_17_Image_Processing_Lecture_Notes.html"><rect x="483.7" y="68.9" width="134.4" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Image Processing</text></a><a class="ai-node" href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html"><rect x="483.7" y="281.1" width="134.4" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Speech and Audio</text></a><a class="ai-node" href="Chapter_29_Time_Series_Analysis_Lecture_Notes.html"><rect x="120.4" y="281.1" width="97.4" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Time Series</text></a><a class="ai-node" href="Chapter_34_Information_Theory_Lecture_Notes.html"><rect x="94.5" y="68.9" width="149.2" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Information Theory</text></a><g class="ai-center"><rect x="264.2" y="168.0" width="191.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Signal Processing</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 16.2: Neighbors of Digital Signal Processing and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">16.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td><a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a> builds on this course</td><td>2D signals, convolution, Fourier transform</td></tr><tr><td>builds on</td><td><a href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html">Speech Recognition and Audio Processing</a> builds on this course</td><td>spectrogram, MFCC, filters</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_29_Time_Series_Analysis_Lecture_Notes.html">Time Series Analysis and Forecasting</a></td><td>frequency analysis, filtering</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_34_Information_Theory_Lecture_Notes.html">Information Theory</a></td><td>compression, sampling, channels</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">16.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a>:</strong> Signal processing works with one-dimensional, time-dependent signals; image processing carries the same tools to a 2D pixel grid.</li>
+  <li><strong><a href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html">Speech Recognition and Audio Processing</a>:</strong> Signal processing provides general tools; speech recognition combines them with language models and learning to output words.</li>
+  <li><strong><a href="Chapter_29_Time_Series_Analysis_Lecture_Notes.html">Time Series Analysis and Forecasting</a>:</strong> Both look at time-dependent data; time series analysis needs forecasting and statistics, signal processing needs frequency and filters.</li>
+  <li><strong><a href="Chapter_34_Information_Theory_Lecture_Notes.html">Information Theory</a>:</strong> Information theory gives the measure of information and the limits of compression; signal processing gives the algorithms that act on the signal.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">16.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">16.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Audio and music</td><td>Equalizers, noise suppression, MP3 compression.</td></tr><tr><td>Communications</td><td>Modems, Wi-Fi, 4G/5G modulation.</td></tr><tr><td>Biomedical</td><td>Filtering ECG and EEG, finding peaks.</td></tr><tr><td>Radar and sonar</td><td>Measuring range and speed from echoes.</td></tr><tr><td>Vibration monitoring</td><td>Detecting machine faults from the spectrum.</td></tr><tr><td>Image and video</td><td>Transforms in JPEG and video coding.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">16.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Aliasing</td><td>Without a low-pass filter before sampling, high frequencies show up as fake low ones and cannot be undone.</td></tr><tr><td>Unstable IIR filters</td><td>A pole outside the unit circle makes the output blow up; coefficient rounding in fixed point can push it there.</td></tr><tr><td>Spectral leakage</td><td>An FFT taken without a suitable window shows frequency components that are not there and leads to wrong diagnoses.</td></tr><tr><td>Phase distortion</td><td>The nonlinear phase of an IIR filter distorts waveforms such as ECG, which can affect a diagnosis.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">16.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> MATLAB, GNU Octave, NumPy, SciPy (scipy.signal), librosa, GNU Radio.</p>
+<p><strong>Sample signals and datasets:</strong> MIT-BIH Arrhythmia (ECG), PhysioNet, TIMIT (speech), CWRU bearing vibration data, Synthetic sines and noise.</p>
+<p>In class a <b>synthetic signal</b> is often enough: summing known frequencies and adding noise shows clearly what a filter does.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">16.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A higher sampling rate is always better.</em></p><p>Beyond the Nyquist limit you gain no information; only data and computation grow.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>The FFT is a different transform from the Fourier transform.</em></p><p>The FFT is an algorithm that computes the discrete Fourier transform (DFT) fast; the result is the same.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A filter tells noise from signal and removes it.</em></p><p>A filter separates by frequency; if noise shares the signal's band, the filter cannot separate it.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Deep learning has made signal processing obsolete.</em></p><p>Audio and sensor models usually take a spectrogram or a filtered signal as input.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">16.12</span>Summary</h2>
+<ul>
+  <li>Signal processing measures, filters and transforms sampled signals with exact mathematics; the course rests on linear system theory, not on learning.</li>
+  <li>Without <span class="m">f<sub>s</sub> &gt; 2 f<sub>max</sub></span> aliasing occurs: a 7 Hz sinusoid sampled at 8 Hz gives the same samples as a 1 Hz sinusoid and cannot be recovered.</li>
+  <li>The output of a linear time-invariant system is the convolution of the input with the impulse response; the length of a convolution is <span class="m">N + M − 1</span>.</li>
+  <li>A filter works by frequency: <span class="m">[0.5, 0.5]</span> is low-pass (<span class="m">|H| = cos(ω/2)</span>), <span class="m">[1, −1]</span> is high-pass.</li>
+  <li>The DFT turns time into frequency; the FFT gives the same result in <span class="m">N log<sub>2</sub> N</span> operations instead of <span class="m">N<sup>2</sup></span>. Resolution is <span class="m">f<sub>s</sub>/N</span>; a window is used against leakage.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">16.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>A sensor's highest frequency is 3 kHz. What must the sampling rate be at least? At what frequency does a 5 kHz sinusoid sampled at 8 kHz appear?</p>
+    <details><summary>Answer</summary>
+      <p>By the Nyquist criterion <span class="m">f<sub>s</sub> &gt; 2 · 3 = 6 kHz</span>. 5 kHz is above the Nyquist frequency <span class="m">4 kHz</span>; it appears at <span class="m">|5 − 8| = 3 kHz</span>. (The samples are the same as those of a 3 kHz sinusoid: 1; −0.71; 0; 0.71; −1; 0.71; 0; −0.71.)</p>
+    </details>
+  </li>
+  <li>
+    <p>Convolve <span class="m">x = [1, 2, 1]</span> and <span class="m">h = [1, 3]</span>.</p>
+    <details><summary>Answer</summary>
+      <p>Length <span class="m">3 + 2 − 1 = 4</span>. <span class="m">y[0] = 1·1 = 1</span>; <span class="m">y[1] = 1·3 + 2·1 = 5</span>; <span class="m">y[2] = 2·3 + 1·1 = 7</span>; <span class="m">y[3] = 1·3 = 3</span>. The result is <span class="m">[1, 5, 7, 3]</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>What is the magnitude response of the filter <span class="m">y[n] = x[n] − x[n−1]</span> at <span class="m">ω = π/2</span> and <span class="m">ω = π</span>? What kind of filter is it?</p>
+    <details><summary>Answer</summary>
+      <p>The impulse response is <span class="m">[1, −1]</span>; <span class="m">|H(ω)| = 2|sin(ω/2)|</span>. At <span class="m">ω = π/2</span>: <span class="m">2 sin(π/4) ≈ 1.41</span>. At <span class="m">ω = π</span>: <span class="m">2 sin(π/2) = 2</span>. Since it is 0 at <span class="m">ω = 0</span>, it is a high-pass filter.</p>
+    </details>
+  </li>
+  <li>
+    <p>Compute the four-point DFT of <span class="m">x = [1, 1, 0, 0]</span>.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">X[0] = 1 + 1 = 2</span>. <span class="m">X[1] = 1 + (−j) = 1 − j</span>. <span class="m">X[2] = 1 − 1 = 0</span>. <span class="m">X[3] = 1 + j</span>. The result is <span class="m">[2, 1 − j, 0, 1 + j]</span>. Parseval: <span class="m">1 + 1 = 2</span> and <span class="m">(4 + 2 + 0 + 2)/4 = 2</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>With <span class="m">f<sub>s</sub> = 44100</span> Hz, what is the frequency step of a <span class="m">N = 4096</span>-point FFT? For the step to be at most 5 Hz, how many samples and how many seconds of recording are needed at least?</p>
+    <details><summary>Answer</summary>
+      <p>The step is <span class="m">44100/4096 ≈ 10.77 Hz</span>. For a step of at most 5 Hz we need <span class="m">N ≥ 44100/5 = 8820</span> samples; the duration is <span class="m">8820/44100 = 0.2</span> s.</p>
+    </details>
+  </li>
+  <li>
+    <p>An ADC is 12-bit over a ±1 V range. What is the quantization step? If the bit count goes to 16, how much smaller does the step become?</p>
+    <details><summary>Answer</summary>
+      <p>The step is <span class="m">2/2<sup>12</sup> = 2/4096 ≈ 0.000488 V</span>. At 16 bits it is <span class="m">2/65536 ≈ 0.0000305 V</span>; the step shrinks by <span class="m">2<sup>4</sup> = 16</span> times. That is an improvement of about <span class="m">4 · 6 = 24 dB</span> in signal-to-noise ratio.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">16.14</span>After this course</h2>
+<p>Digital signal processing is the gateway to the third part: extended to two dimensions it becomes image processing, combined with language models it becomes speech recognition. Time series analysis and information theory also use its tools. On the hardware side, you can move on to embedded AI and communications.</p>
+<p><strong>Courses that build on or extend this one:</strong> <a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a>, <a href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html">Speech Recognition and Audio Processing</a>.</p>
+<p><strong>Related careers:</strong> DSP engineer, Audio software engineer, Communications engineer, Embedded systems engineer, Biomedical engineer.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">16.15</span>Further reading</h2>
+<ul>
+  <li>A. V. Oppenheim and R. W. Schafer, <em>Discrete-Time Signal Processing</em> (3rd ed., 2010): the standard textbook for the course; treats sampling, convolution, the z-transform and the DFT rigorously.</li>
+  <li>S. W. Smith, <em>The Scientist and Engineer's Guide to Digital Signal Processing</em> (1997): light on mathematics and heavy on intuition; suits anyone meeting convolution and the FFT for the first time.</li>
+  <li>J. G. Proakis and D. G. Manolakis, <em>Digital Signal Processing</em> (4th ed., 2007): works through filter design and spectral analysis with many solved examples.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">16.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Oppenheim and Schafer, <em>Discrete-Time Signal Processing</em>, 3rd ed., Pearson, 2010.</li>
+  <li>Proakis and Manolakis, <em>Digital Signal Processing: Principles, Algorithms, and Applications</em>, 4th ed., Pearson, 2007.</li>
+  <li>Smith, <em>The Scientist and Engineer's Guide to Digital Signal Processing</em>, California Technical Publishing, 1997.</li>
+  <li>Cooley and Tukey, "An Algorithm for the Machine Calculation of Complex Fourier Series", <em>Mathematics of Computation</em> 19(90), 1965.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_16_Digital_Signal_Processing.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_16_Digital_Signal_Processing.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

@@ -1,0 +1,373 @@
+---
+layout: without-sidebar
+title: "Bölüm 36: Gömülü Yapay Zekâ — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 36 ders notu: Gömülü Yapay Zekâ dersinin sorusu, tarihçesi ve temel kavramları; bellek ve hesap bütçesi, nicemleme, budama ve bilgi damıtma; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_36_Embedded_AI_Lecture_Notes.html
+seo_title: "Bölüm 36: Gömülü Yapay Zekâ · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 36: Gömülü Yapay Zekâ</h1>
+  <p class="nt-lead">Bir akıllı saat, bileğindeki hareketten düştüğümüzü birkaç milisaniyede ve pili tüketmeden anlamak zorundadır; veriyi buluta gönderip yanıt beklemek ne yeterince hızlıdır ne de yeterince ucuz. Oysa modelleri sunucuda eğitirken bellek ve enerji aklımıza bile gelmez. Gömülü yapay zekâ bu iki dünya arasındaki köprü dersidir: eğitilmiş bir modeli birkaç yüz kilobayt belleği olan bir cihaza sığdırmak, hızlı çalıştırmak ve ne kadar enerji harcadığını ölçmek. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_36_Gomulu_Yapay_Zeka.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_36_Gomulu_Yapay_Zeka.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Kaynak bütçesi</dt>
+    <dd>Bir evrişim katmanının parametre, işlem ve etkinleştirme belleği maliyetini elle hesaplamak.</dd>
+    <dt>Verimli mimari</dt>
+    <dd>Standart ve derinlemesine ayrılabilir evrişimin maliyetini karşılaştırıp kazancı açıklamak.</dd>
+    <dt>Nicemleme</dt>
+    <dd>Ağırlıkları 8 bitlik tamsayıya ölçek çarpanıyla çevirmek, yuvarlama hatasını bulmak ve uç değerin etkisini göstermek.</dd>
+    <dt>Budama ve damıtma</dt>
+    <dd>Büyüklüğe göre budama uygulamak ve sıcaklığın öğretmen çıktısını nasıl yumuşattığını hesaplamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Gömülü yapay zekâyı derin öğrenme, GPU programlama, MLOps ve robotikten ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">36.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">36.1.1 Eğitim sunucuda, çıkarım cihazda</a></li>
+        <li><a href="#s1-2">36.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">36.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">36.3 Temel kavramlar</a></li>
+    <li><a href="#s4">36.4 Bellek ve hesap bütçesi: verimli evrişim</a></li>
+    <li><a href="#s5">36.5 Nicemleme</a>
+      <ol>
+        <li><a href="#s5-1">36.5.1 Uç değer ölçeği bozar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">36.6 Budama ve bilgi damıtma</a></li>
+    <li><a href="#s7">36.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">36.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">36.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">36.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">36.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">36.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">36.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">36.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">36.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">36.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">36.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">36.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">36.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">36.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">36.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">36.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">36.12 Özet</a></li>
+    <li><a href="#s13">36.13 Kendini Dene</a></li>
+    <li><a href="#s14">36.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">36.15 İleri okuma</a></li>
+    <li><a href="#s16">36.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">36.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Yapay zekâ modelleri küçük, düşük güçlü cihazlarda nasıl çalışır?</strong></p></blockquote>
+<p>Gömülü yapay zekâ, eğitilmiş modelleri telefon, kamera ya da mikrodenetleyici gibi belleği, işlem gücü ve enerjisi kısıtlı cihazlarda çalıştırmayı inceler. Ders modeli <b>nicemleme</b>, budama ve damıtmayla küçültmeyi, cihaza taşımayı ve gecikmeyle enerjiyi ölçmeyi kapsar; en uç biçimine TinyML denir.</p>
+<p>Derin öğrenme dersinde başarı çoğunlukla doğrulukla ölçülür ve model, hızlı bir sunucu ya da GPU varsayılarak büyütülür. Gömülü yapay zekâda bu varsayım ortadan kalkar. Cihazın belleği, işlem gücü ve pili sabittir; model bunların içine sığmak zorundadır. Soru şudur: <em>doğruluğu çok az kaybederek modeli ne kadar küçültebiliriz ve küçülen model cihazda ne kadar hızlı, ne kadar az enerjiyle çalışır?</em></p>
+<p>Bu yüzden dersin başarım tablosunda yalnızca doğruluk yazmaz. Model boyutu (flash), tepe bellek (SRAM), gecikme ve enerji de aynı satıra girer. Bir model doğruluğu yüksek olsa bile belleğe sığmıyorsa ya da saniyede bir kez çalışabiliyorsa kullanılamaz.</p>
+<h3 id="s1-1"><span class="nt-num">36.1.1</span>Eğitim sunucuda, çıkarım cihazda</h3>
+<p>Dersin çoğu yanılgısı bu ayrımda çözülür. Eğitim çoğunlukla sunucuda, 32 bitlik kayan noktayla yapılır; cihaza giden şey eğitilmiş, dondurulmuş bir modeldir ve cihaz yalnızca <em>çıkarım</em> yapar. Küçültme adımları (nicemleme, budama, damıtma) bu iki aşama arasına girer. Bu notun üç çekirdek bölümü, bir modelin cihaza sığıp sığmadığını nasıl ölçeceğimizi ve onu nasıl küçülteceğimizi sırayla anlatır.</p>
+<h3 id="s1-2"><span class="nt-num">36.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Gömülü Yapay Zekâ</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>kaynağı kısıtlı çıkarım</td></tr><tr><td>Girdi</td><td>eğitilmiş model, cihaz kısıtları</td></tr><tr><td>Çıktı</td><td>küçük ve hızlı model</td></tr><tr><td>Başarı ölçütü</td><td>gecikme, enerji, bellek</td></tr><tr><td>Matematik yükü</td><td>orta</td></tr><tr><td>Veri ihtiyacı</td><td>eğitim verisi zaten var</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">36.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>2015</td><td>Hinton, Vinyals ve Dean bilgi damıtmayı tanıtır: büyük modelin bilgisi küçük modele aktarılır.</td></tr><tr><td>2016</td><td>Han ve ark. Deep Compression ile budama ve nicemlemeyi birleştirip ağları onlarca kat küçültür.</td></tr><tr><td>2017</td><td>MobileNets yayımlanır, TensorFlow Lite duyurulur: telefonda derin ağ çalıştırmak olağanlaşır.</td></tr><tr><td>2018</td><td>Google, uç cihazlar için Edge TPU hızlandırıcısını duyurur.</td></tr><tr><td>2019</td><td>İlk tinyML zirvesi yapılır; Warden ve Situnayake TinyML kitabını yayımlar.</td></tr><tr><td>2020</td><td>MCUNet, ImageNet sınıflandırmasını bir mikrodenetleyicide %70'in üzerinde doğrulukla çalıştırır.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">36.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Nicemleme</strong></td><td>32 bit kayan nokta yerine 8 bit ya da daha az tamsayı.</td></tr><tr><td><strong>Budama</strong></td><td>Önemsiz ağırlık, kanal ya da katmanları atmak.</td></tr><tr><td><strong>Bilgi damıtma</strong></td><td>Küçük öğrenci model büyük öğretmeni taklit eder.</td></tr><tr><td><strong>Verimli mimariler</strong></td><td>MobileNet, derinlemesine ayrılabilir evrişim.</td></tr><tr><td><strong>Çıkarım motoru</strong></td><td>Modeli cihazda çalıştıran küçük yazılım katmanı.</td></tr><tr><td><strong>Hızlandırıcılar</strong></td><td>NPU, DSP, Edge TPU: sinir ağına özel donanım.</td></tr><tr><td><strong>Bellek bütçesi</strong></td><td>Birkaç yüz KB SRAM ve flash: ağırlık ve ara sonuçlar.</td></tr><tr><td><strong>Gecikme ve enerji</strong></td><td>Doğruluk kadar önemli iki başarım ölçütü.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">36.4</span>Bellek ve hesap bütçesi: verimli evrişim</h2>
+<p>Bir mikrodenetleyicide iki ayrı bellek vardır. Ağırlıklar, program gibi <em>flash</em> belleğe yazılır; ara sonuçlar (etkinleştirmeler) ise çıkarım sırasında <em>SRAM</em>'de tutulur ve SRAM çoğu zaman yalnızca birkaç yüz kilobayttır. Bu yüzden bir katmanın üç şeyini sayarız: parametre sayısı (flash), çarpma-toplama sayısı (hesap, gecikme ve enerjiyle ilişkili) ve etkinleştirme belleği (SRAM).</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 36.1 (Evrişim katmanının maliyeti)</span>
+  <p>Giriş <span class="m">C<sub>g</sub></span> kanallı, çıkış <span class="m">C<sub>ç</sub></span> kanallı, çekirdek <span class="m">k × k</span> ise parametre sayısı <span class="m">k<sup>2</sup> · C<sub>g</sub> · C<sub>ç</sub></span>'dir. Çıkış haritası <span class="m">H × H</span> ise çarpma-toplama sayısı parametre sayısının <span class="m">H<sup>2</sup></span> katıdır, çünkü aynı ağırlıklar her konumda yeniden kullanılır.</p>
+</div>
+<p>MobileNet ailesinin hilesi <strong>derinlemesine ayrılabilir evrişimdir</strong> (depthwise separable convolution). Standart evrişim aynı anda hem uzamsal komşuluğu hem de kanallar arası karışımı yapar. Bu yöntem işi ikiye böler: önce her kanal kendi başına <span class="m">k × k</span> çekirdekle süzülür (derinlemesine), sonra <span class="m">1 × 1</span> evrişim kanalları karıştırır (noktasal).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 36.1: Standart ve ayrılabilir evrişim</span>
+  <p>Giriş <span class="m">32 × 32 × 16</span>, çıkış <span class="m">32 × 32 × 32</span>, çekirdek <span class="m">3 × 3</span>, dolgu eşit (çıkış haritası da <span class="m">32 × 32</span>).</p><ol class="nt-steps"><li><strong>Standart evrişim.</strong> Parametre: <span class="m">3 · 3 · 16 · 32 = 4608</span>. Çarpma-toplama: <span class="m">4608 · 1024 = 4 718 592</span>.</li><li><strong>Derinlemesine kısım.</strong> Her giriş kanalı için bir <span class="m">3 × 3</span> çekirdek: <span class="m">3 · 3 · 16 = 144</span> parametre.</li><li><strong>Noktasal kısım.</strong> <span class="m">1 · 1 · 16 · 32 = 512</span> parametre.</li><li><strong>Toplam.</strong> <span class="m">144 + 512 = 656</span> parametre; çarpma-toplama <span class="m">656 · 1024 = 671 744</span>.</li><li><strong>Oran.</strong> <span class="m">4608 / 656 ≈ 7,0</span>: hem parametre hem işlem yaklaşık yedi kat azalır.</li><li><strong>Bellek (8 bitlik tamsayıyla).</strong> Ağırlıklar 656 bayt. Etkinleştirmeler: giriş <span class="m">32 · 32 · 16 = 16 384</span> bayt, çıkış <span class="m">32 · 32 · 32 = 32 768</span> bayt; katman çalışırken ikisi birlikte SRAM'de durur, tepe bellek <span class="m">49 152</span> bayt (48 KB).</li></ol><p>Parametre sayısı 4608'den 656'ya indi, ama SRAM ihtiyacı değişmedi: tepe bellek etkinleştirmelerin boyutundan gelir.</p>
+</div>
+<p>Genel kural: çıkış kanalı sayısı <span class="m">C<sub>ç</sub></span> ve çekirdek boyutu <span class="m">k</span> büyüdükçe işlem oranı <span class="m">1/C<sub>ç</sub> + 1/k<sup>2</sup></span> değerine yaklaşır; 3 × 3 çekirdekte yaklaşık 8-9 kat azalma. Verimli mimariler bu yüzden küçük cihazlarda standart seçimdir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Parametre sayısı azalınca modelin aynı oranda hızlanacağını sanmak. Derinlemesine evrişim bellek erişimi başına az işlem yapar ve birçok donanımda parametre sayısının önerdiği kadar hızlanmaz; hızı donanımda ölçmek gerekir. Ayrıca yukarıdaki örnekte görüldüğü gibi tepe SRAM kullanımı parametre sayısıyla azalmaz.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">36.5</span>Nicemleme</h2>
+<p>Nicemleme, 32 bitlik kayan noktalı sayıları 8 bitlik tamsayılarla temsil etmektir. Bellek dört kat azalır, tamsayı aritmetiği çoğu donanımda kayan noktadan hızlı ve düşük enerjilidir; birçok küçük işlemcide kayan nokta birimi hiç yoktur. Bedeli yuvarlama hatasıdır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 36.2 (Simetrik 8 bitlik nicemleme)</span>
+  <p>Ölçek çarpanı <span class="m">s = max|w| / 127</span>. Nicemlenmiş değer <span class="m">q = yuvarla(w / s)</span> (−127 ile 127 arasında), geri çevrilmiş değer <span class="m">ŵ = s · q</span>. Yuvarlama hatası en çok <span class="m">s / 2</span>'dir.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 36.2: Beş ağırlığı nicemlemek</span>
+  <p>Ağırlıklar <span class="m">w = (0,80; −1,27; 0,35; 0,004; −0,503)</span> ve giriş <span class="m">x = (1, 2, −1, 3, 0,5)</span> olsun.</p><ol class="nt-steps"><li><strong>Ölçek.</strong> <span class="m">max|w| = 1,27</span>, <span class="m">s = 1,27 / 127 = 0,01</span>.</li><li><strong>Nicemleme.</strong> <span class="m">q = (80, −127, 35, 0, −50)</span>; 0,004/0,01 = 0,4 sıfıra, −0,503/0,01 = −50,3 ise −50'ye yuvarlanır.</li><li><strong>Hata.</strong> <span class="m">ŵ = (0,80; −1,27; 0,35; 0; −0,50)</span>; hatalar <span class="m">0, 0, 0, 0,004, 0,003</span>, hepsi <span class="m">s/2 = 0,005</span>'in altında.</li><li><strong>Çıkış.</strong> Gerçek nokta çarpımı <span class="m">w · x = 0,8 − 2,54 − 0,35 + 0,012 − 0,2515 = −2,3295</span>. Nicemlenmişi <span class="m">ŵ · x = 0,8 − 2,54 − 0,35 + 0 − 0,25 = −2,34</span>. Fark yaklaşık 0,01: göreli hata %0,5'in altında.</li></ol><p>Bellek bakımından 5 ağırlık 20 bayttan (32 bit) 5 bayta indi.</p>
+</div>
+<h3 id="s5-1"><span class="nt-num">36.5.1</span>Uç değer ölçeği bozar</h3>
+<p>Ölçek çarpanını en büyük mutlak değer belirlediği için tek bir uç değer bütün ağırlıkların çözünürlüğünü düşürür. Aynı ağırlıklara 12,7 değerli altıncı bir ağırlık eklersek <span class="m">s = 12,7 / 127 = 0,1</span> olur. Şimdi <span class="m">q = (8, −13, 4, 0, −5, 127)</span>; geri çevrilince −1,27 değeri −1,3'e, 0,35 değeri 0,4'e kayar (hatalar 0,03 ve 0,05; önceki en büyük hata 0,004 idi). Bu yüzden kanal başına ayrı ölçek kullanmak, uç değerleri kırpmak ve <em>nicemlemeye duyarlı eğitim</em> (eğitim sırasında yuvarlamayı taklit etmek) uygulamada sık başvurulan çarelerdir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Nicemlemenin doğruluğu mutlaka bozacağını ya da hiç bozmayacağını varsaymak. 8 bitlik eğitim sonrası nicemleme çoğu modelde doğruluğu çok az düşürür; ama uç değerli katmanlarda ya da 4 bit gibi daha dar temsillerde kayıp büyüyebilir. Nicemlenmiş modeli her zaman gerçek doğrulama verisinde yeniden ölçeriz.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">36.6</span>Budama ve bilgi damıtma</h2>
+<p>Nicemleme sayıyı küçültür; <strong>budama</strong> sayıların kendisini azaltır. Bir ağdaki ağırlıkların çoğu çıkışa çok az katkı yapar. En basit yöntem <em>büyüklüğe göre budamadır</em>: mutlak değeri en küçük ağırlıkları sıfırlarız, ardından kalan ağırlıklarla modeli kısaca yeniden eğitiriz.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 36.3: Yarıya budama</span>
+  <p>Bir nöronun sekiz ağırlığı <span class="m">w = (0,9; −0,05; 0,4; 0,02; −0,7; 0,1; −0,03; 0,3)</span>, girişi <span class="m">x = (1, 2, 0, −1, 1, 3, 2, 1)</span>.</p><ol class="nt-steps"><li><strong>Tam çıkış.</strong> <span class="m">0,9 − 0,1 + 0 − 0,02 − 0,7 + 0,3 − 0,06 + 0,3 = 0,62</span>.</li><li><strong>%50 budama.</strong> Mutlak değeri en büyük dört ağırlık kalır: <span class="m">0,9; 0,4; −0,7; 0,3</span> (1., 3., 5. ve 8. ağırlıklar); diğer dördü sıfırlanır.</li><li><strong>Budanmış çıkış.</strong> <span class="m">0,9·1 + 0,4·0 − 0,7·1 + 0,3·1 = 0,5</span>.</li><li><strong>Yorum.</strong> Ağırlıkların yarısı gitti, çıkış 0,62'den 0,5'e kaydı. Kalan ağırlıklar yeniden eğitilirse bu fark çoğunlukla kapanır.</li></ol>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Ağırlıkların yarısı sıfır olunca modelin yarı boyutta ve iki kat hızlı olacağını sanmak. Sıfırlar dağınıksa (yapısız budama) yoğun bir donanım yine de hepsini çarpar ve dosya aynı boyutta kalır; kazanç için seyrek biçim ve onu destekleyen donanım gerekir. Bütün kanalları ya da filtreleri atan <em>yapısal budama</em> daha az sıfır üretir ama gerçek hızlanma sağlar.</p>
+</div>
+<p>Üçüncü yol <strong>bilgi damıtmadır</strong>: küçük bir öğrenci model, büyük bir öğretmen modelin çıktılarını taklit edecek biçimde eğitilir. Öğretmenin yalnızca doğru sınıfı değil, sınıflar arasındaki olasılık dağılımını da vermesi önemlidir; bu dağılım sınıfların birbirine benzerliğini taşır. Bu bilgiyi görünür kılmak için softmax'a <em>sıcaklık</em> <span class="m">T</span> eklenir: <span class="m">p<sub>i</sub> = exp(z<sub>i</sub>/T) / Σ exp(z<sub>j</sub>/T)</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 36.4: Sıcaklığın etkisi</span>
+  <p>Öğretmenin üç sınıf için ham çıktıları (logitler) <span class="m">z = (5, 2, 1)</span>.</p><ol class="nt-steps"><li><strong>T = 1.</strong> <span class="m">exp(5), exp(2), exp(1) ≈ 148,4; 7,39; 2,72</span>, toplam 158,5. Olasılıklar <span class="m">≈ (0,936; 0,047; 0,017)</span>: neredeyse tek sınıf, öteki ikisi hakkında bilgi yok.</li><li><strong>T = 4.</strong> Logitler <span class="m">z/T = (1,25; 0,5; 0,25)</span>; üstelleri <span class="m">≈ 3,49; 1,65; 1,28</span>, toplam 6,42. Olasılıklar <span class="m">≈ (0,543; 0,257; 0,200)</span>.</li><li><strong>Yorum.</strong> Yüksek sıcaklıkta öğretmen "ikinci sınıf üçüncüye göre doğruya daha yakın" bilgisini görünür kılar. Öğrenci bu yumuşak hedeflerle eğitilince yalnızca doğru etiketi değil, bu ilişkiyi de öğrenir.</li></ol>
+</div>
+<p>Uygulamada yöntemler birlikte kullanılır: verimli bir mimari seçilir, öğretmenden damıtılarak eğitilir, ardından budanır ve 8 bite nicemlenir. Her adımdan sonra doğruluk, boyut ve gecikme birlikte ölçülür.</p>
+<h2 class="nt-pb" id="s7"><span class="nt-num">36.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">36.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Eğit → Küçült → Dönüştür → Cihaza
+yükle → Çalıştır
+ve ölç" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Eğit</text><text class="lbl" x="61.6" y="92" text-anchor="middle">sunucuda,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">tam duyarlık</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Küçült</text><text class="lbl" x="210.8" y="92" text-anchor="middle">nicemleme,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">budama</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Dönüştür</text><text class="lbl" x="360.0" y="92" text-anchor="middle">TFLite, ONNX</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Cihaza</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">yükle</text><text class="lbl" x="509.2" y="92" text-anchor="middle">MCU, telefon,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">kamera</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="40.0" text-anchor="middle">Çalıştır</text><text class="txt" x="658.4" y="58.0" text-anchor="middle">ve ölç</text><text class="lbl" x="658.4" y="92" text-anchor="middle">gecikme,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">enerji</text></svg>
+<figcaption>Şekil 36.1: Gömülü Yapay Zekâ projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Anahtar sözcük algılayan küçük bir ağ bilgisayarda 32 bitlik kayan noktayla eğitilir, 8 bitlik tamsayıya nicemlenir ve birkaç yüz kilobayt belleği olan bir mikrodenetleyiciye yüklenir. Cihaz mikrofonu sürekli dinler, sesi buluta göndermez ve çok az güç harcar.</p>
+<h3 id="s7-2"><span class="nt-num">36.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Gömülü donanım: MCU, bellek ve enerji bütçesi</li>
+  <li>Sensör verisi toplama ve ön işleme</li>
+  <li>Küçük sinir ağları ve verimli mimariler</li>
+  <li>Eğitim sonrası nicemleme</li>
+  <li>Nicemlemeye duyarlı eğitim</li>
+  <li>Budama ve seyrek ağlar</li>
+  <li>Bilgi damıtma</li>
+  <li>Model dönüştürme: TensorFlow Lite ve ONNX</li>
+  <li>Mikrodenetleyicide çıkarım: TFLite Micro, CMSIS-NN</li>
+  <li>Hızlandırıcılar: NPU, DSP ve Edge TPU</li>
+  <li>Gecikme, bellek ve enerji ölçümü; MLPerf Tiny</li>
+  <li>Cihazda öğrenme ve uzaktan model güncelleme</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">36.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>TensorFlow Lite ile model dönüştürmek</li>
+  <li>8 bitlik nicemleme uygulamak</li>
+  <li>Arduino'ya model yüklemek</li>
+  <li>Edge Impulse ile uçtan uca proje</li>
+  <li>gecikme, bellek ve enerji ölçmek</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">36.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_36_Gomulu_Yapay_Zeka.html#dene-modeli-mikrodenetleyiciye-sigdir">Dene: Modeli Mikrodenetleyiciye Sığdır</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Bir motorun üstündeki titreşim sensörü arızayı kendisi tanımalı, ama işlemcinin belleği 512 KB. Ağırlıkları kaç bitle saklayacağınızı seçin; boyut, hız ve doğruluk birlikte değişir.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">36.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">36.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a></td><td>nicemleme, budama, küçük modeller</td></tr><tr><td><a href="/teaching/microprocessors/">Mikroişlemciler</a></td><td>bellek, yazmaç, kesme ve çevre birimleri: cihazın kısıtlarını anlamak</td></tr><tr><td><a href="/teaching/programming-with-c/">C ile Programlama</a></td><td>gömülü yazılımın dili; işaretçiler ve sabit bellek yönetimi</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">36.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Bir evrişimli ağı eğitip doğrulama doğruluğunu raporlayabiliyor musun?</td><td><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a></td></tr><tr><td>C'de işaretçilerle ve dinamik bellek ayırmadan kod yazabiliyor musun?</td><td>C ile Programlama dersi</td></tr><tr><td>Bir mikrodenetleyiciye program yükleyip sensörden veri okuyabiliyor musun?</td><td>Mikroişlemciler dersi ve bir Arduino başlangıç seti</td></tr><tr><td>Bir sayının 8 bitlik tamsayıyla nasıl temsil edildiğini açıklayabiliyor musun?</td><td>Sayısal tasarımdaki ikili sayılar ve sabit nokta</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">36.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Gömülü Yapay Zekâ dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_23_Robotik_Ders_Notu.html"><rect x="517.0" y="68.9" width="67.8" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Robotik</text></a><a class="ai-node" href="Bolum_35_MLOps_Ders_Notu.html"><rect x="524.4" y="281.1" width="53.0" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">MLOps</text></a><a class="ai-node" href="Bolum_05_Derin_Ogrenme_Ders_Notu.html"><rect x="113.0" y="281.1" width="112.2" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Derin Öğrenme</text></a><a class="ai-node" href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html"><rect x="72.3" y="68.9" width="193.6" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">GPU ve Paralel Hesaplama</text></a><g class="ai-center"><rect x="302.2" y="168.0" width="115.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Gömülü YZ</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 36.2: Gömülü Yapay Zekâ dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">36.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>uygulama</td><td>Bu ders <a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a> yöntemlerini uygular</td><td>nicemleme, budama, küçük modeller</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_23_Robotik_Ders_Notu.html">Robotik ve Robot Görüsü</a> ile yöntem paylaşır</td><td>cihaz üzerinde gerçek zamanlı çıkarım</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_35_MLOps_Ders_Notu.html">Makine Öğrenmesi Sistemleri ve MLOps</a> ile yöntem paylaşır</td><td>modeli cihazlara dağıtma ve güncelleme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html">GPU Programlama ve Paralel Hesaplama</a> ile yöntem paylaşır</td><td>donanım hızlandırıcılar</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">36.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a>:</strong> Derin öğrenme doğruluk için modeli büyütür; bu ders aynı modeli doğruluğu az kaybederek küçültür.</li>
+  <li><strong><a href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html">GPU Programlama ve Paralel Hesaplama</a>:</strong> GPU programlama büyük hızlandırıcılardan en yüksek başarımı alır; bu ders birkaç miliwatt ile çalışan cihazlarda çıkarım yapar.</li>
+  <li><strong><a href="Bolum_35_MLOps_Ders_Notu.html">Makine Öğrenmesi Sistemleri ve MLOps</a>:</strong> MLOps modeli sunucularda dağıtır ve izler; bu ders modeli bağlantısı olmayabilen cihazların içine yerleştirir.</li>
+  <li><strong><a href="Bolum_23_Robotik_Ders_Notu.html">Robotik ve Robot Görüsü</a>:</strong> Robotik algı, konum ve hareketi bütün olarak ele alır; bu ders robottaki modelin gerçek zamanda çalışmasını sağlar.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">36.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">36.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Uyandırma sözcüğü</td><td>Hoparlör ve telefonda sürekli dinleyen model.</td></tr><tr><td>Akıllı kamera</td><td>Görüntüyü buluta göndermeden nesne algılama.</td></tr><tr><td>Giyilebilir cihazlar</td><td>Saatte düşme, adım ve kalp ritmi analizi.</td></tr><tr><td>Kestirimci bakım</td><td>Motor titreşiminden arıza belirtisi yakalamak.</td></tr><tr><td>Telefonda YZ</td><td>Fotoğraf iyileştirme, çevrimdışı çeviri.</td></tr><tr><td>Tarım ve çevre</td><td>Pille çalışan sensörlerde ses ve zararlı böcek tespiti.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">36.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Küçültmenin gizli bedeli</td><td>Nicemleme ve budamada ortalama doğruluk az düşer ama nadir sınıflar ve azınlık gruplar orantısız kayıp yaşayabilir.</td></tr><tr><td>Güncellenemeyen cihaz</td><td>Sahaya dağılmış binlerce cihazdaki hatalı ya da açığı olan model kolayca geri çağrılamaz.</td></tr><tr><td>Fark edilmeyen gözetim</td><td>Sürekli dinleyen mikrofon ve kameralar, veri cihazda kalsa bile çevredekileri habersizce izleyebilir.</td></tr><tr><td>Model çalınması</td><td>Cihazdaki model dosyası okunup kopyalanabilir; tersine mühendislikle düşmanca saldırılara da açık hâle gelir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">36.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> TensorFlow Lite, ONNX Runtime, ExecuTorch, Edge Impulse, CMSIS-NN, Arduino, NVIDIA Jetson.</p>
+<p><strong>Tanınmış veri setleri:</strong> Speech Commands, Visual Wake Words, MNIST, CIFAR-10, ImageNet, MLPerf Tiny.</p>
+<p>Başarı yalnız doğrulukla ölçülmez: aynı tabloya model boyutu, tepe bellek, gecikme ve enerji de yazılır.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">36.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Küçük cihazda model eğitilir.</em></p><p>Eğitim çoğunlukla sunucuda yapılır; cihazda yalnızca çıkarım çalışır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Nicemleme doğruluğu mutlaka bozar.</em></p><p>8 bitlik nicemleme çoğu modelde doğruluğu çok az düşürür; nicemlemeye duyarlı eğitim kaybı daha da azaltır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Daha az parametre, daha hızlı modeldir.</em></p><p>Hız bellek erişimine, işlem türüne ve donanım desteğine bağlıdır; parametre sayısı yetmez.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Gömülü YZ yalnız internet yoksa gerekir.</em></p><p>Gizlilik, gecikme ve enerji için bağlantı olsa bile veriyi cihazda işlemek tercih edilir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">36.12</span>Özet</h2>
+<ul>
+  <li>Gömülü yapay zekâda model, cihazın belleğine, işlem gücüne ve enerjisine sığmak zorundadır; başarı doğrulukla birlikte boyut, tepe bellek, gecikme ve enerjiyle ölçülür.</li>
+  <li>Eğitim sunucuda yapılır, cihazda yalnızca çıkarım çalışır; küçültme adımları bu iki aşamanın arasına girer.</li>
+  <li>Derinlemesine ayrılabilir evrişim, parametre ve işlemi 3 × 3 çekirdekte yaklaşık yedi sekiz kat azaltır; ama tepe SRAM kullanımı etkinleştirmelerin boyutuna bağlıdır.</li>
+  <li>8 bitlik nicemleme bellek ihtiyacını dörtte birine indirir; yuvarlama hatası en çok ölçek çarpanının yarısıdır ve tek bir uç değer ölçeği büyütüp hatayı artırabilir.</li>
+  <li>Budama ağırlık sayısını, damıtma model boyutunu azaltır; yapısız sıfırlar donanımda otomatik hız getirmez.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">36.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Giriş <span class="m">16 × 16 × 8</span>, çıkış <span class="m">16 × 16 × 16</span>, çekirdek <span class="m">3 × 3</span> bir evrişim katmanının parametre sayısını standart ve derinlemesine ayrılabilir biçimde hesaplayın.</p>
+    <details><summary>Cevap</summary>
+      <p>Standart: <span class="m">3·3·8·16 = 1152</span>. Ayrılabilir: derinlemesine <span class="m">3·3·8 = 72</span>, noktasal <span class="m">1·1·8·16 = 128</span>, toplam <span class="m">200</span>. Oran <span class="m">1152 / 200 = 5,76</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Soru 1'deki katmanın standart biçiminde çarpma-toplama sayısı kaçtır? 8 bitlik tamsayıyla giriş ve çıkış etkinleştirmeleri birlikte kaç bayt SRAM ister?</p>
+    <details><summary>Cevap</summary>
+      <p>Çıkış haritası 16 × 16 = 256 konumdur: <span class="m">1152 · 256 = 294 912</span> çarpma-toplama. Giriş <span class="m">16·16·8 = 2048</span> bayt, çıkış <span class="m">16·16·16 = 4096</span> bayt; toplam <span class="m">6144</span> bayt (6 KB).</p>
+    </details>
+  </li>
+  <li>
+    <p>Ağırlıklar <span class="m">(0,6; −0,2; 0,9)</span>. Simetrik 8 bitlik nicemleme için ölçek çarpanını ve nicemlenmiş değerleri bulun.</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">s = 0,9 / 127 ≈ 0,00709</span>. <span class="m">0,6/0,00709 ≈ 84,7 → 85</span>; <span class="m">−0,2/0,00709 ≈ −28,2 → −28</span>; <span class="m">0,9/0,00709 = 127</span>. Yani <span class="m">q = (85, −28, 127)</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Ağırlıklar <span class="m">(1,27; 0,46; −0,234; 0,007)</span>. (a) <span class="m">s = 0,01</span> ile nicemleyip hataları bulun. (b) Aynı ağırlıklara 12,7 değerli bir ağırlık eklenirse ölçek 0,1 olur; yeni nicemlenmiş değerleri ve hataları bulun.</p>
+    <details><summary>Cevap</summary>
+      <p>(a) <span class="m">q = (127, 46, −23, 1)</span>; geri çevrilince <span class="m">(1,27; 0,46; −0,23; 0,01)</span>, hatalar <span class="m">0, 0, 0,004, 0,003</span>. (b) <span class="m">s = 0,1</span> ile <span class="m">q = (13, 5, −2, 0)</span>; geri çevrilince <span class="m">(1,3; 0,5; −0,2; 0)</span>, hatalar <span class="m">0,03; 0,04; 0,034; −0,007</span>. Tek uç değer hatayı yaklaşık on kat büyüttü.</p>
+    </details>
+  </li>
+  <li>
+    <p>Yarıya budamayı (mutlak değeri en küçük dört ağırlığı sıfırlamak) <span class="m">w = (0,5; −0,1; 0,3; 0,05; −0,4; 0,2; −0,02; 0,6)</span> ve <span class="m">x = (1, 1, 1, 1, 1, 1, 1, 1)</span> için uygulayın; tam ve budanmış çıkışı bulun.</p>
+    <details><summary>Cevap</summary>
+      <p>Tam çıkış: <span class="m">0,5 − 0,1 + 0,3 + 0,05 − 0,4 + 0,2 − 0,02 + 0,6 = 1,13</span>. En küçük dört mutlak değer 0,02, 0,05, 0,1, 0,2; kalanlar <span class="m">0,5; 0,3; −0,4; 0,6</span>. Budanmış çıkış <span class="m">0,5 + 0,3 − 0,4 + 0,6 = 1,0</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Öğretmenin logitleri <span class="m">z = (4, 0)</span>. T = 1 ve T = 2 için öğretmenin olasılıklarını bulun. Hangisi öğrenciye daha çok bilgi verir?</p>
+    <details><summary>Cevap</summary>
+      <p>T = 1: <span class="m">e<sup>4</sup> ≈ 54,6</span>, toplam 55,6; <span class="m">p ≈ (0,982; 0,018)</span>. T = 2: logitler <span class="m">(2, 0)</span>, <span class="m">e<sup>2</sup> ≈ 7,39</span>, toplam 8,39; <span class="m">p ≈ (0,881; 0,119)</span>. T = 2 daha yumuşaktır; ikinci sınıfın olasılığı 0,018'den 0,119'a çıkar, yani dağılım öğrenciye daha çok bilgi taşır. İki sınıfta bu etki sınırlıdır; asıl yarar çok sınıflı problemlerde görülür.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">36.14</span>Bu dersten sonra</h2>
+<p>Gömülü YZ, derin öğrenmeyi donanıma bağlar: buradan robotik, otonom araçlar ve nesnelerin interneti uygulamalarına geçilir. Donanımda derinleşmek isteyenler için hızlandırıcı tasarımı ve derleyiciler, yazılımda ise MLOps ile cihaz filolarının güncellenmesi sonraki adımlardır.</p>
+<p><strong>İlgili meslekler:</strong> Gömülü yazılım mühendisi, Uç YZ mühendisi, Makine öğrenmesi mühendisi, Donanım-yazılım tasarımcısı, IoT çözüm mimarı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">36.15</span>İleri okuma</h2>
+<ul>
+  <li>P. Warden ve D. Situnayake, <em>TinyML</em> (2019): mikrodenetleyicide anahtar sözcük algılama ve görüntü sınıflandırma projelerini baştan sona yürütür.</li>
+  <li>V. Sze, Y.-H. Chen, T.-J. Yang ve J. Emer, <em>Efficient Processing of Deep Neural Networks</em> (2020): bellek, veri akışı ve donanım hızlandırıcıların derin ağlara etkisini sistematik anlatır.</li>
+  <li>S. Han, H. Mao ve W. Dally, "Deep Compression" (ICLR 2016): budama, nicemleme ve kodlamayı birlikte kullanarak ağları onlarca kat küçülten makale.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">36.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Warden ve Situnayake, <em>TinyML</em>, O'Reilly, 2019.</li>
+  <li>Sze, Chen, Yang ve Emer, <em>Efficient Processing of Deep Neural Networks</em>, Morgan &amp; Claypool, 2020.</li>
+  <li>Han, Mao ve Dally, "Deep Compression: Compressing Deep Neural Networks with Pruning, Trained Quantization and Huffman Coding", <em>ICLR</em>, 2016.</li>
+  <li>Howard ve ark., "MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications", <em>arXiv:1704.04861</em>, 2017.</li>
+  <li>Hinton, Vinyals ve Dean, "Distilling the Knowledge in a Neural Network", <em>arXiv:1503.02531</em>, 2015.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_36_Gomulu_Yapay_Zeka.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_36_Gomulu_Yapay_Zeka.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

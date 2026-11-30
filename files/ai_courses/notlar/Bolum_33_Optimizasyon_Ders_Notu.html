@@ -1,0 +1,377 @@
+---
+layout: without-sidebar
+title: "Bölüm 33: Optimizasyon — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_33_Optimizasyon_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 33 ders notu: Optimizasyon dersinin sorusu, tarihçesi ve temel kavramları; doğrusal programlamanın grafikle çözümü, konvekslik ve Lagrange çarpanları, gradyan inişinde adım boyu ve Newton yöntemi; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_33_Optimizasyon_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_33_Optimization_Lecture_Notes.html
+seo_title: "Bölüm 33: Optimizasyon · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 33: Optimizasyon</h1>
+  <p class="nt-lead">Bir fabrika iki ürün üretiyor; makine saati ve işçilik sınırlı, kâr ise ürüne göre değişiyor. Yöneticinin sorusu basit: hangi üründen kaç adet üretmeli? Bir sinir ağını eğiten mühendis de aslında benzer bir soru soruyor: milyonlarca ağırlığı hangi değerlere ayarlarsam kayıp en küçük olur? Optimizasyon, bu iki soruyu aynı dille, yani amaç fonksiyonu ve kısıtlarla yazıp çözen derstir. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_33_Optimizasyon.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_33_Optimizasyon.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Problem kurma</dt>
+    <dd>Sözlü bir problemi değişken, amaç fonksiyonu ve kısıtlar olarak yazmak.</dd>
+    <dt>Doğrusal programlama</dt>
+    <dd>İki değişkenli bir doğrusal programı grafikle çözmek ve en iyi çözümün köşede bulunduğunu göstermek.</dd>
+    <dt>Konvekslik ve en iyilik</dt>
+    <dd>Bir fonksiyonun konveks olup olmadığını denetlemek; eşitlik kısıtlı basit bir problemi Lagrange çarpanıyla çözmek.</dd>
+    <dt>Gradyan yöntemleri</dt>
+    <dd>Gradyan inişinin birkaç adımını elle uygulamak, adım boyunun yakınsamayı nasıl etkilediğini ve Newton adımının farkını göstermek.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Optimizasyonu makine öğrenmesi, evrimsel optimizasyon, pekiştirmeli öğrenme ve yapay zekâdan ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">33.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">33.1.1 Dersin iki yüzü</a></li>
+        <li><a href="#s1-2">33.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">33.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">33.3 Temel kavramlar</a></li>
+    <li><a href="#s4">33.4 Amaç, kısıt ve doğrusal programlama</a>
+      <ol>
+        <li><a href="#s4-1">33.4.1 Gölge fiyat: kısıtın değeri</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">33.5 Konvekslik ve en iyilik koşulları</a>
+      <ol>
+        <li><a href="#s5-1">33.5.1 Kısıtlı problem: Lagrange çarpanı</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">33.6 Gradyan inişi, adım boyu ve Newton yöntemi</a></li>
+    <li><a href="#s7">33.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">33.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">33.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">33.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">33.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">33.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">33.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">33.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">33.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">33.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">33.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">33.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">33.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">33.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">33.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">33.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">33.12 Özet</a></li>
+    <li><a href="#s13">33.13 Kendini Dene</a></li>
+    <li><a href="#s14">33.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">33.15 İleri okuma</a></li>
+    <li><a href="#s16">33.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">33.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bir amaç fonksiyonunu en iyi yapan değerler nasıl bulunur?</strong></p></blockquote>
+<p>Optimizasyon, kısıtlara uyarak bir <b>amaç fonksiyonunu</b> en küçük ya da en büyük yapan değerleri bulmayı inceler. Yapay zekâda bir modeli eğitmek, kayıp fonksiyonunu en küçükleyen ağırlıkları aramaktır; bu yüzden her öğrenme algoritmasının içinde bir optimizasyon yöntemi çalışır.</p>
+<p>Optimizasyonun sorusu şudur: <em>seçebileceğim değerler arasında, uymam gereken sınırları çiğnemeden, en iyisi hangisidir?</em> "En iyi" bir sayıyla ölçülür: maliyet, kayıp, kâr, süre. Bu sayıyı veren formüle <strong>amaç fonksiyonu</strong> deriz. Seçebileceğimiz değerlere <em>değişken</em>, uymamız gereken sınırlara <em>kısıt</em> denir. Bir problemi bu üç parçaya ayırmak dersin ilk alışkanlığıdır: neyi seçiyorum, neyi en küçültüyor ya da en büyütüyorum, hangi sınırlar var?</p>
+<p>Aynı problem çoğu zaman birkaç biçimde yazılabilir, ve yazış biçimi çözümün kolay ya da zor olmasını belirler. Amaç ve kısıtlar doğrusalsa problem doğrusal programdır ve çok büyük ölçeklerde bile güvenle çözülür. Amaç konveks bir fonksiyonsa her yerel en iyi aynı zamanda global en iyidir, yani yöntem "takılıp kalmaz". Bu kolay sınıfların dışına çıkıldığında (sinir ağı kaybı, tam sayılı kararlar) garanti azalır ve sezgi, deneme ve iyi bir yöntem seçimi devreye girer.</p>
+<h3 id="s1-1"><span class="nt-num">33.1.1</span>Dersin iki yüzü</h3>
+<p>Ders, yöneylem araştırması geleneğinden (üretim, taşıma, çizelgeleme) ve makine öğrenmesi geleneğinden (kayıp fonksiyonu, stokastik gradyan) gelen iki kolu aynı kuramda toplar. Birincisi kısıtlı, genellikle doğrusal ya da konveks problemlere; ikincisi çok sayıda değişkenli, kısıtsız ama konveks olmayan problemlere odaklanır. İkisinin ortak aracı gradyan, Hessian ve konveksliktir. Eğitimin nasıl çalıştığını <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> dersi kullanır; bu ders ise onun arkasındaki matematiği açar.</p>
+<h3 id="s1-2"><span class="nt-num">33.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Optimizasyon</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>amaç ve kısıtların matematiksel modeli</td></tr><tr><td>Girdi</td><td>amaç fonksiyonu ve kısıtlar</td></tr><tr><td>Çıktı</td><td>en iyi ya da ona yakın çözüm</td></tr><tr><td>Başarı ölçütü</td><td>amaç değeri, yakınsama hızı</td></tr><tr><td>Matematik yükü</td><td>kuramın kendisi</td></tr><tr><td>Veri ihtiyacı</td><td>gerekmez</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">33.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1847</td><td>Cauchy, denklem sistemlerini çözmek için en dik iniş (gradyan inişi) yöntemini önerir.</td></tr><tr><td>1947</td><td>Dantzig doğrusal programlama için simpleks yöntemini geliştirir.</td></tr><tr><td>1951</td><td>Kuhn ve Tucker, kısıtlı problemlerde en iyiliğin koşullarını (KKT) yayımlar.</td></tr><tr><td>1957</td><td>Bellman'ın Dynamic Programming kitabı yayımlanır.</td></tr><tr><td>1984</td><td>Karmarkar, doğrusal programlama için polinom zamanlı iç nokta yöntemini tanıtır.</td></tr><tr><td>2014</td><td>Kingma ve Ba, derin ağların eğitiminde yaygınlaşacak Adam yöntemini önerir.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">33.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Amaç fonksiyonu</strong></td><td>En küçüklenecek maliyet ya da kayıp.</td></tr><tr><td><strong>Kısıtlar</strong></td><td>Çözümün uyması gereken eşitlik ve eşitsizlikler.</td></tr><tr><td><strong>Doğrusal programlama</strong></td><td>Doğrusal amaç ve kısıtlar; simpleks yöntemi.</td></tr><tr><td><strong>Konvekslik</strong></td><td>Her yerel en iyi aynı zamanda global en iyidir.</td></tr><tr><td><strong>Gradyan inişi</strong></td><td>Eğimin tersi yönünde küçük adımlar atmak.</td></tr><tr><td><strong>Stokastik gradyan</strong></td><td>Her adımda verinin küçük bir parçasını kullanmak.</td></tr><tr><td><strong>Lagrange çarpanları</strong></td><td>Kısıtları amaca katarak çözmek; KKT koşulları.</td></tr><tr><td><strong>Tam sayılı programlama</strong></td><td>Değişkenler tam sayı; çoğu zaman çok zordur.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">33.4</span>Amaç, kısıt ve doğrusal programlama</h2>
+<p>Bir <em>doğrusal program</em>, doğrusal bir amaç fonksiyonunu doğrusal eşitsizliklerle sınırlı bir bölgede en büyük ya da en küçük yapmaktır. İki değişkenle problemi düzlemde çizebiliriz: her eşitsizlik bir yarı düzlemdir, hepsinin kesişimi <strong>olurlu bölge</strong> adı verilen çokgendir. Amaç fonksiyonunun sabit değerli doğruları birbirine paraleldir; bu doğruyu kârın arttığı yönde kaydırıp bölgeden çıkmadan gidebildiği son noktaya bakarız.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 33.1 (Köşe teoremi)</span>
+  <p>Olurlu bölge sınırlı ve boş değilse, doğrusal bir amaç fonksiyonunun en iyi değeri bölgenin bir <strong>köşesinde</strong> bulunur. Bu yüzden köşeleri denemek yeter; simpleks yöntemi köşeden köşeye kenar boyunca ilerleyerek bunu sistemli yapar.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 33.1: Üretim planı</span>
+  <p>Bir atölye iki ürün yapıyor; <span class="m">x</span> ve <span class="m">y</span> üretilen adetler. Kâr <span class="m">2x + 3y</span> (değerler temsilidir). Makine süresi <span class="m">x + y ≤ 4</span>, işçilik <span class="m">x + 3y ≤ 6</span>, ayrıca <span class="m">x, y ≥ 0</span>. Kârı en büyükleyelim.</p><ol class="nt-steps"><li><strong>Köşeleri bul.</strong> Eksenler ve iki doğrunun kesişimlerinden dört köşe çıkar: <span class="m">(0, 0)</span>; <span class="m">x + y = 4</span> ile <span class="m">y = 0</span> kesişiminde <span class="m">(4, 0)</span>; <span class="m">x + 3y = 6</span> ile <span class="m">x = 0</span> kesişiminde <span class="m">(0, 2)</span>; iki doğrunun kesişimi: taraf tarafa çıkarınca <span class="m">2y = 2</span>, yani <span class="m">y = 1</span>, <span class="m">x = 3</span>.</li><li><strong>Amacı hesapla.</strong> <span class="m">(0,0) → 0</span>, <span class="m">(4,0) → 8</span>, <span class="m">(3,1) → 9</span>, <span class="m">(0,2) → 6</span>.</li><li><strong>En iyiyi seç.</strong> En büyük kâr <span class="m">9</span>, köşe <span class="m">(3, 1)</span>: 3 adet birinci, 1 adet ikinci ürün. İki kısıt da bu noktada tamamen doludur.</li></ol><p>Köşe sayısı değişken ve kısıtla hızla artar; bu yüzden gerçek problemlerde köşeleri saymak yerine simpleks ya da iç nokta yöntemi kullanılır.</p>
+</div>
+<h3 id="s4-1"><span class="nt-num">33.4.1</span>Gölge fiyat: kısıtın değeri</h3>
+<p>Doğrusal programlamanın en kullanışlı yan ürünü <strong>duyarlılık</strong> bilgisidir. Makine süresini 4 saatten 5 saate çıkarırsak olurlu bölge genişler. Yeni köşe <span class="m">x + y = 5</span> ile <span class="m">x + 3y = 6</span> kesişimidir: <span class="m">y = 0,5</span>, <span class="m">x = 4,5</span>; kâr <span class="m">2·4,5 + 3·0,5 = 10,5</span>. Bir saat fazladan makine süresi kârı <span class="m">1,5</span> artırdı. Bu sayı makine kısıtının <em>gölge fiyatıdır</em> ve dual problemin ilgili değişkenine eşittir: <span class="m">y<sub>1</sub> + y<sub>2</sub> = 2</span> ve <span class="m">y<sub>1</sub> + 3y<sub>2</sub> = 3</span> denklemlerinden <span class="m">y<sub>1</sub> = 1,5</span>, <span class="m">y<sub>2</sub> = 0,5</span> çıkar. Gölge fiyat küçük değişimler için geçerlidir ve "bir kaynağa en çok ne kadar ödemeye değer?" sorusunun cevabıdır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Tam sayılı bir problemi doğrusal olarak çözüp sonucu yuvarlamak. Klasik sırt çantası örneğinde değerler 60, 100, 120, ağırlıklar 10, 20, 30 ve kapasite 50 olsun; her eşya bir kez alınabilir. Doğrusal gevşetmede ilk iki eşya tam, üçüncünün üçte ikisi alınır: değer <span class="m">60 + 100 + 80 = 240</span>. Ama eşyalar bölünemiyorsa ilk ikisi <span class="m">160</span>, son ikisi <span class="m">220</span> verir; en iyisi <span class="m">220</span>. Kesirli çözümü yuvarlamak (üçüncüyü atmak) <span class="m">160</span> verir ve en iyiden çok uzaktır.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">33.5</span>Konvekslik ve en iyilik koşulları</h2>
+<p>Konvekslik, optimizasyonun en önemli yapı özelliğidir. Bir <em>küme</em>, içindeki iki noktayı birleştiren doğru parçasını da içeriyorsa konvekstir. Bir <em>fonksiyon</em> ise grafiğinin herhangi iki noktası arasındaki kiriş grafiğin üstünde ya da üzerinde kalıyorsa konvekstir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 33.2 (Konveks fonksiyon)</span>
+  <p>Her <span class="m">a, b</span> ve <span class="m">0 ≤ t ≤ 1</span> için <span class="m">f(ta + (1−t)b) ≤ t·f(a) + (1−t)·f(b)</span>. İki kez türevlenebilen bir fonksiyonda bu, ikinci türevin (çok değişkenli durumda Hessian'ın) her yerde negatif olmaması demektir. Konveks bir problemde her yerel en küçük aynı zamanda global en küçüktür.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 33.2: Konveksliği denetlemek</span>
+  <p>İki fonksiyonu orta nokta ölçütüyle (<span class="m">t = 1/2</span>) sınayalım.</p><ol class="nt-steps"><li><strong><span class="m">f(x) = x<sup>2</sup></span>.</strong> <span class="m">a = 1</span>, <span class="m">b = 3</span>: orta nokta 2, <span class="m">f(2) = 4</span>; kiriş ortası <span class="m">(1 + 9)/2 = 5</span>. <span class="m">4 ≤ 5</span> sağlanır. Ayrıca <span class="m">f″ = 2 ≥ 0</span>: konveks.</li><li><strong><span class="m">f(x) = x<sup>4</sup> − 2x<sup>2</sup></span>.</strong> <span class="m">a = −1</span>, <span class="m">b = 1</span>: orta nokta 0, <span class="m">f(0) = 0</span>; kiriş ortası <span class="m">(−1 + −1)/2 = −1</span>. <span class="m">0 ≤ −1</span> sağlanmaz: konveks değil. Nitekim <span class="m">f″(x) = 12x<sup>2</sup> − 4</span> orijin yakınında negatiftir.</li><li><strong>Sonuç.</strong> İkincisinin iki ayrı çukuru vardır, <span class="m">x = −1</span> ve <span class="m">x = 1</span>; ikisinde de <span class="m">f = −1</span>. Gradyan inişi hangi çukura düşeceğini başlangıç noktasına göre seçer. Konveks bir problemde böyle bir ikilem yoktur.</li></ol>
+</div>
+<h3 id="s5-1"><span class="nt-num">33.5.1</span>Kısıtlı problem: Lagrange çarpanı</h3>
+<p>Kısıt bir eşitlikse, en iyi noktada amacın gradyanı kısıtın gradyanıyla aynı doğrultudadır: amaç kısıt yüzeyi boyunca daha fazla iyileşemez. Bunu <span class="m">L(x, λ) = f(x) − λ·g(x)</span> fonksiyonunun gradyanını sıfıra eşitleyerek yazarız; <span class="m">λ</span> Lagrange çarpanıdır. Eşitsizlik kısıtları için aynı fikrin genellemesi KKT koşullarıdır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 33.3: Lagrange çarpanıyla çözüm</span>
+  <p><span class="m">x<sup>2</sup> + y<sup>2</sup></span> en küçük olsun; kısıt <span class="m">x + y = 2</span>. Yani orijine en yakın noktayı doğru üzerinde arıyoruz.</p><ol class="nt-steps"><li><strong>Lagrange fonksiyonu.</strong> <span class="m">L = x<sup>2</sup> + y<sup>2</sup> − λ(x + y − 2)</span>.</li><li><strong>Türevleri sıfırla.</strong> <span class="m">∂L/∂x = 2x − λ = 0</span>, <span class="m">∂L/∂y = 2y − λ = 0</span>; yani <span class="m">x = y = λ/2</span>.</li><li><strong>Kısıtı yerleştir.</strong> <span class="m">x + y = λ = 2</span>, buradan <span class="m">x = y = 1</span>, <span class="m">f = 2</span>.</li><li><strong>Çarpanı yorumla.</strong> Kısıt <span class="m">x + y = c</span> olsaydı <span class="m">x = y = c/2</span> ve <span class="m">f = c<sup>2</sup>/2</span> olurdu; <span class="m">c = 2</span>'de <span class="m">df/dc = c = 2 = λ</span>. Çarpan, kısıtı bir birim gevşetmenin amaca etkisidir; doğrusal programdaki gölge fiyatla aynı fikir.</li></ol>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Gradyanı sıfır olan her noktayı en küçük sanmak. <span class="m">f(x) = x<sup>3</sup></span> için <span class="m">f′(0) = 0</span> ama 0 ne en küçük ne en büyüktür; <span class="m">f(x, y) = x<sup>2</sup> − y<sup>2</sup></span> için orijin eyer noktasıdır. Gradyanın sıfır olması yalnızca adaydır; konveks problemde bu aday kesinlikle en küçüktür, genel problemde ikinci türev (Hessian) de bakılır.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">33.6</span>Gradyan inişi, adım boyu ve Newton yöntemi</h2>
+<p>Çözümü formülle bulamadığımızda yinelemeli ilerleriz: bir nokta seçer, bir yön ve adım boyu belirler, yeni noktaya geçeriz. <strong>Gradyan inişi</strong> yön olarak gradyanın tersini kullanır: <span class="m">x ← x − η·f′(x)</span>. Adım boyu <span class="m">η</span> (makine öğrenmesinde öğrenme hızı) yöntemin başarısını belirler; çok küçük olursa yavaştır, çok büyük olursa minimum aşılır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 33.4: Adım boyunun etkisi</span>
+  <p><span class="m">f(x) = x<sup>2</sup></span> için <span class="m">f′(x) = 2x</span>, dolayısıyla güncelleme <span class="m">x ← (1 − 2η)·x</span>. Başlangıç <span class="m">x = 1</span>.</p><ul><li><span class="m">η = 0,1</span>: <span class="m">x ← 0,8x</span>; adımlar <span class="m">0,8, 0,64, 0,512, …</span> sıfıra yavaş yaklaşır.</li><li><span class="m">η = 0,5</span>: <span class="m">x ← 0</span>; tek adımda çözüm.</li><li><span class="m">η = 1</span>: <span class="m">x ← −x</span>; <span class="m">1, −1, 1, …</span> yerinde sallanır.</li><li><span class="m">η = 1,1</span>: <span class="m">x ← −1,2x</span>; <span class="m">1, −1,2, 1,44, …</span> ıraksar.</li></ul><p>Genel kural: <span class="m">|1 − 2η| &lt; 1</span> yani <span class="m">0 &lt; η &lt; 1</span> ise yakınsar. Eğrilik büyüdükçe izin verilen adım küçülür: <span class="m">f(x) = 5x<sup>2</sup></span> için koşul <span class="m">η &lt; 0,2</span> olur.</p>
+</div>
+<p>Eğriliği hesaba katan yöntem <strong>Newton yöntemidir</strong>. Fonksiyonu bulunduğumuz noktada ikinci dereceden bir parabolle yaklaştırır ve parabolün dibine atlar: <span class="m">x ← x − f′(x)/f″(x)</span>. Çok değişkenli durumda <span class="m">f″</span> yerine Hessian matrisi gelir; BFGS gibi yarı-Newton yöntemleri Hessian'ı hesaplamadan kestirir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 33.5: Newton ile gradyan inişi</span>
+  <p><span class="m">f(x) = e<sup>x</sup> − 2x</span> konvekstir; <span class="m">f′(x) = e<sup>x</sup> − 2</span>, <span class="m">f″(x) = e<sup>x</sup></span>. En küçük nokta <span class="m">x* = ln 2 ≈ 0,6931</span>. İkisi de <span class="m">x = 0</span>'dan başlıyor.</p><ol class="nt-steps"><li><strong>Newton.</strong> <span class="m">x<sub>1</sub> = 0 − (1 − 2)/1 = 1</span>; <span class="m">x<sub>2</sub> = 1 − 0,718/2,718 ≈ 0,7358</span>; <span class="m">x<sub>3</sub> ≈ 0,6940</span>; <span class="m">x<sub>4</sub> ≈ 0,69315</span>.</li><li><strong>Gradyan inişi, <span class="m">η = 0,5</span>.</strong> <span class="m">x<sub>1</sub> = 0 − 0,5(1 − 2) = 0,5</span>; <span class="m">x<sub>2</sub> ≈ 0,6756</span>; <span class="m">x<sub>3</sub> ≈ 0,6930</span>; <span class="m">x<sub>4</sub> ≈ 0,69315</span>.</li><li><strong>Yorum.</strong> Burada <span class="m">η = 0,5</span> şans eseri iyi: minimumda <span class="m">f″(ln 2) = 2</span>, yani <span class="m">1/f″ = 0,5</span> ve gradyan inişi Newton adımına benzer. Newton eğriliğe göre adım boyunu kendisi ayarlar; gradyan inişinde bu ayarı insan yapar.</li></ol><p>Newton her adımda Hessian'ı hesaplayıp tersini almak zorundadır; milyonlarca değişkenli problemde bu pahalıdır. Derin öğrenmede bu yüzden stokastik gradyan, momentum ve Adam gibi yalnızca gradyanı kullanan yöntemler tercih edilir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Tek bir sabit öğrenme hızının her problemde çalışacağını sanmak. Yukarıdaki örnekte <span class="m">η = 1,1</span> bir fonksiyonda ıraksar, <span class="m">η = 0,1</span> yavaş yakınsar; eğriliği farklı bir fonksiyonda ise aynı sayı bambaşka davranır. Adım boyu problemin eğriliğine göre ayarlanır, kayıp eğrisi izlenir.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">33.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">33.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Modelle → Sınıflandır → Yöntem seç → Çöz → Doğrula" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Modelle</text><text class="lbl" x="61.6" y="92" text-anchor="middle">değişken, amaç,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">kısıt</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Sınıflandır</text><text class="lbl" x="210.8" y="92" text-anchor="middle">doğrusal mı,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">konveks mi?</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Yöntem seç</text><text class="lbl" x="360.0" y="92" text-anchor="middle">simpleks,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">gradyan, ...</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Çöz</text><text class="lbl" x="509.2" y="92" text-anchor="middle">yakınsamayı</text><text class="lbl" x="509.2" y="109" text-anchor="middle">izle</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Doğrula</text><text class="lbl" x="658.4" y="92" text-anchor="middle">duyarlılık,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">kısıt denetimi</text></svg>
+<figcaption>Şekil 33.1: Optimizasyon projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir sinir ağını eğitmek bir optimizasyon problemidir: değişkenler ağırlıklar, amaç ortalama kayıptır. Problem konveks değildir; bu yüzden küçük gruplarla stokastik gradyan inişi ya da Adam kullanılır ve kayıp eğrisi doğrulama kümesinde izlenir.</p>
+<h3 id="s7-2"><span class="nt-num">33.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Problem kurma: değişken, amaç, kısıt</li>
+  <li>Doğrusal programlama ve simpleks yöntemi</li>
+  <li>Dualite ve duyarlılık analizi</li>
+  <li>Konveks kümeler ve konveks fonksiyonlar</li>
+  <li>Konveks problemler: QP, SOCP, SDP</li>
+  <li>En iyilik koşulları: Lagrange ve KKT</li>
+  <li>Gradyan inişi ve adım boyu seçimi</li>
+  <li>Newton ve yarı-Newton yöntemleri (BFGS)</li>
+  <li>Kısıtlı optimizasyon ve iç nokta yöntemleri</li>
+  <li>Stokastik gradyan, momentum ve Adam</li>
+  <li>Tam sayılı programlama ve dal-sınır</li>
+  <li>Dinamik programlama</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">33.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>CVXPY ile konveks problem kurmak</li>
+  <li>PuLP ile doğrusal model yazmak</li>
+  <li>scipy.optimize kullanmak</li>
+  <li>konveksliği göstermek</li>
+  <li>yakınsamayı izlemek ve ayarlamak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">33.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_33_Optimizasyon.html#dene-fiyat-modelini-egitmek">Dene: Fiyat Modelini Eğitmek</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Ev fiyatını “fiyat = w·alan + b” ile tahmin eden modelin iki ağırlığı, kaybı en aza indiren yere gradyan inişiyle gidiyor. Haritada başlangıca tıklayın, öğrenme hızını değiştirin.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">33.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">33.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td><td>gradyan, Hessian, konvekslik</td></tr><tr><td>Analiz (Kalkülüs)</td><td>türev, kısmi türev ve Taylor açılımı: gradyanın ve Hessian'ın dili</td></tr><tr><td><a href="/teaching/algorithms/">Algoritmalar</a></td><td>dinamik programlama, açgözlü yöntemler ve karmaşıklık</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">33.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Çok değişkenli bir fonksiyonun gradyanını hesaplayabiliyor musun?</td><td>Analiz dersindeki kısmi türev ve zincir kuralı</td></tr><tr><td>Bir fonksiyonun Taylor açılımını ikinci terime kadar yazabiliyor musun?</td><td>Analiz dersindeki Taylor serileri</td></tr><tr><td>Matris-vektör çarpımı yapıp bir doğrusal sistemi çözebiliyor musun?</td><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td></tr><tr><td>Python'da NumPy dizilerini bir döngüde adım adım güncelleyebiliyor musun?</td><td>Programlamaya giriş, ardından NumPy'a kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">33.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Optimizasyon dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L495.0 60.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L630.0 190.0" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L495.0 319.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L225.0 319.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L90.0 190.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L225.0 60.1" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><a class="ai-node" href="Bolum_02_Yapay_Zeka_Ders_Notu.html"><rect x="450.0" y="45.1" width="90.0" height="30" rx="15"/><text class="txt" x="495.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Yapay Zekâ</text></a><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="562.8" y="175.0" width="134.4" height="30" rx="15"/><text class="txt" x="630.0" y="195.0" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><a class="ai-node" href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html"><rect x="420.4" y="304.9" width="149.2" height="30" rx="15"/><text class="txt" x="495.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Yapay Sinir Ağları</text></a><a class="ai-node" href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html"><rect x="143.0" y="304.9" width="164.0" height="30" rx="15"/><text class="txt" x="225.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Pekiştirmeli Öğrenme</text></a><a class="ai-node" href="Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html"><rect x="4.3" y="175.0" width="171.4" height="30" rx="15"/><text class="txt" x="90.0" y="195.0" text-anchor="middle" style="font-size:13.5px">Evrimsel Optimizasyon</text></a><a class="ai-node" href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html"><rect x="165.2" y="45.1" width="119.6" height="30" rx="15"/><text class="txt" x="225.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Doğrusal Cebir</text></a><g class="ai-center"><rect x="288.0" y="168.0" width="144.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Optimizasyon</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 33.2: Optimizasyon dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">33.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>temel alır</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> bu dersi temel alır</td><td>kayıp en küçükleme, düzenlileştirme</td></tr><tr><td>temel alır</td><td><a href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html">Yapay Sinir Ağları</a> bu dersi temel alır</td><td>gradyan inişi, öğrenme hızı</td></tr><tr><td>temel alır</td><td>Bu ders <a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a> dersini temel alır</td><td>gradyan, Hessian, konvekslik</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a> ile yöntem paylaşır</td><td>durum uzayında arama, kısıt sağlama</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html">Pekiştirmeli Öğrenme</a> ile yöntem paylaşır</td><td>dinamik programlama, politika gradyanı</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html">Evrimsel ve Metasezgisel Optimizasyon</a> ile yöntem paylaşır</td><td>türevsiz ve global optimizasyon</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">33.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html">Evrimsel ve Metasezgisel Optimizasyon</a>:</strong> Evrimsel yöntemler türev kullanmadan arar; bu ders problemin yapısını (türev, konvekslik) kullanan yöntemleri öğretir.</li>
+  <li><strong><a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a>:</strong> YZ ise problemi etmen ve çevre olarak modellemekle başlar; optimizasyon matematiksel olarak kurulmuş problemi çözer.</li>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ eğitim kaybını küçültürken yeni veride başarıyı da ister; optimizasyon yalnız verilen amacı en iyi yapar.</li>
+  <li><strong><a href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html">Pekiştirmeli Öğrenme</a>:</strong> Pekiştirmeli öğrenme ödülü deneme yanılmayla en büyükler; bu derste amaç fonksiyonu baştan açıkça yazılıdır.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">33.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">33.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Model eğitimi</td><td>Kaybı en küçükleyen ağırlıkları bulmak.</td></tr><tr><td>SVM</td><td>En geniş aralıklı ayırıcı: konveks problem.</td></tr><tr><td>Hiperparametre arama</td><td>Öğrenme hızı ve düzenlileştirme seçimi.</td></tr><tr><td>Lojistik</td><td>Rota, taşıma ve depo yerleşimi.</td></tr><tr><td>Çizelgeleme</td><td>Vardiya, üretim ve ders programı.</td></tr><tr><td>Portföy seçimi</td><td>Getiri ile riski dengelemek.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">33.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Yanlış amaç fonksiyonu</td><td>Ölçülebileni en iyilemek asıl hedefi bozabilir: yalnız tıklamayı en büyükleyen sistem tık tuzağını öne çıkarır.</td></tr><tr><td>Unutulan kısıt</td><td>Modele yazılmayan kısıt yok sayılır: en ucuz rota yasak yolu, en iyi vardiya planı yasal dinlenmeyi çiğneyebilir.</td></tr><tr><td>Kırılgan en iyi çözüm</td><td>Kestirilmiş parametrelerle bulunan en iyi çözüm küçük bir sapmada çok kötüleşebilir; Markowitz portföyü buna duyarlıdır.</td></tr><tr><td>Kötü ölçekleme</td><td>Birimleri çok farklı değişkenler çözücüyü yavaşlatır ya da yanlış "uygun çözüm yok" sonucuna götürebilir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">33.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> SciPy (scipy.optimize), CVXPY, Google OR-Tools, PuLP, Gurobi, PyTorch (torch.optim).</p>
+<p><strong>Klasik örnek problemler:</strong> Diyet problemi, Taşıma problemi, Sırt çantası problemi, Gezgin satıcı, Markowitz portföyü, Rosenbrock fonksiyonu.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">33.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Gradyan inişi her zaman en iyi çözümü bulur.</em></p><p>Konveks olmayan problemlerde yerel bir en iyide ya da eyer noktasında kalabilir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Öğrenme hızı ne kadar büyükse o kadar hızlı.</em></p><p>Çok büyük adım minimumu aşar ve kayıp ıraksar; çok küçüğü ise eğitimi uzatır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Tam sayılı problemler yuvarlayarak çözülür.</em></p><p>Doğrusal çözümü yuvarlamak kısıtları bozabilir ya da en iyiden çok uzak kalabilir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Kayıp en küçükse model en iyisidir.</em></p><p>Eğitim kaybını sıfırlamak aşırı uydurma demek olabilir; YZ'de amaç genellemedir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">33.12</span>Özet</h2>
+<ul>
+  <li>Optimizasyon, kısıtlara uyarak bir amaç fonksiyonunu en küçük ya da en büyük yapan değişken değerlerini arar; problem değişken, amaç ve kısıt olarak yazılır.</li>
+  <li>Doğrusal programın en iyi çözümü olurlu bölgenin bir köşesindedir; kısıtların gölge fiyatı, bir kaynağın değerini söyler. Tam sayılı problemler yuvarlayarak çözülmez.</li>
+  <li>Konveks bir problemde her yerel en küçük globaldir; konvekslik orta nokta ölçütüyle ya da ikinci türevle denetlenir.</li>
+  <li>Eşitlik kısıtlı problemde Lagrange çarpanı, kısıtın gradyanla birlikte çözülen ek bir bilinmeyendir; değeri kısıtı gevşetmenin amaca etkisidir. Gradyanın sıfır olması yalnızca adaydır.</li>
+  <li>Gradyan inişinde adım boyu belirleyicidir (çok büyükse ıraksar); Newton yöntemi eğriliği kullanır ve az adımda yakınsar ama her adımı pahalıdır.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">33.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p><span class="m">x + y ≤ 3</span>, <span class="m">y ≤ 2</span>, <span class="m">x, y ≥ 0</span> kısıtlarıyla <span class="m">x + 2y</span> en büyük olsun. Köşeleri bulup çözün.</p>
+    <details><summary>Cevap</summary>
+      <p>Köşeler: <span class="m">(0,0)</span>, <span class="m">(3,0)</span>, <span class="m">(1,2)</span> (<span class="m">y = 2</span> ile <span class="m">x + y = 3</span> kesişimi), <span class="m">(0,2)</span>. Amaç değerleri <span class="m">0, 3, 5, 4</span>. En iyisi <span class="m">(1, 2)</span>, değer 5.</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">f(x) = x<sup>3</sup></span> fonksiyonu <span class="m">a = −2</span>, <span class="m">b = 0</span> noktaları ve orta nokta ölçütüyle konveks midir?</p>
+    <details><summary>Cevap</summary>
+      <p>Orta nokta <span class="m">−1</span>, <span class="m">f(−1) = −1</span>; kiriş ortası <span class="m">(−8 + 0)/2 = −4</span>. <span class="m">−1 ≤ −4</span> sağlanmaz, dolayısıyla <span class="m">x<sup>3</sup></span> konveks değildir (<span class="m">f″ = 6x</span> negatif değerler alır).</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">x<sup>2</sup> + 2y<sup>2</sup></span> en küçük olsun, kısıt <span class="m">x + y = 3</span>. Lagrange çarpanıyla çözün.</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">2x = λ</span>, <span class="m">4y = λ</span>; yani <span class="m">x = 2y</span>. Kısıttan <span class="m">3y = 3</span>, <span class="m">y = 1</span>, <span class="m">x = 2</span>, <span class="m">f = 4 + 2 = 6</span>, <span class="m">λ = 4</span>. (Kısıt <span class="m">x + y = c</span> olsa <span class="m">f = 2c<sup>2</sup>/3</span>, <span class="m">c = 3</span>'te türev 4: λ ile uyumlu.)</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">f(x) = (x − 3)<sup>2</sup></span>, başlangıç <span class="m">x = 0</span>, <span class="m">η = 0,25</span>. İki gradyan inişi adımı atın. Newton yöntemi kaç adımda bulur?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">f′(x) = 2(x − 3)</span>. <span class="m">x<sub>1</sub> = 0 − 0,25·(−6) = 1,5</span>; <span class="m">f′(1,5) = −3</span>, <span class="m">x<sub>2</sub> = 1,5 + 0,75 = 2,25</span>. Newton: <span class="m">f″ = 2</span>, <span class="m">x<sub>1</sub> = 0 − (−6)/2 = 3</span>; ikinci dereceli fonksiyonda tek adımda tam çözüm.</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">f(x) = 5x<sup>2</sup></span> üzerinde gradyan inişi <span class="m">η = 0,25</span> ile <span class="m">x = 1</span>'den başlıyor. Yakınsar mı?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">f′ = 10x</span>, güncelleme <span class="m">x ← (1 − 10η)x = −1,5x</span>. Adımlar <span class="m">1, −1,5, 2,25, …</span>: büyüklük artar, ıraksar. Yakınsama için <span class="m">|1 − 10η| &lt; 1</span>, yani <span class="m">η &lt; 0,2</span> gerekir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir lojistik şirketi bir doğrusal programın çözümünde 7,6 kamyon bulmuş. Kamyon sayısı tam sayı olmak zorunda. 8'e yuvarlamak yeterli midir? Sırt çantası örneğiyle (değer 60, 100, 120; ağırlık 10, 20, 30; kapasite 50) düşünün.</p>
+    <details><summary>Cevap</summary>
+      <p>Her zaman değil. Sırt çantasında doğrusal çözüm değeri 240 iken tam sayılı en iyi 220'dir; fark, yuvarlama sonucu 160'a (en iyiden 60 az) kadar da düşebilir. Yuvarlama kısıtları bozabilir ya da en iyiden uzak kalabilir; bu yüzden tam sayılı programlama ve dal-sınır gibi özel yöntemler gerekir.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">33.14</span>Bu dersten sonra</h2>
+<p>Bu dersten sonra makine öğrenmesi ve sinir ağlarında eğitimin nasıl işlediği açıklık kazanır. Türev kullanılamayan problemler için evrimsel ve metasezgisel optimizasyona, ardışık kararlar için pekiştirmeli öğrenmeye, kaynak paylaşımı için yöneylem araştırmasına geçilebilir.</p>
+<p><strong>Bu dersi temel alan ya da genişleten dersler:</strong> <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>, <a href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html">Yapay Sinir Ağları</a>.</p>
+<p><strong>İlgili meslekler:</strong> Yöneylem araştırmacısı, Makine öğrenmesi mühendisi, Lojistik ve planlama analisti, Kantitatif analist.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">33.15</span>İleri okuma</h2>
+<ul>
+  <li>S. Boyd ve L. Vandenberghe, <em>Convex Optimization</em> (2004), Bölüm 2–4: konveks küme, fonksiyon ve problemleri bu notun düzeyinden çok daha derin ve örnekle anlatır; kitap yazarların sayfasından ücretsiz indirilebilir.</li>
+  <li>D. Bertsimas ve J. Tsitsiklis, <em>Introduction to Linear Optimization</em> (1997): simpleks yöntemini, dualiteyi ve duyarlılık analizini adım adım öğretir.</li>
+  <li>J. Nocedal ve S. Wright, <em>Numerical Optimization</em> (2. baskı, 2006): gradyan, Newton ve yarı-Newton yöntemlerini, adım boyu seçimini ve yakınsama çözümlemesini verir.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">33.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Boyd ve Vandenberghe, <em>Convex Optimization</em>, Cambridge University Press, 2004.</li>
+  <li>Nocedal ve Wright, <em>Numerical Optimization</em>, 2. baskı, Springer, 2006.</li>
+  <li>Bertsimas ve Tsitsiklis, <em>Introduction to Linear Optimization</em>, Athena Scientific, 1997.</li>
+  <li>Bottou, Curtis ve Nocedal, "Optimization Methods for Large-Scale Machine Learning", <em>SIAM Review</em> 60(2), 2018.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_33_Optimizasyon.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_33_Optimizasyon.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

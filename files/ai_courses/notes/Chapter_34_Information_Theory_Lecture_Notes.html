@@ -1,0 +1,374 @@
+---
+layout: without-sidebar
+title: "Chapter 34: Information Theory — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_34_Information_Theory_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 34 lecture note: the question, history and core concepts of Information Theory; entropy and KL divergence, Huffman coding and the compression limit, channel capacity; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_34_Bilgi_Kurami_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_34_Information_Theory_Lecture_Notes.html
+seo_title: "Chapter 34: Information Theory · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 34: Information Theory</h1>
+  <p class="nt-lead">In the game of twenty questions we can find a number within twenty steps if every question splits the remaining candidates in half; if the questions do not split them, the same job takes far longer. Learning a message reduces uncertainty, and that reduction can be counted. Information theory measures this with probability: the more unexpected an event, the more information it carries. This note introduces the course and shows its three core ideas, entropy, the compression limit and channel capacity, with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_34_Information_Theory.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_34_Information_Theory.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Measuring information</dt>
+    <dd>Compute the information of an event and the entropy of a source in bits; say when entropy is largest and smallest.</dd>
+    <dt>Comparing distributions</dt>
+    <dd>Compute KL divergence and cross-entropy for two distributions and show that the divergence is not symmetric.</dd>
+    <dt>Compression</dt>
+    <dd>Build a Huffman code for a source, compare its average length with the entropy and explain why compression has a lower bound.</dd>
+    <dt>Channels</dt>
+    <dd>Compute the capacity of a binary symmetric channel and the error probability of a repetition code.</dd>
+    <dt>Place of the course</dt>
+    <dd>Name the measures that connect information theory to probability, signal processing, machine learning and generative models, and where it differs from them.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">34.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">34.1.1 What is a bit?</a></li>
+        <li><a href="#s1-2">34.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">34.2 A short history</a></li>
+    <li><a href="#s3">34.3 Core concepts</a></li>
+    <li><a href="#s4">34.4 Entropy, cross-entropy and KL divergence</a>
+      <ol>
+        <li><a href="#s4-1">34.4.1 Comparing two distributions</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">34.5 Source coding: Huffman codes and the compression limit</a></li>
+    <li><a href="#s6">34.6 The noisy channel and channel capacity</a></li>
+    <li><a href="#s7">34.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">34.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">34.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">34.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">34.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">34.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">34.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">34.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">34.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">34.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">34.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">34.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">34.10.1 Applications</a></li>
+        <li><a href="#s10-2">34.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">34.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">34.11 Common misconceptions</a></li>
+    <li><a href="#s12">34.12 Summary</a></li>
+    <li><a href="#s13">34.13 Test Yourself</a></li>
+    <li><a href="#s14">34.14 After this course</a></li>
+    <li><a href="#s15">34.15 Further reading</a></li>
+    <li><a href="#s16">34.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">34.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How is information measured, and how is it compressed and transmitted with the least loss?</strong></p></blockquote>
+<p>Information theory measures the information in a message by probability: an unlikely event carries more information, and the average information is called <b>entropy</b>. The course derives the limits on how far data can be compressed and how fast it can be sent reliably over a noisy channel.</p>
+<p>The question of how much information a message carries seems at first to be about meaning, yet the engineer's job is to carry the message correctly and economically, not to interpret it. Shannon's big step was to separate information from meaning and tie it to probability. In a desert town where rain is rare, the message "it is raining" carries more information than the same message in a town where it rains every day, because it is less expected. Two questions follow: how far can the messages of a source be shortened, and how fast can they be sent reliably over a noisy line?</p>
+<p>Both answers are <em>limits</em>, and the course shows how the limits are derived and how practice approaches them. Data cannot be compressed losslessly below its entropy; at rates below the channel capacity the error probability can be made as small as we like. These two results are the theoretical frame for compression programs and for the error-correcting codes in mobile networks.</p>
+<h3 id="s1-1"><span class="nt-num">34.1.1</span>What is a bit?</h3>
+<p>A bit is the information in learning which of two equally likely outcomes occurred. A fair coin toss carries 1 bit, a fair die roll <span class="m">log<sub>2</sub> 6 ≈ 2.585</span> bits. In general an event of probability <span class="m">p</span> carries <span class="m">log<sub>2</sub>(1/p)</span> bits. If the logarithm base is <span class="m">e</span> instead of 2 the unit is the "nat"; machine learning software usually uses natural logarithms, the theory is the same.</p>
+<h3 id="s1-2"><span class="nt-num">34.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Information Theory</th></tr></thead><tbody><tr><td>Approach</td><td>measuring information with probability</td></tr><tr><td>Input</td><td>source and channel model</td></tr><tr><td>Output</td><td>bounds, codes, compression rate</td></tr><tr><td>Success measure</td><td>bits, channel capacity</td></tr><tr><td>Math load</td><td>high: probability</td></tr><tr><td>Data needs</td><td>none</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">34.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1928</td><td>Hartley proposes measuring information by the logarithm of the number of possible messages.</td></tr><tr><td>1948</td><td>Shannon defines entropy and channel capacity in "A Mathematical Theory of Communication".</td></tr><tr><td>1951</td><td>Kullback and Leibler publish a divergence measure between two probability distributions.</td></tr><tr><td>1952</td><td>Huffman publishes the algorithm that builds the prefix code with minimum average length.</td></tr><tr><td>1977</td><td>Lempel and Ziv publish the dictionary-based LZ77 compressor, ancestor of ZIP and PNG.</td></tr><tr><td>1993</td><td>Turbo codes arrive: a practical code comes within about half a decibel of the Shannon limit.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">34.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Entropy</strong></td><td>Average information per symbol of a source, in bits.</td></tr><tr><td><strong>Conditional entropy</strong></td><td>Uncertainty left in one variable once the other is known.</td></tr><tr><td><strong>Mutual information</strong></td><td>How much two variables tell about each other.</td></tr><tr><td><strong>KL divergence</strong></td><td>Extra cost of coding one distribution with a code built for another.</td></tr><tr><td><strong>Cross-entropy</strong></td><td>The most common loss function in classification.</td></tr><tr><td><strong>Source coding</strong></td><td>Lossless compression: Huffman, arithmetic coding, LZ.</td></tr><tr><td><strong>Channel capacity</strong></td><td>Highest rate that can pass reliably through a noisy channel.</td></tr><tr><td><strong>Error-correcting codes</strong></td><td>Adding redundancy to detect and correct errors.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">34.4</span>Entropy, cross-entropy and KL divergence</h2>
+<p>If a source produces symbols with given probabilities, the average information per symbol is called <em>entropy</em>. The information of each symbol is <span class="m">log<sub>2</sub>(1/p)</span> bits, so entropy is the probability-weighted average of these values.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 34.1 (Entropy)</span>
+  <p><span class="m">H(p) = −Σ p<sub>i</sub> log<sub>2</sub> p<sub>i</sub></span> bits. It is largest when all symbols are equally likely (<span class="m">log<sub>2</sub> n</span>) and zero when the outcome is certain.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 34.1: Entropy of two sources</span>
+  <p>The first source produces four symbols with probabilities <span class="m">p = (1/2, 1/4, 1/8, 1/8)</span>. The second is a loaded coin: heads has probability 0.9, tails 0.1.</p><ol class="nt-steps"><li><strong>Information of each symbol.</strong> In the first source the symbols carry 1, 2, 3 and 3 bits (<span class="m">log<sub>2</sub> 2, log<sub>2</sub> 4, log<sub>2</sub> 8</span>).</li><li><strong>Average.</strong> <span class="m">H = 0.5·1 + 0.25·2 + 0.125·3 + 0.125·3 = 1.75</span> bits. With four equally likely symbols it would be 2 bits.</li><li><strong>Loaded coin.</strong> Heads carries <span class="m">log<sub>2</sub>(1/0.9) ≈ 0.152</span> bits, tails <span class="m">log<sub>2</sub> 10 ≈ 3.322</span> bits.</li><li><strong>Average.</strong> <span class="m">H = 0.9·0.152 + 0.1·3.322 ≈ 0.469</span> bits, far below the 1 bit of a fair coin.</li></ol><p>When the outcome is close to what we expect, there is little surprise: in a world where heads usually comes up, each toss carries less than half a bit.</p>
+</div>
+<h3 id="s4-1"><span class="nt-num">34.4.1</span>Comparing two distributions</h3>
+<p>If the true distribution is <span class="m">p</span> but we write the messages with a code built for a distribution <span class="m">q</span>, we pay on average the <em>cross-entropy</em> <span class="m">H(p, q) = −Σ p<sub>i</sub> log<sub>2</sub> q<sub>i</sub></span> bits per symbol. The extra amount we pay is the <em>KL divergence</em>: <span class="m">D(p‖q) = H(p, q) − H(p) = Σ p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>/q<sub>i</sub>)</span>. It is never negative and is zero only when <span class="m">p = q</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 34.2: KL divergence is not symmetric</span>
+  <p>Let the true coin be fair, <span class="m">p = (0.5, 0.5)</span>, and the wrong model <span class="m">q = (0.9, 0.1)</span>.</p><ol class="nt-steps"><li><strong>Cross-entropy.</strong> <span class="m">H(p, q) = −0.5 log<sub>2</sub> 0.9 − 0.5 log<sub>2</sub> 0.1 ≈ 0.5·0.152 + 0.5·3.322 ≈ 1.737</span> bits.</li><li><strong>Divergence.</strong> <span class="m">D(p‖q) = 1.737 − 1 ≈ 0.737</span> bits: with the wrong model we pay 0.737 bits extra per symbol.</li><li><strong>Reverse direction.</strong> <span class="m">D(q‖p) = 0.9 log<sub>2</sub>(0.9/0.5) + 0.1 log<sub>2</sub>(0.1/0.5) ≈ 0.9·0.848 − 0.1·2.322 ≈ 0.531</span> bits.</li></ol><p>The two directions differ, so KL divergence is not a distance. In classification the true distribution is a vector with a single 1, and the cross-entropy reduces to <span class="m">−log p</span> of the probability given to the correct class: this is the "cross-entropy loss" of machine learning.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Confusing entropy with how "meaningful" a message is. Entropy depends only on the probability distribution: a text of random characters has higher entropy than a meaningful text and therefore compresses less.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">34.5</span>Source coding: Huffman codes and the compression limit</h2>
+<p>When symbols are coded as binary strings, giving frequent symbols short codes and rare ones long codes lowers the average length. A code in which no codeword is the beginning of another is a <em>prefix code</em>; it can be decoded without separators. The codeword lengths <span class="m">l<sub>i</sub></span> of a prefix code satisfy <span class="m">Σ 2<sup>−l<sub>i</sub></sup> ≤ 1</span> (the Kraft inequality), and the average length cannot fall below the entropy.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 34.2 (Source coding theorem)</span>
+  <p>Any prefix code that losslessly encodes a source has average length <span class="m">L ≥ H</span> bits per symbol; the best prefix code satisfies <span class="m">H ≤ L &lt; H + 1</span>.</p>
+</div>
+<p>The Huffman algorithm builds this best prefix code greedily: merge the two smallest probabilities, put the sum back in the list and repeat until one node remains. The merges draw a tree; the branches on the path from the root to a symbol give its codeword.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 34.3: A Huffman code for four symbols</span>
+  <p>Symbols A, B, C, D with probabilities <span class="m">0.4, 0.3, 0.2, 0.1</span>.</p><ol class="nt-steps"><li><strong>Merge.</strong> The two smallest are 0.2 and 0.1: sum 0.3. The list is now 0.4, 0.3, 0.3.</li><li><strong>Merge again.</strong> The two 0.3 merge into 0.6. The list is 0.4, 0.6.</li><li><strong>Final merge.</strong> 0.4 and 0.6 join at the root.</li><li><strong>Lengths.</strong> A sits right under the root, length 1 (code 0); B has length 2 (10); C and D length 3 (110, 111). Kraft sum <span class="m">1/2 + 1/4 + 1/8 + 1/8 = 1</span>.</li><li><strong>Average length.</strong> <span class="m">L = 0.4·1 + 0.3·2 + 0.2·3 + 0.1·3 = 1.9</span> bits. The entropy is <span class="m">H ≈ 1.846</span> bits; a fixed-length code would need 2 bits.</li></ol><p>The Huffman code comes within 0.054 bits of the entropy, but cannot go below it.</p>
+</div>
+<p>A Huffman code spends at least 1 bit per symbol, so for sources with very small entropy the waste is relatively large. The remedy is to code symbols in groups; arithmetic coding takes this idea to its limit.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 34.4: The gain from grouping</span>
+  <p>A two-symbol source has probabilities 0.9 and 0.1; the entropy is 0.469 bits. Coding symbol by symbol, Huffman gives 1 bit. Now group the symbols in pairs.</p><ol class="nt-steps"><li><strong>Pair probabilities.</strong> AA: 0.81; AB: 0.09; BA: 0.09; BB: 0.01.</li><li><strong>Huffman.</strong> 0.01 and 0.09 merge (0.10); then 0.09 with 0.10 (0.19); finally 0.81 with 0.19. Lengths 1, 2, 3, 3.</li><li><strong>Average.</strong> <span class="m">0.81·1 + 0.09·2 + 0.09·3 + 0.01·3 = 1.29</span> bits per pair, that is <span class="m">0.645</span> bits per symbol.</li></ol><p>We went from 1 bit down to 0.645; with triples or longer groups the value approaches 0.469.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">34.6</span>The noisy channel and channel capacity</h2>
+<p>Compression throws away the redundancy of the source; in transmission, by contrast, redundancy is added on purpose to guard against errors. The simplest noisy channel is the <em>binary symmetric channel</em> (BSC): each transmitted bit is flipped, independently, with probability <span class="m">p</span>. The receiver does not know which bit was corrupted, only how many are corrupted on average.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 34.3 (Channel capacity)</span>
+  <p>The highest number of bits per channel use that can be sent reliably: <span class="m">C = max I(X; Y)</span>, where <span class="m">I(X; Y) = H(Y) − H(Y | X)</span> is the mutual information the input carries about the output. For the BSC, <span class="m">C = 1 − H(p)</span>.</p>
+</div>
+<p>The channel coding theorem makes a two-sided promise: for a code family of rate <span class="m">R &lt; C</span> the error probability can be made as small as we like by lengthening the block; for <span class="m">R &gt; C</span> no code can do it. The theorem does not tell us how, it only draws the limit; Hamming, LDPC, turbo and polar codes are efforts to approach it.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 34.5: BSC capacity and a repetition code</span>
+  <p>The channel flips each bit with probability <span class="m">p = 0.1</span>.</p><ol class="nt-steps"><li><strong>Capacity.</strong> <span class="m">H(0.1) ≈ 0.469</span>, so <span class="m">C = 1 − 0.469 ≈ 0.531</span> bits per use. Even though the channel corrupts 10% of the bits, this is the most information that can be sent reliably.</li><li><strong>Repetition code.</strong> Send every bit three times (rate 1/3) and decode by majority. The decision is wrong only if at least two of the three bits are corrupted.</li><li><strong>Error probability.</strong> <span class="m">3p<sup>2</sup>(1 − p) + p<sup>3</sup> = 3·0.01·0.9 + 0.001 = 0.028</span>. The error fell from 10% to 2.8%.</li><li><strong>Five repetitions.</strong> Wrong if at least three of five are corrupted: <span class="m">10p<sup>3</sup>(1 − p)<sup>2</sup> + 5p<sup>4</sup>(1 − p) + p<sup>5</sup> = 0.0081 + 0.00045 + 0.00001 ≈ 0.0086</span>; rate 1/5.</li></ol><p>The repetition code lowers the error but also the rate: as the error goes to zero, so does the rate. Shannon's proof says the error can be driven to zero while the rate stays fixed below 0.531; clever codes such as Hamming codes open the way.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Believing that "if the rate is below capacity, there are no errors". The theorem says the error probability can be made as small as we like as the block length grows; short blocks still err and encoding and decoding delay grows. If the rate is above capacity the error probability cannot be driven toward zero.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">34.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">34.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Source → Compress → Protect → Transmit → Decode" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Source</text><text class="lbl" x="61.6" y="92" text-anchor="middle">message,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">probabilities</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Compress</text><text class="lbl" x="210.8" y="92" text-anchor="middle">source</text><text class="lbl" x="210.8" y="109" text-anchor="middle">coding</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Protect</text><text class="lbl" x="360.0" y="92" text-anchor="middle">channel code,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">redundancy</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Transmit</text><text class="lbl" x="509.2" y="92" text-anchor="middle">noisy</text><text class="lbl" x="509.2" y="109" text-anchor="middle">channel</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Decode</text><text class="lbl" x="658.4" y="92" text-anchor="middle">fix errors,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">decompress</text></svg>
+<figcaption>Figure 34.1: A typical workflow in Information Theory</figcaption>
+</figure>
+<p>A photo sent from a phone is first compressed with JPEG; the wireless channel code then adds controlled redundancy. Bits corrupted in the air are corrected with that redundancy at the receiver and the photo opens. Compression and protection look like opposites, yet both come from the same theory.</p>
+<h3 id="s7-2"><span class="nt-num">34.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Entropy, joint and conditional entropy</li>
+  <li>Mutual information and KL divergence</li>
+  <li>Jensen's and the data processing inequalities</li>
+  <li>Typical sets and the AEP</li>
+  <li>Source coding theorem and Kraft inequality</li>
+  <li>Huffman codes and arithmetic coding</li>
+  <li>Universal compression: Lempel-Ziv</li>
+  <li>Channel capacity and the channel coding theorem</li>
+  <li>Differential entropy and continuous variables</li>
+  <li>The Gaussian channel and Shannon-Hartley</li>
+  <li>Rate-distortion theory and lossy compression</li>
+  <li>Error-correcting codes: Hamming, LDPC</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">34.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>computing entropy and mutual information</li>
+  <li>writing a Huffman coder</li>
+  <li>measuring compression with zlib</li>
+  <li>computing channel capacity</li>
+  <li>writing proofs with inequalities</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">34.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_34_Information_Theory.html#try-it-send-the-message-in-fewer-bits">Try It: Send the Message in Fewer Bits</a> slide in the presentation lets you solve a typical problem of this course yourself: A battery-powered sensor sends its messages by radio, and every bit costs energy. Type a text or pick a preset: the Huffman tree gives frequent letters short codes. Click a letter in the tree to see its code.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">34.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">34.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td>Discrete Mathematics</td><td>logarithms, sets, counting and binary representation</td></tr><tr><td><a href="/teaching/algorithms/?lang=en">Algorithms</a></td><td>greedy algorithms and priority queues: building a Huffman code</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">34.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you use the rules of logarithms and compute in base 2?</td><td>Logarithms from high school math</td></tr><tr><td>Can you explain conditional probability and expected value?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you write a number in binary and tell how many bits it needs?</td><td>Number bases from discrete mathematics</td></tr><tr><td>Can you write a greedy algorithm that uses a priority queue?</td><td>Greedy methods and heaps from an algorithms course</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">34.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Information Theory" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_13_Generative_Models_Lecture_Notes.html"><rect x="480.0" y="68.9" width="141.8" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Generative Models</text></a><a class="ai-node" href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html"><rect x="454.1" y="281.1" width="193.6" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Probability &amp; Statistics</text></a><a class="ai-node" href="Chapter_03_Machine_Learning_Lecture_Notes.html"><rect x="101.9" y="281.1" width="134.4" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Machine Learning</text></a><a class="ai-node" href="Chapter_16_Digital_Signal_Processing_Lecture_Notes.html"><rect x="98.2" y="68.9" width="141.8" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Signal Processing</text></a><g class="ai-center"><rect x="259.5" y="168.0" width="201.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Information Theory</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 34.2: Neighbors of Information Theory and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">34.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td><a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a> builds on this course</td><td>KL divergence, likelihood</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>cross-entropy loss, decision tree split criterion</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_16_Digital_Signal_Processing_Lecture_Notes.html">Digital Signal Processing</a></td><td>compression, sampling, channels</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>entropy, mutual information</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">34.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a>:</strong> Probability and statistics describe distributions and uncertainty; this course derives information content and transmission limits from them.</li>
+  <li><strong><a href="Chapter_16_Digital_Signal_Processing_Lecture_Notes.html">Digital Signal Processing</a>:</strong> Signal processing filters and transforms a signal; this course asks how much information it can carry and how fast.</li>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> ML uses cross-entropy as a loss function; this course explains where that measure comes from and what it means.</li>
+  <li><strong><a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a>:</strong> Generative models minimize KL divergence in training; this course studies the divergence itself and its link to code length.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">34.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">34.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>File compression</td><td>ZIP, gzip and PNG: lossless compression.</td></tr><tr><td>Image and audio</td><td>JPEG and MP3: lossy compression.</td></tr><tr><td>Mobile networks</td><td>Turbo codes in 4G, LDPC and polar codes in 5G.</td></tr><tr><td>Data storage</td><td>Error-correcting codes in QR codes, CDs and SSDs.</td></tr><tr><td>Machine learning</td><td>Cross-entropy loss, information gain in decision trees.</td></tr><tr><td>Feature selection</td><td>The most informative features by mutual information.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">34.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Mutual information from little data</td><td>Histogram estimates of mutual information are biased upward on small samples; an irrelevant feature looks informative.</td></tr><tr><td>The wrong KL direction</td><td>KL(p‖q) and KL(q‖p) give different models: one pushes to cover every mode, the other to lock onto a single mode.</td></tr><tr><td>Secrets leaked by compression</td><td>Compressing secret data together with attacker-chosen text lets the size reveal the secret; the CRIME attack on TLS did this.</td></tr><tr><td>Assuming independence</td><td>Treating symbols as independent overstates entropy; compression estimates and randomness assessments go wrong.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">34.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> Python, NumPy, SciPy, zlib, scikit-learn, MATLAB.</p>
+<p><strong>Classic example problems:</strong> Loaded die and coin toss, Binary symmetric channel, Entropy of English text, Building a Huffman tree, Twenty questions game, Canterbury corpus.</p>
+<p>Information theory is mostly done with proofs and calculation; code is written to measure entropy and to test compression ratios on real files.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">34.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Information is measured by the meaning of a message.</em></p><p>Shannon information ignores meaning; it measures how unexpected a message is, that is, its probability.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A good program can shrink any file.</em></p><p>No lossless method shrinks every input; data cannot be compressed below its entropy.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Error-free transmission over a noisy channel is impossible.</em></p><p>Below capacity the error probability can be made as small as desired (Shannon).</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>KL divergence is a distance.</em></p><p>It is not symmetric and violates the triangle inequality: p to q and q to p give different values.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">34.12</span>Summary</h2>
+<ul>
+  <li>An event of probability p carries log<sub>2</sub>(1/p) bits; entropy is the average of this information and is largest when the distribution is uniform.</li>
+  <li>Cross-entropy is the cost of coding with the wrong distribution; KL divergence is the excess, it is not symmetric, and it underlies the classification loss.</li>
+  <li>The average length of a lossless prefix code cannot fall below the entropy; the Huffman code is the best prefix code and is within 1 bit of the entropy, and grouping closes the gap further.</li>
+  <li>The capacity of a binary symmetric channel is 1 − H(p) bits; with codes of rate below capacity the error can be made as small as we like.</li>
+  <li>Information theory becomes the common language of probability, compression and machine learning losses; it draws the limits, and other courses develop the methods.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">34.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>What is the entropy of a fair six-sided die in bits? What is the entropy of a loaded die with probabilities <span class="m">(1/2, 1/4, 1/8, 1/16, 1/32, 1/32)</span>?</p>
+    <details><summary>Answer</summary>
+      <p>Fair die: <span class="m">log<sub>2</sub> 6 ≈ 2.585</span> bits. Loaded die: <span class="m">0.5·1 + 0.25·2 + 0.125·3 + 0.0625·4 + 2·(0.03125·5) = 0.5 + 0.5 + 0.375 + 0.25 + 0.3125 = 1.9375</span> bits; loading lowers the entropy.</p>
+    </details>
+  </li>
+  <li>
+    <p>Two binary variables have joint distribution <span class="m">p(0,0) = p(1,1) = 0.4</span>, <span class="m">p(0,1) = p(1,0) = 0.1</span>. What is the mutual information <span class="m">I(X; Y)</span>?</p>
+    <details><summary>Answer</summary>
+      <p>Both marginals are (0.5, 0.5), so <span class="m">H(X) = H(Y) = 1</span>. The joint entropy is <span class="m">H(X, Y) = −2·0.4 log<sub>2</sub> 0.4 − 2·0.1 log<sub>2</sub> 0.1 ≈ 1.0575 + 0.6644 = 1.722</span>. <span class="m">I = 1 + 1 − 1.722 ≈ 0.278</span> bits (the same as the capacity of a BSC with error probability 0.2).</p>
+    </details>
+  </li>
+  <li>
+    <p>Build the Huffman code for four symbols with probabilities <span class="m">0.5, 0.25, 0.125, 0.125</span> and compare the average length with the entropy.</p>
+    <details><summary>Answer</summary>
+      <p>0.125 and 0.125 merge (0.25); then 0.25 with 0.25 (0.5); finally 0.5 with 0.5. Lengths 1, 2, 3, 3. <span class="m">L = 0.5 + 0.5 + 0.375 + 0.375 = 1.75</span> bits; the entropy is also 1.75. Because the probabilities are negative powers of 2, Huffman reaches the entropy exactly.</p>
+    </details>
+  </li>
+  <li>
+    <p>A BSC flips a bit with probability 0.2. What is its capacity? Can the error probability be driven to zero at a rate of 0.4 bits per use?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">H(0.2) ≈ 0.722</span>; <span class="m">C = 1 − 0.722 ≈ 0.278</span> bits per use. A rate of 0.4 exceeds the capacity, so no; it is possible only at rates below 0.278.</p>
+    </details>
+  </li>
+  <li>
+    <p>A classifier gives probability 0.7 to the correct class and 0.2 and 0.1 to the other two. The true class is the first. What is the cross-entropy loss in bits and in nats? What would it be if the correct class got 0.1?</p>
+    <details><summary>Answer</summary>
+      <p>The true distribution is (1, 0, 0), so the loss is <span class="m">−log(0.7)</span>: <span class="m">log<sub>2</sub>(1/0.7) ≈ 0.515</span> bits, <span class="m">ln(1/0.7) ≈ 0.357</span> nats. With 0.1 it would be <span class="m">log<sub>2</sub> 10 ≈ 3.322</span> bits: being confidently wrong is costly.</p>
+    </details>
+  </li>
+  <li>
+    <p>A friend claims to have written a program that compresses every 1000-bit file to at most 999 bits. Is this possible?</p>
+    <details><summary>Answer</summary>
+      <p>No. There are <span class="m">2<sup>1000</sup></span> different 1000-bit files, but strings of 999 bits or fewer number at most <span class="m">2<sup>1000</sup> − 1</span>. By the pigeonhole principle two files map to the same output and lossless decoding becomes impossible. The source coding theorem says the same thing in terms of probability.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">34.14</span>After this course</h2>
+<p>Information theory is the mathematical gateway to ML: cross-entropy, KL divergence and mutual information reappear in generative models, decision trees and representation learning. On the communications side, continue with digital signal processing and coding theory.</p>
+<p><strong>Courses that build on or extend this one:</strong> <a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a>.</p>
+<p><strong>Related careers:</strong> Communications engineer, Compression and codec developer, Machine learning researcher, Cryptography specialist, Data storage engineer.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">34.15</span>Further reading</h2>
+<ul>
+  <li>T. M. Cover and J. A. Thomas, <em>Elements of Information Theory</em> (2nd ed., 2006): the standard textbook, with proofs of every topic in this note from entropy to channel capacity.</li>
+  <li>D. J. C. MacKay, <em>Information Theory, Inference, and Learning Algorithms</em> (2003): information theory together with machine learning and inference, with intuitive examples and exercises.</li>
+  <li>C. E. Shannon, "A Mathematical Theory of Communication" (1948): the paper that founded the field, where entropy and channel capacity were first defined.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">34.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Cover and Thomas, <em>Elements of Information Theory</em>, 2nd ed., Wiley, 2006.</li>
+  <li>MacKay, <em>Information Theory, Inference, and Learning Algorithms</em>, Cambridge University Press, 2003.</li>
+  <li>Shannon, "A Mathematical Theory of Communication", <em>Bell System Technical Journal</em> 27, 1948.</li>
+  <li>Shannon and Weaver, <em>The Mathematical Theory of Communication</em>, University of Illinois Press, 1949.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_34_Information_Theory.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_34_Information_Theory.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

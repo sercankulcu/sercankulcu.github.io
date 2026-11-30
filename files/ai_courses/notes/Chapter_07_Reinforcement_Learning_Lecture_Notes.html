@@ -1,0 +1,380 @@
+---
+layout: without-sidebar
+title: "Chapter 7: Reinforcement Learning — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_07_Reinforcement_Learning_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 7 lecture notes: the question, history and core concepts of Reinforcement Learning; reward, return and policy, the Bellman equation and value iteration, Q-learning and exploration; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_07_Reinforcement_Learning_Lecture_Notes.html
+seo_title: "Chapter 7: Reinforcement Learning · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 7: Reinforcement Learning</h1>
+  <p class="nt-lead">It is almost impossible to write a list of rules that teaches a child to ride a bicycle; the child tries, falls, tries again and works out how balance is kept. The only feedback is delayed and crude, such as "you fell" or "you moved forward". Reinforcement learning is the course about this way of learning: an agent interacts with an environment, sees nothing but a reward signal, and tries to find the behavior that maximizes the total reward in the long run. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_07_Reinforcement_Learning.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_07_Reinforcement_Learning.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>The interaction loop</dt>
+    <dd>Set up a problem in terms of agent, environment, state, action and reward; tell reinforcement learning apart from supervised learning.</dd>
+    <dt>Return</dt>
+    <dd>Compute the discounted return of a reward sequence and explain how the discount factor changes behavior.</dd>
+    <dt>Value iteration</dt>
+    <dd>Apply the Bellman optimality equation by hand for a few sweeps on a small Markov decision process and read off the best policy.</dd>
+    <dt>Q-learning and exploration</dt>
+    <dd>Compute one Q-learning update; explain ε-greedy selection and the balance of exploration and exploitation.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates reinforcement learning from machine learning, optimization, multi-agent systems and robotics.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">7.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">7.1.1 The framework of the course</a></li>
+        <li><a href="#s1-2">7.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">7.2 A short history</a></li>
+    <li><a href="#s3">7.3 Core concepts</a></li>
+    <li><a href="#s4">7.4 Reward, return and policy</a></li>
+    <li><a href="#s5">7.5 The Bellman equation and value iteration</a></li>
+    <li><a href="#s6">7.6 Q-learning and exploration</a>
+      <ol>
+        <li><a href="#s6-1">7.6.1 Exploration and exploitation</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">7.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">7.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">7.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">7.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">7.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">7.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">7.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">7.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">7.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">7.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">7.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">7.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">7.10.1 Applications</a></li>
+        <li><a href="#s10-2">7.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">7.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">7.11 Common misconceptions</a></li>
+    <li><a href="#s12">7.12 Summary</a></li>
+    <li><a href="#s13">7.13 Test Yourself</a></li>
+    <li><a href="#s14">7.14 After this course</a></li>
+    <li><a href="#s15">7.15 Further reading</a></li>
+    <li><a href="#s16">7.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">7.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How can good decisions be learned by trial and error from a reward signal alone?</strong></p></blockquote>
+<p>Reinforcement learning studies how an agent, interacting with its environment and guided only by a <b>reward signal</b>, learns by trial and error the behavior that maximizes total reward in the long run. The right action is never given in advance, and the effects of actions often arrive with a delay.</p>
+<p>In supervised learning every example comes with the right answer. In reinforcement learning there is no such teacher: the agent takes an action, and the environment returns a new state and a number, the <em>reward</em>. The reward says "that went well" but never "you should have done this". Worse, the reward is often delayed: in chess the value of a move becomes clear only after the game ends. The agent's question is: which action should I choose now so that the total <em>future</em> reward is as large as possible?</p>
+<p>This question brings two difficulties. The first is <em>credit assignment</em>: which of the earlier actions deserve the reward that finally arrives? The second is <em>data</em>: the agent collects its own data with its own actions, so its choices decide which examples it will see. It cannot know whether an action it has never tried is good; a balance is needed between using what is known and trying something new (exploration and exploitation).</p>
+<h3 id="s1-1"><span class="nt-num">7.1.1</span>The framework of the course</h3>
+<p>The course first states the problem with a formal model, the <em>Markov decision process</em> (MDP): states, actions, transition probabilities and rewards. If the model of the environment is known, the best behavior can be computed with dynamic programming. If it is not, the agent learns from experience: Monte Carlo and temporal-difference methods, Q-learning and SARSA are the classic examples. When the number of states grows, a function approximator, today usually a neural network, replaces the table; this is deep reinforcement learning. The three core sections below work through the first links of this chain, namely the return, the Bellman equation and Q-learning, in one small corridor world.</p>
+<h3 id="s1-2"><span class="nt-num">7.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Reinforcement Learning</th></tr></thead><tbody><tr><td>Approach</td><td>trial and error with rewards</td></tr><tr><td>Input</td><td>environment: state, reward</td></tr><tr><td>Output</td><td>policy: state → action</td></tr><tr><td>Success measure</td><td>total expected reward</td></tr><tr><td>Math load</td><td>high: probability, dynamic programming</td></tr><tr><td>Data needs</td><td>generated through interaction</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">7.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1957</td><td>Bellman's Dynamic Programming introduces the Bellman equation and the idea of a value function.</td></tr><tr><td>1988</td><td>Sutton publishes temporal-difference (TD) learning: correcting a prediction with the next prediction.</td></tr><tr><td>1989</td><td>Watkins proposes Q-learning in his PhD thesis.</td></tr><tr><td>1992</td><td>Tesauro's TD-Gammon nears expert level at backgammon by playing against itself.</td></tr><tr><td>2015</td><td>DeepMind's deep Q-network (DQN) learns Atari games from raw pixels (Nature).</td></tr><tr><td>2016</td><td>AlphaGo beats Lee Sedol at Go: tree search, deep networks and reinforcement learning together.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">7.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Agent and environment</strong></td><td>The agent acts; the environment returns a new state and a reward.</td></tr><tr><td><strong>Markov decision process</strong></td><td>States, actions, transition probabilities and rewards.</td></tr><tr><td><strong>Return</strong></td><td>The sum of discounted future rewards.</td></tr><tr><td><strong>Policy</strong></td><td>A rule that says which action to choose in each state.</td></tr><tr><td><strong>Value function</strong></td><td>The expected return from a state or an action.</td></tr><tr><td><strong>Exploration vs. exploitation</strong></td><td>Balancing trying new actions against using what is known.</td></tr><tr><td><strong>Temporal difference</strong></td><td>TD, Q-learning, SARSA: model-free, step-by-step learning.</td></tr><tr><td><strong>Policy gradient</strong></td><td>Improving the policy directly with the gradient of the return.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">7.4</span>Reward, return and policy</h2>
+<p>At each step the agent sees a <em>state</em>, chooses an <em>action</em>, and receives a <em>reward</em> and a new state from the environment. The rule for choosing actions is the <strong>policy</strong>. The goal is to maximize not the reward of a single step but the long-run sum of rewards, the <em>return</em>. Future rewards count for less than present ones; a <em>discount factor</em> <span class="m">γ</span> (0 ≤ γ ≤ 1) is applied for every step.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 7.1 (Discounted return)</span>
+  <p><span class="m">G<sub>t</sub> = r<sub>t+1</sub> + γ r<sub>t+2</sub> + γ<sup>2</sup> r<sub>t+3</sub> + … = r<sub>t+1</sub> + γ G<sub>t+1</sub></span>. If γ is near zero the agent looks only at near rewards; if it is near one, distant rewards matter too.</p>
+</div>
+<p>The world we compute by hand is a corridor: states <span class="m">1, 2, 3</span> and a goal state <span class="m">G</span> lie side by side (1 − 2 − 3 − G). The actions are "right" and "left". Right moves to the next state, left to the previous one; in state 1, left stays in place. Every step gives −1 (lost time is a cost), entering the goal gives +10, and the episode ends when the goal is reached. The discount factor is <span class="m">γ = 0.9</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 7.1: The return of two policies</span>
+  <p>The agent starts in state 1. Let us compare two policies.</p><ol class="nt-steps"><li><strong>Go straight.</strong> Actions right, right, right; rewards <span class="m">−1, −1, +10</span>. <span class="m">G = −1 + 0.9·(−1) + 0.9<sup>2</sup>·10 = −1 − 0.9 + 8.1 = 6.2</span>.</li><li><strong>Take a detour.</strong> First left (stays in place), then right, right, right; rewards <span class="m">−1, −1, −1, +10</span>. <span class="m">G = −1 − 0.9 − 0.81 + 0.9<sup>3</sup>·10 = −2.71 + 7.29 = 4.58</span>.</li><li><strong>Comparison.</strong> The straight path has the larger return (6.2 &gt; 4.58). The return lets us rank two reward sequences with a single number.</li><li><strong>The recursive form.</strong> With <span class="m">G<sub>t</sub> = r + γ G<sub>t+1</sub></span> we can work backward: going right from state 3 gives a return of 10; in state 2 it is <span class="m">−1 + 0.9·10 = 8</span>; in state 1 it is <span class="m">−1 + 0.9·8 = 6.2</span>. The same result as the first calculation.</li></ol><p>The discount factor changes behavior. With <span class="m">γ = 0</span> the return of both paths is just the first reward (−1); the agent never sees the goal. With <span class="m">γ = 1</span> the straight path gives <span class="m">−2 + 10 = 8</span> and the detour <span class="m">−3 + 10 = 7</span>; the ranking is kept, but in tasks that never end the sum can grow without bound. That is why γ is usually chosen a little below 1.</p>
+</div>
+<p>A policy can be deterministic ("in state 1, right") or stochastic ("90% right, 10% left"). The rest of the course is about ways of finding the <em>best policy</em>, the one that maximizes the return.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Confusing reward with return. The reward is the immediate number the environment gives in one step; the return is the discounted sum of all rewards from that moment on. In the corridor above, the reward of the first right step in state 1 is −1, but its return is 6.2. The agent must decide by the return, not by the immediate reward.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">7.5</span>The Bellman equation and value iteration</h2>
+<p>Instead of summing the return from scratch each time, we use the <strong>value function</strong>: the expected return when starting from a state and following a policy. The value of the best policy is the <em>optimal value</em> <span class="m">V*</span>. The recursive form (<span class="m">G = r + γ G'</span>) leads, for optimal values, to the equation below; Bellman introduced the idea in 1957.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 7.2 (Bellman optimality equation (deterministic world))</span>
+  <p><span class="m">V*(s) = max<sub>a</sub> [ r(s, a) + γ · V*(s') ]</span>, where <span class="m">s'</span> is the state reached from <span class="m">s</span> by action <span class="m">a</span>. The value of the goal state is taken as 0.</p>
+</div>
+<p>The right-hand side contains the unknown <span class="m">V*</span> values, so instead of solving in one go we use <strong>value iteration</strong>: start with all values at zero, compute the right-hand side for every state and update the values, and stop when the values no longer change. Each sweep brings the values a little closer to the truth.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 7.2: Value iteration in the corridor</span>
+  <p>The corridor from the previous section: <span class="m">γ = 0.9</span>, +10 on entering the goal, −1 on other steps. At the start <span class="m">V = (0, 0, 0)</span> (states 1, 2, 3). In each sweep we compute the values from the values of the previous sweep.</p><ol class="nt-steps"><li><strong>Sweep 1.</strong> State 3: right <span class="m">10 + 0.9·0 = 10</span>, left <span class="m">−1 + 0 = −1</span>; the larger is 10. In states 2 and 1 both actions give <span class="m">−1 + 0.9·0 = −1</span>. Result <span class="m">V = (−1, −1, 10)</span>.</li><li><strong>Sweep 2.</strong> State 2: right <span class="m">−1 + 0.9·10 = 8</span>, left <span class="m">−1 + 0.9·(−1) = −1.9</span>; the larger is 8. State 1: both actions give <span class="m">−1 + 0.9·(−1) = −1.9</span>. State 3 stays at 10. <span class="m">V = (−1.9, 8, 10)</span>.</li><li><strong>Sweep 3.</strong> State 1: right <span class="m">−1 + 0.9·8 = 6.2</span>, left <span class="m">−1 + 0.9·(−1.9) = −2.71</span>; 6.2. State 2 stays at 8 and state 3 at 10. <span class="m">V = (6.2, 8, 10)</span>.</li><li><strong>Sweep 4.</strong> In state 1 the left action is now <span class="m">−1 + 0.9·6.2 = 4.58</span>; right (6.2) still wins. No value changed: the iteration is done. <span class="m">V* = (6.2, 8, 10)</span>.</li><li><strong>Reading off the policy.</strong> In every state the action with the largest value is right: the best policy is "always go right". The value 6.2 of state 1 is the return of the straight path we found by hand in the previous section.</li></ol><p>Information flowed backward from the goal: state 3 got its correct value in the first sweep, state 2 in the second, state 1 in the third. As many sweeps are needed as the goal is steps away.</p>
+</div>
+<p>Value iteration requires the model of the environment, that is, knowing which action leads to which state and what reward it gives. It is a dynamic programming method, a relative of ideas from the <a href="Chapter_33_Optimization_Lecture_Notes.html">Optimization</a> and Algorithms courses. If the number of states is very large it is impossible to sweep all of them; if the model is unknown the computation cannot be done at all. The third core section gets around both obstacles.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Stopping the iteration early. At the end of sweep 1 the value of state 2 is −1, although its best value is 8; the reward information at the goal reaches only one more state back per sweep. An iteration that does not run until the values stop changing can give a wrong policy: at the end of sweep 2, right and left look equal in state 1 (−1.9).</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">7.6</span>Q-learning and exploration</h2>
+<p>If the model of the environment is unknown, the agent learns from experience. For this we store the value of a <em>state-action pair</em> instead of a state: <span class="m">Q(s, a)</span> is the expected return of taking action <span class="m">a</span> in state <span class="m">s</span> and then behaving optimally. Once the Q table is known the policy is easy: in every state choose the action with the largest Q. <strong>Q-learning</strong>, proposed by Watkins in 1989, updates the Q values after every step, using the transition just seen.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 7.3 (Q-learning update)</span>
+  <p><span class="m">Q(s, a) ← Q(s, a) + α · [ r + γ · max<sub>a'</sub> Q(s', a') − Q(s, a) ]</span>. The bracket is the <em>temporal-difference (TD) error</em>: the difference between the "target" (<span class="m">r + γ max Q(s', ·)</span>) and the old estimate. <span class="m">α</span> is the learning rate.</p>
+</div>
+<p>This resembles gradient descent: the estimate is pulled toward the target by a small step. The target itself contains an estimate (the Q value of the next state); that is why the method is described as correcting a prediction with the next prediction (Sutton's 1988 temporal-difference idea).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 7.3: One Q-learning update</span>
+  <p>The same corridor. The current values in the Q table are <span class="m">Q(2, right) = 0</span> and, in state 3, <span class="m">max Q(3, ·) = 4</span> (the values are illustrative). <span class="m">α = 0.5</span>, <span class="m">γ = 0.9</span>. The agent chooses right in state 2, moves to state 3 and receives a reward of −1.</p><ol class="nt-steps"><li><strong>Target.</strong> <span class="m">r + γ max Q(3, ·) = −1 + 0.9·4 = 2.6</span>.</li><li><strong>TD error.</strong> <span class="m">2.6 − Q(2, right) = 2.6 − 0 = 2.6</span>.</li><li><strong>Update.</strong> <span class="m">Q(2, right) ← 0 + 0.5 · 2.6 = 1.3</span>.</li><li><strong>Reading.</strong> The true value is 8, so the estimate moved only a little closer. Q values approach the truth not in one step but by seeing the same transitions many times; information spreads backward from the goal, as in value iteration.</li></ol>
+</div>
+<h3 id="s6-1"><span class="nt-num">7.6.1</span>Exploration and exploitation</h3>
+<p>If the agent always picks the action with the largest Q (the greedy policy), it may never try a better action when its early estimates are wrong. So an action is sometimes chosen at random. The most common rule is <strong>ε-greedy</strong>: with probability <span class="m">1 − ε</span> choose the best-known action, with probability <span class="m">ε</span> a random action. Because the random choice is made among all actions, the total probability of the greedy action is <span class="m">1 − ε + ε/k</span> (<span class="m">k</span> is the number of actions).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 7.4: Estimates in a multi-armed bandit</span>
+  <p>A machine with two arms. The agent pulls arm 1 three times and receives the rewards <span class="m">1, 0, 1</span>. The value estimate is updated after every reward with an <em>incremental average</em>: <span class="m">Q<sub>n</sub> = Q<sub>n−1</sub> + (r<sub>n</sub> − Q<sub>n−1</sub>)/n</span>.</p><ol class="nt-steps"><li><span class="m">Q<sub>1</sub> = 0 + (1 − 0)/1 = 1</span>.</li><li><span class="m">Q<sub>2</sub> = 1 + (0 − 1)/2 = 0.5</span>.</li><li><span class="m">Q<sub>3</sub> = 0.5 + (1 − 0.5)/3 ≈ 0.667</span>; the same as the mean of the three rewards.</li><li>Arm 2 has never been pulled and its estimate is still 0. A greedy agent keeps pulling arm 1 and never finds out that arm 2 may be better. With <span class="m">ε = 0.1</span> and two arms, arm 2 is tried with probability <span class="m">ε/2 = 5%</span> at every step.</li></ol>
+</div>
+<p>Q-learning is an <em>off-policy</em> method: in its update it assumes the best action (the max) in the next state, whatever action the agent actually chooses. Its relative that uses the action the agent really chose is <strong>SARSA</strong> (on-policy). When the number of states is very large a neural network replaces the table (deep Q-network; for the common ground see <a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a>).</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Expecting Q-learning to find the right value after a single transition, or switching exploration off completely. In the update above Q rose from 0 to 1.3 while the target was 8 away. Also, evaluating with the training ε after learning is over makes performance look lower than it is; evaluation usually uses ε = 0 or a very small value.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">7.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">7.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Observe
+state → Choose
+action → Get reward → Update
+value → Improve
+policy" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Observe</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">state</text><text class="lbl" x="61.6" y="92" text-anchor="middle">from the</text><text class="lbl" x="61.6" y="109" text-anchor="middle">environment</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Choose</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">action</text><text class="lbl" x="210.8" y="92" text-anchor="middle">policy,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">ε-greedy</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Get reward</text><text class="lbl" x="360.0" y="92" text-anchor="middle">new state</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Update</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">value</text><text class="lbl" x="509.2" y="92" text-anchor="middle">TD error</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="40.0" text-anchor="middle">Improve</text><text class="txt" x="658.4" y="58.0" text-anchor="middle">policy</text><text class="lbl" x="658.4" y="92" text-anchor="middle">thousands of</text><text class="lbl" x="658.4" y="109" text-anchor="middle">episodes</text></svg>
+<figcaption>Figure 7.1: A typical workflow in Reinforcement Learning</figcaption>
+</figure>
+<p>A warehouse robot observes its position on a grid, usually picks the best direction it knows and sometimes a random one, and gets +10 for reaching the shelf and −1 for hitting a wall. Q-learning updates action values at every step; after thousands of trials a short, safe path emerges.</p>
+<h3 id="s7-2"><span class="nt-num">7.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Multi-armed bandits and exploration</li>
+  <li>Markov decision processes and Bellman equations</li>
+  <li>Dynamic programming: policy and value iteration</li>
+  <li>Monte Carlo methods</li>
+  <li>Temporal-difference learning: TD(0) and SARSA</li>
+  <li>Q-learning and off-policy learning</li>
+  <li>n-step methods and eligibility traces</li>
+  <li>Value estimation with function approximation</li>
+  <li>Deep Q-networks: experience replay, target network</li>
+  <li>Policy gradients and REINFORCE</li>
+  <li>Actor-critic methods and PPO</li>
+  <li>Model-based RL and Monte Carlo tree search</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">7.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>building environments with Gymnasium</li>
+  <li>writing Q-learning from scratch</li>
+  <li>training agents with Stable-Baselines3</li>
+  <li>designing reward functions</li>
+  <li>running and reporting multi-seed experiments</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">7.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_07_Reinforcement_Learning.html#try-it-the-vacuum-finds-its-charger">Try It: The Vacuum Finds Its Charger</a> slide in the presentation lets you solve a typical problem of this course yourself: The robot vacuum has no map; each step is −1, the charging dock +10, falling down the stairs −10. Let it learn by trial over episodes: train it, then send the robot from the top-left corner.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">7.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">7.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>learning from rewards instead of labels</td></tr><tr><td><a href="/teaching/algorithms/?lang=en">Algorithms</a></td><td>dynamic programming and shortest paths in graphs</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/?lang=en">Programming</a></td><td>simulation loops and arrays in Python</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">7.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you compute an expected value and a conditional probability?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you solve a shortest-path problem with dynamic programming?</td><td>Dynamic programming from an algorithms course</td></tr><tr><td>Can you explain a loss function and gradient descent?</td><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td></tr><tr><td>Can you write a simulation loop in Python and plot the result?</td><td>An intro programming course, then a short Matplotlib tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">7.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Reinforcement Learning" style="max-width:720px"><path d="M360.0 190.0 L518.7 68.6" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L616.8 236.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L103.2 236.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L201.3 68.6" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_03_Machine_Learning_Lecture_Notes.html"><rect x="451.5" y="53.6" width="134.4" height="30" rx="15"/><text class="txt" x="518.7" y="73.6" text-anchor="middle" style="font-size:13.5px">Machine Learning</text></a><a class="ai-node" href="Chapter_33_Optimization_Lecture_Notes.html"><rect x="564.4" y="221.4" width="104.8" height="30" rx="15"/><text class="txt" x="616.8" y="241.4" text-anchor="middle" style="font-size:13.5px">Optimization</text></a><a class="ai-node" href="Chapter_14_Multi_Agent_Systems_Lecture_Notes.html"><rect x="281.7" y="325.0" width="156.6" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Multi-Agent Systems</text></a><a class="ai-node" href="Chapter_23_Robotics_Lecture_Notes.html"><rect x="65.6" y="221.4" width="75.2" height="30" rx="15"/><text class="txt" x="103.2" y="241.4" text-anchor="middle" style="font-size:13.5px">Robotics</text></a><a class="ai-node" href="Chapter_05_Deep_Learning_Lecture_Notes.html"><rect x="145.2" y="53.6" width="112.2" height="30" rx="15"/><text class="txt" x="201.3" y="73.6" text-anchor="middle" style="font-size:13.5px">Deep Learning</text></a><g class="ai-center"><rect x="240.5" y="168.0" width="239.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Reinforcement Learning</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 7.2: Neighbors of Reinforcement Learning and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">7.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>subfield</td><td>This course is a subfield of <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>learning from rewards instead of labels</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a></td><td>deep Q-networks, deep policy networks</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_14_Multi_Agent_Systems_Lecture_Notes.html">Multi-Agent Systems</a></td><td>multi-agent reinforcement learning, game theory</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_23_Robotics_Lecture_Notes.html">Robotics and Robot Vision</a></td><td>control, learning motor skills</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_33_Optimization_Lecture_Notes.html">Optimization</a></td><td>dynamic programming, policy gradient</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">7.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> In supervised learning every example comes with the right answer; in RL there is only a delayed reward, and data is collected by the agent's own actions.</li>
+  <li><strong><a href="Chapter_33_Optimization_Lecture_Notes.html">Optimization</a>:</strong> Optimization solves a problem whose model is known; RL learns by interacting, without knowing the environment's model.</li>
+  <li><strong><a href="Chapter_14_Multi_Agent_Systems_Lecture_Notes.html">Multi-Agent Systems</a>:</strong> Multi-agent systems study coordination and conflict among agents; this course mostly focuses on a single agent learning.</li>
+  <li><strong><a href="Chapter_23_Robotics_Lecture_Notes.html">Robotics and Robot Vision</a>:</strong> Robotics covers perception, kinematics and control; RL contributes only learning behavior from experience.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">7.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">7.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Games</td><td>Go, chess, Atari and strategy games.</td></tr><tr><td>Robot control</td><td>Learning to walk, grasp and move.</td></tr><tr><td>Resource management</td><td>Data center cooling, network traffic routing.</td></tr><tr><td>Recommender systems</td><td>Caring about long-term user satisfaction.</td></tr><tr><td>Traffic signals</td><td>Reducing waiting times at intersections.</td></tr><tr><td>Language model fine-tuning</td><td>Reinforcement learning from human feedback (RLHF).</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">7.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Reward hacking</td><td>OpenAI's boat-racing agent circled endlessly to hit the same scoring targets instead of finishing the race.</td></tr><tr><td>Unsafe exploration</td><td>Trial and error is costly in the real world: a robot or a treatment policy can cause harm while it explores.</td></tr><tr><td>Results that do not reproduce</td><td>The same algorithm gives very different results across random seeds; an advantage reported over a few seeds can mislead.</td></tr><tr><td>Shaping the user</td><td>A recommendation policy that maximizes clicks can push users toward more extreme content and compulsive use.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">7.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> Gymnasium, Stable-Baselines3, PyTorch, RLlib, MuJoCo, PettingZoo.</p>
+<p><strong>Classic environments:</strong> Gridworld, Multi-armed bandit, CartPole, MountainCar, Atari games (ALE), MuJoCo control tasks.</p>
+<p>RL gives you an <b>environment</b> instead of a ready-made dataset: the agent produces data by its own actions, so simulation is the course's lab.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">7.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>RL is just another name for supervised learning.</em></p><p>The right action is never given; the agent learns only from rewards and the experience it collects.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Writing the reward is easy.</em></p><p>An agent exploits a poorly designed reward with unexpected shortcuts (reward hacking).</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A robot that learns in simulation works in reality.</em></p><p>The gap between simulation and the real world (sim-to-real) must be handled separately.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>RL is only for games.</em></p><p>Control, resource management and training language models from human feedback also use RL.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">7.12</span>Summary</h2>
+<ul>
+  <li>In reinforcement learning the agent receives only a state and a reward from the environment; the right action is never given and the reward may be delayed.</li>
+  <li>The goal is not the immediate reward but the discounted return: <span class="m">G = r<sub>1</sub> + γ r<sub>2</sub> + γ<sup>2</sup> r<sub>3</sub> + …</span>; a policy is a rule from states to actions.</li>
+  <li>The value function is the expected return; the Bellman optimality equation <span class="m">V*(s) = max<sub>a</sub> [r + γ V*(s')]</span> and value iteration find the best policy when the model is known.</li>
+  <li>When the model is unknown, Q-learning learns from experience with the update <span class="m">Q ← Q + α(r + γ max Q' − Q)</span>; the bracket is the temporal-difference error.</li>
+  <li>Exploration and exploitation must be balanced: ε-greedy selection tries a random action now and then, which keeps the agent from getting stuck with wrong estimates.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">7.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>The rewards are <span class="m">2, 0, 4</span> and <span class="m">γ = 0.5</span>. What is the return?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">G = 2 + 0.5·0 + 0.5<sup>2</sup>·4 = 2 + 0 + 1 = 3</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In the corridor world let <span class="m">γ = 0.8</span>, +10 on entering the goal and −1 on other steps. If the value of state 3 is 10, what is the best value of state 2?</p>
+    <details><summary>Answer</summary>
+      <p>Right: <span class="m">−1 + 0.8·10 = 7</span>. Left would be lower, so the best value is 7.</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">Q(s, a) = 2</span>, reward <span class="m">r = 1</span>, <span class="m">max Q = 5</span> in the next state, <span class="m">α = 0.1</span>, <span class="m">γ = 0.9</span>. What is <span class="m">Q(s, a)</span> after the Q-learning update?</p>
+    <details><summary>Answer</summary>
+      <p>Target <span class="m">1 + 0.9·5 = 5.5</span>; TD error <span class="m">5.5 − 2 = 3.5</span>; new value <span class="m">2 + 0.1·3.5 = 2.35</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In the situation of the third question the agent explored in the next state and chose the action whose Q value is 2. What does SARSA do to Q in the same transition? What does the difference show?</p>
+    <details><summary>Answer</summary>
+      <p>SARSA builds the target from the Q value of the chosen action: <span class="m">1 + 0.9·2 = 2.8</span>; TD error <span class="m">2.8 − 2 = 0.8</span>; new value <span class="m">2 + 0.1·0.8 = 2.08</span>. Q-learning, taking the max, had given 2.35. Q-learning ignores the agent's own exploratory steps (off-policy); SARSA takes them into account (on-policy).</p>
+    </details>
+  </li>
+  <li>
+    <p>For an ε-greedy policy with <span class="m">ε = 0.2</span> and four actions, what is the probability of the best action and of each other action? Do they sum to 1?</p>
+    <details><summary>Answer</summary>
+      <p>In the random choice each action gets <span class="m">ε/4 = 0.05</span>. The greedy action gets <span class="m">0.8 + 0.05 = 0.85</span>, the other three 0.05 each. The sum is <span class="m">0.85 + 3·0.05 = 1</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>A chess agent is given the reward "+1 for every piece captured". Why is this risky? What could be a better reward?</p>
+    <details><summary>Answer</summary>
+      <p>The agent may maximize pieces captured instead of winning, that is, the reward gets exploited (reward hacking); it may risk checkmate to take a piece. A reward that reflects the goal directly is better: +1 for a win at the end, −1 for a loss, 0 on intermediate steps. The price is that the reward is sparse and delayed, which makes credit assignment harder.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">7.14</span>After this course</h2>
+<p>After reinforcement learning you can move to multi-agent systems, where many agents learn together, or to robotics, for machines that learn in the physical world. Deep learning helps with deep RL, and optimization makes policy gradient methods easier to understand.</p>
+<p><strong>Related careers:</strong> Reinforcement learning engineer, Robotics software engineer, Game AI developer, Researcher.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">7.15</span>Further reading</h2>
+<ul>
+  <li>R. S. Sutton and A. G. Barto, <em>Reinforcement Learning: An Introduction</em> (2nd ed., 2018): the standard textbook of the field; MDPs, dynamic programming, temporal-difference learning and Q-learning follow the same path as these notes.</li>
+  <li>C. Szepesvári, <em>Algorithms for Reinforcement Learning</em> (2010): a short, theory-oriented summary, for readers who want to see why the algorithms converge.</li>
+  <li>D. P. Bertsekas, <em>Reinforcement Learning and Optimal Control</em> (2019): looks at reinforcement learning from the side of dynamic programming and optimal control.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">7.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Sutton and Barto, <em>Reinforcement Learning: An Introduction</em>, 2nd ed., MIT Press, 2018.</li>
+  <li>Szepesvári, <em>Algorithms for Reinforcement Learning</em>, Morgan &amp; Claypool, 2010.</li>
+  <li>Bertsekas, <em>Reinforcement Learning and Optimal Control</em>, Athena Scientific, 2019.</li>
+  <li>Mnih et al., "Human-level control through deep reinforcement learning", <em>Nature</em> 518, 2015.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_07_Reinforcement_Learning.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_07_Reinforcement_Learning.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

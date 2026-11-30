@@ -1,0 +1,366 @@
+---
+layout: without-sidebar
+title: "Bölüm 12: Olasılıksal Grafik Modeller — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 12 ders notu: Olasılıksal Grafik Modeller dersinin sorusu, tarihçesi ve temel kavramları; Bayes ağları ve çarpanlara ayırma, koşullu bağımsızlık ve d-ayrılma, saklı Markov modeli; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_12_Probabilistic_Graphical_Models_Lecture_Notes.html
+seo_title: "Bölüm 12: Olasılıksal Grafik Modeller · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 12: Olasılıksal Grafik Modeller</h1>
+  <p class="nt-lead">Bir hekim öksüren bir hastada kanser olasılığını düşünüyor. Hasta sigara içiyorsa olasılık artar; ama öksürük başka bir nedenle de açıklanabiliyorsa azalır. Böyle bir akıl yürütmede onlarca belirsiz değişken birbirine bağlıdır ve hepsinin ortak olasılığını tek bir tabloda tutmak olanaksızdır. Olasılıksal grafik modeller bu tabloyu bir çizgeyle küçük parçalara böler ve kanıt geldikçe olasılıkları tutarlı biçimde günceller. Bu not dersi tanıtır ve üç çekirdek fikrini elle hesaplanabilen küçük örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_12_Olasiliksal_Grafik_Modeller.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_12_Olasiliksal_Grafik_Modeller.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Çarpanlara ayırma</dt>
+    <dd>Bir Bayes ağının koşullu olasılık tablolarından bir değişken atamasının ortak olasılığını hesaplamak ve ağın tablodan kaç sayı tasarruf ettirdiğini saymak.</dd>
+    <dt>Çıkarım</dt>
+    <dd>Gözlenen kanıt altında bir değişkenin sonsal olasılığını Bayes kuralı ve toplama ile elle hesaplamak.</dd>
+    <dt>Bağımsızlık</dt>
+    <dd>Zincir, çatal ve çarpışma yapılarında koşullu bağımsızlığı çizgeden okumak; açıklayarak elemeyi sayılarla göstermek.</dd>
+    <dt>Dizi modelleri</dt>
+    <dd>Saklı Markov modelinde ileri algoritmasıyla gözlem dizisinin olasılığını ve Viterbi ile en olası durum dizisini bulmak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Olasılıksal grafik modelleri olasılık ve istatistikten, makine öğrenmesinden, üretken modellerden ve uzman sistemlerden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">12.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">12.1.1 Üç temel gösterim</a></li>
+        <li><a href="#s1-2">12.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">12.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">12.3 Temel kavramlar</a></li>
+    <li><a href="#s4">12.4 Çarpanlara ayırma ve Bayes ağları</a></li>
+    <li><a href="#s5">12.5 Koşullu bağımsızlık ve d-ayrılma</a></li>
+    <li><a href="#s6">12.6 Saklı Markov modeli: ileri algoritması ve Viterbi</a></li>
+    <li><a href="#s7">12.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">12.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">12.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">12.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">12.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">12.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">12.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">12.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">12.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">12.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">12.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">12.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">12.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">12.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">12.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">12.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">12.12 Özet</a></li>
+    <li><a href="#s13">12.13 Kendini Dene</a></li>
+    <li><a href="#s14">12.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">12.15 İleri okuma</a></li>
+    <li><a href="#s16">12.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">12.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Birbirine bağlı, belirsiz çok sayıda değişken nasıl modellenir ve sorgulanır?</strong></p></blockquote>
+<p>Olasılıksal grafik modeller, çok sayıda belirsiz değişkenin ortak dağılımını bir <b>çizge</b> ile gösterir: düğümler değişkenler, kenarlar doğrudan bağımlılıklardır. Çizgenin söylediği koşullu bağımsızlıklar dev bir dağılımı küçük parçalara böler; böylece hem modellemek hem de sorgulamak mümkün olur.</p>
+<p>Üç ikili (doğru/yanlış) değişkenin ortak dağılımı sekiz olasılıkla, <span class="m">n</span> değişkeninki <span class="m">2<sup>n</sup></span> olasılıkla verilir. Yirmi değişken bir milyonu aşkın sayı demektir; otuz değişkende bu sayı bir milyarı geçer. Üstelik bu sayıları verilerden güvenle kestirmek de olanaksızdır. Ders, bu duvarı aşmanın yolunu öğretir: değişkenlerin çoğu birbirini <em>doğrudan</em> etkilemez, öyleyse dağılım yalnızca doğrudan ilişkileri tutan küçük çarpanların çarpımı olarak yazılabilir.</p>
+<p>Dersin sorusu iki parçalıdır. Birincisi <em>modelleme</em>: bilgimizi bir çizgeye ve çizgenin her düğümü için küçük bir olasılık tablosuna nasıl dökeriz? İkincisi <em>çıkarım</em>: bazı değişkenler gözlenince, gözlenmeyenlerin olasılığı ne olur? Makine öğrenmesi çoğunlukla "girdiyi ver, çıktıyı tahmin et" biçiminde tek yönlü bir soru sorar. Burada ise model kurulduktan sonra herhangi bir değişken sorgulanabilir: belirtiden hastalığı da, hastalıktan belirtiyi de çıkarabiliriz.</p>
+<h3 id="s1-1"><span class="nt-num">12.1.1</span>Üç temel gösterim</h3>
+<p><strong>Bayes ağı</strong> yönlü ve döngüsüz bir çizgedir; her düğümün ebeveynlerine koşullu bir olasılık tablosu vardır ve ok çoğu zaman "etkiler" diye okunur. <strong>Markov ağı</strong> yönsüzdür; komşu değişkenler arasındaki uyumu potansiyel fonksiyonlarıyla ölçer ve piksel gibi yönü olmayan ilişkiler için uygundur. <strong>Saklı Markov modeli</strong> zaman içinde ilerleyen, gözlenmeyen bir durum zinciri ve her durumdan çıkan bir gözlemden oluşur; konuşma tanıma ve dizi etiketlemenin temelidir. Aşağıdaki üç çekirdek bölüm bu gösterimleri sırayla ele alır; çıkarımın ve öğrenmenin (EM) ayrıntıları dersin sonraki haftalarındadır.</p>
+<h3 id="s1-2"><span class="nt-num">12.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Olasılıksal Grafik Modeller</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>olasılık ve çizge bir arada</td></tr><tr><td>Girdi</td><td>değişkenler, bağımlılık yapısı, veri</td></tr><tr><td>Çıktı</td><td>koşullu olasılık, en olası açıklama</td></tr><tr><td>Başarı ölçütü</td><td>olabilirlik, çıkarım doğruluğu</td></tr><tr><td>Matematik yükü</td><td>yüksek: olasılık</td></tr><tr><td>Veri ihtiyacı</td><td>orta</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">12.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1906</td><td>Markov, bir sonraki durumun yalnız şimdiki duruma bağlı olduğu zincirleri inceler.</td></tr><tr><td>1966</td><td>Baum ve Petrie saklı Markov modelinin (HMM) istatistiksel temelini yayımlar.</td></tr><tr><td>1977</td><td>Dempster, Laird ve Rubin, eksik veriyle öğrenmek için EM algoritmasını yayımlar.</td></tr><tr><td>1988</td><td>Pearl "Probabilistic Reasoning in Intelligent Systems" kitabıyla Bayes ağlarını YZ'ye taşır.</td></tr><tr><td>1989</td><td>Rabiner'in HMM öğretici makalesi konuşma tanımada standart başvuru olur.</td></tr><tr><td>2001</td><td>Lafferty, McCallum ve Pereira dizi etiketleme için koşullu rastgele alanları (CRF) önerir.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">12.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Ortak dağılım</strong></td><td>Bütün değişkenlerin birlikte alabileceği değerlerin olasılığı.</td></tr><tr><td><strong>Koşullu bağımsızlık</strong></td><td>Bir değişken bilinince ötekiler birbirini etkilemez.</td></tr><tr><td><strong>Bayes ağı</strong></td><td>Yönlü, döngüsüz çizge; her düğümde koşullu olasılık tablosu.</td></tr><tr><td><strong>Markov ağı</strong></td><td>Yönsüz çizge; ilişkiler potansiyel fonksiyonlarıyla.</td></tr><tr><td><strong>Saklı Markov modeli</strong></td><td>Gözlenmeyen durum zinciri ve her durumdan bir gözlem.</td></tr><tr><td><strong>Kesin çıkarım</strong></td><td>Değişken eleme, kavşak ağacı (junction tree).</td></tr><tr><td><strong>Yaklaşık çıkarım</strong></td><td>Örnekleme (MCMC), döngülü inanç yayılımı, değişimsel.</td></tr><tr><td><strong>Öğrenme</strong></td><td>Parametreler (EM) ve yapı: çizgenin kendisini veriden bulmak.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">12.4</span>Çarpanlara ayırma ve Bayes ağları</h2>
+<p>Olasılığın çarpım kuralı her ortak dağılımı koşullu olasılıkların çarpımına çevirir: <span class="m">P(A, B, C) = P(A) · P(B | A) · P(C | A, B)</span>. Bu her zaman doğrudur ve kendi başına bir tasarruf getirmez. Tasarruf, koşullardan bazılarının gereksiz olduğu bilgisinden gelir. Bayes ağı bu bilgiyi okla gösterir: her değişken yalnız <strong>ebeveynlerine</strong> koşullanır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 12.1 (Bayes ağında çarpanlara ayırma)</span>
+  <p><span class="m">P(X<sub>1</sub>, …, X<sub>n</sub>) = Π P(X<sub>i</sub> | Ebeveyn(X<sub>i</sub>))</span>. Her düğümün koşullu olasılık tablosu (KOT) ebeveynlerinin her değer birleşimi için bir olasılık dağılımı içerir; satırlar 1'e toplanır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 12.1: Sigara, kanser ve öksürük</span>
+  <p>Zincir biçiminde bir ağ: Sigara (S) → Kanser (C) → Öksürük (K), hepsi ikili. KOT değerleri (değerler temsilidir): <span class="m">P(S) = 0,3</span>; <span class="m">P(C | S) = 0,10</span>, <span class="m">P(C | ¬S) = 0,02</span>; <span class="m">P(K | C) = 0,8</span>, <span class="m">P(K | ¬C) = 0,1</span>.</p><ol class="nt-steps"><li><strong>Ortak olasılık.</strong> Sigara içen, kanserli, öksüren biri: <span class="m">P(S, C, K) = 0,3 · 0,10 · 0,8 = 0,024</span>.</li><li><strong>Tablo tasarrufu.</strong> Tam ortak tablo <span class="m">2<sup>3</sup> − 1 = 7</span> bağımsız sayı ister; ağ yalnızca <span class="m">1 + 2 + 2 = 5</span> sayı ister. Zincir 20 değişkense fark <span class="m">2<sup>20</sup> − 1 = 1 048 575</span> sayıya karşı <span class="m">1 + 2 · 19 = 39</span> sayıdır.</li><li><strong>Kanser olasılığı.</strong> <span class="m">P(C) = 0,3 · 0,10 + 0,7 · 0,02 = 0,044</span>.</li><li><strong>Öksürük olasılığı.</strong> <span class="m">P(K) = 0,044 · 0,8 + 0,956 · 0,1 = 0,0352 + 0,0956 = 0,1308</span>.</li><li><strong>Kanıt: hasta öksürüyor.</strong> Bayes kuralıyla <span class="m">P(C | K) = P(C) · P(K | C) / P(K) = 0,0352 / 0,1308 ≈ 0,269</span>.</li><li><strong>Bir kanıt daha: hasta sigara içiyor.</strong> Kanser bilinince öksürük sigaradan bağımsızdır, bu yüzden <span class="m">P(C | S, K) = 0,10 · 0,8 / (0,10 · 0,8 + 0,90 · 0,1) = 0,08 / 0,17 ≈ 0,471</span>.</li></ol><p>Öksürük gözlenince kanser olasılığı 0,044'ten 0,269'a, sigara da öğrenilince 0,471'e çıktı. Bu hesabın adı <em>çıkarım</em>dır: ağın çarpanlarını kullanıp kanıta koşullu bir olasılığı bulmak.</p>
+</div>
+<p>Burada yaptığımız işlem, ortak dağılımın gözlenmeyen değişkenler üzerinden toplanmasıdır (marjinalleştirme). Dört ya da beş değişkende bunu kaba kuvvetle yapabiliriz. Otuz değişkende toplam bir milyardan çok terimdir; <em>değişken eleme</em> gibi yöntemler toplamları çarpanların arasına dağıtarak aynı sonucu çok daha az işlemle bulur. Genel çizgelerde kesin çıkarım yine de NP-zordur, bu yüzden dersin ortasında örnekleme ve değişimsel yöntemler gelir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>KOT'u satır toplamı 1 olmadan doldurmak. Yukarıdaki örnekte <span class="m">P(C | S) = 0,10</span> yazdıysak <span class="m">P(¬C | S) = 0,90</span> kendiliğinden belirlenir; ikisini bağımsız bilgi gibi yazmak tabloyu tutarsız yapar. Ayrıca her ebeveyn değer birleşimi için ayrı bir satır gerekir: iki ikili ebeveyni olan bir düğümün tablosunda 4 satır vardır.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">12.5</span>Koşullu bağımsızlık ve d-ayrılma</h2>
+<p>Çizgenin asıl gücü bağımsızlıkları <em>okutmasıdır</em>. <strong>X ve Y, Z verilince bağımsızdır</strong> demek, Z biliniyorsa Y'yi öğrenmenin X hakkında yeni bir şey söylemediği anlamına gelir. Bayes ağında bunu rakam hesaplamadan, yollara bakarak <strong>d-ayrılma</strong> (d-separation) kuralıyla belirleriz. İki düğüm arasındaki bir yolu üç kalıp oluşturur:</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yapı</th><th>Çizge</th><th>Z bilinmiyorsa</th><th>Z bilinirse</th></tr></thead><tbody><tr><td>Zincir</td><td>X → Z → Y</td><td>yol açık, X ile Y bağımlı</td><td>yol kapanır, X ile Y bağımsız</td></tr><tr><td>Çatal</td><td>X ← Z → Y</td><td>yol açık, X ile Y bağımlı</td><td>yol kapanır, X ile Y bağımsız</td></tr><tr><td>Çarpışma</td><td>X → Z ← Y</td><td>yol kapalı, X ile Y bağımsız</td><td>yol açılır (Z ya da soyundan biri bilinirse), X ile Y bağımlı</td></tr></tbody></table>
+</div>
+<p>Önceki bölümdeki zincirde Kanser bilinirse Sigara ile Öksürük bağımsız olur: Kanser durumu belli olunca sigaradan öksürüğe giden yol kapanır. Şaşırtıcı olan çarpışmadır: iki neden, ortak sonuçları gözlenmedikçe birbirinden habersizdir, ama sonuç gözlenince birbirine bağlanır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 12.2: Yağmur, fıskiye ve ıslak çim</span>
+  <p>Çarpışma ağı: Yağmur (R) → Islak çim (W) ← Fıskiye (S). KOT değerleri (değerler temsilidir): <span class="m">P(R) = 0,2</span>, <span class="m">P(S) = 0,1</span>; <span class="m">P(W | R, S) = 0,99</span>, <span class="m">P(W | R, ¬S) = 0,90</span>, <span class="m">P(W | ¬R, S) = 0,80</span>, <span class="m">P(W | ¬R, ¬S) = 0,05</span>.</p><ol class="nt-steps"><li><strong>Kanıt yokken.</strong> R ile S bağımsızdır: <span class="m">P(R | S) = P(R) = 0,2</span>.</li><li><strong>Dört ortak olasılık (W doğru).</strong> <span class="m">P(R, S, W) = 0,2 · 0,1 · 0,99 = 0,0198</span>; <span class="m">P(R, ¬S, W) = 0,2 · 0,9 · 0,90 = 0,162</span>; <span class="m">P(¬R, S, W) = 0,8 · 0,1 · 0,80 = 0,064</span>; <span class="m">P(¬R, ¬S, W) = 0,8 · 0,9 · 0,05 = 0,036</span>. Toplamları <span class="m">P(W) = 0,2818</span>.</li><li><strong>Çim ıslak.</strong> <span class="m">P(R | W) = (0,0198 + 0,162) / 0,2818 ≈ 0,645</span>. Yağmur olasılığı 0,2'den 0,645'e çıktı.</li><li><strong>Fıskiyenin açık olduğunu da öğrendik.</strong> <span class="m">P(R | W, S) = 0,0198 / (0,0198 + 0,064) = 0,0198 / 0,0838 ≈ 0,236</span>. Yağmur olasılığı 0,645'ten 0,236'ya düştü; çimin ıslaklığını fıskiye açıklıyor.</li><li><strong>Bağımlılığın kanıtı.</strong> W bilinirken <span class="m">P(R, S | W) = 0,0198 / 0,2818 ≈ 0,070</span>, ama <span class="m">P(R | W) · P(S | W) ≈ 0,645 · 0,297 ≈ 0,192</span>. İkisi eşit değil, yani R ile S artık bağımsız değil.</li></ol><p>Bu olaya <em>açıklayarak eleme</em> (explaining away) denir: aynı sonucu açıklayan iki nedenden biri doğrulanınca öteki daha az olası hâle gelir.</p>
+</div>
+<p>Pratik değeri büyüktür. Bir çıkarım algoritması çizgeden hangi değişkenlerin sorguyla ilgisiz olduğunu okuyup onları hesaptan atabilir. Modelleyen için ise bağımsızlık bir varsayımdır: iki düğümü okla bağlamamak "doğrudan bağımlı değil" demektir ve bu yanlışsa model hatalı sonuçlar üretir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>"Bağlı olmayan değişkenler her zaman bağımsızdır" ya da "bağımsız değişkenler hiçbir koşulda bağımlı olamaz" sanmak. Yukarıdaki örnekte R ve S kanıt yokken bağımsızdır, W gözlenince bağımlı olur. Bağımsızlık gözlenen kümeye göre değişir; bu yüzden "bağımsız" yerine "Z verilince bağımsız" demek gerekir.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">12.6</span>Saklı Markov modeli: ileri algoritması ve Viterbi</h2>
+<p>Birçok problemde ilgilendiğimiz süreç doğrudan gözlenmez, yalnız ondan çıkan işaretler gözlenir. Konuşma tanımada söylenen sözcük gizlidir, ses gözlenir; hava durumu gizlidir, dışarıdaki insanların şemsiye taşıması gözlenir. <strong>Saklı Markov modeli</strong> (HMM) iki varsayımla kurulur: gizli durum zinciri Markov'dur, yani sonraki durum yalnız şimdiki duruma bağlıdır; her gözlem yalnız o andaki gizli durumdan üretilir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 12.2 (HMM'nin üç parçası)</span>
+  <p><strong>Başlangıç</strong> <span class="m">π</span> (ilk durumun dağılımı), <strong>geçiş</strong> <span class="m">A<sub>ij</sub> = P(durum j | önceki durum i)</span> ve <strong>yayılım</strong> <span class="m">B<sub>j</sub>(o) = P(gözlem o | durum j)</span>. Bir durum ve gözlem dizisinin olasılığı bu çarpanların çarpımıdır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 12.3: Şemsiye gözlemlerinden havayı kestirmek</span>
+  <p>İki gizli durum: Yağmurlu (Y), Güneşli (G). Gözlem: bir kişinin şemsiye taşıması (Ş) ya da taşımaması (¬Ş). Değerler temsilidir. <span class="m">π = (0,5; 0,5)</span>; geçiş: <span class="m">P(Y→Y) = 0,7</span>, <span class="m">P(Y→G) = 0,3</span>, <span class="m">P(G→Y) = 0,4</span>, <span class="m">P(G→G) = 0,6</span>; yayılım: <span class="m">P(Ş | Y) = 0,9</span>, <span class="m">P(Ş | G) = 0,2</span>. Üç gün boyunca gözlenen dizi: Ş, Ş, ¬Ş (şemsiyeli, şemsiyeli, şemsiyesiz).</p><ol class="nt-steps"><li><strong>İleri algoritması, 1. gün.</strong> <span class="m">α<sub>1</sub>(Y) = 0,5 · 0,9 = 0,45</span>; <span class="m">α<sub>1</sub>(G) = 0,5 · 0,2 = 0,10</span>.</li><li><strong>2. gün.</strong> <span class="m">α<sub>2</sub>(j) = [Σ<sub>i</sub> α<sub>1</sub>(i) A<sub>ij</sub>] · B<sub>j</sub>(Ş)</span>. <span class="m">α<sub>2</sub>(Y) = (0,45 · 0,7 + 0,10 · 0,4) · 0,9 = 0,355 · 0,9 = 0,3195</span>; <span class="m">α<sub>2</sub>(G) = (0,45 · 0,3 + 0,10 · 0,6) · 0,2 = 0,195 · 0,2 = 0,039</span>.</li><li><strong>3. gün (şemsiyesiz).</strong> <span class="m">α<sub>3</sub>(Y) = (0,3195 · 0,7 + 0,039 · 0,4) · 0,1 = 0,23925 · 0,1 = 0,023925</span>; <span class="m">α<sub>3</sub>(G) = (0,3195 · 0,3 + 0,039 · 0,6) · 0,8 = 0,11925 · 0,8 = 0,0954</span>.</li><li><strong>Dizinin olasılığı.</strong> <span class="m">P(Ş, Ş, ¬Ş) = 0,023925 + 0,0954 = 0,119325</span>. Son günün sonsalı: <span class="m">P(G | gözlemler) = 0,0954 / 0,119325 ≈ 0,80</span>.</li><li><strong>Viterbi.</strong> Toplam yerine en büyüğü alınır. <span class="m">δ<sub>1</sub> = (0,45; 0,10)</span>. <span class="m">δ<sub>2</sub>(Y) = max(0,45 · 0,7; 0,10 · 0,4) · 0,9 = 0,315 · 0,9 = 0,2835</span> (önceki Y); <span class="m">δ<sub>2</sub>(G) = max(0,45 · 0,3; 0,10 · 0,6) · 0,2 = 0,135 · 0,2 = 0,027</span> (önceki Y). <span class="m">δ<sub>3</sub>(Y) = max(0,2835 · 0,7; 0,027 · 0,4) · 0,1 = 0,019845</span>; <span class="m">δ<sub>3</sub>(G) = max(0,2835 · 0,3; 0,027 · 0,6) · 0,8 = 0,08505 · 0,8 = 0,06804</span> (önceki Y).</li><li><strong>Geri izleme.</strong> En büyük değer <span class="m">δ<sub>3</sub>(G) = 0,06804</span>; işaretçiler geriye doğru Y, Y verir. En olası dizi <strong>Yağmurlu, Yağmurlu, Güneşli</strong>. Kontrol: <span class="m">0,5 · 0,9 · 0,7 · 0,9 · 0,3 · 0,8 = 0,06804</span>.</li></ol><p>Üç gün ve iki durumda toplam <span class="m">2<sup>3</sup> = 8</span> olası durum dizisi var; bunları tek tek yazmak mümkün. 100 gün olsaydı <span class="m">2<sup>100</sup></span> dizi olurdu. İleri algoritması ve Viterbi ise gün başına yalnız <span class="m">N<sup>2</sup></span> işlem yaptığından <span class="m">T · N<sup>2</sup></span> işlemle biter: dinamik programlama bu hesabı yönetilebilir yapar.</p>
+</div>
+<p>İleri algoritması gözlem dizisinin olasılığını verir ve modeller arasında seçim yapmak için kullanılır (hangi sözcüğün HMM'si bu sesi daha olası kılıyor?). Viterbi en olası gizli diziyi bulur (hangi sözcük dizisi söylendi?). Parametreler bilinmiyorsa Baum-Welch adıyla anılan EM algoritması bunları gözlem dizilerinden kestirir. HMM'nin ayrımcı karşılığı olan koşullu rastgele alanlar (CRF) dizi etiketlemede benzer bir yapıyı kullanır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Viterbi'nin yolunu, her adımda ayrı ayrı en olası durumun dizisi sanmak. Her günün sonsal olasılığını ayrı ayrı hesaplayıp en büyüğünü seçmek, bütün diziyi birlikte en olası kılan diziyi vermeyebilir; çünkü geçişler yolun tutarlılığını da hesaba katar. Viterbi bu yüzden toplam yerine en büyüğü taşır ve işaretçilerle geriye doğru yolu kurar.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">12.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">12.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Değişkenleri
+seç → Çizgeyi
+kur → Olasılıkları
+ver → Kanıt gir → Sorgula" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Değişkenleri</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">seç</text><text class="lbl" x="61.6" y="92" text-anchor="middle">neler belirsiz?</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Çizgeyi</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">kur</text><text class="lbl" x="210.8" y="92" text-anchor="middle">bağımlılıklar</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Olasılıkları</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">ver</text><text class="lbl" x="360.0" y="92" text-anchor="middle">uzman ya da</text><text class="lbl" x="360.0" y="109" text-anchor="middle">veri (EM)</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Kanıt gir</text><text class="lbl" x="509.2" y="92" text-anchor="middle">gözlenenler</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Sorgula</text><text class="lbl" x="658.4" y="92" text-anchor="middle">koşullu</text><text class="lbl" x="658.4" y="109" text-anchor="middle">olasılık</text></svg>
+<figcaption>Şekil 12.1: Olasılıksal Grafik Modeller projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir tanı ağında sigara, kanser ve öksürük düğümleri vardır. Hekim tablolarını literatürden doldurur. Hasta öksürüyor ve sigara içiyorsa bu iki kanıt girilir; ağ kanser olasılığını yeniden hesaplar ve hangi testin belirsizliği en çok azaltacağını gösterir.</p>
+<h3 id="s7-2"><span class="nt-num">12.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Olasılık tekrarı; ortak dağılım ve çarpanlara ayırma</li>
+  <li>Bayes ağları ve d-ayrılma</li>
+  <li>Markov ağları ve çarpan çizgeleri</li>
+  <li>Kesin çıkarım: değişken eleme</li>
+  <li>İnanç yayılımı ve kavşak ağacı</li>
+  <li>Örneklemeyle çıkarım: Gibbs, MCMC</li>
+  <li>Değişimsel çıkarım</li>
+  <li>Saklı Markov modelleri: ileri-geri, Viterbi</li>
+  <li>Koşullu rastgele alanlar ve dizi etiketleme</li>
+  <li>Parametre öğrenme: en çok olabilirlik, Bayesçi</li>
+  <li>Eksik veriyle öğrenme: EM algoritması</li>
+  <li>Yapı öğrenme ve nedensel çıkarıma giriş</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">12.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>pgmpy ile Bayes ağı kurmak</li>
+  <li>hmmlearn ile dizi modellemek</li>
+  <li>PyMC ya da Stan ile Bayesçi model</li>
+  <li>koşullu bağımsızlığı çizgeden okumak</li>
+  <li>çıkarım sonucunu yorumlamak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">12.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_12_Olasiliksal_Grafik_Modeller.html#dene-cim-neden-islak">Dene: Çim Neden Islak?</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Sabah çim ıslak: yağmur mu yağdı, fıskiye mi çalıştı? Dört değişkenli Bayes ağında bir düğüme tıklayarak kanıt verin (evet / hayır / bilinmiyor); diğer düğümlerin olasılıkları tam olasılık hesabıyla güncellenir.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">12.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">12.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td><td>koşullu bağımsızlık, ortak dağılım</td></tr><tr><td><a href="/teaching/algorithms/">Algoritmalar</a></td><td>çizge dolaşma, dinamik programlama (Viterbi, ileri-geri)</td></tr><tr><td><a href="/teaching/data-structures/">Veri Yapıları</a></td><td>çizge gösterimi, ağaç ve öncelik kuyruğu</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">12.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Bayes kuralıyla bir koşullu olasılığı hesaplayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>Bir çizgeyi komşuluk listesiyle gösterip dolaşabiliyor musun?</td><td>Veri Yapıları dersindeki çizge gösterimi</td></tr><tr><td>Bir problemi dinamik programlamayla alt problemlere bölüp çözebiliyor musun?</td><td>Algoritmalar dersindeki dinamik programlama</td></tr><tr><td>En çok olabilirlik kestirimini bir örnekle açıklayabiliyor musun?</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">12.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Olasılıksal Grafik Modeller dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L495.0 60.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L630.0 190.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L495.0 319.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L225.0 319.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L90.0 190.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L225.0 60.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_11_Uzman_Sistemler_Ders_Notu.html"><rect x="431.5" y="45.1" width="127.0" height="30" rx="15"/><text class="txt" x="495.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Uzman Sistemler</text></a><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="562.8" y="175.0" width="134.4" height="30" rx="15"/><text class="txt" x="630.0" y="195.0" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><a class="ai-node" href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html"><rect x="405.6" y="304.9" width="178.8" height="30" rx="15"/><text class="txt" x="495.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Olasılık ve İstatistik</text></a><a class="ai-node" href="Bolum_13_Uretken_Modeller_Ders_Notu.html"><rect x="157.8" y="304.9" width="134.4" height="30" rx="15"/><text class="txt" x="225.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Üretken Modeller</text></a><a class="ai-node" href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html"><rect x="22.8" y="175.0" width="134.4" height="30" rx="15"/><text class="txt" x="90.0" y="195.0" text-anchor="middle" style="font-size:13.5px">Doğal Dil İşleme</text></a><a class="ai-node" href="Bolum_39_Biyoenformatik_Ders_Notu.html"><rect x="165.2" y="45.1" width="119.6" height="30" rx="15"/><text class="txt" x="225.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Biyoenformatik</text></a><g class="ai-center"><rect x="216.8" y="168.0" width="286.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Olasılıksal Grafik Modeller</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 12.2: Olasılıksal Grafik Modeller dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">12.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>temel alır</td><td>Bu ders <a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a> dersini temel alır</td><td>koşullu bağımsızlık, ortak dağılım</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> ile yöntem paylaşır</td><td>olasılıksal sınıflandırıcılar, EM algoritması</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html">Doğal Dil İşleme ve Metin Madenciliği</a> ile yöntem paylaşır</td><td>saklı Markov modeli, koşullu rastgele alan</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_11_Uzman_Sistemler_Ders_Notu.html">Uzman Sistemler ve Bilgi Temsili</a> ile yöntem paylaşır</td><td>belirsizlik altında çıkarım</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a> ile yöntem paylaşır</td><td>gizil değişkenli modeller, değişimsel çıkarım</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_39_Biyoenformatik_Ders_Notu.html">Biyoenformatik</a> ile yöntem paylaşır</td><td>dizi hizalamada saklı Markov modeli</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">12.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a>:</strong> Olasılık ve istatistik birkaç değişkenin dağılımını inceler; bu ders yüzlerce değişkeni çizgeyle parçalayarak modellemeyi öğretir.</li>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ çoğu zaman tek bir hedefi tahmin eder; OGM bütün değişkenlerin ortak dağılımını kurar ve herhangi birini sorgulatır.</li>
+  <li><strong><a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a>:</strong> Üretken modeller örnek üretmek için büyük sinir ağları kullanır; bu ders açık, yorumlanabilir yapı ve kesin çıkarım üzerinde durur.</li>
+  <li><strong><a href="Bolum_11_Uzman_Sistemler_Ders_Notu.html">Uzman Sistemler ve Bilgi Temsili</a>:</strong> Uzman sistemler bilgiyi keskin kurallarla yazar; OGM aynı bilgiyi olasılıklarla yazar ve kanıtları tutarlı biçimde birleştirir.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">12.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">12.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Tıbbi tanı</td><td>Belirti ve testlerden hastalık olasılığı.</td></tr><tr><td>Konuşma tanıma</td><td>HMM ile sesten sözcük dizisi.</td></tr><tr><td>Dizi etiketleme</td><td>Sözcük türü ve varlık adı bulma (CRF).</td></tr><tr><td>Biyoenformatik</td><td>Gen bulma ve dizi hizalama.</td></tr><tr><td>Arıza teşhisi</td><td>Gözlenen belirtilerden en olası arıza.</td></tr><tr><td>Görüntü bölütleme</td><td>Komşu piksellerin etiket uyumu (MRF).</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">12.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Tahminle doldurulan tablolar</td><td>Veri yoksa olasılık tabloları uzman tahminiyle dolar; yüzde 83 gibi kesin görünen sonuç bu tahminlerin belirsizliğini gizler.</td></tr><tr><td>Yanlış bağımsızlık varsayımı</td><td>Gerçekte bağımlı iki kanıtı bağımsız saymak aynı bilgiyi iki kez sayar; model aşırı emin bir sonuca varır.</td></tr><tr><td>Mahkemede olasılık hatası</td><td>Kanıtın olasılığını suçluluğun olasılığı sanmak (savcı yanılgısı) ve taban oranını unutmak masum birini suçlu gösterebilir.</td></tr><tr><td>Yakınsamamış örnekleme</td><td>MCMC zinciri erken durdurulursa sonsal dağılım yanlış çıkar; yakınsama tanıları raporlanmadan sonuç güvenilmez.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">12.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> pgmpy, PyMC, Stan, hmmlearn, Pyro, GeNIe ve SMILE, bnlearn (R).</p>
+<p><strong>Klasik ağlar ve veri setleri:</strong> Asia (göğüs kliniği) ağı, ALARM ağı, Yağmur-fıskiye ağı, Insurance ağı, CoNLL-2003, TIMIT.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">12.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Kenar neden-sonuç ilişkisi demektir.</em></p><p>Bayes ağında kenar yalnız olasılıksal bağımlılıktır; nedensellik ayrıca varsayım ya da deney ister.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Bağlantı yoksa değişkenler bağımsızdır.</em></p><p>Bağımsızlık koşulludur; iki düğüm ortak bir çocukları gözlenince bağımlı hâle gelebilir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Çıkarım her zaman kolayca hesaplanır.</em></p><p>Genel çizgelerde kesin çıkarım NP-zordur; büyük modellerde yaklaşık yöntemler gerekir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Derin öğrenme bu alanı gereksiz kıldı.</em></p><p>Az veri, açıklanabilirlik ve belirsizlik ölçümü gereken yerlerde OGM hâlâ güçlüdür; ikisi birleştirilir de.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">12.12</span>Özet</h2>
+<ul>
+  <li>Olasılıksal grafik modeller ortak dağılımı çizgeyle küçük çarpanlara böler; Bayes ağında her düğüm yalnız ebeveynlerine koşullanır ve <span class="m">n</span> ikili değişken için <span class="m">2<sup>n</sup> − 1</span> yerine çoğu zaman çok daha az sayı gerekir.</li>
+  <li>Çıkarım, kanıt gözlenince gözlenmeyen değişkenlerin koşullu olasılığını ortak dağılımı toplayarak ve Bayes kuralıyla bulmaktır; genel çizgelerde kesin çıkarım NP-zordur.</li>
+  <li>Bağımsızlık çizgeden okunur: zincir ve çatalda ortadaki düğüm bilinirse yol kapanır, çarpışmada ise bilinirse yol açılır ve açıklayarak eleme doğar.</li>
+  <li>Bayes ağı yönlü, Markov ağı yönsüzdür; Markov ağları komşu pikseller gibi yönü olmayan ilişkileri potansiyel fonksiyonlarıyla gösterir.</li>
+  <li>Saklı Markov modelinde ileri algoritması gözlem dizisinin olasılığını, Viterbi en olası gizli diziyi <span class="m">T · N<sup>2</sup></span> işlemle bulur.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">12.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>A → C ← B ve C → D ağında hepsi ikili değişken. Tam ortak tablo kaç bağımsız sayı ister, ağın KOT'ları kaç sayı ister?</p>
+    <details><summary>Cevap</summary>
+      <p>Tam tablo <span class="m">2<sup>4</sup> − 1 = 15</span> sayı. Ağda A için 1, B için 1, C için ebeveyn birleşimi başına 1, yani 4, D için 2 sayı gerekir: <span class="m">1 + 1 + 4 + 2 = 8</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Sigara-kanser-öksürük zincirinde (<span class="m">P(S) = 0,3</span>, <span class="m">P(C | S) = 0,10</span>, <span class="m">P(C | ¬S) = 0,02</span>, <span class="m">P(K | C) = 0,8</span>, <span class="m">P(K | ¬C) = 0,1</span>) sigara içmeyen, kanserli olmayan, öksüren birinin ortak olasılığı nedir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">P(¬S, ¬C, K) = P(¬S) · P(¬C | ¬S) · P(K | ¬C) = 0,7 · 0,98 · 0,1 = 0,0686</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Aynı zincirde hastanın öksürdüğünü biliyoruz. Sigara içme olasılığı <span class="m">P(S | K)</span> kaçtır? İpucu: <span class="m">P(K | S)</span>'yi önce bulun.</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">P(K | S) = 0,10 · 0,8 + 0,90 · 0,1 = 0,17</span>. <span class="m">P(S, K) = 0,3 · 0,17 = 0,051</span>, <span class="m">P(K) = 0,1308</span>; <span class="m">P(S | K) = 0,051 / 0,1308 ≈ 0,39</span>. Öksürük, sigara olasılığını 0,3'ten 0,39'a çıkarır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Yağmur-fıskiye ağında çim ıslak. Ne yağmurun ne de fıskiyenin bunun nedeni olma olasılığı, yani <span class="m">P(¬R, ¬S | W)</span> kaçtır? Bu sayı neyi gösterir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">P(¬R, ¬S, W) = 0,8 · 0,9 · 0,05 = 0,036</span> ve <span class="m">P(W) = 0,2818</span>; oran <span class="m">0,036 / 0,2818 ≈ 0,13</span>. Islaklığın yaklaşık %87'si yağmur ya da fıskiyeyle açıklanır; kalan pay, modelin "başka nedenler" için bıraktığı 0,05'lik sızıntıdır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Aynı HMM'de (<span class="m">π = (0,5; 0,5)</span>, geçiş ve yayılım değerleri örnektekiyle aynı) iki günlük dizi Ş, ¬Ş (şemsiyeli, ardından şemsiyesiz) için ileri algoritmasıyla dizinin olasılığını bulun.</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">α<sub>1</sub> = (0,45; 0,10)</span>. <span class="m">α<sub>2</sub>(Y) = (0,45 · 0,7 + 0,10 · 0,4) · 0,1 = 0,355 · 0,1 = 0,0355</span>; <span class="m">α<sub>2</sub>(G) = (0,45 · 0,3 + 0,10 · 0,6) · 0,8 = 0,195 · 0,8 = 0,156</span>. Toplam <span class="m">0,0355 + 0,156 = 0,1915</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir görüntüdeki komşu piksellerin etiket uyumunu modellemek için Bayes ağı mı Markov ağı mı daha uygundur? Neden?</p>
+    <details><summary>Cevap</summary>
+      <p>Markov ağı. Komşu pikseller arasındaki ilişkinin doğal bir yönü yoktur ("A, B'yi etkiler" demek yapay kalır); yönsüz bir çizge ve uyumu ölçen potansiyel fonksiyonlar bu durumu daha doğru anlatır. Görüntü bölütlemede kullanılan MRF böyledir.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">12.14</span>Bu dersten sonra</h2>
+<p>Olasılıksal grafik modeller olasılığı yapıyla buluşturur. Bu dersten sonra gizil değişkenli üretken modellere, dizi modelleriyle doğal dil işlemeye ve biyoenformatiğe ya da nedensel çıkarıma geçmek doğal adımlardır.</p>
+<p><strong>İlgili meslekler:</strong> Makine öğrenmesi araştırmacısı, Veri bilimci, Biyoistatistikçi, Konuşma ve dil teknolojileri mühendisi.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">12.15</span>İleri okuma</h2>
+<ul>
+  <li>D. Koller ve N. Friedman, <em>Probabilistic Graphical Models: Principles and Techniques</em> (2009): alanın kapsamlı ders kitabı; Bayes ağları, d-ayrılma, çıkarım ve öğrenmeyi ayrıntılı işler.</li>
+  <li>J. Pearl, <em>Probabilistic Reasoning in Intelligent Systems</em> (1988): Bayes ağlarını yapay zekâya taşıyan kaynak eser; inanç yayılımının özgün anlatımı.</li>
+  <li>L. R. Rabiner, "A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition" (<em>Proceedings of the IEEE</em>, 1989): ileri algoritmasını, Viterbi'yi ve Baum-Welch'i adım adım anlatan öğretici makale.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">12.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Koller ve Friedman, <em>Probabilistic Graphical Models: Principles and Techniques</em>, MIT Press, 2009.</li>
+  <li>Pearl, <em>Probabilistic Reasoning in Intelligent Systems</em>, Morgan Kaufmann, 1988.</li>
+  <li>Murphy, <em>Machine Learning: A Probabilistic Perspective</em>, MIT Press, 2012.</li>
+  <li>Darwiche, <em>Modeling and Reasoning with Bayesian Networks</em>, Cambridge University Press, 2009.</li>
+  <li>Rabiner, "A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition", <em>Proceedings of the IEEE</em> 77(2), 1989.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_12_Olasiliksal_Grafik_Modeller.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_12_Olasiliksal_Grafik_Modeller.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

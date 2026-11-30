@@ -1,0 +1,373 @@
+---
+layout: without-sidebar
+title: "Chapter 25: Data Mining — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_25_Data_Mining_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 25 lecture notes: the question and core concepts of Data Mining; support, confidence and lift with Apriori, k-means clustering, preprocessing and outliers; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_25_Veri_Madenciligi_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_25_Data_Mining_Lecture_Notes.html
+seo_title: "Chapter 25: Data Mining · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 25: Data Mining</h1>
+  <p class="nt-lead">A supermarket has kept a year of receipts and asks a question nobody posed in advance: which products end up in the same basket? There is no hypothesis to test; the answer is in the data, waiting to be found. Data mining is the course about this kind of discovery: counting frequent itemsets, grouping similar records, picking out the ones that do not resemble the majority, and telling which of the findings are actually worth acting on. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_25_Data_Mining.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_25_Data_Mining.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>The discovery problem</dt>
+    <dd>Split a data mining job into the steps of knowledge discovery; explain with an example how discovery differs from prediction.</dd>
+    <dt>Association rules</dt>
+    <dd>Find frequent itemsets in a small basket dataset with Apriori; compute the support, confidence and lift of rules.</dd>
+    <dt>Clustering</dt>
+    <dd>Carry out two steps of k-means by hand and show how the starting centroids change the result.</dd>
+    <dt>Preprocessing</dt>
+    <dd>Scale attributes with min-max and show how scaling changes distances; find an outlier with the interquartile range.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates data mining from machine learning, data science, big data and statistics.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">25.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">25.1.1 How data becomes knowledge</a></li>
+        <li><a href="#s1-2">25.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">25.2 A short history</a></li>
+    <li><a href="#s3">25.3 Core concepts</a></li>
+    <li><a href="#s4">25.4 Frequent itemsets and association rules</a></li>
+    <li><a href="#s5">25.5 Clustering with k-means</a>
+      <ol>
+        <li><a href="#s5-1">25.5.1 Choosing k</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">25.6 Preprocessing: scaling and outliers</a>
+      <ol>
+        <li><a href="#s6-1">25.6.1 Scaling</a></li>
+        <li><a href="#s6-2">25.6.2 Outliers</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">25.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">25.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">25.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">25.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">25.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">25.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">25.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">25.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">25.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">25.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">25.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">25.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">25.10.1 Applications</a></li>
+        <li><a href="#s10-2">25.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">25.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">25.11 Common misconceptions</a></li>
+    <li><a href="#s12">25.12 Summary</a></li>
+    <li><a href="#s13">25.13 Test Yourself</a></li>
+    <li><a href="#s14">25.14 After this course</a></li>
+    <li><a href="#s15">25.15 Further reading</a></li>
+    <li><a href="#s16">25.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">25.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How are hidden, useful patterns found in large piles of data?</strong></p></blockquote>
+<p>Data mining studies how to <b>discover patterns</b> in large data collections, patterns that are previously unknown, valid and useful. It uses the same algorithms as machine learning, but the goal is not prediction on new examples; it is finding rules, clusters and anomalies in the data itself.</p>
+<p>In machine learning the question is usually "what will the label be on a new example?", and success is measured on data the model has never seen. In data mining the data at hand is itself the object of curiosity: <em>what regularities does this data contain?</em> That is why the two courses often share algorithms (clustering, decision trees) but read the output differently. One wants a prediction; the other wants a pattern to explain to a person.</p>
+<p>Discovery has a danger of its own: search long enough and coincidences start to look like patterns. So the course is not only about finding things but about <em>measuring</em> what is found: support, confidence and lift for rules, the within-cluster sum of squares for clusters, threshold rules for outliers. None of these says "this knowledge is valuable" by itself; the last word belongs to a person who knows the domain, at the last link of the <em>knowledge discovery</em> (KDD) chain.</p>
+<h3 id="s1-1"><span class="nt-num">25.1.1</span>How data becomes knowledge</h3>
+<p>The process has five steps: select the relevant data, clean it (preprocessing), transform it into a suitable form, run the algorithm (the mining proper) and interpret the pattern that comes out. In practice most of the time goes into the first three. The third core section shows why: even when the algorithm stays the same, the scale of the data changes the result.</p>
+<h3 id="s1-2"><span class="nt-num">25.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Data Mining</th></tr></thead><tbody><tr><td>Approach</td><td>discovery-driven analysis</td></tr><tr><td>Input</td><td>large tables or transaction data</td></tr><tr><td>Output</td><td>rules, clusters, outliers</td></tr><tr><td>Success measure</td><td>interestingness, support, confidence</td></tr><tr><td>Math load</td><td>medium</td></tr><tr><td>Data needs</td><td>large</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">25.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1967</td><td>MacQueen publishes the clustering method he names "k-means".</td></tr><tr><td>1989</td><td>The first workshop on knowledge discovery in databases (KDD) is held; the field gets its name.</td></tr><tr><td>1994</td><td>Agrawal and Srikant popularize association rule mining with the Apriori algorithm.</td></tr><tr><td>1996</td><td>Fayyad and colleagues define the KDD process; density-based DBSCAN is published the same year.</td></tr><tr><td>2000</td><td>CRISP-DM 1.0 is released: an industry-neutral process model for data mining projects.</td></tr><tr><td>2006</td><td>The Netflix Prize opens: one million dollars for improving recommendation accuracy by 10 percent.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">25.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Knowledge discovery (KDD)</strong></td><td>Selection, preprocessing, transformation, mining, interpretation.</td></tr><tr><td><strong>Frequent itemsets</strong></td><td>Products often bought together: Apriori, FP-growth.</td></tr><tr><td><strong>Association rule</strong></td><td>If X then Y; measured by support, confidence and lift.</td></tr><tr><td><strong>Clustering</strong></td><td>k-means, hierarchical, DBSCAN; unlabeled groups.</td></tr><tr><td><strong>Outlier</strong></td><td>A record unlike the rest: an error or fraud?</td></tr><tr><td><strong>Descriptive model</strong></td><td>Readable, explanatory models such as decision trees.</td></tr><tr><td><strong>Preprocessing</strong></td><td>Missing values, noise, discretization, normalization.</td></tr><tr><td><strong>Sequential pattern</strong></td><td>Event sequences that recur in time order.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">25.4</span>Frequent itemsets and association rules</h2>
+<p>A <em>transaction</em> (basket) is a set of items. The aim is to find itemsets that occur together often across many transactions and to turn them into rules of the form "if X then Y". Three numbers are enough.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 25.1 (Support, confidence, lift)</span>
+  <p><span class="m">support(X) = transactions containing X / all transactions</span>. For a rule <span class="m">X → Y</span>: <span class="m">confidence = support(X ∪ Y) / support(X)</span>, that is, of those who buy X, how many also buy Y. <span class="m">lift = confidence / support(Y)</span>: how many times more often the two occur together than they would under independence. A lift near 1 means there is no relation between X and Y; below 1 the items tend to exclude each other.</p>
+</div>
+<p>Counting every itemset by brute force is hopeless: <span class="m">m</span> items generate <span class="m">2<sup>m</sup> − 1</span> non-empty sets. <strong>Apriori</strong> prunes with a single observation: <em>every subset of a frequent itemset is frequent</em>. So if any subset of a set is infrequent, the set itself is infrequent and need not be counted.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 25.1: Eight supermarket receipts</span>
+  <p>Eight transactions: T1 {pasta, sauce, cheese}; T2 {pasta, sauce}; T3 {pasta, bread}; T4 {sauce, cheese}; T5 {pasta, sauce, bread}; T6 {bread, milk}; T7 {pasta, sauce, milk}; T8 {bread, milk, cheese}. The minimum support count is 2 (that is, 2/8 = 0.25).</p><ol class="nt-steps"><li><strong>Single items.</strong> pasta 5, sauce 5, bread 4, cheese 3, milk 3. All are ≥ 2, all frequent.</li><li><strong>Candidate pairs.</strong> From 5 items there are <span class="m">C(5,2) = 10</span> candidates. Counts: pasta-sauce 4; bread-pasta 2; bread-milk 2; cheese-sauce 2; bread-cheese 1; bread-sauce 1; pasta-cheese 1; pasta-milk 1; cheese-milk 1; sauce-milk 1. Four pairs are frequent.</li><li><strong>Candidate triples.</strong> Take {bread, pasta, milk}: its subset {pasta, milk} is infrequent (1), so it is pruned and never counted. {pasta, sauce, bread} is eliminated too, because of {sauce, bread}. No triple survives pruning; the algorithm stops.</li><li><strong>Rules.</strong> Let the minimum confidence be 0.6. For lift: support(pasta) = 5/8, support(sauce) = 5/8, support(bread) = 4/8, support(milk) = support(cheese) = 3/8.</li></ol><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Rule</th><th>Support</th><th>Confidence</th><th>Lift</th></tr></thead><tbody><tr><td>pasta → sauce</td><td>4/8 = 0.50</td><td>4/5 = 0.80</td><td>0.80 / 0.625 = 1.28</td></tr><tr><td>sauce → pasta</td><td>0.50</td><td>4/5 = 0.80</td><td>1.28</td></tr><tr><td>milk → bread</td><td>2/8 = 0.25</td><td>2/3 ≈ 0.67</td><td>0.67 / 0.50 ≈ 1.33</td></tr><tr><td>cheese → sauce</td><td>0.25</td><td>2/3 ≈ 0.67</td><td>0.67 / 0.625 ≈ 1.07</td></tr></tbody></table></div><p>Pasta and sauce really are chosen together (lift 1.28). The rule cheese → sauce looks safe but its lift is near 1: sauce is already in 62.5% of baskets, and cheese hardly changes that.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Looking at confidence alone. In the example, the rule bread → pasta has a middling confidence of 2/4 = 0.50, but its lift is <span class="m">0.50 / 0.625 = 0.8</span>: people who buy bread buy pasta <em>less</em> often than a random customer. When the target item is very common, almost every rule gets a high confidence; a measure such as lift is what tells the interesting rules apart. And an association is not a cause.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">25.5</span>Clustering with k-means</h2>
+<p>In clustering there are no labels; the aim is to put similar records in the same group. The most common method is <strong>k-means</strong>. The number of clusters <span class="m">k</span> is chosen in advance and this loop is repeated until the clusters stop changing: (1) assign every point to the nearest centroid; (2) move each centroid to the mean of the points in its cluster. Success is measured by the <em>within-cluster sum of squares</em> (WCSS): the sum of squared distances from each point to its own centroid. A small WCSS means tight clusters.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 25.2: Two steps on six points</span>
+  <p>Six points: A(1,1), B(2,1), C(4,3), D(5,4), E(7,5), F(8,6); <span class="m">k = 2</span>. We start with A and B as the initial centroids.</p><ol class="nt-steps"><li><strong>Assignment 1.</strong> The centroids are (1,1) and (2,1). A goes to the first. B goes to the second (distance 0). For C the distances are 3.61 and 2.83; for D 5.00 and 4.24; E and F are also closer to the second. Clusters: {A} and {B, C, D, E, F}.</li><li><strong>Update 1.</strong> The centroids are (1, 1) and ((2+4+5+7+8)/5, (1+3+4+5+6)/5) = (5.2, 3.8).</li><li><strong>Assignment 2.</strong> For B the distances are 1.00 and 4.25: it moves to the first. For C they are 3.61 and 1.44: it stays in the second. Clusters: {A, B} and {C, D, E, F}.</li><li><strong>Update 2.</strong> The centroids are (1.5, 1) and (6, 4.5). In assignment 3 the distances for C are 3.20 and 2.50; nobody changes cluster and the algorithm stops.</li><li><strong>WCSS.</strong> First cluster <span class="m">0.25 + 0.25 = 0.5</span>; second cluster <span class="m">6.25 + 1.25 + 1.25 + 6.25 = 15</span>; total <span class="m">15.5</span>.</li></ol><p>Had we started with A and F instead: the first assignment gives {A, B, C} and {D, E, F}, the centroids are (7/3, 5/3) and (6.67, 5), WCSS = 14 and the algorithm stops there. Same data, same algorithm, two different results; the second is better.</p>
+</div>
+<p>k-means lowers the WCSS only <em>locally</em>; no step increases it, but a poor start can leave it stuck in a poor solution. So the algorithm is run from several starting points and the result with the smallest WCSS is kept; initialization schemes such as k-means++ help by placing the centroids far from each other.</p>
+<h3 id="s5-1"><span class="nt-num">25.5.1</span>Choosing k</h3>
+<p>WCSS always shrinks as <span class="m">k</span> grows (it is zero when k equals the number of points), so it cannot choose <span class="m">k</span> by itself. The elbow method looks for the place where the drop slows down; measures such as the silhouette score assess how well separated the clusters are. In every case the number of clusters and the distance measure are interpretive decisions; there is no "one right clustering".</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Treating the clusters k-means finds as "the real groups in the data". The algorithm returns <span class="m">k</span> clusters even if the data contains none. Whether the result is meaningful is checked with cluster validity measures and domain knowledge.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">25.6</span>Preprocessing: scaling and outliers</h2>
+<p>Real data does not arrive ready for an algorithm: it has missing values, mixed units, typing errors and odd records. Preprocessing looks dull but can affect the result more than the choice of algorithm. Two classic examples are scaling and outliers.</p>
+<h3 id="s6-1"><span class="nt-num">25.6.1</span>Scaling</h3>
+<p>Distance-based methods (k-means, nearest neighbor) add up the attributes. If one attribute is measured in thousands and another in tens, the first rules everything. <strong>Min-max scaling</strong> squeezes a value into <span class="m">[0, 1]</span>: <span class="m">x' = (x − min) / (max − min)</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 25.3: Age and income together</span>
+  <p>Five customers (age, monthly income in TL): P(25; 30,000), Q(55; 31,000), R(26; 40,000), S(40; 35,000), T(34; 38,000). Question: is P closer to Q or to R?</p><ol class="nt-steps"><li><strong>Raw distance.</strong> <span class="m">d(P,Q) = √(30<sup>2</sup> + 1000<sup>2</sup>) ≈ 1000.4</span>; <span class="m">d(P,R) = √(1<sup>2</sup> + 10000<sup>2</sup>) ≈ 10000.0</span>. P looks ten times closer to Q: the 30-year age gap counts for nothing beside thousands of liras.</li><li><strong>Scaling.</strong> Age: min 25, max 55, range 30. Income: min 30,000, max 40,000, range 10,000. P → (0, 0), Q → (1, 0.1), R → (0.033, 1).</li><li><strong>New distance.</strong> <span class="m">d(P,Q) = √(1<sup>2</sup> + 0.1<sup>2</sup>) ≈ 1.005</span>; <span class="m">d(P,R) = √(0.033<sup>2</sup> + 1<sup>2</sup>) ≈ 1.001</span>.</li></ol><p>After scaling, P is (slightly) closer to R: the ranking has flipped. Scaling gives the two attributes an equal say; whether that is right is a decision for domain knowledge.</p>
+</div>
+<h3 id="s6-2"><span class="nt-num">25.6.2</span>Outliers</h3>
+<p>An outlier is a record that does not fit the rest of the data: it may be an entry error or it may be fraud. A simple rule uses the <strong>interquartile range</strong> (IQR): <span class="m">IQR = Q3 − Q1</span>; anything below <span class="m">Q1 − 1.5·IQR</span> or above <span class="m">Q3 + 1.5·IQR</span> is called an outlier.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 25.4: Eight income values</span>
+  <p>Incomes (thousand TL): 30, 32, 33, 35, 36, 38, 40, 95.</p><ol class="nt-steps"><li><strong>Quartiles.</strong> With 8 sorted values, Q1 = 32 + 0.75 · (33 − 32) = 32.75 and Q3 = 38 + 0.25 · (40 − 38) = 38.5; <span class="m">IQR = 5.75</span>.</li><li><strong>Fences.</strong> Lower <span class="m">32.75 − 8.625 = 24.125</span>, upper <span class="m">38.5 + 8.625 = 47.125</span>. 95 is far above the upper fence: an outlier.</li><li><strong>Compare with the z-score.</strong> The mean is 42.375 and the (population) standard deviation ≈ 20.12. For 95, <span class="m">z = (95 − 42.375)/20.12 ≈ 2.62</span>, below the common threshold of 3; the z-score <em>misses</em> the outlier.</li></ol><p>Why? The outlier pulls both the mean and the standard deviation toward itself and shrinks its own z-score. Quartiles are robust to extreme values.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Deleting an outlier without asking, or scaling before dealing with the outliers. If the incomes above are min-max scaled, 95 becomes 1 and 40 becomes only <span class="m">10/65 ≈ 0.15</span>; the other seven records are squeezed between 0 and 0.15. Look at the outlier first (is it an error or real?), then scale. In a fraud dataset the outlier is not something to throw away but the thing being looked for.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">25.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">25.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Select → Preprocess → Transform → Mine → Interpret" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Select</text><text class="lbl" x="61.6" y="92" text-anchor="middle">target data,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">relevant fields</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Preprocess</text><text class="lbl" x="210.8" y="92" text-anchor="middle">cleaning,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">missing data</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Transform</text><text class="lbl" x="360.0" y="92" text-anchor="middle">discretizing,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">reduction</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Mine</text><text class="lbl" x="509.2" y="92" text-anchor="middle">rules, clusters,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">anomalies</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Interpret</text><text class="lbl" x="658.4" y="92" text-anchor="middle">interest,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">expert review</text></svg>
+<figcaption>Figure 25.1: A typical workflow in Data Mining</figcaption>
+</figure>
+<p>A supermarket selects a year of receipts, removes returns and bad records, turns each receipt into an itemset, finds rules such as "customers who buy pasta also buy sauce" with Apriori, and presents the high-lift rules to the manager for shelf layout.</p>
+<h3 id="s7-2"><span class="nt-num">25.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>The data mining process: KDD and CRISP-DM</li>
+  <li>Getting to know data: attribute types, similarity</li>
+  <li>Preprocessing: cleaning, integration, reduction</li>
+  <li>Data warehouses and OLAP cubes</li>
+  <li>Frequent itemsets: Apriori and FP-growth</li>
+  <li>Association rules and interestingness measures</li>
+  <li>Classification: decision trees, rule-based methods</li>
+  <li>Evaluating classifiers and imbalanced classes</li>
+  <li>Clustering: k-means and hierarchical methods</li>
+  <li>Density-based clustering and cluster validity</li>
+  <li>Outlier detection</li>
+  <li>Sequential pattern, text and graph mining</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">25.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>data preparation with pandas and SQL</li>
+  <li>mining association rules with mlxtend</li>
+  <li>quick experiments in Weka or Orange</li>
+  <li>measuring and interpreting clusters</li>
+  <li>translating findings for the business</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">25.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_25_Data_Mining.html#try-it-hidden-rules-in-the-shopping-basket">Try It: Hidden Rules in the Shopping Basket</a> slide in the presentation lets you solve a typical problem of this course yourself: A corner shop looks at 14 receipts: nobody asked a question; let the data tell which items are bought together. Change the thresholds and Apriori finds the rules again; click a rule to see it in the baskets.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">25.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">25.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>support, confidence, significance</td></tr><tr><td>Databases and SQL</td><td>tables, joins and grouping: where the data comes from</td></tr><tr><td><a href="/teaching/data-structures/?lang=en">Data Structures</a></td><td>hash tables and trees: building blocks of algorithms such as FP-growth</td></tr><tr><td><a href="/teaching/algorithms/?lang=en">Algorithms</a></td><td>complexity: understanding the exponential growth of candidate sets</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">25.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you join and group two tables in one SQL query?</td><td>SQL from a database course: JOIN and GROUP BY</td></tr><tr><td>Can you explain conditional probability and independence with an example?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you explain when a hash table beats a tree?</td><td>A data structures course: hash tables and trees</td></tr><tr><td>Can you read a CSV file in Python and count its missing values?</td><td>An intro programming course, then a short pandas tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">25.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Data Mining" style="max-width:720px"><path d="M360.0 190.0 L474.8 37.6" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L637.2 126.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L637.2 253.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L474.8 342.4" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L245.2 342.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L82.8 253.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L97.1 126.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L245.2 37.6" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><a class="ai-node" href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html"><rect x="455.7" y="22.6" width="38.2" height="30" rx="15"/><text class="txt" x="474.8" y="42.6" text-anchor="middle" style="font-size:13.5px">NLP</text></a><a class="ai-node" href="Chapter_03_Machine_Learning_Lecture_Notes.html"><rect x="570.0" y="111.9" width="134.4" height="30" rx="15"/><text class="txt" x="637.2" y="131.9" text-anchor="middle" style="font-size:13.5px">Machine Learning</text></a><a class="ai-node" href="Chapter_27_Big_Data_Systems_Lecture_Notes.html"><rect x="599.6" y="238.1" width="75.2" height="30" rx="15"/><text class="txt" x="637.2" y="258.1" text-anchor="middle" style="font-size:13.5px">Big Data</text></a><a class="ai-node" href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html"><rect x="378.0" y="327.4" width="193.6" height="30" rx="15"/><text class="txt" x="474.8" y="347.4" text-anchor="middle" style="font-size:13.5px">Probability &amp; Statistics</text></a><a class="ai-node" href="Chapter_26_Data_Science_Lecture_Notes.html"><rect x="192.8" y="327.4" width="104.8" height="30" rx="15"/><text class="txt" x="245.2" y="347.4" text-anchor="middle" style="font-size:13.5px">Data Science</text></a><a class="ai-node" href="Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html"><rect x="11.9" y="238.1" width="141.8" height="30" rx="15"/><text class="txt" x="82.8" y="258.1" text-anchor="middle" style="font-size:13.5px">IR &amp; Recommenders</text></a><a class="ai-node" href="Chapter_30_Social_Network_Analysis_Lecture_Notes.html"><rect x="4.0" y="111.9" width="186.2" height="30" rx="15"/><text class="txt" x="97.1" y="131.9" text-anchor="middle" style="font-size:13.5px">Social Network Analysis</text></a><a class="ai-node" href="Chapter_39_Bioinformatics_Lecture_Notes.html"><rect x="185.4" y="22.6" width="119.6" height="30" rx="15"/><text class="txt" x="245.2" y="42.6" text-anchor="middle" style="font-size:13.5px">Bioinformatics</text></a><g class="ai-center"><rect x="292.8" y="168.0" width="134.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Data Mining</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 25.2: Neighbors of Data Mining and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">25.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td>This course builds on <a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>support, confidence, significance</td></tr><tr><td>application</td><td><a href="Chapter_39_Bioinformatics_Lecture_Notes.html">Bioinformatics</a> applies the methods of this course</td><td>sequence motifs, clustering</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>same algorithms; the goal is discovery, not prediction</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html">Natural Language Processing and Text Mining</a></td><td>text classification, topic modeling</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_26_Data_Science_Lecture_Notes.html">Data Science</a></td><td>exploratory data analysis</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_27_Big_Data_Systems_Lecture_Notes.html">Big Data Systems</a></td><td>scalable mining</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html">Information Retrieval and Recommender Systems</a></td><td>association, collaborative filtering</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_30_Social_Network_Analysis_Lecture_Notes.html">Social Network Analysis</a></td><td>community detection</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">25.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> They share algorithms; ML aims at prediction on new examples, data mining at discovery in the data at hand.</li>
+  <li><strong><a href="Chapter_26_Data_Science_Lecture_Notes.html">Data Science</a>:</strong> Data science covers the whole path from question to decision; data mining focuses on the pattern-finding step.</li>
+  <li><strong><a href="Chapter_27_Big_Data_Systems_Lecture_Notes.html">Big Data Systems</a>:</strong> Big data systems store and process data in a distributed way; data mining asks which patterns to look for in it.</li>
+  <li><strong><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a>:</strong> Statistics tests a hypothesis set in advance; data mining generates hypotheses from data, which must then be tested.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">25.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">25.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Market basket</td><td>Items bought together, shelves and promotions.</td></tr><tr><td>Customer segmentation</td><td>Grouping similar customers.</td></tr><tr><td>Fraud detection</td><td>Flagging unusual transactions.</td></tr><tr><td>Web usage</td><td>Visitors' navigation patterns.</td></tr><tr><td>Failure logs</td><td>Error codes that occur together.</td></tr><tr><td>Medical records</td><td>Diagnoses and drugs that occur together.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">25.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Inferring sensitive facts</td><td>Pregnancy, illness or money trouble can be inferred from a shopping basket, even if the person never shared it.</td></tr><tr><td>Anonymous data is not anonymous</td><td>Netflix Prize data was linked to IMDb ratings to identify some users; the planned second contest was cancelled over it.</td></tr><tr><td>Data dredging</td><td>Search for enough patterns and chance ones look significant; multiple comparison corrections and testing on fresh data are needed.</td></tr><tr><td>Discriminatory profiling</td><td>Customer segments built from ZIP codes or shopping patterns can indirectly give some groups different prices and service.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">25.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> Weka, KNIME, Orange, RapidMiner, scikit-learn, mlxtend, R (arules).</p>
+<p><strong>Well-known datasets:</strong> Groceries (arules), Online Retail (UCI), Instacart Market Basket, Adult (income), KDD Cup 1999, Mushroom.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">25.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Data mining is collecting data.</em></p><p>The name misleads: what is mined is knowledge, not data; the data already exists.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Every rule found is useful.</em></p><p>Thousands of rules come out; most are obvious or accidental. Interestingness measures and expert review are needed.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A strong association means causation.</em></p><p>Occurring together does not mean one causes the other; there may be a common cause.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Clustering has one right answer.</em></p><p>The result depends on the number of clusters, distance and scaling; different choices, different clusters.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">25.12</span>Summary</h2>
+<ul>
+  <li>Data mining discovers patterns in the data at hand; the process is selection, preprocessing, transformation, mining and interpretation, and most of the time goes into the first three.</li>
+  <li>Apriori prunes the candidates to count with the observation that every subset of a frequent itemset is frequent; rules are judged by support, confidence and lift.</li>
+  <li>High confidence alone is not interesting: a lift near or below 1 means the rule is useless; an association is not a cause.</li>
+  <li>k-means repeats assignment and centroid updates and lowers the WCSS locally; the result depends on the start and k is an interpretive decision.</li>
+  <li>Scaling changes distances and an outlier changes the mean and standard deviation; preprocessing affects the result at least as much as the algorithm.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">25.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>In the eight receipts above, compute the support, confidence and lift of the rule cheese → sauce.</p>
+    <details><summary>Answer</summary>
+      <p>Cheese and sauce occur together in T1 and T4: support <span class="m">2/8 = 0.25</span>. Cheese is in 3 receipts: confidence <span class="m">2/3 ≈ 0.67</span>. Sauce is in 5: lift <span class="m">0.667/0.625 ≈ 1.07</span>; the association is very close to independence.</p>
+    </details>
+  </li>
+  <li>
+    <p>Among items a, b, c, d the frequent pairs are {a,b}, {a,c}, {b,c}, {b,d}. Which candidate triples does Apriori count? Why are the others pruned?</p>
+    <details><summary>Answer</summary>
+      <p>A triple is counted only if all its pairs are frequent: {a,b,c} (ab, ac, bc frequent) is counted. {a,b,d} is pruned because {a,d} is not frequent; {b,c,d} because {c,d} is not; {a,c,d} also because of {a,d}. So only 1 candidate is counted.</p>
+    </details>
+  </li>
+  <li>
+    <p>One-dimensional points 1, 2, 6, 7, 10; k = 2, initial centroids 1 and 10. Find the clusters and centroids and compute the WCSS.</p>
+    <details><summary>Answer</summary>
+      <p>1 and 2 go to the first centroid; 6 (distances 5 and 4), 7 and 10 go to the second. The new centroids are 1.5 and 23/3 ≈ 7.67. In the next assignment the distances for 6 are 4.5 and 1.67: nobody changes. WCSS = <span class="m">0.25 + 0.25 + (1.67<sup>2</sup> + 0.67<sup>2</sup> + 2.33<sup>2</sup>) ≈ 0.5 + 8.67 ≈ 9.17</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Min-max scale the income 36 (thousand TL): (a) over the range 30–95, (b) over the range 30–40. What does the difference show?</p>
+    <details><summary>Answer</summary>
+      <p>(a) <span class="m">(36 − 30)/65 ≈ 0.09</span>. (b) <span class="m">(36 − 30)/10 = 0.6</span>. A single outlier (95) changes the scale and squeezes the other values together; outliers must be handled before scaling.</p>
+    </details>
+  </li>
+  <li>
+    <p>A rule has confidence 0.90. The target item is in 90% of all baskets. What is the lift, and is the rule interesting?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">0.90 / 0.90 = 1</span>: the item is bought this often anyway, and X does not raise it. The confidence is high but the rule is not interesting.</p>
+    </details>
+  </li>
+  <li>
+    <p>An analyst tests 1000 randomly generated "rules" at the 5% significance level; none has a real relationship. About how many come out "significant"? What does this mean for data mining?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">1000 × 0.05 = 50</span> rules look significant by chance. When many patterns are searched, false findings are unavoidable; a multiple-comparison correction and testing the finding on fresh data are needed.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">25.14</span>After this course</h2>
+<p>Data mining is the discovery side of the data courses. From here you can move to recommender systems through rules, to social network analysis through community detection, to big data systems through scalable mining, or to machine learning to focus on prediction.</p>
+<p><strong>Courses that build on or extend this one:</strong> <a href="Chapter_39_Bioinformatics_Lecture_Notes.html">Bioinformatics</a>.</p>
+<p><strong>Related careers:</strong> Data mining specialist, Data analyst, Business intelligence specialist, Customer analytics specialist, Fraud analyst.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">25.15</span>Further reading</h2>
+<ul>
+  <li>J. Han, M. Kamber, J. Pei, <em>Data Mining: Concepts and Techniques</em> (3rd ed., 2011): Apriori, FP-growth, clustering and outlier detection at textbook level.</li>
+  <li>P.-N. Tan, M. Steinbach, A. Karpatne, V. Kumar, <em>Introduction to Data Mining</em> (2nd ed., 2019): association analysis and clustering worked through with many small examples.</li>
+  <li>I. H. Witten, E. Frank, M. A. Hall, C. J. Pal, <em>Data Mining: Practical Machine Learning Tools and Techniques</em> (4th ed., 2017): a hands-on, experiment-driven view built around Weka.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">25.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Han, Kamber and Pei, <em>Data Mining: Concepts and Techniques</em>, 3rd ed., Morgan Kaufmann, 2011.</li>
+  <li>Tan, Steinbach, Karpatne and Kumar, <em>Introduction to Data Mining</em>, 2nd ed., Pearson, 2019.</li>
+  <li>Witten, Frank, Hall and Pal, <em>Data Mining: Practical Machine Learning Tools and Techniques</em>, 4th ed., Morgan Kaufmann, 2017.</li>
+  <li>Leskovec, Rajaraman and Ullman, <em>Mining of Massive Datasets</em>, 3rd ed., Cambridge University Press, 2020.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_25_Data_Mining.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_25_Data_Mining.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

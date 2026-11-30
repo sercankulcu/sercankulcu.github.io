@@ -1,0 +1,367 @@
+---
+layout: without-sidebar
+title: "Bölüm 38: Siber Güvenlikte Yapay Zekâ — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_38_Siber_Guvenlikte_Yapay_Zeka_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 38 ders notu: Siber Güvenlikte Yapay Zekâ dersinin sorusu ve temel kavramları; temel oran ve yanlış alarm, anormallik tabanlı tespit, düşmanca örneklere dayanıklılık; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_38_Siber_Guvenlikte_Yapay_Zeka_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_38_AI_in_Cybersecurity_Lecture_Notes.html
+seo_title: "Bölüm 38: Siber Güvenlikte Yapay Zekâ · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 38: Siber Güvenlikte Yapay Zekâ</h1>
+  <p class="nt-lead">Bir kurumun ağ geçidinden günde bir milyon bağlantı geçer ve bunların yalnızca birkaç yüzü saldırıdır. Her bağlantıya bakacak insan yoktur; bir model bakar ve şüpheli gördüklerini analiste gönderir. Model çok sayıda yanlış alarm verirse analist uyarılara bakmaz olur, saldırgan da modelin neye baktığını öğrenip ondan kaçacak biçimde davranır. Bu not dersi tanıtır ve üç çekirdek fikri küçük, elle hesaplanabilen örneklerle gösterir: nadir olayları aramanın aritmetiği, anormallik tabanlı tespit ve bir modelin bilerek kandırılabilmesi. Anlatım baştan sona savunma amaçlıdır: tespit etmek ve dayanıklılığı ölçmek.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_38_Siber_Guvenlikte_Yapay_Zeka.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_38_Siber_Guvenlikte_Yapay_Zeka.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Tehdit ortamı</dt>
+    <dd>Bu alanda modeli neyin farklı kıldığını söylemek: karşıda uyum sağlayan bir saldırgan olduğu için veri dağılımı sabit kalmaz.</dd>
+    <dt>Temel oran</dt>
+    <dd>Saldırı oranı, duyarlılık ve yanlış alarm oranından bir alarmın gerçek saldırı olma olasılığını (kesinliği) hesaplamak.</dd>
+    <dt>Anormallik tespiti</dt>
+    <dd>Olağan davranıştan ortalama ve standart sapma çıkarıp yeni gözlemin z puanını bulmak; eşik seçiminin yanlış alarm ile kaçırma arasında bir takas olduğunu açıklamak.</dd>
+    <dt>Dayanıklılık</dt>
+    <dd>Doğrusal bir sınıflandırıcıda küçük, sınırlı bir değişikliğin kararı nasıl çevirdiğini hesaplamak ve karar sınırına olan uzaklığı bir dayanıklılık ölçüsü olarak okumak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Siber güvenlikte yapay zekâyı makine öğrenmesi, açıklanabilir YZ, biyometri ve veri madenciliğinden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">38.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">38.1.1 İki ayrı soru</a></li>
+        <li><a href="#s1-2">38.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">38.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">38.3 Temel kavramlar</a></li>
+    <li><a href="#s4">38.4 Nadir olayları aramak: temel oran ve yanlış alarm</a></li>
+    <li><a href="#s5">38.5 Anormallik tabanlı tespit</a></li>
+    <li><a href="#s6">38.6 Düşmanca örnekler ve dayanıklılık</a></li>
+    <li><a href="#s7">38.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">38.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">38.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">38.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">38.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">38.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">38.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">38.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">38.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">38.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">38.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">38.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">38.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">38.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">38.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">38.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">38.12 Özet</a></li>
+    <li><a href="#s13">38.13 Kendini Dene</a></li>
+    <li><a href="#s14">38.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">38.15 İleri okuma</a></li>
+    <li><a href="#s16">38.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">38.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Yapay zekâ saldırıları nasıl yakalar ve kendisi nasıl saldırıya uğrar?</strong></p></blockquote>
+<p>Siber güvenlikte yapay zekâ iki soruyu birlikte sorar: makine öğrenmesi saldırıları, zararlı yazılımları ve oltalamayı nasıl yakalar; YZ sistemlerinin kendisi nasıl kandırılır? Alanı ayıran şey <b>düşmanca ortamdır</b>: karşıda modeli atlatmaya çalışan bir saldırgan vardır.</p>
+<p>Makine öğrenmesi derslerinde varsayım şudur: eğitim verisi ile yarın gelecek veri aynı dağılımdan gelir. Güvenlikte bu varsayım doğrudan bozulur. Karşıda modelin nasıl çalıştığını anlamaya, ona yakalanmayacak biçimde davranmaya ve gerekirse onu yanıltmaya çalışan biri vardır. Bu yüzden güvenlikteki her model iki sınavdan geçer: olağan koşullarda ne kadar iyi çalışıyor, bir saldırgan karşısında ne kadar dayanıyor?</p>
+<p>İkinci özellik, saldırıların nadir olmasıdır. Bir ağda bağlantıların çok büyük çoğunluğu zararsızdır. Bu, ilk derslerde öğrendiğimiz ölçütleri (doğruluk gibi) kullanışsız kılar ve bizi kesinlik, duyarlılık ve yanlış alarm oranına yöneltir. Dersin ilk çekirdek bölümü bu aritmetiği kurar.</p>
+<h3 id="s1-1"><span class="nt-num">38.1.1</span>İki ayrı soru</h3>
+<p>Ders iki yöne bakar. Birincisi <strong>yapay zekâ ile güvenlik</strong>: saldırı tespiti, zararlı yazılım sınıflama, oltalama ve sahtekârlık tespiti gibi işlerde modeli savunma aracı olarak kullanmak. İkincisi <strong>yapay zekânın güvenliği</strong>: modelin kendisinin düşmanca örnekler, veri zehirleme ya da istem enjeksiyonuyla bozulabilmesi. Notun üç çekirdek bölümünden ilk ikisi birinci yöne, üçüncüsü ikinci yöne aittir. Hepsinde amaç, savunanın bakış açısından ölçmek ve iyileştirmektir; saldırı yöntemleri yalnızca savunmanın ne kadar sağlam olduğunu sınamak için, yalıtılmış ve izinli bir laboratuvarda ele alınır.</p>
+<h3 id="s1-2"><span class="nt-num">38.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Siber Güvenlikte Yapay Zekâ</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>güvenlik bilgisi ve MÖ</td></tr><tr><td>Girdi</td><td>ağ trafiği, kayıtlar, dosyalar</td></tr><tr><td>Çıktı</td><td>uyarı, sınıf, risk puanı</td></tr><tr><td>Başarı ölçütü</td><td>tespit oranı, yanlış alarm oranı</td></tr><tr><td>Matematik yükü</td><td>orta</td></tr><tr><td>Veri ihtiyacı</td><td>dengesiz ve sürekli değişen</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">38.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1987</td><td>Denning, saldırı tespitini olağandışı davranışı yakalayan bir model olarak tanımlar.</td></tr><tr><td>1999</td><td>KDD Cup 1999 saldırı tespiti veri seti yayımlanır; uzun yıllar ölçüt olarak kullanılır.</td></tr><tr><td>2002</td><td>Paul Graham, "A Plan for Spam" ile Bayesçi istenmeyen e-posta süzgecini yaygınlaştırır.</td></tr><tr><td>2014</td><td>Szegedy ve ark. düşmanca örnekleri gösterir: gözle görülmeyen değişiklik sınıflandırıcıyı yanıltır.</td></tr><tr><td>2016</td><td>DARPA Cyber Grand Challenge: makineler insan müdahalesi olmadan açık bulup yamalar.</td></tr><tr><td>2023</td><td>OWASP büyük dil modeli uygulamaları için ilk Top 10 listesini yayımlar; istem enjeksiyonu başta gelir.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">38.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Saldırı tespiti</strong></td><td>İmza tabanlı ve anormallik tabanlı yaklaşımlar.</td></tr><tr><td><strong>Zararlı yazılım</strong></td><td>Dosyayı statik ya da davranışsal özniteliklerle sınıflama.</td></tr><tr><td><strong>Oltalama tespiti</strong></td><td>Sahte e-posta, alan adı ve web sayfalarını ayırmak.</td></tr><tr><td><strong>Dengesiz veri</strong></td><td>Saldırılar normal trafiğin yanında çok nadirdir.</td></tr><tr><td><strong>Yanlış alarm</strong></td><td>Kesinlik, duyarlılık; analistin yorulması.</td></tr><tr><td><strong>Düşmanca örnekler</strong></td><td>Modeli yanıltmak için özenle bozulmuş girdiler.</td></tr><tr><td><strong>Veri zehirleme</strong></td><td>Eğitim verisine kötü niyetli örnek sokmak.</td></tr><tr><td><strong>İstem enjeksiyonu</strong></td><td>Dil modeline gizli talimatla amacını değiştirtmek.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">38.4</span>Nadir olayları aramak: temel oran ve yanlış alarm</h2>
+<p>Saldırı tespitinde pozitif sınıf (saldırı) çok seyrektir. Böyle bir veride doğruluk işe yaramaz: her bağlantıya "normal" diyen bir model de neredeyse her zaman doğrudur. Bunun yerine üç sayı birlikte okunur: saldırı oranı (temel oran), duyarlılık (saldırıların ne kadarı yakalanıyor) ve yanlış alarm oranı (normal bağlantıların ne kadarına yanlışlıkla alarm veriliyor). Bu üçünden bir alarmın gerçekten saldırı olma olasılığı, yani kesinlik çıkar.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 38.1 (Yanlış alarm oranı ve kesinlik)</span>
+  <p><strong>Yanlış alarm oranı</strong> = YP / (YP + DN): normal olayların alarm alan payı. <strong>Kesinlik</strong> = DP / (DP + YP): alarmların gerçek saldırı olan payı. Temel oran düşükken yanlış alarm oranının küçük görünen bir değeri bile alarmların çoğunu yanlış yapar. Bayes kuralıyla: <span class="m">P(saldırı | alarm) = D·p / (D·p + F·(1 − p))</span>; burada <span class="m">p</span> temel oran, <span class="m">D</span> duyarlılık, <span class="m">F</span> yanlış alarm oranıdır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 38.1: Günde bir milyon bağlantı</span>
+  <p>Bir ağ geçidinden günde <span class="m">1 000 000</span> bağlantı geçiyor; bunların <span class="m">%0,1</span> kadarı, yani <span class="m">1000</span> tanesi saldırı. Bir detektörün duyarlılığı <span class="m">%99</span> ve yanlış alarm oranı <span class="m">%1</span>. İlk bakışta çok iyi görünür.</p><ol class="nt-steps"><li><strong>Saldırılar.</strong> DP = <span class="m">0,99 · 1000 = 990</span>; YN = <span class="m">1000 − 990 = 10</span>.</li><li><strong>Normal bağlantılar.</strong> <span class="m">1 000 000 − 1000 = 999 000</span>. YP = <span class="m">0,01 · 999 000 = 9990</span>; DN = <span class="m">989 010</span>.</li><li><strong>Alarm sayısı.</strong> <span class="m">990 + 9990 = 10 980</span> alarm.</li><li><strong>Kesinlik.</strong> <span class="m">990 / 10 980 ≈ 0,09</span>. Her on alarmdan yaklaşık dokuzu yanlıştır.</li><li><strong>Doğruluk.</strong> <span class="m">(990 + 989 010) / 1 000 000 = %99</span>. Hiçbir şey yapmayan, her şeye "normal" diyen modelin doğruluğu ise <span class="m">%99,9</span>: yani bu detektör doğrulukta onun gerisindedir.</li></ol><p>Yanlış alarm oranı onda bire, <span class="m">%0,1</span>'e indirilirse YP = 999 olur, alarm sayısı <span class="m">1989</span>'a düşer ve kesinlik <span class="m">990 / 1989 ≈ 0,50</span> olur. Detektörün saldırıyı bulma gücü değişmedi; yalnızca yanlış alarm oranı azaldı ve alarmlara güven iki katına çıktı.</p>
+</div>
+<p>Bu aritmetiğin pratik sonucu şudur: analistin günde bakabileceği alarm sayısı sınırlıdır. Her alarma beş dakika ayırırsak 1989 alarm yaklaşık 166 saat iş demektir; 10 980 alarm ise hiç bakılamayacak bir yığındır. Bu yüzden güvenlik ekipleri modeli yalnızca duyarlılığına göre değil, <em>üretilen alarm yüküne</em> göre de seçer ve alarmları puana göre sıralayıp yalnızca en üsttekilere bakar.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>"%99 duyarlılık ve %1 yanlış alarm" cümlesini "alarmların %99'u doğrudur" diye okumak. Bu iki sayı farklı paydalar üzerindedir: duyarlılık saldırılar içindeki, yanlış alarm oranı normal bağlantılar içindeki paydır. Alarmların ne kadarının doğru olduğunu temel oran belirler; yukarıda %0,1 temel oranla bu pay yalnızca %9 çıktı.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">38.5</span>Anormallik tabanlı tespit</h2>
+<p>Saldırı tespitinin iki klasik yaklaşımı vardır. <strong>İmza tabanlı</strong> tespit bilinen saldırıların izlerini (belirli bir bayt dizisi, bilinen bir alan adı) arar: yanlış alarmı azdır ama yeni saldırıyı göremez. <strong>Anormallik tabanlı</strong> tespit ise olağan davranışı öğrenir ve ondan çok sapanı işaretler: daha önce görülmemiş saldırıyı yakalayabilir, fakat olağandışı olan her şeyi, zararsız olanı da, işaretler.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th></th><th>İmza tabanlı</th><th>Anormallik tabanlı</th></tr></thead><tbody><tr><td><strong>Neyi bilir?</strong></td><td>bilinen saldırıları</td><td>olağan davranışı</td></tr><tr><td><strong>Yeni saldırı</strong></td><td>kaçırır</td><td>yakalayabilir</td></tr><tr><td><strong>Yanlış alarm</strong></td><td>az</td><td>çok olabilir</td></tr><tr><td><strong>Etiket gerekir mi?</strong></td><td>evet, saldırı örneği</td><td>hayır, yalnız olağan veri</td></tr></tbody></table>
+</div>
+<p>En basit anormallik modeli, olağan davranıştan bir ortalama ve bir standart sapma çıkarır ve yeni bir gözlemin ortalamadan kaç standart sapma uzakta olduğuna bakar. Bu uzaklığa <strong>z puanı</strong> denir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 38.2 (z puanı)</span>
+  <p><span class="m">z = (x − μ) / σ</span>; burada <span class="m">μ</span> olağan verinin ortalaması, <span class="m">σ</span> standart sapmasıdır. Eşik <span class="m">T</span> seçilir ve <span class="m">|z| &gt; T</span> ise alarm verilir. Verinin yaklaşık çan eğrisi biçiminde dağıldığı varsayılırsa <span class="m">|z| &gt; 3</span> olağan gözlemlerin yaklaşık %0,27'sinde görülür.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 38.2: Saatlik bağlantı sayısı</span>
+  <p>Bir sunucunun olağan bir gününden sekiz saatlik, birimi yüz bağlantı olan sayım alınıyor: <span class="m">4, 6, 5, 7, 5, 6, 4, 5</span>. Yeni saatlerde şu değerler geliyor: 6, 8, 9, 12. Eşik <span class="m">T = 3</span>.</p><ol class="nt-steps"><li><strong>Ortalama.</strong> <span class="m">μ = 42 / 8 = 5,25</span>.</li><li><strong>Standart sapma.</strong> Kareler toplamı <span class="m">Σ(x − μ)<sup>2</sup> = 7,5</span>; <span class="m">σ = √(7,5 / 8) = √0,9375 ≈ 0,97</span>.</li><li><strong>z puanları.</strong> Gözlem 6: <span class="m">(6 − 5,25)/0,97 ≈ 0,77</span>. Gözlem 8: <span class="m">≈ 2,84</span>. Gözlem 9: <span class="m">≈ 3,87</span>. Gözlem 12: <span class="m">≈ 6,97</span>.</li><li><strong>Karar.</strong> <span class="m">T = 3</span> ile yalnız 9 ve 12 alarm verir. Eşik <span class="m">2,5</span>'a indirilirse 8 de alarm verir: daha çok sapma yakalanır, ama daha çok normal dalgalanma da alarma dönüşür.</li></ol><p>Eşik, yanlış alarm ile kaçırma arasındaki takası ayarlayan düğmedir. Şu hesap yük büyüklüğünü gösterir: <span class="m">|z| &gt; 3</span> ile bir seride yılda yaklaşık <span class="m">0,0027 · 8760 ≈ 24</span> yanlış alarm beklenir; 1000 seri izleniyorsa günde yaklaşık 65 yanlış alarm eder.</p>
+</div>
+<p>Bu model basit olduğu için sınırlarını açıkça görürüz. Olağan davranışın dağılımı çan eğrisi değilse ya da gün içinde değişiyorsa (gündüz ve gece farklıysa) z puanı yanıltır. Saldırgan da olağan aralığın içinde kalan "yavaş ve sinsi" bir davranış seçebilir; yukarıdaki örnekte saatte 8'in altında kalan bir etkinlik hiç alarm üretmez. Bu yüzden gerçek sistemler gün saati gibi bağlamı modele katar, birden çok öznitelikle çalışır ve modeli yeni veriyle düzenli olarak yeniler (kavram kayması).</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Anormali kötü niyetli saymak. Bir yazılım güncellemesi, yeni bir kampanya ya da yoğun bir iş günü de olağandışıdır. Anormallik modeli "ne kadar alışılmadık" sorusunu yanıtlar, "ne kadar zararlı" sorusunu değil; bu iki soru arasındaki boşluğu analist ya da ikinci bir model kapatır.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">38.6</span>Düşmanca örnekler ve dayanıklılık</h2>
+<p>İkinci yön, modelin kendisinin saldırı hedefi olmasıdır. <em>Düşmanca örnek</em>, bir modelin kararını değiştirmek için girdide yapılan küçük ve özenle seçilmiş değişikliktir. Görüntülerde değişiklik göze görünmez olabilir; zararlı yazılım ya da e-posta gibi alanlarda ise girdi hâlâ işlevini koruyan geçerli bir dosya ya da ileti olmak zorundadır, bu da saldırganın hareket alanını daraltır. Savunmacı bunu şöyle sorar: bir girdiyi sınıf değiştirmeye zorlamak için ne kadar değişiklik gerekir? Bu sorunun cevabı modelin <em>dayanıklılığıdır</em>.</p>
+<p>Kavramı en açık biçimde doğrusal bir sınıflandırıcıda görürüz. Model <span class="m">s = w · x + b</span> puanını hesaplar; <span class="m">s &gt; 0</span> ise "zararlı" der. Her özniteliği en çok <span class="m">ε</span> kadar değiştirmeye izin veren bir sınır (L<sub>∞</sub> sınırı) altında puanı en çok düşüren değişiklik her öznitelikte ağırlığın ters işaretinde adım atmaktır; puan en çok <span class="m">ε · Σ|w<sub>j</sub>|</span> kadar değişir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 38.3: Karar sınırına olan uzaklık</span>
+  <p>Üç öznitelikli bir zararlı yazılım sınıflandırıcısı: <span class="m">w = (2, −1, 3)</span>, <span class="m">b = −4</span>. Bir dosyanın öznitelikleri <span class="m">x = (2, 1, 1)</span>. (Değerler temsilidir.)</p><ol class="nt-steps"><li><strong>Puan.</strong> <span class="m">s = 2·2 + (−1)·1 + 3·1 − 4 = 2</span>; pozitif, dosya "zararlı" olarak işaretlenir.</li><li><strong>En büyük etki.</strong> <span class="m">Σ|w<sub>j</sub>| = 2 + 1 + 3 = 6</span>. Her özniteliği en çok <span class="m">ε</span> kaydırınca puan en çok <span class="m">6ε</span> değişir.</li><li><strong>Kararı çeviren en küçük ε.</strong> <span class="m">6ε = 2</span> ise <span class="m">ε = 1/3 ≈ 0,33</span>. Bu, örneğin karar sınırına L<sub>∞</sub> uzaklığıdır.</li><li><strong>Doğrulama.</strong> <span class="m">ε = 0,5</span> için en kötü değişiklik <span class="m">x' = (1,5; 1,5; 0,5)</span>: <span class="m">s = 3 − 1,5 + 1,5 − 4 = −1</span>. Karar "zararsız"a döner. <span class="m">ε = 1/3</span> için puan tam sıfır olur.</li></ol><p>Burada savunmacı için ders şudur: örneğin sınıra uzaklığı <span class="m">0,33</span> ise, bu kadar küçük bir değişiklik kararı çevirebilir. Dayanıklılık, bu uzaklıkların veri kümesi boyunca ne kadar büyük olduğuyla ölçülür.</p>
+</div>
+<p>Savunma yöntemlerinden biri <strong>düşmanca eğitimdir</strong>: eğitim sırasında modelin kendi zayıf noktasından üretilmiş değiştirilmiş örnekler, doğru etiketleriyle eğitim kümesine eklenir; model bu değişikliklere karşı kararlı olmayı öğrenir. Bedeli, daha uzun eğitim ve çoğu zaman temiz veride biraz düşük başarıdır. Bir savunmanın sağlam olduğunu söylemek için onu <em>uyum sağlayan</em> bir saldırganla sınamak gerekir; yalnızca bilinen bir saldırıya karşı sonuç göstermek yetmez.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Test kümesindeki başarıyı dayanıklılık saymak. Temiz örneklerde %99 doğru olan bir model, her öznitelikte küçük bir kaydırmayla büyük ölçüde yanılabilir; yukarıdaki örnekte sınıra uzaklık yalnızca 0,33'tür. Dayanıklılık ayrı ölçülür: değiştirilmiş girdilerdeki başarı ya da sınıra uzaklık olarak raporlanır.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">38.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">38.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Topla → Öznitelik
+çıkar → Sınıfla ya
+da puanla → Uyar → Uyum
+sağla" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Topla</text><text class="lbl" x="61.6" y="92" text-anchor="middle">ağ akışı,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">kayıtlar</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Öznitelik</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">çıkar</text><text class="lbl" x="210.8" y="92" text-anchor="middle">bayt, akış,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">davranış</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Sınıfla ya</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">da puanla</text><text class="lbl" x="360.0" y="92" text-anchor="middle">MÖ modeli,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">anormallik</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Uyar</text><text class="lbl" x="509.2" y="92" text-anchor="middle">analist</text><text class="lbl" x="509.2" y="109" text-anchor="middle">kuyruğu</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="40.0" text-anchor="middle">Uyum</text><text class="txt" x="658.4" y="58.0" text-anchor="middle">sağla</text><text class="lbl" x="658.4" y="92" text-anchor="middle">yeni saldırı,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">yeniden eğitim</text></svg>
+<figcaption>Şekil 38.1: Siber Güvenlikte Yapay Zekâ projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir kurumun ağ geçidi bağlantı kayıtlarını toplar; her bağlantı için süre, bayt sayısı ve port gibi öznitelikler çıkarılır. Bir model şüpheli akışları puanlar ve yalnız en yüksek puanlılar analiste gider. Analistin kararları yeni etiketlere dönüşür ve model güncellenir.</p>
+<h3 id="s7-2"><span class="nt-num">38.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Tehdit modeli ve güvenlikte MÖ'nün sınırları</li>
+  <li>Ağ trafiği ve kayıtlardan öznitelik çıkarma</li>
+  <li>İmza ve anormallik tabanlı saldırı tespiti</li>
+  <li>Dengesiz veri, yanlış alarm ve uygun ölçütler</li>
+  <li>Zararlı yazılım: statik ve davranışsal analiz</li>
+  <li>Oltalama, spam ve kötü niyetli URL tespiti</li>
+  <li>Sahtekârlık ve hesap ele geçirme tespiti</li>
+  <li>Kavram kayması ve saldırganın uyum sağlaması</li>
+  <li>Düşmanca örnekler ve kaçınma saldırıları</li>
+  <li>Veri zehirleme ve arka kapılar</li>
+  <li>Model çalma, üyelik çıkarımı ve mahremiyet</li>
+  <li>Dil modeli güvenliği: istem enjeksiyonu</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">38.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>Wireshark ve Zeek ile trafik okumak</li>
+  <li>scikit-learn ile saldırı sınıflandırıcı</li>
+  <li>YARA kuralı yazmak</li>
+  <li>dengesiz veride doğru ölçütü seçmek</li>
+  <li>ART ile düşmanca saldırı denemek</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">38.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_38_Siber_Guvenlikte_Yapay_Zeka.html#dene-supheli-oturum-acmalari-yakala">Dene: Şüpheli Oturum Açmaları Yakala</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Şirketin oturum açma kayıtlarında olağan girişlerin arasına parola deneme saldırıları karışmış. Model her girişe bir anormallik puanı verir. Eşiği kaydırın ya da grafiğe tıklayın; saldırgan uyum sağlayınca ne olur?</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">38.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">38.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td><td>saldırı tespiti, kötü amaçlı yazılım sınıflandırma</td></tr><tr><td><a href="/teaching/operating-systems/">İşletim Sistemleri</a></td><td>süreçler, dosya sistemi ve izinler: saldırıların hedef aldığı katman</td></tr><tr><td>Bilgisayar Ağları</td><td>TCP/IP, port ve paketler: ağ trafiğini okuyabilmek</td></tr><tr><td><a href="/teaching/programming-with-c/">C ile Programlama</a></td><td>bellek ve işaretçiler: taşma açıklarının nasıl oluştuğunu görmek</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">38.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Dengesiz bir veri setinde kesinlik ve duyarlılığı yorumlayabiliyor musun?</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td></tr><tr><td>Bir TCP bağlantısının nasıl kurulduğunu ve portun ne olduğunu açıklayabiliyor musun?</td><td>Bilgisayar ağları dersindeki TCP/IP konuları</td></tr><tr><td>Linux'ta süreçleri, dosya izinlerini ve sistem kayıtlarını inceleyebiliyor musun?</td><td>İşletim sistemleri dersi ve Linux komut satırı</td></tr><tr><td>Bir arabellek taşmasının bellekte nasıl oluştuğunu açıklayabiliyor musun?</td><td>C ile Programlama dersindeki işaretçi ve diziler</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">38.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Siber Güvenlikte Yapay Zekâ dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><a class="ai-node" href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html"><rect x="497.0" y="100.0" width="193.6" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Açıklanabilir YZ ve Etik</text></a><a class="ai-node" href="Bolum_24_Biyometrik_Sistemler_Ders_Notu.html"><rect x="318.7" y="325.0" width="82.6" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Biyometri</text></a><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="59.0" y="100.0" width="134.4" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><g class="ai-center"><rect x="254.8" y="168.0" width="210.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Siber Güvenlikte YZ</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 38.2: Siber Güvenlikte Yapay Zekâ dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">38.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>uygulama</td><td>Bu ders <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> yöntemlerini uygular</td><td>saldırı tespiti, kötü amaçlı yazılım sınıflandırma</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> ile yöntem paylaşır</td><td>güvenilirlik, düşmanca örnekler</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_24_Biyometrik_Sistemler_Ders_Notu.html">Biyometrik Sistemler</a> ile yöntem paylaşır</td><td>kimlik doğrulama, sahtecilik tespiti</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">38.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ veri dağılımının sabit kaldığını varsayar; bu derste karşı taraf modeli atlatmak için girdiyi bilerek değiştirir.</li>
+  <li><strong><a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a>:</strong> Açıklanabilir YZ güvenilirliği genel olarak ele alır; bu ders saldırgana karşı dayanıklılığa ve saldırıyı yakalamaya odaklanır.</li>
+  <li><strong><a href="Bolum_24_Biyometrik_Sistemler_Ders_Notu.html">Biyometrik Sistemler</a>:</strong> Biyometri kişiyi tanıyarak kimlik doğrular; bu ders ağdan dosyaya, e-postadan modele kadar geniş saldırı yüzeyine bakar.</li>
+  <li><strong><a href="Bolum_25_Veri_Madenciligi_Ders_Notu.html">Veri Madenciliği</a>:</strong> Veri madenciliği olağandışı örüntüleri keşif için arar; bu ders onları saldırı olarak yorumlar ve alarma dönüştürür.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">38.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">38.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Saldırı tespiti</td><td>Ağ trafiğinde olağandışı bağlantıları bulmak.</td></tr><tr><td>Zararlı yazılım</td><td>Dosyayı çalıştırmadan zararlı mı diye kestirmek.</td></tr><tr><td>Oltalama ve spam</td><td>Sahte e-posta ve web sayfalarını ayıklamak.</td></tr><tr><td>Sahtekârlık</td><td>Şüpheli işlem ve hesap ele geçirme tespiti.</td></tr><tr><td>Güvenlik operasyonu</td><td>Binlerce uyarıyı önceliklendirip sunmak.</td></tr><tr><td>YZ'yi korumak</td><td>Düşmanca örnek, zehirleme, istem enjeksiyonu.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">38.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Çift kullanım</td><td>Tespit için öğrenilen teknikler, tespiti atlatan zararlı yazılım ya da ikna edici oltalama e-postası üretmekte de kullanılır.</td></tr><tr><td>İzinsiz test</td><td>Başkasının ağını ya da sistemini izinsiz taramak suçtur; deneyler yalnız yalıtılmış laboratuvarda ve yazılı izinle yapılır.</td></tr><tr><td>Çalışanların gözetlenmesi</td><td>İç tehdit tespiti çalışanların e-posta ve davranışlarını izler; orantılılık ve KVKK sınırları gözetilmelidir.</td></tr><tr><td>Otomatik müdahale</td><td>Modelin kararıyla bağlantıyı ya da hesabı kendiliğinden kesmek, yanlış alarmda meşru kullanıcıları ve işi durdurur.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">38.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> scikit-learn, Zeek, Suricata, Wireshark, YARA, Elastic Stack, Adversarial Robustness Toolbox.</p>
+<p><strong>Tanınmış veri setleri:</strong> KDD Cup 1999 / NSL-KDD, CICIDS2017, UNSW-NB15, EMBER (zararlı yazılım), Enron-Spam, PhishTank.</p>
+<p>Eski veri setleri (KDD Cup 1999) hâlâ çok kullanılır ama bugünün trafiğini yansıtmaz; sonuçlar güncel veri setlerinde de sınanmalıdır.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">38.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>%99 doğruluk iyi bir saldırı tespitidir.</em></p><p>Saldırılar çok nadirse her şeye normal diyen model de %99 doğrudur; kesinliğe ve yanlış alarm oranına bakılır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Model bir kez eğitilince saldırıları yakalar.</em></p><p>Saldırganlar yöntem değiştirir; model yeni örneklerle sürekli güncellenmelidir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>YZ güvenlik analistinin yerini alır.</em></p><p>YZ uyarıları süzer ve önceliklendirir; karar ve soruşturma hâlâ insandadır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Derin ağlar saldırıya karşı dayanıklıdır.</em></p><p>Göze görünmeyen küçük değişiklikler (düşmanca örnekler) modelin kararını kolayca değiştirebilir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">38.12</span>Özet</h2>
+<ul>
+  <li>Güvenlikte yapay zekânın ayırıcı özelliği düşmanca ortamdır: karşıda uyum sağlayan bir saldırgan olduğu için veri dağılımı sabit kalmaz ve model iki sınavdan geçer, olağan koşullar ve saldırgan karşısı.</li>
+  <li>Saldırılar nadir olduğu için doğruluk yanıltır; alarmların güvenilirliğini temel oran, duyarlılık ve yanlış alarm oranı birlikte belirler (örnekte %99 duyarlılıkla kesinlik yalnızca %9 çıktı).</li>
+  <li>İmza tabanlı tespit bilineni az yanlış alarmla yakalar, anormallik tabanlı tespit yeniyi yakalayabilir ama çok yanlış alarm verebilir; eşik bu takasın düğmesidir.</li>
+  <li>Basit bir anormallik modeli olağan verinin ortalama ve standart sapmasından z puanı hesaplar; model olağan davranışın değiştiğini ve saldırganın sınırın altında kalabileceğini hesaba katmalıdır.</li>
+  <li>Düşmanca örnekler modelin karar sınırına yakın girdileri hedef alır; dayanıklılık sınıra uzaklıkla ya da değiştirilmiş girdilerdeki başarıyla ölçülür, düşmanca eğitim bir savunmadır.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">38.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Günde 100 000 bağlantı geçen bir ağda saldırı oranı %0,5, detektörün duyarlılığı %90 ve yanlış alarm oranı %2. Kaç alarm üretilir ve kesinlik nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>Saldırı sayısı 500, DP = <span class="m">0,90 · 500 = 450</span>, YN = 50. Normal bağlantı 99 500; YP = <span class="m">0,02 · 99 500 = 1990</span>. Alarm sayısı <span class="m">450 + 1990 = 2440</span>. Kesinlik <span class="m">450 / 2440 ≈ 0,18</span>: alarmların yaklaşık %18'i gerçek saldırı.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir sunucunun olağan saatlik sayımı <span class="m">10, 12, 14, 12</span>. Yeni saatlerde 15 ve 17 geliyor. <span class="m">T = 3</span> eşiğiyle hangisi alarm verir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">μ = 12</span>, <span class="m">Σ(x − μ)<sup>2</sup> = 8</span>, <span class="m">σ = √(8/4) = √2 ≈ 1,41</span>. 15 için <span class="m">z = 3 / 1,41 ≈ 2,12</span>: alarm yok. 17 için <span class="m">z = 5 / 1,41 ≈ 3,54</span>: alarm verir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Doğrusal sınıflandırıcıda <span class="m">w = (1, −2, 2)</span>, <span class="m">b = −1</span>, <span class="m">x = (3, 1, 1)</span>. Puan nedir? Karar kaç ε değişiklikle çevrilebilir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">s = 3 − 2 + 2 − 1 = 2</span>, pozitif. <span class="m">Σ|w<sub>j</sub>| = 1 + 2 + 2 = 5</span>. Kararı çevirmek için <span class="m">5ε ≥ 2</span> gerekir: <span class="m">ε = 0,4</span>. <span class="m">ε = 0,2</span> ile puan en çok <span class="m">2 − 1 = 1</span>'e düşer, karar değişmez.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir ekip "modelimiz %99,9 doğru" diyor; saldırı oranı %0,1. Bu sayıdan neden etkilenmemeliyiz?</p>
+    <details><summary>Cevap</summary>
+      <p>Her bağlantıya "normal" diyen model de aynı oranda doğrudur (%99,9); ama hiçbir saldırıyı yakalamaz (duyarlılık 0). Güvenilir bir değerlendirme için kesinlik, duyarlılık ve yanlış alarm oranı birlikte verilmelidir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir anormallik tespit sistemi eğitildiği ağda iyi çalışıyor, bir yıl sonra yanlış alarmlar artıyor. İki olası neden ve çare söyleyin.</p>
+    <details><summary>Cevap</summary>
+      <p>Birincisi kavram kayması: ağ davranışı değişti (yeni uygulamalar, çalışma saatleri), eski "olağan" artık olağan değil; çare, modeli yeni veriyle yeniden eğitmek ve kaymayı izlemek. İkincisi saldırganın ya da ortamın değişmesi nedeniyle öznitelik dağılımının kayması; çare yine yenileme ve bağlamsal özniteliklerdir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Analist her alarma 5 dakika ayırıyor ve günde 6 saat alarm incelemeye vakti var. Hangi alarm hacmine kadar tüm alarmlara bakabilir? Yukarıdaki %1 yanlış alarmlı detektör (10 980 alarm) için ne yapılabilir?</p>
+    <details><summary>Cevap</summary>
+      <p>6 saat = 360 dakika; <span class="m">360 / 5 = 72</span> alarm. 10 980 alarm bunun çok üstündedir. Çareler: yanlış alarm oranını düşürmek, alarmları puana göre sıralayıp yalnızca en üsttekilere bakmak, benzer alarmları birleştirmek ve düşük riskli olanları otomatik elemek.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">38.14</span>Bu dersten sonra</h2>
+<p>Bu ders iki yöne açılır: güvenlik tarafında ağ güvenliği, adli bilişim ve zararlı yazılım analizi; yapay zekâ tarafında düşmanca dayanıklılık, gizliliği koruyan öğrenme ve büyük dil modellerinin güvenliği. Açıklanabilir YZ ve etik dersi bu ikinci yolun doğal komşusudur.</p>
+<p><strong>İlgili meslekler:</strong> Güvenlik analisti (SOC), Tehdit avcısı, Zararlı yazılım analisti, Güvenlik veri bilimcisi, YZ güvenliği uzmanı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">38.15</span>İleri okuma</h2>
+<ul>
+  <li>C. Chio ve D. Freeman, <em>Machine Learning and Security</em> (O'Reilly, 2018): saldırı tespiti, zararlı yazılım ve oltalamada makine öğrenmesini kod örnekleriyle gösterir.</li>
+  <li>R. Sommer ve V. Paxson, "Outside the Closed World: On Using Machine Learning for Network Intrusion Detection" (IEEE Symposium on Security and Privacy, 2010): anormallik tabanlı tespitin neden zor olduğunu ve yanlış alarm maliyetini tartışır.</li>
+  <li>I. Goodfellow, J. Shlens ve C. Szegedy, "Explaining and Harnessing Adversarial Examples" (ICLR, 2015): düşmanca örneklerin doğrusal modellerle açıklanmasını anlatır.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">38.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Chio ve Freeman, <em>Machine Learning and Security</em>, O'Reilly, 2018.</li>
+  <li>Denning, "An Intrusion-Detection Model", <em>IEEE Transactions on Software Engineering</em> 13(2), 1987.</li>
+  <li>Sommer ve Paxson, "Outside the Closed World: On Using Machine Learning for Network Intrusion Detection", <em>IEEE Symposium on Security and Privacy</em>, 2010.</li>
+  <li>Goodfellow, Shlens ve Szegedy, "Explaining and Harnessing Adversarial Examples", <em>ICLR</em>, 2015.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_38_Siber_Guvenlikte_Yapay_Zeka.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_38_Siber_Guvenlikte_Yapay_Zeka.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

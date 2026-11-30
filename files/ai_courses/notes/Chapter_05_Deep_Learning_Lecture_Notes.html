@@ -1,0 +1,376 @@
+---
+layout: without-sidebar
+title: "Chapter 5: Deep Learning — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_05_Deep_Learning_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 5 lecture notes: the question and core concepts of Deep Learning; convolution and pooling, momentum, Adam and normalization, self-attention and transformers; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_05_Derin_Ogrenme_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_05_Deep_Learning_Lecture_Notes.html
+seo_title: "Chapter 5: Deep Learning · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 5: Deep Learning</h1>
+  <p class="nt-lead">If a phone app is to recognize plant diseases from a leaf photo, the engineer does not write rules or features that describe each disease; the photos and their labels are fed to a network, and the network learns edges, texture and spots by itself. Deep learning is the course about this idea: learning representations from raw data, layer by layer. These notes introduce the course and work through its three core ideas with small examples you can compute by hand: convolution and pooling on images, the tools that make a deep network trainable, and the self-attention at the heart of transformers.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_05_Deep_Learning.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_05_Deep_Learning.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Representation learning</dt>
+    <dd>Explain, with an example, what separates deep learning from hand-designed features: layers learn increasingly abstract representations from raw data.</dd>
+    <dt>Convolution and pooling</dt>
+    <dd>Apply a filter to a small image, compute output sizes and parameter counts, and do pooling by hand.</dd>
+    <dt>Training tools</dt>
+    <dd>Compute a few steps of SGD, momentum and Adam; say why we use batch normalization and residual connections.</dd>
+    <dt>Attention</dt>
+    <dd>Compute self-attention weights and output for a three-element sequence; explain why transformers need position information supplied separately.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates deep learning from neural networks, classical machine learning, computer vision and generative models.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">5.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">5.1.1 How the course is organized</a></li>
+        <li><a href="#s1-2">5.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">5.2 A short history</a></li>
+    <li><a href="#s3">5.3 Core concepts</a></li>
+    <li><a href="#s4">5.4 Convolution and pooling</a></li>
+    <li><a href="#s5">5.5 Training a deep network: momentum, Adam and normalization</a>
+      <ol>
+        <li><a href="#s5-1">5.5.1 Batch normalization</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">5.6 Self-attention and transformers</a></li>
+    <li><a href="#s7">5.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">5.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">5.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">5.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">5.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">5.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">5.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">5.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">5.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">5.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">5.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">5.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">5.10.1 Applications</a></li>
+        <li><a href="#s10-2">5.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">5.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">5.11 Common misconceptions</a></li>
+    <li><a href="#s12">5.12 Summary</a></li>
+    <li><a href="#s13">5.13 Test Yourself</a></li>
+    <li><a href="#s14">5.14 After this course</a></li>
+    <li><a href="#s15">5.15 Further reading</a></li>
+    <li><a href="#s16">5.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">5.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How do many-layered networks learn useful representations from raw data?</strong></p></blockquote>
+<p>Deep learning studies how multilayer neural networks learn useful intermediate representations from raw data (pixels, audio, text) on their own, layer by layer. The key idea is <b>representation learning</b> instead of hand-designed features; big data, GPUs and good architectures make it possible.</p>
+<p>In classical machine learning much of the work is feature design: edge histograms are extracted from an image, word counts from a text, and the model is built on those features. In deep learning the model takes the raw data (pixels, audio samples, words) directly and finds the intermediate features, the <em>representations</em>, during training. Early layers capture simple patterns (edges, audio frequencies), later layers combine them (corners, eyes, syllables), and the last layers capture the abstract concepts that decide the class (a leaf spot, the meaning of a word).</p>
+<p>Three things make this practical: very large labeled datasets, GPUs that compute in parallel, and architectures that can be trained. Most of the ideas are decades old; the leap of 2012 came when the same ideas met these three resources. So the course is not just "more layers". Each architecture builds an <em>assumption</em> into the model: a convolutional network says "the same pattern can occur anywhere in the image", a recurrent network says "a sequence is read in order", a transformer says "every element may look directly at any other, however far". Choosing the right assumption matters more than depth itself.</p>
+<h3 id="s1-1"><span class="nt-num">5.1.1</span>How the course is organized</h3>
+<p>The course falls into three parts: <strong>architectures</strong> (convolutional networks, recurrent networks, transformers), <strong>training techniques</strong> (optimizers, normalization, dropout, data augmentation) and <strong>transfer</strong> (adapting a pretrained model to a new task). Backpropagation and gradient descent are assumed from <a href="Chapter_04_Neural_Networks_Lecture_Notes.html">Neural Networks</a>; loss, generalization and the validation set come from <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>. The course adds architecture and training practice on top of that base.</p>
+<h3 id="s1-2"><span class="nt-num">5.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Deep Learning</th></tr></thead><tbody><tr><td>Approach</td><td>multilayer representation learning</td></tr><tr><td>Input</td><td>raw data: images, text, audio</td></tr><tr><td>Output</td><td>learned representation and prediction</td></tr><tr><td>Success measure</td><td>accuracy, loss, scaling</td></tr><tr><td>Math load</td><td>high: derivatives, matrices, probability</td></tr><tr><td>Data needs</td><td>large; needs GPUs</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">5.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1997</td><td>Hochreiter and Schmidhuber propose the LSTM: a cure for vanishing gradients on long sequences.</td></tr><tr><td>1998</td><td>LeCun et al.'s LeNet-5 convolutional network recognizes handwritten digits.</td></tr><tr><td>2006</td><td>Hinton et al. train deep belief networks with layer-wise pretraining; interest revives.</td></tr><tr><td>2012</td><td>AlexNet, a convolutional network trained on GPUs, wins ImageNet by a wide margin.</td></tr><tr><td>2015</td><td>He et al.'s residual networks (ResNet) win ImageNet with 152 layers.</td></tr><tr><td>2017</td><td>Vaswani et al. introduce the transformer architecture: attention only.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">5.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Representation learning</strong></td><td>Layers learn ever more abstract features, from edges to objects.</td></tr><tr><td><strong>Convolution</strong></td><td>Small filters slide over the image; weights are shared.</td></tr><tr><td><strong>Pooling</strong></td><td>Shrinks spatial size, adds robustness to small shifts.</td></tr><tr><td><strong>Recurrent network</strong></td><td>RNN and LSTM: process a sequence step by step, carrying a state.</td></tr><tr><td><strong>Attention</strong></td><td>Each element weighs which other elements of the sequence to look at.</td></tr><tr><td><strong>Residual connection</strong></td><td>A path that skips a layer; makes very deep networks trainable.</td></tr><tr><td><strong>Normalization</strong></td><td>Batch and layer normalization stabilize training.</td></tr><tr><td><strong>Transfer learning</strong></td><td>Adapting a model trained on big data to a new task.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">5.4</span>Convolution and pooling</h2>
+<p>Feeding an image to an ordinary fully connected network causes two problems. The first is the parameter count: producing an intermediate output of 24×24×6 = 3456 values from a tiny 28×28 image needs 784 · 3456 = 2,709,504 weights in a fully connected layer. The second is that a pattern (say a vertical edge) means the same thing everywhere in the image, yet this layer learns something separate for every position. <strong>Convolution</strong> solves both: a small <em>filter</em> (kernel) slides over the image and computes a sum with the same weights at every position. The weights are shared across positions.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 5.1 (Convolution (strictly, cross-correlation))</span>
+  <p>Apply a <span class="m">k × k</span> filter to an <span class="m">n × n</span> image with stride <span class="m">s</span> and <span class="m">p</span> zeros of padding on every side, and the output side is <span class="m">(n − k + 2p)/s + 1</span>. Each output value is the sum of the element-wise products of the filter and the image window it sits on. Libraries do not flip the filter; mathematics calls this cross-correlation, deep learning calls it "convolution".</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 5.1: A vertical-edge filter</span>
+  <p>In a 5×5 binary image the left two columns are 1 and the rest 0; only in the third and fourth rows is the third column also 1 (so the edge is not straight). The filter is a 3×3 kernel whose every row is <span class="m">[1, 0, −1]</span>; stride 1, no padding, so the output side is <span class="m">(5 − 3)/1 + 1 = 3</span>.</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Image</th><th></th><th></th><th></th><th></th></tr></thead><tbody><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><ol class="nt-steps"><li><strong>Top-left window</strong> (rows 1–3, columns 1–3): the three rows contribute <span class="m">(1 + 0 − 0) + (1 + 0 − 0) + (1 + 0 − 1) = 1 + 1 + 0 = 2</span>.</li><li><strong>Top-middle window</strong> (columns 2–4): <span class="m">(1 − 0) + (1 − 0) + (1 − 0) = 3</span>.</li><li><strong>Top-right window</strong> (columns 3–5): <span class="m">0 + 0 + (1 − 0) = 1</span>.</li><li><strong>The other six windows</strong> are computed the same way. The output is <span class="m">[[2, 3, 1], [1, 3, 2], [1, 3, 2]]</span>: the large values in the middle column mark the edge where the image goes from 1 to 0.</li><li><strong>Pooling.</strong> Take another 4×4 feature map <span class="m">[[1,3,2,0],[4,2,0,1],[0,1,5,2],[2,3,1,1]]</span>. Taking the largest value in each non-overlapping 2×2 window (<em>max pooling</em>) gives <span class="m">[[4, 2], [3, 5]]</span>; taking the average gives <span class="m">[[2.5, 0.75], [1.5, 2.25]]</span>. The size drops to a quarter.</li></ol><p>In a real network the filter is not written by hand; its weights are learned by training. The filters of the first layer typically turn into edge and color-transition detectors.</p>
+</div>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Layer</th><th>Output size</th><th>Parameters</th></tr></thead><tbody><tr><td>Input</td><td>28 × 28 × 1</td><td>0</td></tr><tr><td>Convolution 5×5, 6 filters</td><td>24 × 24 × 6</td><td>5·5·1·6 + 6 = 156</td></tr><tr><td>Max pooling 2×2</td><td>12 × 12 × 6</td><td>0</td></tr><tr><td>Convolution 5×5, 16 filters</td><td>8 × 8 × 16</td><td>5·5·6·16 + 16 = 2416</td></tr><tr><td>Max pooling 2×2</td><td>4 × 4 × 16</td><td>0</td></tr></tbody></table>
+</div>
+<p>The table shows a small LeNet-style network. The first convolution layer works with only 156 parameters; a fully connected layer would need 2.7 million weights for the same output. Pooling has no learned parameters; it shrinks the size and gives robustness to shifts of a few pixels. Layer by layer the image gets smaller and the number of filters grows: spatial detail turns into abstract features.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Believing that convolution also makes the network robust to rotation or scaling. Weight sharing helps only with <em>translation</em> (if a pattern slides elsewhere in the image, the same filter gives the same response). For rotation and scale changes the network has to see them in the data, that is, they must be taught by data augmentation.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">5.5</span>Training a deep network: momentum, Adam and normalization</h2>
+<p>The loss of a deep network depends on millions of parameters and is not a smooth bowl: steep in one direction, almost flat in another, with valleys and saddle points. Plain gradient descent (<em>SGD</em>) looks only at the current gradient at every step. We improve it in two ways. <em>Momentum</em> also takes the accumulation of past gradients into account: <span class="m">v ← βv + g</span>, <span class="m">w ← w − ηv</span>; speed builds up in a consistent direction and damps itself in oscillating ones. <em>Adam</em> keeps both an exponential average of the gradient (<span class="m">m</span>) and of its square (<span class="m">v</span>) and sets the step to <span class="m">η · m̂ / (√v̂ + ε)</span>; each parameter's step is thus divided by its own gradient scale.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 5.2: Three optimizers, one loss</span>
+  <p>Loss <span class="m">L(w) = w<sup>2</sup></span> (gradient <span class="m">2w</span>), start <span class="m">w = 1</span>, <span class="m">η = 0.1</span>. Momentum uses <span class="m">β = 0.9</span>; Adam uses <span class="m">β<sub>1</sub> = 0.9</span>, <span class="m">β<sub>2</sub> = 0.999</span>, and <span class="m">ε</span> is negligibly small.</p><ol class="nt-steps"><li><strong>SGD.</strong> <span class="m">g = 2</span>: <span class="m">w = 1 − 0.1·2 = 0.8</span>. Then <span class="m">g = 1.6</span>: <span class="m">w = 0.64</span>.</li><li><strong>Momentum.</strong> <span class="m">v = 0.9·0 + 2 = 2</span>, <span class="m">w = 1 − 0.2 = 0.8</span>. Second step: <span class="m">g = 1.6</span>, <span class="m">v = 0.9·2 + 1.6 = 3.4</span>, <span class="m">w = 0.8 − 0.34 = 0.46</span>.</li><li><strong>Adam, step 1.</strong> <span class="m">m = 0.1·2 = 0.2</span>, <span class="m">v = 0.001·4 = 0.004</span>. Because they start at zero they are corrected: <span class="m">m̂ = 0.2/(1 − 0.9) = 2</span>, <span class="m">v̂ = 0.004/(1 − 0.999) = 4</span>. The step is <span class="m">0.1 · 2/√4 = 0.1</span>, so <span class="m">w = 0.9</span>.</li><li><strong>Adam, step 2.</strong> <span class="m">g = 1.8</span>; <span class="m">m = 0.36</span>, <span class="m">v ≈ 0.007236</span>; <span class="m">m̂ ≈ 1.895</span>, <span class="m">v̂ ≈ 3.620</span>. The step is <span class="m">≈ 0.0996</span>, <span class="m">w ≈ 0.8004</span>.</li></ol><p>Whether the gradient is 2 or 200, Adam's first two steps are almost exactly <span class="m">η</span>; the scale of the gradient is divided out. Momentum drops to <span class="m">w ≈ 0.062</span> at the third step and passes 0 at the fourth; SGD creeps along at 0.512 after the third step.</p>
+</div>
+<h3 id="s5-1"><span class="nt-num">5.5.1</span>Batch normalization</h3>
+<p>Learning gets harder as the input distribution of the layers drifts during training. <em>Batch normalization</em> rescales the values in a mini-batch to mean 0 and variance 1, then shifts them again with learned <span class="m">γ</span> and <span class="m">β</span>: <span class="m">y = γ · (x − μ)/√(σ<sup>2</sup> + ε) + β</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 5.3: Normalizing four values</span>
+  <p>The inputs of one neuron over a mini-batch are <span class="m">2, 4, 6, 8</span>; <span class="m">γ = 2</span>, <span class="m">β = 1</span>, and <span class="m">ε</span> is neglected.</p><ol class="nt-steps"><li><strong>Mean</strong> <span class="m">μ = 5</span>; <strong>variance</strong> <span class="m">σ<sup>2</sup> = (9 + 1 + 1 + 9)/4 = 5</span>, <span class="m">σ ≈ 2.236</span>.</li><li><strong>Normalize:</strong> <span class="m">(x − 5)/2.236 ≈ −1.342, −0.447, 0.447, 1.342</span>.</li><li><strong>Scale and shift:</strong> <span class="m">2z + 1 ≈ −1.683, 0.106, 1.894, 3.683</span>.</li></ol><p>In training, batch normalization uses the statistics of the batch; at inference it uses moving averages accumulated during training.</p>
+</div>
+<p>Very deep networks have one more problem: the gradient is multiplied layer after layer on its way back and can vanish. A <em>residual connection</em> builds the layer as <span class="m">y = x + F(x)</span>; its derivative is <span class="m">1 + F'(x)</span>, so the gradient flows straight through the skip path. In a plain 20-layer network where every layer has local derivative 0.5, the gradient shrinks to <span class="m">0.5<sup>20</sup> ≈ 10<sup>−6</sup></span>; with residual connections and <span class="m">F' = 0.05</span> the product is <span class="m">1.05<sup>20</sup> ≈ 2.65</span> (the values are illustrative). This is why ResNet's 152 layers can be trained.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Thinking that with Adam there is no need to tune the learning rate. In the example above, taking <span class="m">η = 2</span> gives <span class="m">w = 1 − 2 = −1</span> at the first step: the loss does not decrease, it stays at <span class="m">L = 1</span>. The step size is bounded by <span class="m">η</span>, and you still choose the right scale.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">5.6</span>Self-attention and transformers</h2>
+<p>Recurrent networks (RNN, LSTM) read a sequence step by step and carry a state; information between two distant elements has to pass through that state many times. <em>Attention</em> shortens this path: each element looks directly at all the elements of the sequence and chooses with weights how much importance to give to each. The transformer architecture drops recurrence entirely and is built on attention alone.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 5.2 (Scaled dot-product self-attention)</span>
+  <p>For every element a query <span class="m">q</span>, a key <span class="m">k</span> and a value <span class="m">v</span> vector are produced (the input times learned matrices). The output is <span class="m">softmax(QK<sup>T</sup>/√d) · V</span>: the dot product of the query with every key is divided by <span class="m">√d</span>, turned into weights by softmax, and the values are summed with those weights.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 5.4: Attention in a three-element sequence</span>
+  <p>The vectors of three elements are <span class="m">x<sub>1</sub> = (1, 0)</span>, <span class="m">x<sub>2</sub> = (0, 1)</span>, <span class="m">x<sub>3</sub> = (1, 1)</span>. To keep the numbers small we take the query, key and value matrices to be the identity (so <span class="m">q = k = v = x</span>), with <span class="m">d = 2</span>. Let us compute the output of the third element.</p><ol class="nt-steps"><li><strong>Dot products.</strong> <span class="m">q<sub>3</sub>·k<sub>1</sub> = 1</span>, <span class="m">q<sub>3</sub>·k<sub>2</sub> = 1</span>, <span class="m">q<sub>3</sub>·k<sub>3</sub> = 2</span>.</li><li><strong>Scaling.</strong> Dividing by <span class="m">√2 ≈ 1.414</span> gives <span class="m">0.707; 0.707; 1.414</span>.</li><li><strong>Softmax.</strong> <span class="m">e<sup>0.707</sup> ≈ 2.028</span>, <span class="m">e<sup>1.414</sup> ≈ 4.113</span>; the sum is <span class="m">≈ 8.169</span>. The weights are <span class="m">≈ 0.248; 0.248; 0.503</span>.</li><li><strong>Output.</strong> <span class="m">0.248·(1, 0) + 0.248·(0, 1) + 0.503·(1, 1) ≈ (0.752; 0.752)</span>.</li></ol><p>The third element attended most to itself (weight 0.503) and gave the rest equally to the others. In training the matrices are learned so that the weights concentrate on the elements useful for the task: in translation, a pronoun attends to its subject.</p>
+</div>
+<p>Why divide by <span class="m">√d</span>? As the dimension grows, dot products grow in magnitude; at extreme values softmax gives nearly all the weight to a single element and its gradient begins to vanish. The division balances this. A transformer block runs this attention in parallel as several <em>heads</em> and then adds a small feedforward network, a residual connection and layer normalization; these blocks are stacked. Because the attention matrix computes all pairs, its cost grows with the square of the sequence length, but all steps can be computed in parallel, so on GPUs training is much faster than for an RNN. This scalability underlies the large language models you will meet in <a href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html">Natural Language Processing</a>.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Thinking that self-attention knows order. In the calculation above, if we permute the elements the outputs are simply permuted the same way; attention treats the elements like a <em>set</em>. That is why transformers add a <em>positional encoding</em> to every input. Without it, "dog bit man" cannot be told from "man bit dog".</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">5.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">5.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Raw data → Choose
+architecture → Train on
+GPU → Regularize → Fine-tune" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Raw data</text><text class="lbl" x="61.6" y="92" text-anchor="middle">pixels, audio,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">text</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Choose</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">architecture</text><text class="lbl" x="210.8" y="92" text-anchor="middle">CNN, RNN,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">transformer</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Train on</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">GPU</text><text class="lbl" x="360.0" y="92" text-anchor="middle">mini-batch,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">Adam</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Regularize</text><text class="lbl" x="509.2" y="92" text-anchor="middle">dropout,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">augmentation</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Fine-tune</text><text class="lbl" x="658.4" y="92" text-anchor="middle">transfer</text><text class="lbl" x="658.4" y="109" text-anchor="middle">learning</text></svg>
+<figcaption>Figure 5.1: A typical workflow in Deep Learning</figcaption>
+</figure>
+<p>An app that recognizes plant diseases collects leaf photos, takes a ResNet pretrained on ImageNet, replaces its last layer with the disease classes and fine-tunes it on a GPU with data augmentation. No feature is defined by hand.</p>
+<h3 id="s7-2"><span class="nt-num">5.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Deep feedforward networks and computational graphs</li>
+  <li>Optimization: SGD, momentum, Adam</li>
+  <li>Regularization: dropout, weight decay, augmentation</li>
+  <li>Batch and layer normalization</li>
+  <li>Convolutional networks: convolution and pooling</li>
+  <li>CNN architectures: LeNet, AlexNet, VGG, ResNet</li>
+  <li>Transfer learning and fine-tuning</li>
+  <li>Recurrent networks: RNN, LSTM, GRU</li>
+  <li>Sequence-to-sequence models and attention</li>
+  <li>Transformers and self-attention</li>
+  <li>Autoencoders and self-supervised learning</li>
+  <li>Interpreting deep networks: saliency maps</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">5.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>building and training models in PyTorch</li>
+  <li>GPU training and mini-batch tuning</li>
+  <li>fine-tuning pretrained models</li>
+  <li>monitoring training with TensorBoard</li>
+  <li>using Hugging Face models</li>
+  <li>designing hyperparameter experiments</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">5.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_05_Deep_Learning.html#try-it-how-do-filters-see-a-line">Try It: How Do Filters See a Line?</a> slide in the presentation lets you solve a typical problem of this course yourself: A school app will recognize signs drawn by children. Click the left grid to draw; two convolution filters scan the picture, and class scores come out of the feature maps.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">5.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">5.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_04_Neural_Networks_Lecture_Notes.html">Artificial Neural Networks</a></td><td>multilayer networks, backpropagation, activation functions</td></tr><tr><td><a href="Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html">GPU Programming and Parallel Computing</a></td><td>parallel training of large networks, tensor operations</td></tr><tr><td>Calculus</td><td>multivariable derivatives and the chain rule</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/?lang=en">Programming</a></td><td>comfort with Python, NumPy and a deep learning library</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">5.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you explain backpropagation step by step in a small network?</td><td><a href="Chapter_04_Neural_Networks_Lecture_Notes.html">Artificial Neural Networks</a></td></tr><tr><td>Can you compute the gradient of a multivariable function?</td><td>Partial derivatives and the chain rule from calculus</td></tr><tr><td>Can you say how shapes must match in a matrix product?</td><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td></tr><tr><td>Can you write a class in Python and work with NumPy arrays?</td><td>An intro programming course, then a short NumPy tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">5.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Deep Learning" style="max-width:720px"><path d="M360.0 190.0 L462.6 35.0" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L619.2 107.5" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L655.4 218.7" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L552.8 316.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 355.0" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L167.2 316.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L71.2 218.7" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L100.2 107.5" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L257.4 35.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><a class="ai-node" href="Chapter_04_Neural_Networks_Lecture_Notes.html"><rect x="399.1" y="20.0" width="127.0" height="30" rx="15"/><text class="txt" x="462.6" y="40.0" text-anchor="middle" style="font-size:13.5px">Neural Networks</text></a><a class="ai-node" href="Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html"><rect x="522.4" y="92.5" width="193.6" height="30" rx="15"/><text class="txt" x="619.2" y="112.5" text-anchor="middle" style="font-size:13.5px">GPU &amp; Parallel Computing</text></a><a class="ai-node" href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html"><rect x="636.3" y="203.7" width="38.2" height="30" rx="15"/><text class="txt" x="655.4" y="223.7" text-anchor="middle" style="font-size:13.5px">NLP</text></a><a class="ai-node" href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html"><rect x="463.4" y="301.4" width="178.8" height="30" rx="15"/><text class="txt" x="552.8" y="321.4" text-anchor="middle" style="font-size:13.5px">Reinforcement Learning</text></a><a class="ai-node" href="Chapter_13_Generative_Models_Lecture_Notes.html"><rect x="289.1" y="340.0" width="141.8" height="30" rx="15"/><text class="txt" x="360.0" y="360.0" text-anchor="middle" style="font-size:13.5px">Generative Models</text></a><a class="ai-node" href="Chapter_18_Computer_Vision_Lecture_Notes.html"><rect x="103.7" y="301.4" width="127.0" height="30" rx="15"/><text class="txt" x="167.2" y="321.4" text-anchor="middle" style="font-size:13.5px">Computer Vision</text></a><a class="ai-node" href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html"><rect x="4.0" y="203.7" width="134.4" height="30" rx="15"/><text class="txt" x="71.2" y="223.7" text-anchor="middle" style="font-size:13.5px">Speech and Audio</text></a><a class="ai-node" href="Chapter_29_Time_Series_Analysis_Lecture_Notes.html"><rect x="51.5" y="92.5" width="97.4" height="30" rx="15"/><text class="txt" x="100.2" y="112.5" text-anchor="middle" style="font-size:13.5px">Time Series</text></a><a class="ai-node" href="Chapter_36_Embedded_AI_Lecture_Notes.html"><rect x="208.7" y="20.0" width="97.4" height="30" rx="15"/><text class="txt" x="257.4" y="40.0" text-anchor="middle" style="font-size:13.5px">Embedded AI</text></a><g class="ai-center"><rect x="283.2" y="168.0" width="153.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Deep Learning</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 5.2: Neighbors of Deep Learning and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">5.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>subfield</td><td>This course is a subfield of <a href="Chapter_04_Neural_Networks_Lecture_Notes.html">Artificial Neural Networks</a></td><td>multilayer networks, backpropagation, activation functions</td></tr><tr><td>subfield</td><td><a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a> is a subfield of this course</td><td>GANs, VAEs, diffusion, large language models</td></tr><tr><td>builds on</td><td>This course builds on <a href="Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html">GPU Programming and Parallel Computing</a></td><td>parallel training of large networks, tensor operations</td></tr><tr><td>application</td><td><a href="Chapter_36_Embedded_AI_Lecture_Notes.html">Embedded AI</a> applies the methods of this course</td><td>quantization, pruning, small models</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html">Natural Language Processing and Text Mining</a></td><td>word embeddings, transformer architecture</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html">Reinforcement Learning</a></td><td>deep Q-networks, deep policy networks</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a></td><td>convolutional neural networks, vision transformers</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html">Speech Recognition and Audio Processing</a></td><td>end-to-end speech recognition</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_29_Time_Series_Analysis_Lecture_Notes.html">Time Series Analysis and Forecasting</a></td><td>recurrent networks, attention-based forecasting</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">5.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_04_Neural_Networks_Lecture_Notes.html">Artificial Neural Networks</a>:</strong> ANN builds neurons, loss and backpropagation on small networks; this course covers deep architectures and the practice of training them.</li>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> Classic ML works with hand-designed features; deep learning learns features from raw data by itself.</li>
+  <li><strong><a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a>:</strong> Computer vision is the problem of understanding images; deep learning is a toolkit shared by vision, language and speech.</li>
+  <li><strong><a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a>:</strong> Generative models aim to sample from the data distribution; this course mostly focuses on discriminative, predictive networks.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">5.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">5.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Image classification</td><td>Recognizing an object or a disease in a photo.</td></tr><tr><td>Speech recognition</td><td>Turning an audio recording into text.</td></tr><tr><td>Machine translation</td><td>Transformer-based translation systems.</td></tr><tr><td>Object detection</td><td>Finding pedestrians and vehicles for a self-driving car.</td></tr><tr><td>Protein structure</td><td>Predicting 3D structure from an amino acid sequence.</td></tr><tr><td>Game playing</td><td>Atari and Go with deep reinforcement learning.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">5.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Compute and energy cost</td><td>Training large models takes thousands of GPU hours and real carbon emissions, concentrating research in a few large organizations.</td></tr><tr><td>Adversarial examples</td><td>Imperceptible pixel changes fool a classifier; researchers showed the same with stickers placed on a stop sign.</td></tr><tr><td>Data scraped from the web</td><td>Web-scraped datasets such as ImageNet can contain photos taken without consent and offensive labels; ImageNet later removed many of them.</td></tr><tr><td>Illusory progress</td><td>Hyperparameters tuned on the test set and results reported from a single seed make small differences look like real gains.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">5.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> PyTorch, TensorFlow, Keras, JAX, Hugging Face, CUDA, TensorBoard.</p>
+<p><strong>Well-known datasets:</strong> ImageNet, CIFAR-10/100, MNIST, COCO, LibriSpeech, Wikipedia text.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">5.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Deep learning is best for every problem.</em></p><p>On small tabular data, gradient-boosted trees are often better and cheaper.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A deep network is a black box that cannot be inspected.</em></p><p>Tools such as gradient-based saliency maps and attention weights give partial explanations.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Deep learning was invented in 2012.</em></p><p>The ideas are decades old; big data and GPUs brought the 2012 leap.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>More layers always mean better results.</em></p><p>Without residual connections and normalization, very deep networks may not train.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">5.12</span>Summary</h2>
+<ul>
+  <li>Deep learning learns representations from raw data, layer by layer, instead of using hand-designed features; each architecture builds in an assumption (convolution: the same pattern can occur anywhere; attention: every element can look at every other).</li>
+  <li>Convolution scans the image with a small shared filter; the output side is <span class="m">(n − k + 2p)/s + 1</span>, and the parameter count depends on the filter size, not the image size. Pooling shrinks the size.</li>
+  <li>Momentum accumulates past gradients and Adam divides the step by the gradient scale; batch normalization and residual connections make very deep networks trainable.</li>
+  <li>Self-attention turns each element into a weighted sum of all elements with <span class="m">softmax(QK<sup>T</sup>/√d)V</span>; because it does not know order, positional encoding is needed.</li>
+  <li>Deep learning needs big data and GPUs; on small tabular data classical methods are often enough and cheaper.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">5.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>The input is 32×32×3 (RGB). A convolution layer with 16 filters of 3×3, stride 1, padding 1 on every side is applied, followed by 2×2 max pooling (stride 2). Find the output sizes and the parameter count of the convolution layer.</p>
+    <details><summary>Answer</summary>
+      <p>The convolution output is <span class="m">(32 − 3 + 2)/1 + 1 = 32</span>, so 32×32×16. Parameters: <span class="m">3·3·3·16 + 16 = 448</span>. After pooling: 16×16×16. (A fully connected layer producing 16384 outputs from the same 3072 inputs would need 3072·16384 = 50,331,648 weights.)</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">L(w) = w<sup>2</sup></span>, <span class="m">w = 2</span>, <span class="m">η = 0.1</span>, momentum <span class="m">β = 0.9</span>. What is <span class="m">w</span> after two momentum steps?</p>
+    <details><summary>Answer</summary>
+      <p>Step 1: <span class="m">g = 4</span>, <span class="m">v = 4</span>, <span class="m">w = 2 − 0.4 = 1.6</span>. Step 2: <span class="m">g = 3.2</span>, <span class="m">v = 0.9·4 + 3.2 = 6.8</span>, <span class="m">w = 1.6 − 0.68 = 0.92</span>. (Two SGD steps would have given <span class="m">1.6</span> and then <span class="m">1.28</span>.)</p>
+    </details>
+  </li>
+  <li>
+    <p>The inputs of a neuron over a batch are <span class="m">3, 5, 9, 11</span>. Let <span class="m">γ = 1</span>, <span class="m">β = 0</span> and neglect <span class="m">ε</span>. Find the batch normalization outputs.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">μ = 7</span>; deviations <span class="m">−4, −2, 2, 4</span>; <span class="m">σ<sup>2</sup> = (16 + 4 + 4 + 16)/4 = 10</span>, <span class="m">σ ≈ 3.162</span>. The outputs are <span class="m">≈ −1.265, −0.632, 0.632, 1.265</span>: mean 0, variance 1.</p>
+    </details>
+  </li>
+  <li>
+    <p>In self-attention let <span class="m">x<sub>1</sub> = (2, 0)</span>, <span class="m">x<sub>2</sub> = (0, 2)</span>, <span class="m">q = k = v = x</span>, <span class="m">d = 2</span>. Compute the attention weights and the output of the first element.</p>
+    <details><summary>Answer</summary>
+      <p>The dot products are <span class="m">4</span> and <span class="m">0</span>; dividing by <span class="m">√2</span> gives <span class="m">2.828</span> and <span class="m">0</span>. <span class="m">e<sup>2.828</sup> ≈ 16.92</span>, <span class="m">e<sup>0</sup> = 1</span>; the weights are <span class="m">16.92/17.92 ≈ 0.944</span> and <span class="m">0.056</span>. The output is <span class="m">0.944·(2, 0) + 0.056·(0, 2) ≈ (1.888; 0.112)</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In a plain 20-layer network every layer has local derivative 0.5. By how much does the gradient reaching a weight at the start of the network shrink under this product? What would the result be if every layer were a residual block <span class="m">y = x + F(x)</span> with <span class="m">F' = 0.05</span>?</p>
+    <details><summary>Answer</summary>
+      <p>In the plain network <span class="m">0.5<sup>20</sup> ≈ 9.5 × 10<sup>−7</sup></span>: the gradient all but disappears. With residual blocks the product is <span class="m">1.05<sup>20</sup> ≈ 2.65</span>: the gradient does not vanish. (The values are illustrative; in reality derivatives vary from layer to layer.)</p>
+    </details>
+  </li>
+  <li>
+    <p>A hospital wants to predict patient readmission from a table of 600 rows and 15 columns. Would you suggest a deep network or a classical method? Why?</p>
+    <details><summary>Answer</summary>
+      <p>A classical method (logistic regression or gradient-boosted trees). On small tabular data a deep network overfits and is costly to set up and tune; the table's features are already meaningful. Deep learning shines on raw, high-dimensional data (images, audio, text) and on large datasets. This distinction extends the model-selection theme of <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">5.14</span>After this course</h2>
+<p>Deep learning is the most widely used tool on the map today: computer vision, natural language processing, speech recognition, generative models and deep reinforcement learning are built on it. On the systems side, GPU programming, embedded AI and MLOps teach how to speed these models up and take them to production.</p>
+<p><strong>Courses that build on or extend this one:</strong> <a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a>, <a href="Chapter_36_Embedded_AI_Lecture_Notes.html">Embedded AI</a>.</p>
+<p><strong>Related careers:</strong> Deep learning engineer, Computer vision engineer, Researcher, ML infrastructure engineer, Applied scientist.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">5.15</span>Further reading</h2>
+<ul>
+  <li>I. Goodfellow, Y. Bengio and A. Courville, <em>Deep Learning</em> (2016), Chapters 8 and 9: optimization for deep models and convolutional networks at textbook level.</li>
+  <li>A. Zhang, Z. Lipton, M. Li and A. Smola, <em>Dive into Deep Learning</em> (2023): covers every topic with running code, so you can run the convolution, Adam and attention examples yourself.</li>
+  <li>S. Prince, <em>Understanding Deep Learning</em> (2023): explains the same architectures and training techniques with intuitive figures and plain mathematics.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">5.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Goodfellow, Bengio and Courville, <em>Deep Learning</em>, MIT Press, 2016.</li>
+  <li>Zhang, Lipton, Li and Smola, <em>Dive into Deep Learning</em>, Cambridge University Press, 2023.</li>
+  <li>Prince, <em>Understanding Deep Learning</em>, MIT Press, 2023.</li>
+  <li>Chollet, <em>Deep Learning with Python</em>, 2nd ed., Manning, 2021.</li>
+  <li>LeCun, Bengio and Hinton, "Deep learning", <em>Nature</em> 521, 2015.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_05_Deep_Learning.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_05_Deep_Learning.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

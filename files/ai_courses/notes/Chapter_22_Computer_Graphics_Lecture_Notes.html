@@ -1,0 +1,374 @@
+---
+layout: without-sidebar
+title: "Chapter 22: Computer Graphics — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_22_Computer_Graphics_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 22 lecture notes: the question, history and core concepts of Computer Graphics; homogeneous coordinates and transformations, projection, rasterization and the z-buffer, lighting and ray tracing; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_22_Bilgisayar_Grafigi_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_22_Computer_Graphics_Lecture_Notes.html
+seo_title: "Chapter 22: Computer Graphics · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 22: Computer Graphics</h1>
+  <p class="nt-lead">For a character walking past the camera in a game to appear in the right place, at the right size and with the right light, millions of small calculations are done in every frame. Computer graphics is the course about those calculations: describing a scene with triangles, matrices and lighting equations, and then turning it into the pixels of a screen. These notes introduce the course and work through its three core ideas, transformations, the path from triangle to pixel, and the computation of light, with small examples you can solve by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_22_Computer_Graphics.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_22_Computer_Graphics.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Scene and image</dt>
+    <dd>Describe a scene as geometry, materials, lights and a camera; explain graphics as the inverse of computer vision.</dd>
+    <dt>Transformations</dt>
+    <dd>Write translation, rotation and scaling as matrices in homogeneous coordinates and apply a composite transformation to a point.</dd>
+    <dt>Triangle to pixel</dt>
+    <dd>Work through the perspective divide, barycentric coordinates and the z-buffer by hand on a small example.</dd>
+    <dt>Lighting</dt>
+    <dd>Compute the ambient, diffuse and specular terms of the Phong model; decide with a quadratic equation whether a ray hits a sphere.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates computer graphics from computer vision, image processing, generative models and GPU programming.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">22.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">22.1.1 Two basic approaches</a></li>
+        <li><a href="#s1-2">22.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">22.2 A short history</a></li>
+    <li><a href="#s3">22.3 Core concepts</a></li>
+    <li><a href="#s4">22.4 Homogeneous coordinates and transformations</a></li>
+    <li><a href="#s5">22.5 From triangle to pixel: projection, rasterization, z-buffer</a></li>
+    <li><a href="#s6">22.6 Lighting and ray tracing</a>
+      <ol>
+        <li><a href="#s6-1">22.6.1 Ray tracing: a ray and a sphere</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">22.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">22.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">22.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">22.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">22.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">22.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">22.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">22.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">22.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">22.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">22.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">22.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">22.10.1 Applications</a></li>
+        <li><a href="#s10-2">22.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">22.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">22.11 Common misconceptions</a></li>
+    <li><a href="#s12">22.12 Summary</a></li>
+    <li><a href="#s13">22.13 Test Yourself</a></li>
+    <li><a href="#s14">22.14 After this course</a></li>
+    <li><a href="#s15">22.15 Further reading</a></li>
+    <li><a href="#s16">22.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">22.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How is a realistic image produced from the description of a scene?</strong></p></blockquote>
+<p>Computer graphics studies how to <b>render an image</b> from a scene described by geometry, materials, lights and a camera. It is the inverse of computer vision: vision recovers the scene from an image, graphics produces the image from the scene.</p>
+<p>In computer vision we have an image and try to recover the scene from it. In computer graphics the direction is reversed: the scene is known and the image is computed. A scene is described by four things: the <em>geometry</em> of the objects, the <em>materials</em> of the surfaces, the <em>lights</em> and a <em>camera</em>. The question of the course is how, given these four, to compute the color of every pixel both correctly and fast enough.</p>
+<p>"Fast enough" shapes the second half of the course. A game must produce every frame in a sixtieth of a second, so real-time graphics computes light with a rough but very fast approximation and spreads the work over the thousands of cores of a GPU. A film can spend minutes per frame, and there the physics of light is simulated far more faithfully. The same scene can be rendered in two ways, and the course introduces both.</p>
+<h3 id="s1-1"><span class="nt-num">22.1.1</span>Two basic approaches</h3>
+<p><strong>Rasterization</strong> is object-centered: for each triangle, find which pixels on the screen see it. <strong>Ray tracing</strong> is pixel-centered: for each pixel, send a ray from the camera and find the first surface it hits. Rasterization is fast and is the foundation of graphics cards; ray tracing gives shadows, reflection and refraction naturally but costs more. The three core sections below build the mathematics the two share: transformations, rasterization and the computation of light.</p>
+<h3 id="s1-2"><span class="nt-num">22.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Computer Graphics</th></tr></thead><tbody><tr><td>Approach</td><td>geometry and light simulation</td></tr><tr><td>Input</td><td>scene: models, lights, camera</td></tr><tr><td>Output</td><td>image or animation</td></tr><tr><td>Success measure</td><td>realism, frame rate</td></tr><tr><td>Math load</td><td>high: linear algebra, geometry</td></tr><tr><td>Data needs</td><td>none</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">22.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1963</td><td>Sutherland's Sketchpad shows drawing on screen with a light pen; interactive graphics begins.</td></tr><tr><td>1975</td><td>Phong publishes his reflection model and shading method; shiny surfaces look real.</td></tr><tr><td>1980</td><td>Whitted's ray tracing unifies reflection, refraction and shadows in one method.</td></tr><tr><td>1986</td><td>Kajiya publishes the rendering equation: the basis of physically based rendering.</td></tr><tr><td>1995</td><td>Toy Story becomes the first fully computer-generated feature film.</td></tr><tr><td>2018</td><td>Hardware ray tracing reaches consumer GPUs; real-time ray tracing begins.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">22.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Homogeneous coordinates</strong></td><td>Writing translation, rotation and scaling as 4×4 matrices.</td></tr><tr><td><strong>Model-view-projection</strong></td><td>The chain of transforms from object space to screen space.</td></tr><tr><td><strong>Triangle mesh</strong></td><td>Representing surfaces with vertices and triangles.</td></tr><tr><td><strong>Rasterization</strong></td><td>Finding the pixels a triangle covers.</td></tr><tr><td><strong>Z-buffer</strong></td><td>Visibility by keeping the nearest surface per pixel.</td></tr><tr><td><strong>Lighting model</strong></td><td>Ambient, diffuse and specular: Phong, Blinn-Phong.</td></tr><tr><td><strong>Texture mapping</strong></td><td>Wrapping an image or pattern on a surface; UV coordinates.</td></tr><tr><td><strong>Ray tracing</strong></td><td>Shooting rays from the camera and tracing light paths backward.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">22.4</span>Homogeneous coordinates and transformations</h2>
+<p>Placing, rotating or enlarging an object means applying a transformation to the coordinates of its vertices. Rotation and scaling reduce to multiplication by a matrix, but translation <em>adds</em> a number to the coordinates and is not a linear multiplication. The fix is to add an extra coordinate to the point: instead of the 2D point <span class="m">(x, y)</span> we write <span class="m">(x, y, 1)</span>. All three transformations then take the same form, a matrix product, and transformations applied one after another can be combined into a single matrix.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 22.1 (Homogeneous coordinates)</span>
+  <p>The 2D point <span class="m">(x, y)</span> is written as the column vector <span class="m">(x, y, 1)</span>. The last column of the translation matrix <span class="m">T(t<sub>x</sub>, t<sub>y</sub>)</span> is <span class="m">(t<sub>x</sub>, t<sub>y</sub>, 1)</span>; the rotation <span class="m">R(θ)</span> by angle <span class="m">θ</span> carries cos and sin in its upper left 2×2 block. In 3D the same idea uses 4×4 matrices.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 22.1: Rotate, then translate</span>
+  <p>Rotate the point <span class="m">P = (2, 1)</span> by 90° about the origin, then translate it by <span class="m">(4, 1)</span>.</p><ol class="nt-steps"><li><strong>Rotation matrix.</strong> <span class="m">R(90°) = [[0, −1, 0], [1, 0, 0], [0, 0, 1]]</span>.</li><li><strong>Translation matrix.</strong> <span class="m">T = [[1, 0, 4], [0, 1, 1], [0, 0, 1]]</span>.</li><li><strong>Combining.</strong> <span class="m">R</span> is applied first and <span class="m">T</span> second, so <span class="m">M = T · R = [[0, −1, 4], [1, 0, 1], [0, 0, 1]]</span>; in a matrix product the transformation applied first is written rightmost.</li><li><strong>Applying it.</strong> <span class="m">M · (2, 1, 1) = (0·2 − 1·1 + 4, 1·2 + 0·1 + 1, 1) = (3, 3, 1)</span>.</li><li><strong>Check.</strong> Step by step: <span class="m">R · P = (−1, 2)</span>, then <span class="m">(−1 + 4, 2 + 1) = (3, 3)</span>. Same result.</li></ol><p>The combined matrix is computed once and then applied to thousands of vertices of an object with one multiplication each. This is why graphics cards can do transformations so cheaply.</p>
+</div>
+<p>In a real scene the path from object space to the screen is a product of such matrices: the <em>model</em> matrix places the object in the world, the <em>view</em> matrix expresses the world relative to the camera, and the <em>projection</em> matrix brings 3D onto the screen. The product of the three is called the model-view-projection transform.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Ignoring the order of transformations. Apply the same two transformations in the opposite order, translate by <span class="m">(4, 1)</span> first and rotate by 90° second, and <span class="m">P = (2, 1)</span> first becomes <span class="m">(6, 2)</span> and then goes to <span class="m">(−2, 6)</span>, a very different place from <span class="m">(3, 3)</span>. Matrix multiplication is not commutative: <span class="m">T · R ≠ R · T</span>.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">22.5</span>From triangle to pixel: projection, rasterization, z-buffer</h2>
+<p>Suppose the camera looks along the <span class="m">z</span> axis and the image plane is at distance <span class="m">d</span> from the camera. A point <span class="m">(x, y, z)</span> in camera space lands on the screen at <span class="m">(d·x/z, d·y/z)</span>: the <em>perspective divide</em>. As the distance <span class="m">z</span> grows the object shrinks; near objects look large and far ones small.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 22.2: The perspective divide</span>
+  <p>Take <span class="m">d = 1</span>. The point <span class="m">A = (2, 1, 4)</span> lands at <span class="m">(2/4, 1/4) = (0.5, 0.25)</span>. Move the same point to half the distance, <span class="m">B = (2, 1, 2)</span>, and it lands at <span class="m">(2/2, 1/2) = (1, 0.5)</span>: the position on screen doubles, the object looks twice as large.</p>
+</div>
+<p>Once the vertices are on the screen, rasterization finds which pixels each triangle covers. Whether the center of a pixel is inside the triangle is tested with <strong>barycentric coordinates</strong>. In a triangle with vertices <span class="m">A, B, C</span> a point is written <span class="m">P = λ<sub>A</sub>A + λ<sub>B</sub>B + λ<sub>C</sub>C</span> with <span class="m">λ<sub>A</sub> + λ<sub>B</sub> + λ<sub>C</sub> = 1</span>. If all three weights are non-negative the point is inside the triangle. The same weights are used to spread the colors, texture coordinates and depths of the vertices over the pixel.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 22.3: One pixel, two triangles</span>
+  <p>Take the triangle with screen vertices <span class="m">A = (0, 0), B = (4, 0), C = (0, 4)</span> and the pixel center <span class="m">(1, 1)</span>. The camera distances of the vertices are <span class="m">z<sub>A</sub> = 2, z<sub>B</sub> = 6, z<sub>C</sub> = 10</span>.</p><ol class="nt-steps"><li><strong>Weights.</strong> In this triangle <span class="m">λ<sub>B</sub> = x/4 = 0.25</span> and <span class="m">λ<sub>C</sub> = y/4 = 0.25</span>; <span class="m">λ<sub>A</sub> = 1 − 0.25 − 0.25 = 0.5</span>. None is negative, so the pixel is inside the triangle.</li><li><strong>Depth.</strong> Under perspective the quantity that varies linearly on the screen is <span class="m">1/z</span>, not <span class="m">z</span>: <span class="m">1/z = 0.5/2 + 0.25/6 + 0.25/10 ≈ 0.3167</span>, so <span class="m">z ≈ 3.16</span>.</li><li><strong>Z-buffer.</strong> The buffer starts at infinity; 3.16 is written to the pixel and the triangle's color goes to the frame buffer. Then another triangle arrives at the same pixel with <span class="m">z = 4</span>. Since <span class="m">4 &gt; 3.16</span> it is behind and is discarded. Had it arrived with <span class="m">z = 2.5</span>, it would have replaced both depth and color.</li></ol><p>The z-buffer solves visibility without sorting the triangles: each pixel keeps only the nearest depth and color seen so far.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Interpolating depth linearly on the screen. In the triangle above, adding the vertex depths directly with the weights gives <span class="m">0.5·2 + 0.25·6 + 0.25·10 = 5</span>; the correct value is about 3.16. Under perspective the relation between screen coordinates and depth is not linear; <span class="m">1/z</span> is. The same mistake on texture coordinates makes a texture look warped, which is why graphics cards use perspective-correct interpolation.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">22.6</span>Lighting and ray tracing</h2>
+<p>The color in which a surface appears at a pixel is determined by light. The most common simple model is the <strong>Phong model</strong>: the color is a sum of three terms. The <em>ambient</em> term imitates indirect light that reaches everywhere with a constant. The <em>diffuse</em> term is a matte surface scattering light equally in all directions; the more directly the light hits the surface, the brighter it is (Lambert's law). The <em>specular</em> term gives the bright highlight for an eye looking along the direction in which the light reflects as in a mirror.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 22.2 (The Phong model)</span>
+  <p><span class="m">I = k<sub>a</sub> + k<sub>d</sub> · max(0, n·L) + k<sub>s</sub> · max(0, R·V)<sup>p</sup></span>. Here <span class="m">n</span> is the surface normal, <span class="m">L</span> the unit vector toward the light, <span class="m">V</span> the unit vector toward the camera, <span class="m">R = 2(n·L)n − L</span> the direction of reflection, and <span class="m">p</span> the shininess exponent; a larger <span class="m">p</span> gives a smaller, sharper highlight.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 22.4: The brightness of one pixel</span>
+  <p>The normal is <span class="m">n = (0, 0, 1)</span>, the camera is in the direction <span class="m">V = (0, 0, 1)</span>, and the light hits the surface at 45°: <span class="m">L = (1, 0, 1)/√2 ≈ (0.707, 0, 0.707)</span>. The coefficients are <span class="m">k<sub>a</sub> = 0.1, k<sub>d</sub> = 0.8, k<sub>s</sub> = 0.5, p = 8</span>; the light intensity is 1.</p><ol class="nt-steps"><li><strong>Diffuse.</strong> <span class="m">n·L = 0.707</span>; <span class="m">0.8 · 0.707 ≈ 0.566</span>.</li><li><strong>Reflection direction.</strong> <span class="m">R = 2 · 0.707 · (0, 0, 1) − L = (−0.707, 0, 0.707)</span>.</li><li><strong>Specular.</strong> <span class="m">R·V = 0.707</span>; <span class="m">0.707<sup>8</sup> = 0.0625</span>; <span class="m">0.5 · 0.0625 ≈ 0.031</span>.</li><li><strong>Total.</strong> <span class="m">I = 0.1 + 0.566 + 0.031 ≈ 0.70</span>.</li></ol><p>The specular term is small because the camera is 45° away from the reflection direction; on a surface that reflects the light toward the camera, <span class="m">R·V</span> approaches 1 and a bright highlight appears.</p>
+</div>
+<h3 id="s6-1"><span class="nt-num">22.6.1</span>Ray tracing: a ray and a sphere</h3>
+<p>In ray tracing a ray is sent from the camera through each pixel: <span class="m">r(t) = o + t·d</span>, with origin <span class="m">o</span>, unit direction <span class="m">d</span> and distance <span class="m">t ≥ 0</span>. The surface of a sphere with center <span class="m">c</span> and radius <span class="m">r</span> satisfies <span class="m">|p − c|<sup>2</sup> = r<sup>2</sup></span>. Substituting the point on the ray gives a quadratic equation in <span class="m">t</span>: <span class="m">t<sup>2</sup> + 2(d·(o−c))t + |o−c|<sup>2</sup> − r<sup>2</sup> = 0</span>. If the discriminant is negative the ray misses the sphere; otherwise the smaller positive root is the first hit.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 22.5: Does the ray hit the sphere?</span>
+  <p>The camera is at the origin, the sphere has center <span class="m">c = (0, 0, −5)</span> and radius 1. The ray direction is <span class="m">d = (0, 0, −1)</span>.</p><ol class="nt-steps"><li><strong>Coefficients.</strong> <span class="m">o − c = (0, 0, 5)</span>; <span class="m">B = d·(o−c) = −5</span>; <span class="m">C = |o−c|<sup>2</sup> − 1 = 24</span>. The equation is <span class="m">t<sup>2</sup> − 10t + 24 = 0</span>.</li><li><strong>Discriminant.</strong> <span class="m">100 − 96 = 4 &gt; 0</span>, so the ray hits the sphere.</li><li><strong>Roots.</strong> <span class="m">t = (10 ± 2)/2 = 4</span> and <span class="m">6</span>. The first hit is <span class="m">t = 4</span> at <span class="m">(0, 0, −4)</span>, where the ray enters the sphere; <span class="m">t = 6</span> is where it leaves.</li><li><strong>Normal.</strong> At the hit point <span class="m">n = (p − c)/r = (0, 0, 1)</span>; this normal goes into the Phong equation.</li><li><strong>A missing ray.</strong> With direction <span class="m">(0.6, 0, −0.8)</span>, <span class="m">B = −4</span>, the equation is <span class="m">t<sup>2</sup> − 8t + 24 = 0</span> and the discriminant is <span class="m">64 − 96 = −32 &lt; 0</span>: the ray does not hit the sphere.</li></ol><p>A ray tracer runs this test for every pixel and every object, keeps the smallest positive <span class="m">t</span>, and computes the color at the hit point with Phong. For a shadow, one more ray is sent from the hit point toward the light: if something is in between, the point is in shadow.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Adding <span class="m">n·L</span> as it is when it comes out negative. If the light arrives from behind the surface, <span class="m">n·L &lt; 0</span> and the surface should be <em>dark</em>, not "subtract" light. That is why the formula has <span class="m">max(0, ·)</span>. In the same way, a negative <span class="m">t</span> in the ray equation is a hit behind the camera and is discarded.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">22.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">22.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Scene → Vertex
+processing → Raster → Fragment
+shading → Image" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Scene</text><text class="lbl" x="61.6" y="92" text-anchor="middle">models, lights,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">camera</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Vertex</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">processing</text><text class="lbl" x="210.8" y="92" text-anchor="middle">transform</text><text class="lbl" x="210.8" y="109" text-anchor="middle">matrices</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Raster</text><text class="lbl" x="360.0" y="92" text-anchor="middle">triangles</text><text class="lbl" x="360.0" y="109" text-anchor="middle">to pixels</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Fragment</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">shading</text><text class="lbl" x="509.2" y="92" text-anchor="middle">light, texture,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">material</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Image</text><text class="lbl" x="658.4" y="92" text-anchor="middle">frame</text><text class="lbl" x="658.4" y="109" text-anchor="middle">buffer</text></svg>
+<figcaption>Figure 22.1: A typical workflow in Computer Graphics</figcaption>
+</figure>
+<p>In a game, a character's triangle mesh is projected to the screen by the world and camera matrices, rasterization finds the pixels each triangle covers, and a shader computes each pixel's color from light and texture. This repeats 60 times a second.</p>
+<h3 id="s7-2"><span class="nt-num">22.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Raster images, color and gamma</li>
+  <li>Vectors, matrices and 2D/3D transformations</li>
+  <li>Viewing: camera, projection, view volume</li>
+  <li>Triangle meshes and surface representation</li>
+  <li>Rasterization and visibility with the z-buffer</li>
+  <li>Shading: Phong and Blinn-Phong</li>
+  <li>Texture mapping, UV coordinates and mipmaps</li>
+  <li>The graphics pipeline and GPU shaders</li>
+  <li>Ray tracing and acceleration structures (BVH)</li>
+  <li>Curves and surfaces: Bézier, B-splines</li>
+  <li>The rendering equation and Monte Carlo path tracing</li>
+  <li>Animation: keyframes, skeletons, physics simulation</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">22.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>drawing with OpenGL or WebGL</li>
+  <li>writing GLSL shaders</li>
+  <li>building 3D scenes with three.js</li>
+  <li>writing a simple ray tracer</li>
+  <li>preparing models and scenes in Blender</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">22.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_22_Computer_Graphics.html#try-it-shading-a-sphere-with-light">Try It: Shading a Sphere with Light</a> slide in the presentation lets you solve a typical problem of this course yourself: Every frame, a game engine computes how bright each pixel is from the surface normal and the light direction. Move the light with the sliders, switch the shading method, and click the sphere to see how one pixel is computed.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">22.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">22.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>transformation matrices, projection</td></tr><tr><td><a href="/teaching/programming-with-c/?lang=en">Programming with C</a></td><td>APIs such as OpenGL and Vulkan are used from C/C++</td></tr><tr><td>Analytic geometry</td><td>vectors, planes, line-plane intersection: the language of ray tracing</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">22.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you rotate and translate a point with a 4×4 matrix?</td><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td></tr><tr><td>Can you find the point where a ray hits a plane?</td><td>Line and plane equations from analytic geometry</td></tr><tr><td>Can you write a C or C++ program that uses arrays and structs?</td><td>An intro C course, then a short introduction to C++</td></tr><tr><td>Can you explain why a GPU runs thousands of threads in parallel?</td><td><a href="Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html">GPU Programming and Parallel Computing</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">22.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Computer Graphics" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_13_Generative_Models_Lecture_Notes.html"><rect x="480.0" y="68.9" width="141.8" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Generative Models</text></a><a class="ai-node" href="Chapter_18_Computer_Vision_Lecture_Notes.html"><rect x="487.4" y="281.1" width="127.0" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Computer Vision</text></a><a class="ai-node" href="Chapter_31_Linear_Algebra_Lecture_Notes.html"><rect x="109.3" y="281.1" width="119.6" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Linear Algebra</text></a><a class="ai-node" href="Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html"><rect x="72.3" y="68.9" width="193.6" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">GPU &amp; Parallel Computing</text></a><g class="ai-center"><rect x="264.2" y="168.0" width="191.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Computer Graphics</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 22.2: Neighbors of Computer Graphics and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">22.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td>This course builds on <a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>transformation matrices, projection</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a></td><td>image and scene synthesis</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a></td><td>camera model; graphics renders scenes, vision recovers them</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html">GPU Programming and Parallel Computing</a></td><td>graphics pipeline, shaders</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">22.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a>:</strong> Computer vision tries to recover the scene from an image; computer graphics produces the image from the scene.</li>
+  <li><strong><a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a>:</strong> Image processing transforms an existing image; computer graphics builds the image from geometry and light.</li>
+  <li><strong><a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a>:</strong> Generative models synthesize images learned from data; computer graphics computes them from physics and geometry.</li>
+  <li><strong><a href="Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html">GPU Programming and Parallel Computing</a>:</strong> GPU programming focuses on general parallel computing; computer graphics uses the GPU as a tool for rendering.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">22.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">22.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Games</td><td>Real-time graphics at tens of frames per second.</td></tr><tr><td>Film and animation</td><td>Physically based rendering taking minutes per frame.</td></tr><tr><td>CAD and architecture</td><td>Seeing a design before it is built.</td></tr><tr><td>Simulation</td><td>Flight and driving simulators.</td></tr><tr><td>Virtual reality</td><td>Low-latency images for two eyes.</td></tr><tr><td>Scientific visualization</td><td>Medical volume data, flow and weather models.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">22.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Photorealistic fakes</td><td>Realistic rendering makes it easy to produce a convincing photo or video of an event that never happened.</td></tr><tr><td>Photosensitive epilepsy</td><td>Fast flashing patterns can trigger seizures; in 1997 a Pokémon episode sent hundreds of children in Japan to hospital.</td></tr><tr><td>VR sickness</td><td>High latency or a low frame rate causes dizziness and nausea in VR; timing is as much a safety issue as the image.</td></tr><tr><td>Convincing but wrong</td><td>Architectural and scientific visualization approximate light and materials; a beautiful image can justify a wrong decision.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">22.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> OpenGL, Vulkan, WebGL and three.js, Blender, Unity, Unreal Engine.</p>
+<p><strong>Classic test scenes:</strong> Utah teapot, Stanford bunny, Cornell box, Sponza atrium, Suzanne (Blender).</p>
+<p>A graphics course gives a <b>scene</b> instead of a dataset: once geometry, materials, lights and camera are known, the image is computed.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">22.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Computer graphics is just making games.</em></p><p>Film, architecture, medicine, simulation and scientific visualization are graphics too.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Ray tracing is a new invention.</em></p><p>The method dates from 1980; what is new is hardware that runs it in real time.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Graphics and computer vision are the same.</em></p><p>Each is the inverse of the other; they share the camera model but go opposite ways.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>More triangles are enough for realism.</em></p><p>Light, shadow and material often matter more than geometric detail.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">22.12</span>Summary</h2>
+<ul>
+  <li>Computer graphics renders an image from a scene defined by geometry, materials, lights and a camera; it is the inverse of computer vision.</li>
+  <li>With homogeneous coordinates translation, rotation and scaling become matrices that are combined by multiplication; order matters (<span class="m">T·R ≠ R·T</span>).</li>
+  <li>Under perspective the point <span class="m">(x, y, z)</span> lands at <span class="m">(d·x/z, d·y/z)</span>; rasterization finds pixels with barycentric coordinates, and the z-buffer keeps the nearest surface at each pixel.</li>
+  <li>The Phong model computes color as the sum of ambient, diffuse and specular terms; the diffuse term is proportional to <span class="m">n·L</span>.</li>
+  <li>Ray tracing sends a ray through each pixel and looks for the nearest hit; a ray and a sphere are solved with a quadratic equation. Rasterization is fast, ray tracing gives shadows and reflections naturally.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">22.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>The point <span class="m">(1, 1)</span> is scaled by 2 and then translated by <span class="m">(2, 3)</span>. What is the result? What if the order is reversed?</p>
+    <details><summary>Answer</summary>
+      <p>Scaling first: <span class="m">(2, 2)</span>; then translation: <span class="m">(4, 5)</span>. As a matrix, <span class="m">T · S</span>. If the order is reversed, translation first gives <span class="m">(3, 4)</span> and scaling then gives <span class="m">(6, 8)</span>; the result differs.</p>
+    </details>
+  </li>
+  <li>
+    <p>With <span class="m">d = 1</span>, where on the screen is the point <span class="m">(3, 6, 3)</span>? What happens if the point stays put in x and y but <span class="m">z</span> becomes 6?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">(3/3, 6/3) = (1, 2)</span>. With <span class="m">z = 6</span> it is <span class="m">(3/6, 6/6) = (0.5, 1)</span>: the position halves and the point moves toward the center.</p>
+    </details>
+  </li>
+  <li>
+    <p>In the triangle with screen vertices <span class="m">(0, 0), (6, 0), (0, 6)</span>, are the points <span class="m">(3, 1.5)</span> and <span class="m">(4, 4)</span> inside? (In this triangle <span class="m">λ<sub>B</sub> = x/6, λ<sub>C</sub> = y/6</span>.)</p>
+    <details><summary>Answer</summary>
+      <p>For <span class="m">(3, 1.5)</span>: <span class="m">λ<sub>B</sub> = 0.5, λ<sub>C</sub> = 0.25, λ<sub>A</sub> = 0.25</span>; none is negative, so it is inside. For <span class="m">(4, 4)</span>: <span class="m">λ<sub>B</sub> = λ<sub>C</sub> = 2/3</span>, <span class="m">λ<sub>A</sub> = −1/3 &lt; 0</span>: outside.</p>
+    </details>
+  </li>
+  <li>
+    <p>A surface has <span class="m">k<sub>d</sub> = 0.6</span> and the light intensity is 1. What is the diffuse contribution when the light makes 60° with the normal, and when it makes 90°? (<span class="m">cos 60° = 0.5</span>)</p>
+    <details><summary>Answer</summary>
+      <p>60°: <span class="m">0.6 · 0.5 = 0.3</span>. 90°: <span class="m">cos 90° = 0</span>, so the contribution is 0; the light grazes the surface and does not illuminate it.</p>
+    </details>
+  </li>
+  <li>
+    <p>A ray leaves the origin in direction <span class="m">(0, 0, −1)</span>; the sphere has center <span class="m">(0, 0, −10)</span> and radius 2. Where is the first hit?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">o − c = (0, 0, 10)</span>; the equation is <span class="m">t<sup>2</sup> − 20t + 96 = 0</span> (<span class="m">|o−c|<sup>2</sup> − r<sup>2</sup> = 100 − 4</span>). The discriminant is <span class="m">400 − 384 = 16</span>; <span class="m">t = (20 ± 4)/2 = 8, 12</span>. The first hit is <span class="m">t = 8</span>, at <span class="m">(0, 0, −8)</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>One team wants to recover an object's 3D shape from a photograph; another wants to produce an image from a 3D model it already has. Which is a computer graphics question and which a computer vision question?</p>
+    <details><summary>Answer</summary>
+      <p>Recovering shape from a photograph is computer vision: from image to scene. Producing an image from a model is computer graphics: from scene to image. The two share the same camera model but work in opposite directions.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">22.14</span>After this course</h2>
+<p>Graphics uses linear algebra and GPU programming more concretely than any other course. From here you can move to real-time rendering, physically based rendering, or in the other direction to computer vision; generative models and neural rendering are steadily merging the two fields.</p>
+<p><strong>Related careers:</strong> Graphics programmer, Game engine developer, Technical artist, XR developer, Visualization engineer.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">22.15</span>Further reading</h2>
+<ul>
+  <li>S. Marschner and P. Shirley, <em>Fundamentals of Computer Graphics</em> (4th ed., 2016): covers transformations, rasterization, ray tracing and shading at textbook level.</li>
+  <li>T. Akenine-Möller et al., <em>Real-Time Rendering</em> (4th ed., 2018): treats the real-time implementation of the ideas in the second and third sections of these notes in detail, together with the GPU pipeline.</li>
+  <li>M. Pharr, W. Jakob and G. Humphreys, <em>Physically Based Rendering</em> (4th ed., 2023): shows the step from ray tracing to physically based rendering together with the source code of a working renderer.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">22.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Marschner and Shirley, <em>Fundamentals of Computer Graphics</em>, 4th ed., CRC Press, 2016.</li>
+  <li>Hughes, van Dam, McGuire et al., <em>Computer Graphics: Principles and Practice</em>, 3rd ed., Addison-Wesley, 2013.</li>
+  <li>Akenine-Möller, Haines, Hoffman et al., <em>Real-Time Rendering</em>, 4th ed., CRC Press, 2018.</li>
+  <li>Pharr, Jakob and Humphreys, <em>Physically Based Rendering</em>, 4th ed., MIT Press, 2023.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_22_Computer_Graphics.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_22_Computer_Graphics.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

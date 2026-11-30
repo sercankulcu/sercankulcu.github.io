@@ -1,0 +1,368 @@
+---
+layout: without-sidebar
+title: "Bölüm 10: Evrimsel ve Metasezgisel Optimizasyon — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 10 ders notu: Evrimsel ve Metasezgisel Optimizasyon dersinin sorusu, tarihçesi ve temel kavramları; genetik algoritma, benzetilmiş tavlama, çok amaçlı arama ve Pareto cephesi; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_10_Evolutionary_and_Metaheuristic_Optimization_Lecture_Notes.html
+seo_title: "Bölüm 10: Evrimsel ve Metasezgisel Optimizasyon · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 10: Evrimsel ve Metasezgisel Optimizasyon</h1>
+  <p class="nt-lead">Bir kargo firması 50 durağı en kısa turla dolaştırmak istiyor. Olası tur sayısı 49!/2, yani yaklaşık 3 × 10<sup>62</sup>'dir; hepsini denemek imkânsız, türev almak ise anlamsız. Yine de rastgele birkaç yüz tur üretip kısa olanları seçerek ve birleştirerek kısa sürede iyi bir tura ulaşabiliriz. Evrimsel ve metasezgisel optimizasyon bu "dene, seç, değiştir" döngüsünün dersidir. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Arama problemi</dt>
+    <dd>Bir problemi gösterim, uygunluk fonksiyonu ve arama uzayıyla tanımlamak; türevli ya da kapalı çözümün neden her zaman mümkün olmadığını açıklamak.</dd>
+    <dt>Genetik algoritma</dt>
+    <dd>Bir nesil boyunca rulet seçilimini, tek noktalı çaprazlamayı ve mutasyonu küçük bir popülasyonda elle uygulamak.</dd>
+    <dt>Yerel arama</dt>
+    <dd>Tepe tırmanmanın yerel en iyide neden takıldığını göstermek; benzetilmiş tavlamada kabul olasılığını hesaplamak.</dd>
+    <dt>Çok amaçlı arama</dt>
+    <dd>Çözümler arasındaki üstünlük ilişkisini belirlemek; Pareto cephesini ve kalabalık mesafesini hesaplamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Evrimsel yöntemleri optimizasyon, yapay zekâdaki durum uzayı araması, pekiştirmeli öğrenme ve yapay sinir ağlarından ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">10.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">10.1.1 Keşif ve sömürü</a></li>
+        <li><a href="#s1-2">10.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">10.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">10.3 Temel kavramlar</a></li>
+    <li><a href="#s4">10.4 Genetik algoritma: seçilim, çaprazlama, mutasyon</a></li>
+    <li><a href="#s5">10.5 Yerel arama ve benzetilmiş tavlama</a></li>
+    <li><a href="#s6">10.6 Çok amaçlı arama ve Pareto cephesi</a></li>
+    <li><a href="#s7">10.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">10.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">10.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">10.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">10.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">10.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">10.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">10.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">10.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">10.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">10.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">10.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">10.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">10.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">10.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">10.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">10.12 Özet</a></li>
+    <li><a href="#s13">10.13 Kendini Dene</a></li>
+    <li><a href="#s14">10.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">10.15 İleri okuma</a></li>
+    <li><a href="#s16">10.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">10.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Türev yokken ya da arama uzayı çok büyükken iyi bir çözüm nasıl bulunur?</strong></p></blockquote>
+<p>Evrimsel ve metasezgisel optimizasyon, türevi olmayan ya da arama uzayı çok büyük problemlerde iyi bir çözümü <b>deneme, seçme ve değiştirme</b> döngüsüyle arar. Doğal seçilim, metal tavlama ya da karınca kolonisi gibi süreçlerden esinlenen bu yöntemler en iyi çözümü garanti etmez ama kısa sürede iyi bir çözüm verir.</p>
+<p>Klasik optimizasyonda amaç fonksiyonunun türevi ya da konveks yapısı yol gösterir: gradyanın tersine yürürüz. Pek çok gerçek problemde bu yol kapalıdır. Çözüm bir tur, bir çizelge ya da bir devre yerleşimi olabilir; amaç değeri kapalı bir formülle değil, bir benzetim çalıştırılarak elde edilir; arama uzayı çok büyük ve engebelidir. Bu durumda elimizde yalnızca bir şey vardır: bir çözümü verince ona bir puan veren kara kutu.</p>
+<p>Evrimsel ve metasezgisel yöntemler bu kara kutuyu şu döngüyle sorgular: bir ya da birkaç aday çözümü değerlendir, iyi olanları tut, onlardan küçük değişikliklerle yeni adaylar üret, tekrarla. Dersin sorusu, bu döngünün hangi parçalarının (gösterim, seçilim, değiştirme işleçleri, durdurma ölçütü) hangi problemde işe yaradığıdır. Yöntemler en iyiyi garanti etmez; karşılığında türev, konvekslik ya da düzgünlük gibi koşullar aramaz. Bu ödünleşme, bu dersi <a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a> dersinden ayıran temel çizgidir.</p>
+<h3 id="s1-1"><span class="nt-num">10.1.1</span>Keşif ve sömürü</h3>
+<p>Her arama yöntemi iki istek arasında denge kurar. <strong>Keşif</strong> (exploration) henüz bakılmamış bölgeleri denemektir; <strong>sömürü</strong> (exploitation) bulunmuş iyi bir bölgeyi inceleyip iyileştirmektir. Yalnızca keşfeden yöntem rastgele aramaya, yalnızca sömüren yöntem ilk bulduğu tepede takılmaya dönüşür. Aşağıdaki üç çekirdek fikrin hepsi bu dengeyi farklı bir düğmeyle ayarlar: genetik algoritmada mutasyon oranı ve seçilim baskısı, tavlamada sıcaklık, çok amaçlı aramada çeşitliliği koruyan kalabalık mesafesi.</p>
+<h3 id="s1-2"><span class="nt-num">10.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Evrimsel ve Metasezgisel Optimizasyon</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>popülasyon ve sezgisel arama</td></tr><tr><td>Girdi</td><td>amaç fonksiyonu ve çözüm gösterimi</td></tr><tr><td>Çıktı</td><td>iyi bir çözüm (en iyisi garanti değil)</td></tr><tr><td>Başarı ölçütü</td><td>çözüm kalitesi, değerlendirme sayısı</td></tr><tr><td>Matematik yükü</td><td>düşük-orta</td></tr><tr><td>Veri ihtiyacı</td><td>gerekmez; değerlendirme yeter</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">10.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1975</td><td>Holland, genetik algoritmanın temelini atan "Adaptation in Natural and Artificial Systems"i yayımlar.</td></tr><tr><td>1983</td><td>Kirkpatrick, Gelatt ve Vecchi benzetilmiş tavlamayı (simulated annealing) tanıtır.</td></tr><tr><td>1992</td><td>Dorigo doktora tezinde karınca kolonisi optimizasyonunu önerir.</td></tr><tr><td>1995</td><td>Kennedy ve Eberhart parçacık sürüsü optimizasyonunu (PSO) yayımlar.</td></tr><tr><td>1997</td><td>Wolpert ve Macready "bedava öğle yemeği yok" teoremini yayımlar: tüm problemlerde üstün yöntem yok.</td></tr><tr><td>2002</td><td>Deb ve arkadaşları çok amaçlı arama için NSGA-II algoritmasını yayımlar.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">10.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Gösterim</strong></td><td>Çözümün kodlanışı: ikili dizi, permütasyon, gerçel vektör.</td></tr><tr><td><strong>Uygunluk</strong></td><td>Bir çözümün ne kadar iyi olduğunu söyleyen amaç değeri.</td></tr><tr><td><strong>Seçilim</strong></td><td>İyi çözümlere çoğalma şansı vermek: turnuva, rulet.</td></tr><tr><td><strong>Çaprazlama</strong></td><td>İki ebeveynin parçalarını birleştirip yeni çözüm kurmak.</td></tr><tr><td><strong>Mutasyon</strong></td><td>Çözümü rastgele küçük adımlarla değiştirip çeşitlilik katmak.</td></tr><tr><td><strong>Keşif ve sömürü</strong></td><td>Yeni bölgeleri aramak ile iyi bölgeyi incelemek arasında denge.</td></tr><tr><td><strong>Yerel arama</strong></td><td>Tepe tırmanma, benzetilmiş tavlama, tabu araması.</td></tr><tr><td><strong>Pareto cephesi</strong></td><td>Çok amaçlı problemde birbirine üstün olmayan çözümler.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">10.4</span>Genetik algoritma: seçilim, çaprazlama, mutasyon</h2>
+<p>Genetik algoritma (GA), bir <em>popülasyon</em> çözümü birlikte geliştirir. Her çözüm bir <em>gösterimle</em> kodlanır; en yalın gösterim ikili dizidir. Bir <em>uygunluk</em> fonksiyonu her çözüme bir puan verir. Her nesilde üç işlem yapılır: puanı yüksek olanlara daha çok çoğalma şansı veren <em>seçilim</em>, iki ebeveynin parçalarını birleştiren <em>çaprazlama</em> ve çözümü rastgele küçük bir adımla değiştiren <em>mutasyon</em>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 10.1 (Rulet seçilimi)</span>
+  <p>Uygunlukları <span class="m">f<sub>i</sub></span> olan bir popülasyonda <span class="m">i</span>. çözümün ebeveyn seçilme olasılığı <span class="m">p<sub>i</sub> = f<sub>i</sub> / Σ f<sub>j</sub></span> olur. Tek noktalı çaprazlamada rastgele bir kesim noktası seçilir; iki ebeveynin kesimden önceki ve sonraki parçaları çaprazlanarak iki çocuk oluşur.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 10.1: OneMax ile bir nesil</span>
+  <p>OneMax problemi: 8 bitlik dizide birlerin sayısını en büyütmek (uygunluk = birlerin sayısı). Dört çözümlük bir popülasyon olsun (başlangıç değerleri temsilidir):</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Çözüm</th><th>Dizi</th><th>Uygunluk</th><th>Seçilme olasılığı</th></tr></thead><tbody><tr><td>S1</td><td>10110100</td><td>4</td><td>4/17 ≈ 0,235</td></tr><tr><td>S2</td><td>01101101</td><td>5</td><td>5/17 ≈ 0,294</td></tr><tr><td>S3</td><td>11100111</td><td>6</td><td>6/17 ≈ 0,353</td></tr><tr><td>S4</td><td>00010010</td><td>2</td><td>2/17 ≈ 0,118</td></tr></tbody></table></div><ol class="nt-steps"><li><strong>Toplam ve ortalama.</strong> Toplam uygunluk <span class="m">4 + 5 + 6 + 2 = 17</span>, ortalama <span class="m">17/4 = 4,25</span>.</li><li><strong>Seçilim.</strong> Rulet iki kez çevrilir ve ebeveyn olarak S2 ile S3 çıkar (rastgele bir sonuç; S3 en olası, S4 en az olası adaydı).</li><li><strong>Çaprazlama.</strong> Kesim noktası 3: S2 = 011|01101, S3 = 111|00111. Çocuklar <span class="m">011|00111 = 01100111</span> (uygunluk 5) ve <span class="m">111|01101 = 11101101</span> (uygunluk 6).</li><li><strong>Mutasyon.</strong> Birinci çocuğun 4. biti çevrilir: <span class="m">01100111 → 01110111</span>, uygunluk 6.</li></ol><p>Çocukların uygunluğu 6 ve 6; ebeveynlerin 5 ve 6 idi, popülasyon ortalaması 4,25. Çaprazlama iki ebeveynin iyi parçalarını bir araya getirdi; mutasyon ise popülasyonda eksik kalan bir biti geri kazandırabilir. Birkaç nesil sonra popülasyon hep birlere yaklaşır.</p>
+</div>
+<p>Gerçek problemlerde gösterim işin kalbidir. Gezgin satıcıda çözüm bir <em>permütasyondur</em>; tek noktalı çaprazlama durakları tekrarlatır, bu yüzden sıra koruyan özel işleçler gerekir. Sürekli problemlerde çözüm gerçel vektördür ve mutasyon bir Gauss gürültüsü eklemektir. Aynı iskelet, gösterim ve işleçler değişerek hepsinde çalışır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Mutasyon oranını "daha çok keşif, daha iyi" diye büyük seçmek. Dizi uzunluğu <span class="m">L</span> ise yaygın başlangıç oranı <span class="m">1/L</span>'dir: dizi başına ortalama bir bit değişir. Oran 0,5'e çıkarsa her bit yazı tura gibi çevrilir ve çözümler ebeveynleriyle ilgisini yitirir; GA rastgele aramaya döner. Çok küçük oran ise popülasyonu çeşitsiz bırakır ve erken yakınsamaya yol açar.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">10.5</span>Yerel arama ve benzetilmiş tavlama</h2>
+<p>Yerel arama tek bir çözümle çalışır: çözümün "komşularına" bakar ve iyileşme varsa oraya geçer. <em>Tepe tırmanma</em> yalnızca iyileştiren komşuya geçer. Basit ve hızlıdır, ama bir <em>yerel en iyiye</em> ulaşınca, yani bütün komşuları daha kötü olan bir noktaya gelince durur; oysa daha iyi çözüm başka bir yerde olabilir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 10.2: Tepe tırmanma takılıyor</span>
+  <p>Maliyeti en küçüklemek istiyoruz. Çözüm <span class="m">x</span> 0'dan 7'ye bir tam sayı ve komşuları <span class="m">x − 1</span>, <span class="m">x + 1</span> (değerler temsilidir):</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>x</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead><tbody><tr><td>maliyet</td><td>5</td><td>3</td><td>4</td><td>5</td><td>2</td><td>0</td><td>1</td><td>4</td></tr></tbody></table></div><p><span class="m">x = 1</span>'den başlayan tepe tırmanma komşulara bakar: maliyetler 5 ve 4, ikisi de 3'ten kötü. Durur ve 3 maliyetli yerel en iyiyi bildirir; oysa en iyi çözüm <span class="m">x = 5</span> (maliyet 0). Oraya ulaşmak için önce maliyeti artıran adımlar atmak gerekir.</p>
+</div>
+<p>Benzetilmiş tavlama bu adımlara olasılıkla izin verir. Kötüleşen bir komşuya, maliyet artışı <span class="m">Δ</span> ve sıcaklık <span class="m">T</span> olmak üzere şu kuralla geçilir:</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 10.2 (Metropolis kabul kuralı)</span>
+  <p>Komşu daha iyiyse her zaman kabul edilir. Daha kötüyse <span class="m">p = e<sup>−Δ/T</sup></span> olasılığıyla kabul edilir: bir <span class="m">u</span> sayısı [0, 1) aralığından rastgele çekilir ve <span class="m">u &lt; p</span> ise geçilir. Sıcaklık yüksekken neredeyse her adım kabul edilir (keşif), düştükçe yalnızca iyileştirenler kalır (sömürü). Sıcaklık bir <em>soğutma çizelgesiyle</em> düşürülür; en yaygını geometrik soğutmadır: <span class="m">T ← α · T</span>, <span class="m">0 &lt; α &lt; 1</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 10.3: Kabul olasılıkları</span>
+  <p>Yukarıdaki tabloda <span class="m">x = 1</span>'den başlıyoruz. Çıkış için önce <span class="m">x = 2</span> (Δ = 4 − 3 = 1), ardından <span class="m">x = 3</span> (Δ = 5 − 4 = 1) adımları gerekir; <span class="m">x = 4</span> maliyeti 2'ye indirir ve oradan hep inişle <span class="m">x = 5</span>'e varılır.</p><ol class="nt-steps"><li><strong>T = 2.</strong> Her yokuş adımı için <span class="m">p = e<sup>−1/2</sup> ≈ 0,607</span>; iki adım birden <span class="m">0,607<sup>2</sup> = e<sup>−1</sup> ≈ 0,368</span>.</li><li><strong>T = 0,2.</strong> Adım başına <span class="m">e<sup>−5</sup> ≈ 0,0067</span>; iki adım <span class="m">e<sup>−10</sup> ≈ 4,5 × 10<sup>−5</sup></span>. Bu kadar soğuk bir tavlama tepe tırmanmadan pek farklı değildir.</li><li><strong>Tek bir karar.</strong> T = 2 iken Δ = 1 için <span class="m">u = 0,5</span> çekildi: <span class="m">0,5 &lt; 0,607</span> olduğundan kötü komşu kabul edilir. <span class="m">u = 0,7</span> olsaydı reddedilirdi.</li><li><strong>Soğutma.</strong> <span class="m">T<sub>0</sub> = 10</span>, <span class="m">α = 0,9</span> ise 10 adım sonra <span class="m">T = 10 × 0,9<sup>10</sup> ≈ 3,49</span>.</li></ol><p>Başlangıçta sıcaklık yüksek tutulduğundan yokuşlar sık aşılır; sıcaklık düştükçe arama bulunan en iyi çukura kilitlenir. Aynı Δ için kabul olasılığı sıcaklıkla 0,607'den 0,0067'ye düşer.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Sıcaklığı çok hızlı düşürmek ya da çok düşük başlatmak. Arama daha ilk yokuşu aşamadan tepe tırmanmaya dönüşür ve ilk bulduğu çukurda kalır. Çizelge, problemin tipik Δ değerlerine göre ayarlanır: başlangıçta kötüleşen adımların büyük bölümü (örneğin yüzde 80'i) kabul edilmeli, bitişte ise çok az kabul edilmelidir.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">10.6</span>Çok amaçlı arama ve Pareto cephesi</h2>
+<p>Gerçek problemlerde çoğu zaman tek amaç yoktur: maliyet ve süre, getiri ve risk, doğruluk ve model boyutu. Amaçlar çatışıyorsa "en iyi" tek bir çözüm kalmaz. Çözümler <em>üstünlük</em> ilişkisiyle karşılaştırılır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 10.3 (Pareto üstünlüğü)</span>
+  <p>Bütün amaçların en küçüklendiğini varsayalım. A çözümü B'ye <strong>üstündür</strong> eğer A hiçbir amaçta B'den kötü değilse ve en az birinde daha iyiyse. Hiçbir çözümün kendisine üstün gelemediği çözümlere <strong>baskın olmayan</strong> çözümler denir; bunların amaç uzayındaki kümesi <em>Pareto cephesidir</em>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 10.4: Cepheyi bulmak</span>
+  <p>Altı rota adayının (maliyet, süre) değerleri var; ikisini de küçültmek istiyoruz (değerler temsilidir): A (2, 9), B (4, 6), C (5, 7), D (6, 3), E (8, 4), F (9, 1).</p><ol class="nt-steps"><li><strong>Üstünlükler.</strong> B, C'ye üstündür (4 ≤ 5 ve 6 ≤ 7). D, E'ye üstündür (6 ≤ 8 ve 3 ≤ 4). Başka üstünlük yoktur.</li><li><strong>Cephe.</strong> Baskın olmayanlar A, B, D ve F'dir. C ve E ikinci cepheyi oluşturur.</li><li><strong>Ağırlıklı toplam.</strong> Eşit ağırlıkla (0,5 · maliyet + 0,5 · süre) değerler A 5,5; B 5; C 6; D 4,5; E 6; F 5 çıkar. Tek amaçlı arama yalnızca D'yi döndürür; A, B ve F de iyi ödünleşmeler olduğu hâlde görünmez olur.</li><li><strong>Kalabalık mesafesi (NSGA-II).</strong> Cephedeki çözümler birinci amaca göre sıralanır: A, B, D, F. Uçlara (A ve F) sonsuz değer verilir. Her iç çözüm için iki komşusunun farkı amaç aralığına bölünerek toplanır (aralıklar: maliyet 9 − 2 = 7, süre 9 − 1 = 8). B için <span class="m">(6 − 2)/7 + (9 − 3)/8 ≈ 0,571 + 0,750 = 1,321</span>; D için <span class="m">(9 − 4)/7 + (6 − 1)/8 ≈ 0,714 + 0,625 = 1,339</span>.</li></ol><p>NSGA-II önce hangi cephede olduğuna, aynı cephede ise kalabalık mesafesi büyük olana bakar: böylece hem cepheye yaklaşılır hem de cephe boyunca çeşitlilik korunur. Burada D, B'den biraz daha "yalnız" olduğu için tercih edilir.</p>
+</div>
+<p>Çok amaçlı arama çıktı olarak tek çözüm değil bir çözüm kümesi verir; karar verici ödünleşmeyi bu kümeden, kendi önceliklerine göre seçer. Portföy seçiminde bu, getiri-risk eğrisidir; hiperparametre aramada doğruluk-gecikme eğrisidir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Amaçları ağırlıklarla tek sayıya indirip sonucu "optimum" saymak. Ağırlık seçimi cevabı baştan belirler ve ağırlıklı toplam, cephenin dışbükey olmayan bölgelerindeki çözümleri hiçbir ağırlıkla bulamaz. Önce cepheyi çıkarıp sonra seçmek, tercihleri açık eder.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">10.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">10.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Başlat → Değerlendir → Seç → Çaprazla,
+mutasyon → Durdur?" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Başlat</text><text class="lbl" x="61.6" y="92" text-anchor="middle">rastgele</text><text class="lbl" x="61.6" y="109" text-anchor="middle">popülasyon</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Değerlendir</text><text class="lbl" x="210.8" y="92" text-anchor="middle">uygunluk</text><text class="lbl" x="210.8" y="109" text-anchor="middle">hesabı</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Seç</text><text class="lbl" x="360.0" y="92" text-anchor="middle">iyi ebeveynler</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Çaprazla,</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">mutasyon</text><text class="lbl" x="509.2" y="92" text-anchor="middle">yeni çözümler</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Durdur?</text><text class="lbl" x="658.4" y="92" text-anchor="middle">nesil sınırı,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">yakınsama</text></svg>
+<figcaption>Şekil 10.1: Evrimsel ve Metasezgisel Optimizasyon projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir kargo firması 50 durağı en kısa turla dolaşmak ister. Rastgele 100 tur üretilir, her turun uzunluğu ölçülür, kısa turlar ebeveyn seçilir, sıraları birleştirilip birkaç durak yer değiştirilir. Yüzlerce nesil sonra en iyi bilinen çözüme yakın bir tur bulunur.</p>
+<h3 id="s7-2"><span class="nt-num">10.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Optimizasyon problemi, arama uzayı ve gösterim</li>
+  <li>Yerel arama: tepe tırmanma, tabu araması</li>
+  <li>Benzetilmiş tavlama ve soğutma çizelgesi</li>
+  <li>Genetik algoritma: seçilim, çaprazlama, mutasyon</li>
+  <li>Evrim stratejileri ve CMA-ES</li>
+  <li>Diferansiyel evrim</li>
+  <li>Genetik programlama</li>
+  <li>Karınca kolonisi optimizasyonu</li>
+  <li>Parçacık sürüsü optimizasyonu</li>
+  <li>Kısıtları ele alma: ceza ve onarım</li>
+  <li>Çok amaçlı arama: Pareto, NSGA-II</li>
+  <li>Deney tasarımı ve istatistiksel karşılaştırma</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">10.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>DEAP ile evrimsel algoritma kurmak</li>
+  <li>pymoo ile çok amaçlı arama</li>
+  <li>Optuna ile hiperparametre arama</li>
+  <li>probleme uygun gösterim seçmek</li>
+  <li>çok koşulu adil karşılaştırma yapmak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">10.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon.html#dene-kargo-aracinin-turunu-evrimlestir">Dene: Kargo Aracının Turunu Evrimleştir</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Kargo aracı depodan (D) çıkıp 11 adrese uğrayacak ve geri dönecek. Genetik algoritma 40 turluk bir popülasyonu çaprazlama ve mutasyonla iyileştiriyor. Nesil ilerletin, mutasyon oranını değiştirip farkı görün.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">10.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">10.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a></td><td>sezgisel arama</td></tr><tr><td><a href="/teaching/algorithms/">Algoritmalar</a></td><td>karmaşıklık, NP-zor problemler ve açgözlü yöntemler</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>diziler, rastgele sayı üretimi ve döngüler</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">10.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Bir algoritmanın zaman karmaşıklığını O gösterimiyle söyleyebiliyor musun?</td><td>Algoritmalar dersindeki karmaşıklık ve NP-zorluk</td></tr><tr><td>Türev alarak bir fonksiyonun en küçük noktasını bulabiliyor musun?</td><td><a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a></td></tr><tr><td>Ortalama, standart sapma ve bir hipotez testini açıklayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>Python'da dizi, döngü ve rastgele sayıyla küçük bir program yazabiliyor musun?</td><td>Programlamaya giriş, ardından NumPy'a kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">10.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Evrimsel ve Metasezgisel Optimizasyon dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_02_Yapay_Zeka_Ders_Notu.html"><rect x="548.8" y="100.0" width="90.0" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Yapay Zekâ</text></a><a class="ai-node" href="Bolum_33_Optimizasyon_Ders_Notu.html"><rect x="307.6" y="325.0" width="104.8" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Optimizasyon</text></a><a class="ai-node" href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html"><rect x="51.6" y="100.0" width="149.2" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Yapay Sinir Ağları</text></a><g class="ai-center"><rect x="245.2" y="168.0" width="229.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Evrimsel Optimizasyon</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 10.2: Evrimsel ve Metasezgisel Optimizasyon dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">10.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>alt alan</td><td>Bu ders, <a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a> dersinin alt alanıdır</td><td>sezgisel arama</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html">Yapay Sinir Ağları</a> ile yöntem paylaşır</td><td>nöroevrim, hiperparametre arama</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a> ile yöntem paylaşır</td><td>türevsiz ve global optimizasyon</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">10.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a>:</strong> Optimizasyon türev ve konvekslikle kanıtlanabilir en iyiye ulaşır; bu ders türevsiz, garantisiz ama geniş uygulanabilir aramayı öğretir.</li>
+  <li><strong><a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a>:</strong> YZ'deki A* gibi aramalar durum uzayında hedefe giden yolu bulur; bu ders doğrudan eksiksiz ve iyi bir çözüm arar.</li>
+  <li><strong><a href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html">Pekiştirmeli Öğrenme</a>:</strong> PÖ ortamla etkileşerek durumdan eyleme bir politika öğrenir; bu ders tek bir amaç fonksiyonu için iyi çözüm arar.</li>
+  <li><strong><a href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html">Yapay Sinir Ağları</a>:</strong> YSA ağırlıkları gradyanla eğitir; bu ders gradyan olmadan, örneğin ağ yapısını ya da hiperparametreleri evrimle arar.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">10.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">10.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Araç rotalama</td><td>Kargo ve dağıtım turlarını kısaltmak.</td></tr><tr><td>Çizelgeleme</td><td>Ders programı, üretim ve vardiya planı.</td></tr><tr><td>Mühendislik tasarımı</td><td>Anten, kanat ve yapı biçimi tasarlamak.</td></tr><tr><td>Hiperparametre arama</td><td>Öğrenme modellerinin ayarlarını bulmak.</td></tr><tr><td>Yerleşim</td><td>Devre elemanı ve tesis yerleşimi.</td></tr><tr><td>Portföy seçimi</td><td>Getiri ile risk arasında çok amaçlı denge.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">10.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Uygunluk fonksiyonunun açığı</td><td>Arama, amacın kusurunu bulup sömürür: puan yükselir ama istenen davranış çıkmaz; evrimsel deneylerde sık görülür.</td></tr><tr><td>Haksız karşılaştırma</td><td>Tek koşu, farklı değerlendirme bütçesi ya da yalnız kendi yöntemine ayar yapmak yeni algoritmayı olduğundan iyi gösterir.</td></tr><tr><td>Benzetimde kalan tasarım</td><td>Benzetimde iyi görünen anten ya da yapı, modelin dışında kalan etkiler yüzünden gerçekte başarısız olabilir.</td></tr><tr><td>Hesaplama ve enerji maliyeti</td><td>Pahalı benzetimleri binlerce nesil boyunca çalıştırmak günlerce işlemci zamanı ve ciddi enerji tüketir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">10.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> DEAP, pymoo, jMetal, PyGAD, ECJ, MATLAB Global Optimization Toolbox, Optuna.</p>
+<p><strong>Klasik örnek problemler:</strong> TSPLIB (gezgin satıcı), Sırt çantası problemi, OneMax, Rastrigin ve Ackley fonksiyonları, ZDT ve DTLZ çok amaçlı testler, CEC kıyaslama fonksiyonları.</p>
+<p>Bu derste veri seti yerine <b>kıyaslama problemleri</b> kullanılır: yöntemler aynı problemlerde aynı değerlendirme bütçesiyle karşılaştırılır.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">10.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Genetik algoritma en iyi çözümü bulur.</em></p><p>Metasezgiseller en iyiyi garanti etmez; makul sürede iyi bir çözüm bulmayı hedefler.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Doğadan esinlenen yöntem daha güçlüdür.</em></p><p>Esin kaynağı başarımı belirlemez; yeni adlı birçok yöntem eskilerin küçük çeşitlemesidir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Bir yöntem her probleme en iyisidir.</em></p><p>"Bedava öğle yemeği yok" teoremine göre tüm problemler üzerinde ortalamada hiçbir yöntem üstün değildir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Türev varken de evrimsel yöntem seçilmeli.</em></p><p>Türev kullanılabiliyorsa gradyan yöntemleri çoğunlukla çok daha az değerlendirmeyle sonuca ulaşır.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">10.12</span>Özet</h2>
+<ul>
+  <li>Evrimsel ve metasezgisel yöntemler türevsiz, garantisiz ama geniş uygulanabilir bir "dene, seç, değiştir" döngüsüyle arama yapar; problem bir gösterim ve bir uygunluk fonksiyonuyla tanımlanır.</li>
+  <li>Genetik algoritmada seçilim iyi çözümlere çoğalma şansı verir, çaprazlama ebeveynleri birleştirir, mutasyon çeşitlilik katar; gösterim probleme göre seçilir.</li>
+  <li>Tepe tırmanma yerel en iyide takılır; benzetilmiş tavlama kötüleşen adımı <span class="m">e<sup>−Δ/T</sup></span> olasılığıyla kabul ederek bunu aşar ve sıcaklıkla keşif-sömürü dengesini ayarlar.</li>
+  <li>Çok amaçlı problemde tek en iyi yoktur; üstünlük ilişkisi Pareto cephesini verir, NSGA-II cepheye yaklaşırken çeşitliliği kalabalık mesafesiyle korur.</li>
+  <li>Karşılaştırmalar aynı değerlendirme bütçesiyle ve çok koşuyla yapılır; türev varken gradyan yöntemleri genellikle daha az değerlendirmeyle sonuca ulaşır.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">10.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Üç çözümün uygunluğu 3, 1 ve 6. Rulet seçilimiyle her birinin seçilme olasılığı nedir? 100 ebeveyn seçilirse en iyi çözümden kaç kopya beklenir?</p>
+    <details><summary>Cevap</summary>
+      <p>Toplam <span class="m">3 + 1 + 6 = 10</span>. Olasılıklar 0,3; 0,1 ve 0,6. 100 seçimde en iyi çözümden beklenen kopya sayısı <span class="m">100 × 0,6 = 60</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Ebeveynler 110011 ve 001100, kesim noktası 2 (ikinci bitten sonra). Tek noktalı çaprazlamanın çocuklarını yazın; uygunluk birlerin sayısı ise değerlerini söyleyin.</p>
+    <details><summary>Cevap</summary>
+      <p>Çocuk 1 = ilk ebeveynin ilk 2 biti + ikincinin kalanı = <span class="m">11|1100 = 111100</span> (uygunluk 4). Çocuk 2 = <span class="m">00|0011 = 000011</span> (uygunluk 2). Ebeveynlerin uygunluğu 4 ve 2 idi; toplam değişmedi, birler ebeveynler arasında yeniden dağıtıldı.</p>
+    </details>
+  </li>
+  <li>
+    <p>Benzetilmiş tavlamada maliyet artışı Δ = 3 olan kötü bir komşuya T = 1,5 ve T = 0,5 iken geçme olasılığı nedir? <span class="m">u = 0,2</span> çekilirse her iki durumda sonuç ne olur?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">T = 1,5</span>: <span class="m">e<sup>−3/1,5</sup> = e<sup>−2</sup> ≈ 0,135</span>. <span class="m">T = 0,5</span>: <span class="m">e<sup>−6</sup> ≈ 0,0025</span>. <span class="m">u = 0,2</span> her iki olasılıktan da büyüktür (0,2 &gt; 0,135 ve 0,2 &gt; 0,0025), bu yüzden iki durumda da komşu reddedilir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Maliyet ve süre küçültülürken şu adaylar var: (3, 5), (4, 4), (5, 6), (2, 8). Hangileri Pareto cephesindedir?</p>
+    <details><summary>Cevap</summary>
+      <p>(4, 4), (5, 6)'ya üstündür (4 &lt; 5 ve 4 &lt; 6). Diğer çiftlerde üstünlük yoktur: (3, 5) ile (4, 4) birinde iyi, diğerinde kötüdür; (2, 8) maliyette en iyidir. Cephe: (3, 5), (4, 4) ve (2, 8).</p>
+    </details>
+  </li>
+  <li>
+    <p>Parçacık sürüsü optimizasyonunda (PSO) bir parçacığın konumu <span class="m">x = 2</span>, hızı <span class="m">v = 1</span>, kendi en iyi konumu <span class="m">p = 3</span>, sürünün en iyisi <span class="m">g = 5</span>. Atalet <span class="m">w = 0,5</span>, <span class="m">c<sub>1</sub> = c<sub>2</sub> = 1</span>, rastgele sayılar <span class="m">r<sub>1</sub> = 0,4</span> ve <span class="m">r<sub>2</sub> = 0,5</span> ise yeni hız ve konum nedir? Güncelleme: <span class="m">v ← w·v + c<sub>1</sub>r<sub>1</sub>(p − x) + c<sub>2</sub>r<sub>2</sub>(g − x)</span>, <span class="m">x ← x + v</span>.</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">v = 0,5·1 + 1·0,4·(3 − 2) + 1·0,5·(5 − 2) = 0,5 + 0,4 + 1,5 = 2,4</span>. <span class="m">x = 2 + 2,4 = 4,4</span>. Parçacık hem kendi hatırladığı iyi yere hem de sürünün en iyisine doğru çekiliyor.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir benzetim bir çözümü 0,2 saniyede değerlendiriyor. Popülasyon 40, nesil sayısı 250 ve başlangıç popülasyonunun değerlendirmesi göz ardı ediliyorsa koşu kaç değerlendirme ve ne kadar süre tutar? 8 çekirdekte paralel değerlendirme süreyi ne yapar? Yeni bir yöntemi bununla karşılaştırırken neye dikkat edilmeli?</p>
+    <details><summary>Cevap</summary>
+      <p>Değerlendirme sayısı <span class="m">40 × 250 = 10 000</span>; süre <span class="m">10 000 × 0,2 = 2000 s ≈ 33,3 dakika</span>. 8 çekirdekte, işler eşit dağılırsa yaklaşık <span class="m">2000/8 = 250 s ≈ 4,2 dakika</span>. Karşılaştırmada her yönteme aynı değerlendirme bütçesi (10 000) verilmeli ve rastgelelik nedeniyle her yöntem birçok bağımsız koşuyla, ortalama ve yayılımıyla raporlanmalıdır.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">10.14</span>Bu dersten sonra</h2>
+<p>Bu ders klasik optimizasyonun eriştiği yerin ötesine geçer. Sonrasında kanıtlanabilir yöntemler için optimizasyona, ağ yapılarını evrimle aramak için yapay sinir ağlarına ya da sürü davranışının etmen bakışı için çok etmenli sistemlere geçilebilir.</p>
+<p><strong>İlgili meslekler:</strong> Yöneylem araştırmacısı, Lojistik ve planlama mühendisi, Tasarım optimizasyonu mühendisi, Makine öğrenmesi mühendisi.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">10.15</span>İleri okuma</h2>
+<ul>
+  <li>A. E. Eiben ve J. E. Smith, <em>Introduction to Evolutionary Computing</em> (2. baskı, 2015): genetik algoritma, evrim stratejileri ve çok amaçlı aramayı tek bir düzenli çerçevede öğretir.</li>
+  <li>E.-G. Talbi, <em>Metaheuristics: From Design to Implementation</em> (2009): yerel arama, tavlama ve popülasyon yöntemlerini tasarım ve uygulama açısından karşılaştırır.</li>
+  <li>S. Luke, <em>Essentials of Metaheuristics</em> (2. baskı, 2013): kısa bir kitap; algoritmaları sözde kodla verir.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">10.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Goldberg, <em>Genetic Algorithms in Search, Optimization, and Machine Learning</em>, Addison-Wesley, 1989.</li>
+  <li>Eiben ve Smith, <em>Introduction to Evolutionary Computing</em>, 2. baskı, Springer, 2015.</li>
+  <li>Talbi, <em>Metaheuristics: From Design to Implementation</em>, Wiley, 2009.</li>
+  <li>Luke, <em>Essentials of Metaheuristics</em>, 2. baskı, Lulu, 2013.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

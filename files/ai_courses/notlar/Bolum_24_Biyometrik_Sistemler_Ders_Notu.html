@@ -1,0 +1,384 @@
+---
+layout: without-sidebar
+title: "Bölüm 24: Biyometrik Sistemler — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_24_Biyometrik_Sistemler_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 24 ders notu: Biyometrik Sistemler dersinin sorusu ve temel kavramları; doğrulama, eşik ve hata oranları, şablon eşleme, tanımlamada ölçek ve skor birleştirme; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_24_Biyometrik_Sistemler_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_24_Biometric_Systems_Lecture_Notes.html
+seo_title: "Bölüm 24: Biyometrik Sistemler · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 24: Biyometrik Sistemler</h1>
+  <p class="nt-lead">Telefonumuzu yüzümüzle açtığımızda cihaz bir an içinde "bu sahibi" ya da "bu sahibi değil" kararını verir. Bazen sahibini tanımaz ve ikinci kez deneriz; çok seyrek de olsa yabancı birini sahibi sanabilir. İki hata aynı eşiğin iki yüzüdür ve biri azaldıkça öteki artar. Biyometrik sistemler dersi bu kararın nasıl kurulduğunu, nasıl ölçüldüğünü ve nasıl kandırılabileceğini inceler. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_24_Biyometrik_Sistemler.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_24_Biyometrik_Sistemler.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Doğrulama ve tanımlama</dt>
+    <dd>Bir uygulamayı 1:1 doğrulama ya da 1:N tanımlama olarak sınıflandırmak ve kayıt, eşleme ve karar adımlarını sıralamak.</dd>
+    <dt>Hata oranları</dt>
+    <dd>Skor listelerinden bir eşik için FAR ve FRR hesaplamak, eşiği oynatınca iki hatanın nasıl değiştiğini görmek ve EER'in yerini bulmak.</dd>
+    <dt>Şablon eşleme</dt>
+    <dd>İki öznitelik vektörünün kosinüs benzerliğini ve iki ikili kodun maskeli Hamming uzaklığını elle hesaplamak.</dd>
+    <dt>Ölçek ve birleştirme</dt>
+    <dd>Galeri büyüdükçe yanlış eşleşme olasılığının nasıl arttığını hesaplamak; iki kipin skorunu normalleştirip birleştirmek.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Biyometriyi örüntü tanıma, bilgisayarlı görü, siber güvenlik ve konuşma ve ses işlemeden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">24.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">24.1.1 Güvenlik ve gizlilik karara dahildir</a></li>
+        <li><a href="#s1-2">24.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">24.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">24.3 Temel kavramlar</a></li>
+    <li><a href="#s4">24.4 Doğrulama, eşik ve hata oranları</a></li>
+    <li><a href="#s5">24.5 Şablon ve eşleme</a>
+      <ol>
+        <li><a href="#s5-1">24.5.1 Gömme vektörlerinde kosinüs benzerliği</a></li>
+        <li><a href="#s5-2">24.5.2 İris kodlarında Hamming uzaklığı</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">24.6 Tanımlamada ölçek, sahtecilik ve skor birleştirme</a>
+      <ol>
+        <li><a href="#s6-1">24.6.1 Sunum saldırıları</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">24.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">24.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">24.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">24.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">24.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">24.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">24.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">24.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">24.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">24.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">24.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">24.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">24.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">24.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">24.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">24.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">24.12 Özet</a></li>
+    <li><a href="#s13">24.13 Kendini Dene</a></li>
+    <li><a href="#s14">24.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">24.15 İleri okuma</a></li>
+    <li><a href="#s16">24.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">24.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bir kişi yüzünden, parmak izinden ya da sesinden nasıl tanınır?</strong></p></blockquote>
+<p>Biyometrik sistemler, kişiyi yüz, parmak izi, iris ya da ses gibi <b>bedensel ve davranışsal özelliklerinden</b> tanır. Ders bir örnekten şablon çıkarmayı, iki şablonu eşlemeyi ve eşik seçerek kabul ya da ret kararı vermeyi inceler; güvenlik ve gizlilik bu kararın ayrılmaz parçasıdır.</p>
+<p>Çoğu sınıflandırma probleminde sınıflar baştan bellidir: bir görüntü kedi ya da köpektir. Biyometride ise "sınıf" bir kişidir; sistemin hiç görmediği milyonlarca kişi olabilir ve yeni kişiler sürekli eklenir. Bu yüzden sistem her kişi için ayrı bir sınıflandırıcı eğitmez. Onun yerine kişinin örneğinden bir <em>şablon</em> çıkarır, saklar ve sonradan gelen örneği şablonla <em>karşılaştırır</em>. Asıl çıktı bir sınıf adı değil, bir benzerlik skorudur; karar ise skora bir eşik uygulanarak verilir.</p>
+<p>Bu yapı iki farklı soruyu ayırır. <em>Doğrulamada</em> (1:1) kişi bir kimlik iddia eder ve sistem tek bir şablonla karşılaştırır: telefon kilidi, banka uygulaması. <em>Tanımlamada</em> (1:N) kişi hiçbir şey söylemez ve sistem galerideki bütün şablonlara bakar: olay yerinde bulunan bir parmak izini veri tabanında aramak. İkisi aynı eşleyiciyi kullanabilir ama hata davranışları çok farklıdır; bunu üçüncü çekirdek bölümde sayıyla göreceğiz.</p>
+<h3 id="s1-1"><span class="nt-num">24.1.1</span>Güvenlik ve gizlilik karara dahildir</h3>
+<p>Biyometrik özelliği parolayla karşılaştıralım. Parola sızarsa değiştirilir; parmak izi ya da yüz değiştirilemez. Parola tam eşleşmeyi arar; biyometrik örnek ise her ölçümde biraz değişir, bu yüzden eşleme her zaman "yeterince benzer mi?" sorusudur ve hata kaçınılmazdır. Üstelik saldırgan sisteme sahte bir örnek, örneğin fotoğraf, sunabilir. Bu üç fark, dersin hata oranlarını, canlılık tespitini ve şablon korumayı neden konu olarak taşıdığını açıklar.</p>
+<h3 id="s1-2"><span class="nt-num">24.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Biyometrik Sistemler</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>eşleme ve doğrulama</td></tr><tr><td>Girdi</td><td>yüz, parmak izi, iris, ses</td></tr><tr><td>Çıktı</td><td>kimlik kararı</td></tr><tr><td>Başarı ölçütü</td><td>FAR, FRR, EER</td></tr><tr><td>Matematik yükü</td><td>orta</td></tr><tr><td>Veri ihtiyacı</td><td>kişi başına az örnek</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">24.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1892</td><td>Galton "Finger Prints" kitabını yayımlar: parmak izinin kişiye özgü ve kalıcı olduğu gösterilir.</td></tr><tr><td>1901</td><td>Scotland Yard parmak izlerini Henry sınıflandırma sistemiyle kullanmaya başlar.</td></tr><tr><td>1991</td><td>Turk ve Pentland yüz tanımada özyüzleri (eigenfaces) yayımlar.</td></tr><tr><td>1993</td><td>Daugman iris tanıma yöntemini yayımlar; bugünkü iris sistemlerinin temeli olur.</td></tr><tr><td>2013</td><td>Parmak izi algılayıcısı (Touch ID) akıllı telefonlarda yaygınlaşmaya başlar.</td></tr><tr><td>2014</td><td>DeepFace ve ardından gelen derin ağlar yüz doğrulamada insan düzeyine yaklaşır.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">24.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Kayıt</strong></td><td>Kişinin örneğinden şablon çıkarıp veri tabanına yazmak.</td></tr><tr><td><strong>Şablon</strong></td><td>Ham görüntü yerine saklanan öznitelik vektörü.</td></tr><tr><td><strong>Doğrulama (1:1)</strong></td><td>"Bu kişi iddia ettiği kişi mi?" sorusu.</td></tr><tr><td><strong>Tanımlama (1:N)</strong></td><td>"Bu kişi kayıtlılardan hangisi?" sorusu.</td></tr><tr><td><strong>FAR ve FRR</strong></td><td>Yanlış kabul ve yanlış ret oranı; eşik ikisini dengeler.</td></tr><tr><td><strong>EER ve DET eğrisi</strong></td><td>İki hatanın eşitlendiği nokta; sistemleri kıyaslamak.</td></tr><tr><td><strong>Canlılık tespiti</strong></td><td>Fotoğraf, maske ya da kalıp parmakla saldırıyı yakalamak.</td></tr><tr><td><strong>Çok kipli biyometri</strong></td><td>Yüz ile sesi ya da parmak izi ile irisi birleştirmek.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">24.4</span>Doğrulama, eşik ve hata oranları</h2>
+<p>Bir doğrulama sistemi her denemede bir benzerlik skoru üretir. Aynı kişiden gelen denemelere <em>gerçek</em> (genuine), başka kişiden gelenlere <em>sahtekâr</em> (impostor) deneme diyelim. İyi bir sistemde gerçek skorlar yüksek, sahtekâr skorlar düşüktür; ama iki küme genellikle üst üste biner. Skor eşiği geçerse kabul edilir. Bu durumda iki ayrı hata vardır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 24.1 (FAR ve FRR)</span>
+  <p><strong>FAR</strong> (yanlış kabul oranı) = eşiği geçen sahtekâr denemelerin oranı. <strong>FRR</strong> (yanlış ret oranı) = eşiği geçemeyen gerçek denemelerin oranı. Eşik yükseltilirse FAR düşer, FRR artar; eşik düşürülürse tersi olur. İkisinin eşit olduğu noktadaki orana <strong>EER</strong> denir.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 24.1: Eşiği oynatmak</span>
+  <p>On gerçek ve on sahtekâr denemenin skorları (değerler temsilidir). Skor eşiğe eşit ya da büyükse kabul edilir.</p><ul><li>Gerçek: <span class="m">0,91 0,84 0,77 0,95 0,62 0,88 0,71 0,80 0,93 0,55</span></li><li>Sahtekâr: <span class="m">0,12 0,35 0,48 0,22 0,67 0,30 0,41 0,58 0,18 0,74</span></li></ul><ol class="nt-steps"><li><strong>Eşik 0,5.</strong> Hiçbir gerçek skor 0,5'in altında değil: FRR = 0/10 = 0. Sahtekârlardan 0,67, 0,58 ve 0,74 geçer: FAR = 3/10 = 0,3.</li><li><strong>Eşik 0,7.</strong> 0,62 ve 0,55 reddedilir: FRR = 2/10 = 0,2. Yalnız 0,74 geçer: FAR = 1/10 = 0,1.</li><li><strong>Eşik 0,8.</strong> Gerçeklerden 0,77, 0,62, 0,71 ve 0,55 reddedilir: FRR = 4/10 = 0,4. Hiçbir sahtekâr geçmez: FAR = 0.</li><li><strong>EER.</strong> 0,65 eşiğinde reddedilen gerçekler 0,62 ve 0,55, geçen sahtekârlar 0,67 ve 0,74: FRR = FAR = 0,2. Bu veride EER yaklaşık %20'dir.</li></ol><p>Eşiği 0,5'ten 0,8'e çıkarırken FAR 0,3'ten 0'a indi, FRR 0'dan 0,4'e çıktı. Hangi eşiğin doğru olduğu veriden değil uygulamanın riskinden çıkar.</p>
+</div>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Uygulama</th><th>Daha pahalı hata</th><th>Eşik</th></tr></thead><tbody><tr><td>Telefon kilidi</td><td>Sahibini sürekli reddetmek (FRR)</td><td>orta; yeniden deneme hakkı var</td></tr><tr><td>Banka işlemi onayı</td><td>Yabancıyı kabul etmek (FAR)</td><td>yüksek</td></tr><tr><td>Sınır kapısı</td><td>Yabancıyı geçirmek (FAR)</td><td>yüksek; reddedilen görevliye yönlendirilir</td></tr></tbody></table>
+</div>
+<p>Sistemleri kıyaslarken tek bir eşikteki sayı yetmez. FAR'ı yatay, FRR'ı dikey eksene koyup eşiği taramak bir <em>DET eğrisi</em> verir; eğri orijine ne kadar yakınsa sistem o kadar iyidir. EER bu eğrinin tek sayıya özetidir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Bir sistem için "%98 doğru" demek. Bu sayı hangi eşikte, hangi veri kümesinde ve hangi hatanın payıyla ölçüldü belli değildir. Yukarıdaki veride 0,8 eşiğinde FAR sıfırdır ama gerçek kullanıcıların %40'ı reddediliyor. Biyometrik başarım FAR ve FRR çiftiyle, ya da DET eğrisiyle raporlanır.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">24.5</span>Şablon ve eşleme</h2>
+<p>Ham görüntüyü doğrudan karşılaştırmak işe yaramaz: aynı yüz ışığa, poza ve açıya göre piksel piksel çok farklı görünür. Bu yüzden önce <strong>öznitelik</strong> çıkarılır ve kişi bir <em>şablonla</em> temsil edilir. Şablonun türü yönteme göre değişir: parmak izinde çatı çatallarının ve uçlarının konumları (minütyeler), yüz tanımada derin bir ağın verdiği sayı vektörü (gömme), irisde ikili bir kod. Eşleyici de şablonun türüne uyar.</p>
+<h3 id="s5-1"><span class="nt-num">24.5.1</span>Gömme vektörlerinde kosinüs benzerliği</h3>
+<p>Yüz ya da ses şablonu bir vektörse en yaygın benzerlik, iki vektörün arasındaki açının kosinüsüdür: <span class="m">cos(a, b) = a·b / (‖a‖ ‖b‖)</span>. Aynı yönü gösteren vektörler 1, dik olanlar 0 verir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 24.2: İki yüzü karşılaştırmak</span>
+  <p>Gösterim için gömme vektörlerini iki boyutlu alalım (değerler temsilidir). Kayıtlı şablon <span class="m">a = (3, 4)</span>; yeni örnekler <span class="m">b = (4, 3)</span> ve <span class="m">c = (4, −3)</span>. Kabul eşiği 0,9.</p><ol class="nt-steps"><li><strong>Normlar.</strong> <span class="m">‖a‖ = √(9 + 16) = 5</span>; <span class="m">‖b‖ = ‖c‖ = 5</span>.</li><li><strong>b için.</strong> <span class="m">a·b = 12 + 12 = 24</span>; <span class="m">cos = 24/25 = 0,96</span> ≥ 0,9: kabul.</li><li><strong>c için.</strong> <span class="m">a·c = 12 − 12 = 0</span>; <span class="m">cos = 0</span> &lt; 0,9: ret.</li></ol><p>Gerçek gömmeler 128 ya da 512 boyutludur ama işlem aynıdır.</p>
+</div>
+<h3 id="s5-2"><span class="nt-num">24.5.2</span>İris kodlarında Hamming uzaklığı</h3>
+<p>Daugman yönteminde iris dokusu ikili bir koda çevrilir ve iki kod arasındaki bit farklarının oranı ölçülür. Göz kapağı ya da kirpikle örtülen bitler güvenilmezdir; bunlar bir <em>maskeyle</em> işaretlenir ve yalnız iki kodda da geçerli bitler sayılır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 24.3: Maskeli Hamming uzaklığı</span>
+  <p>16 bitlik iki kod (değerler temsilidir):</p><ul><li>a = <span class="m">1011 0011 1010 0101</span>, maske: ilk 12 bit geçerli</li><li>b = <span class="m">1011 1011 1000 0101</span>, maske: 16 bitin hepsi geçerli</li></ul><ol class="nt-steps"><li><strong>Ortak geçerli bitler.</strong> İki maskenin kesişimi ilk 12 bittir: 12 bit.</li><li><strong>Farklar.</strong> Kodlar yalnız 5. ve 11. bitlerde ayrışır (soldan sayarak); ikisi de ilk 12 bit içinde: 2 fark.</li><li><strong>Uzaklık.</strong> <span class="m">2/12 ≈ 0,17</span>.</li></ol><p>Aynı irisin iki ölçümünde uzaklık küçük çıkar; farklı irislerde bitler birbirinden bağımsız davrandığı için uzaklık 0,5 dolayında kalır. Eşik bu iki dağılımın arasına konur.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Farklı iki kişinin uzaklığının 1'e yakın olacağını sanmak. Rastgele iki ikili kod bitlerin yaklaşık yarısında tutar; "tamamen ilgisiz" demek uzaklık 0,5 demektir. 1'e yakın bir uzaklık, kodun tersi olduğunu gösterir.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">24.6</span>Tanımlamada ölçek, sahtecilik ve skor birleştirme</h2>
+<p>Doğrulamada her deneme tek bir karşılaştırmadır; tanımlamada galerideki her şablonla ayrı karşılaştırma yapılır. Tek karşılaştırmadaki yanlış kabul olasılığı FAR ise, <span class="m">N</span> şablonlu bir galeride en az bir yanlış eşleşme olasılığı (karşılaştırmaların bağımsız olduğunu varsayarsak) şudur:</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 24.2 (Galeride yanlış eşleşme)</span>
+  <p><span class="m">P = 1 − (1 − FAR)<sup>N</sup></span>. <span class="m">N · FAR</span> küçükken yaklaşık olarak <span class="m">P ≈ N · FAR</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 24.4: Galeri büyüdükçe</span>
+  <p>Eşleyicinin FAR'ı <span class="m">10<sup>−5</sup></span>. Bu, doğrulama için çok iyi görünür (100 000 denemede ortalama 1 yanlış kabul).</p><ol class="nt-steps"><li><strong>N = 100 000 kişilik galeri.</strong> Beklenen yanlış eşleşme <span class="m">N · FAR = 1</span>. Olasılık <span class="m">1 − (1 − 10<sup>−5</sup>)<sup>100000</sup> ≈ 1 − 0,368 = 0,632</span>.</li><li><strong>Yani</strong> her aramada yaklaşık %63 ihtimalle masum biri aday çıkar.</li><li><strong>Eşleyiciyi 10 kat sıkılaştırınca</strong> (FAR = <span class="m">10<sup>−6</sup></span>) olasılık <span class="m">1 − (1 − 10<sup>−6</sup>)<sup>100000</sup> ≈ 0,095</span>; hâlâ yaklaşık %10.</li></ol><p>Bu yüzden büyük ölçekli tanımlamada eşleyiciler çok düşük FAR'a ayarlanır, sonuç listesi bir insan uzmana verilir ve dizinleme ile ön eleme kullanılır.</p>
+</div>
+<p>Hata oranlarını düşürmenin bir yolu birden çok kipi birleştirmektir. Skorlar farklı ölçeklerde olabileceğinden önce aynı aralığa getirilir (örneğin min-max normalleştirme: <span class="m">(s − min)/(max − min)</span>), sonra toplanır ya da ortalaması alınır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 24.5: Yüz ve sesin birleştirilmesi</span>
+  <p>Yüz skoru zaten 0 ile 1 arasında: 0,80. Konuşmacı skoru 20 ile 80 arasında ölçekleniyor ve bu denemede 62 çıktı.</p><ol class="nt-steps"><li><strong>Normalleştirme.</strong> Ses: <span class="m">(62 − 20)/(80 − 20) = 42/60 = 0,70</span>.</li><li><strong>Birleştirme.</strong> Ortalama: <span class="m">(0,80 + 0,70)/2 = 0,75</span>.</li><li><strong>Karar.</strong> Eşik 0,7 ise <span class="m">0,75 ≥ 0,7</span>: kabul.</li></ol><p>Birleştirmenin asıl kazancı, bir kipin zayıf olduğu durumda (gürültülü ortam, kirli parmak) ötekinin kararı taşımasıdır; ayrıca saldırganın iki kipi birden taklit etmesi gerekir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Doğrulamada başarılı bir eşleyicinin büyük bir galeride de aynı başarıyla çalışacağını sanmak. FAR tek karşılaştırmayı ölçer; galeri büyüdükçe yanlış eşleşme olasılığı yukarıdaki gibi N ile büyür.</p>
+</div>
+<h3 id="s6-1"><span class="nt-num">24.6.1</span>Sunum saldırıları</h3>
+<p>Eşleyici ne kadar iyi olursa olsun, kameraya tutulan bir fotoğraf ya da kalıp parmak onu kandırabilir. <em>Canlılık tespiti</em> (presentation attack detection) bu saldırıyı ayrı bir sınıflandırma problemi olarak ele alır: gerçek canlı örnek mi, sahte sunum mu? Kendi hata oranları vardır ve eşleme hatalarından ayrı raporlanır.</p>
+<h2 class="nt-pb" id="s7"><span class="nt-num">24.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">24.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Yakala → Ön işle → Öznitelik → Eşle → Karar ver" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Yakala</text><text class="lbl" x="61.6" y="92" text-anchor="middle">kamera,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">algılayıcı</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Ön işle</text><text class="lbl" x="210.8" y="92" text-anchor="middle">kalite,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">hizalama</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Öznitelik</text><text class="lbl" x="360.0" y="92" text-anchor="middle">şablon ya da</text><text class="lbl" x="360.0" y="109" text-anchor="middle">gömme</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Eşle</text><text class="lbl" x="509.2" y="92" text-anchor="middle">benzerlik</text><text class="lbl" x="509.2" y="109" text-anchor="middle">skoru</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Karar ver</text><text class="lbl" x="658.4" y="92" text-anchor="middle">eşik: kabul</text><text class="lbl" x="658.4" y="109" text-anchor="middle">ya da ret</text></svg>
+<figcaption>Şekil 24.1: Biyometrik Sistemler projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Telefonun yüz kilidi kızılötesi kamerayla yüzü yakalar, yüzü bulup hizalar, derin bir ağla gömme vektörü çıkarır, kayıtlı şablonla benzerliği ölçer ve skor eşiği geçerse kilidi açar. Canlılık denetimi fotoğrafla açılmasını engeller.</p>
+<h3 id="s7-2"><span class="nt-num">24.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Biyometrik sistem: kayıt, doğrulama, tanımlama</li>
+  <li>Başarım ölçümü: FAR, FRR, ROC, DET, EER</li>
+  <li>Parmak izi: ön işleme, minütyeler, eşleme</li>
+  <li>Yüz algılama ve hizalama</li>
+  <li>Yüz tanıma: özyüzler, LBP, derin gömmeler</li>
+  <li>İris: bölütleme, Daugman kodu, Hamming uzaklığı</li>
+  <li>Sesle konuşmacı doğrulama</li>
+  <li>Davranışsal biyometri: imza, yürüyüş, tuş vuruşu</li>
+  <li>Çok kipli biyometri ve skor birleştirme</li>
+  <li>Sunum saldırıları ve canlılık tespiti</li>
+  <li>Şablon koruma ve iptal edilebilir biyometri</li>
+  <li>Büyük ölçekli tanımlama, dizinleme ve standartlar</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">24.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>OpenCV ve dlib ile yüz işleme</li>
+  <li>InsightFace ile yüz gömmesi çıkarmak</li>
+  <li>DET eğrisi çizip EER hesaplamak</li>
+  <li>eşiği uygulamanın riskine göre seçmek</li>
+  <li>başarımı gruplara ayırarak ölçmek</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">24.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_24_Biyometrik_Sistemler.html#dene-kapi-kimi-iceri-alsin">Dene: Kapı Kimi İçeri Alsın?</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Yüz tanıma kapısı her kişi için 0 ile 1 arası bir benzerlik skoru üretir; skor eşiği geçerse kapı açılır. Eşiği kaydırın ya da bir senaryo seçin: sahtekâr kabulü ile gerçek kullanıcının reddi arasındaki dengeyi görün.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">24.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">24.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_08_Oruntu_Tanima_Ders_Notu.html">Örüntü Tanıma</a></td><td>eşleme, doğrulama ve tanımlama</td></tr><tr><td><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a></td><td>yüz tanıma</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>Python ile görüntü okuma, vektörlerle çalışma</td></tr><tr><td><a href="/teaching/data-structures/">Veri Yapıları</a></td><td>1:N aramada milyonlarca şablonu hızla taramak için dizinleme</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">24.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Bir görüntüyü okuyup kırpabiliyor ve gri tona çevirebiliyor musun?</td><td><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a></td></tr><tr><td>Bir sınıflandırıcının ROC eğrisini ve yanlış pozitif oranını açıklayabiliyor musun?</td><td><a href="Bolum_08_Oruntu_Tanima_Ders_Notu.html">Örüntü Tanıma</a></td></tr><tr><td>İki vektör arasındaki kosinüs benzerliğini hesaplayabiliyor musun?</td><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td></tr><tr><td>Python'da NumPy dizileriyle bir klasördeki görüntüleri işleyebiliyor musun?</td><td>Programlamaya giriş, ardından NumPy'a kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">24.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Biyometrik Sistemler dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_08_Oruntu_Tanima_Ders_Notu.html"><rect x="537.7" y="100.0" width="112.2" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Örüntü Tanıma</text></a><a class="ai-node" href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html"><rect x="289.1" y="325.0" width="141.8" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Bilgisayarlı Görü</text></a><a class="ai-node" href="Bolum_38_Siber_Guvenlikte_Yapay_Zeka_Ders_Notu.html"><rect x="47.9" y="100.0" width="156.6" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Siber Güvenlikte YZ</text></a><g class="ai-center"><rect x="302.2" y="168.0" width="115.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Biyometri</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 24.2: Biyometrik Sistemler dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">24.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>uygulama</td><td>Bu ders <a href="Bolum_08_Oruntu_Tanima_Ders_Notu.html">Örüntü Tanıma</a> yöntemlerini uygular</td><td>eşleme, doğrulama ve tanımlama</td></tr><tr><td>uygulama</td><td>Bu ders <a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a> yöntemlerini uygular</td><td>yüz tanıma</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_38_Siber_Guvenlikte_Yapay_Zeka_Ders_Notu.html">Siber Güvenlikte Yapay Zekâ</a> ile yöntem paylaşır</td><td>kimlik doğrulama, sahtecilik tespiti</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">24.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_08_Oruntu_Tanima_Ders_Notu.html">Örüntü Tanıma</a>:</strong> Örüntü tanıma bir örneği sınıflara ayırır; biyometri kişiyi tanır, sınıf sayısı kişi sayısı kadardır ve sürekli artar.</li>
+  <li><strong><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a>:</strong> Bilgisayarlı görü görüntüdeki her şeyi anlamaya çalışır; biyometri yalnız kimliği soran dar ve güvenlik odaklı bir görevdir.</li>
+  <li><strong><a href="Bolum_38_Siber_Guvenlikte_Yapay_Zeka_Ders_Notu.html">Siber Güvenlikte Yapay Zekâ</a>:</strong> Siber güvenlikte YZ saldırıları yakalar; biyometri kimlik doğrulamanın kendisidir ve sahte örnek saldırılarına karşı korunur.</li>
+  <li><strong><a href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html">Konuşma Tanıma ve Ses İşleme</a>:</strong> Konuşma tanıma ne söylendiğini çıkarır; konuşmacı tanıma, yani biyometri, kimin konuştuğunu çıkarır.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">24.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">24.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Telefon kilidi</td><td>Yüz ve parmak iziyle cihaz açma.</td></tr><tr><td>Sınır kapısı</td><td>E-pasaport fotoğrafıyla otomatik geçiş.</td></tr><tr><td>Adli bilimler</td><td>Olay yeri izlerini veri tabanında aramak.</td></tr><tr><td>Bankacılık</td><td>Uzaktan müşteri doğrulama, ödeme onayı.</td></tr><tr><td>Giriş denetimi</td><td>Bina ve personel giriş-çıkış kaydı.</td></tr><tr><td>Nüfus kaydı</td><td>Ulusal kimlik sistemlerinde mükerrer kayıt önleme.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">24.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Kitlesel gözetim</td><td>Kamusal alanda gerçek zamanlı yüz tanıma, kimseye sorulmadan herkesi izlemeyi mümkün kılar; birçok ülke bunu yasayla sınırlar.</td></tr><tr><td>Yanlış eşleşmeyle gözaltı</td><td>ABD'de yüz tanımanın yanlış eşleşmesine dayanılarak suçsuz kişilerin gözaltına alındığı belgelenmiş olaylar vardır.</td></tr><tr><td>Amaç dışı kullanım</td><td>Kapı girişi için alınan yüz ya da parmak izi başka amaçla kullanılabilir; KVKK biyometrik veriyi özel nitelikli sayar.</td></tr><tr><td>Merkezî şablon deposu</td><td>Milyonlarca şablonu tek yerde toplamak sızıntıda herkesi birden etkiler; 2015'te ABD OPM sızıntısında 5,6 milyon parmak izi çalındı.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">24.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> OpenCV, dlib, InsightFace, NIST NBIS, SpeechBrain.</p>
+<p><strong>Tanınmış veri setleri:</strong> LFW (Labeled Faces in the Wild), VGGFace2, FVC2004 (parmak izi), CASIA-Iris, VoxCeleb (konuşmacı).</p>
+<p>Biyometrik veri <b>kişisel veridir</b>: KVKK ve GDPR kapsamındadır; bazı yüz veri setleri bu yüzden yayından kaldırılmıştır.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">24.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Biyometrik sistemler hata yapmaz.</em></p><p>Her sistem yanlış kabul ve yanlış ret yapar; eşik bu iki hatadan birini seçer.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Biyometrik veri parola gibi değiştirilebilir.</em></p><p>Yüz ya da parmak izi değiştirilemez; sızan şablon kalıcı risktir, şablon koruma gerekir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Doğruluk herkes için aynıdır.</em></p><p>Başarım yaşa, ten rengine ve algılayıcıya göre değişebilir; değerlendirme gruplara ayrılarak yapılır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Eşleşme varsa kişi oradadır.</em></p><p>Fotoğraf, maske ya da kayıtlı sesle sunum saldırısı yapılabilir; canlılık tespiti gerekir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">24.12</span>Özet</h2>
+<ul>
+  <li>Biyometrik sistem kayıt (şablon çıkarma), eşleme (benzerlik skoru) ve karar (eşik) adımlarından oluşur; doğrulama 1:1, tanımlama 1:N sorusudur.</li>
+  <li>Eşik iki hatayı değiştirir: yükseltince FAR düşer, FRR artar. EER ikisinin eşit olduğu noktadır; sistemler DET eğrisiyle kıyaslanır ve "%98 doğru" gibi tek sayı yetmez.</li>
+  <li>Şablonlar eşleyiciye uygun karşılaştırılır: gömme vektörlerinde kosinüs benzerliği, iris kodlarında maskeli Hamming uzaklığı; farklı kişilerde iris uzaklığı 0,5 dolayındadır.</li>
+  <li>Galeri büyüdükçe en az bir yanlış eşleşme olasılığı 1 − (1 − FAR)<sup>N</sup> kadar artar; tanımlamada FAR çok daha düşük olmalıdır.</li>
+  <li>Biyometrik veri kişisel veridir ve değiştirilemez; sunum saldırıları için canlılık tespiti, sızıntı için şablon koruma gerekir.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">24.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Örnekteki skor listeleriyle eşik 0,8 alınırsa FAR ve FRR ne olur? (Gerçek: 0,91 0,84 0,77 0,95 0,62 0,88 0,71 0,80 0,93 0,55; sahtekâr: 0,12 0,35 0,48 0,22 0,67 0,30 0,41 0,58 0,18 0,74.) Skor eşiğe eşit ya da büyükse kabul edilsin.</p>
+    <details><summary>Cevap</summary>
+      <p>Reddedilen gerçekler 0,77, 0,62, 0,71, 0,55: FRR = 4/10 = 0,4. 0,80 eşiği geçer. Sahtekârlardan hiçbiri 0,8'e ulaşmaz: FAR = 0. Eşik yüksek olduğu için hiçbir yabancı girmez ama gerçek kullanıcıların %40'ı reddedilir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Kayıtlı şablon <span class="m">a = (1, 2)</span>, yeni örnek <span class="m">b = (2, 1)</span>. Kosinüs benzerliği kaçtır? Eşik 0,9 ise sonuç nedir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">a·b = 2 + 2 = 4</span>; <span class="m">‖a‖ = ‖b‖ = √5</span>; <span class="m">cos = 4/5 = 0,8</span> &lt; 0,9: ret.</p>
+    </details>
+  </li>
+  <li>
+    <p>İki 8 bitlik iris kodu: a = 10110010, b = 10010110. Maske: yalnız soldaki ilk 6 bit geçerli (iki kodda da). Maskeli Hamming uzaklığı kaçtır? Maske yok sayılsaydı ne olurdu?</p>
+    <details><summary>Cevap</summary>
+      <p>Kodlar soldan sayınca 3. ve 6. bitlerde ayrışır; ikisi de ilk 6 bit içinde. Maskeli uzaklık 2/6 ≈ 0,33. Maske yok sayılırsa 2/8 = 0,25 çıkardı; güvenilir olmayan bitleri de saymak uzaklığı olduğundan küçük gösterir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir tanımlama sisteminin FAR'ı <span class="m">10<sup>−4</sup></span> ve galeri 2 000 kişi. Bir aramada en az bir yanlış eşleşme olasılığı yaklaşık kaçtır?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">1 − (1 − 10<sup>−4</sup>)<sup>2000</sup> ≈ 0,181</span>. Yaklaşık formül <span class="m">N · FAR = 0,2</span> verir; N · FAR küçük olmadığı için biraz sapma var.</p>
+    </details>
+  </li>
+  <li>
+    <p>Yüz skoru 0,60, konuşmacı skoru 50 (ses skorları 20 ile 80 arasında). Min-max normalleştirip ortalamasını alın. Eşik 0,6 ise sonuç nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>Ses: <span class="m">(50 − 20)/60 = 0,5</span>. Ortalama <span class="m">(0,6 + 0,5)/2 = 0,55</span> &lt; 0,6: ret.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir şirket çalışanlarının parmak izi şablonlarını tek bir sunucuda saklıyor. Sunucu sızarsa parolalardan farklı olarak ne olur ve ne yapılabilir?</p>
+    <details><summary>Cevap</summary>
+      <p>Parmak izi değiştirilemez; sızan şablon sahibinin ömür boyu riskidir. Şablonlar şifreli saklanmalı, mümkünse cihazda tutulmalı ya da iptal edilebilir biyometri (şablonu geri döndürülemez biçimde dönüştürüp sızıntıda dönüşümü değiştirmek) gibi şablon koruma yöntemleri kullanılmalıdır.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">24.14</span>Bu dersten sonra</h2>
+<p>Biyometri, örüntü tanıma ile bilgisayarlı görünün güvenlikle buluştuğu yerdir. Buradan derin yüz tanıma ve konuşmacı tanımaya, sahtecilik tespitiyle siber güvenliğe ya da adalet ve gizlilik sorularıyla açıklanabilir YZ ve etiğe geçilebilir.</p>
+<p><strong>İlgili meslekler:</strong> Biyometri mühendisi, Bilgisayarlı görü mühendisi, Kimlik ve erişim yönetimi uzmanı, Adli bilişim uzmanı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">24.15</span>İleri okuma</h2>
+<ul>
+  <li>A. K. Jain, A. Ross ve K. Nandakumar, <em>Introduction to Biometrics</em> (2011): şablon, eşleme, hata oranları ve sistem tasarımını tek kitapta anlatır.</li>
+  <li>D. Maltoni, D. Maio, A. K. Jain ve J. Feng, <em>Handbook of Fingerprint Recognition</em> (3. baskı, 2022): parmak izi ön işleme, minütyeler ve eşlemeyi ayrıntılı işler.</li>
+  <li>J. Daugman, "How Iris Recognition Works", <em>IEEE Transactions on Circuits and Systems for Video Technology</em> (2004): iris kodu ve Hamming uzaklığı yönteminin yazarından özet anlatım.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">24.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Jain, Ross ve Nandakumar, <em>Introduction to Biometrics</em>, Springer, 2011.</li>
+  <li>Li ve Jain (ed.), <em>Handbook of Face Recognition</em>, 2. baskı, Springer, 2011.</li>
+  <li>Maltoni, Maio, Jain ve Feng, <em>Handbook of Fingerprint Recognition</em>, 3. baskı, Springer, 2022.</li>
+  <li>Daugman, "How Iris Recognition Works", <em>IEEE Transactions on Circuits and Systems for Video Technology</em> 14(1), 2004.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_24_Biyometrik_Sistemler.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_24_Biyometrik_Sistemler.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

@@ -1,0 +1,373 @@
+---
+layout: without-sidebar
+title: "Bölüm 13: Üretken Modeller — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_13_Uretken_Modeller_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 13 ders notu: Üretken Modeller dersinin sorusu, tarihçesi ve temel kavramları; olabilirlik ve özbağlanımlı modeller, gizil değişkenler ve VAE, çekişmeli ağlar ve difüzyon; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_13_Uretken_Modeller_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_13_Generative_Models_Lecture_Notes.html
+seo_title: "Bölüm 13: Üretken Modeller · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 13: Üretken Modeller</h1>
+  <p class="nt-lead">Bir metin kutusuna "karlı bir dağın başında kırmızı bir ev" yazıyoruz ve birkaç saniye sonra daha önce hiç var olmamış bir resim ekranda beliriyor. Bu resim hazır bir fotoğrafın kopyası değildir; model, milyonlarca görüntünün nasıl dağıldığını öğrenmiş ve o dağılımdan yeni bir örnek çekmiştir. Üretken modeller dersi bu fikrin dersidir: bir veri dağılımını nasıl ifade ederiz, nasıl eğitiriz ve ondan nasıl örnekleriz? Bu not dersi tanıtır ve üç çekirdek fikri, elle hesaplanabilen küçük örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_13_Uretken_Modeller.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_13_Uretken_Modeller.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Üretken ve ayırt edici</dt>
+    <dd>Bir problemi "etiketi tahmin et" ya da "veriyi üret" diye ayırmak; olabilirlik ve şaşkınlık kavramlarını açıklamak.</dd>
+    <dt>Özbağlanımlı model</dt>
+    <dd>Küçük bir metinden ikili (bigram) model çıkarıp bir dizinin olabilirliğini ve şaşkınlığını elle hesaplamak.</dd>
+    <dt>Gizil değişken ve VAE</dt>
+    <dd>Gauss dağılımları arasındaki KL ıraksamasını hesaplamak ve yeniden parametrelemeyle örnek çekmeyi uygulamak.</dd>
+    <dt>Çekişmeli ağ ve difüzyon</dt>
+    <dd>En iyi ayırıcıyı bulmak ve difüzyonun ileri sürecinde gürültülü örneği hesaplamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Üretken modelleri derin öğrenme, olasılıksal grafik modeller, doğal dil işleme ve bilgisayar grafiğinden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">13.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">13.1.1 Eğitmek ve değerlendirmek</a></li>
+        <li><a href="#s1-2">13.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">13.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">13.3 Temel kavramlar</a></li>
+    <li><a href="#s4">13.4 Olabilirlik ve özbağlanımlı modeller</a></li>
+    <li><a href="#s5">13.5 Gizil değişkenler ve değişimsel otokodlayıcı</a></li>
+    <li><a href="#s6">13.6 Çekişmeli ağlar ve difüzyon</a>
+      <ol>
+        <li><a href="#s6-1">13.6.1 GAN: en iyi ayırıcı</a></li>
+        <li><a href="#s6-2">13.6.2 Difüzyon: gürültüyü eklemek ve geri almak</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">13.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">13.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">13.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">13.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">13.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">13.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">13.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">13.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">13.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">13.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">13.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">13.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">13.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">13.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">13.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">13.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">13.12 Özet</a></li>
+    <li><a href="#s13">13.13 Kendini Dene</a></li>
+    <li><a href="#s14">13.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">13.15 İleri okuma</a></li>
+    <li><a href="#s16">13.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">13.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bir model gerçek veriye benzeyen yeni örnekleri nasıl üretir?</strong></p></blockquote>
+<p>Üretken modeller, verinin olasılık dağılımını öğrenip o dağılımdan <b>yeni örnekler üreten</b> modelleri inceler. Ayırt edici bir model "bu görüntü kedi mi?" diye sorarken üretken model "kedi görüntüleri nasıl dağılır, yenisini nasıl çizerim?" diye sorar.</p>
+<p>Ayırt edici bir model girdi <span class="m">x</span> verildiğinde etiketi, yani koşullu dağılımı <span class="m">p(y | x)</span> öğrenir. Üretken model ise verinin kendisinin dağılımını, <span class="m">p(x)</span>'i, öğrenir. Dağılımı bilen bir model iki şey yapabilir: bir örneğe ne kadar olası olduğunu söyler (olabilirlik) ve dağılımdan yeni örnekler çeker. İkincisi dersin asıl ilgi alanıdır.</p>
+<p>Zorluk, görüntü ya da metin gibi verilerin çok boyutlu olmasıdır. 64×64 renkli bir görüntü 12 288 sayıdan oluşur ve bu sayıların ortak dağılımını tablo olarak yazmak imkânsızdır. Dersin dört ailesi bu zorluğu dört farklı yolla aşar: dağılımı koşullu parçalara ayırmak (özbağlanımlı modeller), düşük boyutlu bir gizli değişkenden üretmek (VAE), olabilirliği hiç hesaplamadan ayırıcıyla yarıştırmak (GAN) ya da gürültüyü adım adım silmeyi öğrenmek (difüzyon).</p>
+<h3 id="s1-1"><span class="nt-num">13.1.1</span>Eğitmek ve değerlendirmek</h3>
+<p>Çoğu üretken model, gerçek verinin modelde olabilirliğini büyütecek biçimde eğitilir. Bu, gerçek dağılımla model dağılımı arasındaki KL ıraksamasını küçültmekle aynı şeydir. Olabilirlik her ailede doğrudan hesaplanamadığı için örnek kalitesi ayrıca ölçülür: görüntülerde FID, metinde şaşkınlık ve her ikisinde insan yargısı. "Güzel görünüyor" yetmez; çeşitlilik ve ezberleme de denetlenir.</p>
+<h3 id="s1-2"><span class="nt-num">13.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Üretken Modeller</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>veri dağılımını öğrenme</td></tr><tr><td>Girdi</td><td>çok büyük, çoğu etiketsiz veri</td></tr><tr><td>Çıktı</td><td>yeni örnek: görüntü, metin, ses</td></tr><tr><td>Başarı ölçütü</td><td>gerçekçilik ve çeşitlilik (FID vb.)</td></tr><tr><td>Matematik yükü</td><td>yüksek</td></tr><tr><td>Veri ihtiyacı</td><td>çok fazla</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">13.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>2013</td><td>Kingma ve Welling değişimsel otokodlayıcıyı (VAE) önerir.</td></tr><tr><td>2014</td><td>Goodfellow ve arkadaşları üretici ile ayırıcının yarıştığı çekişmeli ağları (GAN) tanıtır.</td></tr><tr><td>2015</td><td>Sohl-Dickstein ve arkadaşları, gürültüyü adım adım geri alan difüzyon modeli fikrini yayımlar.</td></tr><tr><td>2018</td><td>OpenAI'ın ilk GPT modeli: büyük metin üzerinde önceden eğitilmiş özbağlanımlı dönüştürücü.</td></tr><tr><td>2020</td><td>Ho, Jain ve Abbeel'in DDPM çalışması difüzyon modellerini görüntü üretiminde öne çıkarır.</td></tr><tr><td>2022</td><td>Stable Diffusion açık ağırlıklarla yayımlanır; ChatGPT üretken modelleri geniş kitlelere taşır.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">13.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Olabilirlik</strong></td><td>Modelin gerçek veriye verdiği olasılık; eğitim onu büyütür.</td></tr><tr><td><strong>Gizil uzay</strong></td><td>Örnekleri özetleyen düşük boyutlu gizli değişkenler.</td></tr><tr><td><strong>Otokodlayıcı ve VAE</strong></td><td>Kodla, çöz; VAE gizil uzayı düzenli bir dağılıma zorlar.</td></tr><tr><td><strong>GAN</strong></td><td>Üretici sahte örnek üretir, ayırıcı onu gerçekten ayırmaya çalışır.</td></tr><tr><td><strong>Difüzyon</strong></td><td>Veriye gürültü ekler, ağ gürültüyü adım adım silmeyi öğrenir.</td></tr><tr><td><strong>Özbağlanımlı model</strong></td><td>Her belirteci öncekilere bakarak tahmin eder: GPT.</td></tr><tr><td><strong>Koşullu üretim</strong></td><td>Metin, sınıf ya da çizimle yönlendirilen üretim.</td></tr><tr><td><strong>Değerlendirme</strong></td><td>FID, şaşkınlık (perplexity) ve insan değerlendirmesi.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">13.4</span>Olabilirlik ve özbağlanımlı modeller</h2>
+<p>Bir dizinin olasılığı olasılığın çarpma kuralıyla koşullu parçalara ayrılır: <span class="m">p(x<sub>1</sub>, …, x<sub>n</sub>) = p(x<sub>1</sub>) · p(x<sub>2</sub> | x<sub>1</sub>) · … · p(x<sub>n</sub> | x<sub>1</sub>, …, x<sub>n−1</sub>)</span>. Özbağlanımlı modeller her koşullu çarpanı bir sinir ağına (ya da en basit durumda bir sayım tablosuna) öğretir. GPT ailesi bu fikrin büyük ölçekli biçimidir: her belirteci öncekilere bakarak tahmin eder, üretirken seçilen belirteci girdiye ekleyip bir sonrakini çeker.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 13.1 (Olabilirlik ve şaşkınlık)</span>
+  <p>Eğitim verisi için <strong>log-olabilirlik</strong> <span class="m">Σ ln p(x<sub>t</sub> | önceki belirteçler)</span> toplamıdır; eğitim onu büyütür. <strong>Şaşkınlık</strong> (perplexity) belirteç başına ortalama log-olabilirliğin eksilisinin üssüdür: <span class="m">exp(−(1/N) Σ ln p)</span>. Modelin her adımda ortalama kaç eşit olasılıklı seçenek arasında kaldığı olarak okunur.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 13.1: Üç cümlelik bir metinden ikili model</span>
+  <p>Eğitim metni üç cümledir: "bir kedi uyudu", "bir köpek uyudu", "bir kedi koştu". Her cümlenin başına [B], sonuna [S] koyarız. İkili modelde her kelime yalnızca bir önceki kelimeye bağlıdır: <span class="m">p(w | önceki) = sayım(önceki, w) / sayım(önceki)</span>.</p><ol class="nt-steps"><li><strong>Sayımlar.</strong> [B]→bir 3 kez. bir→kedi 2, bir→köpek 1. kedi→uyudu 1, kedi→koştu 1. köpek→uyudu 1. uyudu→[S] 2, koştu→[S] 1.</li><li><strong>Olasılıklar.</strong> <span class="m">p(bir | [B]) = 1</span>; <span class="m">p(kedi | bir) = 2/3</span>; <span class="m">p(köpek | bir) = 1/3</span>; <span class="m">p(uyudu | kedi) = p(koştu | kedi) = 1/2</span>; <span class="m">p(uyudu | köpek) = 1</span>; <span class="m">p([S] | uyudu) = p([S] | koştu) = 1</span>.</li><li><strong>Bir cümlenin olabilirliği.</strong> "bir kedi uyudu": <span class="m">1 · 2/3 · 1/2 · 1 = 1/3</span>. "bir köpek uyudu": <span class="m">1 · 1/3 · 1 · 1 = 1/3</span>. Üç cümlenin hepsi 1/3 alır; üçünün çarpımı 1/27'dir.</li><li><strong>Şaşkınlık.</strong> Üç cümlede 12 tahmin var (her cümlede bir, kedi/köpek, uyudu/koştu, [S]). Ortalama log-olabilirlik <span class="m">3 · ln(1/3) / 12 ≈ −0,275</span>; şaşkınlık <span class="m">exp(0,275) = 3<sup>1/4</sup> ≈ 1,32</span>.</li><li><strong>Örnekleme.</strong> [B]'den başlarız; "bir" gelir. Sonra olasılıkları 2/3 ve 1/3 olan kedi/köpek arasında rastgele seçeriz, vb. [S] gelince dururuz.</li></ol><p>Model eğitim cümlelerini 1,32 şaşkınlıkla açıklıyor: her adımda neredeyse tek seçenek var. "bir köpek koştu" gibi görülmemiş bir cümlede ise <span class="m">p(koştu | köpek) = 0</span> olduğundan olabilirlik sıfır, şaşkınlık sonsuz olur.</p>
+</div>
+<p>Bu son gözlem, en çok olabilirlik kestiriminin zayıf yanını gösterir: sayım tablosu eğitimde görmediğini imkânsız sayar. Uygulamada sayımlara küçük bir sabit eklenir (düzleştirme) ya da koşullu olasılıklar bir sinir ağıyla öğrenilir; ağ benzer bağlamlar arasında bilgi paylaştığı için görülmemiş cümleye de pay verebilir. Dönüştürücü tabanlı büyük dil modelleri bu yolun uç noktasıdır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Şaşkınlığı doğruluk gibi okumak. Şaşkınlık yalnızca aynı sözlük ve aynı belirteçleme altında karşılaştırılabilir: tek tek harfleri tahmin eden bir modelle kelimeleri tahmin eden bir modelin şaşkınlığı doğrudan kıyaslanmaz. Her adımda 6 kelimeye eşit olasılık veren bir modelin şaşkınlığı tam 6'dır; rastgele tahminin tabanı budur.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">13.5</span>Gizil değişkenler ve değişimsel otokodlayıcı</h2>
+<p>Görüntülerin 12 288 boyutlu uzayın küçük bir bölgesinde yaşadığını varsayabiliriz: yüzler çeşitlidir ama birkaç yüz serbest özellikle (poz, ışık, yaş…) anlatılabilir. Bu özellikleri <em>gizil değişken</em> <span class="m">z</span> ile gösteririz. Üretim iki adımdır: <span class="m">z ~ N(0, 1)</span> seç, sonra bir çözücü ağla <span class="m">x</span>'i üret. Eğitimde ise bir <em>kodlayıcı</em> verilen <span class="m">x</span> için olası <span class="m">z</span>'lerin dağılımını, <span class="m">N(μ, σ<sup>2</sup>)</span> biçiminde, önerir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 13.2 (VAE kaybı)</span>
+  <p>Bir örnek için kayıp iki terimdir: <strong>yeniden kurma hatası</strong> (çözücünün <span class="m">x</span>'i ne kadar kötü kurduğu) artı <strong>KL terimi</strong>, kodlayıcının önerdiği dağılımın standart normal dağılımdan uzaklığı. Tek boyutlu Gauss için <span class="m">KL(N(μ, σ<sup>2</sup>) ‖ N(0, 1)) = ½ (μ<sup>2</sup> + σ<sup>2</sup> − 1 − ln σ<sup>2</sup>)</span>. Bu toplamın eksilisi ELBO'dur (log-olabilirliğin bir alt sınırı).</p>
+</div>
+<p>KL terimi gizil uzayı düzenli tutar; böylece üretimde <span class="m">N(0, 1)</span>'den çekilen her <span class="m">z</span> çözücünün tanıdığı bir bölgeye düşer. Eğitim sırasında <span class="m">z</span>'yi çekmek gradyanı keser; bunu <strong>yeniden parametreleme</strong> çözer: <span class="m">z = μ + σ · ε</span>, <span class="m">ε ~ N(0, 1)</span>. Rastgelelik <span class="m">ε</span>'a taşınır, <span class="m">μ</span> ve <span class="m">σ</span> üzerinden gradyan akar.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 13.2: Bir örnek için VAE kaybı</span>
+  <p>Tek boyutlu bir oyuncak model (değerler temsilidir): gerçek değer <span class="m">x = 3</span>, çözücü <span class="m">x̂ = 2z</span>, yeniden kurma hatası <span class="m">(x − x̂)<sup>2</sup></span>. İki farklı kodlayıcıyı karşılaştıralım; çekilen gürültü her ikisinde <span class="m">ε = 0,8</span>.</p><ol class="nt-steps"><li><strong>Kodlayıcı A:</strong> <span class="m">μ = 1, σ = 0,5</span>. KL = <span class="m">½ (1 + 0,25 − 1 − ln 0,25) = ½ (0,25 + 1,386) ≈ 0,818</span>.</li><li><span class="m">z = 1 + 0,5 · 0,8 = 1,4</span>; <span class="m">x̂ = 2,8</span>; hata <span class="m">(3 − 2,8)<sup>2</sup> = 0,04</span>. Kayıp ≈ <span class="m">0,04 + 0,818 = 0,858</span>.</li><li><strong>Kodlayıcı B:</strong> <span class="m">μ = 0, σ = 1</span> (tam standart normal). KL = <span class="m">½ (0 + 1 − 1 − 0) = 0</span>.</li><li><span class="m">z = 0 + 1 · 0,8 = 0,8</span>; <span class="m">x̂ = 1,6</span>; hata <span class="m">(3 − 1,6)<sup>2</sup> = 1,96</span>. Kayıp = <span class="m">1,96 + 0 = 1,96</span>.</li></ol><p>B, KL açısından kusursuzdur ama girdiye bakmadan sabit bir dağılım önerdiği için nesneyi kuramaz. A girdiye uyum sağlar, bunun karşılığında bir miktar KL öder. VAE eğitimi bu iki terim arasındaki dengeyi bulmaktır. Kayıp 1,96'dan 0,86'ya iner.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Üretimde kodlayıcıyı kullanmak. Kodlayıcı yalnızca eğitimde <span class="m">z</span> önermek içindir. Yeni örnek üretirken girdi yoktur: <span class="m">z</span> doğrudan <span class="m">N(0, 1)</span>'den çekilir ve yalnızca çözücüye verilir. KL terimi tam da bu çekilen <span class="m">z</span>'lerin çözücünün gördüğü kodlara benzemesi için vardır.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">13.6</span>Çekişmeli ağlar ve difüzyon</h2>
+<p>Olabilirliği hesaplamanın zor olduğu durumlarda iki başka yol vardır. <strong>GAN</strong>'da bir <em>üretici</em> <span class="m">G</span> gürültüden örnek üretir, bir <em>ayırıcı</em> <span class="m">D</span> örneğin gerçek mi sahte mi olduğunu tahmin eder; ikisi sıfır toplamlı bir oyun oynar. <strong>Difüzyonda</strong> ise veriye adım adım gürültü eklenir ve bir ağ bu gürültüyü tahmin etmeyi öğrenir; üretim bu sürecin tersidir.</p>
+<h3 id="s6-1"><span class="nt-num">13.6.1</span>GAN: en iyi ayırıcı</h3>
+<p>Üretici sabitken ayırıcının en iyi davranışı kapalı biçimde bilinir. Bir noktada gerçek veri olasılığı <span class="m">p</span>, üretici olasılığı <span class="m">q</span> ise en iyi ayırıcı <span class="m">D*(x) = p / (p + q)</span> der. Üretici <span class="m">q = p</span> yapmayı başarırsa her yerde <span class="m">D* = ½</span> olur: ayırıcı yazı tura atmak zorundadır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 13.3: İki noktalı bir veri dağılımı</span>
+  <p>Veri yalnızca A ve B noktalarında yaşasın (değerler temsilidir): gerçek dağılım <span class="m">p = (0,8; 0,2)</span>, üretici <span class="m">q = (0,4; 0,6)</span>.</p><ol class="nt-steps"><li><strong>En iyi ayırıcı.</strong> <span class="m">D*(A) = 0,8 / 1,2 ≈ 0,667</span>; <span class="m">D*(B) = 0,2 / 0,8 = 0,25</span>. A'yı gerçek, B'yi sahte sayar.</li><li><strong>Oyunun değeri</strong> <span class="m">V = E<sub>p</sub>[ln D] + E<sub>q</sub>[ln(1 − D)]</span> = <span class="m">0,8 ln(2/3) + 0,2 ln(1/4) + 0,4 ln(1/3) + 0,6 ln(3/4) ≈ −1,214</span>.</li><li><strong>Üretici mükemmelse</strong> (<span class="m">q = p</span>) <span class="m">D* = ½</span> ve <span class="m">V = ln ½ + ln ½ = −ln 4 ≈ −1,386</span>.</li></ol><p>Fark, <span class="m">−1,214 − (−1,386) = 0,173</span>, iki dağılım arasındaki uzaklığın ölçüsüdür (Jensen-Shannon ıraksamasının iki katı: 2 · 0,0863). Üretici <span class="m">V</span>'yi küçültmeye, yani en iyi ayırıcıya karşı bu farkı sıfırlamaya çalışır.</p>
+</div>
+<h3 id="s6-2"><span class="nt-num">13.6.2</span>Difüzyon: gürültüyü eklemek ve geri almak</h3>
+<p>İleri süreçte her adımda <span class="m">x<sub>t</sub> = √α<sub>t</sub> · x<sub>t−1</sub> + √(1 − α<sub>t</sub>) · ε<sub>t</sub></span> uygulanır. Gaussların toplamı Gauss olduğundan bütün adımları tek hamlede yazabiliriz: <span class="m">ᾱ<sub>t</sub> = α<sub>1</sub> · … · α<sub>t</sub></span> olmak üzere <span class="m">x<sub>t</sub> = √ᾱ<sub>t</sub> · x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>) · ε</span>. Ağ, verilen <span class="m">x<sub>t</sub></span> için <span class="m">ε</span>'u tahmin eder; kayıp <span class="m">(ε − ε̂)<sup>2</sup></span>'dir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 13.4: Üç adımlı bir ileri süreç</span>
+  <p>Tek boyutlu bir veri noktası <span class="m">x<sub>0</sub> = 2</span>; <span class="m">α = 0,9; 0,8; 0,7</span> (değerler temsilidir).</p><ol class="nt-steps"><li><strong>Birikimli çarpım.</strong> <span class="m">ᾱ<sub>1</sub> = 0,9</span>; <span class="m">ᾱ<sub>2</sub> = 0,9 · 0,8 = 0,72</span>; <span class="m">ᾱ<sub>3</sub> = 0,72 · 0,7 = 0,504</span>.</li><li><strong>Katsayılar (t = 3).</strong> Sinyal <span class="m">√0,504 ≈ 0,710</span>, gürültü <span class="m">√0,496 ≈ 0,704</span>. Üç adımdan sonra sinyal ile gürültü hemen hemen eşit ağırlıkta.</li><li><strong>Bir örnek.</strong> <span class="m">ε = 1</span> için <span class="m">x<sub>3</sub> = 0,710 · 2 + 0,704 · 1 ≈ 2,12</span>.</li><li><strong>Tersine çevirme.</strong> Ağ <span class="m">ε̂ = 0,8</span> tahmin etsin. <span class="m">x̂<sub>0</sub> = (x<sub>3</sub> − 0,704 · ε̂) / 0,710 ≈ (2,124 − 0,563) / 0,710 ≈ 2,20</span>; kayıp <span class="m">(1 − 0,8)<sup>2</sup> = 0,04</span>. Tahmin tam olsaydı (ε̂ = 1) <span class="m">x̂<sub>0</sub> = 2</span> bulunurdu.</li></ol><p>Gerçek difüzyon modelleri yüzlerce adım kullanır; ᾱ<sub>t</sub> sıfıra yaklaşır ve <span class="m">x<sub>T</sub></span> saf gürültü olur. Üretim, saf gürültüden başlayıp ağın tahminiyle gürültüyü adım adım silmektir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>GAN'ın ayırıcısını, eğitim bitince de işe yarar bir sınıflandırıcı sanmak. Üretici mükemmelleştikçe <span class="m">D* → ½</span> olur; ayırıcı sonunda yazı tura atar. Ayırıcının düşük doğruluğu bu yüzden hata değil, eğitimin iyi gittiğinin işaretidir. Asıl sorun kararlılıktır: üretici yalnızca birkaç örnek türü üretmeye saplanabilir (mod çöküşü).</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">13.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">13.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Veri
+kümesi → Dağılımı
+modelle → Eğit → Örnekle → Değerlendir" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Veri</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">kümesi</text><text class="lbl" x="61.6" y="92" text-anchor="middle">görüntü, metin,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">ses</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Dağılımı</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">modelle</text><text class="lbl" x="210.8" y="92" text-anchor="middle">VAE, GAN,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">difüzyon</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Eğit</text><text class="lbl" x="360.0" y="92" text-anchor="middle">olabilirlik,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">çekişme</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Örnekle</text><text class="lbl" x="509.2" y="92" text-anchor="middle">gürültüden</text><text class="lbl" x="509.2" y="109" text-anchor="middle">veriye</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Değerlendir</text><text class="lbl" x="658.4" y="92" text-anchor="middle">FID, insan</text><text class="lbl" x="658.4" y="109" text-anchor="middle">yargısı</text></svg>
+<figcaption>Şekil 13.1: Üretken Modeller projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir difüzyon modeli milyonlarca görüntüye adım adım gürültü ekleyip ağı bu gürültüyü tahmin etmeye eğitir. Üretim sırasında saf gürültüden başlar, metin isteminin yönlendirmesiyle gürültüyü onlarca adımda siler ve hiç görülmemiş bir görüntüye varır.</p>
+<h3 id="s7-2"><span class="nt-num">13.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Üretken modelleme; olabilirlik ve KL ıraksaması</li>
+  <li>Özbağlanımlı modeller: PixelCNN, dönüştürücü</li>
+  <li>Değişimsel otokodlayıcı (VAE) ve ELBO</li>
+  <li>Normalleştiren akışlar</li>
+  <li>Çekişmeli ağlar (GAN) ve eğitim kararlılığı</li>
+  <li>Enerji tabanlı modeller</li>
+  <li>Skor eşleme ve difüzyon modelleri</li>
+  <li>Hızlı örnekleme ve gizil difüzyon</li>
+  <li>Koşullu üretim ve sınıflandırıcısız yönlendirme</li>
+  <li>Büyük dil modelleri: ön eğitim ve ince ayar</li>
+  <li>Çok kipli modeller: metinden görüntü</li>
+  <li>Değerlendirme: FID, şaşkınlık, insan yargısı</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">13.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>PyTorch ile VAE ve GAN eğitmek</li>
+  <li>Diffusers ile difüzyon modeli kullanmak</li>
+  <li>Transformers ile dil modeline ince ayar</li>
+  <li>FID ile örnek kalitesini ölçmek</li>
+  <li>eğitim deneylerini izleyip karşılaştırmak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">13.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_13_Uretken_Modeller.html#dene-gizil-uzaydan-yeni-yuzler">Dene: Gizil Uzaydan Yeni Yüzler</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Bir oyun stüdyosu 60 çizgi yüzden yeni karakterler üretmek istiyor. Model her yüzü iki sayıya (z₁, z₂) sıkıştırmayı öğrendi; kaydırıcılarla ya da soldaki düzleme tıklayarak yeni yüz üretin.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">13.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">13.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a></td><td>GAN, VAE, difüzyon, büyük dil modelleri</td></tr><tr><td><a href="Bolum_34_Bilgi_Kurami_Ders_Notu.html">Bilgi Kuramı</a></td><td>KL ıraksaması, olabilirlik</td></tr><tr><td>Analiz (Kalkülüs)</td><td>integral, türev ve olasılık yoğunluklarıyla rahat çalışmak</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>Python ve bir derin öğrenme kütüphanesi (PyTorch)</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">13.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>PyTorch ile bir sinir ağı kurup eğitebiliyor musun?</td><td><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a></td></tr><tr><td>Olasılık yoğunluğunu, beklenen değeri ve Bayes kuralını açıklayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>Geri yayılımın zincir kuralıyla gradyanı nasıl hesapladığını açıklayabiliyor musun?</td><td><a href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html">Yapay Sinir Ağları</a></td></tr><tr><td>Bir integrali ve logaritmanın türevini hesaplayabiliyor musun?</td><td>Analiz dersindeki integral ve türev</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">13.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Üretken Modeller dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L518.7 68.6" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L616.8 236.4" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L103.2 236.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L201.3 68.6" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><a class="ai-node" href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html"><rect x="410.8" y="53.6" width="215.8" height="30" rx="15"/><text class="txt" x="518.7" y="73.6" text-anchor="middle" style="font-size:13.5px">Olasılıksal Grafik Modeller</text></a><a class="ai-node" href="Bolum_05_Derin_Ogrenme_Ders_Notu.html"><rect x="560.7" y="221.4" width="112.2" height="30" rx="15"/><text class="txt" x="616.8" y="241.4" text-anchor="middle" style="font-size:13.5px">Derin Öğrenme</text></a><a class="ai-node" href="Bolum_22_Bilgisayar_Grafigi_Ders_Notu.html"><rect x="285.4" y="325.0" width="149.2" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Bilgisayar Grafiği</text></a><a class="ai-node" href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html"><rect x="36.0" y="221.4" width="134.4" height="30" rx="15"/><text class="txt" x="103.2" y="241.4" text-anchor="middle" style="font-size:13.5px">Doğal Dil İşleme</text></a><a class="ai-node" href="Bolum_34_Bilgi_Kurami_Ders_Notu.html"><rect x="148.9" y="53.6" width="104.8" height="30" rx="15"/><text class="txt" x="201.3" y="73.6" text-anchor="middle" style="font-size:13.5px">Bilgi Kuramı</text></a><g class="ai-center"><rect x="269.0" y="168.0" width="182.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Üretken Modeller</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 13.2: Üretken Modeller dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">13.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>alt alan</td><td>Bu ders, <a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a> dersinin alt alanıdır</td><td>GAN, VAE, difüzyon, büyük dil modelleri</td></tr><tr><td>temel alır</td><td>Bu ders <a href="Bolum_34_Bilgi_Kurami_Ders_Notu.html">Bilgi Kuramı</a> dersini temel alır</td><td>KL ıraksaması, olabilirlik</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html">Doğal Dil İşleme ve Metin Madenciliği</a> ile yöntem paylaşır</td><td>metin üretimi</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html">Olasılıksal Grafik Modeller</a> ile yöntem paylaşır</td><td>gizil değişkenli modeller, değişimsel çıkarım</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_22_Bilgisayar_Grafigi_Ders_Notu.html">Bilgisayar Grafiği</a> ile yöntem paylaşır</td><td>görüntü ve sahne sentezi</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">13.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a>:</strong> Derin öğrenme genel araç takımıdır ve çoğunlukla tahmin yapar; bu ders o araçlarla veri dağılımından yeni örnek üretir.</li>
+  <li><strong><a href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html">Olasılıksal Grafik Modeller</a>:</strong> Grafik modeller değişkenler arası yapıyı açıkça kurar; bu dersin derin üretken modelleri yapıyı çoğu zaman örtük öğrenir.</li>
+  <li><strong><a href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html">Doğal Dil İşleme ve Metin Madenciliği</a>:</strong> NLP dili çözümleme ve anlamayı da kapsar; bu ders metni, görüntüyü ve sesi üretmenin ortak ilkelerine bakar.</li>
+  <li><strong><a href="Bolum_22_Bilgisayar_Grafigi_Ders_Notu.html">Bilgisayar Grafiği</a>:</strong> Bilgisayar grafiği görüntüyü sahnenin fiziksel tanımından hesaplar; üretken modeller görüntüyü veriden öğrenerek üretir.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">13.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">13.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Metinden görüntü</td><td>İstemden resim ve illüstrasyon üretmek.</td></tr><tr><td>Sohbet ve yazım</td><td>Büyük dil modelleriyle metin üretimi.</td></tr><tr><td>Ses sentezi</td><td>Doğal sesli konuşma ve müzik üretimi.</td></tr><tr><td>Veri artırma</td><td>Az veri olan sınıflar için yapay örnekler.</td></tr><tr><td>İlaç tasarımı</td><td>Yeni molekül adayları önermek.</td></tr><tr><td>Görüntü düzenleme</td><td>Eksik bölgeyi doldurma, çözünürlük artırma.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">13.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Derin sahte (deepfake)</td><td>Bir kişinin yüzü ve sesi izinsiz taklit edilir; dolandırıcılıkta, şantajda ve seçim dezenformasyonunda kullanılır.</td></tr><tr><td>İzinsiz eğitim verisi</td><td>İnternetten toplanan LAION-5B gibi veri setleri eserleri sahiplerinin izni olmadan içerir; telif davaları sürüyor.</td></tr><tr><td>Model çöküşü</td><td>Üretilmiş veriyle yeniden eğitilen modeller nesiller boyunca dağılımın kuyruklarını kaybeder; çıktılar tekdüzeleşir.</td></tr><tr><td>Ölçüt yanılsaması</td><td>FID gibi ölçütler insan yargısıyla her zaman örtüşmez; ölçüte göre ayarlanan model gözle daha kötü görünebilir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">13.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> PyTorch, Hugging Face Diffusers, Hugging Face Transformers, JAX, Stable Diffusion, Weights &amp; Biases.</p>
+<p><strong>Tanınmış veri setleri:</strong> MNIST, CelebA, CIFAR-10, LSUN, LAION-5B, FFHQ.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">13.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Üretken model eğitim verisini kopyalar.</em></p><p>Amaç dağılımı öğrenmektir; yine de ezberleme olabilir ve ayrıca denetlenmelidir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Üretken YZ yalnız sohbet robotlarıdır.</em></p><p>Görüntü, ses, video, molekül ve kod üreten modeller de bu dersin konusudur.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Gerçekçi görünen çıktı doğru çıktıdır.</em></p><p>Model akla yatkın ama yanlış içerik üretebilir; doğruluk ayrıca denetlenir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>GAN eski, difüzyon her yerde daha iyi.</em></p><p>Her ailenin hız, kalite ve çeşitlilik dengesi farklıdır; GAN tek adımda üretir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">13.12</span>Özet</h2>
+<ul>
+  <li>Üretken model verinin dağılımını öğrenir; olabilirlik bir örneğin ne kadar olası olduğunu, örnekleme yeni örnek üretmeyi sağlar.</li>
+  <li>Özbağlanımlı modeller dağılımı çarpma kuralıyla koşullu parçalara ayırır; değerlendirme ölçütü şaşkınlıktır ve eşit olasılıklı <span class="m">V</span> seçenek için <span class="m">V</span>'dir.</li>
+  <li>VAE, gizil <span class="m">z</span> üzerinden üretir; kayıp yeniden kurma hatası artı KL terimidir, <span class="m">z</span> yeniden parametrelemeyle çekilir, üretimde <span class="m">N(0, 1)</span>'den.</li>
+  <li>GAN'da en iyi ayırıcı <span class="m">p / (p + q)</span>'dir; üretici dağılımı gerçeğe eşitlerse ayırıcı ½'de kalır. Eğitim kararlılığı ve mod çöküşü asıl zorluklardır.</li>
+  <li>Difüzyon ileri süreçte gürültü ekler, ağ gürültüyü tahmin etmeyi öğrenir; kapalı biçimli <span class="m">x<sub>t</sub> = √ᾱ<sub>t</sub> x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>) ε</span> eğitimi kolaylaştırır.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">13.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Yukarıdaki üç cümlelik metinden çıkarılan ikili modelde "bir kedi koştu" cümlesinin ([B] ve [S] dahil) olabilirliği nedir? "bir köpek koştu" için ne olur?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">p(bir | [B]) · p(kedi | bir) · p(koştu | kedi) · p([S] | koştu) = 1 · 2/3 · 1/2 · 1 = 1/3</span>. "bir köpek koştu" için <span class="m">p(koştu | köpek) = 0</span> olduğundan çarpım sıfırdır: model görmediği cümleyi imkânsız sayar; düzleştirme bunu giderir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir dil modeli her adımda 8 kelimeye eşit olasılık veriyor. Şaşkınlığı kaçtır? Hesabı ln ile gösterin.</p>
+    <details><summary>Cevap</summary>
+      <p>Her adımda <span class="m">ln p = ln(1/8) = −2,079</span>; ortalaması da aynıdır. Şaşkınlık <span class="m">exp(2,079) = 8</span>. Model her adımda 8 seçenek arasında kalmış gibidir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir kodlayıcı <span class="m">μ = 2, σ = 1</span> öneriyor. KL(N(μ, σ<sup>2</sup>) ‖ N(0, 1)) kaçtır? Aynı hesabı <span class="m">μ = 0, σ<sup>2</sup> = 4</span> için yapın.</p>
+    <details><summary>Cevap</summary>
+      <p>İlkinde <span class="m">½ (4 + 1 − 1 − ln 1) = ½ · 4 = 2</span>. İkincisinde <span class="m">½ (0 + 4 − 1 − ln 4) = ½ (3 − 1,386) ≈ 0,807</span>. Ortalaması 0'dan uzak olmak da varyansı 1'den uzak olmak da KL'yi büyütür.</p>
+    </details>
+  </li>
+  <li>
+    <p>İleri difüzyonda iki adım için <span class="m">α<sub>1</sub> = α<sub>2</sub> = 0,5</span>, <span class="m">x<sub>0</sub> = 4</span> ve <span class="m">ε = −1</span>. <span class="m">x<sub>2</sub></span> kaçtır?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">ᾱ<sub>2</sub> = 0,25</span>. Sinyal katsayısı <span class="m">√0,25 = 0,5</span>, gürültü katsayısı <span class="m">√0,75 ≈ 0,866</span>. <span class="m">x<sub>2</sub> = 0,5 · 4 + 0,866 · (−1) ≈ 1,134</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir noktada gerçek veri olasılığı 0,3, üretici olasılığı 0,1. En iyi ayırıcı bu noktada ne der? Üretici 0,3'e ulaşırsa ne olur?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">D* = 0,3 / (0,3 + 0,1) = 0,75</span>: nokta büyük olasılıkla gerçek. Üretici 0,3'e ulaşırsa <span class="m">D* = 0,3 / 0,6 = 0,5</span>: ayırıcı artık ayıramaz.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir VAE ile eğitilmiş modelden yeni görüntü üretmek istiyoruz. Hangi adımlar atılır? Kodlayıcı kullanılır mı?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">z</span> doğrudan <span class="m">N(0, 1)</span>'den çekilir ve çözücüye verilir; kodlayıcı kullanılmaz, çünkü girdi görüntü yoktur. KL terimi eğitimde çekilen <span class="m">z</span>'lerin çözücünün tanıdığı bölgede kalmasını sağladığı için bu yöntem işe yarar.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">13.14</span>Bu dersten sonra</h2>
+<p>Üretken modellerden sonra metin üretimi için doğal dil işlemeye, görüntü ve sahne sentezi için bilgisayar grafiğine ya da modellerin güvenli ve sorumlu kullanımı için açıklanabilir YZ ve etik dersine geçilebilir. Bilgi kuramı ve olasılıksal grafik modeller ise kuramsal temeli derinleştirir.</p>
+<p><strong>İlgili meslekler:</strong> Üretken YZ mühendisi, Araştırmacı, Makine öğrenmesi mühendisi, Yaratıcı teknoloji uzmanı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">13.15</span>İleri okuma</h2>
+<ul>
+  <li>D. Foster, <em>Generative Deep Learning</em> (2. baskı, 2023): VAE, GAN, difüzyon ve dönüştürücüleri Keras koduyla sıfırdan kurar; bu notun dört ailesini uygulamalı gösterir.</li>
+  <li>J. M. Tomczak, <em>Deep Generative Modeling</em> (2022): özbağlanımlı modelleri, akışları, VAE ve GAN'ı olasılıksal bir çerçevede, matematiğiyle birlikte anlatır.</li>
+  <li>I. Goodfellow, Y. Bengio ve A. Courville, <em>Deep Learning</em> (2016): üretken modellerin kuramsal altyapısını (olabilirlik, gizli değişkenler, örnekleme) ders kitabı düzeyinde verir.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">13.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Foster, <em>Generative Deep Learning</em>, 2. baskı, O'Reilly, 2023.</li>
+  <li>Tomczak, <em>Deep Generative Modeling</em>, Springer, 2022.</li>
+  <li>Goodfellow ve ark., "Generative Adversarial Nets", <em>Advances in Neural Information Processing Systems</em> 27, 2014.</li>
+  <li>Kingma ve Welling, "Auto-Encoding Variational Bayes", <em>ICLR</em>, 2014.</li>
+  <li>Ho, Jain ve Abbeel, "Denoising Diffusion Probabilistic Models", <em>Advances in Neural Information Processing Systems</em> 33, 2020.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_13_Uretken_Modeller.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_13_Uretken_Modeller.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

@@ -1,0 +1,385 @@
+---
+layout: without-sidebar
+title: "Bölüm 35: Makine Öğrenmesi Sistemleri ve MLOps — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_35_MLOps_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 35 ders notu: Makine Öğrenmesi Sistemleri ve MLOps dersinin sorusu, tarihçesi ve temel kavramları; model sunma, gecikme ve kapasite, veri kaymasını ölçmek, kanarya dağıtımı ve A/B testi; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_35_MLOps_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_35_MLOps_Lecture_Notes.html
+seo_title: "Bölüm 35: Makine Öğrenmesi Sistemleri ve MLOps · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 35: Makine Öğrenmesi Sistemleri ve MLOps</h1>
+  <p class="nt-lead">Bir bankanın kredi modeli not defterinde çok iyi sonuç vermiş olabilir; asıl sınav, o modelin her gün binlerce başvuruya yanıt verdiği, başvuru kitlesinin zamanla değiştiği ve kimsenin ekrana bakmadığı aylarda başlar. MLOps bu ikinci dönemin dersidir: modeli bir hizmet olarak çalıştırmak, ne kadar hızlı ve ne kadar çok isteğe yetişebildiğini bilmek, verideki kaymayı sayıyla izlemek ve yeni sürümü kullanıcıları riske atmadan devreye almak. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_35_MLOps.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_35_MLOps.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Üretim sorusu</dt>
+    <dd>Bir modelin not defterindeki başarısıyla üretimdeki başarısı arasındaki farkı örneklerle açıklamak; eğitim-sunum çarpıklığını tanımak.</dd>
+    <dt>Sunma</dt>
+    <dd>Gecikme ölçümlerinden ortalama, ortanca ve yüzdelik değerleri hesaplamak; Little yasasıyla kaç kopya gerektiğini kestirmek.</dd>
+    <dt>İzleme</dt>
+    <dd>İki dağılım arasındaki kaymayı nüfus kararlılık endeksiyle (PSI) hesaplamak ve sonucu yorumlamak.</dd>
+    <dt>Dağıtım</dt>
+    <dd>Kanarya dağıtımının ve A/B testinin nasıl okunacağını göstermek; iki oranın farkı için z değerini ve gereken örneklem büyüklüğünü hesaplamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>MLOps'u makine öğrenmesi, büyük veri, veri bilimi ve gömülü yapay zekâ derslerinden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">35.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">35.1.1 Eğitim-sunum çarpıklığı</a></li>
+        <li><a href="#s1-2">35.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">35.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">35.3 Temel kavramlar</a></li>
+    <li><a href="#s4">35.4 Modeli sunmak: gecikme, ölçek ve kapasite</a>
+      <ol>
+        <li><a href="#s4-1">35.4.1 Çevrimiçi ve toplu sunma</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">35.5 Üretimde bozulmayı izlemek: veri kayması</a>
+      <ol>
+        <li><a href="#s5-1">35.5.1 Yeniden eğitim ne zaman?</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">35.6 Güvenle dağıtmak: kanarya ve A/B testi</a>
+      <ol>
+        <li><a href="#s6-1">35.6.1 Kanarya dağıtımında yeterli kanıt</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">35.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">35.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">35.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">35.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">35.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">35.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">35.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">35.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">35.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">35.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">35.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">35.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">35.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">35.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">35.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">35.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">35.12 Özet</a></li>
+    <li><a href="#s13">35.13 Kendini Dene</a></li>
+    <li><a href="#s14">35.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">35.15 İleri okuma</a></li>
+    <li><a href="#s16">35.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">35.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bir model laboratuvardan üretime nasıl taşınır ve orada nasıl ayakta tutulur?</strong></p></blockquote>
+<p>MLOps, makine öğrenmesi modellerini üretime taşıyıp orada güvenilir biçimde çalıştırmak için yazılım mühendisliği ve DevOps alışkanlıklarını MÖ'ye uygular. Ders veriyi, kodu ve modeli birlikte sürümlemeyi, <b>boru hattını</b> otomatikleştirmeyi, dağıtmayı ve üretimdeki modeli izlemeyi inceler.</p>
+<p>Makine öğrenmesi dersinde veri sabittir: bir veri kümesi verilir, model eğitilir, test kümesindeki sayı raporlanır ve iş biter. Üretimde ise hiçbir şey sabit değildir. Veri akar ve değişir, model her saniye yeni isteklere yanıt vermek zorundadır, bir hata gerçek kullanıcıya ulaşır. MLOps dersinin sorusu şudur: <em>modelin kendisi değil, onu çalıştıran sistem nasıl güvenilir olur?</em></p>
+<p>Sculley ve arkadaşlarının 2015 tarihli makalesinin vurguladığı gibi, gerçek bir makine öğrenmesi sisteminde model kodu küçük bir kutudur; çevresinde veri toplama, doğrulama, yapılandırma, sunum ve izleme altyapısı durur. Bu yüzden derste modelden çok <em>boru hattı</em> konuşulur: her adımı kayda geçen, yeniden çalıştırılabilen ve geri alınabilen bir zincir.</p>
+<h3 id="s1-1"><span class="nt-num">35.1.1</span>Eğitim-sunum çarpıklığı</h3>
+<p>Üretimdeki en sinsi hatalardan biri, bir özniteliğin eğitimde ve sunumda farklı hesaplanmasıdır. Örneğin eğitim verisini hazırlayan kod "son 30 günün harcama ortalaması"nı bir betikle, canlı sistem aynı öznitelik için başka bir kodla ve 28 günlük pencereyle üretiyor olabilir. Model testte iyi görünür, canlıda ise hafifçe farklı bir girdi alır ve sessizce kötü tahmin yapar; hiçbir hata iletisi çıkmaz. Öznitelik depoları ve tek bir ortak öznitelik kodu bu çarpıklığı önlemek için vardır.</p>
+<p>Dersin geri kalanı üç soruya iner: modeli bir hizmet olarak nasıl çalıştırır ve boyutlandırırız (sunma), canlıda bozulduğunu nasıl fark ederiz (izleme) ve yeni sürümün gerçekten daha iyi olduğuna nasıl güvenle karar veririz (dağıtım)? Çekirdek bölümler bu üç soruyu sırayla ele alır.</p>
+<h3 id="s1-2"><span class="nt-num">35.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Makine Öğrenmesi Sistemleri ve MLOps</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>yazılım mühendisliği ve MÖ</td></tr><tr><td>Girdi</td><td>eğitilmiş model, veri boru hattı</td></tr><tr><td>Çıktı</td><td>çalışan ve izlenen hizmet</td></tr><tr><td>Başarı ölçütü</td><td>gecikme, kesintisizlik, veri kayması</td></tr><tr><td>Matematik yükü</td><td>düşük</td></tr><tr><td>Veri ihtiyacı</td><td>akan üretim verisi</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">35.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>2009</td><td>İlk DevOpsDays Ghent'te yapılır; geliştirme ve işletmeyi birleştiren DevOps akımı yayılır.</td></tr><tr><td>2014</td><td>Docker 1.0 yayımlanır, Kubernetes duyurulur: kapsayıcılar dağıtımın ortak birimi olur.</td></tr><tr><td>2015</td><td>Sculley ve ark. MÖ sistemlerindeki gizli teknik borcu gösterir: model kodu sistemin küçük bir parçasıdır.</td></tr><tr><td>2017</td><td>Google TFX'i, Uber Michelangelo'yu tanıtır; şirket içi MÖ platformları görünür olur.</td></tr><tr><td>2018</td><td>Databricks MLflow'u açık kaynak olarak duyurur: deney takibi ve model kaydı.</td></tr><tr><td>2021</td><td>Andrew Ng veri merkezli YZ çağrısını yapar: modelden çok veri kalitesine odaklanmak.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">35.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Boru hattı</strong></td><td>Veri hazırlamadan dağıtıma kadar otomatik adımlar.</td></tr><tr><td><strong>Sürümleme</strong></td><td>Veri, kod ve modelin birlikte izlenmesi ve geri alınması.</td></tr><tr><td><strong>Deney takibi</strong></td><td>Her eğitimin parametre, ölçüt ve çıktısını kaydetmek.</td></tr><tr><td><strong>Model kaydı</strong></td><td>Onaylı model sürümlerinin tek bir yerde tutulması.</td></tr><tr><td><strong>Öznitelik deposu</strong></td><td>Eğitim ve üretimde aynı özniteliklerin kullanılması.</td></tr><tr><td><strong>CI/CD/CT</strong></td><td>Sürekli tümleştirme, dağıtım ve sürekli yeniden eğitim.</td></tr><tr><td><strong>Model sunma</strong></td><td>Çevrimiçi API ya da toplu tahmin işi olarak çalıştırma.</td></tr><tr><td><strong>Veri kayması</strong></td><td>Üretim verisinin eğitimdekinden uzaklaşması; izlenmeli.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">35.4</span>Modeli sunmak: gecikme, ölçek ve kapasite</h2>
+<p>Model bir API arkasına konduğunda başarı ölçütü yalnızca doğruluk olmaz; <strong>gecikme</strong> (bir isteğin yanıtlanma süresi) ve <strong>verim</strong> (saniyede yanıtlanan istek sayısı) de başarının parçasıdır. Gecikmeye ortalamayla bakmak yanıltıcıdır, çünkü ağır kuyruk ortalamayı gizler. Bu yüzden izleme panolarında ortanca ve yüzdelik değerler (p95, p99) kullanılır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 35.1 (Yüzdelik değer)</span>
+  <p><span class="m">p95</span>: isteklerin %95'inin bu değerden hızlı ya da ona eşit sürede yanıtlandığı süre. En yakın sıra yöntemiyle <span class="m">n</span> sıralı ölçümün <span class="m">p</span> yüzdeliği, <span class="m">⌈p · n⌉</span>. sıradaki ölçümdür.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 35.1: Ortalama neden yetmez?</span>
+  <p>Bir model hizmetinden 20 isteğin gecikmesi milisaniye olarak ölçülüyor (değerler temsilidir): <span class="m">12, 13, 13, 14, 14, 15, 15, 15, 16, 16, 17, 17, 18, 18, 19, 20, 22, 25, 60, 180</span>.</p><ol class="nt-steps"><li><strong>Ortalama.</strong> Toplam <span class="m">539</span>, ortalama <span class="m">539 / 20 = 26,95 ms</span>.</li><li><strong>Ortanca.</strong> Sıralı listede 10. değer <span class="m">16</span>, 11. değer <span class="m">17</span>; ortanca <span class="m">(16 + 17) / 2 = 16,5 ms</span>.</li><li><strong>p95.</strong> <span class="m">⌈0,95 · 20⌉ = 19</span>. değer: <span class="m">60 ms</span>.</li><li><strong>p99.</strong> <span class="m">⌈0,99 · 20⌉ = 20</span>. değer: <span class="m">180 ms</span>.</li><li><strong>Hedef.</strong> "Her istek 20 ms'de yanıtlansın" hedefini 16 istek (<span class="m">%80</span>) tutturmuş, 4 istek kaçırmıştır.</li></ol><p>Ortalama (yaklaşık 27 ms) ve ortanca (16,5 ms) sağlıklı görünür, ama her yirmi kullanıcıdan biri 60 ms, biri 180 ms bekler. Hedefler ve sözleşmeler bu yüzden p95 ya da p99 üzerinden yazılır.</p>
+</div>
+<p>İkinci soru, kaç kopya çalıştıracağımızdır. Bir sistemde aynı anda işlenen istek sayısı <strong>Little yasası</strong> ile bulunur: <span class="m">L = λ · W</span>; burada <span class="m">λ</span> saniyedeki istek sayısı, <span class="m">W</span> bir isteğin sistemde geçirdiği ortalama süre, <span class="m">L</span> ise aynı anda sistemde bulunan ortalama istek sayısıdır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 35.2: Kaç kopya gerekir?</span>
+  <p>Hizmete saniyede <span class="m">λ = 200</span> istek geliyor, bir istek ortalama <span class="m">W = 50 ms = 0,05 s</span> sürüyor. Bir kopya aynı anda en fazla 4 isteği işleyebiliyor (değerler temsilidir).</p><ol class="nt-steps"><li><strong>Eşzamanlı istek.</strong> <span class="m">L = 200 · 0,05 = 10</span>.</li><li><strong>En az kopya.</strong> <span class="m">10 / 4 = 2,5</span>, yani en az 3 kopya.</li><li><strong>Doluluk.</strong> 3 kopyada kapasite 12, doluluk <span class="m">10 / 12 ≈ %83</span>; 4 kopyada kapasite 16, doluluk <span class="m">10 / 16 = %62,5</span>.</li><li><strong>Karar.</strong> Ani yük artışlarına ve bir kopyanın çökmesine karşı pay bırakmak için 4 kopya seçilir.</li></ol><p>Çok yüksek doluluk gecikmeyi hızla artırır: istekler kuyrukta beklemeye başlar. Bu yüzden kapasite ortalama yüke değil, zirve yüke ve bir kopyanın kaybına göre hesaplanır.</p>
+</div>
+<h3 id="s4-1"><span class="nt-num">35.4.1</span>Çevrimiçi ve toplu sunma</h3>
+<p>Her model anlık yanıt gerektirmez. Çevrimiçi sunmada (API) gecikme kritiktir: sahtekârlık kararı milisaniyede verilmelidir. Toplu sunmada (gece çalışan talep tahmini gibi) tahminler önceden hesaplanıp saklanır; burada gecikme yerine toplam işlem süresi ve maliyet önemlidir. Çıkarımı hızlandırmanın yolları arasında istekleri toplu işlemek, modeli küçültmek ve sonuçları önbelleğe almak vardır; hepsinde doğruluk, gecikme ve maliyet arasında bir denge kurulur.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Yalnızca ortalama gecikmeye bakmak. Yukarıdaki örnekte ortalama yaklaşık 27 ms iken en yavaş istek 180 ms sürmüştür. Ağır kuyruk, kullanıcının gerçekten hissettiği yavaşlıktır; hedefler p95 ya da p99 ile konur.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">35.5</span>Üretimde bozulmayı izlemek: veri kayması</h2>
+<p>Bir model eğitildiği dağılıma göre ayarlanmıştır. Üretimde girdilerin dağılımı değişirse (müşteri kitlesi yaşlanır, yeni bir kampanya başlar, bir sensör kalibrasyonunu kaybeder) model hata vermeden kötüleşir. İki tür kayma ayırt edilir: <em>veri kayması</em>, girdi dağılımının değişmesidir; <em>kavram kayması</em>, girdi ile çıktı arasındaki ilişkinin değişmesidir (aynı özelliklere sahip bir başvuru artık başka bir risk taşır). Gerçek etiketler çoğu zaman geç geldiğinden (bir kredinin geri ödenip ödenmediği aylar sonra bellidir) izleme önce girdi dağılımına bakar.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 35.2 (Nüfus kararlılık endeksi (PSI))</span>
+  <p>Bir özniteliğin değerleri <span class="m">k</span> aralığa bölünür. <span class="m">e<sub>i</sub></span> eğitimde, <span class="m">a<sub>i</sub></span> üretimde <span class="m">i</span>. aralığa düşen oran olmak üzere <span class="m">PSI = Σ (a<sub>i</sub> − e<sub>i</sub>) · ln(a<sub>i</sub> / e<sub>i</sub>)</span>. Her terim sıfır ya da pozitiftir; dağılımlar aynıysa PSI sıfırdır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 35.3: Bir özniteliğin kaymasını hesaplamak</span>
+  <p>Eğitim verisinde bir özniteliğin değerleri dört eşit kalabalıklı aralığa bölünüyor: her aralıkta <span class="m">%25</span> var. Bir ay sonra üretim verisinde oranlar <span class="m">%10, %20, %30, %40</span> çıkıyor (değerler temsilidir).</p><ol class="nt-steps"><li><strong>1. aralık.</strong> <span class="m">(0,10 − 0,25) · ln(0,10 / 0,25) = (−0,15)(−0,916) ≈ 0,137</span>.</li><li><strong>2. aralık.</strong> <span class="m">(0,20 − 0,25) · ln(0,20 / 0,25) = (−0,05)(−0,223) ≈ 0,011</span>.</li><li><strong>3. aralık.</strong> <span class="m">(0,30 − 0,25) · ln(0,30 / 0,25) = (0,05)(0,182) ≈ 0,009</span>.</li><li><strong>4. aralık.</strong> <span class="m">(0,40 − 0,25) · ln(0,40 / 0,25) = (0,15)(0,470) ≈ 0,071</span>.</li><li><strong>Toplam.</strong> <span class="m">PSI ≈ 0,137 + 0,011 + 0,009 + 0,071 ≈ 0,228</span>.</li></ol><p>Kredi riski uygulamalarında yaygın bir pratik kural şöyledir: PSI 0,1'in altındaysa kararlı, 0,1 ile 0,25 arasındaysa orta düzeyde kayma, 0,25'in üstündeyse büyük kayma. Bu eşikler bir gelenektir, kanıtlanmış bir yasa değildir; her ekip kendi verisine göre ayarlar. Burada 0,228 "orta" bölgededir ve uyarı vermek için yeterlidir. En büyük katkı 1. aralıktan gelir: düşük değerler üretimde beklenenin yarısından azdır.</p>
+</div>
+<p>PSI tek bir sayıdır; kaymanın <em>nerede</em> olduğunu aralık aralık katkılar gösterir. Pratikte her öznitelik ve model çıktısı için günlük ya da haftalık hesaplanır, eşiği aşan özniteliklerde uyarı oluşur. Uyarının ardından yapılacak şey kaymanın nedenini araştırmaktır: bir veri hattı bozulmuş olabilir, gerçek bir değişim olmuş olabilir ya da yeniden eğitim gerekebilir.</p>
+<h3 id="s5-1"><span class="nt-num">35.5.1</span>Yeniden eğitim ne zaman?</h3>
+<p>Takvime göre (her ay), olaya göre (PSI eşiği aşılınca) ya da başarıma göre (etiketler geldikçe doğruluk düşünce) yeniden eğitim tetiklenebilir. Hangisi seçilirse seçilsin yeni model, eski modelle aynı doğrulama sürecinden geçmeden devreye alınmaz; bu, bir sonraki bölümün konusudur.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Kaymayı yalnızca doğrulukla izlemeyi düşünmek. Etiketler günler ya da aylar sonra geldiği için doğruluk geç haber verir; girdi dağılımındaki kayma ise anında ölçülebilir. Öte yandan kayma her zaman başarım kaybı demek değildir: bir öznitelik kaysa bile modelin kararı etkilenmeyebilir. İzleme ikisini birlikte kullanır.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">35.6</span>Güvenle dağıtmak: kanarya ve A/B testi</h2>
+<p>Yeni bir model sürümü çevrimdışı testte eskisinden iyi çıksa bile canlı veride davranışı farklı olabilir. Bu yüzden yeni sürüm herkese birden açılmaz. <strong>Kanarya dağıtımında</strong> yeni sürüm önce trafiğin küçük bir payına (örneğin %1) açılır, hata oranı ve gecikme izlenir, sorun yoksa pay kademeli olarak artırılır. <strong>Gölge dağıtımda</strong> yeni model gerçek istekleri alır ama yanıtı kullanıcıya gitmez; çıktıları yalnızca eski modelle karşılaştırılır. <strong>A/B testinde</strong> ise kullanıcılar rastgele iki gruba ayrılır ve bir iş ölçütü (dönüşüm oranı gibi) karşılaştırılır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 35.4: A/B testi sonucu anlamlı mı?</span>
+  <p>Eski model (A) ve yeni model (B), rastgele ayrılmış 10.000'er kullanıcıya gösteriliyor. A grubunda 500 dönüşüm (<span class="m">%5,0</span>), B grubunda 560 dönüşüm (<span class="m">%5,6</span>) var (değerler temsilidir). Fark gerçek mi, şans mı?</p><ol class="nt-steps"><li><strong>Fark.</strong> <span class="m">0,056 − 0,050 = 0,006</span>; göreli artış <span class="m">%12</span>.</li><li><strong>Ortak oran.</strong> Fark yokmuş gibi iki grubu birleştirelim: <span class="m">p = 1060 / 20000 = 0,053</span>.</li><li><strong>Standart hata.</strong> <span class="m">SH = √(p(1 − p) · (2 / 10000)) = √(0,053 · 0,947 · 0,0002) ≈ 0,00317</span>.</li><li><strong>Test istatistiği.</strong> <span class="m">z = 0,006 / 0,00317 ≈ 1,89</span>.</li><li><strong>Karar.</strong> İki yönlü %5 düzeyinde eşik <span class="m">1,96</span>'dır; <span class="m">1,89 &lt; 1,96</span> olduğundan fark istatistiksel olarak anlamlı değildir.</li></ol><p>%12'lik göreli artış etkileyici görünür, ama bu örneklemde şansla da açıklanabilir. Karar vermek için ya daha çok veri gerekir ya da farkın küçük olabileceği kabul edilir.</p>
+</div>
+<p>Peki kaç kullanıcı gerekirdi? Gerçek oranlar <span class="m">%5,0</span> ve <span class="m">%5,6</span> ise, %5 anlamlılık düzeyinde ve %80 güçle her grupta gereken örneklem yaklaşık <span class="m">n ≈ (1,96 + 0,84)<sup>2</sup> · (0,05·0,95 + 0,056·0,944) / 0,006<sup>2</sup> ≈ 21.900</span> kullanıcıdır; elimizdeki 10.000, bu küçük farkı güvenle görmeye yetmez. Gereken örneklem, fark küçüldükçe farkın karesiyle ters orantılı büyür.</p>
+<h3 id="s6-1"><span class="nt-num">35.6.1</span>Kanarya dağıtımında yeterli kanıt</h3>
+<p>Kanaryada soru "yeni sürüm bozuk mu?" sorusudur ve çoğu zaman az trafikle yanıtlanmak zorundadır. Pratik bir kestirim <strong>üç kuralıdır</strong>: <span class="m">n</span> istekte hiç hata gözlenmediyse, hata oranının %95 güvenle üst sınırı yaklaşık <span class="m">3 / n</span>'dir. Saniyede 200 isteğin %1'i kanaryaya yönlendiriliyorsa 10 dakikada <span class="m">200 · 0,01 · 600 = 1200</span> istek gelir; hiç hata yoksa üst sınır <span class="m">3 / 1200 = 0,0025</span>, yani %0,25'tir. Eski sürümün hata oranı %0,01 gibi çok daha düşükse bu kanıt yeni sürümün aynı kalitede olduğunu göstermeye yetmez; pay artırılmadan önce daha uzun beklenir ya da daha çok trafik verilir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>A/B testine her gün bakıp fark anlamlı görünür görünmez durdurmak. Anlamlılık eşiği, önceden belirlenmiş bir örneklem büyüklüğünde bir kez bakıldığında geçerlidir; sürekli bakıp ilk anlamlı anda durmak yanlış pozitifi çok artırır. Gereken örneklem önceden hesaplanır ve test o büyüklüğe ulaşınca değerlendirilir.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">35.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">35.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Veriyi
+hazırla → Eğit ve
+kaydet → Paketle → Dağıt → İzle" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Veriyi</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">hazırla</text><text class="lbl" x="61.6" y="92" text-anchor="middle">sürümlü</text><text class="lbl" x="61.6" y="109" text-anchor="middle">veri seti</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Eğit ve</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">kaydet</text><text class="lbl" x="210.8" y="92" text-anchor="middle">deney takibi,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">model kaydı</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Paketle</text><text class="lbl" x="360.0" y="92" text-anchor="middle">kapsayıcı,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">API</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Dağıt</text><text class="lbl" x="509.2" y="92" text-anchor="middle">kanarya,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">A/B testi</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">İzle</text><text class="lbl" x="658.4" y="92" text-anchor="middle">kayma,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">yeniden eğitim</text></svg>
+<figcaption>Şekil 35.1: Makine Öğrenmesi Sistemleri ve MLOps projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir bankanın kredi modeli her ay yeni başvurularla yeniden eğitilir. Kayda geçen en iyi sürüm bir kapsayıcıya paketlenir, önce trafiğin küçük bir kısmına açılır, sorun çıkmazsa herkese yayılır. Başvuru dağılımı kaydığında izleme panosu ekibi uyarır ve döngü yeniden başlar.</p>
+<h3 id="s7-2"><span class="nt-num">35.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Üretimdeki MÖ sistemi: gereksinimler ve teknik borç</li>
+  <li>Veri boru hatları, veri doğrulama ve sürümleme</li>
+  <li>Öznitelik mühendisliği ve öznitelik depoları</li>
+  <li>Deney takibi ve yeniden üretilebilir eğitim</li>
+  <li>Model değerlendirme: dilim analizi ve model testleri</li>
+  <li>Paketleme: kapsayıcılar ve model kaydı</li>
+  <li>Model sunma: çevrimiçi API ve toplu tahmin</li>
+  <li>Çıkarımı hızlandırma: gecikme, ölçek ve maliyet</li>
+  <li>Dağıtım stratejileri: kanarya, gölge, A/B testi</li>
+  <li>İzleme: veri kayması, kavram kayması, uyarılar</li>
+  <li>Sürekli eğitim ve CI/CD boru hatları</li>
+  <li>Sorumlu MÖ: denetim, belgeleme, model kartları</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">35.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>Git ve DVC ile sürümleme</li>
+  <li>MLflow ile deney takibi</li>
+  <li>Docker ile model paketlemek</li>
+  <li>modeli REST API olarak sunmak</li>
+  <li>Airflow ile boru hattı kurmak</li>
+  <li>Prometheus ile izleme panosu</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">35.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_35_MLOps.html#dene-model-uretimde-sessizce-bozuluyor">Dene: Model Üretimde Sessizce Bozuluyor</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Bankanın sahtecilik modeli olağan dışı büyük işlemleri işaretliyor; fiyatlar her hafta biraz artıyor. Haftayı ilerletin, kaymayı (PSI) ve doğruluğu izleyin; alarm çalınca modeli yeniden eğitin.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">35.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">35.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td><td>modeli dağıtma, izleme, yeniden eğitme</td></tr><tr><td><a href="/teaching/operating-systems/">İşletim Sistemleri</a></td><td>süreçler, bellek ve kaynak yönetimi: kapsayıcıların dayandığı kavramlar</td></tr><tr><td><a href="/teaching/object-oriented-programming-with-java/">Nesneye Yönelik Programlama</a></td><td>modüler ve test edilebilir kod yazma alışkanlığı</td></tr><tr><td>Yazılım Mühendisliği</td><td>sürüm denetimi (Git), test ve sürekli tümleştirme</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">35.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Bir sınıflandırıcıyı eğitip çapraz doğrulamayla değerlendirebiliyor musun?</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td></tr><tr><td>Git ile dal açıp birleştirebiliyor ve bir çakışmayı çözebiliyor musun?</td><td>Git'e kısa bir giriş ve bir yazılım mühendisliği dersi</td></tr><tr><td>Komut satırında süreçleri, ortam değişkenlerini ve izinleri yönetebiliyor musun?</td><td>İşletim sistemleri dersi ve Linux komut satırına giriş</td></tr><tr><td>Python'da modüllere ayrılmış, birim testleri olan bir proje yazabiliyor musun?</td><td>Nesneye yönelik programlama, ardından pytest'e kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">35.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Makine Öğrenmesi Sistemleri ve MLOps dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_27_Buyuk_Veri_Sistemleri_Ders_Notu.html"><rect x="505.9" y="68.9" width="90.0" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Büyük Veri</text></a><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="483.7" y="281.1" width="134.4" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><a class="ai-node" href="Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html"><rect x="127.8" y="281.1" width="82.6" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Gömülü YZ</text></a><a class="ai-node" href="Bolum_26_Veri_Bilimi_Ders_Notu.html"><rect x="120.4" y="68.9" width="97.4" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Veri Bilimi</text></a><g class="ai-center"><rect x="321.2" y="168.0" width="77.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">MLOps</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 35.2: Makine Öğrenmesi Sistemleri ve MLOps dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">35.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>uygulama</td><td>Bu ders <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> yöntemlerini uygular</td><td>modeli dağıtma, izleme, yeniden eğitme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_26_Veri_Bilimi_Ders_Notu.html">Veri Bilimi</a> ile yöntem paylaşır</td><td>deney takibi, veri sürümleme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_27_Buyuk_Veri_Sistemleri_Ders_Notu.html">Büyük Veri Sistemleri</a> ile yöntem paylaşır</td><td>veri boru hatları</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html">Gömülü Yapay Zekâ</a> ile yöntem paylaşır</td><td>modeli cihazlara dağıtma ve güncelleme</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">35.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ iyi bir model kurmayı öğretir; bu ders o modelin üretimde aylarca güvenilir çalışmasını sağlamayı öğretir.</li>
+  <li><strong><a href="Bolum_27_Buyuk_Veri_Sistemleri_Ders_Notu.html">Büyük Veri Sistemleri</a>:</strong> Büyük veri sistemleri veriyi ölçekli saklar ve işler; bu ders o veriyle eğitilen modelin yaşam döngüsünü yönetir.</li>
+  <li><strong><a href="Bolum_26_Veri_Bilimi_Ders_Notu.html">Veri Bilimi</a>:</strong> Veri bilimi bir soruyu yanıtlayan analiz yapar; bu ders sürekli çalışan, izlenen ve yenilenen bir hizmet kurar.</li>
+  <li><strong><a href="Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html">Gömülü Yapay Zekâ</a>:</strong> Gömülü YZ modeli küçük bir cihaza sığdırır; bu ders modeli sunucularda dağıtır, sürümler ve izler.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">35.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">35.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Öneri hizmetleri</td><td>Günde milyonlarca isteğe yanıt veren modeller.</td></tr><tr><td>Sahtekârlık tespiti</td><td>Milisaniyede karar, sık yeniden eğitim.</td></tr><tr><td>Talep tahmini</td><td>Her gece çalışan toplu tahmin işleri.</td></tr><tr><td>Arama sıralaması</td><td>A/B testiyle sürekli denenen modeller.</td></tr><tr><td>Kredi riski</td><td>Denetlenebilir, sürümlü ve izlenen modeller.</td></tr><tr><td>Dil modeli hizmetleri</td><td>Büyük modellerin ölçekli ve maliyetli sunumu.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">35.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Sessiz bozulma</td><td>Kayma izlenmezse model hata vermeden kötüleşir; COVID-19 döneminde birçok talep tahmin modeli bir anda isabetini yitirdi.</td></tr><tr><td>Eğitim-sunum çarpıklığı</td><td>Bir öznitelik eğitimde ve üretimde farklı hesaplanırsa testte iyi olan model canlıda yanlış tahmin üretir.</td></tr><tr><td>Geri besleme döngüsü</td><td>Model kendi kararlarının sonuçlarıyla yeniden eğitilir; öneri ya da kredi modeli kendi yanlılığını büyütür.</td></tr><tr><td>İzlenemeyen sürüm</td><td>Hangi veri ve kodla eğitildiği bilinmeyen model, bir şikâyette ya da denetimde açıklanamaz ve geri alınamaz.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">35.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> MLflow, DVC, Docker, Kubernetes, Kubeflow, Apache Airflow, Prometheus.</p>
+<p><strong>Klasik örnek senaryolar:</strong> Aylık yeniden eğitilen kredi modeli, Gece çalışan talep tahmini, Gerçek zamanlı sahtekârlık sunumu, A/B testli öneri modeli, Veri kayması benzetimi, Hatalı sürümü geri alma.</p>
+<p>Ders bir algoritma değil bir <b>süreç</b> öğretir: küçük bir model eğitimden izlemeye kadar uçtan uca bir boru hattına dönüştürülür.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">35.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Model eğitilince iş biter.</em></p><p>Üretimde veri değişir; izlenmeyen model zamanla sessizce kötüleşir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>MLOps yalnızca araç kurmaktır.</em></p><p>Araçlar süreci destekler; asıl iş sürümleme, test, sorumluluk ve geri alma düzenidir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Test doğruluğu yüksekse üretimde de iyidir.</em></p><p>Üretim verisi eğitimdekinden farklı olabilir; gecikme ve maliyet de başarının parçasıdır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Bir MÖ sisteminin çoğu modeldir.</em></p><p>Model kodu; veri, yapılandırma, sunum ve izleme altyapısı yanında küçük bir parçadır.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">35.12</span>Özet</h2>
+<ul>
+  <li>MLOps, modeli değil modeli çalıştıran sistemi ele alır: boru hattı, sürümleme, dağıtım ve izleme; model kodu sistemin küçük bir parçasıdır.</li>
+  <li>Sunumda başarı doğrulukla birlikte gecikme ve maliyettir; gecikme ortalamayla değil ortanca ve yüzdelik (p95, p99) değerlerle okunur, kapasite Little yasasıyla (<span class="m">L = λ · W</span>) kestirilir.</li>
+  <li>Üretimde girdi dağılımı kayar; PSI gibi bir ölçüt eğitim ve üretim dağılımını karşılaştırır ve etiketler gelmeden uyarı verir.</li>
+  <li>Yeni sürüm kanarya, gölge ya da A/B testiyle kademeli açılır; farkın anlamlı olup olmadığı z gibi bir istatistikle ve önceden hesaplanmış örneklemle değerlendirilir.</li>
+  <li>Eğitim-sunum çarpıklığı, sessiz bozulma ve izlenemeyen sürümler MLOps'un önlemeye çalıştığı hatalardır.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">35.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Bir sahtekârlık modelinin eğitimde "son 7 günün işlem sayısı" özniteliği UTC ile, canlı sistemde yerel saatle hesaplanıyor. Bu hangi sorundur ve nasıl önlenir?</p>
+    <details><summary>Cevap</summary>
+      <p>Eğitim-sunum çarpıklığıdır: aynı öznitelik iki yerde farklı hesaplanıyor, model testte iyi, canlıda kötü çalışır ve hata iletisi çıkmaz. Öznitelik hesabını eğitim ve sunumda tek bir ortak koddan (öznitelik deposu) üretmek ve canlı öznitelik değerlerini eğitim değerleriyle karşılaştırmak çözümdür.</p>
+    </details>
+  </li>
+  <li>
+    <p>10 isteğin gecikmeleri (ms): <span class="m">10, 11, 12, 12, 13, 14, 15, 16, 18, 100</span>. Ortalama, ortanca ve p90 değerini bulun.</p>
+    <details><summary>Cevap</summary>
+      <p>Toplam <span class="m">221</span>, ortalama <span class="m">22,1 ms</span>. Ortanca 5. ve 6. değerlerin ortalamasıdır: <span class="m">(13 + 14) / 2 = 13,5 ms</span>. p90: <span class="m">⌈0,9 · 10⌉ = 9</span>. değer, <span class="m">18 ms</span>. Ortalama tek bir ağır istekle şişmiştir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Hizmete saniyede 120 istek geliyor, bir istek ortalama 80 ms sürüyor, bir kopya aynı anda 3 isteği işleyebiliyor. En az kaç kopya gerekir? 5 kopyada doluluk kaç olur?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">L = 120 · 0,08 = 9,6</span>; <span class="m">9,6 / 3 = 3,2</span>, yani en az 4 kopya. 5 kopyada kapasite 15, doluluk <span class="m">9,6 / 15 = %64</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Eğitimde bir özniteliğin üç eşit kalabalıklı aralıkta oranları <span class="m">1/3, 1/3, 1/3</span>; üretimde <span class="m">0,2, 0,3, 0,5</span>. PSI'yı hesaplayın.</p>
+    <details><summary>Cevap</summary>
+      <p>Aralık katkıları: <span class="m">(0,2 − 0,3333) · ln(0,2/0,3333) ≈ 0,0681</span>; <span class="m">(0,3 − 0,3333) · ln(0,3/0,3333) ≈ 0,0035</span>; <span class="m">(0,5 − 0,3333) · ln(0,5/0,3333) ≈ 0,0676</span>. Toplam <span class="m">PSI ≈ 0,139</span>: orta düzeyde kayma.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir A/B testinde A grubunda 1000 kullanıcıdan 50, B grubunda 1000 kullanıcıdan 56 dönüşüm var. Fark anlamlı mı?</p>
+    <details><summary>Cevap</summary>
+      <p>Fark <span class="m">0,006</span>; ortak oran <span class="m">106/2000 = 0,053</span>; <span class="m">SH = √(0,053 · 0,947 · 2/1000) ≈ 0,0100</span>; <span class="m">z ≈ 0,60</span>. 1,96'nın çok altında: fark anlamlı değil. Aynı oranlar 10.000'er kullanıcıda z ≈ 1,89 verir; o da henüz eşiğin altındadır. Örneklem büyüklüğü, görmek istediğimiz farkın küçüklüğüne göre seçilmelidir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir ekip modelini her gece yeniden eğitiyor ve her sabah ürüne alıyor; hangi sürümün hangi veriyle eğitildiğini kaydetmiyor. Bir müşteri bir ay önceki kararı sorgulayınca ne olur? Hangi MLOps öğeleri bunu çözer?</p>
+    <details><summary>Cevap</summary>
+      <p>Model ve veri sürümü bilinmediği için karar yeniden üretilemez, açıklanamaz ve gerekirse geri alınamaz. Veriyi, kodu ve modeli birlikte sürümlemek (Git, DVC), her eğitimi parametre ve ölçütleriyle kaydetmek (MLflow gibi deney takibi) ve onaylı sürümleri bir model kaydında tutmak çözümdür.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">35.14</span>Bu dersten sonra</h2>
+<p>MLOps rehberin sistem kısmının omurgasıdır: büyük veri sistemleri eğitim verisini, GPU programlama eğitim hızını, gömülü YZ ise uçtaki dağıtımı ele alır. Bu dersten sonra bulut platformları, dağıtık eğitim ya da büyük dil modellerinin sunumu doğal sonraki adımlardır.</p>
+<p><strong>İlgili meslekler:</strong> MLOps mühendisi, Makine öğrenmesi mühendisi, Veri mühendisi, Platform mühendisi, Site güvenilirlik mühendisi (SRE).</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">35.15</span>İleri okuma</h2>
+<ul>
+  <li>C. Huyen, <em>Designing Machine Learning Systems</em> (2022): veriden dağıtıma, izlemeden kaymaya kadar üretim sistemlerini uçtan uca anlatır; bu notun konularının çoğunu kapsar.</li>
+  <li>D. Sculley ve ark., "Hidden Technical Debt in Machine Learning Systems" (NeurIPS 2015): makine öğrenmesi sistemlerinin neden bakımı pahalı olduğunu gösteren kısa ve kurucu makale.</li>
+  <li>A. Burkov, <em>Machine Learning Engineering</em> (2020): bir projenin gereksinimden üretime ve bakıma uzanan aşamalarını pratik bir dille anlatır.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">35.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Huyen, <em>Designing Machine Learning Systems</em>, O'Reilly, 2022.</li>
+  <li>Burkov, <em>Machine Learning Engineering</em>, True Positive Inc., 2020.</li>
+  <li>Lakshmanan, Robinson ve Munn, <em>Machine Learning Design Patterns</em>, O'Reilly, 2020.</li>
+  <li>Sculley ve ark., "Hidden Technical Debt in Machine Learning Systems", <em>NeurIPS</em>, 2015.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_35_MLOps.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_35_MLOps.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

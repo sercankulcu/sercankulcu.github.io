@@ -1,0 +1,368 @@
+---
+layout: without-sidebar
+title: "Chapter 28: Information Retrieval and Recommender Systems — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 28 lecture notes: the question, history and core concepts of Information Retrieval and Recommender Systems; the inverted index and scoring, evaluating rankings, collaborative filtering and matrix factorization; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html
+seo_title: "Chapter 28: Information Retrieval and Recommender Systems · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 28: Information Retrieval and Recommender Systems</h1>
+  <p class="nt-lead">When we type two words into a search box the answer arrives in milliseconds, although millions of documents stand behind it and reading them one by one would be impossible. A video platform, meanwhile, suggests the next video without our typing anything. Both systems produce a ranked list, and the hard part is getting the first few lines of that list right. These notes introduce the course and work through its three core ideas with small examples you can compute by hand: the inverted index that makes finding documents fast, the ranking metrics that measure a list, and the collaborative filtering that recommends from past behavior.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_28_Information_Retrieval_and_Recommender_Systems.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_28_Information_Retrieval_and_Recommender_Systems.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Inverted index</dt>
+    <dd>Build the inverted index of a small collection and answer a two-term Boolean query by intersecting lists.</dd>
+    <dt>Scoring</dt>
+    <dd>Score and rank documents with term frequency and inverse document frequency.</dd>
+    <dt>Ranking metrics</dt>
+    <dd>Compute P@k, recall, AP and NDCG for a ranked list by hand.</dd>
+    <dt>Recommendation</dt>
+    <dd>Make a neighborhood-based prediction from a user-item rating table and carry out one gradient step of matrix factorization.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates information retrieval from data mining, natural language processing, machine learning and social network analysis.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">28.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">28.1.1 Why this is not a machine learning course</a></li>
+        <li><a href="#s1-2">28.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">28.2 A short history</a></li>
+    <li><a href="#s3">28.3 Core concepts</a></li>
+    <li><a href="#s4">28.4 The inverted index and scoring</a></li>
+    <li><a href="#s5">28.5 Evaluating a ranking</a></li>
+    <li><a href="#s6">28.6 Collaborative filtering and matrix factorization</a>
+      <ol>
+        <li><a href="#s6-1">28.6.1 Matrix factorization</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">28.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">28.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">28.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">28.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">28.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">28.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">28.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">28.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">28.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">28.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">28.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">28.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">28.10.1 Applications</a></li>
+        <li><a href="#s10-2">28.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">28.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">28.11 Common misconceptions</a></li>
+    <li><a href="#s12">28.12 Summary</a></li>
+    <li><a href="#s13">28.13 Test Yourself</a></li>
+    <li><a href="#s14">28.14 After this course</a></li>
+    <li><a href="#s15">28.15 Further reading</a></li>
+    <li><a href="#s16">28.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">28.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How are the most relevant documents or products picked from millions of candidates?</strong></p></blockquote>
+<p>Information retrieval studies systems that find the documents most relevant to a query among millions and <b>rank</b> them. Recommender systems do the same job without a query: they predict what a user will like from past behavior. Both return a ranked list, not an answer.</p>
+<p>In information retrieval we have a collection of documents and a need in the user's mind. The need is usually expressed as a query of a few words and it is ambiguous: does the person typing "jaguar" want the animal or the car? So the system produces not "the right answer" but an order that puts the documents most likely to be relevant at the top. Success is measured by how close to the top of the list the relevant documents stand.</p>
+<p>The first half of the course works on the two components of this problem. <strong>Speed</strong>: to reach only the documents that contain the query terms without scanning millions of them, an inverted index is built. <strong>Order</strong>: the documents found are scored (TF-IDF, BM25) and arranged by estimated relevance. In the second half the query disappears; a recommender system tries to guess what a user will want from past behavior.</p>
+<h3 id="s1-1"><span class="nt-num">28.1.1</span>Why this is not a machine learning course</h3>
+<p>In machine learning, success is mostly predicting individual examples correctly. Here it is not the individual prediction but the order of the list that matters: a user looks at the first three results and never at the hundredth. That is why rank-aware metrics are used instead of accuracy. Learning methods certainly appear in the course (learning to rank, matrix factorization), but what defines the problem is the need to produce a ranked list.</p>
+<h3 id="s1-2"><span class="nt-num">28.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Information Retrieval and Recommender Systems</th></tr></thead><tbody><tr><td>Approach</td><td>matching and ranking</td></tr><tr><td>Input</td><td>query, documents, user history</td></tr><tr><td>Output</td><td>ranked result list</td></tr><tr><td>Success measure</td><td>precision, recall, NDCG</td></tr><tr><td>Math load</td><td>medium: vector spaces</td></tr><tr><td>Data needs</td><td>lots of interaction data</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">28.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1972</td><td>Spärck Jones proposes inverse document frequency (IDF): a rare term says more.</td></tr><tr><td>1975</td><td>Salton and colleagues publish the vector space model: documents and queries are term vectors.</td></tr><tr><td>1992</td><td>Xerox PARC's Tapestry system coins the term "collaborative filtering".</td></tr><tr><td>1998</td><td>Brin and Page introduce the Google search engine, built on PageRank.</td></tr><tr><td>2006</td><td>The Netflix Prize begins; matrix factorization stands out in the winning solutions.</td></tr><tr><td>2020</td><td>Dense vector retrieval and retrieval-augmented generation (RAG) begin to spread.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">28.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Inverted index</strong></td><td>For each term, a list of the documents containing it.</td></tr><tr><td><strong>TF-IDF and BM25</strong></td><td>Scoring documents by term frequency and rarity.</td></tr><tr><td><strong>Vector space model</strong></td><td>Measuring similarity by the cosine of the angle.</td></tr><tr><td><strong>Precision, recall</strong></td><td>Share of results that are relevant; share of relevant ones found.</td></tr><tr><td><strong>Ranking metrics</strong></td><td>MAP, MRR, NDCG: position in the list matters.</td></tr><tr><td><strong>Collaborative filtering</strong></td><td>Recommending from what similar users liked.</td></tr><tr><td><strong>Matrix factorization</strong></td><td>Splitting the user-item table into latent factors.</td></tr><tr><td><strong>Cold start</strong></td><td>New users or items with no history.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">28.4</span>The inverted index and scoring</h2>
+<p>It is impossible to read every document from start to finish for each query. An <em>inverted index</em> is like the index at the back of a book: for every term in the dictionary, the numbers of the documents that contain it are kept in a sorted list, the <em>postings list</em>. When a query arrives, only the lists of the query terms are consulted.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 28.1 (Boolean query and list intersection)</span>
+  <p>For the query "A <em>and</em> B" the two postings lists are scanned together. The pointer at the smaller number is advanced; when the numbers are equal the document goes into the result. The two lists are scanned in a number of steps equal to the sum of their lengths, independent of the number of documents.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 28.1: An index of four documents</span>
+  <p>Four short documents: <span class="m">D1</span> = "cat drinks milk, loves milk"; <span class="m">D2</span> = "dog eats bone"; <span class="m">D3</span> = "cat plays with dog"; <span class="m">D4</span> = "cat likes milk and fish". The query is "cat milk".</p><ol class="nt-steps"><li><strong>Index.</strong> cat → <span class="m">{1, 3, 4}</span>; milk → <span class="m">{1, 4}</span>; dog → <span class="m">{2, 3}</span>.</li><li><strong>Boolean AND.</strong> Intersect <span class="m">{1, 3, 4}</span> with <span class="m">{1, 4}</span>: 1 = 1 add; 3 &lt; 4, skip 3; 4 = 4 add. Result <span class="m">{1, 4}</span>.</li><li><strong>Inverse document frequency.</strong> <span class="m">N = 4</span> documents. <span class="m">idf = log<sub>10</sub>(N / df)</span>: for cat <span class="m">log<sub>10</sub>(4/3) ≈ 0.125</span>, for milk <span class="m">log<sub>10</sub>(4/2) ≈ 0.301</span>. The rarer "milk" carries more weight.</li><li><strong>Term weight.</strong> <span class="m">w = (1 + log<sub>10</sub> tf) · idf</span>. In D1 "milk" occurs twice: <span class="m">1 + log<sub>10</sub> 2 ≈ 1.301</span>.</li><li><strong>Scores.</strong> D1: <span class="m">0.125 · 1 + 0.301 · 1.301 ≈ 0.517</span>; D4: <span class="m">0.125 + 0.301 ≈ 0.426</span>; D3 (cat only): <span class="m">0.125</span>; D2: <span class="m">0</span>.</li></ol><p>The order is D1, D4, D3, D2. The Boolean query treated D1 and D4 as equal; scoring put D1 first because it mentions "milk" more often. D2 contains no query term, so it was never even seen in the postings lists.</p>
+</div>
+<p>Real systems have the same two steps: the inverted index narrows the candidate set very quickly, and scoring ranks the candidates. BM25 is the probabilistic form of this scoring that saturates term frequency (a repeated term's contribution does not grow without bound) and corrects for document length; the sum above uses the same skeleton.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Assuming every word is worth the same. If a term occurs in all the documents of the collection, <span class="m">idf = log<sub>10</sub>(N/N) = 0</span> and it does not separate documents. Had the example index contained a word in every document, adding it to the query would not have changed the ranking at all. Dropping words like "the" and "a" (stop words) is the practical consequence of this observation.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">28.5</span>Evaluating a ranking</h2>
+<p>Is a search system good? To say so we need queries, documents, and human judgments saying whether each document is relevant (the Cranfield collection is the classic of this approach). The system returns a ranked list for a query; the metric compares that list with the judgments. Because order matters, the precision and recall of machine learning are not enough; we need metrics that weight the front of the list.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 28.2 (The main ranking metrics)</span>
+  <p><strong>P@k</strong>: the share of the first <span class="m">k</span> results that are relevant. <strong>Recall@k</strong>: the share of the collection's relevant documents found in the first <span class="m">k</span>. <strong>AP</strong> (average precision): the sum of the P@k values computed at the rank of each relevant document, divided by the total number of relevant documents in the collection. <strong>NDCG</strong>: for graded relevance, the gain discounted by position, <span class="m">DCG = Σ g<sub>i</sub> / log<sub>2</sub>(i + 1)</span>, divided by the DCG of the perfect ranking.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 28.2: Four metrics on one list</span>
+  <p>In the first five results of a query the relevant (1) and non-relevant (0) documents are, in order, <span class="m">1, 0, 1, 1, 0</span>. The collection holds 4 relevant documents for this query in total.</p><ol class="nt-steps"><li><strong>P@5.</strong> 3 of the 5 results are relevant: <span class="m">3/5 = 0.6</span>.</li><li><strong>Recall@5.</strong> 3 of the 4 relevant documents were retrieved: <span class="m">3/4 = 0.75</span>.</li><li><strong>AP.</strong> The relevant documents are at ranks 1, 3 and 4. P@1 = 1/1, P@3 = 2/3, P@4 = 3/4. <span class="m">AP = (1 + 0.667 + 0.75) / 4 ≈ 0.604</span>. The divisor is 4, not 3: the relevant document that was not retrieved lowers the score.</li><li><strong>NDCG@5.</strong> Let the graded judgments (3 highly relevant, 0 irrelevant) be <span class="m">3, 2, 3, 0, 1</span> in order. <span class="m">DCG = 3/1 + 2/1.585 + 3/2 + 0/2.322 + 1/2.585 ≈ 3 + 1.262 + 1.5 + 0 + 0.387 ≈ 6.15</span>. The perfect order is <span class="m">3, 3, 2, 1, 0</span>: <span class="m">3 + 1.893 + 1 + 0.431 + 0 ≈ 6.32</span>. <span class="m">NDCG ≈ 6.15 / 6.32 ≈ 0.97</span>.</li></ol><p>(The judgments in the last step are illustrative; the log base is 2 and the gain is the grade itself. Some sources write the gain as <span class="m">2<sup>g</sup> − 1</span>.)</p>
+</div>
+<p>On a single query a metric is noisy, so values are averaged over tens or hundreds of queries: the mean of AP is called MAP. When only the position of the first relevant result matters (for example "I want a single answer"), the reciprocal rank is used: if the first relevant document is at rank 2, the query scores 1/2.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Forgetting that P@k ignores order inside the first k. Whether the two relevant documents are at ranks 1 and 2 or at ranks 4 and 5, P@5 = 0.4. AP gives <span class="m">(1 + 1)/2 = 1</span> in the first case and <span class="m">(1/4 + 2/5)/2 = 0.325</span> in the second, and shows the difference.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">28.6</span>Collaborative filtering and matrix factorization</h2>
+<p>A recommender system has no query; what we have are the ratings users gave to items (or views, or clicks). The data form a user × item table in which most cells are empty. <em>Collaborative filtering</em> rests on one assumption: users who showed similar tastes in the past will show similar tastes in the future. There are two common ways to fill an empty cell: average the ratings of similar users (neighborhood-based) or split the table into latent factors (matrix factorization).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 28.3: A neighborhood-based prediction</span>
+  <p>Users rate four items (i1–i4): A = <span class="m">(5, 4, ?, 1)</span>, B = <span class="m">(5, 5, 4, 1)</span>, C = <span class="m">(1, 2, 5, 4)</span>. We predict the rating A would give to i3.</p><ol class="nt-steps"><li><strong>Common items.</strong> A and B have both rated i1, i2, i4: <span class="m">A = (5, 4, 1)</span>, <span class="m">B = (5, 5, 1)</span>, <span class="m">C = (1, 2, 4)</span>.</li><li><strong>Cosine similarity A–B.</strong> <span class="m">(25 + 20 + 1) / (√42 · √51) = 46 / (6.481 · 7.141) ≈ 0.994</span>.</li><li><strong>Cosine similarity A–C.</strong> <span class="m">(5 + 8 + 4) / (√42 · √21) = 17 / (6.481 · 4.583) ≈ 0.572</span>.</li><li><strong>Weighted average.</strong> B gave i3 a 4, C a 5: <span class="m">(0.994 · 4 + 0.572 · 5) / (0.994 + 0.572) ≈ 4.37</span>.</li></ol><p>Item i3 would be recommended to A with a high rating. The prediction sits closer to B's rating because B is more similar to A.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Forgetting that cosine on raw ratings makes all users look alike. Above, A and C have opposite tastes and still came out 0.57 similar, because every rating is positive. In practice each user's mean rating is subtracted first (the Pearson correlation or centered cosine), so that "above or below one's own average" is what gets compared.</p>
+</div>
+<h3 id="s6-1"><span class="nt-num">28.6.1</span>Matrix factorization</h3>
+<p>In matrix factorization every user gets a vector <span class="m">p<sub>u</sub></span> and every item a vector <span class="m">q<sub>i</sub></span> (latent factors: say "amount of action", "sentimentality"). The prediction is the dot product <span class="m">r̂ = p<sub>u</sub> · q<sub>i</sub></span>. The vectors are learned by minimizing the squared error on the known ratings. This idea, which stood out in the Netflix Prize, is trained with gradient descent in the same way as in a machine learning course.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 28.4: One gradient step</span>
+  <p>User vector <span class="m">p = (1, 0.5)</span>, item vector <span class="m">q = (2, 1)</span>, true rating <span class="m">r = 4</span>, learning rate <span class="m">η = 0.1</span> (no regularization).</p><ol class="nt-steps"><li><strong>Prediction.</strong> <span class="m">r̂ = 1 · 2 + 0.5 · 1 = 2.5</span>; error <span class="m">e = r − r̂ = 1.5</span>.</li><li><strong>Update.</strong> <span class="m">p ← p + η e q = (1 + 0.3, 0.5 + 0.15) = (1.3, 0.65)</span>; <span class="m">q ← q + η e p = (2 + 0.15, 1 + 0.075) = (2.15, 1.075)</span> (both computed from the old values).</li><li><strong>New prediction.</strong> <span class="m">1.3 · 2.15 + 0.65 · 1.075 ≈ 3.49</span>: the error fell from 1.5 to 0.51.</li></ol>
+</div>
+<p>This step is repeated many times over all the known ratings. After training, the prediction for an empty cell is again a dot product; items are sorted by their predictions and the first few are shown as recommendations. A new user or item with no ratings gets no learned vector: this is the cold-start problem.</p>
+<h2 class="nt-pb" id="s7"><span class="nt-num">28.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">28.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Collect → Index → Retrieve → Rank → Evaluate" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Collect</text><text class="lbl" x="61.6" y="92" text-anchor="middle">crawls,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">interaction logs</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Index</text><text class="lbl" x="210.8" y="92" text-anchor="middle">inverted index,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">vector index</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Retrieve</text><text class="lbl" x="360.0" y="92" text-anchor="middle">thousands of</text><text class="lbl" x="360.0" y="109" text-anchor="middle">fast candidates</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Rank</text><text class="lbl" x="509.2" y="92" text-anchor="middle">learned</text><text class="lbl" x="509.2" y="109" text-anchor="middle">ranker</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Evaluate</text><text class="lbl" x="658.4" y="92" text-anchor="middle">NDCG,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">A/B test</text></svg>
+<figcaption>Figure 28.1: A typical workflow in Information Retrieval and Recommender Systems</figcaption>
+</figure>
+<p>A video platform collects watch logs, indexes videos as vectors, retrieves a few hundred candidates from millions, ranks them by probability of being watched, and compares the new ranker with the old one in an A/B test.</p>
+<h3 id="s7-2"><span class="nt-num">28.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Boolean retrieval and the inverted index</li>
+  <li>Index construction, compression and dictionaries</li>
+  <li>Text preprocessing: tokenization, stemming</li>
+  <li>Scoring: TF-IDF and the vector space model</li>
+  <li>Probabilistic retrieval and BM25</li>
+  <li>Evaluating retrieval: precision, MAP, NDCG</li>
+  <li>Link analysis: PageRank and HITS</li>
+  <li>Learning to rank</li>
+  <li>Dense retrieval and approximate nearest neighbors</li>
+  <li>Content-based recommendation</li>
+  <li>Collaborative filtering and matrix factorization</li>
+  <li>Evaluating recommenders: offline metrics, A/B tests</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">28.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>building a search index in Elasticsearch</li>
+  <li>BM25 experiments with Pyserini</li>
+  <li>vector search with FAISS</li>
+  <li>training recommenders with Surprise</li>
+  <li>measuring rankings with NDCG and MAP</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">28.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_28_Information_Retrieval_and_Recommender_Systems.html#try-it-searching-a-help-center">Try It: Searching a Help Center</a> slide in the presentation lets you solve a typical problem of this course yourself: A shopping site's help center has nine articles, and customers type questions in their own words. Pick a sample question or type your own; articles are ranked by TF-IDF weights and cosine similarity.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">28.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">28.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>vector space model, matrix factorization</td></tr><tr><td><a href="/teaching/data-structures/?lang=en">Data Structures</a></td><td>hash tables, trees and priority queues: the index and the top k results</td></tr><tr><td><a href="/teaching/algorithms/?lang=en">Algorithms</a></td><td>sorting, merging and complexity: speed on large indexes</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">28.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you compute and interpret the cosine similarity of two vectors?</td><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td></tr><tr><td>Can you explain why lookup in a hash table takes constant time?</td><td>A data structures course: hash tables and trees</td></tr><tr><td>Can you compute precision and recall from a confusion matrix?</td><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td></tr><tr><td>Can you split a text into words and count word frequencies?</td><td><a href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html">Natural Language Processing and Text Mining</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">28.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Information Retrieval and Recommender Systems" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html"><rect x="531.8" y="68.9" width="38.2" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">NLP</text></a><a class="ai-node" href="Chapter_25_Data_Mining_Lecture_Notes.html"><rect x="502.2" y="281.1" width="97.4" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Data Mining</text></a><a class="ai-node" href="Chapter_31_Linear_Algebra_Lecture_Notes.html"><rect x="109.3" y="281.1" width="119.6" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Linear Algebra</text></a><a class="ai-node" href="Chapter_30_Social_Network_Analysis_Lecture_Notes.html"><rect x="76.0" y="68.9" width="186.2" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Social Network Analysis</text></a><g class="ai-center"><rect x="264.2" y="168.0" width="191.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">IR &amp; Recommenders</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 28.2: Neighbors of Information Retrieval and Recommender Systems and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">28.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td>This course builds on <a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>vector space model, matrix factorization</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html">Natural Language Processing and Text Mining</a></td><td>text representation, TF-IDF, semantic search</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a></td><td>association, collaborative filtering</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_30_Social_Network_Analysis_Lecture_Notes.html">Social Network Analysis</a></td><td>PageRank, link analysis</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">28.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a>:</strong> Data mining discovers patterns in data; this course turns discovery into a ranked list for one user's current need.</li>
+  <li><strong><a href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html">Natural Language Processing and Text Mining</a>:</strong> NLP analyzes the structure and meaning of language; this course represents text only to score and rank relevance.</li>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> ML tries to predict individual examples correctly; this course cares about list order, above all the top few results.</li>
+  <li><strong><a href="Chapter_30_Social_Network_Analysis_Lecture_Notes.html">Social Network Analysis</a>:</strong> Social network analysis studies the structure of ties; this course uses that structure (e.g. PageRank) only as a ranking signal.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">28.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">28.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Web search</td><td>Ranking the pages most relevant to a query.</td></tr><tr><td>E-commerce</td><td>Customers who bought this also bought...</td></tr><tr><td>Video and music</td><td>Personal feeds and playlists.</td></tr><tr><td>Enterprise search</td><td>Searching company documents and e-mail.</td></tr><tr><td>News feeds</td><td>Ranking posts by relevance.</td></tr><tr><td>RAG</td><td>Fetching the right documents for a language model.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">28.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Filter bubbles</td><td>Always showing more of what a user liked narrows the range of views; polarization from news and video feeds is debated.</td></tr><tr><td>Popularity bias</td><td>Popular items get recommended more, so they get clicked more; new and small producers stay invisible.</td></tr><tr><td>Query logs can identify people</td><td>From search logs that AOL anonymized and released in 2006, journalists identified some of the users.</td></tr><tr><td>Ranking manipulation</td><td>Link farms, fake reviews and keyword stuffing distort rankings; the system must be designed against adversaries.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">28.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> Apache Lucene, Elasticsearch, FAISS, Pyserini, Surprise, scikit-learn.</p>
+<p><strong>Well-known datasets:</strong> MovieLens, Netflix Prize, MS MARCO, TREC collections, Cranfield collection, Amazon product reviews.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">28.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A search engine just finds the words in the query.</em></p><p>The real work is <b>ranking</b> thousands of matches; users rarely look past the first page.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Recommending the top-rated items is enough.</em></p><p>The same list for everyone is not personalization; diversity and novelty are measured too.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>High accuracy means good recommendations.</em></p><p>A model with low rating error can still rank badly; rank metrics such as NDCG are needed.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Dense vectors have made classic search obsolete.</em></p><p>BM25 is still a strong baseline; many systems combine the two.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">28.12</span>Summary</h2>
+<ul>
+  <li>Information retrieval and recommender systems produce a ranked list, not a single answer; success is how close to the top the relevant documents stand.</li>
+  <li>The inverted index maps each term to the documents containing it; a Boolean query is answered by list intersection, ranking by a TF-IDF or BM25 score.</li>
+  <li>A term's weight grows with its frequency in the document and falls with its commonness in the collection: <span class="m">idf = log(N/df)</span>.</li>
+  <li>P@k, recall, AP and NDCG measure a ranked list; AP and NDCG are rank-aware, P@k is not.</li>
+  <li>Collaborative filtering fills empty cells from similar users or from latent factors (matrix factorization); a user or item with no history raises the cold-start problem.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">28.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>The postings list of "tree" is <span class="m">{2, 5, 9, 14}</span> and that of "forest" is <span class="m">{1, 2, 9, 10, 14, 20}</span>. What is the result of "tree AND forest"?</p>
+    <details><summary>Answer</summary>
+      <p>Intersect the lists: compare 2 with 1, skip 1; 2 = 2 (add); 5 &lt; 9, skip 5; 9 = 9 (add); 14 &gt; 10, skip 10; 14 = 14 (add). The result is <span class="m">{2, 9, 14}</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In a collection of <span class="m">N = 1000</span> documents one term occurs in 10 documents and another in all 1000. Compute the inverse document frequency of each (log base 10). What do the results show?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">log<sub>10</sub>(1000/10) = log<sub>10</sub> 100 = 2</span> and <span class="m">log<sub>10</sub>(1000/1000) = 0</span>. A term in every document does not discriminate; its contribution to ranking is zero.</p>
+    </details>
+  </li>
+  <li>
+    <p>In a list the relevance judgments are, in order, <span class="m">0, 1, 1, 0, 1</span>; the collection holds 3 relevant documents in total. Find P@5, AP and the reciprocal rank.</p>
+    <details><summary>Answer</summary>
+      <p>P@5 = 3/5 = 0.6. The relevant documents are at ranks 2, 3 and 5: P@2 = 1/2, P@3 = 2/3, P@5 = 3/5. <span class="m">AP = (0.5 + 0.667 + 0.6) / 3 ≈ 0.589</span>. The first relevant document is at rank 2: reciprocal rank = 1/2.</p>
+    </details>
+  </li>
+  <li>
+    <p>With graded judgments a system's order is <span class="m">2, 0, 1</span>. The perfect order is <span class="m">2, 1, 0</span>. What is NDCG@3? (gain = grade, log base 2)</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">DCG = 2/1 + 0/1.585 + 1/2 = 2.5</span>. <span class="m">IDCG = 2/1 + 1/1.585 + 0 ≈ 2.631</span>. <span class="m">NDCG ≈ 2.5/2.631 ≈ 0.95</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In matrix factorization <span class="m">p = (1, 1)</span>, <span class="m">q = (2, 1)</span>, the true rating is 5 and <span class="m">η = 0.1</span>. What is the prediction after one gradient step?</p>
+    <details><summary>Answer</summary>
+      <p>The first prediction is <span class="m">3</span>, the error <span class="m">2</span>. <span class="m">p ← (1 + 0.4, 1 + 0.2) = (1.4, 1.2)</span>, <span class="m">q ← (2 + 0.2, 1 + 0.2) = (2.2, 1.2)</span>. New prediction <span class="m">1.4 · 2.2 + 1.2 · 1.2 = 3.08 + 1.44 = 4.52</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Why can collaborative filtering not give good recommendations to a user who has just joined a new movie site? What can be tried?</p>
+    <details><summary>Answer</summary>
+      <p>The user has no ratings, so no similar users or latent vector can be found (cold start). Options: ask for a few genres or movies at sign-up, switch to content-based recommendation (movie features), show popular items at first, and move to the collaborative model as behavior accumulates.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">28.14</span>After this course</h2>
+<p>After this course you can move on to semantic search with natural language processing, link-based ranking with social network analysis, and indexing billions of documents with big data systems. Retrieval-augmented generation connects this course directly to large language models.</p>
+<p><strong>Related careers:</strong> Search engineer, Recommender systems engineer, Data scientist, Ranking researcher.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">28.15</span>Further reading</h2>
+<ul>
+  <li>C. D. Manning, P. Raghavan and H. Schütze, <em>Introduction to Information Retrieval</em> (2008): covers the inverted index, scoring and evaluation at textbook level; freely available on the authors' site.</li>
+  <li>C. C. Aggarwal, <em>Recommender Systems: The Textbook</em> (2016): gathers neighborhood methods, matrix factorization and evaluation in a single book.</li>
+  <li>Y. Koren, R. Bell and C. Volinsky, "Matrix Factorization Techniques for Recommender Systems" (2009): a short article showing what objective the gradient step used in these notes trains toward, and why.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">28.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Manning, Raghavan and Schütze, <em>Introduction to Information Retrieval</em>, Cambridge University Press, 2008.</li>
+  <li>Baeza-Yates and Ribeiro-Neto, <em>Modern Information Retrieval</em>, 2nd ed., Addison-Wesley, 2011.</li>
+  <li>Aggarwal, <em>Recommender Systems: The Textbook</em>, Springer, 2016.</li>
+  <li>Koren, Bell and Volinsky, "Matrix Factorization Techniques for Recommender Systems", <em>IEEE Computer</em> 42(8), 2009.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_28_Information_Retrieval_and_Recommender_Systems.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_28_Information_Retrieval_and_Recommender_Systems.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

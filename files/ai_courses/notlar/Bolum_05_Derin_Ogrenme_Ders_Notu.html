@@ -1,0 +1,376 @@
+---
+layout: without-sidebar
+title: "Bölüm 5: Derin Öğrenme — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_05_Derin_Ogrenme_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 5 ders notu: Derin Öğrenme dersinin sorusu ve temel kavramları; evrişim ve havuzlama, momentum ve Adam ile normalizasyon, öz dikkat ve dönüştürücüler; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_05_Derin_Ogrenme_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_05_Deep_Learning_Lecture_Notes.html
+seo_title: "Bölüm 5: Derin Öğrenme · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 5: Derin Öğrenme</h1>
+  <p class="nt-lead">Bir telefon uygulaması yaprak fotoğrafından bitki hastalığını tanıyacaksa mühendis hastalığı anlatan kuralları ya da öznitelikleri tek tek yazmaz; fotoğrafları ve etiketlerini bir ağa verir, ağ kenarı, dokuyu ve lekeyi kendisi öğrenir. Derin öğrenme bu fikrin dersidir: ham veriden katman katman temsil öğrenmek. Bu not dersi tanıtır ve üç çekirdek fikri küçük, elle hesaplanabilen örneklerle gösterir: görüntüde evrişim ve havuzlama, derin bir ağı kararlı biçimde eğitme araçları ve dönüştürücülerin kalbindeki öz dikkat.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_05_Derin_Ogrenme.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_05_Derin_Ogrenme.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Temsil öğrenme</dt>
+    <dd>Derin öğrenmeyi elle öznitelik tasarlamaktan ayıran fikri, yani katmanların ham veriden giderek soyut temsiller öğrenmesini, örnekle açıklamak.</dd>
+    <dt>Evrişim ve havuzlama</dt>
+    <dd>Küçük bir görüntüye süzgeç uygulayıp çıktı boyutunu ve parametre sayısını hesaplamak; havuzlamayı elle yapmak.</dd>
+    <dt>Eğitim araçları</dt>
+    <dd>SGD, momentum ve Adam güncellemelerini birkaç adım hesaplamak; toplu normalizasyonu ve artık bağlantıyı neden kullandığımızı söylemek.</dd>
+    <dt>Dikkat</dt>
+    <dd>Üç öğelik bir dizide öz dikkat ağırlıklarını ve çıktısını hesaplamak; dönüştürücülerde konum bilgisinin neden ayrıca verildiğini açıklamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Derin öğrenmeyi yapay sinir ağlarından, klasik makine öğrenmesinden, bilgisayarlı görüden ve üretken modellerden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">5.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">5.1.1 Dersin yöntemi</a></li>
+        <li><a href="#s1-2">5.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">5.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">5.3 Temel kavramlar</a></li>
+    <li><a href="#s4">5.4 Evrişim ve havuzlama</a></li>
+    <li><a href="#s5">5.5 Derin ağı eğitmek: momentum, Adam ve normalizasyon</a>
+      <ol>
+        <li><a href="#s5-1">5.5.1 Toplu normalizasyon</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">5.6 Öz dikkat ve dönüştürücüler</a></li>
+    <li><a href="#s7">5.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">5.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">5.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">5.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">5.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">5.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">5.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">5.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">5.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">5.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">5.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">5.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">5.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">5.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">5.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">5.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">5.12 Özet</a></li>
+    <li><a href="#s13">5.13 Kendini Dene</a></li>
+    <li><a href="#s14">5.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">5.15 İleri okuma</a></li>
+    <li><a href="#s16">5.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">5.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Çok katmanlı ağlar ham veriden kullanışlı temsilleri nasıl kendisi öğrenir?</strong></p></blockquote>
+<p>Derin öğrenme, çok katmanlı sinir ağlarının ham veriden (piksel, ses, metin) işe yarar ara temsilleri katman katman kendisinin öğrenmesini inceler. Öznitelikleri elle tasarlamak yerine <b>temsil öğrenme</b> esastır; bunu büyük veri, GPU ve iyi mimariler mümkün kılar.</p>
+<p>Klasik makine öğrenmesinde işin büyük kısmı öznitelik tasarlamaktır: görüntüden kenar histogramı, metinden kelime sayıları çıkarılır, model bu özniteliklerin üzerine kurulur. Derin öğrenmede model ham veriyi (piksel, ses örneği, kelime) doğrudan alır ve ara öznitelikleri, yani <em>temsilleri</em>, eğitim sırasında kendisi bulur. İlk katmanlar basit örüntüleri (kenar, ses frekansı), sonraki katmanlar bunların birleşimlerini (köşe, göz, hece), son katmanlar ise sınıfı belirleyen soyut kavramları (yaprak lekesi, kelime anlamı) yakalar.</p>
+<p>Bu yaklaşımı pratik kılan üç şeydir: çok büyük etiketli veri, paralel hesaplayan GPU'lar ve eğitilebilen mimariler. Fikirlerin çoğu onlarca yıllıktır; 2012'deki sıçramayı aynı fikirlerin bu üç kaynakla buluşması getirdi. Bu nedenle ders yalnızca "daha çok katman" demek değildir. Her mimari bir <em>varsayımı</em> koda döker: evrişimli ağ "aynı örüntü görüntünün her yerinde olabilir" der, yinelemeli ağ "dizi sırayla okunur" der, dönüştürücü "her öğe, gerekirse çok uzaktaki öğelere doğrudan bakabilir" der. Doğru varsayımı seçmek, derinliğin kendisinden daha önemlidir.</p>
+<h3 id="s1-1"><span class="nt-num">5.1.1</span>Dersin yöntemi</h3>
+<p>Ders üç parçaya ayrılabilir: <strong>mimariler</strong> (evrişimli ağlar, yinelemeli ağlar, dönüştürücüler), <strong>eğitim teknikleri</strong> (eniyileyiciler, normalizasyon, dropout, veri artırma) ve <strong>aktarım</strong> (önceden eğitilmiş modeli yeni göreve uyarlamak). Geri yayılım ve gradyan inişi <a href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html">Yapay Sinir Ağları</a> dersinden bilinen kabul edilir; kayıp, genelleme ve doğrulama kümesi ise <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> dersinden gelir. Ders bu temelin üstüne mimari ve eğitim pratiği ekler.</p>
+<h3 id="s1-2"><span class="nt-num">5.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Derin Öğrenme</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>çok katmanlı temsil öğrenme</td></tr><tr><td>Girdi</td><td>ham veri: görüntü, metin, ses</td></tr><tr><td>Çıktı</td><td>öğrenilmiş temsil ve tahmin</td></tr><tr><td>Başarı ölçütü</td><td>doğruluk, kayıp, ölçeklenme</td></tr><tr><td>Matematik yükü</td><td>yüksek: türev, matris, olasılık</td></tr><tr><td>Veri ihtiyacı</td><td>çok; GPU gerekir</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">5.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1997</td><td>Hochreiter ve Schmidhuber LSTM'yi önerir: uzun dizilerde gradyanın sönmesine çare.</td></tr><tr><td>1998</td><td>LeCun ve arkadaşlarının LeNet-5 evrişimli ağı el yazısı rakamları tanır.</td></tr><tr><td>2006</td><td>Hinton ve arkadaşları derin inanç ağlarını katman katman ön eğitimle eğitir; ilgi yeniden canlanır.</td></tr><tr><td>2012</td><td>AlexNet, GPU'da eğitilen evrişimli ağla ImageNet yarışmasını büyük farkla kazanır.</td></tr><tr><td>2015</td><td>He ve arkadaşlarının artık ağları (ResNet) 152 katmanla ImageNet yarışmasını kazanır.</td></tr><tr><td>2017</td><td>Vaswani ve arkadaşları dönüştürücü (transformer) mimarisini tanıtır: yalnız dikkat mekanizması.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">5.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Temsil öğrenme</strong></td><td>Katmanlar kenardan nesneye giderek soyut öznitelikler öğrenir.</td></tr><tr><td><strong>Evrişim</strong></td><td>Küçük süzgeçler görüntü üzerinde kayar; ağırlıklar paylaşılır.</td></tr><tr><td><strong>Havuzlama</strong></td><td>Uzamsal boyutu küçültür, küçük kaymalara dayanıklılık sağlar.</td></tr><tr><td><strong>Yinelemeli ağ</strong></td><td>RNN ve LSTM: diziyi adım adım işler, durum taşır.</td></tr><tr><td><strong>Dikkat</strong></td><td>Her öğe dizinin hangi öğelerine bakacağını ağırlıkla seçer.</td></tr><tr><td><strong>Artık bağlantı</strong></td><td>Katmanı atlayan yol; çok derin ağları eğitilebilir kılar.</td></tr><tr><td><strong>Normalizasyon</strong></td><td>Toplu (batch) ve katman normalizasyonu eğitimi kararlı kılar.</td></tr><tr><td><strong>Aktarım öğrenmesi</strong></td><td>Büyük veride eğitilmiş modeli yeni göreve uyarlamak.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">5.4</span>Evrişim ve havuzlama</h2>
+<p>Bir görüntüyü sıradan bir tam bağlı ağa vermek iki sorun doğurur. Birincisi parametre sayısıdır: 28×28 boyutunda küçücük bir görüntüden 24×24×6 = 3456 değerlik bir ara çıktı üretmek tam bağlı katmanda 784 · 3456 = 2.709.504 ağırlık ister. İkincisi, bir örüntünün (örneğin dikey kenar) görüntünün her yerinde aynı anlama gelmesine karşın bu katmanın her konum için ayrı şey öğrenmesidir. <strong>Evrişim</strong> iki sorunu birlikte çözer: küçük bir <em>süzgeç</em> (çekirdek) görüntü üzerinde kayar ve her konumda aynı ağırlıklarla bir toplam hesaplar. Ağırlıklar konumlar arasında paylaşılır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 5.1 (Evrişim (kuramsal olarak çapraz ilinti))</span>
+  <p><span class="m">n × n</span> bir görüntüye <span class="m">k × k</span> bir süzgeç adım <span class="m">s</span> ve her kenarda <span class="m">p</span> sıfır dolgusuyla uygulanırsa çıktı kenarı <span class="m">(n − k + 2p)/s + 1</span> olur. Her çıktı değeri, süzgeçle üstüne oturduğu görüntü penceresinin elemanlar arası çarpımlarının toplamıdır. Kütüphaneler süzgeci çevirmez; bu işlem matematikte çapraz ilinti, derin öğrenmede ise "evrişim" diye anılır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 5.1: Dikey kenar süzgeci</span>
+  <p>5×5 bir ikili görüntüde sol iki sütun 1, kalanlar 0; yalnızca üçüncü ve dördüncü satırlarda üçüncü sütun da 1 (kenar düz olmasın). Süzgeç, her satırı <span class="m">[1, 0, −1]</span> olan 3×3 bir çekirdektir; adım 1, dolgu yok, yani çıktı <span class="m">(5 − 3)/1 + 1 = 3</span> kenarlıdır.</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Görüntü</th><th></th><th></th><th></th><th></th></tr></thead><tbody><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><ol class="nt-steps"><li><strong>Sol üst pencere</strong> (satır 1–3, sütun 1–3): üç satırın katkıları <span class="m">(1 + 0 − 0) + (1 + 0 − 0) + (1 + 0 − 1) = 1 + 1 + 0 = 2</span>.</li><li><strong>Üst orta pencere</strong> (sütun 2–4): <span class="m">(1 − 0) + (1 − 0) + (1 − 0) = 3</span>.</li><li><strong>Üst sağ pencere</strong> (sütun 3–5): <span class="m">0 + 0 + (1 − 0) = 1</span>.</li><li><strong>Öteki altı pencere</strong> aynı yolla hesaplanır. Çıktı <span class="m">[[2, 3, 1], [1, 3, 2], [1, 3, 2]]</span> olur: orta sütundaki büyük değerler 1'den 0'a geçilen kenarı gösterir.</li><li><strong>Havuzlama.</strong> Başka bir 4×4 öznitelik haritası <span class="m">[[1,3,2,0],[4,2,0,1],[0,1,5,2],[2,3,1,1]]</span> verilsin. Örtüşmeyen 2×2 pencerelerde en büyük değer alınırsa (<em>maksimum havuzlama</em>) sonuç <span class="m">[[4, 2], [3, 5]]</span>; ortalama alınırsa <span class="m">[[2,5; 0,75], [1,5; 2,25]]</span> olur. Boyut dörtte bire iner.</li></ol><p>Gerçek bir ağda süzgeç elle yazılmaz; ağırlıkları eğitimle öğrenilir. İlk katmandaki süzgeçler çoğunlukla kenar ve renk geçişi bulucularına dönüşür.</p>
+</div>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Katman</th><th>Çıktı boyutu</th><th>Parametre sayısı</th></tr></thead><tbody><tr><td>Girdi</td><td>28 × 28 × 1</td><td>0</td></tr><tr><td>Evrişim 5×5, 6 süzgeç</td><td>24 × 24 × 6</td><td>5·5·1·6 + 6 = 156</td></tr><tr><td>Maksimum havuzlama 2×2</td><td>12 × 12 × 6</td><td>0</td></tr><tr><td>Evrişim 5×5, 16 süzgeç</td><td>8 × 8 × 16</td><td>5·5·6·16 + 16 = 2416</td></tr><tr><td>Maksimum havuzlama 2×2</td><td>4 × 4 × 16</td><td>0</td></tr></tbody></table>
+</div>
+<p>Tablo LeNet tarzı küçük bir ağı gösterir. İlk evrişim katmanı yalnızca 156 parametreyle çalışır; aynı çıktıyı tam bağlı katman 2,7 milyon ağırlıkla üretirdi. Havuzlamanın öğrenilen parametresi yoktur; boyutu küçültür ve özniteliğin birkaç piksel kaymasına karşı dayanıklılık verir. Katman katman ilerledikçe görüntü küçülür, süzgeç sayısı artar: uzamsal ayrıntı soyut özniteliğe dönüşür.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Evrişimin görüntüyü "döndürmeye ya da ölçeklemeye de dayanıklı" yaptığını sanmak. Ağırlık paylaşımı yalnızca <em>öteleme</em> için (örüntü görüntünün başka bir yerine kayarsa aynı süzgeç aynı tepkiyi verir) ağın işini kolaylaştırır. Dönme ve ölçek değişimi için ağın bunu veride görmesi, yani veri artırmayla öğretilmesi gerekir.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">5.5</span>Derin ağı eğitmek: momentum, Adam ve normalizasyon</h2>
+<p>Derin bir ağın kaybı milyonlarca parametreye bağlıdır ve düz bir kase gibi değildir: bir yönde dik, başka bir yönde neredeyse düzdür, vadiler ve eyer noktaları vardır. Düz gradyan inişi (<em>SGD</em>) her adımda yalnızca o anki gradyana bakar. Bunu iki yolla iyileştiririz. <em>Momentum</em> geçmiş gradyanların birikimini de hesaba katar: <span class="m">v ← βv + g</span>, <span class="m">w ← w − ηv</span>; tutarlı bir yönde giderken hız artar, salınan yönlerde kendini söndürür. <em>Adam</em> ise hem gradyanın üstel ortalamasını (<span class="m">m</span>) hem karesinin ortalamasını (<span class="m">v</span>) tutar ve adımı <span class="m">η · m̂ / (√v̂ + ε)</span> olarak ayarlar; böylece her parametrenin adımı kendi gradyan ölçeğine göre bölünür.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 5.2: Üç eniyileyici, aynı kayıp</span>
+  <p>Kayıp <span class="m">L(w) = w<sup>2</sup></span> (gradyan <span class="m">2w</span>), başlangıç <span class="m">w = 1</span>, <span class="m">η = 0,1</span>. Momentumda <span class="m">β = 0,9</span>; Adam'da <span class="m">β<sub>1</sub> = 0,9</span>, <span class="m">β<sub>2</sub> = 0,999</span>, <span class="m">ε</span> ihmal edilecek kadar küçük.</p><ol class="nt-steps"><li><strong>SGD.</strong> <span class="m">g = 2</span>: <span class="m">w = 1 − 0,1·2 = 0,8</span>. Sonra <span class="m">g = 1,6</span>: <span class="m">w = 0,64</span>.</li><li><strong>Momentum.</strong> <span class="m">v = 0,9·0 + 2 = 2</span>, <span class="m">w = 1 − 0,2 = 0,8</span>. İkinci adım: <span class="m">g = 1,6</span>, <span class="m">v = 0,9·2 + 1,6 = 3,4</span>, <span class="m">w = 0,8 − 0,34 = 0,46</span>.</li><li><strong>Adam, adım 1.</strong> <span class="m">m = 0,1·2 = 0,2</span>, <span class="m">v = 0,001·4 = 0,004</span>. Sıfırdan başladıkları için düzeltilir: <span class="m">m̂ = 0,2/(1 − 0,9) = 2</span>, <span class="m">v̂ = 0,004/(1 − 0,999) = 4</span>. Adım <span class="m">0,1 · 2/√4 = 0,1</span>, yani <span class="m">w = 0,9</span>.</li><li><strong>Adam, adım 2.</strong> <span class="m">g = 1,8</span>; <span class="m">m = 0,36</span>, <span class="m">v ≈ 0,007236</span>; <span class="m">m̂ ≈ 1,895</span>, <span class="m">v̂ ≈ 3,620</span>. Adım <span class="m">≈ 0,0996</span>, <span class="m">w ≈ 0,8004</span>.</li></ol><p>Adam'ın ilk iki adımı gradyan 2 de olsa 200 de olsa hemen hemen <span class="m">η</span> kadardır; gradyanın ölçeği bölme yoluyla elenir. Momentum üçüncü adımda <span class="m">w ≈ 0,062</span>'ye iner ve dördüncü adımda 0'ı aşar; SGD ise üçüncü adımda 0,512'de yavaşça ilerler.</p>
+</div>
+<h3 id="s5-1"><span class="nt-num">5.5.1</span>Toplu normalizasyon</h3>
+<p>Katmanların girdi dağılımı eğitim boyunca kaydıkça öğrenme zorlaşır. <em>Toplu normalizasyon</em> bir mini yığındaki değerleri ortalaması 0, varyansı 1 olacak biçimde ölçekler, sonra öğrenilen <span class="m">γ</span> ve <span class="m">β</span> ile yeniden kaydırır: <span class="m">y = γ · (x − μ)/√(σ<sup>2</sup> + ε) + β</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 5.3: Dört değeri normalleştirmek</span>
+  <p>Bir nöronun mini yığındaki girdileri <span class="m">2, 4, 6, 8</span>; <span class="m">γ = 2</span>, <span class="m">β = 1</span>, <span class="m">ε</span> ihmal edilsin.</p><ol class="nt-steps"><li><strong>Ortalama</strong> <span class="m">μ = 5</span>; <strong>varyans</strong> <span class="m">σ<sup>2</sup> = (9 + 1 + 1 + 9)/4 = 5</span>, <span class="m">σ ≈ 2,236</span>.</li><li><strong>Normalleştirme:</strong> <span class="m">(x − 5)/2,236 ≈ −1,342, −0,447, 0,447, 1,342</span>.</li><li><strong>Ölçek ve kayma:</strong> <span class="m">2z + 1 ≈ −1,683, 0,106, 1,894, 3,683</span>.</li></ol><p>Toplu normalizasyon eğitimde yığın istatistiğini kullanır; çıkarımda ise eğitim boyunca biriktirilen hareketli ortalamaları kullanır.</p>
+</div>
+<p>Çok derin ağlarda bir sorun daha vardır: gradyan katmanlar boyunca çarpılarak geri gider ve sönebilir. <em>Artık bağlantı</em> katmanı <span class="m">y = x + F(x)</span> biçiminde kurar; türevi <span class="m">1 + F'(x)</span> olduğu için gradyan atlama yolundan doğrudan akar. Her katmanın yerel türevi 0,5 olan 20 katmanlı düz bir ağda gradyan <span class="m">0,5<sup>20</sup> ≈ 10<sup>−6</sup></span> kadar küçülür; artık bağlantılı ağda <span class="m">F' = 0,05</span> ise çarpım <span class="m">1,05<sup>20</sup> ≈ 2,65</span> olur (değerler temsilidir). ResNet'in 152 katmanı bu yüzden eğitilebilir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Adam kullanınca öğrenme oranını ayarlamaya gerek kalmadığını sanmak. Yukarıdaki örnekte <span class="m">η = 2</span> alınırsa ilk adımda <span class="m">w = 1 − 2 = −1</span> olur: kayıp azalmaz, <span class="m">L = 1</span>'de kalır. Adım büyüklüğü <span class="m">η</span> ile sınırlıdır ve doğru ölçeği yine siz seçersiniz.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">5.6</span>Öz dikkat ve dönüştürücüler</h2>
+<p>Yinelemeli ağlar (RNN, LSTM) diziyi adım adım okur ve bir durum taşır; uzak iki öğe arasındaki bilgi bu durumdan birçok kez geçmek zorundadır. <em>Dikkat</em> bu yolu kısaltır: her öğe, dizideki bütün öğelere doğrudan bakar ve hangisine ne kadar önem vereceğini ağırlıkla seçer. Dönüştürücü (transformer) mimarisi, yinelemeyi tamamen bırakıp yalnızca dikkatle kurulur.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 5.2 (Ölçekli nokta çarpımlı öz dikkat)</span>
+  <p>Her öğe için bir sorgu <span class="m">q</span>, bir anahtar <span class="m">k</span> ve bir değer <span class="m">v</span> vektörü üretilir (girdinin öğrenilen matrislerle çarpımı). Çıktı <span class="m">softmax(QK<sup>T</sup>/√d) · V</span>: sorgunun her anahtarla nokta çarpımı <span class="m">√d</span>'ye bölünür, softmax ile ağırlığa çevrilir ve değerler bu ağırlıklarla toplanır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 5.4: Üç öğelik dizide dikkat</span>
+  <p>Üç öğenin vektörleri <span class="m">x<sub>1</sub> = (1, 0)</span>, <span class="m">x<sub>2</sub> = (0, 1)</span>, <span class="m">x<sub>3</sub> = (1, 1)</span>. Sayıları küçük tutmak için sorgu, anahtar ve değer matrislerini birim matris alıyoruz (öyle ki <span class="m">q = k = v = x</span>), <span class="m">d = 2</span>. Üçüncü öğenin çıktısını hesaplayalım.</p><ol class="nt-steps"><li><strong>Nokta çarpımları.</strong> <span class="m">q<sub>3</sub>·k<sub>1</sub> = 1</span>, <span class="m">q<sub>3</sub>·k<sub>2</sub> = 1</span>, <span class="m">q<sub>3</sub>·k<sub>3</sub> = 2</span>.</li><li><strong>Ölçekleme.</strong> <span class="m">√2 ≈ 1,414</span>'e bölünce <span class="m">0,707; 0,707; 1,414</span>.</li><li><strong>Softmax.</strong> <span class="m">e<sup>0,707</sup> ≈ 2,028</span>, <span class="m">e<sup>1,414</sup> ≈ 4,113</span>; toplam <span class="m">≈ 8,169</span>. Ağırlıklar <span class="m">≈ 0,248; 0,248; 0,503</span>.</li><li><strong>Çıktı.</strong> <span class="m">0,248·(1, 0) + 0,248·(0, 1) + 0,503·(1, 1) ≈ (0,752; 0,752)</span>.</li></ol><p>Üçüncü öğe en çok kendine (ağırlık 0,503) baktı, kalan payı eşit olarak ötekilere verdi. Eğitimde matrisler öyle öğrenilir ki ağırlıklar göreve yararlı öğelerde toplanır: çeviride bir zamir kendi öznesine bakar.</p>
+</div>
+<p>Neden <span class="m">√d</span>'ye bölünür? Boyut büyüdükçe nokta çarpımlarının büyüklüğü artar; softmax uç değerlerde neredeyse tek bir öğeye tüm ağırlığı verir ve gradyanı sönmeye başlar. Bölme bunu dengeler. Bir dönüştürücü bloğu bu dikkati birkaç <em>başlık</em> halinde paralel çalıştırır ve ardından küçük bir ileri beslemeli ağ, artık bağlantı ve katman normalizasyonu ekler; bu bloklar üst üste dizilir. Dikkat matrisi bütün çiftleri hesapladığı için maliyeti dizi uzunluğunun karesiyle büyür, ama tüm adımlar paralel hesaplanabilir; GPU'larda eğitimi RNN'den çok hızlıdır. Bu ölçeklenebilirlik <a href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html">Doğal Dil İşleme</a> dersinde göreceğiniz büyük dil modellerinin temelidir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Öz dikkatin sırayı bildiğini sanmak. Yukarıdaki hesapta öğelerin dizilişini değiştirirsek çıktılar yalnızca aynı biçimde yer değiştirir; dikkat öğeleri bir <em>küme</em> gibi işler. Bu yüzden dönüştürücülerde her girdiye ayrıca bir <em>konum kodlaması</em> eklenir. Bu olmadan "köpek ısırdı adamı" ile "adam ısırdı köpeği" ayırt edilemez.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">5.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">5.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Ham veri → Mimari
+seç → GPU&#x27;da
+eğit → Düzenle → İnce ayar" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Ham veri</text><text class="lbl" x="61.6" y="92" text-anchor="middle">piksel, ses,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">metin</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Mimari</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">seç</text><text class="lbl" x="210.8" y="92" text-anchor="middle">CNN, RNN,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">dönüştürücü</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">GPU&#x27;da</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">eğit</text><text class="lbl" x="360.0" y="92" text-anchor="middle">mini yığın,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">Adam</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Düzenle</text><text class="lbl" x="509.2" y="92" text-anchor="middle">dropout,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">veri artırma</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">İnce ayar</text><text class="lbl" x="658.4" y="92" text-anchor="middle">aktarım</text><text class="lbl" x="658.4" y="109" text-anchor="middle">öğrenmesi</text></svg>
+<figcaption>Şekil 5.1: Derin Öğrenme projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bitki hastalığı tanıyan bir uygulama yaprak fotoğraflarını toplar, ImageNet'te önceden eğitilmiş bir ResNet alır, son katmanını hastalık sınıflarıyla değiştirir ve GPU'da veri artırmayla ince ayar yapar. Hiçbir öznitelik elle tanımlanmaz.</p>
+<h3 id="s7-2"><span class="nt-num">5.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Derin ileri beslemeli ağlar ve hesaplama çizgesi</li>
+  <li>Optimizasyon: SGD, momentum, Adam</li>
+  <li>Düzenlileştirme: dropout, ağırlık cezası, veri artırma</li>
+  <li>Toplu ve katman normalizasyonu</li>
+  <li>Evrişimli ağlar: evrişim ve havuzlama</li>
+  <li>CNN mimarileri: LeNet, AlexNet, VGG, ResNet</li>
+  <li>Aktarım öğrenmesi ve ince ayar</li>
+  <li>Yinelemeli ağlar: RNN, LSTM, GRU</li>
+  <li>Diziden diziye modeller ve dikkat</li>
+  <li>Dönüştürücüler ve öz dikkat</li>
+  <li>Otokodlayıcılar ve öz denetimli öğrenme</li>
+  <li>Derin ağları yorumlamak: belirginlik haritaları</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">5.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>PyTorch ile model kurup eğitmek</li>
+  <li>GPU'da eğitim ve mini yığın ayarı</li>
+  <li>önceden eğitilmiş modele ince ayar</li>
+  <li>TensorBoard ile eğitimi izlemek</li>
+  <li>Hugging Face modellerini kullanmak</li>
+  <li>hiperparametre denemesi tasarlamak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">5.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_05_Derin_Ogrenme.html#dene-suzgecler-cizgiyi-nasil-gorur">Dene: Süzgeçler Çizgiyi Nasıl Görür?</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Bir okul uygulaması çocukların çizdiği işaretleri tanıyacak. Sol ızgaraya tıklayarak çizin; iki evrişim süzgeci resmi tarar, öznitelik haritalarından sınıf puanı çıkar.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">5.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">5.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html">Yapay Sinir Ağları</a></td><td>çok katmanlı ağlar, geri yayılım, etkinleştirme fonksiyonları</td></tr><tr><td><a href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html">GPU Programlama ve Paralel Hesaplama</a></td><td>büyük ağların paralel eğitimi, tensör işlemleri</td></tr><tr><td>Analiz (Kalkülüs)</td><td>çok değişkenli türev ve zincir kuralı</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>Python, NumPy ve bir derin öğrenme kütüphanesine alışkanlık</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">5.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Küçük bir ağda geri yayılımı adım adım açıklayabiliyor musun?</td><td><a href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html">Yapay Sinir Ağları</a></td></tr><tr><td>Çok değişkenli bir fonksiyonun gradyanını hesaplayabiliyor musun?</td><td>Analiz dersindeki kısmi türev ve zincir kuralı</td></tr><tr><td>Matris çarpımında boyutların nasıl uyması gerektiğini söyleyebiliyor musun?</td><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td></tr><tr><td>Python'da sınıf yazıp NumPy dizileriyle çalışabiliyor musun?</td><td>Programlamaya giriş, ardından NumPy'a kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">5.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Derin Öğrenme dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L462.6 35.0" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L619.2 107.5" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L648.8 218.7" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L552.8 316.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 355.0" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L167.2 316.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L89.7 218.7" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L100.2 107.5" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L257.4 35.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><a class="ai-node" href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html"><rect x="388.0" y="20.0" width="149.2" height="30" rx="15"/><text class="txt" x="462.6" y="40.0" text-anchor="middle" style="font-size:13.5px">Yapay Sinir Ağları</text></a><a class="ai-node" href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html"><rect x="522.4" y="92.5" width="193.6" height="30" rx="15"/><text class="txt" x="619.2" y="112.5" text-anchor="middle" style="font-size:13.5px">GPU ve Paralel Hesaplama</text></a><a class="ai-node" href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html"><rect x="581.6" y="203.7" width="134.4" height="30" rx="15"/><text class="txt" x="648.8" y="223.7" text-anchor="middle" style="font-size:13.5px">Doğal Dil İşleme</text></a><a class="ai-node" href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html"><rect x="470.8" y="301.4" width="164.0" height="30" rx="15"/><text class="txt" x="552.8" y="321.4" text-anchor="middle" style="font-size:13.5px">Pekiştirmeli Öğrenme</text></a><a class="ai-node" href="Bolum_13_Uretken_Modeller_Ders_Notu.html"><rect x="292.8" y="340.0" width="134.4" height="30" rx="15"/><text class="txt" x="360.0" y="360.0" text-anchor="middle" style="font-size:13.5px">Üretken Modeller</text></a><a class="ai-node" href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html"><rect x="96.3" y="301.4" width="141.8" height="30" rx="15"/><text class="txt" x="167.2" y="321.4" text-anchor="middle" style="font-size:13.5px">Bilgisayarlı Görü</text></a><a class="ai-node" href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html"><rect x="4.0" y="203.7" width="171.4" height="30" rx="15"/><text class="txt" x="89.7" y="223.7" text-anchor="middle" style="font-size:13.5px">Konuşma ve Ses İşleme</text></a><a class="ai-node" href="Bolum_29_Zaman_Serisi_Analizi_Ders_Notu.html"><rect x="47.8" y="92.5" width="104.8" height="30" rx="15"/><text class="txt" x="100.2" y="112.5" text-anchor="middle" style="font-size:13.5px">Zaman Serisi</text></a><a class="ai-node" href="Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html"><rect x="216.1" y="20.0" width="82.6" height="30" rx="15"/><text class="txt" x="257.4" y="40.0" text-anchor="middle" style="font-size:13.5px">Gömülü YZ</text></a><g class="ai-center"><rect x="283.2" y="168.0" width="153.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Derin Öğrenme</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 5.2: Derin Öğrenme dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">5.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>alt alan</td><td>Bu ders, <a href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html">Yapay Sinir Ağları</a> dersinin alt alanıdır</td><td>çok katmanlı ağlar, geri yayılım, etkinleştirme fonksiyonları</td></tr><tr><td>alt alan</td><td><a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a>, bu dersin alt alanıdır</td><td>GAN, VAE, difüzyon, büyük dil modelleri</td></tr><tr><td>temel alır</td><td>Bu ders <a href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html">GPU Programlama ve Paralel Hesaplama</a> dersini temel alır</td><td>büyük ağların paralel eğitimi, tensör işlemleri</td></tr><tr><td>uygulama</td><td><a href="Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html">Gömülü Yapay Zekâ</a> bu dersin yöntemlerini uygular</td><td>nicemleme, budama, küçük modeller</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html">Doğal Dil İşleme ve Metin Madenciliği</a> ile yöntem paylaşır</td><td>sözcük gömmeleri, dönüştürücü (transformer) mimarisi</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html">Pekiştirmeli Öğrenme</a> ile yöntem paylaşır</td><td>derin Q-ağları, derin politika ağları</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a> ile yöntem paylaşır</td><td>evrişimli sinir ağları, görüntü dönüştürücüleri</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html">Konuşma Tanıma ve Ses İşleme</a> ile yöntem paylaşır</td><td>uçtan uca konuşma tanıma</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_29_Zaman_Serisi_Analizi_Ders_Notu.html">Zaman Serisi Analizi ve Tahmin</a> ile yöntem paylaşır</td><td>yinelemeli ağlar, dikkat temelli tahmin</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">5.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html">Yapay Sinir Ağları</a>:</strong> YSA nöron, kayıp ve geri yayılımı küçük ağlarda kurar; bu ders derin mimarileri ve onları eğitmenin pratiğini işler.</li>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> Klasik MÖ elle tasarlanmış özniteliklerle çalışır; derin öğrenme öznitelikleri ham veriden kendisi öğrenir.</li>
+  <li><strong><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a>:</strong> Bilgisayarlı görü görüntüyü anlama problemidir; derin öğrenme ise görü, dil ve seste ortak kullanılan araç takımıdır.</li>
+  <li><strong><a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a>:</strong> Üretken modeller veri dağılımından örnek üretmeyi amaçlar; bu ders çoğunlukla ayırt edici, tahmin yapan ağlara odaklanır.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">5.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">5.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Görüntü sınıflandırma</td><td>Fotoğraftaki nesneyi ya da hastalığı tanımak.</td></tr><tr><td>Konuşma tanıma</td><td>Ses kaydını metne dönüştürmek.</td></tr><tr><td>Makine çevirisi</td><td>Dönüştürücü tabanlı çeviri sistemleri.</td></tr><tr><td>Nesne tespiti</td><td>Otonom araçta yaya ve araç bulmak.</td></tr><tr><td>Protein yapısı</td><td>Amino asit dizisinden üç boyutlu yapı tahmini.</td></tr><tr><td>Oyun oynama</td><td>Derin pekiştirmeli öğrenmeyle Atari ve Go.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">5.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Hesaplama ve enerji maliyeti</td><td>Büyük modelleri eğitmek binlerce GPU saati ve ciddi karbon salımı ister; bu araştırmayı birkaç büyük kurumun tekeline sokar.</td></tr><tr><td>Düşmanca örnekler</td><td>Göze görünmeyen piksel değişikliği sınıflandırıcıyı yanıltır; dur levhasına yapıştırılan çıkartmalarla da bu gösterildi.</td></tr><tr><td>Web'den toplanan veri</td><td>ImageNet gibi web'den toplanan veriler izinsiz fotoğraflar ve kişileri aşağılayan etiketler içerebilir; ImageNet bunların çoğunu sonradan ayıkladı.</td></tr><tr><td>Sahte ilerleme</td><td>Test kümesine göre ayarlanan hiperparametreler ve tek tohumla raporlanan sonuçlar küçük farkları gerçek iyileşme gibi gösterir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">5.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> PyTorch, TensorFlow, Keras, JAX, Hugging Face, CUDA, TensorBoard.</p>
+<p><strong>Tanınmış veri setleri:</strong> ImageNet, CIFAR-10/100, MNIST, COCO, LibriSpeech, Wikipedia metinleri.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">5.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Derin öğrenme her problemde en iyisidir.</em></p><p>Küçük tablo verisinde gradyan artırmalı ağaçlar çoğu zaman daha iyi ve daha ucuzdur.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Derin ağ kara kutudur, hiç incelenemez.</em></p><p>Gradyan tabanlı belirginlik haritaları, dikkat ağırlıkları gibi araçlar kısmi açıklama verir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Derin öğrenme 2012'de icat edildi.</em></p><p>Fikirler onlarca yıllıktır; 2012'deki sıçramayı büyük veri ve GPU getirdi.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Katman sayısı arttıkça başarı artar.</em></p><p>Artık bağlantı ve normalizasyon olmadan çok derin ağlar eğitilemeyebilir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">5.12</span>Özet</h2>
+<ul>
+  <li>Derin öğrenme, elle öznitelik tasarlamak yerine ham veriden katman katman temsil öğrenir; mimari bir varsayımı koda döker (evrişim: aynı örüntü her yerde olabilir; dikkat: her öğe herkese bakabilir).</li>
+  <li>Evrişim paylaşılan küçük bir süzgeçle görüntüyü tarar; çıktı kenarı <span class="m">(n − k + 2p)/s + 1</span>, parametre sayısı süzgeç boyutuna bağlıdır, görüntü boyutuna değil. Havuzlama boyutu küçültür.</li>
+  <li>Momentum geçmiş gradyanları biriktirir, Adam adımı gradyan ölçeğine böler; toplu normalizasyon ve artık bağlantı çok derin ağların eğitilebilmesini sağlar.</li>
+  <li>Öz dikkat <span class="m">softmax(QK<sup>T</sup>/√d)V</span> ile her öğeyi bütün öğelerin ağırlıklı toplamına çevirir; sırayı bilmediği için konum kodlaması gerekir.</li>
+  <li>Derin öğrenme büyük veri ve GPU ister; küçük tablo verisinde klasik yöntemler çoğu zaman yeterli ve daha ucuzdur.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">5.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Girdi 32×32×3 (RGB). 16 süzgeçli, 3×3, adım 1, her kenarda 1 dolgulu bir evrişim katmanı uygulanıyor, ardından 2×2 maksimum havuzlama (adım 2). Çıktı boyutlarını ve evrişim katmanının parametre sayısını bulun.</p>
+    <details><summary>Cevap</summary>
+      <p>Evrişim çıktısı <span class="m">(32 − 3 + 2)/1 + 1 = 32</span>, yani 32×32×16. Parametre <span class="m">3·3·3·16 + 16 = 448</span>. Havuzlamadan sonra 16×16×16. (Aynı 3072 girdiden 16384 çıktı üreten tam bağlı katman 3072·16384 = 50.331.648 ağırlık isterdi.)</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">L(w) = w<sup>2</sup></span>, <span class="m">w = 2</span>, <span class="m">η = 0,1</span>, momentum <span class="m">β = 0,9</span>. İki momentum adımından sonra <span class="m">w</span> kaçtır?</p>
+    <details><summary>Cevap</summary>
+      <p>1. adım: <span class="m">g = 4</span>, <span class="m">v = 4</span>, <span class="m">w = 2 − 0,4 = 1,6</span>. 2. adım: <span class="m">g = 3,2</span>, <span class="m">v = 0,9·4 + 3,2 = 6,8</span>, <span class="m">w = 1,6 − 0,68 = 0,92</span>. (Aynı iki adımı SGD ile atsaydık <span class="m">1,6</span> ve sonra <span class="m">1,28</span> olurdu.)</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir nöronun yığındaki girdileri <span class="m">3, 5, 9, 11</span>. <span class="m">γ = 1</span>, <span class="m">β = 0</span>, <span class="m">ε</span> ihmal edilsin. Toplu normalizasyon çıktılarını bulun.</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">μ = 7</span>; sapmalar <span class="m">−4, −2, 2, 4</span>; <span class="m">σ<sup>2</sup> = (16 + 4 + 4 + 16)/4 = 10</span>, <span class="m">σ ≈ 3,162</span>. Çıktılar <span class="m">≈ −1,265, −0,632, 0,632, 1,265</span>: ortalama 0, varyans 1.</p>
+    </details>
+  </li>
+  <li>
+    <p>Öz dikkatte <span class="m">x<sub>1</sub> = (2, 0)</span>, <span class="m">x<sub>2</sub> = (0, 2)</span>, <span class="m">q = k = v = x</span>, <span class="m">d = 2</span>. İlk öğenin dikkat ağırlıklarını ve çıktısını hesaplayın.</p>
+    <details><summary>Cevap</summary>
+      <p>Nokta çarpımları <span class="m">4</span> ve <span class="m">0</span>; <span class="m">√2</span>'ye bölünce <span class="m">2,828</span> ve <span class="m">0</span>. <span class="m">e<sup>2,828</sup> ≈ 16,92</span>, <span class="m">e<sup>0</sup> = 1</span>; ağırlıklar <span class="m">16,92/17,92 ≈ 0,944</span> ve <span class="m">0,056</span>. Çıktı <span class="m">0,944·(2, 0) + 0,056·(0, 2) ≈ (1,888; 0,112)</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Yirmi katmanlı düz bir ağda her katmanın yerel türevi 0,5'tir. Ağın başındaki bir ağırlığa gelen gradyan bu çarpımla ne kadar küçülür? Her katman <span class="m">y = x + F(x)</span> artık bloğu olsa ve <span class="m">F' = 0,05</span> olsa sonuç ne olurdu?</p>
+    <details><summary>Cevap</summary>
+      <p>Düz ağda <span class="m">0,5<sup>20</sup> ≈ 9,5 × 10<sup>−7</sup></span>: gradyan neredeyse yok olur. Artık bloklarla çarpım <span class="m">1,05<sup>20</sup> ≈ 2,65</span>: gradyan sönmez. (Değerler temsilidir; gerçekte türevler katmandan katmana değişir.)</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir hastane 600 satırlık, 15 sütunlu bir tablodan hastaların yeniden başvurusunu tahmin etmek istiyor. Derin bir ağ mı, yoksa klasik bir yöntem mi önerirsiniz? Neden?</p>
+    <details><summary>Cevap</summary>
+      <p>Klasik bir yöntem (lojistik regresyon ya da gradyan artırmalı ağaçlar). Küçük tablo verisinde derin ağ aşırı uydurur, kurulumu ve ayarı pahalıdır; tablodaki öznitelikler zaten anlamlıdır. Derin öğrenme ham ve yüksek boyutlu veride (görüntü, ses, metin) ve büyük veri kümelerinde öne çıkar. Bu ayrım <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> dersinin model seçimi konusuna uzanır.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">5.14</span>Bu dersten sonra</h2>
+<p>Derin öğrenme bugün haritanın en çok kullanılan aracıdır: bilgisayarlı görü, doğal dil işleme, konuşma tanıma, üretken modeller ve derin pekiştirmeli öğrenme onun üzerine kurulur. Sistem tarafında GPU programlama, gömülü YZ ve MLOps bu modelleri hızlandırmayı ve üretime taşımayı öğretir.</p>
+<p><strong>Bu dersi temel alan ya da genişleten dersler:</strong> <a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a>, <a href="Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html">Gömülü Yapay Zekâ</a>.</p>
+<p><strong>İlgili meslekler:</strong> Derin öğrenme mühendisi, Bilgisayarlı görü mühendisi, Araştırmacı, MÖ altyapı mühendisi, Uygulamalı bilimci.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">5.15</span>İleri okuma</h2>
+<ul>
+  <li>I. Goodfellow, Y. Bengio ve A. Courville, <em>Deep Learning</em> (2016), Bölüm 8 ve 9: derin modellerde eniyilemeyi ve evrişimli ağları ders kitabı düzeyinde anlatır.</li>
+  <li>A. Zhang, Z. Lipton, M. Li ve A. Smola, <em>Dive into Deep Learning</em> (2023): her konuyu çalışan kodla birlikte işler; evrişim, Adam ve dikkat örneklerini kendiniz çalıştırabilirsiniz.</li>
+  <li>S. Prince, <em>Understanding Deep Learning</em> (2023): aynı mimarileri ve eğitim tekniklerini sezgisel şekillerle ve sade bir matematikle açıklar.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">5.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Goodfellow, Bengio ve Courville, <em>Deep Learning</em>, MIT Press, 2016.</li>
+  <li>Zhang, Lipton, Li ve Smola, <em>Dive into Deep Learning</em>, Cambridge University Press, 2023.</li>
+  <li>Prince, <em>Understanding Deep Learning</em>, MIT Press, 2023.</li>
+  <li>Chollet, <em>Deep Learning with Python</em>, 2. baskı, Manning, 2021.</li>
+  <li>LeCun, Bengio ve Hinton, "Deep learning", <em>Nature</em> 521, 2015.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_05_Derin_Ogrenme.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_05_Derin_Ogrenme.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

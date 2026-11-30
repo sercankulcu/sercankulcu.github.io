@@ -1,0 +1,366 @@
+---
+layout: without-sidebar
+title: "Chapter 38: AI in Cybersecurity — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_38_AI_in_Cybersecurity_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 38 lecture notes: the question and core concepts of AI in Cybersecurity; base rates and false alarms, anomaly-based detection, robustness to adversarial examples; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_38_Siber_Guvenlikte_Yapay_Zeka_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_38_AI_in_Cybersecurity_Lecture_Notes.html
+seo_title: "Chapter 38: AI in Cybersecurity · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 38: AI in Cybersecurity</h1>
+  <p class="nt-lead">A million connections pass through an organization's gateway every day, and only a few hundred of them are attacks. No person can look at every connection, so a model looks and sends what seems suspicious to an analyst. If the model raises too many false alarms the analyst stops reading them, and an attacker who learns what the model looks at can behave so as to slip past it. These notes introduce the course and work through its three core ideas with small examples you can compute by hand: the arithmetic of searching for rare events, anomaly-based detection, and the fact that a model can be fooled on purpose. The treatment is defensive throughout: detecting attacks and measuring robustness.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_38_AI_in_Cybersecurity.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_38_AI_in_Cybersecurity.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>The threat setting</dt>
+    <dd>Say what makes a model different in this field: with an adapting attacker on the other side, the data distribution does not stay fixed.</dd>
+    <dt>Base rate</dt>
+    <dd>Compute the probability that an alarm is a real attack (precision) from the attack rate, the recall and the false alarm rate.</dd>
+    <dt>Anomaly detection</dt>
+    <dd>Extract a mean and standard deviation from normal behavior and find the z-score of a new observation; explain that the threshold trades false alarms against misses.</dd>
+    <dt>Robustness</dt>
+    <dd>Compute how a small, bounded change flips the decision of a linear classifier, and read the distance to the decision boundary as a measure of robustness.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates AI in cybersecurity from machine learning, explainable AI, biometrics and data mining.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">38.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">38.1.1 Two separate questions</a></li>
+        <li><a href="#s1-2">38.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">38.2 A short history</a></li>
+    <li><a href="#s3">38.3 Core concepts</a></li>
+    <li><a href="#s4">38.4 Searching for rare events: base rate and false alarms</a></li>
+    <li><a href="#s5">38.5 Anomaly-based detection</a></li>
+    <li><a href="#s6">38.6 Adversarial examples and robustness</a></li>
+    <li><a href="#s7">38.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">38.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">38.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">38.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">38.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">38.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">38.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">38.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">38.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">38.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">38.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">38.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">38.10.1 Applications</a></li>
+        <li><a href="#s10-2">38.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">38.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">38.11 Common misconceptions</a></li>
+    <li><a href="#s12">38.12 Summary</a></li>
+    <li><a href="#s13">38.13 Test Yourself</a></li>
+    <li><a href="#s14">38.14 After this course</a></li>
+    <li><a href="#s15">38.15 Further reading</a></li>
+    <li><a href="#s16">38.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">38.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How does AI catch attacks, and how is it attacked itself?</strong></p></blockquote>
+<p>AI in cybersecurity asks two questions together: how can machine learning catch intrusions, malware and phishing, and how can AI systems themselves be fooled? What sets the field apart is the <b>adversarial setting</b>: on the other side is an attacker trying to evade the model.</p>
+<p>Machine learning courses start from an assumption: the training data and tomorrow's data come from the same distribution. In security this assumption is broken directly. On the other side is someone who tries to understand how the model works, to behave so that it will not catch them and, if necessary, to fool it. So every model in security faces two exams: how well does it work under ordinary conditions, and how well does it hold up against an attacker?</p>
+<p>The second feature is that attacks are rare. In a network the vast majority of connections are harmless. This makes the measures we learned early on (such as accuracy) useless and pushes us toward precision, recall and the false alarm rate. The first core section of this note builds that arithmetic.</p>
+<h3 id="s1-1"><span class="nt-num">38.1.1</span>Two separate questions</h3>
+<p>The course looks in two directions. The first is <strong>AI for security</strong>: using models as a defensive tool in intrusion detection, malware classification, phishing and fraud detection. The second is <strong>the security of AI</strong>: the possibility that a model itself is corrupted by adversarial examples, data poisoning or prompt injection. Of the three core sections of this note the first two belong to the first direction and the third to the second. In all of them the aim is to measure and improve from the defender's point of view; attack methods are treated only to test how sturdy a defense is, in an isolated, authorized lab.</p>
+<h3 id="s1-2"><span class="nt-num">38.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>AI in Cybersecurity</th></tr></thead><tbody><tr><td>Approach</td><td>security knowledge plus ML</td></tr><tr><td>Input</td><td>network traffic, logs, files</td></tr><tr><td>Output</td><td>alert, class, risk score</td></tr><tr><td>Success measure</td><td>detection rate, false alarm rate</td></tr><tr><td>Math load</td><td>medium</td></tr><tr><td>Data needs</td><td>imbalanced and constantly changing</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">38.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1987</td><td>Denning defines intrusion detection as a model that catches abnormal behavior.</td></tr><tr><td>1999</td><td>The KDD Cup 1999 intrusion detection dataset is released; it serves as a benchmark for many years.</td></tr><tr><td>2002</td><td>Paul Graham popularizes the Bayesian spam filter with "A Plan for Spam".</td></tr><tr><td>2014</td><td>Szegedy et al. show adversarial examples: an invisible change fools a classifier.</td></tr><tr><td>2016</td><td>DARPA Cyber Grand Challenge: machines find and patch vulnerabilities with no human help.</td></tr><tr><td>2023</td><td>OWASP publishes its first Top 10 for LLM applications, led by prompt injection.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">38.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Intrusion detection</strong></td><td>Signature-based and anomaly-based approaches.</td></tr><tr><td><strong>Malware</strong></td><td>Classifying files by static or behavioral features.</td></tr><tr><td><strong>Phishing detection</strong></td><td>Telling fake emails, domains and web pages apart.</td></tr><tr><td><strong>Imbalanced data</strong></td><td>Attacks are very rare next to normal traffic.</td></tr><tr><td><strong>False alarms</strong></td><td>Precision, recall; analyst fatigue.</td></tr><tr><td><strong>Adversarial examples</strong></td><td>Inputs carefully perturbed to fool a model.</td></tr><tr><td><strong>Data poisoning</strong></td><td>Slipping malicious samples into training data.</td></tr><tr><td><strong>Prompt injection</strong></td><td>Hidden instructions that change a language model's goal.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">38.4</span>Searching for rare events: base rate and false alarms</h2>
+<p>In intrusion detection the positive class (attack) is very rare. On such data accuracy is useless: a model that calls every connection "normal" is almost always right. Instead three numbers are read together: the attack rate (the base rate), the recall (what share of attacks is caught) and the false alarm rate (what share of normal connections raises an alarm by mistake). From these three comes the probability that an alarm is a real attack, that is, the precision.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 38.1 (False alarm rate and precision)</span>
+  <p><strong>False alarm rate</strong> = FP / (FP + TN): the share of normal events that raise an alarm. <strong>Precision</strong> = TP / (TP + FP): the share of alarms that are real attacks. When the base rate is low, even a seemingly small false alarm rate makes most alarms false. By Bayes' rule: <span class="m">P(attack | alarm) = R·p / (R·p + F·(1 − p))</span>, where <span class="m">p</span> is the base rate, <span class="m">R</span> the recall and <span class="m">F</span> the false alarm rate.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 38.1: A million connections a day</span>
+  <p><span class="m">1,000,000</span> connections pass through a gateway per day; <span class="m">0.1%</span> of them, <span class="m">1000</span>, are attacks. A detector has recall <span class="m">99%</span> and false alarm rate <span class="m">1%</span>. At first sight it looks excellent.</p><ol class="nt-steps"><li><strong>Attacks.</strong> TP = <span class="m">0.99 · 1000 = 990</span>; FN = <span class="m">1000 − 990 = 10</span>.</li><li><strong>Normal connections.</strong> <span class="m">1,000,000 − 1000 = 999,000</span>. FP = <span class="m">0.01 · 999,000 = 9990</span>; TN = <span class="m">989,010</span>.</li><li><strong>Number of alarms.</strong> <span class="m">990 + 9990 = 10,980</span> alarms.</li><li><strong>Precision.</strong> <span class="m">990 / 10,980 ≈ 0.09</span>. About nine of every ten alarms are false.</li><li><strong>Accuracy.</strong> <span class="m">(990 + 989,010) / 1,000,000 = 99%</span>. A model that does nothing and calls everything "normal" has accuracy <span class="m">99.9%</span>: this detector is behind it on accuracy.</li></ol><p>If the false alarm rate is cut tenfold to <span class="m">0.1%</span>, FP = 999, the number of alarms falls to <span class="m">1989</span> and precision becomes <span class="m">990 / 1989 ≈ 0.50</span>. The detector's power to find attacks did not change; only the false alarm rate fell, and trust in the alarms doubled.</p>
+</div>
+<p>The practical consequence of this arithmetic is that an analyst can look at only so many alarms per day. At five minutes per alarm, 1989 alarms is about 166 hours of work; 10,980 alarms is a pile no one can get through. That is why security teams choose a model not only by its recall but also by the <em>alarm load it produces</em>, and rank alarms by score and look only at the top.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Reading "99% recall and 1% false alarms" as "99% of the alarms are correct". The two numbers have different denominators: recall is over the attacks, the false alarm rate is over the normal connections. What share of alarms is correct is decided by the base rate; with the 0.1% base rate above it came out at only 9%.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">38.5</span>Anomaly-based detection</h2>
+<p>Intrusion detection has two classic approaches. <strong>Signature-based</strong> detection looks for the traces of known attacks (a particular byte sequence, a known domain name): it has few false alarms but cannot see a new attack. <strong>Anomaly-based</strong> detection learns normal behavior and flags whatever deviates strongly from it: it can catch an attack never seen before, but it also flags everything unusual, harmless things included.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th></th><th>Signature-based</th><th>Anomaly-based</th></tr></thead><tbody><tr><td><strong>What it knows</strong></td><td>known attacks</td><td>normal behavior</td></tr><tr><td><strong>New attack</strong></td><td>misses it</td><td>may catch it</td></tr><tr><td><strong>False alarms</strong></td><td>few</td><td>can be many</td></tr><tr><td><strong>Needs labels?</strong></td><td>yes, attack samples</td><td>no, only normal data</td></tr></tbody></table>
+</div>
+<p>The simplest anomaly model extracts a mean and a standard deviation from normal behavior and checks how many standard deviations a new observation lies from the mean. This distance is called the <strong>z-score</strong>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 38.2 (z-score)</span>
+  <p><span class="m">z = (x − μ) / σ</span>, where <span class="m">μ</span> is the mean and <span class="m">σ</span> the standard deviation of the normal data. A threshold <span class="m">T</span> is chosen and an alarm is raised when <span class="m">|z| &gt; T</span>. If the data are roughly bell-shaped, <span class="m">|z| &gt; 3</span> occurs in about 0.27% of normal observations.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 38.2: Connections per hour</span>
+  <p>Eight hourly counts, in hundreds of connections, are taken from a normal day of a server: <span class="m">4, 6, 5, 7, 5, 6, 4, 5</span>. New hours arrive with the values 6, 8, 9 and 12. The threshold is <span class="m">T = 3</span>.</p><ol class="nt-steps"><li><strong>Mean.</strong> <span class="m">μ = 42 / 8 = 5.25</span>.</li><li><strong>Standard deviation.</strong> The sum of squares is <span class="m">Σ(x − μ)<sup>2</sup> = 7.5</span>; <span class="m">σ = √(7.5 / 8) = √0.9375 ≈ 0.97</span>.</li><li><strong>z-scores.</strong> Observation 6: <span class="m">(6 − 5.25)/0.97 ≈ 0.77</span>. Observation 8: <span class="m">≈ 2.84</span>. Observation 9: <span class="m">≈ 3.87</span>. Observation 12: <span class="m">≈ 6.97</span>.</li><li><strong>Decision.</strong> With <span class="m">T = 3</span> only 9 and 12 raise an alarm. If the threshold is lowered to <span class="m">2.5</span>, 8 raises one too: more deviations are caught, but more normal fluctuation also turns into alarms.</li></ol><p>The threshold is the dial that sets the trade between false alarms and misses. This calculation shows the size of the load: with <span class="m">|z| &gt; 3</span> about <span class="m">0.0027 · 8760 ≈ 24</span> false alarms per year are expected on one series; if 1000 series are watched, that is about 65 false alarms a day.</p>
+</div>
+<p>Because the model is simple, its limits are easy to see. If the distribution of normal behavior is not bell-shaped, or changes during the day (day and night differ), the z-score misleads. An attacker can also pick a "low and slow" behavior inside the normal range; in the example above, activity that stays below 8 per hour raises no alarm at all. So real systems add context such as the hour of the day to the model, work with many features, and refresh the model regularly with new data (concept drift).</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Treating an anomaly as malicious. A software update, a new campaign or a busy workday is also unusual. An anomaly model answers "how unusual is this?", not "how harmful is this?"; the gap between the two questions is closed by an analyst or a second model.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">38.6</span>Adversarial examples and robustness</h2>
+<p>The second direction is that the model itself becomes the target. An <em>adversarial example</em> is a small, carefully chosen change to an input that alters the model's decision. In images the change can be invisible; in areas such as malware or email the input must still be a valid file or message that keeps its function, which narrows the attacker's room to move. The defender asks: how much change is needed to push an input across to another class? The answer is the model's <em>robustness</em>.</p>
+<p>The idea is clearest in a linear classifier. The model computes a score <span class="m">s = w · x + b</span> and says "malicious" if <span class="m">s &gt; 0</span>. Under a bound that lets each feature move by at most <span class="m">ε</span> (an L<sub>∞</sub> bound), the change that lowers the score most is to step each feature against the sign of its weight; the score changes by at most <span class="m">ε · Σ|w<sub>j</sub>|</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 38.3: Distance to the decision boundary</span>
+  <p>A malware classifier with three features: <span class="m">w = (2, −1, 3)</span>, <span class="m">b = −4</span>. A file has features <span class="m">x = (2, 1, 1)</span>. (The values are illustrative.)</p><ol class="nt-steps"><li><strong>Score.</strong> <span class="m">s = 2·2 + (−1)·1 + 3·1 − 4 = 2</span>; positive, the file is flagged "malicious".</li><li><strong>Largest effect.</strong> <span class="m">Σ|w<sub>j</sub>| = 2 + 1 + 3 = 6</span>. Moving every feature by at most <span class="m">ε</span> changes the score by at most <span class="m">6ε</span>.</li><li><strong>Smallest ε that flips the decision.</strong> <span class="m">6ε = 2</span> gives <span class="m">ε = 1/3 ≈ 0.33</span>. This is the L<sub>∞</sub> distance from the example to the decision boundary.</li><li><strong>Check.</strong> For <span class="m">ε = 0.5</span> the worst-case change is <span class="m">x' = (1.5, 1.5, 0.5)</span>: <span class="m">s = 3 − 1.5 + 1.5 − 4 = −1</span>. The decision turns to "harmless". For <span class="m">ε = 1/3</span> the score is exactly zero.</li></ol><p>The lesson for the defender: if an example lies <span class="m">0.33</span> from the boundary, a change that small can flip the decision. Robustness is measured by how large these distances are across a dataset.</p>
+</div>
+<p>One defense is <strong>adversarial training</strong>: during training, altered examples generated from the model's own weak spots are added to the training set with their correct labels, and the model learns to be stable against such changes. The price is longer training and often slightly lower accuracy on clean data. To say that a defense is sturdy it must be tested against an <em>adapting</em> attacker; showing a result against one known attack is not enough.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Counting accuracy on the test set as robustness. A model that is 99% correct on clean examples can be badly wrong after a small shift in each feature; in the example above the distance to the boundary is only 0.33. Robustness is measured separately: reported as accuracy on altered inputs or as distance to the boundary.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">38.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">38.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Collect → Extract
+features → Classify
+or score → Alert → Adapt" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Collect</text><text class="lbl" x="61.6" y="92" text-anchor="middle">network flows,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">logs</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Extract</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">features</text><text class="lbl" x="210.8" y="92" text-anchor="middle">bytes, flows,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">behavior</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Classify</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">or score</text><text class="lbl" x="360.0" y="92" text-anchor="middle">ML model,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">anomaly</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Alert</text><text class="lbl" x="509.2" y="92" text-anchor="middle">analyst</text><text class="lbl" x="509.2" y="109" text-anchor="middle">queue</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Adapt</text><text class="lbl" x="658.4" y="92" text-anchor="middle">new attacks,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">retraining</text></svg>
+<figcaption>Figure 38.1: A typical workflow in AI in Cybersecurity</figcaption>
+</figure>
+<p>An organization's gateway collects connection logs; features such as duration, byte count and port are extracted for each connection. A model scores suspicious flows and only the highest-scoring ones go to an analyst. The analyst's decisions become new labels and the model is updated.</p>
+<h3 id="s7-2"><span class="nt-num">38.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Threat models and the limits of ML in security</li>
+  <li>Feature extraction from network traffic and logs</li>
+  <li>Signature- and anomaly-based intrusion detection</li>
+  <li>Imbalanced data, false alarms and suitable metrics</li>
+  <li>Malware: static and behavioral analysis</li>
+  <li>Phishing, spam and malicious URL detection</li>
+  <li>Fraud and account takeover detection</li>
+  <li>Concept drift and attacker adaptation</li>
+  <li>Adversarial examples and evasion attacks</li>
+  <li>Data poisoning and backdoors</li>
+  <li>Model stealing, membership inference, privacy</li>
+  <li>Language model security: prompt injection</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">38.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>reading traffic with Wireshark and Zeek</li>
+  <li>an attack classifier in scikit-learn</li>
+  <li>writing YARA rules</li>
+  <li>choosing metrics for imbalanced data</li>
+  <li>adversarial attacks with ART</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">38.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_38_AI_in_Cybersecurity.html#try-it-catch-suspicious-logins">Try It: Catch Suspicious Logins</a> slide in the presentation lets you solve a typical problem of this course yourself: Password-guessing attacks are mixed in with normal logins in the company's login records. The model gives each login an anomaly score. Move the threshold or click the chart; what happens when the attacker adapts?</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">38.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">38.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>intrusion detection, malware classification</td></tr><tr><td><a href="/teaching/operating-systems/?lang=en">Operating Systems</a></td><td>processes, file systems and permissions: the layer attacks target</td></tr><tr><td>Computer Networks</td><td>TCP/IP, ports and packets: being able to read network traffic</td></tr><tr><td><a href="/teaching/programming-with-c/?lang=en">Programming with C</a></td><td>memory and pointers: seeing how overflow vulnerabilities arise</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">38.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you interpret precision and recall on an imbalanced dataset?</td><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td></tr><tr><td>Can you explain how a TCP connection is set up and what a port is?</td><td>TCP/IP from a computer networks course</td></tr><tr><td>Can you inspect processes, file permissions and system logs on Linux?</td><td>An operating systems course and the Linux shell</td></tr><tr><td>Can you explain how a buffer overflow happens in memory?</td><td>Pointers and arrays from a C programming course</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">38.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of AI in Cybersecurity" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><a class="ai-node" href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html"><rect x="500.7" y="100.0" width="186.2" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Explainable AI &amp; Ethics</text></a><a class="ai-node" href="Chapter_24_Biometric_Systems_Lecture_Notes.html"><rect x="315.0" y="325.0" width="90.0" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Biometrics</text></a><a class="ai-node" href="Chapter_03_Machine_Learning_Lecture_Notes.html"><rect x="59.0" y="100.0" width="134.4" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Machine Learning</text></a><g class="ai-center"><rect x="254.8" y="168.0" width="210.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">AI in Cybersecurity</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 38.2: Neighbors of AI in Cybersecurity and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">38.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>application</td><td>This course applies the methods of <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>intrusion detection, malware classification</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a></td><td>robustness, adversarial examples</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_24_Biometric_Systems_Lecture_Notes.html">Biometric Systems</a></td><td>authentication, spoof detection</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">38.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> ML assumes the data distribution stays fixed; here the other side deliberately changes the input to evade the model.</li>
+  <li><strong><a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>:</strong> Explainable AI treats trustworthiness in general; this course focuses on robustness against attackers and on catching attacks.</li>
+  <li><strong><a href="Chapter_24_Biometric_Systems_Lecture_Notes.html">Biometric Systems</a>:</strong> Biometrics verifies identity by recognizing a person; this course covers a wide attack surface, from networks and files to email and models.</li>
+  <li><strong><a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a>:</strong> Data mining looks for unusual patterns to discover them; this course interprets them as attacks and turns them into alerts.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">38.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">38.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Intrusion detection</td><td>Finding unusual connections in network traffic.</td></tr><tr><td>Malware</td><td>Judging whether a file is malicious without running it.</td></tr><tr><td>Phishing and spam</td><td>Filtering out fake emails and web pages.</td></tr><tr><td>Fraud</td><td>Detecting suspicious transactions and account takeover.</td></tr><tr><td>Security operations</td><td>Prioritizing and triaging thousands of alerts.</td></tr><tr><td>Protecting AI</td><td>Adversarial examples, poisoning, prompt injection.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">38.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Dual use</td><td>Techniques learned for detection can also produce malware that evades it, or convincing phishing emails.</td></tr><tr><td>Unauthorized testing</td><td>Scanning another party's network without permission is a crime; experiments belong in an isolated lab, with written consent.</td></tr><tr><td>Employee surveillance</td><td>Insider threat detection watches employees' email and behavior; proportionality, GDPR and similar laws set limits.</td></tr><tr><td>Automated response</td><td>Cutting a connection or locking an account on the model's word alone stops legitimate users on a false alarm.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">38.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> scikit-learn, Zeek, Suricata, Wireshark, YARA, Elastic Stack, Adversarial Robustness Toolbox.</p>
+<p><strong>Well-known datasets:</strong> KDD Cup 1999 / NSL-KDD, CICIDS2017, UNSW-NB15, EMBER (malware), Enron-Spam, PhishTank.</p>
+<p>Old datasets (KDD Cup 1999) are still widely used but do not reflect today's traffic; results should also be tested on recent datasets.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">38.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>99% accuracy means good intrusion detection.</em></p><p>If attacks are very rare, a model that calls everything normal is also 99% accurate; look at precision and false alarm rate.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Once trained, a model keeps catching attacks.</em></p><p>Attackers change tactics; the model must be updated continuously with new samples.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>AI replaces the security analyst.</em></p><p>AI filters and prioritizes alerts; decisions and investigation still rest with people.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Deep networks are robust to attacks.</em></p><p>Small, invisible changes (adversarial examples) can easily flip a model's decision.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">38.12</span>Summary</h2>
+<ul>
+  <li>What sets AI in cybersecurity apart is the adversarial setting: with an adapting attacker on the other side the data distribution does not stay fixed, and a model faces two exams, ordinary conditions and an attacker.</li>
+  <li>Because attacks are rare, accuracy misleads; the base rate, recall and false alarm rate together decide how trustworthy the alarms are (in the example, 99% recall gave only 9% precision).</li>
+  <li>Signature-based detection catches the known with few false alarms; anomaly-based detection can catch the new but may raise many false alarms; the threshold is the dial of that trade.</li>
+  <li>A simple anomaly model computes z-scores from the mean and standard deviation of normal data; it must allow for normal behavior changing and for an attacker staying below the threshold.</li>
+  <li>Adversarial examples target inputs near the decision boundary; robustness is measured by the distance to the boundary or by accuracy on altered inputs, and adversarial training is one defense.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">38.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>On a network carrying 100,000 connections a day, the attack rate is 0.5%, the detector's recall is 90% and its false alarm rate 2%. How many alarms are raised and what is the precision?</p>
+    <details><summary>Answer</summary>
+      <p>There are 500 attacks, TP = <span class="m">0.90 · 500 = 450</span>, FN = 50. There are 99,500 normal connections; FP = <span class="m">0.02 · 99,500 = 1990</span>. The number of alarms is <span class="m">450 + 1990 = 2440</span>. Precision is <span class="m">450 / 2440 ≈ 0.18</span>: about 18% of the alarms are real attacks.</p>
+    </details>
+  </li>
+  <li>
+    <p>The normal hourly counts of a server are <span class="m">10, 12, 14, 12</span>. New hours bring 15 and 17. Which raises an alarm at threshold <span class="m">T = 3</span>?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">μ = 12</span>, <span class="m">Σ(x − μ)<sup>2</sup> = 8</span>, <span class="m">σ = √(8/4) = √2 ≈ 1.41</span>. For 15, <span class="m">z = 3 / 1.41 ≈ 2.12</span>: no alarm. For 17, <span class="m">z = 5 / 1.41 ≈ 3.54</span>: an alarm.</p>
+    </details>
+  </li>
+  <li>
+    <p>A linear classifier has <span class="m">w = (1, −2, 2)</span>, <span class="m">b = −1</span>, <span class="m">x = (3, 1, 1)</span>. What is the score? How large an ε flips the decision?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">s = 3 − 2 + 2 − 1 = 2</span>, positive. <span class="m">Σ|w<sub>j</sub>| = 1 + 2 + 2 = 5</span>. Flipping the decision needs <span class="m">5ε ≥ 2</span>: <span class="m">ε = 0.4</span>. With <span class="m">ε = 0.2</span> the score drops by at most 1, to 1, and the decision stays.</p>
+    </details>
+  </li>
+  <li>
+    <p>A team says "our model is 99.9% accurate"; the attack rate is 0.1%. Why should this number not impress us?</p>
+    <details><summary>Answer</summary>
+      <p>A model that calls every connection "normal" is just as accurate (99.9%) yet catches no attack (recall 0). A reliable evaluation gives precision, recall and the false alarm rate together.</p>
+    </details>
+  </li>
+  <li>
+    <p>An anomaly detection system works well on the network it was trained on, but a year later false alarms rise. Give two possible causes and remedies.</p>
+    <details><summary>Answer</summary>
+      <p>First, concept drift: network behavior changed (new applications, working hours) and the old "normal" is no longer normal; the remedy is to retrain on new data and monitor the drift. Second, the feature distribution has shifted because the attacker or the environment changed; the remedy is again refreshing the model and using contextual features.</p>
+    </details>
+  </li>
+  <li>
+    <p>An analyst spends 5 minutes per alarm and has 6 hours a day for reviewing alarms. Up to what alarm volume can they look at every alarm? What can be done for the detector above with 1% false alarms (10,980 alarms)?</p>
+    <details><summary>Answer</summary>
+      <p>6 hours = 360 minutes; <span class="m">360 / 5 = 72</span> alarms. 10,980 alarms is far beyond that. Remedies: lower the false alarm rate, rank alarms by score and look only at the top, group similar alarms, and filter low-risk ones automatically.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">38.14</span>After this course</h2>
+<p>This course opens in two directions: on the security side, network security, digital forensics and malware analysis; on the AI side, adversarial robustness, privacy-preserving learning and LLM security. Explainable AI and AI Ethics is the natural neighbor on the second path.</p>
+<p><strong>Related careers:</strong> Security analyst (SOC), Threat hunter, Malware analyst, Security data scientist, AI security specialist.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">38.15</span>Further reading</h2>
+<ul>
+  <li>C. Chio and D. Freeman, <em>Machine Learning and Security</em> (O'Reilly, 2018): shows machine learning for intrusion detection, malware and phishing with code examples.</li>
+  <li>R. Sommer and V. Paxson, "Outside the Closed World: On Using Machine Learning for Network Intrusion Detection" (IEEE Symposium on Security and Privacy, 2010): discusses why anomaly-based detection is hard and what false alarms cost.</li>
+  <li>I. Goodfellow, J. Shlens and C. Szegedy, "Explaining and Harnessing Adversarial Examples" (ICLR, 2015): explains adversarial examples through linear models.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">38.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Chio and Freeman, <em>Machine Learning and Security</em>, O'Reilly, 2018.</li>
+  <li>Denning, "An Intrusion-Detection Model", <em>IEEE Transactions on Software Engineering</em> 13(2), 1987.</li>
+  <li>Sommer and Paxson, "Outside the Closed World: On Using Machine Learning for Network Intrusion Detection", <em>IEEE Symposium on Security and Privacy</em>, 2010.</li>
+  <li>Goodfellow, Shlens and Szegedy, "Explaining and Harnessing Adversarial Examples", <em>ICLR</em>, 2015.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_38_AI_in_Cybersecurity.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_38_AI_in_Cybersecurity.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

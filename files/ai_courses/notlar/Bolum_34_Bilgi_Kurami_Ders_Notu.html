@@ -1,0 +1,374 @@
+---
+layout: without-sidebar
+title: "Bölüm 34: Bilgi Kuramı — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_34_Bilgi_Kurami_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 34 ders notu: Bilgi Kuramı dersinin sorusu, tarihçesi ve temel kavramları; entropi ve KL ıraksaması, Huffman kodu ve sıkıştırma sınırı, kanal kapasitesi; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_34_Bilgi_Kurami_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_34_Information_Theory_Lecture_Notes.html
+seo_title: "Bölüm 34: Bilgi Kuramı · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 34: Bilgi Kuramı</h1>
+  <p class="nt-lead">"Yirmi soru" oyununda bir sayıyı, her seferinde adayları ikiye bölen sorularla en çok yirmi adımda buluruz; sorularımız adayları bölmüyorsa aynı işi çok daha uzun sürede yaparız. Bir mesajı öğrenmek belirsizliği azaltmaktır ve bu azalma sayılabilir. Bilgi kuramı bu fikri olasılıkla ölçer: bir olay ne kadar beklenmedikse o kadar çok bilgi taşır. Bu not dersi tanıtır ve üç çekirdek fikrini, yani entropiyi, sıkıştırma sınırını ve kanal kapasitesini, küçük ve elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_34_Bilgi_Kurami.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_34_Bilgi_Kurami.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Bilgi ölçüsü</dt>
+    <dd>Bir olayın bilgisini ve bir kaynağın entropisini bit cinsinden hesaplamak; entropinin en büyük ve en küçük olduğu durumları söylemek.</dd>
+    <dt>Dağılım karşılaştırma</dt>
+    <dd>İki dağılım için KL ıraksamasını ve çapraz entropiyi hesaplamak; ıraksamanın simetrik olmadığını göstermek.</dd>
+    <dt>Sıkıştırma</dt>
+    <dd>Bir kaynak için Huffman kodunu kurmak, ortalama uzunluğu entropiyle karşılaştırmak ve sıkıştırmanın neden bir alt sınırı olduğunu açıklamak.</dd>
+    <dt>Kanal</dt>
+    <dd>İkili simetrik kanalın kapasitesini hesaplamak ve tekrar koduyla hata olasılığını bulmak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Bilgi kuramını olasılık, sinyal işleme, makine öğrenmesi ve üretken modellerle bağlayan ölçüleri ve bu derslerden ayrıldığı noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">34.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">34.1.1 Bit nedir?</a></li>
+        <li><a href="#s1-2">34.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">34.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">34.3 Temel kavramlar</a></li>
+    <li><a href="#s4">34.4 Entropi, çapraz entropi ve KL ıraksaması</a>
+      <ol>
+        <li><a href="#s4-1">34.4.1 İki dağılımı karşılaştırmak</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">34.5 Kaynak kodlama: Huffman kodu ve sıkıştırma sınırı</a></li>
+    <li><a href="#s6">34.6 Gürültülü kanal ve kanal kapasitesi</a></li>
+    <li><a href="#s7">34.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">34.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">34.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">34.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">34.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">34.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">34.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">34.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">34.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">34.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">34.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">34.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">34.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">34.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">34.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">34.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">34.12 Özet</a></li>
+    <li><a href="#s13">34.13 Kendini Dene</a></li>
+    <li><a href="#s14">34.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">34.15 İleri okuma</a></li>
+    <li><a href="#s16">34.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">34.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bilgi nasıl ölçülür, en az kayıpla nasıl sıkıştırılır ve iletilir?</strong></p></blockquote>
+<p>Bilgi kuramı, bir mesajın taşıdığı bilgiyi olasılıkla ölçer: az beklenen olay daha çok bilgi taşır ve ortalama bilgi <b>entropi</b> ile ifade edilir. Ders, verinin en çok ne kadar sıkıştırılabileceğini ve gürültülü bir kanaldan ne hızla güvenle iletilebileceğini gösteren sınırları kurar.</p>
+<p>Bir mesajın "ne kadar bilgi" taşıdığı sorusu ilk bakışta anlamla ilgili görünür; oysa mühendisin işi anlamı değil, mesajı doğru ve ekonomik biçimde taşımaktır. Shannon'ın büyük adımı, bilgiyi anlamdan ayırıp olasılığa bağlamaktı. Yağmurun nadir yağdığı bir çöl kentinde "yağmur yağıyor" mesajı, her gün yağmurlu bir kentteki aynı mesajdan daha çok bilgi taşır, çünkü daha az beklenir. Bu fikirden iki soru çıkar: bir kaynaktan gelen mesajlar en çok ne kadar kısaltılabilir ve gürültülü bir hattan ne hızla güvenle gönderilebilir?</p>
+<p>İki sorunun cevabı da birer <em>sınırdır</em> ve ders bu sınırların nasıl kurulduğunu da pratikte nasıl yaklaşıldığını da gösterir. Veri, entropisinin altına kayıpsız sıkıştırılamaz; kanalın kapasitesinin altındaki hızlarda ise hata olasılığı istenildiği kadar küçültülebilir. Bu iki sonuç hem sıkıştırma programlarının hem de mobil ağlardaki hata düzelten kodların kuramsal çerçevesidir.</p>
+<h3 id="s1-1"><span class="nt-num">34.1.1</span>Bit nedir?</h3>
+<p>Bit, eşit olası iki sonuçtan birini öğrenmenin bilgisidir. Hilesiz bir yazı-tura sonucu 1 bit, hilesiz bir zar sonucu <span class="m">log<sub>2</sub> 6 ≈ 2,585</span> bit taşır. Genel olarak olasılığı <span class="m">p</span> olan bir olayın bilgisi <span class="m">log<sub>2</sub>(1/p)</span> bittir. Logaritma tabanı 2 yerine <span class="m">e</span> seçilirse birim "nat" olur; makine öğrenmesi yazılımları çoğunlukla doğal logaritma kullanır, kuram aynıdır.</p>
+<h3 id="s1-2"><span class="nt-num">34.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Bilgi Kuramı</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>olasılıkla bilgi ölçümü</td></tr><tr><td>Girdi</td><td>kaynak ve kanal modeli</td></tr><tr><td>Çıktı</td><td>sınır, kod, sıkıştırma oranı</td></tr><tr><td>Başarı ölçütü</td><td>bit, kanal kapasitesi</td></tr><tr><td>Matematik yükü</td><td>yüksek: olasılık</td></tr><tr><td>Veri ihtiyacı</td><td>gerekmez</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">34.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1928</td><td>Hartley bilgiyi olası mesaj sayısının logaritmasıyla ölçmeyi önerir.</td></tr><tr><td>1948</td><td>Shannon, "A Mathematical Theory of Communication" ile entropiyi ve kanal kapasitesini tanımlar.</td></tr><tr><td>1951</td><td>Kullback ve Leibler iki olasılık dağılımı arasındaki ıraksama ölçüsünü yayımlar.</td></tr><tr><td>1952</td><td>Huffman, ortalama uzunluğu en kısa önek kodunu kuran algoritmayı yayımlar.</td></tr><tr><td>1977</td><td>Lempel ve Ziv sözlük tabanlı LZ77 sıkıştırmasını yayımlar; ZIP ve PNG'nin atası.</td></tr><tr><td>1993</td><td>Turbo kodlar tanıtılır: pratik bir kod Shannon sınırına yarım desibel kadar yaklaşır.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">34.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Entropi</strong></td><td>Bir kaynağın sembol başına ortalama bilgisi, bit cinsinden.</td></tr><tr><td><strong>Koşullu entropi</strong></td><td>Bir değişken bilindiğinde ötekinde kalan belirsizlik.</td></tr><tr><td><strong>Ortak bilgi</strong></td><td>İki değişkenin birbiri hakkında ne kadar bilgi taşıdığı.</td></tr><tr><td><strong>KL ıraksaması</strong></td><td>Bir dağılımı ötekiyle kodlamanın fazladan maliyeti.</td></tr><tr><td><strong>Çapraz entropi</strong></td><td>Sınıflandırmada en yaygın kayıp fonksiyonu.</td></tr><tr><td><strong>Kaynak kodlama</strong></td><td>Kayıpsız sıkıştırma: Huffman, aritmetik kodlama, LZ.</td></tr><tr><td><strong>Kanal kapasitesi</strong></td><td>Gürültülü kanaldan güvenle geçebilecek en yüksek hız.</td></tr><tr><td><strong>Hata düzelten kodlar</strong></td><td>Artıklık ekleyerek hataları bulmak ve düzeltmek.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">34.4</span>Entropi, çapraz entropi ve KL ıraksaması</h2>
+<p>Bir kaynak sembolleri olasılıklarla üretiyorsa, sembol başına ortalama bilgiye <em>entropi</em> denir. Her sembolün bilgisi <span class="m">log<sub>2</sub>(1/p)</span> bit olduğundan entropi bu değerlerin olasılıklarla ağırlıklı ortalamasıdır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 34.1 (Entropi)</span>
+  <p><span class="m">H(p) = −Σ p<sub>i</sub> log<sub>2</sub> p<sub>i</sub></span> bit. Tüm semboller eşit olasıyken en büyüktür (<span class="m">log<sub>2</sub> n</span>); sonuç kesinse sıfırdır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 34.1: İki kaynağın entropisi</span>
+  <p>Birinci kaynak <span class="m">p = (1/2, 1/4, 1/8, 1/8)</span> olasılıklarıyla dört sembol üretiyor. İkincisi hileli bir yazı-turadır: yazı olasılığı 0,9, tura 0,1.</p><ol class="nt-steps"><li><strong>Bilgiler.</strong> Birinci kaynakta semboller sırasıyla 1, 2, 3 ve 3 bit taşır (<span class="m">log<sub>2</sub> 2, log<sub>2</sub> 4, log<sub>2</sub> 8</span>).</li><li><strong>Ortalama.</strong> <span class="m">H = 0,5·1 + 0,25·2 + 0,125·3 + 0,125·3 = 1,75</span> bit. Dört sembol eşit olası olsaydı 2 bit olurdu.</li><li><strong>Hileli yazı-tura.</strong> Yazı <span class="m">log<sub>2</sub>(1/0,9) ≈ 0,152</span> bit, tura <span class="m">log<sub>2</sub> 10 ≈ 3,322</span> bit taşır.</li><li><strong>Ortalama.</strong> <span class="m">H = 0,9·0,152 + 0,1·3,322 ≈ 0,469</span> bit; hilesiz paranın 1 bitinden çok küçük.</li></ol><p>Sonuç beklenene yakınsa sürpriz azdır: yazının çoğu zaman geldiği bir dünyada her atış yarım bitten az bilgi taşır.</p>
+</div>
+<h3 id="s4-1"><span class="nt-num">34.4.1</span>İki dağılımı karşılaştırmak</h3>
+<p>Gerçek dağılım <span class="m">p</span> iken mesajları yanlışlıkla <span class="m">q</span> dağılımına göre kurulmuş bir kodla yazarsak sembol başına ortalama <em>çapraz entropi</em> <span class="m">H(p, q) = −Σ p<sub>i</sub> log<sub>2</sub> q<sub>i</sub></span> bit öderiz. Fazladan ödenen miktar <em>KL ıraksamasıdır</em>: <span class="m">D(p‖q) = H(p, q) − H(p) = Σ p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>/q<sub>i</sub>)</span>. Her zaman sıfır ya da büyüktür ve yalnızca <span class="m">p = q</span> iken sıfırdır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 34.2: KL ıraksaması simetrik değildir</span>
+  <p>Hilesiz para <span class="m">p = (0,5; 0,5)</span> ve yanlış model <span class="m">q = (0,9; 0,1)</span> olsun.</p><ol class="nt-steps"><li><strong>Çapraz entropi.</strong> <span class="m">H(p, q) = −0,5 log<sub>2</sub> 0,9 − 0,5 log<sub>2</sub> 0,1 ≈ 0,5·0,152 + 0,5·3,322 ≈ 1,737</span> bit.</li><li><strong>Iraksama.</strong> <span class="m">D(p‖q) = 1,737 − 1 ≈ 0,737</span> bit: yanlış modelle her sembolde 0,737 bit fazla öderiz.</li><li><strong>Ters yön.</strong> <span class="m">D(q‖p) = 0,9 log<sub>2</sub>(0,9/0,5) + 0,1 log<sub>2</sub>(0,1/0,5) ≈ 0,9·0,848 − 0,1·2,322 ≈ 0,531</span> bit.</li></ol><p>İki yön farklı sonuç verir, bu yüzden KL ıraksaması bir uzaklık değildir. Sınıflandırmada gerçek dağılım tek bir sınıfta 1 olan bir vektörse çapraz entropi, doğru sınıfa verilen olasılığın <span class="m">−log p</span> değerine iner: makine öğrenmesindeki "çapraz entropi kaybı" budur.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Entropiyi mesajın "anlamlı" olmasıyla karıştırmak. Entropi yalnızca olasılık dağılımına bağlıdır: rastgele karakterlerden oluşan bir metin, anlamlı bir metinden daha yüksek entropiye sahiptir ve bu yüzden daha az sıkışır.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">34.5</span>Kaynak kodlama: Huffman kodu ve sıkıştırma sınırı</h2>
+<p>Semboller ikili dizilerle kodlanacaksa sık görülene kısa, nadir görülene uzun bir kod vermek ortalama uzunluğu küçültür. Hiçbir kod sözcüğü ötekinin başlangıcı olmayan koda <em>önek kodu</em> denir; böyle bir kod ayırıcı işaret gerektirmeden tek anlamlı çözülür. Önek kodlarının sözcük uzunlukları <span class="m">l<sub>i</sub></span> için <span class="m">Σ 2<sup>−l<sub>i</sub></sup> ≤ 1</span> (Kraft eşitsizliği) sağlanır ve ortalama uzunluk entropiden küçük olamaz.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 34.2 (Kaynak kodlama teoremi)</span>
+  <p>Bir kaynağı kayıpsız kodlayan herhangi bir önek kodunun sembol başına ortalama uzunluğu <span class="m">L ≥ H</span> bittir; en iyi önek kodu için <span class="m">H ≤ L &lt; H + 1</span>.</p>
+</div>
+<p>Huffman algoritması bu en iyi önek kodunu açgözlü bir yöntemle kurar: en küçük iki olasılığı birleştir, toplamı yeniden listeye koy ve tek düğüm kalana dek sürdür. Birleştirmeler bir ağaç çizer; kökten bir sembole giden yolun dalları kod sözcüğünü verir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 34.3: Dört sembol için Huffman kodu</span>
+  <p>Semboller A, B, C, D; olasılıkları <span class="m">0,4; 0,3; 0,2; 0,1</span>.</p><ol class="nt-steps"><li><strong>Birleştir.</strong> En küçükler 0,2 ve 0,1: toplam 0,3. Liste artık 0,4; 0,3; 0,3.</li><li><strong>Yeniden birleştir.</strong> İki 0,3 birleşir: 0,6. Liste 0,4; 0,6.</li><li><strong>Son birleştirme.</strong> 0,4 ve 0,6 köke bağlanır.</li><li><strong>Uzunluklar.</strong> A kökün hemen altında, uzunluk 1 (kod 0); B uzunluk 2 (10); C ve D uzunluk 3 (110, 111). Kraft toplamı <span class="m">1/2 + 1/4 + 1/8 + 1/8 = 1</span>.</li><li><strong>Ortalama uzunluk.</strong> <span class="m">L = 0,4·1 + 0,3·2 + 0,2·3 + 0,1·3 = 1,9</span> bit. Entropi <span class="m">H ≈ 1,846</span> bit; sabit uzunluklu kodda ise 2 bit gerekirdi.</li></ol><p>Huffman kodu entropiye 0,054 bit kadar yaklaştı, ama ondan aşağı inemez.</p>
+</div>
+<p>Huffman kodu bir sembolü en az 1 bitle yazar. Bu yüzden entropisi çok küçük kaynaklarda boşa harcama oranı büyür. Çare, sembolleri gruplar hâlinde kodlamaktır; aritmetik kodlama bu fikri sınırına götürür.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 34.4: Gruplamanın kazancı</span>
+  <p>İki sembollü bir kaynakta olasılıklar 0,9 ve 0,1; entropi 0,469 bit. Tek tek kodlayınca Huffman 1 bit verir. Şimdi sembolleri ikişer ikişer gruplayalım.</p><ol class="nt-steps"><li><strong>Çift olasılıkları.</strong> AA: 0,81; AB: 0,09; BA: 0,09; BB: 0,01.</li><li><strong>Huffman.</strong> 0,01 ve 0,09 birleşir (0,10); sonra 0,09 ile 0,10 (0,19); son olarak 0,81 ile 0,19. Uzunluklar 1, 2, 3, 3.</li><li><strong>Ortalama.</strong> <span class="m">0,81·1 + 0,09·2 + 0,09·3 + 0,01·3 = 1,29</span> bit çift başına, yani sembol başına <span class="m">0,645</span> bit.</li></ol><p>1 bitten 0,645 bite indik; üçerli ya da daha uzun gruplarla değer 0,469'a yaklaşır.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">34.6</span>Gürültülü kanal ve kanal kapasitesi</h2>
+<p>Sıkıştırma kaynağın fazlalığını atar; iletimde ise tersine, hatalara karşı bilerek fazlalık eklenir. En basit gürültülü kanal <em>ikili simetrik kanaldır</em> (BSC): gönderilen her bit, bağımsız olarak, <span class="m">p</span> olasılığıyla ters çevrilir. Alıcı hangi bitin bozulduğunu bilmez; yalnızca ne kadarının bozulduğunu bilir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 34.3 (Kanal kapasitesi)</span>
+  <p>Kanal kullanımı başına güvenle iletilebilecek en yüksek bit sayısıdır: <span class="m">C = max I(X; Y)</span>, burada <span class="m">I(X; Y) = H(Y) − H(Y | X)</span> girişin çıkış hakkında taşıdığı ortak bilgidir. BSC için <span class="m">C = 1 − H(p)</span>.</p>
+</div>
+<p>Kanal kodlama teoremi iki yönlü bir söz verir: hızı <span class="m">R &lt; C</span> olan bir kod ailesinde hata olasılığı blok uzatılarak istenildiği kadar küçültülebilir; <span class="m">R &gt; C</span> iken bu hiçbir kodla mümkün değildir. Teorem yöntemi söylemez, yalnızca sınırı çizer; Hamming, LDPC, turbo ve polar kodlar bu sınıra yaklaşma çabasıdır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 34.5: BSC kapasitesi ve tekrar kodu</span>
+  <p>Kanal <span class="m">p = 0,1</span> olasılıkla bit çeviriyor.</p><ol class="nt-steps"><li><strong>Kapasite.</strong> <span class="m">H(0,1) ≈ 0,469</span>, yani <span class="m">C = 1 − 0,469 ≈ 0,531</span> bit/kullanım. Kanal bitlerin %10'unu bozsa da güvenle iletilebilecek en çok bilgi budur.</li><li><strong>Tekrar kodu.</strong> Her biti üç kez gönderelim (hız 1/3) ve çoğunluğa göre çözelim. Çözüm yalnızca üç bitten en az ikisi bozulmuşsa yanlıştır.</li><li><strong>Hata olasılığı.</strong> <span class="m">3p<sup>2</sup>(1 − p) + p<sup>3</sup> = 3·0,01·0,9 + 0,001 = 0,028</span>. Hata %10'dan %2,8'e düştü.</li><li><strong>Beş tekrar.</strong> Beş bitten en az üçü bozulursa yanlış: <span class="m">10p<sup>3</sup>(1 − p)<sup>2</sup> + 5p<sup>4</sup>(1 − p) + p<sup>5</sup> = 0,0081 + 0,00045 + 0,00001 ≈ 0,0086</span>; hız 1/5.</li></ol><p>Tekrar kodu hatayı küçültür ama hızı da düşürür: hata sıfıra giderken hız da sıfıra gider. Shannon'ın kanıtı, hızı 0,531'in altında sabit tutarken de hatanın sıfıra götürülebileceğini söyler; Hamming gibi akıllı kodlar bunun yolunu açar.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>"Hız kapasiteden küçükse hata olmaz" sanmak. Teorem, hata olasılığının blok uzunluğu arttıkça istenildiği kadar küçüleceğini söyler; kısa bloklarda hata sıfır olmaz ve kodlama/çözme gecikmesi artar. Hız kapasiteden büyükse ise hata olasılığı sıfıra yaklaştırılamaz.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">34.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">34.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Kaynak → Sıkıştır → Koru → Gönder → Çöz" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Kaynak</text><text class="lbl" x="61.6" y="92" text-anchor="middle">mesaj,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">olasılıklar</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Sıkıştır</text><text class="lbl" x="210.8" y="92" text-anchor="middle">kaynak</text><text class="lbl" x="210.8" y="109" text-anchor="middle">kodlama</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Koru</text><text class="lbl" x="360.0" y="92" text-anchor="middle">kanal kodlama,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">artıklık</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Gönder</text><text class="lbl" x="509.2" y="92" text-anchor="middle">gürültülü</text><text class="lbl" x="509.2" y="109" text-anchor="middle">kanal</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Çöz</text><text class="lbl" x="658.4" y="92" text-anchor="middle">hata düzeltme,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">açma</text></svg>
+<figcaption>Şekil 34.1: Bilgi Kuramı projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Telefonla gönderilen bir fotoğraf önce JPEG ile sıkıştırılır; ardından kablosuz ağın kanal kodu buna denetimli artıklık ekler. Havada bozulan bitler alıcıda bu artıklıkla düzeltilir ve fotoğraf açılır. Sıkıştırma ve koruma birbirinin tersi gibi görünse de ikisi de aynı kuramdan çıkar.</p>
+<h3 id="s7-2"><span class="nt-num">34.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Entropi, ortak ve koşullu entropi</li>
+  <li>Ortak bilgi ve KL ıraksaması</li>
+  <li>Jensen ve veri işleme eşitsizlikleri</li>
+  <li>Tipik kümeler ve asimptotik eşbölüşüm (AEP)</li>
+  <li>Kaynak kodlama teoremi ve Kraft eşitsizliği</li>
+  <li>Huffman kodları ve aritmetik kodlama</li>
+  <li>Evrensel sıkıştırma: Lempel-Ziv</li>
+  <li>Kanal kapasitesi ve kanal kodlama teoremi</li>
+  <li>Diferansiyel entropi ve sürekli değişkenler</li>
+  <li>Gauss kanalı ve Shannon-Hartley formülü</li>
+  <li>Hız-bozulma kuramı ve kayıplı sıkıştırma</li>
+  <li>Hata düzelten kodlar: Hamming, LDPC</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">34.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>entropi ve ortak bilgi hesaplamak</li>
+  <li>Huffman kodlayıcısı yazmak</li>
+  <li>zlib ile sıkıştırma ölçmek</li>
+  <li>kanal kapasitesini hesaplamak</li>
+  <li>eşitsizliklerle kanıt yazmak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">34.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_34_Bilgi_Kurami.html#dene-mesaji-daha-az-bitle-gonder">Dene: Mesajı Daha Az Bitle Gönder</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Pille çalışan bir sensör mesajlarını radyoyla yolluyor; her bit enerji harcar. Bir metin yazın ya da hazır metin seçin: Huffman ağacı sık harfe kısa kod verir. Ağaçta bir harfe tıklayıp kodunu görün.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">34.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">34.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td>Ayrık Matematik</td><td>logaritma, kümeler, sayma ve ikili gösterim</td></tr><tr><td><a href="/teaching/algorithms/">Algoritmalar</a></td><td>açgözlü algoritmalar ve öncelik kuyruğu: Huffman kodunun kuruluşu</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">34.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Logaritma kurallarını kullanıp 2 tabanında hesap yapabiliyor musun?</td><td>Lise matematiğindeki logaritma konusu</td></tr><tr><td>Koşullu olasılığı ve beklenen değeri açıklayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>Bir sayıyı ikili tabanda yazıp kaç bit gerektiğini bulabiliyor musun?</td><td>Ayrık matematikteki sayı tabanları</td></tr><tr><td>Öncelik kuyruğu kullanan açgözlü bir algoritma yazabiliyor musun?</td><td>Algoritmalar dersindeki açgözlü yöntemler ve yığınlar</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">34.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Bilgi Kuramı dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_13_Uretken_Modeller_Ders_Notu.html"><rect x="483.7" y="68.9" width="134.4" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Üretken Modeller</text></a><a class="ai-node" href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html"><rect x="461.5" y="281.1" width="178.8" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Olasılık ve İstatistik</text></a><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="101.9" y="281.1" width="134.4" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><a class="ai-node" href="Bolum_16_Sayisal_Sinyal_Isleme_Ders_Notu.html"><rect x="83.4" y="68.9" width="171.4" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Sayısal Sinyal İşleme</text></a><g class="ai-center"><rect x="288.0" y="168.0" width="144.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Bilgi Kuramı</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 34.2: Bilgi Kuramı dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">34.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>temel alır</td><td><a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a> bu dersi temel alır</td><td>KL ıraksaması, olabilirlik</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> ile yöntem paylaşır</td><td>çapraz entropi kaybı, karar ağacı bölme ölçütü</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_16_Sayisal_Sinyal_Isleme_Ders_Notu.html">Sayısal Sinyal İşleme</a> ile yöntem paylaşır</td><td>sıkıştırma, örnekleme, kanal</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a> ile yöntem paylaşır</td><td>entropi, ortak bilgi</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">34.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a>:</strong> Olasılık ve istatistik dağılımları ve belirsizliği tanımlar; bu ders aynı dağılımlardan bilgi miktarını ve iletim sınırlarını çıkarır.</li>
+  <li><strong><a href="Bolum_16_Sayisal_Sinyal_Isleme_Ders_Notu.html">Sayısal Sinyal İşleme</a>:</strong> Sinyal işleme sinyali süzer ve dönüştürür; bu ders o sinyalin taşıyabileceği bilginin ve iletim hızının sınırını sorar.</li>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ çapraz entropiyi kayıp fonksiyonu olarak kullanır; bu ders o ölçünün nereden geldiğini ve ne anlama geldiğini açıklar.</li>
+  <li><strong><a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a>:</strong> Üretken modeller KL ıraksamasını eğitimde küçültür; bu ders ıraksamanın kendisini ve kod uzunluğuyla bağını inceler.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">34.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">34.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Dosya sıkıştırma</td><td>ZIP, gzip ve PNG: kayıpsız sıkıştırma.</td></tr><tr><td>Görüntü ve ses</td><td>JPEG ve MP3: kayıplı sıkıştırma.</td></tr><tr><td>Mobil iletişim</td><td>4G'de turbo, 5G'de LDPC ve polar kodlar.</td></tr><tr><td>Veri depolama</td><td>QR kod, CD ve SSD'de hata düzelten kodlar.</td></tr><tr><td>Makine öğrenmesi</td><td>Çapraz entropi kaybı, karar ağacında bilgi kazancı.</td></tr><tr><td>Öznitelik seçimi</td><td>Ortak bilgiyle en bilgilendirici öznitelikler.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">34.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Az veriyle ortak bilgi</td><td>Az örnekte histogramla kestirilen ortak bilgi yukarı yanlıdır; ilgisiz bir öznitelik bilgilendirici görünür.</td></tr><tr><td>Yanlış KL yönü</td><td>KL(p‖q) ile KL(q‖p) farklı modeller üretir: biri bütün kipleri örtmeye, öteki tek bir kipe kilitlenmeye iter.</td></tr><tr><td>Sıkıştırmadan sızan sır</td><td>Gizli veri ile saldırganın metni birlikte sıkıştırılınca boyut sırrı ele verir; TLS'e yönelik CRIME saldırısı buydu.</td></tr><tr><td>Bağımsızlık varsayımı</td><td>Sembolleri bağımsız saymak entropiyi olduğundan büyük gösterir; sıkıştırma ve rastgelelik değerlendirmesi yanılır.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">34.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> Python, NumPy, SciPy, zlib, scikit-learn, MATLAB.</p>
+<p><strong>Klasik örnek problemler:</strong> Hileli zar ve yazı-tura, İkili simetrik kanal, İngilizce metnin entropisi, Huffman ağacı kurma, Yirmi soru oyunu, Canterbury derlemi.</p>
+<p>Bilgi kuramı çoğunlukla ispat ve hesapla çalışılır; kod, entropiyi ölçmek ve sıkıştırma oranını gerçek dosyalarda denemek için yazılır.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">34.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Bilgi, mesajın anlamıyla ölçülür.</em></p><p>Shannon bilgisi anlamla ilgilenmez; mesajın ne kadar beklenmedik olduğuyla, yani olasılıkla ölçülür.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>İyi bir program her dosyayı küçültebilir.</em></p><p>Hiçbir kayıpsız yöntem her girdiyi küçültemez; veri entropisinin altına sıkıştırılamaz.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Gürültülü kanalda hatasız iletim imkânsızdır.</em></p><p>Kapasitenin altındaki hızlarda hata olasılığı istenildiği kadar küçültülebilir (Shannon).</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>KL ıraksaması bir uzaklıktır.</em></p><p>Simetrik değildir ve üçgen eşitsizliğini sağlamaz: p'den q'ya ve q'dan p'ye değerler farklıdır.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">34.12</span>Özet</h2>
+<ul>
+  <li>Olasılığı p olan olayın bilgisi log<sub>2</sub>(1/p) bittir; entropi bu bilginin ortalamasıdır ve dağılım eşit olduğunda en büyüktür.</li>
+  <li>Çapraz entropi, yanlış dağılımla kodlamanın maliyetidir; KL ıraksaması bunun fazlalığıdır, simetrik değildir ve sınıflandırma kaybının temelidir.</li>
+  <li>Kayıpsız önek kodunun ortalama uzunluğu entropiden küçük olamaz; Huffman kodu en iyi önek kodudur ve entropinin 1 bit içindedir, gruplama farkı daha da kapatır.</li>
+  <li>İkili simetrik kanalın kapasitesi 1 − H(p) bittir; hızı kapasiteden küçük kodlarla hata istenildiği kadar küçültülebilir.</li>
+  <li>Bilgi kuramı olasılığın, sıkıştırmanın ve makine öğrenmesi kayıplarının ortak diline dönüşür; sınırları çizer, yöntemleri başka dersler geliştirir.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">34.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Altı yüzlü hilesiz bir zarın entropisi kaç bittir? Olasılıkları <span class="m">(1/2, 1/4, 1/8, 1/16, 1/32, 1/32)</span> olan hileli bir zarın entropisi kaçtır?</p>
+    <details><summary>Cevap</summary>
+      <p>Hilesiz zar: <span class="m">log<sub>2</sub> 6 ≈ 2,585</span> bit. Hileli zar: <span class="m">0,5·1 + 0,25·2 + 0,125·3 + 0,0625·4 + 2·(0,03125·5) = 0,5 + 0,5 + 0,375 + 0,25 + 0,3125 = 1,9375</span> bit; hile entropiyi düşürür.</p>
+    </details>
+  </li>
+  <li>
+    <p>İki ikili değişken için ortak dağılım <span class="m">p(0,0) = p(1,1) = 0,4</span>, <span class="m">p(0,1) = p(1,0) = 0,1</span>. Ortak bilgi <span class="m">I(X; Y)</span> kaçtır?</p>
+    <details><summary>Cevap</summary>
+      <p>Her iki kenar dağılımı (0,5; 0,5) olduğundan <span class="m">H(X) = H(Y) = 1</span>. Ortak entropi <span class="m">H(X, Y) = −2·0,4 log<sub>2</sub> 0,4 − 2·0,1 log<sub>2</sub> 0,1 ≈ 1,0575 + 0,6644 = 1,722</span>. <span class="m">I = 1 + 1 − 1,722 ≈ 0,278</span> bit (bu değer, hata olasılığı 0,2 olan BSC'nin kapasitesiyle aynıdır).</p>
+    </details>
+  </li>
+  <li>
+    <p>Olasılıkları <span class="m">0,5; 0,25; 0,125; 0,125</span> olan dört sembol için Huffman kodunu kurun ve ortalama uzunluğu entropiyle karşılaştırın.</p>
+    <details><summary>Cevap</summary>
+      <p>0,125 ile 0,125 birleşir (0,25); sonra 0,25 ile 0,25 (0,5); son olarak 0,5 ile 0,5. Uzunluklar 1, 2, 3, 3. <span class="m">L = 0,5 + 0,5 + 0,375 + 0,375 = 1,75</span> bit; entropi de 1,75. Olasılıklar 2'nin negatif kuvveti olduğundan Huffman entropiye tam ulaşır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir BSC'de bit çevirme olasılığı 0,2 ise kapasite kaçtır? 0,4 bit/kullanım hızıyla hata olasılığı sıfıra indirilebilir mi?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">H(0,2) ≈ 0,722</span>; <span class="m">C = 1 − 0,722 ≈ 0,278</span> bit/kullanım. Hız 0,4 kapasiteyi aştığı için indirilemez; ancak 0,278'in altındaki hızlarda mümkündür.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir sınıflandırıcı doğru sınıfa 0,7, öteki iki sınıfa 0,2 ve 0,1 olasılığı veriyor. Gerçek sınıf birincidir. Çapraz entropi kaybı bit ve nat olarak kaçtır? Doğru sınıfa 0,1 verseydi kayıp ne olurdu?</p>
+    <details><summary>Cevap</summary>
+      <p>Gerçek dağılım (1, 0, 0) olduğundan kayıp <span class="m">−log(0,7)</span>: <span class="m">log<sub>2</sub>(1/0,7) ≈ 0,515</span> bit, <span class="m">ln(1/0,7) ≈ 0,357</span> nat. 0,1 verseydi <span class="m">log<sub>2</sub> 10 ≈ 3,322</span> bit olurdu: güvenle yanılmak pahalıdır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir arkadaşınız her 1000 bitlik dosyayı en çok 999 bite sıkıştıran bir program yazdığını söylüyor. Bu mümkün müdür?</p>
+    <details><summary>Cevap</summary>
+      <p>Hayır. 1000 bitlik <span class="m">2<sup>1000</sup></span> farklı dosya vardır; 999 bit ve daha kısa diziler en çok <span class="m">2<sup>1000</sup> − 1</span> tanedir. Güvercin yuvası ilkesine göre iki dosya aynı çıktıya gider ve kayıpsız çözme olanaksızlaşır. Kaynak kodlama teoremi aynı sonucu olasılıkla söyler.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">34.14</span>Bu dersten sonra</h2>
+<p>Bilgi kuramı, MÖ'nün matematik temeline açılan kapıdır: çapraz entropi, KL ıraksaması ve ortak bilgi üretken modellerde, karar ağaçlarında ve temsil öğrenmede yeniden karşınıza çıkar. Haberleşme yönünde ise sayısal sinyal işleme ve kodlama kuramıyla devam edilir.</p>
+<p><strong>Bu dersi temel alan ya da genişleten dersler:</strong> <a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a>.</p>
+<p><strong>İlgili meslekler:</strong> Haberleşme mühendisi, Sıkıştırma ve kodek geliştiricisi, Makine öğrenmesi araştırmacısı, Kriptografi uzmanı, Veri depolama mühendisi.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">34.15</span>İleri okuma</h2>
+<ul>
+  <li>T. M. Cover ve J. A. Thomas, <em>Elements of Information Theory</em> (2. baskı, 2006): entropiden kanal kapasitesine kadar bu notun bütün konularını kanıtlarıyla anlatan standart ders kitabı.</li>
+  <li>D. J. C. MacKay, <em>Information Theory, Inference, and Learning Algorithms</em> (2003): bilgi kuramını makine öğrenmesi ve çıkarımla birlikte, sezgisel örneklerle ve alıştırmalarla işler.</li>
+  <li>C. E. Shannon, "A Mathematical Theory of Communication" (1948): alanı kuran makale; entropi ve kanal kapasitesi ilk kez burada tanımlandı.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">34.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Cover ve Thomas, <em>Elements of Information Theory</em>, 2. baskı, Wiley, 2006.</li>
+  <li>MacKay, <em>Information Theory, Inference, and Learning Algorithms</em>, Cambridge University Press, 2003.</li>
+  <li>Shannon, "A Mathematical Theory of Communication", <em>Bell System Technical Journal</em> 27, 1948.</li>
+  <li>Shannon ve Weaver, <em>The Mathematical Theory of Communication</em>, University of Illinois Press, 1949.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_34_Bilgi_Kurami.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_34_Bilgi_Kurami.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

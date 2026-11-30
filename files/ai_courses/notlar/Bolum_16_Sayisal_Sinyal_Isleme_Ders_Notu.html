@@ -1,0 +1,381 @@
+---
+layout: without-sidebar
+title: "Bölüm 16: Sayısal Sinyal İşleme — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_16_Sayisal_Sinyal_Isleme_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 16 ders notu: Sayısal Sinyal İşleme dersinin sorusu, tarihçesi ve temel kavramları; örnekleme ve örtüşme, evrişim ve süzgeç, ayrık Fourier dönüşümü ve FFT; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_16_Sayisal_Sinyal_Isleme_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_16_Digital_Signal_Processing_Lecture_Notes.html
+seo_title: "Bölüm 16: Sayısal Sinyal İşleme · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 16: Sayısal Sinyal İşleme</h1>
+  <p class="nt-lead">Bir telefonun mikrofonu sesi saniyede binlerce sayıya çevirir; bir EKG bandı kalp atışını yine sayı dizisi olarak kaydeder. Bu sayıların arasında uğultu, titreşim ve gürültü vardır ve onları ayıklamak için bir şey öğrenmemiz gerekmez: kesin kurallar yeter. Sayısal sinyal işleme, sayı dizisi hâline gelmiş sinyalin nasıl ölçüleceğini, süzüleceğini ve frekanslarına ayrılacağını gösteren derstir. Bu not dersi tanıtır ve üç çekirdek fikri küçük, elle hesaplanabilen örneklerle işler.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_16_Sayisal_Sinyal_Isleme.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_16_Sayisal_Sinyal_Isleme.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Örnekleme</dt>
+    <dd>Bir sinyal için yeterli örnekleme hızını belirlemek ve örtüşmenin hangi frekansta görüneceğini hesaplamak.</dd>
+    <dt>Evrişim</dt>
+    <dd>İki kısa diziyi elle evriştirmek ve sonucu bir sistemin girdiye yanıtı olarak yorumlamak.</dd>
+    <dt>Süzgeç</dt>
+    <dd>Basit bir FIR süzgecin hangi frekansları geçirip hangilerini bastırdığını frekans yanıtından söylemek.</dd>
+    <dt>Fourier dönüşümü</dt>
+    <dd>Dört noktalı bir DFT'yi elle hesaplamak ve FFT'nin neden gerektiğini işlem sayısıyla göstermek.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Sinyal işlemeyi görüntü işleme, konuşma tanıma, zaman serisi analizi ve bilgi kuramından ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">16.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">16.1.1 İki dilde bakmak: zaman ve frekans</a></li>
+        <li><a href="#s1-2">16.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">16.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">16.3 Temel kavramlar</a></li>
+    <li><a href="#s4">16.4 Örnekleme ve örtüşme</a>
+      <ol>
+        <li><a href="#s4-1">16.4.1 Nicemleme: ikinci kayıp</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">16.5 Evrişim ve süzgeç</a></li>
+    <li><a href="#s6">16.6 Ayrık Fourier dönüşümü ve FFT</a>
+      <ol>
+        <li><a href="#s6-1">16.6.1 Çözünürlük ve sızıntı</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">16.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">16.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">16.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">16.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">16.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">16.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">16.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">16.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">16.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">16.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">16.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">16.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">16.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">16.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">16.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">16.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">16.12 Özet</a></li>
+    <li><a href="#s13">16.13 Kendini Dene</a></li>
+    <li><a href="#s14">16.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">16.15 İleri okuma</a></li>
+    <li><a href="#s16">16.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">16.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Örneklenmiş sinyaller nasıl çözümlenir, süzülür ve dönüştürülür?</strong></p></blockquote>
+<p>Sayısal sinyal işleme, belirli aralıklarla <b>örneklenmiş</b> ses, titreşim, EKG ya da radyo sinyallerini matematiksel dönüşümlerle çözümler, süzer ve dönüştürür. Ders öğrenmeye değil kesin matematiğe dayanır; ses, görüntü ve haberleşme derslerinin ortak temelidir.</p>
+<p>Doğadaki sinyaller süreklidir: ses basıncı, gerilim, sıcaklık her an bir değer alır. Bilgisayar ise yalnız sayı dizisi saklayabilir. Ders önce şu soruyla başlar: sürekli bir sinyali belirli aralıklarla ölçersek bilgi kaybeder miyiz? Cevap şaşırtıcıdır: sinyalin içerdiği en yüksek frekansın iki katından hızlı örneklersek hiçbir şey kaybetmeyiz; daha yavaş örneklersek de kayıp, sinyalin sessizce başka bir sinyale dönüşmesi biçiminde olur.</p>
+<p>İkinci soru şudur: elimizde bir sayı dizisi varsa onunla ne yapabiliriz? Dizinin bir kısmını silmek, bir kısmını yumuşatmak, yalnız belli titreşimleri ayırmak isteriz. Doğrusal ve zamanla değişmeyen sistemler için bu işlerin hepsi tek bir işleme, evrişime, indirgenir. Evrişimin kuralı bir kez bilindiğinde süzgeç yazmak, yankı eklemek ya da gürültü azaltmak aynı çerçevede yapılır.</p>
+<h3 id="s1-1"><span class="nt-num">16.1.1</span>İki dilde bakmak: zaman ve frekans</h3>
+<p>Aynı sinyale iki gözle bakılabilir. Zaman gözüyle sinyal, sırayla gelen sayılardır. Frekans gözüyle sinyal, farklı hızlarda titreşen sinüslerin toplamıdır ve her sinüsün bir genliği vardır. Fourier dönüşümü bu iki bakış arasındaki köprüdür. Bazı sorular bir dilde zordur, öbüründe kolaydır: 50 Hz uğultuyu zamanda ayıklamak güçtür, frekansta ise yalnız tek bir çizgiyi silmek yeter. Dersin büyük kısmı bu iki dil arasında gidip gelmeyi öğretir. Aynı araçlar iki boyuta taşınınca <a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a>, dil modelleriyle birleşince <a href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html">Konuşma ve Ses İşleme</a> olur.</p>
+<h3 id="s1-2"><span class="nt-num">16.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Sayısal Sinyal İşleme</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>matematiksel dönüşüm ve süzgeç</td></tr><tr><td>Girdi</td><td>örneklenmiş sinyal</td></tr><tr><td>Çıktı</td><td>süzülmüş sinyal, spektrum</td></tr><tr><td>Başarı ölçütü</td><td>sinyal-gürültü oranı, frekans yanıtı</td></tr><tr><td>Matematik yükü</td><td>yüksek: karmaşık sayı, Fourier</td></tr><tr><td>Veri ihtiyacı</td><td>öğrenme yok; sinyal yeter</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">16.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1822</td><td>Fourier, ısı üzerine kitabında fonksiyonları sinüslerin toplamı olarak yazmayı önerir.</td></tr><tr><td>1949</td><td>Shannon örnekleme kuramını yayımlar: bant sınırlı sinyal, yeterli hızla örneklenirse tam geri kazanılır.</td></tr><tr><td>1965</td><td>Cooley ve Tukey hızlı Fourier dönüşümünü (FFT) yayımlar; spektrum hesabı pratik hâle gelir.</td></tr><tr><td>1974</td><td>Ahmed, Natarajan ve Rao ayrık kosinüs dönüşümünü (DCT) tanıtır; JPEG ve MP3 bunun üzerine kurulur.</td></tr><tr><td>1975</td><td>Oppenheim ve Schafer'in Digital Signal Processing kitabı çıkar; alan bir ders olarak yerleşir.</td></tr><tr><td>1978</td><td>Texas Instruments'ın Speak &amp; Spell oyuncağı, tek yongada sayısal konuşma sentezini evlere taşır.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">16.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Örnekleme</strong></td><td>Sürekli sinyali eşit aralıklarla ölçüp sayı dizisine çevirmek.</td></tr><tr><td><strong>Nyquist ölçütü</strong></td><td>En yüksek frekansın iki katından hızlı örnekle.</td></tr><tr><td><strong>Örtüşme (aliasing)</strong></td><td>Yetersiz örneklemede yüksek frekansın alçak görünmesi.</td></tr><tr><td><strong>Nicemleme</strong></td><td>Genliği sınırlı sayıda düzeye yuvarlamak; bit derinliği.</td></tr><tr><td><strong>Evrişim</strong></td><td>Doğrusal, zamanla değişmeyen sistemin girdiye yanıtı.</td></tr><tr><td><strong>Fourier ve FFT</strong></td><td>Sinyali frekans bileşenlerine ayırmanın hızlı yolu.</td></tr><tr><td><strong>FIR ve IIR süzgeç</strong></td><td>Alçak, yüksek ve bant geçiren sayısal süzgeçler.</td></tr><tr><td><strong>z-dönüşümü</strong></td><td>Süzgecin kutup ve sıfırları; kararlılık çözümlemesi.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">16.4</span>Örnekleme ve örtüşme</h2>
+<p>Sürekli bir sinyali <span class="m">T<sub>s</sub></span> saniyede bir ölçersek örnekleme hızımız <span class="m">f<sub>s</sub> = 1/T<sub>s</sub></span> olur. Sinyalin içindeki en yüksek frekans <span class="m">f<sub>maks</sub></span> ise, <span class="m">f<sub>s</sub> &gt; 2 f<sub>maks</sub></span> olduğunda sinyal örneklerinden tam olarak geri kurulabilir. Bu, Nyquist ölçütüdür. <span class="m">f<sub>s</sub>/2</span> frekansına Nyquist frekansı denir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 16.1 (Örtüşme (aliasing))</span>
+  <p>Örnekleme hızı yetmezse <span class="m">f</span> frekansındaki bir sinüs, örneklerde <span class="m">|f − k · f<sub>s</sub>|</span> frekansında görünür; burada <span class="m">k</span>, sonucu <span class="m">0</span> ile <span class="m">f<sub>s</sub>/2</span> arasına düşüren tam sayıdır. Örneklere bakarak iki sinüsü birbirinden ayırmak mümkün değildir.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 16.1: Aynı sekiz örnek, iki ayrı sinyal</span>
+  <p>Saniyede <span class="m">f<sub>s</sub> = 8</span> örnek alıyoruz; iki sinyal şunlar: <span class="m">x<sub>1</sub>(t) = cos(2π · 1 · t)</span> ve <span class="m">x<sub>2</sub>(t) = cos(2π · 7 · t)</span>. İlk sekiz örneği hesaplayalım (<span class="m">t = n/8</span>).</p><ol class="nt-steps"><li><strong>1 Hz.</strong> <span class="m">cos(2πn/8)</span>, <span class="m">n = 0…7</span> için: 1; 0,71; 0; −0,71; −1; −0,71; 0; 0,71.</li><li><strong>7 Hz.</strong> <span class="m">cos(2π · 7n/8)</span>: açı <span class="m">2πn − 2πn/8</span> olduğundan, kosinüs çift ve <span class="m">2π</span> periyotlu olduğu için değer <span class="m">cos(2πn/8)</span> ile aynıdır. Yani aynı sekiz sayı: 1; 0,71; 0; −0,71; −1; −0,71; 0; 0,71.</li><li><strong>Sonuç.</strong> İki sinyalin örnekleri özdeştir. Formülle: <span class="m">|7 − 1 · 8| = 1 Hz</span>. Örneklerden 7 Hz'in var olduğunu anlamanın yolu yoktur; sinyal 1 Hz gibi görünür.</li></ol><p>Nyquist frekansı <span class="m">8/2 = 4 Hz</span>'dir. 7 Hz bu sınırın üstünde olduğu için 1 Hz'e "katlanmıştır". Başka bir örnek: 3 Hz ile 5 Hz de <span class="m">f<sub>s</sub> = 8</span> ile aynı örnekleri verir (1; −0,71; 0; 0,71; −1; 0,71; 0; −0,71).</p>
+</div>
+<p>Gerçek sistemlerde bunun önüne geçmek için örneklemeden <em>önce</em> bir alçak geçiren süzgeç (örtüşme önleyici süzgeç) konur: <span class="m">f<sub>s</sub>/2</span>'nin üstündeki frekanslar örneklenmeden bastırılır. Örneklemeden sonra bir kez örtüşme olmuşsa onu geri almanın yolu yoktur. Örnekleme hızını yükseltmek her zaman daha iyi değildir: Nyquist sınırı aşıldıktan sonra yeni bilgi gelmez, yalnız veri ve hesap yükü büyür.</p>
+<h3 id="s4-1"><span class="nt-num">16.4.1</span>Nicemleme: ikinci kayıp</h3>
+<p>Örnekleme zamanı ayrıklaştırır, <em>nicemleme</em> (quantization) genliği. B bitlik bir dönüştürücü genliği <span class="m">2<sup>B</sup></span> düzeye yuvarlar. ±1 aralığında 8 bit için adım <span class="m">2/256 = 0,0078125</span>'tir; en fazla yarım adım kadar hata yapılır. Her ek bit hatayı yarıya indirir, yani sinyal-gürültü oranını yaklaşık 6 dB artırır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>"Sinyalin en yüksek frekansı 4 kHz ise 4 kHz ile örneklemek yeter" sanmak. Ölçüt iki katını ister: <span class="m">f<sub>s</sub> &gt; 8 kHz</span>. Örneğin <span class="m">sin(2π · 4000 · t)</span> tam 8 kHz ile örneklenirse bütün örnekler sıfır çıkar: sinyal hiç yokmuş gibi görünür.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">16.5</span>Evrişim ve süzgeç</h2>
+<p>Bir sistemin <em>doğrusal</em> ve <em>zamanla değişmeyen</em> (DZD) olması şu demektir: girdileri toplarsak çıktılar da toplanır, girdiyi kaydırırsak çıktı aynı miktarda kayar. Böyle bir sistem tek bir diziyle tamamen belirlenir: tek bir birim darbeye verdiği yanıt <span class="m">h[n]</span>. Her girdi, ölçeklenmiş ve kaydırılmış darbelerin toplamı olduğundan çıktı, girdinin <span class="m">h</span> ile <strong>evrişimidir</strong>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 16.2 (Evrişim)</span>
+  <p><span class="m">y[n] = Σ<sub>k</sub> h[k] · x[n − k]</span>. Uzunlukları <span class="m">N</span> ve <span class="m">M</span> olan iki dizinin evrişiminin uzunluğu <span class="m">N + M − 1</span>'dir. <span class="m">h</span> sonlu uzunlukta ise sisteme FIR (sonlu darbe yanıtlı) süzgeç denir.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 16.2: Üç noktalı toplam ve iki noktalı ortalama</span>
+  <p>Önce küçük bir evrişim: <span class="m">x = [1, 2, 3]</span>, <span class="m">h = [1, 1, 1]</span>.</p><ol class="nt-steps"><li>Uzunluk <span class="m">3 + 3 − 1 = 5</span>.</li><li><span class="m">y[0] = 1</span>.</li><li><span class="m">y[1] = 1 + 2 = 3</span>.</li><li><span class="m">y[2] = 1 + 2 + 3 = 6</span>.</li><li><span class="m">y[3] = 2 + 3 = 5</span>; <span class="m">y[4] = 3</span>.</li></ol><p>Sonuç <span class="m">[1, 3, 6, 5, 3]</span>. Şimdi <span class="m">h = [0,5; 0,5]</span> (iki noktalı hareketli ortalama) ile <span class="m">x = [2, 4, 6, 4, 2, 0]</span>: her çıktı, geçerli ve bir önceki örneğin ortalamasıdır; sonuç <span class="m">[1, 3, 5, 5, 3, 1, 0]</span>. Keskin tepe yumuşadı: tek bir 6 yerine iki tane 5. Aynı süzgeç, art arda işaret değiştiren <span class="m">x = [1, −1, 1, −1]</span> dizisine uygulanınca <span class="m">[0,5; 0; 0; 0; −0,5]</span> verir: ortadaki değerler sıfırdır, yani en hızlı titreşim tamamen silinmiştir (uçtaki iki değer, dizinin başlayıp bitmesinin sonucudur).</p>
+</div>
+<p>Bu örnek, süzgecin <em>frekans</em> düzeyinde ne yaptığını gösterir. Her sinyal sinüs toplamı olduğundan, bir süzgeci anlamak için her sinüsün ondan geçerken ne kadar büyütüldüğüne bakarız; buna <strong>frekans yanıtı</strong> <span class="m">H(ω)</span> denir. <span class="m">ω = 2πf/f<sub>s</sub></span> radyan/örnektir; Nyquist frekansı <span class="m">ω = π</span>'ye karşılık gelir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 16.3: Hareketli ortalamanın frekans yanıtı</span>
+  <p><span class="m">h = [0,5; 0,5]</span> için <span class="m">H(ω) = 0,5 + 0,5 e<sup>−jω</sup></span>.</p><ol class="nt-steps"><li>Genlik <span class="m">|H(ω)| = |cos(ω/2)|</span>.</li><li><span class="m">ω = 0</span> (sabit sinyal): <span class="m">|H| = 1</span>; olduğu gibi geçer.</li><li><span class="m">ω = π/2</span> (<span class="m">f<sub>s</sub>/4</span>): <span class="m">|H| = cos(π/4) ≈ 0,71</span>.</li><li><span class="m">ω = π</span> (en hızlı titreşim): <span class="m">|H| = cos(π/2) = 0</span>; tam bastırılır.</li></ol><p>Demek ki hareketli ortalama bir <em>alçak geçiren</em> süzgeçtir. Fark süzgeci <span class="m">h = [1, −1]</span> ise <span class="m">|H(ω)| = 2|sin(ω/2)|</span> verir: <span class="m">ω = 0</span>'da 0, <span class="m">ω = π</span>'de 2; yani yüksek frekansları geçirir, sabit değeri keser (yüksek geçiren).</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Süzgecin gürültüyü "tanıyıp" sildiğini sanmak. Süzgeç yalnız frekansa bakar. Gürültü sinyalle aynı frekans bandındaysa hiçbir doğrusal süzgeç onları ayıramaz; pencereyi uzatmak gürültüyü azaltır ama sinyalin keskin ayrıntısını da, örneğin EKG'deki R tepesini, ezer.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">16.6</span>Ayrık Fourier dönüşümü ve FFT</h2>
+<p>Frekans gözüyle bakmak için, <span class="m">N</span> örnekten oluşan bir diziyi <span class="m">N</span> adet karmaşık sinüse ayırırız. Bu işlem <em>ayrık Fourier dönüşümüdür</em> (DFT). Çıktının <span class="m">k</span>. değeri, dizinin <span class="m">k · f<sub>s</sub>/N</span> frekansındaki bileşenini ölçer.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 16.3 (Ayrık Fourier dönüşümü)</span>
+  <p><span class="m">X[k] = Σ<sub>n=0</sub><sup>N−1</sup> x[n] · e<sup>−j2πkn/N</sup></span>, <span class="m">k = 0, …, N−1</span>. Genlik <span class="m">|X[k]|</span> o frekanstaki bileşenin büyüklüğünü verir; gerçek bir sinyalde <span class="m">k</span> ile <span class="m">N − k</span> aynı bileşenin iki yüzüdür.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 16.4: Dört noktalı DFT</span>
+  <p><span class="m">x = [1, 2, 3, 4]</span>, <span class="m">N = 4</span>. Dönüşüm çarpanları <span class="m">e<sup>−j2π/4</sup> = −j</span>'nin kuvvetleridir.</p><ol class="nt-steps"><li><span class="m">X[0] = 1 + 2 + 3 + 4 = 10</span> (toplam, yani ortalamanın 4 katı).</li><li><span class="m">X[1] = 1 + 2(−j) + 3(−1) + 4(j) = −2 + 2j</span>.</li><li><span class="m">X[2] = 1 − 2 + 3 − 4 = −2</span>.</li><li><span class="m">X[3] = 1 + 2(j) + 3(−1) + 4(−j) = −2 − 2j</span>.</li><li><strong>Doğrulama.</strong> Parseval: <span class="m">Σ|x|<sup>2</sup> = 1 + 4 + 9 + 16 = 30</span> ve <span class="m">(1/N) Σ|X|<sup>2</sup> = (100 + 8 + 4 + 8)/4 = 30</span>. İki taraf eşit.</li></ol><p>Daha anlaşılır bir örnek: <span class="m">x = [1, 0, −1, 0]</span>, bir kosinüsün <span class="m">f<sub>s</sub>/4</span> frekansında bir periyotudur. DFT: <span class="m">X = [0, 2, 0, 2]</span>. Enerji yalnız <span class="m">k = 1</span> ve <span class="m">k = 3 = N − 1</span> değerlerinde toplanmıştır; kosinüsün tek frekansı budur.</p>
+</div>
+<p>Tanımı olduğu gibi hesaplarsak her <span class="m">X[k]</span> için <span class="m">N</span> çarpma yapılır; toplam yaklaşık <span class="m">N<sup>2</sup></span> işlem. Cooley ve Tukey'nin 1965 algoritması, diziyi çift ve tek numaralı örneklere bölüp aynı işlemi özyinelemeli uygulayarak sayıyı <span class="m">N log<sub>2</sub> N</span> mertebesine indirir. <span class="m">N = 1024</span> için <span class="m">N<sup>2</sup> = 1.048.576</span> iken <span class="m">N log<sub>2</sub> N = 10.240</span>: yaklaşık 100 kat az işlem. Sonuç aynıdır; bu yüzden FFT ayrı bir dönüşüm değil, DFT'yi hızlı hesaplamanın bir yoludur.</p>
+<h3 id="s6-1"><span class="nt-num">16.6.1</span>Çözünürlük ve sızıntı</h3>
+<p>DFT'nin frekans adımı <span class="m">f<sub>s</sub>/N</span>'dir; iki yakın frekansı ayırmak için daha uzun kayıt gerekir. <span class="m">f<sub>s</sub> = 8000 Hz</span> ve <span class="m">N = 1024</span> için adım <span class="m">8000/1024 ≈ 7,81 Hz</span>'tir. Ayrıca kayıt bir sinüsün tam sayıda periyotunu içermezse enerji komşu bölmelere "sızar" (spektral sızıntı); bunu azaltmak için diziyi uçlara doğru sıfıra yaklaştıran bir pencere (Hann gibi) ile çarparız.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Spektrumda görülen her çizginin gerçek bir frekans bileşeni olduğunu sanmak. Pencerelenmemiş bir FFT'de sızıntı, aslında olmayan çizgiler ve tepeler üretir; uygun pencere seçilmeden yapılan yorum yanlış teşhise götürür.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">16.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">16.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Örnekle → Dönüştür → Süz → Çözümle → Geri
+dönüştür" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Örnekle</text><text class="lbl" x="61.6" y="92" text-anchor="middle">ADC, örnekleme</text><text class="lbl" x="61.6" y="109" text-anchor="middle">hızı</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Dönüştür</text><text class="lbl" x="210.8" y="92" text-anchor="middle">FFT,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">spektrum</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Süz</text><text class="lbl" x="360.0" y="92" text-anchor="middle">FIR / IIR</text><text class="lbl" x="360.0" y="109" text-anchor="middle">süzgeç</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Çözümle</text><text class="lbl" x="509.2" y="92" text-anchor="middle">tepe, enerji,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">öznitelik</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="40.0" text-anchor="middle">Geri</text><text class="txt" x="658.4" y="58.0" text-anchor="middle">dönüştür</text><text class="lbl" x="658.4" y="92" text-anchor="middle">DAC ya da</text><text class="lbl" x="658.4" y="109" text-anchor="middle">sonraki adım</text></svg>
+<figcaption>Şekil 16.1: Sayısal Sinyal İşleme projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir EKG cihazı kalp sinyalini saniyede 360 kez örnekler. Spektrumda 50 Hz şebeke gürültüsü görülür; bir çentik süzgeci yalnız bu frekansı bastırır. Temizlenen sinyalde R tepeleri bulunur ve aralarındaki süreden kalp hızı hesaplanır. Hiçbir adımda öğrenme yoktur.</p>
+<h3 id="s7-2"><span class="nt-num">16.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Ayrık zamanlı sinyaller ve sistemler</li>
+  <li>Doğrusal zamanla değişmeyen sistemler ve evrişim</li>
+  <li>Örnekleme, örtüşme ve yeniden oluşturma</li>
+  <li>Ayrık zamanlı Fourier dönüşümü ve frekans yanıtı</li>
+  <li>z-dönüşümü: kutuplar, sıfırlar ve kararlılık</li>
+  <li>Ayrık Fourier dönüşümü (DFT) ve FFT</li>
+  <li>Pencereleme ve spektral sızıntı</li>
+  <li>FIR süzgeç tasarımı: pencere yöntemi</li>
+  <li>IIR süzgeç tasarımı: Butterworth, Chebyshev</li>
+  <li>Örnekleme hızı değiştirme: seyreltme, ara değerleme</li>
+  <li>Kısa zamanlı Fourier dönüşümü ve spektrogram</li>
+  <li>Nicemleme gürültüsü ve sabit noktalı gerçekleme</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">16.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>scipy.signal ile süzgeç tasarlamak</li>
+  <li>MATLAB ya da Octave ile spektrum çizmek</li>
+  <li>kutup-sıfır diyagramı okumak</li>
+  <li>uygun örnekleme hızını seçmek</li>
+  <li>gerçek bir sinyali süzüp yorumlamak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">16.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_16_Sayisal_Sinyal_Isleme.html#dene-gurultulu-nabzi-temizlemek">Dene: Gürültülü Nabzı Temizlemek</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Göğse takılan EKG bandı 200 Hz ile örnekliyor; kayda şebekenin 50 Hz uğultusu ve kas gürültüsü karışmış. Hareketli ortalamanın pencere boyunu değiştirin; sinyali hem zamanda hem frekansta izleyin.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">16.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">16.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td>Analiz (Kalkülüs)</td><td>integral, seriler ve karmaşık sayılar: Fourier dönüşümünün dili</td></tr><tr><td>Diferansiyel Denklemler</td><td>doğrusal sistemlerin davranışı ve kararlılığı</td></tr><tr><td><a href="/teaching/programming-with-c/">C ile Programlama</a></td><td>gerçek zamanlı süzgeçleri gömülü cihazlarda yazmak için</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">16.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Karmaşık sayıyı kutupsal biçimde yazıp Euler formülünü açıklayabiliyor musun?</td><td>Analiz dersindeki karmaşık sayılar ve Euler formülü</td></tr><tr><td>Bir sinüsün genlik, frekans ve fazını grafiğinden okuyabiliyor musun?</td><td>Trigonometri ve sinüs grafikleri üzerine kısa bir tekrar</td></tr><tr><td>Bir toplamı (Σ) ve basit bir integrali hesaplayabiliyor musun?</td><td>Analiz dersindeki seriler ve integral konuları</td></tr><tr><td>Python ya da MATLAB ile bir dizi üretip grafiğini çizebiliyor musun?</td><td>Programlamaya giriş, ardından NumPy ve Matplotlib'e kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">16.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Sayısal Sinyal İşleme dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_17_Goruntu_Isleme_Ders_Notu.html"><rect x="491.1" y="68.9" width="119.6" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Görüntü İşleme</text></a><a class="ai-node" href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html"><rect x="465.2" y="281.1" width="171.4" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Konuşma ve Ses İşleme</text></a><a class="ai-node" href="Bolum_29_Zaman_Serisi_Analizi_Ders_Notu.html"><rect x="116.7" y="281.1" width="104.8" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Zaman Serisi</text></a><a class="ai-node" href="Bolum_34_Bilgi_Kurami_Ders_Notu.html"><rect x="116.7" y="68.9" width="104.8" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Bilgi Kuramı</text></a><g class="ai-center"><rect x="245.2" y="168.0" width="229.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Sayısal Sinyal İşleme</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 16.2: Sayısal Sinyal İşleme dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">16.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>temel alır</td><td><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a> bu dersi temel alır</td><td>iki boyutlu sinyal, evrişim, Fourier dönüşümü</td></tr><tr><td>temel alır</td><td><a href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html">Konuşma Tanıma ve Ses İşleme</a> bu dersi temel alır</td><td>spektrogram, MFCC, süzgeçler</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_29_Zaman_Serisi_Analizi_Ders_Notu.html">Zaman Serisi Analizi ve Tahmin</a> ile yöntem paylaşır</td><td>frekans analizi, süzgeçleme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_34_Bilgi_Kurami_Ders_Notu.html">Bilgi Kuramı</a> ile yöntem paylaşır</td><td>sıkıştırma, örnekleme, kanal</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">16.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a>:</strong> Sinyal işleme bir boyutlu, zamana bağlı sinyalle çalışır; görüntü işleme aynı araçları iki boyutlu piksel ızgarasına taşır.</li>
+  <li><strong><a href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html">Konuşma Tanıma ve Ses İşleme</a>:</strong> Sinyal işleme genel araçları verir; konuşma tanıma bunları dil modeli ve öğrenmeyle birleştirip sözcük çıkarır.</li>
+  <li><strong><a href="Bolum_29_Zaman_Serisi_Analizi_Ders_Notu.html">Zaman Serisi Analizi ve Tahmin</a>:</strong> İkisi de zamana bağlı veriye bakar; zaman serisi analizi tahmin ve istatistik, sinyal işleme frekans ve süzgeç ister.</li>
+  <li><strong><a href="Bolum_34_Bilgi_Kurami_Ders_Notu.html">Bilgi Kuramı</a>:</strong> Bilgi kuramı bilginin ölçüsünü ve sıkıştırmanın sınırını, sinyal işleme sinyali somut olarak işleyen algoritmaları verir.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">16.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">16.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Ses ve müzik</td><td>Ekolayzer, gürültü bastırma, MP3 sıkıştırma.</td></tr><tr><td>Haberleşme</td><td>Modem, Wi-Fi, 4G/5G modülasyonu.</td></tr><tr><td>Biyomedikal</td><td>EKG, EEG süzme ve tepe bulma.</td></tr><tr><td>Radar ve sonar</td><td>Yankıdan mesafe ve hız ölçmek.</td></tr><tr><td>Titreşim izleme</td><td>Makinelerde arızayı spektrumdan sezmek.</td></tr><tr><td>Görüntü ve video</td><td>JPEG ve video kodlamadaki dönüşümler.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">16.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Örtüşme</td><td>Örneklemeden önce alçak geçiren süzgeç konmazsa yüksek frekanslar sahte alçak frekans olarak görünür ve geri alınamaz.</td></tr><tr><td>Kararsız IIR süzgeç</td><td>Kutup birim çemberin dışına çıkarsa çıktı büyüyerek patlar; sabit noktada katsayı yuvarlaması bunu tetikleyebilir.</td></tr><tr><td>Spektral sızıntı</td><td>Uygun pencere seçilmeden alınan FFT, var olmayan frekans bileşenleri gösterir ve yanlış teşhise götürür.</td></tr><tr><td>Faz bozulması</td><td>IIR süzgecin doğrusal olmayan fazı EKG gibi sinyallerde dalga biçimini bozar; bu tanıyı etkileyebilir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">16.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> MATLAB, GNU Octave, NumPy, SciPy (scipy.signal), librosa, GNU Radio.</p>
+<p><strong>Örnek sinyaller ve veri setleri:</strong> MIT-BIH Aritmi (EKG), PhysioNet, TIMIT (konuşma), CWRU yatak titreşim verisi, Sentetik sinüs ve gürültü.</p>
+<p>Derste çoğu zaman <b>sentetik sinyal</b> yeterlidir: bilinen frekansları toplayıp gürültü eklemek, süzgecin ne yaptığını açıkça gösterir.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">16.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Örnekleme hızı arttıkça hep daha iyi olur.</em></p><p>Nyquist sınırını aşınca bilgi artmaz; yalnız veri ve hesap yükü artar.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>FFT, Fourier dönüşümünden farklı bir dönüşümdür.</em></p><p>FFT, ayrık Fourier dönüşümünü (DFT) hızlı hesaplayan bir algoritmadır; sonuç aynıdır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Süzgeç gürültüyü sinyalden ayırt edip siler.</em></p><p>Süzgeç frekansa göre ayırır; gürültü sinyalle aynı bantta ise süzgeç onu ayıramaz.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Derin öğrenme geldi, sinyal işleme eskidi.</em></p><p>Ses ve sensör modellerinin girdisi çoğu zaman spektrogram ya da süzülmüş sinyaldir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">16.12</span>Özet</h2>
+<ul>
+  <li>Sinyal işleme, örneklenmiş sinyalleri kesin matematikle ölçer, süzer ve dönüştürür; ders öğrenmeye değil doğrusal sistem kuramına dayanır.</li>
+  <li><span class="m">f<sub>s</sub> &gt; 2 f<sub>maks</sub></span> olmazsa örtüşme olur: 7 Hz'lik sinüs, 8 Hz ile örneklenince 1 Hz'lik sinüsle aynı örnekleri verir ve geri alınamaz.</li>
+  <li>Doğrusal zamanla değişmeyen bir sistemin çıktısı, girdinin darbe yanıtıyla evrişimidir; evrişimin uzunluğu <span class="m">N + M − 1</span>'dir.</li>
+  <li>Süzgeç frekansa göre çalışır: <span class="m">[0,5; 0,5]</span> alçak geçirir (<span class="m">|H| = cos(ω/2)</span>), <span class="m">[1, −1]</span> yüksek geçirir.</li>
+  <li>DFT zamanı frekansa çevirir; FFT aynı sonucu <span class="m">N<sup>2</sup></span> yerine <span class="m">N log<sub>2</sub> N</span> işlemle verir. Çözünürlük <span class="m">f<sub>s</sub>/N</span>'dir; sızıntıya karşı pencere kullanılır.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">16.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Bir sensörün en yüksek frekansı 3 kHz. Örnekleme hızı en az ne olmalı? 8 kHz ile örneklenen 5 kHz'lik bir sinüs hangi frekansta görünür?</p>
+    <details><summary>Cevap</summary>
+      <p>Nyquist ölçütüyle <span class="m">f<sub>s</sub> &gt; 2 · 3 = 6 kHz</span>. 5 kHz, Nyquist frekansı <span class="m">4 kHz</span>'in üstündedir; <span class="m">|5 − 8| = 3 kHz</span> olarak görünür. (Örnekler 3 kHz'lik sinüsle aynıdır: 1; −0,71; 0; 0,71; −1; 0,71; 0; −0,71.)</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">x = [1, 2, 1]</span> ve <span class="m">h = [1, 3]</span> dizilerini evriştirin.</p>
+    <details><summary>Cevap</summary>
+      <p>Uzunluk <span class="m">3 + 2 − 1 = 4</span>. <span class="m">y[0] = 1·1 = 1</span>; <span class="m">y[1] = 1·3 + 2·1 = 5</span>; <span class="m">y[2] = 2·3 + 1·1 = 7</span>; <span class="m">y[3] = 1·3 = 3</span>. Sonuç <span class="m">[1, 5, 7, 3]</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">y[n] = x[n] − x[n−1]</span> süzgecinin <span class="m">ω = π/2</span> ve <span class="m">ω = π</span> frekanslarındaki genlik yanıtı nedir? Hangi tür süzgeçtir?</p>
+    <details><summary>Cevap</summary>
+      <p>Darbe yanıtı <span class="m">[1, −1]</span>; <span class="m">|H(ω)| = 2|sin(ω/2)|</span>. <span class="m">ω = π/2</span>: <span class="m">2 sin(π/4) ≈ 1,41</span>. <span class="m">ω = π</span>: <span class="m">2 sin(π/2) = 2</span>. <span class="m">ω = 0</span>'da 0 olduğundan yüksek geçiren bir süzgeçtir.</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">x = [1, 1, 0, 0]</span> dizisinin dört noktalı DFT'sini hesaplayın.</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">X[0] = 1 + 1 = 2</span>. <span class="m">X[1] = 1 + (−j) = 1 − j</span>. <span class="m">X[2] = 1 − 1 = 0</span>. <span class="m">X[3] = 1 + j</span>. Sonuç <span class="m">[2, 1 − j, 0, 1 + j]</span>. Parseval: <span class="m">1 + 1 = 2</span> ve <span class="m">(4 + 2 + 0 + 2)/4 = 2</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">f<sub>s</sub> = 44100</span> Hz ile <span class="m">N = 4096</span> noktalık FFT'nin frekans adımı nedir? Adımın en çok 5 Hz olması için en az kaç örnek ve kaç saniyelik kayıt gerekir?</p>
+    <details><summary>Cevap</summary>
+      <p>Adım <span class="m">44100/4096 ≈ 10,77 Hz</span>. Adımın en çok 5 Hz olması için <span class="m">N ≥ 44100/5 = 8820</span> örnek gerekir; süre <span class="m">8820/44100 = 0,2</span> s.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir ADC ±1 V aralığında 12 bitlik. Nicemleme adımı nedir? Bit sayısı 16'ya çıkarsa adım ne kadar küçülür?</p>
+    <details><summary>Cevap</summary>
+      <p>Adım <span class="m">2/2<sup>12</sup> = 2/4096 ≈ 0,000488 V</span>. 16 bitte <span class="m">2/65536 ≈ 0,0000305 V</span>; adım <span class="m">2<sup>4</sup> = 16</span> kat küçülür. Bu, sinyal-gürültü oranında yaklaşık <span class="m">4 · 6 = 24 dB</span> iyileşme demektir.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">16.14</span>Bu dersten sonra</h2>
+<p>Sayısal sinyal işleme üçüncü kısmın kapısıdır: iki boyuta genişleyince görüntü işleme, dil modeliyle birleşince konuşma tanıma olur. Zaman serisi analizi ve bilgi kuramı da onun araçlarını kullanır. Donanım tarafında gömülü yapay zekâ ve haberleşmeye geçilebilir.</p>
+<p><strong>Bu dersi temel alan ya da genişleten dersler:</strong> <a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a>, <a href="Bolum_19_Konusma_ve_Ses_Isleme_Ders_Notu.html">Konuşma Tanıma ve Ses İşleme</a>.</p>
+<p><strong>İlgili meslekler:</strong> DSP mühendisi, Ses yazılım mühendisi, Haberleşme mühendisi, Gömülü sistem mühendisi, Biyomedikal mühendisi.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">16.15</span>İleri okuma</h2>
+<ul>
+  <li>A. V. Oppenheim ve R. W. Schafer, <em>Discrete-Time Signal Processing</em> (3. baskı, 2010): dersin standart kitabı; örnekleme, evrişim, z-dönüşümü ve DFT'yi titiz bir dille anlatır.</li>
+  <li>S. W. Smith, <em>The Scientist and Engineer's Guide to Digital Signal Processing</em> (1997): matematiği az, sezgiyi çok kullanır; evrişim ve FFT'yi ilk kez görenler için uygundur.</li>
+  <li>J. G. Proakis ve D. G. Manolakis, <em>Digital Signal Processing</em> (4. baskı, 2007): çok sayıda çözümlü örnekle süzgeç tasarımını ve spektral analizi işler.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">16.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Oppenheim ve Schafer, <em>Discrete-Time Signal Processing</em>, 3. baskı, Pearson, 2010.</li>
+  <li>Proakis ve Manolakis, <em>Digital Signal Processing: Principles, Algorithms, and Applications</em>, 4. baskı, Pearson, 2007.</li>
+  <li>Smith, <em>The Scientist and Engineer's Guide to Digital Signal Processing</em>, California Technical Publishing, 1997.</li>
+  <li>Cooley ve Tukey, "An Algorithm for the Machine Calculation of Complex Fourier Series", <em>Mathematics of Computation</em> 19(90), 1965.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_16_Sayisal_Sinyal_Isleme.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_16_Sayisal_Sinyal_Isleme.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

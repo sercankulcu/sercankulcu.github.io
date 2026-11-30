@@ -1,0 +1,377 @@
+---
+layout: without-sidebar
+title: "Chapter 30: Social Network Analysis — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_30_Social_Network_Analysis_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 30 lecture notes: the question, history and core concepts of Social Network Analysis; centrality, clustering and small worlds, community detection and modularity; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_30_Sosyal_Ag_Analizi_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_30_Social_Network_Analysis_Lecture_Notes.html
+seo_title: "Chapter 30: Social Network Analysis · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 30: Social Network Analysis</h1>
+  <p class="nt-lead">Imagine asking every student in a school "who are your closest friends?" and writing the answers on paper. We now hold not the students' traits but the relationships between them. Social network analysis is the course about the graph those relationships form: who sits at the center of the network, who links two groups, where the groups separate, and how a rumor moves through it. These notes introduce the course and work through its three core ideas on a six-node network, with examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_30_Social_Network_Analysis.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_30_Social_Network_Analysis.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Building a network</dt>
+    <dd>Write relationship data as a graph of nodes and edges; compute degree and density.</dd>
+    <dt>Centrality</dt>
+    <dd>Compute degree, closeness and betweenness centrality by hand on a small network, and explain why they disagree when they do.</dd>
+    <dt>Clustering and paths</dt>
+    <dd>Compute the clustering coefficient and the average path length; show how a single shortcut turns a network into a "small world".</dd>
+    <dt>Community detection</dt>
+    <dd>Compute the modularity of a partition and compare two partitions by this measure.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates social network analysis from data mining, information retrieval, linear algebra and multi-agent systems.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">30.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">30.1.1 The example network used in these notes</a></li>
+        <li><a href="#s1-2">30.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">30.2 A short history</a></li>
+    <li><a href="#s3">30.3 Core concepts</a></li>
+    <li><a href="#s4">30.4 Centrality: who is important?</a></li>
+    <li><a href="#s5">30.5 Clustering and the small world</a>
+      <ol>
+        <li><a href="#s5-1">30.5.1 Short paths: the small world</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">30.6 Community detection and modularity</a></li>
+    <li><a href="#s7">30.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">30.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">30.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">30.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">30.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">30.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">30.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">30.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">30.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">30.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">30.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">30.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">30.10.1 Applications</a></li>
+        <li><a href="#s10-2">30.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">30.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">30.11 Common misconceptions</a></li>
+    <li><a href="#s12">30.12 Summary</a></li>
+    <li><a href="#s13">30.13 Test Yourself</a></li>
+    <li><a href="#s14">30.14 After this course</a></li>
+    <li><a href="#s15">30.15 Further reading</a></li>
+    <li><a href="#s16">30.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">30.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How are networks of people and their relationships analyzed?</strong></p></blockquote>
+<p>Social network analysis studies the <b>graph</b> formed by treating people as nodes and relationships as edges. The question is not the traits of individuals but the structure of their ties: who is central, which groups exist, and how a rumor or a disease spreads through the network.</p>
+<p>In most data analysis the rows are treated as independent: every customer and every patient is one record. In network data the real information lies between the records. Knowing the ages of two people does not tell us whether they are friends; friendship is a separate table and needs its own mathematics. The course therefore teaches two-part thinking about data: nodes (who) and edges (who is tied to whom).</p>
+<p>The questions of the course fall into three groups. <em>Importance:</em> which node sits at a critical place in the network? <em>Structure:</em> is the network made of clusters or of one piece, and how many steps separate two random people? <em>Process:</em> how does news, a fashion or a disease spread through the network? The three core sections below take importance (centrality) and structure (clustering and small worlds, communities) in turn; the diffusion models (SIR) are built on top of these structures in the course.</p>
+<h3 id="s1-1"><span class="nt-num">30.1.1</span>The example network used in these notes</h3>
+<p>We use the same small network in all three sections: six people and seven friendships. A, B and C know one another; D, E and F know one another; the two groups are joined only by the single tie between C and D. The edges are <span class="m">A–B, A–C, B–C, C–D, D–E, D–F, E–F</span>. It is undirected and unweighted. Real networks have thousands of nodes, but the way of thinking is the same, and the computing is left to software (such as NetworkX).</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Node</th><th>Neighbors</th><th>Degree</th></tr></thead><tbody><tr><td>A</td><td>B, C</td><td>2</td></tr><tr><td>B</td><td>A, C</td><td>2</td></tr><tr><td>C</td><td>A, B, D</td><td>3</td></tr><tr><td>D</td><td>C, E, F</td><td>3</td></tr><tr><td>E</td><td>D, F</td><td>2</td></tr><tr><td>F</td><td>D, E</td><td>2</td></tr></tbody></table>
+</div>
+<p>The degrees add up to <span class="m">2 + 2 + 3 + 3 + 2 + 2 = 14</span>, twice the number of edges (<span class="m">m = 7</span>), since every edge contributes to the degree of two nodes. There are <span class="m">6·5/2 = 15</span> possible edges, so the density of the network is <span class="m">7/15 ≈ 0.47</span>.</p>
+<h3 id="s1-2"><span class="nt-num">30.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Social Network Analysis</th></tr></thead><tbody><tr><td>Approach</td><td>graph theory and statistics</td></tr><tr><td>Input</td><td>nodes and links</td></tr><tr><td>Output</td><td>centrality, communities, diffusion</td></tr><tr><td>Success measure</td><td>modularity, interpretability</td></tr><tr><td>Math load</td><td>medium: graphs, matrices</td></tr><tr><td>Data needs</td><td>network data</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">30.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1736</td><td>Euler solves the Königsberg bridges problem; graph theory is born.</td></tr><tr><td>1934</td><td>Moreno draws relationships in diagrams he calls sociograms.</td></tr><tr><td>1967</td><td>Milgram's letter experiment popularizes the idea of "six degrees".</td></tr><tr><td>1973</td><td>Granovetter shows "the strength of weak ties": job leads come from distant acquaintances.</td></tr><tr><td>1998</td><td>Watts and Strogatz publish the small-world network model.</td></tr><tr><td>2008</td><td>The Louvain method makes fast community detection possible on networks with millions of nodes.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">30.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Nodes and edges</strong></td><td>Directed or undirected, weighted or unweighted.</td></tr><tr><td><strong>Degree distribution</strong></td><td>A few highly connected nodes, many with few links.</td></tr><tr><td><strong>Centrality</strong></td><td>Degree, betweenness, closeness and eigenvector measures.</td></tr><tr><td><strong>Clustering coefficient</strong></td><td>How many of my friends know each other.</td></tr><tr><td><strong>Small world</strong></td><td>High clustering but short average paths.</td></tr><tr><td><strong>Community</strong></td><td>Nodes densely linked inside, sparsely to the outside.</td></tr><tr><td><strong>Modularity</strong></td><td>How good a partition into communities is.</td></tr><tr><td><strong>Diffusion models</strong></td><td>Spread of information or disease on a network (SIR).</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">30.4</span>Centrality: who is important?</h2>
+<p>"Important" has no single meaning. A node can matter because it has many neighbors, because it reaches everyone by short routes, or because it stands on the paths between other nodes. Each idea corresponds to a different centrality measure.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 30.1 (Three centrality measures)</span>
+  <p><strong>Degree:</strong> the number of neighbors of the node. <strong>Closeness:</strong> <span class="m">(n − 1) / Σ d(v, u)</span>, where <span class="m">d(v, u)</span> is the length of the shortest path between v and u. A large value means the node is close to everyone. <strong>Betweenness:</strong> for the other pairs of nodes, how many of their shortest paths pass through this node; if a pair has several shortest paths, each gets an equal share.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 30.1: Centrality in the six-node network</span>
+  <p>Take the network above. First write down the distances from each node to the other five and add them up.</p><ol class="nt-steps"><li><strong>Node C.</strong> A, B, D are one step away; E, F are two steps away. The total is <span class="m">1 + 1 + 1 + 2 + 2 = 7</span>. Closeness is <span class="m">5/7 ≈ 0.71</span>. D gives the same result.</li><li><strong>Node A.</strong> B, C are one step away; D is two (A–C–D); E, F are three (A–C–D–E). The total is <span class="m">1 + 1 + 2 + 3 + 3 = 10</span>. Closeness is <span class="m">5/10 = 0.50</span>. B, E and F give the same value.</li><li><strong>Betweenness of C.</strong> Every path between {A, B} and {D, E, F} goes through C: <span class="m">2 × 3 = 6</span> pairs of nodes, each with a single shortest path. No other pair uses C as an intermediate node. Betweenness = 6. The same for D.</li><li><strong>Betweenness of A.</strong> A is in the middle of no pair's path: 0. The same for B, E, F.</li><li><strong>Normalizing.</strong> With n = 6 nodes the largest possible betweenness is <span class="m">(n − 1)(n − 2)/2 = 10</span>, so C gets <span class="m">6/10 = 0.6</span>.</li></ol><p>Result: C and D are the two most important nodes by all three measures, but betweenness shows the gap most clearly. By degree the contrast is 3 against 2; by betweenness it is 6 against 0. C and D alone join the two groups. If either leaves the network the two groups fall apart.</p>
+</div>
+<p>This small example shows why the course teaches more than one measure. Someone with many followers on social media (high degree) need not be the same person as someone who connects different communities (high betweenness). Granovetter's "strength of weak ties" finding can be read from here too: a single acquaintance who joins two groups may be a more valuable source of information than hundreds of close ties inside a group.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Treating one measure as "the" centrality, or comparing raw values across different networks. "Betweenness 6" says nothing by itself: it is large in a 6-node network and tiny in a 1000-node one. We compare the measure among the nodes of the same network, or normalize as above. The measure must also match the question: closeness suits how fast information spreads, betweenness suits finding the person who links groups.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">30.5</span>Clustering and the small world</h2>
+<p>In real social networks a friend of my friend is quite likely to be my friend too. This tendency is called <em>triadic closure</em> and it creates many triangles. The clustering coefficient turns the tendency into a number.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 30.2 (Clustering coefficient)</span>
+  <p>The <strong>local clustering coefficient</strong> of a node is the share of its neighbors that are tied to one another: <span class="m">C<sub>v</sub> = (number of edges among neighbors) / (k(k − 1)/2)</span>, where k is the degree of the node. By convention a node of degree 1 gets 0. For the network as a whole one uses either the average of the local values or the <strong>transitivity</strong>: <span class="m">3 × (number of triangles) / (number of connected triples)</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 30.2: Clustering in the same network</span>
+  <p>Take the six-node network again.</p><ol class="nt-steps"><li><strong>Node A.</strong> Its neighbors are B and C, and these two are tied (B–C): 1 edge out of <span class="m">2·1/2 = 1</span> possible. <span class="m">C<sub>A</sub> = 1</span>. The same for B, and (by the same reasoning) for E and F.</li><li><strong>Node C.</strong> Its neighbors are A, B, D; of the <span class="m">3·2/2 = 3</span> possible pairs only A–B is tied. <span class="m">C<sub>C</sub> = 1/3</span>. The same for D.</li><li><strong>Average of the local values.</strong> <span class="m">(1 + 1 + 1/3 + 1/3 + 1 + 1)/6 = 4.67/6 ≈ 0.78</span>.</li><li><strong>Transitivity.</strong> There are two triangles (ABC, DEF). The connected triples, i.e. a node with two of its neighbors, number <span class="m">1 + 1 + 3 + 3 + 1 + 1 = 10</span>. Transitivity is <span class="m">3·2/10 = 0.6</span>.</li></ol><p>The two definitions give 0.78 and 0.6 on the same network: the bridge nodes (C and D) lie in few triangles but form many triples, and they weigh more in the transitivity.</p>
+</div>
+<h3 id="s5-1"><span class="nt-num">30.5.1</span>Short paths: the small world</h3>
+<p>Since Milgram's letter experiment it has been known that even in very large networks two people can reach each other in a few steps. Watts and Strogatz showed that a few "shortcut" edges are enough for this: most edges stay local (clustering is high) and a few jump far (the average path becomes short). Networks that show high clustering and a short average path together are called <em>small-world</em> networks.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 30.3: The effect of a single shortcut</span>
+  <p>Eight people sit in a ring and each knows only the two neighbors beside them. Let us compute the average path length.</p><ol class="nt-steps"><li><strong>The ring.</strong> From one person the distances to the other seven are <span class="m">1, 1, 2, 2, 3, 3, 4</span>, a total of 16. Since all nodes are equivalent the average path is <span class="m">16/7 ≈ 2.29</span>.</li><li><strong>The shortcut.</strong> Add one edge between two people sitting opposite each other (nodes 0 and 4). The average distance over all pairs becomes <span class="m">55/28 ≈ 1.96</span>.</li><li><strong>Comparison.</strong> One edge shortened the average path by about 14%. Even in a ring of 8 the difference shows; as the ring grows, the effect of shortcuts becomes more pronounced.</li></ol>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Reading "small world" as "the network is small". The network can have millions of nodes; what is small is the average path. Nor are high clustering and short paths mutually exclusive: in a random graph paths are short but clustering is low; in a regular ring clustering is high but paths are long. The small-world model captures both together.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">30.6</span>Community detection and modularity</h2>
+<p>In social networks nodes often gather in groups: classes, neighborhoods, shared interests. A <em>community</em> is a group of nodes densely linked inside and sparsely to the outside. To split a network into communities we need a criterion for how good a partition is. The most common is the <strong>modularity</strong> of Newman and Girvan.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 30.3 (Modularity)</span>
+  <p>If the network has <span class="m">m</span> edges, the modularity of a partition is <span class="m">Q = Σ<sub>c</sub> [ L<sub>c</sub>/m − (d<sub>c</sub> / 2m)<sup>2</sup> ]</span>. Here <span class="m">L<sub>c</sub></span> is the number of edges inside community c and <span class="m">d<sub>c</sub></span> is the sum of the degrees of its nodes. The first term is "what share of the edges lies inside communities"; the second is "how much of that would be expected if the degrees stayed the same but the edges were placed at random". The larger Q is, the sharper the partition.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 30.4: Comparing partitions</span>
+  <p>In the six-node network <span class="m">m = 7</span> and the total degree is <span class="m">2m = 14</span>. Let us test three partitions.</p><ol class="nt-steps"><li><strong>{A, B, C} and {D, E, F}.</strong> Each community has 3 internal edges and a degree sum of <span class="m">2 + 2 + 3 = 7</span>. Each contributes <span class="m">3/7 − (7/14)<sup>2</sup> = 0.4286 − 0.25 = 0.1786</span>. <span class="m">Q = 2 × 0.1786 ≈ 0.357</span>.</li><li><strong>{A, B, C, D} and {E, F}.</strong> The first community has 4 internal edges (A–B, A–C, B–C, C–D) and degree sum 10; the second has 1 internal edge (E–F) and degree sum 4. <span class="m">Q = (4/7 − (10/14)<sup>2</sup>) + (1/7 − (4/14)<sup>2</sup>) ≈ 0.061 + 0.061 ≈ 0.122</span>.</li><li><strong>Everyone in one community.</strong> <span class="m">L<sub>c</sub> = 7</span>, <span class="m">d<sub>c</sub> = 14</span>: <span class="m">Q = 7/7 − (14/14)<sup>2</sup> = 0</span>.</li></ol><p>The best partition is the triangle–triangle split we would also pick by eye (0.357). Putting C and D in different groups takes the bridge edge inside a community and lowers the score. One big community gives 0: it explains no structure.</p>
+</div>
+<p>Community detection algorithms try to increase this measure. The Louvain method checks whether moving each node into a neighbor's community raises Q; when no more good moves remain, it collapses the communities into single nodes and repeats the process one level up. This makes it fast on networks with millions of nodes. Testing the three partitions above by hand is a small imitation of what the algorithm does.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Taking the partition an algorithm finds as "the real groups". Modularity is a score; the highest-scoring partition can conflict with domain knowledge, and different methods give different partitions. Even a randomly built network can have partitions with positive Q. The result should be compared with outside information (schools, neighborhoods, labels) and tested.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">30.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">30.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Build
+network → Describe → Centrality → Find
+communities → Interpret" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Build</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">network</text><text class="lbl" x="61.6" y="92" text-anchor="middle">who with whom,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">what tie</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Describe</text><text class="lbl" x="210.8" y="92" text-anchor="middle">degree,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">path length</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Centrality</text><text class="lbl" x="360.0" y="92" text-anchor="middle">important</text><text class="lbl" x="360.0" y="109" text-anchor="middle">nodes</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Find</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">communities</text><text class="lbl" x="509.2" y="92" text-anchor="middle">Louvain,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">modularity</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Interpret</text><text class="lbl" x="658.4" y="92" text-anchor="middle">visualization,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">testing</text></svg>
+<figcaption>Figure 30.1: A typical workflow in Social Network Analysis</figcaption>
+</figure>
+<p>A researcher builds a network from a school's friendship survey, looks at the degree distribution, finds "bridge" students with high betweenness, extracts friend groups that cross classes with Louvain, and discusses the drawn result with the teachers.</p>
+<h3 id="s7-2"><span class="nt-num">30.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Graph basics: nodes, edges, adjacency matrix</li>
+  <li>Collecting network data: surveys, traces, ego nets</li>
+  <li>Degree distribution, path length and diameter</li>
+  <li>Centrality: degree, betweenness, closeness</li>
+  <li>Eigenvector centrality and PageRank</li>
+  <li>Clustering, triadic closure and weak ties</li>
+  <li>Homophily and assortativity</li>
+  <li>Random graphs and the small-world model</li>
+  <li>Scale-free networks and preferential attachment</li>
+  <li>Community detection: modularity and Louvain</li>
+  <li>Spreading: the SIR model and information cascades</li>
+  <li>Link prediction and network visualization</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">30.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>network analysis with NetworkX</li>
+  <li>network visualization with Gephi</li>
+  <li>interpreting centrality measures</li>
+  <li>finding and testing communities</li>
+  <li>writing a spreading simulation</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">30.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_30_Social_Network_Analysis.html#try-it-who-should-start-the-campaign">Try It: Who Should Start the Campaign?</a> slide in the presentation lets you solve a typical problem of this course yourself: A club will hand its announcement to one person in the friendship network of its 18 members. Click a person to see their centrality, find the communities, then watch the news spread from that person step by step.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">30.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">30.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>adjacency matrix, spectral methods</td></tr><tr><td><a href="/teaching/data-structures/?lang=en">Data Structures</a></td><td>adjacency lists and matrices: storing a graph in memory</td></tr><tr><td><a href="/teaching/algorithms/?lang=en">Algorithms</a></td><td>BFS, DFS and shortest paths: the basis of centrality computations</td></tr><tr><td>Discrete Mathematics</td><td>graph theory, sets and counting</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">30.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you find the shortest path between two nodes of a graph with BFS?</td><td>Graph search from an algorithms course</td></tr><tr><td>Can you explain what an eigenvector of a matrix means?</td><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td></tr><tr><td>Can you compute the mean and variance of a distribution?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you read an edge-list file into a Python dictionary?</td><td>An intro programming course, then a short NetworkX tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">30.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Social Network Analysis" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><a class="ai-node" href="Chapter_25_Data_Mining_Lecture_Notes.html"><rect x="545.1" y="100.0" width="97.4" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Data Mining</text></a><a class="ai-node" href="Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html"><rect x="289.1" y="325.0" width="141.8" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">IR &amp; Recommenders</text></a><a class="ai-node" href="Chapter_31_Linear_Algebra_Lecture_Notes.html"><rect x="66.4" y="100.0" width="119.6" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Linear Algebra</text></a><g class="ai-center"><rect x="235.8" y="168.0" width="248.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Social Network Analysis</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 30.2: Neighbors of Social Network Analysis and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">30.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td>This course builds on <a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>adjacency matrix, spectral methods</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a></td><td>community detection</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html">Information Retrieval and Recommender Systems</a></td><td>PageRank, link analysis</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">30.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a>:</strong> Data mining looks for patterns in tabular records; this course studies the structure of the links between records.</li>
+  <li><strong><a href="Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html">Information Retrieval and Recommender Systems</a>:</strong> Information retrieval uses PageRank as a ranking signal; this course asks what centrality says about the network.</li>
+  <li><strong><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a>:</strong> Linear algebra computes the eigenvalues of the adjacency matrix; this course reads them as communities and importance.</li>
+  <li><strong><a href="Chapter_14_Multi_Agent_Systems_Lecture_Notes.html">Multi-Agent Systems</a>:</strong> Multi-agent systems model how agents make decisions; this course analyzes the observed network of ties.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">30.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">30.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Social media</td><td>Influencers and echo chambers.</td></tr><tr><td>Epidemiology</td><td>Disease spread on contact networks.</td></tr><tr><td>Fraud</td><td>Rings of linked fake accounts.</td></tr><tr><td>Science networks</td><td>Citation and co-authorship analysis.</td></tr><tr><td>Workplace networks</td><td>How knowledge flows in a company.</td></tr><tr><td>Friend suggestions</td><td>Link prediction from mutual friends.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">30.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Inferring what was never shared</td><td>A friendship network can reveal political views or sexual orientation that a person never disclosed.</td></tr><tr><td>Removing names is not enough</td><td>Even with names removed, the pattern of links can identify a person, as structural re-identification attacks showed.</td></tr><tr><td>Consent and scraping</td><td>In the Cambridge Analytica case, a personality quiz app also collected data on its users' friends without their consent.</td></tr><tr><td>Missing ties, wrong answers</td><td>Ties forgotten in a survey or invisible on a platform can badly distort centrality rankings and communities.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">30.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> NetworkX, igraph, Gephi, graph-tool, Neo4j, PyTorch Geometric.</p>
+<p><strong>Well-known datasets:</strong> Zachary's karate club, Les Misérables character network, Enron e-mails, SNAP network collection, DBLP co-authorship network, Facebook ego networks (SNAP).</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">30.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>The person with the most friends is the most influential.</em></p><p>Degree is one measure; a bridge joining two groups (betweenness) can matter more.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Looking at a network drawing is enough to understand it.</em></p><p>Large networks draw as a "hairball"; numerical measures and tests are needed.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Community detection has one right answer.</em></p><p>Different methods give different partitions; results are read with domain knowledge.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Connected people have influenced each other.</em></p><p>Similar people choose each other anyway (homophily); influence is hard to separate from selection.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">30.12</span>Summary</h2>
+<ul>
+  <li>Social network analysis treats data as nodes and edges; the real information lies not in the records themselves but in the relationships between them.</li>
+  <li>Centrality measures different meanings of "importance": degree counts neighbors, closeness the distance to everyone, betweenness being a bridge. Bridge nodes stand out by betweenness, not by degree.</li>
+  <li>The clustering coefficient is the share of neighbors who know each other; small-world networks combine high clustering with short average paths, and a few shortcuts shorten the paths markedly.</li>
+  <li>Modularity measures the community structure of a partition as observed minus expected internal edges; methods such as Louvain increase it, and the result is tested against domain knowledge.</li>
+  <li>This course focuses on the structure of the graph; tabular records (data mining), ranking (information retrieval), eigenvalues (linear algebra) and agent decisions (multi-agent systems) belong to the neighboring courses.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">30.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>In a star network (one center node tied to four leaf nodes; 5 nodes, 4 edges), compute the degree, betweenness and closeness of the center and the closeness of a leaf.</p>
+    <details><summary>Answer</summary>
+      <p>The center has degree 4. Betweenness: there are <span class="m">4·3/2 = 6</span> pairs among the four leaves, and the single shortest path of each passes through the center: 6. Closeness of the center is <span class="m">4/(1+1+1+1) = 1</span>. A leaf is 1 step from the center and 2 from each of the other three leaves: <span class="m">4/(1 + 2 + 2 + 2) = 4/7 ≈ 0.57</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In the network with edges A–B, B–C, A–C, C–D (a triangle with one pendant node), find the local clustering coefficient of each node and the transitivity.</p>
+    <details><summary>Answer</summary>
+      <p>A: neighbors B, C, and B–C is tied: 1. B: the same, 1. C: neighbors A, B, D; of 3 possible pairs only A–B is tied: 1/3. D: degree 1, so 0 by convention. Average <span class="m">(1 + 1 + 1/3 + 0)/4 ≈ 0.58</span>. Transitivity: one triangle, connected triples <span class="m">1 + 1 + 3 + 0 = 5</span>: <span class="m">3·1/5 = 0.6</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In the network made of two separate edges, A–B and C–D, compute the modularity of the partition {A, B}, {C, D}.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">m = 2</span>, total degree 4. Each community has 1 internal edge and degree sum 2: <span class="m">1/2 − (2/4)<sup>2</sup> = 0.5 − 0.25 = 0.25</span>. The two communities give <span class="m">Q = 0.5</span>. The network consists of two completely separate pieces, so the partition is very sharp.</p>
+    </details>
+  </li>
+  <li>
+    <p>In a ring of six people (each tied to the two beside them) the average path length is 1.8. If one edge is added between two people sitting opposite each other, what does the average path become?</p>
+    <details><summary>Answer</summary>
+      <p>In the ring the distances over the 15 pairs add up to <span class="m">6·1 + 6·2 + 3·3 = 27</span>, and <span class="m">27/15 = 1.8</span>. The new edge only reduces the distance of that one pair from 3 to 1 (no other pair gets a shorter path). The total is 25 and the average <span class="m">25/15 ≈ 1.67</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In a school network, is the student with the most friends the most influential student? Argue using the example network of these notes.</p>
+    <details><summary>Answer</summary>
+      <p>Not necessarily. In the example network C and D lead by degree by only 3 against 2, but by betweenness they lead 6 against 0: they are the only bridges. If the friends of a well-connected student are all in his or her own group, the student's place in carrying information across the network may be limited. Influence should be studied with the measure that fits the question (degree, closeness, betweenness), and one must remember that being connected does not mean influencing (homophily).</p>
+    </details>
+  </li>
+  <li>
+    <p>A bank wants (a) to predict which customer will give up a credit card and (b) to find rings of fake accounts that share the same device and phone number. Which is more a social network analysis question and which more a data mining question?</p>
+    <details><summary>Answer</summary>
+      <p>(a) is prediction on a table built from each customer's own traits (age, spending, tenure), closer to data mining and machine learning. (b) studies the structure of the links between accounts through shared devices and numbers: accounts are nodes, sharing is an edge, and one looks for connected components and communities. This is a social network analysis question. In practice the two are combined: measures taken from the network enter the prediction model as features.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">30.14</span>After this course</h2>
+<p>After this course you can move on to learning on networks with graph neural networks, link-based ranking with information retrieval, and diffusion models with epidemiology. Computational social science is an interdisciplinary field that applies these methods to questions about society.</p>
+<p><strong>Related careers:</strong> Network scientist, Data scientist, Social media analyst, Fraud analyst, Computational social scientist.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">30.15</span>Further reading</h2>
+<ul>
+  <li>M. Newman, <em>Networks</em> (2nd ed., 2018): gives degree, centrality, clustering, small-world and modularity in full mathematical detail; the reference book of the field.</li>
+  <li>D. Easley and J. Kleinberg, <em>Networks, Crowds, and Markets</em> (2010): explains weak ties, small worlds and diffusion with everyday examples and little mathematics.</li>
+  <li>S. Wasserman and K. Faust, <em>Social Network Analysis: Methods and Applications</em> (1994): the classic textbook of the field; collecting network data, measures and social science methods.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">30.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Wasserman and Faust, <em>Social Network Analysis: Methods and Applications</em>, Cambridge University Press, 1994.</li>
+  <li>Easley and Kleinberg, <em>Networks, Crowds, and Markets</em>, Cambridge University Press, 2010.</li>
+  <li>Newman, <em>Networks</em>, 2nd ed., Oxford University Press, 2018.</li>
+  <li>Barabási, <em>Network Science</em>, Cambridge University Press, 2016.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_30_Social_Network_Analysis.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_30_Social_Network_Analysis.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

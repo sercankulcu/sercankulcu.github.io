@@ -1,0 +1,375 @@
+---
+layout: without-sidebar
+title: "Bölüm 14: Çok Etmenli Sistemler — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 14 ders notu: Çok Etmenli Sistemler dersinin sorusu, tarihçesi ve temel kavramları; Nash dengesi, ihale ve açık artırma, ortaya çıkan davranış; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_14_Multi_Agent_Systems_Lecture_Notes.html
+seo_title: "Bölüm 14: Çok Etmenli Sistemler · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 14: Çok Etmenli Sistemler</h1>
+  <p class="nt-lead">Dar bir yolda iki sürücü karşılaşır. İkisi de geçmek ister, ikisi de ötekinin ne yapacağını bilmez; ikisi birden ilerlerse çarpışırlar, ikisi birden beklerse zaman kaybederler. Bir sürücünün en iyi hamlesi, ötekinin hamlesine bağlıdır. Çok etmenli sistemler dersi bu durumun dersidir: birden çok özerk karar vericinin aynı ortamı paylaştığı yerde ne olduğunu, bu karar vericilerin nasıl anlaşabileceğini ve basit kurallardan nasıl toplu bir düzen doğduğunu inceler. Bu not dersi tanıtır ve üç çekirdek fikri elle hesaplanabilen küçük örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_14_Cok_Etmenli_Sistemler.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_14_Cok_Etmenli_Sistemler.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Etmen ve ortam</dt>
+    <dd>Bir sistemi özerk etmenler, hedefleri ve etkileşimleri olarak tanımlamak; tek etmenli ve çok etmenli problemi ayırt etmek.</dd>
+    <dt>Nash dengesi</dt>
+    <dd>İki kişilik bir ödeme matrisinde en iyi yanıtları işaretleyerek Nash dengesini bulmak ve mahkûm ikilemini yorumlamak.</dd>
+    <dt>İhale ve açık artırma</dt>
+    <dd>Sözleşme Ağı'yla görev dağıtımını elle yürütmek; ikinci fiyatlı açık artırmada gerçek değeri söylemenin neden en iyi olduğunu göstermek.</dd>
+    <dt>Ortaya çıkan davranış</dt>
+    <dd>Basit yerel kurallı bir etmen tabanlı benzetimi adım adım izlemek ve küçük tercihlerin büyük toplu sonuç doğurabileceğini açıklamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Çok etmenli sistemleri yapay zekâ, pekiştirmeli öğrenme, robotik ve evrimsel hesaplamadan ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">14.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">14.1.1 Özerklik ne demektir?</a></li>
+        <li><a href="#s1-2">14.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">14.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">14.3 Temel kavramlar</a></li>
+    <li><a href="#s4">14.4 Oyun kuramı ve Nash dengesi</a>
+      <ol>
+        <li><a href="#s4-1">14.4.1 Karma stratejiler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">14.5 İhale ve açık artırma ile eşgüdüm</a>
+      <ol>
+        <li><a href="#s5-1">14.5.1 İkinci fiyatlı kapalı açık artırma</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">14.6 Ortaya çıkan davranış ve etmen tabanlı benzetim</a></li>
+    <li><a href="#s7">14.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">14.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">14.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">14.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">14.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">14.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">14.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">14.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">14.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">14.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">14.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">14.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">14.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">14.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">14.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">14.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">14.12 Özet</a></li>
+    <li><a href="#s13">14.13 Kendini Dene</a></li>
+    <li><a href="#s14">14.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">14.15 İleri okuma</a></li>
+    <li><a href="#s16">14.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">14.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Birden çok özerk etmen birlikte ya da birbirine karşı nasıl karar verir?</strong></p></blockquote>
+<p>Çok etmenli sistemler, her biri kendi hedefi ve bilgisiyle karar veren birden çok <b>özerk etmenin</b> aynı ortamda nasıl birlikte çalıştığını ya da yarıştığını inceler. Tek etmenin en iyi kararı yetmez: öteki etmenlerin ne yapacağı da hesaba katılmalı, ortak davranış iletişim ve kurallarla yönlendirilmelidir.</p>
+<p>Tek etmenli bir problemde dünya karar vericiye göre sabit kabul edilir: etmen eylemini seçer, ortam tepki verir. Çok etmenli bir problemde ortamın bir parçası da kendi hedefleri olan başka karar vericilerdir. Bu yüzden bir etmenin eyleminin değeri tek başına tanımlanamaz; öteki etmenlerin ne seçeceğine bağlıdır. Yüz depo robotunun çalıştığı bir koridorda her robot, ötekilerin ortamının bir parçasıdır.</p>
+<p>Ders bu durumdan üç soru çıkarır. Etmenlerin çıkarları çatışırken makul bir sonuç nedir? (oyun kuramı, Nash dengesi.) Merkezî bir yönetici olmadan işler nasıl bölüştürülür? (iletişim protokolleri, ihale, açık artırma.) Her etmen yalnızca yerel kuralı izlerken toplu davranış neye benzer? (etmen tabanlı benzetim, ortaya çıkan davranış.) Aşağıdaki üç çekirdek bölüm sırayla bu üç soruyu işler.</p>
+<h3 id="s1-1"><span class="nt-num">14.1.1</span>Özerklik ne demektir?</h3>
+<p>Bir yazılım parçasına etmen diyebilmek için üç özellik aranır: ortamı algılayıp ona tepki vermesi, hedefe yönelik kendi başına eylem başlatabilmesi ve öteki etmenlerle etkileşebilmesi. Aynı bilgisayarda çalışan iki iş parçacığı bu anlamda etmen değildir: ikisi de tek bir programcının tek hedefine hizmet eder. Etmenlerin hedefleri çatışabilir ve hiçbirinin ötekilerin iç durumunu görme hakkı yoktur; bildiklerini mesajla öğrenirler.</p>
+<h3 id="s1-2"><span class="nt-num">14.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Çok Etmenli Sistemler</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>etkileşen özerk etmenler</td></tr><tr><td>Girdi</td><td>etmenler, hedefleri, iletişim kuralları</td></tr><tr><td>Çıktı</td><td>ortak davranış, denge, anlaşma</td></tr><tr><td>Başarı ölçütü</td><td>toplam fayda, kararlılık</td></tr><tr><td>Matematik yükü</td><td>orta: oyun kuramı</td></tr><tr><td>Veri ihtiyacı</td><td>az; benzetim</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">14.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1950</td><td>Nash, her oyuncunun ötekilere göre en iyi yanıt verdiği denge kavramını tanımlar.</td></tr><tr><td>1980</td><td>Smith, görevleri etmenler arasında ihaleyle dağıtan Sözleşme Ağı (Contract Net) protokolünü yayımlar.</td></tr><tr><td>1987</td><td>Reynolds, üç basit kuralla sürü davranışı üreten boids benzetimini tanıtır.</td></tr><tr><td>1991</td><td>Rao ve Georgeff, inanç-istek-niyet (BDI) etmen mimarisini biçimsel olarak tanımlar.</td></tr><tr><td>1994</td><td>Littman, Markov oyunlarını çok etmenli pekiştirmeli öğrenmenin çerçevesi olarak önerir.</td></tr><tr><td>1997</td><td>İlk RoboCup robot futbol turnuvası Nagoya'da düzenlenir.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">14.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Özerk etmen</strong></td><td>Dışarıdan yönetilmeden kendi hedefi için karar verir.</td></tr><tr><td><strong>BDI mimarisi</strong></td><td>İnanç, istek ve niyetle akıl yürüten etmen modeli.</td></tr><tr><td><strong>İletişim dili</strong></td><td>FIPA ACL gibi önerme, istek, bildirim mesajları.</td></tr><tr><td><strong>Eşgüdüm</strong></td><td>Etmenlerin eylemlerini çakışmadan uyumlu kılmak.</td></tr><tr><td><strong>Uzlaşma</strong></td><td>Çıkarları farklı etmenlerin anlaşmaya varması: pazarlık.</td></tr><tr><td><strong>İhale ve görev dağıtma</strong></td><td>Sözleşme Ağı ve açık artırmayla iş bölümü.</td></tr><tr><td><strong>Nash dengesi</strong></td><td>Hiçbir etmenin tek başına stratejisini değiştirmek istemediği durum.</td></tr><tr><td><strong>Ortaya çıkan davranış</strong></td><td>Basit yerel kurallardan doğan küresel düzen.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">14.4</span>Oyun kuramı ve Nash dengesi</h2>
+<p>Etmenlerin ödülü ötekilerin seçimine de bağlıysa durum bir <em>oyun</em> olarak yazılır. İki etmen için her etmenin seçebileceği eylemler (<em>stratejiler</em>) ve her eylem çiftinin getirdiği ödüller bir <strong>ödeme matrisinde</strong> toplanır. Bir etmenin <em>en iyi yanıtı</em>, ötekinin seçimi sabitken kendi ödülünü en büyük yapan stratejidir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 14.1 (Nash dengesi)</span>
+  <p>Her etmenin stratejisi, ötekilerin stratejilerine karşı en iyi yanıt ise bu strateji bileşimi bir Nash dengesidir. Başka bir deyişle hiçbir etmen, ötekiler değişmezken tek başına strateji değiştirerek kazanç sağlayamaz.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 14.1: Mahkûm ikilemi</span>
+  <p>İki etmen ya işbirliği yapar (İ) ya da karşısındakini aldatır (A). Hücrelerde yazan sayılar (birinci etmenin ödülü, ikincinin ödülü) çiftidir; büyük sayı iyidir (değerler temsilidir).</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th></th><th>2. etmen İ</th><th>2. etmen A</th></tr></thead><tbody><tr><td><strong>1. etmen İ</strong></td><td>(3, 3)</td><td>(0, 5)</td></tr><tr><td><strong>1. etmen A</strong></td><td>(5, 0)</td><td>(1, 1)</td></tr></tbody></table></div><ol class="nt-steps"><li><strong>1. etmenin en iyi yanıtı.</strong> 2. etmen İ seçerse 1. etmen İ ile 3, A ile 5 alır: A daha iyi. 2. etmen A seçerse İ ile 0, A ile 1 alır: yine A daha iyi. Ötekinin seçimi ne olursa olsun A baskındır.</li><li><strong>2. etmenin en iyi yanıtı.</strong> Tablo simetriktir, aynı sonuç: A her durumda daha iyi.</li><li><strong>Denge.</strong> Tek Nash dengesi (A, A): ödüller (1, 1). Oradan tek başına İ'ye dönen etmen 1 yerine 0 alır.</li><li><strong>Yorum.</strong> (İ, İ) ödülü (3, 3) iki etmen için de daha iyidir, ama denge değildir: orada her etmen tek başına A'ya geçerek 3 yerine 5 alır.</li></ol><p>Bireysel olarak akılcı seçimler herkes için kötü bir sonuca varır.</p>
+</div>
+<p>Mahkûm ikilemi, çok etmenli sistemlerde neden <em>kural tasarımı</em> gerektiğini gösterir: etmenlere bırakılan ödül yapısı iyi bir toplu sonuç doğurmuyorsa sonucu iyileştirmenin yolu ödülleri (ceza, tekrar eden etkileşim, anlaşma) değiştirmektir.</p>
+<h3 id="s4-1"><span class="nt-num">14.4.1</span>Karma stratejiler</h3>
+<p>Her oyunun saf bir dengesi yoktur, ya da birden çok dengesi olur. Bu durumda etmenler eylemlerini olasılıkla seçebilir. Dar yoldaki sürücüleri düşünelim: iki sürücü de G (geç) ya da B (bekle) seçer. Ödeme (1. sürücü, 2. sürücü): (G, G) için (−10, −10) çarpışma; (G, B) için (2, 0); (B, G) için (0, 2); (B, B) için (−1, −1) zaman kaybı. (G, B) ve (B, G) iki saf dengedir, ama simetrik sürücüler bunlardan hangisini seçeceklerini bilemez. 2. sürücü olasılık <span class="m">q</span> ile G seçerse 1. sürücü şunu bekler: G için <span class="m">−10q + 2(1 − q) = 2 − 12q</span>, B için <span class="m">0·q − 1·(1 − q) = −1 + q</span>. Sürücüyü kararsız bırakan değerde ikisi eşittir: <span class="m">2 − 12q = −1 + q</span>, yani <span class="m">q = 3/13 ≈ 0,23</span>. Simetri nedeniyle iki sürücü de olasılık 3/13 ile geçerse karma denge olur. Beklenen ödül <span class="m">−1 + 3/13 = −10/13 ≈ −0,77</span>; çarpışma olasılığı <span class="m">(3/13)<sup>2</sup> = 9/169 ≈ 0,05</span>.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Nash dengesinin toplum için en iyi sonuç olduğunu sanmak. Denge yalnızca "kimse tek başına sapmak istemez" demektir. Mahkûm ikileminde denge (1, 1) iken en iyi ortak sonuç (3, 3)'tür; denge ile toplam ödülü en çok yapan sonuç çoğu zaman farklıdır.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">14.5</span>İhale ve açık artırma ile eşgüdüm</h2>
+<p>Merkezî bir planlayıcı olmadan işleri etmenlere nasıl dağıtırız? Cevaplardan biri, işi mesajla ilan edip teklif toplamaktır. <strong>Sözleşme Ağı (Contract Net)</strong> protokolünde işi olan etmen "yönetici" rolünü alır ve üç adım izler: (1) işi ilan eder; (2) ilgilenen etmenler maliyetlerini teklif olarak yollar; (3) en düşük teklifi verene işi verir. Teklifin ne olduğu uygulamaya bağlıdır; depo robotunda genellikle ek yol uzunluğudur.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 14.2: İki iş, iki robot</span>
+  <p>Düz bir koridorda R1 konum 0'da, R2 konum 10'dadır. İşler sırayla gelir: A işi konum 4'te, B işi konum 8'dedir. Teklif, robotun şu anki son konumundan işe olan uzaklıktır (bu örnekte teklifler eşit çıkmıyor).</p><ol class="nt-steps"><li><strong>A ilanı.</strong> R1'in teklifi <span class="m">|0 − 4| = 4</span>, R2'nin <span class="m">|10 − 4| = 6</span>. En düşük teklif R1'in: A işi R1'e verilir, R1'in planlanan son konumu 4 olur.</li><li><strong>B ilanı.</strong> R1 artık 4'te sayılır: teklifi <span class="m">|4 − 8| = 4</span>. R2 hâlâ 10'dadır: <span class="m">|10 − 8| = 2</span>. B işi R2'ye gider.</li><li><strong>Toplam.</strong> Yol uzunluğu <span class="m">4 + 2 = 6</span>.</li><li><strong>Karşılaştırma.</strong> Dört atamayı sayalım: R1 ikisini yaparsa 0→4→8 ile 8; R2 ikisini yaparsa 10→8→4 ile <span class="m">2 + 4 = 6</span>; R1 A, R2 B ile 4 + 2 = 6; R1 B, R2 A ile 8 + 6 = 14. En iyi toplam 6'dır ve ihale buna ulaşmıştır. Daha büyük problemlerde bu sıralı ihale en iyi çözümü garanti etmez, ama merkezî bilgi gerektirmeden çalışır.</li></ol>
+</div>
+<p>Çıkarları çatışan etmenler gerçek değerlerini saklamaya çalışabilir. <strong>Açık artırmalar</strong> bu durumda kuralı öyle tasarlamayı amaçlar ki etmenin kendi çıkarı için doğru bilgiyi vermesi en iyi sonuç olsun. Bu fikre <em>mekanizma tasarımı</em> denir.</p>
+<h3 id="s5-1"><span class="nt-num">14.5.1</span>İkinci fiyatlı kapalı açık artırma</h3>
+<p>Herkes kapalı bir teklif verir; en yüksek teklifi veren kazanır, ama <strong>ikinci en yüksek teklifi</strong> öder. Nesneye verdiğiniz gerçek değer <span class="m">v</span>, ödediğiniz fiyat <span class="m">p</span> ise kazanırsanız yarar <span class="m">v − p</span>, kaybederseniz 0'dır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 14.3: Üç alıcı</span>
+  <p>Alıcıların nesneye verdiği değer 10, 7 ve 4'tür. Hepsi gerçek değerini teklif ederse:</p><ol class="nt-steps"><li><strong>Sonuç.</strong> 10 değerli alıcı kazanır, ikinci en yüksek teklif olan 7'yi öder. Yararı <span class="m">10 − 7 = 3</span>.</li><li><strong>Daha az teklif vermek.</strong> 10 değerli alıcı 6 teklif ederse 7'ye yenilir, yararı 0 olur: kaybetti.</li><li><strong>Daha çok teklif vermek.</strong> 12 teklif ederse yine 7 öder, yararı yine 3: kazancı yok.</li><li><strong>Başkasının sapması.</strong> 7 değerli alıcı 11 teklif ederse kazanır ama 10 öder: <span class="m">7 − 10 = −3</span>. Sapmak zarar getirir.</li></ol><p>Genel gerekçe: kazanma ve ödeme eşiği, öteki en yüksek tekliftir (m). Değeriniz m'den büyükse dürüst teklif kazandırır; sahte yüksek teklif aynı fiyatı ödetir. Değeriniz m'den küçükse dürüst teklif kaybeder; kazandıran teklif, değerinizden pahalıya mal olur. Bu yüzden gerçek değeri söylemek baskın stratejidir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Aynı sonucun birinci fiyatlı açık artırmada da geçerli olduğunu sanmak. Orada kazanan kendi teklifini öder. Değeri 10 olan alıcı, en yüksek rakip teklifin 7 olduğunu bilse dürüst teklifle yararı <span class="m">10 − 10 = 0</span> olur; 8 teklif etse yararı 2 olur. Yani birinci fiyatlıda etmenler teklifi gerçek değerin altına çeker.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">14.6</span>Ortaya çıkan davranış ve etmen tabanlı benzetim</h2>
+<p>Bazı sistemlerde toplu davranışı hesapla çıkarmak zordur, ama etmenlerin kurallarını yazıp çalıştırarak gözlemek kolaydır. Buna <strong>etmen tabanlı benzetim</strong> denir. Beklenmedik toplu örüntülere <em>ortaya çıkan davranış</em> denir: kuralların hiçbirinde yazmayan, ama etkileşimden doğan bir düzen.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 14.2 (Schelling ayrışma modeli)</span>
+  <p>Etmenler iki türdendir (X ve O) ve bir hat üzerinde dizilidir; bazı hücreler boştur. Bir etmen, <em>dolu</em> komşularının (soldaki ve sağdaki hücre) en az yarısı kendi türündense mutludur; komşusu yoksa da mutludur. Mutsuz etmen, taşındığında mutlu olacağı ilk boş hücreye geçer.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 14.4: Üç hamlede bloklar</span>
+  <p>Hat 10 hücrelidir ("." boş hücre): <span class="m">OOXOX.XOX.</span>. Her adımda soldan ilk mutsuz etmen taşınır.</p><ol class="nt-steps"><li><strong>Başlangıç.</strong> 0. ve 1. hücredeki O'lar mutludur (örneğin 1. hücrenin komşuları O ve X: 1/2). Öteki altı etmenin hiçbir dolu komşusu kendi türünden değildir, hepsi mutsuzdur. Aynı türden komşu oranı <span class="m">2/12 ≈ 0,17</span>.</li><li><strong>1. hamle.</strong> 2. hücredeki X, mutlu olacağı ilk boş hücre olan 5'e gider: <span class="m">OO.OXXXOX.</span>.</li><li><strong>2. hamle.</strong> 3. hücredeki O'nun tek dolu komşusu X'tir; 2. hücreye geçer: <span class="m">OOO.XXXOX.</span>.</li><li><strong>3. hamle.</strong> 7. hücredeki O'nun iki komşusu da X'tir; 3. hücreye geçer: <span class="m">OOOOXXX.X.</span>. Bundan sonra herkes mutludur (8. hücrenin dolu komşusu yoktur).</li><li><strong>Sonuç.</strong> Aynı türden komşu oranı <span class="m">10/12 ≈ 0,83</span>: hat iki bloğa ayrıştı.</li></ol><p>Tek bir etmen "yarı yarıya" yeterli bulduğu hâlde, toplu sonuç neredeyse tam ayrışmıştır. Kurallarda ayrışma isteği yoktur.</p>
+</div>
+<p>Schelling'in bulgusu, ortaya çıkan davranışın temel dersidir: toplu örüntüyü bireysel niyetten okumak yanıltıcıdır. Aynı yaklaşım kuşların sürü hareketini (boids), trafik sıkışmasını ve salgın yayılmasını benzetmek için kullanılır. Benzetim sonuçları ise kuralların ve başlangıç durumunun varsayımlarına bağlıdır; bu yüzden sonucu görmek için birçok rastgele başlangıçla çalıştırmak gerekir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Toplu bir örüntü gördüğümüzde her etmenin o örüntüyü istediğini düşünmek. Yukarıdaki hatta hiçbir etmen ayrışma istemedi; yalnızca "komşularımın en az yarısı benim türümden olsun" dedi. Ayrışma, merkezden verilmiş bir emir olmadan, yerel kuralların toplamından doğdu. Benzetim, hangi kuralın hangi sonucu doğurabildiğini göstermek içindir, gerçek bir kenti tahmin etmek için değil.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">14.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">14.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Algıla → Akıl yürüt → Haberleş → Eşgüdümle → Eyle" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Algıla</text><text class="lbl" x="61.6" y="92" text-anchor="middle">ortam ve</text><text class="lbl" x="61.6" y="109" text-anchor="middle">öteki etmenler</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Akıl yürüt</text><text class="lbl" x="210.8" y="92" text-anchor="middle">inanç,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">hedef</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Haberleş</text><text class="lbl" x="360.0" y="92" text-anchor="middle">mesaj, teklif</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Eşgüdümle</text><text class="lbl" x="509.2" y="92" text-anchor="middle">uzlaşma,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">ihale</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Eyle</text><text class="lbl" x="658.4" y="92" text-anchor="middle">ortak sonuç</text></svg>
+<figcaption>Şekil 14.1: Çok Etmenli Sistemler projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir depoda yüz robot siparişleri toplar. Yeni bir sipariş gelince her robot konumuna göre teklif verir, en uygun teklif işi alır; robotlar yollarını birbirine bildirerek koridorda çarpışmadan geçer. Merkezde her şeyi bilen bir planlayıcı yoktur.</p>
+<h3 id="s7-2"><span class="nt-num">14.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Akıllı etmenler ve ortam türleri</li>
+  <li>Tümdengelimli ve tepkisel etmen mimarileri</li>
+  <li>BDI mimarisi ve pratik akıl yürütme</li>
+  <li>Etmen iletişimi: söz edimleri, FIPA ACL</li>
+  <li>Etmen platformları: JADE, Jason</li>
+  <li>Görev paylaşımı: Sözleşme Ağı, dağıtık planlama</li>
+  <li>Oyun kuramı: Nash dengesi, mahkûm ikilemi</li>
+  <li>Toplumsal seçim ve oylama</li>
+  <li>Açık artırmalar ve mekanizma tasarımı</li>
+  <li>Pazarlık ve uzlaşma protokolleri</li>
+  <li>Etmen tabanlı benzetim ve ortaya çıkan davranış</li>
+  <li>Çok etmenli pekiştirmeli öğrenme</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">14.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>JADE ile etmen ve mesajlaşma yazmak</li>
+  <li>NetLogo ya da Mesa ile benzetim</li>
+  <li>PettingZoo ile öğrenen etmenler</li>
+  <li>küçük oyunlarda Nash dengesi bulmak</li>
+  <li>ihale ve pazarlık protokolü tasarlamak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">14.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_14_Cok_Etmenli_Sistemler.html#dene-teslimat-robotlari-ihaleye-cikiyor">Dene: Teslimat Robotları İhaleye Çıkıyor</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Kampüste üç teslimat robotu var, yönetici yok. Her paket ihaleye çıkar; her robot rotasına ekleyeceği yolu teklif eder, en ucuzu kazanır. Adım adım ihale yapın ya da haritaya tıklayıp paket ekleyin.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">14.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">14.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a></td><td>etmen kavramı, ortak karar</td></tr><tr><td><a href="/teaching/algorithmic-game-theory/">Algoritmik Oyun Kuramı</a></td><td>Nash dengesi, mekanizma tasarımı ve açık artırmalar</td></tr><tr><td><a href="/teaching/object-oriented-programming-with-java/">Java ile NYP</a></td><td>nesne ve mesajlaşma: JADE gibi etmen platformlarının dili</td></tr><tr><td><a href="/teaching/algorithms/">Algoritmalar</a></td><td>çizge algoritmaları ve dağıtık problemlerin karmaşıklığı</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">14.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>İki oyunculu bir ödeme matrisinde Nash dengesini bulabiliyor musun?</td><td>Algoritmik Oyun Kuramı dersinin ilk bölümleri</td></tr><tr><td>Durum uzayında arama yapan tek bir etmeni açıklayabiliyor musun?</td><td><a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a></td></tr><tr><td>Sınıf yazıp nesneler arasında yöntem çağrısıyla mesaj gönderebiliyor musun?</td><td>Java ile nesne yönelimli programlamaya giriş</td></tr><tr><td>Bir çizgede en kısa yolu bulan algoritmayı yazabiliyor musun?</td><td>Algoritmalar dersindeki çizge algoritmaları</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">14.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Çok Etmenli Sistemler dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html"><rect x="511.8" y="100.0" width="164.0" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Pekiştirmeli Öğrenme</text></a><a class="ai-node" href="Bolum_02_Yapay_Zeka_Ders_Notu.html"><rect x="315.0" y="325.0" width="90.0" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Yapay Zekâ</text></a><a class="ai-node" href="Bolum_23_Robotik_Ders_Notu.html"><rect x="92.3" y="100.0" width="67.8" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Robotik</text></a><g class="ai-center"><rect x="245.2" y="168.0" width="229.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Çok Etmenli Sistemler</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 14.2: Çok Etmenli Sistemler dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">14.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>alt alan</td><td>Bu ders, <a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a> dersinin alt alanıdır</td><td>etmen kavramı, ortak karar</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html">Pekiştirmeli Öğrenme</a> ile yöntem paylaşır</td><td>çok etmenli pekiştirmeli öğrenme, oyun kuramı</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_23_Robotik_Ders_Notu.html">Robotik ve Robot Görüsü</a> ile yöntem paylaşır</td><td>sürü robotlar, eşgüdüm</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">14.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a>:</strong> YZ tek etmenin çevresine karşı en iyi kararını arar; bu ders öteki etmenlerin de karar verdiği ortamda ortak davranışı inceler.</li>
+  <li><strong><a href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html">Pekiştirmeli Öğrenme</a>:</strong> PÖ tek etmenin ödülle öğrenmesini inceler; bu ders öğrenme olsun olmasın iletişim, uzlaşma ve eşgüdüm kurallarını da kapsar.</li>
+  <li><strong><a href="Bolum_23_Robotik_Ders_Notu.html">Robotik ve Robot Görüsü</a>:</strong> Robotik tek bir makinenin algılama ve hareketini çözer; bu ders birçok robotun ya da yazılım etmeninin iş bölümünü ele alır.</li>
+  <li><strong><a href="Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html">Evrimsel ve Metasezgisel Optimizasyon</a>:</strong> Sürü zekâsı algoritmaları sürüyü bir problemi çözmek için araç olarak kullanır; bu derste etmenlerin kendisi ve etkileşimi konudur.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">14.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">14.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Depo robotları</td><td>Yüzlerce robotun görev ve yol paylaşımı.</td></tr><tr><td>Akıllı şebeke</td><td>Üretici ve tüketicilerin enerji ticareti.</td></tr><tr><td>Trafik yönetimi</td><td>Kavşakların ve araçların eşgüdümü.</td></tr><tr><td>Otomatik pazarlık</td><td>Çevrim içi ihale ve reklam açık artırması.</td></tr><tr><td>Oyunlar</td><td>Takım hâlinde oynayan bilgisayar rakipler.</td></tr><tr><td>Toplum benzetimi</td><td>Salgın, pazar ve kalabalık davranışı.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">14.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Öngörülemeyen ortak davranış</td><td>Tek tek doğru çalışan etmenler birlikte beklenmedik sonuç doğurur: 2010 Flash Crash'te otomatik işlemler çöküşü hızlandırdı.</td></tr><tr><td>Konuşmadan kartel</td><td>Fiyat belirleyen öğrenen etmenler, hiç anlaşmadan birbirini cezalandırmayı öğrenip rekabetten yüksek fiyatta buluşabilir.</td></tr><tr><td>Kuralı oyuna getirmek</td><td>İhale ya da oylama kuralındaki bir açığı bulan etmen yanlış teklif ya da oy vererek sonucu kendi lehine çevirir.</td></tr><tr><td>Benzetimi gerçek sanmak</td><td>Etmen tabanlı salgın ya da pazar benzetiminin sonucu varsayılan kurallara bağlıdır; politika kararına doğrudan taşınmamalı.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">14.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> JADE, NetLogo, Mesa, PettingZoo, Jason (AgentSpeak), Repast, MASON.</p>
+<p><strong>Klasik örnek problemler:</strong> Mahkûm ikilemi, Avcı-av problemi, RoboCup futbolu, StarCraft Çok Etmenli Meydan Okuması (SMAC), Schelling ayrışma modeli, Sürü (boids) benzetimi.</p>
+<p>Bu derste veri çoğunlukla toplanmaz, <b>benzetimle üretilir</b>: etmenlerin kuralları yazılır ve ortak davranış çalıştırılarak gözlenir.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">14.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Çok etmenli sistem, çok çekirdekli programdır.</em></p><p>Paralel programda parçalar tek bir hedefe hizmet eder; etmenler özerktir ve hedefleri çatışabilir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Her etmen en iyisini yaparsa toplam da en iyidir.</em></p><p>Mahkûm ikileminde olduğu gibi bireysel olarak akılcı seçimler herkes için kötü bir sonuca varabilir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Eşgüdüm için merkezî bir yönetici gerekir.</em></p><p>Sürüler ve ihale protokolleri yerel kurallar ve mesajlarla merkezsiz eşgüdüm kurar.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Etmenler hep işbirliği yapar.</em></p><p>Etmenler rakip de olabilir; ders işbirliğini, rekabeti ve ikisinin karışımını birlikte inceler.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">14.12</span>Özet</h2>
+<ul>
+  <li>Çok etmenli sistemlerde bir etmenin eyleminin değeri ötekilerin seçimine bağlıdır; bu yüzden ders oyun kuramı, iletişim ve eşgüdüm konularını birlikte işler.</li>
+  <li>Nash dengesinde hiçbir etmen tek başına strateji değiştirerek kazanmaz; mahkûm ikileminde denge (1, 1) olduğu hâlde en iyi ortak sonuç (3, 3)'tür.</li>
+  <li>Sözleşme Ağı işi ilan, teklif ve atama adımlarıyla merkezsiz dağıtır; sıralı ihale en iyi çözümü garanti etmez.</li>
+  <li>İkinci fiyatlı kapalı açık artırmada gerçek değeri teklif etmek baskın stratejidir; birinci fiyatlıda öyle değildir.</li>
+  <li>Basit yerel kurallar beklenmedik toplu örüntüler doğurabilir (Schelling modeli); benzetim bunu göstermek içindir, gerçek sistemi birebir tahmin etmek için değil.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">14.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Geyik avı oyununda ödeme (1. etmen, 2. etmen): (G, G) için (4, 4), (G, T) için (0, 3), (T, G) için (3, 0), (T, T) için (3, 3). Burada G geyik, T tavşan avıdır. Saf Nash dengelerini bulun.</p>
+    <details><summary>Cevap</summary>
+      <p>Her hücrede tek taraflı sapmaya bakılır. (G, G): sapınca 4 yerine 3 alınır, denge. (T, T): sapınca 3 yerine 0 alınır, denge. (G, T): 1. etmen G ile 0 alıyor, T'ye geçse 3 alır, denge değil. (T, G) de aynı nedenle değil. İki saf denge vardır: (G, G) ikisi için daha iyidir, (T, T) ise riski yoktur. Hangisinin seçileceği iletişim ve güvenle ilgilidir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Değerleri 12, 9 ve 5 olan üç alıcı ikinci fiyatlı kapalı açık artırmaya gerçek değerini teklif ediyor. Kim kazanır, ne öder, yararı nedir? 9 değerli alıcı 13 teklif etseydi ne olurdu?</p>
+    <details><summary>Cevap</summary>
+      <p>12 değerli alıcı kazanır, 9 öder; yararı <span class="m">12 − 9 = 3</span>. 9 değerli alıcı 13 teklif etseydi kazanırdı ama 12 öderdi: yararı <span class="m">9 − 12 = −3</span>. Sapmak zarar getirirdi.</p>
+    </details>
+  </li>
+  <li>
+    <p>R1 konum 2'de, R2 konum 9'dadır. Önce konum 5'te bir iş ilan ediliyor; ardından konum 8'de ikinci bir iş. Teklif, robotun planlanan son konumundan uzaklıktır. İşleri kim alır, toplam yol ne olur?</p>
+    <details><summary>Cevap</summary>
+      <p>İlk iş: R1 <span class="m">|2 − 5| = 3</span>, R2 <span class="m">|9 − 5| = 4</span>; R1 alır ve artık 5'te sayılır. İkinci iş: R1 <span class="m">|5 − 8| = 3</span>, R2 <span class="m">|9 − 8| = 1</span>; R2 alır. Toplam yol <span class="m">3 + 1 = 4</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Dar yol oyununda (G, G) için (−10, −10), (G, B) için (2, 0), (B, G) için (0, 2), (B, B) için (−1, −1) ödemesi veriliyor. (G, G) ödemesini (−6, −6) olarak değiştirirsek karma dengedeki geçme olasılığı q ne olur?</p>
+    <details><summary>Cevap</summary>
+      <p>1. sürücü için G: <span class="m">−6q + 2(1 − q) = 2 − 8q</span>; B: <span class="m">−1 + q</span>. Eşitleyelim: <span class="m">2 − 8q = −1 + q</span>, <span class="m">3 = 9q</span>, <span class="m">q = 1/3</span>. Çarpışma daha ucuz olduğu için daha çok geçiliyor (3/13 yerine 1/3).</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">XOOX.XO</span> hattında ("." boş, komşular soldaki ve sağdaki dolu hücre) kaç etmen mutsuzdur? Aynı türden komşu oranını hesaplayın.</p>
+    <details><summary>Cevap</summary>
+      <p>Hücreler 0'dan sayılır. 0 X: komşusu O, mutsuz. 1 O: komşular X ve O, 1/2, mutlu. 2 O: komşular O ve X, mutlu. 3 X: dolu komşusu O, mutsuz. 5 X: dolu komşusu O, mutsuz. 6 O: komşusu X, mutsuz. Dört etmen mutsuzdur. Aynı türden komşu sayısı 2, toplam komşuluk 8; oran <span class="m">2/8 = 0,25</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Pekiştirmeli öğrenmede tek etmen için ortamın tepkisi sabit bir olasılık dağılımıdır. Çok etmenli pekiştirmeli öğrenmede bu neden bozulur?</p>
+    <details><summary>Cevap</summary>
+      <p>Öteki etmenler de öğrenip stratejilerini değiştirdiği için bir etmenin gördüğü ortam durağan kalmaz: aynı eylem farklı zamanlarda farklı sonuç verir. Bu yüzden tek etmen için geçerli yakınsama güvenceleri doğrudan taşınmaz ve oyun kuramı kavramları (Nash dengesi gibi) devreye girer.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">14.14</span>Bu dersten sonra</h2>
+<p>Çok etmenli sistemler YZ'yi toplumsal bir bakışla genişletir. Bu dersten sonra öğrenen etmenler için çok etmenli pekiştirmeli öğrenmeye, fiziksel ekipler için sürü robotiğine, teşvik ve kural tasarımı için algoritmik oyun kuramına geçilebilir.</p>
+<p><strong>İlgili meslekler:</strong> Robotik yazılım mühendisi, Benzetim ve modelleme uzmanı, Oyun YZ geliştiricisi, Lojistik sistemleri mühendisi, Araştırmacı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">14.15</span>İleri okuma</h2>
+<ul>
+  <li>M. Wooldridge, <em>An Introduction to MultiAgent Systems</em> (2. baskı, 2009): etmen mimarilerini, iletişimi, eşgüdümü ve oyun kuramı temellerini ders kitabı düzeyinde birlikte anlatır.</li>
+  <li>Y. Shoham ve K. Leyton-Brown, <em>Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations</em> (2009): oyun kuramını, mekanizma tasarımını ve toplumsal seçimi algoritmik açıdan işler.</li>
+  <li>T. C. Schelling, <em>Micromotives and Macrobehavior</em> (1978): bu notta kullanılan ayrışma modelinin özgün anlatımı.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">14.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Wooldridge, <em>An Introduction to MultiAgent Systems</em>, 2. baskı, Wiley, 2009.</li>
+  <li>Shoham ve Leyton-Brown, <em>Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations</em>, Cambridge University Press, 2009.</li>
+  <li>Weiss (ed.), <em>Multiagent Systems</em>, 2. baskı, MIT Press, 2013.</li>
+  <li>Albrecht, Christianos ve Schäfer, <em>Multi-Agent Reinforcement Learning: Foundations and Modern Approaches</em>, MIT Press, 2024.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_14_Cok_Etmenli_Sistemler.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_14_Cok_Etmenli_Sistemler.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

@@ -1,0 +1,374 @@
+---
+layout: without-sidebar
+title: "Bölüm 22: Bilgisayar Grafiği — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_22_Bilgisayar_Grafigi_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 22 ders notu: Bilgisayar Grafiği dersinin sorusu, tarihçesi ve temel kavramları; homojen koordinatlar ve dönüşümler, izdüşüm, rasterleştirme ve z-tampon, aydınlatma ve ışın izleme; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_22_Bilgisayar_Grafigi_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_22_Computer_Graphics_Lecture_Notes.html
+seo_title: "Bölüm 22: Bilgisayar Grafiği · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 22: Bilgisayar Grafiği</h1>
+  <p class="nt-lead">Bir oyunda kameranın önünden geçen karakterin ekranda doğru yerde, doğru büyüklükte ve doğru ışıkla görünmesi için her karede milyonlarca küçük hesap yapılır. Bilgisayar grafiği bu hesapların dersidir: bir sahneyi üçgenler, matrisler ve ışık denklemleriyle tanımlamak, sonra bunu ekrandaki piksellere dönüştürmek. Bu not dersi tanıtır ve dersin üç çekirdek fikrini, yani dönüşümleri, üçgenden piksele giden yolu ve ışığın hesaplanmasını, elle çözülebilen küçük örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_22_Bilgisayar_Grafigi.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_22_Bilgisayar_Grafigi.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Sahne ve görüntü</dt>
+    <dd>Bir sahneyi geometri, malzeme, ışık ve kamera olarak tanımlamak; grafiği bilgisayarlı görünün tersi olarak açıklamak.</dd>
+    <dt>Dönüşümler</dt>
+    <dd>Öteleme, döndürme ve ölçeklemeyi homojen koordinatlarla matris olarak yazmak ve bileşik bir dönüşümü bir noktaya uygulamak.</dd>
+    <dt>Üçgenden piksele</dt>
+    <dd>Perspektif bölmesini, ağırlık merkezli koordinatları ve z-tamponu küçük bir örnekte elle işletmek.</dd>
+    <dt>Aydınlatma</dt>
+    <dd>Phong modelinin ortam, yayınık ve parlak bileşenlerini hesaplamak; bir ışının küreyi kesip kesmediğini ikinci derece denklemle bulmak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Bilgisayar grafiğini bilgisayarlı görü, görüntü işleme, üretken modeller ve GPU programlamadan ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">22.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">22.1.1 İki temel yaklaşım</a></li>
+        <li><a href="#s1-2">22.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">22.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">22.3 Temel kavramlar</a></li>
+    <li><a href="#s4">22.4 Homojen koordinatlar ve dönüşümler</a></li>
+    <li><a href="#s5">22.5 Üçgenden piksele: izdüşüm, rasterleştirme, z-tampon</a></li>
+    <li><a href="#s6">22.6 Aydınlatma ve ışın izleme</a>
+      <ol>
+        <li><a href="#s6-1">22.6.1 Işın izleme: ışın ile küre</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">22.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">22.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">22.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">22.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">22.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">22.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">22.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">22.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">22.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">22.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">22.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">22.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">22.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">22.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">22.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">22.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">22.12 Özet</a></li>
+    <li><a href="#s13">22.13 Kendini Dene</a></li>
+    <li><a href="#s14">22.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">22.15 İleri okuma</a></li>
+    <li><a href="#s16">22.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">22.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bir sahnenin tanımından gerçekçi bir görüntü nasıl üretilir?</strong></p></blockquote>
+<p>Bilgisayar grafiği, geometri, malzeme, ışık ve kamera ile tanımlanmış bir sahneden <b>görüntü üretmeyi</b> (rendering) inceler. Bilgisayarlı görünün tersidir: görü görüntüden sahneyi çıkarır, grafik sahneden görüntüyü üretir.</p>
+<p>Bilgisayarlı görüde elimizde bir görüntü vardır ve ondan sahneyi çıkarmaya çalışırız. Bilgisayar grafiğinde yön tersine döner: sahne bilinir, görüntü hesaplanır. Sahne dört şeyle tanımlanır: nesnelerin <em>geometrisi</em>, yüzeylerin <em>malzemesi</em>, <em>ışıklar</em> ve bir <em>kamera</em>. Dersin sorusu, bu dört şey verildiğinde her pikselin rengini hem doğru hem de yeterince hızlı nasıl hesaplayacağımızdır.</p>
+<p>"Yeterince hızlı" ifadesi dersin ikinci yarısını belirler. Bir oyun her kareyi saniyenin altmışta birinde üretmek zorundadır; bu yüzden gerçek zamanlı grafik, ışığı kaba ama çok hızlı bir yaklaşımla hesaplar ve işi GPU'nun binlerce çekirdeğine dağıtır. Bir sinema filmi ise kare başına dakikalar harcayabilir; orada ışığın fiziği çok daha sadık hesaplanır. Aynı sahne için iki yaklaşım vardır ve ders ikisini de tanıtır.</p>
+<h3 id="s1-1"><span class="nt-num">22.1.1</span>İki temel yaklaşım</h3>
+<p><strong>Rasterleştirme</strong> nesne merkezlidir: her üçgen için ekranda hangi piksellerin onu gördüğü bulunur. <strong>Işın izleme</strong> piksel merkezlidir: her piksel için kameradan bir ışın gönderilir ve ışının ilk çarptığı yüzey aranır. Rasterleştirme hızlıdır ve grafik kartlarının temelidir; ışın izleme gölge, yansıma ve kırılmayı doğal biçimde verir ama daha pahalıdır. Aşağıdaki üç çekirdek bölüm bu iki yolun ortak matematiğini kurar: dönüşümler, rasterleştirme ve ışık hesabı.</p>
+<h3 id="s1-2"><span class="nt-num">22.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Bilgisayar Grafiği</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>geometri ve ışık benzetimi</td></tr><tr><td>Girdi</td><td>sahne: model, ışık, kamera</td></tr><tr><td>Çıktı</td><td>görüntü ya da animasyon</td></tr><tr><td>Başarı ölçütü</td><td>gerçekçilik, kare hızı</td></tr><tr><td>Matematik yükü</td><td>yüksek: doğrusal cebir, geometri</td></tr><tr><td>Veri ihtiyacı</td><td>gerekmez</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">22.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1963</td><td>Sutherland'ın Sketchpad'i ekranda ışık kalemiyle çizim yapmayı gösterir; etkileşimli grafiğin başlangıcı.</td></tr><tr><td>1975</td><td>Phong yansıma modelini ve gölgelendirme yöntemini yayımlar; parlak yüzeyler gerçekçileşir.</td></tr><tr><td>1980</td><td>Whitted ışın izlemeyle yansıma, kırılma ve gölgeyi tek bir yöntemde toplar.</td></tr><tr><td>1986</td><td>Kajiya görüntüleme denklemini (rendering equation) yayımlar: fiziğe dayalı görüntülemenin temeli.</td></tr><tr><td>1995</td><td>Toy Story, tamamen bilgisayarla üretilmiş ilk uzun metrajlı film olur.</td></tr><tr><td>2018</td><td>Donanım destekli ışın izleme tüketici GPU'larına gelir; gerçek zamanlı ışın izleme başlar.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">22.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Homojen koordinat</strong></td><td>Öteleme, döndürme ve ölçeklemeyi 4×4 matrislerle yazmak.</td></tr><tr><td><strong>Model-görüş-izdüşüm</strong></td><td>Nesne uzayından ekran uzayına giden dönüşüm zinciri.</td></tr><tr><td><strong>Üçgen ağı</strong></td><td>Yüzeyleri köşe ve üçgenlerle temsil etmek.</td></tr><tr><td><strong>Rasterleştirme</strong></td><td>Üçgenin kapladığı pikselleri bulmak.</td></tr><tr><td><strong>Z-tampon</strong></td><td>Her piksel için en yakın yüzeyi tutarak görünürlük.</td></tr><tr><td><strong>Aydınlatma modeli</strong></td><td>Ortam, yayınık ve parlak yansıma: Phong, Blinn-Phong.</td></tr><tr><td><strong>Doku kaplama</strong></td><td>Yüzeye resim ya da desen giydirmek; UV koordinatları.</td></tr><tr><td><strong>Işın izleme</strong></td><td>Kameradan ışın gönderip ışığın yolunu geriye izlemek.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">22.4</span>Homojen koordinatlar ve dönüşümler</h2>
+<p>Bir nesneyi yerleştirmek, döndürmek ya da büyütmek, köşelerinin koordinatlarına bir dönüşüm uygulamaktır. Döndürme ve ölçekleme bir matrisle çarpmaya indirgenir; ama öteleme koordinatlara bir sayı <em>eklemektir</em> ve doğrusal bir çarpma değildir. Çözüm, noktaya fazladan bir koordinat eklemektir: 2B nokta <span class="m">(x, y)</span> yerine <span class="m">(x, y, 1)</span> yazılır. Böylece üç dönüşümün hepsi aynı biçimde, bir matris çarpımı olur ve art arda uygulanan dönüşümler tek bir matriste birleştirilebilir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 22.1 (Homojen koordinat)</span>
+  <p>Bir noktanın 2B'deki <span class="m">(x, y)</span> değeri <span class="m">(x, y, 1)</span> sütun vektörü olarak yazılır. Öteleme <span class="m">T(t<sub>x</sub>, t<sub>y</sub>)</span> matrisinin son sütunu <span class="m">(t<sub>x</sub>, t<sub>y</sub>, 1)</span> olur; <span class="m">θ</span> açılı döndürme <span class="m">R(θ)</span> üst sol 2×2 bloğunda cos ve sin taşır. 3B'de aynı fikir 4×4 matrislerle kullanılır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 22.1: Döndür, sonra ötele</span>
+  <p><span class="m">P = (2, 1)</span> noktasını önce orijin etrafında 90° döndürüp sonra <span class="m">(4, 1)</span> kadar öteleyelim.</p><ol class="nt-steps"><li><strong>Döndürme matrisi.</strong> <span class="m">R(90°) = [[0, −1, 0], [1, 0, 0], [0, 0, 1]]</span>.</li><li><strong>Öteleme matrisi.</strong> <span class="m">T = [[1, 0, 4], [0, 1, 1], [0, 0, 1]]</span>.</li><li><strong>Birleştirme.</strong> Önce <span class="m">R</span>, sonra <span class="m">T</span> uygulanacağı için <span class="m">M = T · R = [[0, −1, 4], [1, 0, 1], [0, 0, 1]]</span>; matris çarpımında ilk uygulanan en sağda yazılır.</li><li><strong>Noktaya uygulama.</strong> <span class="m">M · (2, 1, 1) = (0·2 − 1·1 + 4, 1·2 + 0·1 + 1, 1) = (3, 3, 1)</span>.</li><li><strong>Kontrol.</strong> Adım adım: <span class="m">R · P = (−1, 2)</span>, sonra <span class="m">(−1 + 4, 2 + 1) = (3, 3)</span>. Sonuç aynıdır.</li></ol><p>Birleşik matris bir kez hesaplanır; sonra bir nesnenin binlerce köşesine tek bir çarpımla uygulanır. Grafik kartlarının dönüşümleri bu kadar ucuz yapabilmesinin nedeni budur.</p>
+</div>
+<p>Gerçek bir sahnede nesne uzayından ekrana giden yol bu matrislerin çarpımıdır: <em>model</em> matrisi nesneyi dünyaya yerleştirir, <em>görüş</em> matrisi dünyayı kameraya göre ifade eder, <em>izdüşüm</em> matrisi 3B'yi ekrana getirir. Üçünün çarpımına model-görüş-izdüşüm dönüşümü denir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Dönüşümlerin sırasını önemsememek. Aynı iki dönüşümü ters sırayla, yani önce <span class="m">(4, 1)</span> ötelemeyi, sonra 90° döndürmeyi uygularsak <span class="m">P = (2, 1)</span> önce <span class="m">(6, 2)</span> olur, sonra <span class="m">(−2, 6)</span> noktasına gider; öncekinden, <span class="m">(3, 3)</span> noktasından, çok farklı bir yer. Matris çarpımı değişmeli değildir: <span class="m">T · R ≠ R · T</span>.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">22.5</span>Üçgenden piksele: izdüşüm, rasterleştirme, z-tampon</h2>
+<p>Kameranın baktığı yönün <span class="m">z</span> ekseni olduğunu ve görüntü düzleminin kameradan <span class="m">d</span> uzaklıkta durduğunu düşünelim. Kamera uzayındaki bir <span class="m">(x, y, z)</span> noktası ekranda <span class="m">(d·x/z, d·y/z)</span> noktasına düşer: <em>perspektif bölmesi</em>. Uzaklık <span class="m">z</span> büyüdükçe nesne küçülür; yakın nesneler büyük, uzaktakiler küçük görünür.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 22.2: Perspektif bölmesi</span>
+  <p><span class="m">d = 1</span> alalım. <span class="m">A = (2, 1, 4)</span> noktası <span class="m">(2/4, 1/4) = (0,5; 0,25)</span> noktasına düşer. Aynı noktayı yarı uzaklığa, <span class="m">B = (2, 1, 2)</span> konumuna getirirsek <span class="m">(2/2, 1/2) = (1; 0,5)</span> olur: ekrandaki konum iki katına çıkar, nesne iki kat büyük görünür.</p>
+</div>
+<p>Köşeler ekrana düştükten sonra rasterleştirme, her üçgenin hangi pikselleri kapladığını bulur. Bir pikselin merkezinin üçgenin içinde olup olmadığı <strong>ağırlık merkezli koordinatlarla</strong> sınanır. Köşeleri <span class="m">A, B, C</span> olan üçgende bir nokta <span class="m">P = λ<sub>A</sub>A + λ<sub>B</sub>B + λ<sub>C</sub>C</span> biçiminde yazılır ve <span class="m">λ<sub>A</sub> + λ<sub>B</sub> + λ<sub>C</sub> = 1</span> olur. Üç ağırlığın hepsi negatif değilse nokta üçgenin içindedir. Aynı ağırlıklar köşelerdeki renk, doku koordinatı ve derinlik değerlerini piksele yaymak için de kullanılır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 22.3: Bir piksel, iki üçgen</span>
+  <p>Ekran köşeleri <span class="m">A = (0, 0), B = (4, 0), C = (0, 4)</span> olan üçgeni ve <span class="m">(1, 1)</span> piksel merkezini alalım. Köşelerin kamera uzaklıkları <span class="m">z<sub>A</sub> = 2, z<sub>B</sub> = 6, z<sub>C</sub> = 10</span>.</p><ol class="nt-steps"><li><strong>Ağırlıklar.</strong> Bu üçgende <span class="m">λ<sub>B</sub> = x/4 = 0,25</span> ve <span class="m">λ<sub>C</sub> = y/4 = 0,25</span>; <span class="m">λ<sub>A</sub> = 1 − 0,25 − 0,25 = 0,5</span>. Hepsi negatif değil, piksel üçgenin içinde.</li><li><strong>Derinlik.</strong> Perspektifte ekranda doğrusal değişen büyüklük <span class="m">z</span> değil <span class="m">1/z</span>'dir: <span class="m">1/z = 0,5/2 + 0,25/6 + 0,25/10 ≈ 0,3167</span>, yani <span class="m">z ≈ 3,16</span>.</li><li><strong>Z-tampon.</strong> Tampon başta sonsuzdur; piksele 3,16 yazılır ve üçgenin rengi çerçeve tamponuna konur. Sonra başka bir üçgen aynı piksele <span class="m">z = 4</span> ile gelir. <span class="m">4 &gt; 3,16</span> olduğu için arkada kalır ve atılır. Gelen üçgen <span class="m">z = 2,5</span> ile gelseydi tamponu ve rengi o güncellerdi.</li></ol><p>Z-tampon, üçgenleri sıraya dizmeden görünürlüğü çözer: her piksel yalnızca o ana kadarki en yakın derinliği ve rengi saklar.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Derinliği ekranda doğrusal enterpole etmek. Yukarıdaki üçgende köşe derinliklerini doğrudan ağırlıklarla toplarsak <span class="m">0,5·2 + 0,25·6 + 0,25·10 = 5</span> bulunur; doğru değer ise yaklaşık 3,16'dır. Perspektifte ekran koordinatları ile derinlik arasındaki ilişki doğrusal değildir, <span class="m">1/z</span> doğrusaldır. Aynı hata doku koordinatlarında da dokunun eğrilmesine yol açar; bu yüzden grafik kartları perspektife göre düzeltilmiş enterpolasyon uygular.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">22.6</span>Aydınlatma ve ışın izleme</h2>
+<p>Bir yüzeyin pikselde hangi renkte görüneceği ışıkla belirlenir. En yaygın basit model <strong>Phong modelidir</strong>: renk üç bileşenin toplamıdır. <em>Ortam</em> bileşeni her yere ulaşan dolaylı ışığı sabit bir değerle taklit eder. <em>Yayınık</em> (diffuse) bileşen mat yüzeyin ışığı her yöne eşit saçmasıdır; ışık yüzeye ne kadar dik gelirse o kadar parlaktır (Lambert yasası). <em>Parlak yansıma</em> (specular) bileşeni, ışığın aynadaki gibi yansıdığı yöne bakan göz için parlak lekeyi verir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 22.2 (Phong modeli)</span>
+  <p><span class="m">I = k<sub>a</sub> + k<sub>d</sub> · max(0, n·L) + k<sub>s</sub> · max(0, R·V)<sup>p</sup></span>. Burada <span class="m">n</span> yüzey normali, <span class="m">L</span> ışığa, <span class="m">V</span> kameraya giden birim vektör, <span class="m">R = 2(n·L)n − L</span> ışığın yansıma yönü, <span class="m">p</span> parlaklık üssüdür; büyük <span class="m">p</span> daha küçük ve keskin leke verir.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 22.4: Bir pikselin parlaklığı</span>
+  <p>Normal <span class="m">n = (0, 0, 1)</span>, kamera <span class="m">V = (0, 0, 1)</span> yönünde, ışık yüzeye 45° geliyor: <span class="m">L = (1, 0, 1)/√2 ≈ (0,707; 0; 0,707)</span>. Katsayılar <span class="m">k<sub>a</sub> = 0,1, k<sub>d</sub> = 0,8, k<sub>s</sub> = 0,5, p = 8</span>; ışık şiddeti 1.</p><ol class="nt-steps"><li><strong>Yayınık.</strong> <span class="m">n·L = 0,707</span>; <span class="m">0,8 · 0,707 ≈ 0,566</span>.</li><li><strong>Yansıma yönü.</strong> <span class="m">R = 2 · 0,707 · (0, 0, 1) − L = (−0,707; 0; 0,707)</span>.</li><li><strong>Parlak.</strong> <span class="m">R·V = 0,707</span>; <span class="m">0,707<sup>8</sup> = 0,0625</span>; <span class="m">0,5 · 0,0625 ≈ 0,031</span>.</li><li><strong>Toplam.</strong> <span class="m">I = 0,1 + 0,566 + 0,031 ≈ 0,70</span>.</li></ol><p>Parlak bileşen küçüktür çünkü kamera yansıma yönünden 45° uzaktadır; ışığı kameraya doğru yansıtan bir yüzeyde <span class="m">R·V</span> 1'e yaklaşır ve parlak leke belirir.</p>
+</div>
+<h3 id="s6-1"><span class="nt-num">22.6.1</span>Işın izleme: ışın ile küre</h3>
+<p>Işın izlemede kameradan her piksele bir ışın gönderilir: <span class="m">r(t) = o + t·d</span>, <span class="m">o</span> başlangıç, <span class="m">d</span> birim yön, <span class="m">t ≥ 0</span> uzaklıktır. Merkezi <span class="m">c</span>, yarıçapı <span class="m">r</span> olan kürenin yüzeyi <span class="m">|p − c|<sup>2</sup> = r<sup>2</sup></span> denklemini sağlar. Işının noktasını buraya koyarsak <span class="m">t</span> için ikinci derece denklem çıkar: <span class="m">t<sup>2</sup> + 2(d·(o−c))t + |o−c|<sup>2</sup> − r<sup>2</sup> = 0</span>. Diskriminant negatifse ışın küreyi ıskalar; değilse küçük pozitif kök ilk çarpma noktasıdır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 22.5: Işın küreyi keser mi?</span>
+  <p>Kamera orijinde, küre merkezi <span class="m">c = (0, 0, −5)</span> ve yarıçap 1. Işın yönü <span class="m">d = (0, 0, −1)</span>.</p><ol class="nt-steps"><li><strong>Katsayılar.</strong> <span class="m">o − c = (0, 0, 5)</span>; <span class="m">B = d·(o−c) = −5</span>; <span class="m">C = |o−c|<sup>2</sup> − 1 = 24</span>. Denklem <span class="m">t<sup>2</sup> − 10t + 24 = 0</span>.</li><li><strong>Diskriminant.</strong> <span class="m">100 − 96 = 4 &gt; 0</span>, ışın küreyi keser.</li><li><strong>Kökler.</strong> <span class="m">t = (10 ± 2)/2 = 4</span> ve <span class="m">6</span>. İlk çarpma <span class="m">t = 4</span> ile <span class="m">(0, 0, −4)</span> noktasındadır, küreye girdiği yerdir; <span class="m">t = 6</span> çıktığı yerdir.</li><li><strong>Normal.</strong> Çarpma noktasında <span class="m">n = (p − c)/r = (0, 0, 1)</span>; bu normal Phong denklemine girer.</li><li><strong>Iskalayan ışın.</strong> Yön <span class="m">(0,6; 0; −0,8)</span> alınırsa <span class="m">B = −4</span>, denklem <span class="m">t<sup>2</sup> − 8t + 24 = 0</span> ve diskriminant <span class="m">64 − 96 = −32 &lt; 0</span>: küreye çarpmaz.</li></ol><p>Işın izleyici bu sınamayı her piksel ve her nesne için yapar, en küçük pozitif <span class="m">t</span>'yi saklar, çarpma noktasında Phong ile rengi hesaplar. Gölge için çarpma noktasından ışığa bir ışın daha gönderilir: arada bir şey varsa nokta gölgededir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><span class="m">n·L</span> negatif çıktığında onu olduğu gibi toplamak. Işık yüzeyin arkasından geliyorsa <span class="m">n·L &lt; 0</span> olur ve yüzey <em>karanlık</em> olmalıdır, ışığı "eksiltmemelidir". Bu yüzden formülde <span class="m">max(0, ·)</span> vardır. Aynı biçimde ışın denkleminde negatif <span class="m">t</span> kameranın arkasındaki bir çarpmadır ve atılır.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">22.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">22.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Sahne → Köşe
+işleme → Raster → Parça
+gölgelendir → Görüntü" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Sahne</text><text class="lbl" x="61.6" y="92" text-anchor="middle">model, ışık,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">kamera</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Köşe</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">işleme</text><text class="lbl" x="210.8" y="92" text-anchor="middle">dönüşüm</text><text class="lbl" x="210.8" y="109" text-anchor="middle">matrisleri</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Raster</text><text class="lbl" x="360.0" y="92" text-anchor="middle">üçgenden</text><text class="lbl" x="360.0" y="109" text-anchor="middle">piksele</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Parça</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">gölgelendir</text><text class="lbl" x="509.2" y="92" text-anchor="middle">ışık, doku,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">malzeme</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Görüntü</text><text class="lbl" x="658.4" y="92" text-anchor="middle">çerçeve</text><text class="lbl" x="658.4" y="109" text-anchor="middle">tamponu</text></svg>
+<figcaption>Şekil 22.1: Bilgisayar Grafiği projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir oyunda karakterin üçgen ağı dünya ve kamera matrisleriyle ekrana izdüşürülür, rasterleştirme her üçgenin kapladığı pikselleri bulur, gölgelendirici her pikselin rengini ışık ve dokuya göre hesaplar. Bu iş saniyede 60 kez yinelenir.</p>
+<h3 id="s7-2"><span class="nt-num">22.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Raster görüntü, renk ve gama</li>
+  <li>Vektörler, matrisler ve 2B/3B dönüşümler</li>
+  <li>Görüntüleme: kamera, izdüşüm, görüş hacmi</li>
+  <li>Üçgen ağları ve yüzey temsili</li>
+  <li>Rasterleştirme ve z-tamponla görünürlük</li>
+  <li>Gölgelendirme: Phong ve Blinn-Phong</li>
+  <li>Doku kaplama, UV koordinatları ve mipmap</li>
+  <li>Grafik boru hattı ve GPU gölgelendiricileri</li>
+  <li>Işın izleme ve hızlandırma yapıları (BVH)</li>
+  <li>Eğriler ve yüzeyler: Bézier, B-spline</li>
+  <li>Görüntüleme denklemi ve Monte Carlo yol izleme</li>
+  <li>Animasyon: anahtar kare, iskelet, fizik benzetimi</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">22.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>OpenGL ya da WebGL ile çizim</li>
+  <li>GLSL gölgelendirici yazmak</li>
+  <li>three.js ile 3B sahne kurmak</li>
+  <li>basit bir ışın izleyici yazmak</li>
+  <li>Blender'da model ve sahne hazırlamak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">22.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_22_Bilgisayar_Grafigi.html#dene-bir-kureyi-isikla-boyamak">Dene: Bir Küreyi Işıkla Boyamak</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Oyun motoru her karede, ekrandaki her pikselin ne kadar parlak olacağını yüzey normali ile ışık yönünden hesaplar. Işığı kaydırıcılarla gezdirin, gölgelendirme yöntemini değiştirin, küreye tıklayıp bir pikselin hesabına bakın.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">22.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">22.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td><td>dönüşüm matrisleri, izdüşüm</td></tr><tr><td><a href="/teaching/programming-with-c/">C ile Programlama</a></td><td>OpenGL ve Vulkan gibi arayüzler C/C++ ile kullanılır</td></tr><tr><td>Analitik geometri</td><td>vektör, düzlem, doğru-düzlem kesişimi: ışın izlemenin dili</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">22.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Bir noktayı 4×4 matrisle döndürüp öteleyebiliyor musun?</td><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td></tr><tr><td>Bir ışının bir düzlemi kestiği noktayı bulabiliyor musun?</td><td>Analitik geometride doğru ve düzlem denklemleri</td></tr><tr><td>C ya da C++ ile dizi ve struct kullanan bir program yazabiliyor musun?</td><td>C ile Programlama dersi, ardından C++'a kısa bir giriş</td></tr><tr><td>GPU'nun neden binlerce iş parçacığını paralel çalıştırdığını açıklayabiliyor musun?</td><td><a href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html">GPU Programlama ve Paralel Hesaplama</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">22.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Bilgisayar Grafiği dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_13_Uretken_Modeller_Ders_Notu.html"><rect x="483.7" y="68.9" width="134.4" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Üretken Modeller</text></a><a class="ai-node" href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html"><rect x="480.0" y="281.1" width="141.8" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Bilgisayarlı Görü</text></a><a class="ai-node" href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html"><rect x="109.3" y="281.1" width="119.6" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Doğrusal Cebir</text></a><a class="ai-node" href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html"><rect x="72.3" y="68.9" width="193.6" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">GPU ve Paralel Hesaplama</text></a><g class="ai-center"><rect x="259.5" y="168.0" width="201.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Bilgisayar Grafiği</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 22.2: Bilgisayar Grafiği dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">22.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>temel alır</td><td>Bu ders <a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a> dersini temel alır</td><td>dönüşüm matrisleri, izdüşüm</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a> ile yöntem paylaşır</td><td>görüntü ve sahne sentezi</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a> ile yöntem paylaşır</td><td>kamera modeli; grafik sahneden görüntü, görü görüntüden sahne</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html">GPU Programlama ve Paralel Hesaplama</a> ile yöntem paylaşır</td><td>grafik boru hattı, gölgelendiriciler</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">22.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a>:</strong> Bilgisayarlı görü görüntüden sahneyi çıkarmaya çalışır; bilgisayar grafiği sahneden görüntüyü üretir.</li>
+  <li><strong><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a>:</strong> Görüntü işleme var olan bir görüntüyü dönüştürür; bilgisayar grafiği görüntüyü geometri ve ışıktan sıfırdan üretir.</li>
+  <li><strong><a href="Bolum_13_Uretken_Modeller_Ders_Notu.html">Üretken Modeller</a>:</strong> Üretken modeller görüntüyü veriden öğrenerek sentezler; bilgisayar grafiği onu fizik ve geometri kurallarıyla hesaplar.</li>
+  <li><strong><a href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html">GPU Programlama ve Paralel Hesaplama</a>:</strong> GPU programlama genel paralel hesaba odaklanır; bilgisayar grafiği GPU'yu görüntü üretmenin aracı olarak kullanır.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">22.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">22.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Oyunlar</td><td>Saniyede onlarca kare üreten gerçek zamanlı grafik.</td></tr><tr><td>Film ve animasyon</td><td>Fiziğe dayalı, kare başına dakikalar süren görüntüleme.</td></tr><tr><td>CAD ve mimari</td><td>Tasarımı üretmeden önce görmek.</td></tr><tr><td>Benzetim</td><td>Uçuş ve sürüş benzetimcileri.</td></tr><tr><td>Sanal gerçeklik</td><td>İki göz için düşük gecikmeli görüntü.</td></tr><tr><td>Bilimsel görselleme</td><td>Tıbbi hacim verisi, akış ve hava modelleri.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">22.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Fotogerçekçi sahte görüntü</td><td>Gerçekçi görüntüleme, hiç yaşanmamış bir olayın fotoğrafını ya da videosunu inandırıcı biçimde üretmeyi kolaylaştırır.</td></tr><tr><td>Işığa duyarlı epilepsi</td><td>Hızlı yanıp sönen parlak desenler nöbet tetikleyebilir; 1997'de Japonya'da bir Pokémon bölümü yüzlerce çocuğu hastaneye taşıdı.</td></tr><tr><td>Sanal gerçeklik tutması</td><td>Yüksek gecikme ya da düşük kare hızı VR'da baş dönmesi ve bulantı yapar; zamanlama da görüntü kadar güvenlik konusudur.</td></tr><tr><td>İkna edici ama yanlış</td><td>Mimari ya da bilimsel görsellemede ışık ve malzeme yaklaşık hesaplanır; güzel bir görüntü yanlış bir kararı haklı gösterebilir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">22.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> OpenGL, Vulkan, WebGL ve three.js, Blender, Unity, Unreal Engine.</p>
+<p><strong>Klasik test sahneleri:</strong> Utah çaydanlığı, Stanford tavşanı, Cornell kutusu, Sponza atriyumu, Suzanne (Blender).</p>
+<p>Grafik dersinde veri seti yerine <b>sahne</b> verilir: geometri, malzeme, ışık ve kamera bilindiğinde görüntü hesaplanır.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">22.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Bilgisayar grafiği yalnızca oyun yapmaktır.</em></p><p>Film, mimari, tıp, benzetim ve bilimsel görselleme de grafiğin uygulamalarıdır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Işın izleme yeni bir buluştur.</em></p><p>Yöntem 1980'den beri bilinir; yeni olan, onu gerçek zamanda çalıştıran donanımdır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Grafik ile bilgisayarlı görü aynıdır.</em></p><p>Her biri ötekinin tersidir; kamera modelini paylaşırlar ama yönleri zıttır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Gerçekçilik için daha çok üçgen yeter.</em></p><p>Işık, gölge ve malzeme çoğu zaman geometrinin ayrıntısından daha belirleyicidir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">22.12</span>Özet</h2>
+<ul>
+  <li>Bilgisayar grafiği, geometri, malzeme, ışık ve kamerayla tanımlı bir sahneden görüntü üretir; bilgisayarlı görünün tersidir.</li>
+  <li>Homojen koordinatlarla öteleme, döndürme ve ölçekleme birer matris olur ve çarpılarak birleştirilir; sıra önemlidir (<span class="m">T·R ≠ R·T</span>).</li>
+  <li>Perspektifte <span class="m">(x, y, z)</span> noktası <span class="m">(d·x/z, d·y/z)</span> noktasına düşer; rasterleştirme ağırlık merkezli koordinatlarla pikselleri bulur, z-tampon her pikselde en yakın yüzeyi tutar.</li>
+  <li>Phong modeli rengi ortam, yayınık ve parlak bileşenlerin toplamı olarak hesaplar; yayınık bileşen <span class="m">n·L</span> ile orantılıdır.</li>
+  <li>Işın izleme her pikselden bir ışın gönderip en yakın çarpmayı arar; ışın ile küre ikinci derece denklemle çözülür. Rasterleştirme hızlıdır, ışın izleme gölge ve yansımayı doğal verir.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">22.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p><span class="m">(1, 1)</span> noktasına önce 2 katı ölçekleme, sonra <span class="m">(2, 3)</span> öteleme uygulanıyor. Sonuç nedir? Sıra ters olursa ne olur?</p>
+    <details><summary>Cevap</summary>
+      <p>Önce ölçekleme: <span class="m">(2, 2)</span>; sonra öteleme: <span class="m">(4, 5)</span>. Matris olarak <span class="m">T · S</span>. Sıra ters olursa önce öteleme <span class="m">(3, 4)</span>, sonra ölçekleme <span class="m">(6, 8)</span>; sonuç farklıdır.</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">d = 1</span> iken <span class="m">(3, 6, 3)</span> noktasının ekran konumu nedir? Nokta aynı yerde kalıp <span class="m">z = 6</span> olursa ne olur?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">(3/3, 6/3) = (1, 2)</span>. <span class="m">z = 6</span> olursa <span class="m">(3/6, 6/6) = (0,5; 1)</span>: konum yarıya iner, nokta merkeze yaklaşır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Ekran köşeleri <span class="m">(0, 0), (6, 0), (0, 6)</span> olan üçgende <span class="m">(3; 1,5)</span> ve <span class="m">(4, 4)</span> noktaları üçgenin içinde midir? (Bu üçgende <span class="m">λ<sub>B</sub> = x/6, λ<sub>C</sub> = y/6</span>.)</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">(3; 1,5)</span> için <span class="m">λ<sub>B</sub> = 0,5, λ<sub>C</sub> = 0,25, λ<sub>A</sub> = 0,25</span>: hepsi negatif değil, içinde. <span class="m">(4, 4)</span> için <span class="m">λ<sub>B</sub> = λ<sub>C</sub> = 2/3</span>, <span class="m">λ<sub>A</sub> = −1/3 &lt; 0</span>: dışında.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir yüzeyde <span class="m">k<sub>d</sub> = 0,6</span>, ışık şiddeti 1. Işık yüzeye normal ile 60° açı yapıyorsa ve 90° yapıyorsa yayınık katkı nedir? (<span class="m">cos 60° = 0,5</span>)</p>
+    <details><summary>Cevap</summary>
+      <p>60°: <span class="m">0,6 · 0,5 = 0,3</span>. 90°: <span class="m">cos 90° = 0</span>, katkı 0; ışık yüzeye sıyırarak gelir ve yüzeyi aydınlatmaz.</p>
+    </details>
+  </li>
+  <li>
+    <p>Işın orijinden <span class="m">(0, 0, −1)</span> yönünde çıkıyor; küre merkezi <span class="m">(0, 0, −10)</span>, yarıçapı 2. İlk çarpma noktası nerededir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">o − c = (0, 0, 10)</span>; denklem <span class="m">t<sup>2</sup> − 20t + 96 = 0</span> (<span class="m">|o−c|<sup>2</sup> − r<sup>2</sup> = 100 − 4</span>). Diskriminant <span class="m">400 − 384 = 16</span>; <span class="m">t = (20 ± 4)/2 = 8, 12</span>. İlk çarpma <span class="m">t = 8</span>, nokta <span class="m">(0, 0, −8)</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir ekip bir fotoğraftan nesnenin 3B şeklini çıkarmak, bir başka ekip ise elindeki 3B modelden bir görüntü üretmek istiyor. Hangisi bilgisayar grafiği, hangisi bilgisayarlı görü sorusudur?</p>
+    <details><summary>Cevap</summary>
+      <p>Fotoğraftan şekil çıkarmak bilgisayarlı görüdür: görüntüden sahneye. Modelden görüntü üretmek bilgisayar grafiğidir: sahneden görüntüye. İkisi aynı kamera modelini paylaşır ama zıt yönde çalışır.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">22.14</span>Bu dersten sonra</h2>
+<p>Grafik, doğrusal cebiri ve GPU programlamayı en somut biçimde kullanan derstir. Buradan gerçek zamanlı görüntülemeye, fiziğe dayalı görüntülemeye ya da ters yönde bilgisayarlı görüye geçilebilir; üretken modeller ve nöral görüntüleme iki alanı giderek birleştirmektedir.</p>
+<p><strong>İlgili meslekler:</strong> Grafik programcısı, Oyun motoru geliştiricisi, Teknik sanatçı, XR geliştiricisi, Görselleme mühendisi.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">22.15</span>İleri okuma</h2>
+<ul>
+  <li>S. Marschner ve P. Shirley, <em>Fundamentals of Computer Graphics</em> (4. baskı, 2016): dönüşümleri, rasterleştirmeyi, ışın izlemeyi ve gölgelendirmeyi ders kitabı düzeyinde anlatır.</li>
+  <li>T. Akenine-Möller ve ark., <em>Real-Time Rendering</em> (4. baskı, 2018): bu notun ikinci ve üçüncü bölümlerindeki fikirlerin gerçek zamanlı uygulamasını, GPU boru hattıyla birlikte ayrıntılı işler.</li>
+  <li>M. Pharr, W. Jakob ve G. Humphreys, <em>Physically Based Rendering</em> (4. baskı, 2023): ışın izlemeden fiziğe dayalı görüntülemeye geçişi, çalışan bir görüntüleyicinin kaynak koduyla birlikte gösterir.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">22.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Marschner ve Shirley, <em>Fundamentals of Computer Graphics</em>, 4. baskı, CRC Press, 2016.</li>
+  <li>Hughes, van Dam, McGuire ve ark., <em>Computer Graphics: Principles and Practice</em>, 3. baskı, Addison-Wesley, 2013.</li>
+  <li>Akenine-Möller, Haines, Hoffman ve ark., <em>Real-Time Rendering</em>, 4. baskı, CRC Press, 2018.</li>
+  <li>Pharr, Jakob ve Humphreys, <em>Physically Based Rendering</em>, 4. baskı, MIT Press, 2023.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_22_Bilgisayar_Grafigi.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_22_Bilgisayar_Grafigi.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

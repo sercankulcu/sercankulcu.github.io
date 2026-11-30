@@ -1,0 +1,385 @@
+---
+layout: without-sidebar
+title: "Bölüm 15: Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 15 ders notu: Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği dersinin sorusu, tarihçesi ve temel kavramları; Shapley değerleri ve karşı olgusal açıklama, gruplar arası adaleti ölçmek, adalet ölçütlerinin çatışması; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html
+seo_title: "Bölüm 15: Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 15: Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</h1>
+  <p class="nt-lead">Bir banka kredi başvurunuzu reddeder ve gerekçe olarak yalnızca "modelimiz uygun görmedi" der. Hangi bilgi belirleyiciydi, ne değişseydi sonuç değişirdi, aynı model başka bir mahalleden gelen başvuruculara da aynı gözle mi bakıyor? Bu ders bu üç soruyu sorar: kararı açıklamak, kararın gruplar arasında adil dağılıp dağılmadığını ölçmek ve ölçütlerin birbiriyle çelişebildiğini bilerek seçim yapmak. Bu not dersi tanıtır ve üç çekirdek fikri küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_15_Aciklanabilir_YZ_ve_Etik.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_15_Aciklanabilir_YZ_ve_Etik.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Açıklama türleri</dt>
+    <dd>Yorumlanabilir model, kara kutu model, yerel ve genel açıklamayı örnekle ayırt etmek.</dd>
+    <dt>Shapley değeri</dt>
+    <dd>Üç öznitelikli küçük bir modelde Shapley değerlerini bütün sıralamaları dolaşarak elle hesaplamak ve toplamlarını kontrol etmek.</dd>
+    <dt>Karşı olgusal</dt>
+    <dd>Doğrusal bir skor için kararı değiştiren en küçük değişikliği bulmak ve başvuru yolu olarak sunmak.</dd>
+    <dt>Adalet ölçütleri</dt>
+    <dd>Karışıklık matrisinden seçim oranını, duyarlılığı ve yanlış pozitif oranını grup grup hesaplamak; ölçütlerin neden birlikte sağlanamadığını taban oranla göstermek.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Bu dersi makine öğrenmesi, veri bilimi, siber güvenlik ve uzman sistemlerden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">15.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">15.1.1 Bu dersin makine öğrenmesinden farkı</a></li>
+        <li><a href="#s1-2">15.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">15.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">15.3 Temel kavramlar</a></li>
+    <li><a href="#s4">15.4 Bir tahmini açıklamak: Shapley değerleri ve karşı olgusal</a>
+      <ol>
+        <li><a href="#s4-1">15.4.1 Karşı olgusal açıklama</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">15.5 Gruplar arası adaleti ölçmek</a>
+      <ol>
+        <li><a href="#s5-1">15.5.1 Yanlılığı azaltmak</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">15.6 Adalet ölçütleri neden çatışır</a></li>
+    <li><a href="#s7">15.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">15.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">15.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">15.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">15.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">15.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">15.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">15.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">15.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">15.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">15.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">15.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">15.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">15.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">15.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">15.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">15.12 Özet</a></li>
+    <li><a href="#s13">15.13 Kendini Dene</a></li>
+    <li><a href="#s14">15.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">15.15 İleri okuma</a></li>
+    <li><a href="#s16">15.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">15.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bir yapay zekâ sisteminin kararına nasıl güvenilir ve sonucundan kim sorumludur?</strong></p></blockquote>
+<p>Bu ders, bir yapay zekâ sisteminin kararını insanların anlayabileceği biçimde <b>açıklamayı</b> ve sistemin adil, güvenilir ve hesap verebilir olmasını inceler. Teknik soru "model neden bu kararı verdi?", etik soru "bu karar kime zarar verebilir ve sorumlusu kim?" sorusudur.</p>
+<p>Makine öğrenmesinde başarı çoğu zaman bir sayıyla, örneğin doğrulukla ölçülür. Doğru tahmin eden bir model yine de kabul edilemez olabilir: kararını kimse anlayamıyorsa, bazı gruplara sistematik olarak daha çok hata yapıyorsa ya da kararın sorumlusu belli değilse. Bu ders, doğruluğun cevaplamadığı iki soruyu ciddiye alır: "model bu kararı neden verdi?" ve "bu karar kime, nasıl bir zarar verebilir?".</p>
+<p>İlk soru teknik bir sorudur ve iki yoldan yaklaşılır. Birinci yolda baştan <strong>yorumlanabilir</strong> bir model seçilir: küçük bir karar ağacını ya da doğrusal bir modeli doğrudan okuyabiliriz. İkinci yolda model bir <strong>kara kutu</strong> kalır (derin ağ, ağaç toplulukları) ve davranışı sonradan açıklanır. Açıklama tek bir tahmine ilişkinse <em>yerel</em>, modelin bütün davranışına ilişkinse <em>genel</em> adını alır.</p>
+<p>İkinci soru teknik olduğu kadar toplumsaldır. Ölçülebilen bir şeyi ölçmek (gruplar arası hata oranları) ile neyin adil sayılacağına karar vermek (hangi ölçüt, hangi eşik) aynı iş değildir. Ders, birincisini sayılarla yapmayı öğretir; ikincisinde seçimin bir değer yargısı olduğunu açıkça söyler. İyi bir inceleme iki soruyu birlikte yanıtlar: açıklama, adalet ölçümü ve belgeleme (model kartı) tek bir çalışmanın parçalarıdır.</p>
+<h3 id="s1-1"><span class="nt-num">15.1.1</span>Bu dersin makine öğrenmesinden farkı</h3>
+<p>Modeli eğitmek ve değerlendirmek <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> dersinde öğrenilir. Burada model hazır kabul edilir ve ona dışarıdan bir mercekle bakılır: karar neye dayanıyor, hataları kimin üzerine yığılıyor, kararı kim denetleyecek? Bu yüzden ders karışıklık matrisi gibi araçları yeniden kullanır, ama her sayıyı bir gruba ve bir insana bağlı olarak okur.</p>
+<h3 id="s1-2"><span class="nt-num">15.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>insan merkezli değerlendirme</td></tr><tr><td>Girdi</td><td>model, verisi ve kullanım bağlamı</td></tr><tr><td>Çıktı</td><td>açıklama, denetim raporu, ilke</td></tr><tr><td>Başarı ölçütü</td><td>anlaşılırlık, adalet, hesap verebilirlik</td></tr><tr><td>Matematik yükü</td><td>düşük-orta</td></tr><tr><td>Veri ihtiyacı</td><td>modelin kendi verisi</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">15.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>2016</td><td>ProPublica, COMPAS yeniden suç işleme riski puanının siyahi sanıklar aleyhine yanlı olduğunu öne süren analizi yayımlar.</td></tr><tr><td>2016</td><td>Ribeiro, Singh ve Guestrin LIME yöntemini tanıtır: tek bir tahmini yerel, basit bir modelle açıklamak.</td></tr><tr><td>2017</td><td>Lundberg ve Lee SHAP yöntemini yayımlar: oyun kuramındaki Shapley değerleriyle öznitelik katkısı.</td></tr><tr><td>2018</td><td>AB Genel Veri Koruma Tüzüğü (GDPR) yürürlüğe girer; otomatik kararlara itiraz hakkı tanınır.</td></tr><tr><td>2018</td><td>Gender Shades çalışması, ticari yüz analizi sistemlerinin koyu tenli kadınlarda çok daha sık yanıldığını gösterir.</td></tr><tr><td>2024</td><td>AB Yapay Zekâ Yasası (AI Act) kabul edilir: sistemler risk düzeyine göre sınıflandırılır.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">15.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Kara kutu model</strong></td><td>İç işleyişi insan tarafından izlenemeyen model.</td></tr><tr><td><strong>Yorumlanabilirlik</strong></td><td>Doğası gereği okunabilen model: karar ağacı, doğrusal model.</td></tr><tr><td><strong>Yerel açıklama</strong></td><td>Tek bir tahmini açıklamak: LIME, SHAP değerleri.</td></tr><tr><td><strong>Genel açıklama</strong></td><td>Modelin bütün davranışı: öznitelik önemi, PDP.</td></tr><tr><td><strong>Karşı olgusal</strong></td><td>"Gelirin şu kadar olsaydı kredi onaylanırdı."</td></tr><tr><td><strong>Veri yanlılığı</strong></td><td>Eğitim verisindeki dengesizliğin karara taşınması.</td></tr><tr><td><strong>Adalet ölçütleri</strong></td><td>Demografik eşitlik, eşit fırsat, kalibrasyon.</td></tr><tr><td><strong>Hesap verebilirlik</strong></td><td>Kararın denetlenmesi, kaydı ve sorumlusu.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">15.4</span>Bir tahmini açıklamak: Shapley değerleri ve karşı olgusal</h2>
+<p>Bir kredi modeli bir başvurucuya yüzde 35 onay olasılığı veriyor; bütün başvurucuların ortalaması ise yüzde 50. Aradaki 15 puanlık düşüş hangi özniteliklerden geliyor? <strong>Shapley değeri</strong> bu soruya oyun kuramından bir yanıt getirir: öznitelikler bir takımın oyuncuları, tahmindeki fark ise paylaşılacak kazançtır. Bir özniteliğin payı, onu diğerlerine <em>her olası sırayla</em> katarken tahmine yaptığı eklemenin ortalamasıdır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 15.1 (Shapley değeri)</span>
+  <p><span class="m">v(S)</span>, yalnızca <span class="m">S</span> kümesindeki özniteliklerin başvurucunun değerinde sabitlendiği, kalanların veri ortalamasıyla doldurulduğu tahmindir. <span class="m">i</span> özniteliğinin Shapley değeri, bütün sıralamalarda onu öncesindekilere eklediğimizde yarattığı değişimin ortalamasıdır: <span class="m">φ<sub>i</sub> = ortalama [ v(S ∪ {i}) − v(S) ]</span>. Toplam özelliği: <span class="m">Σ φ<sub>i</sub> = v(tümü) − v(∅)</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 15.1: Üç özniteliğin payı</span>
+  <p>Öznitelikler: borç oranı (B), gelir (G), kredi geçmişi (K). Başvurucunun tahmini <span class="m">v(B,G,K) = 0,35</span>; hiçbiri bilinmezken ortalama <span class="m">v(∅) = 0,50</span>. Diğer değerler (temsilidir): <span class="m">v(B) = 0,30</span>, <span class="m">v(G) = 0,55</span>, <span class="m">v(K) = 0,45</span>, <span class="m">v(B,G) = 0,40</span>, <span class="m">v(B,K) = 0,25</span>, <span class="m">v(G,K) = 0,55</span>.</p><ol class="nt-steps"><li><strong>Sıralamalar.</strong> Üç öznitelik 3! = 6 farklı sırayla eklenir. Her sırada bir özniteliğin katkısı, eklendikten sonraki <span class="m">v</span> değerinden öncekini çıkararak bulunur. Örneğin sıra B, G, K: B'nin katkısı <span class="m">0,30 − 0,50 = −0,20</span>; G'nin katkısı <span class="m">0,40 − 0,30 = +0,10</span>; K'nin katkısı <span class="m">0,35 − 0,40 = −0,05</span>.</li><li><strong>Altı sıra için katkılar.</strong><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Sıra</th><th>B</th><th>G</th><th>K</th></tr></thead><tbody><tr><td>B, G, K</td><td>−0,20</td><td>+0,10</td><td>−0,05</td></tr><tr><td>B, K, G</td><td>−0,20</td><td>+0,10</td><td>−0,05</td></tr><tr><td>G, B, K</td><td>−0,15</td><td>+0,05</td><td>−0,05</td></tr><tr><td>G, K, B</td><td>−0,20</td><td>+0,05</td><td>0,00</td></tr><tr><td>K, B, G</td><td>−0,20</td><td>+0,10</td><td>−0,05</td></tr><tr><td>K, G, B</td><td>−0,20</td><td>+0,10</td><td>−0,05</td></tr></tbody></table></div></li><li><strong>Ortalama.</strong> <span class="m">φ<sub>B</sub> = −1,15/6 ≈ −0,19</span>; <span class="m">φ<sub>G</sub> = 0,50/6 ≈ +0,08</span>; <span class="m">φ<sub>K</sub> = −0,25/6 ≈ −0,04</span>.</li><li><strong>Kontrol.</strong> <span class="m">−0,19 + 0,08 − 0,04 = −0,15 = 0,35 − 0,50</span>. Paylar farkı tam olarak paylaştırır.</li></ol><p>Yorum: borç oranı onay olasılığını yaklaşık 19 puan aşağı çekiyor, gelir 8 puan yukarı itiyor, kredi geçmişi 4 puan aşağı çekiyor. Başvurucuya "ret nedeniniz ağırlıklı olarak borç oranınız" demek böyle temellendirilir.</p>
+</div>
+<p>Öznitelik sayısı <span class="m">n</span> iken sıra sayısı <span class="m">n!</span> olduğundan tam hesap hızla imkânsızlaşır; SHAP bu yüzden Shapley değerini ağaç modelleri gibi özel yapılar için akıllı yollarla ya da örnekleyerek yaklaşık hesaplar. Aynı nedenle sonucu "kesin" saymak yanlıştır.</p>
+<h3 id="s4-1"><span class="nt-num">15.4.1</span>Karşı olgusal açıklama</h3>
+<p>Başvurucu için asıl yararlı soru çoğu zaman "ne değişseydi kabul edilirdim?" sorusudur. <em>Karşı olgusal açıklama</em> kararı değiştiren en küçük değişikliği bulur ve bir başvuru yolu gösterir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 15.2: Kararı çeviren en küçük değişiklik</span>
+  <p>Doğrusal bir skor (temsilidir): <span class="m">s = 0,04 · g − 5 · b</span>; burada <span class="m">g</span> gelir (bin birim), <span class="m">b</span> borç oranıdır. <span class="m">s ≥ 0</span> ise kredi onaylanır. Başvurucu: <span class="m">g = 40</span>, <span class="m">b = 0,5</span>.</p><ol class="nt-steps"><li><strong>Karar.</strong> <span class="m">s = 0,04 · 40 − 5 · 0,5 = 1,6 − 2,5 = −0,9</span>: ret.</li><li><strong>Yalnız borç oranı değişirse.</strong> <span class="m">1,6 − 5b ≥ 0</span> için <span class="m">b ≤ 0,32</span>.</li><li><strong>Yalnız gelir değişirse.</strong> <span class="m">0,04 g − 2,5 ≥ 0</span> için <span class="m">g ≥ 62,5</span>.</li><li><strong>İkisi birden.</strong> <span class="m">g = 50</span> ise <span class="m">2,0 − 5b ≥ 0</span> için <span class="m">b ≤ 0,40</span>.</li></ol><p>Başvurucuya üç yol sunulabilir. Hangisinin gerçekçi olduğu bağlama bağlıdır: yaş gibi değiştirilemeyen öznitelikler öneride kullanılmaz.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Shapley değerinin ya da öznitelik katkısının bir <em>nedensellik</em> kanıtı olduğunu sanmak. Yukarıdaki pay, modelin tahmini nasıl paylaştığını anlatır; gerçek dünyada borç oranını düşürmenin borçluyu gerçekten daha güvenilir kılıp kılmadığını söylemez. Ayrıca açıklama yöntemleri yaklaşıktır ve yanıltıcı olabilir.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">15.5</span>Gruplar arası adaleti ölçmek</h2>
+<p>Bir modelin ortalama doğruluğu yüksek olabilir, ama hatalar bir gruba yığılmış olabilir. Adalet çalışmasının ilk işi, hataları ve kararları <strong>korunan özniteliğe</strong> (cinsiyet, yaş, bölge gibi) göre ayırıp karşılaştırmaktır. Dersin üç ölçütü şunlardır:</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 15.2 (Üç grup ölçütü)</span>
+  <p><strong>Demografik eşitlik:</strong> olumlu karar (onay) oranı gruplar arasında eşit olmalı. <strong>Eşit fırsat:</strong> gerçekte hak edenler arasında onay oranı (duyarlılık) eşit olmalı. <strong>Kalibrasyon (kesinlik eşitliği):</strong> "onay" denenlerin gerçekten hak eden oranı gruplar arasında eşit olmalı.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 15.3: İki grubun karışıklık matrisi</span>
+  <p>İki grup, her birinde 200 başvurucu (değerler temsilidir). "Pozitif" kredisini geri ödeyecek olandır; model onay verirse tahmin pozitiftir.</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Grup</th><th>DP</th><th>YP</th><th>YN</th><th>DN</th></tr></thead><tbody><tr><td>A</td><td>80</td><td>20</td><td>40</td><td>60</td></tr><tr><td>B</td><td>45</td><td>15</td><td>55</td><td>85</td></tr></tbody></table></div><ol class="nt-steps"><li><strong>Seçim oranı.</strong> A: <span class="m">(80 + 20)/200 = 0,50</span>; B: <span class="m">(45 + 15)/200 = 0,30</span>. Oran <span class="m">0,30/0,50 = 0,60</span>.</li><li><strong>Duyarlılık</strong> (eşit fırsat). A: <span class="m">80/(80 + 40) ≈ 0,67</span>; B: <span class="m">45/(45 + 55) = 0,45</span>. Fark yaklaşık 0,22.</li><li><strong>Yanlış pozitif oranı.</strong> A: <span class="m">20/(20 + 60) = 0,25</span>; B: <span class="m">15/(15 + 85) = 0,15</span>.</li><li><strong>Kesinlik</strong> (kalibrasyon). A: <span class="m">80/100 = 0,80</span>; B: <span class="m">45/60 = 0,75</span>.</li><li><strong>Doğruluk.</strong> A: <span class="m">140/200 = 0,70</span>; B: <span class="m">130/200 = 0,65</span>.</li></ol><p>Okuma: B grubunun onay oranı A'nın yalnızca yüzde 60'ı. Hak eden B başvuruculardan yalnızca yüzde 45'i onay alıyor, A'da bu oran yüzde 67. Bazı ülkelerin işe alım uygulamalarında bilinen "yüzde 80 kuralı", seçim oranları arasındaki oranın 0,80'in altına düşmesini bir uyarı işareti sayar; burada oran 0,60'tır. Kesinlik ise iki grupta birbirine yakındır (0,80 ve 0,75).</p>
+</div>
+<p>Aynı model aynı veride hangi ölçüte bakıldığına göre farklı görünür: kesinliğe bakınca adalete yakın, duyarlılığa bakınca belirgin biçimde adaletsizdir. Bu yüzden rapor tek bir "adalet puanı" değil, gruplar arası tablo ve her ölçütün neden seçildiğinin açıklamasıdır.</p>
+<h3 id="s5-1"><span class="nt-num">15.5.1</span>Yanlılığı azaltmak</h3>
+<p>Eşitsizlik bulunduğunda üç aşamada müdahale edilebilir: <em>ön işleme</em> (veriyi yeniden ağırlıklandırmak ya da dengelemek), <em>iç işleme</em> (kayba adalet kısıtı eklemek) ve <em>son işleme</em> (grup başına karar eşiğini ayarlamak). Her müdahale bir şeyi düzeltirken başka bir ölçütü ya da doğruluğu bozabilir; sonuç yeniden ölçülmelidir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Korunan özniteliği (cinsiyet, ırk) veriden çıkarınca modelin adil olacağını sanmak. Posta kodu, okul ya da isim gibi <em>vekil</em> öznitelikler aynı bilgiyi taşıyabilir. Adalet, özniteliğin modelde bulunmasıyla değil, kararların gruplara göre dağılımıyla ölçülür; bunun için o özniteliğin değerlendirme verisinde bulunması gerekir.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">15.6</span>Adalet ölçütleri neden çatışır</h2>
+<p>Önceki bölümde üç ölçüt vardı. Hepsini aynı anda sağlamak güzel olurdu, ama çoğu zaman mümkün değildir. Neden, taban oranlarla ilgilidir. <strong>Taban oranı</strong>, bir gruptaki gerçek pozitiflerin payıdır (örneğin kredisini ödeyecek olanların oranı). Gruplar arasında taban oranı farklıysa, kusursuz olmayan bir model için kalibrasyon ve eşit hata oranları birlikte sağlanamaz. COMPAS tartışması tam bu çatışmaydı: ProPublica yanlış pozitif oranlarındaki farka, risk puanını üreten şirket ise kalibrasyona dayanıyordu.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 15.3 (Taban oranı ile hata oranları arasındaki bağıntı)</span>
+  <p>Taban oranı <span class="m">p</span>, kesinlik <span class="m">K</span>, yanlış negatif oranı <span class="m">YNO</span> ise yanlış pozitif oranı <span class="m">YPO = p/(1 − p) · (1 − K)/K · (1 − YNO)</span> olur. İki grupta <span class="m">K</span> ve <span class="m">YNO</span> eşitse, <span class="m">p</span> farklı olduğu sürece <span class="m">YPO</span> da farklı olur.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 15.4: Aynı kesinlik, aynı duyarlılık, farklı yanlış pozitif oranı</span>
+  <p>İki grupta da kesinlik <span class="m">K = 0,8</span> ve yanlış negatif oranı <span class="m">YNO = 0,2</span>. A grubunda 100 kişi ve taban oranı 0,5; B grubunda 100 kişi ve taban oranı 0,2 (değerler temsilidir).</p><ol class="nt-steps"><li><strong>A grubu.</strong> Pozitif 50, negatif 50. Duyarlılık 0,8 olduğundan DP = 40, YN = 10. Pozitif tahmin sayısı <span class="m">DP/K = 40/0,8 = 50</span>, dolayısıyla YP = 10 ve DN = 40. Yanlış pozitif oranı <span class="m">10/50 = 0,20</span>.</li><li><strong>B grubu.</strong> Pozitif 20, negatif 80. DP = 16, YN = 4; pozitif tahmin <span class="m">16/0,8 = 20</span>, YP = 4, DN = 76. Yanlış pozitif oranı <span class="m">4/80 = 0,05</span>.</li><li><strong>Formülle kontrol.</strong> A: <span class="m">(0,5/0,5) · (0,2/0,8) · 0,8 = 0,20</span>; B: <span class="m">(0,2/0,8) · (0,2/0,8) · 0,8 = 0,05</span>. Sayımla aynı.</li><li><strong>Seçim oranı.</strong> A: <span class="m">50/100 = 0,50</span>; B: <span class="m">20/100 = 0,20</span>. Demografik eşitlik de sağlanmıyor.</li></ol><p>Kesinlik ve duyarlılık iki grupta eşit; ama ödemeyecek olan bir A başvurucusunun yanlışlıkla onaylanma ihtimali, B'dekinin dört katı. Kusursuz tahmin (<span class="m">K = 1</span> ve <span class="m">YNO = 0</span>) dışında bunları birden eşitlemek mümkün değildir.</p>
+</div>
+<p>Bunun pratik sonucu şudur: ölçüt seçimi matematiksel bir ayrıntı değil, bir değer yargısıdır. Yanlış pozitifin bedeli yüksekse (örneğin yanlışlıkla tutuklama) hata oranlarının eşitliği öne çıkar; puanın "her grupta aynı anlama gelmesi" isteniyorsa kalibrasyon. Karar, etkilenen insanların ve alan uzmanlarının katılımıyla alınmalı ve gerekçesiyle model kartına yazılmalıdır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Bir ölçüt tutmadığında modelin "bozuk" olduğunu ya da ölçütlerden birini sağlayınca işin bittiğini sanmak. Taban oranları farklı gruplarda ölçütlerden birinin ihlali matematiksel olarak kaçınılmazdır; asıl iş, hangisinin neden seçildiğini ve geri kalanlara ne olduğunu açıkça raporlamaktır. Ayrıca taban oranlarındaki fark çoğu zaman geçmiş eşitsizliklerin sonucudur; model bu eşitsizliği ölçeklemeden önce üzerinde düşünülmelidir.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">15.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">15.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Bağlamı
+belirle → Veriyi
+denetle → Modeli
+açıkla → Adaleti
+ölç → Belgele ve
+izle" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Bağlamı</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">belirle</text><text class="lbl" x="61.6" y="92" text-anchor="middle">kim etkilenir,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">risk ne?</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Veriyi</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">denetle</text><text class="lbl" x="210.8" y="92" text-anchor="middle">temsil,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">yanlılık</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Modeli</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">açıkla</text><text class="lbl" x="360.0" y="92" text-anchor="middle">SHAP, LIME,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">karşı olgusal</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Adaleti</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">ölç</text><text class="lbl" x="509.2" y="92" text-anchor="middle">gruplar arası</text><text class="lbl" x="509.2" y="109" text-anchor="middle">hata oranı</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="40.0" text-anchor="middle">Belgele ve</text><text class="txt" x="658.4" y="58.0" text-anchor="middle">izle</text><text class="lbl" x="658.4" y="92" text-anchor="middle">model kartı,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">denetim</text></svg>
+<figcaption>Şekil 15.1: Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir bankanın kredi modeli başvuru reddeder. SHAP değerleri reddin en çok borç oranından kaynaklandığını gösterir; gruplar arası karşılaştırma bazı semtlerde ret oranının belirgin biçimde yüksek olduğunu ortaya çıkarır. Ekip semti dolaylı yoldan temsil eden özniteliği çıkarır ve kararı model kartında belgeler.</p>
+<h3 id="s7-2"><span class="nt-num">15.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Yorumlanabilir modeller: doğrusal modeller, ağaçlar</li>
+  <li>Öznitelik önemi ve kısmi bağımlılık (PDP, ICE)</li>
+  <li>Yerel açıklamalar: LIME</li>
+  <li>Shapley değerleri ve SHAP</li>
+  <li>Derin ağlarda belirginlik haritaları</li>
+  <li>Karşı olgusal açıklamalar ve başvuru yolu</li>
+  <li>Açıklamaları değerlendirmek: sadakat ve kararlılık</li>
+  <li>Adalet ölçütleri ve aralarındaki çelişkiler</li>
+  <li>Yanlılığı azaltmak: ön, iç ve son işleme</li>
+  <li>Mahremiyet: anonimleştirme, diferansiyel mahremiyet</li>
+  <li>Hesap verebilirlik: model kartı, veri sayfası, denetim</li>
+  <li>Düzenlemeler: GDPR, KVKK, AB Yapay Zekâ Yasası</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">15.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>SHAP ve LIME ile açıklama üretmek</li>
+  <li>Fairlearn ile grup adaletini ölçmek</li>
+  <li>karşı olgusal açıklama üretmek</li>
+  <li>model kartı yazmak</li>
+  <li>bir sistemin risklerini değerlendirmek</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">15.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_15_Aciklanabilir_YZ_ve_Etik.html#dene-kredi-modeli-iki-gruba-adil-mi">Dene: Kredi Modeli İki Gruba Adil mi?</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Model her başvuruya 0–100 arası puan veriyor; eşiğin üstü onaylanır. Puanlar B grubunda tarihsel veriden dolayı düşük. Eşikleri kaydırın, iki adalet ölçütünün nasıl değiştiğine bakın.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">15.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">15.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>Python ile model eğitme ve sonuçları çözümleme</td></tr><tr><td><a href="/teaching/algorithmic-game-theory/">Algoritmik Oyun Kuramı</a></td><td>Shapley değeri: SHAP açıklamalarının kuramsal kökeni</td></tr><tr><td>Felsefe ya da hukuk</td><td>etik kuramlar, kişisel veri hakları ve sorumluluk kavramı</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">15.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Python ile bir sınıflandırıcı eğitip test kümesinde değerlendirebiliyor musun?</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td></tr><tr><td>Yanlış pozitif ve yanlış negatif oranlarını hesaplayabiliyor musun?</td><td>Karışıklık matrisi ve sınıflandırma metrikleri üzerine bir okuma</td></tr><tr><td>Koşullu olasılığı ve taban oranı açıklayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>Shapley değerinin oyun kuramındaki anlamını açıklayabiliyor musun?</td><td>Algoritmik Oyun Kuramı dersinin Shapley değeri konusu</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">15.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L518.7 68.6" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L616.8 236.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L103.2 236.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L201.3 68.6" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_11_Uzman_Sistemler_Ders_Notu.html"><rect x="455.2" y="53.6" width="127.0" height="30" rx="15"/><text class="txt" x="518.7" y="73.6" text-anchor="middle" style="font-size:13.5px">Uzman Sistemler</text></a><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="549.6" y="221.4" width="134.4" height="30" rx="15"/><text class="txt" x="616.8" y="241.4" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><a class="ai-node" href="Bolum_26_Veri_Bilimi_Ders_Notu.html"><rect x="311.3" y="325.0" width="97.4" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Veri Bilimi</text></a><a class="ai-node" href="Bolum_38_Siber_Guvenlikte_Yapay_Zeka_Ders_Notu.html"><rect x="24.9" y="221.4" width="156.6" height="30" rx="15"/><text class="txt" x="103.2" y="241.4" text-anchor="middle" style="font-size:13.5px">Siber Güvenlikte YZ</text></a><a class="ai-node" href="Bolum_20_Tibbi_Goruntu_Isleme_Ders_Notu.html"><rect x="119.3" y="53.6" width="164.0" height="30" rx="15"/><text class="txt" x="201.3" y="73.6" text-anchor="middle" style="font-size:13.5px">Tıbbi Görüntü İşleme</text></a><g class="ai-center"><rect x="231.0" y="168.0" width="258.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Açıklanabilir YZ ve Etik</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 15.2: Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">15.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>yöntem paylaşır</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> ile yöntem paylaşır</td><td>model açıklama, öznitelik önemi</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_11_Uzman_Sistemler_Ders_Notu.html">Uzman Sistemler ve Bilgi Temsili</a> ile yöntem paylaşır</td><td>okunabilir kurallarla açıklanabilir karar</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_20_Tibbi_Goruntu_Isleme_Ders_Notu.html">Tıbbi Görüntü İşleme</a> ile yöntem paylaşır</td><td>tanıda açıklanabilirlik ve sorumluluk</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_26_Veri_Bilimi_Ders_Notu.html">Veri Bilimi</a> ile yöntem paylaşır</td><td>veri yanlılığı, adalet ölçütleri</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_38_Siber_Guvenlikte_Yapay_Zeka_Ders_Notu.html">Siber Güvenlikte Yapay Zekâ</a> ile yöntem paylaşır</td><td>güvenilirlik, düşmanca örnekler</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">15.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ modelin doğru tahmin etmesine odaklanır; bu ders tahminin nedenini ve kimi nasıl etkilediğini sorgular.</li>
+  <li><strong><a href="Bolum_26_Veri_Bilimi_Ders_Notu.html">Veri Bilimi</a>:</strong> Veri bilimi veriden sonuç çıkarır; bu ders o sonucun yanlı, adil ya da açıklanabilir olup olmadığını denetler.</li>
+  <li><strong><a href="Bolum_38_Siber_Guvenlikte_Yapay_Zeka_Ders_Notu.html">Siber Güvenlikte Yapay Zekâ</a>:</strong> Siber güvenlik saldırgana karşı korur; bu ders sistemin saldırı olmadan da insanlara verdiği zararı inceler.</li>
+  <li><strong><a href="Bolum_11_Uzman_Sistemler_Ders_Notu.html">Uzman Sistemler ve Bilgi Temsili</a>:</strong> Uzman sistemler kurallarıyla zaten açıktır; bu ders kara kutu modelleri sonradan açıklamanın yollarını arar.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">15.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">15.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Kredi kararları</td><td>Ret gerekçesini başvurana açıklamak.</td></tr><tr><td>Tıbbi tanı</td><td>Hekime modelin neye baktığını göstermek.</td></tr><tr><td>İşe alım</td><td>Özgeçmiş elemede cinsiyet ve yaş yanlılığı.</td></tr><tr><td>Yargı ve kamu</td><td>Risk puanlarının adil olup olmadığını denetlemek.</td></tr><tr><td>Yüz tanıma</td><td>Gruplar arası hata farklarını ölçmek.</td></tr><tr><td>Mevzuata uyum</td><td>AB YZ Yasası ve KVKK için belgeleme.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">15.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Yanıltıcı açıklama</td><td>LIME ve SHAP yaklaşıktır; kötü niyetli bir model açıklama yöntemine masum görünüp asıl karar kuralını gizleyebilir.</td></tr><tr><td>Etik yıkama</td><td>Bir etik ilkeler belgesi ya da tek bir adalet puanı, gerçek denetimin yerine vitrin olarak kullanılabilir.</td></tr><tr><td>Yanlış adalet ölçütü</td><td>Ölçüt seçimi bir değer yargısıdır: COMPAS bir ölçüte göre adil, ötekine göre yanlı çıkabildi.</td></tr><tr><td>Açıklamaya aşırı güven</td><td>Makul görünen bir açıklama, kullanıcının yanlış bir karara da sorgusuz uymasına yol açabilir.</td></tr></tbody></table>
+</div>
+<h3 id="s10-3"><span class="nt-num">15.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> SHAP, LIME, Captum, InterpretML, Fairlearn, AI Fairness 360, What-If Tool.</p>
+<p><strong>Tanınmış veri setleri:</strong> COMPAS (ProPublica), Adult (gelir), German Credit, CelebA, Pilot Parliaments Benchmark.</p>
+<p>Bu derste veri setleri çoğu zaman <b>bir sorunu göstermek</b> için kullanılır: COMPAS ve Adult, yanlılığın nasıl ölçüldüğünün klasik örnekleridir.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">15.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Korunan özniteliği (cinsiyet, ırk) çıkarmak yeter.</em></p><p>Posta kodu ya da isim gibi vekil öznitelikler aynı bilgiyi taşıyabilir; yanlılık sürer.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Algoritma sayılarla çalıştığı için tarafsızdır.</em></p><p>Model, geçmiş kararlardaki yanlılığı veriden öğrenir ve ölçekler.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Açıklama modelin gerçek işleyişini gösterir.</em></p><p>LIME ve SHAP gibi yöntemler yaklaşıktır; açıklamanın kendisi de yanıltıcı olabilir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Bütün adalet ölçütleri birlikte sağlanabilir.</em></p><p>Gruplar arasında taban oranlar farklıysa kalibrasyon ve eşit hata oranları çoğu zaman birlikte sağlanamaz.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">15.12</span>Özet</h2>
+<ul>
+  <li>Açıklanabilirlik "model neden bu kararı verdi?", etik ise "bu karar kime zarar verebilir, sorumlusu kim?" sorusunu sorar; doğruluk bu soruların hiçbirine yanıt vermez.</li>
+  <li>Shapley değeri, bir özniteliğin tahmine katkısını bütün sıralamalardaki eklemenin ortalaması olarak verir; katkılar toplamı tahminle ortalama arasındaki farka eşittir, ama yaklaşık hesaplanır ve nedensellik göstermez.</li>
+  <li>Karşı olgusal açıklama, kararı değiştiren en küçük değişikliği bulup başvurucuya yol gösterir; değiştirilemeyen öznitelikler öneriye girmez.</li>
+  <li>Adalet, karışıklık matrisinden grup grup hesaplanır: seçim oranı (demografik eşitlik), duyarlılık (eşit fırsat), kesinlik (kalibrasyon); korunan özniteliği çıkarmak vekil öznitelikler yüzünden yetmez.</li>
+  <li>Taban oranları farklıysa kalibrasyon ve eşit hata oranları birlikte sağlanamaz; ölçüt seçimi bir değer yargısıdır ve belgelenmelidir.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">15.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>İki öznitelikli bir modelde <span class="m">v(∅) = 0,5</span>, <span class="m">v(a) = 0,6</span>, <span class="m">v(b) = 0,4</span>, <span class="m">v(a,b) = 0,7</span>. a ve b'nin Shapley değerlerini hesaplayın ve toplamlarını kontrol edin.</p>
+    <details><summary>Cevap</summary>
+      <p>İki sıra var. a için: sıra a, b ise <span class="m">0,6 − 0,5 = 0,1</span>; sıra b, a ise <span class="m">0,7 − 0,4 = 0,3</span>; ortalama <span class="m">φ<sub>a</sub> = 0,2</span>. b için: sıra a, b ise <span class="m">0,7 − 0,6 = 0,1</span>; sıra b, a ise <span class="m">0,4 − 0,5 = −0,1</span>; ortalama <span class="m">φ<sub>b</sub> = 0</span>. Toplam <span class="m">0,2 + 0 = 0,2 = 0,7 − 0,5</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Skor <span class="m">s = 0,04 · g − 5 · b</span>, onay için <span class="m">s ≥ 0</span>. Başvurucu <span class="m">g = 30</span>, <span class="m">b = 0,3</span> ise karar nedir? Reddedilmişse yalnızca gelir ya da yalnızca borç oranı için en küçük değişiklik nedir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">s = 1,2 − 1,5 = −0,3</span>: ret. Yalnız gelir: <span class="m">0,04 g ≥ 1,5</span> için <span class="m">g ≥ 37,5</span>. Yalnız borç oranı: <span class="m">5b ≤ 1,2</span> için <span class="m">b ≤ 0,24</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>X grubunda 50 başvurucudan 20'si, Y grubunda 80 başvurucudan 48'i onay alıyor. Seçim oranlarını ve oranlarının oranını hesaplayın. Yüzde 80 kuralına göre ne denir?</p>
+    <details><summary>Cevap</summary>
+      <p>X: <span class="m">20/50 = 0,40</span>; Y: <span class="m">48/80 = 0,60</span>. Oran <span class="m">0,40/0,60 ≈ 0,67</span>, 0,80'in altında: uyarı işareti, ayrıntılı inceleme gerekir (tek başına ayrımcılık kanıtı değildir).</p>
+    </details>
+  </li>
+  <li>
+    <p>X grubunda hak eden 30 kişiden 18'i, Y grubunda hak eden 40 kişiden 30'u onay alıyor. Eşit fırsat farkı nedir? Hangi grup dezavantajlı?</p>
+    <details><summary>Cevap</summary>
+      <p>Duyarlılıklar: X için <span class="m">18/30 = 0,60</span>, Y için <span class="m">30/40 = 0,75</span>. Fark 0,15. Hak eden X başvurucuları daha sık reddediliyor, X dezavantajlıdır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir ekip işe alım modelinden cinsiyet sütununu çıkarıyor ve modelin artık cinsiyet açısından adil olduğunu söylüyor. Neden yeterli değildir, ne yapılmalıdır?</p>
+    <details><summary>Cevap</summary>
+      <p>Okul, hobi, özgeçmişteki kelimeler gibi öznitelikler cinsiyeti vekil olarak taşıyabilir; model geçmiş işe alımlardaki yanlılığı yine öğrenir. Adalet, kararların kadın ve erkek adaylar arasındaki dağılımına bakarak ölçülmelidir (seçim oranı, duyarlılık, yanlış pozitif oranı); bunun için cinsiyet bilgisi değerlendirme verisinde tutulmalıdır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Taban oranı A grubunda 0,5, B grubunda 0,2; iki grupta da kesinlik 0,75 ve yanlış negatif oranı 0,2. Yanlış pozitif oranlarını formülle hesaplayın. Bu neyi gösterir?</p>
+    <details><summary>Cevap</summary>
+      <p>A: <span class="m">(0,5/0,5) · (0,25/0,75) · 0,8 ≈ 0,267</span>. B: <span class="m">(0,2/0,8) · (0,25/0,75) · 0,8 ≈ 0,067</span>. Kesinlik ve duyarlılık eşit olduğu hâlde yanlış pozitif oranı dört kat farklı: taban oranları farklıyken kalibrasyon ve eşit hata oranları birlikte sağlanamaz.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">15.14</span>Bu dersten sonra</h2>
+<p>Bu ders bütün uygulama derslerine bir mercek ekler: tıbbi görüntü işlemede tanının açıklanması, siber güvenlikte modelin aldatılması, MLOps'ta modelin izlenmesi aynı sorulara dayanır. Teknik tarafta nedensel çıkarım ve düşmanca dayanıklılık, toplumsal tarafta hukuk ve politika ile devam edilebilir.</p>
+<p><strong>İlgili meslekler:</strong> Sorumlu YZ uzmanı, Model denetçisi, YZ politika ve uyum uzmanı, Veri bilimci, Araştırmacı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">15.15</span>İleri okuma</h2>
+<ul>
+  <li>C. Molnar, <em>Interpretable Machine Learning</em> (2. baskı, 2022; çevrim içi): Shapley değerleri, LIME ve karşı olgusal açıklamalar için kullanımı kolay, örnekli bir başvuru kitabıdır.</li>
+  <li>S. Barocas, M. Hardt ve A. Narayanan, <em>Fairness and Machine Learning</em> (MIT Press, 2023): adalet ölçütlerini ve aralarındaki çatışmaları titiz bir dille anlatır.</li>
+  <li>C. O'Neil, <em>Weapons of Math Destruction</em> (2016): algoritmik kararların toplumsal zararını gerçek vakalarla anlatan, matematik gerektirmeyen bir okuma.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">15.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Molnar, <em>Interpretable Machine Learning</em>, 2. baskı, kendi yayını (çevrim içi), 2022.</li>
+  <li>Barocas, Hardt ve Narayanan, <em>Fairness and Machine Learning: Limitations and Opportunities</em>, MIT Press, 2023.</li>
+  <li>O'Neil, <em>Weapons of Math Destruction</em>, Crown, 2016.</li>
+  <li>Ribeiro, Singh ve Guestrin, "Why Should I Trust You?: Explaining the Predictions of Any Classifier", <em>KDD</em>, 2016.</li>
+  <li>Lundberg ve Lee, "A Unified Approach to Interpreting Model Predictions", <em>NeurIPS</em>, 2017.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_15_Aciklanabilir_YZ_ve_Etik.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_15_Aciklanabilir_YZ_ve_Etik.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

@@ -1,0 +1,379 @@
+---
+layout: without-sidebar
+title: "Bölüm 7: Pekiştirmeli Öğrenme — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 7 ders notu: Pekiştirmeli Öğrenme dersinin sorusu, tarihçesi ve temel kavramları; ödül, getiri ve politika, Bellman denklemi ve değer yinelemesi, Q-öğrenme ve keşif; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_07_Reinforcement_Learning_Lecture_Notes.html
+seo_title: "Bölüm 7: Pekiştirmeli Öğrenme · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 7: Pekiştirmeli Öğrenme</h1>
+  <p class="nt-lead">Bir çocuğa bisiklet sürmeyi anlatan bir kural listesi yazmak neredeyse imkânsızdır; çocuk düşe kalka dener ve dengenin nasıl kurulduğunu kendisi bulur. Elinde yalnızca "düştün" ya da "ilerledin" gibi gecikmeli geri bildirimler vardır. Pekiştirmeli öğrenme bu öğrenme biçiminin dersidir: bir etmen çevreyle etkileşir, yalnız ödül sinyaline bakar ve uzun vadede toplam ödülü en büyük yapan davranışı bulmaya çalışır. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_07_Pekistirmeli_Ogrenme.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_07_Pekistirmeli_Ogrenme.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Etkileşim döngüsü</dt>
+    <dd>Bir problemi etmen, çevre, durum, eylem ve ödül cinsinden kurmak; pekiştirmeli öğrenmeyi denetimli öğrenmeden ayırmak.</dd>
+    <dt>Getiri</dt>
+    <dd>Bir ödül dizisinin indirimli getirisini hesaplamak ve indirim çarpanının davranışa etkisini açıklamak.</dd>
+    <dt>Değer yinelemesi</dt>
+    <dd>Küçük bir Markov karar sürecinde Bellman iyileştirme denklemini elle birkaç tur uygulayıp en iyi politikayı okumak.</dd>
+    <dt>Q-öğrenme ve keşif</dt>
+    <dd>Bir Q-öğrenme güncellemesini hesaplamak; ε-açgözlü seçimi ve keşif ile sömürü dengesini açıklamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Pekiştirmeli öğrenmeyi makine öğrenmesi, optimizasyon, çok etmenli sistemler ve robotikten ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">7.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">7.1.1 Dersin kurduğu çerçeve</a></li>
+        <li><a href="#s1-2">7.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">7.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">7.3 Temel kavramlar</a></li>
+    <li><a href="#s4">7.4 Ödül, getiri ve politika</a></li>
+    <li><a href="#s5">7.5 Bellman denklemi ve değer yinelemesi</a></li>
+    <li><a href="#s6">7.6 Q-öğrenme ve keşif</a>
+      <ol>
+        <li><a href="#s6-1">7.6.1 Keşif ve sömürü</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">7.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">7.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">7.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">7.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">7.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">7.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">7.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">7.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">7.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">7.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">7.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">7.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">7.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">7.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">7.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">7.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">7.12 Özet</a></li>
+    <li><a href="#s13">7.13 Kendini Dene</a></li>
+    <li><a href="#s14">7.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">7.15 İleri okuma</a></li>
+    <li><a href="#s16">7.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">7.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Yalnız ödül sinyaliyle, deneme yanılma yoluyla iyi kararlar nasıl öğrenilir?</strong></p></blockquote>
+<p>Pekiştirmeli öğrenme, bir etmenin çevreyle etkileşerek, yalnız aldığı <b>ödül sinyaline</b> bakıp uzun vadede toplam ödülü en büyük yapan davranışı deneme yanılmayla öğrenmesini inceler. Doğru eylem önceden söylenmez; eylemlerin sonucu çoğu zaman gecikmeli gelir.</p>
+<p>Denetimli öğrenmede her örneğin yanında doğru yanıt bulunur. Pekiştirmeli öğrenmede böyle bir öğretmen yoktur: etmen bir eylem yapar, çevre ona yeni bir durum ve bir sayı, yani <em>ödül</em>, döndürür. Ödül "iyi gittin" der ama "şunu yapmalıydın" demez. Üstelik ödül çoğu zaman gecikmelidir: satrançta bir hamlenin değeri oyun bittikten sonra anlaşılır. Etmenin sorusu şudur: şimdi hangi eylemi seçersem <em>ilerideki</em> toplam ödül en büyük olur?</p>
+<p>Bu soru iki zorluk getirir. Birincisi <em>kredi atama</em>: sonuçta alınan ödül, daha önceki hangi eylemler sayesindedir? İkincisi <em>veri</em>: etmen verisini kendi eylemleriyle toplar, yani yaptığı seçimler karşılaşacağı örnekleri belirler. Hiç denemediği bir eylemin iyi olup olmadığını bilemez; bilineni kullanmakla yeniyi denemek arasında bir denge gerekir (keşif ve sömürü).</p>
+<h3 id="s1-1"><span class="nt-num">7.1.1</span>Dersin kurduğu çerçeve</h3>
+<p>Ders bu problemi önce biçimsel bir modelle, <em>Markov karar süreciyle</em> (MKS) kurar: durumlar, eylemler, geçiş olasılıkları ve ödüller. Çevrenin modeli biliniyorsa dinamik programlama ile en iyi davranış hesaplanır. Model bilinmiyorsa etmen deneyimden öğrenir: Monte Carlo ve zamansal fark yöntemleri, Q-öğrenme ve SARSA bunun klasik örnekleridir. Durum sayısı büyüyünce tablo yerine bir fonksiyon yaklaşıklayıcı, günümüzde çoğunlukla bir sinir ağı, kullanılır; buna derin pekiştirmeli öğrenme denir. Aşağıdaki üç çekirdek bölüm bu zincirin ilk halkalarını, yani getiriyi, Bellman denklemini ve Q-öğrenmeyi, küçük bir koridor dünyasında işler.</p>
+<h3 id="s1-2"><span class="nt-num">7.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Pekiştirmeli Öğrenme</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>ödülle deneme yanılma</td></tr><tr><td>Girdi</td><td>ortamla etkileşim: durum ve ödül</td></tr><tr><td>Çıktı</td><td>politika: durumdan eyleme kural</td></tr><tr><td>Başarı ölçütü</td><td>toplam beklenen ödül</td></tr><tr><td>Matematik yükü</td><td>yüksek: olasılık, dinamik programlama</td></tr><tr><td>Veri ihtiyacı</td><td>etkileşimle üretilir</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">7.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1957</td><td>Bellman, Dynamic Programming kitabıyla Bellman denklemini ve değer fonksiyonu fikrini ortaya koyar.</td></tr><tr><td>1988</td><td>Sutton zamansal fark (TD) öğrenmesini yayımlar: tahmini bir sonraki tahminle düzeltmek.</td></tr><tr><td>1989</td><td>Watkins doktora tezinde Q-öğrenmeyi önerir.</td></tr><tr><td>1992</td><td>Tesauro'nun TD-Gammon programı kendine karşı oynayarak tavlada usta düzeyine yaklaşır.</td></tr><tr><td>2015</td><td>DeepMind'ın derin Q-ağı (DQN) Atari oyunlarını ham piksellerden öğrenir (Nature).</td></tr><tr><td>2016</td><td>AlphaGo, Go'da Lee Sedol'ü yener: ağaç araması, derin ağlar ve pekiştirmeli öğrenme birlikte.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">7.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Etmen ve çevre</strong></td><td>Etmen eylem yapar; çevre yeni durum ve ödül döndürür.</td></tr><tr><td><strong>Markov karar süreci</strong></td><td>Durumlar, eylemler, geçiş olasılıkları ve ödüller.</td></tr><tr><td><strong>Getiri</strong></td><td>İndirimli (discounted) gelecekteki ödüllerin toplamı.</td></tr><tr><td><strong>Politika</strong></td><td>Her durumda hangi eylemin seçileceğini söyleyen kural.</td></tr><tr><td><strong>Değer fonksiyonu</strong></td><td>Bir durumdan ya da eylemden beklenen getiri.</td></tr><tr><td><strong>Keşif ve sömürü</strong></td><td>Yeni eylem denemek ile bilineni kullanmak arasındaki denge.</td></tr><tr><td><strong>Zamansal fark</strong></td><td>TD, Q-öğrenme, SARSA: modelsiz, adım adım öğrenme.</td></tr><tr><td><strong>Politika gradyanı</strong></td><td>Politikayı doğrudan, getirinin gradyanıyla iyileştirmek.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">7.4</span>Ödül, getiri ve politika</h2>
+<p>Etmen her adımda bir <em>durum</em> görür, bir <em>eylem</em> seçer, çevreden bir <em>ödül</em> ve yeni durum alır. Eylem seçme kuralına <strong>politika</strong> denir. Amaç tek bir adımın ödülünü değil, ödüllerin uzun vadeli toplamını, yani <em>getiriyi</em>, en büyük yapmaktır. Gelecekteki ödüller bugünküler kadar değerli sayılmaz; her adım için bir <em>indirim çarpanı</em> <span class="m">γ</span> (0 ≤ γ ≤ 1) uygulanır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 7.1 (İndirimli getiri)</span>
+  <p><span class="m">G<sub>t</sub> = r<sub>t+1</sub> + γ r<sub>t+2</sub> + γ<sup>2</sup> r<sub>t+3</sub> + … = r<sub>t+1</sub> + γ G<sub>t+1</sub></span>. γ sıfıra yakınsa etmen yalnız yakın ödüle bakar, bire yakınsa uzak ödülleri de önemser.</p>
+</div>
+<p>Elle hesaplayacağımız dünya bir koridordur: durumlar <span class="m">1, 2, 3</span> ve hedef durum <span class="m">H</span> yan yana dizilmiştir (1 − 2 − 3 − H). Eylemler "sağ" ve "sol"dur. Sağ eylemi bir sonraki duruma götürür, sol eylemi bir önceki duruma; 1. durumda sol eylem yerinde bırakır. Her adım −1 ödül verir (zaman kaybı bir maliyettir), hedefe girmek +10 verir ve hedefe ulaşınca bölüm biter. İndirim çarpanı <span class="m">γ = 0,9</span> alınır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 7.1: İki politikanın getirisi</span>
+  <p>Etmen 1. durumdan başlıyor. İki politikayı karşılaştıralım.</p><ol class="nt-steps"><li><strong>Doğrudan git.</strong> Eylemler sağ, sağ, sağ; ödüller <span class="m">−1, −1, +10</span>. <span class="m">G = −1 + 0,9·(−1) + 0,9<sup>2</sup>·10 = −1 − 0,9 + 8,1 = 6,2</span>.</li><li><strong>Dolambaçlı git.</strong> Önce sol (yerinde kalır), sonra sağ, sağ, sağ; ödüller <span class="m">−1, −1, −1, +10</span>. <span class="m">G = −1 − 0,9 − 0,81 + 0,9<sup>3</sup>·10 = −2,71 + 7,29 = 4,58</span>.</li><li><strong>Karşılaştırma.</strong> Doğrudan yol daha büyük getiri verir (6,2 &gt; 4,58). Getiri, iki ödül dizisini tek bir sayıyla sıralamamızı sağlar.</li><li><strong>Özyineli yazış.</strong> <span class="m">G<sub>t</sub> = r + γ G<sub>t+1</sub></span> ilişkisiyle sondan başa gidelim: 3. durumdan sağa gidince getiri 10; 2. durumda <span class="m">−1 + 0,9·10 = 8</span>; 1. durumda <span class="m">−1 + 0,9·8 = 6,2</span>. İlk hesapla aynı sonuç.</li></ol><p>İndirim çarpanı davranışı değiştirir. <span class="m">γ = 0</span> alınırsa her iki yolun getirisi de yalnız ilk adımın ödülüdür (−1); etmen hedefi hiç göremez. <span class="m">γ = 1</span> alınırsa doğrudan yolun getirisi <span class="m">−2 + 10 = 8</span>, dolambaçlı yolunki <span class="m">−3 + 10 = 7</span> olur; sıralama korunur ama hiç bitmeyen görevlerde toplam sonsuza gidebilir. Bu yüzden γ genellikle 1'den biraz küçük seçilir.</p>
+</div>
+<p>Politika deterministik olabilir ("1. durumda sağ") ya da olasılıksal ("%90 sağ, %10 sol"). Dersin geri kalanı, getiriyi en büyük yapan <em>en iyi politikayı</em> bulmanın yollarını anlatır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Ödül ile getiriyi karıştırmak. Ödül bir adımda çevreden gelen anlık sayıdır; getiri, o andan sonraki bütün ödüllerin indirimli toplamıdır. Yukarıdaki koridorda 1. durumda atılan ilk sağ adımın ödülü −1'dir, ama getirisi 6,2'dir. Etmen anlık ödüle göre değil, getiriye göre karar vermelidir.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">7.5</span>Bellman denklemi ve değer yinelemesi</h2>
+<p>Getiriyi her seferinde baştan toplamak yerine <strong>değer fonksiyonu</strong> kullanılır: bir durumdan başlayıp bir politikayı izlerken beklenen getiri. En iyi politikanın değerine <em>en iyi değer</em> <span class="m">V*</span> denir. Özyineli yazış (<span class="m">G = r + γ G'</span>) en iyi değerler için aşağıdaki denkleme varır; Bellman bu fikri 1957'de ortaya koymuştur.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 7.2 (Bellman iyileştirme denklemi (deterministik dünya))</span>
+  <p><span class="m">V*(s) = max<sub>a</sub> [ r(s, a) + γ · V*(s') ]</span>; burada <span class="m">s'</span>, <span class="m">s</span> durumunda <span class="m">a</span> eyleminden sonra gelinen durumdur. Hedef durumun değeri 0 sayılır.</p>
+</div>
+<p>Denklemin sağ yanı bilinmeyen <span class="m">V*</span> değerlerini içerir; bu yüzden tek seferde çözmek yerine <strong>değer yinelemesi</strong> uygulanır: bütün değerlerle sıfırdan başla, denklemin sağ yanını her durum için hesaplayıp değerleri yenile, değerler değişmeyince dur. Her turda değerler gerçeğe biraz daha yaklaşır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 7.2: Koridorda değer yinelemesi</span>
+  <p>Bir önceki bölümdeki koridor: <span class="m">γ = 0,9</span>, hedefe girişte +10, diğer adımlarda −1. Başlangıçta <span class="m">V = (0, 0, 0)</span> (1., 2., 3. durum). Her turda değerleri bir önceki turun değerlerinden hesaplıyoruz.</p><ol class="nt-steps"><li><strong>Tur 1.</strong> 3. durum: sağ <span class="m">10 + 0,9·0 = 10</span>, sol <span class="m">−1 + 0 = −1</span>; en büyüğü 10. 2. ve 1. durumda her iki eylem <span class="m">−1 + 0,9·0 = −1</span>. Sonuç <span class="m">V = (−1, −1, 10)</span>.</li><li><strong>Tur 2.</strong> 2. durum: sağ <span class="m">−1 + 0,9·10 = 8</span>, sol <span class="m">−1 + 0,9·(−1) = −1,9</span>; en büyüğü 8. 1. durum: iki eylem de <span class="m">−1 + 0,9·(−1) = −1,9</span>. 3. durum 10 olarak kalır. <span class="m">V = (−1,9, 8, 10)</span>.</li><li><strong>Tur 3.</strong> 1. durum: sağ <span class="m">−1 + 0,9·8 = 6,2</span>, sol <span class="m">−1 + 0,9·(−1,9) = −2,71</span>; 6,2. 2. durum 8, 3. durum 10 olarak kalır. <span class="m">V = (6,2, 8, 10)</span>.</li><li><strong>Tur 4.</strong> 1. durumda sol eylem artık <span class="m">−1 + 0,9·6,2 = 4,58</span>; yine sağ (6,2) kazanır. Hiçbir değer değişmedi: yineleme bitti. <span class="m">V* = (6,2, 8, 10)</span>.</li><li><strong>Politikayı okumak.</strong> Her durumda en büyük değeri veren eylem sağdır: en iyi politika "hep sağa git". 1. durumun değeri olan 6,2, önceki bölümde elle bulduğumuz doğrudan yolun getirisidir.</li></ol><p>Bilgi hedeften geriye doğru yayıldı: 3. durum ilk turda, 2. durum ikinci turda, 1. durum üçüncü turda doğru değerini aldı. Hedef kaç adım uzaktaysa o kadar tur gerekir.</p>
+</div>
+<p>Değer yinelemesi çevrenin modelini, yani hangi eylemin hangi duruma götürdüğünü ve ödülü bilmeyi gerektirir. Bu bir dinamik programlama yöntemidir ve <a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a> ile Algoritmalar derslerinde görülen fikirlerin akrabasıdır. Durum sayısı çok büyükse tüm durumları taramak mümkün olmaz; model bilinmiyorsa hesap hiç yapılamaz. Üçüncü çekirdek bölüm bu iki engeli aşar.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Yinelemeyi erken bırakmak. Tur 1'in sonunda 2. durumun değeri −1'dir, oysa en iyi değeri 8'dir; hedefteki ödül bilgisi her turda yalnız bir durum daha geriye ulaşır. Değerler artık değişmeyene kadar sürmeyen bir yineleme yanlış bir politika verebilir: Tur 2'nin sonunda 1. durumda sağ ve sol eylemler eşit görünür (−1,9).</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">7.6</span>Q-öğrenme ve keşif</h2>
+<p>Çevrenin modeli bilinmiyorsa etmen deneyimden öğrenir. Bunun için durum yerine <em>durum-eylem çiftinin</em> değeri tutulur: <span class="m">Q(s, a)</span>, <span class="m">s</span> durumunda <span class="m">a</span> eylemini yapıp ardından en iyi davranışı izlemenin beklenen getirisi. Q tablosu bilinince politika kolaydır: her durumda Q'su en büyük olan eylemi seç. Watkins'in 1989'da önerdiği <strong>Q-öğrenme</strong>, Q değerlerini her adımdan sonra, görülen geçişle günceller.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 7.3 (Q-öğrenme güncellemesi)</span>
+  <p><span class="m">Q(s, a) ← Q(s, a) + α · [ r + γ · max<sub>a'</sub> Q(s', a') − Q(s, a) ]</span>. Köşeli parantezin içi <em>zamansal fark (TD) hatasıdır</em>: "hedef" (<span class="m">r + γ max Q(s', ·)</span>) ile eski tahmin arasındaki fark. <span class="m">α</span> öğrenme oranıdır.</p>
+</div>
+<p>Bu, gradyan inişine benzer: tahmin, hedefe doğru küçük bir adımla çekilir. Hedefin kendisi de bir tahmin içerir (bir sonraki durumun Q değeri); bu yüzden yönteme "tahmini tahminle düzeltme" denir (Sutton'ın 1988'deki zamansal fark fikri).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 7.3: Bir Q-öğrenme güncellemesi</span>
+  <p>Aynı koridor. Q tablosunun şu anki değerleri: <span class="m">Q(2, sağ) = 0</span> ve 3. durumda <span class="m">max Q(3, ·) = 4</span> (değerler temsilidir). <span class="m">α = 0,5</span>, <span class="m">γ = 0,9</span>. Etmen 2. durumda sağ eylemini seçiyor, 3. duruma geçiyor ve −1 ödül alıyor.</p><ol class="nt-steps"><li><strong>Hedef.</strong> <span class="m">r + γ max Q(3, ·) = −1 + 0,9·4 = 2,6</span>.</li><li><strong>TD hatası.</strong> <span class="m">2,6 − Q(2, sağ) = 2,6 − 0 = 2,6</span>.</li><li><strong>Güncelleme.</strong> <span class="m">Q(2, sağ) ← 0 + 0,5 · 2,6 = 1,3</span>.</li><li><strong>Yorum.</strong> Doğru değer 8 olduğundan tahmin az yaklaştı. Q değerleri tek adımda değil, aynı geçişler defalarca görülerek gerçeğe yakınsar; bilgi hedeften geriye doğru, değer yinelemesindeki gibi, yayılır.</li></ol>
+</div>
+<h3 id="s6-1"><span class="nt-num">7.6.1</span>Keşif ve sömürü</h3>
+<p>Etmen hep Q'su en büyük eylemi seçerse (açgözlü politika), erken tahminler yanlışsa daha iyi bir eylemi hiç deneyemeyebilir. Bu yüzden bazen rastgele eylem seçilir. En yaygın kural <strong>ε-açgözlüdür</strong>: <span class="m">1 − ε</span> olasılıkla en iyi bilinen eylem, <span class="m">ε</span> olasılıkla rastgele bir eylem seçilir. Rastgele seçim bütün eylemler arasından yapıldığı için açgözlü eylemin toplam olasılığı <span class="m">1 − ε + ε/k</span>'dır (<span class="m">k</span> eylem sayısı).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 7.4: Çok kollu haydutta tahmin</span>
+  <p>İki kollu bir makine. Etmen 1. kolu üç kez çekiyor ve <span class="m">1, 0, 1</span> ödüllerini alıyor. Değer tahmini her ödülle <em>artımlı ortalamayla</em> güncellenir: <span class="m">Q<sub>n</sub> = Q<sub>n−1</sub> + (r<sub>n</sub> − Q<sub>n−1</sub>)/n</span>.</p><ol class="nt-steps"><li><span class="m">Q<sub>1</sub> = 0 + (1 − 0)/1 = 1</span>.</li><li><span class="m">Q<sub>2</sub> = 1 + (0 − 1)/2 = 0,5</span>.</li><li><span class="m">Q<sub>3</sub> = 0,5 + (1 − 0,5)/3 ≈ 0,667</span>; üç ödülün ortalamasıyla aynıdır.</li><li>2. kol hiç çekilmedi, tahmini hâlâ 0. Açgözlü etmen 1. kolu çekmeyi sürdürür ve 2. kolun belki daha iyi olduğunu hiç öğrenemez. <span class="m">ε = 0,1</span> ve iki kolla 2. kol her adımda <span class="m">ε/2 = %5</span> olasılıkla denenir.</li></ol>
+</div>
+<p>Q-öğrenme <em>politika dışı</em> (off-policy) bir yöntemdir: güncellemede bir sonraki durumda en iyi eylemi (max) varsayar, etmenin gerçekte hangi eylemi seçtiğine bakmaz. Etmenin gerçekten seçtiği eylemi kullanan benzeri <strong>SARSA</strong>'dır (politika içi). Durum sayısı çok büyükse tablo yerine bir sinir ağı kullanılır (derin Q-ağı; ortak zemin için <a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a>).</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Q-öğrenmenin tek bir geçişten sonra doğru değeri bulacağını sanmak, ya da keşfi tümüyle kapatmak. Yukarıdaki güncellemede Q 0'dan 1,3'e çıktı, hedefe 8 uzaktaydı. Ayrıca öğrenme bittikten sonra da eğitimdeki ε ile değerlendirme yapmak başarımı olduğundan düşük gösterir; değerlendirmede genellikle ε = 0 ya da çok küçük bir değer kullanılır.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">7.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">7.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Durumu
+gözle → Eylem seç → Ödül al → Değeri
+güncelle → Politikayı
+iyileştir" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Durumu</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">gözle</text><text class="lbl" x="61.6" y="92" text-anchor="middle">çevreden</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Eylem seç</text><text class="lbl" x="210.8" y="92" text-anchor="middle">politika,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">ε-açgözlü</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Ödül al</text><text class="lbl" x="360.0" y="92" text-anchor="middle">yeni durum</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Değeri</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">güncelle</text><text class="lbl" x="509.2" y="92" text-anchor="middle">TD hatası</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="40.0" text-anchor="middle">Politikayı</text><text class="txt" x="658.4" y="58.0" text-anchor="middle">iyileştir</text><text class="lbl" x="658.4" y="92" text-anchor="middle">binlerce</text><text class="lbl" x="658.4" y="109" text-anchor="middle">bölüm</text></svg>
+<figcaption>Şekil 7.1: Pekiştirmeli Öğrenme projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir depo robotu ızgara üzerinde konumunu gözler, çoğu zaman en iyi bildiği yönü bazen de rastgele bir yönü seçer, rafa ulaşınca +10, duvara çarpınca −1 ödül alır. Q-öğrenme her adımda eylem değerlerini günceller; binlerce denemeden sonra kısa ve güvenli yol ortaya çıkar.</p>
+<h3 id="s7-2"><span class="nt-num">7.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Çok kollu haydut problemi ve keşif</li>
+  <li>Markov karar süreçleri ve Bellman denklemleri</li>
+  <li>Dinamik programlama: politika ve değer yinelemesi</li>
+  <li>Monte Carlo yöntemleri</li>
+  <li>Zamansal fark öğrenmesi: TD(0) ve SARSA</li>
+  <li>Q-öğrenme ve politika dışı öğrenme</li>
+  <li>n-adımlı yöntemler ve uygunluk izleri</li>
+  <li>Fonksiyon yaklaşıklamayla değer kestirimi</li>
+  <li>Derin Q-ağları: deneyim tekrarı, hedef ağ</li>
+  <li>Politika gradyanı ve REINFORCE</li>
+  <li>Aktör-eleştirmen yöntemleri ve PPO</li>
+  <li>Model tabanlı PÖ ve Monte Carlo ağaç araması</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">7.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>Gymnasium ile ortam kurmak</li>
+  <li>Q-öğrenmeyi sıfırdan yazmak</li>
+  <li>Stable-Baselines3 ile etmen eğitmek</li>
+  <li>ödül fonksiyonu tasarlamak</li>
+  <li>çok tohumlu deney yürütüp raporlamak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">7.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_07_Pekistirmeli_Ogrenme.html#dene-supurge-sarji-kendi-buluyor">Dene: Süpürge Şarjı Kendi Buluyor</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Robot süpürgeye harita verilmedi; her adım −1, şarj istasyonu +10, merdivenden düşmek −10 puan. Bölümler boyunca deneyerek öğrensin: eğitin, sonra robotu sol üst köşeden gönderin.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">7.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">7.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td><td>etiket yerine ödülle öğrenme</td></tr><tr><td><a href="/teaching/algorithms/">Algoritmalar</a></td><td>dinamik programlama ve çizgede en kısa yol</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>Python ile benzetim döngüleri ve diziler</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">7.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Beklenen değeri ve koşullu olasılığı hesaplayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>Dinamik programlamayla bir en kısa yol problemini çözebiliyor musun?</td><td>Algoritmalar dersindeki dinamik programlama konusu</td></tr><tr><td>Kayıp fonksiyonunu ve gradyan inişini açıklayabiliyor musun?</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td></tr><tr><td>Python'da bir benzetim döngüsü yazıp sonucu grafikle çizebiliyor musun?</td><td>Programlamaya giriş, ardından Matplotlib'e kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">7.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Pekiştirmeli Öğrenme dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L518.7 68.6" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L616.8 236.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L103.2 236.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L201.3 68.6" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="451.5" y="53.6" width="134.4" height="30" rx="15"/><text class="txt" x="518.7" y="73.6" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><a class="ai-node" href="Bolum_33_Optimizasyon_Ders_Notu.html"><rect x="564.4" y="221.4" width="104.8" height="30" rx="15"/><text class="txt" x="616.8" y="241.4" text-anchor="middle" style="font-size:13.5px">Optimizasyon</text></a><a class="ai-node" href="Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html"><rect x="274.3" y="325.0" width="171.4" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Çok Etmenli Sistemler</text></a><a class="ai-node" href="Bolum_23_Robotik_Ders_Notu.html"><rect x="69.3" y="221.4" width="67.8" height="30" rx="15"/><text class="txt" x="103.2" y="241.4" text-anchor="middle" style="font-size:13.5px">Robotik</text></a><a class="ai-node" href="Bolum_05_Derin_Ogrenme_Ders_Notu.html"><rect x="145.2" y="53.6" width="112.2" height="30" rx="15"/><text class="txt" x="201.3" y="73.6" text-anchor="middle" style="font-size:13.5px">Derin Öğrenme</text></a><g class="ai-center"><rect x="250.0" y="168.0" width="220.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Pekiştirmeli Öğrenme</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 7.2: Pekiştirmeli Öğrenme dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">7.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>alt alan</td><td>Bu ders, <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> dersinin alt alanıdır</td><td>etiket yerine ödülle öğrenme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a> ile yöntem paylaşır</td><td>derin Q-ağları, derin politika ağları</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html">Çok Etmenli Sistemler</a> ile yöntem paylaşır</td><td>çok etmenli pekiştirmeli öğrenme, oyun kuramı</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_23_Robotik_Ders_Notu.html">Robotik ve Robot Görüsü</a> ile yöntem paylaşır</td><td>denetim, hareket öğrenme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a> ile yöntem paylaşır</td><td>dinamik programlama, politika gradyanı</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">7.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> Denetimli öğrenmede her örneğin doğru yanıtı verilir; PÖ'de yalnız gecikmeli bir ödül vardır ve veri etmenin kendi eylemleriyle toplanır.</li>
+  <li><strong><a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a>:</strong> Optimizasyon modeli bilinen bir problemi çözer; PÖ çevrenin modelini bilmeden etkileşerek öğrenir.</li>
+  <li><strong><a href="Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html">Çok Etmenli Sistemler</a>:</strong> Çok etmenli sistemler etmenlerin eşgüdümünü ve çatışmasını inceler; bu ders çoğunlukla tek etmenin öğrenmesine odaklanır.</li>
+  <li><strong><a href="Bolum_23_Robotik_Ders_Notu.html">Robotik ve Robot Görüsü</a>:</strong> Robotik algılama, kinematik ve denetimi kapsar; PÖ bunlardan yalnız davranışın deneyimle öğrenilmesine katkı yapar.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">7.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">7.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Oyunlar</td><td>Go, satranç, Atari ve strateji oyunları.</td></tr><tr><td>Robot denetimi</td><td>Yürüme, kavrama ve hareket öğrenme.</td></tr><tr><td>Kaynak yönetimi</td><td>Veri merkezi soğutma, ağ trafiği yönlendirme.</td></tr><tr><td>Öneri sistemleri</td><td>Uzun vadeli kullanıcı memnuniyetini gözetmek.</td></tr><tr><td>Trafik sinyalleri</td><td>Kavşaklarda bekleme süresini azaltmak.</td></tr><tr><td>Dil modeli ince ayarı</td><td>İnsan geri bildirimiyle pekiştirme (RLHF).</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">7.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Ödül sömürüsü</td><td>OpenAI'ın tekne yarışı etmeni yarışı bitirmek yerine aynı puan hedeflerini vurmak için durmadan daire çizdi.</td></tr><tr><td>Güvensiz keşif</td><td>Deneme yanılma gerçek dünyada pahalıdır: keşif yapan bir robot ya da tedavi politikası denerken zarar verebilir.</td></tr><tr><td>Tekrarlanamayan sonuçlar</td><td>Aynı algoritma farklı rastgele tohumlarla çok farklı sonuç verir; az tohumla raporlanan üstünlük yanıltıcı olabilir.</td></tr><tr><td>Kullanıcıyı şekillendirmek</td><td>Tıklamayı en büyük yapan öneri politikası kullanıcıyı daha uç içeriğe ve bağımlılığa itebilir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">7.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> Gymnasium, Stable-Baselines3, PyTorch, RLlib, MuJoCo, PettingZoo.</p>
+<p><strong>Klasik ortamlar:</strong> Izgara dünyası (gridworld), Çok kollu haydut, CartPole, MountainCar, Atari oyunları (ALE), MuJoCo denetim görevleri.</p>
+<p>PÖ'de hazır veri seti yerine <b>ortam</b> verilir: etmen veriyi kendi eylemleriyle üretir, bu yüzden benzetim dersin laboratuvarıdır.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">7.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>PÖ denetimli öğrenmenin başka bir adıdır.</em></p><p>Doğru eylem hiç söylenmez; etmen yalnız ödülden ve kendi topladığı deneyimden öğrenir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Ödülü yazmak kolaydır.</em></p><p>Kötü tasarlanmış ödülü etmen beklenmedik kestirmelerle sömürür (reward hacking).</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Benzetimde öğrenen robot gerçekte de çalışır.</em></p><p>Benzetim ile gerçek dünya arasındaki fark (sim-to-real) ayrıca ele alınmalıdır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>PÖ yalnız oyunlar içindir.</em></p><p>Denetim, kaynak yönetimi ve dil modellerinin insan geri bildirimiyle eğitimi de PÖ kullanır.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">7.12</span>Özet</h2>
+<ul>
+  <li>Pekiştirmeli öğrenmede etmen çevreden yalnız durum ve ödül alır; doğru eylem söylenmez ve ödül gecikmeli gelebilir.</li>
+  <li>Amaç anlık ödül değil indirimli getiridir: <span class="m">G = r<sub>1</sub> + γ r<sub>2</sub> + γ<sup>2</sup> r<sub>3</sub> + …</span>; politika, durumdan eyleme giden kuraldır.</li>
+  <li>Değer fonksiyonu beklenen getiridir; Bellman iyileştirme denklemi <span class="m">V*(s) = max<sub>a</sub> [r + γ V*(s')]</span> ve değer yinelemesi, model biliniyorsa en iyi politikayı bulur.</li>
+  <li>Model bilinmiyorsa Q-öğrenme <span class="m">Q ← Q + α(r + γ max Q' − Q)</span> güncellemesiyle deneyimden öğrenir; parantezin içi zamansal fark hatasıdır.</li>
+  <li>Keşif ile sömürü dengelenmelidir: ε-açgözlü seçim bazen rastgele eylem deneyerek yanlış tahminlerde takılmayı önler.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">7.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Ödüller <span class="m">2, 0, 4</span> ve <span class="m">γ = 0,5</span> ise getiri kaçtır?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">G = 2 + 0,5·0 + 0,5<sup>2</sup>·4 = 2 + 0 + 1 = 3</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Koridor dünyasında <span class="m">γ = 0,8</span>, hedefe girişte +10, diğer adımlarda −1 olsun. 3. durumun değeri 10 ise 2. durumun en iyi değeri kaçtır?</p>
+    <details><summary>Cevap</summary>
+      <p>Sağ eylemi: <span class="m">−1 + 0,8·10 = 7</span>. Sol eylemi bundan düşük olacağından en iyi değer 7'dir.</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">Q(s, a) = 2</span>, ödül <span class="m">r = 1</span>, bir sonraki durumda <span class="m">max Q = 5</span>, <span class="m">α = 0,1</span>, <span class="m">γ = 0,9</span>. Q-öğrenme güncellemesinden sonra <span class="m">Q(s, a)</span> kaç olur?</p>
+    <details><summary>Cevap</summary>
+      <p>Hedef <span class="m">1 + 0,9·5 = 5,5</span>; TD hatası <span class="m">5,5 − 2 = 3,5</span>; yeni değer <span class="m">2 + 0,1·3,5 = 2,35</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Üçüncü sorudaki durumda etmen bir sonraki durumda keşif yapıp Q değeri 2 olan eylemi seçti. SARSA aynı geçişte Q'yu ne yapar? Fark neyi gösterir?</p>
+    <details><summary>Cevap</summary>
+      <p>SARSA hedefi seçilen eylemin Q değeriyle kurar: <span class="m">1 + 0,9·2 = 2,8</span>; TD hatası <span class="m">2,8 − 2 = 0,8</span>; yeni değer <span class="m">2 + 0,1·0,8 = 2,08</span>. Q-öğrenme max aldığı için 2,35 bulmuştu. Q-öğrenme etmenin kendi keşif adımlarını hesaba katmaz (politika dışı); SARSA katar (politika içi).</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">ε = 0,2</span> ve dört eylem için ε-açgözlü politikada en iyi eylemin ve diğer her eylemin seçilme olasılığı nedir? Toplamları 1 eder mi?</p>
+    <details><summary>Cevap</summary>
+      <p>Rastgele seçimde her eylem <span class="m">ε/4 = 0,05</span> alır. Açgözlü eylem <span class="m">0,8 + 0,05 = 0,85</span>, diğer üçü 0,05'er. Toplam <span class="m">0,85 + 3·0,05 = 1</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir satranç etmeninin ödülü "alınan her taş için +1" olarak yazılıyor. Bu neden riskli? Daha iyi bir ödül ne olabilir?</p>
+    <details><summary>Cevap</summary>
+      <p>Etmen oyunu kazanmak yerine taş toplamayı en büyük yapabilir; yani ödül sömürülür (reward hacking), şah mat olmayı göze alıp taş alabilir. Hedefi doğrudan yansıtan ödül daha iyidir: oyun sonunda kazanç +1, kayıp −1, ara adımlarda 0. Bunun bedeli ödülün seyrek ve gecikmeli olmasıdır; kredi atama zorlaşır.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">7.14</span>Bu dersten sonra</h2>
+<p>Pekiştirmeli öğrenmeden sonra birden çok etmenin birlikte öğrenmesi için çok etmenli sistemlere, fiziksel dünyada öğrenen makineler için robotiğe geçilebilir. Derin öğrenme bilgisi derin PÖ'nün, optimizasyon bilgisi ise politika gradyanı yöntemlerinin anlaşılmasını kolaylaştırır.</p>
+<p><strong>İlgili meslekler:</strong> Pekiştirmeli öğrenme mühendisi, Robotik yazılım mühendisi, Oyun YZ geliştiricisi, Araştırmacı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">7.15</span>İleri okuma</h2>
+<ul>
+  <li>R. S. Sutton ve A. G. Barto, <em>Reinforcement Learning: An Introduction</em> (2. baskı, 2018): alanın standart ders kitabı; MKS, dinamik programlama, zamansal fark ve Q-öğrenme bu notun akışıyla örtüşür.</li>
+  <li>C. Szepesvári, <em>Algorithms for Reinforcement Learning</em> (2010): kısa ve kuram ağırlıklı bir özet; algoritmaların neden yakınsadığını görmek isteyen için.</li>
+  <li>D. P. Bertsekas, <em>Reinforcement Learning and Optimal Control</em> (2019): pekiştirmeli öğrenmeye dinamik programlama ve en iyi denetim cephesinden bakar.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">7.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Sutton ve Barto, <em>Reinforcement Learning: An Introduction</em>, 2. baskı, MIT Press, 2018.</li>
+  <li>Szepesvári, <em>Algorithms for Reinforcement Learning</em>, Morgan &amp; Claypool, 2010.</li>
+  <li>Bertsekas, <em>Reinforcement Learning and Optimal Control</em>, Athena Scientific, 2019.</li>
+  <li>Mnih ve ark., "Human-level control through deep reinforcement learning", <em>Nature</em> 518, 2015.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_07_Pekistirmeli_Ogrenme.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_07_Pekistirmeli_Ogrenme.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

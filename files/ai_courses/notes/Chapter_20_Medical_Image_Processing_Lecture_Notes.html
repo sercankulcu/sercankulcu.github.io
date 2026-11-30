@@ -1,0 +1,371 @@
+---
+layout: without-sidebar
+title: "Chapter 20: Medical Image Processing — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_20_Medical_Image_Processing_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 20 lecture notes: the question, history and core concepts of Medical Image Processing; the Hounsfield unit and windowing, region growing and the Dice coefficient, image registration; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_20_Tibbi_Goruntu_Isleme_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_20_Medical_Image_Processing_Lecture_Notes.html
+seo_title: "Chapter 20: Medical Image Processing · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 20: Medical Image Processing</h1>
+  <p class="nt-lead">A radiologist sees a nodule on a lung CT scan and wants to know whether it has grown by the scan taken three months later. To answer, she has to outline the nodule, measure its volume and bring the two scans into the same alignment. Medical image processing is the course about these three jobs: displaying the image correctly, separating a structure, and comparing images. These notes introduce the course and show its core ideas with small numbers you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_20_Medical_Image_Processing.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_20_Medical_Image_Processing.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Pixel values</dt>
+    <dd>Compute the Hounsfield unit from an attenuation coefficient; turn a CT value into a display gray level with a window level and width.</dd>
+    <dt>Segmentation</dt>
+    <dd>Apply region growing step by step on a small image and show how the tolerance changes the result.</dd>
+    <dt>Measurement</dt>
+    <dd>Compute Dice and intersection over union; find a volume from the voxel count and voxel size.</dd>
+    <dt>Registration</dt>
+    <dd>Search for the shift that minimizes a similarity measure; apply a rigid transform to landmarks and find the target registration error.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates medical image processing from image processing, computer vision, explainable AI and bioinformatics.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">20.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">20.1.1 Pixel or voxel?</a></li>
+        <li><a href="#s1-2">20.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">20.2 A short history</a></li>
+    <li><a href="#s3">20.3 Core concepts</a></li>
+    <li><a href="#s4">20.4 The Hounsfield unit and windowing</a></li>
+    <li><a href="#s5">20.5 Segmentation and the Dice coefficient</a>
+      <ol>
+        <li><a href="#s5-1">20.5.1 Why Dice and not accuracy?</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">20.6 Image registration</a></li>
+    <li><a href="#s7">20.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">20.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">20.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">20.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">20.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">20.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">20.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">20.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">20.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">20.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">20.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">20.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">20.10.1 Applications</a></li>
+        <li><a href="#s10-2">20.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">20.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">20.11 Common misconceptions</a></li>
+    <li><a href="#s12">20.12 Summary</a></li>
+    <li><a href="#s13">20.13 Test Yourself</a></li>
+    <li><a href="#s14">20.14 After this course</a></li>
+    <li><a href="#s15">20.15 Further reading</a></li>
+    <li><a href="#s16">20.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">20.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How do X-ray, CT and MRI images help diagnosis and treatment?</strong></p></blockquote>
+<p>Medical image processing enhances, segments, measures and compares X-ray, CT, MRI and ultrasound images to support <b>diagnosis and treatment</b>. It applies image processing and computer vision methods under the constraints of little data, expensive labels and patient safety.</p>
+<p>In an ordinary photograph a pixel describes brightness, and changing the brightness a little does not spoil the picture. In a medical image the values carry physical meaning: in CT a pixel tells how strongly the tissue absorbs X-rays, in MRI it reflects the magnetic properties of the tissue. So every operation also asks: does it keep the meaning of the measurement?</p>
+<p>The question of the course can be summed up in three steps. First the image is read and displayed correctly (DICOM, windowing). Then the structure of interest, an organ or a tumor, is separated and measured (segmentation). Finally the images of the same patient at different times or from different scanners are placed in the same coordinate system (registration). Success is also measured differently from ordinary image processing: the result is compared with a boundary drawn by a physician and with clinical decision criteria.</p>
+<h3 id="s1-1"><span class="nt-num">20.1.1</span>Pixel or voxel?</h3>
+<p>CT and MRI give not a single image but a <strong>volume</strong> made of stacked slices. The smallest element of a volume is the voxel, and a voxel has size in three directions, for example 0.8 × 0.8 × 2.5 mm. The slice thickness is often larger than the in-plane pixel spacing. To find the volume of a structure the voxel count must be multiplied by these dimensions; a measurement made without knowing them comes out wrong.</p>
+<h3 id="s1-2"><span class="nt-num">20.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Medical Image Processing</th></tr></thead><tbody><tr><td>Approach</td><td>image processing plus clinical knowledge</td></tr><tr><td>Input</td><td>CT, MRI, X-ray, ultrasound</td></tr><tr><td>Output</td><td>segmentation, measurement, diagnostic suggestion</td></tr><tr><td>Success measure</td><td>sensitivity, specificity, Dice</td></tr><tr><td>Math load</td><td>medium-high</td></tr><tr><td>Data needs</td><td>little; labels are expensive</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">20.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1895</td><td>Röntgen discovers X-rays; the first medical image is an X-ray of his wife's hand.</td></tr><tr><td>1972</td><td>Hounsfield's computed tomography (CT) scanner is introduced: cross-sections are obtained by computation.</td></tr><tr><td>1973</td><td>Lauterbur publishes the first imaging paper using magnetic resonance, laying the foundation of MRI.</td></tr><tr><td>1993</td><td>The DICOM 3.0 standard is published; devices from different vendors speak the same file format.</td></tr><tr><td>2015</td><td>U-Net is published: an encoder-decoder network for segmentation with few labeled medical images.</td></tr><tr><td>2018</td><td>The US FDA authorizes IDx-DR, which screens for diabetic retinopathy without a physician.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">20.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Imaging modalities</strong></td><td>X-ray, CT, MRI, ultrasound, PET: each a different physics.</td></tr><tr><td><strong>DICOM</strong></td><td>A standard that carries the image and patient data together.</td></tr><tr><td><strong>Voxels and volumes</strong></td><td>CT and MRI are 3D; voxels instead of pixels.</td></tr><tr><td><strong>Denoising</strong></td><td>Preserving quality in low-dose CT and in MRI.</td></tr><tr><td><strong>Segmentation</strong></td><td>Outlining an organ, tumor or vessel.</td></tr><tr><td><strong>Registration</strong></td><td>Aligning two images (before/after, CT/MRI).</td></tr><tr><td><strong>Computer-aided diagnosis (CAD)</strong></td><td>The computer flags suspicious regions for the physician.</td></tr><tr><td><strong>Clinical evaluation</strong></td><td>Sensitivity, specificity, Dice; comparison with physicians.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">20.4</span>The Hounsfield unit and windowing</h2>
+<p>A CT scanner measures how much an X-ray beam weakens as it passes through tissue and computes an attenuation coefficient <span class="m">μ</span> for every voxel. This number depends on the scanner and the beam energy, so scanners convert it to a unit scaled against water.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 20.1 (Hounsfield unit (HU))</span>
+  <p><span class="m">HU = 1000 · (μ − μ<sub>water</sub>) / μ<sub>water</sub></span>. Water is 0 HU and air is about −1000 HU; soft tissue lies between 0 and 100, bone from a few hundred HU upward.</p>
+</div>
+<p>Medical images are stored with 12 bits or more (for example −1024 to 3071, 4096 levels); a display shows 256 gray levels, and the eye cannot tell that many apart anyway. <strong>Windowing</strong> spreads one range of HU values linearly over 0–255. The range is given by two numbers: the window level <span class="m">L</span> (the center) and the window width <span class="m">W</span>. Everything below <span class="m">L − W/2</span> becomes black and everything above <span class="m">L + W/2</span> becomes white: <span class="m">g = 255 · (HU − (L − W/2)) / W</span> (clipped to 0–255).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 20.1: From attenuation coefficient to window</span>
+  <p>The attenuation values are illustrative; the coefficient of water is taken as <span class="m">μ<sub>water</sub> = 0.20 cm<sup>−1</sup></span>.</p><ol class="nt-steps"><li><strong>Fat</strong>, <span class="m">μ = 0.18</span>: <span class="m">HU = 1000 · (0.18 − 0.20)/0.20 = −100</span>.</li><li><strong>Soft tissue</strong>, <span class="m">μ = 0.208</span>: <span class="m">HU = 1000 · 0.008/0.20 = 40</span>.</li><li><strong>Bone</strong>, <span class="m">μ = 0.38</span>: <span class="m">HU = 1000 · 0.18/0.20 = 900</span>.</li><li><strong>Soft-tissue window</strong>, <span class="m">L = 40, W = 400</span>: the range is <span class="m">[−160, 240]</span>. For fat, <span class="m">g = 255 · (−100 + 160)/400 ≈ 38</span>; for tissue <span class="m">255 · 200/400 = 127.5 ≈ 128</span>; for a lesion of 70 HU <span class="m">255 · 230/400 ≈ 147</span>; bone is above 240, so it is 255 (white).</li><li><strong>Lung window</strong>, <span class="m">L = −600, W = 1500</span>: the range is <span class="m">[−1350, 150]</span>. For lung tissue (−800 HU), <span class="m">g = 255 · 550/1500 = 93.5</span>; for soft tissue (40 HU) <span class="m">255 · 1390/1500 ≈ 236</span>, almost white.</li></ol><p>The same 40 HU tissue is mid-gray (128) in one window and almost white (236) in the other. The 140 HU difference between fat and tissue is spread over 89 gray levels in the soft-tissue window but gets only 24 in the lung window. A narrow window magnifies small differences; a wide window keeps very different tissues in one picture.</p>
+</div>
+<p>This is why a radiologist looks at the same slice through lung, soft-tissue and bone windows. A window changes only the <em>display</em>; the data stays at its 12-bit values. For measurement and model training the original HU values or a deliberately chosen window are used.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Saving a windowed 8-bit image and later using it as if it held "HU values". Every value outside the window has been clipped to 0 or 255 and cannot be recovered: in the soft-tissue window above, a material of 300 HU and bone at 900 HU both come out the same white. For measurement the original DICOM values are kept.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">20.5</span>Segmentation and the Dice coefficient</h2>
+<p>Segmentation assigns every voxel to a class; in its simplest form "tumor" or "not tumor". The result is a <em>mask</em>: 1 for the voxels of interest and 0 for the rest. The most intuitive classical method is <strong>region growing</strong>: the user places a seed inside the tumor; a neighbor of the seed joins the region if its value differs from the seed by at most <span class="m">T</span>, the neighbors of the new members are examined by the same rule, and growing stops when no neighbor is left to join.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 20.2: Region growing on a 5 by 5 slice</span>
+  <p>A small part of a contrast-enhanced slice (the values are illustrative). The tumor is bright, its surroundings dark:</p><div class="nt-tablewrap"><table class="nt-table"><tbody><tr><td>40</td><td>42</td><td>45</td><td>41</td><td>38</td></tr><tr><td>39</td><td><strong>85</strong></td><td><strong>90</strong></td><td>44</td><td>40</td></tr><tr><td>41</td><td><strong>88</strong></td><td><strong>92</strong></td><td><strong>87</strong></td><td>43</td></tr><tr><td>40</td><td>43</td><td><strong>86</strong></td><td>41</td><td>42</td></tr><tr><td>38</td><td>40</td><td>41</td><td>39</td><td>40</td></tr></tbody></table></div><p>The seed is the central 92, the neighborhood is four-way (up, down, left, right), the tolerance is <span class="m">T = 10</span>: the acceptance range is <span class="m">82–102</span>.</p><ol class="nt-steps"><li>The neighbors of the seed are 90 (up), 88 (left), 87 (right) and 86 (down). All four are in range and all join.</li><li>The new neighbors of 90 are 42 (up) and 44 (right); of 88, 41 and 43; of 87, 44, 43 and 41; of 86, 43, 41 and 41. All of them are below 45, nowhere near 82, so none joins. The one exception is the 85 at the upper left, a neighbor of both 90 and 88: it is in range and joins.</li><li>The neighbors of 85 are 42, 39, 88 and 90: nothing new joins, growing stops.</li><li>The region has 6 pixels: 85, 90, 88, 92, 87, 86.</li></ol><p>Suppose the expert's mask contains all six of these pixels and also the 44 to the right of the 90, so 7 pixels. The intersection of the two masks is 6 pixels.</p>
+</div>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 20.2 (Dice coefficient and IoU)</span>
+  <p>Let the two masks be <span class="m">A</span> (algorithm) and <span class="m">B</span> (expert). <span class="m">Dice = 2 |A ∩ B| / (|A| + |B|)</span>; <span class="m">IoU = |A ∩ B| / |A ∪ B|</span> (intersection over union). Both run from 0 (no overlap) to 1 (perfect overlap), and they convert into each other by <span class="m">Dice = 2·IoU / (1 + IoU)</span>.</p>
+</div>
+<p>In the example <span class="m">|A| = 6</span>, <span class="m">|B| = 7</span>, <span class="m">|A ∩ B| = 6</span>: <span class="m">Dice = 2·6/(6 + 7) = 12/13 ≈ 0.92</span>; the union has 7 pixels, so <span class="m">IoU = 6/7 ≈ 0.86</span>. Volume also comes from the segmentation: with a voxel size of 1 × 1 × 3 mm one voxel is 3 mm³, and 6 voxels make 18 mm³. This is how region volumes are found in radiotherapy, tumor follow-up and brain MRI.</p>
+<h3 id="s5-1"><span class="nt-num">20.5.1</span>Why Dice and not accuracy?</h3>
+<p>A lesion is a tiny part of the scanned volume. Even a completely empty mask that finds nothing classifies most voxels correctly: its accuracy is high but its Dice is 0. In segmentation, success is therefore reported with measures that look at the lesion itself (Dice, IoU, surface distance).</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Expecting a "better" result from a larger tolerance. In the same example, with <span class="m">T = 50</span> the acceptance range becomes 42–142; surrounding values such as 42, 43, 44 and 45 also join and the region leaks to 12 pixels. Then <span class="m">Dice = 2·6/(12 + 7) ≈ 0.63</span>. The tolerance is tuned to the image; denoising comes first and the result is always compared with the expert mask.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">20.6</span>Image registration</h2>
+<p>Two scans of the same patient are never taken in exactly the same position: the patient may have shifted, rotated or held the breath differently. <strong>Registration</strong> finds the transform that brings a <em>moving</em> image into the same coordinate system as a <em>fixed</em> one. The transform can be rigid (translation and rotation only) or deformable, which also describes the stretching of tissue. Finding it is an optimization problem: change the transform, measure how similar the two images are with a <em>similarity measure</em>, and keep the transform that makes the measure best.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 20.3 (Similarity measures)</span>
+  <p>For images from the same scanner the sum of squared differences (<span class="m">SSD = Σ (f<sub>i</sub> − m<sub>i</sub>)<sup>2</sup></span>) is used; the transform that makes it smallest is the best one. In different modalities such as CT and MRI the same tissue has a different brightness, so measures based on the information two intensity distributions share (mutual information) are used.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 20.3: Finding a shift on a one-dimensional profile</span>
+  <p>A profile from the fixed image is <span class="m">f = [0, 1, 5, 9, 5, 1, 0, 0]</span> and one from the moving image is <span class="m">m = [0, 0, 0, 1, 5, 9, 5, 1]</span>. The moving profile looks like a copy of the fixed one shifted to the right. We compare <span class="m">f<sub>i</sub></span> with <span class="m">m<sub>i+s</sub></span> (that is, <span class="m">m</span> is pulled left by <span class="m">s</span>) and compute the mean squared difference only over the points that overlap.</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>s</th><th>Overlapping points</th><th>Sum of squared differences</th><th>Mean</th></tr></thead><tbody><tr><td>0</td><td>8</td><td>180</td><td>22.5</td></tr><tr><td>1</td><td>7</td><td>66</td><td>9.43</td></tr><tr><td>2</td><td>6</td><td>0</td><td>0</td></tr><tr><td>3</td><td>5</td><td>65</td><td>13</td></tr><tr><td>4</td><td>4</td><td>153</td><td>38.25</td></tr></tbody></table></div><p>For <span class="m">s = 0</span> the differences are <span class="m">0, −1, 5, 8, 0, −8, −5, −1</span>; their squares sum to <span class="m">0 + 1 + 25 + 64 + 0 + 64 + 25 + 1 = 180</span>. For <span class="m">s = 2</span> the two profiles coincide and the difference is zero. So the moving image is shifted 2 pixels to the right, and registration pulls it 2 pixels to the left.</p>
+</div>
+<p>Real registration applies the same logic in three dimensions, with rotations and many parameters. Because trying every transform is impossible, an optimizer such as gradient descent is used. The transform can also be found from landmarks (the same anatomical points marked by hand or automatically in both images). The quality of the result is measured by the <strong>target registration error</strong> (TRE): the distance between the transformed position of a point that was not used in the registration and its true position.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Assuming that registration is correct because the similarity measure went down. If the two images share little structure, or the measure has several good solutions, the optimizer can stop in the wrong place. The result is checked with TRE on landmarks that were not used in the registration, and by eye.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">20.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">20.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Image → Preprocess → Segment → Measure,
+classify → Present" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Image</text><text class="lbl" x="61.6" y="92" text-anchor="middle">CT, MRI,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">X-ray</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Preprocess</text><text class="lbl" x="210.8" y="92" text-anchor="middle">noise,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">normalization</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Segment</text><text class="lbl" x="360.0" y="92" text-anchor="middle">organ,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">lesion</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Measure,</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">classify</text><text class="lbl" x="509.2" y="92" text-anchor="middle">volume,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">risk</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Present</text><text class="lbl" x="658.4" y="92" text-anchor="middle">report,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">flags</text></svg>
+<figcaption>Figure 20.1: A typical workflow in Medical Image Processing</figcaption>
+</figure>
+<p>Hundreds of slices from a lung CT scan are read as DICOM, the lung region is segmented and a network flags suspicious nodules. Registered against the previous scan, the growth in nodule volume is measured. The radiologist makes the final call; the system only draws attention.</p>
+<h3 id="s7-2"><span class="nt-num">20.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Imaging physics: X-ray, CT, MRI, ultrasound</li>
+  <li>DICOM, NIfTI and medical image data</li>
+  <li>Image reconstruction: filtered back-projection</li>
+  <li>Denoising and image enhancement</li>
+  <li>Classical segmentation: thresholds, regions, level sets</li>
+  <li>Deep segmentation: U-Net and nnU-Net</li>
+  <li>Rigid and deformable registration</li>
+  <li>Atlas-based analysis and volumetry</li>
+  <li>Classification and computer-aided diagnosis</li>
+  <li>Learning from little data: augmentation, transfer</li>
+  <li>Clinical validation: Dice, ROC, reader studies</li>
+  <li>Regulation, privacy and clinical deployment</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">20.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>reading DICOM with pydicom</li>
+  <li>annotating images in 3D Slicer</li>
+  <li>training segmentation models with MONAI</li>
+  <li>registration with SimpleITK</li>
+  <li>reporting Dice and ROC results</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">20.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_20_Medical_Image_Processing.html#try-it-segment-the-tumor-in-an-mri-slice">Try It: Segment the Tumor in an MRI Slice</a> slide in the presentation lets you solve a typical problem of this course yourself: In a contrast-enhanced brain MRI slice the tumor appears bright; the radiologist wants its volume. Click inside the tumor to place a seed and change the tolerance: does the region cover the tumor or leak into healthy tissue?</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">20.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">20.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a></td><td>denoising, segmentation, registration</td></tr><tr><td><a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a></td><td>lesion detection, classification</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/?lang=en">Programming</a></td><td>working with multidimensional arrays in Python</td></tr><tr><td>Physics</td><td>basics of X-ray absorption and magnetic resonance</td></tr><tr><td>Intro to anatomy and physiology</td><td>recognizing organs and how they appear in images</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">20.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you apply filtering, thresholding and edge detection to an image?</td><td><a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a></td></tr><tr><td>Can you explain how a convolutional neural network is trained?</td><td><a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a></td></tr><tr><td>Can you compute and interpret sensitivity and specificity?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you slice a three-dimensional NumPy array in Python?</td><td>An intro programming course, then a short NumPy tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">20.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Medical Image Processing" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_17_Image_Processing_Lecture_Notes.html"><rect x="526.6" y="100.0" width="134.4" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Image Processing</text></a><a class="ai-node" href="Chapter_18_Computer_Vision_Lecture_Notes.html"><rect x="296.5" y="325.0" width="127.0" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Computer Vision</text></a><a class="ai-node" href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html"><rect x="33.1" y="100.0" width="186.2" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Explainable AI &amp; Ethics</text></a><g class="ai-center"><rect x="273.8" y="168.0" width="172.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Medical Imaging</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 20.2: Neighbors of Medical Image Processing and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">20.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>application</td><td>This course applies the methods of <a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a></td><td>denoising, segmentation, registration</td></tr><tr><td>application</td><td>This course applies the methods of <a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a></td><td>lesion detection, classification</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a></td><td>explainability and accountability in diagnosis</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">20.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a>:</strong> Image processing provides the general methods; this course applies them to 3D medical volumes, with device physics and clinical constraints.</li>
+  <li><strong><a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a>:</strong> Vision works with millions of labeled photos; in medical imaging labels are scarce, need experts, and errors are costly.</li>
+  <li><strong><a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>:</strong> The ethics course treats explainability in general; this course uses it for physician trust and accountability.</li>
+  <li><strong><a href="Chapter_39_Bioinformatics_Lecture_Notes.html">Bioinformatics</a>:</strong> Bioinformatics looks at sequence and molecular data; medical image processing looks at images of organs and tissue.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">20.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">20.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Radiology</td><td>Finding lung nodules and fractures.</td></tr><tr><td>Oncology</td><td>Tumor segmentation, radiotherapy planning.</td></tr><tr><td>Ophthalmology</td><td>Screening retinal images for retinopathy.</td></tr><tr><td>Neurology</td><td>Lesion and volume measurement in brain MRI.</td></tr><tr><td>Pathology</td><td>Counting cells in tissue sections.</td></tr><tr><td>Surgery</td><td>Preoperative 3D models and navigation.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">20.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Shortcut learning</td><td>A model can learn scanner labels or hospital markers instead of disease; this has been shown in chest X-ray models.</td></tr><tr><td>Failure at another hospital</td><td>Performance drops with other scanners, protocols and patients; validation at a single site is not enough.</td></tr><tr><td>Re-identification</td><td>DICOM headers hold identifiers and faces can be rebuilt from head MRI; anonymization is more than deleting a name.</td></tr><tr><td>Automation bias</td><td>Clinicians may miss a lesion the model did not flag; a support tool can loosen human scrutiny.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">20.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> 3D Slicer, ITK / SimpleITK, MONAI, nnU-Net, pydicom, NiBabel, ITK-SNAP.</p>
+<p><strong>Well-known datasets:</strong> BraTS (brain tumor), LIDC-IDRI (lung CT), ChestX-ray14, CheXpert, Medical Segmentation Decathlon.</p>
+<p>Medical datasets are <b>personal health data</b>: they cannot be shared without anonymization, ethics board approval and a data use agreement.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">20.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>AI will soon replace radiologists.</em></p><p>Systems support narrow tasks; diagnosis, context and responsibility stay with the physician.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>High accuracy means clinical success.</em></p><p>For rare diseases sensitivity and specificity matter; performance may drop at another hospital.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A medical image is an ordinary photo.</em></p><p>CT and MRI are often 3D, and pixel values carry physical meaning (Hounsfield units).</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Collecting lots of data is easy.</em></p><p>Labels take expert time, and the data is protected by privacy law.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">20.12</span>Summary</h2>
+<ul>
+  <li>Pixel values in medical images carry physical meaning; CT values are given in Hounsfield units, scaled against water, and the element of a volume is the voxel.</li>
+  <li>Windowing spreads a range of HU over 0–255 and changes only the display; the window level and width decide which tissue is visible, and the original data must be kept.</li>
+  <li>Segmentation assigns classes to voxels; in region growing the tolerance decides the result directly. A volume is the voxel count times the voxel size.</li>
+  <li>Segmentation is measured against an expert mask with Dice or IoU; accuracy alone is not used because it misleads for small lesions.</li>
+  <li>Registration searches for the transform that makes a similarity measure best; success is checked with the target registration error on landmarks that were not used.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">20.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>The attenuation coefficient of water is 0.20 and that of a material is 0.30 cm<sup>−1</sup>. What is the material's HU value? Compute it also for a material (air-like) with coefficient 0.12.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">HU = 1000 · (0.30 − 0.20)/0.20 = 500</span>. For the second material <span class="m">1000 · (0.12 − 0.20)/0.20 = −400</span>. A coefficient smaller than water's gives a negative HU.</p>
+    </details>
+  </li>
+  <li>
+    <p>In the soft-tissue window (<span class="m">L = 40, W = 400</span>), what gray levels do voxels of 140, 300 and −200 HU get?</p>
+    <details><summary>Answer</summary>
+      <p>The range is <span class="m">[−160, 240]</span>. For 140: <span class="m">255 · 300/400 = 191.25 ≈ 191</span>. 300 is above 240, so it is 255. −200 is below −160, so it is 0.</p>
+    </details>
+  </li>
+  <li>
+    <p>The algorithm's mask has 50 voxels, the expert's has 60, and they overlap on 40 voxels. What are Dice and IoU?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">Dice = 2·40/(50 + 60) = 80/110 ≈ 0.73</span>. The union is <span class="m">50 + 60 − 40 = 70</span>, <span class="m">IoU = 40/70 ≈ 0.57</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In a CT with a voxel size of 0.8 × 0.8 × 2.5 mm, a segmented organ has 12 500 voxels. What is its volume in mL? (1 mL = 1000 mm³)</p>
+    <details><summary>Answer</summary>
+      <p>One voxel is <span class="m">0.8 · 0.8 · 2.5 = 1.6 mm³</span>. The volume is <span class="m">12 500 · 1.6 = 20 000 mm³ = 20 mL</span>. Forgetting the slice thickness (2.5) and multiplying by 0.64 only would give a result about 4 times too small.</p>
+    </details>
+  </li>
+  <li>
+    <p>In the fixed image two landmarks are A′ = (1, 1) and B′ = (−1, 2); in the moving image they are A = (2, 0) and B = (2, 2). The moving points are first rotated by 90° counterclockwise, <span class="m">(x, y) → (−y, x)</span>, then translated by <span class="m">(1, −1)</span>. Where do the points end up, and what is the error for B?</p>
+    <details><summary>Answer</summary>
+      <p>A: rotation gives <span class="m">(0, 2)</span>, translation <span class="m">(1, 1)</span>; it coincides with A′ (error 0). B: rotation gives <span class="m">(−2, 2)</span>, translation <span class="m">(−1, 1)</span>; since B′ = (−1, 2) the difference is <span class="m">(0, −1)</span>, an error of 1 unit.</p>
+    </details>
+  </li>
+  <li>
+    <p>A CT volume has 1 000 000 voxels and the lesion has 100. What are the accuracy and the Dice of an empty mask that finds nothing? What does this show?</p>
+    <details><summary>Answer</summary>
+      <p>999 900 voxels are classified correctly: accuracy <span class="m">999 900/1 000 000 = 99.99%</span>. The intersection is 0, so <span class="m">Dice = 0</span>. Because the lesion is a tiny part of the volume, accuracy does not show segmentation success; measures that look at the lesion, such as Dice, are used.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">20.14</span>After this course</h2>
+<p>Medical image processing is the most tightly regulated application of image processing and computer vision. From here you can move on to segmentation with deep learning, to clinical trust with explainable AI, or to the molecular level with bioinformatics.</p>
+<p><strong>Related careers:</strong> Medical imaging engineer, Biomedical software developer, Clinical AI researcher, Medical device regulatory specialist.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">20.15</span>Further reading</h2>
+<ul>
+  <li>P. Suetens, <em>Fundamentals of Medical Imaging</em> (3rd ed., 2017): explains the physics of X-ray, CT, MRI and ultrasound and how the image is formed.</li>
+  <li>I. Bankman (ed.), <em>Handbook of Medical Image Processing and Analysis</em> (2nd ed., 2008): a broad reference covering segmentation, registration and quantification methods chapter by chapter.</li>
+  <li>G. Litjens et al., "A Survey on Deep Learning in Medical Image Analysis", <em>Medical Image Analysis</em> 42 (2017): reviews deep learning applications in medical image classification, segmentation and registration.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">20.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Suetens, <em>Fundamentals of Medical Imaging</em>, 3rd ed., Cambridge University Press, 2017.</li>
+  <li>Bankman (ed.), <em>Handbook of Medical Image Processing and Analysis</em>, 2nd ed., Academic Press, 2008.</li>
+  <li>Ronneberger, Fischer and Brox, "U-Net: Convolutional Networks for Biomedical Image Segmentation", <em>MICCAI</em>, 2015.</li>
+  <li>Litjens et al., "A Survey on Deep Learning in Medical Image Analysis", <em>Medical Image Analysis</em> 42, 2017.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_20_Medical_Image_Processing.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_20_Medical_Image_Processing.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

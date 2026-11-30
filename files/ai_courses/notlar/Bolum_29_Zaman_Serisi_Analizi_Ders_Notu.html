@@ -1,0 +1,378 @@
+---
+layout: without-sidebar
+title: "Bölüm 29: Zaman Serisi Analizi ve Tahmin — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_29_Zaman_Serisi_Analizi_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 29 ders notu: Zaman Serisi Analizi ve Tahmin dersinin sorusu, tarihçesi ve temel kavramları; eğilim ve mevsimsellik, durağanlık ve öz ilinti, üstel düzleştirme ve tahmin değerlendirme; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_29_Zaman_Serisi_Analizi_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_29_Time_Series_Analysis_Lecture_Notes.html
+seo_title: "Bölüm 29: Zaman Serisi Analizi ve Tahmin · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 29: Zaman Serisi Analizi ve Tahmin</h1>
+  <p class="nt-lead">Bir market zinciri gelecek haftanın süt satışını bilmek istiyor. Elinde yıllardır her gün tutulan satış sayıları var; ama bu sayılar rastgele çekilmiş bağımsız örnekler değil, birbirini izleyen ölçümler. Pazartesi satışı hafta sonundan, bu yılın yazı geçen yılın yazından etkileniyor. Zaman serisi analizi bu sıranın bilgisini kullanmanın dersidir: seriyi eğilim, mevsim ve gürültüye ayırmak, geçmişin geleceği nasıl etkilediğini ölçmek ve tahmini belirsizliğiyle birlikte vermek. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_29_Zaman_Serisi_Analizi.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_29_Zaman_Serisi_Analizi.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Seri bileşenleri</dt>
+    <dd>Bir seriyi eğilim, mevsimsellik ve gürültüye ayırmak; eklemeli ayrıştırmayı küçük bir seride elle uygulamak.</dd>
+    <dt>Fark alma</dt>
+    <dd>Birinci ve mevsimsel farkın hangi bileşeni sildiğini hesaplayarak göstermek.</dd>
+    <dt>Öz ilinti</dt>
+    <dd>Bir serinin öz ilinti katsayısını hesaplamak ve özbağlanım (AR) modelinin tahmininin ortalamaya nasıl döndüğünü izlemek.</dd>
+    <dt>Tahmin ve doğrulama</dt>
+    <dd>Üstel düzleştirmeyle tahmin üretmek, zamana göre doğrulamada hatayı ölçmek ve tahmin aralığını yorumlamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Zaman serisi analizini istatistik, sinyal işleme, makine öğrenmesi ve derin öğrenmeden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">29.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">29.1.1 Dört bileşen</a></li>
+        <li><a href="#s1-2">29.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">29.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">29.3 Temel kavramlar</a></li>
+    <li><a href="#s4">29.4 Eğilim, mevsimsellik ve fark alma</a></li>
+    <li><a href="#s5">29.5 Durağanlık, öz ilinti ve özbağlanım</a></li>
+    <li><a href="#s6">29.6 Üstel düzleştirme ve tahmini sınamak</a>
+      <ol>
+        <li><a href="#s6-1">29.6.1 Zamana göre doğrulama</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">29.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">29.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">29.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">29.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">29.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">29.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">29.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">29.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">29.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">29.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">29.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">29.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">29.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">29.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">29.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">29.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">29.12 Özet</a></li>
+    <li><a href="#s13">29.13 Kendini Dene</a></li>
+    <li><a href="#s14">29.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">29.15 İleri okuma</a></li>
+    <li><a href="#s16">29.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">29.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Zamana bağlı ölçümlerden yapı nasıl çıkarılır ve gelecek nasıl tahmin edilir?</strong></p></blockquote>
+<p>Zaman serisi analizi, sırası önemli olan ölçümleri inceler: dünkü değer bugünkünü etkiler. Ders seriyi eğilim, mevsimsellik ve gürültüye ayırmayı, <b>öz ilintiyi</b> modellemeyi ve geleceği belirsizliğiyle birlikte tahmin etmeyi öğretir.</p>
+<p>Olasılık ve istatistikte çoğu zaman gözlemlerin birbirinden bağımsız olduğunu varsayarız: bir örneklemdeki kişilerin boyu hangi sırayla çekilirse çekilsin sonucu değiştirmez. Zaman serisinde bu varsayım çöker. Ölçümlerin <em>sırası</em> bilginin kendisidir: dünkü sıcaklık bugünkü hakkında bir şey söyler, ocak ayının satışı şubat ayınınkini etkiler. Ders bu bağımlılığı bir kusur olarak değil, tahmin için kullanılacak bir kaynak olarak ele alır.</p>
+<p>Bu bakışın iki sonucu hemen görülür. Birincisi, veriyi karıştırarak bölemeyiz: model hep geçmişle eğitilir, gelecekle sınanır. İkincisi, tahmin tek bir sayı olmaz; ufuk uzadıkça belirsizlik büyür ve bunu söylemeden verilen tahmin eksiktir. Ders boyunca üç soru dönüp durur: seride ne var (eğilim, mevsim, gürültü)? Geçmiş geleceği ne kadar belirliyor (öz ilinti)? Tahmine ne kadar güvenebiliriz (doğrulama ve aralık)?</p>
+<h3 id="s1-1"><span class="nt-num">29.1.1</span>Dört bileşen</h3>
+<p>Klasik bakış bir seriyi dört parçaya ayırır: uzun vadeli yön olan <strong>eğilim</strong>, sabit aralıkla yinelenen <strong>mevsimsellik</strong> (hafta, ay, yıl), eğilim çevresindeki daha uzun ve düzensiz <em>döngüler</em> ve açıklanamayan <strong>gürültü</strong>. Parçalar toplanıyorsa model <em>eklemelidir</em>; mevsim dalgası seri büyüdükçe büyüyorsa parçalar çarpılır ve logaritma almak çarpımı toplama çevirir. Aşağıdaki üç çekirdek bölüm bu ayrımın üstüne kurulur.</p>
+<h3 id="s1-2"><span class="nt-num">29.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Zaman Serisi Analizi ve Tahmin</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>zamana bağlı istatistiksel model</td></tr><tr><td>Girdi</td><td>zaman damgalı ölçümler</td></tr><tr><td>Çıktı</td><td>tahmin, eğilim, mevsimsellik</td></tr><tr><td>Başarı ölçütü</td><td>tahmin hatası (MAE, RMSE)</td></tr><tr><td>Matematik yükü</td><td>orta-yüksek</td></tr><tr><td>Veri ihtiyacı</td><td>uzun geçmiş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">29.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1927</td><td>Yule, güneş lekesi sayılarını özbağlanımlı (AR) bir modelle açıklar.</td></tr><tr><td>1960</td><td>Kalman filtresi yayımlanır: gürültülü ölçümlerden gizli durumu adım adım kestirir.</td></tr><tr><td>1970</td><td>Box ve Jenkins'in kitabı ARIMA modellerini ve kurma yöntemini yerleştirir.</td></tr><tr><td>1982</td><td>Engle, oynaklığın zamanla değiştiği ARCH modelini önerir.</td></tr><tr><td>1997</td><td>Hochreiter ve Schmidhuber LSTM'yi tanıtır; uzun bağımlılıklar öğrenilebilir olur.</td></tr><tr><td>2017</td><td>Facebook, mevsimsellik ve tatilleri ayrıştıran Prophet kütüphanesini açık kaynak yapar.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">29.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Eğilim ve mevsimsellik</strong></td><td>Uzun vadeli yön ve düzenli yinelenen döngüler.</td></tr><tr><td><strong>Durağanlık</strong></td><td>Ortalama ve varyansın zamanla değişmemesi.</td></tr><tr><td><strong>Öz ilinti (ACF)</strong></td><td>Serinin kendi geçmiş değerleriyle ilintisi.</td></tr><tr><td><strong>Fark alma</strong></td><td>Eğilimi silip seriyi durağan yapmak.</td></tr><tr><td><strong>ARIMA</strong></td><td>Özbağlanım, fark alma ve hareketli ortalama birlikte.</td></tr><tr><td><strong>Üstel düzleştirme</strong></td><td>Yakın geçmişe daha çok ağırlık veren tahmin.</td></tr><tr><td><strong>Tahmin aralığı</strong></td><td>Tek sayı değil, belirsizliğiyle birlikte tahmin.</td></tr><tr><td><strong>Zamana göre bölme</strong></td><td>Test hep eğitimden sonra gelir; karıştırılmaz.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">29.4</span>Eğilim, mevsimsellik ve fark alma</h2>
+<p>Bir seriyi anlamanın ilk adımı onu parçalarına ayırmaktır. <em>Eklemeli ayrıştırmada</em> <span class="m">y<sub>t</sub> = T<sub>t</sub> + S<sub>t</sub> + e<sub>t</sub></span> yazılır: eğilim, mevsim ve kalan. Eğilim, mevsim uzunluğu kadar pencereli bir <strong>hareketli ortalamayla</strong> kestirilir; her pencere mevsimin bütün evrelerini bir kez içerdiği için dalga birbirini götürür. Sonra seriden eğilim çıkarılır ve her mevsim için kalanların ortalaması alınır: bu <em>mevsim indeksidir</em>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 29.1 (Merkezli hareketli ortalama)</span>
+  <p>Dönem uzunluğu çift olduğunda (üç aylık veride 4) pencere ortalaması iki ölçümün arasına düşer. Bunu düzeltmek için uçlara yarım ağırlık verilir: <span class="m">T<sub>t</sub> = (½y<sub>t−2</sub> + y<sub>t−1</sub> + y<sub>t</sub> + y<sub>t+1</sub> + ½y<sub>t+2</sub>) / 4</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 29.1: Üç yıllık üç aylık bir seriyi ayrıştırmak</span>
+  <p>Üç yılın üç aylık satışı (değerler temsilidir): <span class="m">12, 18, 14, 8 | 16, 22, 18, 12 | 20, 26, 22, 16</span>.</p><ol class="nt-steps"><li><strong>Eğilim.</strong> <span class="m">T<sub>3</sub> = (6 + 18 + 14 + 8 + 8)/4 = 13,5</span>; <span class="m">T<sub>4</sub> = (9 + 14 + 8 + 16 + 11)/4 = 14,5</span>. Aynı biçimde <span class="m">T<sub>3</sub>…T<sub>10</sub> = 13,5; 14,5; 15,5; 16,5; 17,5; 18,5; 19,5; 20,5</span>: eğilim her çeyrekte 1 artıyor. Uçlarda ikişer değer eksik kalır.</li><li><strong>Eğilimsiz seri.</strong> <span class="m">y − T</span> değerleri, <span class="m">t = 3…10</span> için: <span class="m">0,5; −6,5; 0,5; 5,5; 0,5; −6,5; 0,5; 5,5</span>.</li><li><strong>Mevsim indeksleri.</strong> Her çeyreğin iki değeri aynı çıktığından ortalamalar: Ç1 = 0,5, Ç2 = 5,5, Ç3 = 0,5, Ç4 = −6,5. Toplamları <span class="m">0,5 + 5,5 + 0,5 − 6,5 = 0</span> olduğu için ayrıca ortalama çıkarmak gerekmez. Dördüncü çeyrek her yıl eğilimin 6,5 altında.</li><li><strong>Tahmin.</strong> Eğilim aynı hızla sürerse <span class="m">T<sub>13</sub> = 23,5</span>, <span class="m">T<sub>14</sub> = 24,5</span>. Dördüncü yılın ilk iki çeyreği: <span class="m">23,5 + 0,5 = 24</span> ve <span class="m">24,5 + 5,5 = 30</span>.</li></ol><p>Bu temsilî seride gürültü sıfır çıktı; gerçek veride kalan değerler küçük ama sıfır olmayan sayılardır.</p>
+</div>
+<p>Ayrıştırma seriyi anlamak içindir. Modeli kurmadan önce çoğu zaman seriyi <strong>durağan</strong> hale getirmek gerekir, yani ortalaması zamanla kaymayan bir seri elde etmek. Bunun en kısa yolu <em>fark almaktır</em>: <span class="m">y′<sub>t</sub> = y<sub>t</sub> − y<sub>t−1</sub></span>. Mevsim varsa <em>mevsimsel fark</em> kullanılır: <span class="m">y<sub>t</sub> − y<sub>t−4</sub></span> (üç aylık veri için).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 29.2: Fark almak neyi siler?</span>
+  <p>Yukarıdaki seriye iki fark da uygulanır.</p><ul><li><strong>Birinci fark</strong> (<span class="m">y<sub>t</sub> − y<sub>t−1</sub></span>): <span class="m">6, −4, −6, 8, 6, −4, −6, 8, 6, −4, −6</span>. Eğilim silindi ama değerler hâlâ dört adımda bir yineleniyor; mevsim duruyor.</li><li><strong>Mevsimsel fark</strong> (<span class="m">y<sub>t</sub> − y<sub>t−4</sub></span>): <span class="m">4, 4, 4, 4, 4, 4, 4, 4</span>. Mevsim silindi; geriye eğilimin yıllık artışı olan sabit 4 kaldı.</li></ul>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Birinci farkın mevsimselliği de sildiğini sanmak. Yukarıdaki örnekte birinci fark mevsimin şeklini (6, −4, −6, 8) olduğu gibi taşıyor. Mevsimsel seride önce mevsimsel fark alınır; eğilim hâlâ duruyorsa ardından birinci fark da uygulanır. Gereğinden fazla fark almak da zararlıdır: gürültüyü büyütür.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">29.5</span>Durağanlık, öz ilinti ve özbağlanım</h2>
+<p>Bir seri <strong>durağansa</strong> ortalaması, varyansı ve geçmişiyle ilişkisi zamanla değişmez. Bu sayede bir dönemde öğrenilen örüntü başka bir dönemde de geçerli sayılabilir; ARIMA ailesi gibi klasik modeller bu varsayımla kurulur. Eğilimli ya da mevsimli bir seri durağan değildir; fark alma, logaritma ve ayrıştırma seriyi durağana yaklaştırmak için kullanılır.</p>
+<p>Durağan bir serinin yapısını <strong>öz ilinti</strong> gösterir: serinin kendi gecikmeli kopyasıyla ilintisi. Gecikme <span class="m">k</span> için öz ilinti katsayısı, ortalamadan sapmaların çarpımlarının toplamının, sapmaların kareleri toplamına oranıdır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 29.2 (Öz ilinti katsayısı)</span>
+  <p><span class="m">r<sub>k</sub> = Σ<sub>t=k+1…n</sub> (y<sub>t</sub> − ȳ)(y<sub>t−k</sub> − ȳ) / Σ<sub>t=1…n</sub> (y<sub>t</sub> − ȳ)<sup>2</sup></span>. <span class="m">r<sub>k</sub></span>, −1 ile 1 arasındadır; gecikmeye göre çizilmiş grafiğine ACF denir. Gürültüden başka bir şey yoksa katsayılar yaklaşık <span class="m">±2/√n</span> bandının içinde kalır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 29.3: Sekiz ölçümde öz ilinti</span>
+  <p>Seri: <span class="m">3, 5, 4, 6, 8, 7, 9, 10</span> (<span class="m">n = 8</span>, değerler temsilidir).</p><ol class="nt-steps"><li><strong>Ortalama.</strong> <span class="m">ȳ = 52/8 = 6,5</span>; sapmalar <span class="m">−3,5; −1,5; −2,5; −0,5; 1,5; 0,5; 2,5; 3,5</span>.</li><li><strong>Payda.</strong> Sapmaların kareleri toplamı <span class="m">12,25 + 2,25 + 6,25 + 0,25 + 2,25 + 0,25 + 6,25 + 12,25 = 42</span>.</li><li><strong>Gecikme 1.</strong> Komşu sapmaların çarpımları toplamı <span class="m">20,25</span>; <span class="m">r<sub>1</sub> = 20,25/42 ≈ 0,48</span>.</li><li><strong>Gecikme 2.</strong> İki adım ötedeki çarpımların toplamı <span class="m">11</span>; <span class="m">r<sub>2</sub> = 11/42 ≈ 0,26</span>.</li><li><strong>Yorum.</strong> Bant <span class="m">±2/√8 ≈ ±0,71</span>. İki katsayı da bandın içinde: bu kadar kısa bir seride bağımlılığı gürültüden ayıramayız.</li></ol>
+</div>
+<p>En basit öz ilintili model <strong>birinci derece özbağlanımdır</strong>, AR(1): <span class="m">y<sub>t</sub> − μ = φ (y<sub>t−1</sub> − μ) + e<sub>t</sub></span>. Burada <span class="m">μ</span> serinin ortalaması, <span class="m">φ</span> geçmişin bugüne taşınan payıdır. <span class="m">|φ| &lt; 1</span> ise seri durağandır ve ACF <span class="m">φ<sup>k</sup></span> hızıyla söner. Tahmin için gürültünün beklenen değeri 0 alınır, yani <span class="m">h</span> adım ötesinin tahmini <span class="m">μ + φ<sup>h</sup>(y<sub>n</sub> − μ)</span> olur.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 29.4: AR(1) tahmini ortalamaya döner</span>
+  <p><span class="m">μ = 50</span>, <span class="m">φ = 0,8</span>, son gözlem <span class="m">y<sub>n</sub> = 60</span> olsun; son gözlem ortalamanın 10 üstünde.</p><ol class="nt-steps"><li><span class="m">h = 1</span>: <span class="m">50 + 0,8 · 10 = 58</span>.</li><li><span class="m">h = 2</span>: <span class="m">50 + 0,8<sup>2</sup> · 10 = 56,4</span>.</li><li><span class="m">h = 3</span>: <span class="m">50 + 0,8<sup>3</sup> · 10 = 55,12</span>; <span class="m">h = 4</span>: <span class="m">54,096</span>.</li></ol><p>Tahmin her adımda ortalamaya yaklaşıyor: geçmişin etkisi <span class="m">φ</span> ile çarpılarak eriyor. <span class="m">φ</span> 1'e yakınsa bellek uzundur, 0'a yakınsa model neredeyse ortalamayı tahmin eder. <span class="m">φ = 1</span> olursa seri rastgele yürüyüştür ve durağan değildir; farkı alınmalıdır. ARIMA'daki "I" (bütünleşik) tam olarak bu fark almayı temsil eder.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Öz ilinti grafiğinde bandın dışına çıkan tek bir çubuğu bağımlılık kanıtı saymak. %95 bandı kullanıldığında saf gürültüde bile yirmi gecikmeden ortalama biri banda sığmaz. Tek tek çubuklardan çok örüntüye bakılır: ilk gecikmeler anlamlı ve düzgün sönüyor mu, yoksa her mevsim gecikmesinde bir tepe mi var?</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">29.6</span>Üstel düzleştirme ve tahmini sınamak</h2>
+<p>Modelin yapısı ne olursa olsun, bir tahmin yöntemini asıl ayıran şey yeni veriyle sınandığında ne kadar yanıldığıdır. En basit ve şaşırtıcı derecede güçlü yöntemlerden biri <strong>üstel düzleştirmedir</strong>: geleceğin tahmini, geçmiş değerlerin <em>üstel azalan ağırlıklı</em> ortalamasıdır. Yakın geçmiş daha çok, uzak geçmiş daha az sayılır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 29.3 (Basit üstel düzleştirme)</span>
+  <p><span class="m">ℓ<sub>t</sub> = α y<sub>t</sub> + (1 − α) ℓ<sub>t−1</sub></span>, başlangıç <span class="m">ℓ<sub>1</sub> = y<sub>1</sub></span>. <span class="m">ℓ<sub>t</sub></span> serinin düzeyidir; bir sonraki değerin tahmini <span class="m">ŷ<sub>t+1</sub> = ℓ<sub>t</sub></span> ve ileri ufuklar için de aynıdır. <span class="m">α</span> 0 ile 1 arasındadır: 1'e yakınsa tahmin son gözleme yapışır, 0'a yakınsa yavaş kayar.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 29.5: Düzleştirme ve tek adım hatası</span>
+  <p>Seri: <span class="m">20, 24, 22, 26, 30, 28</span>, <span class="m">α = 0,5</span> (değerler temsilidir).</p><ol class="nt-steps"><li><strong>Düzey.</strong> <span class="m">ℓ<sub>1</sub> = 20</span>; <span class="m">ℓ<sub>2</sub> = 0,5·24 + 0,5·20 = 22</span>; <span class="m">ℓ<sub>3</sub> = 22</span>; <span class="m">ℓ<sub>4</sub> = 24</span>; <span class="m">ℓ<sub>5</sub> = 27</span>; <span class="m">ℓ<sub>6</sub> = 27,5</span>.</li><li><strong>Tek adım tahminler.</strong> <span class="m">t = 2…6</span> için tahmin bir önceki düzeydir: <span class="m">20, 22, 22, 24, 27</span>. Gerçek değerler <span class="m">24, 22, 26, 30, 28</span>; hatalar <span class="m">4, 0, 4, 6, 1</span>.</li><li><strong>Ortalama mutlak hata.</strong> <span class="m">OMH = (4 + 0 + 4 + 6 + 1)/5 = 3,0</span>.</li><li><strong>Karşılaştırma.</strong> "Naif" yöntem (tahmin = bir önceki değer) hataları <span class="m">4, 2, 4, 4, 2</span> verir, <span class="m">OMH = 3,2</span>. Düzleştirme biraz daha iyi; ama beş nokta bir sonuç için çok az, fark tesadüf olabilir.</li><li><strong>Gelecek.</strong> Sonraki değerin tahmini <span class="m">27,5</span>. Hataların kareleri ortalaması <span class="m">(16 + 0 + 16 + 36 + 1)/5 = 13,8</span>, karekökü <span class="m">≈ 3,71</span>. Hatalar yaklaşık normal varsayılırsa %95 tahmin aralığı <span class="m">27,5 ± 1,96 · 3,71 ≈ 27,5 ± 7,3</span>, yani <span class="m">[20,2; 34,8]</span> olur.</li></ol><p>Aralık, tek sayının söylemediğini söyler: tahmin 27,5, ama 20 ile 35 arasındaki değerler şaşırtıcı sayılmaz. Yalnız beş hatadan hesaplandığı için bu aralık da kabadır.</p>
+</div>
+<h3 id="s6-1"><span class="nt-num">29.6.1</span>Zamana göre doğrulama</h3>
+<p>Makine öğrenmesinde örnekleri karıştırıp eğitim ve test diye bölmek olağandır. Zaman serisinde bu yasaktır: rastgele bölünmüş bir test kümesinin noktaları eğitimdeki komşularının arasına düşer ve model geleceği bilerek geçmişi tahmin eder. Doğru yol <em>kaydırmalı doğrulamadır</em> (rolling origin): ilk <span class="m">k</span> noktayla eğit, sonraki noktayı tahmin et, hatayı kaydet; pencereyi bir adım ilerlet ve yinele. Yukarıdaki tek adım hatalar tam olarak bu düzenle hesaplandı: her tahmin yalnızca kendisinden önceki veriyi kullandı.</p>
+<p>Hata ölçütü için de seçim vardır: OMH sade ve aykırı değerlere dayanıklıdır, kök ortalama kare hata (KOKH) büyük hataları daha çok cezalandırır. Seriler arası karşılaştırmada ölçekten bağımsız olan yüzde hata ya da naif yönteme oranlanmış hata kullanılır. Hangisi seçilirse seçilsin, her yeni yöntem <em>naif ya da mevsimsel naif tahminle</em> karşılaştırılır: bunu geçemeyen karmaşık model gereksizdir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Seriyi ölçeklemek ya da bütün seriyle ortalama almak gibi işlemleri bölmeden önce yapmak. Ortalama ve standart sapma yalnızca eğitim bölümünden hesaplanmalı; aksi halde test dönemindeki değerler eğitime sızar ve sınamadaki başarı sahte çıkar.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">29.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">29.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Görselleştir → Dönüştür → Model seç → Kaydırarak
+doğrula → Tahmin et" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Görselleştir</text><text class="lbl" x="61.6" y="92" text-anchor="middle">çizim,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">ayrıştırma</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Dönüştür</text><text class="lbl" x="210.8" y="92" text-anchor="middle">fark alma,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">logaritma</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Model seç</text><text class="lbl" x="360.0" y="92" text-anchor="middle">ACF, PACF,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">AIC</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Kaydırarak</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">doğrula</text><text class="lbl" x="509.2" y="92" text-anchor="middle">zamana göre</text><text class="lbl" x="509.2" y="109" text-anchor="middle">bölme</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Tahmin et</text><text class="lbl" x="658.4" y="92" text-anchor="middle">nokta ve</text><text class="lbl" x="658.4" y="109" text-anchor="middle">aralık</text></svg>
+<figcaption>Şekil 29.1: Zaman Serisi Analizi ve Tahmin projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir elektrik şirketi saatlik tüketimi çizer, günlük ve haftalık döngüleri ayırır, sıcaklığı da girdi alan bir model kurar, geçmiş haftalar üzerinde kaydırarak sınar ve ertesi günün yükünü yüzde 95 tahmin aralığıyla verir.</p>
+<h3 id="s7-2"><span class="nt-num">29.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Seri bileşenleri: eğilim, mevsimsellik, gürültü</li>
+  <li>Görselleştirme ve STL ayrıştırması</li>
+  <li>Durağanlık, fark alma ve birim kök testleri</li>
+  <li>Öz ilinti ve kısmi öz ilinti (ACF, PACF)</li>
+  <li>Üstel düzleştirme ve Holt-Winters</li>
+  <li>AR, MA ve ARMA modelleri</li>
+  <li>ARIMA ve mevsimsel ARIMA (SARIMA)</li>
+  <li>Dışsal değişkenli regresyon ve dinamik modeller</li>
+  <li>Tahmin değerlendirme ve kaydırmalı doğrulama</li>
+  <li>Oynaklık modelleri: ARCH ve GARCH</li>
+  <li>Durum uzayı modelleri ve Kalman filtresi</li>
+  <li>Makine öğrenmesi ve derin ağlarla tahmin</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">29.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>pandas ile tarih indeksli veri</li>
+  <li>statsmodels ile ARIMA kurmak</li>
+  <li>Prophet ve sktime</li>
+  <li>kaydırmalı doğrulama tasarlamak</li>
+  <li>tahmin aralığı vermek ve yorumlamak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">29.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_29_Zaman_Serisi_Analizi.html#dene-gelecek-yazin-dondurma-siparisi">Dene: Gelecek Yazın Dondurma Siparişi</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Bir dondurma üreticisi, son üç yılın aylık satışına bakıp gelecek ayların üretimini planlıyor. Bir yöntem ve ufuk seçin; son yılın gerçek satışları saklanmış, tahmin onlarla ölçülür.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">29.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">29.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td><td>durağanlık, öz ilinti, ARIMA</td></tr><tr><td>Analiz (Kalkülüs)</td><td>seriler, türev ve integral: modellerin ve süzgeçlerin dili</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>Python ile dosya okuma, tarih işleme ve çizim</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">29.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Ortalama, varyans ve ilinti katsayısını açıklayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>Doğrusal regresyon kurup katsayılarını yorumlayabiliyor musun?</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td></tr><tr><td>Geometrik bir serinin toplamını hesaplayabiliyor musun?</td><td>Analiz dersindeki diziler ve seriler konusu</td></tr><tr><td>Python'da tarih sütunlu bir CSV dosyasını okuyup çizebiliyor musun?</td><td>Programlamaya giriş, ardından pandas'a kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">29.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Zaman Serisi Analizi ve Tahmin dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_21_Uzaktan_Algilama_Ders_Notu.html"><rect x="483.7" y="68.9" width="134.4" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Uzaktan Algılama</text></a><a class="ai-node" href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html"><rect x="461.5" y="281.1" width="178.8" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Olasılık ve İstatistik</text></a><a class="ai-node" href="Bolum_16_Sayisal_Sinyal_Isleme_Ders_Notu.html"><rect x="83.4" y="281.1" width="171.4" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Sayısal Sinyal İşleme</text></a><a class="ai-node" href="Bolum_05_Derin_Ogrenme_Ders_Notu.html"><rect x="113.0" y="68.9" width="112.2" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Derin Öğrenme</text></a><g class="ai-center"><rect x="288.0" y="168.0" width="144.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Zaman Serisi</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 29.2: Zaman Serisi Analizi ve Tahmin dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">29.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>temel alır</td><td>Bu ders <a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a> dersini temel alır</td><td>durağanlık, öz ilinti, ARIMA</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a> ile yöntem paylaşır</td><td>yinelemeli ağlar, dikkat temelli tahmin</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_16_Sayisal_Sinyal_Isleme_Ders_Notu.html">Sayısal Sinyal İşleme</a> ile yöntem paylaşır</td><td>frekans analizi, süzgeçleme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_21_Uzaktan_Algilama_Ders_Notu.html">Uzaktan Algılama</a> ile yöntem paylaşır</td><td>çok zamanlı görüntü serileri</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">29.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a>:</strong> İstatistik çoğunlukla bağımsız gözlem varsayar; bu ders gözlemlerin birbirine bağlı olduğu sıralı veriyle uğraşır.</li>
+  <li><strong><a href="Bolum_16_Sayisal_Sinyal_Isleme_Ders_Notu.html">Sayısal Sinyal İşleme</a>:</strong> Sinyal işleme sinyali süzer ve frekansına bakar; bu ders aynı araçları geleceği tahmin etmek için kullanır.</li>
+  <li><strong><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a>:</strong> Derin öğrenme tahmin için güçlü bir model ailesi verir; bu ders ne zaman basit bir modelin yeteceğini de öğretir.</li>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ örnekleri karıştırıp rastgele böler; bu derste zaman sırası bozulmaz, model yalnız geçmişle eğitilir.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">29.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">29.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Talep tahmini</td><td>Satış, stok ve üretim planlaması.</td></tr><tr><td>Enerji yükü</td><td>Elektrik tüketimi ve yenilenebilir üretim.</td></tr><tr><td>Finans</td><td>Oynaklık, risk ve getiri modelleri.</td></tr><tr><td>Hava ve iklim</td><td>Sıcaklık, yağış ve CO₂ serileri.</td></tr><tr><td>Anomali tespiti</td><td>Sunucu ve sensör ölçümlerinde sapma.</td></tr><tr><td>Ekonomi</td><td>Enflasyon, işsizlik ve büyüme tahmini.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">29.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Geleceğe sızan bilgi</td><td>Rastgele bölme ya da bütün seriyle yapılan ölçekleme gelecekteki değerleri eğitime taşır; sınamadaki başarı sahte çıkar.</td></tr><tr><td>Yapısal kırılma</td><td>2020 salgınında talep ve trafik serileri birden değişti; geçmişe iyi uyan modeller haftalarca yanlış tahmin verdi.</td></tr><tr><td>Aralığı olmayan tahmin</td><td>Tek sayıyla verilen tahmin kesinlik izlenimi verir; stok ya da enerji kararı belirsizlik bilinmeden alınır.</td></tr><tr><td>Davranışı değiştiren tahmin</td><td>Herkes aynı fiyat ya da talep tahminine göre davranınca seri değişir; tahmin kendini doğrulayabilir ya da bozabilir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">29.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> pandas, statsmodels, Prophet, sktime, Darts, R forecast / fable.</p>
+<p><strong>Tanınmış veri setleri:</strong> Hava yolu yolcuları (Box-Jenkins), Güneş lekesi sayıları, M4 ve M5 yarışmaları, UCI Electricity Load Diagrams, Mauna Loa CO₂ ölçümleri, Jena iklim verisi.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">29.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Zaman serisi verisi rastgele bölünerek sınanabilir.</em></p><p>Gelecekteki değerler eğitime sızar; sınama hep zaman sırasına göre yapılır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Derin ağlar her seride klasik modelleri geçer.</em></p><p>M yarışmalarında basit ve istatistiksel yöntemler çoğu zaman çok güçlü çıkmıştır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>İyi model tek bir doğru sayı verir.</em></p><p>Tahmin belirsizdir; karar için <b>tahmin aralığı</b> en az nokta tahmini kadar önemlidir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Geçmişte işleyen model hep işler.</em></p><p>Yapısal kırılmalar (salgın, kriz) seriyi değiştirir; model izlenip yenilenmelidir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">29.12</span>Özet</h2>
+<ul>
+  <li>Zaman serisinde gözlemlerin sırası bilginin kendisidir; seri eğilim, mevsimsellik ve gürültüye ayrılır ve tahmin bu yapıyı sürdürür.</li>
+  <li>Hareketli ortalama eğilimi, mevsim indeksleri tekrarlayan dalgayı verir; birinci fark eğilimi, mevsimsel fark mevsimi siler.</li>
+  <li>Durağan seride öz ilinti geçmişin etkisini ölçer; AR(1) tahmini ortalamaya <span class="m">φ<sup>h</sup></span> hızıyla döner, ARIMA bu fikre fark almayı ekler.</li>
+  <li>Üstel düzleştirme yakın geçmişe üstel azalan ağırlık verir; basit ama güçlü bir yöntemdir ve her yeni yöntemin geçmesi gereken çıtadır.</li>
+  <li>Sınama zaman sırasına uyar (kaydırmalı doğrulama); tahmin aralığıyla birlikte verilir ve naif tahminle kıyaslanır.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">29.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Üç aylık bir satış serisinin eğilimi 44, mevsim indeksleri sırayla +5, +10, −3, −12. Eklemeli modelle üçüncü çeyreğin tahmini nedir? İndekslerin toplamı neden 0 olur?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">44 + (−3) = 41</span>. İndeksler eğilimin etrafındaki dalgayı gösterir; ortalama sapma sıfır olmalıdır, yoksa fark eğilime aittir (burada <span class="m">5 + 10 − 3 − 12 = 0</span>).</p>
+    </details>
+  </li>
+  <li>
+    <p>Seri <span class="m">5, 8, 12, 17, 23</span>. Birinci ve ikinci farkları bulun. Eğilim hangi türdendir?</p>
+    <details><summary>Cevap</summary>
+      <p>Birinci fark <span class="m">3, 4, 5, 6</span>; ikinci fark <span class="m">1, 1, 1</span>. Birinci fark doğrusal arttığı için eğilim ikinci derecedendir; ikinci fark sabit olduğundan iki kez fark almak seriyi durağan yapar.</p>
+    </details>
+  </li>
+  <li>
+    <p>Seri <span class="m">2, 4, 6, 8</span>. Gecikme 1 öz ilinti katsayısını hesaplayın.</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">ȳ = 5</span>; sapmalar <span class="m">−3, −1, 1, 3</span>. Payda <span class="m">9 + 1 + 1 + 9 = 20</span>. Pay <span class="m">(−1)(−3) + (1)(−1) + (3)(1) = 3 − 1 + 3 = 5</span>. <span class="m">r<sub>1</sub> = 5/20 = 0,25</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>AR(1) modelinde <span class="m">μ = 10</span>, <span class="m">φ = 0,5</span>, son gözlem 14. Sonraki üç değerin tahmini nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>Sapma 4. <span class="m">h = 1</span>: <span class="m">10 + 0,5·4 = 12</span>; <span class="m">h = 2</span>: <span class="m">10 + 0,25·4 = 11</span>; <span class="m">h = 3</span>: <span class="m">10 + 0,125·4 = 10,5</span>. Tahmin ortalama olan 10'a yaklaşır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Basit üstel düzleştirme, <span class="m">α = 0,3</span>, seri <span class="m">10, 20, 10</span>. Üçüncü gözlemden sonra düzeyi ve dördüncü değerin tahminini bulun.</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">ℓ<sub>1</sub> = 10</span>; <span class="m">ℓ<sub>2</sub> = 0,3·20 + 0,7·10 = 13</span>; <span class="m">ℓ<sub>3</sub> = 0,3·10 + 0,7·13 = 12,1</span>. Tahmin <span class="m">12,1</span>. Düşük <span class="m">α</span> iki gözlemin sıçramasına yavaş tepki verdi.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir analist aylık satış serisini rastgele %80 eğitim, %20 test diye bölüp çok düşük hata buluyor. Neden güvenilmez ve doğru yol nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>Test ayları eğitimdeki komşu ayların arasına düşer; model aradaki değerleri biliyor (geleceğin bilgisi sızıyor) ve iyimser bir hata görüyor. Doğru yol zamana göre bölmek ya da kaydırmalı doğrulamadır: eğitim hep testten önce gelir. Sonuç naif ya da mevsimsel naif tahminle de kıyaslanmalıdır.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">29.14</span>Bu dersten sonra</h2>
+<p>Bu dersten sonra sinyal işlemeyle frekans çözümlemesine, derin öğrenmeyle dönüştürücü tabanlı tahmine, uzaktan algılamayla çok zamanlı uydu görüntülerine geçilebilir. Ekonometri ve durum uzayı modelleri de doğal devam yollarıdır.</p>
+<p><strong>İlgili meslekler:</strong> Tahmin analisti, Veri bilimci, Kantitatif analist, Talep planlama uzmanı, Enerji veri analisti.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">29.15</span>İleri okuma</h2>
+<ul>
+  <li>R. J. Hyndman ve G. Athanasopoulos, <em>Forecasting: Principles and Practice</em> (3. baskı, 2021): ayrıştırma, üstel düzleştirme, ARIMA ve kaydırmalı doğrulamayı serbestçe okunabilen, uygulamalı bir anlatımla verir.</li>
+  <li>G. E. P. Box, G. M. Jenkins, G. C. Reinsel ve G. M. Ljung, <em>Time Series Analysis: Forecasting and Control</em> (5. baskı, 2015): ARIMA modellerini kurma yönteminin kaynağıdır.</li>
+  <li>R. H. Shumway ve D. S. Stoffer, <em>Time Series Analysis and Its Applications</em> (4. baskı, 2017): öz ilinti, AR modelleri, durum uzayı ve spektral analizi daha kuramsal bir düzeyde anlatır.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">29.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Hyndman ve Athanasopoulos, <em>Forecasting: Principles and Practice</em>, 3. baskı, OTexts, 2021.</li>
+  <li>Box, Jenkins, Reinsel ve Ljung, <em>Time Series Analysis: Forecasting and Control</em>, 5. baskı, Wiley, 2015.</li>
+  <li>Shumway ve Stoffer, <em>Time Series Analysis and Its Applications</em>, 4. baskı, Springer, 2017.</li>
+  <li>Brockwell ve Davis, <em>Introduction to Time Series and Forecasting</em>, 3. baskı, Springer, 2016.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_29_Zaman_Serisi_Analizi.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_29_Zaman_Serisi_Analizi.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

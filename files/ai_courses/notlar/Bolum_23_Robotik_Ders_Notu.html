@@ -1,0 +1,377 @@
+---
+layout: without-sidebar
+title: "Bölüm 23: Robotik ve Robot Görüsü — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_23_Robotik_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 23 ders notu: Robotik ve Robot Görüsü dersinin sorusu ve temel kavramları; kinematik, geri besleme denetimi ve Kalman süzgeciyle konum kestirimi; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_23_Robotik_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_23_Robotics_Lecture_Notes.html
+seo_title: "Bölüm 23: Robotik ve Robot Görüsü · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 23: Robotik ve Robot Görüsü</h1>
+  <p class="nt-lead">Bir depo robotundan raftaki kutuyu alıp tezgâha bırakmasını istediğimizi düşünelim. Kolun ucunun nereye gideceğini söylemek kolaydır, ama motorlara uç noktası değil eklem açıları verilir. Tekerlekler kayar, algılayıcılar gürültülü ölçer, robot kendi konumundan bile tam emin değildir. Robotik bu üç sorunun dersidir: hareketi geometriyle tarif etmek, hedefe geri beslemeyle ulaşmak ve konumu belirsiz ölçümlerden kestirmek. Bu not dersi tanıtır ve üç çekirdek fikri küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_23_Robotik.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_23_Robotik.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Çerçeveler</dt>
+    <dd>Bir noktayı döndürme ve öteleme ile robot çerçevesinden dünya çerçevesine taşımak; iki eklemli bir kolun ileri kinematiğini hesaplamak.</dd>
+    <dt>Ters kinematik</dt>
+    <dd>İki eklemli kol için eklem açılarını bulmak, iki çözümün (dirsek yukarı ve aşağı) nereden çıktığını ve hedefin erişilemez olduğu durumu açıklamak.</dd>
+    <dt>Geri besleme</dt>
+    <dd>Orantılı ve orantılı-integral denetimin birkaç adımını elle işletmek; kazanç büyüdükçe salınımın ve kararsızlığın nasıl çıktığını göstermek.</dd>
+    <dt>Konum kestirimi</dt>
+    <dd>Tek boyutlu Kalman süzgecinin tahmin ve düzeltme adımlarını hesaplamak; belirsizliğin hangi adımda arttığını, hangisinde azaldığını söylemek.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Robotiği bilgisayarlı görü, yapay zekâ, pekiştirmeli öğrenme ve gömülü yapay zekâdan ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">23.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">23.1.1 Ders hangi araçları birleştirir?</a></li>
+        <li><a href="#s1-2">23.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">23.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">23.3 Temel kavramlar</a></li>
+    <li><a href="#s4">23.4 Çerçeveler ve kinematik</a></li>
+    <li><a href="#s5">23.5 Geri besleme denetimi</a></li>
+    <li><a href="#s6">23.6 Belirsizlik altında konum kestirimi</a></li>
+    <li><a href="#s7">23.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">23.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">23.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">23.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">23.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">23.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">23.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">23.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">23.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">23.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">23.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">23.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">23.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">23.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">23.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">23.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">23.12 Özet</a></li>
+    <li><a href="#s13">23.13 Kendini Dene</a></li>
+    <li><a href="#s14">23.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">23.15 İleri okuma</a></li>
+    <li><a href="#s16">23.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">23.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bir makine fiziksel dünyayı nasıl algılar, konumunu nasıl bilir ve nasıl hareket eder?</strong></p></blockquote>
+<p>Robotik, fiziksel dünyayı algılayıp onda <b>hareket eden makineleri</b> tasarlamayı ve denetlemeyi inceler. Ders algılama, konum kestirimi, planlama ve denetimi gürültülü ölçümler ve gerçek zaman kısıtı altında birleştirir; robot görüsü bu döngünün gözüdür.</p>
+<p>Yazılım dünyasında bir program girdiyi alır, çıktıyı üretir ve iş biter. Robot ise çevresiyle kapalı bir döngü içinde yaşar: algılar, kestirir, planlar, denetler ve eyler; eylemi çevreyi değiştirir, değişen çevre bir sonraki ölçümü belirler. Bu döngünün her halkası kusurludur. Kamera aydınlığa, lidar yansıtıcı yüzeylere duyarlıdır; tekerlek kayar; motor komutu ile gerçekleşen hareket arasında gecikme vardır. Robotik dersi, kusurlu halkalardan oluşan bir sistemin yine de görevini yapabilmesinin yöntemlerini öğretir.</p>
+<p>Bu yüzden dersin sorusu "robot ne yapmalı?" kadar "robot ne olduğunu nereden bilecek?" sorusudur. Yapay zekâ dersinde bir plan soyut durumlar arasında aranır; robotikte aynı plan sürekli bir uzayda, gerçek zamanda ve ölçüm hatası altında uygulanır. Plan ne kadar iyi olursa olsun, onu tutturan şey sürekli geri beslemedir.</p>
+<h3 id="s1-1"><span class="nt-num">23.1.1</span>Ders hangi araçları birleştirir?</h3>
+<p>Ders üç ayrı birikimi bir araya getirir. Geometri ve doğrusal cebir (<a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a>), robotun ve nesnelerin konumunu çerçeveler ve dönüşüm matrisleriyle ifade etmeyi sağlar. Denetim kuramı, robotu istenen hareketi izlemeye zorlar. Olasılık ve istatistik (<a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a>) ise ölçümlerdeki ve hareketteki belirsizliği hesaba katar. Aşağıdaki üç çekirdek bölüm bu üç birikime birer örnektir: kinematik, denetim ve konum kestirimi. Yol planlama ve robot görüsü derste bunların üzerine kurulur.</p>
+<h3 id="s1-2"><span class="nt-num">23.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Robotik ve Robot Görüsü</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>algıla, planla, eyle döngüsü</td></tr><tr><td>Girdi</td><td>algılayıcı ölçümleri</td></tr><tr><td>Çıktı</td><td>motor komutları, yol</td></tr><tr><td>Başarı ölçütü</td><td>görev başarısı, güvenlik</td></tr><tr><td>Matematik yükü</td><td>yüksek: dönüşümler, denetim</td></tr><tr><td>Veri ihtiyacı</td><td>fiziksel deney ve benzetim</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">23.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1961</td><td>İlk endüstriyel robot Unimate, General Motors fabrikasında çalışmaya başlar.</td></tr><tr><td>1966</td><td>SRI'da Shakey projesi başlar: algılayıp plan kuran ilk gezgin robot; A* bu proje için geliştirilir.</td></tr><tr><td>1986</td><td>Brooks katmanlı (subsumption) mimariyi önerir: plan yerine doğrudan algı-eylem davranışları.</td></tr><tr><td>1997</td><td>Sojourner gezgini Mars Pathfinder göreviyle Mars yüzeyinde dolaşır.</td></tr><tr><td>2002</td><td>Roomba robot süpürge satışa çıkar; gezgin robotlar evlere girer.</td></tr><tr><td>2005</td><td>Stanford'un Stanley aracı DARPA Grand Challenge çöl yarışını sürücüsüz tamamlayıp kazanır.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">23.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Serbestlik derecesi</strong></td><td>Robotun bağımsız hareket edebildiği eksen sayısı.</td></tr><tr><td><strong>Koordinat çerçevesi</strong></td><td>Dünya, robot, kamera; aralarında dönüşüm matrisleri.</td></tr><tr><td><strong>İleri kinematik</strong></td><td>Eklem açılarından uç noktanın konumunu bulmak.</td></tr><tr><td><strong>Ters kinematik</strong></td><td>İstenen uç konumu için gereken eklem açılarını bulmak.</td></tr><tr><td><strong>PID denetim</strong></td><td>Hatayı orantı, integral ve türevle düzelten geri besleme.</td></tr><tr><td><strong>Konum kestirimi</strong></td><td>Kalman ve parçacık süzgeciyle gürültülü ölçümden konum.</td></tr><tr><td><strong>SLAM</strong></td><td>Haritayı çıkarırken aynı anda haritadaki konumu bulmak.</td></tr><tr><td><strong>Yol planlama</strong></td><td>A*, RRT: engellere çarpmadan hedefe giden yol.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">23.4</span>Çerçeveler ve kinematik</h2>
+<p>Bir robotta aynı nokta farklı çerçevelerde farklı sayılarla yazılır: dünya çerçevesi (oda), robot çerçevesi (robotun gövdesi) ve kamera çerçevesi. Çerçeveler arasında geçmek için iki şey gerekir: bir döndürme ve bir öteleme. Düzlemde, robot çerçevesinin dünyadaki konumu <span class="m">(t<sub>x</sub>, t<sub>y</sub>)</span> ve yönü <span class="m">θ</span> ise robot çerçevesindeki bir nokta <span class="m">(x, y)</span> dünyada şuraya düşer:</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 23.1 (Düzlemde çerçeve dönüşümü)</span>
+  <p><span class="m">x<sub>d</sub> = t<sub>x</sub> + x cos θ − y sin θ</span>, <span class="m">y<sub>d</sub> = t<sub>y</sub> + x sin θ + y cos θ</span>. Matris biçiminde döndürme matrisi <span class="m">R(θ)</span> ile çarpıp <span class="m">t</span> eklemek demektir.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 23.1: Robotun önündeki nesne</span>
+  <p>Robot dünyada <span class="m">(2, 1)</span> noktasında ve <span class="m">θ = 90°</span> yönünde, yani dünyanın <span class="m">y</span> ekseni boyunca bakıyor. Robotun tam 1 m önünde bir nesne görüyor: robot çerçevesinde <span class="m">(x, y) = (1, 0)</span>.</p><ol class="nt-steps"><li><strong>Trigonometri.</strong> <span class="m">cos 90° = 0</span>, <span class="m">sin 90° = 1</span>.</li><li><strong>Dönüşüm.</strong> <span class="m">x<sub>d</sub> = 2 + 1·0 − 0·1 = 2</span>; <span class="m">y<sub>d</sub> = 1 + 1·1 + 0·0 = 2</span>.</li></ol><p>Nesne dünyada <span class="m">(2, 2)</span> noktasındadır: robot yukarı baktığı için "önü" dünyada <span class="m">y</span> yönündedir.</p>
+</div>
+<p>Çerçeve dönüşümü bir kolun ucunu hesaplamanın da temelidir. İki eklemli düzlemsel bir kolda birinci kol boyu <span class="m">L<sub>1</sub></span>, ikinci kol boyu <span class="m">L<sub>2</sub></span>, eklem açıları <span class="m">θ<sub>1</sub></span> ve <span class="m">θ<sub>2</sub></span>'dir; ikinci açı birinci kola göre ölçülür. <strong>İleri kinematik</strong> açılardan uç noktayı verir:</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 23.2 (İki eklemli kolun ileri kinematiği)</span>
+  <p><span class="m">x = L<sub>1</sub> cos θ<sub>1</sub> + L<sub>2</sub> cos(θ<sub>1</sub> + θ<sub>2</sub>)</span>, <span class="m">y = L<sub>1</sub> sin θ<sub>1</sub> + L<sub>2</sub> sin(θ<sub>1</sub> + θ<sub>2</sub>)</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 23.2: İleri ve ters kinematik</span>
+  <p>Her iki kol 1 m: <span class="m">L<sub>1</sub> = L<sub>2</sub> = 1</span>.</p><ol class="nt-steps"><li><strong>İleri.</strong> <span class="m">θ<sub>1</sub> = 30°</span>, <span class="m">θ<sub>2</sub> = 60°</span> için <span class="m">x = cos 30° + cos 90° = 0,866 + 0 = 0,866</span>, <span class="m">y = sin 30° + sin 90° = 0,5 + 1 = 1,5</span>. Uç nokta <span class="m">(0,87; 1,5)</span>.</li><li><strong>Ters: ikinci açı.</strong> Hedef <span class="m">(1, 1)</span> olsun. Kosinüs yasasından <span class="m">cos θ<sub>2</sub> = (x² + y² − L<sub>1</sub>² − L<sub>2</sub>²) / (2 L<sub>1</sub> L<sub>2</sub>) = (1 + 1 − 1 − 1) / 2 = 0</span>; yani <span class="m">θ<sub>2</sub> = ±90°</span>.</li><li><strong>Ters: birinci açı.</strong> <span class="m">θ<sub>1</sub> = atan2(y, x) − atan2(L<sub>2</sub> sin θ<sub>2</sub>, L<sub>1</sub> + L<sub>2</sub> cos θ<sub>2</sub>)</span>. <span class="m">θ<sub>2</sub> = +90°</span> için <span class="m">45° − atan2(1, 1) = 0°</span>; <span class="m">θ<sub>2</sub> = −90°</span> için <span class="m">45° − atan2(−1, 1) = 45° + 45° = 90°</span>.</li><li><strong>Sağlama.</strong> <span class="m">(0°, 90°)</span>: <span class="m">x = 1 + cos 90° = 1</span>, <span class="m">y = 0 + 1 = 1</span>. <span class="m">(90°, −90°)</span>: <span class="m">x = cos 90° + cos 0° = 1</span>, <span class="m">y = sin 90° + sin 0° = 1</span>. İkisi de hedefe varır.</li></ol><p>Aynı uç noktaya iki farklı kol duruşu (dirsek aşağı ve dirsek yukarı) götürür. Ters kinematikte çözüm sayısı genellikle birden fazladır; hedef kolun erişim alanının dışındaysa hiç yoktur: <span class="m">cos θ<sub>2</sub></span> değeri <span class="m">[−1, 1]</span> aralığına düşmez.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Ters kinematiği "açıların tek bir cevabı vardır" diye çözmek. Yukarıdaki hedefe iki duruş ulaşır ve hangisinin seçileceği engellere, eklem sınırlarına ve mevcut duruşa göre değişir. Ayrıca <span class="m">L<sub>1</sub> = L<sub>2</sub> = 1</span> kolun <span class="m">(2,5; 0)</span> noktasına ulaşması imkânsızdır: azami erişim 2 m'dir; <span class="m">cos θ<sub>2</sub> = (6,25 − 2)/2 = 2,125 &gt; 1</span>.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">23.5</span>Geri besleme denetimi</h2>
+<p>Plan robota nereye gideceğini söyler, ama ölçülen konum plandan sapar. Denetimin işi bu sapmayı, yani <em>hatayı</em> sürekli ölçüp motor komutunu ona göre değiştirmektir. En çok kullanılan denetleyici PID'dir: komut, hatanın kendisiyle (orantı), geçmiş hataların toplamıyla (integral) ve hatanın değişimiyle (türev) orantılıdır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 23.3 (PID denetleyici (ayrık zaman))</span>
+  <p><span class="m">e<sub>k</sub> = r − x<sub>k</sub></span> hata, <span class="m">u<sub>k</sub> = K<sub>p</sub> e<sub>k</sub> + K<sub>i</sub> Σ e<sub>j</sub> + K<sub>d</sub> (e<sub>k</sub> − e<sub>k−1</sub>)</span> komuttur. <span class="m">r</span> istenen değerdir. Orantı hatayı hemen küçültür, integral kalıcı hatayı siler, türev ani değişimi yumuşatır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 23.3: Orantılı denetimin üç davranışı</span>
+  <p>Basit bir model: her adımda konum, komut kadar değişir, <span class="m">x<sub>k+1</sub> = x<sub>k</sub> + u<sub>k</sub></span>. İstenen konum <span class="m">r = 10</span>, başlangıç <span class="m">x<sub>0</sub> = 0</span>, yalnız orantı (<span class="m">K<sub>i</sub> = K<sub>d</sub> = 0</span>). Hata her adımda <span class="m">e<sub>k+1</sub> = (1 − K<sub>p</sub>) e<sub>k</sub></span> ile çarpılır.</p><ol class="nt-steps"><li><strong>K<sub>p</sub> = 0,5.</strong> Çarpan 0,5: konum <span class="m">5; 7,5; 8,75; 9,375; …</span> diye yaklaşır, aşmaz.</li><li><strong>K<sub>p</sub> = 1,5.</strong> Çarpan −0,5: konum <span class="m">15; 7,5; 11,25; 9,375; 10,31; …</span> hedefin iki yanında salınarak oturur.</li><li><strong>K<sub>p</sub> = 2,5.</strong> Çarpan −1,5: konum <span class="m">25; −12,5; 43,75; −40,63; …</span> salınım büyür, sistem kararsızdır.</li></ol><p>Çarpanın mutlak değeri 1'den küçükse hata küçülür; kazanç <span class="m">K<sub>p</sub> &lt; 2</span> bu modelde kararlılık sınırıdır. Kazancı artırmak hızlandırır, ama bir noktadan sonra kararlılığı bozar.</p>
+</div>
+<p>Gerçek robotta bir de sürekli bir bozucu etki vardır: eğim, sürtünme ya da yük. Orantılı denetim bu durumda hedefe tam varamaz, çünkü komutu üretebilmek için hatanın sıfırdan büyük kalması gerekir. İntegral terimi bunu giderir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 23.4: Kalıcı hata ve integral</span>
+  <p>Aynı model, ama her adımda konuma <span class="m">−1</span> bozucu ekleniyor: <span class="m">x<sub>k+1</sub> = x<sub>k</sub> + u<sub>k</sub> − 1</span>; <span class="m">r = 10</span>.</p><ol class="nt-steps"><li><strong>Yalnız orantı, K<sub>p</sub> = 0,5.</strong> Konum <span class="m">4; 6; 7; 7,5; …</span> diye gider ve <span class="m">8</span>'de takılır: orada <span class="m">0,5·(10 − 8) = 1</span> komutu bozucuyu tam dengeler.</li><li><strong>Orantı + integral, K<sub>p</sub> = 0,5, K<sub>i</sub> = 0,1.</strong> Adım 1: <span class="m">e = 10</span>, toplam 10, <span class="m">u = 5 + 1 = 6</span>, <span class="m">x = 6 − 1 = 5</span>. Adım 2: <span class="m">e = 5</span>, toplam 15, <span class="m">u = 2,5 + 1,5 = 4</span>, <span class="m">x = 8</span>. Adım 3: <span class="m">e = 2</span>, toplam 17, <span class="m">u = 1 + 1,7 = 2,7</span>, <span class="m">x = 9,7</span>. Adım 4: <span class="m">x = 10,58</span>.</li></ol><p>İntegral terimi biriken hatayı komuta ekler ve kalıcı hatayı siler; bedeli kısa bir aşmadır (konum 10'u geçer). Orantı, integral ve türev kazançlarını ayarlamak (PID ayarı), hız, aşma ve kararlılık arasında bir denge kurmaktır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Kazancı sınırsız artırarak robotu "daha hızlı ve daha sağlam" yapmaya çalışmak. Örnekteki <span class="m">K<sub>p</sub> = 2,5</span> robotu hedeften uzağa fırlatır. Gerçek sistemde gecikme ve algılayıcı gürültüsü kararlılık sınırını daha da aşağı çeker; kazanç küçükten başlayarak artırılır.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">23.6</span>Belirsizlik altında konum kestirimi</h2>
+<p>Robot konumunu doğrudan okuyamaz; yalnızca gürültülü ölçümleri ve hareket komutlarını bilir. Olasılıksal yaklaşım konumu tek bir sayı olarak değil, bir olasılık dağılımı olarak tutar. En basit durumda dağılım Gauss'tur ve iki sayıyla anlatılır: ortalama (en iyi tahmin) ve varyans (belirsizlik). Kalman süzgeci iki adımı sırayla tekrarlar.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 23.4 (Tek boyutlu Kalman süzgeci)</span>
+  <p><strong>Tahmin (hareket):</strong> robot <span class="m">u</span> kadar ilerlerse ortalama <span class="m">μ ← μ + u</span>, varyans <span class="m">σ² ← σ² + q</span> olur; hareket gürültüsü <span class="m">q</span> belirsizliği artırır. <strong>Düzeltme (ölçüm):</strong> ölçüm <span class="m">z</span> ve ölçüm varyansı <span class="m">r</span> ise kazanç <span class="m">K = σ² / (σ² + r)</span>; ortalama <span class="m">μ ← μ + K (z − μ)</span>, varyans <span class="m">σ² ← (1 − K) σ²</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 23.5: Bir koridorda konum</span>
+  <p>Robot koridorda tek eksende ilerliyor. Başlangıç inancı: ortalama <span class="m">μ = 10</span> m, varyans <span class="m">σ² = 4</span>. Bir lidar konumu <span class="m">z = 12</span> m ölçüyor, ölçüm varyansı <span class="m">r = 1</span>. Sonra robot <span class="m">u = 2</span> m ilerliyor (hareket varyansı <span class="m">q = 1</span>) ve ikinci ölçüm <span class="m">z = 14</span> geliyor, yine <span class="m">r = 1</span>.</p><ol class="nt-steps"><li><strong>İlk düzeltme.</strong> <span class="m">K = 4 / (4 + 1) = 0,8</span>; <span class="m">μ = 10 + 0,8 · (12 − 10) = 11,6</span>; <span class="m">σ² = 0,2 · 4 = 0,8</span>.</li><li><strong>Tahmin.</strong> <span class="m">μ = 11,6 + 2 = 13,6</span>; <span class="m">σ² = 0,8 + 1 = 1,8</span>. Belirsizlik arttı.</li><li><strong>İkinci düzeltme.</strong> <span class="m">K = 1,8 / 2,8 ≈ 0,643</span>; <span class="m">μ = 13,6 + 0,643 · (14 − 13,6) ≈ 13,86</span>; <span class="m">σ² = (1 − 0,643) · 1,8 ≈ 0,64</span>.</li></ol><p>Her düzeltme belirsizliği küçültür (4 → 0,8 → 0,64), her hareket büyütür (0,8 → 1,8). Kazanç, ölçüme ne kadar güvenileceğini belirler: ilk adımda tahmin belirsiz olduğu için ölçüme ağırlık <span class="m">0,8</span> verildi. Sonuç, ölçüm ile tahmin arasında, daha güvenilir olana yakın bir ortalamadır.</p>
+</div>
+<p>Kalman süzgeci doğrusal modeller ve Gauss gürültüsü için en iyisidir. Robot birden çok olası yerde olabilirse (simetrik bir koridor gibi) tek tepeli Gauss yetmez; <strong>parçacık süzgeci</strong> konumu çok sayıda ağırlıklı örnekle temsil eder. Ölçümle uyuşan parçacıkların ağırlığı artar, uyuşmayanlar elenir. Robot bilinmeyen bir yerde haritayı çıkarırken konumunu da kestirmek zorundaysa bu probleme <strong>SLAM</strong> denir; ders bu fikirleri haritalamaya genişletir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Ölçüme güvenip tahmini bırakmak, ya da tersini yapmak. Yalnız ölçüm alınırsa gürültü olduğu gibi geçer; yalnız hareket modeli kullanılırsa belirsizlik (<span class="m">σ² + q</span>) adım adım büyür ve robot kaybolur. Kalman süzgecinin değeri ikisini varyanslarıyla ağırlıklandırmasındadır.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">23.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">23.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Algıla → Konum
+kestir → Planla → Denetle → Eyle" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Algıla</text><text class="lbl" x="61.6" y="92" text-anchor="middle">kamera, lidar,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">IMU</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Konum</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">kestir</text><text class="lbl" x="210.8" y="92" text-anchor="middle">süzgeç,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">SLAM</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Planla</text><text class="lbl" x="360.0" y="92" text-anchor="middle">yol ve</text><text class="lbl" x="360.0" y="109" text-anchor="middle">yörünge</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Denetle</text><text class="lbl" x="509.2" y="92" text-anchor="middle">PID, motor</text><text class="lbl" x="509.2" y="109" text-anchor="middle">komutları</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Eyle</text><text class="lbl" x="658.4" y="92" text-anchor="middle">tekerlek,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">eklemler</text></svg>
+<figcaption>Şekil 23.1: Robotik ve Robot Görüsü projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir depo robotu lidar ve kamerayla çevresini tarar, haritadaki konumunu parçacık süzgeciyle kestirir, A* ile raflar arasında yol planlar ve tekerlek hızlarını PID ile ayarlar. Döngü saniyede onlarca kez döner; her turda ölçüm planı düzeltir.</p>
+<h3 id="s7-2"><span class="nt-num">23.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Konum ve yönelim: döndürme matrisleri, çerçeveler</li>
+  <li>İleri kinematik ve Denavit-Hartenberg gösterimi</li>
+  <li>Ters kinematik ve Jakobyen</li>
+  <li>Robot dinamiği: kuvvet, tork, hareket denklemleri</li>
+  <li>Geri besleme denetimi: PID ve kararlılık</li>
+  <li>Yörünge üretimi ve kol denetimi</li>
+  <li>Gezgin robot kinematiği ve odometri</li>
+  <li>Algılayıcılar: kamera, lidar, IMU, enkoder</li>
+  <li>Olasılıksal konum kestirimi: Kalman süzgeci</li>
+  <li>Parçacık süzgeci ve Monte Carlo konumlama</li>
+  <li>Haritalama ve SLAM</li>
+  <li>Hareket planlama: A*, olasılıksal yol haritası, RRT</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">23.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>ROS 2 ile düğüm ve konu yazmak</li>
+  <li>Gazebo'da robot benzetimi</li>
+  <li>MoveIt ile kol hareketi planlamak</li>
+  <li>PID kazançlarını ayarlamak</li>
+  <li>Kalman süzgeciyle algılayıcı birleştirmek</li>
+  <li>OpenCV ile robot görüsü</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">23.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_23_Robotik.html#dene-robot-kol-parcayi-aliyor">Dene: Robot Kol Parçayı Alıyor</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Montaj hattındaki iki eklemli kolun ucu, masadaki parçaya gitmeli; motorlara ise uç noktası değil eklem açıları verilir. Hedefe tıklayın: ters kinematik açıları hesaplar, kol oraya döner.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">23.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">23.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td><td>koordinat dönüşümleri, kinematik</td></tr><tr><td>Fizik (mekanik)</td><td>kuvvet, tork, hız ve ivme: robot dinamiğinin dili</td></tr><tr><td><a href="/teaching/microprocessors/">Mikroişlemciler</a></td><td>algılayıcı okuma, motor sürme ve gerçek zamanlı yazılım</td></tr><tr><td><a href="/teaching/programming-with-c/">C ile Programlama</a></td><td>gömülü denetim yazılımı çoğunlukla C/C++ ile yazılır</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">23.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Bir 2B noktayı döndürme matrisiyle başka bir çerçeveye taşıyabiliyor musun?</td><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td></tr><tr><td>Hız, ivme ve torku bir örnekle açıklayabiliyor musun?</td><td>Fizikteki mekanik: Newton yasaları ve dönme hareketi</td></tr><tr><td>Gauss dağılımında ortalama ve varyansın anlamını açıklayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>C++ ya da Python'da sınıf yazıp bir döngüde algılayıcı verisi işleyebiliyor musun?</td><td>C ile Programlama, ardından Python'da sınıflara kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">23.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Robotik ve Robot Görüsü dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L495.0 60.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L630.0 190.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L495.0 319.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L225.0 319.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L90.0 190.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L225.0 60.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html"><rect x="413.0" y="45.1" width="164.0" height="30" rx="15"/><text class="txt" x="495.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Pekiştirmeli Öğrenme</text></a><a class="ai-node" href="Bolum_09_Bulanik_Mantik_Ders_Notu.html"><rect x="570.2" y="175.0" width="119.6" height="30" rx="15"/><text class="txt" x="630.0" y="195.0" text-anchor="middle" style="font-size:13.5px">Bulanık Mantık</text></a><a class="ai-node" href="Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html"><rect x="409.3" y="304.9" width="171.4" height="30" rx="15"/><text class="txt" x="495.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Çok Etmenli Sistemler</text></a><a class="ai-node" href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html"><rect x="165.2" y="304.9" width="119.6" height="30" rx="15"/><text class="txt" x="225.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Doğrusal Cebir</text></a><a class="ai-node" href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html"><rect x="19.1" y="175.0" width="141.8" height="30" rx="15"/><text class="txt" x="90.0" y="195.0" text-anchor="middle" style="font-size:13.5px">Bilgisayarlı Görü</text></a><a class="ai-node" href="Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html"><rect x="183.7" y="45.1" width="82.6" height="30" rx="15"/><text class="txt" x="225.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Gömülü YZ</text></a><g class="ai-center"><rect x="311.8" y="168.0" width="96.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Robotik</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 23.2: Robotik ve Robot Görüsü dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">23.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>temel alır</td><td>Bu ders <a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a> dersini temel alır</td><td>koordinat dönüşümleri, kinematik</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html">Pekiştirmeli Öğrenme</a> ile yöntem paylaşır</td><td>denetim, hareket öğrenme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_09_Bulanik_Mantik_Ders_Notu.html">Bulanık Mantık ve Bulanık Sistemler</a> ile yöntem paylaşır</td><td>bulanık denetleyiciler</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html">Çok Etmenli Sistemler</a> ile yöntem paylaşır</td><td>sürü robotlar, eşgüdüm</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a> ile yöntem paylaşır</td><td>robot görüsü, SLAM</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html">Gömülü Yapay Zekâ</a> ile yöntem paylaşır</td><td>cihaz üzerinde gerçek zamanlı çıkarım</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">23.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a>:</strong> Bilgisayarlı görü sahnede ne olduğunu anlar; robot görüsü görüntüyü konum ve hareket kararına dönüştürür.</li>
+  <li><strong><a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a>:</strong> YZ planlamayı soyut durumlarda yapar; robotik aynı planı sürekli, gürültülü ve fiziksel bir dünyada uygular.</li>
+  <li><strong><a href="Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html">Pekiştirmeli Öğrenme</a>:</strong> Pekiştirmeli öğrenme denetimi deneme yanılmayla öğrenir; robotik çoğunlukla model ve denetim kuramıyla tasarlar.</li>
+  <li><strong><a href="Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html">Gömülü Yapay Zekâ</a>:</strong> Gömülü YZ modeli küçük cihaza sığdırır; robotik o cihazı algılayıcı ve motorlarla bir döngüye bağlar.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">23.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">23.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Endüstriyel kollar</td><td>Kaynak, boyama, montaj hatları.</td></tr><tr><td>Depo robotları</td><td>Raf taşıma ve sipariş toplama.</td></tr><tr><td>Otonom araçlar</td><td>Algılama, konum kestirimi ve planlama.</td></tr><tr><td>Cerrahi robotlar</td><td>Cerrahın hareketini hassaslaştırmak.</td></tr><tr><td>Gezegen keşfi</td><td>Mars gezginleri, uzaktan özerk sürüş.</td></tr><tr><td>Ev robotları</td><td>Robot süpürgeler, çim biçme robotları.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">23.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>İnsanla aynı alanda çarpışma</td><td>Kol robotları büyük kuvvet uygular; işbirlikçi robotlarda hız ve kuvvet sınırı, acil durdurma ve güvenlik alanı tasarımın parçasıdır.</td></tr><tr><td>Algılayıcı arızası ve aldatma</td><td>Kirlenen lidar, kör noktadaki kamera ya da taklit GPS sinyali robotu kendinden emin biçimde yanlış konuma götürür.</td></tr><tr><td>Otonom kazada sorumluluk</td><td>Uber'in deneme aracının 2018'de Arizona'da bir yayayı öldürmesi gibi kazalarda sorumluluk üretici, işletmeci ve sürücü arasında bölünür.</td></tr><tr><td>Gözetim ve silahlanma</td><td>Kameralı gezgin robotlar ve dronlar özel alanı izlemeye açar; otonom silahlar ayrı bir uluslararası tartışma konusudur.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">23.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> ROS 2, Gazebo, MoveIt, OpenCV, Point Cloud Library, Webots.</p>
+<p><strong>Tanınmış veri setleri:</strong> KITTI, TUM RGB-D, EuRoC MAV, nuScenes, YCB nesne seti.</p>
+<p>Robotikte çoğu deneme önce <b>benzetimde</b> yapılır; gerçek robota geçişte sürtünme, gürültü ve gecikme yeni sorunlar doğurur.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">23.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Robotik yalnızca mekanik ve elektroniktir.</em></p><p>Bugünkü robotların zorluğu çoğunlukla yazılımdadır: algılama, konum kestirimi ve planlama.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>İyi bir plan robotu hedefe götürür.</em></p><p>Tekerlek kayar, ölçüm gürültülüdür; plan ancak sürekli geri beslemeyle tutar.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Benzetimde çalışan gerçekte de çalışır.</em></p><p>Benzetim ile gerçek arasındaki fark (sim-to-real) robotikte ayrı bir araştırma konusudur.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Robot görüsü bilgisayarlı görüyle aynıdır.</em></p><p>Robot görüsü derinlik, poz ve gerçek zamanı öne çıkarır; sonucu bir harekettir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">23.12</span>Özet</h2>
+<ul>
+  <li>Robot, algıla-kestir-planla-denetle-eyle döngüsünde çalışır; döngünün her halkası gürültülü ve gecikmelidir.</li>
+  <li>Çerçeve dönüşümü bir noktayı robot çerçevesinden dünya çerçevesine taşır; ileri kinematik eklem açılarından uç noktayı verir, ters kinematik ise çoğu zaman birden çok (ya da hiç) çözüm verir.</li>
+  <li>Geri besleme denetimi hatayı sürekli ölçüp komutu düzeltir; kazancı büyütmek hızlandırır ama bir sınırdan sonra salınım ve kararsızlık doğurur.</li>
+  <li>Orantılı denetim sürekli bozucuda kalıcı hata bırakır; integral terimi bunu siler ve kısa bir aşma getirir.</li>
+  <li>Kalman süzgeci konumu ortalama ve varyansla tutar: hareket belirsizliği artırır, ölçüm azaltır; parçacık süzgeci ve SLAM aynı fikri çok tepeli ve haritalı durumlara taşır.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">23.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Robot çerçevesi dünyada <span class="m">(3, 2)</span> noktasında ve <span class="m">θ = 0°</span> yönünde. Robot çerçevesindeki <span class="m">(2, 1)</span> noktası dünyada nerededir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">cos 0° = 1</span>, <span class="m">sin 0° = 0</span>: <span class="m">x<sub>d</sub> = 3 + 2 = 5</span>, <span class="m">y<sub>d</sub> = 2 + 1 = 3</span>. Yön değişmediği için yalnız öteleme uygulanır: <span class="m">(5, 3)</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">L<sub>1</sub> = L<sub>2</sub> = 1</span> olan kolda <span class="m">θ<sub>1</sub> = 90°</span>, <span class="m">θ<sub>2</sub> = −90°</span>. Uç nokta nerededir? Hedef <span class="m">(2,5; 0)</span> erişilebilir mi?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">x = cos 90° + cos 0° = 1</span>, <span class="m">y = sin 90° + sin 0° = 1</span>: uç nokta <span class="m">(1, 1)</span>. <span class="m">(2,5; 0)</span> için <span class="m">cos θ<sub>2</sub> = (6,25 − 2)/2 = 2,125 &gt; 1</span>; çözüm yok, nokta azami erişim olan 2 m'nin dışında.</p>
+    </details>
+  </li>
+  <li>
+    <p>Yalnız orantılı denetim, <span class="m">x<sub>k+1</sub> = x<sub>k</sub> + u<sub>k</sub></span>, <span class="m">r = 10</span>, <span class="m">x<sub>0</sub> = 0</span>, <span class="m">K<sub>p</sub> = 1,2</span>. İlk iki adımdan sonra konum kaçtır? Denetim kararlı mıdır?</p>
+    <details><summary>Cevap</summary>
+      <p>Adım 1: <span class="m">e = 10</span>, <span class="m">u = 12</span>, <span class="m">x = 12</span>. Adım 2: <span class="m">e = −2</span>, <span class="m">u = −2,4</span>, <span class="m">x = 9,6</span>. Hata çarpanı <span class="m">1 − 1,2 = −0,2</span>, mutlak değeri 1'den küçük: salınarak hedefe yaklaşır, kararlıdır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir robot tekerlek enkoderlerinden sol tekerleğin 0,9 m, sağ tekerleğin 1,1 m gittiğini okuyor; tekerlekler arası uzaklık 0,4 m. Yön değişimi ve ortalama ilerleme nedir? Robot <span class="m">(0, 0)</span>'da <span class="m">θ = 0</span> idiyse yaklaşık yeni konum?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">Δθ = (1,1 − 0,9)/0,4 = 0,5</span> rad; <span class="m">Δs = (0,9 + 1,1)/2 = 1,0</span> m. Ortalama yönle (<span class="m">θ + Δθ/2 = 0,25</span> rad): <span class="m">x ≈ 1,0 · cos 0,25 ≈ 0,97</span>, <span class="m">y ≈ 1,0 · sin 0,25 ≈ 0,25</span>; yeni yön 0,5 rad.</p>
+    </details>
+  </li>
+  <li>
+    <p>Önceki inanç: ortalama 0, varyans 9. Ölçüm 4, ölçüm varyansı 3. Kalman düzeltmesi sonrası ortalama ve varyans kaçtır? Sonuç neden ölçüme daha yakındır?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">K = 9/(9 + 3) = 0,75</span>; <span class="m">μ = 0 + 0,75 · 4 = 3</span>; <span class="m">σ² = 0,25 · 9 = 2,25</span>. Ölçümün varyansı (3) öncekinden (9) küçük, yani ölçüm daha güvenilir; kazanç 0,5'ten büyük olup ortalamayı ölçüme doğru çeker. Varyans da ikisinden küçüktür.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir ekip robotun yalnız hareket modeliyle (ölçümsüz) konum izlemesini öneriyor: her adımda <span class="m">q = 0,5</span> varyans ekleniyor. 20 adım sonra konum varyansı ne olur? Bu neden sorun?</p>
+    <details><summary>Cevap</summary>
+      <p>Başlangıç varyansı 0 ise <span class="m">σ² = 20 · 0,5 = 10</span>. Belirsizlik adım sayısıyla doğrusal artar ve ölçümsüz hiçbir şey onu geri çekmez; sapma (odometri kayması) birikir. Bu yüzden hareket modeli, lidar, kamera gibi ölçümlerle düzeltilir.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">23.14</span>Bu dersten sonra</h2>
+<p>Robotik, görüyü, öğrenmeyi ve denetimi tek bir fiziksel sistemde buluşturur. Buradan pekiştirmeli öğrenmeyle hareket öğrenmeye, sürü robotlarla çok etmenli sistemlere ya da gömülü YZ ile cihaz üzerinde çıkarıma geçilebilir.</p>
+<p><strong>İlgili meslekler:</strong> Robotik yazılım mühendisi, Denetim mühendisi, Algılama mühendisi, Otonom sürüş mühendisi, Mekatronik mühendisi.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">23.15</span>İleri okuma</h2>
+<ul>
+  <li>K. M. Lynch ve F. C. Park, <em>Modern Robotics</em> (2017): çerçeveler, ileri ve ters kinematik ve denetimi tutarlı bir dille anlatan modern ders kitabı.</li>
+  <li>S. Thrun, W. Burgard ve D. Fox, <em>Probabilistic Robotics</em> (2005): Kalman süzgeci, parçacık süzgeci ve SLAM için temel kaynak.</li>
+  <li>R. Siegwart, I. Nourbakhsh ve D. Scaramuzza, <em>Introduction to Autonomous Mobile Robots</em> (2. baskı, 2011): gezgin robot kinematiği, algılama ve konum kestirimi.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">23.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Siegwart, Nourbakhsh ve Scaramuzza, <em>Introduction to Autonomous Mobile Robots</em>, 2. baskı, MIT Press, 2011.</li>
+  <li>Thrun, Burgard ve Fox, <em>Probabilistic Robotics</em>, MIT Press, 2005.</li>
+  <li>Lynch ve Park, <em>Modern Robotics: Mechanics, Planning, and Control</em>, Cambridge University Press, 2017.</li>
+  <li>Corke, <em>Robotics, Vision and Control</em>, 2. baskı, Springer, 2017.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_23_Robotik.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_23_Robotik.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

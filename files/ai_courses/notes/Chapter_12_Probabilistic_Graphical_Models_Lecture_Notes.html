@@ -1,0 +1,367 @@
+---
+layout: without-sidebar
+title: "Chapter 12: Probabilistic Graphical Models — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_12_Probabilistic_Graphical_Models_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 12 lecture notes: the question, history and core concepts of Probabilistic Graphical Models; Bayesian networks and factorization, conditional independence and d-separation, the hidden Markov model; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_12_Probabilistic_Graphical_Models_Lecture_Notes.html
+seo_title: "Chapter 12: Probabilistic Graphical Models · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 12: Probabilistic Graphical Models</h1>
+  <p class="nt-lead">A physician is weighing the chance of cancer in a patient who coughs. If the patient smokes the chance goes up; if the cough has another explanation it goes down. In reasoning like this, dozens of uncertain variables depend on one another, and keeping their joint probability in a single table is impossible. Probabilistic graphical models split that table into small pieces with a graph and update the probabilities consistently as evidence arrives. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_12_Probabilistic_Graphical_Models.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_12_Probabilistic_Graphical_Models.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Factorization</dt>
+    <dd>Compute the joint probability of an assignment from the conditional probability tables of a Bayesian network, and count how many numbers the network saves over the full table.</dd>
+    <dt>Inference</dt>
+    <dd>Compute the posterior probability of a variable given observed evidence by hand, using Bayes' rule and summation.</dd>
+    <dt>Independence</dt>
+    <dd>Read conditional independence off a graph in chains, forks and colliders; show explaining away with numbers.</dd>
+    <dt>Sequence models</dt>
+    <dd>Use the forward algorithm to find the probability of an observation sequence in a hidden Markov model, and Viterbi to find the most likely state sequence.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates probabilistic graphical models from probability and statistics, machine learning, generative models and expert systems.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">12.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">12.1.1 Three basic representations</a></li>
+        <li><a href="#s1-2">12.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">12.2 A short history</a></li>
+    <li><a href="#s3">12.3 Core concepts</a></li>
+    <li><a href="#s4">12.4 Factorization and Bayesian networks</a></li>
+    <li><a href="#s5">12.5 Conditional independence and d-separation</a></li>
+    <li><a href="#s6">12.6 The hidden Markov model: forward algorithm and Viterbi</a></li>
+    <li><a href="#s7">12.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">12.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">12.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">12.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">12.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">12.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">12.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">12.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">12.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">12.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">12.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">12.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">12.10.1 Applications</a></li>
+        <li><a href="#s10-2">12.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">12.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">12.11 Common misconceptions</a></li>
+    <li><a href="#s12">12.12 Summary</a></li>
+    <li><a href="#s13">12.13 Test Yourself</a></li>
+    <li><a href="#s14">12.14 After this course</a></li>
+    <li><a href="#s15">12.15 Further reading</a></li>
+    <li><a href="#s16">12.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">12.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How do we model and query many interdependent, uncertain variables?</strong></p></blockquote>
+<p>Probabilistic graphical models represent the joint distribution of many uncertain variables with a <b>graph</b>: nodes are variables and edges are direct dependencies. The conditional independences encoded by the graph break a huge distribution into small pieces, making it possible both to model and to query it.</p>
+<p>The joint distribution of three binary (true/false) variables takes eight probabilities; that of <span class="m">n</span> variables takes <span class="m">2<sup>n</sup></span>. Twenty variables already mean over a million numbers, and thirty mean over a billion. Nor could such numbers be estimated reliably from data. The course teaches the way around this wall: most variables do not affect one another <em>directly</em>, so the distribution can be written as a product of small factors that hold only the direct relations.</p>
+<p>The question of the course has two parts. The first is <em>modeling</em>: how do we put our knowledge into a graph and a small probability table for each node? The second is <em>inference</em>: when some variables are observed, what are the probabilities of the unobserved ones? Machine learning usually asks a one-directional question, "given the input, predict the output". Here, once the model is built, any variable can be queried: we can infer the disease from the symptom and the symptom from the disease.</p>
+<h3 id="s1-1"><span class="nt-num">12.1.1</span>Three basic representations</h3>
+<p>A <strong>Bayesian network</strong> is a directed acyclic graph; every node has a probability table conditioned on its parents, and an arrow is often read as "influences". A <strong>Markov network</strong> is undirected; it measures the agreement between neighboring variables with potential functions and suits relations with no direction, such as pixels. A <strong>hidden Markov model</strong> consists of an unobserved chain of states moving through time and an observation emitted by each state; it is the basis of speech recognition and sequence labeling. The three core sections below take these representations in turn; the details of inference and learning (EM) come later in the course.</p>
+<h3 id="s1-2"><span class="nt-num">12.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Probabilistic Graphical Models</th></tr></thead><tbody><tr><td>Approach</td><td>probability and graphs combined</td></tr><tr><td>Input</td><td>variables, dependencies, data</td></tr><tr><td>Output</td><td>conditional probability, best explanation</td></tr><tr><td>Success measure</td><td>likelihood, inference accuracy</td></tr><tr><td>Math load</td><td>high: probability</td></tr><tr><td>Data needs</td><td>moderate</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">12.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1906</td><td>Markov studies chains in which the next state depends only on the current one.</td></tr><tr><td>1966</td><td>Baum and Petrie publish the statistical basis of the hidden Markov model (HMM).</td></tr><tr><td>1977</td><td>Dempster, Laird and Rubin publish the EM algorithm for learning with missing data.</td></tr><tr><td>1988</td><td>Pearl's "Probabilistic Reasoning in Intelligent Systems" brings Bayesian networks into AI.</td></tr><tr><td>1989</td><td>Rabiner's HMM tutorial becomes the standard reference in speech recognition.</td></tr><tr><td>2001</td><td>Lafferty, McCallum and Pereira propose conditional random fields (CRFs) for sequence labeling.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">12.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Joint distribution</strong></td><td>Probability of every combination of values of all variables.</td></tr><tr><td><strong>Conditional independence</strong></td><td>Once one variable is known, the others no longer affect each other.</td></tr><tr><td><strong>Bayesian network</strong></td><td>Directed acyclic graph; a conditional probability table at each node.</td></tr><tr><td><strong>Markov network</strong></td><td>Undirected graph; relations given by potential functions.</td></tr><tr><td><strong>Hidden Markov model</strong></td><td>An unobserved chain of states, each emitting an observation.</td></tr><tr><td><strong>Exact inference</strong></td><td>Variable elimination, junction tree.</td></tr><tr><td><strong>Approximate inference</strong></td><td>Sampling (MCMC), loopy belief propagation, variational.</td></tr><tr><td><strong>Learning</strong></td><td>Parameters (EM) and structure: finding the graph itself from data.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">12.4</span>Factorization and Bayesian networks</h2>
+<p>The chain rule of probability turns every joint distribution into a product of conditional probabilities: <span class="m">P(A, B, C) = P(A) · P(B | A) · P(C | A, B)</span>. This is always true and saves nothing by itself. The saving comes from knowing that some of the conditions are unnecessary. A Bayesian network states this knowledge with arrows: every variable is conditioned only on its <strong>parents</strong>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 12.1 (Factorization in a Bayesian network)</span>
+  <p><span class="m">P(X<sub>1</sub>, …, X<sub>n</sub>) = Π P(X<sub>i</sub> | Parents(X<sub>i</sub>))</span>. The conditional probability table (CPT) of a node holds a probability distribution for every combination of its parents' values; each row sums to 1.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 12.1: Smoking, cancer and cough</span>
+  <p>A chain-shaped network: Smoking (S) → Cancer (C) → Cough (K), all binary. CPT values (the values are illustrative): <span class="m">P(S) = 0.3</span>; <span class="m">P(C | S) = 0.10</span>, <span class="m">P(C | ¬S) = 0.02</span>; <span class="m">P(K | C) = 0.8</span>, <span class="m">P(K | ¬C) = 0.1</span>.</p><ol class="nt-steps"><li><strong>Joint probability.</strong> Someone who smokes, has cancer and coughs: <span class="m">P(S, C, K) = 0.3 · 0.10 · 0.8 = 0.024</span>.</li><li><strong>Table saving.</strong> The full joint table needs <span class="m">2<sup>3</sup> − 1 = 7</span> independent numbers; the network needs only <span class="m">1 + 2 + 2 = 5</span>. For a chain of 20 variables the gap is <span class="m">2<sup>20</sup> − 1 = 1,048,575</span> numbers against <span class="m">1 + 2 · 19 = 39</span>.</li><li><strong>Probability of cancer.</strong> <span class="m">P(C) = 0.3 · 0.10 + 0.7 · 0.02 = 0.044</span>.</li><li><strong>Probability of cough.</strong> <span class="m">P(K) = 0.044 · 0.8 + 0.956 · 0.1 = 0.0352 + 0.0956 = 0.1308</span>.</li><li><strong>Evidence: the patient coughs.</strong> By Bayes' rule <span class="m">P(C | K) = P(C) · P(K | C) / P(K) = 0.0352 / 0.1308 ≈ 0.269</span>.</li><li><strong>One more piece of evidence: the patient smokes.</strong> Once cancer is known, cough is independent of smoking, so <span class="m">P(C | S, K) = 0.10 · 0.8 / (0.10 · 0.8 + 0.90 · 0.1) = 0.08 / 0.17 ≈ 0.471</span>.</li></ol><p>Observing the cough raised the probability of cancer from 0.044 to 0.269, and learning about the smoking raised it to 0.471. This computation is called <em>inference</em>: using the network's factors to find a probability conditioned on evidence.</p>
+</div>
+<p>What we did here is sum the joint distribution over the unobserved variables (marginalization). With four or five variables we can do it by brute force. With thirty variables the sum has over a billion terms; methods such as <em>variable elimination</em> push the sums inside the factors and get the same result with far less work. Exact inference on general graphs is still NP-hard, which is why sampling and variational methods appear in the middle of the course.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Filling in a CPT whose rows do not sum to 1. In the example, once we write <span class="m">P(C | S) = 0.10</span>, <span class="m">P(¬C | S) = 0.90</span> is fixed automatically; writing the two as independent pieces of information makes the table inconsistent. Also, every combination of parent values needs its own row: a node with two binary parents has 4 rows in its table.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">12.5</span>Conditional independence and d-separation</h2>
+<p>The real power of the graph is that it lets us <em>read off</em> independences. <strong>X and Y are independent given Z</strong> means that if Z is known, learning Y tells us nothing new about X. In a Bayesian network we determine this without any arithmetic, by looking at the paths, with the <strong>d-separation</strong> rule. A path between two nodes is built from three patterns:</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Structure</th><th>Graph</th><th>Z unknown</th><th>Z known</th></tr></thead><tbody><tr><td>Chain</td><td>X → Z → Y</td><td>path open, X and Y dependent</td><td>path blocked, X and Y independent</td></tr><tr><td>Fork</td><td>X ← Z → Y</td><td>path open, X and Y dependent</td><td>path blocked, X and Y independent</td></tr><tr><td>Collider</td><td>X → Z ← Y</td><td>path blocked, X and Y independent</td><td>path opens (if Z or one of its descendants is known), X and Y dependent</td></tr></tbody></table>
+</div>
+<p>In the chain of the previous section, once Cancer is known, Smoking and Cough are independent: when the cancer status is settled, the path from smoking to cough is blocked. The surprising one is the collider: two causes know nothing about each other until their common effect is observed, but once the effect is observed they become linked.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 12.2: Rain, sprinkler and wet grass</span>
+  <p>A collider network: Rain (R) → Wet grass (W) ← Sprinkler (S). CPT values (the values are illustrative): <span class="m">P(R) = 0.2</span>, <span class="m">P(S) = 0.1</span>; <span class="m">P(W | R, S) = 0.99</span>, <span class="m">P(W | R, ¬S) = 0.90</span>, <span class="m">P(W | ¬R, S) = 0.80</span>, <span class="m">P(W | ¬R, ¬S) = 0.05</span>.</p><ol class="nt-steps"><li><strong>Without evidence.</strong> R and S are independent: <span class="m">P(R | S) = P(R) = 0.2</span>.</li><li><strong>Four joint probabilities (W true).</strong> <span class="m">P(R, S, W) = 0.2 · 0.1 · 0.99 = 0.0198</span>; <span class="m">P(R, ¬S, W) = 0.2 · 0.9 · 0.90 = 0.162</span>; <span class="m">P(¬R, S, W) = 0.8 · 0.1 · 0.80 = 0.064</span>; <span class="m">P(¬R, ¬S, W) = 0.8 · 0.9 · 0.05 = 0.036</span>. Their sum is <span class="m">P(W) = 0.2818</span>.</li><li><strong>The grass is wet.</strong> <span class="m">P(R | W) = (0.0198 + 0.162) / 0.2818 ≈ 0.645</span>. The probability of rain rose from 0.2 to 0.645.</li><li><strong>We also learn that the sprinkler is on.</strong> <span class="m">P(R | W, S) = 0.0198 / (0.0198 + 0.064) = 0.0198 / 0.0838 ≈ 0.236</span>. The probability of rain fell from 0.645 to 0.236; the sprinkler explains the wet grass.</li><li><strong>Proof of dependence.</strong> With W known, <span class="m">P(R, S | W) = 0.0198 / 0.2818 ≈ 0.070</span>, but <span class="m">P(R | W) · P(S | W) ≈ 0.645 · 0.297 ≈ 0.192</span>. They are not equal, so R and S are no longer independent.</li></ol><p>This effect is called <em>explaining away</em>: when one of two causes of the same effect is confirmed, the other becomes less likely.</p>
+</div>
+<p>The practical value is large. An inference algorithm can read from the graph which variables are irrelevant to a query and drop them from the computation. For the modeler, independence is an assumption: leaving two nodes unconnected says "not directly dependent", and if that is wrong the model gives faulty results.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Believing that "unconnected variables are always independent", or that "independent variables can never become dependent". In the example, R and S are independent with no evidence and become dependent once W is observed. Independence changes with what is observed; this is why one should say "independent given Z" rather than just "independent".</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">12.6</span>The hidden Markov model: forward algorithm and Viterbi</h2>
+<p>In many problems the process we care about is not observed directly; only signals coming from it are. In speech recognition the spoken word is hidden and the sound is observed; the weather is hidden and whether people outside carry umbrellas is observed. The <strong>hidden Markov model</strong> (HMM) rests on two assumptions: the hidden state chain is Markov, meaning the next state depends only on the current one, and each observation is generated only from the hidden state at that moment.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 12.2 (The three parts of an HMM)</span>
+  <p>The <strong>initial</strong> distribution <span class="m">π</span> (of the first state), the <strong>transition</strong> probabilities <span class="m">A<sub>ij</sub> = P(state j | previous state i)</span> and the <strong>emission</strong> probabilities <span class="m">B<sub>j</sub>(o) = P(observation o | state j)</span>. The probability of a sequence of states and observations is the product of these factors.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 12.3: Guessing the weather from umbrellas</span>
+  <p>Two hidden states: Rainy (R), Sunny (S). Observation: a person carries an umbrella (U) or does not (¬U). The values are illustrative. <span class="m">π = (0.5, 0.5)</span>; transitions: <span class="m">P(R→R) = 0.7</span>, <span class="m">P(R→S) = 0.3</span>, <span class="m">P(S→R) = 0.4</span>, <span class="m">P(S→S) = 0.6</span>; emissions: <span class="m">P(U | R) = 0.9</span>, <span class="m">P(U | S) = 0.2</span>. The sequence observed over three days: U, U, ¬U (umbrella, umbrella, no umbrella).</p><ol class="nt-steps"><li><strong>Forward algorithm, day 1.</strong> <span class="m">α<sub>1</sub>(R) = 0.5 · 0.9 = 0.45</span>; <span class="m">α<sub>1</sub>(S) = 0.5 · 0.2 = 0.10</span>.</li><li><strong>Day 2.</strong> <span class="m">α<sub>2</sub>(j) = [Σ<sub>i</sub> α<sub>1</sub>(i) A<sub>ij</sub>] · B<sub>j</sub>(U)</span>. <span class="m">α<sub>2</sub>(R) = (0.45 · 0.7 + 0.10 · 0.4) · 0.9 = 0.355 · 0.9 = 0.3195</span>; <span class="m">α<sub>2</sub>(S) = (0.45 · 0.3 + 0.10 · 0.6) · 0.2 = 0.195 · 0.2 = 0.039</span>.</li><li><strong>Day 3 (no umbrella).</strong> <span class="m">α<sub>3</sub>(R) = (0.3195 · 0.7 + 0.039 · 0.4) · 0.1 = 0.23925 · 0.1 = 0.023925</span>; <span class="m">α<sub>3</sub>(S) = (0.3195 · 0.3 + 0.039 · 0.6) · 0.8 = 0.11925 · 0.8 = 0.0954</span>.</li><li><strong>Probability of the sequence.</strong> <span class="m">P(U, U, ¬U) = 0.023925 + 0.0954 = 0.119325</span>. Posterior of the last day: <span class="m">P(S | observations) = 0.0954 / 0.119325 ≈ 0.80</span>.</li><li><strong>Viterbi.</strong> Take the maximum instead of the sum. <span class="m">δ<sub>1</sub> = (0.45, 0.10)</span>. <span class="m">δ<sub>2</sub>(R) = max(0.45 · 0.7, 0.10 · 0.4) · 0.9 = 0.315 · 0.9 = 0.2835</span> (previous R); <span class="m">δ<sub>2</sub>(S) = max(0.45 · 0.3, 0.10 · 0.6) · 0.2 = 0.135 · 0.2 = 0.027</span> (previous R). <span class="m">δ<sub>3</sub>(R) = max(0.2835 · 0.7, 0.027 · 0.4) · 0.1 = 0.019845</span>; <span class="m">δ<sub>3</sub>(S) = max(0.2835 · 0.3, 0.027 · 0.6) · 0.8 = 0.08505 · 0.8 = 0.06804</span> (previous R).</li><li><strong>Backtracking.</strong> The largest value is <span class="m">δ<sub>3</sub>(S) = 0.06804</span>; the back-pointers give R, R. The most likely sequence is <strong>Rainy, Rainy, Sunny</strong>. Check: <span class="m">0.5 · 0.9 · 0.7 · 0.9 · 0.3 · 0.8 = 0.06804</span>.</li></ol><p>With three days and two states there are <span class="m">2<sup>3</sup> = 8</span> possible state sequences, easy to list one by one. With 100 days there would be <span class="m">2<sup>100</sup></span>. The forward algorithm and Viterbi do only <span class="m">N<sup>2</sup></span> work per day, so they finish in <span class="m">T · N<sup>2</sup></span> operations: dynamic programming makes the computation tractable.</p>
+</div>
+<p>The forward algorithm gives the probability of the observation sequence and is used to choose between models (which word's HMM makes this sound more likely?). Viterbi finds the most likely hidden sequence (which word sequence was spoken?). When the parameters are unknown, the EM algorithm known as Baum-Welch estimates them from observation sequences. Conditional random fields (CRFs), the discriminative counterpart of the HMM, use a similar structure for sequence labeling.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Taking the Viterbi path to be the sequence of the individually most likely state at each step. Computing each day's posterior separately and choosing the largest may not give the sequence that is most likely as a whole, because transitions also count toward the consistency of the path. This is why Viterbi carries the maximum instead of the sum and builds the path backwards with pointers.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">12.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">12.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Choose
+variables → Build
+graph → Assign
+probabilities → Enter
+evidence → Query" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Choose</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">variables</text><text class="lbl" x="61.6" y="92" text-anchor="middle">what is</text><text class="lbl" x="61.6" y="109" text-anchor="middle">uncertain?</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Build</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">graph</text><text class="lbl" x="210.8" y="92" text-anchor="middle">dependencies</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Assign</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">probabilities</text><text class="lbl" x="360.0" y="92" text-anchor="middle">expert or</text><text class="lbl" x="360.0" y="109" text-anchor="middle">data (EM)</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Enter</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">evidence</text><text class="lbl" x="509.2" y="92" text-anchor="middle">observations</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Query</text><text class="lbl" x="658.4" y="92" text-anchor="middle">conditional</text><text class="lbl" x="658.4" y="109" text-anchor="middle">probability</text></svg>
+<figcaption>Figure 12.1: A typical workflow in Probabilistic Graphical Models</figcaption>
+</figure>
+<p>A diagnostic network has nodes for smoking, cancer and cough. A physician fills the tables from the literature. If a patient coughs and smokes, these two pieces of evidence are entered; the network recomputes the probability of cancer and shows which test would reduce uncertainty the most.</p>
+<h3 id="s7-2"><span class="nt-num">12.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Probability review; joint distributions, factorization</li>
+  <li>Bayesian networks and d-separation</li>
+  <li>Markov networks and factor graphs</li>
+  <li>Exact inference: variable elimination</li>
+  <li>Belief propagation and the junction tree</li>
+  <li>Inference by sampling: Gibbs, MCMC</li>
+  <li>Variational inference</li>
+  <li>Hidden Markov models: forward-backward, Viterbi</li>
+  <li>Conditional random fields and sequence labeling</li>
+  <li>Parameter learning: maximum likelihood, Bayesian</li>
+  <li>Learning with missing data: the EM algorithm</li>
+  <li>Structure learning and a first look at causality</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">12.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>building Bayesian networks with pgmpy</li>
+  <li>sequence modeling with hmmlearn</li>
+  <li>Bayesian models in PyMC or Stan</li>
+  <li>reading conditional independence off a graph</li>
+  <li>interpreting inference results</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">12.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_12_Probabilistic_Graphical_Models.html#try-it-why-is-the-grass-wet">Try It: Why Is the Grass Wet?</a> slide in the presentation lets you solve a typical problem of this course yourself: The grass is wet in the morning: did it rain, or did the sprinkler run? Click a node in the four-variable Bayesian network to set evidence (yes / no / unknown); the other nodes are updated by exact probability calculation.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">12.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">12.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>conditional independence, joint distribution</td></tr><tr><td><a href="/teaching/algorithms/?lang=en">Algorithms</a></td><td>graph traversal, dynamic programming (Viterbi, forward-backward)</td></tr><tr><td><a href="/teaching/data-structures/?lang=en">Data Structures</a></td><td>graph representation, trees and priority queues</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">12.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you compute a conditional probability with Bayes' rule?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you store a graph as an adjacency list and traverse it?</td><td>Graph representations from a data structures course</td></tr><tr><td>Can you solve a problem by splitting it into subproblems with dynamic programming?</td><td>Dynamic programming from an algorithms course</td></tr><tr><td>Can you explain maximum likelihood estimation with an example?</td><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">12.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Probabilistic Graphical Models" style="max-width:720px"><path d="M360.0 190.0 L495.0 60.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L630.0 190.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L495.0 319.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L225.0 319.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L90.0 190.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L225.0 60.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_11_Expert_Systems_Lecture_Notes.html"><rect x="435.2" y="45.1" width="119.6" height="30" rx="15"/><text class="txt" x="495.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Expert Systems</text></a><a class="ai-node" href="Chapter_03_Machine_Learning_Lecture_Notes.html"><rect x="562.8" y="175.0" width="134.4" height="30" rx="15"/><text class="txt" x="630.0" y="195.0" text-anchor="middle" style="font-size:13.5px">Machine Learning</text></a><a class="ai-node" href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html"><rect x="398.2" y="304.9" width="193.6" height="30" rx="15"/><text class="txt" x="495.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Probability &amp; Statistics</text></a><a class="ai-node" href="Chapter_13_Generative_Models_Lecture_Notes.html"><rect x="154.1" y="304.9" width="141.8" height="30" rx="15"/><text class="txt" x="225.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Generative Models</text></a><a class="ai-node" href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html"><rect x="70.9" y="175.0" width="38.2" height="30" rx="15"/><text class="txt" x="90.0" y="195.0" text-anchor="middle" style="font-size:13.5px">NLP</text></a><a class="ai-node" href="Chapter_39_Bioinformatics_Lecture_Notes.html"><rect x="165.2" y="45.1" width="119.6" height="30" rx="15"/><text class="txt" x="225.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Bioinformatics</text></a><g class="ai-center"><rect x="269.0" y="168.0" width="182.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Graphical Models</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 12.2: Neighbors of Probabilistic Graphical Models and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">12.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td>This course builds on <a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>conditional independence, joint distribution</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>probabilistic classifiers, EM algorithm</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_06_Natural_Language_Processing_Lecture_Notes.html">Natural Language Processing and Text Mining</a></td><td>hidden Markov model, conditional random field</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_11_Expert_Systems_Lecture_Notes.html">Expert Systems and Knowledge Representation</a></td><td>inference under uncertainty</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a></td><td>latent variable models, variational inference</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_39_Bioinformatics_Lecture_Notes.html">Bioinformatics</a></td><td>hidden Markov models for sequence alignment</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">12.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a>:</strong> Probability and statistics studies distributions of a few variables; this course teaches modeling hundreds of variables by factoring them with a graph.</li>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> ML usually predicts a single target; a PGM builds the joint distribution of all variables and lets you query any of them.</li>
+  <li><strong><a href="Chapter_13_Generative_Models_Lecture_Notes.html">Generative Models</a>:</strong> Generative models use large neural networks to produce samples; this course focuses on explicit, interpretable structure and exact inference.</li>
+  <li><strong><a href="Chapter_11_Expert_Systems_Lecture_Notes.html">Expert Systems and Knowledge Representation</a>:</strong> Expert systems write knowledge as crisp rules; a PGM writes the same knowledge with probabilities and combines evidence consistently.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">12.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">12.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Medical diagnosis</td><td>Disease probability from symptoms and tests.</td></tr><tr><td>Speech recognition</td><td>Word sequences from audio with HMMs.</td></tr><tr><td>Sequence labeling</td><td>Part-of-speech and named entity tagging (CRF).</td></tr><tr><td>Bioinformatics</td><td>Gene finding and sequence alignment.</td></tr><tr><td>Fault diagnosis</td><td>Most likely fault from observed symptoms.</td></tr><tr><td>Image segmentation</td><td>Label agreement of neighboring pixels (MRF).</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">12.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Tables filled with guesses</td><td>Without data, probability tables are filled with expert guesses; a precise-looking 83 percent hides how uncertain those guesses are.</td></tr><tr><td>False independence assumptions</td><td>Treating two dependent pieces of evidence as independent counts the same information twice and makes the model overconfident.</td></tr><tr><td>Probability errors in court</td><td>Mistaking the chance of the evidence for the chance of guilt (the prosecutor's fallacy) and ignoring base rates can convict the innocent.</td></tr><tr><td>Unconverged sampling</td><td>Stop an MCMC chain too early and the posterior is wrong; results cannot be trusted without reported convergence diagnostics.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">12.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> pgmpy, PyMC, Stan, hmmlearn, Pyro, GeNIe and SMILE, bnlearn (R).</p>
+<p><strong>Classic networks and datasets:</strong> Asia (chest clinic) network, ALARM network, Rain-sprinkler network, Insurance network, CoNLL-2003, TIMIT.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">12.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>An edge means cause and effect.</em></p><p>In a Bayesian network an edge is only a probabilistic dependency; causality needs extra assumptions or experiments.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Unconnected variables are independent.</em></p><p>Independence is conditional; two nodes can become dependent once a common child is observed.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Inference is always easy to compute.</em></p><p>Exact inference on general graphs is NP-hard; large models need approximate methods.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Deep learning made this field obsolete.</em></p><p>PGMs remain strong where data is scarce and explainability or uncertainty estimates matter; the two are also combined.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">12.12</span>Summary</h2>
+<ul>
+  <li>Probabilistic graphical models split a joint distribution into small factors with a graph; in a Bayesian network every node is conditioned only on its parents, and far fewer numbers than <span class="m">2<sup>n</sup> − 1</span> are usually needed for <span class="m">n</span> binary variables.</li>
+  <li>Inference means finding the conditional probability of unobserved variables once evidence is observed, by summing the joint distribution and applying Bayes' rule; exact inference on general graphs is NP-hard.</li>
+  <li>Independence is read off the graph: in chains and forks the middle node blocks the path when it is known, while in a collider knowing it opens the path and gives rise to explaining away.</li>
+  <li>A Bayesian network is directed and a Markov network undirected; Markov networks represent relations without a direction, such as neighboring pixels, with potential functions.</li>
+  <li>In a hidden Markov model the forward algorithm gives the probability of the observation sequence and Viterbi the most likely hidden sequence, both in <span class="m">T · N<sup>2</sup></span> operations.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">12.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>In the network A → C ← B, C → D all variables are binary. How many independent numbers does the full joint table need, and how many do the network's CPTs need?</p>
+    <details><summary>Answer</summary>
+      <p>The full table needs <span class="m">2<sup>4</sup> − 1 = 15</span> numbers. In the network, A needs 1, B needs 1, C needs 1 per parent combination, that is 4, and D needs 2: <span class="m">1 + 1 + 4 + 2 = 8</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In the smoking-cancer-cough chain (<span class="m">P(S) = 0.3</span>, <span class="m">P(C | S) = 0.10</span>, <span class="m">P(C | ¬S) = 0.02</span>, <span class="m">P(K | C) = 0.8</span>, <span class="m">P(K | ¬C) = 0.1</span>), what is the joint probability of someone who does not smoke, does not have cancer and coughs?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">P(¬S, ¬C, K) = P(¬S) · P(¬C | ¬S) · P(K | ¬C) = 0.7 · 0.98 · 0.1 = 0.0686</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In the same chain we know the patient coughs. What is the probability of smoking, <span class="m">P(S | K)</span>? Hint: find <span class="m">P(K | S)</span> first.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">P(K | S) = 0.10 · 0.8 + 0.90 · 0.1 = 0.17</span>. <span class="m">P(S, K) = 0.3 · 0.17 = 0.051</span>, <span class="m">P(K) = 0.1308</span>; <span class="m">P(S | K) = 0.051 / 0.1308 ≈ 0.39</span>. The cough raises the probability of smoking from 0.3 to 0.39.</p>
+    </details>
+  </li>
+  <li>
+    <p>In the rain-sprinkler network the grass is wet. What is the probability that neither rain nor the sprinkler is the reason, <span class="m">P(¬R, ¬S | W)</span>? What does this number show?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">P(¬R, ¬S, W) = 0.8 · 0.9 · 0.05 = 0.036</span> and <span class="m">P(W) = 0.2818</span>; the ratio is <span class="m">0.036 / 0.2818 ≈ 0.13</span>. About 87% of the wetness is explained by rain or the sprinkler; the rest is the 0.05 leak that the model leaves for "other causes".</p>
+    </details>
+  </li>
+  <li>
+    <p>In the same HMM (<span class="m">π = (0.5, 0.5)</span>, transitions and emissions as in the example) find the probability of the two-day sequence U, ¬U (umbrella, then no umbrella) with the forward algorithm.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">α<sub>1</sub> = (0.45, 0.10)</span>. <span class="m">α<sub>2</sub>(R) = (0.45 · 0.7 + 0.10 · 0.4) · 0.1 = 0.355 · 0.1 = 0.0355</span>; <span class="m">α<sub>2</sub>(S) = (0.45 · 0.3 + 0.10 · 0.6) · 0.8 = 0.195 · 0.8 = 0.156</span>. The total is <span class="m">0.0355 + 0.156 = 0.1915</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>To model the label agreement of neighboring pixels in an image, is a Bayesian network or a Markov network more suitable? Why?</p>
+    <details><summary>Answer</summary>
+      <p>A Markov network. The relation between neighboring pixels has no natural direction (saying "A influences B" feels artificial); an undirected graph with potential functions that measure agreement describes it more truthfully. The MRF used in image segmentation is of this kind.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">12.14</span>After this course</h2>
+<p>Probabilistic graphical models bring probability and structure together. Natural next steps are generative models with latent variables, natural language processing and bioinformatics with sequence models, or causal inference.</p>
+<p><strong>Related careers:</strong> Machine learning researcher, Data scientist, Biostatistician, Speech and language technology engineer.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">12.15</span>Further reading</h2>
+<ul>
+  <li>D. Koller and N. Friedman, <em>Probabilistic Graphical Models: Principles and Techniques</em> (2009): the comprehensive textbook of the field; covers Bayesian networks, d-separation, inference and learning in detail.</li>
+  <li>J. Pearl, <em>Probabilistic Reasoning in Intelligent Systems</em> (1988): the classic that brought Bayesian networks into AI; the original account of belief propagation.</li>
+  <li>L. R. Rabiner, "A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition" (<em>Proceedings of the IEEE</em>, 1989): a step-by-step tutorial on the forward algorithm, Viterbi and Baum-Welch.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">12.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Koller and Friedman, <em>Probabilistic Graphical Models: Principles and Techniques</em>, MIT Press, 2009.</li>
+  <li>Pearl, <em>Probabilistic Reasoning in Intelligent Systems</em>, Morgan Kaufmann, 1988.</li>
+  <li>Murphy, <em>Machine Learning: A Probabilistic Perspective</em>, MIT Press, 2012.</li>
+  <li>Darwiche, <em>Modeling and Reasoning with Bayesian Networks</em>, Cambridge University Press, 2009.</li>
+  <li>Rabiner, "A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition", <em>Proceedings of the IEEE</em> 77(2), 1989.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_12_Probabilistic_Graphical_Models.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_12_Probabilistic_Graphical_Models.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

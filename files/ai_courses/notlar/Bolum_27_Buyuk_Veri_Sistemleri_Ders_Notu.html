@@ -1,0 +1,372 @@
+---
+layout: without-sidebar
+title: "Bölüm 27: Büyük Veri Sistemleri — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_27_Buyuk_Veri_Sistemleri_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 27 ders notu: Büyük Veri Sistemleri dersinin sorusu, tarihçesi ve temel kavramları; bölümleme ve kopyalama, MapReduce, çoğunluk oyu ile tutarlılık; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_27_Buyuk_Veri_Sistemleri_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_27_Big_Data_Systems_Lecture_Notes.html
+seo_title: "Bölüm 27: Büyük Veri Sistemleri · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 27: Büyük Veri Sistemleri</h1>
+  <p class="nt-lead">Bir video sitesi her gün milyarlarca izleme olayı kaydediyor; bu kayıtlar tek bir bilgisayarın diskine sığmıyor, sığsa bile tek bilgisayar onları geceden sabaha okuyup özetleyemiyor. Çözüm, işi ve veriyi yüzlerce ucuz makineye bölmek, ama makineler bozulacak ve aralarındaki ağ kesilecek. Büyük veri sistemleri bu bozulmaları göze alarak doğru sonuç veren sistemleri kurmayı öğretir. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_27_Buyuk_Veri_Sistemleri.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_27_Buyuk_Veri_Sistemleri.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Bölümleme ve kopyalama</dt>
+    <dd>Bir dosyanın kaç bloğa bölüneceğini ve kopyalama sayısıyla ne kadar depolama gerektiğini hesaplamak; anahtarları bölümlere dağıtmak.</dd>
+    <dt>MapReduce</dt>
+    <dd>Bir sözcük sayma işini eşle, karıştır ve indirge adımlarıyla elle yürütmek; birleştiricinin ağ trafiğini nasıl azalttığını göstermek.</dd>
+    <dt>Ölçeklenme sınırı</dt>
+    <dd>Seri kalan bir kesirin hızlanmayı nasıl sınırladığını hesaplamak.</dd>
+    <dt>Tutarlılık</dt>
+    <dd>Çoğunluk oyu kuralının (W + R > N) bayat okumayı neden engellediğini açıklamak; CAP ödünleşimini örnekle anlatmak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Büyük veri sistemlerini veri madenciliği, veri bilimi, GPU ve MLOps dersinden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">27.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">27.1.1 Dikey ve yatay ölçekleme</a></li>
+        <li><a href="#s1-2">27.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">27.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">27.3 Temel kavramlar</a></li>
+    <li><a href="#s4">27.4 Bölümleme ve kopyalama</a></li>
+    <li><a href="#s5">27.5 MapReduce ve ölçeklenmenin sınırı</a>
+      <ol>
+        <li><a href="#s5-1">27.5.1 Daha çok makine ne kadar hızlandırır?</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">27.6 Kopyalar ve tutarlılık: çoğunluk oyu</a></li>
+    <li><a href="#s7">27.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">27.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">27.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">27.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">27.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">27.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">27.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">27.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">27.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">27.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">27.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">27.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">27.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">27.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">27.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">27.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">27.12 Özet</a></li>
+    <li><a href="#s13">27.13 Kendini Dene</a></li>
+    <li><a href="#s14">27.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">27.15 İleri okuma</a></li>
+    <li><a href="#s16">27.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">27.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Tek bir makineye sığmayan veri nasıl saklanır ve işlenir?</strong></p></blockquote>
+<p>Büyük veri sistemleri, <b>tek bir makineye sığmayan</b> ya da tek makinenin yetişemeyeceği hızda gelen veriyi çok sayıda makineye dağıtarak saklamayı ve işlemeyi inceler. Ders bölümleme, kopyalama, hata toleransı ve tutarlılık arasındaki ödünleşimlerle ilgilenir.</p>
+<p>Tek makinede çalışan bir program için bellek, disk ve işlemci hazır kaynaktır; makine bozulursa program durur ve bu kabul edilebilir. Yüzlerce makinede ise durum değişir: her makinenin bir yılda bozulma ihtimali küçük olsa bile bin makineden birinin her gün bozulması beklenir. Bu yüzden büyük veri sistemlerinde hata bir istisna değil, normal işleyişin parçasıdır ve sistem baştan buna göre tasarlanır.</p>
+<p>Dersin sorusunu iki parçaya ayırabiliriz. İlki <em>veri nerede durur?</em> sorusudur: veri bloklara ve bölümlere ayrılır, her parça birden çok makinede kopyalanır. İkincisi <em>hesap nerede yapılır?</em> sorusudur: veriyi ağdan çekmek pahalı olduğu için hesap, verinin durduğu makineye götürülür. İki parça arasındaki bütün kararlar bir ödünleşimdir: daha çok kopya daha güvenli ama daha pahalıdır, daha sıkı tutarlılık daha yavaştır, daha fazla makine daha çok koordinasyon demektir.</p>
+<h3 id="s1-1"><span class="nt-num">27.1.1</span>Dikey ve yatay ölçekleme</h3>
+<p>Büyüyen yüke iki yoldan karşılık verilebilir. <strong>Dikey ölçekleme</strong> makineyi güçlendirmektir (daha çok bellek, daha hızlı disk); basittir ama bir tavanı vardır ve fiyat doğrusal artmaz. <strong>Yatay ölçekleme</strong> makine sayısını artırmaktır; tavanı yoktur ama veriyi bölme, parçaları bir araya getirme ve arızayı yönetme işini yazılıma yükler. Ders, ikinci yolun yazılımını inceler.</p>
+<h3 id="s1-2"><span class="nt-num">27.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Büyük Veri Sistemleri</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>dağıtık depolama ve hesaplama</td></tr><tr><td>Girdi</td><td>çok büyük ve hızlı akan veri</td></tr><tr><td>Çıktı</td><td>işlenmiş veri, sorgu sonucu</td></tr><tr><td>Başarı ölçütü</td><td>ölçeklenme, gecikme, maliyet</td></tr><tr><td>Matematik yükü</td><td>düşük</td></tr><tr><td>Veri ihtiyacı</td><td>çok fazla</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">27.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>2001</td><td>Laney veri yönetimindeki zorluğu hacim, hız ve çeşitlilik (3V) olarak tanımlar.</td></tr><tr><td>2003</td><td>Google File System makalesi: ucuz makinelerden kurulan, hataya dayanıklı dağıtık dosya sistemi.</td></tr><tr><td>2004</td><td>Dean ve Ghemawat MapReduce'u yayımlar: binlerce makinede basit bir programlama modeli.</td></tr><tr><td>2006</td><td>Hadoop, GFS ve MapReduce'un açık kaynak karşılığı olarak ayrı bir Apache projesi olur.</td></tr><tr><td>2010</td><td>Spark açık kaynak olarak yayımlanır: ara sonuçları bellekte tutarak yinelemeli işleri hızlandırır.</td></tr><tr><td>2011</td><td>LinkedIn Kafka'yı açık kaynak yapar: olay akışları için dağıtık kayıt (log) sistemi.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">27.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Hacim, hız, çeşitlilik</strong></td><td>Verinin boyutu, geliş hızı ve biçim çokluğu.</td></tr><tr><td><strong>Dağıtık dosya sistemi</strong></td><td>Dosyayı bloklara bölüp makinelere kopyalamak.</td></tr><tr><td><strong>MapReduce</strong></td><td>Eşle, karıştır, indirge: veriye hesabı götürmek.</td></tr><tr><td><strong>Bellek içi işleme</strong></td><td>Spark: ara sonuçları diske yazmadan zincirlemek.</td></tr><tr><td><strong>Akış işleme</strong></td><td>Veri gelirken, sınırsız olay akışını işlemek.</td></tr><tr><td><strong>NoSQL</strong></td><td>Anahtar-değer, belge, sütun ailesi ve çizge depoları.</td></tr><tr><td><strong>CAP teoremi</strong></td><td>Ağ bölünmesinde tutarlılık ile erişilebilirlik arası seçim.</td></tr><tr><td><strong>Bölümleme, kopyalama</strong></td><td>Yükü dağıtmak ve makine bozulunca veri kaybetmemek.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">27.4</span>Bölümleme ve kopyalama</h2>
+<p>Veri bir makineye sığmıyorsa onu parçalara ayırmak zorundayız. Bunun iki ayrı biçimi vardır. Dağıtık dosya sistemlerinde (GFS, HDFS) büyük bir dosya sabit boyutlu <em>bloklara</em> bölünür. Veri depolarında ise kayıtlar bir anahtara göre <em>bölümlere</em> dağıtılır. İki durumda da her parça, makine bozulunca kaybolmasın diye birden çok makinede <em>kopyalanır</em>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 27.1 (Kopyalama çarpanı)</span>
+  <p>Her bloğun kaç makinede saklandığını gösteren sayıdır. Çarpan <span class="m">r</span> ise bir blok, en fazla <span class="m">r − 1</span> makine aynı anda bozulsa bile okunabilir; ham depolama gereksinimi veri boyutunun <span class="m">r</span> katıdır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 27.1: Bir dosyayı bloklara bölmek</span>
+  <p>1000 MB'lık bir dosya 128 MB'lık bloklarla saklanıyor ve kopyalama çarpanı <span class="m">r = 3</span>.</p><ol class="nt-steps"><li><strong>Blok sayısı.</strong> <span class="m">⌈1000 / 128⌉ = 8</span>: yedi blok tam dolu (<span class="m">7 × 128 = 896</span> MB), sekizincisi <span class="m">1000 − 896 = 104</span> MB.</li><li><strong>Kopya sayısı.</strong> <span class="m">8 × 3 = 24</span> blok kopyası, kümedeki makinelere dağıtılır.</li><li><strong>Ham depolama.</strong> <span class="m">3 × 1000 = 3000</span> MB; yani veri başına üç kat yer ödenir.</li><li><strong>Dayanıklılık.</strong> Aynı bloğun üç kopyası farklı makinelerde (tercihen farklı rafta) durur; iki makine birden bozulsa bile blok okunur.</li></ol><p>Sekizinci bloğun yalnızca 104 MB tutması bir sorun değildir: yarım dolu blok için ayrıca yer ayrılmaz.</p>
+</div>
+<p>Veri depolarındaki bölümlemede en basit kural, anahtarın özetini (hash) bölüm sayısına bölüp kalanı almaktır: <span class="m">bölüm = anahtar mod P</span>. Kural kolaydır ve anahtarları genelde dengeli dağıtır; ama bölüm sayısı değişince sorun çıkar.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 27.2: Düğüm eklemek anahtarları oynatır</span>
+  <p>Kullanıcı numaraları <span class="m">17, 22, 35, 40, 51, 64, 78, 90</span>; önce <span class="m">P = 4</span> bölüm var.</p><ol class="nt-steps"><li><strong>4 bölümle.</strong> Kalanlar <span class="m">1, 2, 3, 0, 3, 0, 2, 2</span>. Bölüm 0'da 2, bölüm 1'de 1, bölüm 2'de 3, bölüm 3'te 2 kayıt var (dağılım biraz dengesiz).</li><li><strong>5. bölümü ekliyoruz.</strong> Yeni kalanlar <span class="m">2, 2, 0, 0, 1, 4, 3, 0</span>.</li><li><strong>Karşılaştırma.</strong> Yalnızca 22 ve 40 yerinde kalır; <span class="m">17, 35, 51, 64, 78, 90</span> yani 8 kaydın 6'sı başka bölüme taşınır.</li></ol><p>Tek bir düğüm eklemek kayıtların çoğunu yerinden oynattı. Bu yüzden gerçek sistemler çoğunlukla <em>tutarlı özetleme</em> (consistent hashing) ya da önceden sabitlenmiş çok sayıda küçük bölüm kullanır; böylece düğüm eklenince verinin yalnızca küçük bir kesri taşınır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>"Anahtarı bölümlere eşit dağıttık, yük de eşittir" sanmak. Bir anahtar çok popülerse (örneğin bir ünlü kullanıcının numarası) o anahtarın bütün istekleri tek bölüme düşer ve o makine darboğaz olur; bu duruma <em>sıcak nokta</em> denir. Dağılımı kayıt sayısına değil, istek sayısına bakarak değerlendirmek gerekir.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">27.5</span>MapReduce ve ölçeklenmenin sınırı</h2>
+<p>MapReduce, binlerce makineye yayılmış veriyi işlemek için iki işlevli basit bir model sunar. Programcı yalnızca <strong>eşle</strong> (map) ve <strong>indirge</strong> (reduce) işlevlerini yazar; veriyi bölmek, işleri dağıtmak, bozulan görevi yeniden çalıştırmak çerçevenin işidir. Eşleme her girdi kaydından <span class="m">(anahtar, değer)</span> çiftleri üretir. Araya giren <strong>karıştırma</strong> (shuffle) adımı aynı anahtarlı çiftleri aynı indirgeyiciye toplar. İndirgeme her anahtarın değerlerini tek sonuca indirir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 27.3: Sözcük sayma</span>
+  <p>Üç girdi satırı üç eşleyiciye veriliyor: <span class="m">"to be or not to be"</span>, <span class="m">"to do or not to do"</span>, <span class="m">"be or do"</span>.</p><ol class="nt-steps"><li><strong>Eşleme.</strong> Her sözcük için <span class="m">(sözcük, 1)</span> üretilir. Satırlar sırasıyla 6, 6 ve 3 çift verir: toplam <span class="m">15</span> çift.</li><li><strong>Birleştirici (isteğe bağlı).</strong> Her eşleyici kendi çıktısını ağa göndermeden önce yerelde toplar. Birinci eşleyici <span class="m">(to,2) (be,2) (or,1) (not,1)</span> = 4 çift, ikincisi <span class="m">(to,2) (do,2) (or,1) (not,1)</span> = 4 çift, üçüncüsü <span class="m">(be,1) (or,1) (do,1)</span> = 3 çift gönderir. Ağa giden çift sayısı <span class="m">15 → 11</span> olur.</li><li><strong>Karıştırma.</strong> Aynı sözcükler aynı indirgeyiciye gider; örneğin indirgeyici 1 <span class="m">to</span> ve <span class="m">be</span>, indirgeyici 2 <span class="m">or</span>, <span class="m">not</span> ve <span class="m">do</span> sözcüklerini alır.</li><li><strong>İndirgeme.</strong> Değerler toplanır: <span class="m">to = 2 + 2 = 4</span>, <span class="m">be = 2 + 1 = 3</span>, <span class="m">or = 1 + 1 + 1 = 3</span>, <span class="m">not = 1 + 1 = 2</span>, <span class="m">do = 2 + 1 = 3</span>. Toplam <span class="m">4 + 3 + 3 + 2 + 3 = 15</span>, yani girdideki sözcük sayısı.</li></ol><p>Sonucun toplamının girdi sözcük sayısına eşit çıkması iyi bir sağlama yoludur.</p>
+</div>
+<p>MapReduce'ta her adımın ara sonucu diske yazılır; bu hata toleransını kolaylaştırır ama yinelemeli işlerde yavaştır. Spark aynı eşle-indirge fikrini korur, ara sonuçları bellekte tutar ve bozulan bir parçayı kaynağından yeniden hesaplar. Sonuç olarak yinelemeli işler çoğu zaman belirgin biçimde daha hızlıdır.</p>
+<h3 id="s5-1"><span class="nt-num">27.5.1</span>Daha çok makine ne kadar hızlandırır?</h3>
+<p>Bir işin <span class="m">f</span> kesri paralelleştirilebiliyor, kalan <span class="m">1 − f</span> kesri seri kalıyorsa (veriyi okumak, karıştırmak, en yavaş görevi beklemek) <span class="m">n</span> makineyle hızlanma <span class="m">1 / ((1 − f) + f / n)</span> olur; bu bağıntıya Amdahl yasası denir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 27.4: Hızlanmanın tavanı</span>
+  <p>Bir iş tek makinede 100 dakika sürüyor; %90'ı paralelleştirilebiliyor (<span class="m">f = 0,9</span>).</p><ul><li><span class="m">n = 2</span>: süre <span class="m">10 + 90/2 = 55</span> dakika, hızlanma <span class="m">1,82</span> (2 değil).</li><li><span class="m">n = 10</span>: süre <span class="m">10 + 9 = 19</span> dakika, hızlanma <span class="m">5,26</span>.</li><li><span class="m">n = 100</span>: süre <span class="m">10 + 0,9 = 10,9</span> dakika, hızlanma <span class="m">9,17</span>.</li></ul><p>Makine sayısı ne kadar artarsa artsın hızlanma <span class="m">1 / 0,1 = 10</span> katı geçemez; seri kalan 10 dakika tavanı belirler.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>"Makineyi iki katına çıkarırsam süre yarıya iner" demek. Yukarıdaki örnekte iki makine süreyi 100'den 55 dakikaya indirir, 50'ye değil. Üstelik gerçek kümelerde karıştırma ve en yavaş görev (en geç biten makine) seri kesri daha da büyütür.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">27.6</span>Kopyalar ve tutarlılık: çoğunluk oyu</h2>
+<p>Bir veri üç makinede kopyalıysa ve yazma bu üç kopyanın hepsine ulaşmadan biterse, kopyalar bir süre birbirinden farklı olur. Okuyan kişi hangi kopyayı görecektir? Bu soruya verilen yanıt, sistemin <em>tutarlılık modelidir</em>. <strong>CAP teoremi</strong> bir sınır koyar: ağ iki parçaya bölündüğünde sistem ya tutarlılığı (her okuma en son yazılanı görür) ya erişilebilirliği (her istek yanıt alır) seçmek zorundadır; ikisini birden veremez.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 27.2 (Çoğunluk oyu)</span>
+  <p><span class="m">N</span> kopya olsun. Bir yazma en az <span class="m">W</span> kopya onayladığında başarılı, bir okuma <span class="m">R</span> kopyadan yanıt aldığında tamamlanmış sayılır. Koşul <span class="m">W + R &gt; N</span> ise her okuma kümesi her yazma kümesiyle en az bir kopyada kesişir; bu yüzden okuma en son yazılan değeri görür.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 27.5: N = 3 için W ve R seçmek</span>
+  <p>Üç kopya A, B, C var; hepsinde başlangıçta <span class="m">x = 1</span> (sürüm 1). <span class="m">x</span> değeri 5 (sürüm 2) olarak yazılıyor, ama C bu sırada ulaşılamıyor.</p><ol class="nt-steps"><li><strong>W = 2.</strong> Yazma A ve B'ye ulaşır, iki onay gelir, yazma başarılıdır. Durum: A = sürüm 2, B = sürüm 2, C = sürüm 1 (bayat).</li><li><strong>R = 2.</strong> Okuyucu iki kopyayı sorar; üç olası çift vardır: (A, B) → 2, 2; (A, C) → 2, 1; (B, C) → 2, 1. Üç çiftte de sürüm 2 görülür ve en yüksek sürüm alınır. <span class="m">W + R = 4 &gt; 3</span> olduğu için bayat okuma imkânsızdır.</li><li><strong>W = 1, R = 2 olsaydı.</strong> Yazma yalnızca A'ya ulaşsın. <span class="m">W + R = 3</span>, koşul sağlanmaz. Okuyucu (B, C) çiftini sorarsa ikisi de sürüm 1 döner: üç çiftten biri (1/3) bayat veriyi okur.</li><li><strong>Bedeli.</strong> <span class="m">W = 2</span> iken bir makine kapalı olsa da yazma sürer; iki makine kapalıysa yazma reddedilir (tutarlılık için erişilebilirlikten vazgeçilir).</li></ol>
+</div>
+<p>Seçimler uygulamaya göre değişir. Hızlı okuma isteyen bir sistem <span class="m">R = 1</span>, <span class="m">W = N</span> alabilir; her zaman yazılabilir olmasını isteyen bir sistem <span class="m">W = 1</span> alıp bayat okumayı kabul edebilir. Bir alışveriş sepetinde kısa süreli tutarsızlık çoğu zaman sorun değildir; banka bakiyesinde ise sorundur. Cassandra gibi sistemlerde bu sayılar sorgu başına ayarlanabilir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Çoğunluk oyunu "bayat okuma hiç olmaz" diye anlamak. <span class="m">W + R &gt; N</span> yalnızca başarılı yazmanın ardından okunan değerin güncel olmasını söyler. Bir yazma <span class="m">W</span> onayı toplayamadan yarıda kalırsa kopyalar arasında kısmi bir yazma kalır ve okuma bu kısmi değeri görebilir; ayrıca makine saatleri ve eşzamanlı yazmalar için ek mekanizmalar (sürüm numarası, uzlaşma protokolü) gerekir.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">27.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">27.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Topla → Sakla → İşle → Sorgula → Sun" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Topla</text><text class="lbl" x="61.6" y="92" text-anchor="middle">Kafka,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">olay akışı</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Sakla</text><text class="lbl" x="210.8" y="92" text-anchor="middle">HDFS, nesne</text><text class="lbl" x="210.8" y="109" text-anchor="middle">deposu</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">İşle</text><text class="lbl" x="360.0" y="92" text-anchor="middle">Spark, Flink</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Sorgula</text><text class="lbl" x="509.2" y="92" text-anchor="middle">dağıtık SQL</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Sun</text><text class="lbl" x="658.4" y="92" text-anchor="middle">pano, model,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">rapor</text></svg>
+<figcaption>Şekil 27.1: Büyük Veri Sistemleri projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir video sitesi günde milyarlarca izleme olayını Kafka ile toplar, nesne deposunda tarih bazında bölümler, Spark ile gecelik olarak kullanıcı başına izleme özetleri çıkarır ve sonuçları analistlerin SQL ile sorgulayabileceği tablolara yazar.</p>
+<h3 id="s7-2"><span class="nt-num">27.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Ölçekleme sorunu: dikey ve yatay büyüme</li>
+  <li>Dağıtık dosya sistemleri: GFS ve HDFS</li>
+  <li>MapReduce programlama modeli</li>
+  <li>Spark: RDD, DataFrame ve Spark SQL</li>
+  <li>Veri modelleri: ilişkisel, belge, sütun ailesi</li>
+  <li>Depolama motorları: LSM ağacı, B ağacı, sütunlu dosya</li>
+  <li>Bölümleme ve yük dengeleme</li>
+  <li>Kopyalama ve tutarlılık modelleri</li>
+  <li>CAP, dağıtık işlemler ve uzlaşma: Paxos, Raft</li>
+  <li>Olay akışları: Kafka ve yayımla-abone ol</li>
+  <li>Akış işleme: pencereler, olay zamanı, Flink</li>
+  <li>Veri gölü, veri ambarı ve iş akışı düzenleme</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">27.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>PySpark ile dağıtık iş yazmak</li>
+  <li>Kafka üreticisi ve tüketicisi yazmak</li>
+  <li>Parquet ile sütunlu depolama</li>
+  <li>Cassandra ya da MongoDB ile veri modeli</li>
+  <li>yavaş bir Spark işini çözümlemek</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">27.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_27_Buyuk_Veri_Sistemleri.html#dene-arama-kayitlarinda-sozcuk-sayimi">Dene: Arama Kayıtlarında Sözcük Sayımı</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Bir sitenin arama kayıtları tek makineye sığmıyor; hangi sözcüğün kaç kez arandığını işçi makineler birlikte saymalı. Adım adım ilerleyin: Map → Karıştır → Reduce. İşçi sayısını ve birleştiriciyi değiştirip süreye bakın.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">27.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">27.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="/teaching/operating-systems/">İşletim Sistemleri</a></td><td>süreç, iş parçacığı, dosya sistemi ve G/Ç maliyeti</td></tr><tr><td><a href="/teaching/object-oriented-programming-with-java/">Java ile Nesneye Yönelik Programlama</a></td><td>Hadoop, Spark ve Kafka JVM üzerinde çalışır</td></tr><tr><td>Veritabanı ve SQL</td><td>ilişkisel model, dizin, işlem (transaction)</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">27.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Süreç ile iş parçacığı arasındaki farkı açıklayabiliyor musun?</td><td>İşletim Sistemleri dersi: süreçler ve eş zamanlılık</td></tr><tr><td>JOIN ve GROUP BY içeren bir SQL sorgusu yazabiliyor musun?</td><td>Bir veritabanı dersindeki SQL ve ilişkisel model</td></tr><tr><td>Java ya da Python'da sınıf ve koleksiyonlarla program yazabiliyor musun?</td><td>Java ile Nesneye Yönelik Programlama dersi</td></tr><tr><td>Linux komut satırında dosya taşıyıp bir betik çalıştırabiliyor musun?</td><td>Linux komut satırına kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">27.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Büyük Veri Sistemleri dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_25_Veri_Madenciligi_Ders_Notu.html"><rect x="526.6" y="100.0" width="134.4" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Veri Madenciliği</text></a><a class="ai-node" href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html"><rect x="263.2" y="325.0" width="193.6" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">GPU ve Paralel Hesaplama</text></a><a class="ai-node" href="Bolum_35_MLOps_Ders_Notu.html"><rect x="99.7" y="100.0" width="53.0" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">MLOps</text></a><g class="ai-center"><rect x="297.5" y="168.0" width="125.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Büyük Veri</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 27.2: Büyük Veri Sistemleri dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">27.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>yöntem paylaşır</td><td><a href="Bolum_25_Veri_Madenciligi_Ders_Notu.html">Veri Madenciliği</a> ile yöntem paylaşır</td><td>ölçeklenebilir madencilik</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_35_MLOps_Ders_Notu.html">Makine Öğrenmesi Sistemleri ve MLOps</a> ile yöntem paylaşır</td><td>veri boru hatları</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html">GPU Programlama ve Paralel Hesaplama</a> ile yöntem paylaşır</td><td>paralel ve dağıtık hesaplama</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">27.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_25_Veri_Madenciligi_Ders_Notu.html">Veri Madenciliği</a>:</strong> Veri madenciliği hangi örüntünün aranacağını sorar; büyük veri sistemleri o aramanın çok makinede nasıl çalışacağını.</li>
+  <li><strong><a href="Bolum_26_Veri_Bilimi_Ders_Notu.html">Veri Bilimi</a>:</strong> Veri bilimi veriden soru ve sonuç çıkarır; büyük veri sistemleri bunu veri tek makineye sığmadığında mümkün kılar.</li>
+  <li><strong><a href="Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html">GPU Programlama ve Paralel Hesaplama</a>:</strong> GPU tek makinede binlerce çekirdekle hesabı hızlandırır; büyük veri sistemleri veriyi makinelere dağıtır, darboğaz ağ ve disktir.</li>
+  <li><strong><a href="Bolum_35_MLOps_Ders_Notu.html">Makine Öğrenmesi Sistemleri ve MLOps</a>:</strong> MLOps modelin yaşam döngüsünü yönetir; büyük veri sistemleri onu besleyen veri boru hatlarını ve depolamayı kurar.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">27.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">27.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Günlük analizi</td><td>Sunucu günlüklerinden hata ve trafik.</td></tr><tr><td>Tıklama akışı</td><td>Kullanıcı davranışını anlık izlemek.</td></tr><tr><td>Öneri altyapısı</td><td>Milyonlarca kullanıcının geçmişi.</td></tr><tr><td>Nesnelerin interneti</td><td>Algılayıcılardan sürekli gelen ölçüm.</td></tr><tr><td>Finansal işlemler</td><td>Anlık sahtekârlık uyarısı.</td></tr><tr><td>Arama dizini</td><td>Web sayfalarını taramak ve dizinlemek.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">27.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Sessiz veri kaybı</td><td>Yanlış ayarlanmış kopyalama ya da saklama süresi dolup silinen Kafka kayıtları, kimse fark etmeden veriyi yok edebilir.</td></tr><tr><td>Her şeyi saklama eğilimi</td><td>Depolama ucuz diye toplanan kişisel veri sızıntı yüzeyini büyütür; KVKK verinin amaçla sınırlı ve ölçülü tutulmasını ister.</td></tr><tr><td>Silme hakkını uygulamak</td><td>Bir kişinin verisi yedeklere, kopyalara ve türetilmiş tablolara dağılır; silme talebini eksiksiz karşılamak zordur.</td></tr><tr><td>Bulut faturası ve enerji</td><td>Açık unutulan bir küme ya da gereksiz tam tablo taraması büyük bir fatura ve boşa harcanan enerji demektir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">27.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> Apache Hadoop, Apache Spark, Apache Kafka, Apache Flink, Apache Cassandra, MongoDB, Apache Hive.</p>
+<p><strong>Tanınmış veri setleri:</strong> Common Crawl, Wikipedia dökümleri, NYC TLC taksi kayıtları, GDELT, Google Books Ngram.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">27.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Büyük veri çok veri demektir.</em></p><p>Ölçüt boyut kadar hız ve çeşitliliktir; asıl soru verinin tek makineye sığıp sığmadığıdır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Dağıtık sistem her zaman daha hızlıdır.</em></p><p>Küçük veride tek makine (pandas, SQL) çoğu zaman daha hızlıdır; dağıtmanın ek yükü vardır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Makineyi iki katına çıkarmak süreyi yarılar.</em></p><p>Karıştırma (shuffle), ağ trafiği ve en yavaş görev hızlanmayı sınırlar.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>NoSQL, SQL'in yerini aldı.</em></p><p>NoSQL farklı tutarlılık ödünleşimleri sunar; Spark SQL ve Hive gibi SQL motorları yaygındır.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">27.12</span>Özet</h2>
+<ul>
+  <li>Büyük veri sistemleri, tek makineye sığmayan veriyi bloklara ve bölümlere ayırıp çok makinede saklar ve işler; hata bu ortamda olağan sayılır.</li>
+  <li>Her blok <span class="m">r</span> makinede kopyalanır: depolama maliyeti <span class="m">r</span> kat artar, en fazla <span class="m">r − 1</span> makine kaybına dayanılır. "Anahtar mod P" bölümlemesinde düğüm eklemek çok sayıda anahtarı taşır; tutarlı özetleme bunu azaltır.</li>
+  <li>MapReduce eşle, karıştır, indirge adımlarıyla çalışır; birleştirici ağ trafiğini azaltır, Spark ara sonuçları bellekte tutarak yinelemeli işleri hızlandırır.</li>
+  <li>Seri kalan bir kesir hızlanmayı sınırlar (Amdahl): %10 seri kalan iş en fazla 10 kat hızlanır.</li>
+  <li><span class="m">W + R &gt; N</span> koşulu bayat okumayı engeller; CAP teoremi ağ bölündüğünde tutarlılık ile erişilebilirlik arasında seçim yapmayı gerektirir.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">27.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>500 MB'lık bir dosya 64 MB'lık bloklarla ve kopyalama çarpanı 3 ile saklanıyor. Kaç blok, kaç blok kopyası ve ne kadar ham depolama gerekir?</p>
+    <details><summary>Cevap</summary>
+      <p>Blok sayısı <span class="m">⌈500 / 64⌉ = 8</span> (yedi tam blok 448 MB, sekizincisi 52 MB). Kopya sayısı <span class="m">8 × 3 = 24</span>. Ham depolama <span class="m">3 × 500 = 1500</span> MB.</p>
+    </details>
+  </li>
+  <li>
+    <p>Anahtarlar <span class="m">5, 8, 11, 14, 17, 20</span> ve bölümleme "anahtar mod 3". Her bölümde kaç kayıt kalır? Bunun sakıncası nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>Kalanlar hepsi 2'dir: bölüm 2'de 6 kayıt, bölüm 0 ve 1'de hiç. Anahtarların ortak bir örüntüsü (burada 3 farkla artmaları) bölümlemeyi tamamen dengesiz yapar; tek makine bütün yükü alır. Bölüm sayısını ya da özet işlevini bu tür örüntüleri bozacak biçimde seçmek gerekir.</p>
+    </details>
+  </li>
+  <li>
+    <p>İki satırlı girdi "a b a" ve "b a c" için sözcük sayma işini yürütün. Birleştirici olmadan ve olarak ağa kaç çift gider? Sonuç nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>Birleştirici olmadan <span class="m">3 + 3 = 6</span> çift gider. Birleştiriciyle birinci eşleyici <span class="m">(a,2) (b,1)</span> = 2, ikincisi <span class="m">(b,1) (a,1) (c,1)</span> = 3 çift yollar; toplam 5. Sonuç: <span class="m">a = 3</span>, <span class="m">b = 2</span>, <span class="m">c = 1</span> (toplam 6, girdideki sözcük sayısı).</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir işin %80'i paralelleştirilebiliyor. 4 makineyle hızlanma ne olur? Makine sayısı sonsuza giderse hızlanma en çok kaç olur?</p>
+    <details><summary>Cevap</summary>
+      <p>Hızlanma <span class="m">1 / (0,2 + 0,8/4) = 1 / 0,4 = 2,5</span>. Sonsuz makinede paralel kısım sıfıra iner: <span class="m">1 / 0,2 = 5</span> kat sınırdır.</p>
+    </details>
+  </li>
+  <li>
+    <p>N = 5 kopyalı bir sistemde (W, R) = (3, 3) ve (2, 3) seçeneklerinden hangisi bayat okumayı engeller? Neden?</p>
+    <details><summary>Cevap</summary>
+      <p>(3, 3): <span class="m">3 + 3 = 6 &gt; 5</span>, okuma ve yazma kümeleri en az bir kopyada kesişir, bayat okuma olmaz. (2, 3): <span class="m">2 + 3 = 5</span>, koşul sağlanmaz; yazma {A, B}, okuma {C, D, E} kümesine düşebilir ve hiç yeni kopya görülmez.</p>
+    </details>
+  </li>
+  <li>
+    <p>Olay zamanları (saniye) <span class="m">1, 2, 6, 7, 8, 11</span> olan olaylar, 5 saniyelik sıçrayan (tumbling) pencerelere ayrılıyor: [0,5), [5,10), [10,15). Her pencerede kaç olay vardır? Bir olay işleme sırasında 3 saniye gecikip olay zamanı 6 olan bir kayıt 9. saniyede gelirse sonuç değişir mi?</p>
+    <details><summary>Cevap</summary>
+      <p>Sayılar: [0,5) → 2 (1 ve 2), [5,10) → 3 (6, 7, 8), [10,15) → 1 (11). Olay zamanıyla pencerelemede geç gelen kayıt yine [5,10) penceresine girer; yalnızca o pencerenin sonucu, kayıt gelene kadar eksik görünür. İşleme zamanıyla pencerelemede ise kayıt 9. saniyede geldiği için başka bir pencereye yazılabilir. Akış sistemleri bu yüzden olay zamanı ve geç gelen veriyi karşılamak için "filigran" (watermark) gibi mekanizmalar kullanır.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">27.14</span>Bu dersten sonra</h2>
+<p>Büyük veri sistemleri, veri kısmının altyapısıdır. Buradan modelleri üretime taşıyan MLOps'a, hesabı hızlandıran GPU ve paralel hesaplamaya ya da bu altyapının üzerinde çalışan veri madenciliği ve veri bilimine geçilebilir.</p>
+<p><strong>İlgili meslekler:</strong> Veri mühendisi, Büyük veri mimarı, Veri platformu mühendisi, Bulut mühendisi.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">27.15</span>İleri okuma</h2>
+<ul>
+  <li>M. Kleppmann, <em>Designing Data-Intensive Applications</em> (2017): bölümleme, kopyalama, tutarlılık ve akış işlemeyi ilkelerle birlikte anlatır; dersin en iyi tek kaynağıdır.</li>
+  <li>T. White, <em>Hadoop: The Definitive Guide</em> (4. baskı, 2015): HDFS ve MapReduce'u ayrıntısıyla, örnek programlarla işler.</li>
+  <li>B. Chambers ve M. Zaharia, <em>Spark: The Definitive Guide</em> (2018): DataFrame, Spark SQL ve akış işlemeyi uygulamalı olarak gösterir.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">27.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Kleppmann, <em>Designing Data-Intensive Applications</em>, O'Reilly, 2017.</li>
+  <li>White, <em>Hadoop: The Definitive Guide</em>, 4. baskı, O'Reilly, 2015.</li>
+  <li>Chambers ve Zaharia, <em>Spark: The Definitive Guide</em>, O'Reilly, 2018.</li>
+  <li>Dean ve Ghemawat, "MapReduce: Simplified Data Processing on Large Clusters", <em>OSDI</em>, 2004.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_27_Buyuk_Veri_Sistemleri.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_27_Buyuk_Veri_Sistemleri.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

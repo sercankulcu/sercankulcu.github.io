@@ -1,0 +1,364 @@
+---
+layout: without-sidebar
+title: "Chapter 8: Pattern Recognition — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_08_Pattern_Recognition_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 8 lecture note: the question, history and key concepts of Pattern Recognition; Bayesian decision theory, the nearest-neighbor rule and distance, feature space and PCA; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_08_Oruntu_Tanima_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_08_Pattern_Recognition_Lecture_Notes.html
+seo_title: "Chapter 8: Pattern Recognition · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 8: Pattern Recognition</h1>
+  <p class="nt-lead">On a production line the length of each screw is measured, and a machine must sort every screw as "good" or "defective". Defective screws are slightly longer on average, but some good screws also come out long: the measurement alone does not settle the decision. Pattern recognition is the course about this situation: extracting features from measurements, building a decision rule that takes into account how the classes are distributed and how costly each kind of mistake is, and measuring how often the rule errs. This note introduces the course and shows its three core ideas with small examples that can be worked by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_08_Pattern_Recognition.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_08_Pattern_Recognition.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>A recognition system</dt>
+    <dd>Break a problem into sensing, preprocessing, feature extraction, classification and evaluation; explain the feature vector and feature space with an example.</dd>
+    <dt>Bayes decision</dt>
+    <dd>Decide an object's class from the prior, likelihood and posterior probability; compute how the decision boundary shifts when error costs change.</dd>
+    <dt>Nearest neighbor</dt>
+    <dd>Make a k-nearest-neighbor decision by hand on a small dataset with Euclidean distance; show how the scale of the features changes the decision.</dd>
+    <dt>Dimensionality reduction</dt>
+    <dd>Find the principal components from a 2×2 covariance matrix and explain why the direction of largest variance need not be the most discriminative one.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates pattern recognition from machine learning, computer vision, image processing and biometrics.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">8.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">8.1.1 Feature space</a></li>
+        <li><a href="#s1-2">8.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">8.2 A short history</a></li>
+    <li><a href="#s3">8.3 Core concepts</a></li>
+    <li><a href="#s4">8.4 Bayesian decision theory: prior, likelihood and cost</a></li>
+    <li><a href="#s5">8.5 The nearest-neighbor rule and distance</a></li>
+    <li><a href="#s6">8.6 Feature space and dimensionality reduction: PCA</a></li>
+    <li><a href="#s7">8.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">8.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">8.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">8.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">8.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">8.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">8.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">8.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">8.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">8.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">8.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">8.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">8.10.1 Applications</a></li>
+        <li><a href="#s10-2">8.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">8.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">8.11 Common misconceptions</a></li>
+    <li><a href="#s12">8.12 Summary</a></li>
+    <li><a href="#s13">8.13 Test Yourself</a></li>
+    <li><a href="#s14">8.14 After this course</a></li>
+    <li><a href="#s15">8.15 Further reading</a></li>
+    <li><a href="#s16">8.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">8.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How do we decide from measurements which class an object belongs to?</strong></p></blockquote>
+<p>Pattern recognition studies how to decide which class an object belongs to by looking at a <b>feature vector</b> extracted from measurements. The course treats the chain from sensor to decision as a whole: preprocessing, feature selection, classifier design and error analysis.</p>
+<p>Two objects with the same measurement can belong to different classes: a screw 53.5 mm long may be good or defective. So pattern recognition is not a problem of finding a rule, but of deciding under uncertainty. The question is: given only the measurements, and knowing the chance of being wrong and the cost of being wrong, which class should we choose?</p>
+<p>The course treats this question as a chain. A sensor takes a measurement; preprocessing removes noise; feature extraction reduces the measurement to a few discriminative numbers, the <em>feature vector</em>; a classifier looks at this vector and picks a class; evaluation counts the errors. Every link affects the result. If the features do not separate the classes, even the best classifier can do nothing; if the classes truly overlap, even the best decision errs at a certain rate.</p>
+<h3 id="s1-1"><span class="nt-num">8.1.1</span>Feature space</h3>
+<p><span class="m">d</span> features span a <span class="m">d</span>-dimensional space, and each example becomes a point in it. The classifier's job is to cut this space into class regions; the surface between the regions is the <em>decision boundary</em>. With two features it is a line or a curve, with three a surface, and beyond that we cannot see it but the same idea holds. The three core ideas of the course answer three questions: how to make the decision with the fewest errors (Bayes), how to classify a new point by looking at its neighbors (nearest neighbor), and what to do when the feature space is very large (dimensionality reduction).</p>
+<h3 id="s1-2"><span class="nt-num">8.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Pattern Recognition</th></tr></thead><tbody><tr><td>Approach</td><td>statistical decision theory</td></tr><tr><td>Input</td><td>measurement or feature vector</td></tr><tr><td>Output</td><td>class label</td></tr><tr><td>Success measure</td><td>classification error</td></tr><tr><td>Math load</td><td>medium-high: probability, linear algebra</td></tr><tr><td>Data needs</td><td>labeled examples</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">8.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1936</td><td>Fisher publishes linear discriminant analysis; the Iris data from that paper is still the first example.</td></tr><tr><td>1962</td><td>Hu introduces moment features invariant to translation, scale and rotation.</td></tr><tr><td>1967</td><td>Cover and Hart show that the nearest neighbor rule's error is at most twice the Bayes error.</td></tr><tr><td>1973</td><td>Duda and Hart publish the field's core textbook, "Pattern Classification and Scene Analysis".</td></tr><tr><td>1991</td><td>Turk and Pentland build face recognition on PCA with eigenfaces.</td></tr><tr><td>1998</td><td>LeCun et al. publish LeNet-5 and the MNIST handwritten digit dataset.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">8.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Feature vector</strong></td><td>Measurements that represent an object: length, color, texture.</td></tr><tr><td><strong>Feature space</strong></td><td>Each example is a point; classes are regions in this space.</td></tr><tr><td><strong>Bayesian decision theory</strong></td><td>Choose the class with the largest posterior; minimum error.</td></tr><tr><td><strong>Decision boundary</strong></td><td>The surface that splits feature space into class regions.</td></tr><tr><td><strong>Density estimation</strong></td><td>Parametric (Gaussian) or nonparametric (Parzen).</td></tr><tr><td><strong>Nearest neighbor</strong></td><td>Assign a new example to the class of the nearest labeled ones.</td></tr><tr><td><strong>Dimensionality reduction</strong></td><td>Few but discriminative features with PCA and LDA.</td></tr><tr><td><strong>Confusion matrix</strong></td><td>Shows which class is confused with which.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">8.4</span>Bayesian decision theory: prior, likelihood and cost</h2>
+<p>Take two classes: good (G) and defective (D) screws. Before any measurement we already know something about the classes: what fraction of the screws on the line is defective? This is the <em>prior probability</em>. After the measurement our knowledge is updated, and Bayes' rule says how.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 8.1 (Bayes' rule and the decision)</span>
+  <p><span class="m">P(D | x) = P(x | D) · P(D) / P(x)</span>. <span class="m">P(D)</span> is the prior, <span class="m">P(x | D)</span> the likelihood (how ordinary the measurement x is in class D), and <span class="m">P(D | x)</span> the posterior. The Bayes decision picks the class with the largest posterior; with two classes <span class="m">P(x)</span> is the same on both sides, so we compare <span class="m">P(x | D)·P(D)</span> with <span class="m">P(x | G)·P(G)</span>. Among all possible decision rules this one minimizes the expected error.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 8.1: Deciding from a screw length</span>
+  <p>Good screws have mean length 50 mm and defective ones 56 mm; assume normal distributions with standard deviation 2 mm in both. 20% of the screws on the line are defective: <span class="m">P(D) = 0.2</span>, <span class="m">P(G) = 0.8</span> (the values are illustrative). The measured length is <span class="m">x = 53.5</span> mm.</p><ol class="nt-steps"><li><strong>Likelihood ratio.</strong> The exponent of the normal density is <span class="m">−(x − μ)<sup>2</sup> / (2σ<sup>2</sup>)</span>, so for good screws it is <span class="m">3.5<sup>2</sup>/8 = 1.531</span> and for defective ones <span class="m">2.5<sup>2</sup>/8 = 0.781</span>. The ratio is <span class="m">P(x|D)/P(x|G) = e<sup>1.531 − 0.781</sup> = e<sup>0.75</sup> ≈ 2.12</span>: the measurement is about twice as ordinary for defective screws.</li><li><strong>Multiply by the prior.</strong> The posterior ratio is <span class="m">P(D|x)/P(G|x) = 2.12 · (0.2/0.8) ≈ 0.53</span>.</li><li><strong>Posterior probability.</strong> <span class="m">P(D|x) = 0.53 / (1 + 0.53) ≈ 0.346</span>, <span class="m">P(G|x) ≈ 0.654</span>.</li><li><strong>Decision.</strong> To make as few errors as possible we say "good". With equal priors (0.5/0.5) the ratio would stay 2.12, <span class="m">P(D|x) ≈ 0.68</span>, and we would say "defective".</li><li><strong>Cost.</strong> Let missing a defective screw be 5 times as costly as scrapping a good one. The expected loss of saying "good" is <span class="m">5 · 0.346 ≈ 1.73</span>, and of saying "defective" <span class="m">1 · 0.654 ≈ 0.65</span>. We pick the smaller loss: the decision is now "defective".</li></ol><p>The same measurement led to different decisions when the prior and the cost changed. This is the real lesson of Bayesian theory: the decision depends not only on the measurement but on how common the classes are and what mistakes cost.</p>
+</div>
+<p>Because the two variances are equal here, the decision boundary is a single threshold: <span class="m">x* = (μ<sub>G</sub> + μ<sub>D</sub>)/2 + σ<sup>2</sup>/(μ<sub>D</sub> − μ<sub>G</sub>) · ln(P(G)/P(D))</span>; if <span class="m">x &gt; x*</span> we say "defective". With equal priors and equal costs the threshold is the midpoint of the two means, 53 mm. With priors 0.8/0.2 it moves to <span class="m">53 + (4/6) · ln 4 ≈ 53.92</span> mm, and adding the cost ratio of 5 moves it to <span class="m">53 + (4/6) · ln(0.8) ≈ 52.85</span> mm. Because missing a defective screw is expensive the threshold goes down: shorter screws are suspected too.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Assuming the decision boundary is always the midpoint of the two class means. The midpoint is correct only when the classes are equally frequent and the errors equally costly. Above, the threshold came out at 53.92 mm, not 53 mm; the 53.5 mm screw was above the midpoint yet was classified "good". When the classes are imbalanced the threshold moves away from the common class and toward the rare one.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">8.5</span>The nearest-neighbor rule and distance</h2>
+<p>The Bayes decision needs the class distributions. In real problems we do not have distributions but labeled examples. The <em>nearest-neighbor</em> rule skips the estimation and looks straight at the examples: a new point is assigned to the class of the closest labeled example in feature space. In the <em>k-nearest-neighbor</em> (k-NN) rule we look at the closest <span class="m">k</span> examples and pick the class that occurs most often among them. There is no training; all examples are stored and the distances are computed at decision time.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 8.2 (Euclidean distance)</span>
+  <p>For two feature vectors <span class="m">a</span> and <span class="m">b</span>, <span class="m">d(a, b) = √( Σ (a<sub>j</sub> − b<sub>j</sub>)<sup>2</sup> )</span>. Other distances exist (Manhattan, Mahalanobis), but the decision always depends on what "close" measures.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 8.2: k-NN with six points</span>
+  <p>Six labeled examples with two features: class A has <span class="m">(1, 1), (2, 1), (1, 3)</span>; class B has <span class="m">(4, 2), (5, 4), (4, 5)</span>. The point to classify is <span class="m">q = (3, 2)</span>.</p><ol class="nt-steps"><li><strong>Distances.</strong> B(4,2): <span class="m">√(1 + 0) = 1</span>; A(2,1): <span class="m">√(1 + 1) ≈ 1.41</span>; A(1,1): <span class="m">√(4 + 1) ≈ 2.24</span>; A(1,3): <span class="m">√(4 + 1) ≈ 2.24</span>; B(5,4): <span class="m">√(4 + 4) ≈ 2.83</span>; B(4,5): <span class="m">√(1 + 9) ≈ 3.16</span>.</li><li><strong>k = 1.</strong> The nearest example is B(4,2); the decision is B.</li><li><strong>k = 3.</strong> The nearest three are B(4,2), A(2,1) and one of the A examples at distance 2.24; both are A. Two A, one B: the decision is A.</li><li><strong>k = 5.</strong> Three A (up to 2.24) and two B (at 1 and 2.83): the decision is again A.</li></ol><p>The same point was classified differently depending on k. With k = 1 the decision hangs on a single neighbor, possibly a noisy one; as k grows the decision gets smoother. By the 1967 result of Cover and Hart, as the number of examples goes to infinity the error of the 1-NN rule is at most twice the Bayes error; so this simple rule gives a reasonable result even with no assumption about the distributions.</p>
+</div>
+<p>Choosing k is model selection: a very small k leads to overfitting, a very large k to oversmoothing. It is usually odd (to avoid ties) and chosen with a validation set or cross-validation, which are covered in the <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a> course.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Using features directly when their scales differ. Describe a person by age and income: the query is <span class="m">q = (30 years, 50,000)</span>; two examples are <span class="m">p<sub>1</sub> = (60, 50,500)</span> and <span class="m">p<sub>2</sub> = (31, 56,000)</span>. Raw distances: <span class="m">d(q, p<sub>1</sub>) = √(30<sup>2</sup> + 500<sup>2</sup>) ≈ 501</span> and <span class="m">d(q, p<sub>2</sub>) = √(1 + 6000<sup>2</sup>) ≈ 6000</span>. The nearest is p<sub>1</sub>; the 30-year age gap is ignored only because the income numbers are large. If we divide each feature by its range (assume an age range of 50 and an income range of 80,000) the distances become <span class="m">√(0.6<sup>2</sup> + 0.00625<sup>2</sup>) ≈ 0.60</span> and <span class="m">√(0.02<sup>2</sup> + 0.075<sup>2</sup>) ≈ 0.078</span>, and now p<sub>2</sub> is the nearest. In distance-based methods the features are scaled first.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">8.6</span>Feature space and dimensionality reduction: PCA</h2>
+<p>As the number of measurements grows, the feature space expands while the number of examples stays the same; examples become sparse and neighbors are no longer really close. This is the <em>curse of dimensionality</em>. The remedy is to reduce the number of features: either <em>select</em> the most useful ones, or <em>extract</em> a smaller number of new features as combinations of the old ones. The best-known method of the second kind is <strong>principal component analysis</strong> (PCA).</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 8.3 (PCA)</span>
+  <p>Rotates the data to the directions of largest variance. First the mean is subtracted; then the eigenvectors of the covariance matrix are found. An eigenvalue is the variance along its direction. The eigenvector with the largest eigenvalue is the first principal component. Projecting the data onto only the first few components reduces the dimension.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 8.3: Principal components of five points</span>
+  <p>Five examples: <span class="m">(1,2), (2,3), (3,5), (4,4), (5,6)</span>.</p><ol class="nt-steps"><li><strong>Mean.</strong> <span class="m">(3, 4)</span>. After subtracting it the deviations are <span class="m">(−2,−2), (−1,−1), (0,1), (1,0), (2,2)</span>.</li><li><strong>Covariance</strong> (dividing by <span class="m">n − 1 = 4</span>): <span class="m">s<sub>xx</sub> = (4+1+0+1+4)/4 = 2.5</span>; <span class="m">s<sub>yy</sub> = (4+1+1+0+4)/4 = 2.5</span>; <span class="m">s<sub>xy</sub> = (4+1+0+0+4)/4 = 2.25</span>. The matrix is <span class="m">[[2.5, 2.25], [2.25, 2.5]]</span>.</li><li><strong>Eigenvalues.</strong> Since the diagonal entries are equal, <span class="m">λ = 2.5 ± 2.25</span>: <span class="m">λ<sub>1</sub> = 4.75</span>, <span class="m">λ<sub>2</sub> = 0.25</span>. The eigenvectors are <span class="m">(1, 1)/√2</span> and <span class="m">(1, −1)/√2</span>.</li><li><strong>Explained variance.</strong> <span class="m">4.75 / (4.75 + 0.25) = 95%</span>. Replacing the two features with one component keeps 95% of the variance.</li><li><strong>Projection.</strong> The values on the first component are <span class="m">(d<sub>x</sub> + d<sub>y</sub>)/√2</span>: <span class="m">−2.83, −1.41, 0.71, 0.71, 2.83</span>. The two-dimensional data became one number.</li></ol>
+</div>
+<p>PCA does not look at labels. It finds the direction in which the data spreads, not the direction that separates the classes. A method that aims at separation is Fisher linear discriminant analysis (LDA), which looks for the direction that pushes the class means apart while shrinking the spread inside each class. The concepts of matrix, eigenvalue and eigenvector are treated in detail in the <a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a> course.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Believing that the direction of largest variance is the most discriminative one. Six points: class A <span class="m">(1,2), (3,4), (5,6)</span>, class B <span class="m">(2,1), (4,3), (6,5)</span>. The covariance matrix is <span class="m">[[3.5, 2.9], [2.9, 3.5]]</span>, the eigenvalues are <span class="m">6.4</span> and <span class="m">0.6</span>, and the first component carries 91% of the variance. But along this direction (1,1)/√2 the two classes project to the same values (3, 7, 11 over √2 for both); the classes are completely mixed. The direction that separates them is (1,−1)/√2: always −1/√2 for A and +1/√2 for B. The component PCA throws away as "low variance" carries all the discriminative information here.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">8.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">8.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Sense → Preprocess → Extract
+features → Classify → Evaluate" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Sense</text><text class="lbl" x="61.6" y="92" text-anchor="middle">camera,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">microphone</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Preprocess</text><text class="lbl" x="210.8" y="92" text-anchor="middle">noise,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">normalization</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Extract</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">features</text><text class="lbl" x="360.0" y="92" text-anchor="middle">discriminative</text><text class="lbl" x="360.0" y="109" text-anchor="middle">measures</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Classify</text><text class="lbl" x="509.2" y="92" text-anchor="middle">decision rule</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Evaluate</text><text class="lbl" x="658.4" y="92" text-anchor="middle">error rate,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">confusion</text></svg>
+<figcaption>Figure 8.1: A typical workflow in Pattern Recognition</figcaption>
+</figure>
+<p>A mail sorting machine scans the postcode on an envelope, binarizes the image and splits it into digits, extracts shape features from each digit, decides which digit it is with nearest neighbor or an SVM, and sends misread envelopes to manual sorting.</p>
+<h3 id="s7-2"><span class="nt-num">8.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Recognition systems: sensing, features, decision</li>
+  <li>Bayesian decision theory, risk and loss</li>
+  <li>The normal distribution and discriminant functions</li>
+  <li>Parameter estimation: maximum likelihood, Bayesian</li>
+  <li>Nonparametric density estimation: Parzen windows</li>
+  <li>Nearest-neighbor rule and distance measures</li>
+  <li>Linear discriminants and the perceptron</li>
+  <li>Support vector machines</li>
+  <li>Feature extraction, selection, curse of dimensionality</li>
+  <li>PCA and Fisher linear discriminant analysis (LDA)</li>
+  <li>Evaluating and comparing classifiers</li>
+  <li>Clustering and Gaussian mixture models</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">8.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>designing features from measurements</li>
+  <li>building a Bayes classifier</li>
+  <li>k-NN and SVM with scikit-learn</li>
+  <li>extracting image features with OpenCV</li>
+  <li>error analysis with a confusion matrix</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">8.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_08_Pattern_Recognition.html#try-it-reject-the-defective-part">Try It: Reject the Defective Part</a> slide in the presentation lets you solve a typical problem of this course yourself: Every screw on the line is measured; defective ones are longer on average, but the distributions overlap. Change the defect rate and error cost to move the Bayes boundary; click the chart to measure a part.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">8.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">8.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>Bayesian decision theory, density estimation</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/?lang=en">Programming</a></td><td>arrays, loops and functions in Python or Java</td></tr><tr><td>Linear Algebra</td><td>vectors, distances, eigenvalues: the language of PCA and LDA</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">8.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you explain the normal distribution, mean and covariance?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you explain Euclidean distance, eigenvalues and eigenvectors?</td><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td></tr><tr><td>Can you find the minimum of a function by taking its derivative?</td><td>Derivatives and extrema from calculus</td></tr><tr><td>Can you load and process a dataset with NumPy arrays in Python?</td><td>An intro programming course, then a short NumPy tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">8.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Pattern Recognition" style="max-width:720px"><path d="M360.0 190.0 L518.7 68.6" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L616.8 236.4" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L103.2 236.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L201.3 68.6" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><a class="ai-node" href="Chapter_03_Machine_Learning_Lecture_Notes.html"><rect x="451.5" y="53.6" width="134.4" height="30" rx="15"/><text class="txt" x="518.7" y="73.6" text-anchor="middle" style="font-size:13.5px">Machine Learning</text></a><a class="ai-node" href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html"><rect x="520.0" y="221.4" width="193.6" height="30" rx="15"/><text class="txt" x="616.8" y="241.4" text-anchor="middle" style="font-size:13.5px">Probability &amp; Statistics</text></a><a class="ai-node" href="Chapter_17_Image_Processing_Lecture_Notes.html"><rect x="292.8" y="325.0" width="134.4" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Image Processing</text></a><a class="ai-node" href="Chapter_18_Computer_Vision_Lecture_Notes.html"><rect x="39.7" y="221.4" width="127.0" height="30" rx="15"/><text class="txt" x="103.2" y="241.4" text-anchor="middle" style="font-size:13.5px">Computer Vision</text></a><a class="ai-node" href="Chapter_24_Biometric_Systems_Lecture_Notes.html"><rect x="156.3" y="53.6" width="90.0" height="30" rx="15"/><text class="txt" x="201.3" y="73.6" text-anchor="middle" style="font-size:13.5px">Biometrics</text></a><g class="ai-center"><rect x="254.8" y="168.0" width="210.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Pattern Recognition</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 8.2: Neighbors of Pattern Recognition and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">8.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td>This course builds on <a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>Bayesian decision theory, density estimation</td></tr><tr><td>application</td><td><a href="Chapter_24_Biometric_Systems_Lecture_Notes.html">Biometric Systems</a> applies the methods of this course</td><td>matching, verification and identification</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>classifiers, decision boundaries</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a></td><td>feature extraction, template matching</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a></td><td>object classification</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">8.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> ML studies learning algorithms in general; this course focuses on the design from measurement to class decision and on the Bayes error.</li>
+  <li><strong><a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a>:</strong> Computer vision tries to understand the scene in an image; this course treats class decisions from any kind of measurement.</li>
+  <li><strong><a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a>:</strong> Image processing enhances and transforms images, and the result is still an image; this course outputs a class label.</li>
+  <li><strong><a href="Chapter_24_Biometric_Systems_Lecture_Notes.html">Biometric Systems</a>:</strong> Biometrics is an application of pattern recognition; this course teaches general decision methods, not person-specific ones.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">8.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">8.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Handwriting recognition</td><td>Reading postcodes, bank checks and forms.</td></tr><tr><td>Optical character recognition</td><td>Turning a scanned document into editable text.</td></tr><tr><td>Face and fingerprint</td><td>Identity verification and identification.</td></tr><tr><td>Industrial inspection</td><td>Rejecting defective products on the line.</td></tr><tr><td>Medical diagnosis</td><td>Classifying ECGs, blood tests or tissue samples.</td></tr><tr><td>Speaker recognition</td><td>Finding out who is speaking from the voice.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">8.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Face recognition without consent</td><td>Face recognition enables covert tracking; Clearview AI was fined in several European countries for faces scraped from the internet.</td></tr><tr><td>Error gaps between groups</td><td>In the Gender Shades study, commercial gender classifiers erred far more often on darker-skinned women than on lighter-skinned men.</td></tr><tr><td>Treating all errors alike</td><td>If a missed cancer weighs the same as a false alarm, total error looks low while outcomes are dangerous; choose the loss matrix with care.</td></tr><tr><td>Leakage in feature selection</td><td>Selecting features on the full dataset and then cross-validating makes the error look far lower than it really is.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">8.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> scikit-learn, NumPy, OpenCV, MATLAB Statistics and ML Toolbox, Weka, PRTools.</p>
+<p><strong>Well-known datasets:</strong> Iris, MNIST, Optical Recognition of Handwritten Digits (UCI), Wisconsin Breast Cancer, AT&amp;T (ORL) face dataset, EMNIST.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">8.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Pattern recognition is the old name for machine learning.</em></p><p>The two overlap heavily; pattern recognition is an engineering view that also covers sensing and feature design.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Choosing the classifier is the key step.</em></p><p>In most problems <b>feature selection</b> decides success; a good classifier cannot rescue bad features.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>With the right features the error drops to zero.</em></p><p>If classes overlap, even the best decision errs as much as the Bayes error.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>The more features, the better.</em></p><p>As dimension grows, examples become sparse (the curse of dimensionality); useless features hurt performance.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">8.12</span>Summary</h2>
+<ul>
+  <li>Pattern recognition extracts a feature vector from a measurement and decides a class; the chain is sensing, preprocessing, feature extraction, classification and evaluation.</li>
+  <li>The Bayes decision picks the class with the largest posterior; the posterior is proportional to likelihood times prior, and error costs shift the decision boundary.</li>
+  <li>If the classes overlap even the best decision errs; this lower bound is the Bayes error.</li>
+  <li>The nearest-neighbor rule looks straight at labeled examples without knowing the distributions; the result depends on k and on the distance, hence on the scale of the features.</li>
+  <li>As the number of features grows, examples become sparse (the curse of dimensionality); PCA reduces to the directions that keep variance, but it does not guarantee the direction that separates the classes.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">8.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>10% of the screws on the line are defective. A test flags a defective screw as "defective" with probability 90% and a good screw as "defective" with probability 20%. A screw is flagged "defective"; what is the probability that it really is defective?</p>
+    <details><summary>Answer</summary>
+      <p>Bayes' rule: <span class="m">P(D|+) = 0.9 · 0.1 / (0.9 · 0.1 + 0.2 · 0.9) = 0.09 / 0.27 = 1/3</span>. Although the test looks good, defective screws are rare, so only a third of the flagged screws are really defective.</p>
+    </details>
+  </li>
+  <li>
+    <p>Let the class means be 10 (good) and 14 (defective), both with standard deviation 2. The priors are 0.9 (good) and 0.1 (defective). Find the Bayes decision threshold. What would it be with equal priors?</p>
+    <details><summary>Answer</summary>
+      <p>With equal priors the threshold is the midpoint of the means: 12. With priors 0.9/0.1, <span class="m">x* = 12 + (4/4) · ln(0.9/0.1) = 12 + ln 9 ≈ 14.20</span>. The threshold is even above the defective mean (14): good screws are so numerous that a measurement of 14 is still decided "good".</p>
+    </details>
+  </li>
+  <li>
+    <p>For the six-point data of the second section, classify <span class="m">q = (3, 2)</span> with k = 1 and k = 5.</p>
+    <details><summary>Answer</summary>
+      <p>Distance order: B(4,2) 1; A(2,1) 1.41; A(1,1) and A(1,3) 2.24; B(5,4) 2.83; B(4,5) 3.16. k = 1: B. k = 5: three A, two B; the decision is A. The choice of k changed the decision.</p>
+    </details>
+  </li>
+  <li>
+    <p>Find the eigenvalues and the variance fraction explained by the first component for data with covariance matrix <span class="m">[[3, 1], [1, 3]]</span>.</p>
+    <details><summary>Answer</summary>
+      <p>The diagonal entries are equal, so <span class="m">λ = 3 ± 1</span>: 4 and 2 (eigenvectors (1,1)/√2 and (1,−1)/√2). The fraction is <span class="m">4 / (4 + 2) = 2/3 ≈ 66.7%</span>. With one component a third of the variance is lost.</p>
+    </details>
+  </li>
+  <li>
+    <p>The features of both classes come from the same distribution, and the priors are 0.7 and 0.3. What is the lower bound on the expected error for any classifier?</p>
+    <details><summary>Answer</summary>
+      <p>The measurement says nothing about the class, so the best decision is always to pick the common class; the error is 0.3. This is the Bayes error: when classes overlap completely, no method can do better.</p>
+    </details>
+  </li>
+  <li>
+    <p>A student first looks at all the data, picks the 20 features most correlated with the class out of 1000, and then runs cross-validation with these 20 features and reports the error. Why is this misleading?</p>
+    <details><summary>Answer</summary>
+      <p>Feature selection used the labels and also saw the test folds; in every fold of the cross-validation the test data had leaked into the selection, so the error comes out lower than it really is. Selection must be done inside each fold, on the training part only.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">8.14</span>After this course</h2>
+<p>Pattern recognition is the shared core of computer vision, speech recognition and biometrics. After this course you can move to a sensing area (vision, audio, biometrics) or go on to deep learning, which also learns the features from data.</p>
+<p><strong>Courses that build on or extend this one:</strong> <a href="Chapter_24_Biometric_Systems_Lecture_Notes.html">Biometric Systems</a>.</p>
+<p><strong>Related careers:</strong> Image and signal processing engineer, Machine learning engineer, Biometrics specialist, Quality inspection systems engineer.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">8.15</span>Further reading</h2>
+<ul>
+  <li>R. O. Duda, P. E. Hart and D. G. Stork, <em>Pattern Classification</em> (2nd ed., 2001): covers the topics of this note at textbook level, from Bayesian decision theory to nearest neighbor and PCA.</li>
+  <li>C. M. Bishop, <em>Pattern Recognition and Machine Learning</em> (2006): builds the probabilistic view more broadly; a good next step for Bayesian methods and mixture models.</li>
+  <li>S. Theodoridis and K. Koutroumbas, <em>Pattern Recognition</em> (4th ed., 2009): treats classifiers, feature selection and clustering from an engineering viewpoint.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">8.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Duda, Hart and Stork, <em>Pattern Classification</em>, 2nd ed., Wiley, 2001.</li>
+  <li>Bishop, <em>Pattern Recognition and Machine Learning</em>, Springer, 2006.</li>
+  <li>Theodoridis and Koutroumbas, <em>Pattern Recognition</em>, 4th ed., Academic Press, 2009.</li>
+  <li>Fukunaga, <em>Introduction to Statistical Pattern Recognition</em>, 2nd ed., Academic Press, 1990.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_08_Pattern_Recognition.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_08_Pattern_Recognition.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

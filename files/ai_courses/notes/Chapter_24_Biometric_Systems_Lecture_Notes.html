@@ -1,0 +1,384 @@
+---
+layout: without-sidebar
+title: "Chapter 24: Biometric Systems — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_24_Biometric_Systems_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 24 lecture notes: the question and core concepts of Biometric Systems; verification, thresholds and error rates, template matching, scale in identification and score fusion; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_24_Biyometrik_Sistemler_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_24_Biometric_Systems_Lecture_Notes.html
+seo_title: "Chapter 24: Biometric Systems · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 24: Biometric Systems</h1>
+  <p class="nt-lead">When we unlock a phone with our face, the device decides in a moment: "this is the owner" or "this is not the owner". Sometimes it fails to recognize the owner and we try again; very rarely it may take a stranger for the owner. The two errors are two faces of the same threshold, and one goes down as the other goes up. The Biometric Systems course studies how this decision is built, how it is measured and how it can be fooled. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_24_Biometric_Systems.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_24_Biometric_Systems.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Verification and identification</dt>
+    <dd>Classify an application as 1:1 verification or 1:N identification and order the enrollment, matching and decision steps.</dd>
+    <dt>Error rates</dt>
+    <dd>Compute FAR and FRR for a threshold from lists of scores, see how the two errors move when the threshold moves, and locate the EER.</dd>
+    <dt>Template matching</dt>
+    <dd>Compute by hand the cosine similarity of two feature vectors and the masked Hamming distance of two binary codes.</dd>
+    <dt>Scale and fusion</dt>
+    <dd>Compute how the chance of a false match grows with gallery size; normalize and combine the scores of two modalities.</dd>
+    <dt>Place of the course</dt>
+    <dd>Tell what separates biometrics from pattern recognition, computer vision, cybersecurity and speech and audio processing.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">24.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">24.1.1 Security and privacy are part of the decision</a></li>
+        <li><a href="#s1-2">24.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">24.2 A short history</a></li>
+    <li><a href="#s3">24.3 Core concepts</a></li>
+    <li><a href="#s4">24.4 Verification, threshold and error rates</a></li>
+    <li><a href="#s5">24.5 Templates and matching</a>
+      <ol>
+        <li><a href="#s5-1">24.5.1 Cosine similarity for embeddings</a></li>
+        <li><a href="#s5-2">24.5.2 Hamming distance for iris codes</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">24.6 Scale in identification, spoofing and score fusion</a>
+      <ol>
+        <li><a href="#s6-1">24.6.1 Presentation attacks</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">24.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">24.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">24.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">24.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">24.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">24.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">24.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">24.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">24.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">24.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">24.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">24.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">24.10.1 Applications</a></li>
+        <li><a href="#s10-2">24.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">24.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">24.11 Common misconceptions</a></li>
+    <li><a href="#s12">24.12 Summary</a></li>
+    <li><a href="#s13">24.13 Test Yourself</a></li>
+    <li><a href="#s14">24.14 After this course</a></li>
+    <li><a href="#s15">24.15 Further reading</a></li>
+    <li><a href="#s16">24.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">24.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How is a person recognized from their face, fingerprint or voice?</strong></p></blockquote>
+<p>Biometric systems recognize a person by <b>physical and behavioral traits</b> such as face, fingerprint, iris or voice. The course covers extracting a template from a sample, matching two templates and accepting or rejecting by a threshold; security and privacy are an inseparable part of that decision.</p>
+<p>In most classification problems the classes are known in advance: an image is a cat or a dog. In biometrics the "class" is a person; there may be millions of people the system has never seen, and new ones keep arriving. So the system does not train a separate classifier for each person. Instead it extracts a <em>template</em> from the person's sample, stores it, and later <em>compares</em> a new sample with the template. The main output is not a class name but a similarity score; the decision comes from applying a threshold to it.</p>
+<p>This structure separates two different questions. In <em>verification</em> (1:1) the person claims an identity and the system compares against a single template: a phone lock, a banking app. In <em>identification</em> (1:N) the person claims nothing and the system looks at every template in the gallery: searching a database for a fingerprint found at a crime scene. Both can use the same matcher, but their error behavior is very different; we will see this with numbers in the third core section.</p>
+<h3 id="s1-1"><span class="nt-num">24.1.1</span>Security and privacy are part of the decision</h3>
+<p>Compare a biometric trait with a password. A leaked password is replaced; a fingerprint or a face cannot be. A password asks for an exact match; a biometric sample changes a little with every measurement, so matching is always the question "similar enough?" and errors are unavoidable. And an attacker can present a fake sample, such as a photograph. These three differences explain why the course carries error rates, liveness detection and template protection as topics.</p>
+<h3 id="s1-2"><span class="nt-num">24.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Biometric Systems</th></tr></thead><tbody><tr><td>Approach</td><td>matching and verification</td></tr><tr><td>Input</td><td>face, fingerprint, iris, voice</td></tr><tr><td>Output</td><td>identity decision</td></tr><tr><td>Success measure</td><td>FAR, FRR, EER</td></tr><tr><td>Math load</td><td>medium</td></tr><tr><td>Data needs</td><td>few samples per person</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">24.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1892</td><td>Galton publishes "Finger Prints": fingerprints are shown to be unique and permanent.</td></tr><tr><td>1901</td><td>Scotland Yard starts using fingerprints with the Henry classification system.</td></tr><tr><td>1991</td><td>Turk and Pentland publish eigenfaces for face recognition.</td></tr><tr><td>1993</td><td>Daugman publishes his iris recognition method, the basis of today's iris systems.</td></tr><tr><td>2013</td><td>Fingerprint sensors (Touch ID) start to spread in smartphones.</td></tr><tr><td>2014</td><td>DeepFace and the deep networks after it approach human level in face verification.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">24.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Enrollment</strong></td><td>Extracting a template from a person's sample and storing it.</td></tr><tr><td><strong>Template</strong></td><td>The feature vector stored instead of the raw image.</td></tr><tr><td><strong>Verification (1:1)</strong></td><td>"Is this person who they claim to be?"</td></tr><tr><td><strong>Identification (1:N)</strong></td><td>"Which enrolled person is this?"</td></tr><tr><td><strong>FAR and FRR</strong></td><td>False accept and false reject rates; the threshold trades them off.</td></tr><tr><td><strong>EER and DET curve</strong></td><td>The point where both errors are equal; comparing systems.</td></tr><tr><td><strong>Liveness detection</strong></td><td>Catching attacks with photos, masks or fake fingers.</td></tr><tr><td><strong>Multimodal biometrics</strong></td><td>Combining face with voice, or fingerprint with iris.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">24.4</span>Verification, threshold and error rates</h2>
+<p>A verification system produces a similarity score for every attempt. Call attempts from the same person <em>genuine</em> and attempts from a different person <em>impostor</em>. In a good system genuine scores are high and impostor scores are low, but the two groups usually overlap. An attempt is accepted if its score reaches the threshold. This gives two separate errors.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 24.1 (FAR and FRR)</span>
+  <p><strong>FAR</strong> (false accept rate) = the fraction of impostor attempts that pass the threshold. <strong>FRR</strong> (false reject rate) = the fraction of genuine attempts that fail it. Raising the threshold lowers FAR and raises FRR; lowering it does the opposite. The rate at the point where the two are equal is the <strong>EER</strong>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 24.1: Moving the threshold</span>
+  <p>Scores of ten genuine and ten impostor attempts (the values are illustrative). An attempt is accepted if its score is greater than or equal to the threshold.</p><ul><li>Genuine: <span class="m">0.91 0.84 0.77 0.95 0.62 0.88 0.71 0.80 0.93 0.55</span></li><li>Impostor: <span class="m">0.12 0.35 0.48 0.22 0.67 0.30 0.41 0.58 0.18 0.74</span></li></ul><ol class="nt-steps"><li><strong>Threshold 0.5.</strong> No genuine score is below 0.5: FRR = 0/10 = 0. Among impostors 0.67, 0.58 and 0.74 pass: FAR = 3/10 = 0.3.</li><li><strong>Threshold 0.7.</strong> 0.62 and 0.55 are rejected: FRR = 2/10 = 0.2. Only 0.74 passes: FAR = 1/10 = 0.1.</li><li><strong>Threshold 0.8.</strong> Of the genuine scores 0.77, 0.62, 0.71 and 0.55 are rejected: FRR = 4/10 = 0.4. No impostor passes: FAR = 0.</li><li><strong>EER.</strong> At threshold 0.65 the rejected genuine scores are 0.62 and 0.55 and the passing impostors are 0.67 and 0.74: FRR = FAR = 0.2. On this data the EER is about 20%.</li></ol><p>Moving the threshold from 0.5 to 0.8 took FAR from 0.3 to 0 and FRR from 0 to 0.4. Which threshold is right comes from the risk of the application, not from the data.</p>
+</div>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Application</th><th>Costlier error</th><th>Threshold</th></tr></thead><tbody><tr><td>Phone lock</td><td>Repeatedly rejecting the owner (FRR)</td><td>moderate; retries are allowed</td></tr><tr><td>Bank transaction approval</td><td>Accepting a stranger (FAR)</td><td>high</td></tr><tr><td>Border gate</td><td>Letting a stranger through (FAR)</td><td>high; rejected travelers go to an officer</td></tr></tbody></table>
+</div>
+<p>Comparing systems needs more than the number at one threshold. Sweeping the threshold and plotting FAR on one axis against FRR on the other gives a <em>DET curve</em>; the closer the curve is to the origin, the better the system. The EER is a one-number summary of that curve.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Saying "this system is 98% accurate". It is not clear at which threshold, on which data set, and with which error counted. In the data above, at threshold 0.8 FAR is zero but 40% of genuine users are rejected. Biometric performance is reported as a FAR and FRR pair, or as a DET curve.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">24.5</span>Templates and matching</h2>
+<p>Comparing raw images directly does not work: the same face looks very different pixel by pixel under different light, pose and angle. So <strong>features</strong> are extracted first and the person is represented by a <em>template</em>. The kind of template depends on the method: positions of ridge endings and bifurcations in a fingerprint (minutiae), a vector of numbers from a deep network in face recognition (an embedding), a binary code in the iris. The matcher fits the kind of template.</p>
+<h3 id="s5-1"><span class="nt-num">24.5.1</span>Cosine similarity for embeddings</h3>
+<p>If a face or voice template is a vector, the most common similarity is the cosine of the angle between two vectors: <span class="m">cos(a, b) = a·b / (‖a‖ ‖b‖)</span>. Vectors pointing the same way give 1, perpendicular ones give 0.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 24.2: Comparing two faces</span>
+  <p>For illustration take two-dimensional embeddings (the values are illustrative). The enrolled template is <span class="m">a = (3, 4)</span>; new samples are <span class="m">b = (4, 3)</span> and <span class="m">c = (4, −3)</span>. The accept threshold is 0.9.</p><ol class="nt-steps"><li><strong>Norms.</strong> <span class="m">‖a‖ = √(9 + 16) = 5</span>; <span class="m">‖b‖ = ‖c‖ = 5</span>.</li><li><strong>For b.</strong> <span class="m">a·b = 12 + 12 = 24</span>; <span class="m">cos = 24/25 = 0.96</span> ≥ 0.9: accept.</li><li><strong>For c.</strong> <span class="m">a·c = 12 − 12 = 0</span>; <span class="m">cos = 0</span> &lt; 0.9: reject.</li></ol><p>Real embeddings have 128 or 512 dimensions, but the computation is the same.</p>
+</div>
+<h3 id="s5-2"><span class="nt-num">24.5.2</span>Hamming distance for iris codes</h3>
+<p>In Daugman's method the iris texture is turned into a binary code, and the fraction of differing bits between two codes is measured. Bits covered by an eyelid or eyelashes are unreliable; they are marked by a <em>mask</em>, and only bits valid in both codes are counted.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 24.3: Masked Hamming distance</span>
+  <p>Two 16-bit codes (the values are illustrative):</p><ul><li>a = <span class="m">1011 0011 1010 0101</span>, mask: first 12 bits valid</li><li>b = <span class="m">1011 1011 1000 0101</span>, mask: all 16 bits valid</li></ul><ol class="nt-steps"><li><strong>Jointly valid bits.</strong> The intersection of the two masks is the first 12 bits: 12 bits.</li><li><strong>Differences.</strong> The codes differ only at the 5th and 11th bits (counting from the left); both are within the first 12: 2 differences.</li><li><strong>Distance.</strong> <span class="m">2/12 ≈ 0.17</span>.</li></ol><p>Two measurements of the same iris give a small distance; for different irises the bits behave independently, so the distance stays near 0.5. The threshold goes between these two distributions.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Expecting the distance between two different people to be close to 1. Two random binary codes agree on about half of their bits; "completely unrelated" means a distance of 0.5. A distance near 1 would mean one code is the inverse of the other.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">24.6</span>Scale in identification, spoofing and score fusion</h2>
+<p>In verification each attempt is a single comparison; in identification the sample is compared with every template in the gallery. If the false accept probability of one comparison is FAR, the probability of at least one false match in a gallery of <span class="m">N</span> templates (assuming the comparisons are independent) is:</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 24.2 (False match in a gallery)</span>
+  <p><span class="m">P = 1 − (1 − FAR)<sup>N</sup></span>. When <span class="m">N · FAR</span> is small, <span class="m">P ≈ N · FAR</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 24.4: As the gallery grows</span>
+  <p>The matcher has FAR <span class="m">10<sup>−5</sup></span>. That looks very good for verification (on average 1 false accept in 100,000 attempts).</p><ol class="nt-steps"><li><strong>Gallery of N = 100,000 people.</strong> Expected false matches: <span class="m">N · FAR = 1</span>. Probability: <span class="m">1 − (1 − 10<sup>−5</sup>)<sup>100000</sup> ≈ 1 − 0.368 = 0.632</span>.</li><li><strong>So</strong> in each search an innocent person shows up as a candidate with about 63% probability.</li><li><strong>Tightening the matcher ten times</strong> (FAR = <span class="m">10<sup>−6</sup></span>) gives <span class="m">1 − (1 − 10<sup>−6</sup>)<sup>100000</sup> ≈ 0.095</span>; still about 10%.</li></ol><p>This is why large-scale identification sets matchers to a very low FAR, hands the result list to a human examiner, and uses indexing and pre-filtering.</p>
+</div>
+<p>One way to lower the error rates is to combine several modalities. Scores may be on different scales, so they are first brought to the same range (for example min-max normalization: <span class="m">(s − min)/(max − min)</span>) and then added or averaged.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 24.5: Combining face and voice</span>
+  <p>The face score is already between 0 and 1: 0.80. The speaker score is scaled between 20 and 80 and came out as 62 in this attempt.</p><ol class="nt-steps"><li><strong>Normalize.</strong> Voice: <span class="m">(62 − 20)/(80 − 20) = 42/60 = 0.70</span>.</li><li><strong>Combine.</strong> Average: <span class="m">(0.80 + 0.70)/2 = 0.75</span>.</li><li><strong>Decide.</strong> With threshold 0.7, <span class="m">0.75 ≥ 0.7</span>: accept.</li></ol><p>The main gain of fusion is that when one modality is weak (a noisy room, a dirty finger) the other can carry the decision; an attacker also has to fake both modalities at once.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Assuming that a matcher that does well in verification will do equally well on a large gallery. FAR measures one comparison; as the gallery grows, the probability of a false match grows with N as shown above.</p>
+</div>
+<h3 id="s6-1"><span class="nt-num">24.6.1</span>Presentation attacks</h3>
+<p>However good the matcher is, a photograph or a molded finger held to the sensor can fool it. <em>Liveness detection</em> (presentation attack detection) treats this as a separate classification problem: is this a live sample or a fake presentation? It has its own error rates, reported separately from matching errors.</p>
+<h2 class="nt-pb" id="s7"><span class="nt-num">24.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">24.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Capture → Preprocess → Features → Match → Decide" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Capture</text><text class="lbl" x="61.6" y="92" text-anchor="middle">camera,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">sensor</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Preprocess</text><text class="lbl" x="210.8" y="92" text-anchor="middle">quality,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">alignment</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Features</text><text class="lbl" x="360.0" y="92" text-anchor="middle">template or</text><text class="lbl" x="360.0" y="109" text-anchor="middle">embedding</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Match</text><text class="lbl" x="509.2" y="92" text-anchor="middle">similarity</text><text class="lbl" x="509.2" y="109" text-anchor="middle">score</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Decide</text><text class="lbl" x="658.4" y="92" text-anchor="middle">threshold:</text><text class="lbl" x="658.4" y="109" text-anchor="middle">accept/reject</text></svg>
+<figcaption>Figure 24.1: A typical workflow in Biometric Systems</figcaption>
+</figure>
+<p>A phone's face unlock captures the face with an infrared camera, detects and aligns it, extracts an embedding with a deep network, measures similarity to the enrolled template and unlocks if the score passes the threshold. A liveness check stops a photo from unlocking it.</p>
+<h3 id="s7-2"><span class="nt-num">24.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Biometric systems: enroll, verify, identify</li>
+  <li>Measuring performance: FAR, FRR, ROC, DET, EER</li>
+  <li>Fingerprints: preprocessing, minutiae, matching</li>
+  <li>Face detection and alignment</li>
+  <li>Face recognition: eigenfaces, LBP, deep embeddings</li>
+  <li>Iris: segmentation, Daugman's code, Hamming distance</li>
+  <li>Speaker verification from voice</li>
+  <li>Behavioral biometrics: signature, gait, keystrokes</li>
+  <li>Multimodal biometrics and score fusion</li>
+  <li>Presentation attacks and liveness detection</li>
+  <li>Template protection and cancellable biometrics</li>
+  <li>Large-scale identification, indexing and standards</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">24.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>face processing with OpenCV and dlib</li>
+  <li>extracting face embeddings with InsightFace</li>
+  <li>plotting DET curves and computing EER</li>
+  <li>choosing a threshold by application risk</li>
+  <li>measuring performance per group</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">24.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_24_Biometric_Systems.html#try-it-who-should-the-gate-let-in">Try It: Who Should the Gate Let In?</a> slide in the presentation lets you solve a typical problem of this course yourself: A face recognition gate gives each person a similarity score between 0 and 1; if the score passes the threshold, the gate opens. Move the threshold or pick a scenario to see the trade-off between accepting impostors and rejecting genuine users.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">24.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">24.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_08_Pattern_Recognition_Lecture_Notes.html">Pattern Recognition</a></td><td>matching, verification and identification</td></tr><tr><td><a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a></td><td>face recognition</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/?lang=en">Programming</a></td><td>reading images and working with vectors in Python</td></tr><tr><td><a href="/teaching/data-structures/?lang=en">Data Structures</a></td><td>indexing to scan millions of templates quickly in 1:N search</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">24.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you load an image, crop it and convert it to grayscale?</td><td><a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a></td></tr><tr><td>Can you explain a classifier's ROC curve and false positive rate?</td><td><a href="Chapter_08_Pattern_Recognition_Lecture_Notes.html">Pattern Recognition</a></td></tr><tr><td>Can you compute the cosine similarity between two vectors?</td><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td></tr><tr><td>Can you process a folder of images with NumPy arrays in Python?</td><td>An intro programming course, then a short NumPy tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">24.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Biometric Systems" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_08_Pattern_Recognition_Lecture_Notes.html"><rect x="515.5" y="100.0" width="156.6" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Pattern Recognition</text></a><a class="ai-node" href="Chapter_18_Computer_Vision_Lecture_Notes.html"><rect x="296.5" y="325.0" width="127.0" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Computer Vision</text></a><a class="ai-node" href="Chapter_38_AI_in_Cybersecurity_Lecture_Notes.html"><rect x="47.9" y="100.0" width="156.6" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">AI in Cybersecurity</text></a><g class="ai-center"><rect x="297.5" y="168.0" width="125.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Biometrics</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 24.2: Neighbors of Biometric Systems and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">24.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>application</td><td>This course applies the methods of <a href="Chapter_08_Pattern_Recognition_Lecture_Notes.html">Pattern Recognition</a></td><td>matching, verification and identification</td></tr><tr><td>application</td><td>This course applies the methods of <a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a></td><td>face recognition</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_38_AI_in_Cybersecurity_Lecture_Notes.html">AI in Cybersecurity</a></td><td>authentication, spoof detection</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">24.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_08_Pattern_Recognition_Lecture_Notes.html">Pattern Recognition</a>:</strong> Pattern recognition assigns a sample to classes; biometrics recognizes people, with as many classes as people, always growing.</li>
+  <li><strong><a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a>:</strong> Computer vision tries to understand everything in an image; biometrics is a narrow, security-focused task that asks only identity.</li>
+  <li><strong><a href="Chapter_38_AI_in_Cybersecurity_Lecture_Notes.html">AI in Cybersecurity</a>:</strong> AI in cybersecurity catches attacks; biometrics is authentication itself and must resist spoofing attacks.</li>
+  <li><strong><a href="Chapter_19_Speech_and_Audio_Processing_Lecture_Notes.html">Speech Recognition and Audio Processing</a>:</strong> Speech recognition finds what was said; speaker recognition, a biometric, finds who said it.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">24.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">24.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Phone unlock</td><td>Unlocking devices by face and fingerprint.</td></tr><tr><td>Border control</td><td>Automated gates using e-passport photos.</td></tr><tr><td>Forensics</td><td>Searching crime-scene prints in databases.</td></tr><tr><td>Banking</td><td>Remote customer verification, payment approval.</td></tr><tr><td>Access control</td><td>Building entry and staff time records.</td></tr><tr><td>Civil registration</td><td>Preventing duplicates in national ID systems.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">24.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Mass surveillance</td><td>Real-time face recognition in public spaces makes it possible to track everyone without asking; many countries restrict it by law.</td></tr><tr><td>Arrests from false matches</td><td>In the US there are documented cases of innocent people being detained on the strength of a false face recognition match.</td></tr><tr><td>Function creep</td><td>Face or fingerprint data collected for door access can be reused for other purposes; GDPR and similar laws treat it as special-category data.</td></tr><tr><td>Central template stores</td><td>Holding millions of templates in one place exposes everyone at once; the 2015 US OPM breach leaked 5.6 million fingerprints.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">24.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> OpenCV, dlib, InsightFace, NIST NBIS, SpeechBrain.</p>
+<p><strong>Well-known datasets:</strong> LFW (Labeled Faces in the Wild), VGGFace2, FVC2004 (fingerprint), CASIA-Iris, VoxCeleb (speaker).</p>
+<p>Biometric data is <b>personal data</b>: it falls under KVKK and GDPR; some face datasets were withdrawn for this reason.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">24.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Biometric systems make no mistakes.</em></p><p>Every system makes false accepts and false rejects; the threshold chooses between them.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Biometric data can be changed like a password.</em></p><p>A face or fingerprint cannot be changed; a leaked template is a permanent risk, so templates need protection.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Accuracy is the same for everyone.</em></p><p>Performance can vary with age, skin tone and sensor; evaluation is done per group.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A match means the person is there.</em></p><p>Presentation attacks use photos, masks or recorded voice; liveness detection is needed.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">24.12</span>Summary</h2>
+<ul>
+  <li>A biometric system has enrollment (template extraction), matching (similarity score) and decision (threshold) steps; verification is a 1:1 question and identification a 1:N question.</li>
+  <li>The threshold trades the two errors: raising it lowers FAR and raises FRR. The EER is where they are equal; systems are compared with DET curves, and a single number such as "98% accurate" is not enough.</li>
+  <li>Templates are compared with a matcher that fits them: cosine similarity for embeddings, masked Hamming distance for iris codes; for different people the iris distance is near 0.5.</li>
+  <li>As the gallery grows, the probability of at least one false match rises as 1 − (1 − FAR)<sup>N</sup>, so identification needs a much lower FAR.</li>
+  <li>Biometric data is personal data and cannot be changed; presentation attacks call for liveness detection and leaks call for template protection.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">24.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>With the score lists from the example, what are FAR and FRR at threshold 0.8? (Genuine: 0.91 0.84 0.77 0.95 0.62 0.88 0.71 0.80 0.93 0.55; impostor: 0.12 0.35 0.48 0.22 0.67 0.30 0.41 0.58 0.18 0.74.) A score greater than or equal to the threshold is accepted.</p>
+    <details><summary>Answer</summary>
+      <p>Rejected genuine scores are 0.77, 0.62, 0.71, 0.55: FRR = 4/10 = 0.4. The score 0.80 passes. No impostor reaches 0.8: FAR = 0. The threshold is high, so no stranger gets in, but 40% of genuine users are rejected.</p>
+    </details>
+  </li>
+  <li>
+    <p>The enrolled template is <span class="m">a = (1, 2)</span> and the new sample is <span class="m">b = (2, 1)</span>. What is the cosine similarity? What is the outcome with threshold 0.9?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">a·b = 2 + 2 = 4</span>; <span class="m">‖a‖ = ‖b‖ = √5</span>; <span class="m">cos = 4/5 = 0.8</span> &lt; 0.9: reject.</p>
+    </details>
+  </li>
+  <li>
+    <p>Two 8-bit iris codes: a = 10110010, b = 10010110. Mask: only the first 6 bits from the left are valid (in both codes). What is the masked Hamming distance? What would it be if the mask were ignored?</p>
+    <details><summary>Answer</summary>
+      <p>Counting from the left the codes differ at the 3rd and 6th bits; both are within the first 6. Masked distance 2/6 ≈ 0.33. Ignoring the mask gives 2/8 = 0.25; counting unreliable bits too makes the distance look smaller than it is.</p>
+    </details>
+  </li>
+  <li>
+    <p>An identification system has FAR <span class="m">10<sup>−4</sup></span> and a gallery of 2,000 people. What is the approximate probability of at least one false match in one search?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">1 − (1 − 10<sup>−4</sup>)<sup>2000</sup> ≈ 0.181</span>. The approximation <span class="m">N · FAR = 0.2</span> is a little off because N · FAR is not small.</p>
+    </details>
+  </li>
+  <li>
+    <p>The face score is 0.60 and the speaker score is 50 (voice scores range from 20 to 80). Min-max normalize and average. What is the outcome with threshold 0.6?</p>
+    <details><summary>Answer</summary>
+      <p>Voice: <span class="m">(50 − 20)/60 = 0.5</span>. Average <span class="m">(0.6 + 0.5)/2 = 0.55</span> &lt; 0.6: reject.</p>
+    </details>
+  </li>
+  <li>
+    <p>A company stores its employees' fingerprint templates on a single server. If the server leaks, how does this differ from a password leak, and what can be done?</p>
+    <details><summary>Answer</summary>
+      <p>A fingerprint cannot be changed; a leaked template is a lifelong risk for its owner. Templates should be stored encrypted, kept on the device where possible, or protected with cancelable biometrics (transforming the template irreversibly and changing the transform after a leak).</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">24.14</span>After this course</h2>
+<p>Biometrics is where pattern recognition and vision meet security. From here you can move to deep face recognition and speaker recognition, to cybersecurity through spoof detection, or to explainable AI and ethics through questions of fairness and privacy.</p>
+<p><strong>Related careers:</strong> Biometrics engineer, Computer vision engineer, Identity and access management specialist, Digital forensics specialist.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">24.15</span>Further reading</h2>
+<ul>
+  <li>A. K. Jain, A. Ross and K. Nandakumar, <em>Introduction to Biometrics</em> (2011): covers templates, matching, error rates and system design in one book.</li>
+  <li>D. Maltoni, D. Maio, A. K. Jain and J. Feng, <em>Handbook of Fingerprint Recognition</em> (3rd ed., 2022): treats fingerprint preprocessing, minutiae and matching in detail.</li>
+  <li>J. Daugman, "How Iris Recognition Works", <em>IEEE Transactions on Circuits and Systems for Video Technology</em> (2004): a concise account of the iris code and Hamming distance method from its author.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">24.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Jain, Ross and Nandakumar, <em>Introduction to Biometrics</em>, Springer, 2011.</li>
+  <li>Li and Jain (eds.), <em>Handbook of Face Recognition</em>, 2nd ed., Springer, 2011.</li>
+  <li>Maltoni, Maio, Jain and Feng, <em>Handbook of Fingerprint Recognition</em>, 3rd ed., Springer, 2022.</li>
+  <li>Daugman, "How Iris Recognition Works", <em>IEEE Transactions on Circuits and Systems for Video Technology</em> 14(1), 2004.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_24_Biometric_Systems.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_24_Biometric_Systems.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

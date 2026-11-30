@@ -1,0 +1,372 @@
+---
+layout: without-sidebar
+title: "Chapter 36: Embedded AI — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_36_Embedded_AI_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 36 lecture notes: the question, history and core concepts of Embedded AI; memory and compute budgets, quantization, pruning and knowledge distillation; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_36_Gomulu_Yapay_Zeka_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_36_Embedded_AI_Lecture_Notes.html
+seo_title: "Chapter 36: Embedded AI · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 36: Embedded AI</h1>
+  <p class="nt-lead">A smartwatch has to notice within a few milliseconds that its wearer has fallen, and it has to do so without draining the battery; sending the data to the cloud and waiting for an answer is neither fast enough nor cheap enough. Yet when we train models on a server, memory and energy hardly cross our minds. Embedded AI is the course that bridges the two worlds: fitting a trained model onto a device with a few hundred kilobytes of memory, running it fast, and measuring how much energy it uses. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_36_Embedded_AI.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_36_Embedded_AI.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Resource budget</dt>
+    <dd>Compute by hand the parameter, operation and activation-memory cost of a convolution layer.</dd>
+    <dt>Efficient architecture</dt>
+    <dd>Compare the cost of standard and depthwise separable convolution and explain the saving.</dd>
+    <dt>Quantization</dt>
+    <dd>Convert weights to 8-bit integers with a scale factor, find the rounding error and show the effect of an outlier.</dd>
+    <dt>Pruning and distillation</dt>
+    <dd>Apply magnitude pruning and compute how temperature softens a teacher's output.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates embedded AI from deep learning, GPU programming, MLOps and robotics.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">36.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">36.1.1 Training on the server, inference on the device</a></li>
+        <li><a href="#s1-2">36.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">36.2 A short history</a></li>
+    <li><a href="#s3">36.3 Core concepts</a></li>
+    <li><a href="#s4">36.4 Memory and compute budget: efficient convolution</a></li>
+    <li><a href="#s5">36.5 Quantization</a>
+      <ol>
+        <li><a href="#s5-1">36.5.1 An outlier spoils the scale</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">36.6 Pruning and knowledge distillation</a></li>
+    <li><a href="#s7">36.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">36.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">36.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">36.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">36.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">36.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">36.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">36.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">36.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">36.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">36.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">36.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">36.10.1 Applications</a></li>
+        <li><a href="#s10-2">36.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">36.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">36.11 Common misconceptions</a></li>
+    <li><a href="#s12">36.12 Summary</a></li>
+    <li><a href="#s13">36.13 Test Yourself</a></li>
+    <li><a href="#s14">36.14 After this course</a></li>
+    <li><a href="#s15">36.15 Further reading</a></li>
+    <li><a href="#s16">36.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">36.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How do AI models run on small, low-power devices?</strong></p></blockquote>
+<p>Embedded AI studies running trained models on devices with limited memory, compute and energy, such as phones, cameras or microcontrollers. The course covers shrinking a model by <b>quantization</b>, pruning and distillation, moving it onto the device, and measuring latency and energy; the extreme form is called TinyML.</p>
+<p>In a deep learning course, success is usually measured by accuracy, and the model grows on the assumption of a fast server or GPU. In embedded AI that assumption disappears. The device's memory, compute and battery are fixed, and the model has to fit inside them. The question is: <em>how far can we shrink a model while losing very little accuracy, and how fast and how frugally does the shrunken model run on the device?</em></p>
+<p>That is why the performance table of this course does not list accuracy alone. Model size (flash), peak memory (SRAM), latency and energy go in the same row. A model with high accuracy is useless if it does not fit in memory or can only run once a second.</p>
+<h3 id="s1-1"><span class="nt-num">36.1.1</span>Training on the server, inference on the device</h3>
+<p>Many misconceptions in this course are cleared up by one distinction. Training is mostly done on a server in 32-bit floating point; what goes to the device is a trained, frozen model, and the device only performs <em>inference</em>. The shrinking steps (quantization, pruning, distillation) sit between these two stages. The three core sections of these notes show in turn how to measure whether a model fits a device and how to shrink it.</p>
+<h3 id="s1-2"><span class="nt-num">36.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Embedded AI</th></tr></thead><tbody><tr><td>Approach</td><td>resource-constrained inference</td></tr><tr><td>Input</td><td>trained model, device constraints</td></tr><tr><td>Output</td><td>small, fast model</td></tr><tr><td>Success measure</td><td>latency, energy, memory</td></tr><tr><td>Math load</td><td>medium</td></tr><tr><td>Data needs</td><td>training data already exists</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">36.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>2015</td><td>Hinton, Vinyals and Dean introduce knowledge distillation: a large model's knowledge passes to a small one.</td></tr><tr><td>2016</td><td>Han et al. combine pruning and quantization in Deep Compression, shrinking networks by tens of times.</td></tr><tr><td>2017</td><td>MobileNets is published and TensorFlow Lite announced: deep networks on phones become routine.</td></tr><tr><td>2018</td><td>Google announces the Edge TPU accelerator for edge devices.</td></tr><tr><td>2019</td><td>The first tinyML Summit is held; Warden and Situnayake publish the book TinyML.</td></tr><tr><td>2020</td><td>MCUNet runs ImageNet classification on a microcontroller with over 70% accuracy.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">36.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Quantization</strong></td><td>8-bit or smaller integers instead of 32-bit floats.</td></tr><tr><td><strong>Pruning</strong></td><td>Removing unimportant weights, channels or layers.</td></tr><tr><td><strong>Knowledge distillation</strong></td><td>A small student model mimics a large teacher.</td></tr><tr><td><strong>Efficient architectures</strong></td><td>MobileNet, depthwise separable convolution.</td></tr><tr><td><strong>Inference engine</strong></td><td>The thin software layer that runs the model on the device.</td></tr><tr><td><strong>Accelerators</strong></td><td>NPU, DSP, Edge TPU: hardware built for neural networks.</td></tr><tr><td><strong>Memory budget</strong></td><td>A few hundred KB of SRAM and flash for weights and activations.</td></tr><tr><td><strong>Latency and energy</strong></td><td>Two performance metrics as important as accuracy.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">36.4</span>Memory and compute budget: efficient convolution</h2>
+<p>A microcontroller has two separate memories. Weights are stored in <em>flash</em>, like the program; the intermediate results (activations) are held in <em>SRAM</em> during inference, and SRAM is often only a few hundred kilobytes. So for each layer we count three things: the number of parameters (flash), the number of multiply-accumulates (compute, tied to latency and energy) and the activation memory (SRAM).</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 36.1 (Cost of a convolution layer)</span>
+  <p>With <span class="m">C<sub>in</sub></span> input channels, <span class="m">C<sub>out</sub></span> output channels and a <span class="m">k × k</span> kernel, the number of parameters is <span class="m">k<sup>2</sup> · C<sub>in</sub> · C<sub>out</sub></span>. If the output map is <span class="m">H × H</span>, the number of multiply-accumulates is <span class="m">H<sup>2</sup></span> times the number of parameters, because the same weights are reused at every position.</p>
+</div>
+<p>The trick of the MobileNet family is the <strong>depthwise separable convolution</strong>. A standard convolution mixes the spatial neighborhood and the channels at the same time. This method splits the job in two: first each channel is filtered on its own with a <span class="m">k × k</span> kernel (depthwise), then a <span class="m">1 × 1</span> convolution mixes the channels (pointwise).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 36.1: Standard versus separable convolution</span>
+  <p>Input <span class="m">32 × 32 × 16</span>, output <span class="m">32 × 32 × 32</span>, kernel <span class="m">3 × 3</span>, same padding (the output map is also <span class="m">32 × 32</span>).</p><ol class="nt-steps"><li><strong>Standard convolution.</strong> Parameters: <span class="m">3 · 3 · 16 · 32 = 4608</span>. Multiply-accumulates: <span class="m">4608 · 1024 = 4,718,592</span>.</li><li><strong>Depthwise part.</strong> One <span class="m">3 × 3</span> kernel per input channel: <span class="m">3 · 3 · 16 = 144</span> parameters.</li><li><strong>Pointwise part.</strong> <span class="m">1 · 1 · 16 · 32 = 512</span> parameters.</li><li><strong>Total.</strong> <span class="m">144 + 512 = 656</span> parameters; multiply-accumulates <span class="m">656 · 1024 = 671,744</span>.</li><li><strong>Ratio.</strong> <span class="m">4608 / 656 ≈ 7.0</span>: both parameters and operations drop about sevenfold.</li><li><strong>Memory (8-bit integers).</strong> Weights: 656 bytes. Activations: input <span class="m">32 · 32 · 16 = 16,384</span> bytes, output <span class="m">32 · 32 · 32 = 32,768</span> bytes; while the layer runs both sit in SRAM, so peak memory is <span class="m">49,152</span> bytes (48 KB).</li></ol><p>The parameter count fell from 4608 to 656, but the SRAM need did not change: peak memory comes from the size of the activations.</p>
+</div>
+<p>As a rule of thumb, as the number of output channels <span class="m">C<sub>out</sub></span> and the kernel size <span class="m">k</span> grow, the operation ratio approaches <span class="m">1/C<sub>out</sub> + 1/k<sup>2</sup></span>; with a 3 × 3 kernel that is about an 8-9 fold reduction. This is why efficient architectures are the standard choice on small devices.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Assuming that fewer parameters means a proportionally faster model. Depthwise convolution does little work per memory access and on much hardware it does not speed up as much as the parameter count suggests; speed has to be measured on the hardware. Also, as the example shows, peak SRAM use does not shrink with the parameter count.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">36.5</span>Quantization</h2>
+<p>Quantization represents 32-bit floating-point numbers with 8-bit integers. Memory drops fourfold, integer arithmetic is faster and more energy-efficient than floating point on most hardware, and many small processors have no floating-point unit at all. The price is rounding error.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 36.2 (Symmetric 8-bit quantization)</span>
+  <p>Scale factor <span class="m">s = max|w| / 127</span>. The quantized value is <span class="m">q = round(w / s)</span> (between −127 and 127), and the recovered value is <span class="m">ŵ = s · q</span>. The rounding error is at most <span class="m">s / 2</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 36.2: Quantizing five weights</span>
+  <p>Let the weights be <span class="m">w = (0.80, −1.27, 0.35, 0.004, −0.503)</span> and the input <span class="m">x = (1, 2, −1, 3, 0.5)</span>.</p><ol class="nt-steps"><li><strong>Scale.</strong> <span class="m">max|w| = 1.27</span>, <span class="m">s = 1.27 / 127 = 0.01</span>.</li><li><strong>Quantize.</strong> <span class="m">q = (80, −127, 35, 0, −50)</span>; 0.004/0.01 = 0.4 rounds to 0, and −0.503/0.01 = −50.3 rounds to −50.</li><li><strong>Error.</strong> <span class="m">ŵ = (0.80, −1.27, 0.35, 0, −0.50)</span>; the errors are <span class="m">0, 0, 0, 0.004, 0.003</span>, all below <span class="m">s/2 = 0.005</span>.</li><li><strong>Output.</strong> The true dot product is <span class="m">w · x = 0.8 − 2.54 − 0.35 + 0.012 − 0.2515 = −2.3295</span>. The quantized one is <span class="m">ŵ · x = 0.8 − 2.54 − 0.35 + 0 − 0.25 = −2.34</span>. The difference is about 0.01: a relative error below 0.5%.</li></ol><p>In memory terms, the 5 weights went from 20 bytes (32-bit) to 5 bytes.</p>
+</div>
+<h3 id="s5-1"><span class="nt-num">36.5.1</span>An outlier spoils the scale</h3>
+<p>Because the largest absolute value sets the scale factor, a single outlier lowers the resolution of all the weights. If we add a sixth weight of 12.7 to the same weights, then <span class="m">s = 12.7 / 127 = 0.1</span>. Now <span class="m">q = (8, −13, 4, 0, −5, 127)</span>; recovering gives −1.3 for −1.27 and 0.4 for 0.35 (errors 0.03 and 0.05; the largest error before was 0.004). That is why per-channel scales, clipping outliers and <em>quantization-aware training</em> (imitating the rounding during training) are common remedies in practice.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Assuming that quantization always ruins accuracy, or never does. 8-bit post-training quantization costs very little accuracy in most models, but the loss can grow in layers with outliers or with narrower formats such as 4 bits. We always re-measure the quantized model on real validation data.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">36.6</span>Pruning and knowledge distillation</h2>
+<p>Quantization shrinks each number; <strong>pruning</strong> reduces the number of numbers. Most weights in a network contribute very little to the output. The simplest method is <em>magnitude pruning</em>: set the weights with the smallest absolute values to zero, then retrain the model briefly with the remaining weights.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 36.3: Pruning half</span>
+  <p>A neuron has eight weights <span class="m">w = (0.9, −0.05, 0.4, 0.02, −0.7, 0.1, −0.03, 0.3)</span> and input <span class="m">x = (1, 2, 0, −1, 1, 3, 2, 1)</span>.</p><ol class="nt-steps"><li><strong>Full output.</strong> <span class="m">0.9 − 0.1 + 0 − 0.02 − 0.7 + 0.3 − 0.06 + 0.3 = 0.62</span>.</li><li><strong>50% pruning.</strong> The four weights with the largest absolute value stay: <span class="m">0.9, 0.4, −0.7, 0.3</span> (the 1st, 3rd, 5th and 8th weights); the other four are set to zero.</li><li><strong>Pruned output.</strong> <span class="m">0.9·1 + 0.4·0 − 0.7·1 + 0.3·1 = 0.5</span>.</li><li><strong>Interpretation.</strong> Half the weights are gone and the output moved from 0.62 to 0.5. If the remaining weights are retrained, this gap usually closes.</li></ol>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Assuming that when half the weights are zero the model is half the size and twice as fast. If the zeros are scattered (unstructured pruning), dense hardware still multiplies all of them and the file stays the same size; a gain needs a sparse format and hardware that supports it. <em>Structured pruning</em>, which removes whole channels or filters, creates fewer zeros but gives a real speedup.</p>
+</div>
+<p>The third route is <strong>knowledge distillation</strong>: a small student model is trained to imitate the outputs of a large teacher model. What matters is that the teacher provides not just the correct class but the whole probability distribution over classes; that distribution carries how similar the classes are to one another. To make this information visible, a <em>temperature</em> <span class="m">T</span> is added to the softmax: <span class="m">p<sub>i</sub> = exp(z<sub>i</sub>/T) / Σ exp(z<sub>j</sub>/T)</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 36.4: The effect of temperature</span>
+  <p>The teacher's raw outputs (logits) for three classes are <span class="m">z = (5, 2, 1)</span>.</p><ol class="nt-steps"><li><strong>T = 1.</strong> <span class="m">exp(5), exp(2), exp(1) ≈ 148.4, 7.39, 2.72</span>, sum 158.5. The probabilities are <span class="m">≈ (0.936, 0.047, 0.017)</span>: almost one class, and no information about the other two.</li><li><strong>T = 4.</strong> The logits are <span class="m">z/T = (1.25, 0.5, 0.25)</span>; their exponentials are <span class="m">≈ 3.49, 1.65, 1.28</span>, sum 6.42. The probabilities are <span class="m">≈ (0.543, 0.257, 0.200)</span>.</li><li><strong>Interpretation.</strong> At high temperature the teacher reveals that the second class is closer to the truth than the third. A student trained on these soft targets learns not only the correct label but this relationship too.</li></ol>
+</div>
+<p>In practice the methods are combined: an efficient architecture is chosen, trained by distillation from the teacher, then pruned and quantized to 8 bits. After each step accuracy, size and latency are measured together.</p>
+<h2 class="nt-pb" id="s7"><span class="nt-num">36.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">36.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Train → Shrink → Convert → Deploy → Run and
+measure" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Train</text><text class="lbl" x="61.6" y="92" text-anchor="middle">on a server,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">full precision</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Shrink</text><text class="lbl" x="210.8" y="92" text-anchor="middle">quantize,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">prune</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Convert</text><text class="lbl" x="360.0" y="92" text-anchor="middle">TFLite, ONNX</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Deploy</text><text class="lbl" x="509.2" y="92" text-anchor="middle">MCU, phone,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">camera</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="40.0" text-anchor="middle">Run and</text><text class="txt" x="658.4" y="58.0" text-anchor="middle">measure</text><text class="lbl" x="658.4" y="92" text-anchor="middle">latency,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">energy</text></svg>
+<figcaption>Figure 36.1: A typical workflow in Embedded AI</figcaption>
+</figure>
+<p>A small keyword-spotting network is trained on a computer with 32-bit floats, quantized to 8-bit integers and loaded onto a microcontroller with a few hundred kilobytes of memory. The device listens all the time, never sends audio to the cloud and uses very little power.</p>
+<h3 id="s7-2"><span class="nt-num">36.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Embedded hardware: MCUs, memory and energy budgets</li>
+  <li>Sensor data collection and preprocessing</li>
+  <li>Small neural networks and efficient architectures</li>
+  <li>Post-training quantization</li>
+  <li>Quantization-aware training</li>
+  <li>Pruning and sparse networks</li>
+  <li>Knowledge distillation</li>
+  <li>Model conversion: TensorFlow Lite and ONNX</li>
+  <li>Inference on microcontrollers: TFLite Micro, CMSIS-NN</li>
+  <li>Accelerators: NPUs, DSPs and the Edge TPU</li>
+  <li>Measuring latency, memory, energy; MLPerf Tiny</li>
+  <li>On-device learning and over-the-air model updates</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">36.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>converting models with TensorFlow Lite</li>
+  <li>applying 8-bit quantization</li>
+  <li>deploying a model to Arduino</li>
+  <li>an end-to-end project in Edge Impulse</li>
+  <li>measuring latency, memory and energy</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">36.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_36_Embedded_AI.html#try-it-fit-the-model-on-a-microcontroller">Try It: Fit the Model on a Microcontroller</a> slide in the presentation lets you solve a typical problem of this course yourself: A vibration sensor on a motor must recognize faults by itself, but its processor has 512 KB of memory. Choose how many bits to store each weight in; size, speed and accuracy change together.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">36.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">36.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a></td><td>quantization, pruning, small models</td></tr><tr><td><a href="/teaching/microprocessors/?lang=en">Microprocessors</a></td><td>memory, registers, interrupts and peripherals: understanding device limits</td></tr><tr><td><a href="/teaching/programming-with-c/?lang=en">Programming with C</a></td><td>the language of embedded software; pointers and static memory management</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">36.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you train a convolutional network and report its validation accuracy?</td><td><a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a></td></tr><tr><td>Can you write C code with pointers and without dynamic memory allocation?</td><td>A C programming course</td></tr><tr><td>Can you flash a program to a microcontroller and read data from a sensor?</td><td>A microprocessors course and an Arduino starter kit</td></tr><tr><td>Can you explain how a number is represented as an 8-bit integer?</td><td>Binary numbers and fixed point from digital design</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">36.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Embedded AI" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_23_Robotics_Lecture_Notes.html"><rect x="513.3" y="68.9" width="75.2" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Robotics</text></a><a class="ai-node" href="Chapter_35_MLOps_Lecture_Notes.html"><rect x="524.4" y="281.1" width="53.0" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">MLOps</text></a><a class="ai-node" href="Chapter_05_Deep_Learning_Lecture_Notes.html"><rect x="113.0" y="281.1" width="112.2" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Deep Learning</text></a><a class="ai-node" href="Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html"><rect x="72.3" y="68.9" width="193.6" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">GPU &amp; Parallel Computing</text></a><g class="ai-center"><rect x="292.8" y="168.0" width="134.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Embedded AI</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 36.2: Neighbors of Embedded AI and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">36.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>application</td><td>This course applies the methods of <a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a></td><td>quantization, pruning, small models</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_23_Robotics_Lecture_Notes.html">Robotics and Robot Vision</a></td><td>real-time on-device inference</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_35_MLOps_Lecture_Notes.html">Machine Learning Systems and MLOps</a></td><td>deploying and updating models on devices</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html">GPU Programming and Parallel Computing</a></td><td>hardware accelerators</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">36.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a>:</strong> Deep learning grows the model for accuracy; this course shrinks the same model while losing little accuracy.</li>
+  <li><strong><a href="Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html">GPU Programming and Parallel Computing</a>:</strong> GPU programming gets peak performance from large accelerators; this course runs inference on devices drawing a few milliwatts.</li>
+  <li><strong><a href="Chapter_35_MLOps_Lecture_Notes.html">Machine Learning Systems and MLOps</a>:</strong> MLOps deploys and monitors models on servers; this course embeds the model in devices that may have no connection.</li>
+  <li><strong><a href="Chapter_23_Robotics_Lecture_Notes.html">Robotics and Robot Vision</a>:</strong> Robotics treats perception, localization and motion as a whole; this course makes the robot's model run in real time.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">36.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">36.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Wake words</td><td>An always-listening model in speakers and phones.</td></tr><tr><td>Smart cameras</td><td>Object detection without sending images to the cloud.</td></tr><tr><td>Wearables</td><td>Fall, step and heart rhythm analysis on a watch.</td></tr><tr><td>Predictive maintenance</td><td>Catching fault signs in motor vibration.</td></tr><tr><td>On-phone AI</td><td>Photo enhancement, offline translation.</td></tr><tr><td>Farming and environment</td><td>Sound and pest detection on battery sensors.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">36.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>The hidden cost of shrinking</td><td>Quantization and pruning barely move average accuracy, yet rare classes and minority groups can lose far more.</td></tr><tr><td>Devices that cannot be updated</td><td>A faulty or vulnerable model spread over thousands of devices in the field is hard to recall.</td></tr><tr><td>Unnoticed surveillance</td><td>Always-listening microphones and cameras can monitor bystanders unawares, even when data stays on the device.</td></tr><tr><td>Model theft</td><td>The model file on a device can be read and copied, and reverse engineering opens it to adversarial attacks.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">36.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> TensorFlow Lite, ONNX Runtime, ExecuTorch, Edge Impulse, CMSIS-NN, Arduino, NVIDIA Jetson.</p>
+<p><strong>Well-known datasets:</strong> Speech Commands, Visual Wake Words, MNIST, CIFAR-10, ImageNet, MLPerf Tiny.</p>
+<p>Success is not measured by accuracy alone: model size, peak memory, latency and energy go in the same table.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">36.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Models are trained on the small device.</em></p><p>Training is mostly done on a server; only inference runs on the device.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Quantization always ruins accuracy.</em></p><p>8-bit quantization costs most models very little accuracy; quantization-aware training reduces the loss further.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Fewer parameters means a faster model.</em></p><p>Speed depends on memory access, operation types and hardware support; parameter count is not enough.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Embedded AI is only needed without internet.</em></p><p>For privacy, latency and energy, on-device processing is preferred even when a connection exists.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">36.12</span>Summary</h2>
+<ul>
+  <li>In embedded AI the model has to fit the device's memory, compute and energy; success is measured by size, peak memory, latency and energy together with accuracy.</li>
+  <li>Training happens on a server and only inference runs on the device; the shrinking steps sit between the two stages.</li>
+  <li>Depthwise separable convolution cuts parameters and operations by about seven to eight times with a 3 × 3 kernel, but peak SRAM use depends on the size of the activations.</li>
+  <li>8-bit quantization cuts memory to a quarter; the rounding error is at most half the scale factor, and a single outlier can enlarge the scale and increase the error.</li>
+  <li>Pruning reduces the number of weights and distillation reduces model size; unstructured zeros do not speed up hardware automatically.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">36.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Compute the parameter count, in standard and depthwise separable form, of a convolution layer with input <span class="m">16 × 16 × 8</span>, output <span class="m">16 × 16 × 16</span> and a <span class="m">3 × 3</span> kernel.</p>
+    <details><summary>Answer</summary>
+      <p>Standard: <span class="m">3·3·8·16 = 1152</span>. Separable: depthwise <span class="m">3·3·8 = 72</span>, pointwise <span class="m">1·1·8·16 = 128</span>, total <span class="m">200</span>. Ratio <span class="m">1152 / 200 = 5.76</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>For the standard form of the layer in question 1, how many multiply-accumulates are needed? With 8-bit integers, how many bytes of SRAM do the input and output activations need together?</p>
+    <details><summary>Answer</summary>
+      <p>The output map has 16 × 16 = 256 positions: <span class="m">1152 · 256 = 294,912</span> multiply-accumulates. Input <span class="m">16·16·8 = 2048</span> bytes, output <span class="m">16·16·16 = 4096</span> bytes; total <span class="m">6144</span> bytes (6 KB).</p>
+    </details>
+  </li>
+  <li>
+    <p>The weights are <span class="m">(0.6, −0.2, 0.9)</span>. Find the scale factor and the quantized values for symmetric 8-bit quantization.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">s = 0.9 / 127 ≈ 0.00709</span>. <span class="m">0.6/0.00709 ≈ 84.7 → 85</span>; <span class="m">−0.2/0.00709 ≈ −28.2 → −28</span>; <span class="m">0.9/0.00709 = 127</span>. So <span class="m">q = (85, −28, 127)</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>The weights are <span class="m">(1.27, 0.46, −0.234, 0.007)</span>. (a) Quantize with <span class="m">s = 0.01</span> and find the errors. (b) If a weight of 12.7 is added to the same weights, the scale becomes 0.1; find the new quantized values and the errors.</p>
+    <details><summary>Answer</summary>
+      <p>(a) <span class="m">q = (127, 46, −23, 1)</span>; recovered <span class="m">(1.27, 0.46, −0.23, 0.01)</span>, errors <span class="m">0, 0, 0.004, 0.003</span>. (b) With <span class="m">s = 0.1</span>, <span class="m">q = (13, 5, −2, 0)</span>; recovered <span class="m">(1.3, 0.5, −0.2, 0)</span>, errors <span class="m">0.03, 0.04, 0.034, −0.007</span>. A single outlier made the error about ten times larger.</p>
+    </details>
+  </li>
+  <li>
+    <p>Apply 50% pruning (zero the four weights with the smallest absolute value) to <span class="m">w = (0.5, −0.1, 0.3, 0.05, −0.4, 0.2, −0.02, 0.6)</span> and <span class="m">x = (1, 1, 1, 1, 1, 1, 1, 1)</span>; find the full and the pruned output.</p>
+    <details><summary>Answer</summary>
+      <p>Full output: <span class="m">0.5 − 0.1 + 0.3 + 0.05 − 0.4 + 0.2 − 0.02 + 0.6 = 1.13</span>. The four smallest absolute values are 0.02, 0.05, 0.1, 0.2; the rest are <span class="m">0.5, 0.3, −0.4, 0.6</span>. Pruned output <span class="m">0.5 + 0.3 − 0.4 + 0.6 = 1.0</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>A teacher's logits are <span class="m">z = (4, 0)</span>. Find the teacher's probabilities for T = 1 and T = 2. Which gives the student more information?</p>
+    <details><summary>Answer</summary>
+      <p>T = 1: <span class="m">e<sup>4</sup> ≈ 54.6</span>, sum 55.6; <span class="m">p ≈ (0.982, 0.018)</span>. T = 2: logits <span class="m">(2, 0)</span>, <span class="m">e<sup>2</sup> ≈ 7.39</span>, sum 8.39; <span class="m">p ≈ (0.881, 0.119)</span>. T = 2 is softer; the probability of the second class rises from 0.018 to 0.119, so the distribution carries more information to the student. With two classes the effect is limited; the real benefit appears in many-class problems.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">36.14</span>After this course</h2>
+<p>Embedded AI connects deep learning to hardware: from here you move on to robotics, autonomous vehicles and Internet of Things applications. For more depth in hardware, accelerator design and compilers come next; on the software side, MLOps and updating fleets of devices.</p>
+<p><strong>Related careers:</strong> Embedded software engineer, Edge AI engineer, Machine learning engineer, Hardware-software co-designer, IoT solutions architect.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">36.15</span>Further reading</h2>
+<ul>
+  <li>P. Warden and D. Situnayake, <em>TinyML</em> (2019): walks through keyword-spotting and image-classification projects on a microcontroller from start to finish.</li>
+  <li>V. Sze, Y.-H. Chen, T.-J. Yang and J. Emer, <em>Efficient Processing of Deep Neural Networks</em> (2020): a systematic account of how memory, dataflow and hardware accelerators shape deep networks.</li>
+  <li>S. Han, H. Mao and W. Dally, "Deep Compression" (ICLR 2016): the paper that shrinks networks by tens of times by combining pruning, quantization and coding.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">36.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Warden and Situnayake, <em>TinyML</em>, O'Reilly, 2019.</li>
+  <li>Sze, Chen, Yang and Emer, <em>Efficient Processing of Deep Neural Networks</em>, Morgan &amp; Claypool, 2020.</li>
+  <li>Han, Mao and Dally, "Deep Compression: Compressing Deep Neural Networks with Pruning, Trained Quantization and Huffman Coding", <em>ICLR</em>, 2016.</li>
+  <li>Howard et al., "MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications", <em>arXiv:1704.04861</em>, 2017.</li>
+  <li>Hinton, Vinyals and Dean, "Distilling the Knowledge in a Neural Network", <em>arXiv:1503.02531</em>, 2015.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_36_Embedded_AI.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_36_Embedded_AI.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

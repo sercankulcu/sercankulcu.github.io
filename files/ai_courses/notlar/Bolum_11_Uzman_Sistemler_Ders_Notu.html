@@ -1,0 +1,386 @@
+---
+layout: without-sidebar
+title: "Bölüm 11: Uzman Sistemler ve Bilgi Temsili — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_11_Uzman_Sistemler_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 11 ders notu: Uzman Sistemler ve Bilgi Temsili dersinin sorusu ve temel kavramları; kural tabanı ve ileri zincirleme, geri zincirleme, açıklama ve güven çarpanları, ontolojiler ve bilgi çizgeleri; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_11_Uzman_Sistemler_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_11_Expert_Systems_Lecture_Notes.html
+seo_title: "Bölüm 11: Uzman Sistemler ve Bilgi Temsili · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 11: Uzman Sistemler ve Bilgi Temsili</h1>
+  <p class="nt-lead">Bir servis teknisyeni "far sönükse akü zayıftır, motor da dönmüyorsa akü boşalmıştır" diye düşünür ve bunu yıllar içinde yüzlerce arızada sınar. Bu bilgiyi eğer-ise kuralları olarak bir programa yazarsak program, teknisyen olmadan da arızayı bulabilir ve neden öyle düşündüğünü söyleyebilir. Uzman sistemler ve bilgi temsili dersi, bilginin bilgisayarın akıl yürütebileceği biçimde nasıl yazılacağını ve bu bilgiden sonucun nasıl çıkarılacağını öğretir. Bu not dersi tanıtır ve üç çekirdek fikri küçük, elle izlenebilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_11_Uzman_Sistemler.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_11_Uzman_Sistemler.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Kural tabanı</dt>
+    <dd>Bir alanın bilgisini olgular ve eğer-ise kuralları olarak yazmak; çıkarım motorunun çalışma döngüsünü anlatmak.</dd>
+    <dt>İleri zincirleme</dt>
+    <dd>Küçük bir kural tabanında ileri zincirlemeyi adım adım yürütmek ve çatışma çözümünü uygulamak.</dd>
+    <dt>Geri zincirleme</dt>
+    <dd>Bir hedefi geri zincirlemeyle kanıtlamak, kullanıcıya hangi soruların sorulacağını söylemek ve sonucu açıklamak.</dd>
+    <dt>Güven çarpanı</dt>
+    <dd>Bir kuralın ve iki kuralın birlikte verdiği güveni MYCIN biçimindeki çarpanlarla hesaplamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Ontolojiyi ve bilgi çizgesini kural tabanından ayırmak; uzman sistemleri makine öğrenmesi, bulanık mantık ve olasılıksal modellerden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">11.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">11.1.1 Bilginin yazılması neden zor?</a></li>
+        <li><a href="#s1-2">11.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">11.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">11.3 Temel kavramlar</a></li>
+    <li><a href="#s4">11.4 Kural tabanı ve ileri zincirleme</a>
+      <ol>
+        <li><a href="#s4-1">11.4.1 Çatışma çözümü</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">11.5 Geri zincirleme, açıklama ve güven çarpanları</a>
+      <ol>
+        <li><a href="#s5-1">11.5.1 Açıklama birimi</a></li>
+        <li><a href="#s5-2">11.5.2 Belirsizlik: güven çarpanları</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">11.6 Ontolojiler ve bilgi çizgeleri</a>
+      <ol>
+        <li><a href="#s6-1">11.6.1 Çerçeveler ve anlamsal ağlar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">11.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">11.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">11.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">11.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">11.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">11.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">11.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">11.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">11.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">11.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">11.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">11.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">11.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">11.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">11.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">11.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">11.12 Özet</a></li>
+    <li><a href="#s13">11.13 Kendini Dene</a></li>
+    <li><a href="#s14">11.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">11.15 İleri okuma</a></li>
+    <li><a href="#s16">11.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">11.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bir uzmanın bilgisi nasıl yazıya dökülür ve çıkarım için kullanılır?</strong></p></blockquote>
+<p>Uzman sistemler, bir alan uzmanının bilgisini kurallar ve olgular biçiminde bir <b>bilgi tabanına</b> yazar ve bir çıkarım motoruyla bu bilgiden sonuç çıkarır. Bilgi temsili ise bilginin bilgisayarın akıl yürütebileceği biçimde nasıl kodlanacağını inceler: mantık, çerçeveler, anlamsal ağlar ve ontolojiler.</p>
+<p>Makine öğrenmesinde bilgi örneklerden çıkarılır. Uzman sistemlerde ise bilgi bir insandan alınır ve açıkça yazılır: "şu belirtiler varsa şu sonuç çıkar". Bilginin açık yazılması iki şey sağlar. Birincisi, sistem sonucuna hangi kurallarla vardığını gösterebilir, yani kendini açıklar. İkincisi, bilgi sistemden bağımsız olarak okunabilir ve düzeltilebilir: bir kuralı değiştirmek için modeli yeniden eğitmek gerekmez.</p>
+<p>Dersin sorusu bu yüzden iki parçalıdır. <strong>Temsil:</strong> bilgi hangi biçimde yazılırsa hem insana anlamlı hem de bilgisayara işlenebilir olur? <strong>Çıkarım:</strong> yazılmış bilgiden yeni bilgiyi hangi yöntemle türetiriz? Kural, mantık, çerçeve ve ontoloji farklı temsil dilleridir; zincirleme ise bunların üzerinde çalışan çıkarım yöntemlerinden biridir.</p>
+<h3 id="s1-1"><span class="nt-num">11.1.1</span>Bilginin yazılması neden zor?</h3>
+<p>Bir uzman, bildiğinin çoğunu söyleyemez: deneyimli bir teknisyen "bu ses bana yanlış geliyor" der ama kuralı yazamaz. Bilgiyi uzmandan çıkarıp kurala dökmeye <em>bilgi edinme</em> denir ve sistemlerin darboğazı olarak bilinir. Kural sayısı arttıkça kurallar birbirini gölgeler ya da çelişir. Bu yüzden ders, çıkarım yöntemlerinin yanında bilgi tabanını nasıl denetleyip bakımda tutacağımızı da ele alır. Bilgi yalnız kurallarla da yazılmaz: nesneler, sınıflar ve ilişkiler ontolojiyle temsil edilir (üçüncü çekirdek bölüm).</p>
+<h3 id="s1-2"><span class="nt-num">11.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Uzman Sistemler ve Bilgi Temsili</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>sembolik mantık ve kurallar</td></tr><tr><td>Girdi</td><td>olgular ve uzman kuralları</td></tr><tr><td>Çıktı</td><td>sonuç ve gerekçesi</td></tr><tr><td>Başarı ölçütü</td><td>uzmanla uyum, açıklanabilirlik</td></tr><tr><td>Matematik yükü</td><td>düşük: önerme ve yüklem mantığı</td></tr><tr><td>Veri ihtiyacı</td><td>az; bilgi tabanı</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">11.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1965</td><td>Stanford'da DENDRAL başlar: kütle spektrumundan molekül yapısı çıkaran ilk uzman sistem.</td></tr><tr><td>1972</td><td>Colmerauer ve Roussel Prolog dilini geliştirir: mantık programlama doğar.</td></tr><tr><td>1970'ler</td><td>MYCIN kan enfeksiyonlarında antibiyotik önerir; kurallarına güven çarpanları ekler.</td></tr><tr><td>1980</td><td>DEC'te R1 (XCON) bilgisayar siparişlerini yapılandırmaya başlar; ilk büyük ticari başarı.</td></tr><tr><td>1984</td><td>Lenat, sağduyu bilgisini elle kodlamayı amaçlayan Cyc projesini başlatır.</td></tr><tr><td>2012</td><td>Google Knowledge Graph'ı duyurur; bilgi çizgeleri aramada yaygınlaşır.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">11.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Bilgi tabanı</strong></td><td>Alanla ilgili olgular ve EĞER-İSE kuralları.</td></tr><tr><td><strong>Çıkarım motoru</strong></td><td>Kuralları olgulara uygulayıp yeni sonuç üreten bölüm.</td></tr><tr><td><strong>İleri zincirleme</strong></td><td>Olgulardan başlayıp ulaşılabilen sonuçları türetmek.</td></tr><tr><td><strong>Geri zincirleme</strong></td><td>Hedeften başlayıp onu destekleyen olguları aramak.</td></tr><tr><td><strong>Açıklama birimi</strong></td><td>Sonuca hangi kurallarla varıldığını gösterir.</td></tr><tr><td><strong>Çerçeve ve ağ</strong></td><td>Nesneleri yuva (slot) ve ilişkilerle temsil etmek.</td></tr><tr><td><strong>Ontoloji</strong></td><td>Bir alanın kavramları, sınıfları ve ilişkileri: OWL.</td></tr><tr><td><strong>Bilgi edinme</strong></td><td>Uzmandan bilgiyi çıkarma; sistemin darboğazı.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">11.4</span>Kural tabanı ve ileri zincirleme</h2>
+<p>Bir kural tabanlı sistemin üç parçası vardır: <strong>olgular</strong> (şu an doğru bilinenler), <strong>kurallar</strong> (EĞER koşullar İSE sonuç) ve kuralları olgulara uygulayan <strong>çıkarım motoru</strong>. <em>İleri zincirleme</em> (forward chaining) olgulardan başlar: koşulları olgularla sağlanan bir kural bulunur, ateşlenir ve sonucu yeni bir olgu olarak eklenir. Yeni olgu başka kuralları uygun hale getirebilir; hiçbir kural kalmayıncaya kadar döngü sürer.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 11.1 (Çıkarım motorunun döngüsü)</span>
+  <p><strong>1. Eşle:</strong> koşulları olgularla sağlanan ve henüz ateşlenmemiş kuralları bul (çatışma kümesi). <strong>2. Seç:</strong> çatışma çözümüyle birini seç (örneğin en çok koşullu, yani en özel olanı). <strong>3. Ateşle:</strong> sonucu olgulara ekle. Küme boşalınca dur.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 11.1: Akü arızasının izlenmesi</span>
+  <p>Kural tabanı (arıza teşhisi örneğinin küçük bir parçası):</p><ul><li><span class="m">K1:</span> far sönük → akü zayıf</li><li><span class="m">K2:</span> motor dönmüyor ∧ akü zayıf → akü boşalmış</li><li><span class="m">K3:</span> akü boşalmış ∧ akü eski → aküyü değiştir</li><li><span class="m">K4:</span> akü boşalmış ∧ akü yeni → aküyü şarj et</li><li><span class="m">K5:</span> yakıt göstergesi boş → depo boş</li></ul><p>Başlangıç olguları: <em>far sönük</em>, <em>motor dönmüyor</em>, <em>akü eski</em>.</p><ol class="nt-steps"><li><strong>Tur 1.</strong> Çatışma kümesi {K1}: K2 için "akü zayıf" yok, K3 ve K4 için "akü boşalmış" yok, K5 için gösterge olgusu yok. K1 ateşlenir; yeni olgu <em>akü zayıf</em>.</li><li><strong>Tur 2.</strong> Çatışma kümesi {K2}. K2 ateşlenir; yeni olgu <em>akü boşalmış</em>.</li><li><strong>Tur 3.</strong> Çatışma kümesi {K3}: K4 için "akü yeni" olgusu yok, eşleşmez. K3 ateşlenir; yeni olgu <em>aküyü değiştir</em>.</li><li><strong>Tur 4.</strong> Ateşlenmemiş ve eşleşen kural kalmadı; sistem durur.</li></ol><p>Beş kuraldan üçü ateşlendi; K4 ve K5 hiç eşleşmedi. Çıkarılan zincir: far sönük → akü zayıf → akü boşalmış → aküyü değiştir. Bu zincir aynı zamanda sistemin vereceği açıklamadır.</p>
+</div>
+<h3 id="s4-1"><span class="nt-num">11.4.1</span>Çatışma çözümü</h3>
+<p>Bir turda birden çok kural eşleşebilir. Hangisinin önce ateşleneceği <em>çatışma çözümü</em> stratejisiyle belirlenir. Yaygın stratejiler şunlardır: <strong>özgüllük</strong> (koşulu daha çok olan kural önce, çünkü daha özel bir durumu anlatır), <strong>öncelik</strong> (kurala elle verilen sayı), <strong>yenilik</strong> (en son eklenen olguyu kullanan kural önce) ve kural sırası. Büyük sistemlerde her turda bütün kuralları olgularla baştan karşılaştırmak yavaştır; Rete algoritması eşleşmeleri saklayıp yalnızca değişen olgulara bağlı olanları yeniden hesaplar. CLIPS ve Drools gibi kural motorları bunu kullanır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Bir kuralı aynı olgularla sonsuza kadar ateşlemek. Koşulları sağlanan kural her turda yeniden eşleşirse sistem hiç durmaz. Motorlar bunu, bir kuralın aynı olgu kümesiyle yalnız bir kez ateşlenmesiyle ve ateşlenmiş kuralları çatışma kümesinden çıkararak önler (yukarıdaki "henüz ateşlenmemiş" koşulu). Ayrıca kural yazarken, olgu eklemeyen ya da kendi koşulunu yeniden üreten kurallardan kaçınılır.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">11.5</span>Geri zincirleme, açıklama ve güven çarpanları</h2>
+<p><em>Geri zincirleme</em> (backward chaining) hedeften başlar. Hedefi sonuç olarak veren bir kural bulunur ve kuralın koşulları alt hedefler olur. Bir alt hedef olguysa kanıtlanmıştır; başka bir kuralın sonucuysa onun koşullarına inilir; ne olgudur ne de bir kuralın sonucudur ise kullanıcıya sorulur. Bu yöntem Prolog'un çalışma biçimidir ve tanı sistemlerinde doğaldır: yalnız hedefle ilgili soruları sorar.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 11.2: Hedeften geriye doğru</span>
+  <p>Yukarıdaki kural tabanı kullanılıyor, başlangıçta hiçbir olgu bilinmiyor. Hedef: <em>aküyü şarj et</em>. Koşullar soldan sağa, derinlik öncelikli denenir; kullanıcının cevapları parantez içinde.</p><ol class="nt-steps"><li><strong>Hedef:</strong> aküyü şarj et. Bunu yalnız K4 verir; alt hedefler: akü boşalmış, akü yeni.</li><li><strong>Alt hedef:</strong> akü boşalmış. Bunu K2 verir; alt hedefler: motor dönmüyor, akü zayıf.</li><li><strong>Soru 1:</strong> motor dönmüyor mu? (evet).</li><li><strong>Alt hedef:</strong> akü zayıf. K1 verir; alt hedef: far sönük.</li><li><strong>Soru 2:</strong> far sönük mü? (evet). Akü zayıf, sonra akü boşalmış kanıtlandı.</li><li><strong>Soru 3:</strong> akü yeni mi? (hayır). K4 başarısız; başka kural yok, hedef kanıtlanamadı.</li></ol><p>Üç soru soruldu. İlk cevap "hayır" olsaydı yalnız bir soruyla (motor dönmüyor mu?) K2 ve dolayısıyla K4 elenir, sistem dururdu. Hedef <em>aküyü değiştir</em> olsaydı sorular aynı olur, üçüncüsü "akü eski mi?" diye sorulur ve cevap evetse hedef kanıtlanırdı. İleri zincirleme ise olgular baştan verildiği için bu soruları sormaz; hangi olguların toplanacağı önceden bilinmiyorsa geri zincirleme daha az veri ister.</p>
+</div>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th></th><th>İleri zincirleme</th><th>Geri zincirleme</th></tr></thead><tbody><tr><td><strong>Başlangıç</strong></td><td>olgular</td><td>hedef</td></tr><tr><td><strong>Yön</strong></td><td>veriden sonuca</td><td>sonuçtan veriye</td></tr><tr><td><strong>Uygun iş</strong></td><td>izleme, yapılandırma: çok sonuç çıkar</td><td>tanı, soru-cevap: belirli bir hipotezi sınar</td></tr><tr><td><strong>Ders aracı</strong></td><td>CLIPS, Drools</td><td>Prolog</td></tr></tbody></table>
+</div>
+<h3 id="s5-1"><span class="nt-num">11.5.1</span>Açıklama birimi</h3>
+<p>Uzman sistemlerin güveni kazanmasının nedeni açıklamadır. Kullanıcı iki soru sorar. <em>Neden?</em> sistem bir soru sorduğunda "bu bilgiye şu kuralı denemek için ihtiyacım var" cevabını alır; yukarıdaki örnekte "motor dönmüyor mu?" sorusunun nedeni K2'dir. <em>Nasıl?</em> sonuç çıkınca "bu sonuca şu kural ve şu olgularla vardım" cevabını alır: kuralların zinciri açıklamadır. Öğrenilmiş modellerde bu açıklamayı sonradan aramak gerekir (bkz. <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir YZ ve Etik</a>).</p>
+<h3 id="s5-2"><span class="nt-num">11.5.2</span>Belirsizlik: güven çarpanları</h3>
+<p>Gerçek kurallar kesin değildir. MYCIN kurallara <em>güven çarpanı</em> (certainty factor, GÇ) ekler. Çarpan −1 ile 1 arasında bir sayıdır; bu bölümde yalnız olumlu değerler ele alınır. Bir kuralın sonucunun güveni, koşullarının güveninin en küçüğü ile kuralın kendi çarpanının çarpımıdır. Aynı sonucu destekleyen iki kuralın güvenleri <span class="m">g₁</span> ve <span class="m">g₂</span> ise birleşik güven <span class="m">g₁ + g₂ · (1 − g₁)</span> olur.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 11.3: İki kural, bir hipotez</span>
+  <p>Hipotez H için iki kural var. Kural a: A ∧ B → H, kural çarpanı 0,9; olguların güveni GÇ(A) = 0,8 ve GÇ(B) = 0,6. Kural b: C → H, kural çarpanı 1,0 ve GÇ(C) = 0,5 (değerler temsilidir).</p><ol class="nt-steps"><li><strong>Kural a.</strong> Koşulların en küçüğü <span class="m">min(0,8; 0,6) = 0,6</span>; <span class="m">0,6 × 0,9 = 0,54</span>.</li><li><strong>Kural b.</strong> <span class="m">0,5 × 1,0 = 0,50</span>.</li><li><strong>Birleştirme.</strong> <span class="m">0,54 + 0,50 · (1 − 0,54) = 0,54 + 0,23 = 0,77</span>.</li></ol><p>İki zayıf kanıt birlikte daha güçlü bir sonuç verdi (0,77), ama güven hiçbir zaman 1'i aşmaz. Birleştirme sırası sonucu değiştirmez: <span class="m">0,50 + 0,54 · 0,50 = 0,77</span>.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Güven çarpanını olasılık sanmak. Çarpanlar kuralların uzman tarafından yazılan inanç derecelerinden hesaplanır; olasılık aksiyomlarına uymak zorunda değildir ve koşullar birbirinden bağımsız varsayılır. Belirsizliği tutarlı biçimde ele almak için <a href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html">Olasılıksal Grafik Modeller</a> kullanılır; kısmi doğruluk ise <a href="Bolum_09_Bulanik_Mantik_Ders_Notu.html">Bulanık Mantık</a> konusudur.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">11.6</span>Ontolojiler ve bilgi çizgeleri</h2>
+<p>Kurallar "ne yapmalı" bilgisini iyi yazar, ama bir alanın <em>neleri</em> içerdiğini yazmak için ayrı bir dile ihtiyaç vardır. Köpek bir memelidir, memeli bir hayvandır: bu tür sınıf ilişkileri <strong>ontolojide</strong> tutulur. Bilgi, <em>üçlüler</em> (özne, ilişki, nesne) biçiminde yazılırsa, bütün bilgi tabanı bir çizge olur: düğümler kavramlar ya da nesneler, kenarlar ilişkilerdir. Bu çizge, RDF'nin ve Google'ın bilgi çizgesi gibi uygulamaların temel veri modelidir. OWL ise üçlülere sınıf, alt sınıf ve kısıtlama gibi anlamlar katar.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 11.2 (Üçlü ve alt sınıf kuralı)</span>
+  <p>Bir üçlü <span class="m">(özne, ilişki, nesne)</span> biçimindedir, örneğin <span class="m">(Rex, tür, Köpek)</span>. İki temel çıkarım yeterlidir: <strong>(1)</strong> (X, altSınıfı, Y) ve (Y, altSınıfı, Z) ise (X, altSınıfı, Z); <strong>(2)</strong> (a, tür, X) ve (X, altSınıfı, Y) ise (a, tür, Y). Buna kalıtım da denir: alt sınıf üst sınıfın özelliklerini miras alır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 11.4: Küçük bir hayvan ontolojisi</span>
+  <p>Yazılmış (açık) yedi üçlü var:</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>No</th><th>Özne</th><th>İlişki</th><th>Nesne</th></tr></thead><tbody><tr><td>1</td><td>Köpek</td><td>altSınıfı</td><td>Memeli</td></tr><tr><td>2</td><td>Kedi</td><td>altSınıfı</td><td>Memeli</td></tr><tr><td>3</td><td>Memeli</td><td>altSınıfı</td><td>Hayvan</td></tr><tr><td>4</td><td>Kuş</td><td>altSınıfı</td><td>Hayvan</td></tr><tr><td>5</td><td>Rex</td><td>tür</td><td>Köpek</td></tr><tr><td>6</td><td>Minnoş</td><td>tür</td><td>Kedi</td></tr><tr><td>7</td><td>Maviş</td><td>tür</td><td>Kuş</td></tr></tbody></table></div><ol class="nt-steps"><li><strong>Kural 1'i uygula.</strong> (1)+(3): Köpek altSınıfı Hayvan; (2)+(3): Kedi altSınıfı Hayvan. İki yeni üçlü.</li><li><strong>Kural 2'yi uygula.</strong> Rex: Memeli ve Hayvan (2 üçlü). Minnoş: Memeli ve Hayvan (2 üçlü). Maviş: Hayvan (1 üçlü). Beş yeni üçlü.</li><li><strong>Toplam.</strong> 7 açık + 2 + 5 = 14 üçlü; 7'si çıkarımla bulundu.</li><li><strong>Sorgu.</strong> "Hayvan olan bütün nesneler" (SPARQL'de <span class="m">?x tür Hayvan</span> örüntüsü) üç sonuç verir: Rex, Minnoş, Maviş. "Memeli olanlar" ise ikisini verir: Rex ve Minnoş.</li></ol><p>Maviş için "Hayvan" olduğunu kimse yazmadı; ontoloji bunu alt sınıf zincirinden türetti. Çıkarım olmadan sorgu yalnız açık yazılanı bulurdu ve hayvan sorgusu boş dönerdi.</p>
+</div>
+<h3 id="s6-1"><span class="nt-num">11.6.1</span>Çerçeveler ve anlamsal ağlar</h3>
+<p>Aynı bilgiyi nesne odaklı yazmak da mümkündür. <em>Çerçeve</em> (frame), bir nesnenin yuvalarını (slot) tutar: Rex çerçevesinin "tür" yuvası Köpek, "sahibi" yuvası bir kişidir. Yuva değeri yoksa üst sınıfın varsayılan değeri kullanılır; bu, sınıf hiyerarşisinde kalıtımdır ve Java'daki kalıtıma benzer. <em>Anlamsal ağ</em> ise aynı bilgiyi düğüm ve etiketli kenarlarla çizer; üçlüler bunun ve çerçevenin sade biçimidir. Betimleme mantıkları bu yapılara tutarlı, karar verilebilir bir mantıksal temel sağlar.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Ontolojide yazılmayan bir olguyu yanlış saymak. OWL açık dünya varsayımıyla çalışır: "Maviş bir köpek değildir" yazılmamışsa sistem bunu bilmez, yanlış da saymaz. Prolog ve CLIPS ise kapalı dünya varsayımıyla çalışır: kanıtlanamayan şey yanlış sayılır. Yukarıdaki K4'ün "akü yeni" olgusu yazılmadığı için eşleşmemesi buna örnektir. İki dünya varsayımını karıştırmak mantıksız sonuçlara götürür.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">11.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">11.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Uzmanla
+görüş → Kodla → Olguları
+al → Çıkarım
+yap → Açıkla" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Uzmanla</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">görüş</text><text class="lbl" x="61.6" y="92" text-anchor="middle">bilgi edinme</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Kodla</text><text class="lbl" x="210.8" y="92" text-anchor="middle">kurallar,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">ontoloji</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Olguları</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">al</text><text class="lbl" x="360.0" y="92" text-anchor="middle">kullanıcı</text><text class="lbl" x="360.0" y="109" text-anchor="middle">yanıtları</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Çıkarım</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">yap</text><text class="lbl" x="509.2" y="92" text-anchor="middle">ileri ya da</text><text class="lbl" x="509.2" y="109" text-anchor="middle">geri zincir</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Açıkla</text><text class="lbl" x="658.4" y="92" text-anchor="middle">sonuç ve</text><text class="lbl" x="658.4" y="109" text-anchor="middle">gerekçe</text></svg>
+<figcaption>Şekil 11.1: Uzman Sistemler ve Bilgi Temsili projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir arıza teşhis sistemi teknisyenlerin deneyimini "motor çalışmıyor ve akü gerilimi düşükse aküyü değiştir" gibi kurallara döker. Kullanıcıya belirtileri sorar, kuralları zincirleyerek arızayı bulur ve hangi kuralları kullandığını adım adım gösterir.</p>
+<h3 id="s7-2"><span class="nt-num">11.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Bilgi temsili ve akıl yürütme sorunu</li>
+  <li>Önermeler ve yüklem mantığı; çözülüm</li>
+  <li>Mantık programlama: Prolog</li>
+  <li>Kural tabanlı sistemler; ileri ve geri zincirleme</li>
+  <li>Rete algoritması ve kural motorları: CLIPS, Drools</li>
+  <li>Çerçeveler, anlamsal ağlar ve kalıtım</li>
+  <li>Betimleme mantıkları</li>
+  <li>Ontolojiler: RDF, OWL ve Protégé</li>
+  <li>Bilgi çizgeleri ve SPARQL sorguları</li>
+  <li>Belirsizlik: güven çarpanları, varsayılan akıl yürütme</li>
+  <li>Bilgi edinme ve uzmanla görüşme teknikleri</li>
+  <li>Açıklama, doğrulama ve bilgi tabanı bakımı</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">11.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>CLIPS ya da Drools ile kural yazmak</li>
+  <li>Prolog ile mantık programlama</li>
+  <li>Protégé ile ontoloji kurmak</li>
+  <li>SPARQL ile bilgi çizgesi sorgulamak</li>
+  <li>uzmandan bilgi derleyip kurala dökmek</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">11.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_11_Uzman_Sistemler.html#dene-arac-neden-calismiyor">Dene: Araç Neden Çalışmıyor?</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Servis ustasının bilgisi dokuz EĞER–İSE kuralına yazıldı. Soldaki belirtilere tıklayarak işaretleyin; sistem ileri zincirlemeyle kuralları sırayla tetikleyip teşhise varır ve nedenini açıklar.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">11.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">11.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a></td><td>sembolik yapay zekâ, mantık ve kurallar</td></tr><tr><td>Ayrık Matematik</td><td>önerme ve yüklem mantığı, çıkarım kuralları</td></tr><tr><td><a href="/teaching/data-structures/">Veri Yapıları</a></td><td>ağaç, çizge ve karma tablolar: kural ve olgu deposu</td></tr><tr><td><a href="/teaching/object-oriented-programming-with-java/">Java ile NYP</a></td><td>sınıf ve kalıtım: çerçeve temsiline ve Drools'a köprü</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">11.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>"Her insan ölümlüdür" gibi bir cümleyi yüklem mantığıyla yazabiliyor musun?</td><td>Ayrık matematikteki önerme ve yüklem mantığı</td></tr><tr><td>Derinlik ve genişlik öncelikli aramayı bir örnekte yürütebiliyor musun?</td><td><a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a></td></tr><tr><td>Karma tabloyu ve çizgeyi bir programda kullanabiliyor musun?</td><td>Veri Yapıları dersindeki karma tablo ve çizge</td></tr><tr><td>Sınıf, nesne ve kalıtımı bir örnekle açıklayabiliyor musun?</td><td>Java ile nesne yönelimli programlamaya giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">11.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Uzman Sistemler ve Bilgi Temsili dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_09_Bulanik_Mantik_Ders_Notu.html"><rect x="491.1" y="68.9" width="119.6" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Bulanık Mantık</text></a><a class="ai-node" href="Bolum_02_Yapay_Zeka_Ders_Notu.html"><rect x="505.9" y="281.1" width="90.0" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Yapay Zekâ</text></a><a class="ai-node" href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html"><rect x="61.2" y="281.1" width="215.8" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Olasılıksal Grafik Modeller</text></a><a class="ai-node" href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html"><rect x="72.3" y="68.9" width="193.6" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Açıklanabilir YZ ve Etik</text></a><g class="ai-center"><rect x="273.8" y="168.0" width="172.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Uzman Sistemler</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 11.2: Uzman Sistemler ve Bilgi Temsili dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">11.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>alt alan</td><td>Bu ders, <a href="Bolum_02_Yapay_Zeka_Ders_Notu.html">Yapay Zekâ</a> dersinin alt alanıdır</td><td>sembolik yapay zekâ, mantık ve kurallar</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_09_Bulanik_Mantik_Ders_Notu.html">Bulanık Mantık ve Bulanık Sistemler</a> ile yöntem paylaşır</td><td>EĞER-İSE kural tabanı, çıkarım motoru</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html">Olasılıksal Grafik Modeller</a> ile yöntem paylaşır</td><td>belirsizlik altında çıkarım</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> ile yöntem paylaşır</td><td>okunabilir kurallarla açıklanabilir karar</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">11.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ bilgiyi örneklerden öğrenir ve çoğu zaman gerekçe vermez; uzman sistem bilgiyi uzmandan alır ve sonucunu kurallarla açıklar.</li>
+  <li><strong><a href="Bolum_09_Bulanik_Mantik_Ders_Notu.html">Bulanık Mantık ve Bulanık Sistemler</a>:</strong> Bulanık mantık kuralların kısmen doğru olmasına izin verir; bu ders bilgiyi temsil etmeyi ve kuralları zincirlemeyi genel olarak öğretir.</li>
+  <li><strong><a href="Bolum_12_Olasiliksal_Grafik_Modeller_Ders_Notu.html">Olasılıksal Grafik Modeller</a>:</strong> OGM belirsizliği olasılık dağılımlarıyla tutarlı biçimde modeller; uzman sistemler bilgiyi çoğunlukla keskin kurallarla yazar.</li>
+  <li><strong><a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a>:</strong> AYE öğrenilmiş modellere sonradan açıklama arar; uzman sistem baştan okunabilir kurallarla kurulduğu için kendini açıklar.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">11.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">11.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Tıbbi karar destek</td><td>Belirti ve tahlilden tanı ve tedavi önerisi.</td></tr><tr><td>Arıza teşhisi</td><td>Makine, araç ve ağ sorunlarını bulmak.</td></tr><tr><td>Ürün yapılandırma</td><td>Uyumlu parçalardan sipariş kurmak.</td></tr><tr><td>İş kuralları</td><td>Kredi onayı, sigorta ve mevzuat denetimi.</td></tr><tr><td>Bilgi çizgeleri</td><td>Arama motorlarında varlık ve ilişki bilgisi.</td></tr><tr><td>Anlamsal web</td><td>Verileri ontolojilerle birbirine bağlamak.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">11.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Kurala dökülen önyargı</td><td>Uzmanın alışkanlıkları ve kurumun eski uygulamaları kurala dönüşür; kredi ya da sigorta kuralları bazı grupları sessizce dışlar.</td></tr><tr><td>Kural çatışması ve bakım</td><td>Binlerce kural birbirini gölgeleyip çelişebilir; XCON gibi büyük sistemlerde kuralların bakımı ayrı bir yük oldu.</td></tr><tr><td>Sorumluluk belirsizliği</td><td>Yanlış tanıda ya da reddedilen başvuruda hatanın uzmanda mı, bilgi mühendisinde mi, kullanıcıda mı olduğu belli değildir.</td></tr><tr><td>Bilgi tabanındaki yanlışlar</td><td>Açık bilgi tabanlarındaki yanlış ya da eskimiş olgular, onları kullanan arama ve sohbet sistemlerine yayılır.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">11.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> CLIPS, Drools, SWI-Prolog, Protégé, Apache Jena, Neo4j.</p>
+<p><strong>Tanınmış bilgi tabanları:</strong> Wikidata, DBpedia, WordNet, Gene Ontology, SNOMED CT, Protégé Pizza ontolojisi.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">11.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Uzman sistemler 1980'lerde kalmış bir modadır.</em></p><p>Adı değişse de iş kuralı motorları ve bilgi çizgeleri bugün bankacılıkta, sağlıkta ve aramada kullanılır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Uzman sistem uzman kadar bilir.</em></p><p>Yalnız kodlanan bilgiyi bilir; alanın dışına çıkınca ya da sağduyu gerektiğinde hızla yanılır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Kuralları yazmak kolaydır.</em></p><p>Uzman bilgisinin çoğu örtüktür; onu kurala dökmek (bilgi edinme) en zor ve pahalı adımdır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Büyük dil modelleri bilgi temsilini gereksiz kıldı.</em></p><p>Dil modelleri yanlış bilgi üretebilir; doğrulanabilir sonuç için bilgi çizgeleriyle birlikte kullanılır.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">11.12</span>Özet</h2>
+<ul>
+  <li>Uzman sistem, uzmanın bilgisini olgular ve eğer-ise kuralları olarak bilgi tabanına yazar; çıkarım motoru kuralları eşleyip seçerek ateşler.</li>
+  <li>İleri zincirleme olgulardan başlayıp ulaşılabilen her sonucu türetir; çatışma çözümü (özgüllük, öncelik, yenilik) aynı turda eşleşen kurallardan hangisinin önce ateşleneceğini belirler.</li>
+  <li>Geri zincirleme hedeften başlar, alt hedeflere iner ve yalnız gerekli olguları sorar; kural zinciri sonucun açıklamasıdır (neden ve nasıl soruları).</li>
+  <li>Güven çarpanlarında kural sonucu min(koşullar) × kural çarpanıdır; aynı sonucu veren iki kural <span class="m">g₁ + g₂(1 − g₁)</span> ile birleşir.</li>
+  <li>Ontoloji, alanın sınıflarını ve ilişkilerini üçlülerle yazar; alt sınıf çıkarımı yazılmayan bilgiyi türetir. Açık dünya (OWL) ile kapalı dünya (Prolog, CLIPS) varsayımları farklıdır.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">11.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Kurallar: K1: A ∧ B → C; K2: C → D; K3: D ∧ E → F; K4: B → E. Başlangıç olguları A ve B. Kurallar her turda listedeki sırayla denenerek ileri zincirleme yürütülüyor (bir tur içinde eklenen olgu aynı turda kullanılabiliyor). Hangi olgular hangi turda eklenir, kaç tur gerekir?</p>
+    <details><summary>Cevap</summary>
+      <p>Tur 1: K1 ile C, K2 ile D, K3 için E yok, K4 ile E eklenir. Tur 2: K3 ile F eklenir. Tur 3: yeni olgu eklenmez, sistem durur. Eklenen olgular C, D, E, F; üç tur gerekir (üçüncüsü yalnız durma denetimidir).</p>
+    </details>
+  </li>
+  <li>
+    <p>Metindeki kural tabanında hedef "aküyü şarj et" ve kullanıcı ilk soruya ("motor dönmüyor mu?") "hayır" cevabı veriyor. Geri zincirleme kaç soru sorar ve sonuç ne olur?</p>
+    <details><summary>Cevap</summary>
+      <p>Hedef K4'e, onun ilk alt hedefi "akü boşalmış" K2'ye iner; K2'nin ilk koşulu "motor dönmüyor" sorulur ve cevap hayır olduğundan K2 başarısız olur. "Akü boşalmış" başka kuralla elde edilemez, K4 başarısız olur. Yalnız 1 soru sorulur; hedef kanıtlanamaz.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir hipotez için iki kural var: kural a çarpanı 0,8, koşullarının güvenleri 0,7 ve 0,9; kural b çarpanı 0,6, tek koşulunun güveni 0,5. Birleşik güven kaçtır?</p>
+    <details><summary>Cevap</summary>
+      <p>Kural a: min(0,7; 0,9) × 0,8 = 0,7 × 0,8 = 0,56. Kural b: 0,5 × 0,6 = 0,30. Birleşik: 0,56 + 0,30 × (1 − 0,56) = 0,56 + 0,132 = 0,692.</p>
+    </details>
+  </li>
+  <li>
+    <p>Ontolojide Kartal altSınıfı Kuş, Kuş altSınıfı Hayvan ve Zeus tür Kartal üçlüleri var. Alt sınıf ve tür çıkarımları uygulanınca hangi yeni üçlüler bulunur?</p>
+    <details><summary>Cevap</summary>
+      <p>Kartal altSınıfı Hayvan (alt sınıf geçişliliği). Zeus tür Kuş ve Zeus tür Hayvan (tür çıkarımı). Toplam 3 yeni üçlü.</p>
+    </details>
+  </li>
+  <li>
+    <p>Kurallar: K1: A → X; K2: A ∧ B → Y; K3: B → Z. Olgular A ve B. Özgüllük çatışma çözümüyle ateşlenme sırası nedir? Her kural olgu kümesiyle yalnız bir kez ateşlenirse toplam kaç ateşleme olur?</p>
+    <details><summary>Cevap</summary>
+      <p>Üç kural da eşleşir. K2 iki koşulludur, en özeldir ve ilk ateşlenir. K1 ve K3 birer koşulludur; eşitlik kural sırasıyla çözülürse sıra K2, K1, K3 olur. Her kural bir kez ateşlendiği için toplam 3 ateşleme yapılır ve sistem durur.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir ontolojide "Ali tür Hasta" yazılıdır, "Ali tür Sağlıklı" yazılı değildir. OWL ve Prolog bu soruya nasıl cevap verir: Ali sağlıklı mı?</p>
+    <details><summary>Cevap</summary>
+      <p>OWL açık dünya varsayımıyla "bilinmiyor" der: yazılmamış olgu yanlış sayılmaz. Prolog kapalı dünya varsayımıyla "hayır" (kanıtlanamıyor) der. Aynı bilgi tabanı iki sistemde farklı sorgu sonucu verir; hangi varsayımın gerektiği uygulamaya bağlıdır.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">11.14</span>Bu dersten sonra</h2>
+<p>Bu ders sembolik yapay zekânın kapısıdır. Sonrasında belirsizliği tutarlı biçimde ele almak için olasılıksal grafik modellere, kısmi doğruluk için bulanık mantığa, kararların açıklanması ve sorumluluğu için açıklanabilir YZ ve etiğe geçilebilir.</p>
+<p><strong>İlgili meslekler:</strong> Bilgi mühendisi, Ontoloji uzmanı, Karar destek sistemleri geliştiricisi, İş kuralları analisti.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">11.15</span>İleri okuma</h2>
+<ul>
+  <li>P. Jackson, <em>Introduction to Expert Systems</em> (3. baskı, 1999): kural tabanlı sistemleri, zincirlemeyi ve bilgi edinmeyi ders kitabı düzeyinde anlatır.</li>
+  <li>R. J. Brachman ve H. J. Levesque, <em>Knowledge Representation and Reasoning</em> (2004): mantık, kurallar, çerçeveler ve betimleme mantıklarına temsil ve çıkarım açısından bakar.</li>
+  <li>B. G. Buchanan ve E. H. Shortliffe (ed.), <em>Rule-Based Expert Systems</em> (1984): MYCIN deneylerini ve güven çarpanlarını kaynağından okumayı sağlar.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">11.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Jackson, <em>Introduction to Expert Systems</em>, 3. baskı, Addison-Wesley, 1999.</li>
+  <li>Brachman ve Levesque, <em>Knowledge Representation and Reasoning</em>, Morgan Kaufmann, 2004.</li>
+  <li>Giarratano ve Riley, <em>Expert Systems: Principles and Programming</em>, 4. baskı, Thomson Course Technology, 2005.</li>
+  <li>Buchanan ve Shortliffe (ed.), <em>Rule-Based Expert Systems: The MYCIN Experiments of the Stanford Heuristic Programming Project</em>, Addison-Wesley, 1984.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_11_Uzman_Sistemler.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_11_Uzman_Sistemler.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

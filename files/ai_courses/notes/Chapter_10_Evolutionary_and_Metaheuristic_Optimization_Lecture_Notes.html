@@ -1,0 +1,368 @@
+---
+layout: without-sidebar
+title: "Chapter 10: Evolutionary and Metaheuristic Optimization — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_10_Evolutionary_and_Metaheuristic_Optimization_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 10 lecture notes: the question, history and core concepts of Evolutionary and Metaheuristic Optimization; genetic algorithms, simulated annealing, multi-objective search and the Pareto front; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_10_Evolutionary_and_Metaheuristic_Optimization_Lecture_Notes.html
+seo_title: "Chapter 10: Evolutionary and Metaheuristic Optimization · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 10: Evolutionary and Metaheuristic Optimization</h1>
+  <p class="nt-lead">A courier company wants the shortest tour through 50 stops. The number of possible tours is 49!/2, about 3 × 10<sup>62</sup>; trying them all is impossible, and taking a derivative makes no sense. Yet by generating a few hundred random tours, then selecting and recombining the short ones, we can reach a good tour quickly. Evolutionary and metaheuristic optimization is the course about this "try, select, vary" loop. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_10_Evolutionary_and_Metaheuristic_Optimization.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_10_Evolutionary_and_Metaheuristic_Optimization.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>The search problem</dt>
+    <dd>Define a problem by its representation, fitness function and search space; explain why a derivative-based or closed-form solution is not always possible.</dd>
+    <dt>Genetic algorithm</dt>
+    <dd>Apply roulette selection, one-point crossover and mutation by hand to a small population for one generation.</dd>
+    <dt>Local search</dt>
+    <dd>Show why hill climbing gets stuck in a local optimum; compute the acceptance probability in simulated annealing.</dd>
+    <dt>Multi-objective search</dt>
+    <dd>Decide dominance between solutions; compute a Pareto front and crowding distances.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates evolutionary methods from optimization, state-space search in AI, reinforcement learning and neural networks.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">10.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">10.1.1 Exploration and exploitation</a></li>
+        <li><a href="#s1-2">10.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">10.2 A short history</a></li>
+    <li><a href="#s3">10.3 Core concepts</a></li>
+    <li><a href="#s4">10.4 Genetic algorithm: selection, crossover, mutation</a></li>
+    <li><a href="#s5">10.5 Local search and simulated annealing</a></li>
+    <li><a href="#s6">10.6 Multi-objective search and the Pareto front</a></li>
+    <li><a href="#s7">10.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">10.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">10.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">10.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">10.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">10.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">10.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">10.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">10.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">10.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">10.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">10.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">10.10.1 Applications</a></li>
+        <li><a href="#s10-2">10.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">10.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">10.11 Common misconceptions</a></li>
+    <li><a href="#s12">10.12 Summary</a></li>
+    <li><a href="#s13">10.13 Test Yourself</a></li>
+    <li><a href="#s14">10.14 After this course</a></li>
+    <li><a href="#s15">10.15 Further reading</a></li>
+    <li><a href="#s16">10.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">10.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How do we find a good solution when there is no gradient or the search space is huge?</strong></p></blockquote>
+<p>Evolutionary and metaheuristic optimization searches for a good solution to problems without derivatives or with huge search spaces through a loop of <b>trying, selecting and varying</b>. Inspired by processes such as natural selection, annealing of metals or ant colonies, these methods do not guarantee the optimum but find a good solution quickly.</p>
+<p>In classical optimization the derivative or the convex structure of the objective guides us: we walk against the gradient. In many real problems this road is closed. The solution may be a tour, a schedule or a circuit layout; the objective value comes not from a closed formula but from running a simulation; the search space is huge and rugged. Then we have only one thing: a black box that gives a score when we hand it a solution.</p>
+<p>Evolutionary and metaheuristic methods query this black box with a loop: evaluate one or several candidate solutions, keep the good ones, produce new candidates from them by small changes, repeat. The question of the course is which parts of this loop (representation, selection, variation operators, stopping criterion) work on which problem. The methods do not guarantee the optimum; in return they ask for no derivatives, convexity or smoothness. This trade-off is the main line that separates this course from <a href="Chapter_33_Optimization_Lecture_Notes.html">Optimization</a>.</p>
+<h3 id="s1-1"><span class="nt-num">10.1.1</span>Exploration and exploitation</h3>
+<p>Every search method balances two urges. <strong>Exploration</strong> tries regions not yet visited; <strong>exploitation</strong> examines and improves a good region already found. A method that only explores turns into random search; a method that only exploits gets stuck on the first hill it finds. The three core ideas below each tune this balance with a different knob: mutation rate and selection pressure in the genetic algorithm, temperature in annealing, and the crowding distance that preserves diversity in multi-objective search.</p>
+<h3 id="s1-2"><span class="nt-num">10.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Evolutionary and Metaheuristic Optimization</th></tr></thead><tbody><tr><td>Approach</td><td>population-based heuristic search</td></tr><tr><td>Input</td><td>objective, solution encoding</td></tr><tr><td>Output</td><td>good, not proven optimal, solution</td></tr><tr><td>Success measure</td><td>quality, evaluation count</td></tr><tr><td>Math load</td><td>low-medium</td></tr><tr><td>Data needs</td><td>none; evaluations suffice</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">10.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1975</td><td>Holland publishes "Adaptation in Natural and Artificial Systems", laying the basis of genetic algorithms.</td></tr><tr><td>1983</td><td>Kirkpatrick, Gelatt and Vecchi introduce simulated annealing.</td></tr><tr><td>1992</td><td>Dorigo proposes ant colony optimization in his PhD thesis.</td></tr><tr><td>1995</td><td>Kennedy and Eberhart publish particle swarm optimization (PSO).</td></tr><tr><td>1997</td><td>Wolpert and Macready publish the "no free lunch" theorem: no method wins on all problems.</td></tr><tr><td>2002</td><td>Deb and colleagues publish NSGA-II for multi-objective search.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">10.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Representation</strong></td><td>How a solution is encoded: bit string, permutation, real vector.</td></tr><tr><td><strong>Fitness</strong></td><td>The objective value that says how good a solution is.</td></tr><tr><td><strong>Selection</strong></td><td>Giving good solutions more offspring: tournament, roulette.</td></tr><tr><td><strong>Crossover</strong></td><td>Combining parts of two parents into a new solution.</td></tr><tr><td><strong>Mutation</strong></td><td>Changing a solution by small random steps to add diversity.</td></tr><tr><td><strong>Exploration vs. exploitation</strong></td><td>Balance between searching new regions and refining a good one.</td></tr><tr><td><strong>Local search</strong></td><td>Hill climbing, simulated annealing, tabu search.</td></tr><tr><td><strong>Pareto front</strong></td><td>Solutions in a multi-objective problem that do not dominate each other.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">10.4</span>Genetic algorithm: selection, crossover, mutation</h2>
+<p>A genetic algorithm (GA) improves a <em>population</em> of solutions together. Each solution is encoded by a <em>representation</em>; the simplest is a bit string. A <em>fitness</em> function gives each solution a score. Every generation applies three operations: <em>selection</em>, which gives high scorers more offspring; <em>crossover</em>, which combines parts of two parents; and <em>mutation</em>, which changes a solution by a small random step.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 10.1 (Roulette selection)</span>
+  <p>In a population with fitnesses <span class="m">f<sub>i</sub></span>, solution <span class="m">i</span> is chosen as a parent with probability <span class="m">p<sub>i</sub> = f<sub>i</sub> / Σ f<sub>j</sub></span>. In one-point crossover a random cut point is chosen; the parts of the two parents before and after the cut are exchanged to make two children.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 10.1: One generation of OneMax</span>
+  <p>The OneMax problem: maximize the number of ones in an 8-bit string (fitness = number of ones). Take a population of four solutions (the starting values are illustrative):</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Solution</th><th>String</th><th>Fitness</th><th>Selection probability</th></tr></thead><tbody><tr><td>S1</td><td>10110100</td><td>4</td><td>4/17 ≈ 0.235</td></tr><tr><td>S2</td><td>01101101</td><td>5</td><td>5/17 ≈ 0.294</td></tr><tr><td>S3</td><td>11100111</td><td>6</td><td>6/17 ≈ 0.353</td></tr><tr><td>S4</td><td>00010010</td><td>2</td><td>2/17 ≈ 0.118</td></tr></tbody></table></div><ol class="nt-steps"><li><strong>Total and mean.</strong> Total fitness <span class="m">4 + 5 + 6 + 2 = 17</span>, mean <span class="m">17/4 = 4.25</span>.</li><li><strong>Selection.</strong> The wheel is spun twice and S2 and S3 come out as parents (a random outcome; S3 was the most likely, S4 the least likely candidate).</li><li><strong>Crossover.</strong> Cut point 3: S2 = 011|01101, S3 = 111|00111. The children are <span class="m">011|00111 = 01100111</span> (fitness 5) and <span class="m">111|01101 = 11101101</span> (fitness 6).</li><li><strong>Mutation.</strong> The 4th bit of the first child is flipped: <span class="m">01100111 → 01110111</span>, fitness 6.</li></ol><p>The children have fitness 6 and 6; the parents had 5 and 6, and the population mean was 4.25. Crossover brought good parts of two parents together; mutation can restore a bit that is missing from the population. After a few generations the population drifts toward all ones.</p>
+</div>
+<p>In real problems the representation is the heart of the matter. In the traveling salesman problem a solution is a <em>permutation</em>; one-point crossover would repeat stops, so special order-preserving operators are needed. In continuous problems a solution is a real vector and mutation adds Gaussian noise. The same skeleton works in all of them, with the representation and operators changed.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Choosing a large mutation rate on the theory that more exploration is better. For a string of length <span class="m">L</span> a common starting rate is <span class="m">1/L</span>: on average one bit changes per string. At a rate of 0.5 every bit is flipped like a coin toss, solutions lose their relation to their parents and the GA degenerates into random search. A rate that is too small leaves the population without diversity and leads to premature convergence.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">10.5</span>Local search and simulated annealing</h2>
+<p>Local search works with a single solution: it looks at the solution's "neighbors" and moves if one is better. <em>Hill climbing</em> moves only to an improving neighbor. It is simple and fast, but when it reaches a <em>local optimum</em>, a point all of whose neighbors are worse, it stops, although a better solution may lie elsewhere.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 10.2: Hill climbing gets stuck</span>
+  <p>We want to minimize the cost. The solution <span class="m">x</span> is an integer from 0 to 7 and its neighbors are <span class="m">x − 1</span> and <span class="m">x + 1</span> (the values are illustrative):</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>x</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead><tbody><tr><td>cost</td><td>5</td><td>3</td><td>4</td><td>5</td><td>2</td><td>0</td><td>1</td><td>4</td></tr></tbody></table></div><p>Hill climbing started at <span class="m">x = 1</span> looks at the neighbors: costs 5 and 4, both worse than 3. It stops and reports the local optimum with cost 3, although the best solution is <span class="m">x = 5</span> (cost 0). To get there it must first take steps that increase the cost.</p>
+</div>
+<p>Simulated annealing permits such steps with a probability. A worsening neighbor, with cost increase <span class="m">Δ</span> and temperature <span class="m">T</span>, is accepted by the following rule:</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 10.2 (Metropolis acceptance rule)</span>
+  <p>A better neighbor is always accepted. A worse one is accepted with probability <span class="m">p = e<sup>−Δ/T</sup></span>: a number <span class="m">u</span> is drawn at random from [0, 1) and the move is made if <span class="m">u &lt; p</span>. When the temperature is high almost every step is accepted (exploration); as it falls only improvements remain (exploitation). The temperature is lowered by a <em>cooling schedule</em>; the most common is geometric cooling: <span class="m">T ← α · T</span>, <span class="m">0 &lt; α &lt; 1</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 10.3: Acceptance probabilities</span>
+  <p>In the table above we start at <span class="m">x = 1</span>. To get out we first need <span class="m">x = 2</span> (Δ = 4 − 3 = 1), then <span class="m">x = 3</span> (Δ = 5 − 4 = 1); <span class="m">x = 4</span> lowers the cost to 2, and from there only downhill steps lead to <span class="m">x = 5</span>.</p><ol class="nt-steps"><li><strong>T = 2.</strong> For each uphill step <span class="m">p = e<sup>−1/2</sup> ≈ 0.607</span>; both steps together <span class="m">0.607<sup>2</sup> = e<sup>−1</sup> ≈ 0.368</span>.</li><li><strong>T = 0.2.</strong> Per step <span class="m">e<sup>−5</sup> ≈ 0.0067</span>; two steps <span class="m">e<sup>−10</sup> ≈ 4.5 × 10<sup>−5</sup></span>. Annealing this cold is hardly different from hill climbing.</li><li><strong>One decision.</strong> At T = 2 with Δ = 1 the draw is <span class="m">u = 0.5</span>: <span class="m">0.5 &lt; 0.607</span>, so the worse neighbor is accepted. With <span class="m">u = 0.7</span> it would be rejected.</li><li><strong>Cooling.</strong> With <span class="m">T<sub>0</sub> = 10</span> and <span class="m">α = 0.9</span>, after 10 steps <span class="m">T = 10 × 0.9<sup>10</sup> ≈ 3.49</span>.</li></ol><p>Early on, with the temperature high, uphill moves are crossed often; as the temperature falls the search locks into the best valley found. For the same Δ the acceptance probability drops from 0.607 to 0.0067 as the temperature falls.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Cooling too fast, or starting too cold. The search turns into hill climbing before it has crossed even the first hill and stays in the first valley it found. The schedule is tuned to the typical Δ values of the problem: at the start most worsening moves (for example 80 percent) should be accepted, and at the end very few.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">10.6</span>Multi-objective search and the Pareto front</h2>
+<p>Real problems often have more than one objective: cost and time, return and risk, accuracy and model size. When objectives conflict, there is no single "best" solution. Solutions are compared by <em>dominance</em>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 10.3 (Pareto dominance)</span>
+  <p>Assume all objectives are minimized. Solution A <strong>dominates</strong> B if A is no worse than B in every objective and better in at least one. Solutions that no other solution dominates are called <strong>non-dominated</strong>; their set in objective space is the <em>Pareto front</em>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 10.4: Finding the front</span>
+  <p>Six route candidates have (cost, time) values; we want to minimize both (the values are illustrative): A (2, 9), B (4, 6), C (5, 7), D (6, 3), E (8, 4), F (9, 1).</p><ol class="nt-steps"><li><strong>Dominance.</strong> B dominates C (4 ≤ 5 and 6 ≤ 7). D dominates E (6 ≤ 8 and 3 ≤ 4). There is no other dominance.</li><li><strong>Front.</strong> The non-dominated solutions are A, B, D and F. C and E form the second front.</li><li><strong>Weighted sum.</strong> With equal weights (0.5 · cost + 0.5 · time) the values are A 5.5; B 5; C 6; D 4.5; E 6; F 5. A single-objective search returns only D; A, B and F, which are also good trade-offs, stay invisible.</li><li><strong>Crowding distance (NSGA-II).</strong> The solutions on the front are sorted by the first objective: A, B, D, F. The ends (A and F) get an infinite value. For each inner solution the difference of its two neighbors is divided by the objective range and summed (ranges: cost 9 − 2 = 7, time 9 − 1 = 8). For B, <span class="m">(6 − 2)/7 + (9 − 3)/8 ≈ 0.571 + 0.750 = 1.321</span>; for D, <span class="m">(9 − 4)/7 + (6 − 1)/8 ≈ 0.714 + 0.625 = 1.339</span>.</li></ol><p>NSGA-II first looks at which front a solution is on and, within the same front, prefers the larger crowding distance: this moves toward the front and keeps diversity along it. Here D is preferred because it is slightly more "alone" than B.</p>
+</div>
+<p>Multi-objective search returns not a single solution but a set; the decision maker picks the trade-off from this set according to their own priorities. In portfolio selection it is the return-risk curve; in hyperparameter search it is the accuracy-latency curve.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Collapsing the objectives into one number with weights and calling the result "the optimum". The choice of weights decides the answer in advance, and a weighted sum cannot find solutions in the non-convex parts of the front with any weights. Extracting the front first and choosing afterwards makes the preferences explicit.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">10.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">10.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Initialize → Evaluate → Select → Crossover,
+mutate → Stop?" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Initialize</text><text class="lbl" x="61.6" y="92" text-anchor="middle">random</text><text class="lbl" x="61.6" y="109" text-anchor="middle">population</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Evaluate</text><text class="lbl" x="210.8" y="92" text-anchor="middle">compute</text><text class="lbl" x="210.8" y="109" text-anchor="middle">fitness</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Select</text><text class="lbl" x="360.0" y="92" text-anchor="middle">good parents</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Crossover,</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">mutate</text><text class="lbl" x="509.2" y="92" text-anchor="middle">new solutions</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Stop?</text><text class="lbl" x="658.4" y="92" text-anchor="middle">generation cap,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">convergence</text></svg>
+<figcaption>Figure 10.1: A typical workflow in Evolutionary and Metaheuristic Optimization</figcaption>
+</figure>
+<p>A courier company wants the shortest tour through 50 stops. 100 random tours are generated, each tour's length is measured, short tours are selected as parents, their orders are combined and a few stops are swapped. After hundreds of generations a tour close to the best known solution is found.</p>
+<h3 id="s7-2"><span class="nt-num">10.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Optimization problems, search spaces, representations</li>
+  <li>Local search: hill climbing, tabu search</li>
+  <li>Simulated annealing and cooling schedules</li>
+  <li>Genetic algorithms: selection, crossover, mutation</li>
+  <li>Evolution strategies and CMA-ES</li>
+  <li>Differential evolution</li>
+  <li>Genetic programming</li>
+  <li>Ant colony optimization</li>
+  <li>Particle swarm optimization</li>
+  <li>Constraint handling: penalties and repair</li>
+  <li>Multi-objective search: Pareto, NSGA-II</li>
+  <li>Experimental design and statistical comparison</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">10.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>building evolutionary algorithms with DEAP</li>
+  <li>multi-objective search with pymoo</li>
+  <li>hyperparameter search with Optuna</li>
+  <li>choosing a representation for a problem</li>
+  <li>fair comparisons over many runs</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">10.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_10_Evolutionary_and_Metaheuristic_Optimization.html#try-it-evolve-the-delivery-van-s-route">Try It: Evolve the Delivery Van's Route</a> slide in the presentation lets you solve a typical problem of this course yourself: The delivery van leaves the depot (D), visits 11 addresses and returns. A genetic algorithm improves a population of 40 tours by crossover and mutation. Advance generations, change the mutation rate and compare.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">10.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">10.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html">Artificial Intelligence</a></td><td>heuristic search</td></tr><tr><td><a href="/teaching/algorithms/?lang=en">Algorithms</a></td><td>complexity, NP-hard problems and greedy methods</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/?lang=en">Programming</a></td><td>arrays, random number generation and loops</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">10.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you state the time complexity of an algorithm in big-O notation?</td><td>Complexity and NP-hardness from an algorithms course</td></tr><tr><td>Can you find the minimum of a function by taking its derivative?</td><td><a href="Chapter_33_Optimization_Lecture_Notes.html">Optimization</a></td></tr><tr><td>Can you explain mean, standard deviation and a hypothesis test?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you write a small Python program with arrays, loops and random numbers?</td><td>An intro programming course, then a short NumPy tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">10.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Evolutionary and Metaheuristic Optimization" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html"><rect x="500.7" y="100.0" width="186.2" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Artificial Intelligence</text></a><a class="ai-node" href="Chapter_33_Optimization_Lecture_Notes.html"><rect x="307.6" y="325.0" width="104.8" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Optimization</text></a><a class="ai-node" href="Chapter_04_Neural_Networks_Lecture_Notes.html"><rect x="62.7" y="100.0" width="127.0" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Neural Networks</text></a><g class="ai-center"><rect x="226.2" y="168.0" width="267.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Evolutionary Optimization</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 10.2: Neighbors of Evolutionary and Metaheuristic Optimization and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">10.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>subfield</td><td>This course is a subfield of <a href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html">Artificial Intelligence</a></td><td>heuristic search</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_04_Neural_Networks_Lecture_Notes.html">Artificial Neural Networks</a></td><td>neuroevolution, hyperparameter search</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_33_Optimization_Lecture_Notes.html">Optimization</a></td><td>derivative-free and global optimization</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">10.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_33_Optimization_Lecture_Notes.html">Optimization</a>:</strong> Optimization reaches a provable optimum using derivatives and convexity; this course teaches derivative-free search with no guarantee but wide applicability.</li>
+  <li><strong><a href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html">Artificial Intelligence</a>:</strong> Searches such as A* in AI find a path to a goal in a state space; this course searches directly for a good complete solution.</li>
+  <li><strong><a href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html">Reinforcement Learning</a>:</strong> RL learns a policy from states to actions by interacting with an environment; this course seeks a good solution for a single objective function.</li>
+  <li><strong><a href="Chapter_04_Neural_Networks_Lecture_Notes.html">Artificial Neural Networks</a>:</strong> Neural networks train weights with gradients; this course searches without gradients, for example evolving network structure or hyperparameters.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">10.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">10.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Vehicle routing</td><td>Shortening courier and delivery tours.</td></tr><tr><td>Scheduling</td><td>Timetables, production and shift plans.</td></tr><tr><td>Engineering design</td><td>Designing antenna, wing and structural shapes.</td></tr><tr><td>Hyperparameter search</td><td>Finding settings for learning models.</td></tr><tr><td>Layout</td><td>Circuit component and facility placement.</td></tr><tr><td>Portfolio selection</td><td>Multi-objective trade-off between return and risk.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">10.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Loopholes in the fitness function</td><td>Search finds and exploits flaws in the objective: the score rises but the intended behavior never appears; evolution runs often show this.</td></tr><tr><td>Unfair comparisons</td><td>A single run, unequal evaluation budgets or tuning only your own method make a new algorithm look better than it is.</td></tr><tr><td>Designs that stay in simulation</td><td>An antenna or structure that looks great in simulation can fail in reality because of effects the model leaves out.</td></tr><tr><td>Compute and energy cost</td><td>Running expensive simulations over thousands of generations can burn days of processor time and a lot of energy.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">10.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> DEAP, pymoo, jMetal, PyGAD, ECJ, MATLAB Global Optimization Toolbox, Optuna.</p>
+<p><strong>Classic benchmark problems:</strong> TSPLIB (traveling salesman), Knapsack problem, OneMax, Rastrigin and Ackley functions, ZDT and DTLZ multi-objective tests, CEC benchmark functions.</p>
+<p>This course uses <b>benchmark problems</b> instead of datasets: methods are compared on the same problems with the same evaluation budget.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">10.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A genetic algorithm finds the optimal solution.</em></p><p>Metaheuristics do not guarantee the optimum; they aim for a good solution in reasonable time.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Nature-inspired methods are more powerful.</em></p><p>The inspiration does not determine performance; many newly named methods are minor variants of older ones.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>One method is best for every problem.</em></p><p>By the "no free lunch" theorem, no method is better on average over all problems.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Use evolutionary methods even when derivatives exist.</em></p><p>When derivatives are available, gradient methods usually reach the result with far fewer evaluations.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">10.12</span>Summary</h2>
+<ul>
+  <li>Evolutionary and metaheuristic methods search with a derivative-free, guarantee-free but widely applicable "try, select, vary" loop; a problem is defined by a representation and a fitness function.</li>
+  <li>In a genetic algorithm selection gives good solutions more offspring, crossover combines parents and mutation adds diversity; the representation is chosen to fit the problem.</li>
+  <li>Hill climbing gets stuck in local optima; simulated annealing gets past them by accepting a worsening step with probability <span class="m">e<sup>−Δ/T</sup></span>, and the temperature tunes the exploration-exploitation balance.</li>
+  <li>With several objectives there is no single best; dominance gives the Pareto front, and NSGA-II approaches the front while keeping diversity through the crowding distance.</li>
+  <li>Comparisons use the same evaluation budget and many runs; when derivatives exist, gradient methods usually reach the result with fewer evaluations.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">10.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Three solutions have fitness 3, 1 and 6. What is each one's selection probability under roulette selection? If 100 parents are chosen, how many copies of the best solution are expected?</p>
+    <details><summary>Answer</summary>
+      <p>The total is <span class="m">3 + 1 + 6 = 10</span>. The probabilities are 0.3, 0.1 and 0.6. In 100 selections the expected number of copies of the best solution is <span class="m">100 × 0.6 = 60</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>The parents are 110011 and 001100, with the cut point at 2 (after the second bit). Write the children of one-point crossover and give their fitness if fitness is the number of ones.</p>
+    <details><summary>Answer</summary>
+      <p>Child 1 = first 2 bits of the first parent + the rest of the second = <span class="m">11|1100 = 111100</span> (fitness 4). Child 2 = <span class="m">00|0011 = 000011</span> (fitness 2). The parents had fitness 4 and 2; the total did not change, the ones were redistributed between the parents.</p>
+    </details>
+  </li>
+  <li>
+    <p>In simulated annealing, what is the probability of moving to a worse neighbor with cost increase Δ = 3 at T = 1.5 and at T = 0.5? If <span class="m">u = 0.2</span> is drawn, what happens in each case?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">T = 1.5</span>: <span class="m">e<sup>−3/1.5</sup> = e<sup>−2</sup> ≈ 0.135</span>. <span class="m">T = 0.5</span>: <span class="m">e<sup>−6</sup> ≈ 0.0025</span>. <span class="m">u = 0.2</span> is larger than both probabilities (0.2 &gt; 0.135 and 0.2 &gt; 0.0025), so the neighbor is rejected in both cases.</p>
+    </details>
+  </li>
+  <li>
+    <p>Minimizing cost and time, the candidates are (3, 5), (4, 4), (5, 6), (2, 8). Which are on the Pareto front?</p>
+    <details><summary>Answer</summary>
+      <p>(4, 4) dominates (5, 6) (4 &lt; 5 and 4 &lt; 6). There is no dominance among the other pairs: (3, 5) and (4, 4) are each better in one objective and worse in the other; (2, 8) is best in cost. The front is (3, 5), (4, 4) and (2, 8).</p>
+    </details>
+  </li>
+  <li>
+    <p>In particle swarm optimization (PSO) a particle has position <span class="m">x = 2</span>, velocity <span class="m">v = 1</span>, personal best <span class="m">p = 3</span> and swarm best <span class="m">g = 5</span>. Inertia <span class="m">w = 0.5</span>, <span class="m">c<sub>1</sub> = c<sub>2</sub> = 1</span>, random numbers <span class="m">r<sub>1</sub> = 0.4</span> and <span class="m">r<sub>2</sub> = 0.5</span>. What are the new velocity and position? The update is <span class="m">v ← w·v + c<sub>1</sub>r<sub>1</sub>(p − x) + c<sub>2</sub>r<sub>2</sub>(g − x)</span>, <span class="m">x ← x + v</span>.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">v = 0.5·1 + 1·0.4·(3 − 2) + 1·0.5·(5 − 2) = 0.5 + 0.4 + 1.5 = 2.4</span>. <span class="m">x = 2 + 2.4 = 4.4</span>. The particle is pulled both toward the good place it remembers and toward the best of the swarm.</p>
+    </details>
+  </li>
+  <li>
+    <p>A simulation evaluates one solution in 0.2 seconds. With a population of 40, 250 generations and the evaluation of the initial population ignored, how many evaluations does a run need and how long does it take? What does parallel evaluation on 8 cores do to the time? What should you watch when comparing a new method against it?</p>
+    <details><summary>Answer</summary>
+      <p>The number of evaluations is <span class="m">40 × 250 = 10,000</span>; the time is <span class="m">10,000 × 0.2 = 2000 s ≈ 33.3 minutes</span>. On 8 cores, if the work divides evenly, about <span class="m">2000/8 = 250 s ≈ 4.2 minutes</span>. In a comparison every method should get the same evaluation budget (10,000), and because of randomness each method should be reported over many independent runs, with mean and spread.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">10.14</span>After this course</h2>
+<p>This course goes beyond where classical optimization reaches. Next you can take Optimization for provable methods, Artificial Neural Networks to evolve network structures, or Multi-Agent Systems for an agent view of swarm behavior.</p>
+<p><strong>Related careers:</strong> Operations researcher, Logistics and planning engineer, Design optimization engineer, Machine learning engineer.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">10.15</span>Further reading</h2>
+<ul>
+  <li>A. E. Eiben and J. E. Smith, <em>Introduction to Evolutionary Computing</em> (2nd ed., 2015): teaches genetic algorithms, evolution strategies and multi-objective search in one orderly framework.</li>
+  <li>E.-G. Talbi, <em>Metaheuristics: From Design to Implementation</em> (2009): compares local search, annealing and population methods from the design and implementation side.</li>
+  <li>S. Luke, <em>Essentials of Metaheuristics</em> (2nd ed., 2013): a short book that gives the algorithms in pseudocode.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">10.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Goldberg, <em>Genetic Algorithms in Search, Optimization, and Machine Learning</em>, Addison-Wesley, 1989.</li>
+  <li>Eiben and Smith, <em>Introduction to Evolutionary Computing</em>, 2nd ed., Springer, 2015.</li>
+  <li>Talbi, <em>Metaheuristics: From Design to Implementation</em>, Wiley, 2009.</li>
+  <li>Luke, <em>Essentials of Metaheuristics</em>, 2nd ed., Lulu, 2013.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_10_Evolutionary_and_Metaheuristic_Optimization.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_10_Evolutionary_and_Metaheuristic_Optimization.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

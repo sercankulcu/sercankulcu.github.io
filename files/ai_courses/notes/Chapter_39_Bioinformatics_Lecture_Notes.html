@@ -1,0 +1,369 @@
+---
+layout: without-sidebar
+title: "Chapter 39: Bioinformatics — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_39_Bioinformatics_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 39 lecture notes: the question, history and core concepts of Bioinformatics; Needleman-Wunsch sequence alignment, genome assembly with k-mers and de Bruijn graphs, multiple testing correction; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_39_Biyoenformatik_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_39_Bioinformatics_Lecture_Notes.html
+seo_title: "Chapter 39: Bioinformatics · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 39: Bioinformatics</h1>
+  <p class="nt-lead">When a bacterium taken from a patient is sequenced, we end up with millions of short DNA fragments, and none of them says where it belongs or which gene it is part of. We have to assemble the fragments into a genome, compare its genes with known sequences in a database, and pick out the genes that really changed among thousands. Bioinformatics is the course about doing this with algorithms and statistics. These notes introduce the course and work through its three core ideas, sequence alignment, genome assembly and multiple testing, with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_39_Bioinformatics.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_39_Bioinformatics.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Biological data</dt>
+    <dd>Model DNA, RNA and proteins as strings of letters; compute the number of k-mers in a sequence.</dd>
+    <dt>Sequence alignment</dt>
+    <dd>Align two short sequences with Needleman-Wunsch; fill in the score table and trace back.</dd>
+    <dt>Genome assembly</dt>
+    <dd>Extract k-mers from short reads, build the de Bruijn graph and explain why repeats cause ambiguity.</dd>
+    <dt>Multiple testing</dt>
+    <dd>Apply the Bonferroni and Benjamini-Hochberg corrections to a small list of p-values.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates bioinformatics from machine learning, data mining, probabilistic models and medical image processing.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">39.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">39.1.1 Biology first, computing second</a></li>
+        <li><a href="#s1-2">39.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">39.2 A short history</a></li>
+    <li><a href="#s3">39.3 Core concepts</a></li>
+    <li><a href="#s4">39.4 Pairwise sequence alignment: Needleman-Wunsch</a>
+      <ol>
+        <li><a href="#s4-1">39.4.1 Global and local alignment</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">39.5 Genomes from short reads: k-mers and the de Bruijn graph</a></li>
+    <li><a href="#s6">39.6 When thousands of genes are tested: multiple testing</a></li>
+    <li><a href="#s7">39.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">39.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">39.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">39.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">39.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">39.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">39.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">39.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">39.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">39.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">39.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">39.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">39.10.1 Applications</a></li>
+        <li><a href="#s10-2">39.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">39.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">39.11 Common misconceptions</a></li>
+    <li><a href="#s12">39.12 Summary</a></li>
+    <li><a href="#s13">39.13 Test Yourself</a></li>
+    <li><a href="#s14">39.14 After this course</a></li>
+    <li><a href="#s15">39.15 Further reading</a></li>
+    <li><a href="#s16">39.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">39.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How are biological sequences and molecular data analyzed computationally?</strong></p></blockquote>
+<p>Bioinformatics analyzes biological data such as DNA, RNA and protein sequences with algorithms and statistics. The course covers problems such as <b>sequence alignment</b>, genome assembly, gene expression analysis and protein structure prediction, using methods that cope with the size and noise of this data.</p>
+<p>The genome of an organism is a very long string over four letters (A, C, G, T): about three billion letters in humans. Proteins are strings over twenty letters (amino acids). Bioinformatics treats these sequences like text, but they differ from ordinary text in two ways. First, similarity between sequences is meaningful: if two sequences are similar, they usually descend from a common ancestor and do similar work. Second, the data is both huge and noisy: a sequencing machine reads short pieces and sometimes reports a wrong letter.</p>
+<p>So the question of the course splits into three parts. How do we compare sequences (alignment)? How do we build a whole sequence from short reads (assembly)? Which findings can we trust among thousands of measurements (statistics)? The first two are algorithm and data structure questions; the third is a statistics question. The course joins them in one workflow that runs from sequencing to interpretation.</p>
+<h3 id="s1-1"><span class="nt-num">39.1.1</span>Biology first, computing second</h3>
+<p>Information flows from DNA to RNA to protein: the DNA sequence of a gene is transcribed into RNA, and every three letters of the RNA specify one amino acid. This summary is enough for the course; the real work is how these sequences are compared and counted on a computer. Biology is a prerequisite, but the weight of the course is on algorithms and statistics.</p>
+<h3 id="s1-2"><span class="nt-num">39.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Bioinformatics</th></tr></thead><tbody><tr><td>Approach</td><td>biology, algorithms and statistics</td></tr><tr><td>Input</td><td>DNA, protein sequences, expression data</td></tr><tr><td>Output</td><td>alignment, structure, function prediction</td></tr><tr><td>Success measure</td><td>biological validity</td></tr><tr><td>Math load</td><td>medium-high</td></tr><tr><td>Data needs</td><td>huge sequence datasets</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">39.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1953</td><td>Watson and Crick, drawing also on Franklin's data, propose the double-helix structure of DNA.</td></tr><tr><td>1970</td><td>Needleman and Wunsch publish a global sequence alignment algorithm based on dynamic programming.</td></tr><tr><td>1981</td><td>Smith and Waterman publish the local sequence alignment algorithm.</td></tr><tr><td>1990</td><td>BLAST is published: fast, heuristic similarity search in large databases.</td></tr><tr><td>2003</td><td>The Human Genome Project is completed; sequencing costs begin to fall rapidly.</td></tr><tr><td>2020</td><td>AlphaFold 2 predicts protein structure at CASP14 with accuracy close to experimental methods.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">39.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Sequence alignment</strong></td><td>Global and local alignment; scoring matrices.</td></tr><tr><td><strong>Sequence databases</strong></td><td>GenBank, UniProt, PDB; similarity search.</td></tr><tr><td><strong>Hidden Markov model</strong></td><td>Gene finding and protein family profiles.</td></tr><tr><td><strong>Genome assembly</strong></td><td>Building a genome from short reads; de Bruijn graphs.</td></tr><tr><td><strong>Gene expression</strong></td><td>Measuring how active each gene is with RNA-seq.</td></tr><tr><td><strong>Phylogenetics</strong></td><td>Building the family tree of species from sequences.</td></tr><tr><td><strong>Protein structure</strong></td><td>Predicting 3D shape from the amino acid sequence.</td></tr><tr><td><strong>Multiple testing</strong></td><td>Controlling the false discovery rate over thousands of genes.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">39.4</span>Pairwise sequence alignment: Needleman-Wunsch</h2>
+<p>To say how similar two sequences are, we place them one above the other letter by letter, and we may insert gaps where letters do not match. Every alignment gets a score: matches are rewarded, mismatches and gaps are penalized. The goal is to find the alignment with the highest score. Trying all alignments is impossible, because their number grows extremely fast with the length of the sequences. The Needleman-Wunsch algorithm solves this with <strong>dynamic programming</strong>, in a number of operations proportional to the product of the two lengths.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 39.1 (The Needleman-Wunsch recurrence)</span>
+  <p><span class="m">F(i, j)</span> is the best alignment score of the first <span class="m">i</span> letters of the first sequence with the first <span class="m">j</span> letters of the second. <span class="m">F(i, j) = max { F(i−1, j−1) + s(a<sub>i</sub>, b<sub>j</sub>), F(i−1, j) + g, F(i, j−1) + g }</span>. Here <span class="m">s</span> is the match or mismatch score and <span class="m">g</span> is the gap penalty. Initialization: <span class="m">F(i, 0) = i · g</span>, <span class="m">F(0, j) = j · g</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 39.1: Aligning GACTA with GATA</span>
+  <p>Let a match be <span class="m">+1</span>, a mismatch <span class="m">−1</span> and a gap <span class="m">g = −2</span>. The rows correspond to the letters of GACTA, the columns to those of GATA.</p><ol class="nt-steps"><li><strong>Borders.</strong> The first row is <span class="m">0, −2, −4, −6, −8</span> and the first column <span class="m">0, −2, −4, −6, −8, −10</span>: the cost of matching a whole sequence against gaps.</li><li><strong>One cell.</strong> For <span class="m">F(1, 1)</span>, G matches G: <span class="m">F(0,0) + 1 = 1</span>; the routes through gaps give <span class="m">−2 − 2 = −4</span>. The maximum is 1.</li><li><strong>The whole table.</strong> Each row starts with <span class="m">F(i, 0)</span>:<br>G: <span class="m">−2, 1, −1, −3, −5</span><br>A: <span class="m">−4, −1, 2, 0, −2</span><br>C: <span class="m">−6, −3, 0, 1, −1</span><br>T: <span class="m">−8, −5, −2, 1, 0</span><br>A: <span class="m">−10, −7, −4, −1, 2</span></li><li><strong>Result.</strong> The bottom right cell is <span class="m">F(5, 4) = 2</span>: the best alignment score.</li><li><strong>Traceback.</strong> From the bottom right, look in each cell at which neighbor the value came from and walk back to the start. The path gives this alignment:<br><span class="m">GACTA<br>GA-TA</span><br>Four matches <span class="m">+4</span>, one gap <span class="m">−2</span>: total 2.</li></ol><p>The letter C is left without a partner in the second sequence; in biology this can be read as a deletion of a letter during evolution.</p>
+</div>
+<p>If the two sequences have lengths <span class="m">n</span> and <span class="m">m</span>, the table has <span class="m">n · m</span> cells to fill. Filling this small table by hand is the first exercise of the course; tools such as Biopython do the same job on much longer sequences.</p>
+<h3 id="s4-1"><span class="nt-num">39.4.1</span>Global and local alignment</h3>
+<p>Needleman-Wunsch aligns the <em>whole</em> of both sequences (global alignment). But two proteins may be similar only in a small region, for example the active site of an enzyme, with the rest unrelated. The Smith-Waterman algorithm (local alignment) clips negative values to zero in the table and looks for the best <em>sub-region</em>. Compare <span class="m">GATA</span> with <span class="m">CCCGACTACCC</span>, which is GACTA with three Cs added on each side (same scores): the global score is <span class="m">−10</span>, the local score is <span class="m">2</span>. The mismatching flanks penalize the global alignment; the local alignment ignores them. In large databases BLAST uses a fast, heuristic version of local alignment.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Reading a high score directly as biological relatedness. The score depends on the chosen scoring scheme (match, mismatch, gap) and on sequence length; long sequences can reach a high score by chance. This is why BLAST reports a score together with an <em>E-value</em>: how many times a score this high is expected to occur by chance. An alignment score given without its significance is not interpreted.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">39.5</span>Genomes from short reads: k-mers and the de Bruijn graph</h2>
+<p>Sequencing machines cannot read a genome as a whole; they produce millions of <em>reads</em> a few hundred letters long. The genome has to be rebuilt from them like a jigsaw puzzle. The most common method rests on <strong>k-mers</strong>: consecutive substrings of length <span class="m">k</span>. A sequence of length <span class="m">L</span> contains <span class="m">L − k + 1</span> k-mers (identical ones counted separately). A k-mer count table is easy to build with a hash table; the course uses its data structures knowledge here.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 39.2 (The de Bruijn graph)</span>
+  <p>Its nodes are strings of length <span class="m">k − 1</span>. Each k-mer becomes an <em>edge</em> from the node of its first <span class="m">k − 1</span> letters to the node of its last <span class="m">k − 1</span> letters. The genome corresponds to a path that uses every edge <strong>exactly once</strong>, an Eulerian path.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 39.2: Rebuilding a ten-letter sequence</span>
+  <p>Let the true genome be <span class="m">ATGGCGTGCA</span> (10 letters) and <span class="m">k = 3</span>. We do not know the genome; we only see its k-mers.</p><ol class="nt-steps"><li><strong>Number of k-mers.</strong> <span class="m">10 − 3 + 1 = 8</span>: ATG, TGG, GGC, GCG, CGT, GTG, TGC, GCA.</li><li><strong>Edges.</strong> Each k-mer goes from the node of its first two letters to the node of its last two: AT→TG, TG→GG, GG→GC, GC→CG, CG→GT, GT→TG, TG→GC, GC→CA.</li><li><strong>Start.</strong> No edge enters AT, so the path starts at AT; no edge leaves CA, so the path ends there.</li><li><strong>Following the path.</strong> On reaching TG there are two choices: TG→GG or TG→GC. Two paths use all the edges:<br><span class="m">AT, TG, GG, GC, CG, GT, TG, GC, CA</span> → ATGGCGTGCA<br><span class="m">AT, TG, GC, CG, GT, TG, GG, GC, CA</span> → ATGCGTGGCA</li><li><strong>Reading.</strong> Both paths use all eight edges; two different sequences produce the same set of k-mers.</li></ol><p>The source of the ambiguity is repetition: TG and GC each occur twice. When a repeat is longer than <span class="m">k</span>, the k-mers cannot tell in which order the path should be followed.</p>
+</div>
+<p>Real genomes are full of repeats, so assemblers often return not a single genome but <em>contigs</em> (contiguous pieces) that stop where the ambiguity begins. A larger <span class="m">k</span> separates repeats but yields fewer k-mers from each read; a smaller <span class="m">k</span> tangles the graph.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Assuming the reads have no errors. If one letter is misread during sequencing, <em>every</em> k-mer that covers it is corrupted. If the fifth letter of the sequence above were read as A instead of C (<span class="m">ATGGAGTGCA</span>), GGC, GCG and CGT would disappear from the k-mer set and GGA, GAG and AGT would appear: <span class="m">k = 3</span> k-mers change. This is why rarely seen k-mers are often treated as errors and removed.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">39.6</span>When thousands of genes are tested: multiple testing</h2>
+<p>In an RNA-seq experiment we test, for each gene, the difference in expression between two groups (say patients and healthy controls) and obtain one p-value per gene. For a single test, <span class="m">p &lt; 0.05</span> is the usual threshold: even when there is no difference we accept a 5% false alarm rate. But an experiment tests about 20,000 genes. Even if no gene truly changed, <span class="m">20,000 × 0.05 = 1000</span> genes would come out "significant". This is the multiple testing problem.</p>
+<p>The effect shows up with small numbers too: if 20 independent tests all have no true difference, the probability of at least one false alarm is <span class="m">1 − 0.95<sup>20</sup> ≈ 0.64</span>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 39.3 (Two corrections)</span>
+  <p><strong>Bonferroni</strong>: with <span class="m">m</span> tests, use the threshold <span class="m">α / m</span>; this protects the probability of making <em>no</em> false discovery at all. <strong>Benjamini-Hochberg (BH)</strong>: sort the p-values from smallest to largest (<span class="m">p<sub>(1)</sub> ≤ … ≤ p<sub>(m)</sub></span>); find the largest <span class="m">i</span> with <span class="m">p<sub>(i)</sub> ≤ (i / m) · q</span> and declare the first <span class="m">i</span> genes significant. This keeps the <em>false discovery rate</em> (FDR) at the level <span class="m">q</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 39.3: Ten genes, two corrections</span>
+  <p><span class="m">m = 10</span> genes with sorted p-values (the values are illustrative): <span class="m">0.001, 0.008, 0.012, 0.021, 0.034, 0.041, 0.20, 0.35, 0.62, 0.90</span>. <span class="m">α = q = 0.05</span>.</p><ol class="nt-steps"><li><strong>No correction.</strong> Six genes have <span class="m">p &lt; 0.05</span>.</li><li><strong>Bonferroni.</strong> The threshold is <span class="m">0.05 / 10 = 0.005</span>; only <span class="m">0.001</span> is below it. One gene.</li><li><strong>BH thresholds.</strong> <span class="m">(i / 10) · 0.05</span>: <span class="m">0.005, 0.010, 0.015, 0.020, 0.025, 0.030, …</span></li><li><strong>Comparison.</strong> <span class="m">0.001 ≤ 0.005</span> ✓, <span class="m">0.008 ≤ 0.010</span> ✓, <span class="m">0.012 ≤ 0.015</span> ✓, <span class="m">0.021 ≤ 0.020</span> ✗, and the rest ✗ as well. The largest rank that satisfies the condition is <span class="m">i = 3</span>.</li><li><strong>Result.</strong> BH declares the first three genes significant.</li></ol><p>Six, three and one: no correction gives the most discoveries but also the most false alarms; Bonferroni is the most cautious; BH lies between them. BH is very common in genomics because it accepts a few false discoveries in exchange for catching more real findings.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Saying "the p-value is 0.03, so the finding is real with 97% probability". The p-value is the probability of seeing a result this extreme when there is no difference; it is not the probability that the finding is true. Among thousands of tests, some small p-values arise by chance alone, which is why a correction is needed.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">39.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">39.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Sequence → Clean and
+assemble → Align → Analyze → Interpret" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Sequence</text><text class="lbl" x="61.6" y="92" text-anchor="middle">sequencing</text><text class="lbl" x="61.6" y="109" text-anchor="middle">machine</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Clean and</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">assemble</text><text class="lbl" x="210.8" y="92" text-anchor="middle">QC, genome</text><text class="lbl" x="210.8" y="109" text-anchor="middle">assembly</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Align</text><text class="lbl" x="360.0" y="92" text-anchor="middle">to reference,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">to database</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Analyze</text><text class="lbl" x="509.2" y="92" text-anchor="middle">variants,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">expression</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Interpret</text><text class="lbl" x="658.4" y="92" text-anchor="middle">biological</text><text class="lbl" x="658.4" y="109" text-anchor="middle">function</text></svg>
+<figcaption>Figure 39.1: A typical workflow in Bioinformatics</figcaption>
+</figure>
+<p>A bacterium taken from a patient is sequenced, the short reads are assembled into a genome, and its genes are compared with known sequences in a database using BLAST. If antibiotic resistance genes are found, the physician is told which drugs will not work.</p>
+<h3 id="s7-2"><span class="nt-num">39.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>A molecular biology primer and biological databases</li>
+  <li>Pairwise alignment: Needleman-Wunsch, Smith-Waterman</li>
+  <li>Scoring matrices and similarity search with BLAST</li>
+  <li>Multiple sequence alignment</li>
+  <li>Hidden Markov models and gene finding</li>
+  <li>Motif finding</li>
+  <li>Genome assembly: de Bruijn graphs</li>
+  <li>Read mapping and variant calling</li>
+  <li>Phylogenetic trees</li>
+  <li>Gene expression with RNA-seq; multiple testing</li>
+  <li>Clustering and classifying gene expression</li>
+  <li>Protein structure prediction and AlphaFold</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">39.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>handling sequences with Biopython</li>
+  <li>similarity search with BLAST</li>
+  <li>read mapping with BWA and SAMtools</li>
+  <li>expression analysis with Bioconductor</li>
+  <li>implementing an alignment algorithm</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">39.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_39_Bioinformatics.html#try-it-align-two-gene-fragments">Try It: Align Two Gene Fragments</a> slide in the presentation lets you solve a typical problem of this course yourself: How similar are DNA fragments of the same gene in two species? The Needleman-Wunsch table finds the best alignment. Change the sequences and scores, then click a cell to see how it was computed.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">39.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">39.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>gene expression classification, protein structure</td></tr><tr><td><a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a></td><td>sequence motifs, clustering</td></tr><tr><td><a href="/teaching/algorithms/?lang=en">Algorithms</a></td><td>dynamic programming: the method behind sequence alignment</td></tr><tr><td><a href="/teaching/data-structures/?lang=en">Data Structures</a></td><td>hash tables, trees and graphs: k-mer counting and genome assembly</td></tr><tr><td>Biology</td><td>the basics of DNA, RNA, proteins and gene expression</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">39.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you find the longest common subsequence of two strings by dynamic programming?</td><td>Dynamic programming from an algorithms course</td></tr><tr><td>Can you explain how information flows from DNA to RNA to protein?</td><td>High school biology or a short molecular biology primer</td></tr><tr><td>Can you count all substrings of length k in a text with a hash table?</td><td>Hash tables from a data structures course</td></tr><tr><td>Can you train a classifier and interpret the result of a clustering?</td><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">39.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Bioinformatics" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_03_Machine_Learning_Lecture_Notes.html"><rect x="526.6" y="100.0" width="134.4" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Machine Learning</text></a><a class="ai-node" href="Chapter_25_Data_Mining_Lecture_Notes.html"><rect x="311.3" y="325.0" width="97.4" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Data Mining</text></a><a class="ai-node" href="Chapter_12_Probabilistic_Graphical_Models_Lecture_Notes.html"><rect x="59.0" y="100.0" width="134.4" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Graphical Models</text></a><g class="ai-center"><rect x="278.5" y="168.0" width="163.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Bioinformatics</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 39.2: Neighbors of Bioinformatics and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">39.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>application</td><td>This course applies the methods of <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>gene expression classification, protein structure</td></tr><tr><td>application</td><td>This course applies the methods of <a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a></td><td>sequence motifs, clustering</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_12_Probabilistic_Graphical_Models_Lecture_Notes.html">Probabilistic Graphical Models</a></td><td>hidden Markov models for sequence alignment</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">39.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> ML develops general-purpose learning methods; this course applies them to sequence and expression data together with biological knowledge.</li>
+  <li><strong><a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a>:</strong> Data mining looks for patterns in any data; this course uses alignment and motif methods specific to DNA and protein sequences.</li>
+  <li><strong><a href="Chapter_12_Probabilistic_Graphical_Models_Lecture_Notes.html">Probabilistic Graphical Models</a>:</strong> Probabilistic graphical models are a general framework; this course uses hidden Markov models for gene finding and protein families.</li>
+  <li><strong><a href="Chapter_20_Medical_Image_Processing_Lecture_Notes.html">Medical Image Processing</a>:</strong> Medical image processing analyzes images of organs and tissue; this course analyzes sequence and expression data at the molecular level.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">39.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">39.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Personalized medicine</td><td>Choosing treatment by genetic variants.</td></tr><tr><td>Outbreak tracking</td><td>Tracing spread through virus genomes.</td></tr><tr><td>Drug discovery</td><td>Predicting target protein and molecule interactions.</td></tr><tr><td>Cancer genomics</td><td>Finding tumor-specific mutations.</td></tr><tr><td>Agriculture</td><td>Breeding productive and resilient crop varieties.</td></tr><tr><td>Evolution studies</td><td>Building species relationships from sequences.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">39.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Genetic privacy</td><td>A genome identifies a person and their relatives; identities have been recovered from genetic data thought anonymous.</td></tr><tr><td>Ancestry-biased data</td><td>Genomic databases come mostly from people of European ancestry; risk scores are less accurate for other ancestries.</td></tr><tr><td>Batch effects</td><td>When samples are processed on different days or machines, a technical difference can look like a biological finding.</td></tr><tr><td>Clinical overinterpretation</td><td>Treating a variant of uncertain significance as a cause of disease can lead a patient to needless treatment or worry.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">39.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> BLAST, Biopython, Bioconductor (R), BWA, SAMtools, HMMER, PyMOL.</p>
+<p><strong>Well-known datasets:</strong> GenBank, UniProt, Protein Data Bank (PDB), Gene Expression Omnibus (GEO), 1000 Genomes Project, The Cancer Genome Atlas (TCGA).</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">39.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>One gene means one trait.</em></p><p>Most traits come from many genes and the environment together; few are set by a single gene.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Once a genome is sequenced, its function is known.</em></p><p>A sequence is only a string of letters; finding what genes do is a separate, hard analysis.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Bioinformatics is only for biologists.</em></p><p>The core of the field is algorithms, data structures and statistics; computer engineers are central.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>When thousands of genes are tested, the significant ones are real.</em></p><p>Multiple testing inflates false positives; corrections such as the false discovery rate are needed.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">39.12</span>Summary</h2>
+<ul>
+  <li>Bioinformatics analyzes DNA, RNA and protein sequences with algorithms and statistics; the data is huge and noisy.</li>
+  <li>Needleman-Wunsch aligns two sequences by dynamic programming with an <span class="m">n · m</span> score table; Smith-Waterman uses the same idea to find a local region, and BLAST speeds this up.</li>
+  <li>A sequence of length <span class="m">L</span> has <span class="m">L − k + 1</span> k-mers; in genome assembly the k-mers are the edges of a de Bruijn graph and the genome is an Eulerian path.</li>
+  <li>Repeats and read errors make assembly ambiguous; the result is often contigs rather than a single genome.</li>
+  <li>When thousands of genes are tested, uncorrected p-values produce many false alarms; Bonferroni and Benjamini-Hochberg control this.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">39.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>With match +1, mismatch −1 and gap −2, align AGCT with AGT using Needleman-Wunsch. What are the score and the alignment?</p>
+    <details><summary>Answer</summary>
+      <p>The table (rows A, G, C, T; the first value of each row is the border column): A: <span class="m">−2, 1, −1, −3</span>; G: <span class="m">−4, −1, 2, 0</span>; C: <span class="m">−6, −3, 0, 1</span>; T: <span class="m">−8, −5, −2, 1</span>. The score is <span class="m">F(4, 3) = 1</span>. The alignment is <span class="m">AGCT / AG-T</span>: three matches <span class="m">+3</span>, one gap <span class="m">−2</span>, total 1.</p>
+    </details>
+  </li>
+  <li>
+    <p>In a Needleman-Wunsch table, the diagonal neighbor of a cell is 3, the cell above is 2 and the cell to the left is 1. The two letters of the cell mismatch (score −1); a gap is −2. What is the value of the cell?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">max { 3 − 1, 2 − 2, 1 − 2 } = max { 2, 0, −1 } = 2</span>. The value comes from the diagonal, that is, through the mismatch.</p>
+    </details>
+  </li>
+  <li>
+    <p>How many k-mers with <span class="m">k = 3</span> does GATTACA contain, and which are they? If the fourth letter (T) were misread, how many k-mers would be affected?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">7 − 3 + 1 = 5</span> k-mers: GAT, ATT, TTA, TAC, ACA. The k-mers covering the fourth letter are ATT, TTA and TAC (those starting at positions two, three and four); so three k-mers are affected (<span class="m">k = 3</span>).</p>
+    </details>
+  </li>
+  <li>
+    <p>An RNA-seq experiment tests 5000 genes with <span class="m">α = 0.05</span>. What is the Bonferroni threshold? If no gene truly changes, how many genes are expected to come out "significant" without correction?</p>
+    <details><summary>Answer</summary>
+      <p>The threshold is <span class="m">0.05 / 5000 = 0.00001 (10<sup>−5</sup>)</span>. Without correction the expected number of false alarms is <span class="m">5000 × 0.05 = 250</span> genes.</p>
+    </details>
+  </li>
+  <li>
+    <p>Five genes have sorted p-values <span class="m">0.004, 0.010, 0.030, 0.040, 0.300</span>; <span class="m">q = α = 0.05</span>. How many genes do Bonferroni and BH declare significant?</p>
+    <details><summary>Answer</summary>
+      <p>The Bonferroni threshold is <span class="m">0.05 / 5 = 0.01</span>: <span class="m">0.004</span> and <span class="m">0.010</span> are at or below it, so two genes. The BH thresholds are <span class="m">0.01, 0.02, 0.03, 0.04, 0.05</span>: <span class="m">0.004 ≤ 0.01</span>, <span class="m">0.010 ≤ 0.02</span>, <span class="m">0.030 ≤ 0.03</span>, <span class="m">0.040 ≤ 0.04</span> hold, <span class="m">0.300 ≤ 0.05</span> does not. The largest rank is 4, so four genes.</p>
+    </details>
+  </li>
+  <li>
+    <p>If two proteins are similar only in a small region in the middle, should global or local alignment be used? Why?</p>
+    <details><summary>Answer</summary>
+      <p>Local alignment. Global alignment also penalizes the dissimilar flanks; in the example of GATA and CCCGACTACCC in these notes the global score is −10 and the local score is 2. Local alignment finds the shared region independently of the flanks.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">39.14</span>After this course</h2>
+<p>Bioinformatics brings machine learning, data mining and probabilistic models together in one application area. After this course, computational genomics, structural biology and protein language models, or neighboring health courses such as medical image processing, are natural next steps.</p>
+<p><strong>Related careers:</strong> Bioinformatician, Computational biologist, Genomics data scientist, Biostatistician, AI researcher in drug discovery.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">39.15</span>Further reading</h2>
+<ul>
+  <li>N. C. Jones and P. A. Pevzner, <em>An Introduction to Bioinformatics Algorithms</em> (2004): teaches alignment, genome assembly and motif finding from an algorithmic point of view, step by step.</li>
+  <li>P. Compeau and P. Pevzner, <em>Bioinformatics Algorithms: An Active Learning Approach</em> (3rd ed., 2018): treats genome assembly with de Bruijn graphs in more detail than the example in these notes.</li>
+  <li>R. Durbin, S. Eddy, A. Krogh and G. Mitchison, <em>Biological Sequence Analysis</em> (1998): presents sequence alignment and hidden Markov models in a probabilistic framework.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">39.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Durbin, Eddy, Krogh and Mitchison, <em>Biological Sequence Analysis</em>, Cambridge University Press, 1998.</li>
+  <li>Jones and Pevzner, <em>An Introduction to Bioinformatics Algorithms</em>, MIT Press, 2004.</li>
+  <li>Compeau and Pevzner, <em>Bioinformatics Algorithms: An Active Learning Approach</em>, 3rd ed., Active Learning Publishers, 2018.</li>
+  <li>Altschul et al., "Basic Local Alignment Search Tool", <em>Journal of Molecular Biology</em> 215(3), 1990.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_39_Bioinformatics.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_39_Bioinformatics.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

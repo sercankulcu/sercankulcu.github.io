@@ -1,0 +1,373 @@
+---
+layout: without-sidebar
+title: "Bölüm 25: Veri Madenciliği — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_25_Veri_Madenciligi_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 25 ders notu: Veri Madenciliği dersinin sorusu ve temel kavramları; Apriori ile destek, güven ve kaldıraç, k-ortalamalar kümelemesi, ön işleme ve aykırı değer; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_25_Veri_Madenciligi_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_25_Data_Mining_Lecture_Notes.html
+seo_title: "Bölüm 25: Veri Madenciliği · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 25: Veri Madenciliği</h1>
+  <p class="nt-lead">Bir market, bir yılın kasa fişlerini saklıyor ve kimsenin sormadığı bir soruyu soruyor: hangi ürünler sepete birlikte giriyor? Önceden bir hipotez yok; cevap verinin içinde, yalnızca bulunmayı bekliyor. Veri madenciliği bu tür keşfin dersidir: sık görülen ürün kümelerini saymak, benzer kayıtları gruplamak, çoğunluğa benzemeyenleri ayıklamak ve bulunanlardan hangisinin gerçekten işe yaradığını ayırt etmek. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_25_Veri_Madenciligi.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_25_Veri_Madenciligi.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Keşif problemi</dt>
+    <dd>Bir veri madenciliği işini bilgi keşfi adımlarına bölmek; tahmin ile keşif arasındaki farkı örnekle anlatmak.</dd>
+    <dt>Birliktelik kuralları</dt>
+    <dd>Küçük bir sepet verisinde Apriori ile sık öğe kümelerini bulmak; kuralların destek, güven ve kaldıraç değerlerini hesaplamak.</dd>
+    <dt>Kümeleme</dt>
+    <dd>k-ortalamalar algoritmasının iki adımını elle uygulamak ve başlangıç seçiminin sonucu nasıl değiştirdiğini göstermek.</dd>
+    <dt>Ön işleme</dt>
+    <dd>Öznitelikleri min-maks ile ölçeklemek ve ölçeklemenin uzaklığı nasıl değiştirdiğini göstermek; aykırı değeri çeyrekler açıklığıyla bulmak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Veri madenciliğini makine öğrenmesi, veri bilimi, büyük veri ve istatistikten ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">25.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">25.1.1 Veri bilgiye nasıl dönüşür</a></li>
+        <li><a href="#s1-2">25.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">25.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">25.3 Temel kavramlar</a></li>
+    <li><a href="#s4">25.4 Sık öğe kümeleri ve birliktelik kuralları</a></li>
+    <li><a href="#s5">25.5 k-ortalamalar ile kümeleme</a>
+      <ol>
+        <li><a href="#s5-1">25.5.1 k nasıl seçilir?</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">25.6 Ön işleme: ölçekleme ve aykırı değer</a>
+      <ol>
+        <li><a href="#s6-1">25.6.1 Ölçekleme</a></li>
+        <li><a href="#s6-2">25.6.2 Aykırı değer</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">25.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">25.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">25.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">25.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">25.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">25.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">25.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">25.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">25.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">25.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">25.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">25.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">25.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">25.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">25.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">25.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">25.12 Özet</a></li>
+    <li><a href="#s13">25.13 Kendini Dene</a></li>
+    <li><a href="#s14">25.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">25.15 İleri okuma</a></li>
+    <li><a href="#s16">25.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">25.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Büyük veri yığınlarındaki gizli ve işe yarar örüntüler nasıl bulunur?</strong></p></blockquote>
+<p>Veri madenciliği, büyük veri yığınlarında önceden bilinmeyen, geçerli ve işe yarar <b>örüntüleri keşfetmeyi</b> inceler. Makine öğrenmesiyle aynı algoritmaları kullanır; ama amaç yeni örnekte tahmin değil, verinin kendisi hakkında kural, küme ve aykırılık bulmaktır.</p>
+<p>Makine öğrenmesinde soru çoğunlukla "yeni bir örnekte etiket ne olacak?" biçimindedir ve başarı, modelin hiç görmediği veride ölçülür. Veri madenciliğinde ise eldeki verinin kendisi merak konusudur: <em>bu veride hangi düzenlilikler var?</em> Bu yüzden iki ders aynı algoritmaları (kümeleme, karar ağacı) sık sık paylaşır, ama çıktıyı farklı okur. Biri tahmin ister, öteki bulunan örüntüyü bir insana anlatmak ister.</p>
+<p>Keşfin kendine özgü bir tehlikesi vardır: yeterince çok şey aranırsa tesadüfler de örüntü gibi görünür. Bu yüzden dersin gündeminde yalnızca bulmak yok, bulunanı <em>ölçmek</em> de var. Kural için destek, güven ve kaldıraç; küme için toplam kare hata; aykırılık için eşik kuralları. Bu ölçütlerin hiçbiri tek başına "bu bilgi değerlidir" demez; son söz, süreci anlatan <em>bilgi keşfi</em> (KDD) zincirinin son halkasında, alanı bilen insandadır.</p>
+<h3 id="s1-1"><span class="nt-num">25.1.1</span>Veri bilgiye nasıl dönüşür</h3>
+<p>Süreç beş adımdır: ilgili veriyi seçmek, temizlemek (ön işleme), uygun biçime dönüştürmek, algoritmayı çalıştırmak (asıl madencilik) ve çıkan örüntüyü yorumlamak. Pratikte zamanın büyük kısmı ilk üç adımda geçer. Üçüncü çekirdek bölüm bunun neden öyle olduğunu gösterecek: algoritma aynı kalsa bile verinin ölçeği sonucu değiştirir.</p>
+<h3 id="s1-2"><span class="nt-num">25.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Veri Madenciliği</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>keşfe dayalı çözümleme</td></tr><tr><td>Girdi</td><td>büyük tablo ya da işlem verisi</td></tr><tr><td>Çıktı</td><td>kural, küme, aykırı değer</td></tr><tr><td>Başarı ölçütü</td><td>ilginçlik, destek, güven</td></tr><tr><td>Matematik yükü</td><td>orta</td></tr><tr><td>Veri ihtiyacı</td><td>çok</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">25.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1967</td><td>MacQueen "k-ortalamalar" (k-means) adını verdiği kümeleme yöntemini yayımlar.</td></tr><tr><td>1989</td><td>İlk "veri tabanlarında bilgi keşfi" (KDD) çalıştayı düzenlenir; alan adını bulur.</td></tr><tr><td>1994</td><td>Agrawal ve Srikant Apriori algoritmasıyla birliktelik kuralı madenciliğini yaygınlaştırır.</td></tr><tr><td>1996</td><td>Fayyad ve arkadaşları KDD sürecini tanımlar; aynı yıl yoğunluğa dayalı DBSCAN yayımlanır.</td></tr><tr><td>2000</td><td>CRISP-DM 1.0 yayımlanır: veri madenciliği projeleri için sektörden bağımsız süreç modeli.</td></tr><tr><td>2006</td><td>Netflix Prize açılır: öneri doğruluğunu yüzde 10 artırana bir milyon dolar ödül.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">25.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Bilgi keşfi (KDD)</strong></td><td>Seçme, ön işleme, dönüştürme, madencilik, yorum.</td></tr><tr><td><strong>Sık öğe kümeleri</strong></td><td>Birlikte sık görülen ürünler: Apriori, FP-growth.</td></tr><tr><td><strong>Birliktelik kuralı</strong></td><td>X ise Y; destek, güven ve kaldıraç (lift) ile ölçülür.</td></tr><tr><td><strong>Kümeleme</strong></td><td>k-ortalamalar, hiyerarşik, DBSCAN; etiketsiz gruplar.</td></tr><tr><td><strong>Aykırı değer</strong></td><td>Çoğunluğa benzemeyen kayıt: hata mı, sahtekârlık mı?</td></tr><tr><td><strong>Tanımlayıcı model</strong></td><td>Karar ağacı gibi okunabilir, açıklayan modeller.</td></tr><tr><td><strong>Ön işleme</strong></td><td>Eksik değer, gürültü, ayrıklaştırma, normalleştirme.</td></tr><tr><td><strong>Dizisel örüntü</strong></td><td>Zaman sırasıyla tekrarlanan olay dizileri.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">25.4</span>Sık öğe kümeleri ve birliktelik kuralları</h2>
+<p>Bir <em>işlem</em> (sepet) bir öğe kümesidir. Amaç, çok sayıda işlemde sık birlikte görülen öğe kümelerini bulmak ve bunlardan "X varsa Y de var" biçiminde kurallar çıkarmaktır. Üç sayı yeterlidir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 25.1 (Destek, güven, kaldıraç)</span>
+  <p><span class="m">destek(X) = X'i içeren işlem sayısı / toplam işlem sayısı</span>. Kural <span class="m">X → Y</span> için: <span class="m">güven = destek(X ∪ Y) / destek(X)</span>, yani X'i alanların kaçta kaçı Y'yi de alıyor. <span class="m">kaldıraç = güven / destek(Y)</span>: birlikteliğin, bağımsızlık durumuna göre kaç kat sık olduğu. Kaldıraç 1'e yakınsa X ile Y arasında bir ilişki yoktur; 1'den küçükse ürünler birbirini dışlar.</p>
+</div>
+<p>Kaba kuvvetle her öğe kümesini saymak olanaksızdır: <span class="m">m</span> öğeden <span class="m">2<sup>m</sup> − 1</span> boş olmayan küme türer. <strong>Apriori</strong> bunu tek bir gözlemle budar: <em>sık bir kümenin her alt kümesi de sıktır</em>. Öyleyse bir kümenin bir alt kümesi seyrekse kendisi de seyrektir ve sayılmasına gerek kalmaz.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 25.1: Sekiz fişlik market sepeti</span>
+  <p>Sekiz işlem: T1 {makarna, sos, peynir}; T2 {makarna, sos}; T3 {makarna, ekmek}; T4 {sos, peynir}; T5 {makarna, sos, ekmek}; T6 {ekmek, süt}; T7 {makarna, sos, süt}; T8 {ekmek, süt, peynir}. En küçük destek sayısı 2 (yani 2/8 = 0,25).</p><ol class="nt-steps"><li><strong>Tek öğeler.</strong> makarna 5, sos 5, ekmek 4, peynir 3, süt 3. Hepsi ≥ 2, hepsi sık.</li><li><strong>Aday ikililer.</strong> 5 öğeden <span class="m">C(5,2) = 10</span> aday. Sayılar: makarna-sos 4; ekmek-makarna 2; ekmek-süt 2; peynir-sos 2; ekmek-peynir 1; ekmek-sos 1; makarna-peynir 1; makarna-süt 1; peynir-süt 1; sos-süt 1. Sık olanlar dört tanedir.</li><li><strong>Aday üçlüler.</strong> Örneğin {ekmek, makarna, süt}: alt kümesi {makarna, süt} seyrek (1), budanır, sayılmaz. {makarna, sos, ekmek} de {sos, ekmek} yüzünden elenir. Hiçbir üçlü budamadan kurtulmaz; algoritma durur.</li><li><strong>Kurallar.</strong> En küçük güven 0,6 olsun. Kaldıraç için destek(makarna) = 5/8, destek(sos) = 5/8, destek(ekmek) = 4/8, destek(süt) = destek(peynir) = 3/8.</li></ol><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Kural</th><th>Destek</th><th>Güven</th><th>Kaldıraç</th></tr></thead><tbody><tr><td>makarna → sos</td><td>4/8 = 0,50</td><td>4/5 = 0,80</td><td>0,80 / 0,625 = 1,28</td></tr><tr><td>sos → makarna</td><td>0,50</td><td>4/5 = 0,80</td><td>1,28</td></tr><tr><td>süt → ekmek</td><td>2/8 = 0,25</td><td>2/3 ≈ 0,67</td><td>0,67 / 0,50 ≈ 1,33</td></tr><tr><td>peynir → sos</td><td>0,25</td><td>2/3 ≈ 0,67</td><td>0,67 / 0,625 ≈ 1,07</td></tr></tbody></table></div><p>Makarna ile sos gerçekten birlikte seçiliyor (kaldıraç 1,28). Peynir → sos kuralı güvenli görünür ama kaldıracı 1'e yakın: sos zaten sepetlerin %62,5'inde var, peynir bu oranı pek değiştirmiyor.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Yalnızca güvene bakmak. Yukarıda ekmek → makarna kuralının güveni 2/4 = 0,50 gibi orta bir değerdir, ama kaldıracı <span class="m">0,50 / 0,625 = 0,8</span>: ekmek alanlar makarnayı, rastgele bir müşteriden <em>daha seyrek</em> alıyor. Hedef öğe çok yaygınsa neredeyse her kural yüksek güven alır; ilginçliği kaldıraç gibi bir ölçüt ayırt eder. Üstelik ilişki kuruyor olmak neden-sonuç demek değildir.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">25.5</span>k-ortalamalar ile kümeleme</h2>
+<p>Kümelemede etiket yoktur; amaç benzer kayıtları aynı gruba koymaktır. En yaygın yöntem <strong>k-ortalamalardır</strong>. Küme sayısı <span class="m">k</span> önceden seçilir ve şu döngü kümeler değişmeyene dek tekrarlanır: (1) her noktayı en yakın merkeze ata; (2) her merkezi, kendi kümesindeki noktaların ortalamasına taşı. Başarı, <em>kümeler içi kareler toplamıyla</em> (KKT) ölçülür: her noktanın kendi merkezine uzaklığının karesinin toplamı. Küçük KKT, sıkı kümeler demektir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 25.2: Altı noktada iki adım</span>
+  <p>Altı nokta: A(1,1), B(2,1), C(4,3), D(5,4), E(7,5), F(8,6); <span class="m">k = 2</span>. Başlangıç merkezleri olarak A ve B seçiliyor.</p><ol class="nt-steps"><li><strong>Atama 1.</strong> Merkezler (1,1) ve (2,1). A birinciye gider. B ikinciye (uzaklık 0). C için uzaklıklar 3,61 ve 2,83; D için 5,00 ve 4,24; E ve F de ikinciye daha yakın. Kümeler: {A} ve {B, C, D, E, F}.</li><li><strong>Taşıma 1.</strong> Merkezler (1, 1) ve ((2+4+5+7+8)/5, (1+3+4+5+6)/5) = (5,2; 3,8).</li><li><strong>Atama 2.</strong> B için uzaklıklar 1,00 ve 4,25: birinciye geçer. C için 3,61 ve 1,44: ikinci kalır. Kümeler: {A, B} ve {C, D, E, F}.</li><li><strong>Taşıma 2.</strong> Merkezler (1,5; 1) ve (6; 4,5). Atama 3'te C için uzaklıklar 3,20 ve 2,50; kimse yer değiştirmez, algoritma durur.</li><li><strong>KKT.</strong> Birinci küme <span class="m">0,25 + 0,25 = 0,5</span>; ikinci küme <span class="m">6,25 + 1,25 + 1,25 + 6,25 = 15</span>; toplam <span class="m">15,5</span>.</li></ol><p>Şimdi başlangıçta A ve F seçilseydi: ilk atamada {A, B, C} ile {D, E, F} çıkar, merkezler (7/3; 5/3) ve (6,67; 5), KKT = 14 ve algoritma orada durur. Aynı veri, aynı algoritma, iki ayrı sonuç; ikincisi daha iyidir.</p>
+</div>
+<p>k-ortalamalar KKT'yi yalnızca <em>yerel</em> olarak azaltır; her adım kaybı artırmaz ama başlangıç kötüyse kötü bir çözümde takılabilir. Bu yüzden algoritma birkaç farklı başlangıçla çalıştırılır ve en küçük KKT'li sonuç seçilir; k-means++ gibi başlangıç düzenleri merkezleri birbirinden uzak seçerek işi kolaylaştırır.</p>
+<h3 id="s5-1"><span class="nt-num">25.5.1</span>k nasıl seçilir?</h3>
+<p>KKT, <span class="m">k</span> arttıkça hep küçülür (k = nokta sayısında sıfırdır), bu yüzden tek başına <span class="m">k</span>'yi seçmez. Dirsek yöntemi KKT'nin düşüşünün yavaşladığı yeri arar; silüet gibi ölçütler kümelerin ayrışmasını ölçer. Her durumda küme sayısı ve uzaklık ölçüsü bir yorum kararıdır; "tek doğru küme" yoktur.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>k-ortalamaların bulduğu kümeleri "verideki gerçek gruplar" saymak. Algoritma, veri hiç küme içermese bile <span class="m">k</span> küme döndürür. Sonucun anlamlı olup olmadığı küme geçerliliği ölçütleriyle ve alan bilgisiyle sınanır.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">25.6</span>Ön işleme: ölçekleme ve aykırı değer</h2>
+<p>Gerçek veri algoritmaya hazır gelmez: eksik değerler, farklı birimler, yazım hataları ve tuhaf kayıtlar vardır. Ön işleme sıkıcı görünür ama sonucu algoritma seçiminden çok etkileyebilir. İki klasik örnek ölçeklemeyle aykırı değerdir.</p>
+<h3 id="s6-1"><span class="nt-num">25.6.1</span>Ölçekleme</h3>
+<p>Uzaklığa dayanan yöntemler (k-ortalamalar, en yakın komşu) öznitelikleri toplar. Bir öznitelik binlerle, ötekisi onlarla ölçülüyorsa ilki her şeye hükmeder. <strong>Min-maks ölçekleme</strong> değeri <span class="m">[0, 1]</span> aralığına çeker: <span class="m">x' = (x − min) / (maks − min)</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 25.3: Yaş ve gelir birlikte</span>
+  <p>Beş müşteri (yaş, aylık gelir TL): P(25; 30 000), Q(55; 31 000), R(26; 40 000), S(40; 35 000), T(34; 38 000). Soru: P kime daha yakın, Q'ya mı, R'ye mi?</p><ol class="nt-steps"><li><strong>Ham uzaklık.</strong> <span class="m">d(P,Q) = √(30<sup>2</sup> + 1000<sup>2</sup>) ≈ 1000,4</span>; <span class="m">d(P,R) = √(1<sup>2</sup> + 10000<sup>2</sup>) ≈ 10000,0</span>. P, Q'ya on kat yakın görünür: yaştaki 30 yıl fark, gelirdeki binlerce liranın yanında hiç sayılmıyor.</li><li><strong>Ölçekleme.</strong> Yaş: min 25, maks 55, aralık 30. Gelir: min 30 000, maks 40 000, aralık 10 000. P → (0; 0), Q → (1; 0,1), R → (0,033; 1).</li><li><strong>Yeni uzaklık.</strong> <span class="m">d(P,Q) = √(1<sup>2</sup> + 0,1<sup>2</sup>) ≈ 1,005</span>; <span class="m">d(P,R) = √(0,033<sup>2</sup> + 1<sup>2</sup>) ≈ 1,001</span>.</li></ol><p>Ölçeklemeden sonra P, R'ye (hafifçe) daha yakın: sıralama tersine döndü. Ölçekleme, iki özniteliğe eşit söz hakkı verir; bunun doğru olup olmadığı alan bilgisiyle karar verilecek bir şeydir.</p>
+</div>
+<h3 id="s6-2"><span class="nt-num">25.6.2</span>Aykırı değer</h3>
+<p>Aykırı değer, verinin geri kalanına uymayan kayıttır: bir giriş hatası olabilir, bir sahtekârlık da. Basit bir kural <strong>çeyrekler açıklığıdır</strong> (IQR): <span class="m">K = Ç3 − Ç1</span>; <span class="m">Ç1 − 1,5K</span>'nin altı ya da <span class="m">Ç3 + 1,5K</span>'nin üstü aykırı sayılır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 25.4: Sekiz gelir değeri</span>
+  <p>Gelirler (bin TL): 30, 32, 33, 35, 36, 38, 40, 95.</p><ol class="nt-steps"><li><strong>Çeyrekler.</strong> Sıralı 8 değerde Ç1 = 32 + 0,75 · (33 − 32) = 32,75 ve Ç3 = 38 + 0,25 · (40 − 38) = 38,5; <span class="m">K = 5,75</span>.</li><li><strong>Sınırlar.</strong> Alt <span class="m">32,75 − 8,625 = 24,125</span>, üst <span class="m">38,5 + 8,625 = 47,125</span>. 95 üst sınırın çok üstünde: aykırı.</li><li><strong>z-puanıyla karşılaştırma.</strong> Ortalama 42,375, standart sapma (anakütle) ≈ 20,12. 95 için <span class="m">z = (95 − 42,375)/20,12 ≈ 2,62</span>, yani yaygın 3 eşiğinin altında; z-puanı aykırılığı <em>kaçırır</em>.</li></ol><p>Neden? Aykırı değer ortalamayı da standart sapmayı da kendine doğru şişirir ve kendi z-puanını küçültür. Çeyrekler ise uç değerlere dayanıklıdır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Aykırı değeri sormadan silmek ya da ölçeklemeyi aykırı değerden önce yapmak. Yukarıdaki gelirleri min-maksla ölçersek 95 değeri 1, 40 değeri yalnızca <span class="m">10/65 ≈ 0,15</span> olur; öteki yedi kayıt 0 ile 0,15 arasına sıkışır. Önce aykırı değer incelenir (hata mı, gerçek mi?), sonra ölçeklenir. Bir sahtekârlık verisinde aykırı değer atılacak değil, aranacak şeydir.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">25.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">25.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Seç → Ön işle → Dönüştür → Madencilik → Yorumla" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Seç</text><text class="lbl" x="61.6" y="92" text-anchor="middle">hedef veri,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">ilgili alanlar</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Ön işle</text><text class="lbl" x="210.8" y="92" text-anchor="middle">temizleme,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">eksik değer</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Dönüştür</text><text class="lbl" x="360.0" y="92" text-anchor="middle">ayrıklaştırma,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">boyut azaltma</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Madencilik</text><text class="lbl" x="509.2" y="92" text-anchor="middle">kural, küme,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">aykırılık</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Yorumla</text><text class="lbl" x="658.4" y="92" text-anchor="middle">ilginçlik,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">uzman görüşü</text></svg>
+<figcaption>Şekil 25.1: Veri Madenciliği projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir market bir yılın kasa fişlerini seçer, iadeleri ve hatalı kayıtları ayıklar, her fişi ürün kümesine dönüştürür, Apriori ile "makarna alan sos da alır" gibi kurallar bulur ve kaldıracı yüksek kuralları raf düzeni için yöneticiye sunar.</p>
+<h3 id="s7-2"><span class="nt-num">25.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Veri madenciliği süreci: KDD ve CRISP-DM</li>
+  <li>Veriyi tanımak: öznitelik türleri, benzerlik</li>
+  <li>Ön işleme: temizleme, bütünleştirme, indirgeme</li>
+  <li>Veri ambarı ve OLAP küpleri</li>
+  <li>Sık öğe kümeleri: Apriori ve FP-growth</li>
+  <li>Birliktelik kuralları ve ilginçlik ölçütleri</li>
+  <li>Sınıflandırma: karar ağaçları, kural tabanlı yöntemler</li>
+  <li>Sınıflandırıcı değerlendirme ve dengesiz sınıflar</li>
+  <li>Kümeleme: k-ortalamalar ve hiyerarşik yöntemler</li>
+  <li>Yoğunluğa dayalı kümeleme ve küme geçerliliği</li>
+  <li>Aykırı değer tespiti</li>
+  <li>Dizisel örüntü, metin ve çizge madenciliği</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">25.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>pandas ve SQL ile veri hazırlamak</li>
+  <li>mlxtend ile birliktelik kuralı çıkarmak</li>
+  <li>Weka ya da Orange ile hızlı deney</li>
+  <li>kümeleme sonucunu ölçüp yorumlamak</li>
+  <li>bulguyu iş diline çevirmek</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">25.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_25_Veri_Madenciligi.html#dene-market-sepetinde-gizli-kurallar">Dene: Market Sepetinde Gizli Kurallar</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Mahalle marketi 14 kasa fişine bakıyor: kimse bir soru sormadı, hangi ürünlerin birlikte alındığını veri söylesin. Eşikleri değiştirin, Apriori kuralları yeniden bulsun; bir kurala tıklayıp sepetlerde görün.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">25.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">25.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td><td>destek, güven, anlamlılık</td></tr><tr><td>Veritabanı ve SQL</td><td>tablo, birleştirme ve gruplama: verinin kaynağı</td></tr><tr><td><a href="/teaching/data-structures/">Veri Yapıları</a></td><td>karma tablo ve ağaç: FP-growth gibi algoritmaların yapı taşları</td></tr><tr><td><a href="/teaching/algorithms/">Algoritmalar</a></td><td>karmaşıklık: aday kümelerin üstel büyümesini anlamak</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">25.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>İki tabloyu bir SQL sorgusuyla birleştirip gruplayabiliyor musun?</td><td>Bir veritabanı dersindeki SQL: JOIN ve GROUP BY</td></tr><tr><td>Koşullu olasılığı ve bağımsızlığı bir örnekle açıklayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>Karma tablonun ne zaman ağaçtan iyi olduğunu açıklayabiliyor musun?</td><td>Veri Yapıları dersi: karma tabloları ve ağaçlar</td></tr><tr><td>Python'da bir CSV dosyasını okuyup eksik değerleri sayabiliyor musun?</td><td>Programlamaya giriş, ardından pandas'a kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">25.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Veri Madenciliği dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L474.8 37.6" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L637.2 126.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L637.2 253.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L474.8 342.4" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L245.2 342.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L93.4 253.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L82.8 126.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L245.2 37.6" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><a class="ai-node" href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html"><rect x="407.6" y="22.6" width="134.4" height="30" rx="15"/><text class="txt" x="474.8" y="42.6" text-anchor="middle" style="font-size:13.5px">Doğal Dil İşleme</text></a><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="570.0" y="111.9" width="134.4" height="30" rx="15"/><text class="txt" x="637.2" y="131.9" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><a class="ai-node" href="Bolum_27_Buyuk_Veri_Sistemleri_Ders_Notu.html"><rect x="592.2" y="238.1" width="90.0" height="30" rx="15"/><text class="txt" x="637.2" y="258.1" text-anchor="middle" style="font-size:13.5px">Büyük Veri</text></a><a class="ai-node" href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html"><rect x="385.4" y="327.4" width="178.8" height="30" rx="15"/><text class="txt" x="474.8" y="347.4" text-anchor="middle" style="font-size:13.5px">Olasılık ve İstatistik</text></a><a class="ai-node" href="Bolum_26_Veri_Bilimi_Ders_Notu.html"><rect x="196.5" y="327.4" width="97.4" height="30" rx="15"/><text class="txt" x="245.2" y="347.4" text-anchor="middle" style="font-size:13.5px">Veri Bilimi</text></a><a class="ai-node" href="Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri_Ders_Notu.html"><rect x="4.0" y="238.1" width="178.8" height="30" rx="15"/><text class="txt" x="93.4" y="258.1" text-anchor="middle" style="font-size:13.5px">Bilgi Erişimi ve Öneri</text></a><a class="ai-node" href="Bolum_30_Sosyal_Ag_Analizi_Ders_Notu.html"><rect x="11.9" y="111.9" width="141.8" height="30" rx="15"/><text class="txt" x="82.8" y="131.9" text-anchor="middle" style="font-size:13.5px">Sosyal Ağ Analizi</text></a><a class="ai-node" href="Bolum_39_Biyoenformatik_Ders_Notu.html"><rect x="185.4" y="22.6" width="119.6" height="30" rx="15"/><text class="txt" x="245.2" y="42.6" text-anchor="middle" style="font-size:13.5px">Biyoenformatik</text></a><g class="ai-center"><rect x="269.0" y="168.0" width="182.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Veri Madenciliği</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 25.2: Veri Madenciliği dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">25.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>temel alır</td><td>Bu ders <a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a> dersini temel alır</td><td>destek, güven, anlamlılık</td></tr><tr><td>uygulama</td><td><a href="Bolum_39_Biyoenformatik_Ders_Notu.html">Biyoenformatik</a> bu dersin yöntemlerini uygular</td><td>dizi motifleri, kümeleme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> ile yöntem paylaşır</td><td>aynı algoritmalar; amaç tahmin değil keşif</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html">Doğal Dil İşleme ve Metin Madenciliği</a> ile yöntem paylaşır</td><td>metin sınıflandırma, konu modelleme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_26_Veri_Bilimi_Ders_Notu.html">Veri Bilimi</a> ile yöntem paylaşır</td><td>keşifsel veri analizi</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_27_Buyuk_Veri_Sistemleri_Ders_Notu.html">Büyük Veri Sistemleri</a> ile yöntem paylaşır</td><td>ölçeklenebilir madencilik</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri_Ders_Notu.html">Bilgi Erişimi ve Öneri Sistemleri</a> ile yöntem paylaşır</td><td>birliktelik, işbirlikçi süzme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_30_Sosyal_Ag_Analizi_Ders_Notu.html">Sosyal Ağ Analizi</a> ile yöntem paylaşır</td><td>topluluk bulma</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">25.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> Aynı algoritmaları kullanırlar; MÖ yeni örnekte tahmini, veri madenciliği eldeki veride keşfi amaçlar.</li>
+  <li><strong><a href="Bolum_26_Veri_Bilimi_Ders_Notu.html">Veri Bilimi</a>:</strong> Veri bilimi sorudan karara bütün süreci kapsar; veri madenciliği bu süreçteki örüntü bulma adımına odaklanır.</li>
+  <li><strong><a href="Bolum_27_Buyuk_Veri_Sistemleri_Ders_Notu.html">Büyük Veri Sistemleri</a>:</strong> Büyük veri sistemleri veriyi saklar ve dağıtık işler; veri madenciliği o veride hangi örüntünün aranacağını sorar.</li>
+  <li><strong><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a>:</strong> İstatistik önceden kurulmuş bir hipotezi sınar; veri madenciliği hipotezi veriden üretir, sonra sınanması gerekir.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">25.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">25.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Market sepeti</td><td>Birlikte alınan ürünler, raf ve kampanya.</td></tr><tr><td>Müşteri bölütleme</td><td>Benzer müşterileri gruplamak.</td></tr><tr><td>Sahtekârlık tespiti</td><td>Olağandışı işlemleri öne çıkarmak.</td></tr><tr><td>Web kullanım</td><td>Ziyaretçilerin gezinme örüntüleri.</td></tr><tr><td>Arıza kayıtları</td><td>Birlikte görülen hata kodları.</td></tr><tr><td>Tıbbi kayıtlar</td><td>Birlikte görülen tanı ve ilaçlar.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">25.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Hassas bilgiyi çıkarsamak</td><td>Alışveriş sepetinden hamilelik, hastalık ya da maddi sıkıntı çıkarılabilir; kişi bunu hiç paylaşmamış olsa bile.</td></tr><tr><td>Anonim veri anonim kalmaz</td><td>Netflix Prize verisi IMDb puanlarıyla eşleştirilip bazı kullanıcılar tanındı; ikinci yarışma bu yüzden iptal edildi.</td></tr><tr><td>Veri tarama</td><td>Yeterince çok örüntü aranırsa tesadüfi olanlar da anlamlı görünür; çoklu karşılaştırma düzeltmesi ve yeni veride sınama gerekir.</td></tr><tr><td>Ayrımcı profilleme</td><td>Posta koduna ya da alışveriş örüntüsüne göre kurulan müşteri kümeleri, bazı gruplara dolaylı olarak farklı fiyat ve hizmet getirir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">25.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> Weka, KNIME, Orange, RapidMiner, scikit-learn, mlxtend, R (arules).</p>
+<p><strong>Tanınmış veri setleri:</strong> Groceries (arules), Online Retail (UCI), Instacart Market Basket, Adult (gelir), KDD Cup 1999, Mushroom.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">25.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Veri madenciliği veri toplamaktır.</em></p><p>Ad yanıltıcıdır: kazılan veri değil bilgidir; veri zaten vardır, örüntü aranır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Bulunan her kural işe yarar.</em></p><p>Binlerce kural çıkar; çoğu bariz ya da tesadüfidir. İlginçlik ölçütleri ve uzman süzgeci gerekir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Güçlü birliktelik neden-sonuçtur.</em></p><p>Birlikte görülmek birinin ötekine yol açtığını göstermez; ortak bir neden olabilir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Kümelemenin tek doğru sonucu vardır.</em></p><p>Sonucu küme sayısı, uzaklık ölçüsü ve ölçekleme belirler; farklı seçim, farklı küme.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">25.12</span>Özet</h2>
+<ul>
+  <li>Veri madenciliği, eldeki verideki örüntüleri keşfeder; süreç seçme, ön işleme, dönüştürme, madencilik ve yorumdur, zamanın çoğu ilk üçünde geçer.</li>
+  <li>Apriori, "sık kümenin her alt kümesi sıktır" gözlemiyle sayılacak adayları budar; kurallar destek, güven ve kaldıraçla değerlendirilir.</li>
+  <li>Yüksek güven tek başına ilginç değildir: kaldıraç 1'e yakın ya da küçükse kural işe yaramaz; birliktelik neden-sonuç değildir.</li>
+  <li>k-ortalamalar atama ve merkez taşıma adımlarını tekrarlar, KKT'yi yerel olarak azaltır; sonuç başlangıca bağlıdır ve k bir yorum kararıdır.</li>
+  <li>Ölçekleme uzaklığı, aykırı değer ortalamayı ve standart sapmayı değiştirir; ön işleme sonucu en az algoritma kadar etkiler.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">25.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Yukarıdaki sekiz fişte peynir → sos kuralının desteğini, güvenini ve kaldıracını hesaplayın.</p>
+    <details><summary>Cevap</summary>
+      <p>Peynir ve sos birlikte T1 ve T4'te: destek <span class="m">2/8 = 0,25</span>. Peynir 3 fişte: güven <span class="m">2/3 ≈ 0,67</span>. Sos 5 fişte: kaldıraç <span class="m">0,667/0,625 ≈ 1,07</span>; birliktelik bağımsızlığa çok yakın.</p>
+    </details>
+  </li>
+  <li>
+    <p>a, b, c, d öğelerinde sık ikililer {a,b}, {a,c}, {b,c}, {b,d}. Apriori hangi aday üçlüleri sayar? Budananlar neden budanır?</p>
+    <details><summary>Cevap</summary>
+      <p>Tüm alt ikilileri sık olan üçlüler sayılır: {a,b,c} (ab, ac, bc sık) sayılır. {a,b,d} budanır, çünkü {a,d} sık değil; {b,c,d} budanır, çünkü {c,d} sık değil; {a,c,d} de {a,d} yüzünden elenir. Yani yalnızca 1 aday sayılır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Tek boyutlu noktalar 1, 2, 6, 7, 10; k = 2, başlangıç merkezleri 1 ve 10. Kümeleri ve merkezleri bulun, KKT'yi hesaplayın.</p>
+    <details><summary>Cevap</summary>
+      <p>1, 2 birinci merkeze; 6 (uzaklıklar 5 ve 4), 7, 10 ikinciye gider. Yeni merkezler 1,5 ve 23/3 ≈ 7,67. Sonraki atamada 6 için uzaklıklar 4,5 ve 1,67: kimse değişmez. KKT = <span class="m">0,25 + 0,25 + (1,67<sup>2</sup> + 0,67<sup>2</sup> + 2,33<sup>2</sup>) ≈ 0,5 + 8,67 ≈ 9,17</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Gelir 36 (bin TL) değerini min-maksla ölçekleyin: (a) 30–95 aralığında, (b) 30–40 aralığında. Fark neyi gösterir?</p>
+    <details><summary>Cevap</summary>
+      <p>(a) <span class="m">(36 − 30)/65 ≈ 0,09</span>. (b) <span class="m">(36 − 30)/10 = 0,6</span>. Tek bir aykırı değer (95) ölçeği değiştirip öteki değerleri sıkıştırır; ölçekten önce aykırı değer ele alınmalıdır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir kuralın güveni 0,90. Hedef öğe sepetlerin %90'ında var. Kaldıraç kaçtır, kural ilginç midir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">0,90 / 0,90 = 1</span>: öğe zaten bu sıklıkta alınıyor, X onu artırmıyor. Güven yüksek ama kural ilginç değil.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir analist 1000 rastgele oluşturulmuş "kural"ı %5 anlamlılık düzeyinde sınıyor; hiçbirinde gerçek bir ilişki yok. Yaklaşık kaç kural "anlamlı" çıkar? Bu veri madenciliği için ne anlama gelir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">1000 × 0,05 = 50</span> kural tesadüfen anlamlı görünür. Çok sayıda örüntü aranınca yanlış bulgular kaçınılmazdır; çoklu karşılaştırma düzeltmesi ve bulguyu yeni veride sınamak gerekir.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">25.14</span>Bu dersten sonra</h2>
+<p>Veri madenciliği, veri kısmının keşif ayağıdır. Buradan kurallarla öneri sistemlerine, topluluk bulmayla sosyal ağ analizine, ölçeklenebilir madencilikle büyük veri sistemlerine ya da tahmine odaklanmak için makine öğrenmesine geçilebilir.</p>
+<p><strong>Bu dersi temel alan ya da genişleten dersler:</strong> <a href="Bolum_39_Biyoenformatik_Ders_Notu.html">Biyoenformatik</a>.</p>
+<p><strong>İlgili meslekler:</strong> Veri madenciliği uzmanı, Veri analisti, İş zekâsı uzmanı, Müşteri analitiği uzmanı, Sahtekârlık analisti.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">25.15</span>İleri okuma</h2>
+<ul>
+  <li>J. Han, M. Kamber, J. Pei, <em>Data Mining: Concepts and Techniques</em> (3. baskı, 2011): Apriori, FP-growth, kümeleme ve aykırı değer tespitini ders kitabı düzeyinde anlatır.</li>
+  <li>P.-N. Tan, M. Steinbach, A. Karpatne, V. Kumar, <em>Introduction to Data Mining</em> (2. baskı, 2019): birliktelik analizi ve kümelemeyi çok sayıda küçük örnekle işler.</li>
+  <li>I. H. Witten, E. Frank, M. A. Hall, C. J. Pal, <em>Data Mining: Practical Machine Learning Tools and Techniques</em> (4. baskı, 2017): Weka ile uygulamalı, deney odaklı bir bakış sunar.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">25.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Han, Kamber ve Pei, <em>Data Mining: Concepts and Techniques</em>, 3. baskı, Morgan Kaufmann, 2011.</li>
+  <li>Tan, Steinbach, Karpatne ve Kumar, <em>Introduction to Data Mining</em>, 2. baskı, Pearson, 2019.</li>
+  <li>Witten, Frank, Hall ve Pal, <em>Data Mining: Practical Machine Learning Tools and Techniques</em>, 4. baskı, Morgan Kaufmann, 2017.</li>
+  <li>Leskovec, Rajaraman ve Ullman, <em>Mining of Massive Datasets</em>, 3. baskı, Cambridge University Press, 2020.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_25_Veri_Madenciligi.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_25_Veri_Madenciligi.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

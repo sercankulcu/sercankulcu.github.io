@@ -1,0 +1,368 @@
+---
+layout: without-sidebar
+title: "Bölüm 28: Bilgi Erişimi ve Öneri Sistemleri — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 28 ders notu: Bilgi Erişimi ve Öneri Sistemleri dersinin sorusu, tarihçesi ve temel kavramları; ters dizin ve puanlama, sıralamayı değerlendirme, işbirlikçi süzme ve matris ayrıştırma; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html
+seo_title: "Bölüm 28: Bilgi Erişimi ve Öneri Sistemleri · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 28: Bilgi Erişimi ve Öneri Sistemleri</h1>
+  <p class="nt-lead">Bir arama kutusuna iki sözcük yazdığımızda yanıt milisaniyeler içinde gelir; oysa arkada milyonlarca belge vardır ve hepsini tek tek okumak imkânsızdır. Bir video platformu ise biz hiçbir şey yazmadan bize bir sonraki videoyu önerir. İki sistem de sıralı bir liste üretir ve işin zor yanı listenin ilk birkaç satırını doğru kurmaktır. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir: belgeleri hızlı bulduran ters dizin, listeyi ölçen sıralama ölçütleri ve geçmişten öneri üreten işbirlikçi süzme.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Ters dizin</dt>
+    <dd>Küçük bir belge koleksiyonu için ters dizini kurmak ve iki terimli bir Boole sorgusunu liste kesişimiyle yanıtlamak.</dd>
+    <dt>Puanlama</dt>
+    <dd>Terim sıklığı ve ters belge sıklığıyla belgeleri puanlayıp sıralamak.</dd>
+    <dt>Sıralama ölçütleri</dt>
+    <dd>Bir sıralı liste için P@k, duyarlılık, AP ve NDCG değerlerini elle hesaplamak.</dd>
+    <dt>Öneri</dt>
+    <dd>Kullanıcı-ürün puan tablosundan komşu tabanlı tahmin yapmak ve matris ayrıştırmanın bir gradyan adımını uygulamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Bilgi erişimini veri madenciliği, doğal dil işleme, makine öğrenmesi ve sosyal ağ analizinden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">28.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">28.1.1 Bu ders neden makine öğrenmesi dersi değildir?</a></li>
+        <li><a href="#s1-2">28.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">28.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">28.3 Temel kavramlar</a></li>
+    <li><a href="#s4">28.4 Ters dizin ve puanlama</a></li>
+    <li><a href="#s5">28.5 Sıralamayı değerlendirmek</a></li>
+    <li><a href="#s6">28.6 İşbirlikçi süzme ve matris ayrıştırma</a>
+      <ol>
+        <li><a href="#s6-1">28.6.1 Matris ayrıştırma</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">28.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">28.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">28.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">28.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">28.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">28.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">28.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">28.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">28.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">28.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">28.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">28.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">28.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">28.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">28.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">28.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">28.12 Özet</a></li>
+    <li><a href="#s13">28.13 Kendini Dene</a></li>
+    <li><a href="#s14">28.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">28.15 İleri okuma</a></li>
+    <li><a href="#s16">28.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">28.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Kullanıcıya en ilgili belge ya da ürün milyonlarca aday içinden nasıl getirilir?</strong></p></blockquote>
+<p>Bilgi erişimi, bir sorguya karşılık milyonlarca belge arasından en ilgili olanları bulup <b>sıralayan</b> sistemleri inceler. Öneri sistemleri aynı işi sorgu olmadan yapar: kullanıcının geçmişinden neyi beğeneceğini kestirir. İkisinin de çıktısı bir yanıt değil, sıralı bir listedir.</p>
+<p>Bilgi erişiminde elimizde bir belge koleksiyonu ve kullanıcının aklındaki bir ihtiyaç vardır. İhtiyaç çoğu zaman birkaç sözcüklük bir sorgu olarak dile getirilir ve belirsizdir: "jaguar" yazan kişi hayvanı mı, otomobili mi arıyor? Sistem bu yüzden "doğru yanıtı" değil, "ilgili olma ihtimali en yüksek belgeleri en üstte" veren bir sıra üretir. Başarı, ilgili belgelerin listenin başına ne kadar yakın durduğuyla ölçülür.</p>
+<p>Dersin ilk yarısı bu sorunun iki bileşenini işler. <strong>Hız</strong>: milyonlarca belgeyi taramadan yalnızca sorgudaki terimleri içerenlere ulaşmak için ters dizin kurulur. <strong>Sıra</strong>: bulunan belgeler puanlanır (TF-IDF, BM25) ve ilgililik tahminine göre dizilir. İkinci yarıda sorgu ortadan kalkar; öneri sistemi kullanıcının geçmiş davranışından ne isteyeceğini kestirmeye çalışır.</p>
+<h3 id="s1-1"><span class="nt-num">28.1.1</span>Bu ders neden makine öğrenmesi dersi değildir?</h3>
+<p>Makine öğrenmesinde başarı çoğunlukla tek tek örneklerde doğru tahmin etmektir. Burada tek tek tahmin değil, listenin düzeni önemlidir: kullanıcı ilk üç sonuca bakar, yüzüncüye bakmaz. Bu yüzden doğruluk yerine sıra duyarlı ölçütler kullanılır. Öğrenme yöntemleri derste elbette vardır (öğrenerek sıralama, matris ayrıştırma), ama problemi kuran şey sıralanmış bir liste üretme zorunluluğudur.</p>
+<h3 id="s1-2"><span class="nt-num">28.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Bilgi Erişimi ve Öneri Sistemleri</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>eşleme ve sıralama</td></tr><tr><td>Girdi</td><td>sorgu, belgeler, kullanıcı geçmişi</td></tr><tr><td>Çıktı</td><td>sıralı sonuç listesi</td></tr><tr><td>Başarı ölçütü</td><td>kesinlik, duyarlılık, NDCG</td></tr><tr><td>Matematik yükü</td><td>orta: vektör uzayı</td></tr><tr><td>Veri ihtiyacı</td><td>çok etkileşim verisi</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">28.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1972</td><td>Spärck Jones ters belge sıklığını (IDF) önerir: nadir terim daha çok şey söyler.</td></tr><tr><td>1975</td><td>Salton ve arkadaşları vektör uzayı modelini yayımlar: belge ve sorgu birer terim vektörüdür.</td></tr><tr><td>1992</td><td>Xerox PARC'ın Tapestry sistemi "işbirlikçi süzme" adını kullanır.</td></tr><tr><td>1998</td><td>Brin ve Page, PageRank'e dayanan Google arama motorunu tanıtır.</td></tr><tr><td>2006</td><td>Netflix Prize başlar; kazanan çözümlerde matris ayrıştırma öne çıkar.</td></tr><tr><td>2020</td><td>Yoğun vektörlerle erişim ve erişimle desteklenen üretim (RAG) yaygınlaşmaya başlar.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">28.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Ters dizin</strong></td><td>Her terimden onu içeren belgelere giden liste.</td></tr><tr><td><strong>TF-IDF ve BM25</strong></td><td>Terim sıklığı ve nadirliğiyle belge puanlamak.</td></tr><tr><td><strong>Vektör uzayı modeli</strong></td><td>Benzerliği kosinüs açısıyla ölçmek.</td></tr><tr><td><strong>Kesinlik, duyarlılık</strong></td><td>Getirilenlerin ne kadarı ilgili, ilgililerin ne kadarı geldi.</td></tr><tr><td><strong>Sıralama ölçütleri</strong></td><td>MAP, MRR, NDCG: sıradaki yer de önemlidir.</td></tr><tr><td><strong>İşbirlikçi süzme</strong></td><td>Benzer kullanıcıların beğenisinden öneri yapmak.</td></tr><tr><td><strong>Matris ayrıştırma</strong></td><td>Kullanıcı-ürün tablosunu gizli etkenlere bölmek.</td></tr><tr><td><strong>Soğuk başlangıç</strong></td><td>Geçmişi olmayan yeni kullanıcı ya da ürün sorunu.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">28.4</span>Ters dizin ve puanlama</h2>
+<p>Her sorguda tüm belgeleri baştan sona okumak mümkün değildir. <em>Ters dizin</em> (inverted index) bir kitabın arkasındaki dizine benzer: sözlükteki her terim için o terimi içeren belgelerin numaraları sıralı bir listede, yani <em>gönderi listesinde</em> (postings list) tutulur. Sorgu geldiğinde yalnızca sorgu terimlerinin listelerine bakılır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 28.1 (Boole sorgusu ve liste kesişimi)</span>
+  <p>"A <em>ve</em> B" sorgusu için iki gönderi listesi aynı anda taranır. İki göstericiden küçük olanı ilerletilir; numaralar eşitse belge sonuca eklenir. İki liste uzunlukları toplamı kadar adımda taranır, belge sayısından bağımsızdır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 28.1: Dört belgelik bir dizin</span>
+  <p>Dört kısa belge var: <span class="m">D1</span> = "kedi süt içer, süt sever"; <span class="m">D2</span> = "köpek kemik yer"; <span class="m">D3</span> = "kedi köpek ile oynar"; <span class="m">D4</span> = "kedi süt ve balık sever". Sorgu "kedi süt".</p><ol class="nt-steps"><li><strong>Dizin.</strong> kedi → <span class="m">{1, 3, 4}</span>; süt → <span class="m">{1, 4}</span>; köpek → <span class="m">{2, 3}</span>.</li><li><strong>Boole VE.</strong> <span class="m">{1, 3, 4}</span> ile <span class="m">{1, 4}</span> kesiştirilir: 1 = 1 ekle; 3 &lt; 4, 3'ü atla; 4 = 4 ekle. Sonuç <span class="m">{1, 4}</span>.</li><li><strong>Ters belge sıklığı.</strong> <span class="m">N = 4</span> belge. <span class="m">idf = log<sub>10</sub>(N / df)</span>: kedi için <span class="m">log<sub>10</sub>(4/3) ≈ 0,125</span>, süt için <span class="m">log<sub>10</sub>(4/2) ≈ 0,301</span>. Nadir olan "süt" daha çok ağırlık taşır.</li><li><strong>Terim ağırlığı.</strong> <span class="m">w = (1 + log<sub>10</sub> tf) · idf</span>. D1'de "süt" iki kez geçer: <span class="m">1 + log<sub>10</sub> 2 ≈ 1,301</span>.</li><li><strong>Puanlar.</strong> D1: <span class="m">0,125 · 1 + 0,301 · 1,301 ≈ 0,517</span>; D4: <span class="m">0,125 + 0,301 ≈ 0,426</span>; D3 (yalnız kedi): <span class="m">0,125</span>; D2: <span class="m">0</span>.</li></ol><p>Sıra D1, D4, D3, D2 olur. Boole sorgusu D1 ve D4'ü eşit saydı; puanlama "süt"ü daha çok geçen D1'i öne aldı. D2 hiçbir sorgu terimini içermediği için gönderi listelerinde hiç görülmedi bile.</p>
+</div>
+<p>Gerçek sistemlerde de aynı iki adım vardır: ters dizin aday kümeyi çok hızlı daraltır, puanlama adayları sıralar. BM25, bu puanlamanın terim sıklığını doyuran (tekrar eden terimin katkısı sınırsız artmaz) ve belge uzunluğuna göre düzelten olasılıksal biçimidir; yukarıdaki toplam aynı iskeleti kullanır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Her sözcüğün aynı değerde olduğunu sanmak. Bir terim koleksiyondaki bütün belgelerde geçiyorsa <span class="m">idf = log<sub>10</sub>(N/N) = 0</span> olur ve belgeyi birbirinden ayırmaz. Örnek dizinde her belgede geçen bir sözcük olsaydı, sorguya eklenmesi sıralamayı hiç değiştirmezdi. "ve", "bir" gibi sözcüklerin atılması (durak sözcükler) bu gözlemin pratik sonucudur.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">28.5</span>Sıralamayı değerlendirmek</h2>
+<p>Bir arama sistemi iyi mi? Bunu söylemek için sorular, belgeler ve her belgenin ilgili olup olmadığını söyleyen insan yargıları gerekir (Cranfield koleksiyonu bu yaklaşımın klasiğidir). Sistem bir sorguya sıralı bir liste verir; ölçüt bu listeyi yargılarla karşılaştırır. Sıra önemli olduğu için makine öğrenmesindeki kesinlik ve duyarlılık yeterli olmaz; listenin önüne ağırlık veren ölçütler gerekir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 28.2 (Başlıca sıralama ölçütleri)</span>
+  <p><strong>P@k</strong>: ilk <span class="m">k</span> sonucun ilgili olanlarının oranı. <strong>Duyarlılık@k</strong>: koleksiyondaki ilgili belgelerin ilk <span class="m">k</span>'da bulunan oranı. <strong>AP</strong> (ortalama kesinlik): her ilgili belgenin sırasında hesaplanan P@k değerlerinin, koleksiyondaki toplam ilgili sayısına bölünmüş toplamı. <strong>NDCG</strong>: dereceli ilgililik için, sıradaki konumla azaltılmış kazanç <span class="m">DCG = Σ g<sub>i</sub> / log<sub>2</sub>(i + 1)</span> değerinin kusursuz sıralamanın DCG'sine bölümü.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 28.2: Aynı listede dört ölçüt</span>
+  <p>Bir sorgunun ilk beş sonucundan ilgili olanlar (1) ve olmayanlar (0) sırayla <span class="m">1, 0, 1, 1, 0</span>. Koleksiyonda bu sorgu için toplam 4 ilgili belge var.</p><ol class="nt-steps"><li><strong>P@5.</strong> 5 sonucun 3'ü ilgili: <span class="m">3/5 = 0,6</span>.</li><li><strong>Duyarlılık@5.</strong> 4 ilgili belgenin 3'ü getirildi: <span class="m">3/4 = 0,75</span>.</li><li><strong>AP.</strong> İlgili belgeler 1., 3. ve 4. sırada. P@1 = 1/1, P@3 = 2/3, P@4 = 3/4. <span class="m">AP = (1 + 0,667 + 0,75) / 4 ≈ 0,604</span>. Bölen 3 değil 4'tür: getirilemeyen ilgili belge puanı düşürür.</li><li><strong>NDCG@5.</strong> Dereceli yargılar (3 çok ilgili, 0 ilgisiz) sırayla <span class="m">3, 2, 3, 0, 1</span> olsun. <span class="m">DCG = 3/1 + 2/1,585 + 3/2 + 0/2,322 + 1/2,585 ≈ 3 + 1,262 + 1,5 + 0 + 0,387 ≈ 6,15</span>. Kusursuz sıra <span class="m">3, 3, 2, 1, 0</span>: <span class="m">3 + 1,893 + 1 + 0,431 + 0 ≈ 6,32</span>. <span class="m">NDCG ≈ 6,15 / 6,32 ≈ 0,97</span>.</li></ol><p>(Son adımdaki yargılar temsilidir; log tabanı 2 ve kazanç doğrudan derece alınmıştır. Bazı kaynaklar kazancı <span class="m">2<sup>g</sup> − 1</span> olarak yazar.)</p>
+</div>
+<p>Tek sorguda ölçüt gürültülüdür. Bu yüzden değerler onlarca ya da yüzlerce sorgu üzerinden ortalanır: AP'nin ortalamasına MAP denir. Yalnızca ilk ilgili sonucun yeri önemliyse (ör. "tek yanıt arıyorum") ters sıra ortalaması kullanılır: ilk ilgili belge 2. sıradaysa bu sorgunun değeri 1/2 olur.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>P@k ile değerlendirirken ilk k içindeki sıranın önemsiz olduğunu unutmak. İlgili iki belge 1. ve 2. sırada olsa da, 4. ve 5. sırada olsa da P@5 = 0,4'tür. AP ise ilkinde <span class="m">(1 + 1)/2 = 1</span>, ikincisinde <span class="m">(1/4 + 2/5)/2 = 0,325</span> çıkar ve farkı gösterir.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">28.6</span>İşbirlikçi süzme ve matris ayrıştırma</h2>
+<p>Öneri sisteminde sorgu yoktur; elimizde kullanıcıların ürünlere verdiği puanlar (ya da izlemeler, tıklamalar) vardır. Bu veri kullanıcı × ürün tablosudur ve çoğu hücresi boştur. <em>İşbirlikçi süzme</em> (collaborative filtering) şu varsayıma dayanır: geçmişte benzer beğeniler gösteren kullanıcılar bundan sonra da benzer beğeniler gösterir. Boş hücreyi doldurmak için iki yaygın yol vardır: benzer kullanıcıların puanlarını ortalamak (komşu tabanlı) ya da tabloyu gizli etkenlere ayırmak (matris ayrıştırma).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 28.3: Komşu tabanlı tahmin</span>
+  <p>Dört ürünü (u1–u4) puanlayan kullanıcılar: A = <span class="m">(5, 4, ?, 1)</span>, B = <span class="m">(5, 5, 4, 1)</span>, C = <span class="m">(1, 2, 5, 4)</span>. A'nın u3'e vereceği puanı tahmin edeceğiz.</p><ol class="nt-steps"><li><strong>Ortak ürünler.</strong> A ile B'nin ortak puanladığı ürünler u1, u2, u4: <span class="m">A = (5, 4, 1)</span>, <span class="m">B = (5, 5, 1)</span>, <span class="m">C = (1, 2, 4)</span>.</li><li><strong>Kosinüs benzerliği A–B.</strong> <span class="m">(25 + 20 + 1) / (√42 · √51) = 46 / (6,481 · 7,141) ≈ 0,994</span>.</li><li><strong>Kosinüs benzerliği A–C.</strong> <span class="m">(5 + 8 + 4) / (√42 · √21) = 17 / (6,481 · 4,583) ≈ 0,572</span>.</li><li><strong>Ağırlıklı ortalama.</strong> B u3'e 4, C 5 vermiş: <span class="m">(0,994 · 4 + 0,572 · 5) / (0,994 + 0,572) ≈ 4,37</span>.</li></ol><p>A'ya u3 yüksek puanla önerilir. Tahmin B'ye daha yakındır, çünkü A'ya daha çok benziyor.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Ham puanlar üzerinde kosinüs kullanmanın bütün kullanıcıları birbirine benzer göstereceğini unutmak. Yukarıda A ile C'nin zevkleri ters olduğu hâlde benzerlik 0,57 çıktı, çünkü bütün puanlar pozitif. Uygulamada her kullanıcının ortalama puanı önce çıkarılır (Pearson ilintisi ya da merkezlenmiş kosinüs); böylece "ortalamanın üstünde mi altında mı" karşılaştırılır.</p>
+</div>
+<h3 id="s6-1"><span class="nt-num">28.6.1</span>Matris ayrıştırma</h3>
+<p>Matris ayrıştırmada her kullanıcıya bir <span class="m">p<sub>u</sub></span> ve her ürüne bir <span class="m">q<sub>i</sub></span> vektörü atanır (gizli etkenler: ör. "aksiyon ağırlığı", "duygusallık"). Tahmin iç çarpımdır: <span class="m">r̂ = p<sub>u</sub> · q<sub>i</sub></span>. Vektörler, bilinen puanlardaki kare hatayı küçülterek öğrenilir. Netflix Prize'da öne çıkan bu fikir, gradyan inişiyle makine öğrenmesi dersindekiyle aynı biçimde eğitilir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 28.4: Bir gradyan adımı</span>
+  <p>Kullanıcı vektörü <span class="m">p = (1; 0,5)</span>, ürün vektörü <span class="m">q = (2; 1)</span>, gerçek puan <span class="m">r = 4</span>, öğrenme oranı <span class="m">η = 0,1</span> (düzenlileştirme yok).</p><ol class="nt-steps"><li><strong>Tahmin.</strong> <span class="m">r̂ = 1 · 2 + 0,5 · 1 = 2,5</span>; hata <span class="m">e = r − r̂ = 1,5</span>.</li><li><strong>Güncelleme.</strong> <span class="m">p ← p + η e q = (1 + 0,3; 0,5 + 0,15) = (1,3; 0,65)</span>; <span class="m">q ← q + η e p = (2 + 0,15; 1 + 0,075) = (2,15; 1,075)</span> (ikisi de eski değerlerle hesaplanır).</li><li><strong>Yeni tahmin.</strong> <span class="m">1,3 · 2,15 + 0,65 · 1,075 ≈ 3,49</span>: hata 1,5'ten 0,51'e indi.</li></ol>
+</div>
+<p>Bilinen puanların tümü üzerinde bu adım defalarca tekrarlanır. Eğitim sonunda boş bir hücrenin tahmini yine iç çarpımdır; ürünler tahminlerine göre sıralanır ve ilk birkaçı öneri olarak gösterilir. Yeni kullanıcı ya da ürünün hiç puanı yoksa vektörü öğrenilemez: soğuk başlangıç sorunu budur.</p>
+<h2 class="nt-pb" id="s7"><span class="nt-num">28.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">28.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Topla → Dizinle → Aday getir → Sırala → Değerlendir" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Topla</text><text class="lbl" x="61.6" y="92" text-anchor="middle">tarama,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">etkileşim kaydı</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Dizinle</text><text class="lbl" x="210.8" y="92" text-anchor="middle">ters dizin,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">vektör dizini</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Aday getir</text><text class="lbl" x="360.0" y="92" text-anchor="middle">binlerce</text><text class="lbl" x="360.0" y="109" text-anchor="middle">hızlı aday</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Sırala</text><text class="lbl" x="509.2" y="92" text-anchor="middle">öğrenen</text><text class="lbl" x="509.2" y="109" text-anchor="middle">sıralayıcı</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Değerlendir</text><text class="lbl" x="658.4" y="92" text-anchor="middle">NDCG,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">A/B testi</text></svg>
+<figcaption>Şekil 28.1: Bilgi Erişimi ve Öneri Sistemleri projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir video platformu izleme kayıtlarını toplar, videoları vektörlerle dizinler, milyonlarca videodan birkaç yüz aday getirir, bunları izlenme olasılığına göre sıralar ve yeni sıralayıcıyı A/B testiyle eskisiyle karşılaştırır.</p>
+<h3 id="s7-2"><span class="nt-num">28.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Boole erişimi ve ters dizin</li>
+  <li>Dizin kurma, sıkıştırma ve sözlük yapıları</li>
+  <li>Metin ön işleme: belirteçleme, gövdeleme</li>
+  <li>Puanlama: TF-IDF ve vektör uzayı modeli</li>
+  <li>Olasılıksal erişim ve BM25</li>
+  <li>Erişimi değerlendirme: kesinlik, MAP, NDCG</li>
+  <li>Bağlantı analizi: PageRank ve HITS</li>
+  <li>Öğrenerek sıralama (learning to rank)</li>
+  <li>Yoğun vektörle erişim, yaklaşık komşu arama</li>
+  <li>İçerik tabanlı öneri</li>
+  <li>İşbirlikçi süzme ve matris ayrıştırma</li>
+  <li>Öneriyi değerlendirme: çevrim dışı ölçüm, A/B testi</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">28.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>Elasticsearch ile arama dizini kurmak</li>
+  <li>Pyserini ile BM25 deneyi</li>
+  <li>FAISS ile vektör araması</li>
+  <li>Surprise ile öneri modeli eğitmek</li>
+  <li>NDCG ve MAP ile sıralama ölçmek</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">28.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri.html#dene-yardim-merkezinde-arama">Dene: Yardım Merkezinde Arama</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Bir alışveriş sitesinin yardım merkezinde dokuz makale var; müşteri sorusunu kendi sözcükleriyle yazıyor. Hazır bir soru seçin ya da kendiniz yazın; makaleler TF-IDF ağırlıkları ve kosinüs benzerliğiyle sıralanır.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">28.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">28.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td><td>vektör uzayı modeli, matris ayrıştırma</td></tr><tr><td><a href="/teaching/data-structures/">Veri Yapıları</a></td><td>karma tablosu, ağaçlar ve öncelik kuyruğu: dizin ve ilk k sonuç</td></tr><tr><td><a href="/teaching/algorithms/">Algoritmalar</a></td><td>sıralama, birleştirme ve karmaşıklık: büyük dizinlerde hız</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">28.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>İki vektörün kosinüs benzerliğini hesaplayıp yorumlayabiliyor musun?</td><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td></tr><tr><td>Karma tablosunda aramanın neden sabit zaman aldığını açıklayabiliyor musun?</td><td>Veri Yapıları dersi: karma tabloları ve ağaçlar</td></tr><tr><td>Kesinlik ve duyarlılığı bir karışıklık matrisinden hesaplayabiliyor musun?</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td></tr><tr><td>Bir metni sözcüklere bölüp sözcük sıklıklarını sayabiliyor musun?</td><td><a href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html">Doğal Dil İşleme ve Metin Madenciliği</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">28.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Bilgi Erişimi ve Öneri Sistemleri dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html"><rect x="483.7" y="68.9" width="134.4" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Doğal Dil İşleme</text></a><a class="ai-node" href="Bolum_25_Veri_Madenciligi_Ders_Notu.html"><rect x="483.7" y="281.1" width="134.4" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Veri Madenciliği</text></a><a class="ai-node" href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html"><rect x="109.3" y="281.1" width="119.6" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Doğrusal Cebir</text></a><a class="ai-node" href="Bolum_30_Sosyal_Ag_Analizi_Ders_Notu.html"><rect x="98.2" y="68.9" width="141.8" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Sosyal Ağ Analizi</text></a><g class="ai-center"><rect x="240.5" y="168.0" width="239.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Bilgi Erişimi ve Öneri</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 28.2: Bilgi Erişimi ve Öneri Sistemleri dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">28.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>temel alır</td><td>Bu ders <a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a> dersini temel alır</td><td>vektör uzayı modeli, matris ayrıştırma</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html">Doğal Dil İşleme ve Metin Madenciliği</a> ile yöntem paylaşır</td><td>metin temsili, TF-IDF, anlamsal arama</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_25_Veri_Madenciligi_Ders_Notu.html">Veri Madenciliği</a> ile yöntem paylaşır</td><td>birliktelik, işbirlikçi süzme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_30_Sosyal_Ag_Analizi_Ders_Notu.html">Sosyal Ağ Analizi</a> ile yöntem paylaşır</td><td>PageRank, bağlantı çözümlemesi</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">28.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_25_Veri_Madenciligi_Ders_Notu.html">Veri Madenciliği</a>:</strong> Veri madenciliği veride örüntü keşfeder; bu ders keşfi bir kullanıcının o anki ihtiyacına göre sıralı listeye çevirir.</li>
+  <li><strong><a href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html">Doğal Dil İşleme ve Metin Madenciliği</a>:</strong> NLP dilin yapısını ve anlamını çözümler; bu ders metni yalnızca ilgililik puanı için temsil eder ve sıralar.</li>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ tek tek örnekleri doğru tahmin etmeye çalışır; bu ders listenin sırasını, özellikle ilk birkaç sonucu önemser.</li>
+  <li><strong><a href="Bolum_30_Sosyal_Ag_Analizi_Ders_Notu.html">Sosyal Ağ Analizi</a>:</strong> Sosyal ağ analizi ilişkilerin yapısını inceler; bu ders o yapıyı (ör. PageRank) yalnız sıralama sinyali olarak kullanır.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">28.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">28.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Web arama</td><td>Sorguya en ilgili sayfaları sıralamak.</td></tr><tr><td>E-ticaret önerisi</td><td>Bunu alanlar şunları da aldı.</td></tr><tr><td>Video ve müzik</td><td>Kişiye özel akış ve çalma listeleri.</td></tr><tr><td>Kurumsal arama</td><td>Şirket belgeleri ve e-postalarda arama.</td></tr><tr><td>Haber akışı</td><td>Gönderileri ilgiye göre sıralamak.</td></tr><tr><td>RAG</td><td>Dil modeline doğru belgeleri getirmek.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">28.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Filtre balonu</td><td>Hep beğendiğinin benzerini göstermek görüş çeşitliliğini daraltır; haber ve video önerilerinde kutuplaşma etkisi tartışılır.</td></tr><tr><td>Popülerlik yanlılığı</td><td>Çok tıklanan ürün daha çok önerilir, böylece daha çok tıklanır; yeni ve küçük üreticiler görünmez kalır.</td></tr><tr><td>Sorgu kayıtları ele verir</td><td>AOL'ün 2006'da anonimleştirip yayımladığı arama kayıtlarından gazeteciler bazı kullanıcıların kimliğini buldu.</td></tr><tr><td>Sıralamayı manipüle etmek</td><td>Bağlantı çiftlikleri, sahte yorumlar ve anahtar sözcük doldurma sıralamayı bozar; sistem saldırgana karşı tasarlanmalıdır.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">28.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> Apache Lucene, Elasticsearch, FAISS, Pyserini, Surprise, scikit-learn.</p>
+<p><strong>Tanınmış veri setleri:</strong> MovieLens, Netflix Prize, MS MARCO, TREC koleksiyonları, Cranfield koleksiyonu, Amazon ürün yorumları.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">28.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Arama motoru sorgudaki sözcükleri bulmaktan ibarettir.</em></p><p>Asıl iş eşleşen binlerce belgeyi <b>sıralamaktır</b>; kullanıcı çoğu zaman yalnız ilk sayfaya bakar.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>En yüksek puanlı ürünleri önermek yeterlidir.</em></p><p>Herkese aynı listeyi vermek kişiselleştirme değildir; çeşitlilik ve yenilik de ölçülür.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Doğruluk yüksekse öneri iyidir.</em></p><p>Puan tahmini hatası düşük bir model kötü sıralama yapabilir; NDCG gibi sıra ölçütleri gerekir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Yoğun vektörler klasik aramayı tamamen bitirdi.</em></p><p>BM25 hâlâ güçlü bir taban çizgisidir; birçok sistem ikisini birlikte kullanır.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">28.12</span>Özet</h2>
+<ul>
+  <li>Bilgi erişimi ve öneri sistemleri tek yanıt değil, sıralı bir liste üretir; başarı ilgili belgelerin listenin başına ne kadar yakın olduğuyla ölçülür.</li>
+  <li>Ters dizin her terimden o terimi içeren belgelere giden listedir; Boole sorgusu liste kesişimiyle, sıralama TF-IDF ya da BM25 puanıyla yapılır.</li>
+  <li>Terimin ağırlığı belgedeki sıklığıyla artar, koleksiyondaki yaygınlığıyla azalır: <span class="m">idf = log(N/df)</span>.</li>
+  <li>P@k, duyarlılık, AP ve NDCG sıralı listeyi ölçer; AP ve NDCG sıra duyarlıdır, P@k değildir.</li>
+  <li>İşbirlikçi süzme benzer kullanıcıların ya da gizli etkenlerin (matris ayrıştırma) boş hücreleri doldurmasına dayanır; geçmişi olmayan kullanıcı ya da ürün için soğuk başlangıç sorunu vardır.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">28.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>"ağaç" teriminin gönderi listesi <span class="m">{2, 5, 9, 14}</span>, "orman" teriminin listesi <span class="m">{1, 2, 9, 10, 14, 20}</span>. "ağaç VE orman" sorgusunun sonucu nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>Listeler kesiştirilir: 2 ile 1 karşılaştırılır, 1 atlanır; 2 = 2 (ekle); 5 &lt; 9, 5 atlanır; 9 = 9 (ekle); 14 &gt; 10, 10 atlanır; 14 = 14 (ekle). Sonuç <span class="m">{2, 9, 14}</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">N = 1000</span> belgelik bir koleksiyonda bir terim 10 belgede, başka bir terim 1000 belgede geçiyor. İkisinin ters belge sıklığını (log tabanı 10) hesaplayın. Sonuçlar neyi gösterir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">log<sub>10</sub>(1000/10) = log<sub>10</sub> 100 = 2</span> ve <span class="m">log<sub>10</sub>(1000/1000) = 0</span>. Her belgede geçen terim ayırt edici değildir; sıralamaya katkısı sıfırdır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir listede ilgililer sırayla <span class="m">0, 1, 1, 0, 1</span>; koleksiyonda toplam 3 ilgili belge var. P@5, AP ve ters sıra değerini bulun.</p>
+    <details><summary>Cevap</summary>
+      <p>P@5 = 3/5 = 0,6. İlgililer 2., 3. ve 5. sırada: P@2 = 1/2, P@3 = 2/3, P@5 = 3/5. <span class="m">AP = (0,5 + 0,667 + 0,6) / 3 ≈ 0,589</span>. İlk ilgili belge 2. sırada: ters sıra = 1/2.</p>
+    </details>
+  </li>
+  <li>
+    <p>Dereceli yargılarla bir sistemin sırası <span class="m">2, 0, 1</span>. Kusursuz sıra <span class="m">2, 1, 0</span>. NDCG@3 kaçtır? (kazanç = derece, log tabanı 2)</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">DCG = 2/1 + 0/1,585 + 1/2 = 2,5</span>. <span class="m">IDCG = 2/1 + 1/1,585 + 0 ≈ 2,631</span>. <span class="m">NDCG ≈ 2,5/2,631 ≈ 0,95</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Matris ayrıştırmada <span class="m">p = (1, 1)</span>, <span class="m">q = (2, 1)</span>, gerçek puan 5, <span class="m">η = 0,1</span>. Bir gradyan adımından sonra tahmin kaç olur?</p>
+    <details><summary>Cevap</summary>
+      <p>İlk tahmin <span class="m">3</span>, hata <span class="m">2</span>. <span class="m">p ← (1 + 0,4; 1 + 0,2) = (1,4; 1,2)</span>, <span class="m">q ← (2 + 0,2; 1 + 0,2) = (2,2; 1,2)</span>. Yeni tahmin <span class="m">1,4 · 2,2 + 1,2 · 1,2 = 3,08 + 1,44 = 4,52</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Yeni açılan bir film sitesine ilk kez giren kullanıcıya işbirlikçi süzme neden iyi öneri veremez? Hangi çözümler denenebilir?</p>
+    <details><summary>Cevap</summary>
+      <p>Kullanıcının hiç puanı olmadığı için benzer kullanıcılar ya da gizli etken vektörü bulunamaz (soğuk başlangıç). Çözümler: ilk girişte birkaç tür ya da film sormak, içerik tabanlı öneriye geçmek (film özellikleri), başlangıçta popüler ürünleri göstermek ve davranış biriktikçe işbirlikçi modele geçmek.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">28.14</span>Bu dersten sonra</h2>
+<p>Bu dersten sonra doğal dil işlemeyle anlamsal aramaya, sosyal ağ analiziyle bağlantı temelli sıralamaya, büyük veri sistemleriyle milyarlarca belgeyi dizinlemeye geçilebilir. Erişimle desteklenen üretim, bu dersi büyük dil modelleriyle doğrudan buluşturur.</p>
+<p><strong>İlgili meslekler:</strong> Arama mühendisi, Öneri sistemi mühendisi, Veri bilimci, Sıralama (ranking) araştırmacısı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">28.15</span>İleri okuma</h2>
+<ul>
+  <li>C. D. Manning, P. Raghavan ve H. Schütze, <em>Introduction to Information Retrieval</em> (2008): ters dizin, puanlama ve değerlendirme konularını ders kitabı düzeyinde anlatır; yazarların sitesinde ücretsiz erişilebilir.</li>
+  <li>C. C. Aggarwal, <em>Recommender Systems: The Textbook</em> (2016): komşu tabanlı yöntemleri, matris ayrıştırmayı ve değerlendirmeyi tek kitapta toplar.</li>
+  <li>Y. Koren, R. Bell ve C. Volinsky, "Matrix Factorization Techniques for Recommender Systems" (2009): bu notta kullanılan gradyan adımının hangi hedefle neden eğitildiğini kısa bir makalede gösterir.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">28.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Manning, Raghavan ve Schütze, <em>Introduction to Information Retrieval</em>, Cambridge University Press, 2008.</li>
+  <li>Baeza-Yates ve Ribeiro-Neto, <em>Modern Information Retrieval</em>, 2. baskı, Addison-Wesley, 2011.</li>
+  <li>Aggarwal, <em>Recommender Systems: The Textbook</em>, Springer, 2016.</li>
+  <li>Koren, Bell ve Volinsky, "Matrix Factorization Techniques for Recommender Systems", <em>IEEE Computer</em> 42(8), 2009.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

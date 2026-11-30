@@ -1,0 +1,374 @@
+---
+layout: without-sidebar
+title: "Chapter 21: Remote Sensing — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_21_Remote_Sensing_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 21 lecture notes: the question, history and core concepts of Remote Sensing; spectral signatures and NDVI, pixel classification and map accuracy, change detection; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_21_Uzaktan_Algilama_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_21_Remote_Sensing_Lecture_Notes.html
+seo_title: "Chapter 21: Remote Sensing · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 21: Remote Sensing</h1>
+  <p class="nt-lead">To learn how much a forest has shrunk this summer, nobody has to climb every hill; a satellite hundreds of kilometers up measures the same place every few days. But a satellite does not send a photograph. It sends a few numbers for every pixel: how much light came back at different wavelengths. Remote sensing is the course about turning those numbers into trustworthy information on vegetation, water, soil and buildings. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_21_Remote_Sensing.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_21_Remote_Sensing.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Spectral signature</dt>
+    <dd>Compute an index such as NDVI or NDWI from a pixel's band values and interpret the result.</dd>
+    <dt>Correction</dt>
+    <dd>Show with an example why digital values must be converted to reflectance and why the atmosphere must be corrected.</dd>
+    <dt>Classification</dt>
+    <dd>Assign a pixel to a class with the minimum-distance (nearest mean) method.</dd>
+    <dt>Map accuracy</dt>
+    <dd>Compute overall accuracy, producer's and user's accuracy and the kappa coefficient from a confusion matrix.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates remote sensing from image processing, computer vision, time series analysis and medical imaging.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">21.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">21.1.1 Four resolutions</a></li>
+        <li><a href="#s1-2">21.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">21.2 A short history</a></li>
+    <li><a href="#s3">21.3 Core concepts</a></li>
+    <li><a href="#s4">21.4 Spectral signatures, reflectance and band indices</a>
+      <ol>
+        <li><a href="#s4-1">21.4.1 Why correct for the atmosphere?</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">21.5 Classifying pixels and measuring map accuracy</a></li>
+    <li><a href="#s6">21.6 Change detection</a></li>
+    <li><a href="#s7">21.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">21.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">21.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">21.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">21.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">21.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">21.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">21.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">21.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">21.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">21.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">21.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">21.10.1 Applications</a></li>
+        <li><a href="#s10-2">21.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">21.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">21.11 Common misconceptions</a></li>
+    <li><a href="#s12">21.12 Summary</a></li>
+    <li><a href="#s13">21.13 Test Yourself</a></li>
+    <li><a href="#s14">21.14 After this course</a></li>
+    <li><a href="#s15">21.15 Further reading</a></li>
+    <li><a href="#s16">21.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">21.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>What can satellite and aerial images tell us about the Earth?</strong></p></blockquote>
+<p>Remote sensing extracts information about the Earth without touching it, by measuring <b>reflected and emitted energy</b> with sensors on satellites, aircraft or drones. An image is not just a color photo but multiband data, where each band carries a different physical measurement.</p>
+<p>In an ordinary photograph every pixel carries three numbers: red, green and blue. In a satellite image a pixel may carry thirteen, or a hundred bands, and many of them lie in the infrared or thermal range that the eye cannot see. Each band measures how much energy the surface reflects or emits at that wavelength. So the image is read not as a picture but as <em>a vector of measurements for every point on Earth</em>.</p>
+<p>The course asks two questions. The first is physical: why does the same surface behave differently in different bands, and how closely does the number the sensor records reflect the real surface? The second is about method: how do we get a map from these numbers (which pixel is forest, which is water), and how do we say how much to trust the map? The whole course follows one chain: measure, correct, compute, classify, validate.</p>
+<h3 id="s1-1"><span class="nt-num">21.1.1</span>Four resolutions</h3>
+<p>Four kinds of resolution describe a sensor, and each is bought at the expense of the others. <strong>Spatial</strong> resolution is the side length of a pixel on the ground (10 m, 30 m). <strong>Spectral</strong> resolution is how many bands there are and how narrow they are. <strong>Temporal</strong> resolution is how often the satellite returns to the same place. <strong>Radiometric</strong> resolution is how many levels the measurement is recorded in (256 for 8 bits, 4096 for 12). Watching a wide area frequently calls for medium spatial resolution, picking out a single building for very high resolution; so there is no "best" sensor, only the sensor that fits the question.</p>
+<h3 id="s1-2"><span class="nt-num">21.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Remote Sensing</th></tr></thead><tbody><tr><td>Approach</td><td>physical sensing and image analysis</td></tr><tr><td>Input</td><td>multispectral satellite imagery</td></tr><tr><td>Output</td><td>land cover map, change</td></tr><tr><td>Success measure</td><td>map accuracy, kappa</td></tr><tr><td>Math load</td><td>medium</td></tr><tr><td>Data needs</td><td>plenty; labels limited</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">21.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1858</td><td>Nadar photographs Paris from a balloon: the first known aerial photograph.</td></tr><tr><td>1960</td><td>The first weather satellite, TIROS-1, is launched; clouds are imaged routinely from space.</td></tr><tr><td>1972</td><td>Landsat 1 is launched: the first civilian program to monitor the Earth in multiple bands.</td></tr><tr><td>1978</td><td>Seasat becomes the first civilian satellite to collect synthetic aperture radar (SAR) images from space.</td></tr><tr><td>2008</td><td>The US Geological Survey (USGS) opens the Landsat archive to everyone for free.</td></tr><tr><td>2015</td><td>Sentinel-2A is launched; Copernicus open data starts an era of frequent, free imagery.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">21.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Electromagnetic spectrum</strong></td><td>Visible, infrared, thermal and microwave bands.</td></tr><tr><td><strong>Passive and active</strong></td><td>Optical sensors measure sunlight; radar sends its own signal.</td></tr><tr><td><strong>Types of resolution</strong></td><td>Spatial, spectral, temporal and radiometric.</td></tr><tr><td><strong>Spectral signature</strong></td><td>Water, plants and soil reflect differently in each band.</td></tr><tr><td><strong>Band indices</strong></td><td>NDVI for vegetation, NDWI for water.</td></tr><tr><td><strong>Corrections</strong></td><td>Atmospheric, terrain and geometric correction.</td></tr><tr><td><strong>Land classification</strong></td><td>Labeling each pixel as forest, field, urban or water.</td></tr><tr><td><strong>Change detection</strong></td><td>Comparing images from different dates.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">21.4</span>Spectral signatures, reflectance and band indices</h2>
+<p>Surfaces reflect light differently at different wavelengths. A healthy leaf absorbs red because of chlorophyll and reflects near-infrared strongly because of its internal structure. Water absorbs almost all near-infrared. Bare soil reflects moderately and similarly in both bands. The curve of reflectance against band is a surface's <em>spectral signature</em>. This difference lets us guess what lies under a pixel by looking at it.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 21.1 (NDVI and NDWI)</span>
+  <p><strong>NDVI</strong> (normalized difference vegetation index) = <span class="m">(NIR − R) / (NIR + R)</span>, where NIR is near-infrared and R is red reflectance. <strong>NDWI</strong> (McFeeters form) = <span class="m">(G − NIR) / (G + NIR)</span>, where G is the green band. Both lie between −1 and +1; because they are ratios, they cancel part of the lighting differences.</p>
+</div>
+<p>What the sensor stores is often a <em>digital number</em> (DN). Products first convert it to reflectance; many products store reflectance as an integer after scaling (for example multiplied by 10,000). The example below uses that scale. The reflectance values are illustrative; real surfaces vary.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 21.1: NDVI and NDWI of three pixels</span>
+  <p>Let the corrected reflectances of three pixels be as below (the values are illustrative). With scale 10,000, a red-band DN of 500 means reflectance <span class="m">500/10,000 = 0.05</span>.</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Pixel</th><th>Green</th><th>Red</th><th>Near-infrared</th></tr></thead><tbody><tr><td>Vegetation</td><td>0.08</td><td>0.05</td><td>0.50</td></tr><tr><td>Water</td><td>0.08</td><td>0.04</td><td>0.02</td></tr><tr><td>Bare soil</td><td>0.22</td><td>0.25</td><td>0.30</td></tr></tbody></table></div><ol class="nt-steps"><li><strong>Vegetation NDVI.</strong> <span class="m">(0.50 − 0.05)/(0.50 + 0.05) = 0.45/0.55 ≈ 0.82</span>: high, dense green cover.</li><li><strong>Soil NDVI.</strong> <span class="m">(0.30 − 0.25)/(0.30 + 0.25) = 0.05/0.55 ≈ 0.09</span>: near 0, a surface without plants.</li><li><strong>Water NDVI.</strong> <span class="m">(0.02 − 0.04)/(0.02 + 0.04) = −0.02/0.06 ≈ −0.33</span>: negative.</li><li><strong>Water NDWI.</strong> <span class="m">(0.08 − 0.02)/(0.08 + 0.02) = 0.06/0.10 = 0.60</span>: positive and high; the vegetation pixel's NDWI is <span class="m">(0.08 − 0.50)/0.58 ≈ −0.72</span>, negative.</li></ol><p>Two numbers were enough to tell the three surfaces apart: high NDVI means vegetation, NDVI near 0 means soil, high NDWI means water.</p>
+</div>
+<h3 id="s4-1"><span class="nt-num">21.4.1</span>Why correct for the atmosphere?</h3>
+<p>Before light reaches the sensor it is scattered and absorbed in the atmosphere. Scattered light adds a <em>haze contribution</em> that does not come from the surface and lifts the band. The contribution is larger at short wavelengths, but for simplicity let us assume the same 0.05 is added to both bands.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Computing an index on uncorrected images and comparing dates. If 0.05 of haze is added to both bands of the vegetation pixel above, red becomes 0.10, near-infrared 0.55, and <span class="m">NDVI = 0.45/0.65 ≈ 0.69</span>; the true value was 0.82. The surface did not change at all, yet the index fell by 0.13. If two dates have different amounts of haze, this is read as a false "loss of vegetation". Atmospheric correction is therefore not a refinement but a precondition for comparison.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">21.5</span>Classifying pixels and measuring map accuracy</h2>
+<p>Turning a measurement vector into a class is the classification problem of machine learning, set up in the same pattern: <em>training pixels</em> are collected from the field or from known areas, the band means of each class are computed, and the remaining pixels are labeled according to these means. The simplest method is the <strong>minimum-distance</strong> (nearest mean) classifier: the pixel's measurement vector is compared with every class mean by Euclidean distance and the nearest class is chosen.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 21.2: Labeling a pixel by the nearest mean</span>
+  <p>We use two bands: (red, near-infrared). The class means from training areas are (the values are illustrative): water <span class="m">(0.04, 0.02)</span>, vegetation <span class="m">(0.05, 0.50)</span>, soil <span class="m">(0.25, 0.30)</span>. The pixel to label is <span class="m">P = (0.10, 0.40)</span>.</p><ol class="nt-steps"><li><strong>Distance to water.</strong> <span class="m">√(0.06² + 0.38²) = √0.148 ≈ 0.385</span>.</li><li><strong>Distance to vegetation.</strong> <span class="m">√(0.05² + 0.10²) = √0.0125 ≈ 0.112</span>.</li><li><strong>Distance to soil.</strong> <span class="m">√(0.15² + 0.10²) = √0.0325 ≈ 0.180</span>.</li><li><strong>Decision.</strong> The smallest distance belongs to vegetation: P is labeled "vegetation".</li></ol><p>For another pixel <span class="m">Q = (0.18, 0.33)</span> the distances are water 0.340, vegetation 0.214, soil 0.076, so Q is soil. The method assumes that the classes form separate clusters in measurement space. When classes overlap, methods that also account for the spread of each class, such as maximum likelihood, or random forests and deep learning are used.</p>
+</div>
+<p>When the map is finished the real question begins: how accurate is it? The answer comes from <em>reference points</em> collected independently of the map and summarized in a confusion matrix. In remote sensing practice, rows are the class on the map and columns the true class confirmed in the field.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 21.2 (Map accuracy measures)</span>
+  <p><strong>Overall accuracy</strong> = sum of the diagonal / number of samples. <strong>Producer's accuracy</strong> (for one class) = diagonal / column total: of the places that really are that class, how many did the map find? (the counterpart of recall). <strong>User's accuracy</strong> = diagonal / row total: of the places the map shows as that class, how many really are? (the counterpart of precision). <strong>Kappa</strong> κ = (O − E) / (1 − E), where O is overall accuracy and E the agreement expected by chance: the sum of products of row and column totals divided by <span class="m">N²</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 21.3: Report card of a three-class map</span>
+  <p>100 reference points (rows: map, columns: truth; the values are illustrative):</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Map \ Truth</th><th>Forest</th><th>Field</th><th>Water</th><th>Row total</th></tr></thead><tbody><tr><td><strong>Forest</strong></td><td>40</td><td>6</td><td>0</td><td>46</td></tr><tr><td><strong>Field</strong></td><td>8</td><td>30</td><td>2</td><td>40</td></tr><tr><td><strong>Water</strong></td><td>2</td><td>0</td><td>12</td><td>14</td></tr><tr><td><strong>Column total</strong></td><td>50</td><td>36</td><td>14</td><td>100</td></tr></tbody></table></div><ol class="nt-steps"><li><strong>Overall accuracy.</strong> <span class="m">(40 + 30 + 12)/100 = 0.82</span>.</li><li><strong>Forest.</strong> Producer's <span class="m">40/50 = 0.80</span>; user's <span class="m">40/46 ≈ 0.87</span>.</li><li><strong>Field.</strong> Producer's <span class="m">30/36 ≈ 0.83</span>; user's <span class="m">30/40 = 0.75</span>.</li><li><strong>Chance agreement.</strong> <span class="m">E = (46·50 + 40·36 + 14·14)/100² = 3936/10,000 = 0.3936</span>.</li><li><strong>Kappa.</strong> <span class="m">κ = (0.82 − 0.3936)/(1 − 0.3936) ≈ 0.70</span>.</li></ol><p>Overall accuracy is 82% while kappa is 0.70: kappa takes into account that some correct labels could be hit by chance. Field has the lowest user's accuracy: a quarter of the places shown as field on the map belong to another class.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Measuring accuracy on the pixels used to train the classifier. Training areas have already been fitted by the map, and neighboring pixels are very similar, so the result is optimistic. Reference points must be independent of the training areas, sufficient in number for each class, and preferably confirmed in the field or with a more detailed source.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">21.6</span>Change detection</h2>
+<p>Comparing images of the same place from two dates is the most powerful use of remote sensing: a burning forest, an overflowing river, a growing city. The simple way is to compute an index on each date and put a threshold on the difference. For forest fires a common index is <strong>NBR</strong> (normalized burn ratio), the normalized difference of near-infrared and shortwave infrared. Healthy vegetation reflects near-infrared strongly and shortwave infrared weakly; on a burned area this reverses.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 21.3 (NBR and dNBR)</span>
+  <p><span class="m">NBR = (NIR − SWIR) / (NIR + SWIR)</span>, where SWIR is shortwave infrared reflectance. Fire severity is measured by <span class="m">dNBR = NBR<sub>before</sub> − NBR<sub>after</sub></span>. The larger the difference, the more severe the change.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 21.4: Measuring a burned area in hectares</span>
+  <p>Let a pixel have NIR = 0.40 and SWIR = 0.10 before the fire, and NIR = 0.20 and SWIR = 0.25 after it (the values are illustrative).</p><ol class="nt-steps"><li><strong>Before.</strong> <span class="m">NBR = (0.40 − 0.10)/(0.40 + 0.10) = 0.30/0.50 = 0.60</span>.</li><li><strong>After.</strong> <span class="m">NBR = (0.20 − 0.25)/(0.20 + 0.25) = −0.05/0.45 ≈ −0.11</span>.</li><li><strong>Difference.</strong> <span class="m">dNBR = 0.60 − (−0.11) ≈ 0.71</span>.</li></ol><p>Now take the dNBR values of a 4 × 4 pixel patch and a threshold of 0.5:</p><div class="nt-tablewrap"><table class="nt-table"><tbody><tr><td>0.05</td><td>0.10</td><td><strong>0.72</strong></td><td><strong>0.80</strong></td></tr><tr><td>0.08</td><td><strong>0.65</strong></td><td><strong>0.75</strong></td><td><strong>0.70</strong></td></tr><tr><td>0.02</td><td>0.12</td><td><strong>0.68</strong></td><td>0.15</td></tr><tr><td>0.04</td><td>0.06</td><td>0.09</td><td>0.10</td></tr></tbody></table></div><ol class="nt-steps"><li><strong>Pixels above the threshold.</strong> The 6 pixels in bold exceed 0.5.</li><li><strong>Pixel area.</strong> The shortwave infrared bands have 20 m resolution; one pixel is <span class="m">20 × 20 = 400 m²</span>, that is 0.04 ha.</li><li><strong>Burned area.</strong> <span class="m">6 × 0.04 = 0.24 ha</span>.</li><li><strong>Mean severity.</strong> <span class="m">(0.72 + 0.80 + 0.65 + 0.75 + 0.70 + 0.68)/6 = 4.30/6 ≈ 0.72</span>.</li></ol><p>In a real fire the same computation runs over hundreds of thousands of pixels; the logic does not change. The threshold is chosen for the region and vegetation type and validated in the field.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Taking every large difference for real change. If a wheat field has an NDVI of 0.75 in May and 0.20 in July after harvest, the difference is 0.55 (the values are illustrative) and may exceed a fire threshold, yet the field has simply gone through its normal seasonal cycle. Clouds and shadows produce false change in the same way. So dates are chosen from the same season, clouds and shadows are masked, and the result is checked in the field or with a higher-resolution image where possible.</p>
+</div>
+<p>Instead of a single difference, a yearly series of an index can also be built; this is where time series analysis comes in. In cloudy regions, using radar (SAR) instead of optical images is one solution, because radar does not depend on clouds or daylight.</p>
+<h2 class="nt-pb" id="s7"><span class="nt-num">21.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">21.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Sense → Correct → Compute
+bands → Classify → Map" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Sense</text><text class="lbl" x="61.6" y="92" text-anchor="middle">satellite,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">aircraft, UAV</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Correct</text><text class="lbl" x="210.8" y="92" text-anchor="middle">atmosphere,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">geometry</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Compute</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">bands</text><text class="lbl" x="360.0" y="92" text-anchor="middle">NDVI,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">composite</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Classify</text><text class="lbl" x="509.2" y="92" text-anchor="middle">land cover,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">objects</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Map</text><text class="lbl" x="658.4" y="92" text-anchor="middle">GIS, change</text><text class="lbl" x="658.4" y="109" text-anchor="middle">report</text></svg>
+<figcaption>Figure 21.1: A typical workflow in Remote Sensing</figcaption>
+</figure>
+<p>Sentinel-2 images taken before and after a forest fire are corrected for the atmosphere. A burn index is computed from the near-infrared and shortwave infrared bands; the difference between the two dates reveals the burned area. The result is measured in hectares and drawn on a map.</p>
+<h3 id="s7-2"><span class="nt-num">21.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Electromagnetic radiation and surface interaction</li>
+  <li>Sensors, platforms and types of resolution</li>
+  <li>Radiometric and atmospheric correction</li>
+  <li>Geometric correction, coordinate systems, projections</li>
+  <li>Image enhancement and color composites</li>
+  <li>Spectral indices: NDVI, NDWI</li>
+  <li>Supervised and unsupervised land-cover classification</li>
+  <li>Accuracy assessment and ground truth</li>
+  <li>Change detection and time-series analysis</li>
+  <li>Thermal sensing and LiDAR</li>
+  <li>Radar (SAR) imagery and interferometry</li>
+  <li>Deep learning for satellite imagery</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">21.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>raster and vector layers in QGIS</li>
+  <li>time series in Google Earth Engine</li>
+  <li>processing imagery with GDAL and rasterio</li>
+  <li>land-cover maps with accuracy tables</li>
+  <li>interpreting indices such as NDVI</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">21.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_21_Remote_Sensing.html#try-it-measuring-forest-loss-from-space">Try It: Measuring Forest Loss from Space</a> slide in the presentation lets you solve a typical problem of this course yourself: Two satellite images of the same area, from two dates, have red and near-infrared (NIR) bands. Find vegetation with NDVI, slide the threshold and measure how many hectares of forest were lost; click a pixel to see its value.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">21.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">21.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a></td><td>multispectral images, correction</td></tr><tr><td><a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a></td><td>land cover classification, change detection</td></tr><tr><td>Physics</td><td>electromagnetic waves, reflection and absorption</td></tr><tr><td>Geographic information systems</td><td>coordinate systems, map projections and layers</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/?lang=en">Programming</a></td><td>large array and file operations in Python</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">21.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you explain the visible and infrared parts of the electromagnetic spectrum?</td><td>Electromagnetic waves from high-school physics</td></tr><tr><td>Can you explain latitude/longitude versus projected (meter) coordinates?</td><td>A short introductory GIS tutorial with QGIS</td></tr><tr><td>Can you apply a histogram and thresholding to an image?</td><td><a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a></td></tr><tr><td>Can you train a classifier and interpret its confusion matrix?</td><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">21.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Remote Sensing" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_17_Image_Processing_Lecture_Notes.html"><rect x="526.6" y="100.0" width="134.4" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Image Processing</text></a><a class="ai-node" href="Chapter_18_Computer_Vision_Lecture_Notes.html"><rect x="296.5" y="325.0" width="127.0" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Computer Vision</text></a><a class="ai-node" href="Chapter_29_Time_Series_Analysis_Lecture_Notes.html"><rect x="77.5" y="100.0" width="97.4" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Time Series</text></a><g class="ai-center"><rect x="278.5" y="168.0" width="163.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Remote Sensing</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 21.2: Neighbors of Remote Sensing and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">21.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>application</td><td>This course applies the methods of <a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a></td><td>multispectral images, correction</td></tr><tr><td>application</td><td>This course applies the methods of <a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a></td><td>land cover classification, change detection</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_29_Time_Series_Analysis_Lecture_Notes.html">Time Series Analysis and Forecasting</a></td><td>multitemporal image series</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">21.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_17_Image_Processing_Lecture_Notes.html">Image Processing</a>:</strong> Image processing provides the general methods; remote sensing applies them to multiband satellite images that carry physical measurements.</li>
+  <li><strong><a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a>:</strong> Vision recognizes objects in ordinary photos; remote sensing maps the Earth using spectral signatures and location.</li>
+  <li><strong><a href="Chapter_29_Time_Series_Analysis_Lecture_Notes.html">Time Series Analysis and Forecasting</a>:</strong> Time series analysis provides the general methods; remote sensing tracks change in images of the same place over years.</li>
+  <li><strong><a href="Chapter_20_Medical_Image_Processing_Lecture_Notes.html">Medical Image Processing</a>:</strong> Both treat an image as a physical measurement; medical imaging measures the body, remote sensing the Earth.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">21.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">21.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Agriculture</td><td>Crop health, yield prediction, irrigation.</td></tr><tr><td>Forestry</td><td>Burned areas, deforestation monitoring.</td></tr><tr><td>Disaster management</td><td>Damage maps after earthquakes and floods.</td></tr><tr><td>Urban planning</td><td>Construction and urban sprawl.</td></tr><tr><td>Climate and environment</td><td>Monitoring glaciers, sea surface and drought.</td></tr><tr><td>Defense</td><td>Reconnaissance and target area analysis.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">21.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Surveillance and privacy</td><td>High-resolution satellite and drone imagery can track people's homes, vehicles and movements without consent.</td></tr><tr><td>Maps without ground truth</td><td>A classification map never checked in the field can mislead farming or disaster decisions despite high reported accuracy.</td></tr><tr><td>Clouds and shadows</td><td>Unmasked clouds and shadows look like forest loss or flooding in change detection.</td></tr><tr><td>Models that do not transfer</td><td>A model trained on European data fails silently in other climates and farming patterns; each region needs validation.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">21.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> Google Earth Engine, QGIS, GDAL, rasterio, ESA SNAP, TorchGeo.</p>
+<p><strong>Well-known datasets:</strong> Landsat archive, Sentinel-1 and Sentinel-2, EuroSAT, BigEarthNet, SpaceNet, UC Merced Land Use.</p>
+<p>Satellite imagery is <b>plentiful and free</b>, but accurate labels are scarce: ground truth means going into the field.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">21.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A satellite image is an ordinary color photo.</em></p><p>It also has infrared, thermal and radar bands that the eye cannot see.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Higher spatial resolution is always better.</em></p><p>For wide areas and frequent revisits, medium resolution is often more suitable.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>If there are clouds, the satellite sees nothing.</em></p><p>Optical sensors cannot; radar (SAR) sees through clouds and at night.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>This is just an image processing course.</em></p><p>Sensor physics, the atmosphere, map projections and field validation are also part of it.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">21.12</span>Summary</h2>
+<ul>
+  <li>A satellite image is multiband measurement data; because surfaces reflect differently in each band, every surface has a spectral signature.</li>
+  <li>Indices such as NDVI and NDWI are the normalized difference of two bands; a few numbers separate vegetation from water.</li>
+  <li>Comparing indices across dates without atmospheric correction can show change when the surface has not changed.</li>
+  <li>A classifier such as nearest mean assigns a pixel to the nearest class in measurement space; the map is evaluated with independent reference points by overall, producer's and user's accuracy and kappa.</li>
+  <li>Change detection thresholds the index difference between two dates; season, clouds and shadows create false change, so results are checked in the field.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">21.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>A pixel has red reflectance 0.08 and near-infrared 0.40. What is its NDVI, and what can be said about the pixel?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">NDVI = (0.40 − 0.08)/(0.40 + 0.08) = 0.32/0.48 ≈ 0.67</span>. A high value: most likely healthy vegetation.</p>
+    </details>
+  </li>
+  <li>
+    <p>A pixel has green reflectance 0.06 and near-infrared 0.30. What is its NDWI, and can the pixel be water?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">NDWI = (0.06 − 0.30)/(0.06 + 0.30) = −0.24/0.36 ≈ −0.67</span>. Negative: not water; vegetation or soil is likely (in a water pixel green is larger than near-infrared).</p>
+    </details>
+  </li>
+  <li>
+    <p>The class means (red, near-infrared) from training areas are water (0.04, 0.02), vegetation (0.05, 0.50), soil (0.25, 0.30). With the minimum-distance method, which class does the pixel <span class="m">(0.20, 0.35)</span> get?</p>
+    <details><summary>Answer</summary>
+      <p>Distances: water <span class="m">√(0.16² + 0.33²) ≈ 0.367</span>; vegetation <span class="m">√(0.15² + 0.15²) ≈ 0.212</span>; soil <span class="m">√(0.05² + 0.05²) ≈ 0.071</span>. The smallest distance belongs to soil: the pixel is soil.</p>
+    </details>
+  </li>
+  <li>
+    <p>A two-class map has this confusion matrix (rows: map, columns: truth): for places mapped as A, (true A, true B) = (45, 5); for places mapped as B, (10, 40). Compute overall accuracy and kappa.</p>
+    <details><summary>Answer</summary>
+      <p>Overall accuracy <span class="m">(45 + 40)/100 = 0.85</span>. Row totals are 50 and 50, column totals 55 and 45: <span class="m">E = (50·55 + 50·45)/100² = 0.50</span>. <span class="m">κ = (0.85 − 0.50)/(1 − 0.50) = 0.70</span>. (Also, user's accuracy for A is 45/50 = 0.90 and producer's accuracy is 45/55 ≈ 0.82.)</p>
+    </details>
+  </li>
+  <li>
+    <p>A burned area appears as 2500 pixels in an image with 20 m resolution. How many hectares is it? How many 10 m pixels cover 1 km²?</p>
+    <details><summary>Answer</summary>
+      <p>One pixel is <span class="m">400 m²</span>; <span class="m">2500 × 400 = 1,000,000 m²</span> = 100 ha (1 km²). Since 1 km² = 1000 m × 1000 m, 10 m pixels cover it with <span class="m">(1000/10)² = 10,000</span> pixels.</p>
+    </details>
+  </li>
+  <li>
+    <p>A tropical basin is cloudy for much of the year and deforestation is to be monitored monthly. Is an optical satellite enough, and what else could be used?</p>
+    <details><summary>Answer</summary>
+      <p>An optical sensor cannot see under clouds, so the monthly series fills with gaps. Radar (SAR) gets past clouds and night and can be combined with optical data. The optical images still have to be cloud-masked and composited.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">21.14</span>After this course</h2>
+<p>Remote sensing is image processing and computer vision applied to the Earth; it joins with time series analysis and big data systems. From here you can move on to climate and agricultural data science, geographic information systems, or satellite image analysis with deep learning.</p>
+<p><strong>Related careers:</strong> Remote sensing specialist, GIS specialist, Agricultural technology engineer, Environmental and climate data analyst, Geomatics engineer.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">21.15</span>Further reading</h2>
+<ul>
+  <li>T. M. Lillesand, R. W. Kiefer and J. W. Chipman, <em>Remote Sensing and Image Interpretation</em> (7th ed., 2015): covers sensors, spectral behavior and image interpretation at textbook level.</li>
+  <li>J. R. Jensen, <em>Remote Sensing of the Environment: An Earth Resource Perspective</em> (2nd ed., 2007): treats corrections, classification and accuracy assessment in detail.</li>
+  <li>J. A. Richards, <em>Remote Sensing Digital Image Analysis</em> (5th ed., 2013): presents the numerical methods of classification and image analysis mathematically.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">21.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Lillesand, Kiefer and Chipman, <em>Remote Sensing and Image Interpretation</em>, 7th ed., Wiley, 2015.</li>
+  <li>Jensen, <em>Remote Sensing of the Environment: An Earth Resource Perspective</em>, 2nd ed., Pearson, 2007.</li>
+  <li>Campbell and Wynne, <em>Introduction to Remote Sensing</em>, 5th ed., Guilford Press, 2011.</li>
+  <li>Richards, <em>Remote Sensing Digital Image Analysis</em>, 5th ed., Springer, 2013.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_21_Remote_Sensing.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_21_Remote_Sensing.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

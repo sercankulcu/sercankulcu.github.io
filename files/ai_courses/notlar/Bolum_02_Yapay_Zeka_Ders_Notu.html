@@ -1,0 +1,378 @@
+---
+layout: without-sidebar
+title: "Bölüm 2: Yapay Zekâ — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_02_Yapay_Zeka_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 2 ders notu: Yapay Zekâ dersinin sorusu, tarihçesi ve temel kavramları; akıllı etmen ve rasyonellik, durum uzayında A* araması, belirsizlik altında karar; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_02_Yapay_Zeka_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_02_Artificial_Intelligence_Lecture_Notes.html
+seo_title: "Bölüm 2: Yapay Zekâ · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 2: Yapay Zekâ</h1>
+  <p class="nt-lead">Bir depo robotuna A rafından B rafına gitmesini söylediğimizde robotun elinde bir harita, bir hedef ve yüzlerce olası yol vardır. Yolu biz çizmeyiz; robot kendisi seçer. Yapay zekâ bu seçmenin dersidir: çevreyi algılayan, hedefe en uygun eylemi bulan bir <em>etmen</em> tasarlamak. Seçim bazen yolları aramakla, bazen mantıksal çıkarımla, bazen de eksik bilgiyle olasılık hesaplamakla yapılır. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_02_Yapay_Zeka.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_02_Yapay_Zeka.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Etmen ve çevre</dt>
+    <dd>Bir problemi algılayıcı, eyleyici, çevre ve başarım ölçütüyle tanımlamak; çevreyi gözlemlenebilirlik ve belirlilik gibi özelliklerine göre sınıflandırmak.</dd>
+    <dt>Rasyonellik</dt>
+    <dd>Basit bir etmenin başarımını bir ölçütle hesaplamak ve iki etmeni bu ölçüte göre karşılaştırmak.</dd>
+    <dt>Arama</dt>
+    <dd>Küçük bir çizgede genişlik öncelikli aramanın ve A* aramanın adımlarını elle yürütmek; sezgisel fonksiyonun kabul edilebilirliğini denetlemek.</dd>
+    <dt>Belirsizlik</dt>
+    <dd>Bayes kuralıyla bir inancı yeni bir gözlemle güncellemek ve beklenen faydası en yüksek eylemi seçmek.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Yapay zekâyı makine öğrenmesi, uzman sistemler, optimizasyon ve çok etmenli sistemlerden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">2.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">2.1.1 Her problem bir çevreyle başlar</a></li>
+        <li><a href="#s1-2">2.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">2.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">2.3 Temel kavramlar</a></li>
+    <li><a href="#s4">2.4 Akıllı etmen ve rasyonellik</a></li>
+    <li><a href="#s5">2.5 Durum uzayında arama ve A*</a>
+      <ol>
+        <li><a href="#s5-1">2.5.1 Sezgisel fonksiyon nasıl seçilir?</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">2.6 Belirsizlik altında karar</a></li>
+    <li><a href="#s7">2.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">2.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">2.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">2.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">2.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">2.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">2.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">2.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">2.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">2.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">2.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">2.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">2.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">2.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">2.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">2.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">2.12 Özet</a></li>
+    <li><a href="#s13">2.13 Kendini Dene</a></li>
+    <li><a href="#s14">2.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">2.15 İleri okuma</a></li>
+    <li><a href="#s16">2.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">2.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bir makine arayarak, çıkarım yaparak ve plan kurarak nasıl akıllıca davranır?</strong></p></blockquote>
+<p>Yapay zekâ, çevresini algılayıp amacına en uygun eylemi seçen <b>akıllı etmenler</b> tasarlamayı inceler. Ders arama, mantıksal çıkarım, olasılıklı akıl yürütme, planlama ve öğrenmeyi tek bir çerçevede toplar. Makine öğrenmesi bu çerçevenin bir parçasıdır, tamamı değildir.</p>
+<p>Yapay zekâ dersi tek bir algoritmayı değil, bir bakış açısını öğretir: akıllı davranışı bir <em>etmenin</em> çevresiyle kurduğu döngü olarak görmek. Etmen algılar, bildiklerine bakarak bir eylem seçer, eylemi uygular ve çevre değişir. Dersin geri kalanı, "seçer" sözcüğünün arkasına neyin konabileceğini sıralar: durumları sistemli biçimde aramak, kurallardan sonuç çıkarmak, olasılıkla akıl yürütmek ya da bir eylem dizisi planlamak.</p>
+<p>Bu bakışın iki sonucu önemlidir. Birincisi, "akıllı" sözcüğü bir ölçüte bağlanır: etmen, kendisine verilen başarım ölçütünü en büyük yapmaya çalışıyorsa rasyoneldir. İnsan gibi düşünüp düşünmediği ikinci planda kalır. İkincisi, aynı etmen çerçevesi çok farklı problemleri aynı dille anlatır: bir satranç motoru, bir rota planlayıcı ve bir tanı sistemi, algıladıklarına göre eylem seçen etmenlerdir; yalnız çevreleri ve ölçütleri farklıdır.</p>
+<h3 id="s1-1"><span class="nt-num">2.1.1</span>Her problem bir çevreyle başlar</h3>
+<p>Bir probleme algoritma seçmeden önce çevresi sorgulanır. Etmen çevreyi tam görebiliyor mu? Eylemin sonucu kesin mi, yoksa şansa mı bağlı? Çevre etmen düşünürken değişiyor mu? Bu soruların yanıtı hangi tekniğin işe yarayacağını belirler: tam görülen, belirli bir çevrede arama yeter; kısmen görülen ya da rastlantılı bir çevrede olasılık gerekir. Aşağıdaki üç çekirdek bölüm bu sırayı izler: önce etmen ve ölçüt, sonra arama, sonra belirsizlik.</p>
+<h3 id="s1-2"><span class="nt-num">2.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Yapay Zekâ</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>arama, mantık, olasılık ve öğrenme bir arada</td></tr><tr><td>Girdi</td><td>problem tanımı: durumlar, eylemler, hedef</td></tr><tr><td>Çıktı</td><td>eylem dizisi, plan ya da karar</td></tr><tr><td>Başarı ölçütü</td><td>hedefe ulaşma, maliyet, rasyonellik</td></tr><tr><td>Matematik yükü</td><td>orta: mantık, olasılık, çizge</td></tr><tr><td>Veri ihtiyacı</td><td>az; çoğu zaman model ve bilgi yeter</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">2.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1950</td><td>Turing, "Computing Machinery and Intelligence" makalesinde taklit oyununu (Turing testi) önerir.</td></tr><tr><td>1956</td><td>Dartmouth yaz okulu: "yapay zekâ" adı konur, alan kurulur.</td></tr><tr><td>1980'ler</td><td>Uzman sistemler (MYCIN, XCON) ticarileşir; beklentiler karşılanmayınca "YZ kışı" gelir.</td></tr><tr><td>1997</td><td>Deep Blue satrançta Kasparov'u yener: güçlü arama ve elle yazılmış değerlendirme.</td></tr><tr><td>2016</td><td>AlphaGo, Go'da Lee Sedol'ü yener: ağaç araması, derin ağlar ve pekiştirmeli öğrenme birlikte.</td></tr><tr><td>2022</td><td>Büyük dil modelleri sohbet arayüzleriyle geniş kitlelere ulaşır.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">2.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Akıllı etmen</strong></td><td>Algılayıcılarla çevreyi algılar, eyleyicilerle onu etkiler.</td></tr><tr><td><strong>Rasyonellik</strong></td><td>Başarım ölçütünü en büyük yapması beklenen eylemi seçmek.</td></tr><tr><td><strong>Durum uzayı araması</strong></td><td>BFS, DFS, A*; sezgisel (heuristic) fonksiyonlar.</td></tr><tr><td><strong>Düşmanca arama</strong></td><td>Oyunlarda minimaks ve alfa-beta budama.</td></tr><tr><td><strong>Kısıt sağlama</strong></td><td>Değişken, alan, kısıt: Sudoku, ders programı.</td></tr><tr><td><strong>Mantık ve bilgi</strong></td><td>Önerme ve yüklem mantığı, çıkarım kuralları.</td></tr><tr><td><strong>Belirsizlik</strong></td><td>Bayes kuralı, Bayes ağları, karar kuramı.</td></tr><tr><td><strong>Planlama</strong></td><td>Başlangıçtan hedefe götüren eylem dizisini kurmak.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">2.4</span>Akıllı etmen ve rasyonellik</h2>
+<p>Etmen, çevresini <em>algılayıcılarla</em> algılayan ve onu <em>eyleyicilerle</em> etkileyen her şeydir. Etmenin davranışı bir <em>etmen işlevidir</em>: o ana kadarki algılar dizisinden bir eyleme giden eşleme. Bir etmeni tanımlamanın kalıbı kısaca PEAS adıyla bilinir: başarım ölçütü, çevre, eyleyiciler, algılayıcılar.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 2.1 (Rasyonel etmen)</span>
+  <p>Her algı dizisi için, o ana kadar edindiği bilgiyle <strong>başarım ölçütünün beklenen değerini en büyük yapması beklenen</strong> eylemi seçen etmendir. Rasyonellik her şeyi bilmek ya da hiç hata yapmamak demek değildir; eldeki bilgiyle en iyisini yapmaktır.</p>
+</div>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Öge</th><th>Robot süpürge örneği</th></tr></thead><tbody><tr><td>Başarım ölçütü</td><td>her zaman adımında temiz karelerin sayısı</td></tr><tr><td>Çevre</td><td>iki kareli bir oda (A ve B), kareler kirli ya da temiz</td></tr><tr><td>Eyleyiciler</td><td>emmek, öbür kareye geçmek</td></tr><tr><td>Algılayıcılar</td><td>bulunduğu kare ve o karenin kirli olup olmadığı</td></tr></tbody></table>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 2.1: İki etmeni ölçütle karşılaştırmak</span>
+  <p>Oda iki kareden oluşuyor. Robot <strong>A</strong>'da başlıyor ve ikisi de kirli. Dört zaman adımı var; her adımın sonunda temiz kare sayısı puan olarak yazılıyor. Üç etmeni deniyoruz:</p><ol class="nt-steps"><li><strong>Refleks etmen:</strong> bulunduğu kare kirliyse emer, değilse öbür kareye geçer. 1. adım: A'yı emer, temiz kare 1. 2. adım: B'ye geçer, temiz 1. 3. adım: B'yi emer, temiz 2. 4. adım: A'ya geçer, temiz 2. Toplam <span class="m">1 + 1 + 2 + 2 = 6</span>.</li><li><strong>Hep emen etmen:</strong> yerinden kımıldamaz, A'yı emer. Her adımda temiz kare 1. Toplam <span class="m">4 × 1 = 4</span>.</li><li><strong>Hep geçen etmen:</strong> hiç emmez. Temiz kare hep 0. Toplam <span class="m">0</span>.</li></ol><p>Ölçüte göre sıralama refleks etmen (6), hep emen (4), hep geçen (0) olur. Basit bir kural bile ölçütü iyi karşıladığında rasyoneldir; ama aynı kural başka bir çevrede, örneğin kirin yeniden biriktiği bir odada, aynı başarımı vermeyebilir. Etmenin değeri çevresiyle birlikte ölçülür.</p>
+</div>
+<p>Çevrenin özellikleri etmenin ne kadar karmaşık olması gerektiğini söyler. Dört sık sorulan soruyu iki çevre için karşılaştıralım.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Özellik</th><th>Satranç</th><th>Taksi sürmek</th></tr></thead><tbody><tr><td>Çevre tam görülüyor mu?</td><td>evet, tahta ortada</td><td>hayır, diğer sürücülerin niyeti görülmez</td></tr><tr><td>Eylemin sonucu kesin mi?</td><td>evet</td><td>hayır, trafik ve yol rastlantılı</td></tr><tr><td>Çevre etmen düşünürken değişir mi?</td><td>hayır (saat yoksa)</td><td>evet, trafik akar</td></tr><tr><td>Durumlar ayrık mı?</td><td>evet</td><td>hayır, konum ve hız sürekli</td></tr></tbody></table>
+</div>
+<p>Satranç bu yüzden arama için elverişlidir; taksi sürmek ise algı, tahmin ve olasılık gerektirir. Dersin sıralaması da böyledir: önce tam görülen, belirli çevreler, sonra belirsizlik.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Başarım ölçütünü, istediğimizi değil kolay ölçtüğümüzü ödüllendirecek biçimde seçmek. Yukarıdaki robota "emilen kir miktarı" için puan verirsek, kiri döküp yeniden emen bir robot en yüksek puanı alır ve oda hiç temizlenmez. Ölçüt, ortamda istenen durumu (temiz kare) ödüllendirmeli, etmenin nasıl davrandığını değil.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">2.5</span>Durum uzayında arama ve A*</h2>
+<p>Çevre tam görülüyor ve eylemler kesinse etmen sonucu zihninde deneyebilir. Problem bir <em>durum uzayı</em> olarak kurulur: başlangıç durumu, her durumdaki eylemler ve maliyetleri, bir hedef sınaması. Çözüm, başlangıçtan hedefe giden bir eylem dizisidir; arama bu diziyi bulmak için durumları sistemli biçimde açar. Bilgisiz aramalar yalnız maliyete bakar: genişlik öncelikli arama (BFS) en az eylemli yolu bulur, düzgün maliyetli arama en ucuz yolu. <strong>A*</strong> ise hedefe ne kadar kaldığını tahmin eden bir sezgisel fonksiyondan yararlanır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 2.2 (A* araması)</span>
+  <p>Her düğüm için <span class="m">f(n) = g(n) + h(n)</span> hesaplanır; burada <span class="m">g(n)</span> başlangıçtan n'ye şimdiye kadarki maliyet, <span class="m">h(n)</span> n'den hedefe kalan maliyetin tahminidir. Her adımda <span class="m">f</span> değeri en küçük düğüm açılır. <span class="m">h</span> gerçek maliyeti hiçbir zaman fazla tahmin etmiyorsa (<em>kabul edilebilir</em>) A* en ucuz yolu bulur.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 2.2: Dört düğümlü bir çizgede A*</span>
+  <p>Çizgede kenar maliyetleri: S–A 1, S–B 4, A–B 2, A–G 12, B–G 5. Başlangıç S, hedef G. Sezgisel değerler <span class="m">h(S) = 7, h(A) = 6, h(B) = 5, h(G) = 0</span>. Gerçek kalan maliyetler S için 8, A için 7, B için 5 olduğundan hiçbir h değeri onu aşmaz: h kabul edilebilir.</p><ol class="nt-steps"><li><strong>S açılır</strong> (<span class="m">f = 0 + 7 = 7</span>). Komşular: A, <span class="m">g = 1, f = 1 + 6 = 7</span>; B, <span class="m">g = 4, f = 4 + 5 = 9</span>.</li><li><strong>A açılır</strong> (en küçük f = 7). B'ye A üzerinden gidiş <span class="m">g = 1 + 2 = 3</span> daha ucuzdur: <span class="m">f = 3 + 5 = 8</span>. G, <span class="m">g = 1 + 12 = 13, f = 13</span>.</li><li><strong>B açılır</strong> (<span class="m">f = 8</span>). G'ye B üzerinden <span class="m">g = 3 + 5 = 8, f = 8</span>; önceki 13'ten iyi.</li><li><strong>G açılır</strong> (<span class="m">f = 8</span>) ve hedef bulunur. Yol S → A → B → G, maliyet <span class="m">8</span>.</li></ol><p>Karşılaştırma: BFS en az eylemli yolu arar; S → A → G (maliyet 13) ve S → B → G (maliyet 9) iki eylemlidir, 3 eylemli ama en ucuz yol (8) onun gözünde daha kötüdür. Yalnız <span class="m">h</span>'ye bakan açgözlü arama S'den sonra h'si küçük olan B'yi seçer ve G'ye 9 maliyetle varır. A* ise g ile h'yi toplayarak en ucuz yolu, 8'i, bulur.</p>
+</div>
+<h3 id="s5-1"><span class="nt-num">2.5.1</span>Sezgisel fonksiyon nasıl seçilir?</h3>
+<p>İyi bir h, gerçeğe yakın ama onu aşmayan bir tahmindir. Izgarada hareket eden bir robot için Manhattan uzaklığı kabul edilebilir bir tahmindir, çünkü engeller yolu ancak uzatır. 8-bulmaca için de aynısı geçerlidir: her taşın hedefine uzaklığı (satır farkı + sütun farkı) toplanır. h ne kadar gerçeğe yakınsa A* o kadar az düğüm açar. h hep 0 olursa A* düzgün maliyetli aramaya dönüşür.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Sezgisel fonksiyonu "iyi tahmin olsun" diye cömert seçmek. Yukarıdaki çizgede <span class="m">h(B)</span> 5 yerine 12 alınırsa B'nin f değeri 15'e çıkar. A açılınca G, <span class="m">f = 13</span> ile B'den (<span class="m">f = 3 + 12 = 15</span>) önce açılır ve A* maliyeti 13 olan yolu döndürür; oysa en ucuz yol 8'dir. Gerçek maliyeti aşan h en ucuz yolu kaçırtabilir.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">2.6</span>Belirsizlik altında karar</h2>
+<p>Gerçek çevrelerde algılayıcılar gürültülüdür, durumun tamamı görünmez. Etmen yalnız bir <em>inanç</em> taşır: olası durumlar üzerinde bir olasılık dağılımı. Yeni bir gözlem geldiğinde inanç <strong>Bayes kuralıyla</strong> güncellenir; ardından etmen, sonuçlarının faydasına bakarak eylem seçer.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 2.3 (Bayes kuralı ve beklenen fayda)</span>
+  <p><span class="m">P(H | G) = P(G | H) · P(H) / P(G)</span>; burada H bir varsayım (örneğin "önümde engel var"), G gözlemdir. Bir eylemin <strong>beklenen faydası</strong>, her sonucun faydasının olasılığıyla çarpılıp toplanmasıdır: <span class="m">EF(a) = Σ P(s) · U(s, a)</span>. Rasyonel etmen EF'si en büyük eylemi seçer.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 2.3: Engel algılayan robot</span>
+  <p>Bir robotun önünde engel bulunma olasılığı <span class="m">P(E) = 0,2</span>. Ön algılayıcı engel varken %90, engel yokken %10 oranında alarm verir. Alarm çaldı. (Değerler temsilidir.)</p><ol class="nt-steps"><li><strong>Alarmın olasılığı.</strong> <span class="m">P(alarm) = 0,9 · 0,2 + 0,1 · 0,8 = 0,18 + 0,08 = 0,26</span>.</li><li><strong>Güncelleme.</strong> <span class="m">P(E | alarm) = 0,18 / 0,26 ≈ 0,69</span>. İnanç 0,20'den 0,69'a çıktı.</li><li><strong>Faydalar.</strong> Fren yapmak, engel yoksa 1 birim kayıp (gereksiz duruş); engel varsa 0. Devam etmek, engel varsa 100 birim kayıp (çarpma); engel yoksa 0.</li><li><strong>Beklenen faydalar.</strong> <span class="m">EF(fren) = −1 · 0,31 ≈ −0,31</span>; <span class="m">EF(devam) = −100 · 0,69 ≈ −69,2</span>. Robot frene basar.</li><li><strong>İkinci alarm.</strong> Algılayıcıların hataları bağımsızsa ikinci alarm oranı (90/10 = 9) ile çarpar: oran 2,25 × 9 = 20,25, yani <span class="m">P(E) ≈ 0,95</span>.</li></ol><p>Frenin kararı küçük bir inançta bile doğrudur: devam etmek yalnız <span class="m">P(E) &lt; 1/101 ≈ 0,01</span> iken daha iyidir. Çarpmanın maliyeti büyük olduğu için robot, engelden emin olmasa da yavaşlar.</p>
+</div>
+<p>Burada üç şey birbirine bağlanır: gözlem inancı değiştirir, fayda sonuçları değerlendirir, rasyonel etmen ikisini birlikte tartar. Bu çerçeve Bayes ağlarına, Markov karar süreçlerine ve pekiştirmeli öğrenmeye genişler.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Alarm çalınca engeli kesin saymak ya da "alarm %90 doğru, demek ki engel %90 olası" demek. %90 değeri <span class="m">P(alarm | engel)</span>'dir, <span class="m">P(engel | alarm)</span> değil; ikisi arasındaki fark ön olasılıktır. Burada ön olasılık 0,2 olduğundan sonuç 0,69 çıktı; engel çok seyrek olsaydı aynı alarm çok daha az güven verirdi.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">2.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">2.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Algıla → Temsil et → Ara ya da
+çıkarım yap → Seç → Eyle" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Algıla</text><text class="lbl" x="61.6" y="92" text-anchor="middle">algılayıcılar</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Temsil et</text><text class="lbl" x="210.8" y="92" text-anchor="middle">durum,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">bilgi tabanı</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Ara ya da</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">çıkarım yap</text><text class="lbl" x="360.0" y="92" text-anchor="middle">arama, mantık,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">olasılık</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Seç</text><text class="lbl" x="509.2" y="92" text-anchor="middle">başarım ölçütü</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Eyle</text><text class="lbl" x="658.4" y="92" text-anchor="middle">eyleyiciler</text></svg>
+<figcaption>Şekil 2.1: Yapay Zekâ projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir navigasyon uygulaması konumu algılar, yol ağını bir çizge olarak temsil eder, A* ile yolları arar, en kısa sürede varılan rotayı seçer ve sürücüyü sesle yönlendirir. Bu döngüde hiçbir şey "öğrenilmez"; yine de sistem yapay zekâdır.</p>
+<h3 id="s7-2"><span class="nt-num">2.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Akıllı etmenler ve çevre türleri</li>
+  <li>Bilgisiz arama: BFS, DFS, düzgün maliyetli arama</li>
+  <li>Sezgisel arama: açgözlü arama ve A*</li>
+  <li>Yerel arama: tepe tırmanma, benzetimli tavlama</li>
+  <li>Düşmanca arama: minimaks ve alfa-beta budama</li>
+  <li>Kısıt sağlama problemleri ve geri izleme</li>
+  <li>Önerme mantığı ve çözümleme ile çıkarım</li>
+  <li>Yüklem mantığı ve bilgi temsili</li>
+  <li>Klasik planlama: STRIPS ve PDDL</li>
+  <li>Olasılık, Bayes kuralı ve Bayes ağları</li>
+  <li>Karar kuramı ve Markov karar süreçleri</li>
+  <li>Örneklerden öğrenme ve pekiştirmeli öğrenme</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">2.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>problemi durum uzayı olarak kurmak</li>
+  <li>A* ve sezgisel fonksiyon yazmak</li>
+  <li>Prolog ile mantık programlama</li>
+  <li>PDDL ile planlama problemi tanımlamak</li>
+  <li>pgmpy ile Bayes ağı kurmak</li>
+  <li>algoritmaları karmaşıklıkça karşılaştırmak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">2.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_02_Yapay_Zeka.html#dene-depo-robotu-yolunu-ariyor">Dene: Depo Robotu Yolunu Arıyor</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Bir depo robotu R karesinden rafların arasından geçerek H karesindeki ürüne gitmeli. Kareye tıklayıp raf ekleyin ya da kaldırın; iki arama yönteminin kaç kareye baktığını karşılaştırın.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">2.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">2.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td><td>belirsizlik altında akıl yürütme, Bayes kuralı</td></tr><tr><td><a href="/teaching/data-structures/">Veri Yapıları</a></td><td>yığın, kuyruk, öncelik kuyruğu ve çizge: arama algoritmalarının yapı taşları</td></tr><tr><td><a href="/teaching/algorithms/">Algoritmalar</a></td><td>çizge arama, en kısa yol ve karmaşıklık çözümlemesi</td></tr><tr><td>Ayrık Matematik</td><td>önermeler mantığı, kümeler ve ispat yöntemleri</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">2.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Bir çizgede BFS ve DFS'yi kâğıt üzerinde adım adım yürütebiliyor musun?</td><td>Veri Yapıları dersindeki çizge ve kuyruk konuları</td></tr><tr><td>Öncelik kuyruğunu ve büyük-O gösterimini açıklayabiliyor musun?</td><td>Algoritmalar dersindeki karmaşıklık çözümlemesi</td></tr><tr><td>"ve, veya, ise" bağlaçlarıyla doğruluk tablosu kurabiliyor musun?</td><td>Ayrık matematikteki önermeler mantığı</td></tr><tr><td>Koşullu olasılığı ve Bayes kuralını açıklayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">2.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Yapay Zekâ dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L474.8 37.6" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L626.6 126.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L637.2 253.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L474.8 342.4" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L245.2 342.4" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L89.7 253.1" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L82.8 126.9" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L245.2 37.6" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="407.6" y="22.6" width="134.4" height="30" rx="15"/><text class="txt" x="474.8" y="42.6" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><a class="ai-node" href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html"><rect x="537.2" y="111.9" width="178.8" height="30" rx="15"/><text class="txt" x="626.6" y="131.9" text-anchor="middle" style="font-size:13.5px">Olasılık ve İstatistik</text></a><a class="ai-node" href="Bolum_33_Optimizasyon_Ders_Notu.html"><rect x="584.8" y="238.1" width="104.8" height="30" rx="15"/><text class="txt" x="637.2" y="258.1" text-anchor="middle" style="font-size:13.5px">Optimizasyon</text></a><a class="ai-node" href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html"><rect x="407.6" y="327.4" width="134.4" height="30" rx="15"/><text class="txt" x="474.8" y="347.4" text-anchor="middle" style="font-size:13.5px">Doğal Dil İşleme</text></a><a class="ai-node" href="Bolum_09_Bulanik_Mantik_Ders_Notu.html"><rect x="185.4" y="327.4" width="119.6" height="30" rx="15"/><text class="txt" x="245.2" y="347.4" text-anchor="middle" style="font-size:13.5px">Bulanık Mantık</text></a><a class="ai-node" href="Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html"><rect x="4.0" y="238.1" width="171.4" height="30" rx="15"/><text class="txt" x="89.7" y="258.1" text-anchor="middle" style="font-size:13.5px">Evrimsel Optimizasyon</text></a><a class="ai-node" href="Bolum_11_Uzman_Sistemler_Ders_Notu.html"><rect x="19.3" y="111.9" width="127.0" height="30" rx="15"/><text class="txt" x="82.8" y="131.9" text-anchor="middle" style="font-size:13.5px">Uzman Sistemler</text></a><a class="ai-node" href="Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html"><rect x="159.5" y="22.6" width="171.4" height="30" rx="15"/><text class="txt" x="245.2" y="42.6" text-anchor="middle" style="font-size:13.5px">Çok Etmenli Sistemler</text></a><g class="ai-center"><rect x="297.5" y="168.0" width="125.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Yapay Zekâ</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 2.2: Yapay Zekâ dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">2.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>alt alan</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>, bu dersin alt alanıdır</td><td>veriden öğrenen etmen; arama yerine istatistiksel genelleme</td></tr><tr><td>alt alan</td><td><a href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html">Doğal Dil İşleme ve Metin Madenciliği</a>, bu dersin alt alanıdır</td><td>dil anlama ve üretme</td></tr><tr><td>alt alan</td><td><a href="Bolum_09_Bulanik_Mantik_Ders_Notu.html">Bulanık Mantık ve Bulanık Sistemler</a>, bu dersin alt alanıdır</td><td>yaklaşık akıl yürütme</td></tr><tr><td>alt alan</td><td><a href="Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html">Evrimsel ve Metasezgisel Optimizasyon</a>, bu dersin alt alanıdır</td><td>sezgisel arama</td></tr><tr><td>alt alan</td><td><a href="Bolum_11_Uzman_Sistemler_Ders_Notu.html">Uzman Sistemler ve Bilgi Temsili</a>, bu dersin alt alanıdır</td><td>sembolik yapay zekâ, mantık ve kurallar</td></tr><tr><td>alt alan</td><td><a href="Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html">Çok Etmenli Sistemler</a>, bu dersin alt alanıdır</td><td>etmen kavramı, ortak karar</td></tr><tr><td>temel alır</td><td>Bu ders <a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a> dersini temel alır</td><td>belirsizlik altında akıl yürütme, Bayes kuralı</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a> ile yöntem paylaşır</td><td>durum uzayında arama, kısıt sağlama</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">2.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> YZ hedefe nasıl ulaşılacağını arayarak ya da çıkarım yaparak bulabilir; MÖ aynı davranışı veriden genelleme yaparak öğrenir.</li>
+  <li><strong><a href="Bolum_11_Uzman_Sistemler_Ders_Notu.html">Uzman Sistemler ve Bilgi Temsili</a>:</strong> Uzman sistemler YZ'nin tek bir yaklaşımıdır (kurallar ve mantık); YZ arama, olasılık ve öğrenmeyi de kapsar.</li>
+  <li><strong><a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a>:</strong> Optimizasyon matematiksel olarak kurulmuş bir problemi çözer; YZ işe problemi etmen, çevre ve hedef olarak modellemekle başlar.</li>
+  <li><strong><a href="Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html">Çok Etmenli Sistemler</a>:</strong> YZ tek bir etmenin kararına odaklanır; çok etmenli sistemler birbirini etkileyen etmenlerin ortak davranışını inceler.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">2.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">2.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Oyunlar</td><td>Satranç ve Go motorları, oyunlardaki bilgisayar rakipler.</td></tr><tr><td>Rota planlama</td><td>Navigasyon, lojistik, depo robotlarının yolu.</td></tr><tr><td>Çizelgeleme</td><td>Ders programı, uçuş ekibi ve vardiya planı.</td></tr><tr><td>Sanal asistanlar</td><td>Konuşmayı anlayıp göreve dönüştüren sistemler.</td></tr><tr><td>Otonom araçlar</td><td>Algılama, tahmin ve planlamanın birleştiği yer.</td></tr><tr><td>Karar destek</td><td>Tıpta tanı önerisi, mühendislikte arıza teşhisi.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">2.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Yanlış başarım ölçütü</td><td>Etmen ölçütü harfiyen en büyük yapar: yalnız süreyi kısaltan bir rota planlayıcı trafiği dar sokaklara ve okul önlerine yığabilir.</td></tr><tr><td>Ölçeklenmeyen arama</td><td>Durum uzayı üstel büyür; oyuncak problemde saniyeler süren arama gerçek boyutta bellek ve zaman sınırını aşar.</td></tr><tr><td>Eksik bilgi tabanı</td><td>Kural tabanında olmayanı yanlış sayan sistem, unutulmuş bir kural yüzünden kendinden emin ama hatalı sonuç çıkarır.</td></tr><tr><td>Özerk kararın sorumluluğu</td><td>Otonom araç ya da silah sistemi kendi başına karar verdiğinde hatanın hesabını kimin vereceği belirsizleşir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">2.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> Python, Prolog, PDDL planlayıcıları, Google OR-Tools, Gymnasium, pgmpy (Bayes ağları).</p>
+<p><strong>Klasik örnek problemler:</strong> 8-bulmaca, n-vezir, Sudoku, Wumpus dünyası, Gezgin satıcı, Satranç ve Go.</p>
+<p>YZ dersinde veri seti yerine çoğu zaman <b>problem tanımı</b> verilir: durumlar, eylemler ve hedef bilindiğinde çözüm aranarak bulunur.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">2.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Yapay zekâ ile makine öğrenmesi aynı şeydir.</em></p><p>MÖ, YZ'nin bir alt alanıdır. Arama, planlama ve mantık öğrenme olmadan da YZ'dir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>YZ insan gibi düşünmeyi amaçlar.</em></p><p>Ders çoğunlukla <b>rasyonel davranmayı</b> amaçlar; insanı taklit etmek yaklaşımlardan yalnız biridir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Satranç motorları oynayarak öğrenir.</em></p><p>Deep Blue gibi klasik motorlar arama ve elle yazılmış değerlendirme kullanır; öğrenme şart değildir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Sohbet robotları YZ'nin tamamıdır.</em></p><p>Büyük dil modelleri NLP ve üretken modellerin ürünüdür; YZ çok daha geniş bir alandır.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">2.12</span>Özet</h2>
+<ul>
+  <li>Yapay zekâ, çevresini algılayıp eylem seçen etmenleri inceler; etmen PEAS ile tanımlanır: başarım ölçütü, çevre, eyleyiciler, algılayıcılar.</li>
+  <li>Rasyonel etmen, eldeki bilgiyle başarım ölçütünün beklenen değerini en büyük yapan eylemi seçer; ölçüt yanlış seçilirse etmen yanlış şeyi iyi yapar.</li>
+  <li>Tam görülen, belirli çevrelerde problem durum uzayı olarak kurulur; BFS en az eylemli, düzgün maliyetli arama en ucuz yolu bulur, A* ise sezgisel fonksiyonla aramayı daraltır.</li>
+  <li>Sezgisel fonksiyon gerçek maliyeti aşmıyorsa (kabul edilebilir) A* en ucuz yolu verir; aşıyorsa verdiği yol en ucuz olmayabilir.</li>
+  <li>Belirsizlikte etmen inancı Bayes kuralıyla günceller ve beklenen faydası en yüksek eylemi seçer; ön olasılık ve eylemlerin maliyeti karar kadar önemlidir.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">2.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Bir bahçe sulama robotunun PEAS tanımını yazın ve çevresini dört özelliğe göre (tam görülür mü, belirli mi, ayrık mı, etmen düşünürken değişir mi) niteleyin.</p>
+    <details><summary>Cevap</summary>
+      <p>Başarım ölçütü: toprağın nemi istenen aralıkta kalan zaman, harcanan su. Eyleyiciler: vana, tekerlekler. Algılayıcılar: nem ve yağmur algılayıcısı, konum. Çevre: yağmur ve güneşe bağlı olduğundan kısmen görülür, rastlantılı, sürekli ve etmen düşünürken değişen bir çevredir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Refleks etmen ("kirliyse emer, değilse öbür kareye geçer") iki karelik odada B'de başlıyor; B temiz, A kirli. Her adımda temiz kare sayısı puan, dört adım. Toplam puan kaç olur?</p>
+    <details><summary>Cevap</summary>
+      <p>1. adım: B temiz, A'ya geçer; temiz kare 1 (B). 2. adım: A kirli, emer; temiz 2. 3. adım: A temiz, B'ye geçer; temiz 2. 4. adım: A'ya geçer; temiz 2. Toplam <span class="m">1 + 2 + 2 + 2 = 7</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Her durumda 3 eylem bulunan bir ağaçta hedef 4. derinlikte. BFS en kötü durumda kaç düğüm üretir?</p>
+    <details><summary>Cevap</summary>
+      <p>Derinlik 0'dan 4'e düğüm sayıları 1, 3, 9, 27, 81'dir. Toplam <span class="m">1 + 3 + 9 + 27 + 81 = 121</span>. Bu sayı derinlikle üstel büyür: derinlik 8'de 9841 olur; bu yüzden sezgisel arama gerekir.</p>
+    </details>
+  </li>
+  <li>
+    <p>8-bulmacada başlangıç durumu "2 8 3 / 1 6 4 / 7 _ 5", hedef "1 2 3 / 8 _ 4 / 7 6 5" ise yanlış yerdeki taşların sayısını ve Manhattan toplamını bulun.</p>
+    <details><summary>Cevap</summary>
+      <p>Yanlış yerdeki taşlar 2, 8, 1 ve 6'dır: sayı 4. Manhattan: 2 bir sütun uzakta (1), 8 iki kare (2), 1 bir kare (1), 6 bir kare (1); 3, 4, 5 ve 7 yerindedir. Toplam <span class="m">1 + 2 + 1 + 1 = 5</span>. Manhattan sayımı yanlış yerdeki taş sayısından büyük (5 &gt; 4) ve gerçek maliyeti aşmaz; ikisi de kabul edilebilirdir, ama Manhattan daha bilgilidir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir hırsız alarmı için P(hırsız) = 0,01; hırsız varken alarm olasılığı 0,95, yokken 0,05. Alarm çaldığında hırsızlık olasılığı kaçtır? Sonucu sezgiyle karşılaştırın.</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">P(alarm) = 0,95 · 0,01 + 0,05 · 0,99 = 0,0095 + 0,0495 = 0,059</span>. <span class="m">P(hırsız | alarm) = 0,0095 / 0,059 ≈ 0,16</span>. Alarm %95 duyarlı olsa da olay çok seyrek olduğu için yalnız yaklaşık altıda bir ihtimalle hırsız vardır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Yağmur olasılığı 0,3. Şemsiye almanın faydası: yağmurda 0, yağmursuzda −1 (taşımak zahmet). Almamanın faydası: yağmurda −10, yağmursuzda 0. Hangisi seçilir? Hangi yağmur olasılığından sonra şemsiye alınmaya değer?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">EF(al) = −1 · 0,7 = −0,7</span>; <span class="m">EF(alma) = −10 · 0,3 = −3</span>. Şemsiye alınır. Eşitlik <span class="m">10p = 1 − p</span> iken olur, yani <span class="m">p = 1/11 ≈ 0,09</span>; olasılık bunun üstündeyse almak daha iyidir.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">2.14</span>Bu dersten sonra</h2>
+<p>YZ bu rehberin çatısıdır: makine öğrenmesi, doğal dil işleme, bulanık mantık, evrimsel optimizasyon, uzman sistemler ve çok etmenli sistemler onun dallarıdır. Hangi dalın ilginizi çektiğine karar vermek için önce bu dersin arama, mantık ve belirsizlik konularını görmek iyi bir başlangıçtır.</p>
+<p><strong>Bu dersi temel alan ya da genişleten dersler:</strong> <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>, <a href="Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html">Doğal Dil İşleme ve Metin Madenciliği</a>, <a href="Bolum_09_Bulanik_Mantik_Ders_Notu.html">Bulanık Mantık ve Bulanık Sistemler</a>, <a href="Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html">Evrimsel ve Metasezgisel Optimizasyon</a>, <a href="Bolum_11_Uzman_Sistemler_Ders_Notu.html">Uzman Sistemler ve Bilgi Temsili</a>, <a href="Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html">Çok Etmenli Sistemler</a>.</p>
+<p><strong>İlgili meslekler:</strong> YZ mühendisi, Araştırmacı, Oyun YZ geliştiricisi, Robotik yazılım mühendisi, Karar destek uzmanı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">2.15</span>İleri okuma</h2>
+<ul>
+  <li>S. Russell ve P. Norvig, <em>Artificial Intelligence: A Modern Approach</em> (4. baskı, 2020): etmen çerçevesini, aramayı ve olasılıklı akıl yürütmeyi derse en yakın kitap düzeyinde anlatır; bu notun etmen ve PEAS dili buradan gelir.</li>
+  <li>D. Poole ve A. Mackworth, <em>Artificial Intelligence: Foundations of Computational Agents</em> (3. baskı, 2023): aynı konuları etmen bakışıyla ve çok sayıda çözümlü örnekle işler.</li>
+  <li>N. Nilsson, <em>The Quest for Artificial Intelligence</em> (2010): alanın tarihini, fikirlerin nereden geldiğini okunaklı biçimde anlatır.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">2.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Russell ve Norvig, <em>Artificial Intelligence: A Modern Approach</em>, 4. baskı, Pearson, 2020.</li>
+  <li>Poole ve Mackworth, <em>Artificial Intelligence: Foundations of Computational Agents</em>, 3. baskı, Cambridge University Press, 2023.</li>
+  <li>Nilsson, <em>The Quest for Artificial Intelligence</em>, Cambridge University Press, 2010 (alanın tarihi).</li>
+  <li>Turing, "Computing Machinery and Intelligence", <em>Mind</em> 59(236), 1950.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_02_Yapay_Zeka.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_02_Yapay_Zeka.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

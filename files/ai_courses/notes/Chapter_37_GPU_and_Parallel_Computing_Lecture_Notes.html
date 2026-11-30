@@ -1,0 +1,391 @@
+---
+layout: without-sidebar
+title: "Chapter 37: GPU Programming and Parallel Computing — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 37 lecture notes: the question, history and core concepts of GPU Programming and Parallel Computing; the thread model, the memory hierarchy and tiling, Amdahl's law and speedup; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_37_GPU_ve_Paralel_Hesaplama_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_37_GPU_and_Parallel_Computing_Lecture_Notes.html
+seo_title: "Chapter 37: GPU Programming and Parallel Computing · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 37: GPU Programming and Parallel Computing</h1>
+  <p class="nt-lead">Two arrays of two million numbers have to be added element by element. A single processor core does it one element after another, yet every addition is independent of the others and all of them are the same operation. GPU programming is the course about spreading this kind of work over thousands of threads. But fast code is more than splitting the work: the data has to sit in the right memory, and the gain has to be measured honestly. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_37_GPU_and_Parallel_Computing.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_37_GPU_and_Parallel_Computing.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Thread organization</dt>
+    <dd>Compute the number of blocks for a given problem size and find the global index of a thread.</dd>
+    <dt>Memory hierarchy</dt>
+    <dd>Tell registers, shared memory and global memory apart by speed and size; explain coalesced access with an example.</dd>
+    <dt>Tiling</dt>
+    <dd>Count the global memory reads in a tiled matrix multiplication by hand and explain why they drop.</dd>
+    <dt>Speedup</dt>
+    <dd>Compute the expected speedup with Amdahl's law; show how data transfer lowers the speedup.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates GPU programming from deep learning, big data systems, computer graphics and embedded AI.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">37.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">37.1.1 Compute or memory?</a></li>
+        <li><a href="#s1-2">37.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">37.2 A short history</a></li>
+    <li><a href="#s3">37.3 Core concepts</a></li>
+    <li><a href="#s4">37.4 The thread model: grid, block, thread</a>
+      <ol>
+        <li><a href="#s4-1">37.4.1 Warps and branch divergence</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">37.5 Memory hierarchy, coalescing and tiling</a>
+      <ol>
+        <li><a href="#s5-1">37.5.1 Coalesced access</a></li>
+        <li><a href="#s5-2">37.5.2 Tiled matrix multiplication</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">37.6 Speedup and Amdahl's law</a>
+      <ol>
+        <li><a href="#s6-1">37.6.1 Data transfer is part of the time</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">37.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">37.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">37.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">37.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">37.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">37.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">37.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">37.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">37.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">37.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">37.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">37.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">37.10.1 Applications</a></li>
+        <li><a href="#s10-2">37.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">37.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">37.11 Common misconceptions</a></li>
+    <li><a href="#s12">37.12 Summary</a></li>
+    <li><a href="#s13">37.13 Test Yourself</a></li>
+    <li><a href="#s14">37.14 After this course</a></li>
+    <li><a href="#s15">37.15 Further reading</a></li>
+    <li><a href="#s16">37.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">37.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How do thousands of cores share the same computation?</strong></p></blockquote>
+<p>GPU programming studies <b>data-parallel</b> computation, which applies the same operation to thousands of data elements at once. Using a model such as CUDA, the course teaches how to organize threads, use the memory hierarchy efficiently and measure speedup; this is also the hardware that makes deep learning practical.</p>
+<p>A CPU has a few powerful cores and tries to make every kind of work fast; it has complex branching and large caches. A GPU has thousands of simple cores and does one thing well: apply the same operation to many data elements at once. The course therefore turns the question "how do I make this faster?" into "which part of this work consists of independent, similar operations?"</p>
+<p>The first skill of the course is finding parallelism. If every output element can be computed independently of the others (vector addition, a pixel filter), the work splits easily. If an element depends on the previous one (a running sum), or the work branches in very different directions across threads, splitting is harder, and separate patterns are learned for it.</p>
+<h3 id="s1-1"><span class="nt-num">37.1.1</span>Compute or memory?</h3>
+<p>The second skill is asking where the time goes. The compute power of a GPU is very high, but fetching data from memory and copying between CPU and GPU cannot keep up with it. Most successful GPU programs get faster not by reducing computation but by organizing memory access. The <a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a> course uses this hardware through ready-made libraries; this course teaches how to write the kernels beneath those libraries.</p>
+<h3 id="s1-2"><span class="nt-num">37.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>GPU Programming and Parallel Computing</th></tr></thead><tbody><tr><td>Approach</td><td>data-parallel computation</td></tr><tr><td>Input</td><td>parallelizable algorithm</td></tr><tr><td>Output</td><td>accelerated program</td></tr><tr><td>Success measure</td><td>speedup, memory bandwidth</td></tr><tr><td>Math load</td><td>low-medium</td></tr><tr><td>Data needs</td><td>none</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">37.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1966</td><td>Flynn classifies computers as SISD, SIMD, MISD and MIMD.</td></tr><tr><td>1967</td><td>Amdahl shows that the remaining sequential part limits parallel speedup (Amdahl's law).</td></tr><tr><td>1999</td><td>NVIDIA GeForce 256 is marketed under the name "GPU".</td></tr><tr><td>2007</td><td>NVIDIA releases CUDA: the GPU becomes general-purpose programmable in a C-like language.</td></tr><tr><td>2012</td><td>AlexNet is trained on two GPUs and wins ImageNet; the GPU becomes the engine of deep learning.</td></tr><tr><td>2017</td><td>The Volta architecture introduces tensor cores: hardware units dedicated to matrix multiplication.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">37.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>SIMT and warps</strong></td><td>32 threads execute the same instruction together.</td></tr><tr><td><strong>Thread organization</strong></td><td>The grid, block and thread hierarchy.</td></tr><tr><td><strong>Memory hierarchy</strong></td><td>Registers, shared memory, global memory.</td></tr><tr><td><strong>Coalesced access</strong></td><td>Neighboring threads should access neighboring addresses.</td></tr><tr><td><strong>Synchronization</strong></td><td>Barriers, atomic operations and race conditions.</td></tr><tr><td><strong>Amdahl's law</strong></td><td>The sequential part caps the achievable speedup.</td></tr><tr><td><strong>Occupancy</strong></td><td>Enough threads to keep the cores busy.</td></tr><tr><td><strong>Parallel patterns</strong></td><td>Map, reduction, prefix sum, stencil.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">37.4</span>The thread model: grid, block, thread</h2>
+<p>In a model such as CUDA a program has two parts: host code that runs on the CPU and a <em>kernel</em> that runs on the GPU. The kernel is written once, but a large number of threads execute it at the same time. Threads are organized on three levels: threads are gathered into <strong>blocks</strong> and blocks into a <strong>grid</strong>. Every thread knows its block number and its number inside the block, and from them it computes which data element it handles.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 37.1 (Global index and number of blocks)</span>
+  <p>In a one-dimensional layout the global index of a thread is <span class="m">i = blockIdx · blockDim + threadIdx</span>. For <span class="m">n</span> elements and blocks of <span class="m">B</span> threads the number of blocks needed is <span class="m">⌈n / B⌉</span> (rounded up).</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 37.1: Adding vectors of two million elements</span>
+  <p>We want <span class="m">c[i] = a[i] + b[i]</span> for arrays <span class="m">a</span> and <span class="m">b</span> of two million (<span class="m">n = 2,000,000</span>) elements. One thread per element is used, with <span class="m">B = 256</span> threads per block.</p><ol class="nt-steps"><li><strong>Number of blocks.</strong> <span class="m">2,000,000 / 256 = 7812.5</span>; rounded up, <span class="m">7813</span> blocks.</li><li><strong>Total threads.</strong> <span class="m">7813 · 256 = 2,000,128</span>. So there are <span class="m">128</span> extra threads; the kernel leaves them idle with an <span class="m">if (i &lt; n)</span> check.</li><li><strong>Index of one thread.</strong> In block 3 (<span class="m">blockIdx = 3</span>) the thread with <span class="m">threadIdx = 5</span> adds element <span class="m">i = 3 · 256 + 5 = 773</span>.</li><li><strong>Number of warps.</strong> A block is <span class="m">256 / 32 = 8</span> warps. The last block (numbering starts at 0, so block 7812) handles only <span class="m">2,000,000 − 7812 · 256 = 128</span> elements: 4 warps work and 4 warps are idle.</li></ol><p>These 2 million additions are independent of each other; the GPU distributes them to its cores in blocks.</p>
+</div>
+<h3 id="s4-1"><span class="nt-num">37.4.1</span>Warps and branch divergence</h3>
+<p>The hardware executes threads in groups of 32 called <em>warps</em>; the 32 threads of a warp process the same instruction at the same time (SIMT). If an <span class="m">if/else</span> makes threads of one warp choose different paths (<em>branch divergence</em>), the hardware runs one path first and the other afterwards, and the threads that did not choose the running path wait. The time of a diverging warp is therefore the sum of the times of the two paths. That is why decisions in kernels should be aligned with warp boundaries wherever possible.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Thinking that every thread behaves like an independent CPU core. The 32 threads of a warp execute the same instruction together; if half go one way and half the other, the two paths run one after the other and the gain is halved. Also, because the thread count is rounded up, forgetting the <span class="m">i &lt; n</span> check makes the kernel write outside the array.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">37.5</span>Memory hierarchy, coalescing and tiling</h2>
+<p>On a GPU computation is cheap and memory access is expensive. Data lives in three main places: <strong>registers</strong> private to each thread (fastest, very small); <strong>shared memory</strong> shared by the threads of one block (fast, a few tens of kilobytes per block); and <strong>global memory</strong> seen by the whole grid (large, but much slower). A good kernel goes to global memory as little as possible and reuses data in shared memory.</p>
+<h3 id="s5-1"><span class="nt-num">37.5.1</span>Coalesced access</h3>
+<p>The 32 threads of a warp go to global memory at the same time. If neighboring threads access neighboring addresses, the hardware merges these 32 requests into a few large reads. In a simplified model (4-byte <span class="m">float</span>, 128-byte read unit) it looks like this:</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Access pattern</th><th>Range covered</th><th>Reads needed</th></tr></thead><tbody><tr><td>32 threads read 32 consecutive elements</td><td>32 · 4 = 128 bytes</td><td>1</td></tr><tr><td>Stride 2: every second element is read</td><td>256 bytes</td><td>2</td></tr><tr><td>One column of a row-major matrix with 1024 columns (elements 4096 bytes apart)</td><td>32 separate locations</td><td>32</td></tr></tbody></table>
+</div>
+<p>Reading the same 32 elements can take 32 times the memory traffic; that is why keeping matrices row-major and giving neighboring threads neighboring elements is often the cheapest improvement.</p>
+<h3 id="s5-2"><span class="nt-num">37.5.2</span>Tiled matrix multiplication</h3>
+<p>For <span class="m">C = A · B</span> the naive method has each thread compute one <span class="m">C[i][j]</span> and read a row of A and a column of B from global memory. Neighboring threads read the same <span class="m">A</span> and <span class="m">B</span> elements too, so the data is fetched many times for nothing. In <em>tiling</em> the matrices are cut into <span class="m">T × T</span> tiles; at each step the block brings one tile of A and one tile of B into shared memory once, and all threads reuse it.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 37.2: 4 × 4 matrices, 2 × 2 tiles</span>
+  <p><span class="m">A = [[1,2,3,4],[5,6,7,8],[1,0,1,0],[0,1,0,1]]</span>, <span class="m">B = [[1,0,2,1],[0,1,1,2],[3,1,0,0],[1,2,1,0]]</span> and <span class="m">T = 2</span>. Each thread computes one <span class="m">C</span> element; there are 16 threads.</p><ol class="nt-steps"><li><strong>Naive method.</strong> A <span class="m">C</span> element reads 4 elements of A and 4 of B: <span class="m">8</span> global reads. Total <span class="m">16 · 8 = 128</span>.</li><li><strong>Tiled.</strong> There are <span class="m">4 / 2 = 2</span> steps. In each step a thread brings 1 element of A and 1 of B into shared memory: 2 reads per step, <span class="m">2 · 2 = 4</span> per thread. The total is <span class="m">16 · 4 = 64</span>: reads fell by a factor of <span class="m">T</span>, here half.</li><li><strong>Result.</strong> For <span class="m">C[0][0]</span> the first pair of tiles gives <span class="m">[1, 2]</span> and <span class="m">[1, 0]</span>: <span class="m">1·1 + 2·0 = 1</span>. The second pair is <span class="m">[3, 4]</span> and <span class="m">[3, 1]</span>: <span class="m">3·3 + 4·1 = 13</span>. Total <span class="m">C[0][0] = 1 + 13 = 14</span>.</li></ol><p>At real sizes the gain is large: for a <span class="m">1024 × 1024</span> matrix the naive method makes <span class="m">2 · 1024 = 2048</span> reads per thread; with <span class="m">T = 16</span> tiles this becomes <span class="m">2048 / 16 = 128</span>.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Not placing a barrier after writing to shared memory. Each thread writes only part of the tile but reads what all of them wrote; if it reads before the writing is finished, it reads stale data. A barrier (<span class="m">__syncthreads</span>) is needed in the block after the tile is loaded and before the next tile is loaded.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">37.6</span>Speedup and Amdahl's law</h2>
+<p>In GPU programming success is measured by speedup: <span class="m">S = T<sub>seq</sub> / T<sub>par</sub></span>. But if the program cannot be parallelized entirely, the speedup is limited. If the parallelizable fraction of the run time is <span class="m">p</span> and that part is made <span class="m">N</span> times faster:</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 37.2 (Amdahl's law)</span>
+  <p><span class="m">S(N) = 1 / ((1 − p) + p / N)</span>. As <span class="m">N → ∞</span>, <span class="m">S → 1 / (1 − p)</span>: the sequential fraction <span class="m">1 − p</span> sets the upper bound on the speedup.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 37.3: A program that is 90% parallel</span>
+  <p>90% of a program's run time can be parallelized (<span class="m">p = 0.9</span>).</p><ol class="nt-steps"><li><strong>10 times.</strong> <span class="m">S = 1 / (0.1 + 0.9/10) = 1 / 0.19 ≈ 5.26</span>.</li><li><strong>100 times.</strong> <span class="m">S = 1 / (0.1 + 0.009) ≈ 9.17</span>.</li><li><strong>Unlimited.</strong> <span class="m">S → 1 / 0.1 = 10</span>.</li></ol><p>Making the parallel part 100 times faster instead of 10 times raised the total speedup only from 5.26 to 9.17. The most one can ever get is 10.</p>
+</div>
+<h3 id="s6-1"><span class="nt-num">37.6.1</span>Data transfer is part of the time</h3>
+<p>The sequential part in Amdahl's law is not only CPU code. Copying data from CPU memory to GPU memory and bringing the result back are part of the time as well. However fast the kernel is, the copy time does not change. Looking only at the kernel time in a measurement makes the speedup look far larger than it is.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 37.4: Speedup including copies (the values are illustrative)</span>
+  <p>The sequential CPU version takes <span class="m">100 ms</span>. In the GPU version, bringing the data takes <span class="m">12 ms</span>, the kernel <span class="m">4 ms</span> and taking the result back <span class="m">9 ms</span>.</p><ol class="nt-steps"><li><strong>Kernel only.</strong> <span class="m">100 / 4 = 25</span> times.</li><li><strong>Total time.</strong> <span class="m">12 + 4 + 9 = 25 ms</span>; <span class="m">100 / 25 = 4</span> times.</li></ol><p>Is the speedup of the same program 25 or 4? The second is right: the user waits for the copies too. That is why keeping data on the GPU and reusing it across several operations, and overlapping copies with computation (streams), are important improvements.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Reporting a speedup against a weak CPU version. A single-threaded CPU code with compiler optimization turned off makes the GPU look excellent. An honest measurement uses a well-written CPU version (parallel with OpenMP if needed) on the same input and includes the copy time.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">37.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">37.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Find
+parallelism → Copy
+data → Launch
+kernel → Copy
+back → Measure,
+optimize" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Find</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">parallelism</text><text class="lbl" x="61.6" y="92" text-anchor="middle">data-parallel</text><text class="lbl" x="61.6" y="109" text-anchor="middle">loops</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Copy</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">data</text><text class="lbl" x="210.8" y="92" text-anchor="middle">CPU → GPU</text><text class="lbl" x="210.8" y="109" text-anchor="middle">memory</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Launch</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">kernel</text><text class="lbl" x="360.0" y="92" text-anchor="middle">grid, block,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">thread</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Copy</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">back</text><text class="lbl" x="509.2" y="92" text-anchor="middle">GPU → CPU</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="40.0" text-anchor="middle">Measure,</text><text class="txt" x="658.4" y="58.0" text-anchor="middle">optimize</text><text class="lbl" x="658.4" y="92" text-anchor="middle">profiling,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">memory access</text></svg>
+<figcaption>Figure 37.1: A typical workflow in GPU Programming and Parallel Computing</figcaption>
+</figure>
+<p>To add two vectors of two million elements, one thread is assigned to each element: the arrays are copied to GPU memory, the kernel is launched with 256-thread blocks and the result is copied back. Measurement often shows that the time goes into copying data, not into computing.</p>
+<h3 id="s7-2"><span class="nt-num">37.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Parallel architectures: Flynn's taxonomy, CPU vs GPU</li>
+  <li>The CUDA model: grids, blocks and threads</li>
+  <li>Memory hierarchy and CPU-GPU data transfer</li>
+  <li>Coalesced access and shared memory</li>
+  <li>Warp execution, branch divergence, occupancy</li>
+  <li>Synchronization, atomics and race conditions</li>
+  <li>Parallel patterns: reduction and prefix sum</li>
+  <li>Stencils, histograms and sparse matrix operations</li>
+  <li>Tiled matrix multiplication and tensor cores</li>
+  <li>Streams, asynchronous copies and multiple GPUs</li>
+  <li>Profiling: Nsight and the roofline model</li>
+  <li>OpenMP on the CPU, MPI on clusters</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">37.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>writing CUDA C kernels</li>
+  <li>finding bottlenecks with Nsight</li>
+  <li>Numba and CuPy in Python</li>
+  <li>CPU parallelism with OpenMP</li>
+  <li>measuring speedup correctly</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">37.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_37_GPU_and_Parallel_Computing.html#try-it-add-thousands-of-numbers-at-once">Try It: Add Thousands of Numbers at Once</a> slide in the presentation lets you solve a typical problem of this course yourself: Computing a network's loss means adding millions of numbers; a GPU does it as a tree, adding pairs at the same time. Change the thread count and watch step by step; Amdahl's law shows the limit.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">37.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">37.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="/teaching/programming-with-c/?lang=en">Programming with C</a></td><td>pointers, arrays and memory allocation: the basis of CUDA C</td></tr><tr><td><a href="/teaching/operating-systems/?lang=en">Operating Systems</a></td><td>threads, synchronization and race conditions</td></tr><tr><td><a href="/teaching/microprocessors/?lang=en">Microprocessors</a></td><td>registers, caches and the memory hierarchy</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">37.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you manage a dynamic array in C with pointers and malloc?</td><td>A C programming course</td></tr><tr><td>Can you explain the race when two threads write the same variable?</td><td>Threads and synchronization from operating systems</td></tr><tr><td>Can you explain the speed gap between cache and main memory?</td><td>A microprocessors or computer architecture course</td></tr><tr><td>Can you write the product of two matrices with nested loops?</td><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">37.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of GPU Programming and Parallel Computing" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_05_Deep_Learning_Lecture_Notes.html"><rect x="494.8" y="68.9" width="112.2" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Deep Learning</text></a><a class="ai-node" href="Chapter_22_Computer_Graphics_Lecture_Notes.html"><rect x="480.0" y="281.1" width="141.8" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Computer Graphics</text></a><a class="ai-node" href="Chapter_27_Big_Data_Systems_Lecture_Notes.html"><rect x="131.5" y="281.1" width="75.2" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Big Data</text></a><a class="ai-node" href="Chapter_36_Embedded_AI_Lecture_Notes.html"><rect x="120.4" y="68.9" width="97.4" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Embedded AI</text></a><g class="ai-center"><rect x="231.0" y="168.0" width="258.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">GPU &amp; Parallel Computing</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 37.2: Neighbors of GPU Programming and Parallel Computing and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">37.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td><a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a> builds on this course</td><td>parallel training of large networks, tensor operations</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_22_Computer_Graphics_Lecture_Notes.html">Computer Graphics</a></td><td>graphics pipeline, shaders</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_27_Big_Data_Systems_Lecture_Notes.html">Big Data Systems</a></td><td>parallel and distributed computing</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_36_Embedded_AI_Lecture_Notes.html">Embedded AI</a></td><td>hardware accelerators</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">37.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a>:</strong> Deep learning uses the GPU through ready-made libraries; this course writes the kernels and memory access beneath them.</li>
+  <li><strong><a href="Chapter_27_Big_Data_Systems_Lecture_Notes.html">Big Data Systems</a>:</strong> Big data systems spread work across many machines; this course makes efficient use of thousands of cores on one device.</li>
+  <li><strong><a href="Chapter_22_Computer_Graphics_Lecture_Notes.html">Computer Graphics</a>:</strong> Computer graphics programs the GPU with shaders to draw images; this course uses it for general-purpose computation.</li>
+  <li><strong><a href="Chapter_36_Embedded_AI_Lecture_Notes.html">Embedded AI</a>:</strong> Embedded AI teaches making do with little power; this course teaches getting peak performance from the largest accelerator.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">37.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">37.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Deep learning</td><td>Matrix multiplication and convolution on tensor cores.</td></tr><tr><td>Scientific simulation</td><td>Fluids, climate and molecular dynamics.</td></tr><tr><td>Image and video</td><td>Real-time filters, encoding and decoding.</td></tr><tr><td>Finance</td><td>Monte Carlo risk and pricing.</td></tr><tr><td>Bioinformatics</td><td>Sequence alignment and protein structure computation.</td></tr><tr><td>Data analytics</td><td>Table and database operations on the GPU.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">37.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Inflated speedups</td><td>Leaving out data transfer or comparing against a weak CPU baseline makes the speedup look far larger than it is.</td></tr><tr><td>Silent race bugs</td><td>A kernel with missing synchronization is right on most runs and wrong on some; the bug is hard to catch.</td></tr><tr><td>Floating-point differences</td><td>Parallel sums change the order of operations, so results differ slightly from the CPU and from run to run.</td></tr><tr><td>Energy and cost</td><td>GPU clusters that train large models draw a lot of power; inefficient code inflates that cost for nothing.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">37.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> CUDA, OpenCL, OpenMP, MPI, Numba, CuPy, NVIDIA Nsight.</p>
+<p><strong>Classic example problems:</strong> Vector addition, Matrix multiplication, Parallel reduction, Prefix sum (scan), Histogram, N-body simulation.</p>
+<p>The metric is <b>speedup</b>: a sequential CPU version and a parallel GPU version of the same problem are compared on the same input.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">37.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A GPU speeds up any program.</em></p><p>Only parts with many independent, similar operations speed up; branching and sequential parts do not.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Doubling the cores halves the run time.</em></p><p>Amdahl's law: the sequential part sets an upper bound on the achievable speedup.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Computation is the most expensive part.</em></p><p>In most GPU programs the bottleneck is memory bandwidth and data transfer between CPU and GPU.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Parallel programming is only for deep learning.</em></p><p>Simulation, graphics and scientific computing used GPUs long before deep learning.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">37.12</span>Summary</h2>
+<ul>
+  <li>The GPU speeds up data-parallel computation, which applies the same operation to many data elements at once; the course teaches this with a model such as CUDA.</li>
+  <li>Threads are gathered into blocks and blocks into a grid; the global index is <span class="m">blockIdx · blockDim + threadIdx</span> and the number of blocks is <span class="m">⌈n / B⌉</span>. The hardware works in warps of 32; branch divergence wastes time.</li>
+  <li>Memory is more expensive than computation: registers, shared memory, global memory. Coalesced access and tiling reduce global memory traffic.</li>
+  <li>Speedup is limited by <span class="m">S = 1 / ((1 − p) + p/N)</span>; the sequential part sets the upper bound.</li>
+  <li>Honest measurement counts data transfer and compares against a good CPU version; parallel code with missing synchronization produces silent bugs.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">37.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>A vector of <span class="m">n = 1000</span> elements is processed with 128 threads per block. How many blocks are needed and how many threads sit idle? What is the global index of the thread with <span class="m">threadIdx = 17</span> in block 5?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">⌈1000/128⌉ = ⌈7.8125⌉ = 8</span> blocks; <span class="m">8 · 128 = 1024</span> threads, so <span class="m">24</span> are idle. The index is <span class="m">5 · 128 + 17 = 657</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>80% of a program can be parallelized. What is the total speedup when the parallel part becomes 16 times faster? What is the most it could ever be with unlimited speedup?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">S = 1 / (0.2 + 0.8/16) = 1 / 0.25 = 4</span>. The upper bound is <span class="m">1 / 0.2 = 5</span>; 4 is already 80% of that bound.</p>
+    </details>
+  </li>
+  <li>
+    <p>Compute the sum of the eight-element array <span class="m">[3, 1, 7, 0, 4, 1, 6, 3]</span> with a binary-tree reduction: in each step element <span class="m">i</span> is added to element <span class="m">i + s</span> (<span class="m">s = 4, 2, 1</span>). How many steps does it take?</p>
+    <details><summary>Answer</summary>
+      <p>Step <span class="m">s = 4</span>: <span class="m">[7, 2, 13, 3]</span>. Step <span class="m">s = 2</span>: <span class="m">[20, 5]</span>. Step <span class="m">s = 1</span>: <span class="m">25</span>. The sum is 25 (3+1+7+0+4+1+6+3 = 25); <span class="m">log<sub>2</sub> 8 = 3</span> steps. A sequential sum would need 7 steps.</p>
+    </details>
+  </li>
+  <li>
+    <p>The sequential version takes <span class="m">120 ms</span>. In the GPU version, bringing the data takes 12 ms, the kernel 8 ms and taking the result back 10 ms. What is the speedup by kernel only and by total time?</p>
+    <details><summary>Answer</summary>
+      <p>Kernel only: <span class="m">120/8 = 15</span>. Total time <span class="m">12 + 8 + 10 = 30 ms</span>: <span class="m">120/30 = 4</span>. The correct report is 4 times.</p>
+    </details>
+  </li>
+  <li>
+    <p>In a warp, threads with even <span class="m">threadIdx</span> go to a branch taking 10 cycles and odd ones to a branch taking 6 cycles. How long does the diverging warp take? What if the decision took the whole warp to the same branch (depending on the warp number)?</p>
+    <details><summary>Answer</summary>
+      <p>A diverging warp runs the two paths one after the other: <span class="m">10 + 6 = 16</span> cycles. If the decision were aligned with warp boundaries, each warp would go to only one branch: <span class="m">10</span> or <span class="m">6</span> cycles.</p>
+    </details>
+  </li>
+  <li>
+    <p>Thousands of threads write <span class="m">count = count + 1</span> to the same variable <span class="m">count</span>. Why is the result smaller than expected, and how is it fixed?</p>
+    <details><summary>Answer</summary>
+      <p>Each thread reads the value, adds 1 and writes it back; if two threads read the same old value, one overwrites the other's update (a race condition). For example two threads that both read <span class="m">0</span> both write <span class="m">1</span>, so the result is 1 instead of 2. The fix is an atomic operation (<span class="m">atomicAdd</span>), or reducing inside the block first and doing only one atomic add per block.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">37.14</span>After this course</h2>
+<p>GPU programming opens up the engine beneath deep learning and graphics. From here you can move to systems topics such as distributed training, compilers and accelerator design, or to neighboring courses in the guide such as big data systems and embedded AI.</p>
+<p><strong>Courses that build on or extend this one:</strong> <a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a>.</p>
+<p><strong>Related careers:</strong> GPU software engineer, High-performance computing (HPC) specialist, ML infrastructure engineer, Game and graphics engine developer, Scientific computing researcher.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">37.15</span>Further reading</h2>
+<ul>
+  <li>D. B. Kirk, W. W. Hwu and I. El Hajj, <em>Programming Massively Parallel Processors</em> (4th ed., 2022): explains the thread model, coalesced access, tiled matrix multiplication and patterns such as reduction step by step.</li>
+  <li>J. Sanders and E. Kandrot, <em>CUDA by Example</em> (2010): a beginner-level introduction built on small, working CUDA C programs.</li>
+  <li>J. L. Hennessy and D. A. Patterson, <em>Computer Architecture: A Quantitative Approach</em> (6th ed., 2017): treats Amdahl's law and data-parallel architectures such as the GPU at textbook level.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">37.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Kirk, Hwu and El Hajj, <em>Programming Massively Parallel Processors</em>, 4th ed., Morgan Kaufmann, 2022.</li>
+  <li>Sanders and Kandrot, <em>CUDA by Example</em>, Addison-Wesley, 2010.</li>
+  <li>Hennessy and Patterson, <em>Computer Architecture: A Quantitative Approach</em>, 6th ed., Morgan Kaufmann, 2017.</li>
+  <li>Amdahl, "Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities", <em>AFIPS Conference Proceedings</em> 30, 1967.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_37_GPU_and_Parallel_Computing.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_37_GPU_and_Parallel_Computing.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

@@ -1,0 +1,372 @@
+---
+layout: without-sidebar
+title: "Chapter 3: Machine Learning — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_03_Machine_Learning_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 3 lecture notes: the question, history and core concepts of Machine Learning; model, loss and gradient descent, generalization and overfitting, evaluating a classifier; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_03_Makine_Ogrenmesi_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_03_Machine_Learning_Lecture_Notes.html
+seo_title: "Chapter 3: Machine Learning · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 3: Machine Learning</h1>
+  <p class="nt-lead">Instead of writing the rules that recognize spam one by one, we can show an email filter thousands of labeled messages and let it find the rule itself. Machine learning is the course about that second route: building a model from examples, training it by minimizing a loss function, and finally measuring honestly how well it does on examples it has never seen. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_03_Machine_Learning.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_03_Machine_Learning.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>The learning problem</dt>
+    <dd>Define a problem by its task, experience and performance measure; tell supervised and unsupervised learning apart with examples.</dd>
+    <dt>Model and loss</dt>
+    <dd>Compute the mean squared error of a simple model and carry out one step of gradient descent by hand.</dd>
+    <dt>Generalization</dt>
+    <dd>Recognize overfitting from training and test error; explain why a validation set and cross-validation are needed.</dd>
+    <dt>Evaluation</dt>
+    <dd>Compute accuracy, precision and recall from a confusion matrix; show why accuracy misleads on imbalanced data.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates machine learning from artificial intelligence, data mining, statistics and deep learning.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">3.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">3.1.1 Supervised and unsupervised learning</a></li>
+        <li><a href="#s1-2">3.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">3.2 A short history</a></li>
+    <li><a href="#s3">3.3 Core concepts</a></li>
+    <li><a href="#s4">3.4 Model, loss and gradient descent</a></li>
+    <li><a href="#s5">3.5 Generalization and overfitting</a>
+      <ol>
+        <li><a href="#s5-1">3.5.1 Cross-validation</a></li>
+        <li><a href="#s5-2">3.5.2 Bias and variance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">3.6 Evaluating a classifier</a></li>
+    <li><a href="#s7">3.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">3.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">3.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">3.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">3.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">3.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">3.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">3.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">3.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">3.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">3.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">3.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">3.10.1 Applications</a></li>
+        <li><a href="#s10-2">3.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">3.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">3.11 Common misconceptions</a></li>
+    <li><a href="#s12">3.12 Summary</a></li>
+    <li><a href="#s13">3.13 Test Yourself</a></li>
+    <li><a href="#s14">3.14 After this course</a></li>
+    <li><a href="#s15">3.15 Further reading</a></li>
+    <li><a href="#s16">3.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">3.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How does a program generalize from examples?</strong></p></blockquote>
+<p>Machine learning studies algorithms that <b>learn from examples</b> without being explicitly programmed and generalize what they learn to new examples. In Mitchell's definition, a program learns if its performance on task T, measured by P, improves with experience E.</p>
+<p>In classical programming a person writes the rules and the computer applies them: given an input and a program, it produces an output. Machine learning turns this around. Inputs and the expected outputs are given as examples, and the computer finds the rule that produced them, the <em>model</em>, by itself. The model is then applied to new inputs.</p>
+<p>The three letters in Mitchell's definition are a template for setting up a problem. For a spam filter the task (T) is to label every message "spam" or "normal"; the experience (E) is the messages users have already labeled; the performance (P) is how often the filter decides correctly on new messages. Splitting a problem into these three parts is the most important habit of the first weeks: a project that cannot say what it predicts, what data it learns from and how success is measured is not yet a machine learning problem.</p>
+<h3 id="s1-1"><span class="nt-num">3.1.1</span>Supervised and unsupervised learning</h3>
+<p>If the examples come with the correct answer (a label), learning is <strong>supervised</strong>. When the label is a class (spam/normal, sick/healthy) the problem is <em>classification</em>; when it is a number (a house price, tomorrow's demand) it is <em>regression</em>. Without labels, learning is <strong>unsupervised</strong>: the goal is to find structure in the data, for example grouping customers by their shopping habits (clustering) or reducing hundreds of measurements to a few meaningful dimensions (dimensionality reduction). Learning from rewards is covered in a separate course, <a href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html">Reinforcement Learning</a>.</p>
+<h3 id="s1-2"><span class="nt-num">3.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Machine Learning</th></tr></thead><tbody><tr><td>Approach</td><td>statistical learning</td></tr><tr><td>Input</td><td>labeled or unlabeled examples</td></tr><tr><td>Output</td><td>a model that makes predictions</td></tr><tr><td>Success measure</td><td>error on unseen data</td></tr><tr><td>Math load</td><td>high: linear algebra, probability, optimization</td></tr><tr><td>Data needs</td><td>moderate to large</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">3.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1957</td><td>Rosenblatt introduces the perceptron, one of the first models to tune its weights from examples.</td></tr><tr><td>1959</td><td>Samuel's checkers program improves by playing itself; the term "machine learning" spreads.</td></tr><tr><td>1986</td><td>Quinlan publishes the ID3 decision tree; the same year backpropagation revives neural networks.</td></tr><tr><td>1995</td><td>Cortes and Vapnik publish support vector machines (SVM).</td></tr><tr><td>2001</td><td>Breiman introduces random forests: a vote among many trees.</td></tr><tr><td>2012</td><td>AlexNet wins the ImageNet challenge by a wide margin; the deep learning era begins.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">3.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Supervised learning</strong></td><td>Classification and regression from labeled examples.</td></tr><tr><td><strong>Unsupervised learning</strong></td><td>Clustering and dimensionality reduction on unlabeled data.</td></tr><tr><td><strong>Model and hypothesis</strong></td><td>The form and parameters of the function to be learned.</td></tr><tr><td><strong>Loss function</strong></td><td>Measures how wrong a prediction is; training minimizes it.</td></tr><tr><td><strong>Generalization</strong></td><td>Correct predictions on examples not seen in training.</td></tr><tr><td><strong>Overfitting</strong></td><td>Memorizing the training data; the bias-variance tradeoff.</td></tr><tr><td><strong>Validation</strong></td><td>Training, validation and test sets; cross-validation.</td></tr><tr><td><strong>Features</strong></td><td>Turning raw data into numbers a model can use.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">3.4</span>Model, loss and gradient descent</h2>
+<p>Training a model means choosing its parameters so that its predictions are as close as possible to the training examples. "Close" is measured by a <em>loss function</em>. The most common loss in regression is the mean squared error (MSE): for every example the difference between the prediction and the true value is squared, and the squares are averaged.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 3.1 (Mean squared error)</span>
+  <p>For <span class="m">n</span> examples, <span class="m">L(w) = (1/n) Σ (ŷ<sub>i</sub> − y<sub>i</sub>)<sup>2</sup></span>, where <span class="m">ŷ<sub>i</sub></span> is the model's prediction for example <span class="m">i</span> and <span class="m">y<sub>i</sub></span> is the true value.</p>
+</div>
+<p>The general way to find the parameter that minimizes the loss is <strong>gradient descent</strong>: compute the derivative of the loss with respect to the parameter (the gradient) and move the parameter a small step against it: <span class="m">w ← w − η · dL/dw</span>. The step size <span class="m">η</span> is the learning rate. If the derivative is positive, the loss grows as <span class="m">w</span> grows, so <span class="m">w</span> is decreased; if it is negative, <span class="m">w</span> is increased.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 3.1: One gradient step</span>
+  <p>Three examples are given: <span class="m">(x, y) = (1, 2), (2, 4), (3, 5)</span>. The model is a line with one parameter: <span class="m">ŷ = w · x</span>. We start at <span class="m">w = 1</span> with learning rate <span class="m">η = 0.1</span>.</p><ol class="nt-steps"><li><strong>Predictions and errors.</strong> <span class="m">ŷ = 1, 2, 3</span>; errors <span class="m">ŷ − y = −1, −2, −2</span>.</li><li><strong>Loss.</strong> <span class="m">L(1) = (1 + 4 + 4) / 3 = 3</span>.</li><li><strong>Gradient.</strong> <span class="m">dL/dw = (2/n) Σ x<sub>i</sub>(ŷ<sub>i</sub> − y<sub>i</sub>) = (2/3)(1·(−1) + 2·(−2) + 3·(−2)) = (2/3)(−11) ≈ −7.33</span>.</li><li><strong>Update.</strong> <span class="m">w ← 1 − 0.1 · (−7.33) ≈ 1.73</span>.</li><li><strong>New loss.</strong> The errors are about <span class="m">−0.27, −0.53, +0.20</span>; <span class="m">L(1.73) ≈ 0.13</span>.</li></ol><p>One step brought the loss down from 3 to 0.13. For this simple model the best value can also be found in closed form: <span class="m">w* = Σxy / Σx<sup>2</sup> = 25/14 ≈ 1.79</span>, <span class="m">L(w*) ≈ 0.12</span>. A few more steps of gradient descent approach this value.</p>
+</div>
+<p>Real models have thousands to billions of parameters and usually no closed-form solution, but gradient descent keeps working with the same idea. Logistic regression, neural networks and deep learning models are all trained with this loop: predict, compute the loss, find the gradient, update the parameters.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Thinking that a larger learning rate always means faster learning. In the example above, <span class="m">η = 0.5</span> gives <span class="m">w ≈ 4.67</span> after the first step, and the loss jumps from 3 to about 39: the step overshoots the valley and lands on the far slope. A very small <span class="m">η</span>, on the other hand, slows training down for nothing.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">3.5</span>Generalization and overfitting</h2>
+<p>A model is judged not by how well it explains the training examples but by how accurately it predicts <strong>new</strong> ones. This is called generalization. A model that memorizes the training data looks perfect in training but fails on new data; this is <em>overfitting</em>. The opposite is choosing a model too simple to capture the pattern in the data: <em>underfitting</em>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 3.2: Choosing a polynomial degree</span>
+  <p>Polynomials of degree 1, 3 and 9 are fitted to 10 points taken from a noisy curve; the error is then measured on 100 new points from the same curve. A typical result looks like this (the values are illustrative):</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Degree</th><th>Training error</th><th>Test error</th><th>Reading</th></tr></thead><tbody><tr><td>1</td><td>0.90</td><td>1.00</td><td>underfitting: a straight line cannot follow the curve</td></tr><tr><td>3</td><td>0.30</td><td>0.40</td><td>good generalization</td></tr><tr><td>9</td><td>0.00</td><td>2.50</td><td>overfitting: passes exactly through the 10 points, swings between them</td></tr></tbody></table></div><p>A degree-9 polynomial has 10 coefficients, so it can pass exactly through 10 points; its training error is zero. But because it has learned the noise as well, it does worst on new points.</p>
+</div>
+<p>This example shows the most important rule of the course: <strong>a model is evaluated on data that was not used for training.</strong> The data is split into three from the start: the training set trains the model, the validation set chooses the kind of model and its settings (<em>hyperparameters</em> such as the polynomial degree or the tree depth), and the test set is used once, at the very end, to report the real performance of the chosen model.</p>
+<h3 id="s5-1"><span class="nt-num">3.5.1</span>Cross-validation</h3>
+<p>With little data, setting aside a separate validation set is expensive. In <em>k-fold cross-validation</em> the training data is split into <span class="m">k</span> equal parts; the model is trained <span class="m">k</span> times, each time using one part for validation and the rest for training. The average of the <span class="m">k</span> validation errors is used to choose the hyperparameters. 5 and 10 are the most common values of <span class="m">k</span>.</p>
+<h3 id="s5-2"><span class="nt-num">3.5.2</span>Bias and variance</h3>
+<p>Overfitting and underfitting are explained by two sources of error. <em>Bias</em> is the systematic error that comes from the model's assumptions not matching reality (following a curve with a straight line). <em>Variance</em> is the model's oversensitivity to small changes in the training data (the degree-9 polynomial). As the model grows more complex, bias falls and variance rises; a good model balances the two. Regularization (adding large coefficients to the loss as a penalty) and more data are the two basic ways to reduce variance.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Choosing a hyperparameter by looking at the result on the test set. Once the test set has been used for a choice it is no longer independent, and the reported performance is optimistic. The choice is made with the validation set or cross-validation; the test set is looked at once, at the end.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">3.6</span>Evaluating a classifier</h2>
+<p>The most obvious measure in classification is <em>accuracy</em>: the share of examples classified correctly. But when one of the classes is rare, accuracy misleads. To see this, the predictions are placed in a <strong>confusion matrix</strong>: the class of interest is called "positive" and four numbers are kept.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th></th><th>Actually positive</th><th>Actually negative</th></tr></thead><tbody><tr><td><strong>Predicted positive</strong></td><td>TP (true positive)</td><td>FP (false positive)</td></tr><tr><td><strong>Predicted negative</strong></td><td>FN (false negative)</td><td>TN (true negative)</td></tr></tbody></table>
+</div>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 3.2 (Precision and recall)</span>
+  <p><strong>Precision</strong> = TP / (TP + FP): of the examples we called positive, how many really are? <strong>Recall</strong> = TP / (TP + FN): of the real positives, how many did we catch? Their harmonic mean is called <strong>F1</strong>: F1 = 2 · P · R / (P + R).</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 3.3: 95 percent accurate but useless</span>
+  <p>50 of 1000 messages are spam. Two filters are tried.</p><ul><li><strong>Filter A</strong> calls every message "normal". TP = 0, FN = 50, TN = 950: accuracy <span class="m">950/1000 = 95%</span>, recall 0. It does not catch a single spam message.</li><li><strong>Filter B</strong> has TP = 40, FN = 10, FP = 30, TN = 920. Accuracy <span class="m">960/1000 = 96%</span>; precision <span class="m">40/70 ≈ 0.57</span>; recall <span class="m">40/50 = 0.80</span>; F1 <span class="m">≈ 0.67</span>.</li></ul><p>The two filters have almost the same accuracy, but only B does the job. On imbalanced data, accuracy is never reported on its own.</p>
+</div>
+<p>Which measure matters depends on the application. In cancer screening, missing a patient (FN) is very costly, so recall comes first. In an email filter, throwing an important message into the spam folder (FP) is more annoying, so precision comes first. One of the key skills of the course is choosing the performance measure (Mitchell's P) according to these costs when the problem is set up. In regression, the mean squared error or the mean absolute error is used.</p>
+<h2 class="nt-pb" id="s7"><span class="nt-num">3.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">3.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Collect
+data → Prepare → Train → Evaluate → Deploy and
+monitor" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Collect</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">data</text><text class="lbl" x="61.6" y="92" text-anchor="middle">sample,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">labels</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Prepare</text><text class="lbl" x="210.8" y="92" text-anchor="middle">cleaning,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">features</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Train</text><text class="lbl" x="360.0" y="92" text-anchor="middle">minimize</text><text class="lbl" x="360.0" y="109" text-anchor="middle">the loss</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Evaluate</text><text class="lbl" x="509.2" y="92" text-anchor="middle">held-out</text><text class="lbl" x="509.2" y="109" text-anchor="middle">test set</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="40.0" text-anchor="middle">Deploy and</text><text class="txt" x="658.4" y="58.0" text-anchor="middle">monitor</text><text class="lbl" x="658.4" y="92" text-anchor="middle">production,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">data drift</text></svg>
+<figcaption>Figure 3.1: A typical workflow in Machine Learning</figcaption>
+</figure>
+<p>A spam filter collects past messages and their labels, turns word counts into features, trains a logistic regression, measures accuracy on held-out test messages and classifies new incoming mail. No rules are written by hand; they are learned from data.</p>
+<h3 id="s7-2"><span class="nt-num">3.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>The learning problem; supervised and unsupervised learning</li>
+  <li>Linear regression and gradient descent</li>
+  <li>Logistic regression and classification</li>
+  <li>Evaluation: train/test split, cross-validation</li>
+  <li>Overfitting, regularization, bias-variance</li>
+  <li>Decision trees</li>
+  <li>Ensembles: random forests, gradient boosting</li>
+  <li>Support vector machines and kernels</li>
+  <li>k-nearest neighbors and naive Bayes</li>
+  <li>Clustering: k-means, hierarchical clustering</li>
+  <li>Dimensionality reduction: PCA</li>
+  <li>Feature engineering and model selection</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">3.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>Python and NumPy</li>
+  <li>data preparation with pandas</li>
+  <li>scikit-learn</li>
+  <li>cross-validation</li>
+  <li>choosing the right metric</li>
+  <li>reporting results with plots and tables</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">3.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_03_Machine_Learning.html#try-it-should-we-grant-the-loan">Try It: Should We Grant the Loan?</a> slide in the presentation lets you solve a typical problem of this course yourself: The bank knows the income, debt ratio and repayment outcome of past applications. Click the chart to add a new application; the model decides by looking at the k most similar past ones.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">3.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">3.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html">Artificial Intelligence</a></td><td>an agent that learns from data; statistical generalization instead of search</td></tr><tr><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>feature vectors, matrix multiplication, PCA</td></tr><tr><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>generalization error, bias-variance, probabilistic models</td></tr><tr><td><a href="Chapter_33_Optimization_Lecture_Notes.html">Optimization</a></td><td>loss minimization, regularization</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/?lang=en">Programming</a></td><td>reading data, loops and functions in Python or Java</td></tr><tr><td>Calculus</td><td>derivatives, partial derivatives and the chain rule: the language of gradient descent</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">3.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you take a derivative and a partial derivative?</td><td>Derivatives and the chain rule from calculus</td></tr><tr><td>Can you multiply matrices and take a dot product?</td><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td></tr><tr><td>Can you explain mean, variance and conditional probability?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you write loops and functions in Python and read a CSV file?</td><td>An intro programming course, then a short pandas tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">3.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Machine Learning" style="max-width:720px"><path d="M360.0 190.0 L422.4 55.6" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L490.5 94.2" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L619.8 107.5" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L580.8 177.2" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L645.3 238.0" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L525.0 274.7" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L482.0 343.7" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L360.0 306.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L238.0 343.7" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L195.0 271.7" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L74.7 241.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L139.2 177.2" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L100.2 107.5" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L229.5 91.2" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L297.6 18.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><a class="ai-node" href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html"><rect x="329.3" y="40.6" width="186.2" height="30" rx="15"/><text class="txt" x="422.4" y="60.6" text-anchor="middle" style="font-size:13.5px">Artificial Intelligence</text></a><a class="ai-node" href="Chapter_04_Neural_Networks_Lecture_Notes.html"><rect x="427.0" y="79.2" width="127.0" height="30" rx="15"/><text class="txt" x="490.5" y="99.2" text-anchor="middle" style="font-size:13.5px">Neural Networks</text></a><a class="ai-node" href="Chapter_31_Linear_Algebra_Lecture_Notes.html"><rect x="560.0" y="92.5" width="119.6" height="30" rx="15"/><text class="txt" x="619.8" y="112.5" text-anchor="middle" style="font-size:13.5px">Linear Algebra</text></a><a class="ai-node" href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html"><rect x="484.0" y="162.2" width="193.6" height="30" rx="15"/><text class="txt" x="580.8" y="182.2" text-anchor="middle" style="font-size:13.5px">Probability &amp; Statistics</text></a><a class="ai-node" href="Chapter_33_Optimization_Lecture_Notes.html"><rect x="592.9" y="223.0" width="104.8" height="30" rx="15"/><text class="txt" x="645.3" y="243.0" text-anchor="middle" style="font-size:13.5px">Optimization</text></a><a class="ai-node" href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html"><rect x="435.6" y="259.7" width="178.8" height="30" rx="15"/><text class="txt" x="525.0" y="279.7" text-anchor="middle" style="font-size:13.5px">Reinforcement Learning</text></a><a class="ai-node" href="Chapter_08_Pattern_Recognition_Lecture_Notes.html"><rect x="403.7" y="328.7" width="156.6" height="30" rx="15"/><text class="txt" x="482.0" y="348.7" text-anchor="middle" style="font-size:13.5px">Pattern Recognition</text></a><a class="ai-node" href="Chapter_12_Probabilistic_Graphical_Models_Lecture_Notes.html"><rect x="292.8" y="291.1" width="134.4" height="30" rx="15"/><text class="txt" x="360.0" y="311.1" text-anchor="middle" style="font-size:13.5px">Graphical Models</text></a><a class="ai-node" href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html"><rect x="144.9" y="328.7" width="186.2" height="30" rx="15"/><text class="txt" x="238.0" y="348.7" text-anchor="middle" style="font-size:13.5px">Explainable AI &amp; Ethics</text></a><a class="ai-node" href="Chapter_25_Data_Mining_Lecture_Notes.html"><rect x="146.3" y="256.7" width="97.4" height="30" rx="15"/><text class="txt" x="195.0" y="276.7" text-anchor="middle" style="font-size:13.5px">Data Mining</text></a><a class="ai-node" href="Chapter_26_Data_Science_Lecture_Notes.html"><rect x="22.3" y="226.0" width="104.8" height="30" rx="15"/><text class="txt" x="74.7" y="246.0" text-anchor="middle" style="font-size:13.5px">Data Science</text></a><a class="ai-node" href="Chapter_34_Information_Theory_Lecture_Notes.html"><rect x="64.6" y="162.2" width="149.2" height="30" rx="15"/><text class="txt" x="139.2" y="182.2" text-anchor="middle" style="font-size:13.5px">Information Theory</text></a><a class="ai-node" href="Chapter_35_MLOps_Lecture_Notes.html"><rect x="73.7" y="92.5" width="53.0" height="30" rx="15"/><text class="txt" x="100.2" y="112.5" text-anchor="middle" style="font-size:13.5px">MLOps</text></a><a class="ai-node" href="Chapter_38_AI_in_Cybersecurity_Lecture_Notes.html"><rect x="151.2" y="76.2" width="156.6" height="30" rx="15"/><text class="txt" x="229.5" y="96.2" text-anchor="middle" style="font-size:13.5px">AI in Cybersecurity</text></a><a class="ai-node" href="Chapter_39_Bioinformatics_Lecture_Notes.html"><rect x="237.8" y="3.0" width="119.6" height="30" rx="15"/><text class="txt" x="297.6" y="23.0" text-anchor="middle" style="font-size:13.5px">Bioinformatics</text></a><g class="ai-center"><rect x="269.0" y="168.0" width="182.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Machine Learning</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 3.2: Neighbors of Machine Learning and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">3.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>subfield</td><td>This course is a subfield of <a href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html">Artificial Intelligence</a></td><td>an agent that learns from data; statistical generalization instead of search</td></tr><tr><td>subfield</td><td><a href="Chapter_04_Neural_Networks_Lecture_Notes.html">Artificial Neural Networks</a> is a subfield of this course</td><td>parametric model, loss function, gradient descent</td></tr><tr><td>subfield</td><td><a href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html">Reinforcement Learning</a> is a subfield of this course</td><td>learning from rewards instead of labels</td></tr><tr><td>builds on</td><td>This course builds on <a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>feature vectors, matrix multiplication, PCA</td></tr><tr><td>builds on</td><td>This course builds on <a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>generalization error, bias-variance, probabilistic models</td></tr><tr><td>builds on</td><td>This course builds on <a href="Chapter_33_Optimization_Lecture_Notes.html">Optimization</a></td><td>loss minimization, regularization</td></tr><tr><td>application</td><td><a href="Chapter_35_MLOps_Lecture_Notes.html">Machine Learning Systems and MLOps</a> applies the methods of this course</td><td>deploying, monitoring and retraining models</td></tr><tr><td>application</td><td><a href="Chapter_38_AI_in_Cybersecurity_Lecture_Notes.html">AI in Cybersecurity</a> applies the methods of this course</td><td>intrusion detection, malware classification</td></tr><tr><td>application</td><td><a href="Chapter_39_Bioinformatics_Lecture_Notes.html">Bioinformatics</a> applies the methods of this course</td><td>gene expression classification, protein structure</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_08_Pattern_Recognition_Lecture_Notes.html">Pattern Recognition</a></td><td>classifiers, decision boundaries</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_12_Probabilistic_Graphical_Models_Lecture_Notes.html">Probabilistic Graphical Models</a></td><td>probabilistic classifiers, EM algorithm</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a></td><td>model explanation, feature importance</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a></td><td>same algorithms; the goal is discovery, not prediction</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_26_Data_Science_Lecture_Notes.html">Data Science</a></td><td>predictive models</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_34_Information_Theory_Lecture_Notes.html">Information Theory</a></td><td>cross-entropy loss, decision tree split criterion</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">3.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html">Artificial Intelligence</a>:</strong> AI is the framework; ML focuses only on learning from data within it.</li>
+  <li><strong><a href="Chapter_25_Data_Mining_Lecture_Notes.html">Data Mining</a>:</strong> They share algorithms; ML aims to predict new examples, data mining to discover patterns in data.</li>
+  <li><strong><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a>:</strong> Statistics emphasizes a model's meaning and uncertainty, ML its predictive performance.</li>
+  <li><strong><a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a>:</strong> Deep learning is a branch of ML; it learns features from raw data instead of hand-designing them.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">3.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">3.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Spam filtering</td><td>Classifying emails by their content.</td></tr><tr><td>Credit scoring</td><td>Predicting an applicant's risk of default.</td></tr><tr><td>Recommendation</td><td>Products or content a user is likely to enjoy.</td></tr><tr><td>Medical prediction</td><td>Estimating disease risk from patient data.</td></tr><tr><td>Demand forecasting</td><td>Sales and inventory planning.</td></tr><tr><td>Fraud detection</td><td>Catching unusual card transactions.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">3.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Biased data, biased decisions</td><td>Discrimination in historical data passes straight into the model: hiring or credit models can systematically exclude some groups.</td></tr><tr><td>Data leakage</td><td>When test information leaks into training, a model looks flawless on paper and fails in the field.</td></tr><tr><td>Privacy</td><td>Personal information in the training data can be extracted from the model; GDPR and similar laws limit how data may be used.</td></tr><tr><td>Misplaced confidence</td><td>High accuracy collapses when the data distribution shifts, and the model looks just as confident on cases it does not know.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">3.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> scikit-learn, pandas, NumPy, XGBoost, Weka, R.</p>
+<p><strong>Well-known datasets:</strong> Iris, MNIST, UCI Machine Learning Repository, Titanic (Kaggle), Adult (income), Wine.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">3.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A more complex model is always better.</em></p><p>A complex model can memorize the training data (overfitting) and do worse on new data.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Training accuracy shows success.</em></p><p>Success is measured on test data never used in training.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>More data solves every problem.</em></p><p>More biased or noisy data only multiplies the errors.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>The model learns cause and effect.</em></p><p>ML finds correlations; causation needs experiments or causal inference.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">3.12</span>Summary</h2>
+<ul>
+  <li>Machine learning learns a model from examples instead of writing rules by hand; a problem is defined by its task (T), experience (E) and performance measure (P).</li>
+  <li>Learning with labeled data is supervised (classification, regression); learning with unlabeled data is unsupervised (clustering, dimensionality reduction).</li>
+  <li>Training means minimizing a loss function; gradient descent updates a parameter in steps of size <span class="m">η</span> against the gradient.</li>
+  <li>The real goal is generalization: a model with zero training error may have overfitted. Models are chosen with a validation set or cross-validation, and the final report uses the test set.</li>
+  <li>With imbalanced classes accuracy misleads; precision, recall and F1 are computed from the confusion matrix.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">3.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Is each of the following supervised or unsupervised? If supervised, is it classification or regression? (a) Predicting a house's price from its floor area and location. (b) Grouping customers by their purchase history. (c) Deciding whether an X-ray image shows pneumonia.</p>
+    <details><summary>Answer</summary>
+      <p>(a) Supervised, regression: the label is a number. (b) Unsupervised, clustering: the groups are not named or counted in advance. (c) Supervised, classification: the label is "yes/no".</p>
+    </details>
+  </li>
+  <li>
+    <p>Data <span class="m">(1, 1), (2, 3)</span>, model <span class="m">ŷ = w · x</span>, MSE loss, start at <span class="m">w = 0</span>, <span class="m">η = 0.1</span>. What is <span class="m">w</span> after one gradient step?</p>
+    <details><summary>Answer</summary>
+      <p>The errors are <span class="m">−1, −3</span>. <span class="m">dL/dw = (2/2)(1·(−1) + 2·(−3)) = −7</span>. <span class="m">w ← 0 − 0.1 · (−7) = 0.7</span>. (The best value is <span class="m">Σxy/Σx<sup>2</sup> = 7/5 = 1.4</span>.)</p>
+    </details>
+  </li>
+  <li>
+    <p>A model has 99% training accuracy and 70% test accuracy. What does this show, and what can be done?</p>
+    <details><summary>Answer</summary>
+      <p>Overfitting: the model has memorized the training data. One can try a simpler model or lower complexity (for example limiting the tree depth), regularization, more training data, and choosing hyperparameters with cross-validation.</p>
+    </details>
+  </li>
+  <li>
+    <p>A screening test has TP = 30, FP = 10, FN = 20, TN = 940. Compute accuracy, precision and recall. Which number should worry us most?</p>
+    <details><summary>Answer</summary>
+      <p>Accuracy <span class="m">970/1000 = 97%</span>, precision <span class="m">30/40 = 0.75</span>, recall <span class="m">30/50 = 0.60</span>. Recall is the worry: 40% of the real cases are missed, and the high accuracy hides it.</p>
+    </details>
+  </li>
+  <li>
+    <p>A student tries five tree depths, picks the depth that does best on the test set and reports that test result. What is wrong?</p>
+    <details><summary>Answer</summary>
+      <p>Because the test set was used to choose the model, the reported performance is optimistic (a kind of data leakage). The depth should be chosen with a validation set or cross-validation, and the test set looked at only once, at the end.</p>
+    </details>
+  </li>
+  <li>
+    <p>A supermarket chain wants to discover which products are bought together, and also to forecast next week's sales. Which is more a data mining question, and which more a machine learning question?</p>
+    <details><summary>Answer</summary>
+      <p>Discovering products bought together (association rules) is a search for patterns in the data, closer to data mining. Forecasting next week's sales is prediction on a new example, a machine learning (regression) question. The two courses often share algorithms; the difference is the goal.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">3.14</span>After this course</h2>
+<p>Machine learning is the crossroads of the map: neural networks and reinforcement learning are its branches; MLOps, cybersecurity and bioinformatics apply its methods. After this course you can go deeper (neural networks, deep learning) or move on to an application area.</p>
+<p><strong>Courses that build on or extend this one:</strong> <a href="Chapter_04_Neural_Networks_Lecture_Notes.html">Artificial Neural Networks</a>, <a href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html">Reinforcement Learning</a>, <a href="Chapter_35_MLOps_Lecture_Notes.html">Machine Learning Systems and MLOps</a>, <a href="Chapter_38_AI_in_Cybersecurity_Lecture_Notes.html">AI in Cybersecurity</a>, <a href="Chapter_39_Bioinformatics_Lecture_Notes.html">Bioinformatics</a>.</p>
+<p><strong>Related careers:</strong> Machine learning engineer, Data scientist, Researcher, MLOps engineer.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">3.15</span>Further reading</h2>
+<ul>
+  <li>T. M. Mitchell, <em>Machine Learning</em> (1997), Chapter 1: defines the learning problem by T, E and P; the source of the definition used in these notes.</li>
+  <li>E. Alpaydın, <em>Introduction to Machine Learning</em> (4th ed., 2020), Chapter 2: covers supervised learning, model complexity and generalization at textbook level.</li>
+  <li>A. Géron, <em>Hands-On Machine Learning</em> (3rd ed., 2022), Chapters 2–4: runs a project end to end with scikit-learn and shows cross-validation and the confusion matrix in code.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">3.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Mitchell, <em>Machine Learning</em>, McGraw-Hill, 1997.</li>
+  <li>Bishop, <em>Pattern Recognition and Machine Learning</em>, Springer, 2006.</li>
+  <li>Hastie, Tibshirani and Friedman, <em>The Elements of Statistical Learning</em>, 2nd ed., Springer, 2009.</li>
+  <li>Alpaydın, <em>Introduction to Machine Learning</em>, 4th ed., MIT Press, 2020.</li>
+  <li>Géron, <em>Hands-On Machine Learning with Scikit-Learn, Keras and TensorFlow</em>, 3rd ed., O'Reilly, 2022.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_03_Machine_Learning.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_03_Machine_Learning.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

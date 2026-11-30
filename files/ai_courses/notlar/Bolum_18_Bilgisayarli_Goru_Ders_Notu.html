@@ -1,0 +1,386 @@
+---
+layout: without-sidebar
+title: "Bölüm 18: Bilgisayarlı Görü — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_18_Bilgisayarli_Goru_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 18 ders notu: Bilgisayarlı Görü dersinin sorusu, tarihçesi ve temel kavramları; kamera modeli ve stereo derinlik, köşe öznitelikleri, eşleme ve RANSAC, nesne bulmayı IoU ve AP ile değerlendirme; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_18_Bilgisayarli_Goru_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_18_Computer_Vision_Lecture_Notes.html
+seo_title: "Bölüm 18: Bilgisayarlı Görü · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 18: Bilgisayarlı Görü</h1>
+  <p class="nt-lead">Telefonunuzun kamerası bir yüzü kareye alıp odaklandığında, bir otomobil ön kameradan yayayı fark edip fren uyarısı verdiğinde, bilgisayar yalnızca bir sayı tablosuna bakmaktadır; ama bu tablodan "orada biri var ve 8 metre uzakta" sonucunu çıkarır. Bilgisayarlı görü, piksellerden anlama giden bu yolun dersidir: görüntünün nasıl oluştuğunu geometriyle anlamak, görüntüde güvenilir noktalar ve desenler bulmak, nesneleri tanıyıp yerlerini söylemek ve başarıyı dürüstçe ölçmek. Bu not dersi tanıtır ve üç çekirdek fikrini elle hesaplanabilen küçük örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_18_Bilgisayarli_Goru.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_18_Bilgisayarli_Goru.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Kamera modeli</dt>
+    <dd>İğne deliği modeliyle bir üç boyutlu noktanın görüntüdeki piksel konumunu hesaplamak.</dd>
+    <dt>Stereo derinlik</dt>
+    <dd>Farklılıktan (disparite) derinliği bulmak ve uzaklaştıkça derinlik hatasının neden büyüdüğünü göstermek.</dd>
+    <dt>Öznitelikler</dt>
+    <dd>Yapı tensöründen köşe, kenar ve düz bölgeyi Harris ölçütüyle ayırt etmek; oran sınamasını ve RANSAC'ın yineleme sayısını hesaplamak.</dd>
+    <dt>Değerlendirme</dt>
+    <dd>İki kutunun IoU değerini, artık kutuları ayıklayan bir adımı ve ortalama kesinliği (AP) elle hesaplamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Bilgisayarlı görüyü görüntü işleme, derin öğrenme, bilgisayar grafiği ve örüntü tanımadan ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">18.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">18.1.1 Üç ayrı görev, üç ayrı çıktı</a></li>
+        <li><a href="#s1-2">18.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">18.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">18.3 Temel kavramlar</a></li>
+    <li><a href="#s4">18.4 Kamera modeli ve stereo derinlik</a></li>
+    <li><a href="#s5">18.5 Yerel öznitelikler: köşeler, eşleme ve RANSAC</a>
+      <ol>
+        <li><a href="#s5-1">18.5.1 Eşleme ve oran sınaması</a></li>
+        <li><a href="#s5-2">18.5.2 RANSAC</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">18.6 Nesne bulmayı değerlendirmek: IoU, ayıklama ve AP</a></li>
+    <li><a href="#s7">18.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">18.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">18.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">18.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">18.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">18.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">18.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">18.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">18.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">18.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">18.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">18.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">18.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">18.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">18.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">18.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">18.12 Özet</a></li>
+    <li><a href="#s13">18.13 Kendini Dene</a></li>
+    <li><a href="#s14">18.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">18.15 İleri okuma</a></li>
+    <li><a href="#s16">18.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">18.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Bilgisayar bir görüntüde ya da videoda ne olduğunu nasıl anlar?</strong></p></blockquote>
+<p>Bilgisayarlı görü, bir görüntüden ya da videodan <b>anlam çıkarmayı</b> inceler: hangi nesneler var, nerede, sahne nasıl bir üç boyutlu yapıya sahip. Girdi görüntüdür ama çıktı görüntü değildir: etiket, kutu, maske ya da derinliktir. Görüntüyü dönüştürmek görüntü işlemenin işidir.</p>
+<p>Bir görüntü, dünyadan kaybolmuş bir boyutla gelir: kamera üç boyutlu sahneyi iki boyutlu bir tabloya düşürür ve derinlik bu sırada yitirilir. Bilgisayarlı görünün sorusu, bu kaybı geri almak ve tablodan anlamlı bir sonuç çıkarmaktır: sahnede hangi nesneler var, nerede duruyorlar, kameradan ne kadar uzaktalar. Sorunun zor yanı aynı nesnenin ışığa, bakış açısına ve arka plana göre çok farklı piksel desenleri üretmesidir; insan gözü bunu zahmetsizce çözer, bilgisayar için bir mühendislik problemidir.</p>
+<p>Dersin yöntemleri iki kökten gelir. Birincisi <strong>geometridir</strong>: kamera modeli, kalibrasyon, stereo ve çoklu görüş, görüntü ile dünya arasındaki ilişkiyi matematikle yazar. İkincisi <strong>öğrenmedir</strong>: öznitelikler ve evrişimli ağlar, görüntüden etiket, kutu ve maske üretmeyi örneklerden öğrenir. Çıktı hep görüntünün kendisi değil, ondan çıkarılan bilgidir; görüntüyü dönüştürmek <a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a> dersinin konusudur.</p>
+<h3 id="s1-1"><span class="nt-num">18.1.1</span>Üç ayrı görev, üç ayrı çıktı</h3>
+<p>Aynı fotoğraf için üç farklı soru sorulabilir. <em>Sınıflandırma</em> bütün görüntüye tek bir etiket verir ("sokak sahnesi"). <em>Nesne bulma</em> her nesne için bir kutu ve bir etiket verir ("yaya, şu dikdörtgen"). <em>Bölütleme</em> her piksele bir sınıf verir ("bu piksel yol, bu piksel yaya"). Çıktı ne kadar ayrıntılıysa etiketlemesi de o kadar pahalıdır; kutu çizmek tek etiket vermekten, maske çizmek kutu çizmekten daha uzun sürer. Evrişimli ağların nasıl eğitildiği <a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a> dersinde işlenir; bu derste ağlar, görü problemlerine uygulanan hazır bir araç olarak kullanılır.</p>
+<h3 id="s1-2"><span class="nt-num">18.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Bilgisayarlı Görü</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>görüntüden anlam çıkarma</td></tr><tr><td>Girdi</td><td>görüntü ya da video</td></tr><tr><td>Çıktı</td><td>etiket, kutu, derinlik, 3B yapı</td></tr><tr><td>Başarı ölçütü</td><td>doğruluk, mAP, IoU</td></tr><tr><td>Matematik yükü</td><td>yüksek: geometri, doğrusal cebir</td></tr><tr><td>Veri ihtiyacı</td><td>çok etiketli görüntü</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">18.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1963</td><td>Larry Roberts'ın doktora tezi, çizgi çizimlerinden üç boyutlu blokları çıkarır: alanın ilk çalışması.</td></tr><tr><td>1966</td><td>MIT'de "Summer Vision Project": görünün bir yaz projesiyle çözülebileceği düşünülür; çözülmez.</td></tr><tr><td>1982</td><td>Marr'ın Vision kitabı yayımlanır: görüyü katmanlı bir hesaplama süreci olarak tanımlar.</td></tr><tr><td>1999</td><td>Lowe SIFT özniteliklerini tanıtır: ölçek ve dönmeden etkilenmeyen yerel nokta eşleme.</td></tr><tr><td>2001</td><td>Viola ve Jones gerçek zamanlı yüz bulucuyu yayımlar; dijital fotoğraf makinelerine girer.</td></tr><tr><td>2012</td><td>AlexNet ImageNet yarışmasını büyük farkla kazanır; görüde derin öğrenme dönemi başlar.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">18.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Yerel öznitelikler</strong></td><td>Köşe ve anahtar noktalar: Harris, SIFT, ORB.</td></tr><tr><td><strong>Sınıflandırma</strong></td><td>Görüntünün bütününe etiket vermek: "kedi".</td></tr><tr><td><strong>Nesne bulma</strong></td><td>Her nesneye kutu ve etiket: YOLO, Faster R-CNN.</td></tr><tr><td><strong>Anlamsal bölütleme</strong></td><td>Her piksele bir sınıf: yol, yaya, araç.</td></tr><tr><td><strong>Kamera modeli</strong></td><td>İğne deliği modeli, kalibrasyon, iç ve dış parametre.</td></tr><tr><td><strong>Çoklu görüş</strong></td><td>Stereo, epipolar geometri, hareketten yapı.</td></tr><tr><td><strong>Hareket ve izleme</strong></td><td>Optik akış; videoda nesneyi kareden kareye izleme.</td></tr><tr><td><strong>Evrişimli ağlar</strong></td><td>CNN ve görüntü dönüştürücüleri (ViT).</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">18.4</span>Kamera modeli ve stereo derinlik</h2>
+<p>Bir kameranın görüntü oluşturmasının en basit modeli <strong>iğne deliği modelidir</strong>: sahnedeki her nokta, kameranın merkezinden geçen bir ışın boyunca görüntü düzlemine düşer. Kamera koordinatlarında bir nokta <span class="m">(X, Y, Z)</span> ise (<span class="m">Z</span> kameradan uzaklık, yani derinlik), oluşan piksel konumu <span class="m">Z</span>'ye bölünerek bulunur.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 18.1 (İğne deliği izdüşümü)</span>
+  <p><span class="m">u = f<sub>x</sub> · X / Z + c<sub>x</sub></span>, <span class="m">v = f<sub>y</sub> · Y / Z + c<sub>y</sub></span>. Burada <span class="m">f<sub>x</sub>, f<sub>y</sub></span> piksel biriminden odak uzaklığı, <span class="m">(c<sub>x</sub>, c<sub>y</sub>)</span> görüntünün asal noktasıdır (genellikle orta nokta). Bu sayılara kameranın <em>iç parametreleri</em> denir; kalibrasyon, onları ölçerek bulmaktır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 18.1: Bir noktayı piksele düşürmek</span>
+  <p>Kameranın iç parametreleri <span class="m">f<sub>x</sub> = f<sub>y</sub> = 800</span> piksel ve <span class="m">(c<sub>x</sub>, c<sub>y</sub>) = (320, 240)</span> olsun. Kamera koordinatlarında <span class="m">(X, Y, Z) = (0,5; 0,25; 5)</span> metre noktası düşünelim (<span class="m">Y</span> aşağı doğru artar).</p><ol class="nt-steps"><li><strong>Yatay konum.</strong> <span class="m">u = 800 · 0,5 / 5 + 320 = 80 + 320 = 400</span>.</li><li><strong>Düşey konum.</strong> <span class="m">v = 800 · 0,25 / 5 + 240 = 40 + 240 = 280</span>.</li><li><strong>Uzaklaşınca.</strong> Aynı <span class="m">X, Y</span> ile <span class="m">Z = 10</span> alınırsa <span class="m">u = 360</span>, <span class="m">v = 260</span>: nokta görüntünün merkezine yaklaşır, yani uzaktaki cisimler küçük görünür.</li></ol>
+</div>
+<p>İzdüşümde <span class="m">Z</span> paydadadır; bu yüzden tek bir görüntüden derinliği geri almak mümkün değildir. Bunun için ikinci bir bakış gerekir. <strong>Stereo görüde</strong> aynı sahneyi birbirinden <span class="m">B</span> kadar (taban çizgisi) uzak iki kamera görür. Aynı nokta iki görüntüde farklı sütunlara düşer; bu farka <em>farklılık</em> (disparite) <span class="m">d</span> denir. Kameralar aynı hizada ise:</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 18.2 (Stereoda derinlik)</span>
+  <p><span class="m">Z = f · B / d</span>. Farklılık büyükse nokta yakındır, küçükse uzaktır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 18.2: Farklılıktan derinliğe</span>
+  <p><span class="m">f = 800</span> piksel, <span class="m">B = 0,12</span> m. Çarpım <span class="m">f · B = 96</span> piksel·metre.</p><ol class="nt-steps"><li><strong>Yakın nokta.</strong> <span class="m">d = 16</span> piksel için <span class="m">Z = 96 / 16 = 6</span> m.</li><li><strong>Daha uzak nokta.</strong> <span class="m">d = 8</span> için <span class="m">Z = 12</span> m; <span class="m">d = 4</span> için <span class="m">Z = 24</span> m.</li><li><strong>Bir piksellik hata.</strong> <span class="m">d = 16</span> yerine 15 ölçülürse <span class="m">Z = 6,4</span> m: hata 0,4 m. <span class="m">d = 4</span> yerine 3 ölçülürse <span class="m">Z = 32</span> m: hata 8 m.</li></ol><p>Aynı bir piksellik hata, 6 metrede 0,4 metre, 24 metrede 8 metre yanılgı doğurur. Derinlik hatası uzaklığın karesiyle büyür; bu yüzden stereo kameralar yakın mesafede güvenilirdir ve uzun menzil için daha geniş taban çizgisi ya da başka algılayıcılar gerekir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Tek bir görüntüden derinliği de kestirebileceğimizi sanmak. Yukarıdaki kamerada <span class="m">(0,5; 0,25; 5)</span> noktası ile iki kat uzaktaki <span class="m">(1; 0,5; 10)</span> noktası da <span class="m">(u, v) = (400, 280)</span> pikseline düşer: aynı ışının üzerindeki bütün noktalar aynı pikseli verir. Derinlik, ancak ikinci bir görüntüden, nesnenin bilinen boyutundan ya da öğrenilmiş bir önsel bilgiden gelir.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">18.5</span>Yerel öznitelikler: köşeler, eşleme ve RANSAC</h2>
+<p>Birden çok görüntüyü ilişkilendirmek (panorama, stereo, hareketten yapı) için önce görüntüler arasında tekrar bulunabilen noktalar gerekir. Düz bir duvar parçası kolay ayırt edilmez; bir kenar boyunca kaydırılan pencere de değişmez. İyi bir öznitelik, pencerenin <strong>her yöne</strong> kaydırılmasında görünümün belirgin biçimde değiştiği yerdir: <em>köşe</em>. Harris yöntemi bunu, pencere içindeki gradyanlardan kurulan 2×2'lik bir matrisle ölçer.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 18.3 (Yapı tensörü ve Harris ölçütü)</span>
+  <p>Pencere üzerinde <span class="m">M = [ ΣI<sub>x</sub><sup>2</sup>&nbsp;&nbsp;ΣI<sub>x</sub>I<sub>y</sub> ; ΣI<sub>x</sub>I<sub>y</sub>&nbsp;&nbsp;ΣI<sub>y</sub><sup>2</sup> ]</span> matrisi kurulur (<span class="m">I<sub>x</sub>, I<sub>y</sub></span> yatay ve düşey gradyanlardır). <strong>Harris yanıtı</strong> <span class="m">R = det(M) − k · iz(M)<sup>2</sup></span> ile verilir; <span class="m">k</span> genellikle 0,04 ile 0,06 arasında seçilir. Büyük pozitif <span class="m">R</span> köşe, büyük negatif <span class="m">R</span> kenar, sıfıra yakın <span class="m">R</span> düz bölge demektir. Matrisin iki özdeğeri de büyükse köşe, yalnızca biri büyükse kenar söz konusudur.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 18.3: Üç pencerede Harris yanıtı</span>
+  <p><span class="m">k = 0,05</span> alalım. Üç pencerenin yapı tensörleri şöyle olsun (değerler temsilidir).</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Pencere</th><th>M</th><th>det</th><th>iz</th><th>R</th><th>Özdeğerler</th></tr></thead><tbody><tr><td>Köşe</td><td>[100 20; 20 80]</td><td>7600</td><td>180</td><td>5980</td><td>112,4 ve 67,6</td></tr><tr><td>Kenar</td><td>[200 10; 10 4]</td><td>700</td><td>204</td><td>−1380,8</td><td>200,5 ve 3,5</td></tr><tr><td>Düz</td><td>[2 0; 0 3]</td><td>6</td><td>5</td><td>4,75</td><td>3 ve 2</td></tr></tbody></table></div><p>Köşede <span class="m">R = 7600 − 0,05 · 180<sup>2</sup> = 7600 − 1620 = 5980</span>; kenarda <span class="m">R = 700 − 0,05 · 204<sup>2</sup> = 700 − 2080,8 = −1380,8</span>; düzde <span class="m">R = 6 − 0,05 · 25 = 4,75</span>. Kenarda bir özdeğer çok büyük, öbürü çok küçüktür; determinant küçük kaldığı için ölçüt negatife döner.</p>
+</div>
+<h3 id="s5-1"><span class="nt-num">18.5.1</span>Eşleme ve oran sınaması</h3>
+<p>Köşeler bulunduktan sonra her biri bir <em>tanımlayıcı</em> vektörle (SIFT, ORB) betimlenir ve iki görüntü arasında en yakın tanımlayıcılar eşlenir. Ama en yakın komşu çoğu zaman yanlıştır; tekrarlayan desenlerde özellikle. Lowe'un önerdiği <strong>oran sınaması</strong>, en yakın komşunun uzaklığını ikinci en yakın komşunun uzaklığına böler ve oran yaklaşık 0,8'den büyükse eşlemeyi atar. Bir eşlemede uzaklıklar 0,30 ve 0,80 ise oran <span class="m">0,30 / 0,80 = 0,375</span> olur ve eşleme kabul edilir: en yakın komşu belirgin biçimde daha iyidir. Başka bir eşlemede 0,55 ve 0,60 ise oran <span class="m">0,917</span>'dir ve eşleme atılır: iki aday neredeyse aynı derecede iyidir, seçim güvenilmez.</p>
+<h3 id="s5-2"><span class="nt-num">18.5.2</span>RANSAC</h3>
+<p>Sınamadan geçen eşlemelerin içinde bile hatalı olanlar kalır. <strong>RANSAC</strong> bu aykırı değerlerle başa çıkar: veriden rastgele en az sayıda örnek (bir homografi için 4 eşleme) seçip modeli kurar, kaç eşlemenin bu modele uyduğunu sayar, bunu yineler ve en çok desteği alan modeli seçer. Eşlemelerin doğru oranı <span class="m">w</span>, örnek boyutu <span class="m">s</span>, istenen başarı olasılığı <span class="m">p</span> ise gereken yineleme sayısı <span class="m">N = log(1 − p) / log(1 − w<sup>s</sup>)</span> olur. Eşlemelerin yarısı doğruysa (<span class="m">w = 0,5</span>), <span class="m">s = 4</span> ve <span class="m">p = 0,99</span> için <span class="m">N = log(0,01) / log(1 − 0,0625) ≈ 71,4</span>, yani 72 yineleme yeter. Doğru oranı 0,7'ye çıkarsa yalnızca 17 yineleme gerekir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>En yakın komşuyu eşleme saymak ve geometrik bir doğrulama yapmamak. Görüntüde tekrarlayan bir desen (bina cephesi pencereleri) varsa pek çok eşleme yanlıştır; oran sınaması ve RANSAC birlikte, eşlemelerin tek bir geometrik dönüşümle tutarlı olup olmadığına bakarak bu yanlışları ayıklar.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">18.6</span>Nesne bulmayı değerlendirmek: IoU, ayıklama ve AP</h2>
+<p>Sınıflandırmada bir tahmin ya doğrudur ya yanlış; nesne bulmada ise tahmin bir <em>kutudur</em> ve "doğru" olması için gerçek kutuyla yeterince örtüşmesi gerekir. Örtüşme, iki kutunun kesişim alanının birleşim alanına oranıyla ölçülür.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 18.4 (IoU (kesişimin birleşime oranı))</span>
+  <p><span class="m">IoU = kesişim alanı / birleşim alanı</span>. Değer 0 ile 1 arasındadır; 1 kutuların çakıştığını, 0 hiç örtüşmediğini gösterir. Yaygın kural, <span class="m">IoU ≥ 0,5</span> olan tahmini doğru saymaktır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 18.4: IoU ve artık kutuların ayıklanması</span>
+  <p>Kutular <span class="m">(x<sub>1</sub>, y<sub>1</sub>, x<sub>2</sub>, y<sub>2</sub>)</span> biçiminde verilsin. Gerçek kutu <span class="m">G = (0, 0, 10, 10)</span>; bir ağ, güvenirlikleriyle şu üç kutuyu üretiyor: <span class="m">A = (0, 0, 10, 10)</span> (0,9), <span class="m">B = (1, 1, 11, 11)</span> (0,8) ve <span class="m">C = (20, 20, 30, 30)</span> (0,7).</p><ol class="nt-steps"><li><strong>A ile B.</strong> Kesişim <span class="m">9 × 9 = 81</span>, birleşim <span class="m">100 + 100 − 81 = 119</span>; <span class="m">IoU = 81 / 119 ≈ 0,68</span>.</li><li><strong>Ayıklama (NMS).</strong> Kutular güvenirliğe göre sıralanır. A en yüksektir, tutulur. B, A ile 0,68 örtüştüğü (eşik 0,5) için aynı nesnenin ikinci tahmini sayılır ve atılır. C, A ile hiç örtüşmez (IoU = 0), tutulur.</li><li><strong>Sonuç.</strong> İki kutu kalır: A (gerçek kutuyla IoU = 1, doğru) ve C (hiçbir gerçek nesneyle örtüşmüyor, yanlış pozitif).</li></ol>
+</div>
+<p>Her sınıf için bir <strong>kesinlik–duyarlılık eğrisi</strong> çizilir: tahminler güvenirliğe göre sıralanır, eşik düşürüldükçe her adımda kesinlik (kutuların ne kadarı doğru) ve duyarlılık (gerçek nesnelerin ne kadarı bulundu) hesaplanır. Eğrinin altındaki alana <strong>ortalama kesinlik</strong> (AP) denir; sınıflar üzerinden ortalaması mAP'tir.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 18.5: Küçük bir AP hesabı</span>
+  <p>Bir sınıfta 4 gerçek nesne var. Ağın tahminleri güvenirlikle sıralanınca sonuçları şöyle: doğru, doğru, yanlış, doğru, yanlış.</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Sıra</th><th>Sonuç</th><th>Kesinlik</th><th>Duyarlılık</th></tr></thead><tbody><tr><td>1</td><td>doğru</td><td>1/1 = 1,00</td><td>1/4 = 0,25</td></tr><tr><td>2</td><td>doğru</td><td>2/2 = 1,00</td><td>2/4 = 0,50</td></tr><tr><td>3</td><td>yanlış</td><td>2/3 ≈ 0,67</td><td>0,50</td></tr><tr><td>4</td><td>doğru</td><td>3/4 = 0,75</td><td>3/4 = 0,75</td></tr><tr><td>5</td><td>yanlış</td><td>3/5 = 0,60</td><td>0,75</td></tr></tbody></table></div><p>Her duyarlılık düzeyi için o düzeyde ve daha yukarıda ulaşılan en yüksek kesinlik alınır: 0,25 için 1, 0,50 için 1, 0,75 için 0,75. Dördüncü nesne hiç bulunmadığı için duyarlılık 1'e çıkmaz. Alan <span class="m">AP = 0,25 · 1 + 0,25 · 1 + 0,25 · 0,75 = 0,6875</span>.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>"Ağın doğruluğu yüzde 95" gibi tek bir sayıyla yetinmek. Nesne bulmada hangi IoU eşiğinin kullanıldığı, hangi güvenirlik eşiğinde bakıldığı ve nesnenin boyutu sonucu çok değiştirir; küçük nesneler için aynı ağın AP'si belirgin biçimde düşük çıkabilir. Güvenlik açısından kritik uygulamalarda ortalama AP yetmez, kaçırılan her yaya ayrıca sayılır.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">18.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">18.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Görüntü
+al → Ön işle → Temsil
+çıkar → Yorumla → Karar ver" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Görüntü</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">al</text><text class="lbl" x="61.6" y="92" text-anchor="middle">kamera,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">video</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Ön işle</text><text class="lbl" x="210.8" y="92" text-anchor="middle">görüntü işleme</text><text class="lbl" x="210.8" y="109" text-anchor="middle">adımları</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Temsil</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">çıkar</text><text class="lbl" x="360.0" y="92" text-anchor="middle">öznitelik,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">CNN</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Yorumla</text><text class="lbl" x="509.2" y="92" text-anchor="middle">sınıf, kutu,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">derinlik</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Karar ver</text><text class="lbl" x="658.4" y="92" text-anchor="middle">fren, alarm,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">sayım</text></svg>
+<figcaption>Şekil 18.1: Bilgisayarlı Görü projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Sürücü destek sistemi ön kameradan kare alır, parlaklığı dengeler, evrişimli bir ağla öznitelik çıkarır ve yayaları kutularla işaretler; stereo kameradan uzaklıklarını da kestirir. Çıktı bir görüntü değil, "8 metrede yaya var" bilgisidir; sistem buna göre fren uyarısı verir.</p>
+<h3 id="s7-2"><span class="nt-num">18.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Görüntü oluşumu ve kamera modeli</li>
+  <li>Süzgeçler ve kenar bulma (görüntü işleme tekrarı)</li>
+  <li>Yerel öznitelikler: köşe, SIFT, ORB</li>
+  <li>Öznitelik eşleme ve RANSAC</li>
+  <li>Homografi ve panorama birleştirme</li>
+  <li>Kamera kalibrasyonu ve stereo görü</li>
+  <li>Hareketten yapı ve çoklu görüş</li>
+  <li>Optik akış ve nesne izleme</li>
+  <li>Evrişimli ağlarla sınıflandırma</li>
+  <li>Nesne bulma: R-CNN ailesi, YOLO</li>
+  <li>Anlamsal ve örnek bölütleme</li>
+  <li>Görü-dil modelleri ve güncel yönelimler</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">18.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>OpenCV</li>
+  <li>PyTorch ile hazır modelleri kullanma ve ince ayar</li>
+  <li>kamera kalibrasyonu</li>
+  <li>etiketli veri hazırlama</li>
+  <li>IoU ve mAP ile değerlendirme</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">18.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_18_Bilgisayarli_Goru.html#dene-goruntude-halkalari-bul">Dene: Görüntüde Halkaları Bul</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Bir montaj hattında kamera, bantta duran contaları (halka biçimli) saymalı. Şablon her konuma kaydırılıp benzerliği ölçülüyor. Güven eşiğini ve bastırmayı değiştirip kutuların doğruluğuna bakın.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">18.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">18.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a></td><td>kenar, filtre, bölütleme</td></tr><tr><td>Doğrusal cebir</td><td>matris, öz değer ve izdüşüm: kamera geometrisinin dili</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>Python ile dizi işlemleri ve kütüphane kullanımı</td></tr><tr><td><a href="/teaching/algorithms/">Algoritmalar</a></td><td>arama, eşleme ve karmaşıklık: öznitelik eşleme ve izleme</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">18.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Matris çarpımı, ters matris ve öz değeri açıklayabiliyor musun?</td><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td></tr><tr><td>Görüntünün bir piksel matrisi olduğunu ve evrişimin ne yaptığını biliyor musun?</td><td><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a></td></tr><tr><td>Bir sinir ağının kayıp ve gradyan inişiyle nasıl eğitildiğini anlatabiliyor musun?</td><td><a href="Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html">Yapay Sinir Ağları</a></td></tr><tr><td>Python'da NumPy dizileriyle çalışabiliyor musun?</td><td>Programlamaya giriş, ardından NumPy'a kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">18.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Bilgisayarlı Görü dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L474.8 37.6" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L637.2 126.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L637.2 253.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L474.8 342.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L245.2 342.4" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L82.8 253.1" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L82.8 126.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L245.2 37.6" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><a class="ai-node" href="Bolum_17_Goruntu_Isleme_Ders_Notu.html"><rect x="415.0" y="22.6" width="119.6" height="30" rx="15"/><text class="txt" x="474.8" y="42.6" text-anchor="middle" style="font-size:13.5px">Görüntü İşleme</text></a><a class="ai-node" href="Bolum_05_Derin_Ogrenme_Ders_Notu.html"><rect x="581.1" y="111.9" width="112.2" height="30" rx="15"/><text class="txt" x="637.2" y="131.9" text-anchor="middle" style="font-size:13.5px">Derin Öğrenme</text></a><a class="ai-node" href="Bolum_22_Bilgisayar_Grafigi_Ders_Notu.html"><rect x="562.6" y="238.1" width="149.2" height="30" rx="15"/><text class="txt" x="637.2" y="258.1" text-anchor="middle" style="font-size:13.5px">Bilgisayar Grafiği</text></a><a class="ai-node" href="Bolum_08_Oruntu_Tanima_Ders_Notu.html"><rect x="418.7" y="327.4" width="112.2" height="30" rx="15"/><text class="txt" x="474.8" y="347.4" text-anchor="middle" style="font-size:13.5px">Örüntü Tanıma</text></a><a class="ai-node" href="Bolum_20_Tibbi_Goruntu_Isleme_Ders_Notu.html"><rect x="163.2" y="327.4" width="164.0" height="30" rx="15"/><text class="txt" x="245.2" y="347.4" text-anchor="middle" style="font-size:13.5px">Tıbbi Görüntü İşleme</text></a><a class="ai-node" href="Bolum_21_Uzaktan_Algilama_Ders_Notu.html"><rect x="15.6" y="238.1" width="134.4" height="30" rx="15"/><text class="txt" x="82.8" y="258.1" text-anchor="middle" style="font-size:13.5px">Uzaktan Algılama</text></a><a class="ai-node" href="Bolum_23_Robotik_Ders_Notu.html"><rect x="48.9" y="111.9" width="67.8" height="30" rx="15"/><text class="txt" x="82.8" y="131.9" text-anchor="middle" style="font-size:13.5px">Robotik</text></a><a class="ai-node" href="Bolum_24_Biyometrik_Sistemler_Ders_Notu.html"><rect x="203.9" y="22.6" width="82.6" height="30" rx="15"/><text class="txt" x="245.2" y="42.6" text-anchor="middle" style="font-size:13.5px">Biyometri</text></a><g class="ai-center"><rect x="264.2" y="168.0" width="191.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Bilgisayarlı Görü</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 18.2: Bilgisayarlı Görü dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">18.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>temel alır</td><td>Bu ders <a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a> dersini temel alır</td><td>kenar, filtre, bölütleme</td></tr><tr><td>uygulama</td><td><a href="Bolum_20_Tibbi_Goruntu_Isleme_Ders_Notu.html">Tıbbi Görüntü İşleme</a> bu dersin yöntemlerini uygular</td><td>lezyon bulma, sınıflandırma</td></tr><tr><td>uygulama</td><td><a href="Bolum_21_Uzaktan_Algilama_Ders_Notu.html">Uzaktan Algılama</a> bu dersin yöntemlerini uygular</td><td>arazi sınıflandırma, değişim tespiti</td></tr><tr><td>uygulama</td><td><a href="Bolum_24_Biyometrik_Sistemler_Ders_Notu.html">Biyometrik Sistemler</a> bu dersin yöntemlerini uygular</td><td>yüz tanıma</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a> ile yöntem paylaşır</td><td>evrişimli sinir ağları, görüntü dönüştürücüleri</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_08_Oruntu_Tanima_Ders_Notu.html">Örüntü Tanıma</a> ile yöntem paylaşır</td><td>nesne sınıflandırma</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_22_Bilgisayar_Grafigi_Ders_Notu.html">Bilgisayar Grafiği</a> ile yöntem paylaşır</td><td>kamera modeli; grafik sahneden görüntü, görü görüntüden sahne</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_23_Robotik_Ders_Notu.html">Robotik ve Robot Görüsü</a> ile yöntem paylaşır</td><td>robot görüsü, SLAM</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">18.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a>:</strong> Görüntü işlemede girdi de çıktı da görüntüdür; bilgisayarlı görüde girdi görüntü, çıktı anlamdır: etiket, kutu, derinlik.</li>
+  <li><strong><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a>:</strong> Derin öğrenme genel bir araçtır; görü onu kamera geometrisi, çoklu görüş ve hareket bilgisiyle birlikte kullanır.</li>
+  <li><strong><a href="Bolum_22_Bilgisayar_Grafigi_Ders_Notu.html">Bilgisayar Grafiği</a>:</strong> Grafik sahne tanımından görüntü üretir; görü tersini yapar, görüntüden sahneyi kurmaya çalışır.</li>
+  <li><strong><a href="Bolum_08_Oruntu_Tanima_Ders_Notu.html">Örüntü Tanıma</a>:</strong> Örüntü tanıma her tür ölçümü sınıflandırır; görü sınıflandırmayı uzamsal yapı, konum ve 3B ile birlikte ele alır.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">18.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">18.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Otonom sürüş</td><td>Şerit, yaya ve trafik işareti algılama.</td></tr><tr><td>Yüz tanıma</td><td>Telefon kilidi, geçiş kontrolü.</td></tr><tr><td>Perakende</td><td>Kasasız mağaza, raf takibi.</td></tr><tr><td>Artırılmış gerçeklik</td><td>Kameranın konumunu bulup sahneye nesne eklemek.</td></tr><tr><td>Endüstri</td><td>Hatalı ürünü tanıyıp hattan ayırmak.</td></tr><tr><td>Spor analizi</td><td>Oyuncu ve top izleme, istatistik.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">18.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Yüz tanıma ve gözetim</td><td>Kalabalıkta kişi tanıma, rıza olmadan izlemeye dönüşebilir; birçok ülke kamusal alanda kullanımını sınırlıyor.</td></tr><tr><td>Eşit olmayan başarım</td><td>Eğitim verisinde az temsil edilen ten renklerinde ve yaş gruplarında hata oranı belirgin biçimde yüksek çıkabilir.</td></tr><tr><td>Saldırgan örnekler</td><td>İnsan gözünün fark etmediği küçük bir çıkartma, bir dur levhasını model için başka bir levhaya çevirebilir.</td></tr><tr><td>Güvenlik açısından kritik hatalar</td><td>Otonom sürüşte kaçırılan tek bir yaya, ortalama doğruluğun anlatmadığı bir bedeldir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">18.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> OpenCV, PyTorch / torchvision, Ultralytics YOLO, Detectron2, COLMAP, Open3D.</p>
+<p><strong>Tanınmış veri setleri:</strong> ImageNet, COCO, PASCAL VOC, KITTI, Cityscapes, ADE20K.</p>
+<p>Görü, görüntü işlemenin aksine <b>çok sayıda etiketli görüntüye</b> ihtiyaç duyar; COCO'da her nesne için kutu ve maske elle çizilmiştir.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">18.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Bilgisayarlı görü, görüntü işlemenin başka adıdır.</em></p><p>Görüntü işleme görüntüyü dönüştürür; görü görüntüden anlam çıkarır. Görü, görüntü işlemeyi ön adım olarak kullanır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Görü artık çözülmüş bir problemdir.</em></p><p>Ağlar, eğitim verisinden farklı ışık, hava ya da kamerada hâlâ belirgin biçimde yanılabilir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Görü yalnızca derin öğrenmedir.</em></p><p>Kalibrasyon, stereo, SLAM ve 3B yeniden yapılandırma büyük ölçüde geometriye dayanır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Model nesneyi insan gibi "görür".</em></p><p>Ağlar dokuya ve bağlama aşırı güvenebilir; küçük bir piksel değişikliği kararı çevirebilir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">18.12</span>Özet</h2>
+<ul>
+  <li>Bilgisayarlı görü, görüntüden anlam çıkarır: çıktı bir etiket, kutu, maske ya da derinliktir; görüntüyü dönüştürmek görüntü işlemenin işidir.</li>
+  <li>İğne deliği modeli bir noktayı <span class="m">u = f · X / Z + c</span> ile piksele düşürür; derinlik kaybolur ve stereoda <span class="m">Z = f · B / d</span> ile geri alınır. Derinlik hatası uzaklığın karesiyle büyür.</li>
+  <li>İyi bir öznitelik köşedir: Harris ölçütü, yapı tensörünün iki özdeğerinin de büyük olduğu pencereleri bulur.</li>
+  <li>Eşlemeler oran sınamasıyla süzülür, RANSAC ise geometrik olarak tutarlı olanları seçer; gereken yineleme sayısı doğru oranından ve örnek boyutundan hesaplanır.</li>
+  <li>Nesne bulma IoU ile (örtüşme), artık kutuları ayıklamayla ve kesinlik–duyarlılık eğrisinin altındaki alanla (AP, mAP) değerlendirilir.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">18.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Kameranın iç parametreleri <span class="m">f = 500</span> piksel, <span class="m">(c<sub>x</sub>, c<sub>y</sub>) = (320, 240)</span>. Kamera koordinatlarında <span class="m">(X, Y, Z) = (0,4; 0,2; 4)</span> m noktası hangi piksele düşer?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">u = 500 · 0,4 / 4 + 320 = 50 + 320 = 370</span>, <span class="m">v = 500 · 0,2 / 4 + 240 = 25 + 240 = 265</span>. Nokta <span class="m">(370, 265)</span> pikselindedir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir stereo çiftte <span class="m">f = 700</span> piksel, <span class="m">B = 0,5</span> m ve bir noktanın farklılığı <span class="m">d = 35</span> piksel. Derinlik kaçtır? Farklılık 1 piksel yanlış (34 ya da 36) ölçülürse derinlik ne olur?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">Z = 700 · 0,5 / 35 = 350 / 35 = 10</span> m. <span class="m">d = 34</span> için <span class="m">Z = 350 / 34 ≈ 10,29</span> m, <span class="m">d = 36</span> için <span class="m">350 / 36 ≈ 9,72</span> m. Bir piksellik hata yaklaşık 0,3 m yanılgıya yol açar; nokta uzaklaştıkça bu yanılgı büyür.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir pencerenin yapı tensörü <span class="m">M = [50 0; 0 50]</span> ve <span class="m">k = 0,05</span>. Harris yanıtı kaçtır; pencere köşe, kenar ya da düz bölgeden hangisidir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">det = 2500</span>, <span class="m">iz = 100</span>, <span class="m">R = 2500 − 0,05 · 100<sup>2</sup> = 2500 − 500 = 2000</span>. Büyük pozitif değer ve iki eşit büyük özdeğer (50 ve 50): köşe.</p>
+    </details>
+  </li>
+  <li>
+    <p>Eşlemelerin yüzde 70'i doğru, bir homografi için 4 eşleme seçiliyor ve en az bir kez hepsi doğru örnek seçilme olasılığının 0,99 olması isteniyor. Kaç RANSAC yinelemesi gerekir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">w<sup>s</sup> = 0,7<sup>4</sup> ≈ 0,2401</span>. <span class="m">N = log(0,01) / log(1 − 0,2401) ≈ 4,605 / 0,2745 ≈ 16,8</span>; yukarı yuvarlanır: 17 yineleme.</p>
+    </details>
+  </li>
+  <li>
+    <p>İki kutu <span class="m">(0, 0, 4, 4)</span> ve <span class="m">(2, 2, 6, 6)</span> veriliyor. IoU kaçtır; eşik 0,5 ise tahmin doğru sayılır mı?</p>
+    <details><summary>Cevap</summary>
+      <p>Kesişim <span class="m">2 × 2 = 4</span>, birleşim <span class="m">16 + 16 − 4 = 28</span>; <span class="m">IoU = 4 / 28 ≈ 0,14</span>. Eşiğin çok altında: tahmin doğru sayılmaz.</p>
+    </details>
+  </li>
+  <li>
+    <p>Aşağıdakilerin her birinde çıktı sınıflandırma, nesne bulma ya da bölütleme midir? (a) "Bu fotoğraf bir plajdır." (b) Fotoğraftaki her yüz için bir dikdörtgen. (c) Bir tıbbi kesitte tümöre ait her pikselin işaretlenmesi.</p>
+    <details><summary>Cevap</summary>
+      <p>(a) Sınıflandırma: bütün görüntüye tek etiket. (b) Nesne bulma: nesne başına kutu ve etiket. (c) Bölütleme: piksel başına sınıf. Çıktı ne kadar ayrıntılıysa etiketli veri hazırlamak da o kadar pahalıdır.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">18.14</span>Bu dersten sonra</h2>
+<p>Bilgisayarlı görü üçüncü kısmın merkezidir: robotik, biyometri, tıbbi görüntü işleme ve uzaktan algılama onun yöntemlerini kendi alanlarına uygular. Derinleşmek için derin öğrenme ve üretken modeller, geometri tarafında bilgisayar grafiği ve robotik ile devam edilebilir.</p>
+<p><strong>Bu dersi temel alan ya da genişleten dersler:</strong> <a href="Bolum_20_Tibbi_Goruntu_Isleme_Ders_Notu.html">Tıbbi Görüntü İşleme</a>, <a href="Bolum_21_Uzaktan_Algilama_Ders_Notu.html">Uzaktan Algılama</a>, <a href="Bolum_24_Biyometrik_Sistemler_Ders_Notu.html">Biyometrik Sistemler</a>.</p>
+<p><strong>İlgili meslekler:</strong> Bilgisayarlı görü mühendisi, Otonom sistemler mühendisi, AR/VR geliştiricisi, Robotik algı mühendisi, Araştırmacı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">18.15</span>İleri okuma</h2>
+<ul>
+  <li>R. Szeliski, <em>Computer Vision: Algorithms and Applications</em> (2. baskı, 2022): kamera modelini, öznitelikleri, eşlemeyi ve nesne bulmayı derinlemesine ve çok sayıda örnekle ele alan başvuru kitabı.</li>
+  <li>R. Hartley ve A. Zisserman, <em>Multiple View Geometry in Computer Vision</em> (2. baskı, 2004): kamera geometrisi, homografi ve stereonun matematiksel temelini verir.</li>
+  <li>S. J. D. Prince, <em>Computer Vision: Models, Learning, and Inference</em> (2012): görüyü olasılıksal modeller ve öğrenme açısından anlatır.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">18.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Szeliski, <em>Computer Vision: Algorithms and Applications</em>, 2. baskı, Springer, 2022.</li>
+  <li>Hartley ve Zisserman, <em>Multiple View Geometry in Computer Vision</em>, 2. baskı, Cambridge University Press, 2004.</li>
+  <li>Prince, <em>Computer Vision: Models, Learning, and Inference</em>, Cambridge University Press, 2012.</li>
+  <li>Marr, <em>Vision</em>, W. H. Freeman, 1982.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_18_Bilgisayarli_Goru.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_18_Bilgisayarli_Goru.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

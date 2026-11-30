@@ -1,0 +1,364 @@
+---
+layout: without-sidebar
+title: "Bölüm 8: Örüntü Tanıma — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_08_Oruntu_Tanima_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 8 ders notu: Örüntü Tanıma dersinin sorusu, tarihçesi ve temel kavramları; Bayes karar kuramı, en yakın komşu kuralı ve uzaklık, öznitelik uzayı ve PCA; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_08_Oruntu_Tanima_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_08_Pattern_Recognition_Lecture_Notes.html
+seo_title: "Bölüm 8: Örüntü Tanıma · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 8: Örüntü Tanıma</h1>
+  <p class="nt-lead">Bir üretim hattında vidaların boyu ölçülüyor ve bir makinenin her vidayı "sağlam" ya da "kusurlu" diye ayırması isteniyor. Kusurlu vidalar ortalamada biraz daha uzun, ama bazı sağlam vidalar da uzun çıkıyor: ölçüm tek başına kesin bir karar vermiyor. Örüntü tanıma bu durumun dersidir: ölçümlerden öznitelikler çıkarmak, sınıfların nasıl dağıldığını ve hangi hatanın ne kadar pahalı olduğunu hesaba katarak karar kuralı kurmak ve bu kuralın ne kadar yanıldığını ölçmek. Bu not dersi tanıtır ve üç çekirdek fikri küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_08_Oruntu_Tanima.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_08_Oruntu_Tanima.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Örüntü tanıma sistemi</dt>
+    <dd>Bir problemi algılama, ön işleme, öznitelik çıkarma, sınıflandırma ve değerlendirme adımlarına ayırmak; öznitelik vektörünü ve öznitelik uzayını örnekle anlatmak.</dd>
+    <dt>Bayes kararı</dt>
+    <dd>Önsel olasılık, olabilirlik ve sonsal olasılıktan bir örneğin sınıfını belirlemek; hata maliyetleri değişince karar sınırının nasıl kaydığını hesaplamak.</dd>
+    <dt>En yakın komşu</dt>
+    <dd>Küçük bir veri kümesinde Öklid uzaklığıyla k-en yakın komşu kararını elle vermek; özniteliklerin ölçeğinin kararı nasıl değiştirdiğini göstermek.</dd>
+    <dt>Boyut indirgeme</dt>
+    <dd>2×2 bir kovaryans matrisinden temel bileşenleri bulmak ve en büyük varyansın en ayırt edici yön olmak zorunda olmadığını açıklamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Örüntü tanımayı makine öğrenmesi, bilgisayarlı görü, görüntü işleme ve biyometriden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">8.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">8.1.1 Öznitelik uzayı</a></li>
+        <li><a href="#s1-2">8.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">8.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">8.3 Temel kavramlar</a></li>
+    <li><a href="#s4">8.4 Bayes karar kuramı: önsel, olabilirlik ve maliyet</a></li>
+    <li><a href="#s5">8.5 En yakın komşu kuralı ve uzaklık</a></li>
+    <li><a href="#s6">8.6 Öznitelik uzayı ve boyut indirgeme: PCA</a></li>
+    <li><a href="#s7">8.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">8.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">8.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">8.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">8.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">8.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">8.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">8.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">8.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">8.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">8.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">8.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">8.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">8.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">8.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">8.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">8.12 Özet</a></li>
+    <li><a href="#s13">8.13 Kendini Dene</a></li>
+    <li><a href="#s14">8.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">8.15 İleri okuma</a></li>
+    <li><a href="#s16">8.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">8.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Ölçümlerden bir nesnenin hangi sınıfa ait olduğuna nasıl karar verilir?</strong></p></blockquote>
+<p>Örüntü tanıma, ölçümlerden çıkarılan <b>öznitelik vektörüne</b> bakarak bir nesnenin hangi sınıfa ait olduğuna karar vermeyi inceler. Ders algılayıcıdan karara uzanan zinciri bütün olarak ele alır: ön işleme, öznitelik seçimi, sınıflandırıcı tasarımı ve hata çözümlemesi.</p>
+<p>Aynı ölçümü veren iki nesne farklı sınıflardan olabilir: 53,5 mm uzunluğunda bir vida hem sağlam hem kusurlu olabilir. Bu yüzden örüntü tanıma bir "kural bulma" problemi değil, belirsizlik altında karar verme problemidir. Sorulan şey şudur: elimizde yalnızca ölçümler varken, yanılma olasılığı ve yanılmanın maliyeti bilinerek hangi sınıfı seçmeliyiz?</p>
+<p>Ders bu soruyu bir zincir olarak ele alır. Algılayıcı ölçüm yapar; ön işleme gürültüyü ayıklar; öznitelik çıkarma ölçümü birkaç ayırt edici sayıya, yani <em>öznitelik vektörüne</em> indirger; sınıflandırıcı bu vektöre bakarak bir sınıf seçer; değerlendirme hatayı sayar. Zincirin her halkası başarıyı etkiler. Öznitelikler sınıfları ayırmıyorsa en iyi sınıflandırıcı bile bir şey yapamaz; sınıflar gerçekten örtüşüyorsa en iyi karar bile belli bir oranda yanılır.</p>
+<h3 id="s1-1"><span class="nt-num">8.1.1</span>Öznitelik uzayı</h3>
+<p><span class="m">d</span> öznitelik, <span class="m">d</span> boyutlu bir uzay kurar ve her örnek bu uzayda bir nokta olur. Sınıflandırıcının işi bu uzayı sınıf bölgelerine ayırmaktır; bölgeleri ayıran yüzey <em>karar sınırıdır</em>. İki öznitelikle bu sınır bir çizgi ya da eğridir, üç öznitelikle bir yüzeydir, daha fazlasında gözle göremeyiz ama aynı fikir geçerlidir. Dersin üç çekirdek fikri üç soruya karşılık gelir: en az hatalı karar nasıl verilir (Bayes), yeni nokta komşularına bakılarak nasıl sınıflanır (en yakın komşu) ve öznitelik uzayı çok geniş olduğunda ne yapılır (boyut indirgeme).</p>
+<h3 id="s1-2"><span class="nt-num">8.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Örüntü Tanıma</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>istatistiksel karar kuramı</td></tr><tr><td>Girdi</td><td>ölçüm ya da öznitelik vektörü</td></tr><tr><td>Çıktı</td><td>sınıf etiketi</td></tr><tr><td>Başarı ölçütü</td><td>sınıflandırma hatası</td></tr><tr><td>Matematik yükü</td><td>orta-yüksek: olasılık, doğrusal cebir</td></tr><tr><td>Veri ihtiyacı</td><td>etiketli örnekler</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">8.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1936</td><td>Fisher doğrusal ayırtaç analizini yayımlar; makalede kullandığı Iris verisi bugün de ilk örnektir.</td></tr><tr><td>1962</td><td>Hu, öteleme, ölçek ve dönmeye karşı değişmeyen moment özniteliklerini tanıtır.</td></tr><tr><td>1967</td><td>Cover ve Hart, en yakın komşu kuralının hatasının Bayes hatasının iki katını aşmadığını gösterir.</td></tr><tr><td>1973</td><td>Duda ve Hart, alanın temel ders kitabı "Pattern Classification and Scene Analysis"i yayımlar.</td></tr><tr><td>1991</td><td>Turk ve Pentland özyüzlerle (eigenfaces) yüz tanımayı PCA üzerine kurar.</td></tr><tr><td>1998</td><td>LeCun ve arkadaşları LeNet-5'i ve MNIST el yazısı rakam verisini yayımlar.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">8.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Öznitelik vektörü</strong></td><td>Nesneyi temsil eden ölçümler: uzunluk, renk, doku.</td></tr><tr><td><strong>Öznitelik uzayı</strong></td><td>Her örnek bir nokta; sınıflar bu uzayda bölgeler.</td></tr><tr><td><strong>Bayes karar kuramı</strong></td><td>Sonsal olasılığı en büyük sınıfı seçmek; en az hata.</td></tr><tr><td><strong>Karar sınırı</strong></td><td>Öznitelik uzayını sınıf bölgelerine ayıran yüzey.</td></tr><tr><td><strong>Yoğunluk kestirimi</strong></td><td>Parametrik (Gauss) ya da parametresiz (Parzen).</td></tr><tr><td><strong>En yakın komşu</strong></td><td>Yeni örneği en yakın etiketli örneklerin sınıfına ata.</td></tr><tr><td><strong>Boyut indirgeme</strong></td><td>PCA ve LDA ile az ama ayırt edici öznitelik.</td></tr><tr><td><strong>Karışıklık matrisi</strong></td><td>Hangi sınıfın hangisiyle karıştığını gösterir.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">8.4</span>Bayes karar kuramı: önsel, olabilirlik ve maliyet</h2>
+<p>İki sınıf düşünelim: sağlam (S) ve kusurlu (K) vidalar. Ölçüm yapmadan önce de sınıflar hakkında bir bilgimiz var: hattaki vidaların yüzde kaçı kusurlu? Buna <em>önsel olasılık</em> denir. Ölçümden sonra bilgimiz güncellenir. Bayes kuralı bu güncellemeyi söyler.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 8.1 (Bayes kuralı ve karar)</span>
+  <p><span class="m">P(K | x) = P(x | K) · P(K) / P(x)</span>. <span class="m">P(K)</span> önsel, <span class="m">P(x | K)</span> olabilirlik (K sınıfında x ölçümünün ne kadar olağan olduğu), <span class="m">P(K | x)</span> sonsal olasılıktır. Bayes kararı sonsalı en büyük sınıfı seçer; iki sınıfta <span class="m">P(x)</span> her iki yanda aynı olduğundan <span class="m">P(x | K)·P(K)</span> ile <span class="m">P(x | S)·P(S)</span> karşılaştırılır. Bu karar, olası bütün kararlar arasında beklenen hatayı en aza indirir.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 8.1: Vida boyundan karar vermek</span>
+  <p>Sağlam vidaların boyu ortalaması 50 mm, kusurluların 56 mm; ikisinde de standart sapma 2 mm olan normal dağılım varsayalım. Hattaki vidaların %20'si kusurlu: <span class="m">P(K) = 0,2</span>, <span class="m">P(S) = 0,8</span> (değerler temsilidir). Ölçülen boy <span class="m">x = 53,5</span> mm.</p><ol class="nt-steps"><li><strong>Olabilirlik oranı.</strong> Normal yoğunluğun üssü <span class="m">−(x − μ)<sup>2</sup> / (2σ<sup>2</sup>)</span> olduğundan: sağlam için <span class="m">3,5<sup>2</sup>/8 = 1,531</span>, kusurlu için <span class="m">2,5<sup>2</sup>/8 = 0,781</span>. Oran <span class="m">P(x|K)/P(x|S) = e<sup>1,531 − 0,781</sup> = e<sup>0,75</sup> ≈ 2,12</span>: ölçüm kusurlu sınıfta yaklaşık iki kat olağan.</li><li><strong>Önseli kat.</strong> Sonsal oran <span class="m">P(K|x)/P(S|x) = 2,12 · (0,2/0,8) ≈ 0,53</span>.</li><li><strong>Sonsal olasılık.</strong> <span class="m">P(K|x) = 0,53 / (1 + 0,53) ≈ 0,346</span>, <span class="m">P(S|x) ≈ 0,654</span>.</li><li><strong>Karar.</strong> Hata sayısı en az olsun istiyorsak "sağlam" deriz. Önsel eşit (0,5/0,5) olsaydı oran 2,12 kalır, <span class="m">P(K|x) ≈ 0,68</span> çıkar ve "kusurlu" derdik.</li><li><strong>Maliyet.</strong> Kusurlu vidayı kaçırmak, sağlamı atmaktan 5 kat pahalı olsun. "Sağlam" demenin beklenen kaybı <span class="m">5 · 0,346 ≈ 1,73</span>, "kusurlu" demenin kaybı <span class="m">1 · 0,654 ≈ 0,65</span>. Kaybı küçük olan seçilir: şimdi karar "kusurlu".</li></ol><p>Aynı ölçüm, önsel ve maliyet değişince farklı karar verdi. Bu, Bayes kuramının asıl dersidir: karar yalnızca ölçüme değil, sınıfların yaygınlığına ve hataların bedeline de bağlıdır.</p>
+</div>
+<p>Bu örnekte iki dağılımın varyansı eşit olduğu için karar sınırı tek bir eşiktir: <span class="m">x* = (μ<sub>S</sub> + μ<sub>K</sub>)/2 + σ<sup>2</sup>/(μ<sub>K</sub> − μ<sub>S</sub>) · ln(P(S)/P(K))</span>; <span class="m">x &gt; x*</span> ise "kusurlu" deriz. Eşit önsel ve eşit maliyette eşik iki ortalamanın ortasıdır, yani 53 mm. Önsel 0,8/0,2 iken eşik <span class="m">53 + (4/6) · ln 4 ≈ 53,92</span> mm'ye, maliyet oranı 5 eklenince <span class="m">53 + (4/6) · ln(0,8) ≈ 52,85</span> mm'ye kayar. Kusurlu vidayı kaçırmak pahalı olduğu için eşik aşağı iner: daha kısa vidalar da şüpheli sayılır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Karar sınırını her zaman iki sınıf ortalamasının ortası sanmak. Ortalamanın ortası yalnızca sınıflar eşit sıklıkta ve hatalar eşit pahalıysa doğrudur. Yukarıda eşik 53 mm değil 53,92 mm bulundu; 53,5 mm'lik vida ortalamanın ortasının üstünde olduğu hâlde "sağlam" seçildi. Sınıflar dengesizse eşik, sık olan sınıftan uzağa, seyrek olan sınıfa doğru kayar.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">8.5</span>En yakın komşu kuralı ve uzaklık</h2>
+<p>Bayes kararı sınıf dağılımlarını bilmeyi gerektirir. Gerçek problemlerde elimizde dağılım değil, etiketli örnekler vardır. <em>En yakın komşu</em> kuralı dağılımı kestirmeden doğrudan örneklere bakar: yeni nokta, öznitelik uzayında kendisine en yakın etiketli örneğin sınıfına atanır. <em>k-en yakın komşu</em> (k-NN) kuralında en yakın <span class="m">k</span> örneğe bakılır ve içlerinde en çok görülen sınıf seçilir. Eğitim yoktur; bütün örnekler saklanır ve karar anında uzaklıklar hesaplanır.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 8.2 (Öklid uzaklığı)</span>
+  <p>İki öznitelik vektörü <span class="m">a</span> ve <span class="m">b</span> için <span class="m">d(a, b) = √( Σ (a<sub>j</sub> − b<sub>j</sub>)<sup>2</sup> )</span>. Başka uzaklıklar da vardır (Manhattan, Mahalanobis), ama karar her zaman "yakın" sözcüğünün neyi ölçtüğüne bağlıdır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 8.2: Altı noktayla k-NN</span>
+  <p>İki öznitelikli altı etiketli örnek: A sınıfından <span class="m">(1, 1), (2, 1), (1, 3)</span>; B sınıfından <span class="m">(4, 2), (5, 4), (4, 5)</span>. Sınıflanacak nokta <span class="m">q = (3, 2)</span>.</p><ol class="nt-steps"><li><strong>Uzaklıklar.</strong> B(4,2): <span class="m">√(1 + 0) = 1</span>; A(2,1): <span class="m">√(1 + 1) ≈ 1,41</span>; A(1,1): <span class="m">√(4 + 1) ≈ 2,24</span>; A(1,3): <span class="m">√(4 + 1) ≈ 2,24</span>; B(5,4): <span class="m">√(4 + 4) ≈ 2,83</span>; B(4,5): <span class="m">√(1 + 9) ≈ 3,16</span>.</li><li><strong>k = 1.</strong> En yakın örnek B(4,2); karar B.</li><li><strong>k = 3.</strong> En yakın üçü B(4,2), A(2,1) ve 2,24 uzaklıktaki A örneklerinden biri; ikisi de A'dır. İki A, bir B: karar A.</li><li><strong>k = 5.</strong> Üç A (2,24'e kadar) ve iki B (1 ve 2,83): karar yine A.</li></ol><p>Aynı nokta, k'ye göre farklı sınıflandı. k = 1 tek bir komşuya, belki gürültülü bir örneğe bağlıdır; k büyüdükçe karar düzleşir. Cover ve Hart'ın 1967 sonucuna göre örnek sayısı sonsuza giderken 1-NN kuralının hatası Bayes hatasının en çok iki katıdır; yani bu basit kural, dağılım hakkında hiçbir varsayım yapmadan bile makul bir sonuç verir.</p>
+</div>
+<p>k'yi seçmek bir model seçimidir: çok küçük k aşırı uydurmaya, çok büyük k aşırı düzleşmeye götürür. Genelde tek sayı alınır (eşitliği önlemek için) ve doğrulama kümesiyle ya da çapraz doğrulamayla seçilir; bu yöntemler <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> dersinde işlenir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Öznitelikleri ölçekleri farklı olduğu hâlde doğrudan kullanmak. Bir kişiyi yaş ve gelirle tanıyalım: sınanan kişi <span class="m">q = (30 yaş, 50 000 TL)</span>; iki örnek <span class="m">p<sub>1</sub> = (60, 50 500)</span> ve <span class="m">p<sub>2</sub> = (31, 56 000)</span>. Ham uzaklıklar: <span class="m">d(q, p<sub>1</sub>) = √(30<sup>2</sup> + 500<sup>2</sup>) ≈ 501</span> ve <span class="m">d(q, p<sub>2</sub>) = √(1 + 6000<sup>2</sup>) ≈ 6000</span>. En yakın p<sub>1</sub> çıkar; 30 yaş fark, yalnızca gelir sayıları büyük olduğu için hiç hesaba katılmaz. Her özniteliği aralığına bölersek (yaş aralığı 50, gelir aralığı 80 000 varsayalım) uzaklıklar <span class="m">√(0,6<sup>2</sup> + 0,00625<sup>2</sup>) ≈ 0,60</span> ve <span class="m">√(0,02<sup>2</sup> + 0,075<sup>2</sup>) ≈ 0,078</span> olur; en yakın artık p<sub>2</sub>'dir. Uzaklığa dayanan yöntemlerde öznitelikler önce ölçeklenir.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">8.6</span>Öznitelik uzayı ve boyut indirgeme: PCA</h2>
+<p>Ölçüm sayısı arttıkça öznitelik uzayı genişler, ama örnek sayısı aynı kalır; örnekler uzayda seyrekleşir ve komşular artık gerçekte yakın olmaz. Buna <em>boyut laneti</em> denir. Çözüm, öznitelik sayısını azaltmaktır: ya en yararlı olanları <em>seçmek</em> ya da özniteliklerin birleşimlerinden daha az sayıda yeni öznitelik <em>çıkarmaktır</em>. İkinci yolun en bilinen yöntemi <strong>temel bileşen çözümlemesidir</strong> (PCA).</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 8.3 (PCA)</span>
+  <p>Veriyi, varyansın en büyük olduğu yönlere döndürür. Önce verinin ortalaması çıkarılır; sonra kovaryans matrisinin özvektörleri bulunur. Özdeğer o yöndeki varyanstır. En büyük özdeğerli özvektör birinci temel bileşendir. Veri yalnızca ilk birkaç bileşene izdüşürülürse boyut azalır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 8.3: Beş noktanın temel bileşenleri</span>
+  <p>Beş örnek: <span class="m">(1,2), (2,3), (3,5), (4,4), (5,6)</span>.</p><ol class="nt-steps"><li><strong>Ortalama.</strong> <span class="m">(3, 4)</span>. Ortalama çıkarılınca sapmalar <span class="m">(−2,−2), (−1,−1), (0,1), (1,0), (2,2)</span>.</li><li><strong>Kovaryans</strong> (<span class="m">n − 1 = 4</span> ile bölerek): <span class="m">s<sub>xx</sub> = (4+1+0+1+4)/4 = 2,5</span>; <span class="m">s<sub>yy</sub> = (4+1+1+0+4)/4 = 2,5</span>; <span class="m">s<sub>xy</sub> = (4+1+0+0+4)/4 = 2,25</span>. Matris <span class="m">[[2,5; 2,25], [2,25; 2,5]]</span>.</li><li><strong>Özdeğerler.</strong> Köşegen değerleri eşit olduğu için <span class="m">λ = 2,5 ± 2,25</span>: <span class="m">λ<sub>1</sub> = 4,75</span>, <span class="m">λ<sub>2</sub> = 0,25</span>. Özvektörler <span class="m">(1, 1)/√2</span> ve <span class="m">(1, −1)/√2</span>.</li><li><strong>Açıklanan varyans.</strong> <span class="m">4,75 / (4,75 + 0,25) = %95</span>. İki özniteliği tek bileşenle değiştirsek varyansın %95'ini koruruz.</li><li><strong>İzdüşüm.</strong> Birinci bileşendeki değerler <span class="m">(s<sub>x</sub> + s<sub>y</sub>)/√2</span>: <span class="m">−2,83; −1,41; 0,71; 0,71; 2,83</span>. İki boyutlu veri tek sayıya indi.</li></ol>
+</div>
+<p>PCA etiketlere bakmaz. Yalnızca verinin yayıldığı yönü bulur; sınıfları ayıran yönü bulmaz. Sınıfları ayırmayı amaçlayan bir yöntem, sınıf ortalamalarını uzaklaştırıp her sınıfın içindeki yayılmayı küçülten yönü arayan Fisher doğrusal ayırtaç analizidir (LDA). Matris, özdeğer ve özvektör kavramları <a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a> dersinde ayrıntılı işlenir.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>En büyük varyanslı yönün en ayırt edici yön olduğunu sanmak. Altı nokta: A sınıfı <span class="m">(1,2), (3,4), (5,6)</span>, B sınıfı <span class="m">(2,1), (4,3), (6,5)</span>. Kovaryans matrisi <span class="m">[[3,5; 2,9], [2,9; 3,5]]</span>, özdeğerler <span class="m">6,4</span> ve <span class="m">0,6</span>; birinci bileşen varyansın %91'ini taşır. Ama bu yönde (1,1)/√2 iki sınıfın izdüşümü aynıdır (her ikisi için 3, 7, 11 bölü √2); sınıflar tamamen karışır. Sınıfları ayıran yön (1,−1)/√2'dir: A için hep −1/√2, B için hep +1/√2. PCA'nın "az varyanslı" diye attığı bileşen, burada bütün ayırt edici bilgiyi taşıyor.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">8.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">8.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Algıla → Ön işle → Öznitelik
+çıkar → Sınıflandır → Değerlendir" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Algıla</text><text class="lbl" x="61.6" y="92" text-anchor="middle">kamera,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">mikrofon</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Ön işle</text><text class="lbl" x="210.8" y="92" text-anchor="middle">gürültü,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">normalleştirme</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Öznitelik</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">çıkar</text><text class="lbl" x="360.0" y="92" text-anchor="middle">ayırt edici</text><text class="lbl" x="360.0" y="109" text-anchor="middle">ölçümler</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Sınıflandır</text><text class="lbl" x="509.2" y="92" text-anchor="middle">karar kuralı</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Değerlendir</text><text class="lbl" x="658.4" y="92" text-anchor="middle">hata oranı,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">karışıklık</text></svg>
+<figcaption>Şekil 8.1: Örüntü Tanıma projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Bir posta ayırma makinesi zarftaki posta kodunu tarar, görüntüyü ikili hâle getirip rakamlara böler, her rakamdan biçim öznitelikleri çıkarır, en yakın komşu ya da SVM ile hangi rakam olduğuna karar verir ve yanlış okunan zarfları elle ayırmaya gönderir.</p>
+<h3 id="s7-2"><span class="nt-num">8.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Örüntü tanıma sistemi: algılama, öznitelik, karar</li>
+  <li>Bayes karar kuramı, risk ve kayıp</li>
+  <li>Normal dağılım ve ayırtaç fonksiyonları</li>
+  <li>Parametre kestirimi: en çok olabilirlik, Bayes</li>
+  <li>Parametresiz yoğunluk kestirimi: Parzen</li>
+  <li>En yakın komşu kuralı ve uzaklık ölçüleri</li>
+  <li>Doğrusal ayırtaçlar ve algılayıcı</li>
+  <li>Destek vektör makineleri</li>
+  <li>Öznitelik çıkarma, seçme ve boyut laneti</li>
+  <li>PCA ve Fisher doğrusal ayırtaç analizi (LDA)</li>
+  <li>Sınıflandırıcıları değerlendirme ve karşılaştırma</li>
+  <li>Kümeleme ve Gauss karışım modelleri</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">8.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>ölçümden öznitelik tasarlamak</li>
+  <li>Bayes sınıflandırıcı kurmak</li>
+  <li>scikit-learn ile k-NN ve SVM</li>
+  <li>OpenCV ile görüntüden öznitelik çıkarmak</li>
+  <li>karışıklık matrisiyle hata çözümlemek</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">8.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_08_Oruntu_Tanima.html#dene-kusurlu-parcayi-ayikla">Dene: Kusurlu Parçayı Ayıkla</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Üretim hattında her vidanın boyu ölçülüyor; kusurlu vidalar ortalamada daha uzun ama dağılımlar örtüşüyor. Kusur oranını ve hata maliyetini değiştirin, Bayes karar sınırının nasıl kaydığını izleyin; grafiğe tıklayıp parça ölçün.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">8.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">8.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td><td>Bayes karar kuramı, yoğunluk kestirimi</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>Python ya da Java ile dizi, döngü ve fonksiyonlar</td></tr><tr><td>Doğrusal Cebir</td><td>vektör, uzaklık, özdeğer: PCA ve LDA'nın dili</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">8.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Normal dağılımı, ortalamayı ve kovaryansı açıklayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>Öklid uzaklığını, özdeğeri ve özvektörü açıklayabiliyor musun?</td><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td></tr><tr><td>Bir fonksiyonun en küçük değerini türev alarak bulabiliyor musun?</td><td>Analiz dersindeki türev ve uç değer konuları</td></tr><tr><td>Python'da NumPy dizileriyle bir veri setini okuyup işleyebiliyor musun?</td><td>Programlamaya giriş, ardından NumPy'a kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">8.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Örüntü Tanıma dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L518.7 68.6" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L616.8 236.4" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L103.2 236.4" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L201.3 68.6" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="451.5" y="53.6" width="134.4" height="30" rx="15"/><text class="txt" x="518.7" y="73.6" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><a class="ai-node" href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html"><rect x="527.4" y="221.4" width="178.8" height="30" rx="15"/><text class="txt" x="616.8" y="241.4" text-anchor="middle" style="font-size:13.5px">Olasılık ve İstatistik</text></a><a class="ai-node" href="Bolum_17_Goruntu_Isleme_Ders_Notu.html"><rect x="300.2" y="325.0" width="119.6" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Görüntü İşleme</text></a><a class="ai-node" href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html"><rect x="32.3" y="221.4" width="141.8" height="30" rx="15"/><text class="txt" x="103.2" y="241.4" text-anchor="middle" style="font-size:13.5px">Bilgisayarlı Görü</text></a><a class="ai-node" href="Bolum_24_Biyometrik_Sistemler_Ders_Notu.html"><rect x="160.0" y="53.6" width="82.6" height="30" rx="15"/><text class="txt" x="201.3" y="73.6" text-anchor="middle" style="font-size:13.5px">Biyometri</text></a><g class="ai-center"><rect x="283.2" y="168.0" width="153.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Örüntü Tanıma</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 8.2: Örüntü Tanıma dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">8.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>temel alır</td><td>Bu ders <a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a> dersini temel alır</td><td>Bayes karar kuramı, yoğunluk kestirimi</td></tr><tr><td>uygulama</td><td><a href="Bolum_24_Biyometrik_Sistemler_Ders_Notu.html">Biyometrik Sistemler</a> bu dersin yöntemlerini uygular</td><td>eşleme, doğrulama ve tanımlama</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> ile yöntem paylaşır</td><td>sınıflandırıcılar, karar sınırları</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a> ile yöntem paylaşır</td><td>öznitelik çıkarma, şablon eşleme</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a> ile yöntem paylaşır</td><td>nesne sınıflandırma</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">8.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ öğrenme algoritmalarını genel olarak inceler; bu ders ölçümden sınıf kararına giden tasarımı ve Bayes hatasını odağa alır.</li>
+  <li><strong><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a>:</strong> Bilgisayarlı görü görüntüde sahneyi anlamaya çalışır; bu ders herhangi bir ölçüm türünden sınıf kararı vermeyi genel olarak ele alır.</li>
+  <li><strong><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a>:</strong> Görüntü işleme görüntüyü iyileştirip dönüştürür, sonuç yine görüntüdür; bu dersin çıktısı bir sınıf etiketidir.</li>
+  <li><strong><a href="Bolum_24_Biyometrik_Sistemler_Ders_Notu.html">Biyometrik Sistemler</a>:</strong> Biyometri örüntü tanımanın bir uygulamasıdır; bu ders kişiye özgü değil, genel karar yöntemlerini öğretir.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">8.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">8.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>El yazısı tanıma</td><td>Posta kodu, banka çeki, form okuma.</td></tr><tr><td>Optik karakter tanıma</td><td>Taranmış belgeyi düzenlenebilir metne çevirme.</td></tr><tr><td>Yüz ve parmak izi</td><td>Kimlik doğrulama ve tanımlama.</td></tr><tr><td>Endüstriyel denetim</td><td>Üretim hattında kusurlu ürünü ayırma.</td></tr><tr><td>Tıbbi tanı</td><td>EKG, kan tahlili ya da doku örneğini sınıflama.</td></tr><tr><td>Konuşmacı tanıma</td><td>Sesten kimin konuştuğunu bulma.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">8.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Rızasız yüz tanıma</td><td>Yüz tanıma kişileri habersiz izlemeye yarar; Clearview AI internetten topladığı yüzler için birçok Avrupa ülkesinde cezalandırıldı.</td></tr><tr><td>Gruplar arası hata farkı</td><td>Gender Shades çalışmasında ticari cinsiyet sınıflandırıcıları koyu tenli kadınlarda açık tenli erkeklerden çok daha sık yanıldı.</td></tr><tr><td>Eşit sayılan hatalar</td><td>Kanseri kaçırmak ile yanlış alarm aynı tartılırsa toplam hata düşük, sonuç tehlikeli olur; kayıp matrisi bilinçli seçilmeli.</td></tr><tr><td>Seçimde sızıntı</td><td>Öznitelikleri tüm veride seçip sonra çapraz doğrulama yapmak hatayı olduğundan çok düşük gösterir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">8.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> scikit-learn, NumPy, OpenCV, MATLAB Statistics and ML Toolbox, Weka, PRTools.</p>
+<p><strong>Tanınmış veri setleri:</strong> Iris, MNIST, Optical Recognition of Handwritten Digits (UCI), Wisconsin Breast Cancer, AT&amp;T (ORL) yüz veri seti, EMNIST.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">8.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Örüntü tanıma makine öğrenmesinin eski adıdır.</em></p><p>İki alan büyük ölçüde örtüşür; örüntü tanıma algılama ve öznitelik tasarımını da kapsayan mühendislik bakışıdır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Sınıflandırıcı seçimi en önemli adımdır.</em></p><p>Çoğu problemde başarıyı belirleyen <b>öznitelik seçimidir</b>; kötü öznitelikle iyi sınıflandırıcı kurtarmaz.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Doğru öznitelikle hata sıfıra iner.</em></p><p>Sınıflar örtüşüyorsa en iyi karar bile Bayes hatası kadar yanılır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Ne kadar çok öznitelik, o kadar iyi.</em></p><p>Boyut arttıkça örnekler seyrekleşir (boyut laneti); gereksiz öznitelik başarımı düşürür.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">8.12</span>Özet</h2>
+<ul>
+  <li>Örüntü tanıma, ölçümden öznitelik vektörü çıkarıp sınıf kararı verir; zincir algılama, ön işleme, öznitelik çıkarma, sınıflandırma ve değerlendirmeden oluşur.</li>
+  <li>Bayes kararı sonsal olasılığı en büyük sınıfı seçer; sonsal, olabilirlik ile önselin çarpımıyla orantılıdır ve hata maliyetleri karar sınırını kaydırır.</li>
+  <li>Sınıflar örtüşüyorsa en iyi karar bile yanılır; bu alt sınır Bayes hatasıdır.</li>
+  <li>En yakın komşu kuralı dağılımı bilmeden doğrudan etiketli örneklere bakar; sonuç k'ye ve uzaklığa, dolayısıyla özniteliklerin ölçeğine bağlıdır.</li>
+  <li>Öznitelik sayısı artınca örnekler seyrekleşir (boyut laneti); PCA varyansı koruyan yönlere indirger ama sınıfları ayıran yönü garanti etmez.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">8.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Hattaki vidaların %10'u kusurlu. Bir test kusurlu vidayı %90 olasılıkla, sağlam vidayı %20 olasılıkla "kusurlu" olarak işaretliyor. Vida "kusurlu" işaretlendi; gerçekten kusurlu olma olasılığı nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>Bayes kuralı: <span class="m">P(K|+) = 0,9 · 0,1 / (0,9 · 0,1 + 0,2 · 0,9) = 0,09 / 0,27 = 1/3</span>. Test iyi görünse de kusurlu vida seyrek olduğu için işaretlenenlerin yalnızca üçte biri gerçekten kusurludur.</p>
+    </details>
+  </li>
+  <li>
+    <p>Sağlam ve kusurlu sınıflarının ortalamaları 10 ve 14, ikisinin de standart sapması 2 olsun. Önsel olasılıklar 0,9 (sağlam) ve 0,1 (kusurlu). Bayes karar eşiğini bulun. Eşit önselde eşik ne olurdu?</p>
+    <details><summary>Cevap</summary>
+      <p>Eşit önselde eşik ortalamaların ortasıdır: 12. Önsel 0,9/0,1 iken <span class="m">x* = 12 + (4/4) · ln(0,9/0,1) = 12 + ln 9 ≈ 14,20</span>. Eşik kusurlu sınıfın ortalamasının (14) bile üstüne çıkar: sağlam vidalar o kadar çoktur ki ölçüm 14 olsa bile karar "sağlam"dır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bu notun 2. bölümündeki altı noktalık veri için <span class="m">q = (3, 2)</span> noktasını k = 1 ve k = 5 ile sınıflandırın.</p>
+    <details><summary>Cevap</summary>
+      <p>Uzaklık sırası: B(4,2) 1; A(2,1) 1,41; A(1,1) ve A(1,3) 2,24; B(5,4) 2,83; B(4,5) 3,16. k = 1: B. k = 5: üç A, iki B; karar A. k seçimi kararı değiştirdi.</p>
+    </details>
+  </li>
+  <li>
+    <p>Kovaryans matrisi <span class="m">[[3, 1], [1, 3]]</span> olan veride özdeğerleri ve birinci bileşenin açıkladığı varyans oranını bulun.</p>
+    <details><summary>Cevap</summary>
+      <p>Köşegen eşit olduğundan <span class="m">λ = 3 ± 1</span>: 4 ve 2 (özvektörler (1,1)/√2 ve (1,−1)/√2). Oran <span class="m">4 / (4 + 2) = 2/3 ≈ %66,7</span>. Tek bileşene inersek varyansın üçte biri kaybolur.</p>
+    </details>
+  </li>
+  <li>
+    <p>İki sınıfın öznitelikleri de aynı dağılımdan geliyor ve önseller 0,7 ve 0,3. Hangi sınıflandırıcı kurulursa kurulsun beklenen hatanın alt sınırı nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>Ölçüm sınıfı hakkında hiçbir şey söylemediği için en iyi karar her zaman sık olan sınıfı seçmektir; hata 0,3. Bu Bayes hatasıdır: sınıflar tamamen örtüştüğünde hiçbir yöntem bundan iyisini yapamaz.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir öğrenci önce bütün veriye bakıp 1000 öznitelikten sınıfla en ilişkili 20'sini seçiyor, sonra bu 20 öznitelikle çapraz doğrulama yapıp hatayı raporluyor. Neden yanıltıcıdır?</p>
+    <details><summary>Cevap</summary>
+      <p>Öznitelik seçimi etiketleri kullandı ve test parçalarını da gördü; çapraz doğrulamanın her katında test verisi seçime sızmış oldu, bu yüzden hata gerçekte olduğundan düşük çıkar. Seçim her katın yalnızca eğitim parçasında yapılmalıdır.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">8.14</span>Bu dersten sonra</h2>
+<p>Örüntü tanıma bilgisayarlı görü, konuşma tanıma ve biyometrinin ortak çekirdeğidir. Bu dersten sonra bir algılama alanına (görü, ses, biyometri) geçilebilir ya da öznitelikleri de veriden öğrenen derin öğrenmeye ilerlenebilir.</p>
+<p><strong>Bu dersi temel alan ya da genişleten dersler:</strong> <a href="Bolum_24_Biyometrik_Sistemler_Ders_Notu.html">Biyometrik Sistemler</a>.</p>
+<p><strong>İlgili meslekler:</strong> Görüntü ve sinyal işleme mühendisi, Makine öğrenmesi mühendisi, Biyometri uzmanı, Kalite denetim sistemleri mühendisi.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">8.15</span>İleri okuma</h2>
+<ul>
+  <li>R. O. Duda, P. E. Hart ve D. G. Stork, <em>Pattern Classification</em> (2. baskı, 2001): Bayes karar kuramından en yakın komşuya ve PCA'ya bu notun konularını ders kitabı düzeyinde anlatır.</li>
+  <li>C. M. Bishop, <em>Pattern Recognition and Machine Learning</em> (2006): olasılıksal bakışı daha geniş kurar; Bayes yöntemleri ve karışım modelleri için iyi bir sonraki adımdır.</li>
+  <li>S. Theodoridis ve K. Koutroumbas, <em>Pattern Recognition</em> (4. baskı, 2009): sınıflandırıcılar, öznitelik seçimi ve kümeleme konularını mühendislik bakışıyla ele alır.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">8.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Duda, Hart ve Stork, <em>Pattern Classification</em>, 2. baskı, Wiley, 2001.</li>
+  <li>Bishop, <em>Pattern Recognition and Machine Learning</em>, Springer, 2006.</li>
+  <li>Theodoridis ve Koutroumbas, <em>Pattern Recognition</em>, 4. baskı, Academic Press, 2009.</li>
+  <li>Fukunaga, <em>Introduction to Statistical Pattern Recognition</em>, 2. baskı, Academic Press, 1990.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_08_Oruntu_Tanima.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_08_Oruntu_Tanima.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

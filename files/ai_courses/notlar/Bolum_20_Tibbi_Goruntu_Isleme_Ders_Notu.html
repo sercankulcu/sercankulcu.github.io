@@ -1,0 +1,372 @@
+---
+layout: without-sidebar
+title: "Bölüm 20: Tıbbi Görüntü İşleme — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_20_Tibbi_Goruntu_Isleme_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 20 ders notu: Tıbbi Görüntü İşleme dersinin sorusu, tarihçesi ve temel kavramları; Hounsfield birimi ve pencereleme, bölge büyütme ve Dice katsayısı, görüntü çakıştırma; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_20_Tibbi_Goruntu_Isleme_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_20_Medical_Image_Processing_Lecture_Notes.html
+seo_title: "Bölüm 20: Tıbbi Görüntü İşleme · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 20: Tıbbi Görüntü İşleme</h1>
+  <p class="nt-lead">Bir radyolog akciğer BT taramasında bir nodül görür ve üç ay sonraki taramada onun büyüyüp büyümediğini sormak ister. Bunun için nodülün sınırını çizmesi, hacmini ölçmesi ve iki taramayı aynı hizaya getirmesi gerekir. Tıbbi görüntü işleme bu üç işin, yani görüntüyü doğru göstermenin, yapıyı ayırmanın ve görüntüleri karşılaştırmanın dersidir. Bu not dersi tanıtır ve çekirdek fikirlerini küçük, elle hesaplanabilen sayılarla gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_20_Tibbi_Goruntu_Isleme.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_20_Tibbi_Goruntu_Isleme.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Piksel değeri</dt>
+    <dd>Hounsfield birimini soğurma katsayısından hesaplamak; pencere düzeyi ve genişliğiyle bir BT değerini ekran gri düzeyine çevirmek.</dd>
+    <dt>Bölütleme</dt>
+    <dd>Küçük bir görüntüde bölge büyütmeyi adım adım uygulamak ve toleransın sonucu nasıl değiştirdiğini göstermek.</dd>
+    <dt>Ölçme</dt>
+    <dd>Dice ve kesişim/birleşim oranını hesaplamak; voksel sayısını ve voksel boyutunu kullanarak hacim bulmak.</dd>
+    <dt>Çakıştırma</dt>
+    <dd>Benzerlik ölçütünü en küçük yapan ötelemeyi aramak; yer işaretlerine katı dönüşüm uygulamak ve hedef çakıştırma hatasını bulmak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Tıbbi görüntü işlemeyi görüntü işleme, bilgisayarlı görü, açıklanabilir yapay zekâ ve biyoenformatikten ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">20.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">20.1.1 Piksel mi, voksel mi?</a></li>
+        <li><a href="#s1-2">20.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">20.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">20.3 Temel kavramlar</a></li>
+    <li><a href="#s4">20.4 Hounsfield birimi ve pencereleme</a></li>
+    <li><a href="#s5">20.5 Bölütleme ve Dice katsayısı</a>
+      <ol>
+        <li><a href="#s5-1">20.5.1 Neden doğruluk değil de Dice?</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">20.6 Görüntü çakıştırma</a></li>
+    <li><a href="#s7">20.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">20.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">20.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">20.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">20.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">20.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">20.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">20.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">20.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">20.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">20.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">20.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">20.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">20.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">20.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">20.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">20.12 Özet</a></li>
+    <li><a href="#s13">20.13 Kendini Dene</a></li>
+    <li><a href="#s14">20.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">20.15 İleri okuma</a></li>
+    <li><a href="#s16">20.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">20.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Röntgen, BT ve MR görüntüleri tanıya ve tedaviye nasıl yardım eder?</strong></p></blockquote>
+<p>Tıbbi görüntü işleme, röntgen, BT, MR ve ultrason görüntülerini <b>tanı ve tedaviye</b> yardım edecek biçimde iyileştirir, bölütler, ölçer ve karşılaştırır. Görüntü işleme ve bilgisayarlı görü yöntemlerini, az veri, pahalı etiket ve hasta güvenliği kısıtları altında uygular.</p>
+<p>Sıradan bir fotoğrafta piksel, ışığın parlaklığını anlatır ve parlaklığı biraz değiştirmek görüntüyü bozmaz. Tıbbi görüntüde ise değerlerin fiziksel anlamı vardır: BT'de bir piksel dokunun X ışınını ne kadar soğurduğunu, MR'da dokunun manyetik özelliklerini gösterir. Bu yüzden her işlem şu soruyu da sorar: ölçümün anlamını koruyor muyum?</p>
+<p>Dersin sorusu üç adımda özetlenebilir. Önce görüntü doğru okunur ve gösterilir (DICOM, pencereleme). Sonra ilgilenilen yapı, örneğin organ ya da tümör ayrılır ve ölçülür (bölütleme). Son olarak aynı hastanın farklı zamanlardaki ya da farklı cihazlardaki görüntüleri aynı koordinat sistemine oturtulur (çakıştırma). Başarı da sıradan görüntü işlemeden farklı ölçülür: sonuç bir hekimin çizdiği sınırla ve klinik karar ölçütleriyle karşılaştırılır.</p>
+<h3 id="s1-1"><span class="nt-num">20.1.1</span>Piksel mi, voksel mi?</h3>
+<p>BT ve MR bir görüntü değil, üst üste dizilmiş kesitlerden oluşan bir <strong>hacim</strong> verir. Hacmin en küçük öğesi vokseldir ve bir voksel yalnız iki yönde değil üç yönde de boyuta sahiptir; örneğin 0,8 × 0,8 × 2,5 mm. Kesit kalınlığı çoğu zaman kesit içi piksel aralığından büyüktür. Bir yapının hacmini bulmak için voksel sayısını bu boyutlarla çarpmak gerekir; boyutları bilmeden yapılan ölçüm yanlış çıkar.</p>
+<h3 id="s1-2"><span class="nt-num">20.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Tıbbi Görüntü İşleme</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>görüntü işleme ve klinik bilgi</td></tr><tr><td>Girdi</td><td>BT, MR, röntgen, ultrason</td></tr><tr><td>Çıktı</td><td>bölütleme, ölçüm, tanı önerisi</td></tr><tr><td>Başarı ölçütü</td><td>duyarlılık, özgüllük, Dice</td></tr><tr><td>Matematik yükü</td><td>orta-yüksek</td></tr><tr><td>Veri ihtiyacı</td><td>az; etiket pahalı</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">20.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1895</td><td>Röntgen X ışınlarını keşfeder; ilk tıbbi görüntü, eşinin elinin röntgenidir.</td></tr><tr><td>1972</td><td>Hounsfield'in bilgisayarlı tomografi (BT) tarayıcısı tanıtılır: kesit görüntü hesapla elde edilir.</td></tr><tr><td>1973</td><td>Lauterbur manyetik rezonansla ilk görüntüleme makalesini yayımlar; MR'nin temeli atılır.</td></tr><tr><td>1993</td><td>DICOM 3.0 standardı yayımlanır; farklı üreticilerin cihazları aynı dosya biçimini konuşur.</td></tr><tr><td>2015</td><td>U-Net yayımlanır: az etiketli tıbbi görüntüde bölütleme için kodlayıcı-çözücü ağ.</td></tr><tr><td>2018</td><td>ABD'de FDA, diyabetik retinopatiyi hekimsiz tarayan IDx-DR sistemine izin verir.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">20.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Görüntüleme türleri</strong></td><td>Röntgen, BT, MR, ultrason, PET: her biri farklı fizik.</td></tr><tr><td><strong>DICOM</strong></td><td>Görüntü ve hasta bilgisini birlikte taşıyan standart.</td></tr><tr><td><strong>Voksel ve hacim</strong></td><td>BT ve MR üç boyutludur; piksel yerine voksel.</td></tr><tr><td><strong>Gürültü giderme</strong></td><td>Düşük dozlu BT'de ve MR'de kaliteyi korumak.</td></tr><tr><td><strong>Bölütleme</strong></td><td>Organ, tümör ya da damarın sınırını çizmek.</td></tr><tr><td><strong>Çakıştırma</strong></td><td>İki görüntüyü (önce/sonra, BT/MR) üst üste getirmek.</td></tr><tr><td><strong>Destekli tanı (CAD)</strong></td><td>Bilgisayarın şüpheli bölgeyi hekime işaretlemesi.</td></tr><tr><td><strong>Klinik değerlendirme</strong></td><td>Duyarlılık, özgüllük, Dice; hekimle kıyas.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">20.4</span>Hounsfield birimi ve pencereleme</h2>
+<p>BT tarayıcısı, X ışınının dokudan geçerken ne kadar zayıfladığını ölçer ve her voksel için bir soğurma katsayısı <span class="m">μ</span> hesaplar. Bu sayı cihaza ve ışın enerjisine bağlıdır; bu yüzden tarayıcılar değeri suya göre ölçeklenmiş bir birime çevirir.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 20.1 (Hounsfield birimi (HU))</span>
+  <p><span class="m">HU = 1000 · (μ − μ<sub>su</sub>) / μ<sub>su</sub></span>. Su 0 HU, hava yaklaşık −1000 HU olur; yumuşak doku 0 ile 100 arasında, kemik birkaç yüz HU ve üzerindedir.</p>
+</div>
+<p>Tıbbi görüntüler 12 bit ve üzeri tutulur (örneğin −1024 ile 3071 arası, 4096 düzey); ekran ise 256 gri düzey gösterir ve göz bu kadar düzeyi zaten ayırt edemez. <strong>Pencereleme</strong> (windowing) HU değerlerinin bir aralığını 0–255'e doğrusal olarak yayar. Aralık iki sayıyla verilir: pencere düzeyi <span class="m">L</span> (merkez) ve pencere genişliği <span class="m">W</span>. <span class="m">L − W/2</span>'nin altındaki her şey siyah, <span class="m">L + W/2</span>'nin üstündeki her şey beyaz olur: <span class="m">g = 255 · (HU − (L − W/2)) / W</span> (0 ile 255 arasına kırpılarak).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 20.1: Soğurma katsayısından pencereye</span>
+  <p>Soğurma değerleri temsilidir; suyun katsayısı <span class="m">μ<sub>su</sub> = 0,20 cm<sup>−1</sup></span> alınıyor.</p><ol class="nt-steps"><li><strong>Yağ</strong>, <span class="m">μ = 0,18</span>: <span class="m">HU = 1000 · (0,18 − 0,20)/0,20 = −100</span>.</li><li><strong>Yumuşak doku</strong>, <span class="m">μ = 0,208</span>: <span class="m">HU = 1000 · 0,008/0,20 = 40</span>.</li><li><strong>Kemik</strong>, <span class="m">μ = 0,38</span>: <span class="m">HU = 1000 · 0,18/0,20 = 900</span>.</li><li><strong>Yumuşak doku penceresi</strong>, <span class="m">L = 40, W = 400</span>: aralık <span class="m">[−160, 240]</span>. Yağ için <span class="m">g = 255 · (−100 + 160)/400 ≈ 38</span>; doku için <span class="m">255 · 200/400 = 127,5 ≈ 128</span>; HU 70 olan bir lezyon için <span class="m">255 · 230/400 ≈ 147</span>; kemik 240'ın üstünde olduğundan 255 (beyaz).</li><li><strong>Akciğer penceresi</strong>, <span class="m">L = −600, W = 1500</span>: aralık <span class="m">[−1350, 150]</span>. Akciğer dokusu (−800 HU) için <span class="m">g = 255 · 550/1500 = 93,5</span>; yumuşak doku (40 HU) için <span class="m">255 · 1390/1500 ≈ 236</span>, yani neredeyse beyaz.</li></ol><p>Aynı 40 HU'luk doku bir pencerede orta gri (128), ötekinde neredeyse beyaz (236) görünür. Yağ ile doku arasındaki 140 HU'luk fark yumuşak doku penceresinde 89 gri düzeye yayılırken, akciğer penceresinde yalnız 24 gri düzeyle gösterilir. Dar pencere küçük farkları büyütür, geniş pencere çok farklı dokuları aynı görüntüde tutar.</p>
+</div>
+<p>Radyolog bu yüzden aynı kesite akciğer, yumuşak doku ve kemik pencerelerinden bakar. Pencere yalnız <em>gösterimi</em> değiştirir; veri 12 bitlik haliyle durur. Ölçüm ve model eğitimi için ise ilk HU değerleri ya da bilinçle seçilmiş bir pencere kullanılır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Pencerelenmiş, 8 bitlik bir görüntüyü kaydedip sonra "HU değerleri" gibi kullanmak. Pencere dışındaki her değer 0 ya da 255'e kırpılmıştır ve geri getirilemez: yukarıdaki yumuşak doku penceresinde 300 HU'luk bir madde ile 900 HU'luk kemik aynı beyaz olur. Ölçüm için orijinal DICOM değerleri saklanır.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">20.5</span>Bölütleme ve Dice katsayısı</h2>
+<p>Bölütleme, her vokseli bir sınıfa atamaktır; en basit biçimiyle "tümör" ya da "tümör değil". Sonuç bir <em>maske</em>dir: ilgilenilen voksellerde 1, diğerlerinde 0. Klasik yöntemlerin en sezgisel olanı <strong>bölge büyütmedir</strong>: kullanıcı tümörün içine bir tohum koyar; tohumun komşuları, değeri tohumdan en çok <span class="m">T</span> farklıysa bölgeye katılır, katılanların komşuları da aynı kuralla incelenir ve katılacak komşu kalmayınca durulur.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 20.2: Beşe beş bir kesitte bölge büyütme</span>
+  <p>Kontrastlı bir kesitin küçük bir bölümü (değerler temsilidir). Tümör parlak, çevresi koyu:</p><div class="nt-tablewrap"><table class="nt-table"><tbody><tr><td>40</td><td>42</td><td>45</td><td>41</td><td>38</td></tr><tr><td>39</td><td><strong>85</strong></td><td><strong>90</strong></td><td>44</td><td>40</td></tr><tr><td>41</td><td><strong>88</strong></td><td><strong>92</strong></td><td><strong>87</strong></td><td>43</td></tr><tr><td>40</td><td>43</td><td><strong>86</strong></td><td>41</td><td>42</td></tr><tr><td>38</td><td>40</td><td>41</td><td>39</td><td>40</td></tr></tbody></table></div><p>Tohum ortadaki 92, komşuluk dört yönlü (üst, alt, sol, sağ), tolerans <span class="m">T = 10</span>: katılma aralığı <span class="m">82–102</span>.</p><ol class="nt-steps"><li>Tohumun komşuları 90 (üst), 88 (sol), 87 (sağ) ve 86 (alt). Dördü de aralıktadır, hepsi katılır.</li><li>90'ın yeni komşuları 42 (üst) ve 44 (sağ); 88'in 41 ve 43; 87'nin 44, 43 ve 41; 86'nın 43, 41 ve 41. Bunların hepsi 45'in altındadır, 82'ye ulaşmaz, katılmaz. Tek istisna 90'ın ve 88'in ortak komşusu olan sol üstteki 85'tir: aralıktadır, katılır.</li><li>85'in komşuları 42, 39, 88 ve 90: yeni katılan yok, büyütme durur.</li><li>Bölge 6 pikseldir: 85, 90, 88, 92, 87, 86.</li></ol><p>Uzmanın çizdiği maske bu 6 pikselin tümünü ve 90'ın sağındaki 44'lük pikseli, yani 7 pikseli içersin. İki maskenin kesişimi 6 pikseldir.</p>
+</div>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 20.2 (Dice katsayısı ve IoU)</span>
+  <p>İki maske <span class="m">A</span> (algoritma) ve <span class="m">B</span> (uzman) olsun. <span class="m">Dice = 2 |A ∩ B| / (|A| + |B|)</span>; <span class="m">IoU = |A ∩ B| / |A ∪ B|</span> (kesişim bölü birleşim). İkisi de 0 (hiç örtüşme) ile 1 (tam örtüşme) arasındadır ve <span class="m">Dice = 2·IoU / (1 + IoU)</span> bağıntısıyla birbirine çevrilir.</p>
+</div>
+<p>Örnekte <span class="m">|A| = 6</span>, <span class="m">|B| = 7</span>, <span class="m">|A ∩ B| = 6</span>: <span class="m">Dice = 2·6/(6 + 7) = 12/13 ≈ 0,92</span>; birleşim 7 piksel olduğundan <span class="m">IoU = 6/7 ≈ 0,86</span>. Hacim de bölütlemeden gelir: voksel boyutu 1 × 1 × 3 mm ise bir voksel 3 mm³'tür; 6 voksel 18 mm³ eder. Radyoterapide, tümör izleminde ve beyin MR'ında bölge hacimleri bu şekilde bulunur.</p>
+<h3 id="s5-1"><span class="nt-num">20.5.1</span>Neden doğruluk değil de Dice?</h3>
+<p>Bir lezyon taranan hacmin çok küçük bir kısmıdır. Hiçbir şey bulmayan, tümüyle boş bir maske bile voksellerin çoğunu doğru sınıflar; doğruluk yüksek çıkar ama Dice 0'dır. Bölütlemede başarı bu yüzden yalnız lezyonun kendisine bakan ölçütlerle (Dice, IoU, yüzey uzaklığı) raporlanır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Toleransı büyüterek "daha iyi" sonuç beklemek. Aynı örnekte <span class="m">T = 50</span> alınırsa katılma aralığı 42–142 olur; çevredeki 42, 43, 44, 45 gibi değerler de katılır ve bölge 12 piksele sızar. Bu durumda <span class="m">Dice = 2·6/(12 + 7) ≈ 0,63</span>'e düşer. Tolerans görüntüye göre ayarlanır; gürültü giderme önce yapılır ve sonuç her zaman uzman maskesiyle karşılaştırılır.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">20.6</span>Görüntü çakıştırma</h2>
+<p>Aynı hastanın iki taraması hiçbir zaman aynı konumda alınmaz: hasta biraz kaymış, dönmüş, nefesini farklı tutmuş olabilir. <strong>Çakıştırma</strong> (registration), bir <em>hareketli</em> görüntüyü, bir <em>sabit</em> görüntüyle aynı koordinat sistemine getiren dönüşümü bulmaktır. Dönüşüm katı olabilir (yalnız öteleme ve dönme), ya da dokunun esnemesini de anlatan esnek olabilir. Bulma işi bir eniyileme problemidir: dönüşümü değiştir, iki görüntünün ne kadar benzediğini bir <em>benzerlik ölçütüyle</em> ölç, ölçütü en iyi yapan dönüşümü seç.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 20.3 (Benzerlik ölçütleri)</span>
+  <p>Aynı cihazla alınan görüntülerde karelerin farkları toplamı (<span class="m">SSD = Σ (f<sub>i</sub> − m<sub>i</sub>)<sup>2</sup></span>) kullanılır; en küçük olduğu dönüşüm en iyisidir. BT ile MR gibi farklı yöntemlerde aynı doku farklı parlaklıkta görünür; bu yüzden iki parlaklık dağılımı arasındaki ortak bilgiye dayanan ölçütler (karşılıklı bilgi) kullanılır.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 20.3: Bir boyutlu bir profilde öteleme bulmak</span>
+  <p>Sabit görüntüden alınan bir profil <span class="m">f = [0, 1, 5, 9, 5, 1, 0, 0]</span>, hareketli görüntüden alınan <span class="m">m = [0, 0, 0, 1, 5, 9, 5, 1]</span>. Hareketli profil, sabitin sağa kaymış bir kopyası gibi görünüyor. <span class="m">f<sub>i</sub></span> ile <span class="m">m<sub>i+s</sub></span> karşılaştırılır (yani <span class="m">m</span> sola <span class="m">s</span> kadar çekilir); yalnız üst üste binen noktalarda ortalama kare farkı hesaplanır.</p><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>s</th><th>Örtüşen nokta</th><th>Kare farkları toplamı</th><th>Ortalama</th></tr></thead><tbody><tr><td>0</td><td>8</td><td>180</td><td>22,5</td></tr><tr><td>1</td><td>7</td><td>66</td><td>9,43</td></tr><tr><td>2</td><td>6</td><td>0</td><td>0</td></tr><tr><td>3</td><td>5</td><td>65</td><td>13</td></tr><tr><td>4</td><td>4</td><td>153</td><td>38,25</td></tr></tbody></table></div><p>Örneğin <span class="m">s = 0</span> için farklar <span class="m">0, −1, 5, 8, 0, −8, −5, −1</span>; kareleri toplamı <span class="m">0 + 1 + 25 + 64 + 0 + 64 + 25 + 1 = 180</span>. <span class="m">s = 2</span> için iki profil birebir örtüşür, fark sıfırdır. Yani hareketli görüntü 2 piksel sağa kaymıştır ve çakıştırma onu 2 piksel sola çeker.</p>
+</div>
+<p>Gerçek çakıştırma aynı mantığı üç boyutta, dönmelerle birlikte ve çok sayıda parametreyle uygular. Bütün dönüşümleri tek tek denemek mümkün olmadığından gradyan inişi gibi bir eniyileme yöntemi kullanılır. Dönüşümü yer işaretlerinden (iki görüntüde elle ya da otomatik işaretlenen aynı anatomik noktalar) bulmak da mümkündür. Sonucun kalitesi <strong>hedef çakıştırma hatası</strong> (TRE) ile ölçülür: çakıştırmada kullanılmamış bir noktanın dönüşüm sonrası konumu ile gerçek konumu arasındaki uzaklık.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Benzerlik ölçütü küçüldü diye çakıştırmanın doğru olduğunu varsaymak. İki görüntüde ortak yapı azsa ya da ölçüt birden çok iyi çözüm veriyorsa eniyileme yanlış bir yerde durabilir. Sonuç, çakıştırmada kullanılmamış yer işaretlerinde TRE ile ve gözle denetlenir.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">20.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">20.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Görüntüle → Ön işle → Bölütle → Ölç ve
+sınıfla → Hekime
+sun" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Görüntüle</text><text class="lbl" x="61.6" y="92" text-anchor="middle">BT, MR,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">röntgen</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Ön işle</text><text class="lbl" x="210.8" y="92" text-anchor="middle">gürültü,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">normalleştirme</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Bölütle</text><text class="lbl" x="360.0" y="92" text-anchor="middle">organ,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">lezyon</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Ölç ve</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">sınıfla</text><text class="lbl" x="509.2" y="92" text-anchor="middle">hacim,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">risk</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="40.0" text-anchor="middle">Hekime</text><text class="txt" x="658.4" y="58.0" text-anchor="middle">sun</text><text class="lbl" x="658.4" y="92" text-anchor="middle">rapor,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">işaret</text></svg>
+<figcaption>Şekil 20.1: Tıbbi Görüntü İşleme projesinde tipik iş akışı</figcaption>
+</figure>
+<p>Akciğer BT taramasındaki yüzlerce kesit DICOM olarak okunur, akciğer bölgesi bölütlenir ve bir ağ şüpheli nodülleri işaretler. Önceki taramayla çakıştırılınca nodülün hacmindeki büyüme ölçülür. Son kararı radyolog verir; sistem yalnız dikkat çeker.</p>
+<h3 id="s7-2"><span class="nt-num">20.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Görüntüleme fiziği: röntgen, BT, MR, ultrason</li>
+  <li>DICOM, NIfTI ve tıbbi görüntü verisi</li>
+  <li>Görüntü oluşturma: süzgeçli geri izdüşüm</li>
+  <li>Gürültü giderme ve görüntü iyileştirme</li>
+  <li>Klasik bölütleme: eşik, bölge büyütme, seviye kümesi</li>
+  <li>Derin bölütleme: U-Net ve nnU-Net</li>
+  <li>Katı ve esnek çakıştırma</li>
+  <li>Atlas tabanlı çözümleme ve hacim ölçümü</li>
+  <li>Sınıflandırma ve bilgisayar destekli tanı</li>
+  <li>Az veriyle öğrenme: veri artırma, aktarım öğrenmesi</li>
+  <li>Klinik doğrulama: Dice, ROC, okuyucu çalışmaları</li>
+  <li>Mevzuat, gizlilik ve kliniğe geçiş</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">20.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>pydicom ile DICOM okumak</li>
+  <li>3D Slicer ile görüntü etiketlemek</li>
+  <li>MONAI ile bölütleme modeli eğitmek</li>
+  <li>SimpleITK ile çakıştırma</li>
+  <li>Dice ve ROC ile başarım raporlamak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">20.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_20_Tibbi_Goruntu_Isleme.html#dene-mr-kesitinde-tumoru-ayir">Dene: MR Kesitinde Tümörü Ayır</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Kontrastlı beyin MR kesitinde tümör parlak görünüyor; radyolog hacmini ölçmek istiyor. Tümörün içine tıklayıp tohum koyun, toleransı değiştirin: bölge büyüyerek tümörü sarar mı, sağlıklı dokuya taşar mı?</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">20.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">20.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a></td><td>gürültü giderme, bölütleme, çakıştırma</td></tr><tr><td><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a></td><td>lezyon bulma, sınıflandırma</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>Python ile çok boyutlu dizilerle çalışma</td></tr><tr><td>Fizik</td><td>X ışını soğurması ve manyetik rezonansın temelleri</td></tr><tr><td>Anatomi ve fizyolojiye giriş</td><td>organları ve görüntüdeki karşılıklarını tanımak</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">20.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Bir görüntüye süzgeç, eşikleme ve kenar bulma uygulayabiliyor musun?</td><td><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a></td></tr><tr><td>Evrişimli bir sinir ağının nasıl eğitildiğini açıklayabiliyor musun?</td><td><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a></td></tr><tr><td>Duyarlılık ve özgüllüğü hesaplayıp yorumlayabiliyor musun?</td><td><a href="Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html">Olasılık ve İstatistik</a></td></tr><tr><td>Python ile üç boyutlu bir NumPy dizisini dilimleyebiliyor musun?</td><td>Programlamaya giriş, ardından NumPy'a kısa bir giriş</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">20.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Tıbbi Görüntü İşleme dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L593.8 115.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L126.2 115.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_17_Goruntu_Isleme_Ders_Notu.html"><rect x="534.0" y="100.0" width="119.6" height="30" rx="15"/><text class="txt" x="593.8" y="120.0" text-anchor="middle" style="font-size:13.5px">Görüntü İşleme</text></a><a class="ai-node" href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html"><rect x="289.1" y="325.0" width="141.8" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Bilgisayarlı Görü</text></a><a class="ai-node" href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html"><rect x="29.4" y="100.0" width="193.6" height="30" rx="15"/><text class="txt" x="126.2" y="120.0" text-anchor="middle" style="font-size:13.5px">Açıklanabilir YZ ve Etik</text></a><g class="ai-center"><rect x="250.0" y="168.0" width="220.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Tıbbi Görüntü İşleme</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 20.2: Tıbbi Görüntü İşleme dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">20.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>uygulama</td><td>Bu ders <a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a> yöntemlerini uygular</td><td>gürültü giderme, bölütleme, çakıştırma</td></tr><tr><td>uygulama</td><td>Bu ders <a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a> yöntemlerini uygular</td><td>lezyon bulma, sınıflandırma</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> ile yöntem paylaşır</td><td>tanıda açıklanabilirlik ve sorumluluk</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">20.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_17_Goruntu_Isleme_Ders_Notu.html">Görüntü İşleme</a>:</strong> Görüntü işleme genel yöntemleri verir; bu ders onları 3B tıbbi hacimlere, cihaz fiziği ve klinik kısıtlarla uygular.</li>
+  <li><strong><a href="Bolum_18_Bilgisayarli_Goru_Ders_Notu.html">Bilgisayarlı Görü</a>:</strong> Görü milyonlarca etiketli fotoğrafla çalışır; tıbbi görüntüde etiket azdır, uzman ister ve hatanın bedeli yüksektir.</li>
+  <li><strong><a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a>:</strong> Etik dersi açıklanabilirliği genel olarak ele alır; bu ders onu hekimin karara güvenmesi ve sorumluluk için kullanır.</li>
+  <li><strong><a href="Bolum_39_Biyoenformatik_Ders_Notu.html">Biyoenformatik</a>:</strong> Biyoenformatik dizi ve molekül verisine, tıbbi görüntü işleme organ ve doku görüntüsüne bakar.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">20.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">20.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Radyoloji</td><td>Akciğer nodülü ve kırık bulma.</td></tr><tr><td>Onkoloji</td><td>Tümör bölütleme, radyoterapi planı.</td></tr><tr><td>Göz hastalıkları</td><td>Retina görüntüsünde retinopati taraması.</td></tr><tr><td>Nöroloji</td><td>Beyin MR'ında lezyon ve hacim ölçümü.</td></tr><tr><td>Patoloji</td><td>Doku kesitlerinde hücre sayımı.</td></tr><tr><td>Cerrahi</td><td>Ameliyat öncesi 3B model ve gezinim.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">20.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Kestirme öğrenme</td><td>Model hastalık yerine cihaz etiketini ya da hastane işaretini öğrenebilir; göğüs röntgeni modellerinde bu gösterildi.</td></tr><tr><td>Başka hastanede çöküş</td><td>Farklı tarayıcı, protokol ve hasta kitlesinde başarım düşer; tek merkezde doğrulama yetmez.</td></tr><tr><td>Yeniden tanımlama</td><td>DICOM başlığı kimlik taşır, kafa MR'ından yüz yeniden oluşturulabilir; anonimleştirme yalnız ad silmek değildir.</td></tr><tr><td>Otomasyon yanlılığı</td><td>Hekim modelin işaretlemediği lezyonu gözden kaçırabilir; destek aracı insan denetimini gevşetebilir.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">20.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> 3D Slicer, ITK / SimpleITK, MONAI, nnU-Net, pydicom, NiBabel, ITK-SNAP.</p>
+<p><strong>Tanınmış veri setleri:</strong> BraTS (beyin tümörü), LIDC-IDRI (akciğer BT), ChestX-ray14, CheXpert, Medical Segmentation Decathlon.</p>
+<p>Tıbbi veri setleri <b>kişisel sağlık verisidir</b>: anonimleştirme, etik kurul izni ve kullanım sözleşmesi olmadan paylaşılamaz.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">20.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>YZ yakında radyoloğun yerini alacak.</em></p><p>Sistemler dar görevlerde destek verir; tanı, bağlam ve sorumluluk hekimde kalır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Yüksek doğruluk klinikte başarı demektir.</em></p><p>Az görülen hastalıkta duyarlılık ve özgüllük önemlidir; başka hastanede başarım düşebilir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Tıbbi görüntü sıradan bir fotoğraftır.</em></p><p>BT ve MR çoğu zaman 3B'dir, piksel değerleri fiziksel anlam taşır (Hounsfield birimi).</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Çok veri toplamak kolaydır.</em></p><p>Etiket uzman zamanı ister ve veri gizlilik yasalarıyla korunur.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">20.12</span>Özet</h2>
+<ul>
+  <li>Tıbbi görüntüde piksel değerlerinin fiziksel anlamı vardır; BT değerleri suya göre ölçeklenen Hounsfield biriminde verilir ve bir hacmi oluşturan öğe vokseldir.</li>
+  <li>Pencereleme, HU aralığını 0–255'e yayarak yalnız gösterimi değiştirir; pencere düzeyi ve genişliği hangi dokunun görüneceğini belirler, orijinal veri saklanmalıdır.</li>
+  <li>Bölütleme voksellere sınıf atar; bölge büyütmede tolerans sonucu doğrudan belirler. Hacim, voksel sayısı ile voksel boyutunun çarpımıdır.</li>
+  <li>Bölütleme Dice ya da IoU ile uzman maskesine göre ölçülür; küçük lezyonlarda doğruluk yanıltıcı olduğundan tek başına kullanılmaz.</li>
+  <li>Çakıştırma, benzerlik ölçütünü en iyi yapan dönüşümü arar; başarı, kullanılmamış yer işaretlerinde hedef çakıştırma hatasıyla denetlenir.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">20.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Suyun soğurma katsayısı 0,20, bir maddenin katsayısı 0,30 cm<sup>−1</sup> ise maddenin HU değeri nedir? Katsayısı 0,12 olan madde (hava benzeri) için de hesaplayın.</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">HU = 1000 · (0,30 − 0,20)/0,20 = 500</span>. İkinci madde için <span class="m">1000 · (0,12 − 0,20)/0,20 = −400</span>. Katsayı sudan küçükse HU negatif olur.</p>
+    </details>
+  </li>
+  <li>
+    <p>Yumuşak doku penceresinde (<span class="m">L = 40, W = 400</span>) HU değeri 140, 300 ve −200 olan voksellerin gri düzeyi nedir?</p>
+    <details><summary>Cevap</summary>
+      <p>Aralık <span class="m">[−160, 240]</span>. 140 için <span class="m">255 · 300/400 = 191,25 ≈ 191</span>. 300, 240'ın üstündedir, 255 olur. −200, −160'ın altındadır, 0 olur.</p>
+    </details>
+  </li>
+  <li>
+    <p>Algoritmanın maskesi 50, uzmanınki 60 vokseldir ve ikisi 40 vokselde örtüşür. Dice ve IoU nedir?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">Dice = 2·40/(50 + 60) = 80/110 ≈ 0,73</span>. Birleşim <span class="m">50 + 60 − 40 = 70</span>, <span class="m">IoU = 40/70 ≈ 0,57</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Voksel boyutu 0,8 × 0,8 × 2,5 mm olan bir BT'de bölütlenen bir organ 12 500 vokseldir. Hacmi kaç mL'dir? (1 mL = 1000 mm³)</p>
+    <details><summary>Cevap</summary>
+      <p>Bir voksel <span class="m">0,8 · 0,8 · 2,5 = 1,6 mm³</span>. Hacim <span class="m">12 500 · 1,6 = 20 000 mm³ = 20 mL</span>. Kesit kalınlığını (2,5) unutup yalnız 0,64 ile çarpmak sonucu yaklaşık 4 kat küçük verirdi.</p>
+    </details>
+  </li>
+  <li>
+    <p>Sabit görüntüde iki yer işareti A′ = (1, 1) ve B′ = (−1, 2); hareketli görüntüde A = (2, 0) ve B = (2, 2). Hareketli noktalara önce 90° saat yönünün tersine dönme <span class="m">(x, y) → (−y, x)</span>, sonra <span class="m">(1, −1)</span> ötelemesi uygulanıyor. Dönüşüm sonrası noktalar nerededir ve B için hata kaçtır?</p>
+    <details><summary>Cevap</summary>
+      <p>A: dönme <span class="m">(0, 2)</span>, öteleme <span class="m">(1, 1)</span>; A′ ile tam örtüşür (hata 0). B: dönme <span class="m">(−2, 2)</span>, öteleme <span class="m">(−1, 1)</span>; B′ = (−1, 2) olduğundan fark <span class="m">(0, −1)</span>, hata 1 birimdir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir BT hacminde 1 000 000 voksel var ve lezyon 100 voksel. Hiçbir şey bulmayan boş bir maskenin doğruluğu ve Dice'ı nedir? Bu neyi gösterir?</p>
+    <details><summary>Cevap</summary>
+      <p>Doğru sınıflanan voksel 999 900: doğruluk <span class="m">999 900/1 000 000 = %99,99</span>. Kesişim 0 olduğundan <span class="m">Dice = 0</span>. Lezyon hacmin çok küçük bir parçası olduğundan doğruluk bölütleme başarısını göstermez; Dice gibi lezyona bakan ölçütler kullanılır.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">20.14</span>Bu dersten sonra</h2>
+<p>Tıbbi görüntü işleme, görüntü işleme ve bilgisayarlı görünün en sıkı denetlenen uygulama alanıdır. Buradan derin öğrenmeyle bölütlemeye, açıklanabilir yapay zekâyla klinik güvene, biyoenformatikle moleküler düzeye geçilebilir.</p>
+<p><strong>İlgili meslekler:</strong> Tıbbi görüntüleme mühendisi, Biyomedikal yazılım geliştiricisi, Klinik YZ araştırmacısı, Medikal cihaz düzenleme uzmanı.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">20.15</span>İleri okuma</h2>
+<ul>
+  <li>P. Suetens, <em>Fundamentals of Medical Imaging</em> (3. baskı, 2017): X ışını, BT, MR ve ultrason fiziğini ve görüntünün nasıl oluştuğunu anlatır.</li>
+  <li>I. Bankman (ed.), <em>Handbook of Medical Image Processing and Analysis</em> (2. baskı, 2008): bölütleme, çakıştırma ve nicelleştirme yöntemlerini bölüm bölüm ele alan geniş bir başvuru kitabıdır.</li>
+  <li>G. Litjens ve diğerleri, "A Survey on Deep Learning in Medical Image Analysis", <em>Medical Image Analysis</em> 42 (2017): derin öğrenmenin tıbbi görüntüdeki sınıflandırma, bölütleme ve çakıştırma uygulamalarını derler.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">20.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Suetens, <em>Fundamentals of Medical Imaging</em>, 3. baskı, Cambridge University Press, 2017.</li>
+  <li>Bankman (ed.), <em>Handbook of Medical Image Processing and Analysis</em>, 2. baskı, Academic Press, 2008.</li>
+  <li>Ronneberger, Fischer ve Brox, "U-Net: Convolutional Networks for Biomedical Image Segmentation", <em>MICCAI</em>, 2015.</li>
+  <li>Litjens ve diğerleri, "A Survey on Deep Learning in Medical Image Analysis", <em>Medical Image Analysis</em> 42, 2017.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_20_Tibbi_Goruntu_Isleme.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_20_Tibbi_Goruntu_Isleme.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

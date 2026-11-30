@@ -1,0 +1,378 @@
+---
+layout: without-sidebar
+title: "Chapter 29: Time Series Analysis and Forecasting — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_29_Time_Series_Analysis_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 29 lecture notes: the question, history and core concepts of Time Series Analysis and Forecasting; trend and seasonality, stationarity and autocorrelation, exponential smoothing and forecast evaluation; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_29_Zaman_Serisi_Analizi_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_29_Time_Series_Analysis_Lecture_Notes.html
+seo_title: "Chapter 29: Time Series Analysis and Forecasting · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 29: Time Series Analysis and Forecasting</h1>
+  <p class="nt-lead">A supermarket chain wants to know next week's milk sales. It has daily sales figures going back years, but these are not independent samples drawn at random; they are measurements that follow one another. Monday's sales depend on the weekend, and this summer resembles last summer. Time series analysis is the course about using that order: splitting a series into trend, season and noise, measuring how the past influences the future, and giving a forecast together with its uncertainty. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_29_Time_Series_Analysis.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_29_Time_Series_Analysis.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Series components</dt>
+    <dd>Split a series into trend, seasonality and noise; carry out an additive decomposition by hand on a small series.</dd>
+    <dt>Differencing</dt>
+    <dd>Show by calculation which component the first difference and the seasonal difference remove.</dd>
+    <dt>Autocorrelation</dt>
+    <dd>Compute the autocorrelation coefficient of a series and follow how the forecast of an autoregressive (AR) model returns to the mean.</dd>
+    <dt>Forecasting and validation</dt>
+    <dd>Produce forecasts with exponential smoothing, measure the error with a time-based validation and interpret a prediction interval.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates time series analysis from statistics, signal processing, machine learning and deep learning.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">29.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">29.1.1 Four components</a></li>
+        <li><a href="#s1-2">29.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">29.2 A short history</a></li>
+    <li><a href="#s3">29.3 Core concepts</a></li>
+    <li><a href="#s4">29.4 Trend, seasonality and differencing</a></li>
+    <li><a href="#s5">29.5 Stationarity, autocorrelation and autoregression</a></li>
+    <li><a href="#s6">29.6 Exponential smoothing and testing a forecast</a>
+      <ol>
+        <li><a href="#s6-1">29.6.1 Time-based validation</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">29.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">29.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">29.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">29.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">29.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">29.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">29.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">29.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">29.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">29.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">29.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">29.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">29.10.1 Applications</a></li>
+        <li><a href="#s10-2">29.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">29.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">29.11 Common misconceptions</a></li>
+    <li><a href="#s12">29.12 Summary</a></li>
+    <li><a href="#s13">29.13 Test Yourself</a></li>
+    <li><a href="#s14">29.14 After this course</a></li>
+    <li><a href="#s15">29.15 Further reading</a></li>
+    <li><a href="#s16">29.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">29.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How do we find structure in measurements over time and forecast the future?</strong></p></blockquote>
+<p>Time series analysis studies measurements whose order matters: yesterday's value affects today's. The course teaches how to split a series into trend, seasonality and noise, how to model <b>autocorrelation</b>, and how to forecast the future together with its uncertainty.</p>
+<p>In probability and statistics we usually assume that observations are independent of each other: the heights in a sample give the same result in whatever order they were drawn. In a time series this assumption collapses. The <em>order</em> of the measurements is itself information: yesterday's temperature says something about today's, and January's sales affect February's. The course treats this dependence not as a flaw but as a resource to be used for forecasting.</p>
+<p>Two consequences follow at once. First, we cannot split the data by shuffling: the model is always trained on the past and tested on the future. Second, a forecast is not a single number; uncertainty grows with the horizon, and a forecast given without it is incomplete. Three questions recur throughout the course: what is in the series (trend, season, noise)? How much does the past determine the future (autocorrelation)? How far can we trust the forecast (validation and intervals)?</p>
+<h3 id="s1-1"><span class="nt-num">29.1.1</span>Four components</h3>
+<p>The classical view splits a series into four parts: the long-run direction, the <strong>trend</strong>; the <strong>seasonality</strong> that repeats at a fixed interval (week, month, year); longer, irregular <em>cycles</em> around the trend; and unexplained <strong>noise</strong>. If the parts add up, the model is <em>additive</em>; if the seasonal swing grows as the series grows, the parts multiply, and taking logarithms turns the product into a sum. The three core sections below build on this split.</p>
+<h3 id="s1-2"><span class="nt-num">29.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Time Series Analysis and Forecasting</th></tr></thead><tbody><tr><td>Approach</td><td>time-dependent statistical models</td></tr><tr><td>Input</td><td>timestamped measurements</td></tr><tr><td>Output</td><td>forecast, trend, seasonality</td></tr><tr><td>Success measure</td><td>forecast error (MAE, RMSE)</td></tr><tr><td>Math load</td><td>medium-high</td></tr><tr><td>Data needs</td><td>long history</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">29.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1927</td><td>Yule explains sunspot numbers with an autoregressive (AR) model.</td></tr><tr><td>1960</td><td>The Kalman filter is published: it estimates a hidden state step by step from noisy measurements.</td></tr><tr><td>1970</td><td>Box and Jenkins's book establishes ARIMA models and how to build them.</td></tr><tr><td>1982</td><td>Engle proposes the ARCH model, in which volatility changes over time.</td></tr><tr><td>1997</td><td>Hochreiter and Schmidhuber introduce the LSTM; long dependencies become learnable.</td></tr><tr><td>2017</td><td>Facebook open-sources Prophet, which separates seasonality and holidays.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">29.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Trend and seasonality</strong></td><td>Long-run direction and regularly repeating cycles.</td></tr><tr><td><strong>Stationarity</strong></td><td>Mean and variance do not change over time.</td></tr><tr><td><strong>Autocorrelation (ACF)</strong></td><td>Correlation of a series with its own past.</td></tr><tr><td><strong>Differencing</strong></td><td>Removing the trend to make a series stationary.</td></tr><tr><td><strong>ARIMA</strong></td><td>Autoregression, differencing and moving average together.</td></tr><tr><td><strong>Exponential smoothing</strong></td><td>A forecast that weights the recent past more.</td></tr><tr><td><strong>Prediction interval</strong></td><td>A forecast with its uncertainty, not a single number.</td></tr><tr><td><strong>Time-based split</strong></td><td>The test set always comes after training; no shuffling.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">29.4</span>Trend, seasonality and differencing</h2>
+<p>The first step in understanding a series is to take it apart. In an <em>additive decomposition</em> we write <span class="m">y<sub>t</sub> = T<sub>t</sub> + S<sub>t</sub> + e<sub>t</sub></span>: trend, season and remainder. The trend is estimated by a <strong>moving average</strong> whose window is one season long; each window contains every phase of the season once, so the wave cancels out. The trend is then subtracted from the series and the remainders are averaged for each season: these are the <em>seasonal indices</em>.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 29.1 (Centered moving average)</span>
+  <p>When the period is even (4 for quarterly data) the window mean falls between two observations. To fix this, the two ends get half weight: <span class="m">T<sub>t</sub> = (½y<sub>t−2</sub> + y<sub>t−1</sub> + y<sub>t</sub> + y<sub>t+1</sub> + ½y<sub>t+2</sub>) / 4</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 29.1: Decomposing three years of quarterly data</span>
+  <p>Quarterly sales for three years (the values are illustrative): <span class="m">12, 18, 14, 8 | 16, 22, 18, 12 | 20, 26, 22, 16</span>.</p><ol class="nt-steps"><li><strong>Trend.</strong> <span class="m">T<sub>3</sub> = (6 + 18 + 14 + 8 + 8)/4 = 13.5</span>; <span class="m">T<sub>4</sub> = (9 + 14 + 8 + 16 + 11)/4 = 14.5</span>. In the same way <span class="m">T<sub>3</sub>…T<sub>10</sub> = 13.5, 14.5, 15.5, 16.5, 17.5, 18.5, 19.5, 20.5</span>: the trend rises by 1 per quarter. Two values are missing at each end.</li><li><strong>Detrended series.</strong> The values <span class="m">y − T</span> for <span class="m">t = 3…10</span> are <span class="m">0.5, −6.5, 0.5, 5.5, 0.5, −6.5, 0.5, 5.5</span>.</li><li><strong>Seasonal indices.</strong> The two values of each quarter agree, so the averages are Q1 = 0.5, Q2 = 5.5, Q3 = 0.5, Q4 = −6.5. They sum to <span class="m">0.5 + 5.5 + 0.5 − 6.5 = 0</span>, so no further centering is needed. The fourth quarter lies 6.5 below the trend every year.</li><li><strong>Forecast.</strong> If the trend continues at the same rate, <span class="m">T<sub>13</sub> = 23.5</span> and <span class="m">T<sub>14</sub> = 24.5</span>. The first two quarters of year four: <span class="m">23.5 + 0.5 = 24</span> and <span class="m">24.5 + 5.5 = 30</span>.</li></ol><p>The noise came out as exactly zero in this illustrative series; in real data the remainders are small but nonzero.</p>
+</div>
+<p>Decomposition is for understanding the series. Before fitting a model we often need to make the series <strong>stationary</strong>, that is, to obtain a series whose mean does not drift over time. The shortest route is <em>differencing</em>: <span class="m">y′<sub>t</sub> = y<sub>t</sub> − y<sub>t−1</sub></span>. With seasonality we use the <em>seasonal difference</em>: <span class="m">y<sub>t</sub> − y<sub>t−4</sub></span> (for quarterly data).</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 29.2: What does differencing remove?</span>
+  <p>Apply both differences to the series above.</p><ul><li><strong>First difference</strong> (<span class="m">y<sub>t</sub> − y<sub>t−1</sub></span>): <span class="m">6, −4, −6, 8, 6, −4, −6, 8, 6, −4, −6</span>. The trend is gone, but the values still repeat every four steps; the season remains.</li><li><strong>Seasonal difference</strong> (<span class="m">y<sub>t</sub> − y<sub>t−4</sub></span>): <span class="m">4, 4, 4, 4, 4, 4, 4, 4</span>. The season is gone; what is left is the constant 4, the yearly rise of the trend.</li></ul>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Believing the first difference also removes seasonality. In the example above the first difference carries the seasonal shape (6, −4, −6, 8) over unchanged. For a seasonal series, take the seasonal difference first; if a trend remains, apply the first difference after it. Differencing more than necessary is harmful too: it inflates the noise.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">29.5</span>Stationarity, autocorrelation and autoregression</h2>
+<p>A series is <strong>stationary</strong> if its mean, its variance and its relationship with its own past do not change over time. That is what lets a pattern learned in one period be assumed valid in another; classical models such as the ARIMA family are built on this assumption. A series with trend or seasonality is not stationary; differencing, logarithms and decomposition are used to bring a series closer to it.</p>
+<p>The structure of a stationary series is shown by its <strong>autocorrelation</strong>: the correlation of the series with a lagged copy of itself. For lag <span class="m">k</span> the autocorrelation coefficient is the sum of products of deviations from the mean divided by the sum of squared deviations.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 29.2 (Autocorrelation coefficient)</span>
+  <p><span class="m">r<sub>k</sub> = Σ<sub>t=k+1…n</sub> (y<sub>t</sub> − ȳ)(y<sub>t−k</sub> − ȳ) / Σ<sub>t=1…n</sub> (y<sub>t</sub> − ȳ)<sup>2</sup></span>. <span class="m">r<sub>k</sub></span> lies between −1 and 1; its plot against the lag is called the ACF. If there is nothing but noise, the coefficients stay within roughly <span class="m">±2/√n</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 29.3: Autocorrelation of eight measurements</span>
+  <p>Series: <span class="m">3, 5, 4, 6, 8, 7, 9, 10</span> (<span class="m">n = 8</span>, the values are illustrative).</p><ol class="nt-steps"><li><strong>Mean.</strong> <span class="m">ȳ = 52/8 = 6.5</span>; the deviations are <span class="m">−3.5, −1.5, −2.5, −0.5, 1.5, 0.5, 2.5, 3.5</span>.</li><li><strong>Denominator.</strong> The sum of squared deviations is <span class="m">12.25 + 2.25 + 6.25 + 0.25 + 2.25 + 0.25 + 6.25 + 12.25 = 42</span>.</li><li><strong>Lag 1.</strong> The sum of products of neighboring deviations is <span class="m">20.25</span>; <span class="m">r<sub>1</sub> = 20.25/42 ≈ 0.48</span>.</li><li><strong>Lag 2.</strong> The sum of products two steps apart is <span class="m">11</span>; <span class="m">r<sub>2</sub> = 11/42 ≈ 0.26</span>.</li><li><strong>Interpretation.</strong> The band is <span class="m">±2/√8 ≈ ±0.71</span>. Both coefficients lie inside it: in so short a series we cannot tell the dependence from noise.</li></ol>
+</div>
+<p>The simplest autocorrelated model is the <strong>first-order autoregression</strong>, AR(1): <span class="m">y<sub>t</sub> − μ = φ (y<sub>t−1</sub> − μ) + e<sub>t</sub></span>. Here <span class="m">μ</span> is the mean of the series and <span class="m">φ</span> is the share of the past carried into the present. If <span class="m">|φ| &lt; 1</span> the series is stationary and its ACF decays as <span class="m">φ<sup>k</sup></span>. For forecasting, the expected value of the noise is taken as 0, so the forecast <span class="m">h</span> steps ahead is <span class="m">μ + φ<sup>h</sup>(y<sub>n</sub> − μ)</span>.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 29.4: An AR(1) forecast returns to the mean</span>
+  <p>Let <span class="m">μ = 50</span>, <span class="m">φ = 0.8</span> and the last observation <span class="m">y<sub>n</sub> = 60</span>, 10 above the mean.</p><ol class="nt-steps"><li><span class="m">h = 1</span>: <span class="m">50 + 0.8 · 10 = 58</span>.</li><li><span class="m">h = 2</span>: <span class="m">50 + 0.8<sup>2</sup> · 10 = 56.4</span>.</li><li><span class="m">h = 3</span>: <span class="m">50 + 0.8<sup>3</sup> · 10 = 55.12</span>; <span class="m">h = 4</span>: <span class="m">54.096</span>.</li></ol><p>The forecast approaches the mean at every step: the influence of the past melts away by repeated multiplication with <span class="m">φ</span>. If <span class="m">φ</span> is close to 1 the memory is long; if it is close to 0 the model forecasts nearly the mean. With <span class="m">φ = 1</span> the series is a random walk and not stationary; it must be differenced. The "I" (integrated) in ARIMA stands for exactly this differencing.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Taking a single bar outside the band of an autocorrelation plot as proof of dependence. With a 95% band, even pure noise puts about one lag in twenty outside it. Look at the pattern rather than at single bars: are the first lags significant and decaying smoothly, or is there a spike at every seasonal lag?</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">29.6</span>Exponential smoothing and testing a forecast</h2>
+<p>Whatever the structure of a model, what really sets a forecasting method apart is how much it errs when tested on new data. One of the simplest and, surprisingly, strongest methods is <strong>exponential smoothing</strong>: the forecast of the future is an average of past values with <em>exponentially decreasing weights</em>. The recent past counts more, the distant past less.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 29.3 (Simple exponential smoothing)</span>
+  <p><span class="m">ℓ<sub>t</sub> = α y<sub>t</sub> + (1 − α) ℓ<sub>t−1</sub></span>, starting from <span class="m">ℓ<sub>1</sub> = y<sub>1</sub></span>. <span class="m">ℓ<sub>t</sub></span> is the level of the series; the forecast of the next value is <span class="m">ŷ<sub>t+1</sub> = ℓ<sub>t</sub></span>, and the same for later horizons. <span class="m">α</span> lies between 0 and 1: near 1 the forecast clings to the last observation, near 0 it drifts slowly.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 29.5: Smoothing and one-step errors</span>
+  <p>Series: <span class="m">20, 24, 22, 26, 30, 28</span>, <span class="m">α = 0.5</span> (the values are illustrative).</p><ol class="nt-steps"><li><strong>Level.</strong> <span class="m">ℓ<sub>1</sub> = 20</span>; <span class="m">ℓ<sub>2</sub> = 0.5·24 + 0.5·20 = 22</span>; <span class="m">ℓ<sub>3</sub> = 22</span>; <span class="m">ℓ<sub>4</sub> = 24</span>; <span class="m">ℓ<sub>5</sub> = 27</span>; <span class="m">ℓ<sub>6</sub> = 27.5</span>.</li><li><strong>One-step forecasts.</strong> For <span class="m">t = 2…6</span> the forecast is the previous level: <span class="m">20, 22, 22, 24, 27</span>. The actual values are <span class="m">24, 22, 26, 30, 28</span>; the errors are <span class="m">4, 0, 4, 6, 1</span>.</li><li><strong>Mean absolute error.</strong> <span class="m">MAE = (4 + 0 + 4 + 6 + 1)/5 = 3.0</span>.</li><li><strong>Comparison.</strong> The "naive" method (forecast = previous value) gives errors <span class="m">4, 2, 4, 4, 2</span> and <span class="m">MAE = 3.2</span>. Smoothing is slightly better; but five points are too few for a conclusion, and the difference may be chance.</li><li><strong>The future.</strong> The forecast of the next value is <span class="m">27.5</span>. The mean of the squared errors is <span class="m">(16 + 0 + 16 + 36 + 1)/5 = 13.8</span> and its square root <span class="m">≈ 3.71</span>. If the errors are taken as roughly normal, the 95% prediction interval is <span class="m">27.5 ± 1.96 · 3.71 ≈ 27.5 ± 7.3</span>, that is <span class="m">[20.2, 34.8]</span>.</li></ol><p>The interval says what the single number does not: the forecast is 27.5, but values between 20 and 35 would not be surprising. Because it rests on only five errors, this interval is rough too.</p>
+</div>
+<h3 id="s6-1"><span class="nt-num">29.6.1</span>Time-based validation</h3>
+<p>In machine learning, shuffling examples and splitting them into training and test sets is routine. In a time series it is forbidden: the points of a randomly chosen test set fall between their neighbors in the training set, and the model predicts the past while knowing the future. The right way is <em>rolling-origin validation</em>: train on the first <span class="m">k</span> points, forecast the next one, record the error, move the window one step and repeat. The one-step errors above were computed exactly this way: every forecast used only the data before it.</p>
+<p>There is a choice of error measure too: MAE is plain and robust to outliers, root mean squared error (RMSE) penalizes large errors more. To compare across series, percentage errors or errors scaled by the naive method are used. Whichever is chosen, every new method is compared with the <em>naive or seasonal naive forecast</em>: a complicated model that cannot beat it is not needed.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Doing operations such as scaling, or taking the mean of the whole series, before the split. The mean and standard deviation must be computed from the training part only; otherwise values from the test period leak into training and the success on the test is false.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">29.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">29.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Visualize → Transform → Choose model → Rolling
+validation → Forecast" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Visualize</text><text class="lbl" x="61.6" y="92" text-anchor="middle">plots,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">decomposition</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Transform</text><text class="lbl" x="210.8" y="92" text-anchor="middle">differencing,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">logarithm</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Choose model</text><text class="lbl" x="360.0" y="92" text-anchor="middle">ACF, PACF,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">AIC</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Rolling</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">validation</text><text class="lbl" x="509.2" y="92" text-anchor="middle">time-based</text><text class="lbl" x="509.2" y="109" text-anchor="middle">split</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Forecast</text><text class="lbl" x="658.4" y="92" text-anchor="middle">point and</text><text class="lbl" x="658.4" y="109" text-anchor="middle">interval</text></svg>
+<figcaption>Figure 29.1: A typical workflow in Time Series Analysis and Forecasting</figcaption>
+</figure>
+<p>A power company plots hourly consumption, separates the daily and weekly cycles, builds a model that also takes temperature as input, backtests it on past weeks, and gives the next day's load with a 95% prediction interval.</p>
+<h3 id="s7-2"><span class="nt-num">29.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Components of a series: trend, seasonality, noise</li>
+  <li>Visualization and STL decomposition</li>
+  <li>Stationarity, differencing and unit root tests</li>
+  <li>Autocorrelation and partial autocorrelation</li>
+  <li>Exponential smoothing and Holt-Winters</li>
+  <li>AR, MA and ARMA models</li>
+  <li>ARIMA and seasonal ARIMA (SARIMA)</li>
+  <li>Regression with external regressors, dynamic models</li>
+  <li>Forecast evaluation and rolling-origin validation</li>
+  <li>Volatility models: ARCH and GARCH</li>
+  <li>State space models and the Kalman filter</li>
+  <li>Forecasting with machine learning and deep nets</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">29.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>date-indexed data in pandas</li>
+  <li>fitting ARIMA with statsmodels</li>
+  <li>Prophet and sktime</li>
+  <li>designing rolling-origin validation</li>
+  <li>producing and reading prediction intervals</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">29.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_29_Time_Series_Analysis.html#try-it-planning-next-summer-s-ice-cream">Try It: Planning Next Summer's Ice Cream</a> slide in the presentation lets you solve a typical problem of this course yourself: An ice cream maker plans the coming months' production from three years of monthly sales. Pick a method and a horizon; the last year's real sales are held out and the forecast is scored on them.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">29.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">29.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>stationarity, autocorrelation, ARIMA</td></tr><tr><td>Calculus</td><td>series, derivatives and integrals: the language of models and filters</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/?lang=en">Programming</a></td><td>reading files, handling dates and plotting in Python</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">29.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you explain mean, variance and the correlation coefficient?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you fit a linear regression and interpret its coefficients?</td><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td></tr><tr><td>Can you compute the sum of a geometric series?</td><td>Sequences and series from calculus</td></tr><tr><td>Can you read a CSV file with a date column in Python and plot it?</td><td>An intro programming course, then a short pandas tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">29.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Time Series Analysis and Forecasting" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_21_Remote_Sensing_Lecture_Notes.html"><rect x="491.1" y="68.9" width="119.6" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Remote Sensing</text></a><a class="ai-node" href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html"><rect x="454.1" y="281.1" width="193.6" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Probability &amp; Statistics</text></a><a class="ai-node" href="Chapter_16_Digital_Signal_Processing_Lecture_Notes.html"><rect x="98.2" y="281.1" width="141.8" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Signal Processing</text></a><a class="ai-node" href="Chapter_05_Deep_Learning_Lecture_Notes.html"><rect x="113.0" y="68.9" width="112.2" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Deep Learning</text></a><g class="ai-center"><rect x="292.8" y="168.0" width="134.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Time Series</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 29.2: Neighbors of Time Series Analysis and Forecasting and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">29.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td>This course builds on <a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td><td>stationarity, autocorrelation, ARIMA</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a></td><td>recurrent networks, attention-based forecasting</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_16_Digital_Signal_Processing_Lecture_Notes.html">Digital Signal Processing</a></td><td>frequency analysis, filtering</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_21_Remote_Sensing_Lecture_Notes.html">Remote Sensing</a></td><td>multitemporal image series</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">29.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a>:</strong> Statistics usually assumes independent observations; this course deals with ordered data whose observations depend on each other.</li>
+  <li><strong><a href="Chapter_16_Digital_Signal_Processing_Lecture_Notes.html">Digital Signal Processing</a>:</strong> Signal processing filters a signal and looks at its frequencies; this course uses the same tools to forecast the future.</li>
+  <li><strong><a href="Chapter_05_Deep_Learning_Lecture_Notes.html">Deep Learning</a>:</strong> Deep learning offers a powerful family of forecasting models; this course also teaches when a simple model is enough.</li>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> ML shuffles examples and splits them at random; here time order is kept and the model is trained only on the past.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">29.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">29.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Demand forecasting</td><td>Planning sales, stock and production.</td></tr><tr><td>Energy load</td><td>Power consumption and renewable output.</td></tr><tr><td>Finance</td><td>Volatility, risk and return models.</td></tr><tr><td>Weather and climate</td><td>Temperature, rainfall and CO₂ series.</td></tr><tr><td>Anomaly detection</td><td>Deviations in server and sensor metrics.</td></tr><tr><td>Economics</td><td>Forecasting inflation, unemployment and growth.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">29.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Leaking the future</td><td>A random split, or scaling with statistics of the whole series, carries future values into training; test scores become fake.</td></tr><tr><td>Structural breaks</td><td>In the 2020 pandemic, demand and traffic series changed overnight; models that fit the past well were wrong for weeks.</td></tr><tr><td>Forecasts without intervals</td><td>A single number suggests certainty; stock or energy decisions get made without knowing the uncertainty.</td></tr><tr><td>Forecasts that change behavior</td><td>When everyone acts on the same price or demand forecast, the series moves; a forecast can fulfill or defeat itself.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">29.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> pandas, statsmodels, Prophet, sktime, Darts, R forecast / fable.</p>
+<p><strong>Well-known datasets:</strong> Airline passengers (Box-Jenkins), Sunspot numbers, M4 and M5 competitions, UCI Electricity Load Diagrams, Mauna Loa CO₂ measurements, Jena climate data.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">29.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Time series data can be tested with a random split.</em></p><p>Future values leak into training; testing always follows time order.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Deep networks beat classic models on every series.</em></p><p>In the M competitions, simple and statistical methods have often been very strong.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A good model gives one correct number.</em></p><p>Forecasts are uncertain; for decisions the <b>prediction interval</b> matters at least as much as the point forecast.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A model that worked in the past always works.</em></p><p>Structural breaks (a pandemic, a crisis) change the series; models must be monitored and refreshed.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">29.12</span>Summary</h2>
+<ul>
+  <li>In a time series the order of observations is itself information; a series is split into trend, seasonality and noise, and the forecast carries that structure forward.</li>
+  <li>The moving average gives the trend and the seasonal indices give the repeating wave; the first difference removes the trend, the seasonal difference removes the season.</li>
+  <li>In a stationary series autocorrelation measures the influence of the past; an AR(1) forecast returns to the mean at rate <span class="m">φ<sup>h</sup></span>, and ARIMA adds differencing to this idea.</li>
+  <li>Exponential smoothing gives exponentially decreasing weights to the past; it is simple but strong, and the bar every new method must clear.</li>
+  <li>Testing respects time order (rolling-origin validation); forecasts come with a prediction interval and are compared with the naive forecast.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">29.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>A quarterly sales series has trend 44 and seasonal indices +5, +10, −3, −12 in order. What is the additive forecast for the third quarter? Why do the indices sum to 0?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">44 + (−3) = 41</span>. The indices describe the wave around the trend; the mean deviation must be zero, otherwise the difference belongs to the trend (here <span class="m">5 + 10 − 3 − 12 = 0</span>).</p>
+    </details>
+  </li>
+  <li>
+    <p>Series <span class="m">5, 8, 12, 17, 23</span>. Find the first and second differences. What kind of trend is it?</p>
+    <details><summary>Answer</summary>
+      <p>First difference <span class="m">3, 4, 5, 6</span>; second difference <span class="m">1, 1, 1</span>. Because the first difference grows linearly, the trend is quadratic; because the second difference is constant, differencing twice makes the series stationary.</p>
+    </details>
+  </li>
+  <li>
+    <p>Series <span class="m">2, 4, 6, 8</span>. Compute the lag-1 autocorrelation coefficient.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">ȳ = 5</span>; deviations <span class="m">−3, −1, 1, 3</span>. Denominator <span class="m">9 + 1 + 1 + 9 = 20</span>. Numerator <span class="m">(−1)(−3) + (1)(−1) + (3)(1) = 3 − 1 + 3 = 5</span>. <span class="m">r<sub>1</sub> = 5/20 = 0.25</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In an AR(1) model <span class="m">μ = 10</span>, <span class="m">φ = 0.5</span> and the last observation is 14. What are the forecasts for the next three values?</p>
+    <details><summary>Answer</summary>
+      <p>The deviation is 4. <span class="m">h = 1</span>: <span class="m">10 + 0.5·4 = 12</span>; <span class="m">h = 2</span>: <span class="m">10 + 0.25·4 = 11</span>; <span class="m">h = 3</span>: <span class="m">10 + 0.125·4 = 10.5</span>. The forecast approaches the mean, 10.</p>
+    </details>
+  </li>
+  <li>
+    <p>Simple exponential smoothing with <span class="m">α = 0.3</span> on the series <span class="m">10, 20, 10</span>. Find the level after the third observation and the forecast of the fourth value.</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">ℓ<sub>1</sub> = 10</span>; <span class="m">ℓ<sub>2</sub> = 0.3·20 + 0.7·10 = 13</span>; <span class="m">ℓ<sub>3</sub> = 0.3·10 + 0.7·13 = 12.1</span>. The forecast is <span class="m">12.1</span>. The low <span class="m">α</span> reacted slowly to the jump of the two observations.</p>
+    </details>
+  </li>
+  <li>
+    <p>An analyst splits a monthly sales series at random into 80% training and 20% test and finds a very low error. Why is it unreliable, and what is the right way?</p>
+    <details><summary>Answer</summary>
+      <p>The test months fall between neighboring months in the training set; the model knows the values around them (information from the future leaks) and sees an optimistic error. The right way is a time-based split or rolling-origin validation: training always comes before the test. The result should also be compared with the naive or seasonal naive forecast.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">29.14</span>After this course</h2>
+<p>After this course you can move on to frequency analysis with signal processing, transformer-based forecasting with deep learning, and multitemporal satellite images with remote sensing. Econometrics and state space models are natural next steps too.</p>
+<p><strong>Related careers:</strong> Forecasting analyst, Data scientist, Quantitative analyst, Demand planner, Energy data analyst.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">29.15</span>Further reading</h2>
+<ul>
+  <li>R. J. Hyndman and G. Athanasopoulos, <em>Forecasting: Principles and Practice</em> (3rd ed., 2021): decomposition, exponential smoothing, ARIMA and rolling-origin validation in a freely readable, practical presentation.</li>
+  <li>G. E. P. Box, G. M. Jenkins, G. C. Reinsel and G. M. Ljung, <em>Time Series Analysis: Forecasting and Control</em> (5th ed., 2015): the source of the method for building ARIMA models.</li>
+  <li>R. H. Shumway and D. S. Stoffer, <em>Time Series Analysis and Its Applications</em> (4th ed., 2017): autocorrelation, AR models, state space and spectral analysis at a more theoretical level.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">29.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Hyndman and Athanasopoulos, <em>Forecasting: Principles and Practice</em>, 3rd ed., OTexts, 2021.</li>
+  <li>Box, Jenkins, Reinsel and Ljung, <em>Time Series Analysis: Forecasting and Control</em>, 5th ed., Wiley, 2015.</li>
+  <li>Shumway and Stoffer, <em>Time Series Analysis and Its Applications</em>, 4th ed., Springer, 2017.</li>
+  <li>Brockwell and Davis, <em>Introduction to Time Series and Forecasting</em>, 3rd ed., Springer, 2016.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_29_Time_Series_Analysis.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_29_Time_Series_Analysis.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

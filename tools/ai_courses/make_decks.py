@@ -802,9 +802,11 @@ def acilis():
                    '\n          <table class="ds-deck__table ai-tbl ai-mx" style="font-size:15px">%s%s</table>'
                    '\n          <div class="ds-deck__callout">%s</div>' % (hdr, rows, T(
                        'Hücredeki sayı, iki kısım arasındaki ilişki sayısıdır; köşegen kısmın kendi içindeki bağlarını gösterir. '
-                       'Çekirdek ve matematik temeli bütün kısımlara bağlanır; sistem dersleri ise çoğunlukla çekirdeğe dayanır.',
+                       'Çekirdek bütün kısımlara bağlanır; matematik temeli sistem dersleri dışındaki her kısma dayanak olur. '
+                       'Sistem dersleri en çok çekirdeğe bağlanır.',
                        'Each cell counts the relations between two parts; the diagonal shows links within a part. '
-                       'The core and the mathematical foundations connect to every part, while the systems courses rest mostly on the core.'))))
+                       'The core connects to every part; the mathematical foundations support every part except the systems courses. '
+                       'The systems courses connect most often to the core.'))))
     # en cok bagli dersler
     derece = sorted(D.DERSLER, key=lambda d: -len(D.komsular(d[0])))[:8]
     rows = ''.join('<tr><td style="white-space:nowrap">%s</td><td class="num">%d</td><td>%s</td></tr>' % (
@@ -1151,6 +1153,10 @@ def sayfa_blogu(icerik):
         pdf = f[:-5] + '.pdf'
         if os.path.exists(os.path.join(os.path.dirname(REPO), 'courses-pdfs', 'ai_courses', 'pdf', pdf)):
             s += ' · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/%s)' % pdf
+        nf = f[:-5] + T('_Ders_Notu.html', '_Lecture_Notes.html')
+        nk = T('notlar', 'notes')
+        if os.path.exists(os.path.join(FILES, nk, nf)):
+            s += ' · [%s](/files/ai_courses/%s/%s)' % (T('📖 Ders notu', '📖 Notes'), nk, nf)
         return s
     L = ['---', '', '## %s' % T('Ders Haritası', 'Course Map'), '',
          '### %s: %s' % (bolum(1), T(D.ACILIS[1], EN_ACILIS[0])), '',
@@ -1190,7 +1196,8 @@ def ders_sayfasi(icerik_tr, icerik_en):
          'This course is a map of the courses around artificial intelligence and data. Each of its %d course presentations introduces one course: '
          'the question it asks, its core concepts, a typical workflow, its prerequisites, the courses it overlaps with and the points where it '
          'differs from its nearest neighbors, its applications and tools. An opening map and a closing comparison frame the series. '
-         'There are no lecture notes, code examples or textbook: the aim is to help students see the field as a whole before choosing their electives.'
+         'Each chapter also has lecture notes that work through the course\'s core ideas with small worked examples. '
+         'There are no code examples or textbook: the aim is to help students see the field as a whole before choosing their electives.'
          % len(D.DERSLER), '', '']
     for dil, ic in ((False, icerik_tr), (True, icerik_en)):
         EN = dil

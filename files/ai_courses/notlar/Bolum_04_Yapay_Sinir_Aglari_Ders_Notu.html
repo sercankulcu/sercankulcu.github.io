@@ -1,0 +1,370 @@
+---
+layout: without-sidebar
+title: "Bölüm 4: Yapay Sinir Ağları — Ders Notu"
+permalink: /files/ai_courses/notlar/Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html
+excerpt: "Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 4 ders notu: Yapay Sinir Ağları dersinin sorusu, tarihçesi ve temel kavramları; yapay nöron ve algılayıcı, çok katmanlı ağ ve XOR, geri yayılım; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma."
+lang: tr
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_04_Neural_Networks_Lecture_Notes.html
+seo_title: "Bölüm 4: Yapay Sinir Ağları · Yapay Zekâ ve Veri Dersleri Ders Notu"
+resource: "Lecture notes"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Yapay Zekâ ve Veri Dersleri Rehberi · Ders Notu</p>
+  <h1>Bölüm 4: Yapay Sinir Ağları</h1>
+  <p class="nt-lead">Posta idaresi her gün binlerce zarfın üzerindeki el yazısı rakamı okumak zorundadır, ama "dört" rakamının bütün yazılış biçimlerini anlatan bir kural yazmak neredeyse imkânsızdır. Yapay sinir ağları bu işe başka bir yoldan yaklaşır: ağırlıklı toplam alıp sonucu basit bir fonksiyondan geçiren çok sayıda küçük birimi katman katman bağlar ve ağırlıkları örneklerden öğrenir. Bu ders, bir birimin ne yaptığını, birimlerin neden katman katman dizilmesi gerektiğini ve hatanın ağırlıklara nasıl dağıtıldığını anlatır. Bu not dersi tanıtır ve üç çekirdek fikri küçük, elle hesaplanabilen örneklerle gösterir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar">
+    <li><a href="../sunumlar/Bolum_04_Yapay_Sinir_Aglari.html">Sunum</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_04_Yapay_Sinir_Aglari.pdf">Sunum (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl>
+    <dt>Yapay nöron</dt>
+    <dd>Bir nöronun ağırlıklı toplamını ve etkinleştirme çıktısını hesaplamak; algılayıcı öğrenme kuralını küçük bir veri kümesinde elle uygulamak.</dd>
+    <dt>Doğrusal ayrılabilirlik</dt>
+    <dd>Tek katmanlı algılayıcının neden XOR'u öğrenemediğini açıklamak ve gizli katmanın bunu nasıl çözdüğünü göstermek.</dd>
+    <dt>İleri yayılım</dt>
+    <dd>Küçük bir çok katmanlı ağda girdiden çıkışa tahmini katman katman hesaplamak ve parametre sayısını bulmak.</dd>
+    <dt>Geri yayılım</dt>
+    <dd>Zincir kuralıyla bir ağırlığın gradyanını hesaplamak, sonucu sayısal türevle denetlemek ve gradyan inişi adımını uygulamak.</dd>
+    <dt>Dersin yeri</dt>
+    <dd>Yapay sinir ağlarını makine öğrenmesi, derin öğrenme, optimizasyon ve nöroevrimden ayıran noktaları söylemek.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol>
+    <li><a href="#s1">4.1 Ders hangi soruyu sorar?</a>
+      <ol>
+        <li><a href="#s1-1">4.1.1 Ders neyi bilmeyi gerektirir?</a></li>
+        <li><a href="#s1-2">4.1.2 Bir bakışta</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">4.2 Kısa tarihçe</a></li>
+    <li><a href="#s3">4.3 Temel kavramlar</a></li>
+    <li><a href="#s4">4.4 Yapay nöron ve algılayıcı</a></li>
+    <li><a href="#s5">4.5 Çok katmanlı ağ ve XOR</a>
+      <ol>
+        <li><a href="#s5-1">4.5.1 Etkinleştirme fonksiyonları</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">4.6 Geri yayılım</a></li>
+    <li><a href="#s7">4.7 Ders nasıl işlenir?</a>
+      <ol>
+        <li><a href="#s7-1">4.7.1 Tipik iş akışı</a></li>
+        <li><a href="#s7-2">4.7.2 Dönem boyunca işlenen konular</a></li>
+        <li><a href="#s7-3">4.7.3 Kazandırdığı beceriler</a></li>
+        <li><a href="#s7-4">4.7.4 Kendin dene</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">4.8 Bu derse hazır mısın?</a>
+      <ol>
+        <li><a href="#s8-1">4.8.1 Ön koşullar</a></li>
+        <li><a href="#s8-2">4.8.2 Kendine sor</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">4.9 Komşu dersler</a>
+      <ol>
+        <li><a href="#s9-1">4.9.1 Örtüştüğü dersler</a></li>
+        <li><a href="#s9-2">4.9.2 Ayrıştığı noktalar</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">4.10 Uygulamada</a>
+      <ol>
+        <li><a href="#s10-1">4.10.1 Uygulama alanları</a></li>
+        <li><a href="#s10-2">4.10.2 Riskler ve etik</a></li>
+        <li><a href="#s10-3">4.10.3 Araçlar ve örnek veriler</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">4.11 Sık karıştırılanlar</a></li>
+    <li><a href="#s12">4.12 Özet</a></li>
+    <li><a href="#s13">4.13 Kendini Dene</a></li>
+    <li><a href="#s14">4.14 Bu dersten sonra</a></li>
+    <li><a href="#s15">4.15 İleri okuma</a></li>
+    <li><a href="#s16">4.16 Kaynaklar</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">4.1</span>Ders hangi soruyu sorar?</h2>
+<blockquote><p><strong>Basit birimlerden kurulan ağlar ağırlıklarını ayarlayarak nasıl öğrenir?</strong></p></blockquote>
+<p>Yapay sinir ağları, ağırlıklı toplam alıp bir etkinleştirme fonksiyonundan geçiren basit birimlerin katmanlar hâlinde bağlanmasıyla kurulan modelleri inceler. Öğrenme, kayıp fonksiyonunu küçültecek biçimde <b>ağırlıkları ayarlamaktır</b>; bunun temel aracı geri yayılım ve gradyan inişidir.</p>
+<p>Makine öğrenmesinde model, örneklerden öğrenilen bir fonksiyondur. Yapay sinir ağları dersi bu fonksiyonun biçimini seçer: fonksiyon, hepsi aynı türden basit birimlerin katmanlar hâlinde bağlanmasıyla kurulur. Tek bir birim çok az iş yapar, ama yeterince birim ve doğrusal olmayan bir etkinleştirme fonksiyonuyla ağ, karmaşık sınırları ve ilişkileri öğrenebilir. Dersin ilk sorusu bu yüzden "bir birim ne hesaplar ve ne hesaplayamaz?"dır.</p>
+<p>İkinci soru eğitimle ilgilidir: ağda binlerce ağırlık varsa her birinin hataya ne kadar katkı yaptığını nasıl buluruz? Cevap geri yayılımdır. Geri yayılım yeni bir öğrenme yöntemi değil, kayıp fonksiyonunun gradyanını zincir kuralıyla verimli hesaplamanın bir yoludur; ağırlıkları güncelleyen ise <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> dersinden tanıdığımız gradyan inişidir.</p>
+<h3 id="s1-1"><span class="nt-num">4.1.1</span>Ders neyi bilmeyi gerektirir?</h3>
+<p>Zincir kuralı ve kısmi türev bu dersin dilidir; matris-vektör çarpımı ise ağın bir katmanını tek satırda yazmamızı sağlar. Bu notta bütün hesaplar elle yapılabilecek kadar küçük tutuldu: ikişer, üçer ağırlıklı ağlar. Gerçek ağlarda hesap aynıdır, yalnızca sayısı çok daha fazladır.</p>
+<h3 id="s1-2"><span class="nt-num">4.1.2</span>Bir bakışta</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ölçüt</th><th>Yapay Sinir Ağları</th></tr></thead><tbody><tr><td>Yaklaşım</td><td>ağırlıklı basit birimlerden ağ</td></tr><tr><td>Girdi</td><td>sayısal öznitelik vektörü</td></tr><tr><td>Çıktı</td><td>sınıf ya da sayı tahmini</td></tr><tr><td>Başarı ölçütü</td><td>kayıp ve doğruluk</td></tr><tr><td>Matematik yükü</td><td>orta-yüksek: türev, matris</td></tr><tr><td>Veri ihtiyacı</td><td>orta</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">4.2</span>Kısa tarihçe</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Yıl</th><th>Gelişme</th></tr></thead><tbody><tr><td>1943</td><td>McCulloch ve Pitts, eşik değerli mantıksal birimlerle ilk yapay nöron modelini önerir.</td></tr><tr><td>1949</td><td>Hebb, birlikte etkinleşen nöronların bağının güçlendiğini öne sürer: Hebb öğrenme kuralı.</td></tr><tr><td>1957</td><td>Rosenblatt algılayıcıyı (perceptron) tanıtır; ağırlıklar örneklerden ayarlanır.</td></tr><tr><td>1969</td><td>Minsky ve Papert, tek katmanlı algılayıcının XOR gibi problemleri çözemeyeceğini gösterir.</td></tr><tr><td>1982</td><td>Hopfield, belleği enerji en küçüklemesiyle geri çağıran yinelemeli ağı yayımlar.</td></tr><tr><td>1986</td><td>Rumelhart, Hinton ve Williams geri yayılımı yaygınlaştırır; çok katmanlı ağlar eğitilebilir olur.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">4.3</span>Temel kavramlar</h2>
+<p>Dersin geri kalanı aşağıdaki kavramların üzerine kurulur. Sonraki kesimler bunların en önemlilerini örnekle açar.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Kavram</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Yapay nöron</strong></td><td>Girdilerin ağırlıklı toplamı, eşik (bias) ve çıkış.</td></tr><tr><td><strong>Etkinleştirme</strong></td><td>Sigmoid, tanh, ReLU: ağa doğrusal olmama katar.</td></tr><tr><td><strong>Algılayıcı</strong></td><td>Doğrusal ayrılabilen sınıfları ayıran tek katmanlı ağ.</td></tr><tr><td><strong>Çok katmanlı ağ</strong></td><td>Gizli katmanlarla doğrusal olmayan sınırlar öğrenilir.</td></tr><tr><td><strong>İleri yayılım</strong></td><td>Girdiden çıkışa katman katman tahmin hesaplamak.</td></tr><tr><td><strong>Geri yayılım</strong></td><td>Zincir kuralıyla her ağırlığın gradyanını bulmak.</td></tr><tr><td><strong>Gradyan inişi</strong></td><td>Ağırlıkları kaybın azaldığı yöne küçük adımlarla taşır.</td></tr><tr><td><strong>Düzenlileştirme</strong></td><td>Ağırlık cezası ve erken durdurma ile aşırı uydurmayı önler.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">4.4</span>Yapay nöron ve algılayıcı</h2>
+<p>Yapay nöron girdileri ağırlıklarıyla çarpar, toplar, bir eşik (bias) ekler ve sonucu bir etkinleştirme fonksiyonundan geçirir. Ağırlıklar her girdinin ne kadar önemli olduğunu, eşik ise birimin ne kadar kolay "ateşlendiğini" belirler.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Tanım 4.1 (Yapay nöron)</span>
+  <p><span class="m">z = w<sub>1</sub>x<sub>1</sub> + … + w<sub>n</sub>x<sub>n</sub> + b</span> ağırlıklı toplam, <span class="m">y = f(z)</span> çıkıştır. Algılayıcıda <span class="m">f</span> bir basamak fonksiyonudur: <span class="m">z ≥ 0</span> ise <span class="m">y = 1</span>, değilse <span class="m">y = 0</span>.</p>
+</div>
+<p>Algılayıcı (perceptron) öğrenme kuralı çok sadedir. Her örnekte tahmin <span class="m">y</span> ile hedef <span class="m">t</span> karşılaştırılır; ikisi aynıysa hiçbir şey yapılmaz, farklıysa ağırlıklar hataya göre düzeltilir: <span class="m">w<sub>i</sub> ← w<sub>i</sub> + η(t − y)x<sub>i</sub></span>, <span class="m">b ← b + η(t − y)</span>. Burada <span class="m">η</span> öğrenme hızıdır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 4.1: OR işlevini öğrenmek</span>
+  <p>Dört örnek: <span class="m">(0,0)→0, (0,1)→1, (1,0)→1, (1,1)→1</span>. Başlangıç <span class="m">w = (0, 0)</span>, <span class="m">b = 0</span>, <span class="m">η = 1</span>; örnekler bu sırayla ve tekrar tekrar sunuluyor.</p><ol class="nt-steps"><li><strong>1. dönem, (0,0):</strong> <span class="m">z = 0</span>, <span class="m">y = 1</span>, hedef 0. Hata <span class="m">−1</span>: <span class="m">b = −1</span>. Ağırlıklar <span class="m">(0, 0)</span>.</li><li><strong>1. dönem, (0,1):</strong> <span class="m">z = −1</span>, <span class="m">y = 0</span>, hedef 1. Hata <span class="m">+1</span>: <span class="m">w = (0, 1)</span>, <span class="m">b = 0</span>. Sonraki iki örnek doğru.</li><li><strong>2. dönem, (0,0):</strong> <span class="m">z = 0</span>, <span class="m">y = 1</span>, hedef 0: <span class="m">b = −1</span>.</li><li><strong>2. dönem, (1,0):</strong> <span class="m">z = −1</span>, <span class="m">y = 0</span>, hedef 1: <span class="m">w = (1, 1)</span>, <span class="m">b = 0</span>. (1,1) doğru.</li><li><strong>3. dönem, (0,0):</strong> <span class="m">z = 0</span>, <span class="m">y = 1</span>, hedef 0: <span class="m">b = −1</span>. Diğer üç örnek doğru.</li><li><strong>4. dönem:</strong> dört örnekte de hata yok; eğitim durur.</li></ol><p>Sonuç <span class="m">w = (1, 1)</span>, <span class="m">b = −1</span>: nöron <span class="m">x<sub>1</sub> + x<sub>2</sub> − 1 ≥ 0</span> ise 1 verir. Kontrol: <span class="m">(0,0)→−1→0</span>, <span class="m">(0,1)→0→1</span>, <span class="m">(1,0)→0→1</span>, <span class="m">(1,1)→1→1</span>. Beş düzeltmede doğru kuralı bulduk.</p>
+</div>
+<p>Algılayıcının bir garantisi vardır: sınıflar bir doğruyla (çok boyutta bir düzlemle) ayrılabiliyorsa, yani <em>doğrusal ayrılabilirse</em>, kural sonlu adımda doğru ağırlıkları bulur. OR doğrusal ayrılabilir bir işlevdir; ama garanti bununla sınırlıdır.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Eşiği (bias) unutmak. Eşiksiz nöronun karar sınırı hep orijinden geçer. Yukarıdaki örnekte <span class="m">b</span> olmasaydı <span class="m">(0,0)</span> örneği için <span class="m">z</span> her zaman 0 olurdu ve çıkışı 0 olması gereken bu örnek doğru sınıflandırılamazdı.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">4.5</span>Çok katmanlı ağ ve XOR</h2>
+<p>Tek bir nöronun karar sınırı bir doğrudur. 1969'da Minsky ve Papert, XOR işlevinin (<span class="m">(0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0</span>) tek katmanlı algılayıcıyla öğrenilemeyeceğini gösterdi. Nedeni kısa bir kanıtla görülür: <span class="m">(0,0)</span> için çıkış 0 olacaksa <span class="m">b &lt; 0</span> gerekir. <span class="m">(0,1)</span> ve <span class="m">(1,0)</span> için <span class="m">w<sub>2</sub> + b ≥ 0</span> ve <span class="m">w<sub>1</sub> + b ≥ 0</span> gerekir. Bu ikisi toplanırsa <span class="m">w<sub>1</sub> + w<sub>2</sub> + 2b ≥ 0</span>, yani <span class="m">w<sub>1</sub> + w<sub>2</sub> + b ≥ −b &gt; 0</span> bulunur; oysa <span class="m">(1,1)</span> için <span class="m">w<sub>1</sub> + w<sub>2</sub> + b &lt; 0</span> olmalıydı. Çelişki var: böyle bir doğru yoktur.</p>
+<p>Çözüm, girdi ile çıkış arasına <strong>gizli katman</strong> koymaktır. Gizli birimler girdileri yeni bir uzaya taşır; çıkış birimi problemi bu yeni uzayda doğrusal olarak çözer.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 4.2: XOR'u iki gizli birimle çözmek</span>
+  <p>Ağırlıklar elle seçildi, öğrenilmedi. Tüm birimler basamak fonksiyonu kullanır (<span class="m">z ≥ 0</span> ise 1).</p><ul><li>Gizli birim <span class="m">h<sub>1</sub></span> (OR gibi): <span class="m">z = x<sub>1</sub> + x<sub>2</sub> − 0,5</span>.</li><li>Gizli birim <span class="m">h<sub>2</sub></span> (VE gibi): <span class="m">z = x<sub>1</sub> + x<sub>2</sub> − 1,5</span>.</li><li>Çıkış: <span class="m">z = h<sub>1</sub> − h<sub>2</sub> − 0,5</span>.</li></ul><div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>(x<sub>1</sub>, x<sub>2</sub>)</th><th>h<sub>1</sub></th><th>h<sub>2</sub></th><th>çıkış z</th><th>çıkış</th></tr></thead><tbody><tr><td>(0, 0)</td><td>0 (z = −0,5)</td><td>0 (z = −1,5)</td><td>−0,5</td><td>0</td></tr><tr><td>(0, 1)</td><td>1 (z = 0,5)</td><td>0 (z = −0,5)</td><td>0,5</td><td>1</td></tr><tr><td>(1, 0)</td><td>1 (z = 0,5)</td><td>0 (z = −0,5)</td><td>0,5</td><td>1</td></tr><tr><td>(1, 1)</td><td>1 (z = 1,5)</td><td>1 (z = 0,5)</td><td>−0,5</td><td>0</td></tr></tbody></table></div><p>Dört çıkış XOR'a uyuyor. Gizli katman noktaları <span class="m">(h<sub>1</sub>, h<sub>2</sub>)</span> uzayına taşıdı: <span class="m">(0,0)→(0,0)</span>, <span class="m">(0,1)</span> ve <span class="m">(1,0)→(1,0)</span>, <span class="m">(1,1)→(1,1)</span>. Burada iki sınıf <span class="m">h<sub>1</sub> − h<sub>2</sub> = 0,5</span> doğrusuyla ayrılır.</p>
+</div>
+<h3 id="s5-1"><span class="nt-num">4.5.1</span>Etkinleştirme fonksiyonları</h3>
+<p>Gizli katmanın işe yaraması için etkinleştirme fonksiyonunun doğrusal olmaması gerekir. Basamak fonksiyonu türevlenemez; bu yüzden gradyanla eğitilen ağlarda yumuşak fonksiyonlar kullanılır. Üç yaygın seçeneğin bazı değerleri:</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>z</th><th>Sigmoid 1/(1 + e<sup>−z</sup>)</th><th>tanh(z)</th><th>ReLU max(0, z)</th></tr></thead><tbody><tr><td>−2</td><td>0,1192</td><td>−0,9640</td><td>0</td></tr><tr><td>0</td><td>0,5</td><td>0</td><td>0</td></tr><tr><td>2</td><td>0,8808</td><td>0,9640</td><td>2</td></tr></tbody></table>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Gizli katmanı doğrusal etkinleştirmeyle kurmak. Etkinleştirme olmadan iki katman tek katmana çöker: <span class="m">W<sub>2</sub>(W<sub>1</sub>x) = (W<sub>2</sub>W<sub>1</sub>)x</span>. Örneğin <span class="m">W<sub>1</sub> = [[1, 2], [0, 1]]</span> ve <span class="m">W<sub>2</sub> = [[2, 0], [1, 1]]</span> için çarpım <span class="m">[[2, 4], [1, 3]]</span> olur; ağ ne kadar derin olursa olsun tek bir doğrusal dönüşümdür ve XOR'u yine öğrenemez.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">4.6</span>Geri yayılım</h2>
+<p>Ağın bir tahmini girdiden çıkışa doğru hesaplanır (ileri yayılım). Eğitimde bu tahminin kaybı ölçülür ve her ağırlık için <span class="m">∂L/∂w</span> gerekir. Ağ, iç içe geçmiş fonksiyonlardan oluştuğundan bu türevler <strong>zincir kuralıyla</strong> bulunur: çıkıştaki hata, ağdan geriye doğru katman katman taşınır ve her ağırlık kendi payını alır. Aynı ara sonuçlar yeniden kullanıldığı için bütün gradyanlar yaklaşık bir ileri yayılımın maliyetinde hesaplanır.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Örnek 4.3: İki ağırlıklı bir ağda gradyan</span>
+  <p>Girdi <span class="m">x = 1</span>, hedef <span class="m">t = 1</span>. Ağ: <span class="m">h = σ(w<sub>1</sub>x)</span>, <span class="m">ŷ = σ(w<sub>2</sub>h)</span>, kayıp <span class="m">L = ½(ŷ − t)<sup>2</sup></span>; σ sigmoid fonksiyonudur. Başlangıç <span class="m">w<sub>1</sub> = 0,5</span>, <span class="m">w<sub>2</sub> = −0,4</span>.</p><ol class="nt-steps"><li><strong>İleri yayılım.</strong> <span class="m">h = σ(0,5) ≈ 0,6225</span>; <span class="m">z<sub>2</sub> = −0,4 · 0,6225 ≈ −0,2490</span>; <span class="m">ŷ = σ(−0,2490) ≈ 0,4381</span>; <span class="m">L ≈ 0,1579</span>.</li><li><strong>Çıkıştaki hata.</strong> <span class="m">∂L/∂ŷ = ŷ − t ≈ −0,5619</span>. Sigmoidin türevi <span class="m">σ'(z) = σ(z)(1 − σ(z))</span> olduğundan <span class="m">σ'(z<sub>2</sub>) = 0,4381 · 0,5619 ≈ 0,2462</span>. Buradan <span class="m">δ<sub>2</sub> = ∂L/∂z<sub>2</sub> ≈ −0,5619 · 0,2462 ≈ −0,1383</span>.</li><li><strong>İkinci ağırlık.</strong> <span class="m">∂L/∂w<sub>2</sub> = δ<sub>2</sub> · h ≈ −0,1383 · 0,6225 ≈ −0,0861</span>.</li><li><strong>Hatayı geriye taşı.</strong> <span class="m">∂L/∂h = δ<sub>2</sub> · w<sub>2</sub> ≈ −0,1383 · (−0,4) ≈ 0,0553</span>; <span class="m">σ'(z<sub>1</sub>) = 0,6225 · 0,3775 ≈ 0,2350</span>; <span class="m">δ<sub>1</sub> ≈ 0,0553 · 0,2350 ≈ 0,0130</span>.</li><li><strong>Birinci ağırlık.</strong> <span class="m">∂L/∂w<sub>1</sub> = δ<sub>1</sub> · x ≈ 0,0130</span>.</li><li><strong>Sayısal denetim.</strong> <span class="m">ε = 10<sup>−6</sup></span> ile <span class="m">(L(w<sub>1</sub> + ε) − L(w<sub>1</sub> − ε)) / 2ε</span> yaklaşık 0,0130; <span class="m">w<sub>2</sub></span> için yaklaşık −0,0861 çıkar. Geri yayılım sonuçları doğru.</li><li><strong>Gradyan inişi.</strong> <span class="m">η = 1</span> ile <span class="m">w<sub>1</sub> ← 0,5 − 0,0130 ≈ 0,4870</span>, <span class="m">w<sub>2</sub> ← −0,4 + 0,0861 ≈ −0,3139</span>. Yeni kayıp <span class="m">L ≈ 0,1504</span>, yani 0,1579'dan küçük.</li></ol><p>Gradyanın işaretine bakalım: <span class="m">w<sub>2</sub></span> için negatif, o yüzden <span class="m">w<sub>2</sub></span> büyüdü ve çıkış hedefe biraz yaklaştı. Ayrıca <span class="m">δ<sub>1</sub> ≈ 0,013</span>, <span class="m">δ<sub>2</sub> ≈ −0,138</span>'in yaklaşık onda biri kadar: geriye taşınan hata her sigmoid katmanında en çok 0,25 ile çarpıldığı için küçülür. Derin ağlarda bu, gradyanın sönmesi sorunudur ve ReLU gibi etkinleştirmelerin yaygınlaşmasının nedenlerinden biridir.</p>
+</div>
+<p>Bu örnekteki iş akışı her ağda aynıdır: ileri yayılımda ara değerleri sakla, çıkıştan başlayarak her katmanın δ değerini bul, ağırlığın gradyanını "kendi girdisi × kendi δ değeri" olarak yaz, sonra gradyan inişiyle güncelle. Gradyanı sayısal türevle denetlemek, kendi yazdığın bir geri yayılım kodunu sınamanın en güvenilir yoludur.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p>Bütün ağırlıkları aynı değerle (örneğin sıfırla) başlatmak. Aynı katmandaki birimler aynı girdileri aynı ağırlıklarla görür; bu yüzden aynı çıkışı üretir ve aynı gradyanı alır. Güncellemeden sonra da birbirinin kopyası kalırlar, katmanın kaç birimi olursa olsun tek birim gibi davranır. Simetriyi küçük rastgele başlangıç değerleri bozar.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">4.7</span>Ders nasıl işlenir?</h2>
+<h3 id="s7-1"><span class="nt-num">4.7.1</span>Tipik iş akışı</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Ağırlıkları
+başlat → İleri
+yayılım → Kaybı
+ölç → Geri
+yayılım → Güncelle" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Ağırlıkları</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">başlat</text><text class="lbl" x="61.6" y="92" text-anchor="middle">küçük rastgele</text><text class="lbl" x="61.6" y="109" text-anchor="middle">değerler</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">İleri</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">yayılım</text><text class="lbl" x="210.8" y="92" text-anchor="middle">tahmin</text><text class="lbl" x="210.8" y="109" text-anchor="middle">hesapla</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="40.0" text-anchor="middle">Kaybı</text><text class="txt" x="360.0" y="58.0" text-anchor="middle">ölç</text><text class="lbl" x="360.0" y="92" text-anchor="middle">hata,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">çapraz entropi</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="40.0" text-anchor="middle">Geri</text><text class="txt" x="509.2" y="58.0" text-anchor="middle">yayılım</text><text class="lbl" x="509.2" y="92" text-anchor="middle">gradyanlar</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Güncelle</text><text class="lbl" x="658.4" y="92" text-anchor="middle">öğrenme hızı,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">dönem dönem</text></svg>
+<figcaption>Şekil 4.1: Yapay Sinir Ağları projesinde tipik iş akışı</figcaption>
+</figure>
+<p>El yazısı rakam tanıyan küçük bir ağ, 28×28 piksellik görüntüyü 784 girdi olarak alır, gizli katmandan geçirip 10 sınıfa olasılık verir. Yanlış tahminde kayıp büyür; geri yayılım her ağırlığın payını hesaplar ve gradyan inişi ağırlıkları biraz düzeltir.</p>
+<h3 id="s7-2"><span class="nt-num">4.7.2</span>Dönem boyunca işlenen konular</h3>
+<ol>
+  <li>Biyolojik ve yapay nöron; McCulloch-Pitts modeli</li>
+  <li>Hebb kuralı ve algılayıcı öğrenme algoritması</li>
+  <li>Adaline, en küçük kareler ve delta kuralı</li>
+  <li>Doğrusal ayrılabilirlik ve XOR problemi</li>
+  <li>Çok katmanlı ağ ve etkinleştirme fonksiyonları</li>
+  <li>Geri yayılım: hesaplama çizgesi ve zincir kuralı</li>
+  <li>Kayıp fonksiyonları: kare hata, çapraz entropi</li>
+  <li>Gradyan inişi, öğrenme hızı ve momentum</li>
+  <li>Ağırlık başlatma ve gradyanın sönmesi</li>
+  <li>Genelleme: düzenlileştirme, erken durdurma</li>
+  <li>Radyal tabanlı fonksiyon ağları</li>
+  <li>Hopfield ağı ve öz düzenleyen haritalar (SOM)</li>
+</ol>
+<p>Bu, tipik bir dönemin akışıdır; sıra ve kapsam üniversiteden üniversiteye değişir.</p>
+<h3 id="s7-3"><span class="nt-num">4.7.3</span>Kazandırdığı beceriler</h3>
+<ul class="nt-concepts">
+  <li>NumPy ile ağı sıfırdan yazmak</li>
+  <li>geri yayılımı elle türetmek</li>
+  <li>gradyanı sayısal olarak denetlemek</li>
+  <li>PyTorch ve Keras ile ağ eğitmek</li>
+  <li>öğrenme eğrilerini okumak</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">4.7.4</span>Kendin dene</h3>
+<p>Sunumdaki <a href="../sunumlar/Bolum_04_Yapay_Sinir_Aglari.html#dene-mandalina-mi-limon-mu">Dene: Mandalina mı, Limon mu?</a> slaytında bu dersin tipik bir problemini kendin çözebilirsin: Ayıklama bandındaki kamera her meyvenin ağırlığını ve renk tonunu ölçüyor. Tek bir yapay nöron (algılayıcı) iki türü ayırmayı öğreniyor: eğitin, ya da bir meyveye tıklayıp etiketini değiştirin.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">4.8</span>Bu derse hazır mısın?</h2>
+<h3 id="s8-1"><span class="nt-num">4.8.1</span>Ön koşullar</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Ders</th><th>Neden gerekir</th></tr></thead><tbody><tr><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td><td>parametrik model, kayıp fonksiyonu, gradyan inişi</td></tr><tr><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td><td>ağırlık matrisleri, vektörleştirilmiş hesap</td></tr><tr><td><a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a></td><td>gradyan inişi, öğrenme hızı</td></tr><tr><td>Analiz (Kalkülüs)</td><td>türev, kısmi türev ve zincir kuralı: geri yayılımın matematiği</td></tr><tr><td><a href="/teaching/computer-and-introduction-to-programming/">Programlama</a></td><td>Python ile diziler, döngüler ve fonksiyonlar</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">4.8.2</span>Kendine sor</h3>
+<p>"Hayır" dediğin her soru için sağdaki sütun nereden başlayacağını gösterir. Çoğuna "evet" diyebiliyorsan derse hazırsın.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Soru</th><th>Hayırsa önce</th></tr></thead><tbody><tr><td>Bileşik bir fonksiyonun türevini zincir kuralıyla alabiliyor musun?</td><td>Analiz dersindeki türev ve zincir kuralı konuları</td></tr><tr><td>Bir matrisi bir vektörle çarpıp sonucun boyutunu söyleyebiliyor musun?</td><td><a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a></td></tr><tr><td>Python'da NumPy dizileriyle döngüsüz toplu işlem yapabiliyor musun?</td><td>Programlamaya giriş, ardından NumPy'a kısa bir giriş</td></tr><tr><td>Eğitim ve test hatası arasındaki farkı açıklayabiliyor musun?</td><td><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a></td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">4.9</span>Komşu dersler</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Yapay Sinir Ağları dersinin komşuları" style="max-width:720px"><path d="M360.0 190.0 L518.7 68.6" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L616.8 236.4" style="stroke:var(--ds-accent);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L360.0 340.0" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L103.2 236.4" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L201.3 68.6" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html"><rect x="451.5" y="53.6" width="134.4" height="30" rx="15"/><text class="txt" x="518.7" y="73.6" text-anchor="middle" style="font-size:13.5px">Makine Öğrenmesi</text></a><a class="ai-node" href="Bolum_05_Derin_Ogrenme_Ders_Notu.html"><rect x="560.7" y="221.4" width="112.2" height="30" rx="15"/><text class="txt" x="616.8" y="241.4" text-anchor="middle" style="font-size:13.5px">Derin Öğrenme</text></a><a class="ai-node" href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html"><rect x="300.2" y="325.0" width="119.6" height="30" rx="15"/><text class="txt" x="360.0" y="345.0" text-anchor="middle" style="font-size:13.5px">Doğrusal Cebir</text></a><a class="ai-node" href="Bolum_33_Optimizasyon_Ders_Notu.html"><rect x="50.8" y="221.4" width="104.8" height="30" rx="15"/><text class="txt" x="103.2" y="241.4" text-anchor="middle" style="font-size:13.5px">Optimizasyon</text></a><a class="ai-node" href="Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html"><rect x="115.6" y="53.6" width="171.4" height="30" rx="15"/><text class="txt" x="201.3" y="73.6" text-anchor="middle" style="font-size:13.5px">Evrimsel Optimizasyon</text></a><g class="ai-center"><rect x="259.5" y="168.0" width="201.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Yapay Sinir Ağları</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>alt alan</span><span><i style="border-color:var(--ds-link);"></i>temel alır</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>yöntem paylaşır</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>uygulama</span></div>
+<figcaption>Şekil 4.2: Yapay Sinir Ağları dersinin komşuları ve ilişki türleri</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">4.9.1</span>Örtüştüğü dersler</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>İlişki</th><th>Ders</th><th>Ortak konu</th></tr></thead><tbody><tr><td>alt alan</td><td>Bu ders, <a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a> dersinin alt alanıdır</td><td>parametrik model, kayıp fonksiyonu, gradyan inişi</td></tr><tr><td>alt alan</td><td><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a>, bu dersin alt alanıdır</td><td>çok katmanlı ağlar, geri yayılım, etkinleştirme fonksiyonları</td></tr><tr><td>temel alır</td><td>Bu ders <a href="Bolum_31_Dogrusal_Cebir_Ders_Notu.html">Doğrusal Cebir</a> dersini temel alır</td><td>ağırlık matrisleri, vektörleştirilmiş hesap</td></tr><tr><td>temel alır</td><td>Bu ders <a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a> dersini temel alır</td><td>gradyan inişi, öğrenme hızı</td></tr><tr><td>yöntem paylaşır</td><td><a href="Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html">Evrimsel ve Metasezgisel Optimizasyon</a> ile yöntem paylaşır</td><td>nöroevrim, hiperparametre arama</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">4.9.2</span>Ayrıştığı noktalar</h3>
+<ul>
+  <li><strong><a href="Bolum_03_Makine_Ogrenmesi_Ders_Notu.html">Makine Öğrenmesi</a>:</strong> MÖ karar ağacından SVM'ye birçok model ailesini kapsar; bu ders yalnız nöronlardan kurulan ağlara odaklanır.</li>
+  <li><strong><a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a>:</strong> Derin öğrenme evrişimli, yinelemeli ve dönüştürücü mimarilere geçer; bu ders bunların dayandığı temel ağı ve eğitimini kurar.</li>
+  <li><strong><a href="Bolum_33_Optimizasyon_Ders_Notu.html">Optimizasyon</a>:</strong> Optimizasyon gradyan yöntemlerini genel olarak inceler; bu ders onları ağırlıkları öğrenmek için kullanır.</li>
+  <li><strong><a href="Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html">Evrimsel ve Metasezgisel Optimizasyon</a>:</strong> Nöroevrim ağırlıkları ya da mimariyi evrimle arar; bu ders ağırlıkları gradyanla, geri yayılımla öğrenir.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">4.10</span>Uygulamada</h2>
+<h3 id="s10-1"><span class="nt-num">4.10.1</span>Uygulama alanları</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Alan</th><th>Ne yapılır?</th></tr></thead><tbody><tr><td>Rakam tanıma</td><td>Posta kodu ve çek üzerindeki el yazısı rakamlar.</td></tr><tr><td>Tablo verisi</td><td>Kredi riski, müşteri kaybı gibi sınıflandırmalar.</td></tr><tr><td>Fonksiyon yaklaşıklama</td><td>Ölçümlerden doğrusal olmayan ilişki öğrenmek.</td></tr><tr><td>Denetim</td><td>Basit robot ve süreç denetleyicileri.</td></tr><tr><td>Sinyal sınıflandırma</td><td>Sensör verisinden arıza ya da hareket tanıma.</td></tr><tr><td>İlişkisel bellek</td><td>Hopfield ağıyla bozuk örüntüyü tamamlamak.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">4.10.2</span>Riskler ve etik</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Açıklama</th></tr></thead><tbody><tr><td>Ezber ve aşırı uydurma</td><td>Küçük veride büyük ağ eğitim hatasını sıfırlar ama yeni örnekte çöker; doğrulama kümesi olmadan bu fark görülmez.</td></tr><tr><td>Kestirme öğrenme</td><td>Ağ asıl özniteliği değil, veri toplamanın izini öğrenebilir: fotoğraftaki cetvel, zemin rengi ya da tarayıcı damgası gibi.</td></tr><tr><td>Kararsız eğitim</td><td>Kötü başlatma ya da büyük öğrenme hızı kaybı patlatır; tek bir rastgele tohumla alınan sonuç tekrarlanamayabilir.</td></tr><tr><td>Gerekçesiz kararlar</td><td>Ağırlıklar okunabilir bir kural vermez; kredi ya da tıbbi karar gibi gerekçe istenen yerlerde bu ciddi bir sorundur.</td></tr></tbody></table>
+</div>
+<p>Bu konuların ayrıntılı tartışması <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik_Ders_Notu.html">Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği</a> dersindedir.</p>
+<h3 id="s10-3"><span class="nt-num">4.10.3</span>Araçlar ve örnek veriler</h3>
+<p><strong>Araçlar:</strong> NumPy, PyTorch, Keras, scikit-learn (MLPClassifier), TensorFlow Playground, MATLAB Deep Learning Toolbox.</p>
+<p><strong>Tanınmış veri setleri:</strong> XOR problemi, Iris, MNIST, Fashion-MNIST, İki sarmal (two spirals), CIFAR-10.</p>
+<p>Bu derste bir ağı önce <b>NumPy ile elle</b> yazmak, geri yayılımın gerçekten ne yaptığını görmenin en iyi yoludur.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">4.11</span>Sık karıştırılanlar</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Yapay sinir ağları beyni taklit eder.</em></p><p>Esin kaynağı biyolojidir; ama yapay nöron çok kaba bir modeldir ve öğrenme kuralı beyninkinden farklıdır.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Daha çok nöron her zaman daha iyidir.</em></p><p>Büyük ağ eğitim verisini ezberleyebilir; boyut doğrulama kümesiyle seçilir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Geri yayılım ayrı bir öğrenme yöntemidir.</em></p><p>Geri yayılım yalnız gradyanı hesaplar; ağırlıkları güncelleyen gradyan inişidir.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Sık yapılan hata</span>
+  <p><em>Eğitim her seferinde aynı sonucu verir.</em></p><p>Rastgele başlangıç ve karıştırma yüzünden farklı yerel en küçüklere varılabilir.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">4.12</span>Özet</h2>
+<ul>
+  <li>Yapay nöron girdilerin ağırlıklı toplamını alır, eşik ekler ve bir etkinleştirme fonksiyonundan geçirir; algılayıcı kuralı yalnız yanlış tahminde ağırlıkları <span class="m">η(t − y)x</span> kadar değiştirir.</li>
+  <li>Tek katmanlı algılayıcı yalnız doğrusal ayrılabilen sınıfları öğrenir; XOR bunun klasik karşı örneğidir.</li>
+  <li>Gizli katman ve doğrusal olmayan etkinleştirme, girdileri sınıfların ayrılabildiği yeni bir uzaya taşır; etkinleştirme olmazsa katmanlar tek bir doğrusal dönüşüme çöker.</li>
+  <li>Geri yayılım zincir kuralıyla bütün gradyanları ileri yayılım kadar bir maliyetle hesaplar; ağırlıkları güncelleyen gradyan inişidir. Gradyan sayısal türevle denetlenebilir.</li>
+  <li>Sigmoid katmanlarında türev en çok 0,25 olduğundan gradyan geriye doğru küçülür; başlatma, ReLU ve düzenlileştirme eğitimin kararlılığı ve genelleme için önemlidir.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">4.13</span>Kendini Dene</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>Bir nöronun ağırlıkları <span class="m">w = (2, −1)</span>, eşiği <span class="m">b = 0,5</span>, girdisi <span class="m">x = (1, 3)</span>. Sigmoid etkinleştirmeyle çıkışı kaçtır?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">z = 2·1 + (−1)·3 + 0,5 = −0,5</span>. <span class="m">σ(−0,5) = 1/(1 + e<sup>0,5</sup>) ≈ 0,3775</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Algılayıcıda <span class="m">w = (0, 1)</span>, <span class="m">b = −1</span>, <span class="m">η = 1</span>. Örnek <span class="m">x = (1, 0)</span>, hedef <span class="m">t = 1</span> (basamak: <span class="m">z ≥ 0</span> ise 1). Güncellemeden sonra ağırlıklar ne olur?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">z = 0·1 + 1·0 − 1 = −1</span>, <span class="m">y = 0</span>, hata <span class="m">t − y = 1</span>. <span class="m">w = (0 + 1·1, 1 + 1·0) = (1, 1)</span>, <span class="m">b = −1 + 1 = 0</span>. Yeni z <span class="m">= 1</span>, örnek artık doğru.</p>
+    </details>
+  </li>
+  <li>
+    <p>Girdi 784, gizli katman 30, çıkış 10 birimli, tam bağlı bir ağda (her katmanda eşiklerle) kaç parametre vardır?</p>
+    <details><summary>Cevap</summary>
+      <p>Birinci katman <span class="m">784·30 + 30 = 23 550</span>; ikinci katman <span class="m">30·10 + 10 = 310</span>. Toplam <span class="m">23 550 + 310 = 23 860</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p><span class="m">W<sub>1</sub> = [[1, 2], [0, 1]]</span>, <span class="m">W<sub>2</sub> = [[2, 0], [1, 1]]</span> ve etkinleştirmesiz iki katmanlı bir ağ var. <span class="m">x = (1, 1)</span> için çıkışı iki yoldan hesaplayın; ağ tek katmana indirilebilir mi?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">W<sub>1</sub>x = (3, 1)</span>, <span class="m">W<sub>2</sub>(3, 1) = (6, 4)</span>. Çarpım <span class="m">W<sub>2</sub>W<sub>1</sub> = [[2, 4], [1, 3]]</span> ve <span class="m">[[2, 4], [1, 3]](1, 1) = (6, 4)</span>. Evet: iki doğrusal katman tek bir doğrusal katmana eşdeğerdir, bu yüzden gizli katmanın etkinleştirmesi doğrusal olmamalıdır.</p>
+    </details>
+  </li>
+  <li>
+    <p>Geri yayılım örneğindeki ağda<span class="m">∂L/∂w<sub>2</sub> ≈ −0,0861</span> ve <span class="m">w<sub>2</sub> = −0,4</span>. <span class="m">η = 0,5</span> ile bir gradyan inişi adımından sonra <span class="m">w<sub>2</sub></span> kaç olur ve kayıp artar mı azalır mı?</p>
+    <details><summary>Cevap</summary>
+      <p><span class="m">w<sub>2</sub> ← −0,4 − 0,5 · (−0,0861) ≈ −0,357</span>. Gradyan negatif olduğundan <span class="m">w<sub>2</sub></span> büyür; kayıp küçük bir adımda azalır (gradyanın ters yönü kaybın azaldığı yöndür). Adım çok büyük seçilirse bu garanti geçerli olmaz.</p>
+    </details>
+  </li>
+  <li>
+    <p>Bir ağın eğitim kaybı her dönemde düşüyor, ama doğrulama kaybı 12. dönemden sonra yükseliyor. Bu neyi gösterir ve ne yapılabilir?</p>
+    <details><summary>Cevap</summary>
+      <p>Aşırı uydurmayı: ağ eğitim verisine özgü ayrıntıları öğrenmeye başlamıştır. 12. dönemde durmak (erken durdurma), ağırlık cezası eklemek, ağı küçültmek ya da daha fazla veri kullanmak denenebilir. Seçim doğrulama kümesiyle yapılır, test kümesiyle değil.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">4.14</span>Bu dersten sonra</h2>
+<p>Bu ders derin öğrenmenin kapısıdır: evrişimli ağlar, yinelemeli ağlar ve dönüştürücüler burada kurulan nöron, kayıp ve geri yayılım fikirlerinin üzerine kurulur. Optimizasyon ve doğrusal cebir bilgisini de pekiştirir.</p>
+<p><strong>Bu dersi temel alan ya da genişleten dersler:</strong> <a href="Bolum_05_Derin_Ogrenme_Ders_Notu.html">Derin Öğrenme</a>.</p>
+<p><strong>İlgili meslekler:</strong> Makine öğrenmesi mühendisi, Derin öğrenme mühendisi, Araştırmacı, Gömülü YZ geliştiricisi.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">4.15</span>İleri okuma</h2>
+<ul>
+  <li>M. Nielsen, <em>Neural Networks and Deep Learning</em> (2015, çevrimiçi): geri yayılımı küçük bir ağ ve el yazısı rakam örneğiyle adım adım türetir.</li>
+  <li>S. Haykin, <em>Neural Networks and Learning Machines</em> (3. baskı, 2009): algılayıcıdan radyal tabanlı ağlara ve Hopfield ağına kadar dersin bütün konularını ders kitabı düzeyinde işler.</li>
+  <li>I. Goodfellow, Y. Bengio, A. Courville, <em>Deep Learning</em> (2016): ileri yayılım ve geri yayılım konusunu derin öğrenmenin matematiksel temeli olarak anlatır.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">4.16</span>Kaynaklar</h2>
+<ol class="nt-refs">
+  <li>Haykin, <em>Neural Networks and Learning Machines</em>, 3. baskı, Pearson, 2009.</li>
+  <li>Bishop, <em>Neural Networks for Pattern Recognition</em>, Oxford University Press, 1995.</li>
+  <li>Nielsen, <em>Neural Networks and Deep Learning</em>, Determination Press, 2015 (çevrimiçi kitap).</li>
+  <li>Rumelhart, Hinton ve Williams, "Learning representations by back-propagating errors", <em>Nature</em> 323, 1986.</li>
+</ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_04_Yapay_Sinir_Aglari.html">Sunum</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_04_Yapay_Sinir_Aglari.pdf">Sunum (PDF)</a> · <a href="/teaching/ai-courses/?lang=tr">Ders sayfası</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

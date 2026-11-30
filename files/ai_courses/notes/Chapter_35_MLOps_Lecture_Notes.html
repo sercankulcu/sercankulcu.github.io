@@ -1,0 +1,385 @@
+---
+layout: without-sidebar
+title: "Chapter 35: Machine Learning Systems and MLOps — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_35_MLOps_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 35 lecture notes: the question, history and core concepts of Machine Learning Systems and MLOps; model serving, latency and capacity, measuring data drift, canary deployment and A/B testing; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_35_MLOps_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_35_MLOps_Lecture_Notes.html
+seo_title: "Chapter 35: Machine Learning Systems and MLOps · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 35: Machine Learning Systems and MLOps</h1>
+  <p class="nt-lead">A bank's credit model may score beautifully in a notebook; the real test begins in the months when it answers thousands of applications a day, the applicant population slowly changes, and nobody is watching the screen. MLOps is the course about that second period: running a model as a service, knowing how fast it is and how many requests it can keep up with, tracking drift in the data with numbers, and releasing a new version without putting users at risk. These notes introduce the course and work through its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_35_MLOps.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_35_MLOps.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>The production question</dt>
+    <dd>Explain, with examples, the gap between a model's notebook performance and its performance in production; recognize training-serving skew.</dd>
+    <dt>Serving</dt>
+    <dd>Compute the mean, median and percentiles of latency measurements; estimate the number of replicas with Little's law.</dd>
+    <dt>Monitoring</dt>
+    <dd>Compute the drift between two distributions with the population stability index (PSI) and interpret the result.</dd>
+    <dt>Deployment</dt>
+    <dd>Show how to read a canary rollout and an A/B test; compute z for a difference of two proportions and the sample size needed.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates MLOps from machine learning, big data, data science and embedded AI.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">35.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">35.1.1 Training-serving skew</a></li>
+        <li><a href="#s1-2">35.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">35.2 A short history</a></li>
+    <li><a href="#s3">35.3 Core concepts</a></li>
+    <li><a href="#s4">35.4 Serving a model: latency, scale and capacity</a>
+      <ol>
+        <li><a href="#s4-1">35.4.1 Online and batch serving</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">35.5 Monitoring decay in production: data drift</a>
+      <ol>
+        <li><a href="#s5-1">35.5.1 When to retrain?</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">35.6 Deploying with confidence: canary and A/B testing</a>
+      <ol>
+        <li><a href="#s6-1">35.6.1 Enough evidence in a canary</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">35.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">35.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">35.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">35.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">35.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">35.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">35.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">35.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">35.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">35.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">35.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">35.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">35.10.1 Applications</a></li>
+        <li><a href="#s10-2">35.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">35.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">35.11 Common misconceptions</a></li>
+    <li><a href="#s12">35.12 Summary</a></li>
+    <li><a href="#s13">35.13 Test Yourself</a></li>
+    <li><a href="#s14">35.14 After this course</a></li>
+    <li><a href="#s15">35.15 Further reading</a></li>
+    <li><a href="#s16">35.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">35.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How is a model taken from the lab into production and kept running there?</strong></p></blockquote>
+<p>MLOps applies software engineering and DevOps practice to ML so that models reach production and run reliably there. The course covers versioning data, code and models together, automating the <b>pipeline</b>, deploying, and monitoring the model in production.</p>
+<p>In a machine learning course the data is fixed: a dataset is given, a model is trained, the number on the test set is reported, and the job is done. In production nothing is fixed. Data flows and changes, the model must answer new requests every second, and a mistake reaches a real user. The question of the MLOps course is: <em>how does the system that runs the model, not the model itself, become reliable?</em></p>
+<p>As the 2015 paper by Sculley and colleagues stresses, in a real machine learning system the model code is a small box; around it sit data collection, validation, configuration, serving and monitoring infrastructure. This is why the course talks less about the model than about the <em>pipeline</em>: a chain in which every step is recorded, can be rerun and can be rolled back.</p>
+<h3 id="s1-1"><span class="nt-num">35.1.1</span>Training-serving skew</h3>
+<p>One of the most insidious production bugs is a feature computed differently in training and in serving. For example, the code that prepares the training data may compute "average spend over the last 30 days" with one script, while the live system computes the same feature with different code and a 28-day window. The model looks good in testing, then receives a slightly different input live and quietly predicts badly; no error message appears. Feature stores and a single shared feature code exist to prevent this skew.</p>
+<p>The rest of the course comes down to three questions: how do we run and size a model as a service (serving), how do we notice that it degrades live (monitoring), and how do we decide with confidence that a new version is really better (deployment)? The core sections take these three questions in turn.</p>
+<h3 id="s1-2"><span class="nt-num">35.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Machine Learning Systems and MLOps</th></tr></thead><tbody><tr><td>Approach</td><td>software engineering meets ML</td></tr><tr><td>Input</td><td>trained model, data pipeline</td></tr><tr><td>Output</td><td>a running, monitored service</td></tr><tr><td>Success measure</td><td>latency, uptime, data drift</td></tr><tr><td>Math load</td><td>low</td></tr><tr><td>Data needs</td><td>streaming production data</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">35.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>2009</td><td>The first DevOpsDays is held in Ghent; DevOps, uniting development and operations, spreads.</td></tr><tr><td>2014</td><td>Docker 1.0 is released and Kubernetes announced: containers become the common unit of deployment.</td></tr><tr><td>2015</td><td>Sculley et al. expose hidden technical debt in ML systems: model code is a small part of the system.</td></tr><tr><td>2017</td><td>Google presents TFX and Uber presents Michelangelo; in-house ML platforms come into view.</td></tr><tr><td>2018</td><td>Databricks open-sources MLflow: experiment tracking and a model registry.</td></tr><tr><td>2021</td><td>Andrew Ng calls for data-centric AI: focus on data quality more than on the model.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">35.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Pipeline</strong></td><td>Automated steps from data preparation to deployment.</td></tr><tr><td><strong>Versioning</strong></td><td>Tracking and rolling back data, code and model together.</td></tr><tr><td><strong>Experiment tracking</strong></td><td>Logging the parameters, metrics and outputs of every run.</td></tr><tr><td><strong>Model registry</strong></td><td>Approved model versions kept in one place.</td></tr><tr><td><strong>Feature store</strong></td><td>The same features used in training and in production.</td></tr><tr><td><strong>CI/CD/CT</strong></td><td>Continuous integration, delivery and continuous training.</td></tr><tr><td><strong>Model serving</strong></td><td>Running as an online API or as a batch prediction job.</td></tr><tr><td><strong>Data drift</strong></td><td>Production data moving away from training data; must be monitored.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">35.4</span>Serving a model: latency, scale and capacity</h2>
+<p>Once a model sits behind an API, accuracy is not the only measure of success; <strong>latency</strong> (the time to answer one request) and <strong>throughput</strong> (requests answered per second) are part of it too. Looking at latency through the mean is misleading, because a heavy tail hides inside the average. That is why monitoring dashboards use the median and percentiles (p95, p99).</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 35.1 (Percentile)</span>
+  <p><span class="m">p95</span>: the time within which 95% of requests are answered. By the nearest-rank method, the <span class="m">p</span> percentile of <span class="m">n</span> sorted measurements is the measurement at rank <span class="m">⌈p · n⌉</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 35.1: Why the mean is not enough</span>
+  <p>The latencies of 20 requests to a model service are measured in milliseconds (the values are illustrative): <span class="m">12, 13, 13, 14, 14, 15, 15, 15, 16, 16, 17, 17, 18, 18, 19, 20, 22, 25, 60, 180</span>.</p><ol class="nt-steps"><li><strong>Mean.</strong> The total is <span class="m">539</span>, so the mean is <span class="m">539 / 20 = 26.95 ms</span>.</li><li><strong>Median.</strong> In the sorted list the 10th value is <span class="m">16</span> and the 11th is <span class="m">17</span>; the median is <span class="m">(16 + 17) / 2 = 16.5 ms</span>.</li><li><strong>p95.</strong> <span class="m">⌈0.95 · 20⌉ = 19</span>, so the 19th value: <span class="m">60 ms</span>.</li><li><strong>p99.</strong> <span class="m">⌈0.99 · 20⌉ = 20</span>, so the 20th value: <span class="m">180 ms</span>.</li><li><strong>Target.</strong> For the target "every request within 20 ms", 16 requests (<span class="m">80%</span>) meet it and 4 miss it.</li></ol><p>The mean (about 27 ms) and the median (16.5 ms) look healthy, yet one user in twenty waits 60 ms and one waits 180 ms. Targets and contracts are therefore written in terms of p95 or p99.</p>
+</div>
+<p>The second question is how many replicas to run. The number of requests being processed at the same time in a system is given by <strong>Little's law</strong>: <span class="m">L = λ · W</span>, where <span class="m">λ</span> is the number of requests per second, <span class="m">W</span> is the average time a request spends in the system, and <span class="m">L</span> is the average number of requests in the system at the same moment.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 35.2: How many replicas?</span>
+  <p>The service receives <span class="m">λ = 200</span> requests per second and a request takes <span class="m">W = 50 ms = 0.05 s</span> on average. One replica can handle at most 4 requests at the same time (the values are illustrative).</p><ol class="nt-steps"><li><strong>Concurrent requests.</strong> <span class="m">L = 200 · 0.05 = 10</span>.</li><li><strong>Minimum replicas.</strong> <span class="m">10 / 4 = 2.5</span>, so at least 3 replicas.</li><li><strong>Utilization.</strong> With 3 replicas the capacity is 12 and utilization <span class="m">10 / 12 ≈ 83%</span>; with 4 replicas the capacity is 16 and utilization <span class="m">10 / 16 = 62.5%</span>.</li><li><strong>Decision.</strong> To leave room for sudden load spikes and for one replica crashing, we choose 4 replicas.</li></ol><p>Very high utilization makes latency climb quickly: requests start to queue. That is why capacity is sized for peak load and for the loss of one replica, not for the average load.</p>
+</div>
+<h3 id="s4-1"><span class="nt-num">35.4.1</span>Online and batch serving</h3>
+<p>Not every model needs an instant answer. In online serving (an API) latency is critical: a fraud decision must come in milliseconds. In batch serving (a demand forecast that runs overnight) predictions are computed ahead of time and stored; there the total processing time and the cost matter instead of latency. Ways to speed up inference include batching requests, shrinking the model and caching results; each trades off accuracy, latency and cost.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Looking only at mean latency. In the example above the mean is about 27 ms while the slowest request took 180 ms. The heavy tail is the slowness the user actually feels; targets are set on p95 or p99.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">35.5</span>Monitoring decay in production: data drift</h2>
+<p>A model is tuned to the distribution it was trained on. If the distribution of inputs changes in production (the customer base ages, a new campaign starts, a sensor loses its calibration), the model degrades without raising an error. Two kinds of drift are distinguished: <em>data drift</em>, where the input distribution changes, and <em>concept drift</em>, where the relation between input and output changes (an application with the same features now carries a different risk). Because true labels often arrive late (whether a loan was repaid is known months later), monitoring first looks at the input distribution.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 35.2 (Population stability index (PSI))</span>
+  <p>The values of a feature are divided into <span class="m">k</span> bins. Let <span class="m">e<sub>i</sub></span> be the share falling in bin <span class="m">i</span> in training and <span class="m">a<sub>i</sub></span> the share in production. Then <span class="m">PSI = Σ (a<sub>i</sub> − e<sub>i</sub>) · ln(a<sub>i</sub> / e<sub>i</sub>)</span>. Every term is zero or positive; if the distributions are identical, PSI is zero.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 35.3: Computing the drift of one feature</span>
+  <p>In the training data the values of a feature are divided into four equally populated bins: each bin holds <span class="m">25%</span>. A month later the production data gives the shares <span class="m">10%, 20%, 30%, 40%</span> (the values are illustrative).</p><ol class="nt-steps"><li><strong>Bin 1.</strong> <span class="m">(0.10 − 0.25) · ln(0.10 / 0.25) = (−0.15)(−0.916) ≈ 0.137</span>.</li><li><strong>Bin 2.</strong> <span class="m">(0.20 − 0.25) · ln(0.20 / 0.25) = (−0.05)(−0.223) ≈ 0.011</span>.</li><li><strong>Bin 3.</strong> <span class="m">(0.30 − 0.25) · ln(0.30 / 0.25) = (0.05)(0.182) ≈ 0.009</span>.</li><li><strong>Bin 4.</strong> <span class="m">(0.40 − 0.25) · ln(0.40 / 0.25) = (0.15)(0.470) ≈ 0.071</span>.</li><li><strong>Total.</strong> <span class="m">PSI ≈ 0.137 + 0.011 + 0.009 + 0.071 ≈ 0.228</span>.</li></ol><p>A common rule of thumb in credit-risk practice: a PSI below 0.1 is stable, 0.1 to 0.25 is moderate drift, and above 0.25 is major drift. These thresholds are a convention, not a proven law; each team tunes them to its own data. Here 0.228 is in the "moderate" zone and is enough to raise an alert. The largest contribution comes from bin 1: low values are less than half as common in production as expected.</p>
+</div>
+<p>PSI is a single number; the per-bin contributions show <em>where</em> the drift is. In practice it is computed daily or weekly for every feature and for the model output, and features that cross the threshold raise an alert. What follows an alert is an investigation of the cause: a data pipeline may have broken, a real change may have occurred, or retraining may be needed.</p>
+<h3 id="s5-1"><span class="nt-num">35.5.1</span>When to retrain?</h3>
+<p>Retraining can be triggered by the calendar (every month), by an event (the PSI threshold is crossed) or by performance (accuracy falls as labels arrive). Whichever is chosen, the new model is not released without going through the same validation process as the old one; that is the subject of the next section.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Planning to monitor drift only through accuracy. Labels arrive days or months later, so accuracy reports late; drift in the input distribution can be measured at once. On the other hand, drift does not always mean lost performance: a feature may drift while the model's decision is unaffected. Monitoring uses both together.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">35.6</span>Deploying with confidence: canary and A/B testing</h2>
+<p>A new model version may behave differently on live data even when it beats the old one in offline tests. That is why a new version is not opened to everyone at once. In a <strong>canary deployment</strong> the new version first receives a small share of the traffic (say 1%), the error rate and latency are watched, and if nothing is wrong the share is raised step by step. In a <strong>shadow deployment</strong> the new model receives real requests but its answers never reach users; its outputs are only compared with the old model's. In an <strong>A/B test</strong> users are randomly split into two groups and a business metric (such as the conversion rate) is compared.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 35.4: Is the A/B result significant?</span>
+  <p>The old model (A) and the new model (B) are shown to 10,000 randomly assigned users each. Group A has 500 conversions (<span class="m">5.0%</span>), group B has 560 conversions (<span class="m">5.6%</span>) (the values are illustrative). Is the difference real or chance?</p><ol class="nt-steps"><li><strong>Difference.</strong> <span class="m">0.056 − 0.050 = 0.006</span>; relative increase <span class="m">12%</span>.</li><li><strong>Pooled rate.</strong> Pretend there is no difference and merge the groups: <span class="m">p = 1060 / 20000 = 0.053</span>.</li><li><strong>Standard error.</strong> <span class="m">SE = √(p(1 − p) · (2 / 10000)) = √(0.053 · 0.947 · 0.0002) ≈ 0.00317</span>.</li><li><strong>Test statistic.</strong> <span class="m">z = 0.006 / 0.00317 ≈ 1.89</span>.</li><li><strong>Decision.</strong> At the two-sided 5% level the threshold is <span class="m">1.96</span>; since <span class="m">1.89 &lt; 1.96</span>, the difference is not statistically significant.</li></ol><p>A 12% relative increase looks impressive, but in this sample it can also be explained by chance. To decide, either more data is needed or we accept that the difference may be small.</p>
+</div>
+<p>How many users would we have needed? If the true rates are <span class="m">5.0%</span> and <span class="m">5.6%</span>, at the 5% significance level and 80% power the sample needed in each group is about <span class="m">n ≈ (1.96 + 0.84)<sup>2</sup> · (0.05·0.95 + 0.056·0.944) / 0.006<sup>2</sup> ≈ 21,900</span> users; our 10,000 are not enough to see this small a difference reliably. The required sample grows with the inverse square of the difference as the difference shrinks.</p>
+<h3 id="s6-1"><span class="nt-num">35.6.1</span>Enough evidence in a canary</h3>
+<p>In a canary the question is "is the new version broken?", and it often has to be answered with little traffic. A practical estimate is the <strong>rule of three</strong>: if no errors are observed in <span class="m">n</span> requests, the 95% upper bound on the error rate is about <span class="m">3 / n</span>. If 1% of 200 requests per second goes to the canary, 10 minutes bring <span class="m">200 · 0.01 · 600 = 1200</span> requests; with no errors the upper bound is <span class="m">3 / 1200 = 0.0025</span>, that is 0.25%. If the old version's error rate is much lower, say 0.01%, this evidence is not enough to show the new version is equally good; we wait longer or give it more traffic before raising the share.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Checking the A/B test every day and stopping as soon as the difference looks significant. The significance threshold is valid when we look once, at a sample size fixed in advance; looking repeatedly and stopping at the first significant moment greatly inflates false positives. The required sample is computed beforehand and the test is evaluated when it reaches that size.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">35.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">35.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Prepare
+data → Train and
+register → Package → Deploy → Monitor" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="40.0" text-anchor="middle">Prepare</text><text class="txt" x="61.6" y="58.0" text-anchor="middle">data</text><text class="lbl" x="61.6" y="92" text-anchor="middle">versioned</text><text class="lbl" x="61.6" y="109" text-anchor="middle">dataset</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="40.0" text-anchor="middle">Train and</text><text class="txt" x="210.8" y="58.0" text-anchor="middle">register</text><text class="lbl" x="210.8" y="92" text-anchor="middle">experiments,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">model registry</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Package</text><text class="lbl" x="360.0" y="92" text-anchor="middle">container,</text><text class="lbl" x="360.0" y="109" text-anchor="middle">API</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Deploy</text><text class="lbl" x="509.2" y="92" text-anchor="middle">canary,</text><text class="lbl" x="509.2" y="109" text-anchor="middle">A/B test</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Monitor</text><text class="lbl" x="658.4" y="92" text-anchor="middle">drift,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">retraining</text></svg>
+<figcaption>Figure 35.1: A typical workflow in Machine Learning Systems and MLOps</figcaption>
+</figure>
+<p>A bank's credit model is retrained every month on new applications. The best registered version is packaged in a container, first exposed to a small share of traffic, and rolled out to everyone if nothing breaks. When the applicant distribution drifts, the monitoring dashboard alerts the team and the cycle restarts.</p>
+<h3 id="s7-2"><span class="nt-num">35.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>ML systems in production: requirements, technical debt</li>
+  <li>Data pipelines, data validation and versioning</li>
+  <li>Feature engineering and feature stores</li>
+  <li>Experiment tracking and reproducible training</li>
+  <li>Model evaluation: slice analysis and model tests</li>
+  <li>Packaging: containers and the model registry</li>
+  <li>Model serving: online APIs and batch prediction</li>
+  <li>Faster inference: latency, scale and cost</li>
+  <li>Deployment strategies: canary, shadow, A/B tests</li>
+  <li>Monitoring: data drift, concept drift, alerts</li>
+  <li>Continuous training and CI/CD pipelines</li>
+  <li>Responsible ML: auditing, documentation, model cards</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">35.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>versioning with Git and DVC</li>
+  <li>experiment tracking with MLflow</li>
+  <li>packaging models with Docker</li>
+  <li>serving a model as a REST API</li>
+  <li>building pipelines with Airflow</li>
+  <li>monitoring dashboards in Prometheus</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">35.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_35_MLOps.html#try-it-the-model-silently-degrades-in-production">Try It: The Model Silently Degrades in Production</a> slide in the presentation lets you solve a typical problem of this course yourself: A bank's fraud model flags unusually large transactions, while prices rise a little every week. Advance the weeks, watch drift (PSI) and accuracy, and retrain the model when the alarm goes off.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">35.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">35.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>deploying, monitoring and retraining models</td></tr><tr><td><a href="/teaching/operating-systems/?lang=en">Operating Systems</a></td><td>processes, memory and resource management: the concepts containers rely on</td></tr><tr><td><a href="/teaching/object-oriented-programming-with-java/?lang=en">Object Oriented Programming with Java</a></td><td>the habit of writing modular, testable code</td></tr><tr><td>Software Engineering</td><td>version control (Git), testing and continuous integration</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">35.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you train a classifier and evaluate it with cross-validation?</td><td><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td></tr><tr><td>Can you create and merge branches in Git and resolve a merge conflict?</td><td>A short Git tutorial and a software engineering course</td></tr><tr><td>Can you manage processes, environment variables and permissions from the shell?</td><td>An operating systems course and an intro to the Linux shell</td></tr><tr><td>Can you write a modular Python project that has unit tests?</td><td>Object-oriented programming, then a short pytest tutorial</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">35.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Machine Learning Systems and MLOps" style="max-width:720px"><path d="M360.0 190.0 L550.9 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L550.9 296.1" style="stroke:#c77d12;stroke-width:2.4;fill:none;stroke-dasharray:2 4"/><path d="M360.0 190.0 L169.1 296.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L169.1 83.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_27_Big_Data_Systems_Lecture_Notes.html"><rect x="513.3" y="68.9" width="75.2" height="30" rx="15"/><text class="txt" x="550.9" y="88.9" text-anchor="middle" style="font-size:13.5px">Big Data</text></a><a class="ai-node" href="Chapter_03_Machine_Learning_Lecture_Notes.html"><rect x="483.7" y="281.1" width="134.4" height="30" rx="15"/><text class="txt" x="550.9" y="301.1" text-anchor="middle" style="font-size:13.5px">Machine Learning</text></a><a class="ai-node" href="Chapter_36_Embedded_AI_Lecture_Notes.html"><rect x="120.4" y="281.1" width="97.4" height="30" rx="15"/><text class="txt" x="169.1" y="301.1" text-anchor="middle" style="font-size:13.5px">Embedded AI</text></a><a class="ai-node" href="Chapter_26_Data_Science_Lecture_Notes.html"><rect x="116.7" y="68.9" width="104.8" height="30" rx="15"/><text class="txt" x="169.1" y="88.9" text-anchor="middle" style="font-size:13.5px">Data Science</text></a><g class="ai-center"><rect x="321.2" y="168.0" width="77.5" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">MLOps</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 35.2: Neighbors of Machine Learning Systems and MLOps and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">35.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>application</td><td>This course applies the methods of <a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a></td><td>deploying, monitoring and retraining models</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_26_Data_Science_Lecture_Notes.html">Data Science</a></td><td>experiment tracking, data versioning</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_27_Big_Data_Systems_Lecture_Notes.html">Big Data Systems</a></td><td>data pipelines</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_36_Embedded_AI_Lecture_Notes.html">Embedded AI</a></td><td>deploying and updating models on devices</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">35.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_03_Machine_Learning_Lecture_Notes.html">Machine Learning</a>:</strong> ML teaches how to build a good model; this course teaches how to keep it running reliably in production for months.</li>
+  <li><strong><a href="Chapter_27_Big_Data_Systems_Lecture_Notes.html">Big Data Systems</a>:</strong> Big data systems store and process data at scale; this course manages the lifecycle of models trained on that data.</li>
+  <li><strong><a href="Chapter_26_Data_Science_Lecture_Notes.html">Data Science</a>:</strong> Data science runs an analysis that answers a question; this course builds a service that runs, is monitored and is renewed.</li>
+  <li><strong><a href="Chapter_36_Embedded_AI_Lecture_Notes.html">Embedded AI</a>:</strong> Embedded AI fits the model onto a small device; this course deploys, versions and monitors it on servers.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">35.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">35.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Recommendation services</td><td>Models answering millions of requests a day.</td></tr><tr><td>Fraud detection</td><td>Decisions in milliseconds, frequent retraining.</td></tr><tr><td>Demand forecasting</td><td>Batch prediction jobs that run every night.</td></tr><tr><td>Search ranking</td><td>Models tested continuously with A/B tests.</td></tr><tr><td>Credit risk</td><td>Auditable, versioned and monitored models.</td></tr><tr><td>LLM services</td><td>Serving large models at scale and at high cost.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">35.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Silent decay</td><td>Without drift monitoring a model degrades with no errors; many demand forecasts lost their accuracy overnight when COVID-19 hit.</td></tr><tr><td>Training-serving skew</td><td>If a feature is computed differently in training and production, a model that tested well predicts wrongly live.</td></tr><tr><td>Feedback loops</td><td>A model retrained on the outcomes of its own decisions, such as a recommender or credit model, amplifies its own bias.</td></tr><tr><td>Untraceable versions</td><td>A model whose training data and code are unknown cannot be explained in a complaint or audit, nor rolled back.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">35.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> MLflow, DVC, Docker, Kubernetes, Kubeflow, Apache Airflow, Prometheus.</p>
+<p><strong>Classic example scenarios:</strong> Credit model retrained monthly, Nightly demand forecast, Real-time fraud serving, Recommender with A/B testing, Simulating data drift, Rolling back a bad release.</p>
+<p>The course teaches a <b>process</b>, not an algorithm: a small model is turned into an end-to-end pipeline, from training to monitoring.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">35.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Once the model is trained, the job is done.</em></p><p>Data changes in production; an unmonitored model silently degrades over time.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>MLOps is just installing tools.</em></p><p>Tools support the process; the real work is versioning, testing, ownership and rollback.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>High test accuracy means good production performance.</em></p><p>Production data may differ from training data; latency and cost are part of success too.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Most of an ML system is the model.</em></p><p>Model code is a small part next to data, configuration, serving and monitoring infrastructure.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">35.12</span>Summary</h2>
+<ul>
+  <li>MLOps deals not with the model but with the system that runs it: pipeline, versioning, deployment and monitoring; the model code is a small part of the system.</li>
+  <li>In serving, success is accuracy together with latency and cost; latency is read through the median and percentiles (p95, p99), not the mean, and capacity is estimated with Little's law (<span class="m">L = λ · W</span>).</li>
+  <li>Input distributions drift in production; a measure such as PSI compares the training and production distributions and raises an alert before labels arrive.</li>
+  <li>A new version is opened gradually through a canary, a shadow deployment or an A/B test; whether a difference is significant is judged with a statistic such as z and a sample size computed in advance.</li>
+  <li>Training-serving skew, silent decay and untraceable versions are the failures MLOps tries to prevent.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">35.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>In a fraud model the feature "transaction count over the last 7 days" is computed in UTC in training and in local time in the live system. What problem is this and how is it prevented?</p>
+    <details><summary>Answer</summary>
+      <p>It is training-serving skew: the same feature is computed differently in two places, so the model tests well, performs badly live and raises no error. The fix is to produce the feature from one shared piece of code (a feature store) for training and serving, and to compare live feature values with training values.</p>
+    </details>
+  </li>
+  <li>
+    <p>The latencies of 10 requests (ms): <span class="m">10, 11, 12, 12, 13, 14, 15, 16, 18, 100</span>. Find the mean, the median and p90.</p>
+    <details><summary>Answer</summary>
+      <p>The total is <span class="m">221</span>, the mean <span class="m">22.1 ms</span>. The median is the average of the 5th and 6th values: <span class="m">(13 + 14) / 2 = 13.5 ms</span>. p90: <span class="m">⌈0.9 · 10⌉ = 9</span>, so the 9th value, <span class="m">18 ms</span>. A single heavy request has inflated the mean.</p>
+    </details>
+  </li>
+  <li>
+    <p>A service receives 120 requests per second, a request takes 80 ms on average, and one replica handles 3 requests at once. How many replicas are needed at least? What is the utilization with 5 replicas?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">L = 120 · 0.08 = 9.6</span>; <span class="m">9.6 / 3 = 3.2</span>, so at least 4 replicas. With 5 replicas the capacity is 15 and utilization is <span class="m">9.6 / 15 = 64%</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>In training a feature falls in three equally populated bins with shares <span class="m">1/3, 1/3, 1/3</span>; in production the shares are <span class="m">0.2, 0.3, 0.5</span>. Compute the PSI.</p>
+    <details><summary>Answer</summary>
+      <p>Per-bin contributions: <span class="m">(0.2 − 0.3333) · ln(0.2/0.3333) ≈ 0.0681</span>; <span class="m">(0.3 − 0.3333) · ln(0.3/0.3333) ≈ 0.0035</span>; <span class="m">(0.5 − 0.3333) · ln(0.5/0.3333) ≈ 0.0676</span>. The total is <span class="m">PSI ≈ 0.139</span>: moderate drift.</p>
+    </details>
+  </li>
+  <li>
+    <p>In an A/B test, group A has 50 conversions out of 1000 users and group B has 56 out of 1000. Is the difference significant?</p>
+    <details><summary>Answer</summary>
+      <p>The difference is <span class="m">0.006</span>; the pooled rate is <span class="m">106/2000 = 0.053</span>; <span class="m">SE = √(0.053 · 0.947 · 2/1000) ≈ 0.0100</span>; <span class="m">z ≈ 0.60</span>. This is far below 1.96: not significant. The same rates with 10,000 users each give z ≈ 1.89, which is still below the threshold. The sample size must be chosen for the size of the difference we want to detect.</p>
+    </details>
+  </li>
+  <li>
+    <p>A team retrains its model every night and puts it into the product every morning, without recording which version was trained on which data. What happens when a customer questions a decision from a month ago? Which MLOps elements solve this?</p>
+    <details><summary>Answer</summary>
+      <p>Because the model and data versions are unknown, the decision cannot be reproduced, explained or, if needed, rolled back. The fix is to version data, code and model together (Git, DVC), to record every training run with its parameters and metrics (experiment tracking such as MLflow), and to keep approved versions in a model registry.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">35.14</span>After this course</h2>
+<p>MLOps is the backbone of the systems part of the guide: big data systems handle the training data, GPU programming the training speed, and embedded AI deployment at the edge. After this course, cloud platforms, distributed training or serving large language models are natural next steps.</p>
+<p><strong>Related careers:</strong> MLOps engineer, Machine learning engineer, Data engineer, Platform engineer, Site reliability engineer (SRE).</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">35.15</span>Further reading</h2>
+<ul>
+  <li>C. Huyen, <em>Designing Machine Learning Systems</em> (2022): covers production systems end to end, from data to deployment and from monitoring to drift; it spans most topics of these notes.</li>
+  <li>D. Sculley et al., "Hidden Technical Debt in Machine Learning Systems" (NeurIPS 2015): the short, foundational paper on why machine learning systems are expensive to maintain.</li>
+  <li>A. Burkov, <em>Machine Learning Engineering</em> (2020): a practical account of a project from requirements through production and maintenance.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">35.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Huyen, <em>Designing Machine Learning Systems</em>, O'Reilly, 2022.</li>
+  <li>Burkov, <em>Machine Learning Engineering</em>, True Positive Inc., 2020.</li>
+  <li>Lakshmanan, Robinson and Munn, <em>Machine Learning Design Patterns</em>, O'Reilly, 2020.</li>
+  <li>Sculley et al., "Hidden Technical Debt in Machine Learning Systems", <em>NeurIPS</em>, 2015.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_35_MLOps.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_35_MLOps.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>

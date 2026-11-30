@@ -1,0 +1,376 @@
+---
+layout: without-sidebar
+title: "Chapter 23: Robotics and Robot Vision — Lecture Notes"
+permalink: /files/ai_courses/notes/Chapter_23_Robotics_Lecture_Notes.html
+excerpt: "Guide to AI and Data Courses, Chapter 23 lecture note: the question and core ideas of Robotics and Robot Vision; kinematics, feedback control and Kalman-filter localization; worked examples, overlaps and differences with neighboring courses."
+lang: en
+hreflang:
+  tr: /files/ai_courses/notlar/Bolum_23_Robotik_Ders_Notu.html
+  en: /files/ai_courses/notes/Chapter_23_Robotics_Lecture_Notes.html
+seo_title: "Chapter 23: Robotics and Robot Vision · AI and Data Courses Lecture Notes"
+resource: "Lecture notes"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../notlar/notlar.css">
+<style>
+.ds-notes .ai-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 6px; font-size: 13.5px; color: var(--ds-muted); }
+.ds-notes .ai-legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.ds-notes .ai-node rect { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-notes .ai-node:hover rect { stroke: var(--ds-link); }
+.ds-notes .ai-center rect { fill: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-bg)); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-notes blockquote strong { font-size: 1.1em; }
+</style>
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Guide to AI and Data Courses · Lecture Notes</p>
+  <h1>Chapter 23: Robotics and Robot Vision</h1>
+  <p class="nt-lead">Suppose we ask a warehouse robot to take a box from a shelf and put it on a bench. Saying where the tip of the arm should go is easy, but the motors are given joint angles, not a tip position. Wheels slip, sensors measure with noise, and the robot is not even sure where it is. Robotics is the course about these three problems: describing motion with geometry, reaching a goal with feedback, and estimating position from uncertain measurements. This note introduces the course and shows its three core ideas with small examples you can compute by hand.</p>
+  <ul class="nt-links" aria-label="Related links">
+    <li><a href="../slides/Chapter_23_Robotics.html">Slides</a></li>
+    <li><a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_23_Robotics.pdf">Slides (PDF)</a></li>
+    <li><a href="/teaching/ai-courses/?lang=en">Course page</a></li>
+  </ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl>
+    <dt>Frames</dt>
+    <dd>Move a point from the robot frame to the world frame with a rotation and a translation; compute the forward kinematics of a two-joint arm.</dd>
+    <dt>Inverse kinematics</dt>
+    <dd>Find the joint angles of a two-joint arm, explain where the two solutions (elbow up and elbow down) come from, and recognize an unreachable target.</dd>
+    <dt>Feedback</dt>
+    <dd>Run a few steps of proportional and proportional-integral control by hand; show how a larger gain produces oscillation and then instability.</dd>
+    <dt>Localization</dt>
+    <dd>Compute the predict and update steps of a one-dimensional Kalman filter; say which step increases uncertainty and which decreases it.</dd>
+    <dt>Place of the course</dt>
+    <dd>State what separates robotics from computer vision, artificial intelligence, reinforcement learning and embedded AI.</dd>
+  </dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol>
+    <li><a href="#s1">23.1 What question does the course ask?</a>
+      <ol>
+        <li><a href="#s1-1">23.1.1 Which tools does the course combine?</a></li>
+        <li><a href="#s1-2">23.1.2 At a glance</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">23.2 A short history</a></li>
+    <li><a href="#s3">23.3 Core concepts</a></li>
+    <li><a href="#s4">23.4 Frames and kinematics</a></li>
+    <li><a href="#s5">23.5 Feedback control</a></li>
+    <li><a href="#s6">23.6 Localization under uncertainty</a></li>
+    <li><a href="#s7">23.7 How is the course taught?</a>
+      <ol>
+        <li><a href="#s7-1">23.7.1 A typical workflow</a></li>
+        <li><a href="#s7-2">23.7.2 Topics over the semester</a></li>
+        <li><a href="#s7-3">23.7.3 Skills you will gain</a></li>
+        <li><a href="#s7-4">23.7.4 Try it yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">23.8 Are you ready for this course?</a>
+      <ol>
+        <li><a href="#s8-1">23.8.1 Prerequisites</a></li>
+        <li><a href="#s8-2">23.8.2 Ask yourself</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">23.9 Neighboring courses</a>
+      <ol>
+        <li><a href="#s9-1">23.9.1 Where it overlaps</a></li>
+        <li><a href="#s9-2">23.9.2 Where it differs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">23.10 In practice</a>
+      <ol>
+        <li><a href="#s10-1">23.10.1 Applications</a></li>
+        <li><a href="#s10-2">23.10.2 Risks and ethics</a></li>
+        <li><a href="#s10-3">23.10.3 Tools and datasets</a></li>
+      </ol>
+    </li>
+    <li><a href="#s11">23.11 Common misconceptions</a></li>
+    <li><a href="#s12">23.12 Summary</a></li>
+    <li><a href="#s13">23.13 Test Yourself</a></li>
+    <li><a href="#s14">23.14 After this course</a></li>
+    <li><a href="#s15">23.15 Further reading</a></li>
+    <li><a href="#s16">23.16 References</a></li>
+  </ol>
+</nav>
+
+<h2 class="nt-pb" id="s1"><span class="nt-num">23.1</span>What question does the course ask?</h2>
+<blockquote><p><strong>How does a machine sense the physical world, know where it is and move?</strong></p></blockquote>
+<p>Robotics studies how to design and control <b>machines that sense and move</b> in the physical world. The course combines perception, localization, planning and control under noisy measurements and real-time constraints; robot vision is the eye of this loop.</p>
+<p>In ordinary software a program takes an input, produces an output and is done. A robot lives in a closed loop with its surroundings: it senses, estimates, plans, controls and acts; the action changes the world, and the changed world determines the next measurement. Every link of this loop is imperfect. A camera is sensitive to light, a lidar to reflective surfaces; wheels slip; there is a delay between a motor command and the motion that follows. Robotics teaches how a system built from imperfect links can still do its job.</p>
+<p>So the course asks "what should the robot do?" and just as much "how will the robot know what is going on?" In an artificial intelligence course a plan is searched for among abstract states; in robotics the same plan is executed in a continuous space, in real time and with measurement error. However good the plan is, what keeps the robot on it is continuous feedback.</p>
+<h3 id="s1-1"><span class="nt-num">23.1.1</span>Which tools does the course combine?</h3>
+<p>The course brings together three bodies of knowledge. Geometry and linear algebra (<a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a>) express the position of the robot and of objects with frames and transformation matrices. Control theory forces the robot to follow the desired motion. Probability and statistics (<a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a>) account for the uncertainty in measurements and in motion. The three core sections below give one example of each: kinematics, control and localization. Path planning and robot vision are built on top of them in the course.</p>
+<h3 id="s1-2"><span class="nt-num">23.1.2</span>At a glance</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Criterion</th><th>Robotics and Robot Vision</th></tr></thead><tbody><tr><td>Approach</td><td>sense-plan-act loop</td></tr><tr><td>Input</td><td>sensor measurements</td></tr><tr><td>Output</td><td>motor commands, path</td></tr><tr><td>Success measure</td><td>task success, safety</td></tr><tr><td>Math load</td><td>high: transformations, control</td></tr><tr><td>Data needs</td><td>physical experiments and simulation</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s2"><span class="nt-num">23.2</span>A short history</h2>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody><tr><td>1961</td><td>Unimate, the first industrial robot, starts work at a General Motors plant.</td></tr><tr><td>1966</td><td>The Shakey project starts at SRI: the first mobile robot to sense and plan; A* is developed for it.</td></tr><tr><td>1986</td><td>Brooks proposes the subsumption architecture: direct sense-act behaviors instead of planning.</td></tr><tr><td>1997</td><td>The Sojourner rover explores the surface of Mars on the Mars Pathfinder mission.</td></tr><tr><td>2002</td><td>The Roomba vacuum goes on sale; mobile robots enter homes.</td></tr><tr><td>2005</td><td>Stanford's Stanley completes and wins the DARPA Grand Challenge desert race with no driver.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s3"><span class="nt-num">23.3</span>Core concepts</h2>
+<p>The rest of the course is built on the concepts below. The following sections work through the most important ones with examples.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Degrees of freedom</strong></td><td>The number of axes along which a robot can move independently.</td></tr><tr><td><strong>Coordinate frame</strong></td><td>World, robot, camera; transformation matrices between them.</td></tr><tr><td><strong>Forward kinematics</strong></td><td>Finding the end-effector position from joint angles.</td></tr><tr><td><strong>Inverse kinematics</strong></td><td>Finding the joint angles for a desired end-effector position.</td></tr><tr><td><strong>PID control</strong></td><td>Feedback that corrects error by proportional, integral and derivative terms.</td></tr><tr><td><strong>Localization</strong></td><td>Position from noisy measurements with Kalman and particle filters.</td></tr><tr><td><strong>SLAM</strong></td><td>Building a map while locating yourself in it.</td></tr><tr><td><strong>Path planning</strong></td><td>A*, RRT: a collision-free path to the goal.</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s4"><span class="nt-num">23.4</span>Frames and kinematics</h2>
+<p>In a robot the same point is written with different numbers in different frames: the world frame (the room), the robot frame (the robot body) and the camera frame. Moving between frames takes two things: a rotation and a translation. In the plane, if the robot frame sits at <span class="m">(t<sub>x</sub>, t<sub>y</sub>)</span> in the world with heading <span class="m">θ</span>, a point <span class="m">(x, y)</span> in the robot frame lands in the world at:</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 23.1 (Frame transformation in the plane)</span>
+  <p><span class="m">x<sub>w</sub> = t<sub>x</sub> + x cos θ − y sin θ</span>, <span class="m">y<sub>w</sub> = t<sub>y</sub> + x sin θ + y cos θ</span>. In matrix form: multiply by the rotation matrix <span class="m">R(θ)</span> and add <span class="m">t</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 23.1: An object in front of the robot</span>
+  <p>The robot is at <span class="m">(2, 1)</span> in the world with heading <span class="m">θ = 90°</span>, so it faces along the world <span class="m">y</span> axis. It sees an object exactly 1 m ahead: <span class="m">(x, y) = (1, 0)</span> in the robot frame.</p><ol class="nt-steps"><li><strong>Trigonometry.</strong> <span class="m">cos 90° = 0</span>, <span class="m">sin 90° = 1</span>.</li><li><strong>Transform.</strong> <span class="m">x<sub>w</sub> = 2 + 1·0 − 0·1 = 2</span>; <span class="m">y<sub>w</sub> = 1 + 1·1 + 0·0 = 2</span>.</li></ol><p>The object is at <span class="m">(2, 2)</span> in the world: the robot faces up, so its "front" points in the world <span class="m">y</span> direction.</p>
+</div>
+<p>The frame transformation is also the basis for computing where the tip of an arm is. In a two-joint planar arm the first link has length <span class="m">L<sub>1</sub></span>, the second <span class="m">L<sub>2</sub></span>, and the joint angles are <span class="m">θ<sub>1</sub></span> and <span class="m">θ<sub>2</sub></span>; the second angle is measured relative to the first link. <strong>Forward kinematics</strong> gives the tip from the angles:</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 23.2 (Forward kinematics of a two-joint arm)</span>
+  <p><span class="m">x = L<sub>1</sub> cos θ<sub>1</sub> + L<sub>2</sub> cos(θ<sub>1</sub> + θ<sub>2</sub>)</span>, <span class="m">y = L<sub>1</sub> sin θ<sub>1</sub> + L<sub>2</sub> sin(θ<sub>1</sub> + θ<sub>2</sub>)</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 23.2: Forward and inverse kinematics</span>
+  <p>Both links are 1 m: <span class="m">L<sub>1</sub> = L<sub>2</sub> = 1</span>.</p><ol class="nt-steps"><li><strong>Forward.</strong> For <span class="m">θ<sub>1</sub> = 30°</span>, <span class="m">θ<sub>2</sub> = 60°</span>: <span class="m">x = cos 30° + cos 90° = 0.866 + 0 = 0.866</span>, <span class="m">y = sin 30° + sin 90° = 0.5 + 1 = 1.5</span>. The tip is at <span class="m">(0.87, 1.5)</span>.</li><li><strong>Inverse: second angle.</strong> Let the target be <span class="m">(1, 1)</span>. From the law of cosines, <span class="m">cos θ<sub>2</sub> = (x² + y² − L<sub>1</sub>² − L<sub>2</sub>²) / (2 L<sub>1</sub> L<sub>2</sub>) = (1 + 1 − 1 − 1) / 2 = 0</span>, so <span class="m">θ<sub>2</sub> = ±90°</span>.</li><li><strong>Inverse: first angle.</strong> <span class="m">θ<sub>1</sub> = atan2(y, x) − atan2(L<sub>2</sub> sin θ<sub>2</sub>, L<sub>1</sub> + L<sub>2</sub> cos θ<sub>2</sub>)</span>. For <span class="m">θ<sub>2</sub> = +90°</span>: <span class="m">45° − atan2(1, 1) = 0°</span>; for <span class="m">θ<sub>2</sub> = −90°</span>: <span class="m">45° − atan2(−1, 1) = 45° + 45° = 90°</span>.</li><li><strong>Check.</strong> <span class="m">(0°, 90°)</span>: <span class="m">x = 1 + cos 90° = 1</span>, <span class="m">y = 0 + 1 = 1</span>. <span class="m">(90°, −90°)</span>: <span class="m">x = cos 90° + cos 0° = 1</span>, <span class="m">y = sin 90° + sin 0° = 1</span>. Both reach the target.</li></ol><p>Two different arm postures (elbow down and elbow up) reach the same tip position. In inverse kinematics there are usually several solutions; if the target lies outside the arm's workspace there are none: <span class="m">cos θ<sub>2</sub></span> falls outside <span class="m">[−1, 1]</span>.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Solving inverse kinematics as if "the angles have a single answer". Two postures reach the target above, and which one to pick depends on obstacles, joint limits and the current posture. Also, an arm with <span class="m">L<sub>1</sub> = L<sub>2</sub> = 1</span> cannot reach <span class="m">(2.5, 0)</span>: the maximum reach is 2 m, and <span class="m">cos θ<sub>2</sub> = (6.25 − 2)/2 = 2.125 &gt; 1</span>.</p>
+</div>
+<h2 class="nt-pb" id="s5"><span class="nt-num">23.5</span>Feedback control</h2>
+<p>A plan tells the robot where to go, but the measured position drifts from the plan. The job of control is to keep measuring this deviation, the <em>error</em>, and change the motor command accordingly. The most widely used controller is the PID: the command is proportional to the error itself (proportional), to the sum of past errors (integral) and to the change of the error (derivative).</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 23.3 (PID controller (discrete time))</span>
+  <p>The error is <span class="m">e<sub>k</sub> = r − x<sub>k</sub></span> and the command is <span class="m">u<sub>k</sub> = K<sub>p</sub> e<sub>k</sub> + K<sub>i</sub> Σ e<sub>j</sub> + K<sub>d</sub> (e<sub>k</sub> − e<sub>k−1</sub>)</span>; <span class="m">r</span> is the desired value. The proportional term shrinks the error at once, the integral term removes a lasting error, the derivative term smooths sudden changes.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 23.3: Three behaviors of proportional control</span>
+  <p>A simple model: at each step the position changes by the command, <span class="m">x<sub>k+1</sub> = x<sub>k</sub> + u<sub>k</sub></span>. The desired position is <span class="m">r = 10</span>, start <span class="m">x<sub>0</sub> = 0</span>, proportional term only (<span class="m">K<sub>i</sub> = K<sub>d</sub> = 0</span>). At every step the error is multiplied by <span class="m">e<sub>k+1</sub> = (1 − K<sub>p</sub>) e<sub>k</sub></span>.</p><ol class="nt-steps"><li><strong>K<sub>p</sub> = 0.5.</strong> The factor is 0.5: the position goes <span class="m">5, 7.5, 8.75, 9.375, …</span>, approaching without overshoot.</li><li><strong>K<sub>p</sub> = 1.5.</strong> The factor is −0.5: the position goes <span class="m">15, 7.5, 11.25, 9.375, 10.31, …</span>, settling while swinging on both sides of the goal.</li><li><strong>K<sub>p</sub> = 2.5.</strong> The factor is −1.5: the position goes <span class="m">25, −12.5, 43.75, −40.63, …</span>; the swings grow and the system is unstable.</li></ol><p>If the absolute value of the factor is below 1 the error shrinks; in this model <span class="m">K<sub>p</sub> &lt; 2</span> is the stability limit. A larger gain speeds things up, but past some point it destroys stability.</p>
+</div>
+<p>A real robot also faces a steady disturbance: a slope, friction or a load. Proportional control then cannot quite reach the goal, because to produce a command the error must stay above zero. The integral term removes this.</p>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 23.4: A lasting error and the integral</span>
+  <p>The same model, but a disturbance of <span class="m">−1</span> is added to the position at every step: <span class="m">x<sub>k+1</sub> = x<sub>k</sub> + u<sub>k</sub> − 1</span>; <span class="m">r = 10</span>.</p><ol class="nt-steps"><li><strong>Proportional only, K<sub>p</sub> = 0.5.</strong> The position goes <span class="m">4, 6, 7, 7.5, …</span> and stalls at <span class="m">8</span>: there <span class="m">0.5·(10 − 8) = 1</span> exactly cancels the disturbance.</li><li><strong>Proportional + integral, K<sub>p</sub> = 0.5, K<sub>i</sub> = 0.1.</strong> Step 1: <span class="m">e = 10</span>, sum 10, <span class="m">u = 5 + 1 = 6</span>, <span class="m">x = 6 − 1 = 5</span>. Step 2: <span class="m">e = 5</span>, sum 15, <span class="m">u = 2.5 + 1.5 = 4</span>, <span class="m">x = 8</span>. Step 3: <span class="m">e = 2</span>, sum 17, <span class="m">u = 1 + 1.7 = 2.7</span>, <span class="m">x = 9.7</span>. Step 4: <span class="m">x = 10.58</span>.</li></ol><p>The integral term adds the accumulated error to the command and removes the lasting error; the price is a short overshoot (the position passes 10). Tuning the proportional, integral and derivative gains (PID tuning) is a balance between speed, overshoot and stability.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Raising the gain without limit to make the robot "faster and more robust". The <span class="m">K<sub>p</sub> = 2.5</span> case throws the robot away from the goal. In a real system delay and sensor noise push the stability limit even lower; gains are raised starting from small values.</p>
+</div>
+<h2 class="nt-pb" id="s6"><span class="nt-num">23.6</span>Localization under uncertainty</h2>
+<p>A robot cannot read its position directly; it knows only noisy measurements and its motion commands. The probabilistic approach keeps the position not as a single number but as a probability distribution. In the simplest case the distribution is Gaussian and is described by two numbers: the mean (the best estimate) and the variance (the uncertainty). The Kalman filter repeats two steps in turn.</p>
+<div class="nt-box nt-box--tanim">
+  <span class="nt-box__title">Definition 23.4 (One-dimensional Kalman filter)</span>
+  <p><strong>Predict (motion):</strong> if the robot moves by <span class="m">u</span>, the mean becomes <span class="m">μ ← μ + u</span> and the variance <span class="m">σ² ← σ² + q</span>; motion noise <span class="m">q</span> increases uncertainty. <strong>Update (measurement):</strong> for a measurement <span class="m">z</span> with variance <span class="m">r</span> the gain is <span class="m">K = σ² / (σ² + r)</span>; the mean becomes <span class="m">μ ← μ + K (z − μ)</span> and the variance <span class="m">σ² ← (1 − K) σ²</span>.</p>
+</div>
+<div class="nt-box nt-box--ornek">
+  <span class="nt-box__title">Example 23.5: Position in a corridor</span>
+  <p>A robot moves along one axis of a corridor. Initial belief: mean <span class="m">μ = 10</span> m, variance <span class="m">σ² = 4</span>. A lidar measures the position <span class="m">z = 12</span> m with measurement variance <span class="m">r = 1</span>. Then the robot moves <span class="m">u = 2</span> m (motion variance <span class="m">q = 1</span>) and a second measurement <span class="m">z = 14</span> arrives, again with <span class="m">r = 1</span>.</p><ol class="nt-steps"><li><strong>First update.</strong> <span class="m">K = 4 / (4 + 1) = 0.8</span>; <span class="m">μ = 10 + 0.8 · (12 − 10) = 11.6</span>; <span class="m">σ² = 0.2 · 4 = 0.8</span>.</li><li><strong>Predict.</strong> <span class="m">μ = 11.6 + 2 = 13.6</span>; <span class="m">σ² = 0.8 + 1 = 1.8</span>. Uncertainty grew.</li><li><strong>Second update.</strong> <span class="m">K = 1.8 / 2.8 ≈ 0.643</span>; <span class="m">μ = 13.6 + 0.643 · (14 − 13.6) ≈ 13.86</span>; <span class="m">σ² = (1 − 0.643) · 1.8 ≈ 0.64</span>.</li></ol><p>Each update shrinks the uncertainty (4 → 0.8 → 0.64), each motion enlarges it (0.8 → 1.8). The gain decides how much to trust the measurement: in the first step the estimate was uncertain, so the measurement got weight <span class="m">0.8</span>. The result is a mean between the measurement and the prediction, closer to the more reliable of the two.</p>
+</div>
+<p>The Kalman filter is optimal for linear models and Gaussian noise. If the robot may be in several places (as in a symmetric corridor) a single-peaked Gaussian is not enough; the <strong>particle filter</strong> represents the position with many weighted samples. Particles that agree with a measurement gain weight, those that do not are dropped. When a robot in an unknown place must estimate its position while building the map, the problem is called <strong>SLAM</strong>; the course extends these ideas to mapping.</p>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p>Trusting the measurement and dropping the prediction, or the reverse. If only measurements are used, their noise passes straight through; if only the motion model is used, uncertainty (<span class="m">σ² + q</span>) grows step by step and the robot gets lost. The value of the Kalman filter is that it weights the two by their variances.</p>
+</div>
+<h2 class="nt-pb" id="s7"><span class="nt-num">23.7</span>How is the course taught?</h2>
+<h3 id="s7-1"><span class="nt-num">23.7.1</span>A typical workflow</h3>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Sense → Localize → Plan → Control → Act" style="max-width:720px"><defs><marker id="ai-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="box" x="0.0" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="61.6" y="49.0" text-anchor="middle">Sense</text><text class="lbl" x="61.6" y="92" text-anchor="middle">camera, lidar,</text><text class="lbl" x="61.6" y="109" text-anchor="middle">IMU</text><path class="line" d="M126.2 44 L146.2 44" marker-end="url(#ai-ok)"/><rect class="box" x="149.2" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="210.8" y="49.0" text-anchor="middle">Localize</text><text class="lbl" x="210.8" y="92" text-anchor="middle">filters,</text><text class="lbl" x="210.8" y="109" text-anchor="middle">SLAM</text><path class="line" d="M275.4 44 L295.4 44" marker-end="url(#ai-ok)"/><rect class="box" x="298.4" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="360.0" y="49.0" text-anchor="middle">Plan</text><text class="lbl" x="360.0" y="92" text-anchor="middle">path and</text><text class="lbl" x="360.0" y="109" text-anchor="middle">trajectory</text><path class="line" d="M424.6 44 L444.6 44" marker-end="url(#ai-ok)"/><rect class="box" x="447.6" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="509.2" y="49.0" text-anchor="middle">Control</text><text class="lbl" x="509.2" y="92" text-anchor="middle">PID, motor</text><text class="lbl" x="509.2" y="109" text-anchor="middle">commands</text><path class="line" d="M573.8 44 L593.8 44" marker-end="url(#ai-ok)"/><rect class="box" x="596.8" y="18" width="123.2" height="52" rx="10"/><text class="txt" x="658.4" y="49.0" text-anchor="middle">Act</text><text class="lbl" x="658.4" y="92" text-anchor="middle">wheels,</text><text class="lbl" x="658.4" y="109" text-anchor="middle">joints</text></svg>
+<figcaption>Figure 23.1: A typical workflow in Robotics and Robot Vision</figcaption>
+</figure>
+<p>A warehouse robot scans its surroundings with lidar and a camera, estimates its position on the map with a particle filter, plans a path between shelves with A* and sets wheel speeds with PID. The loop runs tens of times a second; each pass, measurements correct the plan.</p>
+<h3 id="s7-2"><span class="nt-num">23.7.2</span>Topics over the semester</h3>
+<ol>
+  <li>Position and orientation: rotation matrices, frames</li>
+  <li>Forward kinematics and Denavit-Hartenberg notation</li>
+  <li>Inverse kinematics and the Jacobian</li>
+  <li>Robot dynamics: forces, torques, equations of motion</li>
+  <li>Feedback control: PID and stability</li>
+  <li>Trajectory generation and manipulator control</li>
+  <li>Mobile robot kinematics and odometry</li>
+  <li>Sensors: cameras, lidar, IMU, encoders</li>
+  <li>Probabilistic state estimation: the Kalman filter</li>
+  <li>Particle filters and Monte Carlo localization</li>
+  <li>Mapping and SLAM</li>
+  <li>Motion planning: A*, probabilistic roadmaps, RRT</li>
+</ol>
+<p>This is a typical semester; the order and coverage vary between universities.</p>
+<h3 id="s7-3"><span class="nt-num">23.7.3</span>Skills you will gain</h3>
+<ul class="nt-concepts">
+  <li>writing ROS 2 nodes and topics</li>
+  <li>simulating robots in Gazebo</li>
+  <li>planning arm motion with MoveIt</li>
+  <li>tuning PID gains</li>
+  <li>sensor fusion with a Kalman filter</li>
+  <li>robot vision with OpenCV</li>
+</ul>
+<h3 id="s7-4"><span class="nt-num">23.7.4</span>Try it yourself</h3>
+<p>The <a href="../slides/Chapter_23_Robotics.html#try-it-a-robot-arm-picks-up-a-part">Try It: A Robot Arm Picks Up a Part</a> slide in the presentation lets you solve a typical problem of this course yourself: The tip of a two-joint arm on an assembly line must reach a part on the table, but motors take joint angles, not tip positions. Click a target: inverse kinematics computes the angles and the arm turns there.</p>
+<h2 class="nt-pb" id="s8"><span class="nt-num">23.8</span>Are you ready for this course?</h2>
+<h3 id="s8-1"><span class="nt-num">23.8.1</span>Prerequisites</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Course</th><th>Why it is needed</th></tr></thead><tbody><tr><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>coordinate transforms, kinematics</td></tr><tr><td>Physics (mechanics)</td><td>force, torque, velocity and acceleration: the language of robot dynamics</td></tr><tr><td><a href="/teaching/microprocessors/?lang=en">Microprocessors</a></td><td>reading sensors, driving motors and real-time software</td></tr><tr><td><a href="/teaching/programming-with-c/?lang=en">Programming with C</a></td><td>embedded control software is mostly written in C/C++</td></tr></tbody></table>
+</div>
+<h3 id="s8-2"><span class="nt-num">23.8.2</span>Ask yourself</h3>
+<p>For every "no", the right-hand column shows where to start. If you can say "yes" to most of them, you are ready.</p>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Question</th><th>If not, start with</th></tr></thead><tbody><tr><td>Can you move a 2D point into another frame with a rotation matrix?</td><td><a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td></tr><tr><td>Can you explain velocity, acceleration and torque with an example?</td><td>Mechanics from physics: Newton's laws and rotational motion</td></tr><tr><td>Can you explain what the mean and variance of a Gaussian tell you?</td><td><a href="Chapter_32_Probability_and_Statistics_Lecture_Notes.html">Probability and Statistics</a></td></tr><tr><td>Can you write a class in C++ or Python and process sensor data in a loop?</td><td>An intro C course, then a short introduction to classes in Python</td></tr></tbody></table>
+</div>
+<h2 class="nt-pb" id="s9"><span class="nt-num">23.9</span>Neighboring courses</h2>
+<figure class="nt-fig" style="--w:720px">
+<svg class="ds-svg" viewBox="0 0 720 400" role="img" aria-label="Neighbours of Robotics and Robot Vision" style="max-width:720px"><path d="M360.0 190.0 L495.0 60.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L630.0 190.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L495.0 319.9" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L225.0 319.9" style="stroke:var(--ds-link);stroke-width:2.4;fill:none"/><path d="M360.0 190.0 L90.0 190.0" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><path d="M360.0 190.0 L225.0 60.1" style="stroke:var(--ds-good);stroke-width:2.4;fill:none;stroke-dasharray:6 4"/><a class="ai-node" href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html"><rect x="405.6" y="45.1" width="178.8" height="30" rx="15"/><text class="txt" x="495.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Reinforcement Learning</text></a><a class="ai-node" href="Chapter_09_Fuzzy_Logic_Lecture_Notes.html"><rect x="581.3" y="175.0" width="97.4" height="30" rx="15"/><text class="txt" x="630.0" y="195.0" text-anchor="middle" style="font-size:13.5px">Fuzzy Logic</text></a><a class="ai-node" href="Chapter_14_Multi_Agent_Systems_Lecture_Notes.html"><rect x="416.7" y="304.9" width="156.6" height="30" rx="15"/><text class="txt" x="495.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Multi-Agent Systems</text></a><a class="ai-node" href="Chapter_31_Linear_Algebra_Lecture_Notes.html"><rect x="165.2" y="304.9" width="119.6" height="30" rx="15"/><text class="txt" x="225.0" y="324.9" text-anchor="middle" style="font-size:13.5px">Linear Algebra</text></a><a class="ai-node" href="Chapter_18_Computer_Vision_Lecture_Notes.html"><rect x="26.5" y="175.0" width="127.0" height="30" rx="15"/><text class="txt" x="90.0" y="195.0" text-anchor="middle" style="font-size:13.5px">Computer Vision</text></a><a class="ai-node" href="Chapter_36_Embedded_AI_Lecture_Notes.html"><rect x="176.3" y="45.1" width="97.4" height="30" rx="15"/><text class="txt" x="225.0" y="65.1" text-anchor="middle" style="font-size:13.5px">Embedded AI</text></a><g class="ai-center"><rect x="307.0" y="168.0" width="106.0" height="44" rx="22"/><text class="txt" x="360.0" y="196.0" text-anchor="middle" style="font-size:17px">Robotics</text></g></svg><div class="ai-legend"><span><i style="border-color:var(--ds-accent);"></i>subfield</span><span><i style="border-color:var(--ds-link);"></i>builds on</span><span><i style="border-color:var(--ds-good);border-top-style:dashed"></i>shares methods</span><span><i style="border-color:#c77d12;border-top-style:dotted"></i>application</span></div>
+<figcaption>Figure 23.2: Neighbors of Robotics and Robot Vision and the kind of relation</figcaption>
+</figure>
+<h3 id="s9-1"><span class="nt-num">23.9.1</span>Where it overlaps</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Relation</th><th>Course</th><th>Shared ground</th></tr></thead><tbody><tr><td>builds on</td><td>This course builds on <a href="Chapter_31_Linear_Algebra_Lecture_Notes.html">Linear Algebra</a></td><td>coordinate transforms, kinematics</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html">Reinforcement Learning</a></td><td>control, learning motor skills</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_09_Fuzzy_Logic_Lecture_Notes.html">Fuzzy Logic and Fuzzy Systems</a></td><td>fuzzy controllers</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_14_Multi_Agent_Systems_Lecture_Notes.html">Multi-Agent Systems</a></td><td>swarm robotics, coordination</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a></td><td>robot vision, SLAM</td></tr><tr><td>shares methods</td><td>Shares methods with <a href="Chapter_36_Embedded_AI_Lecture_Notes.html">Embedded AI</a></td><td>real-time on-device inference</td></tr></tbody></table>
+</div>
+<h3 id="s9-2"><span class="nt-num">23.9.2</span>Where it differs</h3>
+<ul>
+  <li><strong><a href="Chapter_18_Computer_Vision_Lecture_Notes.html">Computer Vision</a>:</strong> Computer vision understands what is in a scene; robot vision turns the image into position and motion decisions.</li>
+  <li><strong><a href="Chapter_02_Artificial_Intelligence_Lecture_Notes.html">Artificial Intelligence</a>:</strong> AI plans over abstract states; robotics carries out the plan in a continuous, noisy, physical world.</li>
+  <li><strong><a href="Chapter_07_Reinforcement_Learning_Lecture_Notes.html">Reinforcement Learning</a>:</strong> Reinforcement learning learns control by trial and error; robotics mostly designs it from models and control theory.</li>
+  <li><strong><a href="Chapter_36_Embedded_AI_Lecture_Notes.html">Embedded AI</a>:</strong> Embedded AI fits the model onto a small device; robotics ties that device into a loop with sensors and motors.</li>
+</ul>
+<h2 class="nt-pb" id="s10"><span class="nt-num">23.10</span>In practice</h2>
+<h3 id="s10-1"><span class="nt-num">23.10.1</span>Applications</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Area</th><th>What is done</th></tr></thead><tbody><tr><td>Industrial arms</td><td>Welding, painting, assembly lines.</td></tr><tr><td>Warehouse robots</td><td>Moving shelves and picking orders.</td></tr><tr><td>Autonomous vehicles</td><td>Perception, localization and planning.</td></tr><tr><td>Surgical robots</td><td>Making the surgeon's motion more precise.</td></tr><tr><td>Planetary exploration</td><td>Mars rovers that drive autonomously, far from any operator.</td></tr><tr><td>Home robots</td><td>Robot vacuums and lawn mowers.</td></tr></tbody></table>
+</div>
+<h3 id="s10-2"><span class="nt-num">23.10.2</span>Risks and ethics</h3>
+<div class="nt-tablewrap">
+<table class="nt-table"><thead><tr><th>Risk</th><th>Explanation</th></tr></thead><tbody><tr><td>Collisions with people</td><td>Robot arms exert large forces; speed and force limits, emergency stops and safety zones are part of collaborative robot design.</td></tr><tr><td>Sensor failure and spoofing</td><td>A dirty lidar, a camera blind spot or a spoofed GPS signal can lead a robot confidently to the wrong place.</td></tr><tr><td>Liability in autonomous crashes</td><td>In crashes such as the 2018 Uber test vehicle that killed a pedestrian in Arizona, blame is split between maker, operator and driver.</td></tr><tr><td>Surveillance and weapons</td><td>Camera-equipped mobile robots and drones open private spaces to monitoring; autonomous weapons are a separate international debate.</td></tr></tbody></table>
+</div>
+<p>These issues are discussed in depth in <a href="Chapter_15_Explainable_AI_and_Ethics_Lecture_Notes.html">Explainable AI and AI Ethics</a>.</p>
+<h3 id="s10-3"><span class="nt-num">23.10.3</span>Tools and datasets</h3>
+<p><strong>Tools:</strong> ROS 2, Gazebo, MoveIt, OpenCV, Point Cloud Library, Webots.</p>
+<p><strong>Well-known datasets:</strong> KITTI, TUM RGB-D, EuRoC MAV, nuScenes, YCB object set.</p>
+<p>In robotics most experiments run first in <b>simulation</b>; moving to a real robot brings friction, noise and latency.</p>
+<h2 class="nt-pb" id="s11"><span class="nt-num">23.11</span>Common misconceptions</h2>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Robotics is only mechanics and electronics.</em></p><p>Today's hard problems are mostly in software: perception, localization and planning.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>A good plan gets the robot to the goal.</em></p><p>Wheels slip and sensors are noisy; a plan holds only with continuous feedback.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>What works in simulation works in reality.</em></p><p>The sim-to-real gap is a research topic of its own in robotics.</p>
+</div>
+<div class="nt-box nt-box--hata">
+  <span class="nt-box__title">Common mistake</span>
+  <p><em>Robot vision is the same as computer vision.</em></p><p>Robot vision stresses depth, pose and real time; its output is a motion.</p>
+</div>
+<h2 class="nt-pb" id="s12"><span class="nt-num">23.12</span>Summary</h2>
+<ul>
+  <li>A robot works in a sense-estimate-plan-control-act loop; every link of the loop is noisy and delayed.</li>
+  <li>A frame transformation moves a point from the robot frame to the world frame; forward kinematics gives the tip from joint angles, and inverse kinematics usually gives several solutions (or none).</li>
+  <li>Feedback control keeps measuring the error and correcting the command; a larger gain speeds things up but past a limit causes oscillation and instability.</li>
+  <li>Proportional control leaves a lasting error under a steady disturbance; the integral term removes it and brings a short overshoot.</li>
+  <li>The Kalman filter keeps position as a mean and a variance: motion increases uncertainty, a measurement decreases it; the particle filter and SLAM carry the same idea to multi-peaked and mapping problems.</li>
+</ul>
+<h2 class="nt-pb" id="s13"><span class="nt-num">23.13</span>Test Yourself</h2>
+<ol class="nt-quiz">
+  <li>
+    <p>The robot frame is at <span class="m">(3, 2)</span> in the world with heading <span class="m">θ = 0°</span>. Where in the world is the point <span class="m">(2, 1)</span> of the robot frame?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">cos 0° = 1</span>, <span class="m">sin 0° = 0</span>: <span class="m">x<sub>w</sub> = 3 + 2 = 5</span>, <span class="m">y<sub>w</sub> = 2 + 1 = 3</span>. The heading does not change, so only the translation applies: <span class="m">(5, 3)</span>.</p>
+    </details>
+  </li>
+  <li>
+    <p>For an arm with <span class="m">L<sub>1</sub> = L<sub>2</sub> = 1</span>, <span class="m">θ<sub>1</sub> = 90°</span> and <span class="m">θ<sub>2</sub> = −90°</span>, where is the tip? Is the target <span class="m">(2.5, 0)</span> reachable?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">x = cos 90° + cos 0° = 1</span>, <span class="m">y = sin 90° + sin 0° = 1</span>: the tip is at <span class="m">(1, 1)</span>. For <span class="m">(2.5, 0)</span>, <span class="m">cos θ<sub>2</sub> = (6.25 − 2)/2 = 2.125 &gt; 1</span>; there is no solution, the point is beyond the maximum reach of 2 m.</p>
+    </details>
+  </li>
+  <li>
+    <p>Proportional control only, <span class="m">x<sub>k+1</sub> = x<sub>k</sub> + u<sub>k</sub></span>, <span class="m">r = 10</span>, <span class="m">x<sub>0</sub> = 0</span>, <span class="m">K<sub>p</sub> = 1.2</span>. What is the position after the first two steps? Is the control stable?</p>
+    <details><summary>Answer</summary>
+      <p>Step 1: <span class="m">e = 10</span>, <span class="m">u = 12</span>, <span class="m">x = 12</span>. Step 2: <span class="m">e = −2</span>, <span class="m">u = −2.4</span>, <span class="m">x = 9.6</span>. The error factor is <span class="m">1 − 1.2 = −0.2</span>, with absolute value below 1: it approaches the goal while oscillating and is stable.</p>
+    </details>
+  </li>
+  <li>
+    <p>From its wheel encoders a robot reads that the left wheel moved 0.9 m and the right wheel 1.1 m; the distance between the wheels is 0.4 m. What are the heading change and the mean advance? If the robot was at <span class="m">(0, 0)</span> with <span class="m">θ = 0</span>, what is the approximate new position?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">Δθ = (1.1 − 0.9)/0.4 = 0.5</span> rad; <span class="m">Δs = (0.9 + 1.1)/2 = 1.0</span> m. Using the mean heading (<span class="m">θ + Δθ/2 = 0.25</span> rad): <span class="m">x ≈ 1.0 · cos 0.25 ≈ 0.97</span>, <span class="m">y ≈ 1.0 · sin 0.25 ≈ 0.25</span>; the new heading is 0.5 rad.</p>
+    </details>
+  </li>
+  <li>
+    <p>Prior belief: mean 0, variance 9. Measurement 4 with measurement variance 3. What are the mean and variance after the Kalman update? Why is the result closer to the measurement?</p>
+    <details><summary>Answer</summary>
+      <p><span class="m">K = 9/(9 + 3) = 0.75</span>; <span class="m">μ = 0 + 0.75 · 4 = 3</span>; <span class="m">σ² = 0.25 · 9 = 2.25</span>. The measurement variance (3) is smaller than the prior variance (9), so the measurement is more reliable; the gain is above 0.5 and pulls the mean toward the measurement. The new variance is smaller than both.</p>
+    </details>
+  </li>
+  <li>
+    <p>A team proposes tracking position with the motion model alone (no measurements), adding variance <span class="m">q = 0.5</span> at every step. What is the position variance after 20 steps? Why is this a problem?</p>
+    <details><summary>Answer</summary>
+      <p>If the initial variance is 0, <span class="m">σ² = 20 · 0.5 = 10</span>. Uncertainty grows linearly with the number of steps and with no measurement nothing pulls it back; the drift (odometry drift) accumulates. That is why the motion model is corrected with measurements from a lidar or a camera.</p>
+    </details>
+  </li>
+</ol>
+<h2 class="nt-pb" id="s14"><span class="nt-num">23.14</span>After this course</h2>
+<p>Robotics brings vision, learning and control together in one physical system. From here you can move to learning motion with reinforcement learning, to multi-agent systems with robot swarms, or to on-device inference with embedded AI.</p>
+<p><strong>Related careers:</strong> Robotics software engineer, Control engineer, Perception engineer, Autonomous driving engineer, Mechatronics engineer.</p>
+<h2 class="nt-pb" id="s15"><span class="nt-num">23.15</span>Further reading</h2>
+<ul>
+  <li>K. M. Lynch and F. C. Park, <em>Modern Robotics</em> (2017): a modern textbook that treats frames, forward and inverse kinematics and control in one consistent language.</li>
+  <li>S. Thrun, W. Burgard and D. Fox, <em>Probabilistic Robotics</em> (2005): the standard reference for the Kalman filter, the particle filter and SLAM.</li>
+  <li>R. Siegwart, I. Nourbakhsh and D. Scaramuzza, <em>Introduction to Autonomous Mobile Robots</em> (2nd ed., 2011): mobile robot kinematics, perception and localization.</li>
+</ul>
+<h2 class="nt-pb" id="s16"><span class="nt-num">23.16</span>References</h2>
+<ol class="nt-refs">
+  <li>Siegwart, Nourbakhsh and Scaramuzza, <em>Introduction to Autonomous Mobile Robots</em>, 2nd ed., MIT Press, 2011.</li>
+  <li>Thrun, Burgard and Fox, <em>Probabilistic Robotics</em>, MIT Press, 2005.</li>
+  <li>Lynch and Park, <em>Modern Robotics: Mechanics, Planning, and Control</em>, Cambridge University Press, 2017.</li>
+  <li>Corke, <em>Robotics, Vision and Control</em>, 2nd ed., Springer, 2017.</li>
+</ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_23_Robotics.html">Slides</a> · <a href="https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_23_Robotics.pdf">Slides (PDF)</a> · <a href="/teaching/ai-courses/?lang=en">Course page</a></p>
+</article>
+
+<script>
+(function () {
+  /* yazdirirken Kendini Dene cevaplari acik gorunsun; sonra eski haline donsun */
+  var kapali = [];
+  window.addEventListener("beforeprint", function () {
+    kapali = Array.prototype.filter.call(document.querySelectorAll(".ds-notes details"), function (d) { return !d.open; });
+    kapali.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    kapali.forEach(function (d) { d.open = false; });
+    kapali = [];
+  });
+})();
+</script>
