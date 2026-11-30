@@ -842,15 +842,9 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 ---
 
-## The book
-
-The whole course as a single PDF: 783 pages, fifty-six chapters in four parts, with the
-worked examples, the figures and the self-check questions and answers in place.
+## Textbook
 
 [📕 Programming with C: Procedural Thinking and Practice (PDF, 6.0 MB)](https://sercankulcu.github.io/courses-pdfs/c/Programming-with-C.pdf)
-
-It is generated from the notes on this site, so the two never drift apart; the listings are
-the same ones the companion repository compiles on every change.
 
 ---
 
