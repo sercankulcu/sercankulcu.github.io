@@ -562,6 +562,34 @@ class _Course:
                 'tail': '\n'.join(tail), 'outline': outline, 'terms': nterms}
 
 
+def add_closing_part(c, name):
+    """Ders sayfasinda kisim olmayan "## <name>" basligi altindaki bolumleri son kisim yapar
+    (Yapay Zeka rehberinin "## Kapanış" altindaki Bolum 40'i gibi). outline() o bolumleri
+    onceki kisma ekledigi icin oradan alinir."""
+    orig = c.outline
+
+    def outline():
+        parts = orig()
+        chs, on = [], False
+        for line in page_lines(c.course_page, c.lang):
+            if re.match(r'##\s+%s\s*$' % re.escape(name), line):
+                on = True
+                continue
+            if on:
+                if line.startswith('## '):
+                    break
+                m = re.match(c.T['chapter_title_re'], line)
+                if m:
+                    chs.append((int(m.group(1)), m.group(2)))
+        if not chs:
+            raise SystemExit('ders sayfasinda "## %s" altinda bolum yok' % name)
+        nums = {n for n, _ in chs}
+        parts = [(k, pn, [x for x in cs if x[0] not in nums]) for k, pn, cs in parts]
+        parts.append((len(parts) + 1, name, chs))
+        return parts
+    c.outline = outline
+
+
 def setup(g, **cfg):
     """Ders modulunun globals()'ina build.py'nin bekledigi adlari yazar."""
     c = _Course(**cfg)

@@ -8,13 +8,29 @@ venue: "Giresun University, Computer Engineering"
 date: 2023-09-01
 location: "Giresun, Turkey"
 course_language: [tr, en]
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/yapay-zeka-ve-veri-dersleri-rehberi.jpg
+textbook:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: /books/yapay-zeka-ve-veri-dersleri-rehberi/
 ---
 
 ![ai and data courses](/images/teaching/teaching-ai-courses.webp){: .align-left width="200" height="150" style="float: left; margin-right: 10px;"} 
-This course is a map of the courses around artificial intelligence and data. Each of its 38 course presentations introduces one course: the question it asks, its core concepts, a typical workflow, its prerequisites, the courses it overlaps with and the points where it differs from its nearest neighbors, its applications and tools. An opening map and a closing comparison frame the series. Each chapter also has lecture notes that work through the course's core ideas with small worked examples. There are no code examples or textbook: the aim is to help students see the field as a whole before choosing their electives.
+This course is a map of the courses around artificial intelligence and data. Each of its 38 course presentations introduces one course: the question it asks, its core concepts, a typical workflow, its prerequisites, the courses it overlaps with and the points where it differs from its nearest neighbors, its applications and tools. An opening map and a closing comparison frame the series. Each chapter also has lecture notes that work through the course's core ideas with small worked examples, and the notes are collected in a course book. There are no code examples: the aim is to help students see the field as a whole before choosing their electives.
 
 
 <div data-lt="tr" lang="tr" markdown="1">
+
+---
+
+## Ders Kitabı
+
+[📕 Yapay Zekâ ve Veri Dersleri Rehberi: Alanın Haritası, Dersler ve Yol Haritaları (PDF, 10 MB)](https://sercankulcu.github.io/courses-pdfs/ai_courses/Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf)
+
+---
+
+## Başlangıç Kaynakları
+
+* [Terim Sözlüğü (HTML)](/files/ai_courses/Sozluk.html)
 
 ---
 
@@ -291,6 +307,18 @@ Bütün dersler yaklaşım, girdi, çıktı, başarı ölçütü, matematik yük
 </div>
 
 <div data-lt="en" lang="en" markdown="1">
+
+---
+
+## Textbook
+
+[📕 Guide to AI and Data Courses: A Map of the Field, Its Courses and Roadmaps — the course book (PDF, 10 MB)](https://sercankulcu.github.io/courses-pdfs/ai_courses/Guide-to-AI-and-Data-Courses.pdf)
+
+---
+
+## Getting Started
+
+* [Dictionary of Terms (HTML)](/files/ai_courses/Dictionary.html)
 
 ---
 

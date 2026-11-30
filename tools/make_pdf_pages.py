@@ -53,6 +53,8 @@ BOOKS = [
     ('os/Isletim-Sistemleri.pdf', 'tr', '/teaching/operating-systems/?lang=tr'),
     ('os/Operating-Systems.pdf', 'en', '/teaching/operating-systems/?lang=en'),
     ('c/Programming-with-C.pdf', 'en', '/teaching/programming-with-c/'),
+    ('ai_courses/Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf', 'tr', '/teaching/ai-courses/?lang=tr'),
+    ('ai_courses/Guide-to-AI-and-Data-Courses.pdf', 'en', '/teaching/ai-courses/?lang=en'),
 ]
 
 # kitap PDF'i -> (ders sayfasindaki gorsel, kartin vurgu rengi)
@@ -76,6 +78,8 @@ ART = {
     'os/Isletim-Sistemleri.pdf': ('teaching-operating-systems.webp', '#3b5bdb'),
     'os/Operating-Systems.pdf': ('teaching-operating-systems.webp', '#3b5bdb'),
     'c/Programming-with-C.pdf': ('teaching-procedural-programming-c.webp', '#d9483b'),
+    'ai_courses/Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf': ('teaching-ai-courses.webp', '#7048c8'),
+    'ai_courses/Guide-to-AI-and-Data-Courses.pdf': ('teaching-ai-courses.webp', '#7048c8'),
 }
 
 HAZEL_AUTHORS = [('Özgür', 'Tomak'), ('Mehmet Cem', 'Dikbaş'), ME]

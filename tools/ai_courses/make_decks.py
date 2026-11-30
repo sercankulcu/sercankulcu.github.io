@@ -1158,7 +1158,20 @@ def sayfa_blogu(icerik):
         if os.path.exists(os.path.join(FILES, nk, nf)):
             s += ' · [%s](/files/ai_courses/%s/%s)' % (T('📖 Ders notu', '📖 Notes'), nk, nf)
         return s
-    L = ['---', '', '## %s' % T('Ders Haritası', 'Course Map'), '',
+    L = []
+    kitap = T('Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf', 'Guide-to-AI-and-Data-Courses.pdf')
+    kp = os.path.join(os.path.dirname(REPO), 'courses-pdfs', 'ai_courses', kitap)
+    if os.path.exists(kp):
+        mb = max(1, round(os.path.getsize(kp) / 1e6))
+        L += ['---', '', '## %s' % T('Ders Kitabı', 'Textbook'), '',
+              T('[📕 Yapay Zekâ ve Veri Dersleri Rehberi: Alanın Haritası, Dersler ve Yol Haritaları (PDF, %d MB)]',
+                '[📕 Guide to AI and Data Courses: A Map of the Field, Its Courses and Roadmaps — the course book (PDF, %d MB)]') % mb
+              + '(https://sercankulcu.github.io/courses-pdfs/ai_courses/%s)' % kitap, '']
+    sozluk = T('Sozluk.html', 'Dictionary.html')
+    if os.path.exists(os.path.join(FILES, sozluk)):
+        L += ['---', '', '## %s' % T('Başlangıç Kaynakları', 'Getting Started'), '',
+              '* [%s](/files/ai_courses/%s)' % (T('Terim Sözlüğü (HTML)', 'Dictionary of Terms (HTML)'), sozluk), '']
+    L += ['---', '', '## %s' % T('Ders Haritası', 'Course Map'), '',
          '### %s: %s' % (bolum(1), T(D.ACILIS[1], EN_ACILIS[0])), '',
          T('Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağları ve derin öğrenmenin iç içe ilişkisi, dersleri bölen altı kısım, '
            'dersler arasındaki dört ilişki türü (alt alan, temel alma, yöntem paylaşma, uygulama) ve karşılaştırma ölçütleri tanıtılır. '
@@ -1190,14 +1203,19 @@ def ders_sayfasi(icerik_tr, icerik_en):
     global EN
     L = ['---', 'title: "Guide to AI and Data Courses"', 'lang_toggle: true', 'collection: teaching', 'type: "Undergraduate"',
          'permalink: %s' % DERS_URL, 'venue: "Giresun University, Computer Engineering"', 'date: 2023-09-01',
-         'location: "Giresun, Turkey"', 'course_language: [tr, en]', '---', '',
+         'location: "Giresun, Turkey"', 'course_language: [tr, en]']
+    if os.path.exists(os.path.join(os.path.dirname(REPO), 'courses-pdfs', 'ai_courses', 'Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf')):
+        L += ['og_image: https://sercankulcu.github.io/courses-pdfs/covers/yapay-zeka-ve-veri-dersleri-rehberi.jpg',
+              'textbook:', '  name: "Yapay Zekâ ve Veri Dersleri Rehberi"', '  url: /books/yapay-zeka-ve-veri-dersleri-rehberi/']
+    L += ['---', '',
          ('![ai and data courses](/images/teaching/teaching-ai-courses.webp){: .align-left width="200" height="150" style="float: left; margin-right: 10px;"} \n'
           if os.path.exists(os.path.join(REPO, 'images', 'teaching', 'teaching-ai-courses.webp')) else '') +
          'This course is a map of the courses around artificial intelligence and data. Each of its %d course presentations introduces one course: '
          'the question it asks, its core concepts, a typical workflow, its prerequisites, the courses it overlaps with and the points where it '
          'differs from its nearest neighbors, its applications and tools. An opening map and a closing comparison frame the series. '
-         'Each chapter also has lecture notes that work through the course\'s core ideas with small worked examples. '
-         'There are no code examples or textbook: the aim is to help students see the field as a whole before choosing their electives.'
+         'Each chapter also has lecture notes that work through the course\'s core ideas with small worked examples, '
+         'and the notes are collected in a course book. There are no code examples: the aim is to help students see the field '
+         'as a whole before choosing their electives.'
          % len(D.DERSLER), '', '']
     for dil, ic in ((False, icerik_tr), (True, icerik_en)):
         EN = dil
