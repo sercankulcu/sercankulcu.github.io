@@ -72,10 +72,9 @@ def _transform(body, n, title):
 
 FRONT = '''
 <section class="bk-title">
-  <p class="bk-kicker">Eksiksiz bir ders</p>
+  <p class="bk-kicker">Ders kitabı</p>
   <h1>C ile Programlama</h1>
   <p class="bk-sub">Yordamsal Düşünce ve Uygulama</p>
-  <p class="bk-sub">İlk programdan üretim koduna elli altı bölüm</p>
   <p class="bk-author">Sercan K&uuml;lc&uuml;</p>
   <p class="bk-aff">Giresun Üniversitesi &middot; Bilgisayar Mühendisliği Bölümü</p>
 </section>
@@ -85,43 +84,42 @@ FRONT = '''
   <p>Sercan K&uuml;lc&uuml;<br>Giresun Üniversitesi, Bilgisayar Mühendisliği Bölümü<br>Giresun, Türkiye</p>
   <p>Bu kitap, şu adreste yayımlanan ders notlarının basılı hâlidir:<br>
      <span class="u">sercankulcu.github.io/teaching/programming-with-c/</span></p>
-  <p>Kitaptaki her program, eşlik eden <span class="u">github.com/sercankulcu/programming-with-c</span>
-     deposundadır; sürekli tümleştirme bu programları her değişiklikte Linux, macOS ve Windows'ta
-     derler, böylece buradaki listeler doğru kalır. Kodun dili, depoyla aynı kalsın diye İngilizcedir.</p>
+  <p>Kitaptaki programlar <span class="u">github.com/sercankulcu/programming-with-c</span> deposunda yer alır.</p>
   <p>&copy; Sercan K&uuml;lc&uuml;. Tüm hakları saklıdır.</p>
   <p class="bk-ver">Notların __DATE__ tarihli hâlinden üretilmiştir.</p>
 </section>
 
 <section class="bk-preface">
   <h1>Önsöz</h1>
-  <p>C, tamamen öğrenilebilecek kadar küçük, eksik öğrenildiğinde bunu hemen belli edecek kadar da
-  affetmez bir dildir. Bu kitap, hiç programlama deneyimi olmayan bir okuru yetkin ve bağımsız C
-  geliştirmeye taşır; sırayla okunmak üzere yazılmış elli altı bölümden oluşur.</p>
+  <p>C; sistem programlama, gömülü yazılım, işletim sistemleri ve derleyiciler gibi alanlarda yaygın
+  olarak kullanılan, genel amaçlı bir programlama dilidir. Bu kitap, daha önce programlama deneyimi
+  olmayan bir okurun C ile kendi başına program geliştirebilecek düzeye gelmesini amaçlar. Kitap,
+  Giresun Üniversitesi Bilgisayar Mühendisliği Bölümü'nde verilen C ile Programlama dersinin
+  notlarından oluşur ve elli altı bölümü dersteki sırayla izler.</p>
 
-  <p>Kitap dört kısımdır. <strong>Temel</strong> kısım dilin çekirdeğini, ilk alışkanlıkları ve ilk komut
-  satırı programlarını kurar; işaretçiler ve dizgilerle biter. <strong>Orta</strong> kısım belleği, bileşik
-  verileri, dosyaları, hata yönetimini ve modüler tasarımı ele alır. <strong>İleri</strong> kısım
-  kütüphaneleri ve araçları, veri yapılarını, başarımı, tanımsız davranışı, taşınabilirliği, alt düzey
-  sistem arayüzlerini, ağ programlamayı ve eşzamanlılığı kapsar. <strong>Profesyonel</strong> kısım var olan
-  bir kod tabanında çalışmayı, ortak geliştirmeyi ve kod incelemesini, kütüphane dağıtmayı, başka dillerle
-  birlikte çalışmayı, ölçeklenebilir G/Ç'yi, güvenlik testini, donanım üzerinde doğrudan geliştirmeyi ve
-  uzun süreli bakımı anlatır.</p>
+  <p>Kitap dört kısımdır. <strong>Temel</strong> kısımda dilin temel yapıları, ilk komut satırı
+  programları, işaretçiler ve dizgiler anlatılır. <strong>Orta</strong> kısım bellek yönetimini, yapıları,
+  dosyaları, hata yönetimini ve modüler tasarımı ele alır. <strong>İleri</strong> kısımda kütüphaneler ve
+  derleme araçları, veri yapıları, başarım, tanımsız davranış, taşınabilirlik, sistem arayüzleri, ağ
+  programlama ve eşzamanlılık işlenir. <strong>Profesyonel</strong> kısım ise var olan bir kod tabanında
+  çalışmayı, kod incelemesini, kütüphane dağıtımını, başka dillerle birlikte çalışmayı, ölçeklenebilir
+  G/Ç'yi, güvenlik testini, gömülü sistem programlamayı ve uzun süreli bakımı konu alır.</p>
 
-  <p>Her bölüm yalnızca önceki bölümlerin kurduğu bilgiye dayanır; hiçbir şey açıklanmadan kullanılmaz. Her
-  bölüm, ödev olarak verilmeyen, adım adım kurulup açıklanan bir çözümlü örneğe dayanır. Örnekler birbirinden
-  kopuk alıştırmalar değil, bir zincirdir: 19. bölümün büyüyebilen dizisi 28. bölümde yeniden kullanılabilir
-  bir modüle, 29. bölümde bir kütüphaneye, 45. bölümde kurulabilir bir pakete, 46. bölümde de başka bir dilden
-  çağrılan bir kütüphaneye dönüşür; 40. bölümün soket sunucusu 47. bölümde bir olay döngüsü olur. Gömülü
-  sistem bölümleri QEMU altında çalışan bir ARM Cortex-M görüntüsünü hedefler; böylece her örnek donanım
-  satın almadan derlenip çalıştırılabilir.</p>
+  <p>Her bölüm, yalnızca önceki bölümlerde anlatılan konulara dayanır ve adım adım geliştirilen bir
+  çözümlü örnek üzerine kuruludur. Örnekler birbirini izler: 19. bölümde yazılan büyüyebilen dizi
+  28. bölümde bir modüle, 29. bölümde bir kütüphaneye ve 45. bölümde kurulabilir bir pakete dönüşür;
+  46. bölümde de başka bir dilden çağrılır. 40. bölümdeki soket sunucusu 47. bölümde bir olay
+  döngüsüne taşınır. Gömülü sistem bölümlerindeki örnekler QEMU üzerinde çalışan bir ARM Cortex-M
+  sistemi için yazılmıştır; bu sayede donanım gerekmeden derlenip çalıştırılabilir.</p>
 
-  <p>Her bölüm, cevaplarıyla birlikte kısa bir soru dizisiyle biter. Bunlar ödev değildir. Onları
-  cevaplayamayan bir okur o bölümü henüz bitirmemiştir ve bunu anlamanın en hızlı yolu denemektir.</p>
+  <p>Her bölüm, cevaplarıyla birlikte kısa bir soru dizisiyle sona erer. Bu sorular, bölümdeki
+  konuların anlaşılıp anlaşılmadığını sınamaya yardımcı olur.</p>
 
-  <p>Kod süs değildir. Her liste, her bölüm için ayrı bir dizinle eşlik eden depodadır ve her değişiklikte
-  üç işletim sisteminde, iki derleyiciyle derlenir. Bir listenin bilerek yanlış yazıldığı yerlerde, ki
-  birkaç tane vardır, çünkü çöktüğünü gördüğünüz bir hata okuduğunuz bir hatadan daha çok şey öğretir, metin
-  bunu açıkça söyler. Kitabın sonundaki terim sözlüğü, her İngilizce terim için notlarda kullanılan Türkçe
+  <p>Kitaptaki programlar, derse eşlik eden <span class="u">github.com/sercankulcu/programming-with-c</span>
+  deposunda her bölüm için ayrı bir klasörde yer alır. Programlar her değişiklikte Linux, macOS ve
+  Windows üzerinde derlenerek sınanır. Bazı listeler, sık yapılan bir hatayı göstermek amacıyla bilerek
+  hatalı yazılmıştır; metin bu durumu her seferinde belirtir. Program kodları, depoyla aynı kalması için
+  İngilizcedir. Kitabın sonundaki terim sözlüğü, her İngilizce terim için notlarda kullanılan Türkçe
   karşılığı ve kısa tanımını verir.</p>
 
   <p class="bk-sig">Sercan K&uuml;lc&uuml;<br>Giresun</p>

@@ -26,13 +26,9 @@ Every week is anchored to a worked example that is built and explained in the le
 
 ---
 
-## Kitap
+## Ders Kitabı
 
-Dersin tamamı tek bir PDF olarak: dört kısımda elli altı bölüm, 793 sayfa; çözümlü örnekler, şekiller ve kendini sınama soruları ile yanıtları yerli yerinde.
-
-[📕 C ile Programlama: Yordamsal Düşünce ve Uygulama (PDF, 6,2 MB)](https://sercankulcu.github.io/courses-pdfs/c/C-ile-Programlama.pdf)
-
-Kitap, bu sitedeki notlardan üretilir; bu yüzden ikisi birbirinden ayrılmaz. Kitaptaki kod listeleri, eşlik eden deponun her değişiklikte derlediği listelerin aynısıdır.
+[📕 C ile Programlama: Yordamsal Düşünce ve Uygulama (PDF, 6,3 MB)](https://sercankulcu.github.io/courses-pdfs/c/C-ile-Programlama.pdf)
 
 ---
 

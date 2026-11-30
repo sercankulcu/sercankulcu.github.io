@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 36 — Tanımsız Davranış ve Güvenli Kodlama"
 permalink: /files/c/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html
-excerpt: "Tanımsız davranış, C yazanları C'yi anlayanlardan ayıran kavramdır. 'Öngörülemeyen çıktı' demek değildir; tüm gereksinimlerin geri çekilmesidir ve optimize eden bir derleyici, onun yokluğundan yola çıkarak güvenlik denetimlerinizi silecek biçimde akıl yürütür."
+excerpt: "Tanımsız davranış, C'yi yalnızca yazmakla C'yi gerçekten anlamak arasındaki farkı belirleyen kavramdır. Tanımsız davranış yalnızca öngörülemeyen bir çıktı anlamına gelmez; standart, bu durumda programa ilişkin tüm gereksinimleri geri çeker. Optimize eden bir derleyici, tanımsız davranışın hiç…"
 lang: tr
 hreflang:
   tr: /files/c/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html
@@ -45,12 +45,12 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 36</div>
   <h1>Tanımsız Davranış ve Güvenli Kodlama</h1>
-  <p class="c-wk-lead">Tanımsız davranış, C yazanları C'yi anlayanlardan ayıran kavramdır. "Öngörülemeyen çıktı" demek değildir; tüm gereksinimlerin geri çekilmesidir ve optimize eden bir derleyici, onun yokluğundan yola çıkarak güvenlik denetimlerinizi silecek biçimde akıl yürütür.</p>
+  <p class="c-wk-lead">Tanımsız davranış, C'yi yalnızca yazmakla C'yi gerçekten anlamak arasındaki farkı belirleyen kavramdır. Tanımsız davranış yalnızca öngörülemeyen bir çıktı anlamına gelmez; standart, bu durumda programa ilişkin tüm gereksinimleri geri çeker. Optimize eden bir derleyici, tanımsız davranışın hiç oluşmadığını varsayarak çıkarım yapar ve bu yüzden güvenlik denetimlerini silebilir.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
       <li>Tanımsız davranışı kesin biçimde tanımlamak ve onu komşu iki kategoriden ayırt etmek.</li>
-      <li>Bir optimize edicinin tanımsız davranışı nasıl silinmiş koda dönüştürdüğünü açıklamak.</li>
+      <li>Bir optimize edicinin tanımsız davranışı içeren kodu nasıl sildiğini açıklamak.</li>
       <li>Bir katı takma ad (strict aliasing) ihlalini tanımak ve <code>restrict</code>'in neyi vaat ettiğini söylemek.</li>
       <li>C'nin bellek modelinden doğan zafiyet sınıflarını adlandırmak.</li>
       <li>Kendileri optimize edilerek silinemeyen denetimler yazmak.</li>
@@ -61,24 +61,24 @@ course:
 <p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week36_undefined_behavior_and_secure_coding">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları; bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
 
 <section>
-  <h2><span class="c-wk-num">1</span>Sıkça karıştırılan üç kategori</h2>
+  <h2><span class="c-wk-num">1</span>Birbirine karıştırılan üç kategori</h2>
 
   <table>
     <thead><tr><th>Kategori</th><th>Standart ne der</th><th>Örnek</th></tr></thead>
     <tbody>
-      <tr><td><strong>Belirtilmemiş</strong></td><td>Birkaç davranışa izin verilir; hangisinin seçildiği kaydedilmez</td><td>Fonksiyon argümanlarının değerlendirilme sırası</td></tr>
+      <tr><td><strong>Belirtilmemiş</strong></td><td>Birkaç davranışa izin verilir; hangisinin seçildiği belgelenmez</td><td>Fonksiyon argümanlarının değerlendirilme sırası</td></tr>
       <tr><td><strong>Gerçekleme tanımlı</strong></td><td>Gerçekleme (implementation) tarafından seçilen ve <em>belgelenen</em> tek bir davranış</td><td>Düz <code>char</code>'ın işaretli olup olmadığı; <code>sizeof(int)</code></td></tr>
-      <tr><td><strong>Tanımsız</strong></td><td><em>Hiçbir gereksinim yok</em></td><td>İşaretli taşma, sınır dışı erişim, null işaretçiye erişim</td></tr>
+      <tr><td><strong>Tanımsız</strong></td><td><em>Hiçbir gereksinim konmaz</em></td><td>İşaretli taşma, sınır dışı erişim, null işaretçiye erişim</td></tr>
     </tbody>
   </table>
 
-  <p>İlk ikisinden sağ çıkılabilir: belirtilmemiş seçimlere bağlı kalmayarak taşınabilir kod yazabilirsiniz, gerçekleme tanımlı olanları da nasıl olduğuna bakarak öğrenebilirsiniz. Üçüncüsü ise nitelik olarak farklıdır. Standart, onu sergileyen bir programa hiçbir gereksinim getirmez; işleme de, çevresindeki koda da, daha önce olmuş hiçbir şeye de.</p>
+  <p>İlk iki kategoride sorun çıkmadan çalışmak mümkündür: belirtilmemiş seçimlere bağımlı olmayarak taşınabilir kod yazılabilir, gerçekleme tanımlı davranışlar ise belgelerden öğrenilebilir. Üçüncü kategori nitelik bakımından farklıdır. Standart, tanımsız davranış gösteren bir programa hiçbir gereksinim getirmez; ne ilgili işleme, ne çevresindeki koda, ne de daha önce olmuş herhangi bir şeye.</p>
 
-  <p>Pratik sonuç, insanların gözden kaçırdığı kısımdır. Tanımsız davranış, "burada yanlış bir değer elde edersiniz" demek değildir. <strong>Derleyicinin onun hiç olmadığını varsayabileceği ve bütün fonksiyonu bu varsayıma göre optimize edebileceği</strong> anlamına gelir.</p>
+  <p>Bunun pratik sonucu sıklıkla gözden kaçar. Tanımsız davranış, o noktada yanlış bir değer elde edileceği anlamına gelmez. Bu, <strong>derleyicinin tanımsız davranışın hiç oluşmadığını varsayabileceği ve bütün fonksiyonu bu varsayıma göre optimize edebileceği</strong> anlamına gelir.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">2</span>Bir optimize edici bunu nasıl istismar eder</h2>
+  <h2><span class="c-wk-num">2</span>Optimize edicinin tanımsız davranışı kullanması</h2>
 
 <pre><code>int check(int *p)
 {
@@ -89,7 +89,7 @@ course:
     return value;
 }</code></pre>
 
-  <p>Bu akıl yürütme geçerlidir. Null bir işaretçinin içeriğine erişmek tanımsızdır; dolayısıyla doğru bir program bu koda hiçbir zaman <code>p == NULL</code> ile ulaşmaz; bu yüzden sınama gereksizdir; bu yüzden kaldırılabilir. Null denetiminiz gitmiştir, oysa <code>-O0</code>'da hâlâ oradaydı.</p>
+  <p>Bu çıkarım geçerlidir. Null bir işaretçinin içeriğine erişmek tanımsızdır; dolayısıyla doğru bir program bu koda hiçbir zaman <code>p == NULL</code> ile ulaşmaz. Bu nedenle sınama gereksizdir ve kaldırılabilir. Sonuçta null denetimi derlenmiş koddan çıkar, oysa <code>-O0</code>'da denetim hâlâ yerindedir.</p>
 
   <p>Aynı düzenek taşma denetimlerini de ortadan kaldırır:</p>
 
@@ -107,10 +107,10 @@ if (b &lt; 0 &amp;&amp; a &lt; INT_MIN - b) {
 }
 int sum = a + b;                 /* now provably safe */</code></pre>
 
-  <p>Bu varsayımsal bir durum değildir. 2009'daki bir Linux çekirdeği zafiyeti tam olarak bu örüntüden doğdu: derleyici, bir erişimin ardından gelen null denetimini kaldırdı ve kaynağı doğru görünen kodda istismar edilebilir bir açık bıraktı.</p>
+  <p>Bu durum varsayımsal değildir. 2009'daki bir Linux çekirdeği zafiyeti tam olarak bu örüntüden doğmuştur: derleyici, bir erişimin ardından gelen null denetimini kaldırmış ve kaynağı doğru görünen kodda istismar edilebilir bir açık oluşmuştur.</p>
 
   <div class="c-wk-note">
-    <p><strong>Buradan çıkan kural.</strong> Tanımsız davranışı olduktan sonra algılayan bir denetim asla yazmayın. İşlemi yapmadan önce <em>ön koşulları</em> denetleyin; böylece işlemin tanımlı olduğu kanıtlanabilir olur. Başka her şey, tam da önem taşıdığı anda optimize edilerek silinebilir.</p>
+    <p><strong>Buradan çıkan kural.</strong> Tanımsız davranış oluştuktan sonra onu algılamaya çalışan bir denetim yazılmamalıdır. İşlem yapılmadan önce <em>ön koşullar</em> denetlenmelidir; böylece işlemin tanımlı olduğu kanıtlanabilir. Başka türlü yazılmış bir denetim, en gerekli olduğu anda optimize edilerek silinebilir.</p>
   </div>
 </section>
 
@@ -133,21 +133,21 @@ int sum = a + b;                 /* now provably safe */</code></pre>
     </tbody>
   </table>
 
-  <p>Standartta iki yüzden fazlası vardır. Bu on tanesi, pratikte karşılaşılan hemen her şeyi kapsar.</p>
+  <p>Standartta iki yüzden fazla tanımsız davranış vardır. Yukarıdaki on tanesi, pratikte karşılaşılanların hemen hepsini kapsar.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Katı takma ad (strict aliasing)</h2>
 
-  <p><em>Katı takma ad kuralı</em>, bir nesneye yalnızca uyumlu türden bir sol değer (lvalue) üzerinden erişilebileceğini söyler; <code>char</code> bunun her yerde geçerli istisnasıdır. Derleyici, bir <code>int *</code> üzerinden yapılan yazmanın bir <code>float</code>'ı bozamayacağını bilmek için buna dayanır; bu da değerleri yazma işlemi boyunca yazmaçlarda tutmasına izin verir.</p>
+  <p><em>Katı takma ad kuralı</em>, bir nesneye yalnızca uyumlu türden bir sol değer (lvalue) üzerinden erişilebileceğini söyler; <code>char</code> bunun her yerde geçerli istisnasıdır. Derleyici, bir <code>int *</code> üzerinden yapılan yazmanın bir <code>float</code>'ı bozamayacağını bu kurala dayanarak bilir; bu da değerleri yazma işlemi boyunca yazmaçlarda tutmasına izin verir.</p>
 
 <pre><code>/* Violation: reading a float's bytes through an int pointer */
 float f = 1.0f;
 int bits = *(int *)&amp;f;              /* undefined behavior */</code></pre>
 
-  <p>Çoğunlukla çalışıyor gibi görünür; eski kodda varlığını sürdürmesinin nedeni budur. Optimize edici, yükleme ile yazmanın aynı nesneye başvuramayacağı sonucuna vardığı için bunların sırasını değiştirdiğinde bozulur.</p>
+  <p>Bu kod çoğunlukla çalışıyor gibi görünür; eski kodda bulunmaya devam etmesinin nedeni budur. Optimize edici, yükleme ile yazmanın aynı nesneye başvuramayacağı sonucuna vardığı için bunların sırasını değiştirdiğinde kod bozulur.</p>
 
-  <p>Baytları yeniden yorumlamanın iki doğru yolu:</p>
+  <p>Baytları yeniden yorumlamanın iki doğru yolu şunlardır:</p>
 
 <pre><code>/* 1. memcpy — the standard idiom; optimizes to nothing */
 int bits;
@@ -157,11 +157,11 @@ memcpy(&amp;bits, &amp;f, sizeof bits);
 union { float f; int bits; } u = { .f = 1.0f };
 int bits = u.bits;</code></pre>
 
-  <p><code>memcpy</code> biçimi savurgan görünür ama değildir: yaygın her derleyici küçük ve sabit boyutlu bir kopyayı tanır ve tek bir yazmaç taşıması üretir. Bunu 34. haftanın assembly tekniğiyle doğrulayın.</p>
+  <p><code>memcpy</code> biçimi verimsiz görünür, ancak öyle değildir: yaygın her derleyici küçük ve sabit boyutlu bir kopyayı tanır ve tek bir yazmaç taşıması üretir. Bu, 34. haftadaki assembly okuma yöntemiyle doğrulanabilir.</p>
 
   <h3><code>restrict</code></h3>
 
-  <p><code>restrict</code> ters yönde bir vaattir: <em>bu kapsam içinde, bu işaretçi üzerinden erişilen nesneye başka hiçbir işaretçiden erişilmez</em>.</p>
+  <p><code>restrict</code> ise programcının derleyiciye verdiği bir güvencedir: <em>bu kapsam içinde, bu işaretçi üzerinden erişilen nesneye başka hiçbir işaretçiden erişilmez</em>.</p>
 
 <pre><code>void add_arrays(int *restrict dst, const int *restrict a,
                 const int *restrict b, size_t n)
@@ -171,9 +171,9 @@ int bits = u.bits;</code></pre>
     }
 }</code></pre>
 
-  <p>Bu olmadan derleyici <code>dst</code>'nin <code>a</code> ile çakışabileceğini varsaymak zorundadır; bu yüzden her yazma sonraki bir yüklemeyi değiştirebilir, derleyici de her yinelemede yeniden yüklemek zorundadır ve vektörleştiremez. Bununla birlikte döngü vektörleştirilebilir.</p>
+  <p><code>restrict</code> olmadığında derleyici <code>dst</code>'nin <code>a</code> ile çakışabileceğini varsaymak zorundadır; bu yüzden her yazma sonraki bir yüklemeyi değiştirebilir, derleyici her yinelemede yeniden yüklemek zorunda kalır ve döngüyü vektörleştiremez. <code>restrict</code> ile döngü vektörleştirilebilir.</p>
 
-  <p>Vaat denetlenmez. Çakışan işaretçiler verirseniz davranış tanımsızdır ve hiçbir tanı mesajı çıkmaz. <code>memcpy</code> (parametreleri <code>restrict</code> olan) ile <code>memmove</code> (olmayan) arasındaki fark tam olarak budur; 14. hafta bunu öbür taraftan tanıtmıştı.</p>
+  <p>Bu güvence denetlenmez. Çakışan işaretçiler verilirse davranış tanımsızdır ve hiçbir tanı mesajı üretilmez. <code>memcpy</code> (parametreleri <code>restrict</code> olan) ile <code>memmove</code> (olmayan) arasındaki fark budur; 14. haftada bu fark öbür yönden tanıtılmıştı.</p>
 </section>
 
 <section>
@@ -182,10 +182,10 @@ int bits = u.bits;</code></pre>
   <table>
     <thead><tr><th>Sınıf</th><th>Düzenek</th><th>Savunma</th></tr></thead>
     <tbody>
-      <tr><td>Tampon taşması (buffer overflow)</td><td>Bir dizinin ötesine yazmak dönüş adresinin ya da bir fonksiyon işaretçisinin üzerine yazar</td><td>Sınırlı kopyalar; <code>snprintf</code>; uzunlukları denetleme</td></tr>
+      <tr><td>Tampon taşması (buffer overflow)</td><td>Bir dizinin ötesine yazmak, dönüş adresinin ya da bir fonksiyon işaretçisinin üzerine yazılmasına yol açar</td><td>Sınırlı kopyalar; <code>snprintf</code>; uzunlukları denetleme</td></tr>
       <tr><td>Biçim dizgisi</td><td><code>printf(user_input)</code>, <code>%n</code>'in belleğe yazmasına izin verir</td><td><code>printf("%s", user_input)</code></td></tr>
       <tr><td>Tam sayı taşması</td><td>Bir boyut hesabı taşar; büyük bir kopya için küçük bir tampon ayrılır</td><td><code>calloc</code>; çarpmadan önce denetleme</td></tr>
-      <tr><td>Serbest sonrası kullanım (use after free)</td><td>Saldırgan, serbest bırakılan bloğun seçtiği içerikle yeniden ayrılmasını sağlar</td><td><code>free</code> sonrası <code>NULL</code>; açık sahiplik</td></tr>
+      <tr><td>Serbest sonrası kullanım (use after free)</td><td>Saldırgan, serbest bırakılan bloğun kendi seçtiği içerikle yeniden ayrılmasını sağlar</td><td><code>free</code> sonrası <code>NULL</code>; açık sahiplik</td></tr>
       <tr><td>Bir fark hatası (off-by-one)</td><td>Bir tamponun bir bayt ötesi, komşu bir uzunluğun ya da işaretçinin üzerine yazar</td><td>Yarı açık aralıklar; sanitizer'lar</td></tr>
     </tbody>
   </table>
@@ -199,37 +199,37 @@ for (size_t i = 0; i &lt; count; i++) {
     r[i] = read_record();                   /* writes way past the end */
 }</code></pre>
 
-  <p><code>sizeof(Record)</code> 48 iken ve <code>count</code> değeri <code>SIZE_MAX / 48</code>'e yakınken çarpım taşıp küçük bir sayıya döner. Bellek ayırma başarılı olur, döngü gigabaytlarca yazar ve veriyi saldırgan seçmiştir. İki çözüm: taşmayı algılamak zorunda olan <code>calloc(count, sizeof(Record))</code> kullanmak ya da önce <code>count &gt; SIZE_MAX / sizeof(Record)</code> denetimini yapmak.</p>
+  <p><code>sizeof(Record)</code> 48 iken ve <code>count</code> değeri <code>SIZE_MAX / 48</code>'e yakınken çarpım taşar ve küçük bir sayıya dönüşür. Bellek ayırma başarılı olur, döngü gigabaytlarca veri yazar ve verinin içeriğini saldırgan belirler. İki çözüm vardır: taşmayı algılamak zorunda olan <code>calloc(count, sizeof(Record))</code> kullanmak ya da önce <code>count &gt; SIZE_MAX / sizeof(Record)</code> denetimini yapmak.</p>
 
   <h3>Biçim dizgisi hatası</h3>
 
 <pre><code>printf(user_input);              /* catastrophic */
 printf("%s", user_input);        /* correct */</code></pre>
 
-  <p>Girdi <code>%s</code> içeriyorsa <code>printf</code>, hiç geçirilmemiş bir argümanı okur. <code>%n</code> içeriyorsa <code>printf</code>, yığından aldığı bir adrese <em>yazar</em>. Bu, 1990'lardan beri bir uzaktan kod çalıştırma yoludur ve <code>-Wformat-security</code> bunu yakalar.</p>
+  <p>Girdi <code>%s</code> içeriyorsa <code>printf</code>, hiç geçirilmemiş bir argümanı okur. <code>%n</code> içeriyorsa <code>printf</code>, yığından aldığı bir adrese <em>yazar</em>. Bu, 1990'lardan beri bilinen bir uzaktan kod çalıştırma yoludur ve <code>-Wformat-security</code> bunu yakalar.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">6</span>İşe yarayan savunmalar</h2>
+  <h2><span class="c-wk-num">6</span>Etkili savunmalar</h2>
 
   <table>
     <thead><tr><th>Önlem</th><th>Yakaladığı</th></tr></thead>
     <tbody>
       <tr><td><code>-fsanitize=undefined</code></td><td>Taşma, hatalı kaydırma, hizalama bozukluğu; çalışma zamanında</td></tr>
       <tr><td><code>-fsanitize=address</code></td><td>Taşmalar, serbest bıraktıktan sonra kullanma</td></tr>
-      <tr><td><code>-D_FORTIFY_SOURCE=2 -O2</code></td><td>Kütüphane çağrılarındaki bazı taşmalar; ucuza</td></tr>
-      <tr><td><code>-fstack-protector-strong</code></td><td>Yığın ezme (stack smashing); bir kanarya aracılığıyla</td></tr>
+      <tr><td><code>-D_FORTIFY_SOURCE=2 -O2</code></td><td>Kütüphane çağrılarındaki bazı taşmalar; düşük maliyetle</td></tr>
+      <tr><td><code>-fstack-protector-strong</code></td><td>Yığın ezme (stack smashing); bir kanarya değeri aracılığıyla</td></tr>
       <tr><td><code>-Wformat-security</code></td><td>Sabit olmayan biçim dizgileri</td></tr>
-      <tr><td><code>-fno-strict-aliasing</code></td><td>Varsayımı devre dışı bırakır; bir çözüm değil, geçici çözümdür</td></tr>
-      <tr><td><code>-ftrapv</code></td><td>İşaretli taşmada varsayımda bulunmak yerine tuzağa düşer (trap)</td></tr>
+      <tr><td><code>-fno-strict-aliasing</code></td><td>Varsayımı devre dışı bırakır; kalıcı bir çözüm değil, geçici bir önlemdir</td></tr>
+      <tr><td><code>-ftrapv</code></td><td>İşaretli taşmada varsayımda bulunmak yerine programı durdurur (trap)</td></tr>
     </tbody>
   </table>
 
-  <p>Bir de uygulamalar: her girdiyi sınırda doğrulayın, her kopyayı sınırlayın, güvenilmeyen sayılar için <code>calloc</code> kullanın, <code>snprintf</code>'i tercih edin, serbest bıraktıktan sonra işaretçileri <code>NULL</code> yapın ve her derleyici uyarısını bir kusur sayın.</p>
+  <p>Bunlara ek olarak şu uygulamalar önerilir: her girdi sınırda doğrulanmalı, her kopya sınırlanmalı, güvenilmeyen sayılar için <code>calloc</code> kullanılmalı, <code>snprintf</code> tercih edilmeli, serbest bırakıldıktan sonra işaretçiler <code>NULL</code> yapılmalı ve her derleyici uyarısı bir kusur olarak ele alınmalıdır.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">7</span>Çözümlü örnek: <code>-O0</code>'da doğru, <code>-O2</code>'de bozuk</h2>
+  <h2><span class="c-wk-num">7</span>Çözümlü örnek: <code>-O0</code>'da doğru, <code>-O2</code>'de bozuk çalışan kod</h2>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -391,7 +391,7 @@ int main(void)
     return EXIT_SUCCESS;
 }</code></pre>
 
-  <h3>İki düzeyde de çalıştırın ve karşılaştırın</h3>
+  <h3>Programın iki düzeyde de çalıştırılıp karşılaştırılması</h3>
 
 <pre><code>gcc -std=c17 -Wall -Wextra -Wformat-security -O0 -o ub0 ub.c
 gcc -std=c17 -Wall -Wextra -Wformat-security -O2 -o ub2 ub.c
@@ -399,9 +399,9 @@ gcc -std=c17 -Wall -Wextra -Wformat-security -O2 -o ub2 ub.c
 ./ub2 &gt; out2.txt
 diff out0.txt out2.txt</code></pre>
 
-  <p>Birçok GCC sürümünde "broken check" satırı iki derleme arasında farklıdır: <code>-O0</code>'da toplama sarar ve sınama bunu tesadüfen yakalar; <code>-O2</code>'de derleyici sınamanın hiçbir zaman doğru olamayacağı sonucuna varıp onu kaldırmıştır. Aynı kaynak, aynı girdiler, farklı davranış; bu, üzerinde akıl yürütemeyeceğiniz bir programın tanımıdır.</p>
+  <p>Birçok GCC sürümünde "broken check" satırı iki derleme arasında farklıdır: <code>-O0</code>'da toplama sarar ve sınama bunu rastlantıyla yakalar; <code>-O2</code>'de derleyici sınamanın hiçbir zaman doğru olamayacağı sonucuna varıp onu kaldırır. Kaynak ve girdiler aynı olduğu hâlde davranış farklıdır; böyle bir programın davranışı hakkında mantık yürütmek mümkün değildir.</p>
 
-  <h3>Sanitizer adını koysun</h3>
+  <h3>Sanitizer ile hatanın adlandırılması</h3>
 
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=undefined -o ubsan ub.c
 ./ubsan</code></pre>
@@ -409,26 +409,26 @@ diff out0.txt out2.txt</code></pre>
 <pre><code>ub.c:12:15: runtime error: signed integer overflow: 2147483647 + 1
             cannot be represented in type 'int'</code></pre>
 
-  <p>Dosya, satır, işlem ve değerler. UBSan bu hata sınıfını bulmanın tek pratik yoludur; çünkü başka hiçbir şey bunu bildirmez: program çökmez, yalnızca yanlış olur.</p>
+  <p>Rapor dosyayı, satırı, işlemi ve değerleri verir. UBSan bu hata sınıfını bulmanın tek uygulanabilir yoludur; çünkü başka hiçbir araç bunu bildirmez: program çökmez, yalnızca yanlış sonuç verir.</p>
 
-  <h3><code>memcpy</code>'nin hiçbir şeye mal olmadığını görün</h3>
+  <h3><code>memcpy</code>'nin ek maliyetinin olmadığının görülmesi</h3>
 
 <pre><code>gcc -O2 -S ub.c -o ub.s
 sed -n '/bits_memcpy:/,/ret/p' ub.s
 sed -n '/bits_violating:/,/ret/p' ub.s</code></pre>
 
-  <p>Her iki fonksiyon da tipik olarak aynı bir ya da iki komuta derlenir (önce bunları <code>static</code> olmaktan çıkarın ya da <code>noinline</code> yapın: <code>-O2</code>'de bir kez çağrılan <code>static</code> bir fonksiyon <code>main</code> içine açılır ve <code>sed</code> hiçbir etiket bulamaz). <code>memcpy</code> sürümü doğrudur ve bedavadır; tür dönüşümü sürümü tanımsızdır ve daha hızlı da değildir. Yapılacak bir ödünleşim yoktur.</p>
+  <p>Her iki fonksiyon da tipik olarak aynı bir ya da iki komuta derlenir. Bunun için fonksiyonların önce <code>static</code> olmaktan çıkarılması ya da <code>noinline</code> yapılması gerekir: <code>-O2</code>'de bir kez çağrılan <code>static</code> bir fonksiyon <code>main</code> içine açılır ve <code>sed</code> hiçbir etiket bulamaz. <code>memcpy</code> sürümü doğrudur ve ek bir maliyeti yoktur; tür dönüşümü sürümü tanımsızdır ve daha hızlı da değildir. Dolayısıyla burada yapılacak bir ödünleşim yoktur.</p>
 
-  <h3>Biçim dizgisi uyarısını izleyin</h3>
+  <h3>Biçim dizgisi uyarısının izlenmesi</h3>
 
 <pre><code>ub.c:86:5: warning: format not a string literal and no format
             arguments [-Wformat-security]</code></pre>
 
-  <p><code>-Wformat-security</code>, <code>-Wall</code> ya da <code>-Wextra</code> içinde değildir. 29. haftadaki uyarı profiline ekleyin; tek bir seçenekle bir zafiyet sınıfını yakalar.</p>
+  <p><code>-Wformat-security</code>, <code>-Wall</code> ya da <code>-Wextra</code> içinde yer almaz. 29. haftadaki uyarı profiline eklenmelidir; tek bir seçenekle bir zafiyet sınıfını yakalar.</p>
 
-  <h3>Bellek ayırmadaki taşmayı doğrulayın</h3>
+  <h3>Bellek ayırmadaki taşmanın doğrulanması</h3>
 
-  <p>Çıktı, istenen sayıyı, bir kaydın boyutunu ve taşmış çarpımı yazdırır; 64 bitlik bir sistemde 80 bayt, yani sayıdan çok daha küçük. İstek küçücük olduğu için <code>malloc</code> başarılı olur; ardından gelen döngü bir avuç baytın sonunun ötesine yazacaktır. Standart, <code>calloc</code>'un bunu algılayıp <code>NULL</code> döndürmesini şart koşar; programınızın dışından gelen herhangi bir sayı için doğru bellek ayırıcı olmasının nedeni budur.</p>
+  <p>Çıktı, istenen sayıyı, bir kaydın boyutunu ve taşmış çarpımı yazdırır; 64 bitlik bir sistemde çarpım 80 bayttır, yani sayıdan çok daha küçüktür. İstek küçük olduğu için <code>malloc</code> başarılı olur; ardından gelen döngü bu küçük bloğun sonunun ötesine yazar. Standart, <code>calloc</code>'un bu taşmayı algılayıp <code>NULL</code> döndürmesini şart koşar; programın dışından gelen herhangi bir sayı için doğru bellek ayırıcının <code>calloc</code> olmasının nedeni budur.</p>
 </section>
 
 <section>
@@ -436,14 +436,14 @@ sed -n '/bits_violating:/,/ret/p' ub.s</code></pre>
   <table>
     <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
     <tbody>
-      <tr><td><code>if (a + b &lt; a)</code> to detect overflow</td><td>Optimize edici tarafından silinir</td><td>Önce <code>INT_MAX - b</code> ile denetleyin.</td></tr>
-      <tr><td>Bir erişimden sonra null denetimi</td><td>Optimize edici tarafından silinir</td><td>Önce denetleyin.</td></tr>
-      <tr><td><code>*(int *)&amp;float_value</code></td><td>Katı takma ad ihlali</td><td><code>memcpy</code> veya bir birleşim.</td></tr>
-      <tr><td><code>malloc(count * size)</code> ve güvenilmeyen <code>count</code></td><td>Taşar; yetersiz boyutlu tampon</td><td><code>calloc</code> ya da bölme sınırını denetleyin.</td></tr>
-      <tr><td><code>printf(user_string)</code></td><td>Bilgi sızması veya belleğe yazma</td><td><code>printf("%s", …)</code>.</td></tr>
-      <tr><td>Çakışabilecek işaretçilerde <code>restrict</code></td><td>Tanımsız; sessizce yanlış çıktı</td><td>Yalnızca garanti edebileceğinizi vaat edin.</td></tr>
-      <tr><td>"Çalışıyor, o hâlde doğru olmalı"</td><td>Bir sonraki derleyici sürümünde bozulur</td><td>Doğruluk, standardın güvence verdiğidir.</td></tr>
-      <tr><td>Çözüm olarak <code>-fno-strict-aliasing</code></td><td>Hatayı gizler; başarıma mal olur</td><td>Takma ad ihlalini düzeltin.</td></tr>
+      <tr><td><code>if (a + b &lt; a)</code> to detect overflow</td><td>Optimize edici tarafından silinir</td><td>Önce <code>INT_MAX - b</code> ile denetlenmelidir.</td></tr>
+      <tr><td>Bir erişimden sonra null denetimi</td><td>Optimize edici tarafından silinir</td><td>Denetim erişimden önce yapılmalıdır.</td></tr>
+      <tr><td><code>*(int *)&amp;float_value</code></td><td>Katı takma ad ihlali</td><td><code>memcpy</code> veya bir birleşim kullanılmalıdır.</td></tr>
+      <tr><td><code>malloc(count * size)</code> ve güvenilmeyen <code>count</code></td><td>Taşar; yetersiz boyutlu tampon</td><td><code>calloc</code> kullanılmalı ya da bölme ile sınır denetlenmelidir.</td></tr>
+      <tr><td><code>printf(user_string)</code></td><td>Bilgi sızması veya belleğe yazma</td><td><code>printf("%s", …)</code> kullanılmalıdır.</td></tr>
+      <tr><td>Çakışabilecek işaretçilerde <code>restrict</code></td><td>Tanımsız; sessizce yanlış çıktı</td><td>Yalnızca garanti edilebilecek durumlarda kullanılmalıdır.</td></tr>
+      <tr><td>"Çalışıyor, o hâlde doğru olmalı"</td><td>Bir sonraki derleyici sürümünde bozulur</td><td>Doğruluk ölçütü, standardın güvence verdiği davranıştır.</td></tr>
+      <tr><td>Çözüm olarak <code>-fno-strict-aliasing</code></td><td>Hatayı gizler; başarımı düşürür</td><td>Takma ad ihlali düzeltilmelidir.</td></tr>
     </tbody>
   </table>
 </section>
@@ -453,33 +453,33 @@ sed -n '/bits_violating:/,/ret/p' ub.s</code></pre>
 
   <details>
     <summary>Tanımsız davranış ile gerçekleme tanımlı davranış arasındaki fark nedir?</summary>
-    <p>Gerçekleme tanımlı davranışın, gerçekleme tarafından seçilen ve belgelenen tam olarak tek bir sonucu vardır; örneğin <code>char</code>'ın işaretli olup olmadığı. Bakıp öğrenebilir ve o platform için ona güvenebilirsiniz. Tanımsız davranış ise hiçbir gereksinim taşımaz: işleme de, çevredeki koda da, daha önce olmuş hiçbir şeye de. Derleyici onun hiç olmadığını varsayabilir.</p>
+    <p>Gerçekleme tanımlı davranışın, gerçekleme tarafından seçilen ve belgelenen tek bir sonucu vardır; örneğin <code>char</code>'ın işaretli olup olmadığı. Bu sonuç belgelerden öğrenilebilir ve o platform için güvenle kullanılabilir. Tanımsız davranış ise hiçbir gereksinim taşımaz: ne işleme, ne çevredeki koda, ne de daha önce olmuş herhangi bir şeye. Derleyici onun hiç oluşmadığını varsayabilir.</p>
   </details>
 
   <details>
     <summary><code>if (a + b &lt; a)</code> işaretli taşmayı neden algılayamaz?</summary>
-    <p>Çünkü toplama taştığında kendisi tanımsızdır; bu yüzden derleyici onun taşmadığını varsayma hakkına sahiptir; bu varsayım altında <code>b</code> negatif olmadığı sürece <code>a + b &lt; a</code> yanlıştır, dolayısıyla dal ölü koddur ve kaldırılır. Denetim, toplamayı yapmadan önce işlenenleri <code>INT_MAX</code> ile karşılaştırmalıdır.</p>
+    <p>Toplama taştığında kendisi tanımsızdır; bu yüzden derleyici onun taşmadığını varsayma hakkına sahiptir. Bu varsayım altında <code>b</code> negatif olmadığı sürece <code>a + b &lt; a</code> yanlıştır, dolayısıyla dal ölü koddur ve kaldırılır. Denetim, toplama yapılmadan önce işlenenleri <code>INT_MAX</code> ile karşılaştırmalıdır.</p>
   </details>
 
   <details>
     <summary><code>*(int *)&amp;some_float</code> çalışsa bile neden yanlıştır?</summary>
-    <p>Katı takma ad kuralını ihlal eder: bir nesneye yalnızca uyumlu bir tür üzerinden erişilebilir, istisna <code>char</code>'dır. Derleyici bu kuralı, bir <code>int</code> yazmasının <code>float</code>'ı etkileyemeyeceğini varsaymak için kullanır ve yüklemeleri ile yazmaları buna göre yeniden sıralayabilir. Doğru olan ve aynı komuta derlenen <code>memcpy</code>'yi ya da C'nin açıkça izin verdiği bir birleşimi kullanın.</p>
+    <p>Bu ifade katı takma ad kuralını ihlal eder: bir nesneye yalnızca uyumlu bir tür üzerinden erişilebilir, istisna <code>char</code>'dır. Derleyici bu kuralı, bir <code>int</code> yazmasının <code>float</code>'ı etkileyemeyeceğini varsaymak için kullanır ve yüklemeleri ile yazmaları buna göre yeniden sıralayabilir. Doğru çözüm, aynı komuta derlenen <code>memcpy</code>'yi ya da C'nin açıkça izin verdiği bir birleşimi kullanmaktır.</p>
   </details>
 
   <details>
     <summary><code>restrict</code> neyi vaat eder ve bunu kim denetler?</summary>
-    <p>Kapsam içinde, o işaretçi üzerinden erişilen nesneye başka hiçbir işaretçi üzerinden erişilmediğini; bu da derleyicinin değerleri yazmaçlarda tutmasına ve döngüleri vektörleştirmesine izin verir. Bunu kimse denetlemez. Çakışan işaretçiler geçirmek, hiçbir tanı mesajı olmayan tanımsız davranıştır; <code>memcpy</code> ile <code>memmove</code> arasındaki fark tam olarak budur.</p>
+    <p>Kapsam içinde, o işaretçi üzerinden erişilen nesneye başka hiçbir işaretçi üzerinden erişilmediğini vaat eder; bu da derleyicinin değerleri yazmaçlarda tutmasına ve döngüleri vektörleştirmesine izin verir. Bunu hiçbir şey denetlemez. Çakışan işaretçiler geçirmek, tanı mesajı üretilmeyen tanımsız davranıştır; <code>memcpy</code> ile <code>memmove</code> arasındaki fark da budur.</p>
   </details>
 
   <details>
     <summary>Programın dışından gelen bir sayı için neden doğru bellek ayırıcı <code>calloc</code>'tur?</summary>
-    <p>Çünkü sayıyı ve eleman boyutunu ayrı ayrı alır ve çarpımlarındaki taşmayı algılamak, taşmış ve çok küçük bir blok ayırmak yerine <code>NULL</code> döndürmek zorundadır. <code>malloc(count * size)</code> önce çarpımı hesaplar ve çarpım taşarsa bellek ayırma yanlış boyutta başarılı olur; bu, tam sayı taşmasından heap tampon taşmasına giden klasik yoldur.</p>
+    <p><code>calloc</code> sayıyı ve eleman boyutunu ayrı ayrı alır; çarpımlarındaki taşmayı algılamak ve taşmış, çok küçük bir blok ayırmak yerine <code>NULL</code> döndürmek zorundadır. <code>malloc(count * size)</code> ise önce çarpımı hesaplar ve çarpım taşarsa bellek ayırma yanlış boyutta başarılı olur; bu, tam sayı taşmasından heap tampon taşmasına giden bilinen bir yoldur.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
-  <p>37. hafta komşu kategoriyi ele alır: tanımlı olan ama platformlar arasında farklılık gösteren davranış; tür genişlikleri, bayt sıralaması, hizalama, karakter kodlaması. Burada çalışan kod ile her yerde çalışan kod arasında duran şey budur ve gömülü haftaların dayandığı taşınabilir ikili biçimin ön koşuludur.</p>
+  <p>37. hafta komşu kategoriyi ele alır: tanımlı olan ama platformlar arasında farklılık gösteren davranış; yani tür genişlikleri, bayt sıralaması, hizalama ve karakter kodlaması. Bir yerde çalışan kodun her yerde çalışması için bu farklılıkların bilinmesi gerekir; bu bilgi, gömülü haftaların dayandığı taşınabilir ikili biçimin de ön koşuludur.</p>
 </section>
 
 <div class="c-wk-next">

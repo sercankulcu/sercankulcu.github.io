@@ -662,7 +662,7 @@ A complete course in the C programming language, in fifty-six chapters, from the
 
 Turkish edition of Programming with C: a complete course in the C programming language, in fifty-six chapters, from the first program to production code. The code listings are the same as in the English edition and its companion repository.
 
-**How to cite:** Külcü, S. (2026). *C ile Programlama: Yordamsal Düşünce ve Uygulama* [Course textbook, 793 pages]. https://sercankulcu.github.io/books/c-ile-programlama/
+**How to cite:** Külcü, S. (2026). *C ile Programlama: Yordamsal Düşünce ve Uygulama* [Course textbook, 807 pages]. https://sercankulcu.github.io/books/c-ile-programlama/
 
 [Book](/books/c-ile-programlama/) · [PDF](https://sercankulcu.github.io/courses-pdfs/c/C-ile-Programlama.pdf) · [Course](/teaching/programming-with-c/?lang=tr)
 

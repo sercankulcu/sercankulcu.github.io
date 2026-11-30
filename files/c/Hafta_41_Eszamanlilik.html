@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 41 — Eşzamanlılık ve C Bellek Modeli"
 permalink: /files/c/Hafta_41_Eszamanlilik.html
-excerpt: "39. haftadaki süreçler birbirinden yalıtılmıştı. İş parçacıkları tek bir adres uzayını paylaşır; bu, iletişimi bedava, doğruluğu ise zor kılar: iki iş parçacığının eşzamanlama olmadan aynı değişkene dokunması tanımsız davranıştır ve bunun doğurduğu hatalar yalnızca yük altında ortaya çıkar."
+excerpt: "39. haftadaki süreçler birbirinden yalıtılmıştı. İş parçacıkları ise tek bir adres uzayını paylaşır; bu, iletişimi maliyetsiz, ancak doğruluğu zor hâle getirir. İki iş parçacığının eşzamanlama olmadan aynı değişkene erişmesi tanımsız davranıştır ve bunun doğurduğu hatalar yalnızca yük altında…"
 lang: tr
 hreflang:
   tr: /files/c/Hafta_41_Eszamanlilik.html
@@ -45,14 +45,14 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 41</div>
   <h1>Eşzamanlılık ve C Bellek Modeli</h1>
-  <p class="c-wk-lead">39. haftadaki süreçler birbirinden yalıtılmıştı. İş parçacıkları tek bir adres uzayını paylaşır; bu, iletişimi bedava, doğruluğu ise zor kılar: iki iş parçacığının eşzamanlama olmadan aynı değişkene dokunması tanımsız davranıştır ve bunun doğurduğu hatalar yalnızca yük altında ortaya çıkar.</p>
+  <p class="c-wk-lead">39. haftadaki süreçler birbirinden yalıtılmıştı. İş parçacıkları ise tek bir adres uzayını paylaşır; bu, iletişimi maliyetsiz, ancak doğruluğu zor hâle getirir. İki iş parçacığının eşzamanlama olmadan aynı değişkene erişmesi tanımsız davranıştır ve bunun doğurduğu hatalar yalnızca yük altında ortaya çıkar.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
       <li>Hem C11 hem POSIX arayüzleriyle iş parçacığı oluşturmak ve beklemek (join).</li>
-      <li>Bir veri yarışını tanımak ve bunun neden yalnızca yanlış değil, tanımsız davranış olduğunu açıklamak.</li>
+      <li>Bir veri yarışını tanımak ve bunun neden yalnızca yanlış bir sonuç değil, tanımsız davranış olduğunu açıklamak.</li>
       <li>Paylaşılan durumu bir mutex ile korumak ve bir koşul değişkeniyle eşgüdüm sağlamak.</li>
-      <li>Atomikleri kullanmak ve bellek modelinin neyi garanti ettiğini söylemek.</li>
+      <li>Atomikleri kullanmak ve bellek modelinin neyi garanti ettiğini belirtmek.</li>
       <li>Yeniden girişli olmayan kütüphane fonksiyonlarını belirlemek ve kilitlenmeden kaçınmak.</li>
     </ul>
   </div>
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>İş parçacıkları</h2>
 
-  <p>C11 <code>&lt;threads.h&gt;</code> başlığını ekledi; POSIX ise 1995'ten beri pthread'lere sahip. C11 arayüzü daha temizdir ama daha az yaygın gerçeklenmiştir; glibc'de yakın zamana kadar, macOS'ta ise hâlâ yoktur. Bu yüzden üretim kodunun kullandığı arayüz pthread olmayı sürdürür.</p>
+  <p>C11 <code>&lt;threads.h&gt;</code> başlığını getirmiştir; POSIX ise 1995'ten beri pthread arayüzünü sunar. C11 arayüzü daha sadedir, ancak daha az yaygın biçimde gerçeklenmiştir: glibc'de yakın zamana kadar yoktu, macOS'ta ise hâlâ yoktur. Bu nedenle üretim kodunda kullanılan arayüz pthread olmaya devam eder.</p>
 
 <pre><code>/* POSIX */
 #include &lt;pthread.h&gt;
@@ -80,10 +80,10 @@ int id = 1;
 pthread_create(&amp;t, NULL, worker, &amp;id);
 pthread_join(t, NULL);                 /* wait for it to finish */</code></pre>
 
-  <p>Bütün iş parçacıkları heap'i, global değişkenleri ve dosya tanımlayıcılarını paylaşır. Her birinin kendi yığını vardır, dolayısıyla yerel değişkenler özeldir. Bütün konu bu asimetridir: birden çok iş parçacığından erişilebilen her şeyin korunması gerekir.</p>
+  <p>Bütün iş parçacıkları heap'i, global değişkenleri ve dosya tanımlayıcılarını paylaşır. Her birinin kendi yığını vardır; bu nedenle yerel değişkenler iş parçacığına özeldir. Eşzamanlılıktaki temel sorun bu farktan doğar: birden çok iş parçacığından erişilebilen her şeyin korunması gerekir.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Bir döngü değişkeninin adresini geçirmek.</strong> <code>pthread_create(&amp;t[i], NULL, worker, &amp;i)</code>, sürekli değişen bir değişkenin adresini geçirir; her iş parçacığı çalışmaya başladığı anda <code>i</code> neyse onu okur, döngüden sonra ise değişken hiç var olmayabilir. Her iş parçacığına kendi nesnesini verin: bir dizi elemanı ya da küçük, dinamik ayrılmış bir yapı.</p>
+    <p><strong>Bir döngü değişkeninin adresini geçirmek.</strong> <code>pthread_create(&amp;t[i], NULL, worker, &amp;i)</code>, sürekli değişen bir değişkenin adresini geçirir; her iş parçacığı, çalışmaya başladığı andaki <code>i</code> değerini okur ve döngü bittikten sonra değişken artık var olmayabilir. Her iş parçacığına kendi nesnesi verilmelidir: bir dizi elemanı ya da küçük, dinamik ayrılmış bir yapı.</p>
   </div>
 </section>
 
@@ -100,9 +100,9 @@ void *increment(void *arg)
     return NULL;
 }</code></pre>
 
-  <p>Bunu dört iş parçacığında çalıştırın; sonuç 4.000.000 olmaz. <code>counter++</code> üç işlemdir: yükle, topla, depola. İki iş parçacığı bunları iç içe geçirdiğinde güncellemeler kaybolur.</p>
+  <p>Bu program dört iş parçacığıyla çalıştırıldığında sonuç 4.000.000 çıkmaz. <code>counter++</code> üç işlemden oluşur: yükle, topla, depola. İki iş parçacığı bu işlemleri iç içe geçirdiğinde güncellemeler kaybolur.</p>
 
-  <p>C standardının tutumu "yanlış bir sayı elde edersiniz"den daha güçlüdür. İki iş parçacığının eşzamanlama olmadan aynı nesneye erişmesi ve bunlardan en az birinin yazması, bir <strong>veri yarışıdır ve dolayısıyla tanımsız davranıştır</strong>. Derleyici değişkeni bir yazmaçta tutabilir, erişimlerin sırasını değiştirebilir ya da yarışın olamayacağını varsayabilir. Hangi iç içe geçişi elde ettiğinizi düşünmek zaten yanlış sorudur.</p>
+  <p>C standardı yalnızca yanlış bir sayı elde edileceğini söylemekle kalmaz, daha güçlü bir hüküm koyar. İki iş parçacığının eşzamanlama olmadan aynı nesneye erişmesi ve bunlardan en az birinin yazması bir <strong>veri yarışıdır ve dolayısıyla tanımsız davranıştır</strong>. Derleyici değişkeni bir yazmaçta tutabilir, erişimlerin sırasını değiştirebilir ya da yarışın olamayacağını varsayabilir. Bu nedenle hangi iç içe geçişin gerçekleştiğini sorgulamak anlamlı değildir.</p>
 
 <div class="c-wk-step" role="group" aria-label="Bir güncellemeyi kaybetmek, işlem işlem, adım adım">
   <input type="radio" name="w41race" id="w41race-1" checked>
@@ -114,15 +114,15 @@ void *increment(void *arg)
   <div class="c-wk-step-tabs"><b>Adım</b><label for="w41race-1">1</label><label for="w41race-2">2</label><label for="w41race-3">3</label><label for="w41race-4">4</label><label for="w41race-5">5</label><label for="w41race-6">6</label></div>
   <div class="c-wk-step-panes">
     <figure><svg viewBox="0 0 640 200" role="img" aria-label="counter sıfırı tutuyor ve iş parçacıklarından hiçbiri onu okumadı" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w41race1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="248" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="320" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">counter (paylaşılan)</text><text x="320" y="101" fill="currentColor" font-size="17" text-anchor="middle" font-family="inherit" font-weight="700">0</text><rect x="44" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="116" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı A</text><text x="116" y="101" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".4">&#8212;</text><rect x="452" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="524" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı B</text><text x="524" y="101" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".4">&#8212;</text></svg><figcaption><code>counter</code> 0'dır. İki iş parçacığı da <code>counter++</code> işlemini çalıştırmak üzeredir.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 200" role="img" aria-label="A iş parçacığı sıfırı yükledi" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w41race2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="248" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="320" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">counter (paylaşılan)</text><text x="320" y="101" fill="currentColor" font-size="17" text-anchor="middle" font-family="inherit" font-weight="700">0</text><rect x="44" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="116" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı A</text><text x="116" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 0</text><rect x="452" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="524" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı B</text><text x="524" y="101" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".4">&#8212;</text><line x1="244" y1="95" x2="192" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#w41race2)"/></svg><figcaption><code>counter++</code> tek bir işlem değildir. Üç işlemdir: <strong>yükle</strong>, topla, depola. A iş parçacığı 0'ı bir yazmaca yükler.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 200" role="img" aria-label="B iş parçacığı da sıfırı yükledi" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w41race3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="248" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="320" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">counter (paylaşılan)</text><text x="320" y="101" fill="currentColor" font-size="17" text-anchor="middle" font-family="inherit" font-weight="700">0</text><rect x="44" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="116" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı A</text><text x="116" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 0</text><rect x="452" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="524" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı B</text><text x="524" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 0</text><line x1="396" y1="95" x2="448" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#w41race3)"/></svg><figcaption>A daha ileri gitmeden B iş parçacığı yükler &mdash; ve o da 0 okur, çünkü A henüz hiçbir şey depolamamıştır.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 200" role="img" aria-label="iki iş parçacığı da kendi kopyasına bir ekledi" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w41race4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="248" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="320" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">counter (paylaşılan)</text><text x="320" y="101" fill="currentColor" font-size="17" text-anchor="middle" font-family="inherit" font-weight="700">0</text><rect x="44" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="116" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı A</text><text x="116" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><rect x="452" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="524" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı B</text><text x="524" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><text x="116" y="136" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">+1</text><text x="524" y="136" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">+1</text></svg><figcaption>Her iş parçacığı <em>kendi kopyasına</em> bir ekler. Hiçbiri öbürünü göremez.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 200" role="img" aria-label="A iş parçacığı bir depoladı" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w41race5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="248" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="320" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">counter (paylaşılan)</text><text x="320" y="101" fill="currentColor" font-size="17" text-anchor="middle" font-family="inherit" font-weight="700">1</text><rect x="44" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="116" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı A</text><text x="116" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><rect x="452" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="524" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı B</text><text x="524" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><line x1="192" y1="95" x2="244" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#w41race5)"/></svg><figcaption>A sonucunu depolar. <code>counter</code> 1'dir; şimdiye kadar doğrudur.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 200" role="img" aria-label="B iş parçacığı üstüne bir depolar ve bir artırım kaybolur" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w41race6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="248" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="320" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">counter (paylaşılan)</text><text x="320" y="101" fill="currentColor" font-size="17" text-anchor="middle" font-family="inherit" font-weight="700">1</text><rect x="44" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="116" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı A</text><text x="116" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><rect x="452" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="524" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı B</text><text x="524" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><line x1="448" y1="95" x2="396" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#w41race6)"/><text x="320" y="176" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" font-weight="700">iki artırım, bir sonuç</text></svg><figcaption>B sonucunu üstüne yazar. <code>counter</code> hâlâ 1'dir &mdash; iki artırım oldu ve biri kayboldu. Bunu dört milyon kez çalıştırın; toplam dört milyon olmaz.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 200" role="img" aria-label="A iş parçacığı sıfırı yükledi" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w41race2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="248" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="320" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">counter (paylaşılan)</text><text x="320" y="101" fill="currentColor" font-size="17" text-anchor="middle" font-family="inherit" font-weight="700">0</text><rect x="44" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="116" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı A</text><text x="116" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 0</text><rect x="452" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="524" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı B</text><text x="524" y="101" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".4">&#8212;</text><line x1="244" y1="95" x2="192" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#w41race2)"/></svg><figcaption><code>counter++</code> tek bir işlem değil, üç işlemdir: <strong>yükle</strong>, topla, depola. A iş parçacığı 0'ı bir yazmaca yükler.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 200" role="img" aria-label="B iş parçacığı da sıfırı yükledi" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w41race3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="248" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="320" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">counter (paylaşılan)</text><text x="320" y="101" fill="currentColor" font-size="17" text-anchor="middle" font-family="inherit" font-weight="700">0</text><rect x="44" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="116" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı A</text><text x="116" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 0</text><rect x="452" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="524" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı B</text><text x="524" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 0</text><line x1="396" y1="95" x2="448" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#w41race3)"/></svg><figcaption>A daha ilerlemeden B iş parçacığı yükler ve o da 0 okur, çünkü A henüz bir şey depolamamıştır.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 200" role="img" aria-label="iki iş parçacığı da kendi kopyasına bir ekledi" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w41race4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="248" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="320" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">counter (paylaşılan)</text><text x="320" y="101" fill="currentColor" font-size="17" text-anchor="middle" font-family="inherit" font-weight="700">0</text><rect x="44" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="116" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı A</text><text x="116" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><rect x="452" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="524" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı B</text><text x="524" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><text x="116" y="136" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">+1</text><text x="524" y="136" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">+1</text></svg><figcaption>Her iş parçacığı <em>kendi kopyasına</em> bir ekler; hiçbiri diğerinin kopyasını göremez.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 200" role="img" aria-label="A iş parçacığı bir depoladı" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w41race5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="248" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="320" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">counter (paylaşılan)</text><text x="320" y="101" fill="currentColor" font-size="17" text-anchor="middle" font-family="inherit" font-weight="700">1</text><rect x="44" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="116" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı A</text><text x="116" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><rect x="452" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="524" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı B</text><text x="524" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><line x1="192" y1="95" x2="244" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#w41race5)"/></svg><figcaption>A sonucunu depolar ve <code>counter</code> 1 olur; bu noktaya kadar sonuç doğrudur.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 200" role="img" aria-label="B iş parçacığı üstüne bir depolar ve bir artırım kaybolur" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w41race6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="248" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="320" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">counter (paylaşılan)</text><text x="320" y="101" fill="currentColor" font-size="17" text-anchor="middle" font-family="inherit" font-weight="700">1</text><rect x="44" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="116" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı A</text><text x="116" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><rect x="452" y="74" width="144" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="524" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">iş parçacığı B</text><text x="524" y="101" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">reg = 1</text><line x1="448" y1="95" x2="396" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#w41race6)"/><text x="320" y="176" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" font-weight="700">iki artırım, bir sonuç</text></svg><figcaption>B sonucunu üstüne yazar. <code>counter</code> hâlâ 1'dir: iki artırım yapılmış, biri kaybolmuştur. Bu dört milyon kez tekrarlandığında toplam dört milyon olmaz.</figcaption></figure>
   </div>
 </div>
 
-  <p>Ayrıca 38. haftada söylendiği gibi: <code>volatile</code> bunu düzeltmez. Erişimlerin gerçekten yapılmasını zorlar; hiçbir şeyi atomik yapmaz.</p>
+  <p>Ayrıca 38. haftada belirtildiği gibi <code>volatile</code> bunu düzeltmez: erişimlerin gerçekten yapılmasını sağlar, ancak hiçbir işlemi atomik yapmaz.</p>
 </section>
 
 <section>
@@ -134,14 +134,14 @@ pthread_mutex_lock(&amp;lock);
 counter++;                             /* the critical section */
 pthread_mutex_unlock(&amp;lock);</code></pre>
 
-  <p>Mutex, kritik bölgenin içinde aynı anda yalnızca bir iş parçacığının bulunmasını garanti eder ve aynı derecede önemli olarak, bir iş parçacığının yazdıklarını bir sonrakine görünür kılan sıralamayı kurar.</p>
+  <p>Mutex, kritik bölgede aynı anda yalnızca bir iş parçacığının bulunmasını garanti eder; ayrıca bir iş parçacığının yazdıklarını bir sonrakine görünür kılan sıralamayı da kurar ve bu en az birincisi kadar önemlidir.</p>
 
   <table>
     <thead><tr><th>Kural</th><th>Neden</th></tr></thead>
     <tbody>
-      <tr><td>Kritik bölgeleri kısa tutun</td><td>Diğer bütün iş parçacıkları bekliyor</td></tr>
-      <tr><td>Kilidi tutarken asla dönmeyin</td><td>Sonsuza dek kilitli kalır</td></tr>
-      <tr><td>Birden çok mutex'i her zaman aynı sırayla kilitleyin</td><td>Aksi hâlde: kilitlenme</td></tr>
+      <tr><td>Kritik bölgeleri kısa tutun</td><td>Diğer bütün iş parçacıkları beklemektedir</td></tr>
+      <tr><td>Kilidi tutarken fonksiyondan dönmeyin</td><td>Sonsuza dek kilitli kalır</td></tr>
+      <tr><td>Birden çok mutex'i her zaman aynı sırayla kilitleyin</td><td>Aksi hâlde kilitlenme oluşur</td></tr>
       <tr><td>Kilit tutarken bilmediğiniz kodu çağırmayın</td><td>Aynı kilidi almaya çalışabilir</td></tr>
     </tbody>
   </table>
@@ -152,13 +152,13 @@ pthread_mutex_unlock(&amp;lock);</code></pre>
 lock(A);                  lock(B);
 lock(B);   /* waits */    lock(A);   /* waits */</code></pre>
 
-  <p>Her biri öbürünün ihtiyaç duyduğunu tutar. Hiçbir şey zaman aşımına uğramaz; program yalnızca durur. Standart önlem bir <strong>kilit sıralamasıdır</strong>: her mutex'e bir sıra numarası verin ve kilitleri her zaman artan sırayla alın. Her iş parçacığı buna uyarsa döngü oluşması imkânsızdır.</p>
+  <p>Her iş parçacığı, diğerinin ihtiyaç duyduğu kilidi tutar. Zaman aşımı olmaz; program yalnızca durur. Standart önlem bir <strong>kilit sıralamasıdır</strong>: her mutex'e bir sıra numarası verilir ve kilitler her zaman artan sırayla alınır. Her iş parçacığı buna uyarsa bekleme döngüsünün oluşması imkânsızdır.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Koşul değişkenleri</h2>
 
-  <p>Mutex veriyi korur. Koşul değişkeni ise bir iş parçacığının verinin belirli bir duruma gelmesini, dönüp durmadan <em>beklemesini</em> sağlar.</p>
+  <p>Mutex veriyi korur. Koşul değişkeni ise bir iş parçacığının, verinin belirli bir duruma gelmesini sürekli yoklama yapmadan <em>beklemesini</em> sağlar.</p>
 
 <pre><code>pthread_mutex_lock(&amp;lock);
 while (queue_is_empty(&amp;q)) {           /* while, not if */
@@ -167,9 +167,9 @@ while (queue_is_empty(&amp;q)) {           /* while, not if */
 item = queue_pop(&amp;q);
 pthread_mutex_unlock(&amp;lock);</code></pre>
 
-  <p><code>pthread_cond_wait</code>, mutex'i atomik olarak bırakır ve uyur; uyandığında dönmeden önce mutex'i yeniden alır. Asıl önemli olan bu atomikliktir; o olmasaydı, sınama ile uyku arasında gelen bir sinyal kaçırılırdı.</p>
+  <p><code>pthread_cond_wait</code>, mutex'i atomik olarak bırakır ve uyur; uyandığında dönmeden önce mutex'i yeniden alır. Burada önemli olan bu işlemin atomik olmasıdır; atomik olmasaydı, sınama ile uyku arasında gelen bir sinyal kaçırılırdı.</p>
 
-  <p><strong>Döngü zorunludur.</strong> Bekleyen bir iş parçacığı koşul doğru olmadan da uyanabilir: standardın izin verdiği bir <em>sahte uyanma</em> (spurious wakeup) olabilir ya da öğeyi başka bir iş parçacığı önce almış olabilir. <code>while</code> yerine <code>if</code> kullanmak, yük altında ayda bir ortaya çıkan bir hata üretir.</p>
+  <p><strong>Döngü zorunludur.</strong> Bekleyen bir iş parçacığı koşul doğru olmadan da uyanabilir: standardın izin verdiği bir <em>sahte uyanma</em> (spurious wakeup) olabilir ya da öğeyi başka bir iş parçacığı önce almış olabilir. <code>while</code> yerine <code>if</code> kullanılırsa, yalnızca yük altında ve seyrek ortaya çıkan bir hata oluşur.</p>
 </section>
 
 <section>
@@ -181,34 +181,34 @@ atomic_int counter = 0;
 atomic_fetch_add(&amp;counter, 1);         /* indivisible */
 counter++;                              /* also atomic for an atomic type */</code></pre>
 
-  <p>Tek bir sayaç için atomik, mutex'ten hızlıdır; çekişmeli durumda sistem çağrısı yerine tek bir komut yeter. İlişkili iki değeri ilgilendiren her şey için mutex gerekir: iki atomik işlem tek bir atomik işlem değildir.</p>
+  <p>Tek bir sayaç için atomik tür mutex'ten hızlıdır; çekişme olduğunda da sistem çağrısı yerine tek bir komut yeterlidir. Birbiriyle ilişkili iki değeri ilgilendiren durumlarda mutex gerekir, çünkü iki atomik işlemin art arda yapılması tek bir atomik işlem oluşturmaz.</p>
 
   <h3>Bellek sıralaması</h3>
 
-  <p>Modern işlemciler ve derleyiciler bellek işlemlerinin sırasını değiştirir. C bellek modeli, bir iş parçacığının öbürü hakkında neyi gözlemlemesinin garanti edildiğini tanımlar.</p>
+  <p>Modern işlemciler ve derleyiciler bellek işlemlerinin sırasını değiştirir. C bellek modeli, bir iş parçacığının diğeri hakkında neyi gözlemleyeceğinin garanti edildiğini tanımlar.</p>
 
   <table>
     <thead><tr><th>Sıralama</th><th>Garanti ettiği</th><th>Maliyet</th></tr></thead>
     <tbody>
-      <tr><td><code>memory_order_seq_cst</code></td><td>Herkesin gördüğü tek bir toplam sıra; varsayılan olan</td><td>En yüksek</td></tr>
+      <tr><td><code>memory_order_seq_cst</code></td><td>Bütün iş parçacıklarının gördüğü tek bir toplam sıra; varsayılan sıralama</td><td>En yüksek</td></tr>
       <tr><td><code>memory_order_acquire</code> / <code>release</code></td><td>Çift hâlinde, release öncesindeki her şeyi eşleşen acquire sonrasındaki her şeyle sıralar</td><td>Orta</td></tr>
-      <tr><td><code>memory_order_relaxed</code></td><td>Yalnızca atomiklik; hiçbir sıralama yok</td><td>En düşük</td></tr>
+      <tr><td><code>memory_order_relaxed</code></td><td>Yalnızca atomiklik; sıralama garantisi yok</td><td>En düşük</td></tr>
     </tbody>
   </table>
 
-  <p>Varsayılanı kullanın. Gevşek (relaxed) sıralama yalnızca dar durumlarda, örneğin sonuna kadar kimsenin okumadığı bir istatistik sayacında doğrudur ve onun üzerine akıl yürütmek gerçekten zordur. Yanlış bir seçim, bir işlemci mimarisinde ortaya çıkıp bir başkasında çıkmayan bir hata üretir.</p>
+  <p>Varsayılan sıralama kullanılmalıdır. Gevşek (relaxed) sıralama yalnızca sınırlı durumlarda, örneğin sonuna kadar kimsenin okumadığı bir istatistik sayacında doğrudur ve doğruluğunu çözümlemek gerçekten zordur. Yanlış bir seçim, bir işlemci mimarisinde ortaya çıkıp bir başkasında ortaya çıkmayan bir hataya yol açar.</p>
 
   <h3><code>_Thread_local</code></h3>
 
 <pre><code>_Thread_local int per_thread_errors = 0;   /* one instance per thread */</code></pre>
 
-  <p>Her iş parçacığı kendi kopyasını alır, dolayısıyla eşzamanlamaya gerek kalmaz. İş parçacıklı bir sistemde <code>errno</code> böyle gerçeklenir.</p>
+  <p>Her iş parçacığı kendi kopyasını alır, bu nedenle eşzamanlama gerekmez. İş parçacıklı sistemlerde <code>errno</code> bu biçimde gerçeklenir.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">6</span>Yeniden girişlilik</h2>
 
-  <p>Birçok standart kütüphane fonksiyonu statik durum tutar ve iki iş parçacığından aynı anda çağrılamaz. 14. haftadaki <code>strtok</code> ilk örnekti; başkaları da var.</p>
+  <p>Birçok standart kütüphane fonksiyonu statik durum tutar ve iki iş parçacığından aynı anda çağrılamaz. 14. haftadaki <code>strtok</code> bunun ilk örneğidir; başka örnekler de vardır.</p>
 
   <table>
     <thead><tr><th>İş parçacığı güvenli değil</th><th>Bunun yerine kullanın</th></tr></thead>
@@ -222,7 +222,7 @@ counter++;                              /* also atomic for an atomic type */</co
     </tbody>
   </table>
 
-  <p><code>_r</code> soneki <em>yeniden girişli</em> (reentrant) anlamına gelir: tamponu çağıran verir, dolayısıyla paylaşılan durum yoktur. <code>errno</code> bütün modern sistemlerde iş parçacığına özeldir; 27. haftadaki öğüdün burada hâlâ geçerli olmasının nedeni budur.</p>
+  <p><code>_r</code> soneki <em>yeniden girişli</em> (reentrant) anlamına gelir: tamponu çağıran verir, bu nedenle paylaşılan durum yoktur. <code>errno</code> bütün modern sistemlerde iş parçacığına özeldir; bu yüzden 27. haftadaki öneri burada da geçerlidir.</p>
 </section>
 
 <section>
@@ -448,9 +448,9 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -g -pthread -o concurrent concurrent.c
 ./concurrent</code></pre>
 
-  <p><code>-lpthread</code> yerine <code>-pthread</code>: kütüphaneyi bağlamanın yanı sıra gerekli önişlemci tanımlarını da ayarlar.</p>
+  <p><code>-lpthread</code> yerine <code>-pthread</code> tercih edilir, çünkü bu seçenek kütüphaneyi bağlamanın yanı sıra gerekli önişlemci tanımlarını da ayarlar.</p>
 
-  <h3>Yarışı sanitizer'a adlandırtın</h3>
+  <h3>Yarışı sanitizer ile bulun</h3>
 
 <pre><code>gcc -std=c17 -Wall -Wextra -g -pthread -fsanitize=thread -o concurrent_tsan concurrent.c
 ./concurrent_tsan</code></pre>
@@ -464,13 +464,13 @@ int main(void)
 
   Location is global 'racy_counter' of size 8</code></pre>
 
-  <p>Değişkeni, iki iş parçacığını ve satırı adlandırır. ThreadSanitizer, bu çalıştırmada kendini göstermemiş yarışları da bildirir; eşzamanlamayı değerlendirir, rastlantıyla nasıl iç içe geçildiğini değil. Beş ila on beş kat yavaşlamaya değmesini sağlayan budur. AddressSanitizer ile birleştirilemeyeceğini unutmayın; ikisini ayrı derlemelerde çalıştırın.</p>
+  <p>Rapor değişkeni, iki iş parçacığını ve satırı belirtir. ThreadSanitizer, o çalıştırmada kendini göstermemiş yarışları da bildirir, çünkü rastlantıyla nasıl iç içe geçildiğine değil, eşzamanlamanın bulunup bulunmadığına bakar. Beş ila on beş kat yavaşlamaya değmesinin nedeni budur. AddressSanitizer ile birlikte kullanılamaz; ikisi ayrı derlemelerde çalıştırılmalıdır.</p>
 
   <h3>Yarışlı sayacı on kez çalıştırın</h3>
 
 <pre><code>for i in $(seq 10); do ./concurrent | grep 'racy'; done</code></pre>
 
-  <p>On farklı sayı, hepsi 800.000'in altında. Her kayıp güncelleme, bir iş parçacığının depolamasının bir başkasınınkinin üzerine yazmasıdır. Sonra <code>BUMPS</code> değerini artırın ve kaybın büyüdüğünü izleyin; ayrıca düşük çekişmede yarışlı sayacın bazen tam doğru çıktığına dikkat edin; bu hataların üretime ulaşmasının nedeni tam olarak budur.</p>
+  <p>Çıkan on sayı farklıdır ve hepsi 800.000'in altındadır. Her kayıp güncelleme, bir iş parçacığının depolamasının bir başkasınınkinin üzerine yazmasıdır. Ardından <code>BUMPS</code> değeri artırılırsa kaybın büyüdüğü görülür. Ayrıca düşük çekişmede yarışlı sayaç bazen tam doğru sonuç verir; bu tür hataların üretime ulaşmasının nedeni budur.</p>
 
   <h3>Bilerek bir kilitlenme oluşturun</h3>
 
@@ -490,11 +490,11 @@ static void *ba(void *_) { (void)_;
 <pre><code>gdb -p $(pgrep concurrent)
 (gdb) thread apply all bt</code></pre>
 
-  <p>İki iş parçacığı da <code>pthread_mutex_lock</code> içinde bekler; her biri öbürünün istediğini tutar. Şimdi iki fonksiyonu da önce <code>a</code>'yı, sonra <code>b</code>'yi kilitleyecek biçimde, yani aynı sırayla yazın; kilitlenme imkânsız hâle gelir. Önlemin tamamı bu tek kuraldır.</p>
+  <p>İki iş parçacığı da <code>pthread_mutex_lock</code> içinde bekler; her biri diğerinin istediği kilidi tutar. Şimdi iki fonksiyon da önce <code>a</code>'yı, sonra <code>b</code>'yi kilitleyecek biçimde, yani aynı sırayla yazılırsa kilitlenme imkânsız hâle gelir. Önlem bu tek kuraldan ibarettir.</p>
 
   <h3>Koşul değişkeni döngüsünü bozun</h3>
 
-  <p><code>while (q-&gt;count == 0 &amp;&amp; !q-&gt;closed)</code> ifadesindeki <code>while</code>'ı <code>if</code> yapın. Program çoğunlukla yine çalışır; ara sıra bir tüketici uyanıp kuyruğu boş bulur, bunu kapanma sinyali sanır ve erken çıkar; iki tüketici de bunu yaparsa üreticiler dolu bir kuyrukta sonsuza dek bloke olur. Görmek için yüz kez çalıştırın. Eşzamanlılık hatasının biçimi budur: neredeyse her zaman doğru, nadiren yanlış ve istendiğinde yeniden üretilemez; kuralın sınanmak yerine koşulsuz uygulanmasının nedeni de budur.</p>
+  <p><code>while (q-&gt;count == 0 &amp;&amp; !q-&gt;closed)</code> ifadesindeki <code>while</code>'ı <code>if</code> yapın. Program çoğunlukla yine çalışır; ara sıra bir tüketici uyanıp kuyruğu boş bulur, bunu kapanma sinyali sanır ve erken çıkar; iki tüketici de bunu yaparsa üreticiler dolu bir kuyrukta sonsuza dek bloke olur. Görmek için yüz kez çalıştırın. Eşzamanlılık hataları böyledir: neredeyse her zaman doğru çalışır, nadiren yanlış sonuç verir ve istendiğinde yeniden üretilemez. Kuralın sınanmak yerine koşulsuz uygulanmasının nedeni de budur.</p>
 </section>
 
 <section>
@@ -535,7 +535,7 @@ static void *ba(void *_) { (void)_;
 
   <details>
     <summary>İki mutex arasındaki kilitlenmeyi hangi tek kural önler?</summary>
-    <p>Tutarlı bir genel alma sırası: her mutex'e bir sıra numarası verin ve her zaman artan sırayla kilitleyin. Kilitlenme, bekleme grafında bir döngü gerektirir ve toplam sıra döngüyü imkânsız kılar. Bu sıraya her iş parçacığı istisnasız uymalıdır, çünkü tek bir ihlal olasılığı geri getirir.</p>
+    <p>Tutarlı bir genel alma sırası: her mutex'e bir sıra numarası verin ve her zaman artan sırayla kilitleyin. Kilitlenme, bekleme grafında bir döngü gerektirir ve toplam sıra döngüyü imkânsız kılar. Bu sıraya her iş parçacığı istisnasız uymalıdır, çünkü tek bir ihlal bile döngü olasılığını geri getirir.</p>
   </details>
 
   <details>
@@ -546,7 +546,7 @@ static void *ba(void *_) { (void)_;
 
 <section>
   <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
-  <p>Böylece dilin kendisi, standart kütüphane, işletim sistemi arayüzü ve eşzamanlılık tamamlanmış oldu; yani C'nin ifade edebildiği her şey. 42. hafta, dışa dönerek İleri düzeyi kapatır: C neden bu biçimdedir ve başkalarının yazdığı usta işi C kodu nasıl okunur.</p>
+  <p>Böylece dilin kendisi, standart kütüphane, işletim sistemi arayüzü ve eşzamanlılık tamamlanmıştır; bunlar C'nin ifade edebildiği her şeyi kapsar. 42. hafta İleri düzeyi kapatır: C'nin neden bu biçimde olduğunu ve başkalarının yazdığı usta işi C kodunun nasıl okunacağını ele alır.</p>
 </section>
 
 <div class="c-wk-next">

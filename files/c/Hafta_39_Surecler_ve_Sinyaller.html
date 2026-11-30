@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 39 — Süreçler, Sinyaller ve Alt Düzey G/Ç"
 permalink: /files/c/Hafta_39_Surecler_ve_Sinyaller.html
-excerpt: "FILE * türünün altında bir dosya tanımlayıcısı, system() fonksiyonunun altında ise fork ve exec vardır. Bu hafta, bir C programının işletim sistemiyle buluştuğu katmanı açıyoruz — Unix'in ifade edilmek için C ile yazıldığı arayüzü ve her kabuğun üzerine kurulduğu arayüzü."
+excerpt: "FILE * türünün altında bir dosya tanımlayıcısı, system() fonksiyonunun altında ise fork ve exec vardır. Bu hafta, bir C programının işletim sistemiyle buluştuğu katmanı ele alıyoruz. Bu katman, Unix'in C ile yazılmasının nedeni olan arayüzdür ve her kabuk bu arayüzün üzerine kurulur."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_39_Surecler_ve_Sinyaller.html
@@ -45,14 +45,14 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 39</div>
   <h1>Süreçler, Sinyaller ve Alt Düzey G/Ç</h1>
-  <p class="c-wk-lead"><code>FILE *</code> türünün altında bir dosya tanımlayıcısı, <code>system()</code> fonksiyonunun altında ise <code>fork</code> ve <code>exec</code> vardır. Bu hafta, bir C programının işletim sistemiyle buluştuğu katmanı açıyoruz — Unix'in ifade edilmek için C ile yazıldığı arayüzü ve her kabuğun üzerine kurulduğu arayüzü.</p>
+  <p class="c-wk-lead"><code>FILE *</code> türünün altında bir dosya tanımlayıcısı, <code>system()</code> fonksiyonunun altında ise <code>fork</code> ve <code>exec</code> vardır. Bu hafta, bir C programının işletim sistemiyle buluştuğu katmanı ele alıyoruz. Bu katman, Unix'in C ile yazılmasının nedeni olan arayüzdür ve her kabuk bu arayüzün üzerine kurulur.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
-      <li>Dosya tanımlayıcılarını doğrudan kullanabilir ve bunların <code>FILE *</code> ile ilişkisini söyleyebilirsiniz.</li>
+      <li>Dosya tanımlayıcılarını doğrudan kullanabilir ve bunların <code>FILE *</code> ile ilişkisini açıklayabilirsiniz.</li>
       <li><code>fork</code> ile bir süreç yaratabilir, onu <code>exec</code> ile değiştirebilir ve durumunu toplayabilirsiniz.</li>
-      <li>Zombi süreçlerden kaçınabilir ve zombinin ne olduğunu açıklayabilirsiniz.</li>
-      <li>Bir sinyal işleyicisi kurabilir ve içinde yasal olarak nelerin yapılabileceğini söyleyebilirsiniz.</li>
+      <li>Zombi süreçlerden kaçınabilir ve zombi sürecin ne olduğunu açıklayabilirsiniz.</li>
+      <li>Bir sinyal işleyicisi kurabilir ve işleyicinin içinde hangi işlemlerin yapılabileceğini söyleyebilirsiniz.</li>
       <li>İki süreci bir boru (pipe) ile bağlayabilir ve bir tanımlayıcıyı yönlendirebilirsiniz.</li>
     </ul>
   </div>
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Dosya tanımlayıcıları</h2>
 
-  <p>Dosya tanımlayıcısı (file descriptor), süreç başına açık dosyalar tablosunu indisleyen, negatif olmayan küçük bir tam sayıdır. Programınız başladığında üçü açıktır:</p>
+  <p>Dosya tanımlayıcısı (file descriptor), süreç başına açık dosyalar tablosunu indisleyen, negatif olmayan küçük bir tam sayıdır. Program başladığında bunlardan üçü açıktır:</p>
 
   <table>
     <thead><tr><th>Tanımlayıcı</th><th>Ad</th><th>Akış</th></tr></thead>
@@ -96,10 +96,10 @@ close(fd);</code></pre>
     </tbody>
   </table>
 
-  <p>İkisi arasında <code>fileno(FILE *)</code> ve <code>fdopen(int, mode)</code> ile dönüşüm yapılır. Aynı dosyaya tamponlu ve tamponsuz erişimi boşaltma yapmadan karıştırmayın — iki katmanın konum hakkında ayrı fikirleri vardır.</p>
+  <p>İkisi arasındaki dönüşüm <code>fileno(FILE *)</code> ve <code>fdopen(int, mode)</code> ile yapılır. Aynı dosyaya tamponlu ve tamponsuz erişim, tampon boşaltılmadan karıştırılmamalıdır; çünkü iki katman dosya konumunu ayrı ayrı izler.</p>
 
   <div class="c-wk-trap">
-    <p><strong><code>read</code> ve <code>write</code> istediğinizden daha azını aktarabilir.</strong> Kısa okuma dosya sonunda, bir boruda ya da bir soketta normaldir; kısa yazma ise bir boru dolduğunda normaldir. Tam sayıyı varsayan kod sessizce veri kaybeder. Her zaman toplam karşılanana ya da bir hata oluşana kadar döngüye girin ve <code>EINTR</code> durumunu — bir sinyalle kesilme — hata olarak değil "yeniden dene" olarak ele alın.</p>
+    <p><strong><code>read</code> ve <code>write</code> istenenden daha azını aktarabilir.</strong> Kısa okuma dosya sonunda, bir boruda ya da bir soketta olağandır; kısa yazma ise bir boru dolduğunda olağandır. Tam miktarın aktarıldığını varsayan kod sessizce veri kaybeder. Bu nedenle toplam miktar karşılanana ya da bir hata oluşana kadar döngü kurulmalı ve <code>EINTR</code> durumu (bir sinyalle kesilme) hata olarak değil, işlemin yeniden denenmesi gereken bir durum olarak ele alınmalıdır.</p>
   </div>
 </section>
 
@@ -118,9 +118,9 @@ if (pid &lt; 0) {
     /* parent: fork returned the child's process id */
 }</code></pre>
 
-  <p><code>fork</code>, çağıran süreci çoğaltır. İkisi de aynı noktadan, aynı bellek içeriğiyle, aynı açık tanımlayıcılarla ve aynı değişken değerleriyle devam eder — ve onları birbirinden ayırmanın <em>tek</em> yolu dönüş değeridir.</p>
+  <p><code>fork</code>, çağıran süreci çoğaltır. İki süreç de aynı noktadan, aynı bellek içeriğiyle, aynı açık tanımlayıcılarla ve aynı değişken değerleriyle devam eder. Onları birbirinden ayırmanın <em>tek</em> yolu dönüş değeridir.</p>
 
-  <p>Bellek tembel biçimde kopyalanır: sayfalar, biri yazana kadar paylaşılır; yazıldığı anda o sayfa çoğaltılır. Yani <code>fork</code> ucuzdur ve iki süreç yine de tamamen bağımsızdır — çocukta değiştirilen bir değişken ebeveynde değişmez.</p>
+  <p>Bellek tembel biçimde kopyalanır: sayfalar, süreçlerden biri yazana kadar paylaşılır; yazıldığı anda o sayfa çoğaltılır. Bu nedenle <code>fork</code> ucuzdur ve iki süreç yine de tamamen bağımsızdır: çocukta değiştirilen bir değişken ebeveynde değişmez.</p>
 
 <div class="c-wk-step" role="group" aria-label="Tek çağrı, iki süreç, adım adım">
   <input type="radio" name="w39fork" id="w39fork-1" checked>
@@ -130,27 +130,27 @@ if (pid &lt; 0) {
   <input type="radio" name="w39fork" id="w39fork-5">
   <div class="c-wk-step-tabs"><b>Adım</b><label for="w39fork-1">1</label><label for="w39fork-2">2</label><label for="w39fork-3">3</label><label for="w39fork-4">4</label><label for="w39fork-5">5</label></div>
   <div class="c-wk-step-panes">
-    <figure><svg viewBox="0 0 640 206" role="img" aria-label="fork çağırmak üzere olan tek bir süreç" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="260" y="40" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="335" y="66" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">tek süreç</text><text x="335" y="120" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".75">pid_t pid = fork();</text><line x1="335" y1="86" x2="335" y2="104" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork1)" opacity=".5"/></svg><figcaption>Tek bir süreç, <code>fork</code> çağırmak üzere.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 206" role="img" aria-label="fork iki kez döndü ve artık iki süreç var" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork2)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork2)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">çocuk</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 0</text></svg><figcaption>Çağrı <em>iki kez</em> döner, her süreçte bir kez. Aynı kod, aynı bellek içeriği, aynı açık tanımlayıcılar &mdash; bütün evrendeki tek fark, döndürdüğü değerdir: ebeveynde çocuğun pid değeri, çocukta 0.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 206" role="img" aria-label="her süreç dönüş değerine göre farklı bir dalı izliyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork3)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork3)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">çocuk</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 0</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">else dalını izler</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">if dalını izler</text></svg><figcaption>Yani dönüş değeri, hangi dalın izleneceğini belirler. İki süreç de aynı <code>if</code> deyimini çalıştırır ve onun karşıt taraflarını izler. Bellek tembel biçimde kopyalanır; bu yüzden çocuğun değiştirdiği bir değişken ebeveynde değişmez.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 206" role="img" aria-label="exec, çocukta çalışan programı değiştirdi" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork4)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork4)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ls</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">aynı pid, yeni program</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">else dalını izler</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">execvp görüntüyü değiştirdi</text></svg><figcaption><code>execvp</code>, çocukta çalışan programı değiştirir. Aynı süreç, aynı pid, aynı tanımlayıcılar &mdash; tamamen farklı bir program. <code>fork</code> ve <code>exec</code> işlemlerinin neden tek değil iki çağrı olduğu budur.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 206" role="img" aria-label="ebeveyn çıkış durumunu wait ile topluyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ls</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">aynı pid, yeni program</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">else dalını izler</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">execvp görüntüyü değiştirdi</text><line x1="394" y1="108" x2="286" y2="108" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".6"/><text x="335" y="100" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".7">çıkış durumu</text><text x="335" y="186" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">wait() çocuğu toplar</text></svg><figcaption>Ebeveyn <code>wait</code> çağırır ve çıkış durumunu toplar. Bunu atlarsanız çocuk zombi olarak kalır: işi bitmiş, ama biri durumunu okuyana kadar hâlâ bir yer tutmaktadır.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 206" role="img" aria-label="fork çağırmak üzere olan tek bir süreç" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="260" y="40" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="335" y="66" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">tek süreç</text><text x="335" y="120" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".75">pid_t pid = fork();</text><line x1="335" y1="86" x2="335" y2="104" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork1)" opacity=".5"/></svg><figcaption>Süreç henüz tek bir tanedir ve <code>fork</code> çağırmak üzeredir.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 206" role="img" aria-label="fork iki kez döndü ve artık iki süreç var" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork2)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork2)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">çocuk</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 0</text></svg><figcaption>Çağrı <em>iki kez</em> döner, her süreçte bir kez. Kod, bellek içeriği ve açık tanımlayıcılar aynıdır; tek fark döndürülen değerdir: ebeveynde çocuğun pid değeri, çocukta 0.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 206" role="img" aria-label="her süreç dönüş değerine göre farklı bir dalı izliyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork3)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork3)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">çocuk</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 0</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">else dalını izler</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">if dalını izler</text></svg><figcaption>Dönüş değeri, hangi dalın izleneceğini belirler. İki süreç de aynı <code>if</code> deyimini çalıştırır, ancak karşıt dalları izler. Bellek tembel biçimde kopyalanır; bu nedenle çocuğun değiştirdiği bir değişken ebeveynde değişmez.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 206" role="img" aria-label="exec, çocukta çalışan programı değiştirdi" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork4)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork4)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ls</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">aynı pid, yeni program</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">else dalını izler</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">execvp görüntüyü değiştirdi</text></svg><figcaption><code>execvp</code>, çocukta çalışan programı değiştirir. Süreç, pid ve tanımlayıcılar aynı kalır; çalışan program tamamen farklıdır. <code>fork</code> ve <code>exec</code> işlemlerinin tek bir çağrı olmayıp iki ayrı çağrı olmasının nedeni budur.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 206" role="img" aria-label="ebeveyn çıkış durumunu wait ile topluyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ls</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">aynı pid, yeni program</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">else dalını izler</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">execvp görüntüyü değiştirdi</text><line x1="394" y1="108" x2="286" y2="108" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".6"/><text x="335" y="100" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".7">çıkış durumu</text><text x="335" y="186" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">wait() çocuğu toplar</text></svg><figcaption>Ebeveyn <code>wait</code> çağırır ve çıkış durumunu toplar. Bu çağrı yapılmazsa çocuk zombi olarak kalır: işi bitmiştir, ancak durumu okunana kadar hâlâ bir yer tutar.</figcaption></figure>
   </div>
 </div>
 
-  <p>Buna karşılık tanımlayıcılar gerçekten paylaşılır: her iki süreç de, dosya konumu dahil, aynı açık dosya tanımına başvurular tutar. Boruları çalıştıran şey bu paylaşımdır.</p>
+  <p>Buna karşılık tanımlayıcılar gerçekten paylaşılır: iki süreç de, dosya konumu dahil, aynı açık dosya tanımına başvuru tutar. Boruların çalışması bu paylaşıma dayanır.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">3</span><code>exec</code> ve beklemek</h2>
+  <h2><span class="c-wk-num">3</span><code>exec</code> ve bekleme</h2>
 
-  <p><code>exec</code>, geçerli süreç görüntüsünü farklı bir programla değiştirir. Başarılı olduğunda dönmez — dönülecek bir yer yoktur.</p>
+  <p><code>exec</code>, geçerli süreç görüntüsünü farklı bir programla değiştirir. Başarılı olduğunda geri dönmez, çünkü dönülecek bir program kalmamıştır.</p>
 
 <pre><code>execlp("ls", "ls", "-l", (char *)NULL);      /* searches PATH */
 perror("execlp");                             /* only reached on failure */
 _exit(127);                                   /* note _exit, not exit */</code></pre>
 
-  <p><code>_exit</code> önemlidir: bir çocukta başarısız <code>exec</code> sonrasında <code>exit</code> çağırmak, ebeveynin <code>atexit</code> işleyicilerini çalıştırır ve ebeveynin tamponlu çıktısını ikinci kez boşaltır; sonuçta metin çiftlenir. Gemiyi terk eden bir çocukta <code>_exit</code> kullanın.</p>
+  <p><code>_exit</code> kullanımı önemlidir: bir çocukta başarısız <code>exec</code> sonrasında <code>exit</code> çağırmak, ebeveynin <code>atexit</code> işleyicilerini çalıştırır ve ebeveynin tamponlu çıktısını ikinci kez boşaltır; sonuçta metin iki kez görünür. Bu nedenle çağrı başarısız olursa çocuktan <code>_exit</code> ile çıkılmalıdır.</p>
 
 <pre><code>#include &lt;sys/wait.h&gt;
 
@@ -165,15 +165,15 @@ if (WIFEXITED(status)) {
 
   <h3>Zombiler</h3>
 
-  <p>Bir çocuk çıktığında çekirdek, ebeveyn onu toplayana kadar çıkış durumunu saklar. O zamana dek çocuk bir <em>zombidir</em> — ne bellek, ne kod; yalnızca bir tablo girdisi. Hiç beklemeyen bir ebeveyn, süreç tablosu dolana kadar zombi biriktirir.</p>
+  <p>Bir çocuk çıktığında çekirdek, ebeveyn onu toplayana kadar çıkış durumunu saklar. O zamana kadar çocuk bir <em>zombidir</em>: ne bellek ne de kod taşır, yalnızca bir süreç tablosu girdisidir. Hiç beklemeyen bir ebeveyn, süreç tablosu dolana kadar zombi biriktirir.</p>
 
-  <p>Üç çare vardır: her çocuk için <code>waitpid</code> çağırmak; onları bir <code>SIGCHLD</code> işleyicisinde toplamak; ya da <code>SIGCHLD</code> sinyalini <code>SIG_IGN</code> olarak ayarlamak, ki bu çekirdeğe hiç sormayacağınızı söyler.</p>
+  <p>Üç çözüm vardır: her çocuk için <code>waitpid</code> çağırmak; çocukları bir <code>SIGCHLD</code> işleyicisinde toplamak; ya da <code>SIGCHLD</code> sinyalini <code>SIG_IGN</code> olarak ayarlamak. Sonuncusu çekirdeğe çocukların durumunun hiç sorulmayacağını bildirir.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Sinyaller</h2>
 
-  <p>Sinyal, eşzamansız bir bildirimdir. İşleyiciniz, program her ne yapıyorsa onun rastgele bir noktasında çalışır.</p>
+  <p>Sinyal, eşzamansız bir bildirimdir. İşleyici, programın çalışmasının herhangi bir noktasında devreye girebilir.</p>
 
   <table>
     <thead><tr><th>Sinyal</th><th>Neden</th><th>Varsayılan</th></tr></thead>
@@ -203,15 +203,15 @@ sigemptyset(&amp;sa.sa_mask);
 sa.sa_flags = SA_RESTART;          /* restart interrupted system calls */
 sigaction(SIGINT, &amp;sa, NULL);</code></pre>
 
-  <p><code>signal</code> değil <code>sigaction</code> kullanın: eski arayüzün davranışı sistemden sisteme değişir; <code>sigaction</code> ise maskeyi ve yeniden başlatma bayrağını denetlemenize izin verir.</p>
+  <p><code>signal</code> yerine <code>sigaction</code> kullanılmalıdır: eski arayüzün davranışı sistemden sisteme değişir; <code>sigaction</code> ise maskenin ve yeniden başlatma bayrağının denetlenmesine izin verir.</p>
 
   <h3>Sinyal-güvenli fonksiyonlar (async-signal safety)</h3>
 
-  <p>Bir işleyici programı herhangi bir yerde kesebilir — <code>malloc</code> veri yapılarını güncellerken tam ortası da dahil. O zaman işleyiciden <code>malloc</code> çağırmak heap'i bozar. Aynısı, kendi kilitleri ve tamponları olan <code>printf</code> için de geçerlidir.</p>
+  <p>Bir işleyici programı herhangi bir yerde kesebilir; buna <code>malloc</code> veri yapılarını güncellerken araya girmek de dahildir. Bu durumda işleyiciden <code>malloc</code> çağırmak heap'i bozar. Aynısı, kendi kilitleri ve tamponları olan <code>printf</code> için de geçerlidir.</p>
 
-  <p>Yalnızca standardın <em>sinyal-güvenli (async-signal-safe)</em> diye sıraladığı fonksiyonlar çağrılabilir: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code> ve birkaç düzine daha. <code>printf</code>, <code>malloc</code> ve <code>free</code> bunlar arasında değildir.</p>
+  <p>Yalnızca standardın <em>sinyal-güvenli (async-signal-safe)</em> olarak sıraladığı fonksiyonlar çağrılabilir: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code> ve birkaç düzine daha. <code>printf</code>, <code>malloc</code> ve <code>free</code> bunlar arasında değildir.</p>
 
-  <p>Uygulamadaki disiplin, bir bayrak koyup dönmektir:</p>
+  <p>Uygulamada izlenen yöntem, işleyicide yalnızca bir bayrak koyup dönmektir:</p>
 
 <pre><code>static volatile sig_atomic_t should_stop = 0;
 
@@ -220,7 +220,7 @@ while (!should_stop) {
 }
 puts("shutting down cleanly");    /* printf is safe out here */</code></pre>
 
-  <p>Döngünün onu gerçekten yeniden okuması için <code>volatile</code> — 38. haftanın ilk meşru kullanımı. <code>sig_atomic_t</code> ise bir sinyale göre atomik okunup yazılması garanti edilen tek tür olduğu için.</p>
+  <p>Bayrağın <code>volatile</code> olması, döngünün onu gerçekten yeniden okumasını sağlar; bu, 38. haftadaki ilk meşru kullanımdır. <code>sig_atomic_t</code> ise bir sinyale göre atomik okunup yazılması garanti edilen tek tür olduğu için seçilir.</p>
 </section>
 
 <section>
@@ -229,14 +229,14 @@ puts("shutting down cleanly");    /* printf is safe out here */</code></pre>
 <pre><code>int fds[2];
 pipe(fds);            /* fds[0] to read, fds[1] to write */</code></pre>
 
-  <p>Boru, iki tanımlayıcı arasında tek yönlü bir kanaldır. <code>fork</code> sonrasında her iki süreç de iki ucu da tutar; bu yüzden her biri kullanmadığı ucu kapatmalıdır — yoksa okuyucu hiçbir zaman dosya sonunu görmez, çünkü bir yazma ucu kendi sürecinde hâlâ açıktır.</p>
+  <p>Boru, iki tanımlayıcı arasında tek yönlü bir kanaldır. <code>fork</code> sonrasında her iki süreç de iki ucu da tutar; bu nedenle her biri kullanmadığı ucu kapatmalıdır. Aksi hâlde okuyucu hiçbir zaman dosya sonunu görmez, çünkü bir yazma ucu kendi sürecinde hâlâ açıktır.</p>
 
-  <p><code>dup2</code>, bir tanımlayıcıyı bir başkasının kopyası yapar; yönlendirme böyle çalışır:</p>
+  <p><code>dup2</code>, bir tanımlayıcıyı bir başkasının kopyası yapar; yönlendirme bu şekilde çalışır:</p>
 
 <pre><code>dup2(fds[1], STDOUT_FILENO);      /* the child's stdout becomes the pipe */
 close(fds[1]);</code></pre>
 
-  <p>Bundan sonra çocuğun <code>printf</code> çağrısı, bir şeyin değiştiğinden haberi olmadan boruya yazar. Bir kabuğun <code>ls | grep foo</code> için yaptığı tam olarak budur; işletim sisteminin para birimi olarak <code>FILE *</code> değil tanımlayıcı numaralarının olmasının nedeni de budur.</p>
+  <p>Bundan sonra çocuğun <code>printf</code> çağrısı, bir değişiklik olduğunu bilmeden boruya yazar. Bir kabuk <code>ls | grep foo</code> komutunu bu şekilde çalıştırır. İşletim sisteminin <code>FILE *</code> değil tanımlayıcı numaraları üzerinden çalışmasının nedeni de budur.</p>
 </section>
 
 <section>
@@ -471,19 +471,19 @@ int main(void)
 <pre><code>gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -o minishell minishell.c
 ./minishell</code></pre>
 
-  <p><code>-D_POSIX_C_SOURCE=200809L</code> gereklidir; çünkü <code>-std=c17</code> katı standart C ister ve bu da POSIX bildirimlerini gizler. Onsuz <code>sigemptyset</code>, <code>nanosleep</code> ve benzerleri için örtük bildirim hataları (ve eksik bir <code>struct sigaction</code>) alırsınız — 11. haftanın tanısı, beklenmedik bir yönden.</p>
+  <p><code>-D_POSIX_C_SOURCE=200809L</code> gereklidir; çünkü <code>-std=c17</code> katı standart C ister ve bu da POSIX bildirimlerini gizler. Bu bayrak olmadan <code>sigemptyset</code>, <code>nanosleep</code> ve benzerleri için örtük bildirim hataları (ve eksik bir <code>struct sigaction</code>) alınır. Bu, 11. haftada ele alınan tanının farklı bir bağlamda ortaya çıkmasıdır.</p>
 
-  <h3>Çıktının gösterdiği dört şey</h3>
+  <h3>Çıktının gösterdiği dört nokta</h3>
 
-  <p><strong>Bellek kopyalanır, tanımlayıcılar paylaşılır.</strong> Çocuk <code>shared</code> değişkenini 999 yapar ve ebeveyn hâlâ 100 görür — ayrı adres uzayları. Yine de ikisi de aynı terminale yazar, çünkü 1 numaralı tanımlayıcı her ikisinde de aynı açık dosya tanımına başvurur.</p>
+  <p><strong>Bellek kopyalanır, tanımlayıcılar paylaşılır.</strong> Çocuk <code>shared</code> değişkenini 999 yapar, ebeveyn ise hâlâ 100 görür; çünkü adres uzayları ayrıdır. Buna karşın ikisi de aynı terminale yazar, çünkü 1 numaralı tanımlayıcı her iki süreçte de aynı açık dosya tanımına başvurur.</p>
 
-  <p><strong>Ebeveyn boru uçlarının ikisini de kapatmalıdır.</strong> Ebeveynde <code>close(fds[1])</code> satırını yorum satırı yapıp boru hattını yeniden çalıştırın: <code>grep</code> hiç sonlanmaz, çünkü ebeveynde bir yazma ucu hâlâ açıktır ve boru dolayısıyla hiçbir zaman dosya sonuna ulaşmaz. Bu, en sık görülen boru hatasıdır.</p>
+  <p><strong>Ebeveyn boru uçlarının ikisini de kapatmalıdır.</strong> Ebeveynde <code>close(fds[1])</code> satırı yorum satırı yapılıp boru hattı yeniden çalıştırılırsa <code>grep</code> hiç sonlanmaz, çünkü ebeveynde bir yazma ucu hâlâ açıktır ve boru hiçbir zaman dosya sonuna ulaşmaz. Bu, en sık görülen boru hatasıdır.</p>
 
-  <p><strong>127 çıkış kodu.</strong> Başarısız <code>execvp</code> çağıran çocuk <code>_exit(127)</code> çağırır; bu, kabukların kullandığı geleneksel "komut bulunamadı" koddur. 31. haftanın çıkış kodu geleneklerinin, üretici tarafından görünümü.</p>
+  <p><strong>127 çıkış kodu.</strong> <code>execvp</code> çağrısı başarısız olan çocuk <code>_exit(127)</code> çağırır; bu, kabukların kullandığı geleneksel "komut bulunamadı" koddur. Bu, 31. haftadaki çıkış kodu geleneklerinin üretici tarafındaki uygulamasıdır.</p>
 
-  <p><strong>Sinyal işleyicisi neredeyse hiçbir şey yapmaz.</strong> <code>volatile sig_atomic_t</code> türünde tek bir bayrak koyar ve döner. Tüm raporlama, standart kütüphanenin çağrılabilir olduğu ana döngüde yapılır.</p>
+  <p><strong>Sinyal işleyicisi çok az iş yapar.</strong> <code>volatile sig_atomic_t</code> türünde tek bir bayrak koyar ve döner. Bütün raporlama, standart kütüphanenin çağrılabildiği ana döngüde yapılır.</p>
 
-  <h3>Sinyal işleyicisini bilerek bozun</h3>
+  <h3>Sinyal işleyicisini bilerek bozma</h3>
 
 <pre><code>static void on_sigint(int sig)
 {
@@ -494,18 +494,18 @@ int main(void)
     interrupted = 1;
 }</code></pre>
 
-  <p>Bu çoğunlukla çalışıyor gibi görünür; kuralın bu kadar sık göz ardı edilmesinin nedeni de budur. Program <code>malloc</code> içindeyken Ctrl-C tuşuna tekrar tekrar basın; heap bozulabilir ve sonradan ilgisiz bir yerde çökme olur. <code>-fsanitize=address</code> ile çalıştırıp tuşa yüklenin; hata biçimi tam olarak 20. haftadaki uzaktan etkidir.</p>
+  <p>Bu kod çoğunlukla çalışıyor gibi görünür; kuralın bu kadar sık göz ardı edilmesinin nedeni budur. Program <code>malloc</code> içindeyken Ctrl-C tuşuna tekrar tekrar basılırsa heap bozulabilir ve sonradan ilgisiz bir yerde çökme olur. Program <code>-fsanitize=address</code> ile çalıştırılıp tuşa sürekli basıldığında ortaya çıkan hata, 20. haftadaki uzaktan etkinin bir örneğidir.</p>
 
-  <h3>Zombiyi izleyin</h3>
+  <h3>Zombiyi izleme</h3>
 
 <pre><code># in another terminal, while the program is in its sleep(1)
 ps -el | grep defunct</code></pre>
 
-  <p>Girdi <code>Z</code> durumunu gösterir. <code>waitpid</code> satırını kaldırıp fork işlemini bin kez döngüye alın ve süreç tablosunun dolmasını izleyin — uzun çalışan bir sunucunun çocuklarını neden toplaması gerektiğinin nedeni.</p>
+  <p>Girdi <code>Z</code> durumunu gösterir. <code>waitpid</code> satırı kaldırılıp fork çağrısı bin kez döngüye alınırsa süreç tablosunun dolduğu görülür. Uzun süre çalışan bir sunucunun çocuklarını toplaması gerekmesinin nedeni budur.</p>
 
-  <h3>Kısa yazmayı ele alın</h3>
+  <h3>Kısa yazmayı ele alma</h3>
 
-  <p><code>write_all</code> döngüye girer, çünkü tek bir <code>write</code> istenenden daha az bayt aktarabilir. Bunu, boruyu engellemesiz (<code>O_NONBLOCK</code>) yapıp okuyucu yavaşken birkaç megabayt yazarak kanıtlayın: boru tamponu dolar dolmaz, genellikle 64 KB sonra, ilk <code>write</code> döner. Dönüş değerini yok sayan kod, kalanı sessizce kaybeder.</p>
+  <p><code>write_all</code> bir döngü içinde çalışır, çünkü tek bir <code>write</code> istenenden daha az bayt aktarabilir. Bu durum, boru engellemesiz (<code>O_NONBLOCK</code>) yapılıp okuyucu yavaşken birkaç megabayt yazılarak gösterilebilir: boru tamponu dolduğunda, genellikle 64 KB sonra, ilk <code>write</code> çağrısı kısmi bir değerle döner. Dönüş değerini yok sayan kod, kalan baytları sessizce kaybeder.</p>
 </section>
 
 <section>
@@ -513,14 +513,14 @@ ps -el | grep defunct</code></pre>
   <table>
     <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
     <tbody>
-      <tr><td>Kullanılmayan boru uçlarını kapatmamak</td><td>Okuyucu hiçbir zaman dosya sonunu görmez</td><td>Kullanmadığınız iki ucu da her süreçte kapatın.</td></tr>
+      <tr><td>Kullanılmayan boru uçlarını kapatmamak</td><td>Okuyucu hiçbir zaman dosya sonunu görmez</td><td>Her süreçte kullanılmayan uçları kapatın.</td></tr>
       <tr><td><code>waitpid</code> hiç çağrılmaması</td><td>Zombiler birikir</td><td>Her çocuğu toplayın ya da <code>SIGCHLD</code> sinyalini yok sayın.</td></tr>
-      <tr><td>Bir sinyal işleyicisinde <code>printf</code> ya da <code>malloc</code></td><td>Heap bozulması; kilitlenme</td><td>Bir <code>volatile sig_atomic_t</code> bayrağı koyup dönün.</td></tr>
-      <tr><td>Bir çocukta <code>_exit</code> yerine <code>exit</code></td><td>Ebeveynin tamponları iki kez boşaltılır</td><td>Başarısız <code>exec</code> sonrasında <code>_exit</code>.</td></tr>
+      <tr><td>Bir sinyal işleyicisinde <code>printf</code> ya da <code>malloc</code></td><td>Heap bozulur; kilitlenme olabilir</td><td>Bir <code>volatile sig_atomic_t</code> bayrağı koyup dönün.</td></tr>
+      <tr><td>Bir çocukta <code>_exit</code> yerine <code>exit</code></td><td>Ebeveynin tamponları iki kez boşaltılır</td><td>Başarısız <code>exec</code> sonrasında <code>_exit</code> kullanın.</td></tr>
       <tr><td><code>read</code>/<code>write</code> çağrılarının her şeyi aktardığını varsaymak</td><td>Sessiz veri kaybı</td><td>Tamamlanana kadar döngüye girin; <code>EINTR</code> durumunda yeniden deneyin.</td></tr>
-      <tr><td><code>EINTR</code> durumunu yok saymak</td><td>Sinyaller kullanılmaya başlayınca sahte başarısızlıklar</td><td>Yeniden deneyin ya da <code>SA_RESTART</code> ayarlayın.</td></tr>
-      <tr><td><code>sigaction</code> yerine <code>signal</code> kullanmak</td><td>Davranış sistemler arasında değişir</td><td><code>sigaction</code>.</td></tr>
-      <tr><td><code>FILE *</code> ile ham tanımlayıcıları karıştırmak</td><td>Araya girmiş ya da kaybolmuş çıktı</td><td>Katman değiştirmeden önce boşaltın.</td></tr>
+      <tr><td><code>EINTR</code> durumunu yok saymak</td><td>Sinyaller kullanılmaya başlayınca gerçek olmayan başarısızlıklar görülür</td><td>İşlemi yeniden deneyin ya da <code>SA_RESTART</code> ayarlayın.</td></tr>
+      <tr><td><code>sigaction</code> yerine <code>signal</code> kullanmak</td><td>Davranış sistemler arasında değişir</td><td><code>sigaction</code> kullanın.</td></tr>
+      <tr><td><code>FILE *</code> ile ham tanımlayıcıları karıştırmak</td><td>Çıktı karışır ya da kaybolur</td><td>Katman değiştirmeden önce tamponu boşaltın.</td></tr>
     </tbody>
   </table>
 </section>
@@ -530,33 +530,33 @@ ps -el | grep defunct</code></pre>
 
   <details>
     <summary>Bir süreç, <code>fork</code> sonrasında ebeveyn mi çocuk mu olduğunu nasıl anlar?</summary>
-    <p>Yalnızca dönüş değerinden: çocukta 0, ebeveynde çocuğun süreç kimliği, başarısızlıkta negatif. İkisi de aynı komuttan, özdeş bellek içeriğiyle devam eder; dolayısıyla onları başka hiçbir şey ayırt etmez. Bellek bundan sonra bağımsızdır — birindeki bir yazma diğerinde görünmez.</p>
+    <p>Yalnızca dönüş değerinden anlar: çocukta 0, ebeveynde çocuğun süreç kimliği, başarısızlık durumunda negatif bir değerdir. İki süreç de aynı komuttan, özdeş bellek içeriğiyle devam eder; bu nedenle onları başka hiçbir şey ayırt etmez. Bellek bundan sonra bağımsızdır: birindeki bir yazma diğerinde görünmez.</p>
   </details>
 
   <details>
     <summary>Her iki süreç neden kullanmadıkları boru uçlarını kapatmalıdır?</summary>
-    <p>Çünkü okuyucu, dosya sonunu yalnızca <em>her</em> yazma ucu kapandığında görür. Ebeveyn yazma ucunun kendi kopyasını açık tutarsa, borudan okuyan çocuk yazıcı çıktıktan sonra bile sonsuza dek bloke olur. Her süreç ihtiyaç duymadığı iki tanımlayıcıyı da kapatmalıdır; fork sonrasında ebeveyn de buna dahildir.</p>
+    <p>Okuyucu, dosya sonunu yalnızca <em>her</em> yazma ucu kapandığında görür. Ebeveyn yazma ucunun kendi kopyasını açık tutarsa, borudan okuyan çocuk yazıcı sonlandıktan sonra bile sonsuza dek bloke olur. Her süreç ihtiyaç duymadığı tanımlayıcıları kapatmalıdır; fork çağrısından sonra ebeveyn de buna dahildir.</p>
   </details>
 
   <details>
     <summary>Zombi süreç nedir ve ondan nasıl kaçınılır?</summary>
-    <p>Çıkmış olan ama çıkış durumu ebeveyn tarafından henüz toplanmamış bir çocuktur; çekirdek, durum bildirilebilsin diye bir süreç tablosu girdisi tutar. Her çocuk için <code>waitpid</code> çağırın, onları bir <code>SIGCHLD</code> işleyicisinde toplayın ya da çekirdeğe hiç sormayacağınızı söylemek için <code>SIGCHLD</code> sinyalini <code>SIG_IGN</code> olarak ayarlayın.</p>
+    <p>Zombi süreç, sonlanmış ama çıkış durumu ebeveyn tarafından henüz toplanmamış bir çocuktur; çekirdek, durum bildirilebilsin diye bir süreç tablosu girdisi tutar. Zombi oluşmaması için her çocuk için <code>waitpid</code> çağrılabilir, çocuklar bir <code>SIGCHLD</code> işleyicisinde toplanabilir ya da çekirdeğe çocukların durumunun hiç sorulmayacağını bildirmek için <code>SIGCHLD</code> sinyali <code>SIG_IGN</code> olarak ayarlanabilir.</p>
   </details>
 
   <details>
     <summary>Bir sinyal işleyicisi neden <code>printf</code> çağıramaz?</summary>
-    <p>Çünkü işleyici programı herhangi bir komutta kesebilir; <code>printf</code> ya da <code>malloc</code> içinde, iç durumları tutarsızken bile. Onlara yeniden girmek bu durumu bozar. Yalnızca standardın sinyal-güvenli olarak belirlediği fonksiyonlar çağrılabilir; güvenli disiplin, bir <code>volatile sig_atomic_t</code> bayrağı koymak ve işi ana döngüde yapmaktır.</p>
+    <p>İşleyici programı herhangi bir komutta kesebilir; <code>printf</code> ya da <code>malloc</code> çalışırken, iç durumları tutarsızken bile araya girebilir. Bu fonksiyonlara yeniden girmek durumu bozar. Yalnızca standardın sinyal-güvenli olarak belirlediği fonksiyonlar çağrılabilir; güvenli yöntem, bir <code>volatile sig_atomic_t</code> bayrağı koymak ve asıl işi ana döngüde yapmaktır.</p>
   </details>
 
   <details>
     <summary><code>exec</code> işlemi başarısız olan bir çocuk neden <code>exit</code> yerine <code>_exit</code> çağırır?</summary>
-    <p>Çünkü çocuk, ebeveynin tamponlu çıktısının ve <code>atexit</code> işleyicilerinin bir kopyasını miras almıştır. <code>exit</code> bu tamponları boşaltır ve bu işleyicileri ikinci kez çalıştırır; çıktıyı çiftler ve temizlik eylemlerini belki yineler. <code>_exit</code> ise hiçbirini yapmadan hemen sonlandırır.</p>
+    <p>Çocuk, ebeveynin tamponlu çıktısının ve <code>atexit</code> işleyicilerinin bir kopyasını miras almıştır. <code>exit</code> bu tamponları boşaltır ve bu işleyicileri ikinci kez çalıştırır; böylece çıktı iki kez görünür ve temizlik işlemleri yinelenebilir. <code>_exit</code> ise bunların hiçbirini yapmadan süreci hemen sonlandırır.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
-  <p>40. hafta tanımlayıcı modelini bir ağa yayıyor: soket bir dosya tanımlayıcısıdır, üzerinde <code>read</code> ve <code>write</code> çalışır, aynı kısa aktarım ve <code>EINTR</code> kuralları geçerlidir. Orada kurulan bağlantı başına çocuk süreçli sunucu, bu haftaki boru hattının doğrudan torunudur ve 47. hafta onun yerine bir olay döngüsü koyar.</p>
+  <p>40. hafta tanımlayıcı modelini ağa genişletiyor: soket bir dosya tanımlayıcısıdır, üzerinde <code>read</code> ve <code>write</code> çalışır ve aynı kısa aktarım ile <code>EINTR</code> kuralları geçerlidir. Orada kurulan, bağlantı başına bir çocuk süreç kullanan sunucu bu haftaki boru hattı yapısının doğrudan devamıdır; 47. hafta ise bunun yerine bir olay döngüsü kullanır.</p>
 </section>
 
 <div class="c-wk-next">

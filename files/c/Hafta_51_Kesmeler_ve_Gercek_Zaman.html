@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 51 — Kesmeler ve Gerçek Zamanlı Davranış"
 permalink: /files/c/Hafta_51_Kesmeler_ve_Gercek_Zaman.html
-excerpt: "Yoklama (polling), bütün işlemciyi beklemekle harcar. Kesme (interrupt) bunu tersine çevirir: sizi donanım çağırır. Bu tersine çevirme, 41. haftadaki eşzamanlılık sorunlarını en keskin biçimiyle geri getirir: bir ISR herhangi bir komutu kesebilir ve alınacak bir mutex yoktur."
+excerpt: "Yoklamada (polling) işlemci zamanının tamamı beklemekle geçer. Kesmede (interrupt) ise yön tersine döner: kodu donanım çağırır. Bu durum 41. haftadaki eşzamanlılık sorunlarını en ağır biçimiyle yeniden ortaya çıkarır, çünkü bir ISR herhangi bir komutu kesebilir ve alınabilecek bir mutex yoktur."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_51_Kesmeler_ve_Gercek_Zaman.html
@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 51</div>
   <h1>Kesmeler ve Gerçek Zamanlı Davranış</h1>
-  <p class="c-wk-lead">Yoklama (polling), bütün işlemciyi beklemekle harcar. Kesme (interrupt) bunu tersine çevirir: sizi donanım çağırır. Bu tersine çevirme, 41. haftadaki eşzamanlılık sorunlarını en keskin biçimiyle geri getirir: bir ISR herhangi bir komutu kesebilir ve alınacak bir mutex yoktur.</p>
+  <p class="c-wk-lead">Yoklamada (polling) işlemci zamanının tamamı beklemekle geçer. Kesmede (interrupt) ise yön tersine döner: kodu donanım çağırır. Bu durum 41. haftadaki eşzamanlılık sorunlarını en ağır biçimiyle yeniden ortaya çıkarır, çünkü bir ISR herhangi bir komutu kesebilir ve alınabilecek bir mutex yoktur.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
@@ -71,9 +71,9 @@ course:
     <li>Oraya dallanır.</li>
   </ol>
 
-  <p>İşleyiciniz çalışır, geri döner ve donanım durumu geri yükler. Kesilen kod, hiçbir şey olduğunu bilmeden devam eder.</p>
+  <p>İşleyiciniz çalışır, geri döner ve donanım durumu geri yükler. Kesilen kod, kesildiğinden habersiz biçimde devam eder.</p>
 
-  <p>Cortex-M'de 49. haftadaki vektör tablosu ilk dört girişten fazlasına büyür:</p>
+  <p>Cortex-M'de 49. haftadaki vektör tablosunun ilk dört girişten fazlasına sahip olması gerekir:</p>
 
 <pre><code>__attribute__((section(".vectors"), used))
 void (* const vector_table[])(void) = {
@@ -99,7 +99,7 @@ void (* const vector_table[])(void) = {
     uart0_handler,                 /* 21 IRQ 5  UART0      */
 };</code></pre>
 
-  <p>İşlemci bu tablo üzerinden dallandığı için sıfır bırakılmış bir giriş, ele alınmayan bir kesmenin 0 adresine atlaması demektir. Cortex-M'de orada yığın göstericisinin değeri durur ve bu, anında bir sert hataya (hard fault) yol açar. Boşluk bırakmak yerine her yuvayı bir varsayılan işleyiciyle doldurun; yalnızca mimarinin ayırdığı girişler sıfır kalır, çünkü onlar üzerinden hiçbir şey iletilemez. Tablo ayrıca yeterince uzun olmalıdır: girişi tablonun sonunun ötesine düşen bir kesme, bağlayıcının oraya hangi kodu yerleştirdiyse onun üzerinden gönderilir.</p>
+  <p>İşlemci bu tablo üzerinden dallandığı için sıfır bırakılmış bir giriş, ele alınmayan bir kesmenin 0 adresine atlaması demektir. Cortex-M'de orada yığın göstericisinin değeri bulunur ve bu, hemen bir sert hataya (hard fault) yol açar. Bu nedenle boşluk bırakmak yerine her yuva bir varsayılan işleyiciyle doldurulur; yalnızca mimarinin ayırdığı girişler sıfır kalır, çünkü bunlar üzerinden hiçbir kesme iletilemez. Tablo ayrıca yeterince uzun olmalıdır: girişi tablonun sonunun ötesine düşen bir kesme, bağlayıcının oraya yerleştirdiği her ne ise onun üzerinden gönderilir.</p>
 
   <p>Cortex-M'de bir ISR, argüman almayan ve <code>void</code> döndüren sıradan bir C fonksiyonudur; kaydetme ve geri yüklemeyi donanım üstlenir. Başka mimarilerde doğru fonksiyon girişini ve dönüş komutunu üretmek için <code>__attribute__((interrupt))</code> gibi bir derleyici özniteliği gerekir.</p>
 </section>
@@ -115,7 +115,7 @@ void (* const vector_table[])(void) = {
 NVIC_IPR(5) = 0x40;            /* set a priority for IRQ 5 */
 NVIC_ISER0  = (1u &lt;&lt; 5);       /* enable it */</code></pre>
 
-  <p><strong>Gecikme (latency)</strong>, donanım olayından işleyicinizin ilk komutuna kadar geçen süredir. Üç şeyin, yolda bir kritik bölge varsa dört şeyin toplamıdır:</p>
+  <p><strong>Gecikme (latency)</strong>, donanım olayından işleyicinizin ilk komutuna kadar geçen süredir. Gecikme üç bileşenin, yolda bir kritik bölge varsa dört bileşenin toplamıdır:</p>
 
 <div class="c-wk-step" role="group" aria-label="Kesme gecikmesinin nelerden oluştuğu, adım adım">
   <input type="radio" name="w51lat" id="w51lat-1" checked>
@@ -124,10 +124,10 @@ NVIC_ISER0  = (1u &lt;&lt; 5);       /* enable it */</code></pre>
   <input type="radio" name="w51lat" id="w51lat-4">
   <div class="c-wk-step-tabs"><b>Adım</b><label for="w51lat-1">1</label><label for="w51lat-2">2</label><label for="w51lat-3">3</label><label for="w51lat-4">4</label></div>
   <div class="c-wk-step-panes">
-    <figure><svg viewBox="0 0 660 176" role="img" aria-label="donanım olayı gelir ve geçerli komut bitmelidir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text></svg><figcaption>Olay gelir. İşlemci ortasında olduğu komutu bırakamaz; bu yüzden ilk maliyet onu bitirmektir &mdash; çoğu komut için kısa, bir bölme ya da çok yazmaçlı bir taşıma için uzundur.</figcaption></figure>
-    <figure><svg viewBox="0 0 660 176" role="img" aria-label="işlemci yazmaçları yığına koyar ve vektörü getirir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">donanım girişi</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 çevrim</text></svg><figcaption>Ardından donanım girişi gelir: ABI'nin kaydedilmesi gerektiğini söylediği yazmaçları yığına koyma, vektörü getirme, atlama. Sabittir ve sizin elinizde değildir.</figcaption></figure>
-    <figure><svg viewBox="0 0 660 176" role="img" aria-label="daha yüksek öncelikli bir işleyici önce çalışabilir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">donanım girişi</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 çevrim</text><rect x="330" y="76" width="140" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="400" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">yüksek öncelikli ISR</text><text x="400" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">biri etkinse</text></svg><figcaption>Daha yüksek öncelikli bir kesme etkinse sizinki onu bekler. Cortex-M'de küçük sayılar <em>yüksek</em> öncelik demektir; bu, çoğu kişinin ilk tahmininin tersidir.</figcaption></figure>
-    <figure><svg viewBox="0 0 660 176" role="img" aria-label="gecikme, işleyiciniz başlamadan önceki üç parçanın toplamıdır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">donanım girişi</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 çevrim</text><rect x="330" y="76" width="140" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="400" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">yüksek öncelikli ISR</text><text x="400" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">biri etkinse</text><line x1="470" y1="60" x2="470" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="520" y="95" fill="currentColor" font-size="12" text-anchor="start" font-family="inherit" font-weight="700">işleyiciniz</text><line x1="60" y1="146" x2="470" y2="146" stroke="currentColor" stroke-width="1.5" opacity=".6"/><line x1="60" y1="142" x2="60" y2="150" stroke="currentColor" stroke-width="1.5" opacity=".6"/><line x1="470" y1="142" x2="470" y2="150" stroke="currentColor" stroke-width="1.5" opacity=".6"/><text x="265" y="164" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">gecikme &mdash; toplamdır, tek bir parça değil</text></svg><figcaption>İşleyicinizin ilk komutu ancak şimdi çalışır. Gecikme, bütün aralıktır. Uzun bir işleyicinin yalnızca kendi başına yavaş olmamasının nedeni budur &mdash; o, bir başkasının resminde üçüncü çubuktur.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="donanım olayı gelir ve geçerli komut bitmelidir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text></svg><figcaption>Olay gelir. İşlemci yürütmekte olduğu komutu yarıda bırakamaz; bu yüzden ilk maliyet o komutu bitirmektir. Bu süre çoğu komut için kısadır, bir bölme ya da çok yazmaçlı bir taşıma için uzundur.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="işlemci yazmaçları yığına koyar ve vektörü getirir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">donanım girişi</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 çevrim</text></svg><figcaption>Ardından donanım girişi gelir: ABI'nin kaydedilmesi gerektiğini belirttiği yazmaçlar yığına konur, vektör getirilir ve işleyiciye atlanır. Bu süre sabittir ve yazılımla değiştirilemez.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="daha yüksek öncelikli bir işleyici önce çalışabilir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">donanım girişi</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 çevrim</text><rect x="330" y="76" width="140" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="400" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">yüksek öncelikli ISR</text><text x="400" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">biri etkinse</text></svg><figcaption>Daha yüksek öncelikli bir kesme etkinse sizinki onu bekler. Cortex-M'de küçük sayılar <em>yüksek</em> öncelik demektir; bu, çoğu kişinin ilk beklentisinin tersidir.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="gecikme, işleyiciniz başlamadan önceki üç parçanın toplamıdır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">donanım girişi</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 çevrim</text><rect x="330" y="76" width="140" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="400" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">yüksek öncelikli ISR</text><text x="400" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">biri etkinse</text><line x1="470" y1="60" x2="470" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="520" y="95" fill="currentColor" font-size="12" text-anchor="start" font-family="inherit" font-weight="700">işleyiciniz</text><line x1="60" y1="146" x2="470" y2="146" stroke="currentColor" stroke-width="1.5" opacity=".6"/><line x1="60" y1="142" x2="60" y2="150" stroke="currentColor" stroke-width="1.5" opacity=".6"/><line x1="470" y1="142" x2="470" y2="150" stroke="currentColor" stroke-width="1.5" opacity=".6"/><text x="265" y="164" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">gecikme &mdash; toplamdır, tek bir parça değil</text></svg><figcaption>İşleyicinizin ilk komutu ancak şimdi çalışır. Gecikme, olaydan bu ana kadar geçen sürenin tamamıdır. Uzun bir işleyici yalnızca kendisi yavaş kalmaz; başka bir kesmenin gecikmesinde de üçüncü bileşen olarak yer alır.</figcaption></figure>
   </div>
 </div>
 
@@ -141,19 +141,19 @@ NVIC_ISER0  = (1u &lt;&lt; 5);       /* enable it */</code></pre>
     </tbody>
   </table>
 
-  <p>Son ikisi gerçek zamanlı mühendisliğin tamamıdır. En kötü durum gecikmesi ortalama değildir; her öteki işleyicinin ve her kritik bölgenin birlikte işbirliği yaptığı durumda olandır. Zaman sınırı (deadline) bir gereksinimse, zaman sınırını yüzde 99,99 oranında tutturan bir sistem onu kaçırmış demektir.</p>
+  <p>Son iki bileşen, gerçek zamanlı mühendisliğin asıl konusudur. En kötü durum gecikmesi ortalama gecikme değildir; her öteki işleyicinin ve her kritik bölgenin gecikmeye aynı anda katkıda bulunduğu durumdaki gecikmedir. Zaman sınırı (deadline) bir gereksinimse, bu sınırı yüzde 99,99 oranında tutturan bir sistem onu kaçırmış sayılır.</p>
 
   <div class="c-wk-note">
-    <p><strong>ISR kuralı: asgariyi yapın ve dönün.</strong> Baytı okuyun, bir bayrak ayarlayın, işi kuyruğa alın. Daha uzun her şey sistemdeki öteki bütün kesmeleri geciktirir. Kalıp, 39. haftadaki sinyal işleyicisinin aynısıdır; nedeni de aynı, sonuçları ise daha ağırdır.</p>
+    <p><strong>ISR kuralı: asgari işi yapın ve dönün.</strong> Baytı okuyun, bir bayrak ayarlayın, işi kuyruğa alın. Daha uzun süren her iş, sistemdeki öteki bütün kesmeleri geciktirir. Bu kalıp 39. haftadaki sinyal işleyicisiyle aynıdır; nedeni de aynıdır, ancak sonuçları daha ağırdır.</p>
   </div>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span>Veriyi bir ISR ile paylaşmak</h2>
 
-  <p>Bir ISR ile ana döngü, ortada bir çizelgeleyici, mutex ya da ana döngünün ne zaman kesileceğini bilmesinin bir yolu olmadan belleği paylaşır. Gücü artan sırayla üç mekanizma vardır.</p>
+  <p>Bir ISR ile ana döngü belleği paylaşır; ortada bir çizelgeleyici ya da mutex yoktur ve ana döngünün ne zaman kesileceğini bilmesinin bir yolu da yoktur. Güçleri artan sırayla üç mekanizma vardır.</p>
 
-  <h3><code>volatile</code>: gerekli, ama yeterli değil</h3>
+  <h3><code>volatile</code>: gerekli, ancak yeterli değil</h3>
 
 <pre><code>static volatile bool button_pressed = false;
 
@@ -162,7 +162,7 @@ void gpio_a_handler(void) { button_pressed = true; }
 /* main */
 while (!button_pressed) { }          /* volatile keeps the load in the loop */</code></pre>
 
-  <p><code>volatile</code> olmadan ana döngü değeri önbelleğe alır ve değişikliği hiç görmez; bu, 50. haftadaki yükün döngü dışına taşınmasının başka bir kılıkta görünüşüdür. <code>volatile</code> ile tek sözcüklük bir bayrak çalışır.</p>
+  <p><code>volatile</code> olmadan ana döngü değeri önbelleğe alır ve değişikliği hiç görmez; bu, 50. haftadaki yükün döngü dışına taşınması sorununun aynısıdır. <code>volatile</code> ile tek sözcüklük bir bayrak doğru çalışır.</p>
 
   <h3>Atomiklik: <code>volatile</code> bunu sağlamaz</h3>
 
@@ -172,9 +172,9 @@ static volatile uint64_t micros;             /* 64-bit: NOT atomic         */
 /* in main, on a 32-bit machine */
 uint64_t now = micros;     /* two loads; an ISR can run between them */</code></pre>
 
-  <p>32 bit bir işlemcide 64 bitlik bir okuma iki komuttur. ISR değeri bu ikisinin arasında güncellerse bir değerin alt yarısını, başka bir değerin üst yarısını alırsınız; hiçbir zaman doğru olmamış bir sayı. 41. haftadaki veri yarışı, ortada hiçbir iş parçacığı kütüphanesi yokken.</p>
+  <p>32 bit bir işlemcide 64 bitlik bir okuma iki komuttur. ISR değeri bu iki komutun arasında güncellerse bir değerin alt yarısı ile başka bir değerin üst yarısı birleşir ve hiçbir zaman doğru olmamış bir sayı elde edilir. Bu, 41. haftadaki veri yarışının aynısıdır; farkı, ortada bir iş parçacığı kütüphanesinin bulunmamasıdır.</p>
 
-  <p>İki çözüm var. Araç zinciri destekliyorsa <code>&lt;stdatomic.h&gt;</code> kullanın ya da iki komut için kesmeleri devre dışı bırakın.</p>
+  <p>İki çözüm vardır: araç zinciri destekliyorsa <code>&lt;stdatomic.h&gt;</code> kullanmak ya da iki komut için kesmeleri devre dışı bırakmak.</p>
 
   <h3>Kritik bölgeler</h3>
 
@@ -198,9 +198,9 @@ uint32_t state = enter_critical();
 uint64_t now = micros;                 /* now indivisible */
 exit_critical(state);</code></pre>
 
-  <p>Önceki durumu kaydedip geri yüklemek önemlidir: bir ISR'den çağrılan bir fonksiyonda koşulsuz yeniden etkinleştirme, bir işleyicinin ortasında kesmeleri etkinleştirirdi. <code>"memory"</code> clobber'ı, derleyicinin erişimleri sınırın ötesine taşımasını engeller.</p>
+  <p>Önceki durumun kaydedilip geri yüklenmesi gerekir: bir ISR'den çağrılan bir fonksiyonda koşulsuz yeniden etkinleştirme, bir işleyicinin ortasında kesmeleri etkinleştirirdi. <code>"memory"</code> clobber'ı, derleyicinin erişimleri sınırın ötesine taşımasını engeller.</p>
 
-  <p>Bir kritik bölge <em>her</em> kesmeyi engeller; dolayısıyla bütün sistemin en kötü durum gecikmesini doğrudan artırır. Onları bir avuç komutla sınırlı tutun.</p>
+  <p>Bir kritik bölge <em>her</em> kesmeyi engeller; dolayısıyla bütün sistemin en kötü durum gecikmesini doğrudan artırır. Kritik bölgeleri birkaç komutla sınırlı tutun.</p>
 
   <h3>Kilitsiz seçenek</h3>
 
@@ -217,7 +217,7 @@ if (next != rx_tail) {                 /* drop on overflow */
     rx_head = next;                    /* publish after the data */
 }</code></pre>
 
-  <p>Son yazmanın sırası önemlidir: veri, onu görünür kılan indisten önce saklanmalıdır. <code>volatile</code> ile derleyici sırayı korur; zayıf sıralı bir işlemcide ayrıca bir bariyer de gerekirdi. Bu yapı, bir ISR'den veri çıkarmanın standart yoludur ve 54. haftadaki RTOS kuyruğu onun genel hâlidir.</p>
+  <p>Son yazmanın sırası önemlidir: veri, onu görünür kılan indisten önce saklanmalıdır. <code>volatile</code> ile derleyici sırayı korur; zayıf sıralı bir işlemcide ayrıca bir bariyer de gerekirdi. Bu yapı, bir ISR'den veri çıkarmanın standart yoludur; 54. haftadaki RTOS kuyruğu ise bunun genel hâlidir.</p>
 </section>
 
 <section>
@@ -234,11 +234,11 @@ if (next != rx_tail) {                 /* drop on overflow */
     </tbody>
   </table>
 
-  <p>Yoklama ilkel değildir: bir sensörü bilinen bir hızda okuyan sıkı bir döngü çoğu zaman doğru tasarımdır ve üzerinde akıl yürütmesi çok daha kolaydır. Kesmeler karmaşıklıklarını, olaylar seyrek ya da acil olduğunda ya da işlemcinin olaylar arasında uyuması gerektiğinde hak eder.</p>
+  <p>Yoklama ilkel bir yöntem sayılmamalıdır: bir sensörü bilinen bir hızda okuyan sıkı bir döngü çoğu zaman doğru tasarımdır ve davranışı çözümlemek çok daha kolaydır. Kesmelerin getirdiği karmaşıklık, ancak olaylar seyrek ya da acil olduğunda veya işlemcinin olaylar arasında uyuması gerektiğinde karşılığını verir.</p>
 
   <h3>Sıçrama giderme (debouncing)</h3>
 
-  <p>Mekanik bir anahtar bir kez kapanmaz; birkaç milisaniye boyunca sıçrar ve onlarca kenar üretir. Kenar başına bir kesme, tek bir basış için onlarca olay üretir.</p>
+  <p>Mekanik bir anahtar tek seferde kapanmaz; birkaç milisaniye boyunca sıçrar ve onlarca kenar üretir. Kenar başına bir kesme kullanılırsa tek bir basış için onlarca olay oluşur.</p>
 
 <pre><code>/* In the ISR: ignore anything within the bounce window. */
 void gpio_a_handler(void)
@@ -251,13 +251,13 @@ void gpio_a_handler(void)
     GPIO_ICR = PIN_MASK;           /* W1C: acknowledge — week 50 */
 }</code></pre>
 
-  <p>Son satırı unutmak klasik kesme hatasıdır: çevre birimi isteği etkin tutmaya devam eder, bu yüzden işleyici hemen yeniden girer ve sistem takılmış görünür.</p>
+  <p>Son satırın unutulması, kesmelerde sık görülen bir hatadır: çevre birimi isteği etkin tutmaya devam eder, bu yüzden işleyici hemen yeniden girer ve sistem takılmış görünür.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Çalışılmış örnek: yoklamaya karşı kesmeler, ölçülerek</h2>
 
-  <p>49. haftanın QEMU hedefiyle devam ediyoruz. SysTick dönemli bir kesme, UART ise eşzamansız bir kesme sağlar.</p>
+  <p>Bu örnekte 49. haftanın QEMU hedefi kullanılır. SysTick dönemli bir kesme, UART ise eşzamansız bir kesme sağlar.</p>
 
 <pre><code>/* interrupts.c */
 #include &lt;stdint.h&gt;
@@ -476,7 +476,7 @@ int main(void)
     for (;;) { }
 }</code></pre>
 
-  <p>İşleyiciler yalnızca vektör tablosu onlara işaret ediyorsa çalışır. Bu haftanın <code>startup.c</code> dosyası, 49. haftadakinin tablosu ilk bölümdeki gibi 22 girişe büyütülmüş hâlidir: <code>systick_handler</code> 15. indiste, <code>uart0_handler</code> ise 16 + 5'te. 49. haftadaki dört girişle bırakılırsa ilk SysTick, tablonun ardından hangi kod geliyorsa onun üzerinden gönderilir ve program kesmeler etkinleştirildikten sonra birden durur.</p>
+  <p>İşleyiciler yalnızca vektör tablosu onlara işaret ediyorsa çalışır. Bu haftanın <code>startup.c</code> dosyası, 49. haftadaki dosyanın tablosunun ilk bölümdeki gibi 22 girişe büyütülmüş hâlidir: <code>systick_handler</code> 15. indiste, <code>uart0_handler</code> ise 16 + 5'te. Tablo 49. haftadaki gibi dört girişle bırakılırsa ilk SysTick, tablonun ardından gelen kod üzerinden gönderilir ve program kesmeler etkinleştirildikten sonra birden durur.</p>
 
 <pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
     -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
@@ -486,15 +486,15 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 
   <h3>İki aşamanın gösterdikleri</h3>
 
-  <p>Yoklama aşaması, tek bir karakter için milyonlarca boşa harcanmış yineleme bildirir. Bu çevrimlerin her biri başka işler için kullanılabilirdi ve "geldi mi" diye sormakla harcandı.</p>
+  <p>Yoklama aşaması, tek bir karakter için milyonlarca boşa harcanmış yineleme bildirir. Bu çevrimlerin her biri başka işler için kullanılabilirdi; bunun yerine "geldi mi" sorusunu sormakla harcandı.</p>
 
-  <p>Kesme aşaması, karakterler gelirken ana döngüyü sürekli çalıştırır. Döngü sayacı tırmanmaya devam eder, tik sayacı ilerler ve baytlar belirir; üç şey birden olur ve hiçbiri ötekilerini beklemez.</p>
+  <p>Kesme aşamasında ana döngü, karakterler gelirken de sürekli çalışır. Döngü sayacı artmaya devam eder, tik sayacı ilerler ve baytlar görüntülenir; üç iş birlikte yürür ve hiçbiri ötekini beklemez.</p>
 
   <h3>Onaylamayı unutmak</h3>
 
-  <p><code>UART0-&gt;ICR = ICR_RXIC;</code> satırını yoruma alın ve yeniden çalıştırın. Bir bayt geldiği anda sistem donmuş görünür: çevre birimi isteği hâlâ etkin tuttuğundan işleyici döner ve hemen yeniden girilir, sonsuza dek. Ana döngü bir daha hiç çalışmaz.</p>
+  <p><code>UART0-&gt;ICR = ICR_RXIC;</code> satırını yoruma alın ve yeniden çalıştırın. Bir bayt geldiği anda sistem donmuş görünür: çevre birimi isteği hâlâ etkin tuttuğundan işleyici döner ve hemen yeniden girilir; bu sonsuza dek sürer. Ana döngü bir daha çalışmaz.</p>
 
-  <p>Bu, en sık görülen kesme hatasıdır ve belirtisi, yani çökme olmadan takılma, hiçbir ipucu vermez. GDB'de <code>isr_entries</code> üzerine bir izleme noktası (watchpoint) koyarsanız saniyede milyonlarla tırmandığını görürsünüz.</p>
+  <p>Bu, en sık görülen kesme hatasıdır ve belirtisi, yani çökme olmadan takılma, nedeni hakkında bir ipucu vermez. GDB'de <code>isr_entries</code> üzerine bir izleme noktası (watchpoint) konursa sayacın saniyede milyonlarca arttığı görülür.</p>
 
   <h3><code>tick_count</code>'tan <code>volatile</code>'ı kaldırın</h3>
 
@@ -502,7 +502,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 …
 while (tick_count &lt; 100) { }            /* in main */</code></pre>
 
-  <p><code>-O2</code>'de döngü hiç çıkmaz: derleyici yükü döngünün dışına taşımıştır, tıpkı 50. haftadaki gibi ve hiçbir kesme bir yazmaçta tutulan değeri değiştiremez. <code>-O0</code>'da çalışır. Bu, UART bayrağıyla aynı derstir; yalnızca görünmez yazar bu kez ISR'dir.</p>
+  <p><code>-O2</code>'de döngü hiç sona ermez: derleyici yükü, 50. haftadaki gibi döngünün dışına taşımıştır ve hiçbir kesme bir yazmaçta tutulan değeri değiştiremez. <code>-O0</code>'da program çalışır. Bu, UART bayrağındaki durumun aynısıdır; farkı, değeri derleyicinin görmediği yerden değiştirenin bu kez ISR olmasıdır.</p>
 
   <h3>Yanıt süresini ölçün</h3>
 
@@ -511,20 +511,20 @@ uint32_t entry_cycle = SYST_CVR;     /* SysTick counts down */
 
 /* compare against the value captured when the event was triggered */</code></pre>
 
-  <p>SysTick'in geçerli değer yazmacı, çevrim çözünürlüklü bir zamanlayıcı verir. Onu ISR'nin başında yakalayın ve tetikleyici olaydan hemen önce yakalanan bir değerle karşılaştırın; aradaki fark, işlemci çevrimi cinsinden gecikmedir. QEMU altında mutlak sayılar gerçek yongadakiler değildir, ama <em>göreli</em> etki sadıktır: ana döngüye uzun bir kritik bölge ekleyin ve en kötü durumun büyüdüğünü izleyin.</p>
+  <p>SysTick'in geçerli değer yazmacı, çevrim çözünürlüklü bir zamanlayıcı sağlar. Bu değer ISR'nin başında okunur ve tetikleyici olaydan hemen önce okunan bir değerle karşılaştırılır; aradaki fark, işlemci çevrimi cinsinden gecikmedir. QEMU altında mutlak sayılar gerçek yongadakilerle aynı değildir, ancak <em>göreli</em> etki doğru yansıtılır: ana döngüye uzun bir kritik bölge ekleyin ve en kötü durumun büyüdüğünü izleyin.</p>
 
 <pre><code>uint32_t s = enter_critical();
 for (volatile int i = 0; i &lt; 10000; i++) { }    /* a terrible idea */
 exit_critical(s);</code></pre>
 
-  <p>Sistemdeki her kesme, o döngünün tamamı kadar gecikir. Kuralın "kritik bölgeleri kısa tutun" biçiminde bir üslup tercihi olmamasının nedeni budur; bir fonksiyonun dikkatsizliğinin başka bir alt sistemin kaçırılmış zaman sınırına dönüşme mekanizması budur.</p>
+  <p>Sistemdeki her kesme, o döngünün tamamı kadar gecikir. "Kritik bölgeleri kısa tutun" kuralı bu yüzden bir üslup tercihi değildir; bir fonksiyondaki dikkatsizlik, bu mekanizma sayesinde başka bir alt sistemin kaçırılmış zaman sınırına dönüşebilir.</p>
 
   <h3>Halka tamponu taşırın</h3>
 
 <pre><code>printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaq' \
     | qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 
-  <p><code>rx_dropped</code> sıfırdan farklı olur. Tampon 64 bayttır ve ana döngü yavaş tükettiği için ISR'nin atması gerekti. Atmak bilinçli bir tercihtir; seçenekler hiçbir zaman kabul edilemeyecek olan ISR içinde bloke olmak ya da sınırsız bir tampon kullanmaktır, ki o da mümkün değildir. Atmayı seçmek ve bunu bildirmek doğru tasarımdır; sessizce üzerine yazmak değildir.</p>
+  <p><code>rx_dropped</code> sıfırdan farklı olur. Tampon 64 bayttır ve ana döngü baytları yavaş tükettiği için ISR'nin bazı baytları atması gerekti. Atmak bilinçli bir tercihtir; diğer seçenekler ISR içinde bloke olmak ya da sınırsız bir tampon kullanmaktır, ancak ilki hiçbir zaman kabul edilemez, ikincisi ise mümkün değildir. Doğru tasarım, baytları atmak ve bunu bildirmektir; tamponun üzerine sessizce yazmak doğru değildir.</p>
 </section>
 
 <section>
@@ -550,33 +550,33 @@ exit_critical(s);</code></pre>
 
   <details>
     <summary>Bir ISR neden kesme kaynağını onaylamak zorundadır?</summary>
-    <p>Çünkü çevre birimi, olayın ele alındığı kendisine bildirilene kadar isteğini etkin tutar. Temizlemeden dönmek, işlemcinin kesmeyi hemen yeniden alması demektir; böylece işleyici sonsuz bir döngüde yeniden girer ve ana program hiç çalışmaz. Belirti, çökme ve tanılama olmadan bir takılmadır.</p>
+    <p>Çünkü çevre birimi, olayın ele alındığı kendisine bildirilene kadar isteğini etkin tutar. Temizlemeden dönmek, işlemcinin kesmeyi hemen yeniden alması demektir; böylece işleyici sonsuz bir döngüde yeniden girer ve ana program hiç çalışmaz. Belirti, çökme ve tanılama bilgisi olmadan oluşan bir takılmadır.</p>
   </details>
 
   <details>
     <summary><code>volatile</code>, ISR ile paylaşılan veri için neden gerekli ama yeterli değildir?</summary>
-    <p>Gereklidir, çünkü onsuz ana döngü değeri bir yazmaçta önbelleğe alır ve ISR'nin yazdığını hiç gözlemlemez. Yetersizdir, çünkü atomiklik hakkında hiçbir şey söylemez: 32 bit bir çekirdekte 64 bitlik bir değişken iki komutla okunur ve aralarındaki bir kesme, bir değerin yarısını ve başka bir değerin yarısını verir. Bunun için bir kritik bölge ya da atomik bir tür gerekir.</p>
+    <p>Gereklidir, çünkü onsuz ana döngü değeri bir yazmaçta önbelleğe alır ve ISR'nin yazdığını hiç gözlemlemez. Yetersizdir, çünkü atomiklik hakkında hiçbir şey söylemez: 32 bit bir çekirdekte 64 bitlik bir değişken iki komutla okunur ve aralarındaki bir kesme, bir değerin yarısı ile başka bir değerin yarısının birleşmesine yol açar. Bunun için bir kritik bölge ya da atomik bir tür gerekir.</p>
   </details>
 
   <details>
     <summary>Uzun bir kritik bölge neden bütün sisteme zarar verir?</summary>
-    <p>Çünkü kesmeleri devre dışı bırakmak, yalnızca karşı korunduğunuz kesmeyi değil, hepsini engeller. Her alt sistem için en kötü durum gecikmesi, programın herhangi bir yerindeki en uzun kritik bölgenin uzunluğu kadar artar; yani dikkatsiz bir fonksiyon, bir başkasının zaman sınırının kaçırılmasına yol açabilir.</p>
+    <p>Çünkü kesmeleri devre dışı bırakmak, yalnızca karşı korunulan kesmeyi değil, hepsini engeller. Her alt sistem için en kötü durum gecikmesi, programın herhangi bir yerindeki en uzun kritik bölgenin uzunluğu kadar artar; dolayısıyla dikkatsiz yazılmış bir fonksiyon, başka bir alt sistemin zaman sınırını kaçırmasına yol açabilir.</p>
   </details>
 
   <details>
     <summary>Tek üreticili, tek tüketicili bir halka tampon neden kilide gerek duymaz?</summary>
-    <p>Çünkü her indisi yalnızca tek bir taraf yazar: ISR başı ilerletir, ana döngü sonu ilerletir ve her biri ötekininkini yalnızca okur. Hiçbir değer ikisi tarafından da değiştirilmez; dolayısıyla kesilebilecek bir oku-değiştir-yaz yoktur. Geriye kalan gereksinim sıradır: veri, onu yayımlayan indisten önce saklanmalıdır.</p>
+    <p>Çünkü her indisi yalnızca tek bir taraf yazar: ISR başı ilerletir, ana döngü sonu ilerletir ve her biri ötekininkini yalnızca okur. Hiçbir değer iki taraf tarafından da değiştirilmez; dolayısıyla kesilebilecek bir oku-değiştir-yaz işlemi yoktur. Geriye kalan gereksinim sıradır: veri, onu yayımlayan indisten önce saklanmalıdır.</p>
   </details>
 
   <details>
     <summary>Yoklama ne zaman daha iyi seçimdir?</summary>
-    <p>Olay sık ve öngörülebilir olduğunda, zamanlamanın belirlenimci olması gerektiğinde ya da kodun sadeliği boşa giden çevrimlerden daha değerli olduğunda. Bir sensörü bilinen bir hızda okuyan sıkı bir döngüde eşzamanlılık, paylaşılan durum ve gecikme değişkenliği yoktur. Kesmeler karmaşıklıklarını seyrek ya da acil olaylar için ve işlemcinin olaylar arasında uyuması gerektiğinde hak eder.</p>
+    <p>Olay sık ve öngörülebilir olduğunda, zamanlamanın belirlenimci olması gerektiğinde ya da kodun sadeliği boşa giden çevrimlerden daha değerli olduğunda. Bir sensörü bilinen bir hızda okuyan sıkı bir döngüde eşzamanlılık, paylaşılan durum ve gecikme değişkenliği bulunmaz. Kesmelerin getirdiği karmaşıklık ise ancak olaylar seyrek ya da acil olduğunda ve işlemcinin olaylar arasında uyuması gerektiğinde karşılığını verir.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">8</span>Bundan sonrası</h2>
-  <p>52. hafta, bütün bunların çalışmasını sessizce sağlayan bağlayıcı betiğini açar: vektör tablosunun nereye düştüğünü, <code>.data</code>'nın neden bir yerde saklanıp başka bir yerde adreslendiğini ve imajın amaçlandığı gibi yerleştirildiğini harita dosyasından (map file) nasıl kanıtlayacağınızı.</p>
+  <p>52. hafta, bütün bunların çalışmasını sağlayan bağlayıcı betiğini ele alır: vektör tablosunun nereye yerleştiğini, <code>.data</code>'nın neden bir yerde saklanıp başka bir yerde adreslendiğini ve imajın amaçlandığı gibi yerleştirildiğinin harita dosyasından (map file) nasıl doğrulanacağını.</p>
 </section>
 
 <div class="c-wk-next">
