@@ -646,8 +646,40 @@ English edition of İşletim Sistemleri: processes, threads, scheduling, synchro
 
 A complete course in the C programming language, in fifty-six chapters, from the first program to production code.
 
-**How to cite:** Külcü, S. (2026). *Programming with C: Procedural Thinking and Practice* [Course textbook, 761 pages]. https://sercankulcu.github.io/books/programming-with-c/
+**How to cite:** Külcü, S. (2026). *Programming with C: Procedural Thinking and Practice* [Course textbook, 783 pages]. https://sercankulcu.github.io/books/programming-with-c/
 
 [Book](/books/programming-with-c/) · [PDF](https://sercankulcu.github.io/courses-pdfs/c/Programming-with-C.pdf) · [Course](/teaching/programming-with-c/)
+
+</details>
+
+---
+
+<div class="publication-title">2026 - Yapay Zekâ ve Veri Dersleri Rehberi: Alanın Haritası, Dersler ve Yol Haritaları</div>
+
+<details class="pub" markdown="1">
+
+<summary>Details</summary>
+
+Turkish-language guide to thirty-eight courses in artificial intelligence and data: for each course, the question it asks, three core ideas with worked examples, its relation to neighboring courses, and roadmaps for choosing electives.
+
+**How to cite:** Külcü, S. (2026). *Yapay Zekâ ve Veri Dersleri Rehberi: Alanın Haritası, Dersler ve Yol Haritaları* [Course textbook, 558 pages]. https://sercankulcu.github.io/books/yapay-zeka-ve-veri-dersleri-rehberi/
+
+[Book](/books/yapay-zeka-ve-veri-dersleri-rehberi/) · [PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf) · [Course](/teaching/ai-courses/?lang=tr)
+
+</details>
+
+---
+
+<div class="publication-title">2026 - Guide to AI and Data Courses: A Map of the Field, Its Courses and Roadmaps</div>
+
+<details class="pub" markdown="1">
+
+<summary>Details</summary>
+
+English edition of Yapay Zekâ ve Veri Dersleri Rehberi: thirty-eight AI and data courses, each with the question it asks, three core ideas with worked examples, its relation to neighboring courses, and roadmaps for choosing electives.
+
+**How to cite:** Külcü, S. (2026). *Guide to AI and Data Courses: A Map of the Field, Its Courses and Roadmaps* [Course textbook, 579 pages]. https://sercankulcu.github.io/books/guide-to-ai-and-data-courses/
+
+[Book](/books/guide-to-ai-and-data-courses/) · [PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/Guide-to-AI-and-Data-Courses.pdf) · [Course](/teaching/ai-courses/?lang=en)
 
 </details>
