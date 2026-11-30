@@ -1,0 +1,438 @@
+---
+layout: without-sidebar
+title: "Hafta 14 — Dizgiler ve Karakter İşleme"
+permalink: /files/c/Hafta_14_Dizgiler_ve_Karakterler.html
+excerpt: "C'de dizgi (string) türü yoktur. Bir gelenek vardır: sonunu sıfır değerli bir baytın işaretlediği karakter dizisi. <string.h> içindeki her şey bu tek karardan çıkar; son kırk yılın güvenlik açıklarının hatırı sayılır bir kısmı da öyle."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_14_Dizgiler_ve_Karakterler.html
+  en: /files/c/Week_14_Strings_and_Character_Handling.html
+seo_title: "Hafta 14 — Dizgiler ve Karakter İşleme · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Temel · Hafta 14</div>
+  <h1>Dizgiler ve Karakter İşleme</h1>
+  <p class="c-wk-lead">C'de dizgi (string) türü yoktur. Bir gelenek vardır: sonunu sıfır değerli bir baytın işaretlediği karakter dizisi. <code>&lt;string.h&gt;</code> içindeki her şey bu tek karardan çıkar; son kırk yılın güvenlik açıklarının hatırı sayılır bir kısmı da öyle.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Sıfır sonlandırıcıyı (null terminator) açıklayabilir ve boyutlandırdığınız her tamponda onu hesaba katabilirsiniz.</li>
+      <li>Dizgi sabitine yazmanın neden çöktüğünü ve değiştirilebilir bir kopyanın nasıl elde edileceğini söyleyebilirsiniz.</li>
+      <li><code>&lt;string.h&gt;</code> fonksiyonlarını, tuzak olanlar da dahil, doğru kullanabilirsiniz.</li>
+      <li><code>strcpy</code>, <code>strncpy</code> ve <code>snprintf</code> arasında seçim yapabilir ve seçiminizi gerekçelendirebilirsiniz.</li>
+      <li>Blok bellek fonksiyonlarını kullanabilir ve <code>memmove</code>'un ne zaman gerektiğini açıklayabilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week14_strings_and_character_handling">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Gelenek</h2>
+
+  <p>C dizgisi, ardından <code>'\0'</code> (değeri sıfır olan karakter) gelen bir karakter dizisidir. Hiçbir yerde uzunluk kaydedilmez; uzunluğa ihtiyaç duyan her fonksiyon, sonlandırıcıyı bulana kadar ileri doğru tarar.</p>
+
+<pre><code>char greeting[6] = { 'h', 'e', 'l', 'l', 'o', '\0' };
+char greeting[]  = "hello";     /* identical — the compiler adds '\0' */</code></pre>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 620 110" role="img" aria-label="hello dizgisi altı bayt olarak saklanmış; sonuncusu sıfır sonlandırıcı" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="30" y="28" width="56" height="42" rx="6"/><rect x="90" y="28" width="56" height="42" rx="6"/>
+        <rect x="150" y="28" width="56" height="42" rx="6"/><rect x="210" y="28" width="56" height="42" rx="6"/>
+        <rect x="270" y="28" width="56" height="42" rx="6"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3">
+        <rect x="330" y="28" width="56" height="42" rx="6"/>
+      </g>
+      <g fill="currentColor" font-size="14" text-anchor="middle" font-family="inherit">
+        <text x="58" y="55">'h'</text><text x="118" y="55">'e'</text><text x="178" y="55">'l'</text>
+        <text x="238" y="55">'l'</text><text x="298" y="55">'o'</text><text x="358" y="55">'\0'</text>
+      </g>
+      <g fill="currentColor" font-size="11" text-anchor="middle" opacity=".6" font-family="inherit">
+        <text x="58" y="86">0</text><text x="118" y="86">1</text><text x="178" y="86">2</text>
+        <text x="238" y="86">3</text><text x="298" y="86">4</text><text x="358" y="86">5</text>
+      </g>
+      <g fill="currentColor" font-size="12" opacity=".75" font-family="inherit">
+        <text x="410" y="45">strlen = 5</text>
+        <text x="410" y="63">sizeof = 6</text>
+      </g>
+    </svg>
+    <p class="c-wk-cap">Beş karakter, altı bayt. <code>strlen</code> ile <code>sizeof</code> arasındaki fark, tampon hatalarının çoğunun kaynağıdır.</p>
+  </div>
+
+  <p>Hemen iki sonuç çıkar ve ikisi de her yıl gerçek para kaybettirir.</p>
+
+  <p><strong>Uzunluk O(1) değil, O(n)'dir.</strong> <code>strlen</code> dizgiyi baştan sona dolaşır. Onu bir döngü koşulunda çağırmak — <code>for (i = 0; i &lt; strlen(s); i++)</code> — O(n)'lik bir döngüyü O(n²)'ye çevirir. Bir kez hesaplayın.</p>
+
+  <p><strong>Her tampona bir fazladan bayt gerekir.</strong> On karakterlik bir tampon <code>char buf[11]</code> olmalıdır. Buradaki bir eksik hata yanlış bir yanıt değil, bellek bozulmasıdır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Dizgi sabitleri salt okunurdur</h2>
+
+<pre><code>char  array[]  = "hello";    /* a modifiable copy in the array   */
+char *pointer  = "hello";    /* a pointer to read-only storage   */
+
+array[0]   = 'H';            /* fine                              */
+pointer[0] = 'H';            /* undefined behavior — usually crash */</code></pre>
+
+  <p>Bu ayrım üslup meselesi değildir. İlk satır yığında altı baytlık bir dizi oluşturur ve sabiti içine kopyalar. İkinci satır ise sabitin <em>adresini</em> saklar; o da çalıştırılabilir dosyanın salt okunur bir bölümünde, yani 52. haftanın doğrudan incelediği <code>.rodata</code> bölümünde bulunur. Oraya yazmak donanım düzeyinde başarısız olur.</p>
+
+  <p>Bir dizgi sabitine işaretçiyi her zaman <code>const</code> olarak bildirin; böylece hatayı işletim sistemi değil, derleyici yakalar:</p>
+
+<pre><code>const char *pointer = "hello";
+pointer[0] = 'H';            /* now a compile error */</code></pre>
+
+  <p>C23 bile dizgi sabitlerini sıradan <code>char</code> dizisi olarak bırakır (yalnızca C++ onları <code>const</code> yapar); bu yüzden <code>const</code>'ı kendinizin yazması tek korumadır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span><code>&lt;string.h&gt;</code> fonksiyonları</h2>
+
+  <table>
+    <thead><tr><th>Fonksiyon</th><th>Ne yapar</th><th>Dikkat edilecek nokta</th></tr></thead>
+    <tbody>
+      <tr><td><code>strlen(s)</code></td><td>Sonlandırıcı hariç uzunluk</td><td>O(n); <code>size_t</code> döndürür, bu yüzden dizgi boşken <code>strlen(s) - 1</code> başa sarar</td></tr>
+      <tr><td><code>strcpy(dst, src)</code></td><td>Sonlandırıcı dahil kopyalar</td><td>Sınır yok. Sessizce taşar.</td></tr>
+      <tr><td><code>strncpy(dst, src, n)</code></td><td>En çok <code>n</code> bayt kopyalar</td><td><code>src</code> çok uzunsa sonlandırıcı <em>koymaz</em>. Aşağıya bakın.</td></tr>
+      <tr><td><code>strcmp(a, b)</code></td><td>&lt;0, 0 ya da &gt;0</td><td><em>Eşit</em> için 0 döndürür — bir mantıksal değerin tersi</td></tr>
+      <tr><td><code>strcat(dst, src)</code></td><td>Sona ekler</td><td>Sınır yok ve her çağrıda <code>dst</code>'yi yeniden tarar</td></tr>
+      <tr><td><code>strchr(s, c)</code></td><td>İlk <code>c</code>'ye işaretçi ya da <code>NULL</code></td><td>Dizgiyi değil, bir <code>char</code>'ı arar</td></tr>
+      <tr><td><code>strstr(h, n)</code></td><td><code>n</code>'nin ilk geçtiği yere işaretçi</td><td>Kopya değil, <code>h</code>'nin içine bir işaretçi döndürür</td></tr>
+      <tr><td><code>strtok(s, delims)</code></td><td>Simgelere (token) böler</td><td><strong><code>s</code>'yi değiştirir</strong> ve gizli bir statik durum tutar</td></tr>
+    </tbody>
+  </table>
+
+  <h3><code>strcmp</code> eşitlik için 0 döndürür</h3>
+<pre><code>if (strcmp(a, b) == 0) { /* the strings are equal */ }
+if (strcmp(a, b))       { /* the strings DIFFER   */ }</code></pre>
+  <p>İkincisi "a, b'ye eşitse" gibi okunur ve tersini ifade eder. Karşılaştırmayı her zaman açıkça 0 ile yapın.</p>
+
+  <h3><code>strncpy</code>, <code>strcpy</code>'nin güvenli sürümü değildir</h3>
+  <p>Sınırlı bir kopyalamaya benzer ve yaygın olarak öyle kullanılır. Öyle değildir. Kaynak en az <code>n</code> bayt uzunluğundaysa <strong>hiçbir sonlandırıcı yazılmaz</strong> ve elinizde, bir sonraki <code>strlen</code>'in sonundan taşacağı, sonlandırılmamış bir karakter dizisi kalır.</p>
+
+<pre><code>char dst[5];
+strncpy(dst, "hello world", 5);   /* dst = "hello" with NO terminator */
+printf("%s\n", dst);              /* reads past the end */</code></pre>
+
+  <p>Kaynak daha kısa olduğunda ise tam uzunluğa kadar sıfırla doldurur; büyük bir tamponda bu boşa harcanmış iştir. 1970'lerde güvenlik için değil, sabit genişlikli veri tabanı alanları için tasarlanmıştır. Bunun yerine <code>snprintf</code> kullanın:</p>
+
+<pre><code>snprintf(dst, sizeof dst, "%s", source);   /* always terminates */</code></pre>
+
+  <h3><code>strtok</code> girdisini değiştirir</h3>
+<pre><code>char text[] = "a,b,c";            /* must be modifiable — not a literal */
+char *token = strtok(text, ",");
+while (token != NULL) {
+    puts(token);
+    token = strtok(NULL, ",");    /* NULL means "continue the same string" */
+}
+/* text is now "a\0b\0c" */</code></pre>
+  <p>Tamponunuza sonlandırıcılar yazar ve konumunu gizli bir statik değişkende hatırlar; bu da onu iki yerden aynı anda kullanılamaz ve iş parçacıklarıyla güvensiz kılar. 41. hafta bu konuya yeniden girilirlik (reentrancy) başlığı altında döner; iş parçacığı için güvenli sürümü <code>strtok_r</code>'dir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Blok bellek işlemleri</h2>
+
+  <p>Bunlar ham baytlar üzerinde çalışır, sonlandırıcılardan haberleri yoktur; bu yüzden açık bir uzunluk isterler. Yalnızca karakterler için değil, her dizi için doğru araçtırlar.</p>
+
+<pre><code>memcpy(dst, src, n);    /* copy n bytes; regions must not overlap */
+memmove(dst, src, n);   /* copy n bytes; overlap is handled        */
+memset(buf, 0, n);      /* fill n bytes with a value               */
+memcmp(a, b, n);        /* compare n bytes; 0 means equal          */</code></pre>
+
+  <h3>Neden hem <code>memcpy</code> hem <code>memmove</code></h3>
+  <p><code>memcpy</code>, bölgelerin çakışmadığını taahhüt eder; bu da onun en hızlı hangi sırayla olursa o sırayla kopyalamasına izin verir: bir seferde birkaç bayt, belki de geriye doğru. Ona çakışan bölgeler verirseniz sonuç tanımsızdır: zaten üzerine yazdığı bir baytı kopyalayabilir.</p>
+
+<pre><code>char buf[] = "abcdef";
+memcpy(buf + 1, buf, 5);    /* UNDEFINED: regions overlap  */
+memmove(buf + 1, buf, 5);   /* correct: "aabcde"           */</code></pre>
+
+  <p><code>memmove</code> yönü denetler ve ona göre kopyalar. Biraz daha yavaştır ve her zaman doğrudur. Tereddüt ediyorsanız onu kullanın.</p>
+
+  <p><code>memset</code> <em>bayt</em> ayarlar; bu yüzden yalnızca 0 ve tek baytlık değerler için işe yarar. Bir <code>int</code> dizisi üzerinde <code>memset(arr, 1, sizeof arr)</code> onu birlerle doldurmaz; her baytı 1 yapar ve elemanlar <code>0x01010101</code> olur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span><code>&lt;ctype.h&gt;</code> ve güvenli dizgi kurma</h2>
+
+<pre><code>#include &lt;ctype.h&gt;
+
+isalpha(c)  isdigit(c)  isalnum(c)  isspace(c)
+isupper(c)  islower(c)  ispunct(c)
+toupper(c)  tolower(c)</code></pre>
+
+  <p>Gerçek bir sonucu olan bir incelik: bunlar, değeri <code>unsigned char</code> olarak gösterilebilir olması ya da <code>EOF</code> olması gereken bir <code>int</code> alır. Negatif bir düz <code>char</code> geçirmek — <code>char</code>'ın işaretli olduğu yerlerde 127'nin üzerindeki bayt değerlerinde olur, 4. haftada belirtildiği gibi — tanımsız davranıştır. Dönüştürün:</p>
+
+<pre><code>if (isalpha((unsigned char)s[i])) { … }</code></pre>
+
+  <h3>Dizgileri güvenle kurmak</h3>
+  <p><code>snprintf</code> işin yükünü çeken araçtır. Sonlandırıcı dahil en çok <code>size</code> bayt yazar, her zaman sonlandırır ve yazmış <em>olacağı</em> uzunluğu döndürür; kesilmeyi bu sayede anlarsınız.</p>
+
+<pre><code>char line[32];
+int needed = snprintf(line, sizeof line, "%s: %d", name, score);
+
+if (needed &lt; 0) {
+    /* encoding error */
+} else if ((size_t)needed &gt;= sizeof line) {
+    /* truncated: needed bytes were required */
+}</code></pre>
+
+  <p>İnsanların gözden kaçırdığı kısım bu dönüş değeridir. Onu yok sayan bir program sessizce kesilmiş çıktı üretir; bir dosya adında ya da komutta bu, görsel bir kusur değil güvenlik sorunudur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: elle ve kütüphaneyle bir dizgi araç takımı</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;ctype.h&gt;
+#include &lt;stdbool.h&gt;
+
+/* --- written by hand, to show what the library does --- */
+
+static size_t my_strlen(const char *s)
+{
+    const char *start = s;
+    while (*s != '\0') {
+        s++;
+    }
+    return (size_t)(s - start);      /* pointer subtraction: week 15 */
+}
+
+static void my_strcpy(char *dst, const char *src)
+{
+    while ((*dst++ = *src++) != '\0') {
+        /* copies, including the terminator, then stops */
+    }
+}
+
+static int my_strcmp(const char *a, const char *b)
+{
+    while (*a != '\0' &amp;&amp; *a == *b) {
+        a++;
+        b++;
+    }
+    return (unsigned char)*a - (unsigned char)*b;
+}
+
+/* --- a safe copy, which the library does not provide --- */
+
+static bool copy_into(char *dst, size_t dst_size, const char *src)
+{
+    int needed = snprintf(dst, dst_size, "%s", src);
+    return needed &gt;= 0 &amp;&amp; (size_t)needed &lt; dst_size;
+}
+
+static void to_upper_in_place(char *s)
+{
+    for (; *s != '\0'; s++) {
+        *s = (char)toupper((unsigned char)*s);
+    }
+}
+
+static size_t count_words(const char *s)
+{
+    size_t words = 0;
+    bool in_word = false;
+    for (; *s != '\0'; s++) {
+        if (isspace((unsigned char)*s)) {
+            in_word = false;
+        } else if (!in_word) {
+            in_word = true;
+            words++;
+        }
+    }
+    return words;
+}
+
+int main(void)
+{
+    const char *sample = "the quick brown fox";
+
+    puts("== hand-written versus library ==");
+    printf("  my_strlen  = %zu   strlen  = %zu\n",
+           my_strlen(sample), strlen(sample));
+
+    char a[32], b[32];
+    my_strcpy(a, sample);
+    strcpy(b, sample);
+    printf("  my_strcpy  = \"%s\"\n", a);
+    printf("  strcpy     = \"%s\"\n", b);
+
+    printf("  my_strcmp(\"abc\",\"abd\") = %d   strcmp = %d\n",
+           my_strcmp("abc", "abd"), strcmp("abc", "abd"));
+    printf("  equal strings give 0: %d\n", strcmp("same", "same"));
+
+    puts("\n== strlen versus sizeof ==");
+    char buffer[32] = "hello";
+    printf("  strlen(buffer) = %zu   sizeof buffer = %zu\n",
+           strlen(buffer), sizeof buffer);
+    puts("  the difference is room for growth plus the terminator");
+
+    puts("\n== truncation, detected ==");
+    char small[8];
+    if (copy_into(small, sizeof small, "short")) {
+        printf("  \"short\" fitted: \"%s\"\n", small);
+    }
+    if (!copy_into(small, sizeof small, "a much longer string")) {
+        printf("  long string truncated to \"%s\" — and we know it\n", small);
+    }
+
+    puts("\n== strncpy does not always terminate ==");
+    char danger[6];
+    memset(danger, 'X', sizeof danger);      /* poison, to make it visible */
+    strncpy(danger, "hello world", 5);
+    printf("  first five bytes: %.5s\n", danger);
+    printf("  byte 5 is '%c' (%d) — not a terminator\n",
+           danger[5], danger[5]);
+    puts("  printing this with %s would read past the end");
+
+    puts("\n== memmove versus memcpy ==");
+    char overlap[] = "abcdef";
+    memmove(overlap + 1, overlap, 5);
+    printf("  memmove overlapping: %s\n", overlap);
+    puts("  memcpy on the same input is undefined behavior");
+
+    puts("\n== tokenizing modifies the buffer ==");
+    char csv[] = "red,green,blue";
+    printf("  before: %s\n", csv);
+    for (char *tok = strtok(csv, ","); tok != NULL; tok = strtok(NULL, ",")) {
+        printf("    token: %s\n", tok);
+    }
+    printf("  after:  %s   &lt;-- only the first token; commas became '\\0'\n", csv);
+
+    puts("\n== character classification ==");
+    char text[32];
+    strcpy(text, sample);
+    printf("  words in \"%s\" = %zu\n", text, count_words(text));
+    to_upper_in_place(text);
+    printf("  upper-cased: %s\n", text);
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o strings strings.c
+./strings</code></pre>
+
+  <h3>Neden olmaya değer çökme</h3>
+  <p>Şu iki satırı ekleyip çalıştırın:</p>
+
+<pre><code>char *literal = "hello";      /* no const — the compiler allows it */
+literal[0] = 'H';             /* undefined behavior */</code></pre>
+
+<pre><code>Segmentation fault (core dumped)</code></pre>
+
+  <p>Şimdi <code>const</code> ekleyip yeniden derleyin:</p>
+<pre><code>const char *literal = "hello";
+literal[0] = 'H';</code></pre>
+<pre><code>error: assignment of read-only location '*literal'</code></pre>
+
+  <p>Aynı kusur, tek bir anahtar sözcükle çalışma zamanı çökmesinden derleme zamanı hatasına taşındı. <code>const</code> doğruluğu (const correctness) lehindeki bütün gerekçe budur; 16. hafta bunu bir disipline dönüştürür.</p>
+
+  <h3>Neden olmaya değer taşma</h3>
+<pre><code>char tiny[4];
+strcpy(tiny, "far too long");   /* no bound checking anywhere */</code></pre>
+
+  <p>Sanitizer olmadan bu işe yarıyormuş gibi görünebilir ve 12. haftadaki dizi taşmasının yaptığı gibi komşu bir değişkeni bozar. <code>-fsanitize=address</code> ile:</p>
+
+<pre><code>==12345==ERROR: AddressSanitizer: stack-buffer-overflow
+WRITE of size 13 at 0x7ffd... thread T0
+    #0 0x... in main strings.c:118</code></pre>
+
+  <p>Bu, 1988'de Morris solucanını doğuran ve o günden beri durmayan kusur sınıfıdır. 36. hafta bunun neden bu kadar istismar edilebilir olduğunu inceler.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>char buf[5]; strcpy(buf, "hello");</code></td><td>Beş baytlık yere altı bayt: taşma</td><td>Uzunluk + 1 için boyutlandırın ya da <code>snprintf</code> kullanın.</td></tr>
+      <tr><td><code>if (strcmp(a, b))</code></td><td>Dizgiler <em>farklı</em> olduğunda doğrudur</td><td><code>strcmp(a, b) == 0</code>.</td></tr>
+      <tr><td><code>strncpy</code>'nin sonlandıracağına güvenmek</td><td>Sonlandırılmamış tampon; sonraki <code>strlen</code> sonunun ötesine taşar</td><td><code>snprintf(dst, sizeof dst, "%s", src)</code>.</td></tr>
+      <tr><td><code>char *p = "x"; p[0] = 'y';</code></td><td>Çökme — sabitler salt okunurdur</td><td>Bir dizi kullanın ya da <code>const char *</code> olarak bildirin.</td></tr>
+      <tr><td>Döngü koşulunda <code>strlen</code></td><td>O(n) yerine O(n²)</td><td>Bir kez hesaplayıp değişkene alın.</td></tr>
+      <tr><td>Bir sabit üzerinde <code>strtok</code></td><td>Çökme — sonlandırıcı yazar</td><td>Değiştirilebilir bir kopyayı bölün.</td></tr>
+      <tr><td>Çakışan bölgelerle <code>memcpy</code></td><td>Tanımsız; bozuk sonuç</td><td><code>memmove</code>.</td></tr>
+      <tr><td>İşaretli <code>char</code> ile <code>isalpha(s[i])</code></td><td>127'nin üzerindeki baytlar için tanımsız</td><td><code>unsigned char</code>'a dönüştürün.</td></tr>
+      <tr><td><code>snprintf</code>'in dönüş değerini yok saymak</td><td>Sessiz kesilme</td><td>Tampon boyutuyla karşılaştırın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>On karakter tutan bir tampon neden 11 boyutunda bildirilmelidir?</summary>
+    <p>Çünkü C dizgisi bir uzunluk alanı taşımaz; sonu, diğer karakterler gibi yer kaplayan bir <code>'\0'</code> baytı işaretler. <code>strlen</code> ondan önceki karakterleri bildirir, dolayısıyla dizi uzunluk + 1 bayt tutmalıdır. Yalnızca uzunluk kadar yer ayırmak yanlış bir yanıt değil, tampon taşmasıdır.</p>
+  </details>
+
+  <details>
+    <summary><code>char *p = "hi"; p[0] = 'H';</code> neden çöker de <code>char a[] = "hi"; a[0] = 'H';</code> çökmez?</summary>
+    <p>Dizi biçimi sabiti, fonksiyonunuza ait değiştirilebilir bir depolamaya kopyalar. İşaretçi biçimi ise derleyicinin çalıştırılabilir dosyanın salt okunur bir bölümüne yerleştirdiği sabitin kendi adresini saklar; yazma isteği bellek koruma donanımınca reddedilir. Bu tür işaretçileri <code>const char *</code> olarak bildirmek çökmeyi derleme hatasına çevirir.</p>
+  </details>
+
+  <details>
+    <summary><code>strncpy</code>, <code>strcpy</code>'nin güvenli sürümü müdür?</summary>
+    <p>Hayır. Yazılan bayt sayısını sınırlar, ama kaynak bu sınırı doldurursa sonlandırıcı yazmaz; geriye, bir sonraki dizgi fonksiyonunun sonunun ötesine okuyacağı sonlandırılmamış bir dizi bırakır. Güvenlik için değil, sabit genişlikli kayıtlar için tasarlanmıştır. <code>snprintf</code> her zaman sonlandırır ve kesilme olup olmadığını bildirir.</p>
+  </details>
+
+  <details>
+    <summary><code>memcpy</code> yerine <code>memmove</code> ne zaman kullanılmalıdır?</summary>
+    <p>Kaynak ve hedef bölgeleri çakışabildiği her zaman. <code>memcpy</code>'nin çakışmadıklarını varsaymasına izin verilmiştir ve herhangi bir sırayla kopyalayabilir; bu yüzden çakışan girdi tanımsız sonuç verir. <code>memmove</code> yönü saptar ve önemsiz bir maliyetle güvenle kopyalar.</p>
+  </details>
+
+  <details>
+    <summary>Bir döngü koşulunda <code>strlen(s)</code> çağırmak neden bir başarım hatasıdır?</summary>
+    <p>Çünkü uzunluk hiçbir yerde saklanmaz; <code>strlen</code> her çağrıldığında sonlandırıcıya kadar tarar. Onu her yinelemede değerlendirmek O(n)'lik bir döngüyü O(n²)'ye çevirir. Dizgi döngü içinde değişmiyorsa, döngüden önce bir kez hesaplayın.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>Temel düzey burada tamamlandı. Bir C programını derleyebilir, biçimlendirebilir, sürümleyebilir ve üzerinde akıl yürütebilirsiniz; değerlerin nasıl temsil edildiğini, türlerin nasıl dönüştüğünü, denetimin nasıl aktığını, işaretçilerin ve dizgilerin nasıl çalıştığını biliyorsunuz. 15. hafta Orta düzeyi, işaretçi aritmetiğini düzgünce geliştirerek açar — yukarıdaki <code>my_strlen</code> içindeki <code>s - start</code> bunun bir ön izlemesiydi — ve 19. ile 20. haftalar bunu kendi ayırdığınız belleğe uygular.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_13_Isaretcilere_Giris.html">← Hafta 13</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_15_Isaretci_Aritmetigi_ve_Diziler.html">Hafta 15 →</a>
+</div>
+
+</div>

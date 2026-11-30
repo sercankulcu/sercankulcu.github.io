@@ -1,0 +1,563 @@
+---
+layout: without-sidebar
+title: "Hafta 27 — Hata Yönetimi Stratejileri"
+permalink: /files/c/Hafta_27_Hata_Yonetimi.html
+excerpt: "C'de istisna yoktur. Her başarısızlık çağırana bir dönüş değeri olarak geri gider ve her çağıranın bakması gerekir. Sağlam C kodunu kırılgan C kodundan ayıran şey zekâ değil tutarlılıktır: her yerde uygulanan tek bir gelenek ve fonksiyon başına tam olarak bir temizlik yolu."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_27_Hata_Yonetimi.html
+  en: /files/c/Week_27_Error_Handling.html
+seo_title: "Hafta 27 — Hata Yönetimi Stratejileri · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 27</div>
+  <h1>Hata Yönetimi Stratejileri</h1>
+  <p class="c-wk-lead">C'de istisna yoktur. Her başarısızlık çağırana bir dönüş değeri olarak geri gider ve her çağıranın bakması gerekir. Sağlam C kodunu kırılgan C kodundan ayıran şey zekâ değil tutarlılıktır: her yerde uygulanan tek bir gelenek ve fonksiyon başına tam olarak bir temizlik yolu.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Dört hata türünü adlandırmak ve her birini hangi tekniğin ele aldığını söylemek.</li>
+      <li><code>errno</code>, <code>perror</code> ve <code>strerror</code>'ı, <code>errno</code>'nun ne zaman saklanacağı dahil, doğru kullanmak.</li>
+      <li>Belirli bir denetimin <code>assert</code> içinde mi yoksa dağıtılan kodda mı yer alması gerektiğine karar vermek.</li>
+      <li>Birkaç kaynak edinen ve tam olarak elde ettiklerini bırakan bir fonksiyon yazmak.</li>
+      <li>Bir modülün tamamının izlediği bir hata sözleşmesi (error contract) tanımlamak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week27_error_handling_strategies">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Dört tür hata</h2>
+
+  <table>
+    <thead><tr><th>Tür</th><th>Örnek</th><th>Ele alan</th></tr></thead>
+    <tbody>
+      <tr><td>Derleme zamanı</td><td>Sözdizimi hatası, tür uyuşmazlığı</td><td>Kodu düzeltmek</td></tr>
+      <tr><td>Bağlama zamanı</td><td><code>undefined reference</code></td><td>Doğru kütüphaneyi bağlamak; 2. ve 29. haftalar</td></tr>
+      <tr><td>Çalışma zamanı, programcı hatası</td><td>Yasak olan yere null işaretçi geçirmek, aralık dışı indis</td><td><code>assert</code>; bu bir hatadır</td></tr>
+      <tr><td>Çalışma zamanı, ortamsal</td><td>Dosya yok, disk dolu, bellek ayırma başarısız</td><td>Bir durum döndürmek; çağıran karar verir</td></tr>
+    </tbody>
+  </table>
+
+  <p>Son ikisi sık karıştırılır ve bu oturumdaki her kararı bu ayrım belirler. Var olmayan bir dosya bir hata değildir; programınızın ele alması gereken, dünyanın meşru bir durumudur. Null olmaması gerektiği belgelenmiş bir fonksiyona null işaretçi geçirmek ise bir hatadır ve hiçbir çalışma zamanı ele alışı programı doğru yapmaz.</p>
+
+  <p><strong>Ortamsal başarısızlıklar hata yönetimi alır. Programcı hataları doğrulama (assertion) alır.</strong></p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Dönüş değerlerini denetlemek</h2>
+
+  <p>Başarısız olabilen her standart kütüphane fonksiyonu bunu bildirir. Gelenek değişir; bu yüzden bir tabloyu göz önünde tutmaya değer:</p>
+
+  <table>
+    <thead><tr><th>Fonksiyon</th><th>Başarısızlık nasıl görünür</th></tr></thead>
+    <tbody>
+      <tr><td><code>malloc</code>, <code>calloc</code>, <code>realloc</code></td><td><code>NULL</code> döndürür</td></tr>
+      <tr><td><code>fopen</code></td><td><code>NULL</code> döndürür, <code>errno</code>'yu ayarlar</td></tr>
+      <tr><td><code>fclose</code>, <code>fflush</code></td><td><code>EOF</code> döndürür</td></tr>
+      <tr><td><code>fgets</code></td><td><code>NULL</code> döndürür; dosya sonundan ayırt etmek için <code>ferror</code>'ı denetleyin</td></tr>
+      <tr><td><code>fread</code>, <code>fwrite</code></td><td>istenenden az öğe döndürür</td></tr>
+      <tr><td><code>printf</code>, <code>fprintf</code></td><td>negatif bir değer döndürür</td></tr>
+      <tr><td><code>strtol</code>, <code>strtod</code></td><td><code>endptr</code> ve <code>errno</code> aracılığıyla; 23. hafta</td></tr>
+      <tr><td><code>remove</code>, <code>rename</code></td><td>sıfırdan farklı bir değer döndürür, <code>errno</code>'yu ayarlar</td></tr>
+    </tbody>
+  </table>
+
+  <p>Unuttuğunuzun size söylenmesinin bir yolu yoktur. GCC'nin <code>__attribute__((warn_unused_result))</code> özelliği ve C23'ün <code>[[nodiscard]]</code> özelliği, kendi fonksiyonlarınızı işaretlemenizi ve böylece çağıranların uyarılmasını sağlar:</p>
+
+<pre><code>[[nodiscard]] bool buffer_append(Buffer *b, const char *text);   /* C23 */</code></pre>
+
+  <p>Sonucu yok sayılmaması gereken her şeyde kullanın. C'nin, çağıranın denetlemesini zorlamak için sunduğu tek mekanizma budur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span><code>errno</code></h2>
+
+  <p><code>errno</code>, bir kütüphane fonksiyonunun ayarladığı son hata kodunu tutan, değiştirilebilir bir sol değerdir (lvalue). Onu üç kural yönetir.</p>
+
+  <p><strong>Yalnızca bir fonksiyon başarısızlık bildirdikten sonra anlamlıdır.</strong> Kütüphane fonksiyonları başarıda da onu ayarlayabilir; bu yüzden önce bir başarısızlık göstergesi görmeden onu sınamak anlamsızdır.</p>
+
+  <p><strong>Gerektiren çağrılardan önce onu 0'a ayarlayın.</strong> Aralık hatalarını yalnızca <code>errno</code> aracılığıyla bildiren <code>strtol</code> ve matematik fonksiyonları için gereklidir.</p>
+
+  <p><strong>Hemen saklayın.</strong> Araya giren her kütüphane çağrısı onu ezebilir; sorunu bildirmek için kullandığınız <code>fprintf</code> da buna dahildir:</p>
+
+<pre><code>if (fopen(path, "r") == NULL) {
+    int saved = errno;                         /* capture first */
+    fprintf(stderr, "opening %s: %s\n", path, strerror(saved));
+    return saved;
+}</code></pre>
+
+  <h3>Bildirmek</h3>
+<pre><code>perror("data.txt");
+/* prints: data.txt: No such file or directory */
+
+fprintf(stderr, "%s: %s\n", path, strerror(errno));
+/* the same text, under your control */</code></pre>
+
+  <p><code>perror</code> kullanışlıdır ve her zaman <code>stderr</code>'e yazar. <code>strerror</code> iletiyi döndürür; böylece onu daha uzun bir cümlenin içine koyabilir, günlüğe yazabilir ya da başka yere gönderebilirsiniz. Bedeli, bir sonraki çağrının ezdiği durağan bir tampona işaretçi döndürmesidir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Doğrulamalar (assertion)</h2>
+
+<pre><code>#include &lt;assert.h&gt;
+
+bool buffer_append(Buffer *b, const char *text)
+{
+    assert(b != NULL);           /* the caller's obligation */
+    assert(text != NULL);
+    …
+}</code></pre>
+
+  <p>Koşul yanlışsa <code>assert</code> ifadeyi, dosyayı ve satırı yazdırır ve <code>abort</code> çağırır. <code>NDEBUG</code> tanımlamak her doğrulamayı kaldırır:</p>
+
+<pre><code>gcc -DNDEBUG -O2 …          # assertions compiled out</code></pre>
+
+  <div class="c-wk-trap">
+    <p><strong>Bir doğrulamanın içine asla yan etki koymayın.</strong> <code>assert(buffer_append(b, "x"));</code> hata ayıklama derlemesinde çalışır, yayın derlemesinde ise sessizce hiçbir şey yapmaz; çünkü ifadenin tamamı ortadan kalkar. Bu, siz sınarken çalışan ve dağıttığınızda başarısız olan bir program üretir; olabilecek en kötü başarısızlık biçimi.</p>
+  </div>
+
+  <table>
+    <thead><tr><th><code>assert</code> şunlar için kullanılır</th><th>Gerçek denetim şunlar için kullanılır</th></tr></thead>
+    <tbody>
+      <tr><td>Kendi kodunuzun sağlaması gereken önkoşullar</td><td>Kullanıcı girdisinden, dosyalardan ya da ağdan türeyen her şey</td></tr>
+      <tr><td>Bozulması imkânsız olması gereken değişmezler</td><td>Bellek ayırma sonuçları ve sistem çağrısı sonuçları</td></tr>
+      <tr><td>Bir varsayımı çalıştırılabilir biçimde belgelemek</td><td>Çağıranın karşılaşmasına izin verilen koşullar</td></tr>
+    </tbody>
+  </table>
+
+  <h3><code>static_assert</code></h3>
+<pre><code>static_assert(sizeof(int) &gt;= 4, "this code assumes at least 32-bit int");
+static_assert(sizeof(Record) == 48, "Record layout changed unexpectedly");</code></pre>
+  <p>Derleme zamanında denetlenir, çalışma zamanında hiçbir şeye mal olmaz ve devre dışı bırakılamaz. Boyutlar, hizalamalar ve sayım (enum) sabiti sayıları hakkındaki varsayımlar için kullanın. C23'ten önce, <code>&lt;assert.h&gt;</code> eklemediğiniz sürece <code>_Static_assert</code> diye yazılır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span><code>goto</code> ile temizlik deyimi</h2>
+
+  <p>Birkaç kaynak edinen bir fonksiyon, her çıkış yolunda tam olarak edinebildiklerini bırakmalıdır. Erken dönüşlerle yazıldığında bırakma satırları çoğalır:</p>
+
+<pre><code>/* The version everyone writes first */
+bool process(const char *in_path, const char *out_path)
+{
+    FILE *in = fopen(in_path, "r");
+    if (in == NULL) return false;
+
+    FILE *out = fopen(out_path, "w");
+    if (out == NULL) { fclose(in); return false; }
+
+    char *buffer = malloc(BUFSIZE);
+    if (buffer == NULL) { fclose(out); fclose(in); return false; }
+
+    if (!do_work(in, out, buffer)) {
+        free(buffer); fclose(out); fclose(in); return false;
+    }
+
+    free(buffer); fclose(out); fclose(in);
+    return true;
+}</code></pre>
+
+  <p><code>fclose(in)</code> dört kez görünür. Dördüncü bir kaynak ekleyin, beş kez görünür. Her yinelenen satır, birini unutmak için bir yerdir; üstelik hata yolları, sınamalarınızın kapsamadığı yollardır.</p>
+
+<div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 620 232" role="img" aria-label="her başarısızlık, başarılı olanı tam olarak geri alan etikete atlar" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w27fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="40" y="34" width="176" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="128" y="54" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in'i aç</text><line x1="216" y1="49" x2="306" y2="49" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".5" stroke-dasharray="4 3"/><text x="261" y="44" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">başarısızlıkta</text><rect x="316" y="34" width="150" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6" stroke-dasharray="4 3"/><text x="391" y="54" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">fail_in:</text><line x1="128" y1="64" x2="128" y2="72" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".45"/><line x1="466" y1="49" x2="508" y2="49" stroke="currentColor" stroke-width="1.5" opacity=".35"/><rect x="40" y="74" width="176" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="128" y="94" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">out'u aç</text><line x1="216" y1="89" x2="306" y2="89" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".5" stroke-dasharray="4 3"/><text x="261" y="84" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">başarısızlıkta</text><rect x="316" y="74" width="150" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6" stroke-dasharray="4 3"/><text x="391" y="94" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">close_in:</text><line x1="128" y1="104" x2="128" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".45"/><line x1="466" y1="89" x2="508" y2="89" stroke="currentColor" stroke-width="1.5" opacity=".35"/><rect x="40" y="114" width="176" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="128" y="134" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">buf'ı ayır</text><line x1="216" y1="129" x2="306" y2="129" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".5" stroke-dasharray="4 3"/><text x="261" y="124" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">başarısızlıkta</text><rect x="316" y="114" width="150" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6" stroke-dasharray="4 3"/><text x="391" y="134" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">close_out:</text><line x1="128" y1="144" x2="128" y2="152" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".45"/><line x1="466" y1="129" x2="508" y2="129" stroke="currentColor" stroke-width="1.5" opacity=".35"/><rect x="40" y="154" width="176" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="128" y="174" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">işi yap</text><line x1="216" y1="169" x2="306" y2="169" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".5" stroke-dasharray="4 3"/><text x="261" y="164" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">başarısızlıkta</text><rect x="316" y="154" width="150" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6" stroke-dasharray="4 3"/><text x="391" y="174" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">free_buf:</text><line x1="466" y1="169" x2="508" y2="169" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="508" y1="49" x2="508" y2="169" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="508" y1="169" x2="508" y2="196" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".55"/><text x="508" y="214" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">dönüş</text><text x="128" y="210" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">tek çıkış yolu, her kaynak için bir bırakma</text></svg></div>
+<p class="c-wk-cap">Her edinme, o ana kadar başarılı olanı tam olarak geri alan etikete atlar ve her yol aynı kapıdan çıkar.</p>
+
+  <p>Bunu düzelten deyim; Linux çekirdeğinin, SQLite'ın ve ciddi C kütüphanelerinin çoğunun baştan sona kullandığı deyim:</p>
+
+<pre><code>bool process(const char *in_path, const char *out_path)
+{
+    bool   ok     = false;
+    FILE  *in     = NULL;
+    FILE  *out    = NULL;
+    char  *buffer = NULL;
+
+    in = fopen(in_path, "r");
+    if (in == NULL) {
+        perror(in_path);
+        goto cleanup;
+    }
+
+    out = fopen(out_path, "w");
+    if (out == NULL) {
+        perror(out_path);
+        goto cleanup;
+    }
+
+    buffer = malloc(BUFSIZE);
+    if (buffer == NULL) {
+        goto cleanup;
+    }
+
+    if (!do_work(in, out, buffer)) {
+        goto cleanup;
+    }
+
+    ok = true;
+
+cleanup:
+    free(buffer);                          /* free(NULL) is safe   */
+    if (out != NULL &amp;&amp; fclose(out) != 0) { /* the flush can fail   */
+        ok = false;
+    }
+    if (in != NULL) {
+        fclose(in);
+    }
+    return ok;
+}</code></pre>
+
+  <p>Onu çalıştıran şey: her kaynak değişkeni en başta bir null değerle ilk değer alır; böylece tek temizlik bloğu hepsini koşulsuz bırakmayı deneyebilir. <code>free(NULL)</code> hiçbir şey yapmaz diye tanımlanmıştır ve <code>NULL</code> denetimleri dosya işaretçilerini ele alır. Tam olarak bir çıkış vardır ve dördüncü bir kaynak eklemek bir edinme ve bir bırakma eklemek demektir.</p>
+
+  <p>Temizliği ayrı olan birkaç kaynak için, edinmenin ters sırasında art arda gelen etiketler kullanın:</p>
+
+<pre><code>    …
+    goto cleanup_all;
+
+cleanup_all:
+    free(buffer);
+cleanup_out:
+    fclose(out);
+cleanup_in:
+    fclose(in);
+    return ok;</code></pre>
+
+  <p>Her başarısızlık, yalnızca şimdiye kadar edinileni bırakan etikete atlar. 10. haftadaki <code>goto</code> uyarısının geçerli olmadığı tek yer burasıdır; dilin başka hiçbir araç vermediği bir soruna standart C çözümüdür.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Bir modül için hata sözleşmesi</h2>
+
+  <p>Tek tek denetimler yetmez. Bir modülün, belirtilmiş tek bir geleneğe ihtiyacı vardır; böylece çağıranlar her fonksiyon için yeni bir gelenek öğrenmek zorunda kalmaz.</p>
+
+<pre><code>/* csv.h — error contract
+ *
+ * Every function returns a CsvStatus. CSV_OK means success and
+ * output parameters have been written. Any other value means failure,
+ * and output parameters are untouched.
+ *
+ * On CSV_ERRNO the caller may inspect errno for details.
+ * No function frees anything the caller passed in.
+ * csv_last_message() returns a human-readable description of the
+ * most recent failure on this thread.
+ */
+
+typedef enum {
+    CSV_OK = 0,
+    CSV_ERRNO,          /* a system call failed; see errno */
+    CSV_BAD_FORMAT,     /* the input was malformed         */
+    CSV_TOO_LONG,       /* a line exceeded the limit       */
+    CSV_NO_MEMORY
+} CsvStatus;
+
+const char *csv_status_name(CsvStatus s);</code></pre>
+
+  <p>Kopyalamaya değer dört karar:</p>
+
+  <ul>
+    <li><strong>Çıplak tamsayılar değil, adlandırılmış bir numaralandırma türü (enum).</strong> 22. haftadaki <code>switch</code> uyarısı, bir durum eklediğinizde her çağırana bunu bildirir.</li>
+    <li><strong>Başarı sıfırdır</strong>; bu, C'nin geri kalanıyla uyumludur ve <code>if (status != CSV_OK)</code> ifadesinin doğal okunmasını sağlar.</li>
+    <li><strong>Çıkış parametrelerine başarısızlıkta dokunulmaz</strong>; böylece çağıran yarım yazılmış bir sonucu yanlışlıkla kullanamaz.</li>
+    <li><strong>Sahiplik bir kez belirtilir</strong>; fonksiyon başına değil, modülün tamamı için.</li>
+  </ul>
+
+  <p>Bu yorum bloğunu fonksiyonlardan sonra değil önce yazın. Arayüzün, imzaların ifade edemediği kısmıdır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Çözümlü örnek: tek sözleşme, tek temizlik yolu</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;assert.h&gt;
+#include &lt;stdbool.h&gt;
+
+#define LINE_MAX_LEN 256
+
+/* ---------- the contract ---------- */
+
+typedef enum {
+    FC_OK = 0,
+    FC_ERRNO,
+    FC_BAD_FORMAT,
+    FC_TOO_LONG,
+    FC_NO_MEMORY
+} FcStatus;
+
+static const char *fc_status_name(FcStatus s)
+{
+    switch (s) {                       /* no default: see week 22 */
+    case FC_OK:         return "ok";
+    case FC_ERRNO:      return "system error";
+    case FC_BAD_FORMAT: return "malformed input";
+    case FC_TOO_LONG:   return "line too long";
+    case FC_NO_MEMORY:  return "out of memory";
+    }
+    return "unknown";
+}
+
+/* ---------- the function with three resources ---------- */
+
+/* Copies in_path to out_path, doubling every number it finds.
+   Returns FC_OK on success. On failure, out_path may exist but
+   its contents are unspecified; nothing the caller owns is freed. */
+static FcStatus double_numbers(const char *in_path, const char *out_path,
+                               long *lines_out)
+{
+    assert(in_path  != NULL);          /* programmer error if violated */
+    assert(out_path != NULL);
+    assert(lines_out != NULL);
+
+    FcStatus  status = FC_ERRNO;       /* pessimistic default */
+    FILE     *in     = NULL;
+    FILE     *out    = NULL;
+    char     *buffer = NULL;
+    long      lines  = 0;
+
+    in = fopen(in_path, "r");
+    if (in == NULL) {
+        goto cleanup;
+    }
+
+    out = fopen(out_path, "w");
+    if (out == NULL) {
+        goto cleanup;
+    }
+
+    buffer = malloc(LINE_MAX_LEN);
+    if (buffer == NULL) {
+        status = FC_NO_MEMORY;
+        goto cleanup;
+    }
+
+    while (fgets(buffer, LINE_MAX_LEN, in) != NULL) {
+        lines++;
+
+        if (strchr(buffer, '\n') == NULL &amp;&amp; !feof(in)) {
+            status = FC_TOO_LONG;
+            goto cleanup;
+        }
+        buffer[strcspn(buffer, "\n")] = '\0';
+
+        if (buffer[0] == '\0') {
+            continue;
+        }
+
+        errno = 0;
+        char *end;
+        long value = strtol(buffer, &amp;end, 10);
+        if (end == buffer || *end != '\0' || errno == ERANGE) {
+            status = FC_BAD_FORMAT;
+            goto cleanup;
+        }
+
+        if (fprintf(out, "%ld\n", value * 2) &lt; 0) {
+            status = FC_ERRNO;
+            goto cleanup;
+        }
+    }
+
+    if (ferror(in)) {
+        status = FC_ERRNO;
+        goto cleanup;
+    }
+
+    *lines_out = lines;                /* written only on success */
+    status = FC_OK;
+
+cleanup:
+    free(buffer);                      /* free(NULL) is safe */
+    if (out != NULL &amp;&amp; fclose(out) != 0 &amp;&amp; status == FC_OK) {
+        status = FC_ERRNO;             /* the flush failed */
+    }
+    if (in != NULL) {
+        fclose(in);
+    }
+    return status;
+}
+
+/* ---------- helper to build test inputs ---------- */
+
+static bool make_file(const char *path, const char *contents)
+{
+    FILE *f = fopen(path, "w");
+    if (f == NULL) {
+        return false;
+    }
+    fputs(contents, f);
+    return fclose(f) == 0;
+}
+
+static void try_case(const char *label, const char *contents)
+{
+    const char *in  = "fc_in.txt";
+    const char *out = "fc_out.txt";
+
+    if (contents != NULL &amp;&amp; !make_file(in, contents)) {
+        perror("creating input");
+        return;
+    }
+
+    long lines = -1;
+    FcStatus s = double_numbers(contents == NULL ? "does_not_exist.txt" : in,
+                                out, &amp;lines);
+
+    printf("  %-22s -&gt; %-16s", label, fc_status_name(s));
+    if (s == FC_OK) {
+        printf("(%ld lines)\n", lines);
+    } else if (s == FC_ERRNO) {
+        printf("(%s)\n", strerror(errno));
+    } else {
+        printf("(lines_out untouched: %ld)\n", lines);
+    }
+
+    remove(in);
+    remove(out);
+}
+
+int main(void)
+{
+    puts("== one contract, every failure path exercised ==");
+    try_case("normal input",     "1\n2\n3\n");
+    try_case("blank lines",      "1\n\n2\n");
+    try_case("not a number",     "1\nabc\n");
+    try_case("trailing rubbish", "1\n12xyz\n");
+    try_case("out of range",     "99999999999999999999\n");
+    try_case("missing file",     NULL);
+
+    puts("\n== errno must be saved before reporting ==");
+    errno = 0;
+    FILE *f = fopen("definitely_not_here.txt", "r");
+    if (f == NULL) {
+        int saved = errno;
+        fprintf(stderr, "  captured errno = %d\n", saved);
+        fprintf(stderr, "  message: %s\n", strerror(saved));
+        printf("  errno after the fprintf calls is now %d\n", errno);
+        puts("  which is why the value is captured immediately");
+    }
+
+    puts("\n== assert is for programmer error, not user error ==");
+    puts("  double_numbers asserts its pointers are non-null:");
+    puts("  that is the caller's contract, not a runtime condition.");
+    puts("  A missing file is handled; a null path is a bug.");
+
+    puts("\n== static_assert: checked at compile time ==");
+    static_assert(sizeof(long) &gt;= 4, "long must be at least 32 bits");
+    puts("  sizeof(long) >= 4 verified before the program ran");
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o errors errors.c
+./errors</code></pre>
+
+  <h3>Tasarımın kazandırdıkları</h3>
+
+  <p><strong>Her başarısızlık yolu denenir</strong> ve hiçbiri sızıntı yapmaz. Sızıntı denetleyicisi altında çalıştırın, çıktı yoktur; iki dosya açıp bir tampon ayırdıktan sonra başarısız olan yollar da buna dahildir. Tek temizlik bloğunun amacı budur.</p>
+
+  <p><strong><code>lines_out</code>'a başarısızlıkta dokunulmaz.</strong> Çıktı, eksik dosya dışındaki (onun yerine <code>errno</code> iletisini yazdırır) her başarısız durum için <code>-1</code> gösterir; çünkü atama yalnızca başarı yolunda yapılır. Durumu yok sayan bir çağıran bile eski veriyi bir sonuçla karıştıramaz.</p>
+
+  <p><strong>Bir kaynak eklemek iki yerde birer satırdır.</strong> Deneyin: ikinci bir tampon ekleyin, onu <code>NULL</code> ile ilk değerlendirin, birincinin ardından ayırın ve temizlik bloğuna bir <code>free</code> ekleyin. Bunu, beş yeri düzenleyeceğiniz erken dönüşlü sürümle karşılaştırın.</p>
+
+  <h3>İki deney</h3>
+
+  <p><strong>Doğrulamayı bozun.</strong> <code>double_numbers(NULL, "out.txt", &amp;lines)</code> çağrısını yapın:</p>
+<pre><code>errors: errors.c:40: double_numbers: Assertion `in_path != NULL' failed.
+Aborted (core dumped)</code></pre>
+  <p>Şimdi <code>-DNDEBUG</code> ile yeniden derleyin; aynı çağrı bu kez <code>fopen</code> içinde bölütleme hatasıyla çöker. Doğrulama programı doğru yapmadı; hatayı, getirildiği sınırda belirgin kıldı.</p>
+
+  <p><strong><code>goto</code>'yu kaldırın ve fonksiyonu erken dönüşlerle yazın.</strong> Sonra bir dalda bir <code>fclose(in)</code> satırını silin (tek satırlık bir hata) ve o dalı tetikleyen bir girdiyle sızıntı denetleyicisi altında çalıştırın. Sızıntı bildirilir; tek temizlik yolu olan sürümde bu hatayı yapabileceğiniz bir dal yoktu.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Bir dönüş değerini yok saymak</td><td>Program bozuk durumla devam eder</td><td>Başarısız olabilecek her çağrıyı denetleyin; kendinizinkileri <code>[[nodiscard]]</code> ile işaretleyin.</td></tr>
+      <tr><td><code>errno</code>'yu başka çağrılardan sonra okumak</td><td>Bildirim kodu tarafından ezilir</td><td>Hemen saklayın.</td></tr>
+      <tr><td><code>errno</code>'yu başarısızlık göstergesi olmadan sınamak</td><td>Anlamsız; başarıda da ayarlanmış olabilir</td><td>Önce dönüş değerini denetleyin.</td></tr>
+      <tr><td><code>assert</code> içinde yan etki</td><td><code>NDEBUG</code> altında kaybolur</td><td>Bir doğrulamaya asla iş koymayın.</td></tr>
+      <tr><td>Kullanıcı girdisinde <code>assert</code></td><td>Yayın derlemesi kötü girdiyi sessizce kabul eder</td><td>Dışarıdan gelen her şey için gerçek denetimler.</td></tr>
+      <tr><td>Temizliğin her erken dönüşte yinelenmesi</td><td>Bir dal bir bırakmayı unutur</td><td>Tek temizlik etiketi.</td></tr>
+      <tr><td>İlk değer verilmemiş kaynak değişkenleri</td><td>Temizlik çöp değerleri serbest bırakır</td><td>Hepsine en başta <code>NULL</code> verin.</td></tr>
+      <tr><td>Çıkış parametrelerini doğrulamadan önce yazmak</td><td>Çağıran yarım yazılmış sonuçlar görür</td><td>Yalnızca başarı yolunda yazın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">9</span>Kendini dene</h2>
+
+  <details>
+    <summary><code>assert</code> ne zaman doğru araçtır, ne zaman yanlış?</summary>
+    <p>Kodunuz doğruysa imkânsız olması gereken koşullar için doğrudur: kendi çağıranlarınızın sağlaması gereken önkoşullar, bir modül içindeki değişmezler. Programın meşru olarak karşılaşabileceği her şey için yanlıştır: eksik bir dosya, bozuk bir girdi satırı, başarısız bir bellek ayırma. Doğrulamalar <code>NDEBUG</code> altında kaybolur; bu yüzden dış girdiyi doğrulamak için birine güvenmek, yayın derlemesinin onu sessizce kabul etmesi demektir.</p>
+  </details>
+
+  <details>
+    <summary><code>errno</code> neden bir başarısızlıktan hemen sonra saklanmalıdır?</summary>
+    <p>Çünkü sonraki her kütüphane çağrısı onu ezebilir; sorunu bildirmek için kullandığınız <code>fprintf</code> da buna dahildir. Okuduğunuzda değer, ilgisiz bir olayı betimliyor olabilir. Başarısızlığı saptadığınız anda onu bir yerel değişkene kopyalayın.</p>
+  </details>
+
+  <details>
+    <summary><code>goto cleanup</code> deyimi neden her kaynağa önce <code>NULL</code> verir?</summary>
+    <p>Böylece tek temizlik bloğu, fonksiyon ne kadar ilerlemiş olursa olsun hepsini koşulsuz bırakabilir. <code>free(NULL)</code> hiçbir şey yapmaz diye tanımlanmıştır ve geri kalanı bir <code>NULL</code> denetimi korur; böylece tek blok her başarısızlık noktasını doğru ele alır. İlk değer vermeden temizlik, belirsiz değerleri serbest bırakırdı.</p>
+  </details>
+
+  <details>
+    <summary>Temizlik kodunu her erken dönüşte yinelemenin nesi yanlıştır?</summary>
+    <p>Her yineleme, bir bırakmayı unutmak için bağımsız bir fırsattır ve hata yolları, sınanma olasılığı en düşük yollardır. Dördüncü bir kaynak eklemek her dalı düzenlemek demektir. Tek bir temizlik etiketi doğruluğu, tetikte olmaya bağlı bir şey olmaktan çıkarıp yapısal kılar.</p>
+  </details>
+
+  <details>
+    <summary>Bir modül neden fonksiyon başına gelenekler yerine tek bir hata sözleşmesi tanımlamalıdır?</summary>
+    <p>Çünkü aksi hâlde çağıranlar her fonksiyon için farklı bir gelenek öğrenip hatırlamak zorunda kalır ve karışık gelenekler denetlenmemiş çağrılar üretir. Belgelenmiş tek bir kural (durum değerlerinin ne anlama geldiği, başarısızlıkta çıkış parametrelerinin yazılıp yazılmadığı, kimin neye sahip olduğu) doğru kullanımı bariz kullanım yapar; adlandırılmış bir numaralandırma türü de durum kümesi büyüdüğünde derleyicinin çağıranları uyarmasını sağlar.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
+  <p>Artık her yolda doğru olan bir fonksiyon yazabilirsiniz. 28. hafta bunu bir programa ölçekler: kodu dosyalara bölmek, bir başlığın neyi açığa vurup neyi gizli bıraktığına karar vermek ve 19. haftadaki büyüyebilen diziyi, genel bir arayüzü ve özel bir gerçeklemesi olan bir modüle dönüştürmek; 29. haftada kütüphane olmadan önceki son adım.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_26_Dosyalar_ve_Akislar.html">← Hafta 26</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_28_Onislemci_ve_Moduler_Programlama.html">Hafta 28 →</a>
+</div>
+
+</div>

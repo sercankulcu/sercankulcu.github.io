@@ -1,0 +1,444 @@
+---
+layout: without-sidebar
+title: "Hafta 15 — İşaretçi Aritmetiği ve Diziler"
+permalink: /files/c/Hafta_15_Isaretci_Aritmetigi_ve_Diziler.html
+excerpt: "13. hafta values[i] ifadesinin *(values + i) anlamına geldiğini ortaya koymuştu. Bu hafta bu eşitliği ciddiye alıp arkasındaki aritmetiği geliştiriyoruz; hangi işaretçi işlemlerinin geçerli, hangilerinin sessizce tanımsız olduğunu söyleyen kurallar da buna dahil."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_15_Isaretci_Aritmetigi_ve_Diziler.html
+  en: /files/c/Week_15_Pointer_Arithmetic_and_Arrays.html
+seo_title: "Hafta 15 — İşaretçi Aritmetiği ve Diziler · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 15</div>
+  <h1>İşaretçi Aritmetiği ve Diziler</h1>
+  <p class="c-wk-lead">13. hafta <code>values[i]</code> ifadesinin <code>*(values + i)</code> anlamına geldiğini ortaya koymuştu. Bu hafta bu eşitliği ciddiye alıp arkasındaki aritmetiği geliştiriyoruz; hangi işaretçi işlemlerinin geçerli, hangilerinin sessizce tanımsız olduğunu söyleyen kurallar da buna dahil.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Bir işaretçiye 1 eklemenin neden bir bayt değil, eleman boyutu kadar ilerlettiğini açıklayabilirsiniz.</li>
+      <li>İki işaretçiyi birbirinden çıkarabilir ve <code>ptrdiff_t</code>'nin ne işe yaradığını söyleyebilirsiniz.</li>
+      <li>Bir diziyi ya da dizgiyi indeks yerine hareket eden bir işaretçiyle dolaşabilirsiniz.</li>
+      <li>İşaretçi dizileri ve işaretçiye işaretçiler (pointer to pointer) kurup kullanabilirsiniz.</li>
+      <li>Son elemanın bir ötesini gösteren işaretçi (one-past-the-end) kuralını ve neden var olduğunu belirtebilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week15_pointer_arithmetic_and_arrays">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Aritmetik elemana göre ölçeklenir</h2>
+
+  <p>Bir işaretçiye tamsayı eklemek bayt eklemez. O kadar <em>eleman</em> ilerler:</p>
+
+<pre><code>int values[5] = { 10, 20, 30, 40, 50 };
+int *p = values;
+
+p + 1      /* four bytes further on, pointing at values[1] */
+p + 3      /* twelve bytes further on, pointing at values[3] */</code></pre>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 660 130" role="img" aria-label="Bir int dizisi boyunca ilerleyen bir işaretçi; her adım dört bayt atlar" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="40" y="46" width="110" height="40" rx="6"/><rect x="154" y="46" width="110" height="40" rx="6"/>
+        <rect x="268" y="46" width="110" height="40" rx="6"/><rect x="382" y="46" width="110" height="40" rx="6"/>
+        <rect x="496" y="46" width="110" height="40" rx="6"/>
+      </g>
+      <g fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">
+        <text x="95" y="71">10</text><text x="209" y="71">20</text><text x="323" y="71">30</text>
+        <text x="437" y="71">40</text><text x="551" y="71">50</text>
+      </g>
+      <g fill="currentColor" font-size="11" text-anchor="middle" opacity=".6" font-family="inherit">
+        <text x="95" y="36">p</text><text x="209" y="36">p+1</text><text x="323" y="36">p+2</text>
+        <text x="437" y="36">p+3</text><text x="551" y="36">p+4</text>
+        <text x="95" y="103">1000</text><text x="209" y="103">1004</text><text x="323" y="103">1008</text>
+        <text x="437" y="103">1012</text><text x="551" y="103">1016</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1" opacity=".4" stroke-dasharray="4 3">
+        <rect x="610" y="46" width="34" height="40" rx="6" fill="none"/>
+      </g>
+      <g fill="currentColor" font-size="11" text-anchor="middle" opacity=".6" font-family="inherit">
+        <text x="627" y="36">p+5</text><text x="627" y="71">—</text>
+      </g>
+      <text x="330" y="122" fill="currentColor" font-size="11.5" text-anchor="middle" opacity=".7" font-family="inherit">son elemanın bir ötesi, oluşturulması geçerli ama okunması geçersiz bir adrestir</text>
+    </svg>
+    <p class="c-wk-cap">Her adım <code>sizeof(int)</code> bayttır. Ölçeği sağlayan, işaretçinin türüdür.</p>
+  </div>
+
+  <p>Bu ölçekleme sayesinde iki gösterim birbirinin yerine kullanılabilir:</p>
+
+<pre><code>values[2]      /* 30 */
+*(values + 2)  /* 30 — the same expression, by definition */
+p[2]           /* 30 */
+*(p + 2)       /* 30 */
+2[values]      /* 30 — legal, since a+b == b+a. Never write this. */</code></pre>
+
+  <p>Son satır dilin gerçek bir tuhaflığıdır ve zaman zaman bulmacalarda karşınıza çıkar. Doğrudan, indekslemenin toplama olarak tanımlanmasından çıkar.</p>
+
+  <h3>Artırma ve azaltma</h3>
+<pre><code>p++;      /* advance one element */
+p--;      /* back one element     */
+p += 3;   /* forward three        */</code></pre>
+
+  <p>İşaretçilere yalnızca tamsayı eklenebilir. İki işaretçiyi toplamak anlamsızdır ve derlenmez.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Çıkarma ve <code>ptrdiff_t</code></h2>
+
+  <p>Aynı dizideki iki işaretçiyi çıkarmak, aralarındaki <em>eleman</em> sayısını verir:</p>
+
+<pre><code>int *start = &amp;values[1];
+int *end   = &amp;values[4];
+ptrdiff_t gap = end - start;     /* 3, not 12 */</code></pre>
+
+  <p>Sonucun türü, <code>&lt;stddef.h&gt;</code> içindeki <code>ptrdiff_t</code>'dir; farkı tutabilecek genişlikte işaretli bir tamsayı türüdür. İşaretlidir çünkü fark negatif olabilir; <code>size_t</code> olmamasının nedeni de tam budur. Yazdırmak için <code>%td</code> kullanın.</p>
+
+  <p>14. haftadaki <code>my_strlen</code> bu şekilde çalışıyordu: bir işaretçiyi sonlandırıcıya kadar yürüt, sonra başlangıç konumunu çıkar.</p>
+
+  <h3>Karşılaştırma</h3>
+  <p>Aynı dizideki işaretçiler <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> ile karşılaştırılabilir; bu da deyimsel döngüyü verir:</p>
+
+<pre><code>for (int *q = values; q &lt; values + n; q++) {
+    printf("%d ", *q);
+}</code></pre>
+
+  <p>Herhangi iki işaretçi, <code>NULL</code> ile karşılaştırma dahil, <code>==</code> ve <code>!=</code> ile karşılaştırılabilir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Çiğnememeniz gereken kurallar</h2>
+
+  <p>İşaretçi aritmetiği yalnızca <strong>tek bir dizinin içinde</strong>, bir de sonunun bir ötesinde tanımlıdır. Bunun dışında davranış tanımsızdır — yalnızca öngörülemez değil.</p>
+
+  <table>
+    <thead><tr><th>İfade</th><th>Geçerli mi?</th></tr></thead>
+    <tbody>
+      <tr><td>5 elemanlı bir dizi için <code>values + 5</code></td><td>Evet — son elemanın bir ötesi oluşturulabilir</td></tr>
+      <tr><td><code>*(values + 5)</code></td><td>Hayır — dolaylı erişim yapılamaz</td></tr>
+      <tr><td><code>values + 6</code></td><td>Hayır — dolaylı erişim olmasa bile tanımsız</td></tr>
+      <tr><td><code>values - 1</code></td><td>Hayır — başlangıçtan öncesi tanımsız</td></tr>
+      <tr><td>İki farklı dizideki işaretçileri karşılaştırmak</td><td><code>&lt;</code> ile tanımsız; <code>==</code> ile sorun yok</td></tr>
+    </tbody>
+  </table>
+
+  <p>Son elemanın bir ötesine izin verilmesinin nedeni tam olarak yukarıdaki döngünün sonlanabilmesidir: <code>q &lt; values + n</code> için <code>values + n</code>'in oluşturulabilmesi gerekir. Standart bu adresi tanır, ötesini tanımaz.</p>
+
+  <div class="c-wk-trap">
+    <p><strong><code>values - 1</code> pratikte neden önemlidir.</strong> <code>for (int *q = values + n - 1; q &gt;= values; q--)</code> biçiminde yazılmış bir ters döngü, karşılaştırma başarısız olmadan önceki son azaltmada <code>values - 1</code>'i oluşturur. Bu tanımsız davranıştır ve bölütlü ya da denetimli bir gerçeklemede gerçekten yanlış davranabilir. Bunun yerine <code>for (int *q = values + n; q-- &gt; values; )</code> yazın — 12. haftadaki <code>size_t</code> geri sayımıyla aynı biçim.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>İndeks mi, işaretçi mi?</h2>
+
+  <p>Aşağıdaki iki dolaşım da doğrudur. Hangisini yazacağınız, savunulabilir bir yanıtı olan gerçek bir sorudur.</p>
+
+<pre><code>/* index style */
+for (size_t i = 0; i &lt; n; i++) {
+    total += values[i];
+}
+
+/* pointer style */
+for (const int *q = values; q &lt; values + n; q++) {
+    total += *q;
+}</code></pre>
+
+  <table>
+    <thead><tr><th>İndeks biçimi</th><th>İşaretçi biçimi</th></tr></thead>
+    <tbody>
+      <tr><td>Konum, iletiler ve karşılaştırmalar için elde bulunur</td><td>Eşgüdümlü tutulacak indeks değişkeni yok</td></tr>
+      <tr><td>Çoğu kişiye doğal gelir</td><td>Sonun bir sayaç değil sonlandırıcı olduğu dizgiler için doğaldır</td></tr>
+      <tr><td>Çok boyutlu erişimde değişmeden çalışır</td><td>Tarihsel olarak daha iyi kod üretirdi</td></tr>
+    </tbody>
+  </table>
+
+  <p>Son satır bir ölçüde düzeltme gerektirir. 1980'lerin derleyicilerinde işaretçiyle yürümek gerçekten daha hızlıydı, çünkü adres hesabı pahalıydı. Modern derleyiciler güç azaltma (strength reduction) uygular ve ikisi için de özdeş makine kodu üretir. Bunu 2. haftadaki <code>-S</code> tekniğiyle kendiniz doğrulayabilirsiniz; aşağıdaki çalışılmış örnek de tam olarak bunu yapar.</p>
+
+  <p><strong>Varsayılan olarak indeks biçimini yeğleyin</strong>, işaretçi biçimini ise gerçekten daha okunaklı olduğu yerde kullanın: bir dizgiyi sonlandırıcısına kadar yürümek ya da kalan uzunluğunu ayrıca izlediğiniz bir tamponda ilerlemek gibi.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>İşaretçiye işaretçiler ve işaretçi dizileri</h2>
+
+  <p>İşaretçi bir nesnedir, dolayısıyla bir adresi vardır, dolayısıyla ona bir işaretçi olabilir:</p>
+
+<pre><code>int value = 42;
+int *p = &amp;value;
+int **pp = &amp;p;
+
+**pp        /* 42          */
+*pp         /* p, an int * */</code></pre>
+
+  <p>Bu iki yerde sürekli karşımıza çıkar. Genellikle dizgilere işaret eden bir <em>işaretçi dizisi</em>:</p>
+
+<pre><code>const char *names[] = { "Ada", "Dennis", "Ken" };
+size_t count = sizeof names / sizeof names[0];
+
+for (size_t i = 0; i &lt; count; i++) {
+    printf("%s (%zu characters)\n", names[i], strlen(names[i]));
+}</code></pre>
+
+  <p>Dizi üç işaretçi tutar; her biri salt okunur bellekte bir yerdeki bir sabiti gösterir. Dizgilerin aynı uzunlukta olması gerekmez, çünkü dizi metni değil adresleri saklar. 23. haftadaki <code>argv</code>'nin biçimi tam olarak budur.</p>
+
+  <p>Bir de <em>kendisi işaretçi olan bir çıktı parametresi</em>; 19. hafta yeniden ayırma için buna ihtiyaç duyar:</p>
+
+<pre><code>static void allocate(int **out, size_t n)
+{
+    *out = malloc(n * sizeof **out);   /* writes into the caller's pointer */
+}
+
+int *data = NULL;
+allocate(&amp;data, 10);</code></pre>
+
+  <p>Kural 13. haftadakiyle aynıdır: çağıranın değişkenini değiştirmek için adresini geçirirsiniz. Değişken bir <code>int *</code> ise adresi bir <code>int **</code>'dır.</p>
+
+  <div class="c-wk-note">
+    <p><strong><code>int *a[5]</code> ile <code>int (*a)[5]</code>.</strong> Birincisi beş işaretçilik bir dizidir; ikincisi beş <code>int</code>'lik bir diziye işaretçidir. Köşeli parantez yıldızdan daha sıkı bağlanır; bu yüzden parantezler anlamı tümüyle değiştirir. 16. hafta, bu tür bildirimleri ezberletmek yerine okunur kılan sağ-sol kuralını verir.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: aynı döngü, üç yoldan</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stddef.h&gt;
+
+/* Index style. */
+static long sum_indexed(const int *values, size_t n)
+{
+    long total = 0;
+    for (size_t i = 0; i &lt; n; i++) {
+        total += values[i];
+    }
+    return total;
+}
+
+/* Pointer style: identical machine code on any modern compiler. */
+static long sum_pointer(const int *values, size_t n)
+{
+    long total = 0;
+    for (const int *q = values; q &lt; values + n; q++) {
+        total += *q;
+    }
+    return total;
+}
+
+/* Pointer style where it genuinely fits: no count is available,
+   the terminator ends the walk. */
+static size_t length_of(const char *s)
+{
+    const char *start = s;
+    while (*s != '\0') {
+        s++;
+    }
+    return (size_t)(s - start);
+}
+
+/* Reverse traversal done safely: never forms values - 1. */
+static void print_backwards(const int *values, size_t n)
+{
+    for (const int *q = values + n; q-- &gt; values; ) {
+        printf("%d ", *q);
+    }
+    putchar('\n');
+}
+
+/* An output parameter that is itself a pointer. */
+static void point_at_largest(int *values, size_t n, int **out)
+{
+    if (n == 0) {
+        *out = NULL;
+        return;
+    }
+    int *best = values;
+    for (int *q = values + 1; q &lt; values + n; q++) {
+        if (*q &gt; *best) {
+            best = q;
+        }
+    }
+    *out = best;
+}
+
+int main(void)
+{
+    int values[] = { 10, 20, 30, 40, 50 };
+    const size_t n = sizeof values / sizeof values[0];
+    int *p = values;
+
+    puts("== scaling ==");
+    printf("  sizeof(int)        = %zu\n", sizeof(int));
+    printf("  p                  = %p\n", (void *)p);
+    printf("  p + 1              = %p   (+%td bytes)\n",
+           (void *)(p + 1), (char *)(p + 1) - (char *)p);
+    printf("  p + 3              = %p   (+%td bytes)\n",
+           (void *)(p + 3), (char *)(p + 3) - (char *)p);
+
+    puts("\n== the four spellings of one element ==");
+    printf("  values[2]=%d  *(values+2)=%d  p[2]=%d  *(p+2)=%d\n",
+           values[2], *(values + 2), p[2], *(p + 2));
+
+    puts("\n== subtraction gives elements, not bytes ==");
+    int *first = &amp;values[1];
+    int *last  = &amp;values[4];
+    printf("  &amp;values[4] - &amp;values[1] = %td elements\n", last - first);
+
+    puts("\n== three traversals, one answer ==");
+    printf("  sum_indexed = %ld\n", sum_indexed(values, n));
+    printf("  sum_pointer = %ld\n", sum_pointer(values, n));
+    printf("  backwards:    ");
+    print_backwards(values, n);
+
+    puts("\n== pointer style where it belongs ==");
+    const char *text = "pointer arithmetic";
+    printf("  length_of(\"%s\") = %zu   strlen = %zu\n",
+           text, length_of(text), strlen(text));
+
+    puts("\n== array of pointers ==");
+    const char *names[] = { "Ada", "Dennis", "Ken", "Bjarne" };
+    const size_t names_count = sizeof names / sizeof names[0];
+    printf("  the array holds %zu pointers, %zu bytes total\n",
+           names_count, sizeof names);
+    for (size_t i = 0; i &lt; names_count; i++) {
+        printf("    names[%zu] -&gt; \"%s\" (%zu chars)\n",
+               i, names[i], strlen(names[i]));
+    }
+
+    puts("\n== pointer to pointer as an output parameter ==");
+    int *largest = NULL;
+    point_at_largest(values, n, &amp;largest);
+    if (largest != NULL) {
+        printf("  largest value %d is at index %td\n",
+               *largest, largest - values);
+    }
+
+    puts("\n== one past the end ==");
+    const int *end = values + n;
+    printf("  values + %zu is a legal address to form: %p\n", n, (const void *)end);
+    puts("  dereferencing it would be undefined behavior");
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o ptrmath ptrmath.c
+./ptrmath</code></pre>
+
+  <h3>İndeks ve işaretçi biçiminin aynı derlendiğini kanıtlayın</h3>
+
+  <p>İddiayı kuru kuruya kabul etmeyin. <code>-O2</code> ile derleme çıktısını üretin ve iki fonksiyonu karşılaştırın:</p>
+
+<pre><code>gcc -std=c17 -O2 -S ptrmath.c -o ptrmath.s
+sed -n '/sum_indexed:/,/ret/p' ptrmath.s
+sed -n '/sum_pointer:/,/ret/p' ptrmath.s</code></pre>
+
+  <p>GCC ile x86-64 üzerinde iki gövde genellikle komut komut özdeştir. Derleyici ikisini de aynı döngü olarak tanır ve aynı kodu üretir. Hangisi daha okunaklıysa onu seçin; üretilen kodun gerçekten önem taşıdığı durumları 34. haftaya bırakın.</p>
+
+  <h3>Bir kuralı bilerek çiğneyin</h3>
+
+<pre><code>/* The reverse loop written the tempting way. */
+for (const int *q = values + n - 1; q &gt;= values; q--) {
+    printf("%d ", *q);
+}</code></pre>
+
+  <p>Bu, her yerde çalışıyor gibi görünür. Yine de tanımsızdır: son yinelemede <code>q--</code>, dizinin öncesinde bir adres olan <code>values - 1</code>'i oluşturur. Sanitizer bunu bildirmez ve program çökmez — kuralı bilmenin burada testten daha önemli olmasının nedeni tam olarak budur. Yukarıdaki örnekteki <code>q-- &gt; values</code> biçimi o adresi hiç oluşturmaz.</p>
+
+  <p>Şimdi sanitizer'ın yakalayacağı bir tanesini deneyin:</p>
+<pre><code>printf("%d\n", *(values + n));    /* dereferencing one past the end */</code></pre>
+<pre><code>==1234==ERROR: AddressSanitizer: stack-buffer-overflow
+READ of size 4 at 0x7ffd... 'values' (line 64)</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>p + 1</code>'in bir bayt ilerleteceğini beklemek</td><td><code>sizeof(*p)</code> bayt ilerler</td><td>Gerçekten bayt istiyorsanız <code>char *</code>'a dönüştürün.</td></tr>
+      <tr><td><code>for (q = v + n - 1; q &gt;= v; q--)</code></td><td><code>v - 1</code>'i oluşturur: tanımsız</td><td><code>for (q = v + n; q-- &gt; v; )</code>.</td></tr>
+      <tr><td>Son elemanın bir ötesine dolaylı erişmek</td><td>Sınır dışı okuma</td><td>Adres oluşturulabilir ama asla okunmaz.</td></tr>
+      <tr><td><code>ptrdiff_t</code>'yi <code>%d</code> ile yazdırmak</td><td>64 bitte biçim uyumsuzluğu</td><td><code>%td</code>.</td></tr>
+      <tr><td>Farklı dizilerdeki işaretçileri <code>&lt;</code> ile karşılaştırmak</td><td>Tanımsız davranış</td><td>Nesneler arasında yalnızca <code>==</code> ve <code>!=</code> anlamlıdır.</td></tr>
+      <tr><td><code>int (*a)[5]</code> demek isterken <code>int *a[5]</code> yazmak</td><td>Diziye işaretçi değil, işaretçi dizisi</td><td>Parantez kullanın; bkz. 16. haftanın okuma kuralı.</td></tr>
+      <tr><td>Asıl işaretçiyi artırarak kaybetmek</td><td>Serbest bırakılamaz ya da baştan başlanamaz</td><td>Bir kopyayı yürütün, aslını saklayın.</td></tr>
+      <tr><td>İşaretçi biçiminin daha hızlı olduğuna inanmak</td><td>Daha az okunaklı kod, özdeş çıktı</td><td>Derleme çıktısını karşılaştırın ve kaygılanmayı bırakın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary><code>p + 1</code> neden <code>int *</code> için dört bayt, <code>char *</code> için bir bayt ilerletir?</summary>
+    <p>Çünkü işaretçi aritmetiği bayt değil eleman sayar ve eleman boyutunu işaretçinin türü sağlar. <code>p[i]</code>'nin <code>*(p + i)</code>'ye eşdeğer olmasını sağlayan da budur: indekslemenin ihtiyaç duyduğu ölçekleme tam olarak budur. Ham baytlarla ilerlemek için, eleman boyutu tanım gereği 1 olan <code>char *</code>'a dönüştürün.</p>
+  </details>
+
+  <details>
+    <summary>İki işaretçiyi çıkarmak ne verir ve türü nedir?</summary>
+    <p>Aralarındaki eleman sayısını verir, bayt sayısını değil; türü <code>&lt;stddef.h&gt;</code> içindeki <code>ptrdiff_t</code>'dir. Fark negatif olabileceği için işaretlidir; <code>size_t</code> olmamasının nedeni budur. <code>%td</code> ile yazdırılır. Yalnızca aynı dizinin içindeki işaretçiler için tanımlıdır.</p>
+  </details>
+
+  <details>
+    <summary><code>values + n</code> oluşturmak neden geçerli, <code>values + n + 1</code> neden değil?</summary>
+    <p>Standart, <code>q &lt; values + n</code> gibi döngü koşullarının yazılabilmesi için son elemanın bir ötesindeki işaretçiye özellikle izin verir. Bunun ötesi — ya da ilk elemanın öncesi — dolaylı erişmeseniz bile tanımsızdır, çünkü bir gerçeklemenin böyle bir adresi oluşturmaya kalkışıldığında hata (trap) vermesine izin verilmiştir.</p>
+  </details>
+
+  <details>
+    <summary><code>int *a[5]</code> ile <code>int (*a)[5]</code> arasındaki fark nedir?</summary>
+    <p>Köşeli parantez yıldızdan daha sıkı bağlandığı için birincisi beş <code>int *</code>'lık bir dizidir — beş ayrı işaretçi. İkincisindeki parantezler önce işaretçinin uygulanmasını zorlar ve beş <code>int</code>'lik bir diziye tek bir işaretçi verir. İki boyutlu bir diziyi bir fonksiyona geçirirken kullanılan bildirim biçimi budur.</p>
+  </details>
+
+  <details>
+    <summary>İşaretçi biçimiyle dolaşmak, indeks biçiminden daha mı hızlıdır?</summary>
+    <p>Son yirmi beş yılda çıkmış hiçbir derleyicide değil. Güç azaltma, indeksli biçimi aynı adres aritmetiğine çevirir ve üretilen assembly genellikle özdeştir; bunu <code>gcc -O2 -S</code> ile doğrulayabilirsiniz. Okunabilirliğe göre seçin: varsayılan olarak indeks biçimi, indeksleyecek sayacın olmadığı dizgiler ve tamponlar için işaretçi biçimi.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>16. hafta işaretçileri bir mekanizma olmaktan çıkarıp bir tasarım aracına dönüştürür: çıkış parametreleri, derleyicinin uyguladığı bir sözleşme olarak <code>const</code> doğruluğu, sarkan dönüş tuzağı ve <code>char *(*f[3])(int)</code> gibi bildirimleri tahmin etmeden okumak için sistemli bir yöntem. Ardından 19. hafta size yönetmeniz gereken belleği verir.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_14_Dizgiler_ve_Karakterler.html">← Hafta 14</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_16_Parametre_Olarak_Isaretciler.html">Hafta 16 →</a>
+</div>
+
+</div>

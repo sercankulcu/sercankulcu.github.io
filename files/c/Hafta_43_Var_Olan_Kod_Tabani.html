@@ -1,0 +1,400 @@
+---
+layout: without-sidebar
+title: "Hafta 43 — Var Olan Bir Kod Tabanında Çalışmak"
+permalink: /files/c/Hafta_43_Var_Olan_Kod_Tabani.html
+excerpt: "Profesyonel işlerin neredeyse hiçbiri boş bir dosyayla başlamaz. İşe, şu anda kimsenin bütünüyle anlamadığı iki yüz bin satıra karşı açılmış bir hata raporuyla başlanır. Bu hafta bunun iş akışını ele alıyoruz: kusuru bulmak, güvenle ilerleyecek kadar anlamak ve mümkün olduğunca az şeyi değiştirmek."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_43_Var_Olan_Kod_Tabani.html
+  en: /files/c/Week_43_Working_in_an_Existing_Codebase.html
+seo_title: "Hafta 43 — Var Olan Bir Kod Tabanında Çalışmak · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 43</div>
+  <h1>Var Olan Bir Kod Tabanında Çalışmak</h1>
+  <p class="c-wk-lead">Profesyonel işlerin neredeyse hiçbiri boş bir dosyayla başlamaz. İşe, şu anda kimsenin bütünüyle anlamadığı iki yüz bin satıra karşı açılmış bir hata raporuyla başlanır. Bu hafta bunun iş akışını ele alıyoruz: kusuru bulmak, güvenle ilerleyecek kadar anlamak ve mümkün olduğunca az şeyi değiştirmek.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Tanımadığınız bir kod tabanında bir saat içinde yönünüzü bulabilirsiniz.</li>
+      <li>Bir sembolün bütün kullanımlarını ve tanımını saniyeler içinde bulabilirsiniz.</li>
+      <li>Bir regresyonu getiren işlemeyi (commit) <code>git bisect</code> ile bulabilirsiniz.</li>
+      <li>Bir fonksiyonu değiştirmeden önce dayandığı değişmezleri çıkarabilirsiniz.</li>
+      <li>Bir inceleyicinin kesin emin olabileceği kadar küçük bir değişiklik üretebilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week43_working_in_an_existing_codebase">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>İlk saat</h2>
+
+  <p>Hata raporunda adı geçen dosyayı hemen açma isteğine direnin. İlk saati yön bulmaya ayırın; bu çaba kendini hemen amorti eder.</p>
+
+  <ol>
+    <li><strong>Derleyin.</strong> Her şeyden önce. Derleyemediğiniz bir kod tabanına karşı hiçbir varsayımı sınayamazsınız.</li>
+    <li><strong>Testleri çalıştırın.</strong> Hangilerinin zaten başarısız olduğunu not edin; yoksa bir öğleden sonrayı sizin yol açmadığınız bir hataya harcarsınız.</li>
+    <li><strong>Dizin yapısını okuyun.</strong> <code>ls</code> ve <code>cloc</code> ile geçirilen beş dakika mimariyi ortaya çıkarır.</li>
+    <li><strong>Genel başlıkları (public header) okuyun.</strong> Kodun ne yaptığının amaçlanmış özetidir.</li>
+    <li><strong>Giriş noktasını bulun</strong> ve bir yolu baştan sona izleyin.</li>
+  </ol>
+
+<pre><code>cloc .                          # size, languages, where the weight is
+ls -R src include | head -50
+git log --oneline -20           # what is being worked on now
+git shortlog -sn | head         # who to ask
+wc -l src/*.c | sort -n | tail  # the biggest files are usually the core</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Gezinme</h2>
+
+<pre><code># grep, always available
+grep -rn "symbol" --include='*.c' --include='*.h' .
+grep -rn "\bparse_config\b" .              # word boundary: fewer false hits
+grep -rln "TODO\|FIXME\|XXX" src/          # known soft spots
+
+# ctags: jump to definitions
+ctags -R .
+vim -t parse_config                        # or Ctrl-] on the identifier
+
+# a language server: exact, not textual
+bear -- make                               # produce compile_commands.json
+# then clangd in any editor: go to definition, find all references</code></pre>
+
+  <p>Fark önemlidir. <code>grep</code>, <code>count</code> metnini yorumlarda, başka tanımlayıcıların içinde ve dizgilerde de bulur. Bir dil sunucusu ise hangi <code>count</code>'u kastettiğinizi bilir, onu makrolar boyunca izler ve bütün başvuruları, yalnızca onları bulur. Büyük bir kod tabanında bu, dört yüz sonuçluk bir liste ile altı sonuçluk bir liste arasındaki farktır.</p>
+
+  <table>
+    <thead><tr><th>Soru</th><th>Komut</th></tr></thead>
+    <tbody>
+      <tr><td>Bu nerede tanımlı?</td><td><code>ctags</code> ya da clangd'nin tanıma git özelliği</td></tr>
+      <tr><td>Bunu kim çağırıyor?</td><td><code>grep -rn</code> ya da tüm başvuruları bul</td></tr>
+      <tr><td>Bu başlık neyi dışarı açıyor?</td><td><code>grep '^[a-z].*(' header.h</code></td></tr>
+      <tr><td>Çalışma zamanında bunu gerçekte kim çağırıyor?</td><td>GDB'de bir kesme noktası ve <code>bt</code></td></tr>
+      <tr><td>Bu satır ne zaman eklendi?</td><td><code>git blame</code></td></tr>
+      <tr><td>Bu sembol ne zaman ortaya çıktı?</td><td><code>git log -S symbol</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>Dördüncü satır üzerinde durmaya değer. C'de statik çözümleme; fonksiyon işaretçileri, makrolar ve koşullu derleme yüzünden sınırlıdır. Bir kesme noktası ve bir geri izleme (backtrace), "bunu kim çağırıyor" sorusunu tek çalıştırmada kesin olarak yanıtlar.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Yazmadan önce okumak</h2>
+
+  <p>Bir fonksiyonu değiştirmeden önce dört şeyi saptayın. Bunların hiçbiri genellikle yazılı değildir.</p>
+
+  <table>
+    <thead><tr><th>Öğrenilecek şey</th><th>Nasıl</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Ön koşullar</strong> — girişte neyin doğru olması gerektiği</td><td>Üç çağrı noktasını okuyun. Hepsi önce neyi denetliyor?</td></tr>
+      <tr><td><strong>Son koşullar</strong> — çağıranların neye güvendiği</td><td>Çağıranlar sonucu denetlemeden ne yapıyor?</td></tr>
+      <tr><td><strong>Sahiplik</strong> — kimin neyi serbest bıraktığı</td><td>Bir ayırmayı oluşturulmasından <code>free</code>'ye kadar izleyin</td></tr>
+      <tr><td><strong>Hata kuralı</strong> — başarısızlığın nasıl iletildiği</td><td>Dönüş türüne ve çağıranların neyi sınadığına bakın</td></tr>
+    </tbody>
+  </table>
+
+  <p>Üç çağrı noktası, harfiyen uymaya değer bir pratik kuraldır. Biri neyin mümkün olduğunu gösterir; üçü neyin olağan olduğunu gösterir.</p>
+
+  <div class="c-wk-note">
+    <p><strong>Chesterton'ın çiti.</strong> Gereksiz görünen kod çoğunlukla gereksiz değildir. Görünüşte fazlalık olan bir denetimi silmeden önce üzerinde <code>git log -S</code> çalıştırın; tek satırlık bir koruyucunun işleme iletisi çoğu zaman düzelttiği hatayı anar. Geçmiş sessizse ve siz yine de açıklayamıyorsanız, bu dikkatli olmanız için bir nedendir, silmek için bir izin değil.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span><code>git bisect</code></h2>
+
+  <p>"2.1 sürümünde çalışıyordu, 2.4'te çalışmıyor" ve arada dört yüz işleme var. İkili arama yöntemiyle geçmişi tarayan bisect, suçlu işlemeyi yaklaşık dokuz adımda bulur.</p>
+
+<pre><code>git bisect start
+git bisect bad                  # the current commit is broken
+git bisect good v2.1            # this one worked
+# git checks out a commit in the middle
+make &amp;&amp; ./run_the_test
+git bisect good                 # or: git bisect bad
+# repeat until git names the commit
+git bisect reset                # return to where you started</code></pre>
+
+  <p>Bunu otomatikleştirin; bütün arama tek komuta iner:</p>
+
+<pre><code>git bisect start HEAD v2.1
+git bisect run ./check.sh       # exit 0 = good, non-zero = bad</code></pre>
+
+<pre><code>#!/bin/sh
+# check.sh — exit 0 if the build is good
+make clean &amp;&amp; make &gt;/dev/null 2&gt;&amp;1 || exit 125   # 125 = skip, untestable
+./prog test_input | grep -q "expected output"</code></pre>
+
+  <p>125 çıkış kodu bir işlemeyi <em>sınanamaz</em> olarak işaretler: derlenmiyorsa suçlanmaz, atlanır. Bu olmazsa, derlenemeyen bir ara işleme aramayı yoldan çıkarır.</p>
+
+  <p>Bisect, bu oturumdaki en yüksek kaldıraçlı tekniktir. Dört yüz farkı elle okumak yerine dokuz derleme; sonuç ise bir iletisi ve bir yazarı olan belirli bir işlemedir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Asgari değişiklik</h2>
+
+  <p>Nedeni öğrendiğinizde, çevredeki her şeyi düzeltme isteği doğar. Buna direnin; nedenler estetik değil, pratiktir.</p>
+
+  <table>
+    <thead><tr><th>Küçük değişiklik</th><th>Büyük değişiklik</th></tr></thead>
+    <tbody>
+      <tr><td>Gerçekten incelenir</td><td>Okunmadan onaylanır</td></tr>
+      <tr><td>Sonradan temiz bir şekilde bisect edilir</td><td>Bir sonraki regresyonu gizler</td></tr>
+      <tr><td>Temiz bir şekilde geri alınır</td><td>Geri almak iyiyle kötüyü birlikte kaldırır</td></tr>
+      <tr><td>Bir sürüm dalına geriye taşınabilir (backport)</td><td>Taşınamaz</td></tr>
+    </tbody>
+  </table>
+
+  <p>Bundan çıkan kurallar şunlardır:</p>
+
+  <ul>
+    <li><strong>İşleme başına bir değişiklik.</strong> Bir düzeltme ile bir temizlik, her biri tek satıra dokunsa bile iki ayrı işlemedir.</li>
+    <li><strong>Geçerken yeniden biçimlendirme yapmayın.</strong> Bir dosyaya yayılan boşluk değişikliği, tek satırlık bir farkı incelenemez hale getirir. Dosyanın yeniden biçimlendirilmesi gerekiyorsa bu ayrı bir işlemedir, tercihen kendi pull request'idir.</li>
+    <li><strong>Beğenmeseniz bile yerel biçeme uyun.</strong> Bir dosyanın içinde tutarlılık, biçem doğruluğundan üstündür.</li>
+    <li><strong>Bir regresyon testi ekleyin.</strong> Testsiz bir düzeltme bir yıl içinde geri alınır.</li>
+    <li><strong>İşleme iletisinde nedenini açıklayın.</strong> Fark neyin değiştiğini gösterir; nedenini yalnızca siz bilirsiniz.</li>
+  </ul>
+
+<pre><code>Fix use-after-free when config reload fails
+
+parse_config() freed the old config before validating the new one,
+so a malformed file left the global pointer dangling and the next
+request dereferenced freed memory.
+
+Validate first, then swap and free. Adds a regression test that
+reloads with a syntax error and checks the old config survives.
+
+Fixes: #1234</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: bir regresyonun bulunması ve düzeltilmesi</h2>
+
+  <p>Geçmişinde gömülü bir hata bulunan küçük bir depo kurun, sonra hatayı işte yapacağınız gibi bulun.</p>
+
+<pre><code>mkdir -p bisect-demo &amp;&amp; cd bisect-demo &amp;&amp; git init -q</code></pre>
+
+  <p>1. işleme: çalışan bir sürüm:</p>
+
+<pre><code>cat &gt; stats.c &lt;&lt;'EOF'
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+/* Returns the mean of n values. Caller guarantees n &gt; 0. */
+static double mean(const int *v, size_t n)
+{
+    long total = 0;
+    for (size_t i = 0; i &lt; n; i++) total += v[i];
+    return (double)total / (double)n;
+}
+
+static int maximum(const int *v, size_t n)
+{
+    int best = v[0];
+    for (size_t i = 1; i &lt; n; i++) if (v[i] &gt; best) best = v[i];
+    return best;
+}
+
+int main(int argc, char *argv[])
+{
+    if (argc &lt; 2) { fprintf(stderr, "usage: %s N...\n", argv[0]); return 2; }
+
+    size_t n = (size_t)(argc - 1);
+    int *v = malloc(n * sizeof *v);
+    if (v == NULL) return 1;
+    for (size_t i = 0; i &lt; n; i++) v[i] = atoi(argv[i + 1]);
+
+    printf("count %zu mean %.2f max %d\n", n, mean(v, n), maximum(v, n));
+    free(v);
+    return 0;
+}
+EOF
+cat &gt; check.sh &lt;&lt;'EOF'
+#!/bin/sh
+gcc -std=c17 -Wall -Wextra -o stats stats.c 2>/dev/null || exit 125
+./stats 1 2 3 | grep -q "count 3 mean 2.00 max 3"
+EOF
+chmod +x check.sh
+git add . &amp;&amp; git commit -qm "Add stats tool"</code></pre>
+
+  <p>Şimdi sıradan değişikliklerden oluşan yedi işleme; hata ortada bir yerde ekleniyor:</p>
+
+<pre><code>for i in 1 2 3; do
+  echo "/* comment $i */" &gt;&gt; stats.c
+  git commit -qam "Document internals, part $i"
+done
+
+# the regression: a bounds change that looks like a cleanup
+sed -i 's/for (size_t i = 1; i &lt; n; i++) if (v\[i\]/for (size_t i = 1; i &lt;= n; i++) if (v[i]/' stats.c
+git commit -qam "Simplify the maximum loop"
+
+for i in 4 5 6; do
+  echo "/* comment $i */" &gt;&gt; stats.c
+  git commit -qam "Document internals, part $i"
+done</code></pre>
+
+  <p>Bozuk olduğunu doğrulayın, sonra bisect yapın (bir sonraki alt bölümdeki sanitizer denetimiyle; düz denetim çoğunlukla geçer):</p>
+
+<pre><code>./check.sh; echo "check says $?"      # non-zero under a sanitizer build
+
+git bisect start HEAD HEAD~7
+git bisect run ./check.sh</code></pre>
+
+<pre><code>a1b2c3d is the first bad commit
+    Simplify the maximum loop
+
+ stats.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</code></pre>
+
+  <p>Yedi işleme, üç derleme ve yanıt, farkıyla birlikte belirli bir işleme. Yedi farkı elle okumak burada işe yarardı; dört yüzünü okumak yaramazdı ve yöntem aynıdır.</p>
+
+<pre><code>git bisect reset</code></pre>
+
+  <h3>Algılamayı sanitizer'a yaptırın</h3>
+
+  <p>Hata, dizinin bir eleman ötesini okur. Araçlandırma olmadan çıktı çoğu zaman yine de doğrudur, çünkü dizinin ötesindeki <code>int</code> tesadüfen küçüktür; bu, 12. haftadaki sessiz durumdur. Denetimi güçlendirin:</p>
+
+<pre><code>cat &gt; check.sh &lt;&lt;'EOF'
+#!/bin/sh
+gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o stats stats.c 2>/dev/null \
+    || exit 125
+./stats 1 2 3 2>&amp;1 | grep -q "count 3 mean 2.00 max 3" || exit 1
+./stats 1 2 3 2>&amp;1 | grep -q "AddressSanitizer" &amp;&amp; exit 1
+exit 0
+EOF</code></pre>
+
+  <p>Artık denetim, görünen çıktıda değil bellek hatasında başarısız olur; böylece yanlış yanıt doğru görünse bile işlemeyi yakalar. Bir bisect betiği ancak testi kadar iyidir; 35. haftanın CI için vurguladığı nokta da buydu.</p>
+
+  <h3>Düzeltmeden önce inceleyin</h3>
+
+<pre><code>git show a1b2c3d                       # what exactly changed
+git log -S "i &lt;= n" --oneline          # was this pattern used elsewhere?
+grep -rn "maximum(" .                  # who calls it
+git blame -L 12,20 stats.c             # who wrote the surrounding lines</code></pre>
+
+  <p>Hiçbir şeye dokunmadan önce 3. bölümdeki dört soruyu yanıtlayın. <code>maximum</code>'un ön koşulu <code>n &gt; 0</code>'dır; bu, ilk satırdaki <code>v[0]</code>'dan ve tek çağıranın <code>argc &lt; 2</code> denetiminden görülür. Son koşulu dizinin bir elemanı olmasıdır. Düzeltmenin sınır olduğunu ve başka bir şey olmadığını bilmek için bu yeterlidir.</p>
+
+  <h3>Asgari değişiklik</h3>
+
+<pre><code>sed -i 's/i &lt;= n; i++) if (v\[i\]/i &lt; n; i++) if (v[i]/' stats.c</code></pre>
+
+  <p>Bir karakter. Şimdi fark ettiğiniz diğer dört şeye direnin: <code>atoi</code> yerine <code>strtol</code> olmalı (23. hafta), <code>maximum</code>'un ön koşulu belgelenmemiş, ayırma hatası sessizce bildiriliyor ve yorumlar gürültü. Her biri gerçek bir iyileştirmedir ve hiçbiri bu işlemeye ait değildir.</p>
+
+<pre><code>git add stats.c
+git commit -q -F - &lt;&lt;'EOF'
+Fix off-by-one in maximum()
+
+Commit a1b2c3d changed the loop bound from i &lt; n to i &lt;= n while
+simplifying, so maximum() reads one element past the end of the
+array. AddressSanitizer reports a heap-buffer-overflow; without it
+the wrong value is usually plausible, which is why it was not
+noticed in review.
+
+Restore the half-open bound. Adds the sanitizer build to check.sh
+so this class of defect fails the check rather than passing it.
+EOF</code></pre>
+
+  <p>İleti neyin bozulduğunu, ne zaman bozulduğunu, neden gözden kaçtığını ve tekrarını neyin önlediğini söyler. Bir inceleyici bunların hiçbirini yeniden kurmadan onaylayabilir.</p>
+
+  <h3>Sonra geri kalanlar için ayrı bir sorun (issue) açın</h3>
+
+<pre><code>git checkout -b cleanup-stats
+# atoi → strtol with error checking, document the preconditions
+git commit -qam "Validate numeric arguments with strtol"</code></pre>
+
+  <p>Ayrı bir dal ve ayrı bir inceleme. Düzeltme bugün birleştirilip geriye taşınabilir; temizlik ise rahatça tartışılabilir. İkisini birbirine bağlamak, temizlik uğruna düzeltmeyi geciktirir ve bu, her seferinde yanlış bir takastır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Derlemeden ve test etmeden düzenlemek</td><td>Önceden var olan bir başarısızlıkla suçlanırsınız</td><td>Önce başlangıç durumunu saptayın.</td></tr>
+      <tr><td>Dört yüz farkı elle okumak</td><td>Saatler kaybedilir</td><td><code>git bisect run</code>.</td></tr>
+      <tr><td>Fazla zayıf bir bisect betiği</td><td>Yanlış işleme suçlanır</td><td>Testin gerçek kusuru algılamasını sağlayın.</td></tr>
+      <tr><td>Derlenemeyen işlemeler için 125 çıkışının olmaması</td><td>Bozuk bir derleme neden olarak bildirilir</td><td>Bunları açıkça atlayın.</td></tr>
+      <tr><td>Anlamadığınız kodu silmek</td><td>Eski bir hatayı geri getirir</td><td>Önce <code>git log -S</code>.</td></tr>
+      <tr><td>Düzeltirken yeniden biçimlendirmek</td><td>Asıl değişiklik farkta görünmez olur</td><td>Ayrı işlemeler.</td></tr>
+      <tr><td>Regresyon testi olmadan düzeltmek</td><td>Hata geri döner</td><td>Testi aynı işlemeye ekleyin.</td></tr>
+      <tr><td>Farkı tekrarlayan bir işleme iletisi</td><td>Neden sonsuza dek kaybolur</td><td>Neyi değil, nedenini açıklayın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Neden herhangi bir kodu okumadan önce derleyip testleri çalıştırırız?</summary>
+    <p>Bir başlangıç durumu saptamak için. Bu olmadan, sizin yol açtığınız bir başarısızlıkla zaten var olan birini ayırt edemezsiniz ve hatayla ilgili hiçbir varsayımı sınayamazsınız. Ayrıca derleme sorunlarını, tek sorununuz onlarken çözmeye zorlar.</p>
+  </details>
+
+  <details>
+    <summary>125 çıkış kodu <code>git bisect run</code> için ne anlama gelir?</summary>
+    <p>Bu işlemenin sınanamayacağı anlamına gelir; genellikle derlenmiyordur, bu yüzden yargılanmak yerine atlanmalıdır. Bu olmadan, derlenemeyen bir işleme kötü olarak kaydedilir ve arama yanlış değişikliğe yakınsar. Her bisect betiği, derleme başarısız olduğunda 125 döndürmelidir.</p>
+  </details>
+
+  <details>
+    <summary>Bir fonksiyonu değiştirmeden önce neden bir değil, üç çağrı noktası okuruz?</summary>
+    <p>Çünkü bir çağrı noktası neyin mümkün olduğunu, üçü neyin olağan olduğunu gösterir. Bir fonksiyonun dayandığı ön koşullar nadiren belgelenir; onlar, her çağıranın önce yaptığı denetimler olarak görünür. Üç örnek, gerçek bir değişmezi tek bir çağıranın yerel alışkanlığından ayırır.</p>
+  </details>
+
+  <details>
+    <summary>Küçük bir değişikliğin büyüğünden daha iyi olmasının iki pratik nedenini verin.</summary>
+    <p>Okunmadan onaylanmak yerine gerçekten incelenir, ayrıca sonradan temiz bir şekilde bisect edilir ve geri alınır. Bir düzeltmeyi bir temizlikle karıştıran büyük bir değişiklik bir sürüm dalına geriye taşınamaz; yanlış çıkarsa da geri almak iyiyle kötüyü birlikte kaldırır.</p>
+  </details>
+
+  <details>
+    <summary>Bir işleme iletisi neden neyi değil, nedenini açıklar?</summary>
+    <p>Çünkü fark neyin değiştiğini zaten gösterir, üstelik düzyazıdan daha kesin gösterir. Hiçbir aracın geri getiremeyeceği şey gerekçedir: hangi hatayı düzeltiyor, önce neyi denediniz, bariz alternatif neden reddedildi. Sonraki kişinin, çoğu zaman sizin, iki yıl sonra ihtiyaç duyacağı şey budur.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>44. hafta bu değişikliği sunar: dallanma, inceleme iş akışı ve başkasının C kodunu bellek güvenliği denetim listesine göre incelemek. Burada eklenen regresyon testi değişikliği incelenebilir kılan şeydir; küçük kapsam ise incelemeyi baştan mümkün kılan şeydir.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_42_Usta_Isi_C_Kodu.html">← Hafta 42</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html">Hafta 44 →</a>
+</div>
+
+</div>

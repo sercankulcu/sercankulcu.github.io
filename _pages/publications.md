@@ -648,7 +648,23 @@ A complete course in the C programming language, in fifty-six chapters, from the
 
 **How to cite:** Külcü, S. (2026). *Programming with C: Procedural Thinking and Practice* [Course textbook, 783 pages]. https://sercankulcu.github.io/books/programming-with-c/
 
-[Book](/books/programming-with-c/) · [PDF](https://sercankulcu.github.io/courses-pdfs/c/Programming-with-C.pdf) · [Course](/teaching/programming-with-c/)
+[Book](/books/programming-with-c/) · [PDF](https://sercankulcu.github.io/courses-pdfs/c/Programming-with-C.pdf) · [Course](/teaching/programming-with-c/?lang=en)
+
+</details>
+
+---
+
+<div class="publication-title">2026 - C ile Programlama: Yordamsal Düşünce ve Uygulama</div>
+
+<details class="pub" markdown="1">
+
+<summary>Details</summary>
+
+Turkish edition of Programming with C: a complete course in the C programming language, in fifty-six chapters, from the first program to production code. The code listings are the same as in the English edition and its companion repository.
+
+**How to cite:** Külcü, S. (2026). *C ile Programlama: Yordamsal Düşünce ve Uygulama* [Course textbook, 793 pages]. https://sercankulcu.github.io/books/c-ile-programlama/
+
+[Book](/books/c-ile-programlama/) · [PDF](https://sercankulcu.github.io/courses-pdfs/c/C-ile-Programlama.pdf) · [Course](/teaching/programming-with-c/?lang=tr)
 
 </details>
 

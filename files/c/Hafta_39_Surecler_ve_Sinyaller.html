@@ -1,0 +1,568 @@
+---
+layout: without-sidebar
+title: "Hafta 39 — Süreçler, Sinyaller ve Alt Düzey G/Ç"
+permalink: /files/c/Hafta_39_Surecler_ve_Sinyaller.html
+excerpt: "FILE * türünün altında bir dosya tanımlayıcısı, system() fonksiyonunun altında ise fork ve exec vardır. Bu hafta, bir C programının işletim sistemiyle buluştuğu katmanı açıyoruz — Unix'in ifade edilmek için C ile yazıldığı arayüzü ve her kabuğun üzerine kurulduğu arayüzü."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_39_Surecler_ve_Sinyaller.html
+  en: /files/c/Week_39_Processes_Signals_and_Low_Level_IO.html
+seo_title: "Hafta 39 — Süreçler, Sinyaller ve Alt Düzey G/Ç · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 39</div>
+  <h1>Süreçler, Sinyaller ve Alt Düzey G/Ç</h1>
+  <p class="c-wk-lead"><code>FILE *</code> türünün altında bir dosya tanımlayıcısı, <code>system()</code> fonksiyonunun altında ise <code>fork</code> ve <code>exec</code> vardır. Bu hafta, bir C programının işletim sistemiyle buluştuğu katmanı açıyoruz — Unix'in ifade edilmek için C ile yazıldığı arayüzü ve her kabuğun üzerine kurulduğu arayüzü.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Dosya tanımlayıcılarını doğrudan kullanabilir ve bunların <code>FILE *</code> ile ilişkisini söyleyebilirsiniz.</li>
+      <li><code>fork</code> ile bir süreç yaratabilir, onu <code>exec</code> ile değiştirebilir ve durumunu toplayabilirsiniz.</li>
+      <li>Zombi süreçlerden kaçınabilir ve zombinin ne olduğunu açıklayabilirsiniz.</li>
+      <li>Bir sinyal işleyicisi kurabilir ve içinde yasal olarak nelerin yapılabileceğini söyleyebilirsiniz.</li>
+      <li>İki süreci bir boru (pipe) ile bağlayabilir ve bir tanımlayıcıyı yönlendirebilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week39_processes_signals_and_low_level_i_o">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Dosya tanımlayıcıları</h2>
+
+  <p>Dosya tanımlayıcısı (file descriptor), süreç başına açık dosyalar tablosunu indisleyen, negatif olmayan küçük bir tam sayıdır. Programınız başladığında üçü açıktır:</p>
+
+  <table>
+    <thead><tr><th>Tanımlayıcı</th><th>Ad</th><th>Akış</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td><code>STDIN_FILENO</code></td><td><code>stdin</code></td></tr>
+      <tr><td>1</td><td><code>STDOUT_FILENO</code></td><td><code>stdout</code></td></tr>
+      <tr><td>2</td><td><code>STDERR_FILENO</code></td><td><code>stderr</code></td></tr>
+    </tbody>
+  </table>
+
+<pre><code>#include &lt;fcntl.h&gt;
+#include &lt;unistd.h&gt;
+
+int fd = open("data.txt", O_RDONLY);
+if (fd &lt; 0) { perror("open"); return EXIT_FAILURE; }
+
+char buffer[4096];
+ssize_t n = read(fd, buffer, sizeof buffer);
+if (n &lt; 0) { perror("read"); }
+
+close(fd);</code></pre>
+
+  <table>
+    <thead><tr><th><code>FILE *</code> (C standardı)</th><th>Dosya tanımlayıcısı (POSIX)</th></tr></thead>
+    <tbody>
+      <tr><td>Tamponlu</td><td>Tamponsuz: her çağrı bir sistem çağrısıdır</td></tr>
+      <tr><td>Herhangi bir C gerçekleştirimine taşınabilir</td><td>Yalnızca POSIX</td></tr>
+      <tr><td>Biçimli G/Ç</td><td>Yalnızca bayt</td></tr>
+      <tr><td><code>exec</code> sonrasında yaşamaz</td><td><code>fork</code> ve <code>exec</code> boyunca miras alınır</td></tr>
+    </tbody>
+  </table>
+
+  <p>İkisi arasında <code>fileno(FILE *)</code> ve <code>fdopen(int, mode)</code> ile dönüşüm yapılır. Aynı dosyaya tamponlu ve tamponsuz erişimi boşaltma yapmadan karıştırmayın — iki katmanın konum hakkında ayrı fikirleri vardır.</p>
+
+  <div class="c-wk-trap">
+    <p><strong><code>read</code> ve <code>write</code> istediğinizden daha azını aktarabilir.</strong> Kısa okuma dosya sonunda, bir boruda ya da bir soketta normaldir; kısa yazma ise bir boru dolduğunda normaldir. Tam sayıyı varsayan kod sessizce veri kaybeder. Her zaman toplam karşılanana ya da bir hata oluşana kadar döngüye girin ve <code>EINTR</code> durumunu — bir sinyalle kesilme — hata olarak değil "yeniden dene" olarak ele alın.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span><code>fork</code></h2>
+
+<pre><code>#include &lt;unistd.h&gt;
+
+pid_t pid = fork();
+
+if (pid &lt; 0) {
+    perror("fork");                 /* failed */
+} else if (pid == 0) {
+    /* child: fork returned 0 */
+} else {
+    /* parent: fork returned the child's process id */
+}</code></pre>
+
+  <p><code>fork</code>, çağıran süreci çoğaltır. İkisi de aynı noktadan, aynı bellek içeriğiyle, aynı açık tanımlayıcılarla ve aynı değişken değerleriyle devam eder — ve onları birbirinden ayırmanın <em>tek</em> yolu dönüş değeridir.</p>
+
+  <p>Bellek tembel biçimde kopyalanır: sayfalar, biri yazana kadar paylaşılır; yazıldığı anda o sayfa çoğaltılır. Yani <code>fork</code> ucuzdur ve iki süreç yine de tamamen bağımsızdır — çocukta değiştirilen bir değişken ebeveynde değişmez.</p>
+
+<div class="c-wk-step" role="group" aria-label="Tek çağrı, iki süreç, adım adım">
+  <input type="radio" name="w39fork" id="w39fork-1" checked>
+  <input type="radio" name="w39fork" id="w39fork-2">
+  <input type="radio" name="w39fork" id="w39fork-3">
+  <input type="radio" name="w39fork" id="w39fork-4">
+  <input type="radio" name="w39fork" id="w39fork-5">
+  <div class="c-wk-step-tabs"><b>Adım</b><label for="w39fork-1">1</label><label for="w39fork-2">2</label><label for="w39fork-3">3</label><label for="w39fork-4">4</label><label for="w39fork-5">5</label></div>
+  <div class="c-wk-step-panes">
+    <figure><svg viewBox="0 0 640 206" role="img" aria-label="fork çağırmak üzere olan tek bir süreç" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="260" y="40" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="335" y="66" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">tek süreç</text><text x="335" y="120" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".75">pid_t pid = fork();</text><line x1="335" y1="86" x2="335" y2="104" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork1)" opacity=".5"/></svg><figcaption>Tek bir süreç, <code>fork</code> çağırmak üzere.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 206" role="img" aria-label="fork iki kez döndü ve artık iki süreç var" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork2)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork2)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">çocuk</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 0</text></svg><figcaption>Çağrı <em>iki kez</em> döner, her süreçte bir kez. Aynı kod, aynı bellek içeriği, aynı açık tanımlayıcılar &mdash; bütün evrendeki tek fark, döndürdüğü değerdir: ebeveynde çocuğun pid değeri, çocukta 0.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 206" role="img" aria-label="her süreç dönüş değerine göre farklı bir dalı izliyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork3)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork3)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">çocuk</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 0</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">else dalını izler</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">if dalını izler</text></svg><figcaption>Yani dönüş değeri, hangi dalın izleneceğini belirler. İki süreç de aynı <code>if</code> deyimini çalıştırır ve onun karşıt taraflarını izler. Bellek tembel biçimde kopyalanır; bu yüzden çocuğun değiştirdiği bir değişken ebeveynde değişmez.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 206" role="img" aria-label="exec, çocukta çalışan programı değiştirdi" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork4)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork4)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ls</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">aynı pid, yeni program</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">else dalını izler</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">execvp görüntüyü değiştirdi</text></svg><figcaption><code>execvp</code>, çocukta çalışan programı değiştirir. Aynı süreç, aynı pid, aynı tanımlayıcılar &mdash; tamamen farklı bir program. <code>fork</code> ve <code>exec</code> işlemlerinin neden tek değil iki çağrı olduğu budur.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 206" role="img" aria-label="ebeveyn çıkış durumunu wait ile topluyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ebeveyn</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ls</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">aynı pid, yeni program</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">else dalını izler</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">execvp görüntüyü değiştirdi</text><line x1="394" y1="108" x2="286" y2="108" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".6"/><text x="335" y="100" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".7">çıkış durumu</text><text x="335" y="186" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">wait() çocuğu toplar</text></svg><figcaption>Ebeveyn <code>wait</code> çağırır ve çıkış durumunu toplar. Bunu atlarsanız çocuk zombi olarak kalır: işi bitmiş, ama biri durumunu okuyana kadar hâlâ bir yer tutmaktadır.</figcaption></figure>
+  </div>
+</div>
+
+  <p>Buna karşılık tanımlayıcılar gerçekten paylaşılır: her iki süreç de, dosya konumu dahil, aynı açık dosya tanımına başvurular tutar. Boruları çalıştıran şey bu paylaşımdır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span><code>exec</code> ve beklemek</h2>
+
+  <p><code>exec</code>, geçerli süreç görüntüsünü farklı bir programla değiştirir. Başarılı olduğunda dönmez — dönülecek bir yer yoktur.</p>
+
+<pre><code>execlp("ls", "ls", "-l", (char *)NULL);      /* searches PATH */
+perror("execlp");                             /* only reached on failure */
+_exit(127);                                   /* note _exit, not exit */</code></pre>
+
+  <p><code>_exit</code> önemlidir: bir çocukta başarısız <code>exec</code> sonrasında <code>exit</code> çağırmak, ebeveynin <code>atexit</code> işleyicilerini çalıştırır ve ebeveynin tamponlu çıktısını ikinci kez boşaltır; sonuçta metin çiftlenir. Gemiyi terk eden bir çocukta <code>_exit</code> kullanın.</p>
+
+<pre><code>#include &lt;sys/wait.h&gt;
+
+int status;
+pid_t done = waitpid(pid, &amp;status, 0);
+
+if (WIFEXITED(status)) {
+    printf("exited with %d\n", WEXITSTATUS(status));
+} else if (WIFSIGNALED(status)) {
+    printf("killed by signal %d\n", WTERMSIG(status));
+}</code></pre>
+
+  <h3>Zombiler</h3>
+
+  <p>Bir çocuk çıktığında çekirdek, ebeveyn onu toplayana kadar çıkış durumunu saklar. O zamana dek çocuk bir <em>zombidir</em> — ne bellek, ne kod; yalnızca bir tablo girdisi. Hiç beklemeyen bir ebeveyn, süreç tablosu dolana kadar zombi biriktirir.</p>
+
+  <p>Üç çare vardır: her çocuk için <code>waitpid</code> çağırmak; onları bir <code>SIGCHLD</code> işleyicisinde toplamak; ya da <code>SIGCHLD</code> sinyalini <code>SIG_IGN</code> olarak ayarlamak, ki bu çekirdeğe hiç sormayacağınızı söyler.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Sinyaller</h2>
+
+  <p>Sinyal, eşzamansız bir bildirimdir. İşleyiciniz, program her ne yapıyorsa onun rastgele bir noktasında çalışır.</p>
+
+  <table>
+    <thead><tr><th>Sinyal</th><th>Neden</th><th>Varsayılan</th></tr></thead>
+    <tbody>
+      <tr><td><code>SIGINT</code></td><td>Ctrl-C</td><td>Sonlandırır</td></tr>
+      <tr><td><code>SIGTERM</code></td><td><code>kill</code></td><td>Sonlandırır</td></tr>
+      <tr><td><code>SIGSEGV</code></td><td>Geçersiz bellek erişimi</td><td>Bellek dökümüyle (core dump) sonlandırır</td></tr>
+      <tr><td><code>SIGCHLD</code></td><td>Bir çocuğun durumu değişti</td><td>Yok sayılır</td></tr>
+      <tr><td><code>SIGPIPE</code></td><td>Okuyucusu olmayan bir boruya yazıldı</td><td>Sonlandırır</td></tr>
+      <tr><td><code>SIGKILL</code>, <code>SIGSTOP</code></td><td>—</td><td><strong>Yakalanamaz</strong></td></tr>
+    </tbody>
+  </table>
+
+<pre><code>#include &lt;signal.h&gt;
+
+static volatile sig_atomic_t should_stop = 0;
+
+static void on_interrupt(int sig)
+{
+    (void)sig;
+    should_stop = 1;              /* the only safe thing to do */
+}
+
+struct sigaction sa = { 0 };
+sa.sa_handler = on_interrupt;
+sigemptyset(&amp;sa.sa_mask);
+sa.sa_flags = SA_RESTART;          /* restart interrupted system calls */
+sigaction(SIGINT, &amp;sa, NULL);</code></pre>
+
+  <p><code>signal</code> değil <code>sigaction</code> kullanın: eski arayüzün davranışı sistemden sisteme değişir; <code>sigaction</code> ise maskeyi ve yeniden başlatma bayrağını denetlemenize izin verir.</p>
+
+  <h3>Sinyal-güvenli fonksiyonlar (async-signal safety)</h3>
+
+  <p>Bir işleyici programı herhangi bir yerde kesebilir — <code>malloc</code> veri yapılarını güncellerken tam ortası da dahil. O zaman işleyiciden <code>malloc</code> çağırmak heap'i bozar. Aynısı, kendi kilitleri ve tamponları olan <code>printf</code> için de geçerlidir.</p>
+
+  <p>Yalnızca standardın <em>sinyal-güvenli (async-signal-safe)</em> diye sıraladığı fonksiyonlar çağrılabilir: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code> ve birkaç düzine daha. <code>printf</code>, <code>malloc</code> ve <code>free</code> bunlar arasında değildir.</p>
+
+  <p>Uygulamadaki disiplin, bir bayrak koyup dönmektir:</p>
+
+<pre><code>static volatile sig_atomic_t should_stop = 0;
+
+while (!should_stop) {
+    do_work();                    /* the real work happens here */
+}
+puts("shutting down cleanly");    /* printf is safe out here */</code></pre>
+
+  <p>Döngünün onu gerçekten yeniden okuması için <code>volatile</code> — 38. haftanın ilk meşru kullanımı. <code>sig_atomic_t</code> ise bir sinyale göre atomik okunup yazılması garanti edilen tek tür olduğu için.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Borular ve yönlendirme</h2>
+
+<pre><code>int fds[2];
+pipe(fds);            /* fds[0] to read, fds[1] to write */</code></pre>
+
+  <p>Boru, iki tanımlayıcı arasında tek yönlü bir kanaldır. <code>fork</code> sonrasında her iki süreç de iki ucu da tutar; bu yüzden her biri kullanmadığı ucu kapatmalıdır — yoksa okuyucu hiçbir zaman dosya sonunu görmez, çünkü bir yazma ucu kendi sürecinde hâlâ açıktır.</p>
+
+  <p><code>dup2</code>, bir tanımlayıcıyı bir başkasının kopyası yapar; yönlendirme böyle çalışır:</p>
+
+<pre><code>dup2(fds[1], STDOUT_FILENO);      /* the child's stdout becomes the pipe */
+close(fds[1]);</code></pre>
+
+  <p>Bundan sonra çocuğun <code>printf</code> çağrısı, bir şeyin değiştiğinden haberi olmadan boruya yazar. Bir kabuğun <code>ls | grep foo</code> için yaptığı tam olarak budur; işletim sisteminin para birimi olarak <code>FILE *</code> değil tanımlayıcı numaralarının olmasının nedeni de budur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: minyatür bir kabuk</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;fcntl.h&gt;
+#include &lt;time.h&gt;
+#include &lt;signal.h&gt;
+#include &lt;sys/wait.h&gt;
+
+/* Set by the handler, read by the loop. Both qualifiers are required. */
+static volatile sig_atomic_t interrupted = 0;
+
+static void on_sigint(int sig)
+{
+    (void)sig;
+    interrupted = 1;
+    /* Nothing else. write() would be safe; printf() would not. */
+}
+
+/* read and write may transfer less than requested; loop. */
+static ssize_t write_all(int fd, const void *data, size_t n)
+{
+    const char *p = data;
+    size_t written = 0;
+    while (written &lt; n) {
+        ssize_t w = write(fd, p + written, n - written);
+        if (w &lt; 0) {
+            if (errno == EINTR) continue;      /* retry, not an error */
+            return -1;
+        }
+        written += (size_t)w;
+    }
+    return (ssize_t)written;
+}
+
+static void describe_status(const char *what, int status)
+{
+    if (WIFEXITED(status)) {
+        printf("  %s exited with %d\n", what, WEXITSTATUS(status));
+    } else if (WIFSIGNALED(status)) {
+        printf("  %s killed by signal %d\n", what, WTERMSIG(status));
+    } else {
+        printf("  %s ended in an unexpected way\n", what);
+    }
+}
+
+/* ---------- 1. fork and exec one command ---------- */
+
+static int run_command(char *const argv[])
+{
+    pid_t pid = fork();
+    if (pid &lt; 0) {
+        perror("fork");
+        return -1;
+    }
+    if (pid == 0) {                      /* child */
+        execvp(argv[0], argv);
+        perror(argv[0]);                 /* only on failure */
+        _exit(127);                      /* _exit, not exit */
+    }
+
+    int status;
+    while (waitpid(pid, &amp;status, 0) &lt; 0) {
+        if (errno != EINTR) { perror("waitpid"); return -1; }
+    }
+    return status;
+}
+
+/* ---------- 2. redirect output to a file ---------- */
+
+static int run_redirected(char *const argv[], const char *path)
+{
+    pid_t pid = fork();
+    if (pid &lt; 0) { perror("fork"); return -1; }
+
+    if (pid == 0) {
+        int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if (fd &lt; 0) { perror(path); _exit(126); }
+        if (dup2(fd, STDOUT_FILENO) &lt; 0) { perror("dup2"); _exit(126); }
+        close(fd);                        /* the copy in fd 1 remains */
+        execvp(argv[0], argv);
+        perror(argv[0]);
+        _exit(127);
+    }
+
+    int status;
+    waitpid(pid, &amp;status, 0);
+    return status;
+}
+
+/* ---------- 3. connect two commands with a pipe ---------- */
+
+static int run_pipeline(char *const left[], char *const right[])
+{
+    int fds[2];
+    if (pipe(fds) &lt; 0) { perror("pipe"); return -1; }
+
+    pid_t first = fork();
+    if (first &lt; 0) { perror("fork"); return -1; }
+    if (first == 0) {
+        close(fds[0]);                    /* not reading */
+        dup2(fds[1], STDOUT_FILENO);
+        close(fds[1]);
+        execvp(left[0], left);
+        perror(left[0]);
+        _exit(127);
+    }
+
+    pid_t second = fork();
+    if (second &lt; 0) { perror("fork"); return -1; }
+    if (second == 0) {
+        close(fds[1]);                    /* not writing */
+        dup2(fds[0], STDIN_FILENO);
+        close(fds[0]);
+        execvp(right[0], right);
+        perror(right[0]);
+        _exit(127);
+    }
+
+    /* The parent must close BOTH ends, or the reader never sees EOF. */
+    close(fds[0]);
+    close(fds[1]);
+
+    int s1, s2;
+    waitpid(first,  &amp;s1, 0);
+    waitpid(second, &amp;s2, 0);
+    describe_status("left", s1);
+    describe_status("right", s2);
+    return s2;
+}
+
+int main(void)
+{
+    struct sigaction sa;
+    memset(&amp;sa, 0, sizeof sa);
+    sa.sa_handler = on_sigint;
+    sigemptyset(&amp;sa.sa_mask);
+    sa.sa_flags = SA_RESTART;
+    if (sigaction(SIGINT, &amp;sa, NULL) &lt; 0) {
+        perror("sigaction");
+        return EXIT_FAILURE;
+    }
+
+    printf("parent pid %ld\n\n", (long)getpid());
+
+    puts("== 1. fork: two processes, one program ==");
+    pid_t pid = fork();
+    if (pid == 0) {
+        printf("  child : pid %ld, fork returned 0, parent is %ld\n",
+               (long)getpid(), (long)getppid());
+        _exit(3);
+    }
+    int status;
+    waitpid(pid, &amp;status, 0);
+    printf("  parent: fork returned %ld\n", (long)pid);
+    describe_status("child", status);
+
+    puts("\n== 2. memory is copied, descriptors are shared ==");
+    int shared = 100;
+    pid = fork();
+    if (pid == 0) {
+        shared = 999;
+        printf("  child  sees shared = %d\n", shared);
+        _exit(0);
+    }
+    waitpid(pid, NULL, 0);
+    printf("  parent sees shared = %d  (the child's change did not reach us)\n",
+           shared);
+
+    puts("\n== 3. exec replaces the program ==");
+    char *echo_args[] = { "echo", "  hello from execvp", NULL };
+    describe_status("echo", run_command(echo_args));
+
+    puts("\n== 4. a command that does not exist ==");
+    char *missing[] = { "definitely_not_a_command", NULL };
+    describe_status("missing", run_command(missing));
+    puts("  127 is the conventional code for 'command not found'");
+
+    puts("\n== 5. redirection with dup2 ==");
+    char *date_args[] = { "date", "+%Y-%m-%d", NULL };
+    run_redirected(date_args, "shell_out.txt");
+    FILE *f = fopen("shell_out.txt", "r");
+    if (f != NULL) {
+        char line[128];
+        if (fgets(line, sizeof line, f)) printf("  file contains: %s", line);
+        fclose(f);
+    }
+    remove("shell_out.txt");
+
+    puts("\n== 6. a pipeline: seq 1 20 | grep 1 ==");
+    char *left[]  = { "seq", "1", "20", NULL };
+    char *right[] = { "grep", "1", NULL };
+    run_pipeline(left, right);
+
+    puts("\n== 7. low-level write, looped ==");
+    const char *msg = "  written with write(2), not printf\n";
+    write_all(STDOUT_FILENO, msg, strlen(msg));
+
+    puts("\n== 8. signals ==");
+    puts("  press Ctrl-C within three seconds to interrupt the loop");
+    for (int i = 0; i &lt; 30 &amp;&amp; !interrupted; i++) {
+        struct timespec ts = { .tv_sec = 0, .tv_nsec = 100000000L };
+        nanosleep(&amp;ts, NULL);
+    }
+    if (interrupted) {
+        puts("  the handler set a flag; this message is printed out here,");
+        puts("  where printf is safe — inside a handler it would not be");
+    } else {
+        puts("  no interrupt arrived");
+    }
+
+    puts("\n== 9. zombies ==");
+    pid = fork();
+    if (pid == 0) _exit(0);
+    printf("  child %ld has exited but is not yet reaped: it is a zombie\n",
+           (long)pid);
+    puts("  run 'ps -el | grep defunct' in another terminal now");
+    sleep(1);
+    waitpid(pid, NULL, 0);
+    puts("  reaped; the process table entry is gone");
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -o minishell minishell.c
+./minishell</code></pre>
+
+  <p><code>-D_POSIX_C_SOURCE=200809L</code> gereklidir; çünkü <code>-std=c17</code> katı standart C ister ve bu da POSIX bildirimlerini gizler. Onsuz <code>sigemptyset</code>, <code>nanosleep</code> ve benzerleri için örtük bildirim hataları (ve eksik bir <code>struct sigaction</code>) alırsınız — 11. haftanın tanısı, beklenmedik bir yönden.</p>
+
+  <h3>Çıktının gösterdiği dört şey</h3>
+
+  <p><strong>Bellek kopyalanır, tanımlayıcılar paylaşılır.</strong> Çocuk <code>shared</code> değişkenini 999 yapar ve ebeveyn hâlâ 100 görür — ayrı adres uzayları. Yine de ikisi de aynı terminale yazar, çünkü 1 numaralı tanımlayıcı her ikisinde de aynı açık dosya tanımına başvurur.</p>
+
+  <p><strong>Ebeveyn boru uçlarının ikisini de kapatmalıdır.</strong> Ebeveynde <code>close(fds[1])</code> satırını yorum satırı yapıp boru hattını yeniden çalıştırın: <code>grep</code> hiç sonlanmaz, çünkü ebeveynde bir yazma ucu hâlâ açıktır ve boru dolayısıyla hiçbir zaman dosya sonuna ulaşmaz. Bu, en sık görülen boru hatasıdır.</p>
+
+  <p><strong>127 çıkış kodu.</strong> Başarısız <code>execvp</code> çağıran çocuk <code>_exit(127)</code> çağırır; bu, kabukların kullandığı geleneksel "komut bulunamadı" koddur. 31. haftanın çıkış kodu geleneklerinin, üretici tarafından görünümü.</p>
+
+  <p><strong>Sinyal işleyicisi neredeyse hiçbir şey yapmaz.</strong> <code>volatile sig_atomic_t</code> türünde tek bir bayrak koyar ve döner. Tüm raporlama, standart kütüphanenin çağrılabilir olduğu ana döngüde yapılır.</p>
+
+  <h3>Sinyal işleyicisini bilerek bozun</h3>
+
+<pre><code>static void on_sigint(int sig)
+{
+    (void)sig;
+    printf("caught it\n");         /* NOT async-signal-safe */
+    char *p = malloc(100);         /* definitely not safe */
+    free(p);
+    interrupted = 1;
+}</code></pre>
+
+  <p>Bu çoğunlukla çalışıyor gibi görünür; kuralın bu kadar sık göz ardı edilmesinin nedeni de budur. Program <code>malloc</code> içindeyken Ctrl-C tuşuna tekrar tekrar basın; heap bozulabilir ve sonradan ilgisiz bir yerde çökme olur. <code>-fsanitize=address</code> ile çalıştırıp tuşa yüklenin; hata biçimi tam olarak 20. haftadaki uzaktan etkidir.</p>
+
+  <h3>Zombiyi izleyin</h3>
+
+<pre><code># in another terminal, while the program is in its sleep(1)
+ps -el | grep defunct</code></pre>
+
+  <p>Girdi <code>Z</code> durumunu gösterir. <code>waitpid</code> satırını kaldırıp fork işlemini bin kez döngüye alın ve süreç tablosunun dolmasını izleyin — uzun çalışan bir sunucunun çocuklarını neden toplaması gerektiğinin nedeni.</p>
+
+  <h3>Kısa yazmayı ele alın</h3>
+
+  <p><code>write_all</code> döngüye girer, çünkü tek bir <code>write</code> istenenden daha az bayt aktarabilir. Bunu, boruyu engellemesiz (<code>O_NONBLOCK</code>) yapıp okuyucu yavaşken birkaç megabayt yazarak kanıtlayın: boru tamponu dolar dolmaz, genellikle 64 KB sonra, ilk <code>write</code> döner. Dönüş değerini yok sayan kod, kalanı sessizce kaybeder.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Kullanılmayan boru uçlarını kapatmamak</td><td>Okuyucu hiçbir zaman dosya sonunu görmez</td><td>Kullanmadığınız iki ucu da her süreçte kapatın.</td></tr>
+      <tr><td><code>waitpid</code> hiç çağrılmaması</td><td>Zombiler birikir</td><td>Her çocuğu toplayın ya da <code>SIGCHLD</code> sinyalini yok sayın.</td></tr>
+      <tr><td>Bir sinyal işleyicisinde <code>printf</code> ya da <code>malloc</code></td><td>Heap bozulması; kilitlenme</td><td>Bir <code>volatile sig_atomic_t</code> bayrağı koyup dönün.</td></tr>
+      <tr><td>Bir çocukta <code>_exit</code> yerine <code>exit</code></td><td>Ebeveynin tamponları iki kez boşaltılır</td><td>Başarısız <code>exec</code> sonrasında <code>_exit</code>.</td></tr>
+      <tr><td><code>read</code>/<code>write</code> çağrılarının her şeyi aktardığını varsaymak</td><td>Sessiz veri kaybı</td><td>Tamamlanana kadar döngüye girin; <code>EINTR</code> durumunda yeniden deneyin.</td></tr>
+      <tr><td><code>EINTR</code> durumunu yok saymak</td><td>Sinyaller kullanılmaya başlayınca sahte başarısızlıklar</td><td>Yeniden deneyin ya da <code>SA_RESTART</code> ayarlayın.</td></tr>
+      <tr><td><code>sigaction</code> yerine <code>signal</code> kullanmak</td><td>Davranış sistemler arasında değişir</td><td><code>sigaction</code>.</td></tr>
+      <tr><td><code>FILE *</code> ile ham tanımlayıcıları karıştırmak</td><td>Araya girmiş ya da kaybolmuş çıktı</td><td>Katman değiştirmeden önce boşaltın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Bir süreç, <code>fork</code> sonrasında ebeveyn mi çocuk mu olduğunu nasıl anlar?</summary>
+    <p>Yalnızca dönüş değerinden: çocukta 0, ebeveynde çocuğun süreç kimliği, başarısızlıkta negatif. İkisi de aynı komuttan, özdeş bellek içeriğiyle devam eder; dolayısıyla onları başka hiçbir şey ayırt etmez. Bellek bundan sonra bağımsızdır — birindeki bir yazma diğerinde görünmez.</p>
+  </details>
+
+  <details>
+    <summary>Her iki süreç neden kullanmadıkları boru uçlarını kapatmalıdır?</summary>
+    <p>Çünkü okuyucu, dosya sonunu yalnızca <em>her</em> yazma ucu kapandığında görür. Ebeveyn yazma ucunun kendi kopyasını açık tutarsa, borudan okuyan çocuk yazıcı çıktıktan sonra bile sonsuza dek bloke olur. Her süreç ihtiyaç duymadığı iki tanımlayıcıyı da kapatmalıdır; fork sonrasında ebeveyn de buna dahildir.</p>
+  </details>
+
+  <details>
+    <summary>Zombi süreç nedir ve ondan nasıl kaçınılır?</summary>
+    <p>Çıkmış olan ama çıkış durumu ebeveyn tarafından henüz toplanmamış bir çocuktur; çekirdek, durum bildirilebilsin diye bir süreç tablosu girdisi tutar. Her çocuk için <code>waitpid</code> çağırın, onları bir <code>SIGCHLD</code> işleyicisinde toplayın ya da çekirdeğe hiç sormayacağınızı söylemek için <code>SIGCHLD</code> sinyalini <code>SIG_IGN</code> olarak ayarlayın.</p>
+  </details>
+
+  <details>
+    <summary>Bir sinyal işleyicisi neden <code>printf</code> çağıramaz?</summary>
+    <p>Çünkü işleyici programı herhangi bir komutta kesebilir; <code>printf</code> ya da <code>malloc</code> içinde, iç durumları tutarsızken bile. Onlara yeniden girmek bu durumu bozar. Yalnızca standardın sinyal-güvenli olarak belirlediği fonksiyonlar çağrılabilir; güvenli disiplin, bir <code>volatile sig_atomic_t</code> bayrağı koymak ve işi ana döngüde yapmaktır.</p>
+  </details>
+
+  <details>
+    <summary><code>exec</code> işlemi başarısız olan bir çocuk neden <code>exit</code> yerine <code>_exit</code> çağırır?</summary>
+    <p>Çünkü çocuk, ebeveynin tamponlu çıktısının ve <code>atexit</code> işleyicilerinin bir kopyasını miras almıştır. <code>exit</code> bu tamponları boşaltır ve bu işleyicileri ikinci kez çalıştırır; çıktıyı çiftler ve temizlik eylemlerini belki yineler. <code>_exit</code> ise hiçbirini yapmadan hemen sonlandırır.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>40. hafta tanımlayıcı modelini bir ağa yayıyor: soket bir dosya tanımlayıcısıdır, üzerinde <code>read</code> ve <code>write</code> çalışır, aynı kısa aktarım ve <code>EINTR</code> kuralları geçerlidir. Orada kurulan bağlantı başına çocuk süreçli sunucu, bu haftaki boru hattının doğrudan torunudur ve 47. hafta onun yerine bir olay döngüsü koyar.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html">← Hafta 38</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_40_Ag_Programlama.html">Hafta 40 →</a>
+</div>
+
+</div>

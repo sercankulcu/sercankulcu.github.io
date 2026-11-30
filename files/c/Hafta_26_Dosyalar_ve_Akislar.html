@@ -1,0 +1,509 @@
+---
+layout: without-sidebar
+title: "Hafta 26 — Dosyalar ve Akışlar"
+permalink: /files/c/Hafta_26_Dosyalar_ve_Akislar.html
+excerpt: "C'deki her dosya işlemi bir FILE * üzerinden, yani tamponlu bir akış üzerinden yürür. Tamponu anlamak, gecikmeli çıktıyı, çökme anında kaybolan veriyi ve bir döngü koşulunda feof denetlemenin neden yanlış olduğunu açıklar. Hata durumunu anlamak ise programınızın gerçekten çalışıp çalışmadığını…"
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_26_Dosyalar_ve_Akislar.html
+  en: /files/c/Week_26_Files_and_Streams.html
+seo_title: "Hafta 26 — Dosyalar ve Akışlar · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 26</div>
+  <h1>Dosyalar ve Akışlar</h1>
+  <p class="c-wk-lead">C'deki her dosya işlemi bir <code>FILE *</code> üzerinden, yani tamponlu bir akış üzerinden yürür. Tamponu anlamak, gecikmeli çıktıyı, çökme anında kaybolan veriyi ve bir döngü koşulunda <code>feof</code> denetlemenin neden yanlış olduğunu açıklar. Hata durumunu anlamak ise programınızın gerçekten çalışıp çalışmadığını nasıl bileceğinizi açıklar.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Dosyaları, her hata yolunu ele alarak açmak, okumak, yazmak ve kapatmak.</li>
+      <li>Bir metin dosyasını taşırmadan ve kırpmadan satır satır okumak.</li>
+      <li>Sabit boyutlu ikili kayıtları yazıp okumak ve doğrudan herhangi birine gitmek.</li>
+      <li>Dosya sonunu bir hatadan ayırt etmek ve <code>while (!feof(f))</code> ifadesinin neden yanlış olduğunu açıklamak.</li>
+      <li>Tamponlamayı açıklamak ve ne zaman boşaltmanız (flush) gerektiğini söylemek.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week26_files_and_streams">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Açma ve kapatma</h2>
+
+<pre><code>FILE *f = fopen("data.txt", "r");
+if (f == NULL) {
+    perror("data.txt");              /* prints the reason */
+    return EXIT_FAILURE;
+}
+…
+if (fclose(f) != 0) {
+    perror("closing data.txt");      /* a write may fail here */
+}</code></pre>
+
+  <table>
+    <thead><tr><th>Kip</th><th>Anlamı</th><th>Dosya varsa</th></tr></thead>
+    <tbody>
+      <tr><td><code>"r"</code></td><td>okuma</td><td>Yoksa başarısız olur</td></tr>
+      <tr><td><code>"w"</code></td><td>yazma</td><td><strong>Sıfır uzunluğa kırpar</strong></td></tr>
+      <tr><td><code>"a"</code></td><td>ekleme</td><td>Yazılanlar her zaman sona gider</td></tr>
+      <tr><td><code>"r+"</code></td><td>okuma ve yazma</td><td>Var olmalı; kırpmaz</td></tr>
+      <tr><td><code>"w+"</code></td><td>okuma ve yazma</td><td>Kırpar</td></tr>
+      <tr><td><code>"a+"</code></td><td>okuma ve ekleme</td><td>Her yerden okur, sona yazar</td></tr>
+    </tbody>
+  </table>
+
+  <p>İkili (binary) için <code>b</code> ekleyin: <code>"rb"</code>, <code>"wb"</code>. Unix'te hiçbir şeyi değiştirmez; Windows'ta metin kipi yazarken <code>\n</code> karakterini <code>\r\n</code> yapar, okurken geri çevirir; bu da ikili veriyi sessizce bozar. Taşınabilirlik için metin olmayan her şeyde <code>b</code> kullanın.</p>
+
+  <p>İnsanların atladığı iki şey var. <code>perror</code> iletinizi yazar, ardından sistemin <code>errno</code> açıklamasını ("No such file or directory") ekler; bu da işe yaramaz bir hatayı işe yarar hâle getirir. Ayrıca <code>fclose</code> başarısız olabilir: tamponlu veriyi boşaltır ve bu yazma dolu bir diske çarpabilir. Yazdığınız bir dosyada dönüş değerini yok saymak, veri kaybettikten sonra başarı bildirebileceğiniz anlamına gelir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Metin okumak</h2>
+
+  <p>23. haftadaki kalıp, bu kez bir dosyaya uygulanmış hâliyle:</p>
+
+<pre><code>char line[256];
+while (fgets(line, sizeof line, f) != NULL) {
+    line[strcspn(line, "\n")] = '\0';
+    process(line);
+}</code></pre>
+
+  <p><code>fgets</code> en çok <code>size - 1</code> karakter okur, satır sonunda durur ve diziyi her zaman sonlandırır. Girdi bittiğinde ya da hata olduğunda <code>NULL</code> döndürür; döngü ikisini aynı biçimde ele alır, bu yüzden ikisini sonradan ayırt etmeniz gerekir.</p>
+
+  <div class="c-wk-trap">
+    <p><strong><code>while (!feof(f))</code> yanlıştır.</strong> <code>feof</code>, <em>önceki</em> bir okumanın sonu görüp görmediğini bildirir; önceden kestiremez. Bu yüzden döngü bir okumayı fazladan dener ve son yineleme eski ya da ilk değer verilmemiş veriyi işler. Bunun yerine okumanın dönüş değerini sınayın; <code>feof</code> ve <code>ferror</code>'a yalnızca döngüden sonra, hangisinin döngüyü bitirdiğini öğrenmek için başvurun.</p>
+  </div>
+
+<pre><code>while (fgets(line, sizeof line, f) != NULL) { … }
+
+if (ferror(f)) {
+    perror("read error");            /* a real failure */
+} else {
+    /* feof(f) is true: normal end of input */
+}</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Yazmak</h2>
+
+<pre><code>fprintf(f, "%s,%d\n", name, score);     /* formatted, like printf */
+fputs("a line\n", f);                   /* no formatting, no newline added */
+fputc('\n', f);                         /* one character */</code></pre>
+
+  <p><code>fprintf</code> yazılan karakter sayısını, hata olursa negatif bir değer döndürür. Önemli bir dosya için (bir rapor, bir dışa aktarım) bunu denetleyin ya da en azından kapatmadan önce <code>ferror</code>'ı denetleyin. Dolu bir disk ya da kopmuş bir boru hattı bir istisna üretmez; çağrı yalnızca başarısız olur ve programınız devam eder.</p>
+
+  <p><code>fputs</code> satır sonu eklemez, <code>puts</code> ekler. Bu asimetri herkesi bir kez yakalar.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>İkili kayıtlar ve konumlama</h2>
+
+<pre><code>size_t fwrite(const void *ptr, size_t size, size_t count, FILE *f);
+size_t fread (      void *ptr, size_t size, size_t count, FILE *f);</code></pre>
+
+  <p>İkisi de aktarılan <em>öğe</em> sayısını döndürür, bayt sayısını değil. Eksik bir dönüş dosya sonu ya da hata demektir.</p>
+
+<pre><code>typedef struct { int id; char name[32]; double score; } Record;
+
+Record r = { .id = 1, .score = 95.5 };
+if (fwrite(&amp;r, sizeof r, 1, f) != 1) {
+    perror("write failed");
+}</code></pre>
+
+  <p>Her kayıt aynı boyutta olduğundan <em>n</em>. kayıt <code>n * sizeof(Record)</code> konumunda başlar; böylece öncesindekileri okumadan doğrudan ona atlayabilirsiniz:</p>
+
+<pre><code>fseek(f, (long)(index * sizeof(Record)), SEEK_SET);
+fread(&amp;r, sizeof r, 1, f);</code></pre>
+
+  <table>
+    <thead><tr><th>Çağrı</th><th>Ne yapar</th></tr></thead>
+    <tbody>
+      <tr><td><code>fseek(f, off, SEEK_SET)</code></td><td>Baştan itibaren <code>off</code> konumuna gider</td></tr>
+      <tr><td><code>fseek(f, off, SEEK_CUR)</code></td><td>Geçerli konumdan <code>off</code> kadar ilerler</td></tr>
+      <tr><td><code>fseek(f, 0, SEEK_END)</code></td><td>Sona gider; boyutu bulmak için kullanılır</td></tr>
+      <tr><td><code>ftell(f)</code></td><td>Geçerli konum, hata olursa −1</td></tr>
+      <tr><td><code>rewind(f)</code></td><td>Başa döner ve hata bayraklarını temizler</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Bu dosya biçimi taşınabilir değildir.</strong> Makinenizin tamsayı boyutunu, bayt sırasını ve yapı dolgusunu (22. haftada ölçülen dolguyu) içine gömer. Başka bir mimaride okumak anlamsız sonuç verir. Bu bir önbellek ya da geçici bir dizin için kabul edilebilir, makineler arasında değiş tokuş edilen her şey için kabul edilemez; taşınabilir seçeneği 37. hafta kurar.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Tamponlama</h2>
+
+  <p>Yazılanlar dosyaya hemen ulaşmaz. C kütüphanesi bunları bir tamponda toplar ve bloklar hâlinde yazar; çünkü tek bir büyük yazma, bin küçük yazmadan çok daha ucuzdur.</p>
+
+<div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 620 168" role="img" aria-label="bir program tampona yazar; tampon bloklar hâlinde dosyaya boşaltılır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w26fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="30" y="52" width="130" height="46" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="95" y="80" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">programınız</text><rect x="238" y="52" width="140" height="46" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="308" y="72" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">tampon</text><text x="308" y="90" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">C kütüphanesinde</text><rect x="452" y="52" width="130" height="46" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="517" y="80" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">dosya</text><line x1="160" y1="75" x2="232" y2="75" stroke="currentColor" stroke-width="1.5" marker-end="url(#w26fig)"/><line x1="378" y1="75" x2="446" y2="75" stroke="currentColor" stroke-width="1.5" marker-end="url(#w26fig)"/><text x="196" y="42" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".6">fputs</text><text x="412" y="42" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".6">write</text><text x="238" y="122" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".75">tam tamponlu</text><text x="378" y="122" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">tampon dolunca</text><text x="238" y="137" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".75">satır tamponlu</text><text x="378" y="137" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">her satır sonunda</text><text x="238" y="152" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".75">tamponsuz</text><text x="378" y="152" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">hemen</text></svg></div>
+<p class="c-wk-cap">Tampon boşaltılana kadar hiçbir şey dosyaya ulaşmaz &mdash; bu yüzden bir çökme çıktıyı kaybettirir ve satır sonu olmayan bir istem görünmeyebilir.</p>
+
+  <table>
+    <thead><tr><th>Kip</th><th>Ne zaman boşaltılır</th><th>Varsayılan olduğu yer</th></tr></thead>
+    <tbody>
+      <tr><td>Tam tamponlu</td><td>Tampon dolduğunda</td><td>Dosyalar</td></tr>
+      <tr><td>Satır tamponlu</td><td>Bir satır sonu yazıldığında</td><td>Terminale giden <code>stdout</code></td></tr>
+      <tr><td>Tamponsuz</td><td>Hemen</td><td><code>stderr</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>Gerçekten karşılaşacağınız üç sonuç var.</p>
+
+  <p><strong>Satır sonu olmayan bir istem</strong>, program girdi için bekleyene kadar görünmeyebilir; 8. haftadaki <code>fflush(stdout)</code> bunun içindi.</p>
+
+  <p><strong>Çıktı bir çökmede kaybolabilir.</strong> Hiç boşaltılmamış tamponlu veri gider. <code>printf</code> ile hata ayıklamanın yanıltabilmesinin nedeni budur: bir bölütleme hatasından (segmentation fault) önceki son ileti hiç yazılmamış olabilir.</p>
+
+  <p><strong><code>stdout</code> yönlendirildiğinde davranışı değişir.</strong> Terminale giderken satır tamponludur; bir dosyaya ya da boru hattına giderken tam tamponlu olur. Çıktısı ekranda doğru sırayla iç içe geçen bir program, dosyada farklı bir sıra üretebilir; çünkü <code>stderr</code> hiç tamponlanmazken <code>stdout</code> artık tamponludur.</p>
+
+<pre><code>fflush(f);                          /* flush one stream */
+fflush(NULL);                       /* flush every output stream */
+setvbuf(f, NULL, _IONBF, 0);        /* switch buffering off */</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: metin girer, ikili çıkar, geri konumlanılır</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;errno.h&gt;
+
+#define NAME_LEN 32
+#define LINE_LEN 256
+
+typedef struct {
+    int    id;
+    char   name[NAME_LEN];
+    double score;
+} Record;
+
+static const char *TEXT_FILE   = "records.csv";
+static const char *BINARY_FILE = "records.dat";
+
+/* ---------- create some input ---------- */
+
+static bool write_sample_text(void)
+{
+    FILE *f = fopen(TEXT_FILE, "w");
+    if (f == NULL) {
+        perror(TEXT_FILE);
+        return false;
+    }
+
+    fputs("# id,name,score\n", f);
+    fprintf(f, "1,Ada,95.5\n");
+    fprintf(f, "2,Dennis,88.0\n");
+    fprintf(f, "3,Ken,91.25\n");
+    fprintf(f, "4,Grace,78.5\n");
+    fputs("bad line with no commas\n", f);
+    fprintf(f, "5,Linus,not-a-number\n");
+
+    if (ferror(f)) {
+        perror(TEXT_FILE);
+        fclose(f);
+        return false;
+    }
+    if (fclose(f) != 0) {            /* the flush can fail here */
+        perror(TEXT_FILE);
+        return false;
+    }
+    return true;
+}
+
+/* ---------- read text, one line at a time ---------- */
+
+static bool parse_line(const char *line, Record *out)
+{
+    char name[NAME_LEN];
+    int  id;
+    double score;
+
+    /* %31[^,] reads up to 31 characters that are not a comma */
+    if (sscanf(line, "%d,%31[^,],%lf", &amp;id, name, &amp;score) != 3) {
+        return false;
+    }
+    out-&gt;id = id;
+    snprintf(out-&gt;name, sizeof out-&gt;name, "%s", name);
+    out-&gt;score = score;
+    return true;
+}
+
+static size_t read_text(Record *records, size_t capacity)
+{
+    FILE *f = fopen(TEXT_FILE, "r");
+    if (f == NULL) {
+        perror(TEXT_FILE);
+        return 0;
+    }
+
+    char line[LINE_LEN];
+    size_t count = 0;
+    long line_number = 0;
+
+    while (count &lt; capacity &amp;&amp; fgets(line, sizeof line, f) != NULL) {
+        line_number++;
+
+        if (strchr(line, '\n') == NULL &amp;&amp; !feof(f)) {
+            fprintf(stderr, "  line %ld too long, skipping\n", line_number);
+            int c;
+            while ((c = fgetc(f)) != '\n' &amp;&amp; c != EOF) { }
+            continue;
+        }
+        line[strcspn(line, "\n")] = '\0';
+
+        if (line[0] == '\0' || line[0] == '#') {
+            continue;
+        }
+        if (!parse_line(line, &amp;records[count])) {
+            fprintf(stderr, "  line %ld rejected: \"%s\"\n", line_number, line);
+            continue;
+        }
+        count++;
+    }
+
+    /* Only NOW ask which condition ended the loop. */
+    if (ferror(f)) {
+        perror(TEXT_FILE);
+    }
+    fclose(f);
+    return count;
+}
+
+/* ---------- write fixed-size binary records ---------- */
+
+static bool write_binary(const Record *records, size_t count)
+{
+    FILE *f = fopen(BINARY_FILE, "wb");      /* b matters on Windows */
+    if (f == NULL) {
+        perror(BINARY_FILE);
+        return false;
+    }
+    size_t written = fwrite(records, sizeof *records, count, f);
+    if (written != count) {
+        fprintf(stderr, "  wrote only %zu of %zu records\n", written, count);
+        fclose(f);
+        return false;
+    }
+    return fclose(f) == 0;
+}
+
+/* ---------- seek directly to record n ---------- */
+
+static bool read_record_at(size_t index, Record *out)
+{
+    FILE *f = fopen(BINARY_FILE, "rb");
+    if (f == NULL) {
+        perror(BINARY_FILE);
+        return false;
+    }
+
+    if (fseek(f, 0, SEEK_END) != 0) {
+        fclose(f);
+        return false;
+    }
+    long size = ftell(f);
+    long total = size / (long)sizeof(Record);
+
+    if ((long)index &gt;= total) {
+        fprintf(stderr, "  index %zu out of range (%ld records)\n",
+                index, total);
+        fclose(f);
+        return false;
+    }
+
+    if (fseek(f, (long)(index * sizeof(Record)), SEEK_SET) != 0) {
+        fclose(f);
+        return false;
+    }
+    bool ok = fread(out, sizeof *out, 1, f) == 1;
+    fclose(f);
+    return ok;
+}
+
+static void print_record(const Record *r)
+{
+    printf("  id=%-3d %-10s %6.2f\n", r-&gt;id, r-&gt;name, r-&gt;score);
+}
+
+int main(void)
+{
+    puts("== writing sample text ==");
+    if (!write_sample_text()) {
+        return EXIT_FAILURE;
+    }
+    printf("  wrote %s\n", TEXT_FILE);
+
+    puts("\n== reading it back, rejecting bad lines ==");
+    Record records[16];
+    size_t count = read_text(records, 16);
+    printf("  accepted %zu records:\n", count);
+    for (size_t i = 0; i &lt; count; i++) {
+        print_record(&amp;records[i]);
+    }
+
+    puts("\n== writing fixed-size binary records ==");
+    if (!write_binary(records, count)) {
+        return EXIT_FAILURE;
+    }
+    printf("  each record is %zu bytes, %zu records = %zu bytes\n",
+           sizeof(Record), count, sizeof(Record) * count);
+
+    puts("\n== seeking directly, without reading what precedes ==");
+    Record one;
+    for (size_t i = 0; i &lt; count; i += 2) {
+        if (read_record_at(i, &amp;one)) {
+            printf("  record %zu: ", i);
+            print_record(&amp;one);
+        }
+    }
+    read_record_at(99, &amp;one);
+
+    puts("\n== buffering ==");
+    printf("  this has no newline and may not appear yet...");
+    fflush(stdout);
+    puts(" [flushed]");
+    fprintf(stderr, "  stderr is unbuffered, so this is never delayed\n");
+    puts("  run './files > out.txt 2>&amp;1' and compare the order");
+
+    puts("\n== why while(!feof(f)) is wrong ==");
+    FILE *f = fopen(TEXT_FILE, "r");
+    if (f != NULL) {
+        char line[LINE_LEN];
+        int bad = 0;
+        while (!feof(f)) {                 /* deliberately wrong */
+            if (fgets(line, sizeof line, f) == NULL) break;
+            bad++;
+        }
+        rewind(f);
+        int good = 0;
+        while (fgets(line, sizeof line, f) != NULL) {
+            good++;
+        }
+        printf("  feof-driven loop needed a break to stay correct: %d\n", bad);
+        printf("  return-value-driven loop: %d lines, no special case\n", good);
+        fclose(f);
+    }
+
+    remove(TEXT_FILE);
+    remove(BINARY_FILE);
+    puts("\n  temporary files removed");
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o files files.c
+./files</code></pre>
+
+  <h3>Ayıklamaya değer üç ayrıntı</h3>
+
+  <p><strong><code>sscanf</code> biçimindeki <code>%31[^,]</code>.</strong> Virgül olmayan en çok 31 karakter okur; sınırlı bir tarama kümesidir. 31 olmadan çıplak bir <code>%s</code> kadar tehlikelidir ve 8. haftadaki taşma uyarısı geçerli olur. Sınır, sonlandırıcıya yer bırakmak için dizi boyutundan bir eksiktir.</p>
+
+  <p><strong><code>fclose</code> denetlenir.</strong> Yazma yolunda dönüş değeri, fonksiyonun başarı bildirip bildirmeyeceğini belirler. Onu yok sayan bir program, hiç diske ulaşmamış bir dosyayı yazdığını iddia edebilir.</p>
+
+  <p><strong>Konumlanmak <em>n</em> kayıt değil, bir kayıt okutur.</strong> <code>read_record_at(4, …)</code> tüm dosyaya değil, 48 bayta dokunur. Milyon kayıtlı bir dosyada bu, mikrosaniye ile saniye arasındaki farktır; sabit boyutlu kayıtların size kazandırdığı şey budur ve değişken uzunluklu metin biçimlerinin neden bir dizine ihtiyaç duyduğunu da açıklar.</p>
+
+  <h3>Deneyler</h3>
+
+  <p><strong>Taşınamazlığı görün.</strong> Bir kaydın ham baytlarını yazdırın:</p>
+<pre><code>xxd records.dat | head -4</code></pre>
+  <p><code>01 00 00 00</code> olarak (little-endian) saklanan <code>1</code> tamsayısını ve <code>name</code> ile <code>score</code> arasında bellekte ne varsa onu tutan dolgu baytlarını bulun. 37. haftanın var olma nedeni ikisidir.</p>
+
+  <p><strong>Tamponlama varsayımını bozun.</strong></p>
+<pre><code>./files            # stdout to a terminal: line buffered
+./files &gt; out.txt 2&gt;&amp;1
+cat out.txt        # different interleaving of stdout and stderr</code></pre>
+  <p>Yönlendirildiğinde <code>stdout</code> tam tamponlu olur, <code>stderr</code> ise tamponsuz kalır; böylece hata satırları, mantıksal olarak daha önce olan çıktıdan önce görünür.</p>
+
+  <p><strong>Çökmede veri kaybedin.</strong> Sona <code>printf("about to crash\n"); *(int *)0 = 1;</code> ekleyin ve çıktıyı bir dosyaya yönlendirin. Süreç öldüğünde ileti tamponda durur, bu yüzden o satır dosyada yoktur; aynı program terminalde çalıştırıldığında ise satırı yazar, çünkü satır sonu satır tamponlu akışı boşaltmıştır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>fopen</code>'ı denetlememek</td><td>İlk okumada null işaretçi başvurusu</td><td>Denetleyin ve nedenini söylemek için <code>perror</code> kullanın.</td></tr>
+      <tr><td><code>while (!feof(f))</code></td><td>Bir yineleme fazla; eski veri</td><td>Okumanın dönüş değerini sınayın.</td></tr>
+      <tr><td><code>fclose</code> sonucunu yok saymak</td><td>Başarısız bir boşaltmadan sonra başarı bildirir</td><td>Yazdığınız her dosyada denetleyin.</td></tr>
+      <tr><td>Okumak için <code>"w"</code> ile açmak</td><td>Dosyayı sıfıra kırpar</td><td><code>"r"</code>; değiştirmek için <code>"r+"</code>.</td></tr>
+      <tr><td>Windows'ta ikili için <code>b</code>'yi atlamak</td><td>Satır sonu çevirisi veriyi bozar</td><td>Her zaman <code>"rb"</code>/<code>"wb"</code>.</td></tr>
+      <tr><td><code>fread</code>'in bayt döndürdüğünü varsaymak</td><td>Öğe boyutu kadar bir çarpanla yanlış</td><td>Öğe sayısı döndürür.</td></tr>
+      <tr><td>Yapıları yazıp başka yerde okumak</td><td>Bayt sırası ve dolgu farklıdır</td><td>Alan alan seriletin; 37. hafta.</td></tr>
+      <tr><td>Satır sonundan önce çıktı beklemek</td><td>İstem görünmez; program donmuş gibi durur</td><td><code>fflush(stdout)</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary><code>while (!feof(f))</code> neden yanlış bir döngü koşuludur?</summary>
+    <p>Çünkü <code>feof</code>, önceki bir okumanın sonu görüp görmediğini bildirir; ileriye bakamaz. Bu yüzden koşul son başarılı okumadan sonra hâlâ doğrudur, döngü bir kez daha çalışır, okuma başarısız olur ve gövde tamponda kalan ne varsa onu işler. Döngüyü okumanın kendi dönüş değeriyle yürütün; hangisinin bitirdiğini öğrenmek için <code>feof</code>/<code>ferror</code>'ı sonradan kullanın.</p>
+  </details>
+
+  <details>
+    <summary><code>fclose</code> neden başarısız olabilir ve bu neden önemlidir?</summary>
+    <p>Çünkü tamponlu verileri boşaltır ve bu yazma başarısız olabilir: dolu bir disk, kopmuş bir boru hattı, bir ağ dosya sistemi hatası. Yazıldığını sandığınız veri o zaman kaybolur. Yazdığınız bir dosyada dönüş değerini yok saymak, programınızın kullanıcının verisini kaybettikten sonra başarı bildirebileceği anlamına gelir.</p>
+  </details>
+
+  <details>
+    <summary>Ham yapılardan oluşan bir dosya neden taşınabilir değildir?</summary>
+    <p>Yazan makinenin tamsayı genişliklerini, bayt sırasını ve derleyicinin yapı dolgusunu içine gömer; bunların hiçbirini standart belirlemez. Farklı bir mimaride ya da farklı bir derleyiciyle okumak yanlış değerler verir. Böyle bir biçim özel bir önbellek için uygundur, makineler arasında değiş tokuş edilen her şey için uygun değildir.</p>
+  </details>
+
+  <details>
+    <summary>Programınızın çıktısı bir dosyaya yönlendirildiğinde farklı bir sırayla görünüyor. Neden?</summary>
+    <p>Çünkü <code>stdout</code> terminale giderken satır tamponlu, bir dosyaya ya da boru hattına giderken tam tamponludur; <code>stderr</code> ise her zaman tamponsuzdur. Yönlendirildiğinde hata iletileri hemen yazılır, sıradan çıktı ise tamponda bekler; böylece iç içe geçiş değişir. Sıra önemliyse açıkça boşaltın.</p>
+  </details>
+
+  <details>
+    <summary>Sabit boyutlu ikili kayıtlar bir metin biçimine göre size ne kazandırır?</summary>
+    <p>Doğrudan erişim. <em>n</em>. kayıt <code>n × sizeof(Record)</code> konumunda başlar; böylece <code>fseek</code> öncesindeki hiçbir şeyi okumadan doğrudan ona atlayabilir: doğrusal süre yerine sabit süre. Değişken uzunluklu bir metin biçiminde böyle bir özellik yoktur ve eşleşmek için ayrı bir dizine ihtiyaç duyar.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>Bu haftanın örneğindeki her fonksiyon, çağıranın denetlemesi gereken bir durum döndürdü ve her biri dönmeden önce temizlik yaptı. 27. hafta bu disiplini sistematik hâle getirir: modül başına bir hata sözleşmesi, fonksiyon başına bir temizlik yolu ve bir fonksiyonun beş kaynak edinip tam olarak elde ettiklerini bırakmasını sağlayan <code>goto</code> deyimi.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_25_Bit_Duzeyinde_Islemler.html">← Hafta 25</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_27_Hata_Yonetimi.html">Hafta 27 →</a>
+</div>
+
+</div>

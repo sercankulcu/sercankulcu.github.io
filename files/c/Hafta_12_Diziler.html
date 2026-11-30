@@ -1,0 +1,430 @@
+---
+layout: without-sidebar
+title: "Hafta 12 — Tek ve Çok Boyutlu Diziler"
+permalink: /files/c/Hafta_12_Diziler.html
+excerpt: "Dizi, C'deki en basit bileşik veri yapısıdır: tek türden sabit sayıda eleman, bellekte uç uca dizilmiş. Bu sadelik hem gücü hem tehlikesidir; dil sonun ötesine yazmanızı engellemez ve bunu yaptığınızı da söylemez."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_12_Diziler.html
+  en: /files/c/Week_12_Arrays.html
+seo_title: "Hafta 12 — Tek ve Çok Boyutlu Diziler · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Temel · Hafta 12</div>
+  <h1>Tek ve Çok Boyutlu Diziler</h1>
+  <p class="c-wk-lead">Dizi, C'deki en basit bileşik veri yapısıdır: tek türden sabit sayıda eleman, bellekte uç uca dizilmiş. Bu sadelik hem gücü hem tehlikesidir; dil sonun ötesine yazmanızı engellemez ve bunu yaptığınızı da söylemez.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Dizileri bildirebilir, ilklendirebilir ve dolaşabilir; uzunluklarını doğru hesaplayabilirsiniz.</li>
+      <li><code>size_t</code>'in neden doğru indis türü olduğunu açıklayabilirsiniz.</li>
+      <li>Aralık dışı bir erişimde tam olarak ne olduğunu anlatabilir ve gösterebilirsiniz.</li>
+      <li>İki boyutlu dizilerle çalışabilir ve satır öncelikli düzeni açıklayabilirsiniz.</li>
+      <li>Standart dizi algoritmalarını yazabilirsiniz: toplam, uç değerler, ters çevirme, doğrusal arama.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week12_one_and_multi_dimensional_arrays">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki denemelerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Bildirmek ve ilklendirmek</h2>
+
+<pre><code>int scores[5];                       /* five ints, uninitialized */
+int primes[5] = { 2, 3, 5, 7, 11 };  /* five ints, given values  */
+int zeros[5]  = { 0 };               /* first is 0, rest are 0   */
+int partial[5] = { 1, 2 };           /* 1, 2, 0, 0, 0            */
+int sized[]   = { 4, 8, 15, 16 };    /* length 4, deduced        */</code></pre>
+
+  <p>Bu listedeki iki kuralı açıkça belirtmeye değer. <em>Herhangi</em> bir ilklendirici verirseniz anmadığınız her eleman sıfırlanır; bu yüzden <code>{ 0 }</code> bütün bir diziyi sıfırlamanın alışılmış yoludur. Hiç ilklendirici vermezseniz elemanlar, 5. haftadaki ilklendirilmemiş bir skaler gibi, çöp değer içerir.</p>
+
+  <p>Standart C89'da boyut bir sabit ifade olmalıdır. C99, boyutun çalışma zamanı değeri olabildiği değişken uzunluklu dizileri ekledi; bunlar kullanışlıdır ama gerçek tehlikeler taşır, bu yüzden 38. haftaya bırakılmıştır.</p>
+
+  <h3>Uzunluğu hesaplamak</h3>
+<pre><code>size_t n = sizeof primes / sizeof primes[0];</code></pre>
+
+  <p>Toplam boyutun bir elemanın boyutuna bölünmesi. <code>int</code> yerine <code>primes[0]</code> kullanmak, eleman türü sonradan değişirse ifadenin doğru kalmasını sağlar.</p>
+
+  <div class="c-wk-trap">
+    <p><strong>Bu yalnızca dizinin bildirildiği yerde çalışır.</strong> Diziyi bir fonksiyona geçirirseniz o fonksiyonun içindeki <code>sizeof</code>, dizinin değil bir <em>işaretçinin</em> boyutunu verir; genellikle 20 yerine 8. 13. hafta nedenini açıklar. O zamana kadar: bir diziyi alan fonksiyon uzunluğunu da ayrı bir parametre olarak almalıdır; 11. haftanın çözümlü örneğindeki her fonksiyonun <code>size_t n</code> almasının nedeni budur.</p>
+  </div>
+
+  <h3>Belirtilmiş ilklendiriciler (designated initializer)</h3>
+<pre><code>int sparse[10] = { [2] = 5, [7] = 9 };   /* C99: others are 0 */</code></pre>
+  <p>Girdilerin çoğunun sıfır olduğu arama tabloları için yararlıdır ve virgül saymaktan çok daha okunaklıdır. 21. hafta aynı söz dizimini yapılar üzerinde kullanır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>İndisleme ve neden <code>size_t</code></h2>
+
+  <p>Elemanlar 0'dan başlayarak numaralanır. <code>n</code> elemanlı bir dizinin geçerli indisleri 0'dan <code>n-1</code>'e kadardır; bu, 10. haftadaki [0, n) yarı açık aralığıdır ve alışılmış döngünün tam olarak neden böyle yazıldığının nedenidir.</p>
+
+<pre><code>for (size_t i = 0; i &lt; n; i++) {
+    printf("%d ", values[i]);
+}</code></pre>
+
+  <p>İndisler için <code>int</code> değil <code>size_t</code> kullanın. İşaretsizdir, dolayısıyla anlamsız bir negatif indisi tutamaz; platformun tutabileceği her dizi için yeterince geniş olması güvence altındadır; ve <code>sizeof</code>'un verdiği türdür, bu yüzden hesaplanmış bir uzunlukla karşılaştırmak işaretlilik karıştırmaz ve 7. haftanın tuzağını tetiklemez.</p>
+
+  <p>Bedeli, 5. haftadaki geri sayım tuzağıdır. Geriye doğru dolaşmak için:</p>
+
+<pre><code>for (size_t i = n; i-- &gt; 0; ) {
+    printf("%d ", values[i]);
+}</code></pre>
+
+  <p>Bu tuhaf okunur ve bir kez çözmeye değer. Koşul <code>i</code>'yi 0 ile sınar, <em>sonra</em> azaltır; böylece gövde <code>n-1</code>'den <code>0</code>'a kadar olan değerleri görür ve sınama 0'ı gördüğünde döngü çıkar; son azaltma <code>i</code>'yi gerçekten sardırır, ama <code>i</code> bir daha kullanılmaz. <code>n == 0</code> durumunu özel bir durum olmadan doğru işler.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Aralık dışı: gerçekte ne olur</h2>
+
+  <p>C hiçbir sınır denetimi yapmaz. Hiçbiri. Beş elemanlı bir dizide <code>values[10]</code> bir adres hesaplar ve meşru bir şey istemişsiniz gibi tam olarak onu okur ya da yazar.</p>
+
+  <p>İndisleme adres aritmetiği olarak tanımlanır: <code>values[i]</code>, <code>values + i × sizeof(element)</code> adresindeki nesne demektir. <code>i</code> aralık dışındaysa o adres başka bir şeye aittir: başka bir değişkene, kaydedilmiş yazmaç durumuna ya da fonksiyonun dönüş adresine.</p>
+
+  <table>
+    <thead><tr><th>Neye çarptığınız</th><th>Belirti</th></tr></thead>
+    <tbody>
+      <tr><td>Değişkenler arasındaki dolgu</td><td>Hiçbir şey. Hata, belki yıllarca saklanır.</td></tr>
+      <tr><td>Başka bir yerel değişken</td><td>O değişken görünür bir neden olmadan değişir.</td></tr>
+      <tr><td>Kaydedilmiş dönüş adresi</td><td>Program <code>return</code> sırasında, gerçek hatadan uzakta çöker.</td></tr>
+      <tr><td>Eşlenmemiş bir sayfa</td><td>Hemen bölümleme hatası (segmentation fault); şanslı durum.</td></tr>
+    </tbody>
+  </table>
+
+  <p>İlk satır en iyi değil, en kötü sonuçtur. Güvenilir biçimde çöken bir hatayı bugün düzeltirsiniz. Komşu bir değişkeni sessizce bozan hatayı bir hafta kovalarsınız ve çökme masum bir yerde gerçekleşir.</p>
+
+  <p>Bu, güvenlik açıklarının büyük bir bölümünün ardındaki hata sınıfıdır ve 20., 35. ve 36. haftaların hepsinin ona geri dönmesinin nedenidir. Pratik savunma araçlardır:</p>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o prog prog.c
+./prog</code></pre>
+
+  <p>AddressSanitizer her erişimi araçlandırır ve tam satırı, diziyi ve kaymayı bildirir. Hızda kabaca iki kat bedeli vardır; geliştirme sırasında bunun önemi yoktur. Bundan sonra onu kullanın.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>İki boyutlu diziler</h2>
+
+<pre><code>int grid[3][4];              /* 3 rows, 4 columns */
+int table[2][3] = {
+    { 1, 2, 3 },
+    { 4, 5, 6 }
+};
+grid[1][2] = 7;              /* row 1, column 2 */</code></pre>
+
+  <p>İki boyutlu dizi, dizilerin dizisidir ve <strong>satır öncelikli düzende (row-major order)</strong> saklanır: önce bütün birinci satır, sonra bütün ikinci satır, bellekte bitişik olarak.</p>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 680 150" role="img" aria-label="Bitişik bellekte satır satır saklanan iki satırlı, üç sütunlu bir dizi" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="14" y="20" width="44" height="34" rx="5"/><rect x="60" y="20" width="44" height="34" rx="5"/><rect x="106" y="20" width="44" height="34" rx="5"/>
+        <rect x="14" y="56" width="44" height="34" rx="5"/><rect x="60" y="56" width="44" height="34" rx="5"/><rect x="106" y="56" width="44" height="34" rx="5"/>
+      </g>
+      <g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">
+        <text x="36" y="42">1</text><text x="82" y="42">2</text><text x="128" y="42">3</text>
+        <text x="36" y="78">4</text><text x="82" y="78">5</text><text x="128" y="78">6</text>
+        <text x="82" y="112" opacity=".65">table[2][3] yazıldığı gibi</text>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="250" y="38" width="46" height="34" rx="5"/><rect x="298" y="38" width="46" height="34" rx="5"/><rect x="346" y="38" width="46" height="34" rx="5"/>
+        <rect x="396" y="38" width="46" height="34" rx="5"/><rect x="444" y="38" width="46" height="34" rx="5"/><rect x="492" y="38" width="46" height="34" rx="5"/>
+      </g>
+      <g stroke="currentColor" stroke-width="1" opacity=".4" stroke-dasharray="4 3"><path d="M394 30v50"/></g>
+      <g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">
+        <text x="273" y="60">1</text><text x="321" y="60">2</text><text x="369" y="60">3</text>
+        <text x="419" y="60">4</text><text x="467" y="60">5</text><text x="515" y="60">6</text>
+      </g>
+      <g fill="currentColor" font-size="11.5" text-anchor="middle" opacity=".65" font-family="inherit">
+        <text x="321" y="92">satır 0</text><text x="467" y="92">satır 1</text>
+        <text x="394" y="112">nasıl saklandığı: tek bitişik blok</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" opacity=".5"><path d="M165 55h70"/><path d="M227 50l8 5-8 5" fill="none"/></g>
+    </svg>
+    <p class="c-wk-cap"><code>table[r][c]</code> başlangıçtan <code>r * 3 + c</code> kayma noktasında durur.</p>
+  </div>
+
+  <p>Satır öncelikli düzenin, 34. haftanın ölçtüğü pratik bir sonucu vardır: <strong>satırları en dışta, sütunları en içte dolaşın</strong>. Bu, belleği sırayla gezer ve önbellek sonraki elemanları bedavaya getirir. Döngüleri ters çevirirseniz her adım bir satır genişliği kadar atlar ve önbelleği boşa çıkarır. Büyük bir matriste fark çalışma süresinin birkaç katı olabilir; sonuç da işlem sayısı da aynıdır.</p>
+
+<pre><code>/* fast: sequential in memory */
+for (size_t r = 0; r &lt; ROWS; r++)
+    for (size_t c = 0; c &lt; COLS; c++)
+        sum += m[r][c];
+
+/* slow: strides across memory */
+for (size_t c = 0; c &lt; COLS; c++)
+    for (size_t r = 0; r &lt; ROWS; r++)
+        sum += m[r][c];</code></pre>
+
+  <h3>2B bir diziyi fonksiyona geçirmek</h3>
+  <p>İlki dışındaki bütün boyutlar belirtilmelidir, çünkü derleyicinin kaymaları hesaplamak için satır genişliğine ihtiyacı vardır:</p>
+
+<pre><code>void print_grid(int g[][4], size_t rows);    /* column count required */
+void print_grid(int (*g)[4], size_t rows);   /* the same declaration  */</code></pre>
+
+  <p>Bu katılık, gerçek kodun sık sık elle indislemeli tek boyutlu bir dizi, yani çalışma zamanında her şekli kabul eden <code>m[r * cols + c]</code>, kullanmasının bir nedenidir. 19. hafta dinamik olarak ayrılmış sürümü kurar.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Çözümlü örnek: devrik alma ve bozulmanın bir gösterimi</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+#define ROWS 3
+#define COLS 4
+
+static void print_matrix(const char *label, size_t rows, size_t cols,
+                         const int m[rows][cols])
+{
+    printf("%s (%zux%zu)\n", label, rows, cols);
+    for (size_t r = 0; r &lt; rows; r++) {
+        printf("  ");
+        for (size_t c = 0; c &lt; cols; c++) {
+            printf("%4d", m[r][c]);
+        }
+        putchar('\n');
+    }
+}
+
+static void transpose(size_t rows, size_t cols,
+                      const int src[rows][cols], int dst[cols][rows])
+{
+    for (size_t r = 0; r &lt; rows; r++) {
+        for (size_t c = 0; c &lt; cols; c++) {
+            dst[c][r] = src[r][c];
+        }
+    }
+}
+
+/* Bounds-checked access. Returns false instead of reading out of range. */
+static bool at(const int values[], size_t n, size_t index, int *out)
+{
+    if (index &gt;= n) {
+        return false;
+    }
+    *out = values[index];
+    return true;
+}
+
+static int sum(const int values[], size_t n)
+{
+    int total = 0;
+    for (size_t i = 0; i &lt; n; i++) {
+        total += values[i];
+    }
+    return total;
+}
+
+static void reverse(int values[], size_t n)
+{
+    for (size_t i = 0; i &lt; n / 2; i++) {
+        int temp = values[i];
+        values[i] = values[n - 1 - i];
+        values[n - 1 - i] = temp;
+    }
+}
+
+static size_t find(const int values[], size_t n, int target)
+{
+    for (size_t i = 0; i &lt; n; i++) {
+        if (values[i] == target) {
+            return i;
+        }
+    }
+    return n;                          /* n means "not found" */
+}
+
+int main(void)
+{
+    int m[ROWS][COLS] = {
+        {  1,  2,  3,  4 },
+        {  5,  6,  7,  8 },
+        {  9, 10, 11, 12 }
+    };
+    int t[COLS][ROWS];
+
+    print_matrix("original", ROWS, COLS, m);
+    transpose(ROWS, COLS, m, t);
+    print_matrix("transposed", COLS, ROWS, t);
+
+    puts("\nrow-major layout: the same 12 ints, read linearly");
+    const int *flat = &amp;m[0][0];
+    printf("  ");
+    for (size_t i = 0; i &lt; ROWS * COLS; i++) {
+        printf("%4d", flat[i]);
+    }
+    puts("\n  note the rows appear one after another");
+
+    int values[] = { 4, 8, 15, 16, 23, 42 };
+    const size_t n = sizeof values / sizeof values[0];
+
+    printf("\nsum      = %d\n", sum(values, n));
+    printf("find 23  = index %zu\n", find(values, n, 23));
+    printf("find 99  = %s\n", find(values, n, 99) == n ? "not found" : "found");
+
+    reverse(values, n);
+    printf("reversed = ");
+    for (size_t i = 0; i &lt; n; i++) {
+        printf("%d ", values[i]);
+    }
+    putchar('\n');
+
+    puts("\nbounds-checked access:");
+    int got;
+    printf("  index 2 -&gt; %s", at(values, n, 2, &amp;got) ? "" : "refused\n");
+    if (at(values, n, 2, &amp;got)) printf("%d\n", got);
+    printf("  index 99 -&gt; %s\n", at(values, n, 99, &amp;got) ? "returned a value" : "refused");
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -o arrays arrays.c
+./arrays</code></pre>
+
+  <h3>Şimdi bilerek bir şeyi bozun</h3>
+
+  <p>Bu fonksiyonu ekleyip çağırın. 3. bölümdeki tabloyu anlatmak yerine gösterir.</p>
+
+<pre><code>static void demonstrate_corruption(void)
+{
+    int before = 111;
+    int small[4] = { 1, 2, 3, 4 };
+    int after  = 999;
+
+    printf("\nbefore=%d  after=%d\n", before, after);
+    printf("writing to small[4] and small[5], which do not exist...\n");
+
+    small[4] = 0;                 /* one past the end */
+    small[5] = 0;                 /* two past the end */
+
+    printf("before=%d  after=%d   &lt;-- one of these probably changed\n",
+           before, after);
+}</code></pre>
+
+  <p>Önce sanitizer olmadan derleyin:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -g -o arrays arrays.c &amp;&amp; ./arrays</code></pre>
+
+  <p>Genellikle <code>before</code> ya da <code>after</code>'dan biri 0 olur; hangisi olacağı derleyicinin yığını nasıl düzenlediğine bağlıdır. Çalışma zamanında hata yoktur, uyarı yoktur, çökme yoktur. Program, baktığınız kodun hiç anmadığı bir değişkeni sessizce yok etmiştir.</p>
+
+  <p>Şimdi sanitizer ile:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o arrays_asan arrays.c
+./arrays_asan</code></pre>
+
+<pre><code>==12345==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffd...
+WRITE of size 4 at 0x7ffd... thread T0
+    #0 0x... in demonstrate_corruption arrays.c:118
+  Address is located in stack of thread T0 at offset 52 in frame
+    'small' (line 112) &lt;== Memory access at offset 52 overflows this variable</code></pre>
+
+  <p>Tam dosya, tam satır, değişkenin adı ve kayma. Bir öğleden sonra ile on saniye arasındaki fark budur ve tek bir derleyici seçeneği karşılığında elinizdedir.</p>
+
+  <h3><code>sizeof</code> tuzağı, görünür kılınmış</h3>
+  <p>Bu çifti ekleyin ve çıktıyı karşılaştırın:</p>
+
+<pre><code>static void show_sizeof(const int values[])
+{
+    printf("  inside a function: sizeof values   = %zu\n", sizeof values);
+}
+
+/* in main: */
+printf("\nsizeof trap:\n");
+printf("  where declared:    sizeof values   = %zu\n", sizeof values);
+show_sizeof(values);</code></pre>
+
+<pre><code>  where declared:    sizeof values   = 24
+  inside a function: sizeof values   = 8</code></pre>
+
+  <p>Dizinin bildirildiği yerde altı <code>int</code> için yirmi dört bayt; fonksiyonun içinde sekiz bayt, yani bir işaretçi. GCC bunu uyarır bile: <em>'sizeof' on array function parameter will return size of 'const int *'</em>. 13. hafta buna yol açan dönüşümü (decay) açıklar.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>for (i = 0; i &lt;= n; i++)</code></td><td>Sonun bir ötesini okur ya da yazar</td><td><code>&lt;</code> kullanın. Geçerli indisler 0'dan n−1'e kadardır.</td></tr>
+      <tr><td>Dizi parametresinde <code>sizeof</code></td><td>Dizi boyutunu değil işaretçi boyutunu verir</td><td>Uzunluğu ayrı bir parametre olarak geçirin.</td></tr>
+      <tr><td>İşaretli bir <code>int</code> ile indislemek</td><td>İşaret karşılaştırma uyarıları; negatif indis mümkün</td><td><code>size_t</code> kullanın.</td></tr>
+      <tr><td><code>for (size_t i = n - 1; i &gt;= 0; i--)</code></td><td>Sonsuz döngü</td><td><code>for (size_t i = n; i-- &gt; 0; )</code>.</td></tr>
+      <tr><td><code>int a[5]; a = b;</code></td><td>Derleme hatası; diziler atanamaz</td><td>Eleman eleman kopyalayın ya da <code>memcpy</code> kullanın; 14. hafta.</td></tr>
+      <tr><td>Dizileri <code>==</code> ile karşılaştırmak</td><td>İçerikleri değil adresleri karşılaştırır</td><td><code>memcmp</code> ya da eleman eleman bir döngü.</td></tr>
+      <tr><td>Bir matrisi önce sütun sütun dolaşmak</td><td>Doğru ama birkaç kat yavaş</td><td>Satırlar en dışta; 34. hafta bunu ölçer.</td></tr>
+      <tr><td>2B bir diziyi geçirirken sütun sayısını atlamak</td><td>Derleme hatası</td><td><code>void f(int m[][COLS], size_t rows)</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">7</span>Kendini dene</h2>
+
+  <details>
+    <summary><code>sizeof arr / sizeof arr[0]</code> bir fonksiyonun içinde neden çalışmaz?</summary>
+    <p>Çünkü parametre bir dizi değildir; ilk elemanın işaretçisidir, dolayısıyla <code>sizeof</code> işaretçinin boyutunu verir. Dizinin uzunluğu fonksiyonun içinde basitçe yoktur; bir diziyi alan her C fonksiyonunun uzunluğu da almasının nedeni budur. 13. hafta buna yol açan dönüşümü açıklar.</p>
+  </details>
+
+  <details>
+    <summary>Beş elemanlı bir dizide <code>arr[10]</code>'a yazdığınızda C ne yapar?</summary>
+    <p>Başlangıcın on eleman ötesindeki adresi hesaplar ve hiçbir denetim yapmadan oraya yazar. Neyin yok olacağı bellek düzenine bağlıdır: başka bir değişken, kaydedilmiş yazmaç durumu ya da dönüş adresi. Sessiz durumlar tehlikeli olanlardır, çünkü belirti nedenden uzakta ortaya çıkar.</p>
+  </details>
+
+  <details>
+    <summary>Dizi indisleri için neden <code>int</code> yerine <code>size_t</code> tercih edilir?</summary>
+    <p>İşaretsizdir, dolayısıyla negatif indis gösterilemez; platformun desteklediği her nesne için yeterince geniş olması güvence altındadır; ve <code>sizeof</code> ile <code>strlen</code>'in türüyle eşleşir, bu yüzden uzunluklarla karşılaştırmalar işaretliliği karıştırmaz ve 7. haftadaki dönüşüm tuzağını tetiklemez.</p>
+  </details>
+
+  <details>
+    <summary>Satır öncelikli düzen nedir ve neden önemsemelisiniz?</summary>
+    <p>2B bir dizi bitişik bellekte tam bir satır ardından bir satır olarak saklanır, dolayısıyla <code>m[r][c]</code>, <code>r * cols + c</code> kaymasında durur. Hız açısından önemlidir: satırları en dışta tutarak dolaşmak belleği sırayla gezer ve önbelleği iyi kullanır; önce sütun dolaşmak belleğin üzerinde adım adım sıçrar ve aynı iş için birkaç kat daha yavaş olabilir.</p>
+  </details>
+
+  <details>
+    <summary><code>size_t</code> kullanarak bir diziyi geriye doğru nasıl dolaşırsınız?</summary>
+    <p><code>for (size_t i = n; i-- &gt; 0; )</code>. Koşul geçerli değeri 0 ile karşılaştırır ve sonra azaltır; böylece gövde <code>n-1</code>'den 0'a kadar olan değerleri görür ve döngü çıkar; son azaltma sayacı sardırır, ama sarmış değer hiç kullanılmaz. Saf <code>i = n - 1; i &gt;= 0</code> asla sonlanmaz, çünkü işaretsiz bir değer her zaman en az sıfırdır.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Bundan sonrası</h2>
+  <p>Şimdi açıklanmamış iki şey kaldı: <code>sizeof</code>'un bir fonksiyonun içinde neden değiştiği ve değerle geçirmeye rağmen bir fonksiyonun bir dizinin içeriğini neden değiştirebildiği. İkisinin yanıtı aynıdır ve 13. hafta onu verir. İşaretçiler ayrıca 11. haftadaki <code>swap</code>'ı onarır, <code>scanf</code>'in 8. haftadan beri istediği <code>&amp;</code>'i açıklar ve 14. haftada dizgilere kapı açar.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_11_Fonksiyonlar.html">← Hafta 11</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_13_Isaretcilere_Giris.html">Hafta 13 →</a>
+</div>
+
+</div>

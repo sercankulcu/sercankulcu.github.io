@@ -1,0 +1,506 @@
+---
+layout: without-sidebar
+title: "Hafta 45 — C Kütüphanelerini Paketlemek ve Dağıtmak"
+permalink: /files/c/Hafta_45_Kutuphane_Paketleme.html
+excerpt: "Yalnızca sizin derleyebildiğiniz bir kütüphane, bir kaynak dosyalar dizinidir. Onu kurulabilir kılmak ve sürümler arasında, kendisine karşı önceden derlenmiş programları bozmadan kurulabilir tutmak ayrı bir mühendislik sorunudur; zorluğun çoğu da ABI uyumluluğunda yatar."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_45_Kutuphane_Paketleme.html
+  en: /files/c/Week_45_Packaging_and_Distributing_Libraries.html
+seo_title: "Hafta 45 — C Kütüphanelerini Paketlemek ve Dağıtmak · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 45</div>
+  <h1>C Kütüphanelerini Paketlemek ve Dağıtmak</h1>
+  <p class="c-wk-lead">Yalnızca sizin derleyebildiğiniz bir kütüphane, bir kaynak dosyalar dizinidir. Onu kurulabilir kılmak ve sürümler arasında, kendisine karşı önceden derlenmiş programları bozmadan kurulabilir tutmak ayrı bir mühendislik sorunudur; zorluğun çoğu da ABI uyumluluğunda yatar.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Gerçeklemenizi kısıtlamayan bir genel başlık (public header) tasarlayabilirsiniz.</li>
+      <li>API ile ABI uyumluluğunu ayırt edip bir değişikliği doğru sınıflandırabilirsiniz.</li>
+      <li>Bir <code>soname</code> belirleyip hangi sembollerin dışa aktarılacağını denetleyebilirsiniz.</li>
+      <li>Geleneksel dizin düzenine kurabilir ve bir <code>pkg-config</code> dosyası sağlayabilirsiniz.</li>
+      <li>Mevcut kullanıcıları bozmadan bir işlevi kullanımdan kaldırabilir (deprecate) ve silebilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week45_packaging_and_distributing_c_libraries">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Genel başlık</h2>
+
+  <p>Kurulu bir başlıktaki her şey bir sözdür. Başlık ne kadar küçükse, elinizde o kadar çok özgürlük kalır.</p>
+
+<pre><code>#ifndef INTARRAY_H
+#define INTARRAY_H
+
+#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+
+#ifdef __cplusplus
+extern "C" {                          /* week 46: C++ callers */
+#endif
+
+#define INTARRAY_VERSION_MAJOR 2
+#define INTARRAY_VERSION_MINOR 3
+#define INTARRAY_VERSION_PATCH 0
+
+/* Exported functions. The library is built with -fvisibility=hidden, so each
+   public declaration says it is visible; -DINTARRAY_BUILD marks the library's
+   own build. Other compilers (and users of the header) see an empty macro. */
+#if defined(INTARRAY_BUILD) &amp;&amp; defined(__GNUC__)
+#define INTARRAY_API __attribute__((visibility("default")))
+#else
+#define INTARRAY_API
+#endif
+
+typedef struct IntArray IntArray;     /* opaque: no layout promised */
+
+INTARRAY_API IntArray *intarray_create(size_t initial_capacity);
+INTARRAY_API void      intarray_destroy(IntArray *a);
+INTARRAY_API bool      intarray_push(IntArray *a, int value);
+INTARRAY_API size_t    intarray_count(const IntArray *a);
+
+INTARRAY_API const char *intarray_version_string(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* INTARRAY_H */</code></pre>
+
+  <table>
+    <thead><tr><th>Kural</th><th>Neden</th></tr></thead>
+    <tbody>
+      <tr><td>Her genel adı önekleyin</td><td>C'de ad alanı yoktur; <code>intarray_</code> onun yerini tutar</td></tr>
+      <tr><td>Mümkün olan her yerde opak türler kullanın</td><td>Düzen sizde kalır, bkz. 28. hafta</td></tr>
+      <tr><td>Yalnızca başlığın kendisinin ihtiyaç duyduğunu ekleyin</td><td><code>&lt;stdio.h&gt;</code>'i eklemek onu her kullanıcıya dayatır</td></tr>
+      <tr><td><code>static</code> ya da <code>inline</code> tanım koymayın</td><td>Bir çağıran bunları kendi koduna derlediği anda ABI'nin parçası olurlar</td></tr>
+      <tr><td>Sürüm makroları <em>ve</em> bir çalışma zamanı erişimcisi</td><td>Makro neye karşı derlediğinizi, fonksiyon ise hangisinin yüklü olduğunu söyler</td></tr>
+      <tr><td><code>extern "C"</code> koruyucusu</td><td>Altı satıra mal olur; kütüphaneyi C++'tan kullanılabilir kılar</td></tr>
+    </tbody>
+  </table>
+
+  <p>Sürüm çiftini anlamaya değer. <code>INTARRAY_VERSION_MINOR</code> derleme zamanında çağıranın içine gömülür; <code>intarray_version_string()</code> ise gerçekte yüklenen paylaşılan kütüphaneyi bildirir. İkisi uyuşmadığında bir dağıtım sorununuz vardır ve ikisi de olmadan bunu algılayamazsınız.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>API'ye karşı ABI</h2>
+
+  <table>
+    <thead><tr><th></th><th>API</th><th>ABI</th></tr></thead>
+    <tbody>
+      <tr><td>Uyumlu demek</td><td>Mevcut kaynak hâlâ derleniyor</td><td>Mevcut <em>ikili dosyalar</em> hâlâ çalışıyor</td></tr>
+      <tr><td>Şunla bozulur</td><td>Bir fonksiyonu silmek, bir imzayı değiştirmek</td><td>Düzeni, boyutu ya da çağrı kuralını değiştiren her şey</td></tr>
+      <tr><td>Algılanma</td><td>Derleme zamanında, gürültülü biçimde</td><td>Çalışma zamanında, bozulma olarak</td></tr>
+    </tbody>
+  </table>
+
+  <p>ABI daha zor bir disiplindir, çünkü kırılmalar başlığın metninde görünmez.</p>
+
+  <table>
+    <thead><tr><th>Değişiklik</th><th>API</th><th>ABI</th></tr></thead>
+    <tbody>
+      <tr><td>Yeni bir fonksiyon eklemek</td><td>güvenli</td><td>güvenli</td></tr>
+      <tr><td><em>Opak</em> bir yapıya üye eklemek</td><td>güvenli</td><td><strong>güvenli</strong></td></tr>
+      <tr><td>Başlıktaki bir yapıya üye eklemek</td><td>güvenli</td><td><strong>KIRILIR</strong> — boyut değişir</td></tr>
+      <tr><td>Görünür bir yapının üyelerinin sırasını değiştirmek</td><td>güvenli</td><td><strong>KIRILIR</strong> — ofsetler değişir</td></tr>
+      <tr><td>Ortaya bir sabit eklemek</td><td>güvenli</td><td><strong>KIRILIR</strong> — değerler kayar</td></tr>
+      <tr><td>Bir parametreyi <code>int</code>'ten <code>long</code>'a çevirmek</td><td>çoğunlukla güvenli</td><td><strong>KIRILIR</strong></td></tr>
+      <tr><td>Bir parametre eklemek</td><td>KIRILIR</td><td>KIRILIR</td></tr>
+      <tr><td>Döndürülen bir yapıda <code>int</code>'i <code>size_t</code> yapmak</td><td>güvenli</td><td><strong>KIRILIR</strong></td></tr>
+      <tr><td>Bir fonksiyonu yeniden adlandırmak</td><td>KIRILIR</td><td>KIRILIR</td></tr>
+      <tr><td>Bir fonksiyonu <code>static</code> yapmak</td><td>KIRILIR</td><td>KIRILIR</td></tr>
+    </tbody>
+  </table>
+
+  <p>İkinci ve üçüncü satırlar opak türler lehindeki bütün savdır. Çağıran tanımı hiç görmezse yapıyı hiç ayırmaz ve hiç ofset hesaplamaz; bu yüzden üyeleri sonsuza dek ekleyebilir, silebilir ve yeniden sıralayabilirsiniz.</p>
+
+  <div class="c-wk-trap">
+    <p><strong>API kırılması olmayan bir ABI kırılması tehlikeli olandır.</strong> Kullanıcının kodu hâlâ derlenir; bu yüzden hiçbir şey uyarmaz. Mevcut ikili dosyası yeni kütüphaneyi yükler, eski boyutu ayırır ve her nesnenin sonunun ötesine yazar. Belirti, yeniden derlenmemiş ve değişmemiş kodda bellek bozulmasıdır.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span><code>soname</code> ve sembol görünürlüğü</h2>
+
+<pre><code>gcc -shared -Wl,-soname,libintarray.so.2 \
+    -o libintarray.so.2.3.0 intarray.o
+
+ln -sf libintarray.so.2.3.0 libintarray.so.2      # runtime link
+ln -sf libintarray.so.2     libintarray.so        # build-time link</code></pre>
+
+  <p>Üç ad, üç iş:</p>
+
+  <table>
+    <thead><tr><th>Ad</th><th>Kullanan</th></tr></thead>
+    <tbody>
+      <tr><td><code>libintarray.so</code></td><td>Derleme zamanında bağlayıcı, <code>-lintarray</code> aracılığıyla</td></tr>
+      <tr><td><code>libintarray.so.2</code></td><td>Çalışma zamanında dinamik yükleyici; <code>soname</code> budur</td></tr>
+      <tr><td><code>libintarray.so.2.3.0</code></td><td>Gerçek dosya</td></tr>
+    </tbody>
+  </table>
+
+  <p><code>soname</code>, kütüphaneye bağlanan her programın içine kaydedilir ve yalnızca ana sürümü (major) içerir. Böylece 2.3.0'ın yanına 2.4.0 kurmak mevcut programların yenisini otomatik olarak almasını sağlar; 3.0.0'ın <code>soname</code>'i ise <code>libintarray.so.3</code>'tür ve eskisinin yerini almak yerine onunla bir arada bulunur. Bir sistem, birbiriyle uyumsuz iki sürümü aynı anda bu sayede tutabilir.</p>
+
+<div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 660 186" role="img" aria-label="her biri farklı bir araç tarafından kullanılan, zincir halinde bağlı üç ad" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w45fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="30" y="56" width="186" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/><text x="123" y="79" fill="currentColor" font-size="11" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">libintarray.so</text><text x="123" y="42" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">-lintarray</text><text x="123" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".7">bağlayıcı, derleme zamanında</text><line x1="220" y1="74" x2="248" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w45fig)" opacity=".6"/><rect x="252" y="56" width="186" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/><text x="345" y="79" fill="currentColor" font-size="11" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">libintarray.so.2</text><text x="345" y="42" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">soname</text><text x="345" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".7">dinamik yükleyici, çalışma zamanında</text><line x1="442" y1="74" x2="470" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w45fig)" opacity=".6"/><rect x="474" y="56" width="168" height="36" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="558" y="79" fill="currentColor" font-size="11" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">libintarray.so.2.3.0</text><text x="558" y="42" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">gerçek dosya</text><text x="558" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".7">dosya sistemi</text><text x="140" y="152" fill="currentColor" font-size="10" text-anchor="middle" font-family="inherit" opacity=".5">sembolik bağ</text><text x="362" y="152" fill="currentColor" font-size="10" text-anchor="middle" font-family="inherit" opacity=".5">sembolik bağ</text><text x="330" y="176" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">programların içine yalnızca ana sürüm kaydedilir; bu yüzden 2.4.0, 2.3.0'ın yerini sessizce alır</text></svg></div>
+<p class="c-wk-cap" data-gen="1">Üçünden ikisi sembolik bağdır. Her araç zinciri ihtiyaç duyduğu yere kadar izler, ötesine geçmez.</p>
+
+  <h3>Yalnızca kastettiğinizi dışa aktarmak</h3>
+
+  <p>Varsayılan olarak <code>static</code> olmayan her sembol dışa aktarılır; bu da, istemiş olsanız da olmasanız da iç yardımcı fonksiyonları ABI'nizin parçası yapar.</p>
+
+<pre><code>gcc -fvisibility=hidden -fPIC -c intarray.c       # hide by default</code></pre>
+
+<pre><code>#define INTARRAY_API __attribute__((visibility("default")))
+
+INTARRAY_API IntArray *intarray_create(size_t capacity);</code></pre>
+
+  <p>Ya da bunları açıkça listeleyin; bu, derleyiciler arasında çalışır:</p>
+
+<pre><code>/* intarray.map */
+INTARRAY_2 {
+    global:
+        intarray_create;
+        intarray_destroy;
+        intarray_push;
+        intarray_count;
+        intarray_version_string;
+    local:
+        *;
+};</code></pre>
+
+<pre><code>gcc -shared -Wl,--version-script=intarray.map -o libintarray.so.2.3.0 …</code></pre>
+
+  <p>Sonucu varsaymak yerine doğrulayın:</p>
+
+<pre><code>nm -D --defined-only libintarray.so.2.3.0 | grep ' T '</code></pre>
+
+  <p>O listedeki her şey bir sözdür. 29. haftanın <code>static</code> anahtar sözcüğü ile bu seçenek, listeyi kısa tutan iki mekanizmadır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Kurulum</h2>
+
+  <table>
+    <thead><tr><th>Gittiği yer</th><th>Ne</th></tr></thead>
+    <tbody>
+      <tr><td><code>$(prefix)/include/</code></td><td>Genel başlıklar</td></tr>
+      <tr><td><code>$(prefix)/lib/</code></td><td><code>.so</code>, <code>.a</code> ve sembolik bağlar</td></tr>
+      <tr><td><code>$(prefix)/lib/pkgconfig/</code></td><td><code>.pc</code> dosyası</td></tr>
+      <tr><td><code>$(prefix)/share/doc/</code></td><td>README, lisans, değişiklik günlüğü (changelog)</td></tr>
+    </tbody>
+  </table>
+
+  <p><code>prefix</code> varsayılan olarak <code>/usr/local</code>'dır; dağıtımlar bunu <code>/usr</code> yapar. Paketleyicilerin istediği iki kural vardır: kurulumu geçici bir kök dizine hazırlayan <code>DESTDIR</code>'e uyun ve <code>$(DESTDIR)$(prefix)</code> dışına asla yazmayın.</p>
+
+  <h3><code>pkg-config</code></h3>
+
+<pre><code>prefix=/usr/local
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: intarray
+Description: A growable integer array
+Version: 2.3.0
+URL: https://example.org/intarray
+Libs: -L${libdir} -lintarray
+Cflags: -I${includedir}</code></pre>
+
+  <p>Bu dosya kuruluyken bir tüketici hiçbir yolu elle yazmaz:</p>
+
+<pre><code>gcc app.c $(pkg-config --cflags --libs intarray) -o app
+pkg-config --modversion intarray
+pkg-config --atleast-version=2.1 intarray &amp;&amp; echo "new enough"</code></pre>
+
+  <p>Bariz olanların ötesinde iki alan önemlidir. <code>Requires:</code> bağımlı olduğunuz diğer <code>.pc</code> paketlerini listeler; böylece onların bayrakları kendiliğinden yayılır. <code>Libs.private:</code> yalnızca statik bağlama için gereken kütüphaneleri listeler; bunu atlamak, bazı statik bağlamaların <code>-lm</code> ya da <code>-lpthread</code> için tanımsız başvuru hatalarıyla başarısız olmasının nedenidir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Kullanımdan kaldırma</h2>
+
+  <p>Bir fonksiyonu hemen silmek her kullanıcıyı bozar. Bozmayan sıra şudur:</p>
+
+  <ol>
+    <li><strong>Yerine geçeni ekleyin.</strong> İkisi de çalışır; hiçbir şey bozulmaz.</li>
+    <li><strong>Eskisini kullanımdan kaldırılmış (deprecated) olarak işaretleyin.</strong> Kullanıcılar, yerine geçeni anan bir derleyici uyarısı alır.</li>
+    <li><strong>Değişiklik günlüğünde belgeleyin</strong> ve hangi sürümde silineceğini yazın.</li>
+    <li><strong>En az bir ana sürüm döngüsü bekleyin.</strong></li>
+    <li><strong>Bir ana sürümde silin</strong> ve bunu belirgin biçimde duyurun.</li>
+  </ol>
+
+<pre><code>#if defined(__GNUC__) || defined(__clang__)
+#  define INTARRAY_DEPRECATED(msg) __attribute__((deprecated(msg)))
+#elif defined(_MSC_VER)
+#  define INTARRAY_DEPRECATED(msg) __declspec(deprecated(msg))
+#else
+#  define INTARRAY_DEPRECATED(msg)
+#endif
+
+INTARRAY_DEPRECATED("use intarray_create_ex() instead")
+IntArray *intarray_create(size_t capacity);</code></pre>
+
+  <p>C23 bunu <code>[[deprecated("message")]]</code> olarak standartlaştırır.</p>
+
+  <p>Bir adı değil de davranışı değiştirmeniz gerektiğinde, eskisini değiştirmek yerine yeni bir giriş noktası ekleyin: <code>intarray_create</code>'in yanına <code>intarray_create_ex</code>. Bu zarif değildir ve uzun ömürlü C kütüphanelerinde <code>*_ex</code> ve <code>*2</code> soneklerinin bu kadar yaygın olmasının nedeni de budur. Alternatif, yeniden derleyemeyeceğiniz programları bozmaktır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: 29. haftanın kütüphanesini yayımlamak</h2>
+
+  <h3>Makefile</h3>
+
+<pre><code>NAME     := intarray
+MAJOR    := 2
+MINOR    := 3
+PATCH    := 0
+VERSION  := $(MAJOR).$(MINOR).$(PATCH)
+
+prefix   ?= /usr/local
+libdir   ?= $(prefix)/lib
+includedir ?= $(prefix)/include
+pcdir    ?= $(libdir)/pkgconfig
+
+CC       := gcc
+CFLAGS   := -std=c17 -Wall -Wextra -O2 -fPIC -fvisibility=hidden \
+            -DINTARRAY_BUILD
+LDFLAGS  :=
+
+SONAME   := lib$(NAME).so.$(MAJOR)
+SOFILE   := lib$(NAME).so.$(VERSION)
+ARFILE   := lib$(NAME).a
+
+.PHONY: all clean install uninstall check abi-check
+
+all: $(SOFILE) $(ARFILE) $(NAME).pc
+
+$(NAME).o: $(NAME).c $(NAME).h
+	$(CC) $(CFLAGS) -c $&lt; -o $@
+
+$(SOFILE): $(NAME).o $(NAME).map
+	$(CC) -shared -Wl,-soname,$(SONAME) \
+	      -Wl,--version-script=$(NAME).map \
+	      -o $@ $&lt; $(LDFLAGS)
+	ln -sf $(SOFILE) $(SONAME)
+	ln -sf $(SONAME) lib$(NAME).so
+
+$(ARFILE): $(NAME).o
+	ar rcs $@ $&lt;
+
+$(NAME).pc: $(NAME).pc.in
+	sed -e 's|@prefix@|$(prefix)|g' \
+	    -e 's|@libdir@|$(libdir)|g' \
+	    -e 's|@includedir@|$(includedir)|g' \
+	    -e 's|@VERSION@|$(VERSION)|g' $&lt; &gt; $@
+
+install: all
+	install -d $(DESTDIR)$(includedir) $(DESTDIR)$(libdir) $(DESTDIR)$(pcdir)
+	install -m 644 $(NAME).h  $(DESTDIR)$(includedir)/
+	install -m 755 $(SOFILE)  $(DESTDIR)$(libdir)/
+	install -m 644 $(ARFILE)  $(DESTDIR)$(libdir)/
+	ln -sf $(SOFILE) $(DESTDIR)$(libdir)/$(SONAME)
+	ln -sf $(SONAME) $(DESTDIR)$(libdir)/lib$(NAME).so
+	install -m 644 $(NAME).pc $(DESTDIR)$(pcdir)/
+
+uninstall:
+	rm -f $(DESTDIR)$(includedir)/$(NAME).h
+	rm -f $(DESTDIR)$(libdir)/lib$(NAME).*
+	rm -f $(DESTDIR)$(pcdir)/$(NAME).pc
+
+check: $(SOFILE)
+	@echo "-- exported symbols --"
+	@nm -D --defined-only $(SOFILE) | grep ' T ' || true
+	@echo "-- recorded soname --"
+	@objdump -p $(SOFILE) | grep SONAME
+
+clean:
+	rm -f *.o *.a *.so *.so.* $(NAME).pc</code></pre>
+
+  <h3>Derleyin ve inceleyin</h3>
+
+<pre><code>make
+make check</code></pre>
+
+<pre><code>-- exported symbols --
+0000000000001180 T intarray_count
+0000000000001120 T intarray_create
+0000000000001160 T intarray_destroy
+0000000000001140 T intarray_push
+00000000000011a0 T intarray_version_string
+-- recorded soname --
+  SONAME               libintarray.so.2</code></pre>
+
+  <p>Tam olarak beş sembol. <code>-fvisibility=hidden</code> ile sürüm betiğini eklemeden önce aynı denetimi çalıştırın: her iç yardımcı görünür ve kastetmediğiniz her biri, birinin bağımlı hale gelebileceği bir semboldür.</p>
+
+  <h3>Bir hazırlık köküne kurun</h3>
+
+<pre><code>make install DESTDIR=/tmp/stage prefix=/usr
+find /tmp/stage -type f -o -type l | sort</code></pre>
+
+<pre><code>/tmp/stage/usr/include/intarray.h
+/tmp/stage/usr/lib/libintarray.a
+/tmp/stage/usr/lib/libintarray.so
+/tmp/stage/usr/lib/libintarray.so.2
+/tmp/stage/usr/lib/libintarray.so.2.3.0
+/tmp/stage/usr/lib/pkgconfig/intarray.pc</code></pre>
+
+  <p>Hazırlık kökünün dışında hiçbir şey yok ve iki sembolik bağ da yerinde. Bir dağıtım paketleyicisinin ihtiyaç duyduğu budur; bunu yanlış yapmak, bir kütüphanenin paketlenmesinin zor olmasının en yaygın nedenidir.</p>
+
+  <h3>Ayrı bir projeden kullanın</h3>
+
+<pre><code>mkdir -p /tmp/consumer &amp;&amp; cd /tmp/consumer
+cat &gt; app.c &lt;&lt;'EOF'
+#include &lt;intarray.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf("compiled against %d.%d.%d, running %s\n",
+           INTARRAY_VERSION_MAJOR, INTARRAY_VERSION_MINOR,
+           INTARRAY_VERSION_PATCH, intarray_version_string());
+
+    IntArray *a = intarray_create(4);
+    if (a == NULL) return 1;
+    for (int i = 0; i &lt; 10; i++) intarray_push(a, i * i);
+    printf("count %zu\n", intarray_count(a));
+    intarray_destroy(a);
+    return 0;
+}
+EOF
+
+export PKG_CONFIG_PATH=/tmp/stage/usr/lib/pkgconfig
+pkg-config --cflags --libs intarray
+gcc app.c $(pkg-config --cflags --libs intarray) -o app
+LD_LIBRARY_PATH=/tmp/stage/usr/lib ./app
+ldd app | grep intarray</code></pre>
+
+  <p>Tüketicinin derleme satırı hiçbir yol adı vermez. Yalnızca <code>intarray.h</code>'yi ve beş fonksiyonu görür; yapı tanımı ona açık değildir ve opak türün sağladığı özgürlük tam olarak budur.</p>
+
+  <h3>ABI'yi bilerek bozun</h3>
+
+  <p>Yapmaya değer deney budur, çünkü başarısızlık biçimi aksi halde inanması güçtür.</p>
+
+  <p>Yapıyı geçici olarak başlıkta açığa çıkarın:</p>
+
+<pre><code>/* intarray.h — do NOT do this in a real library */
+typedef struct IntArray {
+    int    *data;
+    size_t  count;
+    size_t  capacity;
+} IntArray;</code></pre>
+
+  <p>Yeniden derleyin, yeniden kurun, tüketiciyi <code>intarray_count</code> çağırmak yerine <code>a-&gt;count</code>'u doğrudan okuyacak şekilde değiştirin ve o düzene karşı derlenmesi için yeniden derleyin. Şimdi ortaya bir alan ekleyin, yalnızca PATCH'i artırın, <em>yalnızca kütüphaneyi</em> yeniden derleyin ve eski tüketici ikili dosyasını çalıştırın:</p>
+
+<pre><code>typedef struct IntArray {
+    int    *data;
+    size_t  generation;        /* new member, inserted */
+    size_t  count;
+    size_t  capacity;
+} IntArray;</code></pre>
+
+<pre><code>make &amp;&amp; make install DESTDIR=/tmp/stage prefix=/usr
+cd /tmp/consumer &amp;&amp; LD_LIBRARY_PATH=/tmp/stage/usr/lib ./app</code></pre>
+
+  <p>Tüketici <code>count</code>'u artık <code>generation</code>'ın bulunduğu ofsetten okur ve anlamsız bir şey yazdırır ya da çöker. Hiçbir şey yeniden derlenmedi, hiçbir uyarı çıkmadı ve sürüm numarası bir yama sürümü olduğunu söyledi. Opak biçimi geri koyun; aynı deney hiçbir şeyi değiştirmez, çünkü tüketici düzeni hiç bilmiyordu.</p>
+
+  <h3>Kırılmaları otomatik denetleyin</h3>
+
+<pre><code>abidiff old/libintarray.so.2.3.0 new/libintarray.so.2.4.0</code></pre>
+
+  <p>libabigail'in <code>abidiff</code> aracı, iki derlemenin hata ayıklama bilgisini karşılaştırır ve ABI açısından anlamlı her farkı bildirir. Bunu CI'da bir önceki sürüme karşı çalıştırmak, gerçek uyumluluk sözü veren projelerin onu nasıl tuttuğudur; "bunun güvenli olduğunu düşünüyoruz" cümlesini bir denetime çevirir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Genel bir başlıkta yapıyı açığa çıkarmak</td><td>Düzen donar; her alan değişikliği bir ana sürümdür</td><td>Opak tanıtıcı ve erişimciler.</td></tr>
+      <tr><td><code>soname</code> olmaması</td><td>Uyumsuz sürümler bir arada bulunamaz</td><td><code>-Wl,-soname,lib…so.MAJOR</code>.</td></tr>
+      <tr><td><code>static</code> olmayan her sembolü dışa aktarmak</td><td>İç ayrıntılar ABI'nin parçası olur</td><td><code>-fvisibility=hidden</code> ve bir sürüm betiği.</td></tr>
+      <tr><td><code>DESTDIR</code>'i yok saymak</td><td>Paketlenemez</td><td>Her kurulum yolunu onunla önekleyin.</td></tr>
+      <tr><td><code>/usr/local</code>'ı koda gömmek</td><td>Dağıtımlar yerini değiştiremez</td><td><code>prefix</code>'e uyun.</td></tr>
+      <tr><td><code>pkg-config</code> dosyası olmaması</td><td>Kullanıcılar yolları elle yazar</td><td>Bir <code>.pc</code> dosyası ekleyin.</td></tr>
+      <tr><td><code>Libs.private</code>'ı atlamak</td><td>Statik bağlama tanımsız başvurularla başarısız olur</td><td>Özel bağımlılıkları listeleyin.</td></tr>
+      <tr><td>Bir fonksiyonu kullanımdan kaldırmadan silmek</td><td>Bütün kullanıcılar aynı anda bozulur</td><td>Kullanımdan kaldırın, bir döngü bekleyin, ana sürümde silin.</td></tr>
+      <tr><td>Bir ABI değişikliği için PATCH artırmak</td><td>Kurulu programlar belleği bozar</td><td>ABI kırılması bir MAJOR artışıdır.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>API ve ABI uyumluluğu arasındaki fark nedir?</summary>
+    <p>API uyumluluğu, mevcut kaynağın yeni sürüme karşı hâlâ derlenmesi demektir. ABI uyumluluğu, önceden derlenmiş bir ikili dosyanın ona karşı hâlâ doğru bağlanıp çalışması demektir. Bir değişiklik birincisini koruyup ikincisini bozabilir; örneğin başlıkta görünen bir yapıya üye eklemek. Bu birleşim tehlikeli olandır, çünkü hiçbir şey uyarmaz.</p>
+  </details>
+
+  <details>
+    <summary>Opak bir tür neden yapıya serbestçe üye eklemenizi sağlar?</summary>
+    <p>Çünkü çağıran tanımı hiç görmez; yapıyı ayıramaz, üye ofseti hesaplayamaz ve boyutu derlenmiş koduna gömemez. Her şey, yeni düzenle yeniden derlenen kendi fonksiyonlarınızdan geçer. Tanımı açığa çıkarırsanız bu üçü de birer söz olur.</p>
+  </details>
+
+  <details>
+    <summary><code>soname</code> neden yalnızca ana sürümü içerir?</summary>
+    <p>Uyumlu güncellemelerin otomatik alınması, uyumsuzların ise alınmaması için. Kütüphaneye bağlanan her program <code>soname</code>'i kaydeder; dolayısıyla 2.3.0'ın üzerine 2.4.0 kurmak mevcut ikili dosyalara hizmet eder, 3.0.0'ın ise farklı bir <code>soname</code>'i vardır ve eskisinin yerini almak yerine yanına kurulur. Birbiriyle uyumsuz iki sürüm aynı sistemde bu sayede bir arada bulunur.</p>
+  </details>
+
+  <details>
+    <summary>Semboller neden varsayılan olarak gizlenir?</summary>
+    <p>Çünkü dışa aktarılan her sembol, bir kullanıcının bağımlı hale gelebileceği bir şeydir ve onu sonradan kaldırmak bir ABI kırılmasıdır. Varsayılan görünürlükte iç yardımcılar, istemiş olsanız da olmasanız da dışa aktarılır. Varsayılanı gizli yapıp genel arayüzü açıkça işaretlemek, söz verilenler kümesini belgelenmiş olanla aynı tutar.</p>
+  </details>
+
+  <details>
+    <summary>Bir kurulum hedefi neden <code>DESTDIR</code>'e uymalıdır?</summary>
+    <p>Çünkü paketleyiciler, derleme makinesine kurmak yerine geçici bir hazırlık köküne derler ve sonra onu arşivler. Ne olursa olsun gerçek <code>prefix</code>'e yazan bir kurulum paketlenemez ve hiç dokunması istenmeyen bir sistemdeki dosyaların üzerine yazabilir.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>46. hafta bu kütüphaneyi başka dillerden çağırır. Başlıktaki <code>extern "C"</code> koruyucusu ilk adımdır; geri kalanı platformun kendi ABI'sidir: çağrı kuralları, yapıların nasıl geçirildiği ve bir dil sınırını geçen belleğin kime ait olduğu.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html">← Hafta 44</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_46_ABI_ve_Diller_Arasi_Calisma.html">Hafta 46 →</a>
+</div>
+
+</div>

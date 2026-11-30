@@ -7,7 +7,8 @@ venue: "Giresun University, Computer Engineering"
 date: 2024-09-19
 location: "Giresun, Turkey"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
-course_language: en
+lang_toggle: true
+course_language: [tr, en]
 textbook:
   name: "Programming with C"
   url: /books/programming-with-c/
@@ -19,6 +20,829 @@ C is a general-purpose programming language widely used in systems programming, 
 This is a complete course in C, designed to take a reader from no prior programming experience to competent, independent, professional C development. It is organized as 56 weekly topics in four levels. **Basic** builds the language core, early programming habits, and the first command-line programs, ending with pointers and strings. **Intermediate** covers memory, aggregate data, files, error handling, modular design, and project workflow. **Advanced** covers libraries and tooling, data structures, performance, undefined behavior, portability, low-level systems interfaces, network programming, and concurrency. **Professional** covers working in existing codebases, collaboration and review, library distribution, language interoperability, scalable I/O, security testing, embedded and bare-metal development, and long-term maintenance. Each topic assumes only what earlier topics have already established.
 
 Every week is anchored to a worked example that is built and explained in the lecture notes. The examples form a chain rather than a set of isolated exercises: the growable array of week 19 becomes the reusable module of week 28, the library of week 29, the installable package of week 45, and the target of a foreign-language binding in week 46; the socket server of week 40 becomes the event loop of week 47. The embedded material in weeks 49-55 targets an ARM Cortex-M image running under QEMU, so every example can be built and run without physical hardware.
+
+
+<div data-lt="tr" lang="tr" markdown="1">
+
+---
+
+## Kitap
+
+Dersin tamamı tek bir PDF olarak: dört kısımda elli altı bölüm, 793 sayfa; çözümlü örnekler, şekiller ve kendini sınama soruları ile yanıtları yerli yerinde.
+
+[📕 C ile Programlama: Yordamsal Düşünce ve Uygulama (PDF, 6,2 MB)](https://sercankulcu.github.io/courses-pdfs/c/C-ile-Programlama.pdf)
+
+Kitap, bu sitedeki notlardan üretilir; bu yüzden ikisi birbirinden ayrılmaz. Kitaptaki kod listeleri, eşlik eden deponun her değişiklikte derlediği listelerin aynısıdır.
+
+---
+
+## Kod deposu
+
+Ders notlarındaki her program bir depoda durur: her hafta için bir dizin, her dizinde bir Makefile ve bağlantısıyla geldiği haftaya geri götüren bir README vardır.
+
+```bash
+git clone https://github.com/sercankulcu/programming-with-c
+cd programming-with-c
+make week01
+```
+
+[💻 sercankulcu/programming-with-c](https://github.com/sercankulcu/programming-with-c)
+
+Haftaların çoğu düz standart C'dir ve Linux, macOS ve Windows'ta aynı biçimde derlenir. 31, 39-41, 47 ve 48. haftalar, Windows'un aynı dersi verecek biçimde sunmadığı POSIX arayüzlerini kullanır; bunları, 1. haftada zaten kurulumu yapılan WSL altında çalıştırın. 49-55. haftalar ARM Cortex-M için çapraz derlenir ve QEMU altında çalışır; donanım gerektirmez.
+
+---
+
+## Ders kaynakları
+
+- **başvuru kaynakları**
+  [cppreference — C](https://en.cppreference.com/w/c) |
+  [Beej's Guide to C Programming](https://beej.us/guide/bgc/) |
+  [comp.lang.c FAQ](http://c-faq.com)
+
+- **standartlar**
+  [ISO/IEC JTC1/SC22/WG14 — C standartları komitesi](https://www.open-std.org/jtc1/sc22/wg14/)
+
+- **araçlar**
+  [GCC documentation](https://gcc.gnu.org/onlinedocs/) |
+  [GDB documentation](https://sourceware.org/gdb/documentation/) |
+  [Valgrind](https://valgrind.org) |
+  [Compiler Explorer](https://godbolt.org)
+
+- **alıştırma**
+  [Learn-C.org](https://www.learn-c.org) |
+  [Exercism C track](https://exercism.org/tracks/c)
+
+---
+
+## Ön Hazırlık
+
+* Hazırlık için ön bilgiler [html](/files/c/On_Bilgiler.html)
+* Alana yön veren isimler [html](/files/c/Onemli_Isimler.html)
+* Notlarda geçen terimlerin sözlüğü [html](/files/c/Sozluk.html)
+
+---
+
+## Çalışma Soruları
+
+Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yanıtları bulunur. Çıktı sorularındaki her program derlenip çalıştırılmıştır.
+
+* Temel (hafta 1–14) [sunum](/files/c/sunumlar/Kisim_1_Temel_Calisma_Sorulari.html)
+* Orta (hafta 15–28) [sunum](/files/c/sunumlar/Kisim_2_Orta_Calisma_Sorulari.html)
+* İleri (hafta 29–42) [sunum](/files/c/sunumlar/Kisim_3_Ileri_Calisma_Sorulari.html)
+* Profesyonel (hafta 43–56) [sunum](/files/c/sunumlar/Kisim_4_Profesyonel_Calisma_Sorulari.html)
+
+---
+
+## Temel (Hafta 1-14)
+
+### Hafta 1: Bilgisayarlar, Programlar ve C Araç Zinciri
+- Bilgisayar bir programı nasıl çalıştırır: işlemci, bellek ve depolama
+- Derleyiciler, yorumlayıcılar ve birleştiriciler
+- Bir derleyici kurmak ve bir düzenleyici ya da tümleşik geliştirme ortamı hazırlamak
+- İlk programı yazmak, derlemek ve çalıştırmak
+- Derleyici iletilerini okumak ve anlamak
+
+**Çözümlü örnek:** komut satırından derlenip çalıştırılan ilk program; ardından derleyicinin tanılarını okuyup anlamak için bilerek bozulur.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_01_Bilgisayarlar_ve_Arac_Zinciri.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week01_computers_programs_and_the_c_toolchain)
+
+---
+
+### Hafta 2: Tarihçe, Standartlar ve Derleme Modeli
+- C'nin kökenleri: BCPL, B ve Unix
+- K&R C, ANSI C ve ISO standartlaşması
+- C89, C99, C11, C17 ve C23 ile her birinin getirdikleri
+- Çeviri evreleri: önişleme, derleme, birleştirme ve bağlama
+- Bir standart seçmek ve işe yarar bayraklar: `-std=`, `-Wall`, `-Wextra`, `-g`
+
+**Çözümlü örnek:** `-std=c89` ve `-std=c23` altında derlenen tek bir kaynak dosya; her aşamada önişlenmiş, birleştirilmiş ve bağlanmış çıktı incelenir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_02_Tarihce_Standartlar_ve_Derleme.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week02_history_standards_and_the_compilation_model)
+
+---
+
+### Hafta 3: Program Yapısı, Üslup ve Temel Çıktı
+- `main`, dönüş değeri, `EXIT_SUCCESS` ve `EXIT_FAILURE`
+- `#include` ve standart kütüphane
+- Deyimler, bloklar, noktalı virgüller ve küme parantezleri
+- Açıklamalar, girinti, adlandırma, biçimlendirme ve okunabilirlik
+- `printf` ile çıktı üretmek
+- Temel kaynak kodu iş akışı: klasörler, dosyalar, Git depoları, commit'ler ve `.gitignore`
+
+**Çözümlü örnek:** kötü biçimlendirilmiş bir program okunabilir hâle getirilir ve anlamlı bir ilk commit ile sürüm denetimi altına alınır.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_03_Program_Yapisi_ve_Uslup.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week03_program_structure_style_and_basic_output)
+
+---
+
+### Hafta 4: Verinin Gösterimi
+- İkili, sekizli ve onaltılı sayı sistemleri
+- Bitler, baytlar ve sözcükler
+- İşaretli tamsayıların ikiye tümleyen gösterimi
+- Kayan noktalı sayıların IEEE 754 gösterimi
+- Karakter kodlaması ve ASCII tablosu
+
+**Çözümlü örnek:** bir tamsayıyı ikili, sekizli ve onaltılı olarak yazdıran, ayrıca bir `float` değerinin ham baytlarını dökerek işaretini, üssünü ve mantisini gösteren program.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_04_Verinin_Gosterimi.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week04_data_representation)
+
+---
+
+### Hafta 5: Değişkenler, Türler ve Sabitler
+- Tanımlayıcılar, bildirimler ve ilk değer verme
+- `int`, `char`, `float`, `double`, `_Bool` ve `<stdbool.h>`
+- Tür değiştiriciler: `short`, `long`, `signed`, `unsigned`
+- `sizeof`, `size_t`, `<limits.h>` ve `<float.h>`
+- Sabit değerler, kaçış dizileri, `const` ve `#define`
+
+**Çözümlü örnek:** çalıştığı makinedeki her temel türün boyutunu ve değer aralığını bildiren, bunları standardın gerçekte verdiği en düşük güvencelerle karşılaştıran program.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_05_Degiskenler_Turler_ve_Sabitler.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week05_variables_types_and_constants)
+
+---
+
+### Hafta 6: İşleçler ve İfadeler
+- Aritmetik, ilişkisel ve mantıksal işleçler
+- Atama ve bileşik atama
+- Artırma, azaltma ve virgül işleci
+- Öncelik, birleşme yönü ve parantez kullanımı
+- Değerlendirme sırası, dizilim noktaları ve yan etkiler
+
+**Çözümlü örnek:** değerleri önce kâğıt üzerinde kestirilip sonra programla sınanan bir ifade kümesi; bunlardan birinin değerlendirme sırasını standart belirlemez.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_06_Islecler_ve_Ifadeler.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week06_operators_and_expressions)
+
+---
+
+### Hafta 7: Tür Dönüşümleri
+- Örtük dönüşüm ve tamsayı yükseltmesi
+- Olağan aritmetik dönüşümler
+- Tür dönüştürme işleciyle açık dönüşüm
+- İşaretli ve işaretsiz türleri karıştırmak
+- Tamsayı taşması, kesilme ve kayan noktalı duyarlık
+- Kayan noktalı karşılaştırma, birikmiş hata ve özel değerler: `NaN` ve sonsuz
+
+**Çözümlü örnek:** işaretli ile işaretsiz bir karşılaştırmanın sonsuza dek döndüğü ve ondalık kesirlerin toplamının eşitlik sınamasından geçemediği bir program; ikisinin de nedeni bulunur ve giderilir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_07_Tur_Donusumleri.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week07_type_conversions)
+
+---
+
+### Hafta 8: Biçimli Girdi ve Çıktı
+- `printf` biçim belirteçleri, genişlik, duyarlık ve bayraklar
+- `scanf` ve kullanıcı girdisini okumak
+- Girdi tamponu sorunları ve hatadan toparlanma
+- `getchar` ve `putchar` ile karakter karakter girdi ve çıktı
+- Kullanıcı girdisini doğrulamak ve girdi hatalarını açıkça bildirmek
+
+**Çözümlü örnek:** sayı okuyan, hatalı biçimli girdiyi reddeden, girdi tamponunu temizleyen ve bozuk veride asla sonsuz döngüye girmeyen etkileşimli bir istem.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_08_Bicimli_Girdi_ve_Cikti.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week08_formatted_input_and_output)
+
+---
+
+### Hafta 9: Koşul Deyimleri
+- `if`, `else if` ve `else`
+- İç içe ve zincirleme koşullar
+- Koşul (üçlü) işleci
+- `switch`, `case`, `default` ve aşağı düşme
+- Kısa devre değerlendirmesi ve yaygın mantık hataları
+
+**Çözümlü örnek:** bir kez `if`/`else if` zinciriyle, bir kez de `switch` ile iki kez yazılan bir sınıflandırıcı; her birinin artıları ve eksileri açıkça ortaya konur.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_09_Kosul_Deyimleri.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week09_conditional_statements)
+
+---
+
+### Hafta 10: Döngüler ve Akış Denetimi
+- `for`, `while` ve `do-while`
+- Döngü sayaçları, değişmezler ve sonlanma koşulları
+- İç içe döngüler
+- `break`, `continue` ve `goto`
+- Sonsuz döngüler ve bir eksik ya da bir fazla hataları
+
+**Çözümlü örnek:** bir asal eleği ve biçimlendirilmiş bir çarpım tablosu; her birinin döngü değişmezi açıkça belirtilir ve bütün sınır durumları sınanır.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_10_Donguler_ve_Akis_Denetimi.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week10_loops_and_flow_control)
+
+---
+
+### Hafta 11: Fonksiyonlar
+- Bildirim, tanım ve çağrı
+- Parametreler, dönüş değerleri ve `void`
+- Fonksiyon prototipleri ve yerleri
+- Değerle aktarma anlamı ve çağrı yığını
+- Başarı ve başarısızlık davranışı belli, küçük ve tek amaçlı fonksiyonlar tasarlamak
+
+**Çözümlü örnek:** tek parça bir program adlandırılmış fonksiyonlara bölünür; sonunda çalışmayan bir yer değiştirme fonksiyonu ve bunun neden henüz çalışamayacağına ilk bakış gelir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_11_Fonksiyonlar.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week11_functions)
+
+---
+
+### Hafta 12: Tek ve Çok Boyutlu Diziler
+- Dizileri bildirmek, ilk değer vermek ve dolaşmak
+- `size_t` ile indekslemek ve dizi sınırlarına uymak
+- Sınır dışı erişim ve sonuçları
+- İki boyutlu diziler ve satır öncelikli bellek düzeni
+- Yaygın dizi algoritmaları: toplam, en küçük ve en büyük, ters çevirme, doğrusal arama
+
+**Çözümlü örnek:** açık sınır denetimli bir matris devriği ve sınır dışı bir yazmanın tam olarak neyi bozduğunun gösterimi.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_12_Diziler.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week12_one_and_multi_dimensional_arrays)
+
+---
+
+### Hafta 13: İşaretçilere Giriş
+- Bellek adresleri ve adres alma işleci
+- İşaretçi bildirimi, ilk değer verme ve içeriğine erişim
+- `NULL`, ilk değer verilmemiş ve başıboş işaretçiler
+- İşaretçi türleri, `void *` ve tür güvenliği
+- Diziden işaretçiye dönüşüm, dizileri fonksiyonlara aktarmak ve `sizeof`'un fonksiyon içinde neden değiştiği
+
+**Çözümlü örnek:** 11. haftadaki başarısız yer değiştirme fonksiyonunun çalışır hâle getirilmesi; bir parametre üzerinde `sizeof` kullanmaktan doğan dizi uzunluğu hatasının bulunup açıklanması.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_13_Isaretcilere_Giris.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week13_introduction_to_pointers)
+
+---
+
+### Hafta 14: Dizgiler ve Karakter İşleme
+- Karakter dizileri, boş sonlandırıcı ve dizgi sabitleri
+- `fgets` ve `puts` ile dizgi okumak ve yazdırmak; `gets` neden asla kullanılmamalıdır
+- `<string.h>`: `strlen`, `strcpy`, `strncpy`, `strcmp`, `strcat`, `strchr`, `strstr`, `strtok`
+- Blok bellek işlemleri: `memcpy`, `memmove`, `memset` ve `memcmp`
+- `<ctype.h>` sınıflandırması, tampon boyutları, kesilme ve `snprintf` ile güvenli dizgi oluşturmak
+
+**Çözümlü örnek:** uzunluk, kopyalama, karşılaştırma ve arama işlemlerinden oluşan küçük bir dizgi araç takımı önce elle yazılır, sonra kütüphane sürümleriyle değiştirilir; dizgi sabitine yazmanın yol açtığı çökme de gösterilir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_14_Dizgiler_ve_Karakterler.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week14_strings_and_character_handling)
+
+---
+
+## Orta (Hafta 15-28)
+
+### Hafta 15: İşaretçi Aritmetiği ve Diziler
+- İşaretçileri artırmak, azaltmak ve karşılaştırmak
+- İşaretçi çıkarma ve `ptrdiff_t`
+- Dizileri ve dizgileri işaretçilerle dolaşmak
+- İşaretçiyi gösteren işaretçiler ve işaretçi dizileri
+- İşaretçi tabanlı ve indeks tabanlı kalıplar
+
+**Çözümlü örnek:** indeksle yazılmış bir dizi dolaşımı işaretçiyle yürümeye çevrilir; iki sürümün okunabilirliği ve ürettiği kod karşılaştırılır.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_15_Isaretci_Aritmetigi_ve_Diziler.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week15_pointer_arithmetic_and_arrays)
+
+---
+
+### Hafta 16: Fonksiyon Parametresi Olarak İşaretçiler
+- Başvuruyla aktarmayı taklit etmek
+- Çağıranın değişkenlerini değiştirmek ve çıktı parametreleri
+- `const` işaretçiler, `const` nesneye işaretçiler ve bir disiplin olarak `const` doğruluğu
+- İşaretçileri güvenle döndürmek ve sarkan dönüşlerden kaçınmak
+- Dizgileri ve çok boyutlu dizileri aktarmak
+- Karmaşık bildirimleri okumak ve yazmak: sağ-sol kuralı ve `cdecl` aracı
+
+**Çözümlü örnek:** bir durum kodu döndüren ve sonucunu bir çıktı parametresiyle yazan ayrıştırma fonksiyonu; ayrıca zor bir dizi bildirim, her seferinde bir niteleyici çözülerek okunur.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_16_Parametre_Olarak_Isaretciler.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week16_pointers_as_function_parameters)
+
+---
+
+### Hafta 17: Kapsam, Yaşam Süresi ve Program Bellek Düzeni
+- Blok, dosya ve fonksiyon kapsamı
+- Otomatik ve statik depolama süresi
+- Yerel değişkenler, genel değişkenler ve `static` yerel değişkenler
+- Çalışan bir programın bellek düzeni: metin, rodata, veri, bss, yığın ve heap
+- Çağrı yığını: çerçeveler, parametreler, yerel değişkenler ve dönüş adresleri
+- Gölgeleme, ad çakışmaları ve genel durumun bedeli
+
+**Çözümlü örnek:** bir yerel değişkenin, bir `static` değişkenin, bir genel değişkenin, bir dizgi sabitinin ve bir heap bloğunun adresini yazdıran program; tek bir çalıştırmada sürecin bütün bellek haritasını gösterir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_17_Kapsam_ve_Bellek_Duzeni.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week17_scope_lifetime_and_program_memory_layout)
+
+---
+
+### Hafta 18: Özyineleme
+- Temel durumlar ve özyinelemeli durumlar
+- Çağrı yığınının davranışı ve yığın çerçeveleri
+- Klasik örnekler: faktöriyel, Fibonacci, Hanoi Kuleleri ve ikili arama
+- Özyineleme derinliği, yığın taşması ve kuyruk çağrıları
+- Özyinelemeli ve yinelemeli çözümler
+
+**Çözümlü örnek:** Hanoi Kuleleri ve özyinelemeli ikili arama bir hata ayıklayıcıda adım adım izlenir; 17. haftadaki yığın çerçevelerinin büyüyüp çözülüşü gözlenir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_18_Ozyineleme.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week18_recursion)
+
+---
+
+### Hafta 19: Dinamik Bellek Ayırma
+- Heap ve yığın karşılaştırması
+- `malloc`, `calloc`, `realloc` ve `free`
+- Ayırma başarısızlıklarını denetlemek
+- Büyüyebilen diziler ve dinamik ayrılmış iki boyutlu diziler
+- Sahiplik, yaşam süresi, ayırma sözleşmeleri ve `init`/`destroy` çiftleri
+
+**Çözümlü örnek:** kapasitesini `realloc` ile ikiye katlayan ve temiz biçimde serbest bırakılan büyüyebilen bir dizi; dersin geri kalanında sürekli dönülen veri yapısı budur.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_19_Dinamik_Bellek_Ayirma.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week19_dynamic_memory_allocation)
+
+---
+
+### Hafta 20: Bellek Hataları ve Tanılanması
+- Bellek sızıntıları
+- Sarkan işaretçiler ve serbest bıraktıktan sonra kullanma
+- Çift serbest bırakma ve geçersiz serbest bırakma
+- Tampon taşmaları ve sınır dışı erişim
+- Bellek hatalarını sanitizerler (sanitizer) ve Valgrind ile saptamak
+
+**Çözümlü örnek:** bir sızıntı, bir serbest bıraktıktan sonra kullanma ve bir baytlık bir taşma ekilmiş 19. hafta dizisi; her biri farklı bir araçla bulunup düzeltilir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_20_Bellek_Hatalari.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis)
+
+---
+
+### Hafta 21: Yapılar
+- Bildirim, ilk değer verme ve atamalı ilk değer vericiler
+- `.` ve `->` ile üyeye erişim
+- İç içe yapılar ve yapı dizileri
+- Yapıları parametre ve dönüş değeri olarak kullanmak
+- Yapıya işaretçiler ve kendine gönderme yapan türler
+
+**Çözümlü örnek:** bir kayıt dizisinde tutulan bir kayıt türü, hem değerle hem işaretçiyle aktarılır; her birinin kopyalama bedeli ölçülür.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_21_Yapilar.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week21_structures)
+
+---
+
+### Hafta 22: Birleşimler, Numaralandırmalar ve Tür Takma Adları
+- Numaralandırılmış türler ve altta yatan gösterimleri
+- `typedef` ile tür takma adları
+- Birleşimler, ortak depolama ve etiketli birleşimler
+- Yapı dolgusu ve `offsetof`
+- Yapı, birleşim ve numaralandırma arasında seçim yapmak
+
+**Çözümlü örnek:** tamsayı, double ya da dizgi tutabilen etiketli bir birleşim; ayrıca yapı üyelerinin sırasını değiştirmenin `sizeof` değerini nasıl etkilediğinin gösterimi.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_22_Birlesimler_ve_Numaralandirmalar.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week22_unions_enumerations_and_type_aliases)
+
+---
+
+### Hafta 23: Program Argümanları ve Girdi
+- `argc` ve `argv` ile program argümanları
+- Dizgiden sayıya dönüşüm: `atoi`, `strtol`, `strtod` ve `endptr` argümanı
+- Argümanları doğrulamak ve hatalı biçimli girdiyi reddetmek
+- Girdiyi argümanlardan ya da `stdin`'den almak
+- Kabuk boru hattında iyi bir arada çalışan programlar yazmak
+
+**Çözümlü örnek:** parametrelerini argüman olarak alan, hepsini doğrulayan ve verisini standart girdiden okuyan bir sayısal süzgeç.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_23_Program_Argumanlari_ve_Girdi.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week23_program_arguments_and_input)
+
+---
+
+### Hafta 24: Standart Kütüphanenin Araç Kutusu
+- `<math.h>`: sayısal fonksiyonlar, `-lm` ile bağlamak ve kayan noktalı tuzaklar
+- `<time.h>`: `time_t`, `struct tm`, biçimlendirme ve geçen süreyi ölçmek
+- Sözde rastgele sayılar: `rand`, `srand` ve sınırlılıkları
+- Standart kütüphanenin neyi sağlayıp neyi sağlamadığı ve üçüncü taraf kütüphaneye ne zaman başvurulacağı
+- Kılavuz sayfalarını, kütüphane belgelerini ve standardın kendi metnini okumak
+
+**Çözümlü örnek:** rastgele bir veri kümesi üreten, üzerinde istatistik hesaplayan ve hesabın ne kadar sürdüğünü bildiren program.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_24_Standart_Kutuphane.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week24_the_standard_library_toolbox)
+
+---
+
+### Hafta 25: Bit Düzeyinde İşlemler
+- Bit düzeyinde VE, VEYA, ÖZELVEYA ve DEĞİL
+- Sola ve sağa kaydırmalar; aritmetik ve mantıksal kaydırma
+- Bit maskeleri: bayrakları kurmak, silmek, tersine çevirmek ve sınamak
+- Bit alanları ve taşınabilirlik sınırlılıkları
+- Uygulamada kullanımları: izinler, paketleme ve sağlama toplamları
+
+**Çözümlü örnek:** bir izin bayrağı sistemi ve bir bit sayma (popcount) yordamı; birkaç gerçekleştirim açıklık ve hız bakımından karşılaştırılır.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_25_Bit_Duzeyinde_Islemler.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week25_bit_level_operations)
+
+---
+
+### Hafta 26: Dosyalar ve Akışlar
+- Akışlar, `FILE` türü, `fopen` kipleri ve `fclose`
+- Metin ve ikili erişim; `fprintf`, `fscanf`, `fgets` ve `fputs`
+- İkili kayıtlar için `fread` ve `fwrite`
+- `fseek`, `ftell`, `rewind`, `fgetpos` ve `fsetpos` ile konumlandırma
+- Akış durumu ve tamponlama: `feof`, `ferror`, `clearerr`, `fflush` ve `setvbuf`
+- `stdin`, `stdout`, `stderr`, yönlendirme, geçici dosyalar ve taşınabilir dosya işleme tuzakları
+
+**Çözümlü örnek:** sınırlayıcılı bir metin dosyasını satır satır okuyan bir program ve aynı veriyi sabit boyutlu ikili kayıtlar olarak saklayıp herhangi birine doğrudan atlayan ikinci bir program.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_26_Dosyalar_ve_Akislar.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week26_files_and_streams)
+
+---
+
+### Hafta 27: Hata Yönetimi Stratejileri
+- Derleme zamanı, bağlama zamanı ve çalışma zamanı hataları
+- Fonksiyon dönüş değerlerini tutarlı biçimde denetlemek
+- `errno`, `perror` ve `strerror` ile hata bildirmek
+- `assert` ve `_Static_assert` ile savlar
+- `goto` kalıbıyla kaynak temizliği, hata bildirim gelenekleri ve API düzeyinde hata sözleşmeleri
+
+**Çözümlü örnek:** 26. haftadaki dosya okuyucu tek bir hata sözleşmesi ve tek bir temizlik yolu etrafında yeniden yazılır; hiçbir hata yolunda bir tanıtıcı sızdırmaz.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_27_Hata_Yonetimi.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week27_error_handling_strategies)
+
+---
+
+### Hafta 28: Önişlemci ve Modüler Programlama
+- Nesne benzeri ve fonksiyon benzeri makrolar; parantezleme ve çift değerlendirme
+- `#` ile dizgiye çevirme, `##` ile belirteç yapıştırma, koşullu derleme ve önceden tanımlı makrolar
+- Bildirimleri tanımlardan ayırmak; başlık ve kaynak dosyaları tasarlamak
+- Include korumaları, `#pragma once`, `extern`, bağlantı türü ve çoklu tanım hataları
+- `static` ve opak işaretçilerle bilgi gizleme
+- Proje düzeni, genel ve özel başlıklar, API belgeleme ve sahiplik açıklamaları
+
+**Çözümlü örnek:** 19. haftanın büyüyebilen dizisi, genel bir başlığı, gizli bir gerçekleştirimi ve önişlemcinin tümüyle kapatabildiği hata ayıklama günlüğü olan yeniden kullanılabilir bir modüle dönüştürülür.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_28_Onislemci_ve_Moduler_Programlama.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week28_the_preprocessor_and_modular_programming)
+
+---
+
+## İleri (Hafta 29-42)
+
+### Hafta 29: Program ve Kütüphane Derlemek
+- Birden çok çeviri birimini derlemek ve bağlamak
+- Bir Makefile yazmak ve bakımını yapmak
+- CMake ile proje yapılandırması
+- `ar` ile statik kütüphaneler, paylaşımlı ve dinamik kütüphaneler
+- Hata ayıklama ve yayın derlemeleri, sanitizer derlemeleri, test hedefleri ve uyarı profilleri
+- Bağlama sırası, simge çözümleme ve `nm` ile `objdump` ile inceleme
+
+**Çözümlü örnek:** 28. haftanın modülü hem statik hem paylaşımlı kütüphane olarak derlenir; önce bir Makefile, sonra eşdeğer bir CMake yapılandırması kullanılır.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_29_Program_ve_Kutuphane_Derleme.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week29_building_programs_and_libraries)
+
+---
+
+### Hafta 30: Fonksiyon İşaretçileri, Geri Çağırma ve Genel Programlama
+- Fonksiyon işaretçilerini bildirmek, atamak ve çağırmak
+- Fonksiyonları argüman olarak aktarmak; özel karşılaştırıcılarla `qsort` ve `bsearch`
+- Fonksiyon işaretçisi dizileri, dağıtım tabloları ve çok biçimli davranışı taklit etmek
+- `void *` ile genel kapsayıcılar
+- Değişken uzunluklu argüman listeleri: `va_list`, `va_start`, `va_arg`, `va_end` ve `printf` benzeri bir fonksiyon yazmak
+- `_Generic` ile türe dayalı seçim ve makro tabanlı genel veri yapıları
+
+**Çözümlü örnek:** 19. haftanın dizisi, `void *` ve bir karşılaştırma geri çağırması ile herhangi bir eleman türünü tutacak biçimde genelleştirilir, sonra `qsort` ile sıralanır.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_30_Fonksiyon_Isaretcileri.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week30_function_pointers_callbacks_and_generic_programming)
+
+---
+
+### Hafta 31: Komut Satırı Arayüzleri ve Ortam
+- Komut satırı seçeneklerini elle ve `getopt` ile ayrıştırmak
+- Program sonlandırma: `exit`, `_Exit` ve `atexit`
+- `getenv` ve `setenv` ile ortam değişkenleri
+- Argümanlar, dosyalar ve ortam değişkenleri yoluyla yapılandırma
+- Betiklenebilir, sınanabilir arayüzler tasarlamak: çıkış durumu, `stdout` ve `stderr` ayrımı ve açık tanılar
+
+**Çözümlü örnek:** kısa ve uzun seçenekleri, bir `--help` ekranı, dosya ve ortamdan katmanlanan yapılandırması ve bir kabuk betiğinin işleyebileceği çıkış kodları olan bir süzgeç aracı.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_31_Komut_Satiri_ve_Ortam.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week31_command_line_interfaces_and_the_environment)
+
+---
+
+### Hafta 32: Bağlı Veri Yapıları
+- Kendine gönderme yapan yapılar ve düğüm ayırma
+- Tek yönlü, çift yönlü ve dairesel bağlı listeler
+- Yığınlar ve kuyruklar
+- Ekleme, silme, dolaşma ve ters çevirme
+- Liste işlemlerinin maliyeti ve bir listenin diziyi ne zaman geçtiği
+
+**Çözümlü örnek:** tek bir düğüm türü üzerine kurulu çift yönlü bir liste ve bir kuyruk; ortaya ekleme için 19. haftanın dizisiyle başarım karşılaştırması yapılır.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_32_Bagli_Veri_Yapilari.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week32_linked_data_structures)
+
+---
+
+### Hafta 33: Ağaçlar, Hash Tabloları ve Soyut Veri Türleri
+- İkili ağaçlar ve ikili arama ağaçları
+- Dolaşmalar ve özyinelemeli ağaç algoritmaları
+- Özet fonksiyonları, çakışma çözümü ve hash tabloları
+- Zaman ve uzay karmaşıklığı: büyük-O gösterimi ve uygulamadaki maliyet
+- Opak bir tanıtıcı ve kararlı bir API sınırıyla soyut veri türü tasarlamak
+
+**Çözümlü örnek:** bir hash tablosu ve bir ikili arama ağacı aynı opak arayüzün ardına konur; veri kümesi büyüdükçe arama maliyetleri birbirine karşı ölçülür.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_33_Agaclar_ve_Hash_Tablolari.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week33_trees_hash_tables_and_abstract_data_types)
+
+---
+
+### Hafta 34: Başarım ve Bellek Düzeni
+- Bellek hiyerarşisi, önbellek davranışı ve erişim yerelliği
+- Veri düzeni, yapı paketleme ve hız üzerindeki etkileri
+- En iyileme düzeyleri ve derleyiciye ne zaman güvenilmesi gerektiği
+- Derleyicinin ürettiği assembly'yi Compiler Explorer ve `objdump` ile okumak
+- `perf`, `gprof` ve `callgrind` ile profil çıkarmak ve ölçüm yapmak
+- Açıklık ile hız arasındaki ödünleşimler
+
+**Çözümlü örnek:** önbelleğe düşman bir matris döngüsü yerellik gözetilerek yeniden yazılır; hız artışı ölçülür ve iki sürümün ürettiği assembly yan yana okunur.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_34_Basarim_ve_Bellek_Duzeni.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout)
+
+---
+
+### Hafta 35: Hata Ayıklama, Test ve Analiz
+- İlk savunma hattı olarak derleyici uyarıları
+- GDB ile etkileşimli hata ayıklama: kesme noktaları, izleme noktaları ve geri izlemeler
+- Statik çözümleme araçları
+- C'de birim testi ve kod kapsamını ölçmek
+- Bir hatayı en küçük yeniden üretilebilir duruma indirgemek
+- Sürekli tümleştirme kavramları: otomatik derlemeler, testler, uyarılar ve sanitizer çalıştırmaları
+
+**Çözümlü örnek:** 33. haftanın soyut veri türü için bir test takımı; sanitizerler altında çalıştırılır ve bir sürekli tümleştirme yapılandırmasında kapsam raporu üretir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_35_Hata_Ayiklama_ve_Test.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week35_debugging_testing_and_analysis)
+
+---
+
+### Hafta 36: Tanımsız Davranış ve Güvenli Kodlama
+- Tanımsız davranış nedir ve derleyiciler onu nasıl kullanır
+- Yaygın kaynaklar: taşma, ilk değer verilmemiş okumalar ve geçersiz işaretçiler
+- Sıkı takma ad kuralı, tür oyunları ve `restrict`'in rolü
+- Gerçekleştirime bağlı ve belirtilmemiş davranış
+- Tampon taşmaları, biçim dizgisi açıkları ve tamsayı taşması zafiyetleri
+- Savunmacı uygulamalar ve güvenli kodlama kılavuzları
+
+**Çözümlü örnek:** tanımsız davranış yüzünden `-O0` ile doğru, `-O2` ile yanlış davranan bir program; bir sanitizeryle tanılanır ve düzeltilir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week36_undefined_behavior_and_secure_coding)
+
+---
+
+### Hafta 37: Taşınabilirlik ve Makine Modeli
+- Tür boyutları ve `<stdint.h>` içindeki sabit genişlikli türler
+- Bayt sıralaması ve bayt sırası dönüşümü
+- `_Alignas` ve `_Alignof` ile hizalama ve paketlenmiş veri
+- Platform, derleyici ve kütüphane farkları
+- Karakter kodlaması: geniş karakterler, `<wchar.h>` ve UTF-8
+- Taşınabilir serileştirme: ikili dosya biçimleri, dolgu ve sürümlü kayıtlar
+
+**Çözümlü örnek:** bir makinede yazılan ikili kayıt biçimi, ters bayt sıralı ve farklı hizalama kurallı bir makinede doğru okunur.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_37_Tasinabilirlik.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week37_portability_and_the_machine_model)
+
+---
+
+### Hafta 38: Tür Niteleyicileri, Satır İçi Fonksiyonlar ve Modern C
+- `volatile`, `restrict` ve `register`
+- `inline` ve `static inline`
+- Bileşik sabitler, ayrıca adsız yapılar ve birleşimler
+- Değişken uzunluklu diziler ve ödünleşimleri
+- `_Noreturn` ve `setjmp` ile `longjmp` ile yerel olmayan sıçramalar
+
+**Çözümlü örnek:** `restrict` ile ve onsuz derlenen sık çalışan bir döngü, aradaki fark doğrudan üretilen assembly'den okunur; ayrıca bir bileşik sabit olarak kurulmuş bir arama tablosu.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week38_type_qualifiers_inlining_and_modern_c)
+
+---
+
+### Hafta 39: Süreçler, Sinyaller ve Alt Düzey G/Ç
+- Dosya tanımlayıcıları ve `open`, `read`, `write` ile `close` arayüzü
+- `fork` ve `exec` ile süreç oluşturmak
+- Alt süreçleri beklemek, çıkış durumu ve `system`
+- Sinyaller, sinyal işleyicileri ve eşzamansız sinyal güvenliği
+- Borular ve yönlendirme
+
+**Çözümlü örnek:** çatallanan, bir komutu çalıştıran, iki komutu bir boruyla bağlayan ve geride zombi süreç bırakmadan bir kesmeyi işleyen minik bir kabuk.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_39_Surecler_ve_Sinyaller.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week39_processes_signals_and_low_level_i_o)
+
+---
+
+### Hafta 40: Soketlerle Ağ Programlama
+- İstemci-sunucu modeli, TCP ve UDP karşılaştırması ve Berkeley soket API'si
+- Adresler, portlar, `htons` ve `htonl` ile bayt sırası dönüşümü ve `getaddrinfo` ile ad çözümleme
+- Bir TCP istemcisi yazmak: `socket`, `connect`, `send` ve `recv`
+- Bir TCP sunucusu yazmak: `bind`, `listen`, `accept` ve her bağlantı için çatallanan bir alt süreçle istemcilere hizmet vermek
+- İleti çerçeveleme, kısmi okuma ve yazmalar, zaman aşımları ve ağ hatalarını yönetmek
+
+**Çözümlü örnek:** satır tabanlı bir TCP sunucusu ve ona uygun bir istemci, gerçek bir soket üzerinden konuşur; kısmi okuma ve yazmalar doğru biçimde ele alınır.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_40_Ag_Programlama.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week40_network_programming_with_sockets)
+
+---
+
+### Hafta 41: Eşzamanlılık ve C Bellek Modeli
+- C11 `<threads.h>` ve POSIX iş parçacıklarıyla iş parçacıkları
+- Yarış koşulları, muteksler ve koşul değişkenleri
+- `_Thread_local` ile iş parçacığına özgü depolama
+- Atomikler, `<stdatomic.h>` ve C bellek modeli
+- Standart kütüphanede yeniden girişlilik ve iş parçacığı güvenliği: `errno`, `strtok_r` ve `localtime_r`
+- Kilitlenme, açlık ve eşzamanlı programlarda hata ayıklamak
+
+**Çözümlü örnek:** bir muteks ve bir koşul değişkeniyle korunan üretici-tüketici boru hattı; gerçek bir veri yarışı önce bir iş parçacığı sanitizersiyle ortaya çıkarılır, sonra giderilir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_41_Eszamanlilik.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week41_concurrency_and_the_c_memory_model)
+
+---
+
+### Hafta 42: Usta İşi C Kodunu Okumak
+- C neden böyle görünür: dizi dönüşümü, boş sonlandırıcılı dizgiler ve bildirimin kullanımı taklit etmesi
+- Tanımsız davranış neden vardır ve standart neyi bilerek gerçekleştirime bırakır
+- Gerçek kod tabanlarını okumak: sqlite, musl, lua, redis ve git
+- Tanıdık olmayan kodda ev üslubunu, hata geleneklerini ve sahiplik geleneklerini tanımak
+- Ödünç almaya değer kalıpları çıkarmak ve almamak gerekenleri ayırt etmek
+
+**Çözümlü örnek:** saygın bir açık kaynak C projesinden kendi içinde bütün bir modül baştan sona okunur; belleğin sahiplik kuralları yalnızca koddan yeniden kurulur.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_42_Usta_Isi_C_Kodu.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week42_reading_excellent_c)
+
+---
+
+## Profesyonel (Hafta 43-56)
+
+### Hafta 43: Var Olan Bir Kod Tabanında Çalışmak
+- Tanıdık olmayan C kodunda `grep`, `ctags`, dil sunucuları ve çağrı çizgeleriyle yol bulmak
+- Yazmadan önce okumak: giriş noktaları, veri akışı ve gizli değişmezler
+- Kendi seçmediğiniz geleneklere, adlandırmaya ve hata yönetimi sözleşmelerine uymak
+- `git bisect` ile bir gerilemenin yerini bulmak
+- Kendi yazmadığınız koda en küçük, incelenebilir değişikliği yapmak
+
+**Çözümlü örnek:** tanıdık olmayan bir açık kaynak C projesinde gerçek bir hatanın yeri bulunup giderilir; değişiklik, düzeltmenin elverdiği kadar küçük tutulur.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_43_Var_Olan_Kod_Tabani.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week43_working_in_an_existing_codebase)
+
+---
+
+### Hafta 44: Ortak Geliştirme ve Kod İncelemesi
+- Dallanma, birleştirme, yeniden temellendirme ve çakışmaları çözmek
+- Çekme istekleri ve inceleme iş akışı
+- C kodunu bellek güvenliği, sahiplik ve tanımsız davranış açısından incelemek
+- Commit düzeni, değişiklik günlükleri ve anlamsal sürümleme
+- Hata raporları, yeniden üretme örnekleri ve gerileme testleri
+
+**Çözümlü örnek:** bir gerileme testiyle çekme isteği olarak sunulan bir değişiklik ve başkasının C yamasına bir bellek güvenliği denetim listesine göre yazılmış bir inceleme.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week44_collaborative_development_and_code_review)
+
+---
+
+### Hafta 45: C Kütüphanelerini Paketlemek ve Dağıtmak
+- Kararlı bir genel API ve sürümleme politikası tasarlamak
+- Paylaşımlı kütüphane sürümleme: `soname`, simge sürümleme ve ABI uyumluluğu
+- Kurulum düzenleri, `pkg-config` ve bir kütüphaneyi başka bir projeden kullanmak
+- Yayımlanan başlıklar için başlık temizliği: ad alanı, include'lar ve görünürlük
+- Kullanımdan kaldırma, geçiş yolları ve geriye dönük uyumluluk
+
+**Çözümlü örnek:** 29. haftanın kütüphanesine bir sürüm numarası, bir `pkg-config` dosyası ve bir kurulum hedefi verilir; sonra yalnızca genel başlığı gören ayrı bir projeden kullanılır.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_45_Kutuphane_Paketleme.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week45_packaging_and_distributing_c_libraries)
+
+---
+
+### Hafta 46: ABI ve Başka Dillerle Birlikte Çalışma
+- Çağrı sözleşmeleri, yığın çerçeveleri ve platform ABI'si
+- Ad bozma, `extern "C"` ve C ile C++'ı birlikte bağlamak
+- Bir C API'sini Python'a `ctypes` ve CFFI ile, Rust'a ve Java'ya JNI ile açmak
+- Bir dil sınırı boyunca yapıları, geri çağırmaları ve bellek sahipliğini aktarmak
+- Satır içi assembly ve derleyici içkinleri
+
+**Çözümlü örnek:** 45. haftanın kütüphanesi Python'dan ve C++'tan çağrılır; her ayırmanın sahipliği sınırda açıkça belirlenir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week46_abi_and_interfacing_with_other_languages)
+
+---
+
+### Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç
+- Bloklayan ve bloklamayan dosya tanımlayıcıları
+- `select`, `poll` ve `epoll` ya da `kqueue` ile çoğullama
+- Bir olay döngüsünü yapılandırmak
+- Olay döngüsü içinde zamanlayıcılar ve sinyal işleme: `signalfd` ve kendi kendine boru hilesi
+- İş parçacığı havuzları ve olay döngüleri, ayrıca C10K sorunu
+
+**Çözümlü örnek:** 40. haftanın sunucusu, binlerce eşzamanlı bağlantıya hizmet veren tek iş parçacıklı bir olay döngüsü olarak yeniden yazılır; sonra çatallanan sürümle karşılaştırılarak ölçülür.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_47_Olay_Gudumlu_GC.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week47_event_driven_and_scalable_i_o)
+
+---
+
+### Hafta 48: Fuzzing ve Güvenlik Testi
+- libFuzzer ve AFL++ ile kapsama güdümlü fuzzing
+- Bir fuzz hedefi yazmak ve tohum derlemi oluşturmak
+- Fuzzing'i sanitizerler ve savlarla birleştirmek
+- Çökmeleri ayıklamak, girdileri küçültmek ve zafiyetleri bildirmek
+- Tehdit modelleme ve C kodunun güvenlik incelemesini yürütmek
+
+**Çözümlü örnek:** 23. haftanın girdi ayrıştırıcısı için bir fuzz hedefi, bir çökme üretene dek çalıştırılır; başarısız girdi küçültülür ve hata giderilir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week48_fuzzing_and_security_testing)
+
+---
+
+### Hafta 49: Gömülü C ve Çapraz Derleme
+- Mikrodenetleyici mimarisi: flash, SRAM ve çevre birimleri
+- Çapraz derleyiciler, hedef üçlüleri ve `arm-none-eabi-gcc` ile araç zinciri kurulumu
+- Serbest durumlu ve barındırılan ortamlar, tam bir standart kütüphane olmadan yaşamak
+- Başlangıç kodu, sıfırlama vektörü ve `main`'e nasıl varıldığı
+- Çıplak metal bir imaj derlemek ve fiziksel donanıma gerek kalmadan QEMU altında çalıştırmak
+
+**Çözümlü örnek:** bir ARM Cortex-M hedefi için çapraz derlenen, `qemu-system-arm` altında çalıştırılan ve sıfırlama vektöründen `main`'in ilk satırına kadar izlenen yanıp sönen LED programı.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_49_Gomulu_C_ve_Capraz_Derleme.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week49_embedded_c_and_cross_compilation)
+
+---
+
+### Hafta 50: Belleğe Eşlemli G/Ç ve Donanım Yazmaçları
+- Öykünülen makinenin bellek haritası ve çevre birimi yazmaç blokları
+- Donanım yazmaçları neden `volatile` ister ve aksi hâlde derleyici ne yapabilir
+- Bit maskeleri, bit alanları ve yazmaç tanım yapılarıyla yazmaç erişimi
+- Basit GPIO, zamanlayıcı ve UART sürücüleri yazmak
+- Bir veri sayfasını ve bir başvuru kılavuzunu okumak
+
+**Çözümlü örnek:** öykünülen makinenin donanım yazmaçlarına doğrudan yazılmış bir UART sürücüsü ve `volatile` kaldırılır kaldırılmaz aynı sürücünün bozulması.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_50_Donanim_Yazmaclari.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week50_memory_mapped_i_o_and_hardware_registers)
+
+---
+
+### Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış
+- Kesme vektör tablosu ve kesme hizmet yordamları
+- Öncelikler, iç içe geçme ve kesme gecikmesi
+- Bir kesme hizmet yordamı ile ana kod arasında veri paylaşmak: `volatile`, atomikler ve kritik bölgeler
+- Yoklama ve kesme karşılaştırması, girdi sıçrama giderme
+- Yanıt süresini benzetim çevrimleriyle ölçmek ve sınırlamak
+
+**Çözümlü örnek:** önce yoklamayla, sonra kesmeyle gerçekleştirilen bir düğme işleyicisi; her birinin yanıt gecikmesi benzetim çevrimleriyle ölçülür.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_51_Kesmeler_ve_Gercek_Zaman.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week51_interrupts_and_real_time_behavior)
+
+---
+
+### Hafta 52: Bağlayıcı Betikleri ve Ürün Yazılımında Bellek Düzeni
+- Bölümler: `.text`, `.rodata`, `.data` ve `.bss`
+- Bağlayıcı betikleri ve kod ile veriyi belirli bellek bölgelerine yerleştirmek
+- Başlangıç dizisi: `.data`'yı kopyalamak ve `.bss`'yi sıfırlamak
+- Yığın ve heap yerleşimi, yığın taşmasını saptamak
+- `size`, `objdump` ve harita dosyalarıyla bir imajı incelemek
+
+**Çözümlü örnek:** bir ürün yazılımı imajı bölüm bölüm ayrıştırılır, harita dosyası okunur ve bir değişken bilerek farklı bir bellek bölgesine taşınır.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_52_Baglayici_Betikleri.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week52_linker_scripts_and_firmware_memory_layout)
+
+---
+
+### Hafta 53: Kısıtlı Kaynaklarla Programlama
+- `malloc` olmadan programlamak: statik ayırma, bellek havuzları ve halka tamponlar
+- Sabit noktalı aritmetik ve kayan noktadan kaçınmak
+- Arama tabloları, kod boyutu ve `-Os` ile yer için en iyileme
+- Güç yönetimi ve düşük güç kipleri
+- Bekçi zamanlayıcıları, voltaj düşüşü algılama ve hata işleyicileri
+
+**Çözümlü örnek:** hiç heap kullanmadan çalışan sabit boyutlu bir bellek havuzu ve sabit noktalı bir süzgeç; her tasarım seçiminin kod boyutu bedeli ölçülür.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_53_Kisitli_Kaynaklarla_Programlama.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week53_constrained_resource_programming)
+
+---
+
+### Hafta 54: Gerçek Zamanlı İşletim Sistemleri
+- Çıplak metal süper döngü ve bir gerçek zamanlı işletim sistemi (RTOS)
+- Görevler, zamanlama ilkeleri ve öncelikler
+- Bir RTOS'ta kuyruklar, semaforlar ve muteksler
+- Öncelik terslenmesi ve ondan nasıl kaçınılacağı
+- Süper döngü, RTOS ve olay güdümlü tasarım arasında seçim yapmak
+
+**Çözümlü örnek:** aynı cihaz yazılımı önce bir süper döngü olarak, sonra bir dizi FreeRTOS görevi olarak yazılır; ikisi de `qemu-system-arm` altında çalıştırılır ve zamanlama davranışları karşılaştırılır. Depo süper döngü sürümünü doğrudan derler; FreeRTOS sürümü için notlarda anlatıldığı gibi ayrıca indirilmesi gereken FreeRTOS çekirdeği gerekir, çünkü depoya dahil değildir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week54_real_time_operating_systems)
+
+---
+
+### Hafta 55: Gömülü Sistemlerde Hata Ayıklama ve Test
+- Simülatörün gdb sunucusuna bağlanan GDB ile çalışan bir imajda kaynak düzeyinde hata ayıklamak
+- Kısıtlı hedeflerde izleme: semihosting, günlükleme ve izleme tamponları
+- Ürün yazılımını ana makinede sınanabilir kılan donanım soyutlama katmanları
+- Ana makinede birim testleri ve simülatör döngü içinde testi
+- Simülatör izlemesi ve komut sayımı ile zamanlamayı ve çevre birimi trafiğini gözlemlemek
+
+**Çözümlü örnek:** 50. haftanın sürücüsü bir donanım soyutlama katmanının ardına alınır, ana makinede birim testinden geçirilir ve sonra simülatörün içinde GDB altında adım adım izlenir.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_55_Gomulu_Hata_Ayiklama.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week55_embedded_debugging_and_testing)
+
+---
+
+### Hafta 56: Uzun Ömürlü C Kod Tabanlarının Bakımı
+- Eski ve K&R dönemi kodu okumak ve güncellemek
+- Yeniden düzenlemeden önce karakterizasyon testleri yazmak
+- Gözlemlenebilir davranışı değiştirmeden adım adım yeniden düzenlemek
+- C standartları, derleyiciler ve platformlar arasında geçiş yapmak
+- Teknik borcu, kullanımdan kaldırmayı ve uzun vadeli desteği yönetmek
+
+**Çözümlü örnek:** eski bir C kodu karakterizasyon testlerinin altına alınır, sonra yeniden düzenlenip modern bir standarda taşınır; davranışın hiç değişmediğini testler kanıtlar.
+
+[🗒️Ders Notu (HTML)](/files/c/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html) · [💻 Kod (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week56_maintaining_long_lived_c_codebases)
+
+</div>
+
+<div data-lt="en" lang="en" markdown="1">
 
 ---
 
@@ -837,3 +1661,5 @@ One deck per level, with multiple-choice, output and classic questions and their
 **Worked example:** a piece of legacy C brought under characterization tests, then refactored and migrated to a modern standard with the tests proving the behavior never changed.
 
 [🗒️Lecture Notes (HTML)](/files/c/Week_56_Maintaining_Long_Lived_Codebases.html) · [💻 Code (GitHub)](https://github.com/sercankulcu/programming-with-c/tree/main/week56_maintaining_long_lived_c_codebases)
+
+</div>

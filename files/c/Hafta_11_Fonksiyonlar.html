@@ -1,0 +1,438 @@
+---
+layout: without-sidebar
+title: "Hafta 11 — Fonksiyonlar"
+permalink: /files/c/Hafta_11_Fonksiyonlar.html
+excerpt: "Fonksiyonlar, bir programın tek bir uzun diziliş olmaktan çıkıp adlandırılmış fikirler topluluğuna dönüşmesini sağlar. C'deki biçimi basittir ve herkesi yakalayan tek bir kuralı vardır: argümanlar her zaman, istisnasız kopyalanır."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_11_Fonksiyonlar.html
+  en: /files/c/Week_11_Functions.html
+seo_title: "Hafta 11 — Fonksiyonlar · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Temel · Hafta 11</div>
+  <h1>Fonksiyonlar</h1>
+  <p class="c-wk-lead">Fonksiyonlar, bir programın tek bir uzun diziliş olmaktan çıkıp adlandırılmış fikirler topluluğuna dönüşmesini sağlar. C'deki biçimi basittir ve herkesi yakalayan tek bir kuralı vardır: argümanlar her zaman, istisnasız kopyalanır.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Fonksiyonları bildirebilir, tanımlayabilir ve çağırabilir; prototipin ne işe yaradığını açıklayabilirsiniz.</li>
+      <li>Bir çağrı ve bir dönüş sırasında çağrı yığınına ne olduğunu anlatabilirsiniz.</li>
+      <li>Bir fonksiyonun çağırandaki değişkeni neden değiştiremediğini ve bunun neye yol açtığını açıklayabilirsiniz.</li>
+      <li>Uzun bir <code>main</code>'i tek sorumluluklu fonksiyonlara ayırabilirsiniz.</li>
+      <li>Başarısızlığı gizlemek yerine bildiren bir fonksiyon sözleşmesi tasarlayabilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week11_functions">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki denemelerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Bildirim, tanım, çağrı</h2>
+
+  <p>Bir <strong>tanım</strong> gövdeyi sağlar:</p>
+<pre><code>int add(int a, int b)
+{
+    return a + b;
+}</code></pre>
+
+  <p>Prototip olarak da adlandırılan bir <strong>bildirim</strong> yalnızca arayüzü verir ve noktalı virgülle biter:</p>
+<pre><code>int add(int a, int b);</code></pre>
+
+  <p>Bir <strong>çağrı</strong> onu kullanır:</p>
+<pre><code>int sum = add(3, 4);</code></pre>
+
+  <p>Derleyici bir dosyayı yukarıdan aşağı okur ve bir çağrıyı görmeden önce fonksiyonun arayüzünü bilmelidir. Bunu sağlamanın iki yolu vardır: fonksiyonu ilk kullanıldığı yerin üstünde tanımlamak ya da en üstte bildirip herhangi bir yerde tanımlamak. İkincisi daha iyi ölçeklenir ve 28. haftada bildirimler bir başlık dosyasına taşınır.</p>
+
+  <h3>Prototipler neden önemlidir</h3>
+  <p>Prototip, derleyicinin çağrıyı denetlemesini sağlar. C99 öncesi kodda prototip yoksa derleyici fonksiyonun <code>int</code> döndürdüğünü varsayar ve hiçbir şeyi denetlemezdi:</p>
+
+<pre><code>/* no declaration in scope */
+double result = square(3.0);   /* compiler assumes int square() */</code></pre>
+
+  <p>Argüman bir <code>double</code> olarak geçirilir ama bir <code>int</code> olarak okunur, dönüş değeri de bir <code>int</code> olarak yorumlanırdı. Sonuç anlamsızdır ve C89'da hiçbir tanı mesajı yoktu. C89'un getirdiği en büyük güvenlik iyileştirmesi budur ve modern derleyiciler artık bunu reddeder:</p>
+
+<pre><code>error: implicit declaration of function 'square'
+       [-Wimplicit-function-declaration]</code></pre>
+
+  <h3><code>void</code>, iki konumda da</h3>
+<pre><code>void print_banner(void);     /* returns nothing, takes nothing */</code></pre>
+
+  <p>Boş bir parametre listesi için <code>()</code> değil <code>(void)</code> yazın. C89'da boş parantez "belirtilmemiş parametreler, hiçbir şeyi denetleme" anlamına gelir ve bu, prototiplerin var olma amacı olan denetimi kapatır. C23 sonunda <code>()</code>'yi <code>(void)</code> ile aynı anlama getirdi, ama açık biçim her yerde doğru kalır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Çağrı yığını</h2>
+
+  <p>17. hafta program bellek düzenini ayrıntılı işler; şimdi gereken kısım yığındır.</p>
+
+  <p>Bir fonksiyon çağrıldığında makine; argümanları, yerel değişkenleri ve dönülecek adresi içeren bir <strong>yığın çerçevesini (stack frame)</strong> yığına iter. Fonksiyon döndüğünde bu çerçeve yığından atılır ve bellek bir sonraki çağrı tarafından yeniden kullanılır.</p>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 640 190" role="img" aria-label="main fonksiyonunun average, onun da sum fonksiyonunu çağırdığı yığın çerçeveleri; her çerçeve kendi yerel değişkenlerini tutar" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="150" y="20" width="240" height="40" rx="8"/>
+        <rect x="150" y="66" width="240" height="40" rx="8"/>
+        <rect x="150" y="112" width="240" height="40" rx="8"/>
+      </g>
+      <g fill="currentColor" font-size="12.5" font-family="inherit">
+        <text x="166" y="38">sum()</text>
+        <text x="166" y="54" opacity=".6">total, i — dönüş adresi</text>
+        <text x="166" y="84">average()</text>
+        <text x="166" y="100" opacity=".6">n, result — dönüş adresi</text>
+        <text x="166" y="130">main()</text>
+        <text x="166" y="146" opacity=".6">values[], count</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" opacity=".55">
+        <path d="M410 40h50M460 40v72M460 112h-50"/>
+        <path d="M418 107l-8 5 8 5" fill="none"/>
+      </g>
+      <g fill="currentColor" font-size="11.5" opacity=".7" font-family="inherit">
+        <text x="470" y="80">dönüş</text>
+        <text x="20" y="40">üst</text>
+        <text x="20" y="136">alt</text>
+        <text x="150" y="176" opacity=".85">her çerçeve özeldir; dönüş onu tamamen atar</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1" opacity=".35">
+        <path d="M60 30v112"/><path d="M56 36l4-8 4 8" fill="none"/>
+      </g>
+    </svg>
+    <p class="c-wk-cap">Çerçeveler çağrılar iç içe girdikçe üst üste biner, dönüldükçe geri açılır. 18. hafta bunun bir hata ayıklayıcıda gerçekleşişini izler.</p>
+  </div>
+
+  <p>Bundan iki sonuç doğrudan çıkar ve ikisi de önemlidir.</p>
+
+  <p><strong>Yerel değişkenler dönüşten sonra yaşamaz.</strong> Çerçeve gitmiştir; bellek, sonra çağrılan her şeye aittir. Bu yüzden bir yerel değişkene işaretçi döndürmek, artık size ait olmayan belleğe bir işaretçi döndürmektir; 16. haftanın "sarkan dönüşü" (dangling return).</p>
+
+  <p><strong>Derin özyineleme yığını tüketir.</strong> Her çağrı bir çerçeve harcar ve yığının boyutu sabittir; Linux'ta genellikle 8 MB. 18. hafta ne kadar derine inebileceğinizi tam olarak ölçer.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Değerle geçirme — istisnası olmayan kural</h2>
+
+  <p>Bir fonksiyonu çağırdığınızda C, her argümanı fonksiyonun parametresine kopyalar. Parametre, aynı değerle başlayan ayrı bir değişkendir.</p>
+
+<pre><code>#include &lt;stdio.h&gt;
+
+void try_to_double(int n)
+{
+    n = n * 2;             /* modifies the copy */
+}
+
+int main(void)
+{
+    int value = 5;
+    try_to_double(value);
+    printf("%d\n", value); /* 5 — unchanged */
+}</code></pre>
+
+  <p>Bu, gelişigüzel dolanılacak bir kısıt değil, bir güvencedir. Bir fonksiyon, ona geçirdiğiniz değişkenleri gizlice değiştiremez; bu da çağrılar üzerine akıl yürütmeyi kolaylaştırır. Bedeli şudur: çağıranın verisini gerçekten değiştirmesi gereken bir fonksiyona başka bir şey verilmelidir: değişkenin <em>adresi</em>. Bu 13. haftanın konusudur ve 8. haftadaki <code>scanf</code>'in neden bir <code>&amp;</code> istediğinin de nedeni budur.</p>
+
+  <h3>Çalışamayan takas</h3>
+<pre><code>void swap(int a, int b)
+{
+    int temp = a;
+    a = b;
+    b = temp;
+}
+/* swaps two copies, then discards both */</code></pre>
+
+  <p>Her C programcısı bunu bir kez yazar. Temiz derlenir, hatasız çalışır ve hiçbir şey yapmaz. Dosyayı saklayın; 13. hafta bunu birkaç yıldız ve iki ve işaretiyle düzeltir ve bu düzeltme, bir işaretçinin ne işe yaradığının mümkün olan en açık gösterimidir.</p>
+
+  <div class="c-wk-note">
+    <p><strong>Diziler görünürdeki istisnadır.</strong> Bir fonksiyona dizi geçirirseniz fonksiyon içeriğini değiştirebilir; bu bir çelişki gibi görünür. Değildir: kopyalanan şey ilk elemanın işaretçisidir, dolayısıyla kopya yine aynı belleği gösterir. 13. hafta bunu "dizinin işaretçiye dönüşmesi (array decay)" adıyla düzgünce açıklar. 12. haftada sihir gibi görünmesin diye şimdiden not edin.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Bir fonksiyon tasarlamak</h2>
+
+  <h3>Tek iş</h3>
+  <p>Bir fonksiyon, "ve" kullanmadan adlandırılabilecek tek bir şey yapmalıdır. <code>read_config_and_connect</code> iki fonksiyondur. Sınama ölçütü addır: dürüst bir ad bağlaç gerektiriyorsa fonksiyonu bölün.</p>
+
+  <h3>Başarısızlığı bildirmek</h3>
+  <p>C'de istisna (exception) yoktur. Başarısız olabilen bir fonksiyon bunu dönüş değeriyle ya da bir çıktı parametresiyle bildirmeli ve çağıran denetlemelidir. Üç gelenek öne çıkar:</p>
+
+  <table>
+    <thead><tr><th>Gelenek</th><th>Örnek</th><th>Ne zaman kullanılır</th></tr></thead>
+    <tbody>
+      <tr><td>Sonucu döndür; başarısızlık için imkânsız bir değer kullan</td><td><code>find</code> "bulunamadı" için <code>n</code> döndürür</td><td>Geçerli aralığın dışında bir değer vardır</td></tr>
+      <tr><td>Bir durum döndür; sonucu işaretçi üzerinden yaz</td><td><code>bool parse_int(const char *s, int *out)</code></td><td>Her değer meşru bir sonuçtur</td></tr>
+      <tr><td><code>NULL</code> ya da negatif bir kod döndür</td><td><code>fopen</code>, <code>malloc</code></td><td>Bir işaretçi döndürülürken</td></tr>
+    </tbody>
+  </table>
+
+  <p>İkincisi en genel işe yarayandır ve 16. haftanın geliştirdiğidir. Proje başına bir gelenek seçip her yerde uygulayın; 27. hafta bunu açık bir hata sözleşmesine dönüştürür.</p>
+
+  <h3>Yardımcılar için <code>static</code></h3>
+<pre><code>static int helper(int x) { … }</code></pre>
+  <p>Bir fonksiyonu <code>static</code> işaretlemek adını geçerli kaynak dosyayla sınırlar. Bir dosyanın genel arayüzünün parçası olmayan her şey için kullanın: ad çakışmalarını önler, derleyicinin daha cesurca satır içi açmasına izin verir ve niyeti belgeler. 28. hafta bunu bilgi gizlemenin temeli yapar.</p>
+
+  <h3>Parametreler</h3>
+  <ul>
+    <li>Az olan çok olandan iyidir. Dört beş taneden fazlası genellikle bazılarının bir yapıda birlikte durması gerektiğini gösterir; 21. hafta.</li>
+    <li>Değiştirmediğiniz işaretçi parametrelerini <code>const</code> olarak işaretleyin. Sözleşmeyi belgeler ve derleyicinin uygulatmasını sağlar. 16. hafta.</li>
+    <li>Parametrelere prototipte de ad verin. <code>int add(int, int);</code> geçerlidir, ama <code>int add(int left, int right);</code> okuyucuya hangisinin hangisi olduğunu söyler.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Çözümlü örnek: uzun bir <code>main</code>'i parçalamak</h2>
+
+  <p>İşte çalışan bir program. Puanları okur, istatistik hesaplar ve bir rapor basar; hepsi tek bir fonksiyonda.</p>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void)
+{
+    int scores[] = { 88, 92, 79, 95, 61, 73, 84 };
+    size_t n = sizeof scores / sizeof scores[0];
+
+    int total = 0;
+    for (size_t i = 0; i &lt; n; i++) total += scores[i];
+    double mean = (double)total / n;
+
+    int hi = scores[0], lo = scores[0];
+    for (size_t i = 1; i &lt; n; i++) {
+        if (scores[i] &gt; hi) hi = scores[i];
+        if (scores[i] &lt; lo) lo = scores[i];
+    }
+
+    int passing = 0;
+    for (size_t i = 0; i &lt; n; i++) if (scores[i] &gt;= 70) passing++;
+
+    printf("n=%zu mean=%.2f hi=%d lo=%d pass=%d\n", n, mean, hi, lo, passing);
+    return 0;
+}</code></pre>
+
+  <p>Çıktıda bir sorun yok. Sorun, hiçbir parçasının yeniden kullanılamaması, sınanamaması ya da bağımsız okunamamasıdır; okuyucu da her şeyi aynı anda aklında tutmak zorundadır.</p>
+
+  <h3>Aynı program, parçalanmış</h3>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+#define PASS_MARK 70
+
+/* Each of these does one thing, has a name that says so,
+   and can be tested on its own. */
+
+static int sum(const int values[], size_t n)
+{
+    int total = 0;
+    for (size_t i = 0; i &lt; n; i++) {
+        total += values[i];
+    }
+    return total;
+}
+
+/* Returns false for an empty array rather than dividing by zero. */
+static bool mean(const int values[], size_t n, double *out)
+{
+    if (n == 0) {
+        return false;
+    }
+    *out = (double)sum(values, n) / (double)n;
+    return true;
+}
+
+static int maximum(const int values[], size_t n)
+{
+    int best = values[0];               /* caller guarantees n &gt; 0 */
+    for (size_t i = 1; i &lt; n; i++) {
+        if (values[i] &gt; best) {
+            best = values[i];
+        }
+    }
+    return best;
+}
+
+static int minimum(const int values[], size_t n)
+{
+    int best = values[0];
+    for (size_t i = 1; i &lt; n; i++) {
+        if (values[i] &lt; best) {
+            best = values[i];
+        }
+    }
+    return best;
+}
+
+static size_t count_at_least(const int values[], size_t n, int threshold)
+{
+    size_t found = 0;
+    for (size_t i = 0; i &lt; n; i++) {
+        if (values[i] &gt;= threshold) {
+            found++;
+        }
+    }
+    return found;
+}
+
+static void print_report(const int values[], size_t n)
+{
+    if (n == 0) {
+        puts("no scores to report");
+        return;
+    }
+
+    double average = 0.0;
+    mean(values, n, &amp;average);          /* cannot fail: n &gt; 0 checked above */
+
+    printf("%-16s %zu\n",     "count",   n);
+    printf("%-16s %.2f\n",    "mean",    average);
+    printf("%-16s %d\n",      "highest", maximum(values, n));
+    printf("%-16s %d\n",      "lowest",  minimum(values, n));
+    printf("%-16s %zu of %zu\n", "passing",
+           count_at_least(values, n, PASS_MARK), n);
+}
+
+int main(void)
+{
+    const int scores[] = { 88, 92, 79, 95, 61, 73, 84 };
+    const size_t n = sizeof scores / sizeof scores[0];
+
+    print_report(scores, n);
+
+    puts("\n-- the empty case, which the original would have divided by zero --");
+    print_report(scores, 0);
+
+    puts("\n-- pass by value --");
+    int value = 5;
+    printf("before: %d\n", value);
+    /* try_to_double(value) would change nothing; see below */
+    printf("after:  %d\n", value);
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -o report report.c
+./report</code></pre>
+
+  <h3>Parçalamanın kazandırdıkları</h3>
+
+  <p><strong>Bir uç durum görünür oldu.</strong> Özgün kod hiçbir denetim yapmadan <code>n</code>'e bölüyordu. <code>mean</code>'i belirtilmiş bir sözleşmeyle kendi fonksiyonu olarak yazmak "<code>n</code> sıfırsa ne olur?" sorusunu zorunlu kıldı ve yanıt arayüzün parçası oldu. Hatalar hiç adlandırılmamış kodda saklanır.</p>
+
+  <p><strong>Her parça sınanabilir.</strong> <code>maximum</code>, tek elemanlı bir dizi, sıralı bir dizi ya da eşit değerlerden oluşan bir dizi ile çağrılabilir. 35. haftada bunlar gerçek birim testlerine dönüşür; bunu mümkün kılan parçalamadır.</p>
+
+  <p><strong><code>const</code> hem belgeler hem uygulatır.</strong> Dizisini yalnızca okuyan her fonksiyon bunu söyler. <code>sum</code> içine <code>values[0] = 0;</code> eklemeyi deneyin; derleyici reddeder. Sözleşme yalnızca anlatılmaz, denetlenir.</p>
+
+  <p><strong>Okuyucu erken durabilir.</strong> Raporun nasıl düzenlendiğini bilmek isteyen biri yalnızca <code>print_report</code>'u okur, başka bir şey değil.</p>
+
+  <h3>Takas denemesi</h3>
+  <p>Bunu ekleyip çalıştırın. 13. hafta için bir hazırlıktır.</p>
+
+<pre><code>static void swap(int a, int b)
+{
+    int temp = a;
+    a = b;
+    b = temp;
+    printf("  inside swap: a=%d b=%d\n", a, b);
+}
+
+/* in main: */
+int x = 1, y = 2;
+printf("before: x=%d y=%d\n", x, y);
+swap(x, y);
+printf("after:  x=%d y=%d\n", x, y);</code></pre>
+
+<pre><code>before: x=1 y=2
+  inside swap: a=2 b=1
+after:  x=1 y=2</code></pre>
+
+  <p>Takas gerçekten gerçekleşti; ama kopyalar üzerinde. İki çerçeve aynı anda vardı, farklı değerler tutuyordu ve sonra çağrılan fonksiyonun çerçevesi atıldı. Aktarımda bir şey kaybolmadı; <code>a</code> ile <code>x</code> arasında hiçbir zaman bir bağlantı yoktu.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Bir fonksiyonu bildirmeden önce çağırmak</td><td><code>implicit declaration</code> hatası</td><td>En üste prototip koyun ya da çağrının üstünde tanımlayın.</td></tr>
+      <tr><td>Parametresiz için <code>int f()</code> yazmak</td><td>C23 öncesinde argüman denetimini kapatır</td><td><code>int f(void)</code>.</td></tr>
+      <tr><td>Bir fonksiyonun argümanını değiştirmesini beklemek</td><td>Hiçbir şey değişmez</td><td>Adresi geçirin; 13. hafta.</td></tr>
+      <tr><td>Yerel bir değişkene işaretçi döndürmek</td><td>Sarkan işaretçi (dangling pointer); tanımsız davranış</td><td>Değerle döndürün ya da depolamayı çağıranın sağlamasına izin verin.</td></tr>
+      <tr><td>Bir fonksiyonun hata dönüşünü yok saymak</td><td>Program bozuk veriyle devam eder</td><td>Başarısız olabilen her dönüşü denetleyin.</td></tr>
+      <tr><td>Salt okunur işaretçi parametrelerinde <code>const</code>'ı atlamak</td><td>Sözleşme belirtilmemiş ve uygulatılmamış kalır</td><td>Ekleyin; derleyici denetler.</td></tr>
+      <tr><td>Altı parametre isteyen bir fonksiyon</td><td>Çağrılar okunamaz ve hataya açık olur</td><td>İlgili parametreleri bir yapıda toplayın; 21. hafta.</td></tr>
+      <tr><td>Dosyaya özgü yardımcılarda <code>static</code> olmaması</td><td>Adlar dışarı sızar; bağlama sırasında çakışmalar olur</td><td>Onları <code>static</code> işaretleyin; 28. hafta.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">7</span>Kendini dene</h2>
+
+  <details>
+    <summary>Bildirim ile tanım arasındaki fark nedir?</summary>
+    <p>Bildirim arayüzü (ad, dönüş türü, parametre türleri) belirtir ve noktalı virgülle biter. Tanım ayrıca gövdeyi sağlar. Bir program bir fonksiyonun birçok özdeş bildirimini içerebilir, ama tam olarak bir tanımını. 28. hafta bildirimleri başlıklara, tanımları kaynak dosyalara tam da bu nedenle koyar.</p>
+  </details>
+
+  <details>
+    <summary>Boş parametre listesi için neden <code>()</code> yerine <code>(void)</code> yazılır?</summary>
+    <p>C23 öncesinde boş parantez "parametreler belirtilmemiş" anlamına gelirdi; bu, derleyiciye çağrı yerinde hiçbir şeyi denetlememesini söyler ve prototipin amacının tam tersidir. <code>(void)</code> fonksiyonun hiç argüman almadığını açıkça belirtir, dolayısıyla argüman geçiren bir çağrı hatadır.</p>
+  </details>
+
+  <details>
+    <summary>Bir C fonksiyonu kendisine geçirilen bir değişkeni neden değiştiremez?</summary>
+    <p>Çünkü argümanlar parametrelere kopyalanır. Parametre, ayrı bir yığın çerçevesindeki ayrı bir değişkendir; ona atama yapmak yalnızca kopyayı değiştirir ve kopya dönüşte atılır. Çağıranın değişkenini değiştirmek için fonksiyona onun adresi verilmelidir; <code>scanf</code>'in <code>&amp;</code>'i de tam olarak bunu yapar.</p>
+  </details>
+
+  <details>
+    <summary>Yerel bir değişkene işaretçi döndürmek neden yanlıştır?</summary>
+    <p>Yerel değişken fonksiyonun yığın çerçevesinde yaşar ve bu çerçeve fonksiyon döndüğünde atılır. İşaretçi o zaman, sonra çağrılan her şeye ait olan belleği gösterir. Değerin henüz üzerine yazılmadığı için çoğu zaman çalışıyor gibi görünür; bu da hatayı iyileştirmez, kötüleştirir.</p>
+  </details>
+
+  <details>
+    <summary>Fonksiyonunuz bir ortalama hesaplıyor ve çağıran boş bir dizi geçirdi. Ne yapmalı?</summary>
+    <p>Sıfıra bölmek yerine başarısızlığı bildirmeli: ya bir durum döndürüp sonucu çıktı parametresiyle yazarak ya da çağıranın sağlaması gereken bir ön koşulu belgeleyerek. Yapmaması gereken şey, hiçbir anlamı olmayan bir değer hesaplamaktır. Buna karar vermek fonksiyonu tasarlamanın bir parçasıdır, sonradan akla gelen bir şey değil.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Bundan sonrası</h2>
+  <p>12. hafta, değerle geçirme kuralının bozuluyormuş gibi göründüğü yer olan dizileri tanıtır: bir fonksiyona dizi geçirirseniz fonksiyon onu değiştirebilir. Bunun istisna değil tutarlı olduğunu anlamak işaretçileri gerektirir; işaretçiler 13. haftada gelir ve az önce başarısız olduğunu izlediğiniz <code>swap</code>'ı da onarır.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_10_Donguler_ve_Akis_Denetimi.html">← Hafta 10</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_12_Diziler.html">Hafta 12 →</a>
+</div>
+
+</div>

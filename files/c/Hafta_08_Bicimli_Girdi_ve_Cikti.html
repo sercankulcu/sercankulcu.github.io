@@ -1,0 +1,552 @@
+---
+layout: without-sidebar
+title: "Hafta 8 — Biçimli Girdi ve Çıktı"
+permalink: /files/c/Hafta_08_Bicimli_Girdi_ve_Cikti.html
+excerpt: "Belirteçleri bildikten sonra çıktı kolaydır. Girdi öyle değil. scanf, bir yeni başlayanın programını donduran, sonsuza dek döndüren ya da sessizce hiçbir şey okutmayan fonksiyondur — ve nedenini anlamak size fonksiyonun kendisinden daha fazla C öğretir."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_08_Bicimli_Girdi_ve_Cikti.html
+  en: /files/c/Week_08_Input_and_Output.html
+seo_title: "Hafta 8 — Biçimli Girdi ve Çıktı · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Temel · Hafta 8</div>
+  <h1>Biçimli Girdi ve Çıktı</h1>
+  <p class="c-wk-lead">Belirteçleri bildikten sonra çıktı kolaydır. Girdi öyle değil. <code>scanf</code>, bir yeni başlayanın programını donduran, sonsuza dek döndüren ya da sessizce hiçbir şey okutmayan fonksiyondur — ve nedenini anlamak size fonksiyonun kendisinden daha fazla C öğretir.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Çıktıyı genişlik, duyarlık ve bayraklarla tam olarak biçimlendirebilirsiniz.</li>
+      <li>Her belirteci argüman türüyle eşleştirebilir, uyuşmazlığın neden tanımsız davranış olduğunu açıklayabilirsiniz.</li>
+      <li>Girdi tamponunun ne olduğunu ve <code>scanf</code>'in neden tamponda şeyler bıraktığını açıklayabilirsiniz.</li>
+      <li><code>scanf</code>'in dönüş değerini denetleyebilir, bozuk girdiden kurtulabilirsiniz.</li>
+      <li>Hangi girdiyle olursa olsun takılmayacak ya da boşa dönmeyecek bir girdi döngüsü yazabilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week08_formatted_input_and_output">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span><code>printf</code> ayrıntılı</h2>
+
+  <p>Bir dönüşüm belirtimi (conversion specification) en çok beş parçadan oluşur ve bu sırayla yazılır:</p>
+
+<pre><code>%[flags][width][.precision][length]conversion</code></pre>
+
+  <h3>Dönüşümler</h3>
+  <table>
+    <thead><tr><th>Belirteç</th><th>Argüman türü</th><th>Yazdırdığı</th></tr></thead>
+    <tbody>
+      <tr><td><code>%d</code> <code>%i</code></td><td><code>int</code></td><td>işaretli onluk</td></tr>
+      <tr><td><code>%u</code></td><td><code>unsigned int</code></td><td>işaretsiz onluk</td></tr>
+      <tr><td><code>%x</code> <code>%X</code></td><td><code>unsigned int</code></td><td>onaltılık, küçük ya da büyük harfle</td></tr>
+      <tr><td><code>%o</code></td><td><code>unsigned int</code></td><td>sekizlik</td></tr>
+      <tr><td><code>%f</code></td><td><code>double</code></td><td>sabit gösterim, varsayılan olarak 6 ondalık</td></tr>
+      <tr><td><code>%e</code> <code>%E</code></td><td><code>double</code></td><td>bilimsel gösterim</td></tr>
+      <tr><td><code>%g</code> <code>%G</code></td><td><code>double</code></td><td><code>%f</code>/<code>%e</code>'den hangisi kısaysa o</td></tr>
+      <tr><td><code>%c</code></td><td><code>int</code> (yükseltilmiş char)</td><td>tek bir karakter</td></tr>
+      <tr><td><code>%s</code></td><td><code>char *</code></td><td>sonlandırıcı <code>'\0'</code>'a kadar olan karakterler</td></tr>
+      <tr><td><code>%p</code></td><td><code>void *</code></td><td>bir adres</td></tr>
+      <tr><td><code>%%</code></td><td>—</td><td>düz bir <code>%</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Uzunluk değiştiriciler</h3>
+  <p>Bunlar beklenen argüman boyutunu ayarlar ve tür <code>int</code> ya da <code>double</code> değilse isteğe bağlı değildir.</p>
+
+  <table>
+    <thead><tr><th>Yazılan</th><th>Şunun için</th></tr></thead>
+    <tbody>
+      <tr><td><code>%ld</code></td><td><code>long</code></td></tr>
+      <tr><td><code>%lld</code></td><td><code>long long</code></td></tr>
+      <tr><td><code>%zu</code></td><td><code>size_t</code></td></tr>
+      <tr><td><code>%hd</code></td><td><code>short</code></td></tr>
+      <tr><td><code>%Lf</code></td><td><code>long double</code></td></tr>
+    </tbody>
+  </table>
+
+  <p><code>float</code> için değiştirici yoktur, çünkü bir <code>float</code> argümanı değişken argümanlı bir fonksiyona geçirilirken otomatik olarak <code>double</code>'a yükseltilir. <code>%f</code> ikisi için de doğrudur.</p>
+
+  <h3>Genişlik, duyarlık ve bayraklar</h3>
+<pre><code>printf("[%5d]\n",    42);       /* [   42]  width 5, right aligned */
+printf("[%-5d]\n",   42);       /* [42   ]  left aligned           */
+printf("[%05d]\n",   42);       /* [00042]  zero padded            */
+printf("[%+d]\n",    42);       /* [+42]    always show the sign   */
+printf("[%8.3f]\n",  3.14159);  /* [   3.142]                      */
+printf("[%.2f]\n",   3.14159);  /* [3.14]   two decimals           */
+printf("[%.3s]\n",   "abcdef"); /* [abc]    first three characters */
+printf("[%*d]\n", 6, 42);       /* [    42] width from an argument */</code></pre>
+
+  <p><code>%f</code> için duyarlık, noktadan sonraki basamak sayısı demektir; <code>%g</code> için toplam anlamlı basamak sayısı; <code>%s</code> için en çok karakter sayısı. Genişliği sola hizalamayla birleştirdiğinizde sütunlar hizalanır; 5. haftadaki tür tablosu böyle yazdırılmıştı.</p>
+
+  <div class="c-wk-trap">
+    <p><strong>Uyuşmayan bir belirteç, bir biçimlendirme tuhaflığı değil, tanımsız davranıştır.</strong> <code>printf("%d", 3.14)</code>, <code>printf</code>'in bir <code>double</code>'ın bitlerinden <code>int</code> boyutunda bir parça okumasına yol açar. <code>printf("%s", 42)</code>, 42'yi bir adres sayıp orada belleği okumaya çalışır — genellikle çöker. <code>printf</code> denetleyemez: çalışma zamanında hiçbir tür bilgisi almaz, yalnızca biçim dizginizin verdiği sözü alır. 30. hafta, bunu kaçınılmaz kılan değişken argüman mekanizmasını açıklıyor.</p>
+  </div>
+
+  <p>Yine de derleyici, biçim dizgisini sabit olarak görebildiğinde denetler. Bu, <code>-Wall</code>'un sağladığı en değerli uyarılardan biridir:</p>
+<pre><code>warning: format '%d' expects argument of type 'int',
+         but argument 2 has type 'double' [-Wformat=]</code></pre>
+<!-- c-try:printf begin -->
+<div class="c-wk-try" id="try-printf">
+  <p class="c-wk-try-h">Kendin dene: tek bir dönüşüm belirtimi</p>
+  <div class="c-wk-try-row">
+    <label>Biçim <input id="tp-fmt" value="[%-8.3f]" spellcheck="false" aria-label="Biçim dizgisi"></label>
+    <label>Argüman türü <select id="tp-type" aria-label="Argüman türü"><option value="int">int</option><option value="double" selected>double</option><option value="char">char</option><option value="str">dizgi</option></select></label>
+    <label>Değer <input id="tp-val" value="3.14159" spellcheck="false" aria-label="Argüman değeri"></label>
+  </div>
+  <div class="c-wk-try-row c-wk-try-ex"><span>Örnekler:</span>
+    <button type="button" data-f="[%5d]" data-t="int" data-v="42">%5d</button>
+    <button type="button" data-f="[%-5d]" data-t="int" data-v="42">%-5d</button>
+    <button type="button" data-f="[%05d]" data-t="int" data-v="-42">%05d</button>
+    <button type="button" data-f="[%+d]" data-t="int" data-v="42">%+d</button>
+    <button type="button" data-f="[%#x]" data-t="int" data-v="255">%#x</button>
+    <button type="button" data-f="[%.2e]" data-t="double" data-v="12345.678">%.2e</button>
+    <button type="button" data-f="[%g]" data-t="double" data-v="0.0001234">%g</button>
+    <button type="button" data-f="[%10.3s]" data-t="str" data-v="pointer">%10.3s</button>
+  </div>
+  <div class="c-wk-try-out" id="tp-out" aria-live="polite"></div>
+  <p class="c-wk-try-n">Biçimde tek bir dönüşüm ve düz metin olabilir. Çıktıdaki boşluklar &middot; olarak gösterilir. Bayraklar, genişlik ve duyarlık C standardına uyar; l, ll ve z uzunluk değiştiricileri kabul edilir ama buradaki sonucu değiştirmez.</p>
+</div>
+<script>
+(function () {
+  var FM = document.getElementById("tp-fmt"), TY = document.getElementById("tp-type"), VA = document.getElementById("tp-val"), O = document.getElementById("tp-out");
+  var RX = /%([-+ #0]*)(\d+)?(?:\.(\d*))?(hh|h|ll|l|z)?([diuxXoceEfFgGs%])/;
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function pad(body, sign, f, w, zeroOk) {
+    var len = sign.length + body.length;
+    if (w <= len) return sign + body;
+    if (f.indexOf("-") >= 0) return sign + body + new Array(w - len + 1).join(" ");
+    if (f.indexOf("0") >= 0 && zeroOk) return sign + new Array(w - len + 1).join("0") + body;
+    return new Array(w - len + 1).join(" ") + sign + body;
+  }
+  /* the exact decimal digits of a double, so ties round to even as C's printf does */
+  function exact(x) {
+    var dv = new DataView(new ArrayBuffer(8)); dv.setFloat64(0, x);
+    var hi = dv.getUint32(0), lo = dv.getUint32(4), e = (hi >>> 20) & 2047;
+    var m = BigInt(hi & 1048575) * BigInt(4294967296) + BigInt(lo), s, pt;
+    if (e === 0) e = 1; else m += BigInt(2) ** BigInt(52);
+    e -= 1075;
+    if (e >= 0) { s = (m * BigInt(2) ** BigInt(e)).toString(); pt = s.length; }
+    else { s = (m * BigInt(5) ** BigInt(-e)).toString(); pt = s.length + e; }
+    if (pt < 1) { s = new Array(2 - pt).join("0") + s; pt = 1; }
+    return { d: s, p: pt };
+  }
+  function roundTo(d, n) {
+    if (n >= d.length) return { d: d + new Array(n - d.length + 1).join("0"), c: 0 };
+    var keep = d.slice(0, n), nx = d.charAt(n), rest = d.slice(n + 1), up = false;
+    if (nx > "5") up = true;
+    else if (nx === "5") up = /[1-9]/.test(rest) || (keep.length ? +keep.charAt(keep.length - 1) % 2 === 1 : true);
+    if (!up) return { d: keep, c: 0 };
+    var a = keep.split(""), i = a.length - 1;
+    while (i >= 0 && a[i] === "9") { a[i] = "0"; i--; }
+    if (i >= 0) { a[i] = String(+a[i] + 1); return { d: a.join(""), c: 0 }; }
+    return { d: "1" + a.join(""), c: 1 };
+  }
+  function fixed(x, p) {
+    var E = exact(x), r = roundTo(E.d, E.p + p), ip = E.p + r.c, s = r.d;
+    var a = s.slice(0, ip).replace(/^0+(?=\d)/, ""), b = s.slice(ip);
+    return p > 0 ? a + "." + b : a;
+  }
+  function expo(x, p, up) {
+    var X = 0, mant;
+    if (x === 0) mant = "0" + new Array(p + 1).join("0");
+    else {
+      var E = exact(x), lead = E.d.match(/^0*/)[0].length, dg = E.d.slice(lead);
+      X = E.p - lead - 1;
+      var r = roundTo(dg, p + 1); X += r.c; mant = r.d.slice(0, p + 1);
+    }
+    var e = String(Math.abs(X)); if (e.length < 2) e = "0" + e;
+    return { s: mant.charAt(0) + (p > 0 ? "." + mant.slice(1) : "") + (up ? "E" : "e") + (X < 0 ? "-" : "+") + e, x: X };
+  }
+  function fmtDouble(x, c, f, p) {
+    var up = c === "E" || c === "G" || c === "F";
+    if (!isFinite(x)) return isNaN(x) ? (up ? "NAN" : "nan") : (up ? "INF" : "inf");
+    if (p === null) p = 6;
+    if (c === "f" || c === "F") return fixed(x, p) + (p === 0 && f.indexOf("#") >= 0 ? "." : "");
+    if (c === "e" || c === "E") { var q = expo(x, p, up).s; return p === 0 && f.indexOf("#") >= 0 ? q.replace(/(?=[eE])/, ".") : q; }
+    var P = p === 0 ? 1 : p, X = expo(x, P - 1, up).x, r;
+    r = (P > X && X >= -4) ? fixed(x, P - 1 - X) : expo(x, P - 1, up).s;
+    if (f.indexOf("#") >= 0 && r.indexOf(".") < 0) r = r.replace(/(?=[eE]|$)/, ".");
+    if (f.indexOf("#") < 0) r = r.replace(/(\.\d*?)0+(?=$|[eE])/, "$1").replace(/\.(?=$|[eE])/, "");
+    return r;
+  }
+  function run() {
+    var fmt = FM.value, m = RX.exec(fmt), t = TY.value, raw = VA.value, notes = [];
+    if (!m) { O.innerHTML = "<b>Dönüşüm belirtimi bulunamadı.</b> %d ya da %8.2f gibi bir tane yazın."; return; }
+    var f = m[1] || "", w = m[2] ? +m[2] : 0, p = m[3] === undefined ? null : (m[3] === "" ? 0 : +m[3]), c = m[5], out, sign = "";
+    var isInt = "diuxXoc".indexOf(c) >= 0, isDbl = "eEfFgG".indexOf(c) >= 0;
+    if (c === "%") out = "%";
+    else if ((isInt && t !== "int" && !(c === "c" && t === "char")) || (isDbl && t !== "double") || (c === "s" && t !== "str")) {
+      O.innerHTML = "<p><b>Tür uyuşmazlığı:</b> %" + esc(c) + " bir " + (c === "s" ? "char *" : isDbl ? "double" : "int") + " bekler" +
+        ", argüman ise " + (t === "str" ? "bir dizgi" : t === "char" ? "bir char (int türüne yükseltilir)" : (t === "int" ? "bir int" : "bir double")) +
+        ". Bu tanımsız davranıştır; <code>-Wall</code> bu konuda uyarır.</p>"; return;
+    } else if (c === "s") { out = p === null ? raw : raw.slice(0, p); }
+    else if (c === "c") { out = t === "char" ? raw.charAt(0) || "?" : String.fromCharCode((parseInt(raw, 10) || 0) & 255); }
+    else if (isInt) {
+      var v = parseInt(raw, 10);
+      if (isNaN(v)) { O.innerHTML = "<b>Değer bir tamsayı değil.</b>"; return; }
+      if (v > 2147483647 || v < -2147483648) { O.innerHTML = "<b>Değer 32 bitlik int türüne sığmıyor.</b>"; return; }
+      if (c === "d" || c === "i") {
+        sign = v < 0 ? "-" : (f.indexOf("+") >= 0 ? "+" : (f.indexOf(" ") >= 0 ? " " : ""));
+        out = String(Math.abs(v));
+      } else {
+        var u = v < 0 ? v + 4294967296 : v;
+        if (v < 0) notes.push("%" + c + " ile basılan negatif bir int, aynı bitlere sahip işaretsiz değer olarak görünür: " + u + ".");
+        out = u.toString(c === "o" ? 8 : c === "u" ? 10 : 16); if (c === "X") out = out.toUpperCase();
+        if (f.indexOf("#") >= 0 && u !== 0 && c !== "u") { if (c === "o") out = "0" + out; else sign = c === "X" ? "0X" : "0x"; }
+      }
+      if (p !== null) { while (out.length < p) out = "0" + out; if (p === 0 && v === 0) out = ""; }
+    } else {
+      var x = Number(raw);
+      if (raw.trim() === "" || isNaN(x)) { O.innerHTML = "<b>Değer bir sayı değil.</b>"; return; }
+      out = fmtDouble(Math.abs(x), c, f, p);
+      sign = (x < 0 || (x === 0 && 1 / x < 0)) ? "-" : (f.indexOf("+") >= 0 ? "+" : (f.indexOf(" ") >= 0 ? " " : ""));
+    }
+    var zeroOk = c !== "s" && c !== "c" && c !== "%" && !(isInt && p !== null);
+    if (c !== "s" && c !== "c") out = pad(out, sign, f, w, zeroOk); else out = pad(out, "", f, w, false);
+    var res = fmt.slice(0, m.index) + out + fmt.slice(m.index + m[0].length);
+    var parts = [];
+    if (f) parts.push("bayraklar <code>" + esc(f) + "</code>");
+    if (w) parts.push("genişlik " + w);
+    if (p !== null) parts.push("duyarlık " + p);
+    if (m[4]) parts.push("uzunluk <code>" + m[4] + "</code>");
+    parts.push("dönüşüm <code>" + esc(c) + "</code>");
+    O.innerHTML = "<p class=\"c-wk-try-res\">" + esc(res).replace(/ /g, "<span class=\"sp\">&middot;</span>") + "</p>" +
+      "<p>" + parts.join(", ") + "; " + res.length + " karakter basıldı.</p>" +
+      (notes.length ? "<p>" + notes.join(" ") + "</p>" : "");
+  }
+  [FM, VA].forEach(function (e) { e.addEventListener("input", run); }); TY.addEventListener("change", run);
+  Array.prototype.forEach.call(document.querySelectorAll("#try-printf button"), function (b) {
+    b.addEventListener("click", function () { FM.value = b.getAttribute("data-f"); TY.value = b.getAttribute("data-t"); VA.value = b.getAttribute("data-v"); run(); });
+  });
+  run();
+})();
+</script>
+<!-- c-try:printf end -->
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Girdi tamponu</h2>
+
+  <p><code>scanf</code>'in anlam kazanması için önce tampon anlam kazanmalı.</p>
+
+  <p>Bir terminalde yazdığınızda tuş vuruşlarınız programa tek tek ulaşmaz. İşletim sistemi bütün bir satırı toplar ve ancak Enter'a bastığınızda teslim eder. Bu satır — <em>yeni satır karakteri dahil</em> — <code>stdin</code>'e ait bir tamponda bekler. Girdi fonksiyonları karakterleri bu tampondan tüketir; tüketmedikleri her şey bir sonraki çağrı için orada kalır.</p>
+
+  <p><code>scanf</code> sorunlarının neredeyse tamamı bu son cümlenin sonucudur.</p>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 700 130" role="img" aria-label="Klavye girdisi bir satır tamponuna geçer; scanf bir kısmını tüketir, yeni satır dahil gerisini bırakır" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="8" y="46" width="110" height="44" rx="10"/>
+        <rect x="190" y="30" width="300" height="44" rx="10"/>
+        <rect x="560" y="46" width="130" height="44" rx="10"/>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" opacity=".5">
+        <path d="M118 68h72M490 60h70"/>
+        <path d="M182 63l8 5-8 5M552 55l8 5-8 5" fill="none"/>
+      </g>
+      <g stroke="currentColor" stroke-width="1" opacity=".45" stroke-dasharray="4 3">
+        <path d="M341 30v44"/>
+      </g>
+      <g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">
+        <text x="63" y="66">klavye</text><text x="63" y="81" opacity=".6">42 ⏎</text>
+        <text x="265" y="55">4 2</text><text x="416" y="55">\n</text>
+        <text x="625" y="66">scanf("%d")</text><text x="625" y="81" opacity=".6">42 okur</text>
+      </g>
+      <g fill="currentColor" font-size="11.5" text-anchor="middle" opacity=".7" font-family="inherit">
+        <text x="265" y="98">tüketildi</text>
+        <text x="416" y="98">geride kaldı</text>
+        <text x="350" y="120" opacity=".85">scanf döndüğünde yeni satır hâlâ tamponda</text>
+      </g>
+    </svg>
+    <p class="c-wk-cap"><code>scanf("%d")</code> bir sayının parçası olamayacak ilk karakterde durur — ve yeni satır onlardan biridir.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span><code>scanf</code> ve üç hata biçimi</h2>
+
+  <p><code>scanf</code>, bir biçim dizgisi ve doldurulacak değişkenlerin <em>adreslerini</em> alır:</p>
+
+<pre><code>int age;
+scanf("%d", &amp;age);      /* note the &amp; */</code></pre>
+
+  <p><code>&amp;</code>, 13. haftadaki adres işlecidir. Şimdilik zorunlu olarak kabul edin: <code>scanf</code>'in değişkeninize yazabilmesi gerekir, bu yüzden değişkenin nerede durduğunu bilmesi gerekir. Onu unutmak en yaygın <code>scanf</code> hatasıdır ve temiz bir biçimde başarısız olmak yerine belleği bozar.</p>
+
+  <h3>Bir sayı döndürür ve onu denetlemelisiniz</h3>
+  <p><code>scanf</code>, başarıyla atadığı öğe sayısını ya da girdi önce biterse <code>EOF</code> döndürür.</p>
+
+<pre><code>int age;
+if (scanf("%d", &amp;age) != 1) {
+    fprintf(stderr, "that was not a number\n");
+    return EXIT_FAILURE;
+}</code></pre>
+
+  <p>Bu dönüş değerini yok sayan bir program, değişkenlerinin doldurulup doldurulmadığını bilmez. Kullanıcı <code>abc</code> yazarsa <code>scanf</code> 0 döndürür, <code>age</code> öncesindeki değeri — belki çöp, 5. haftaya göre — korur ve program saçmalık üzerinden ilerler.</p>
+
+  <h3>Hata biçimi 1 — artakalan yeni satır</h3>
+<pre><code>int age;
+char initial;
+
+scanf("%d", &amp;age);      /* consumes 42, leaves '\n'        */
+scanf("%c", &amp;initial);  /* reads '\n' instantly, no pause  */</code></pre>
+
+  <p>İkinci istem atlanmış gibi görünür. Atlanmadı: ilk çağrının geride bıraktığı yeni satırı okudu. <code>%d</code>, <code>%f</code> ve <code>%s</code> hepsi baştaki boşlukları atlar, ama <code>%c</code> atlamaz — sıradaki neyse, yeni satır dahil onu alır.</p>
+
+  <p>Geleneksel yama, biçim dizgisinde "burada her boşluğu atla" anlamına gelen bir boşluktur:</p>
+<pre><code>scanf(" %c", &amp;initial);   /* the leading space fixes it */</code></pre>
+
+  <h3>Hata biçimi 2 — sonsuz döngü</h3>
+<pre><code>int n;
+while (scanf("%d", &amp;n) != 1) {
+    puts("please enter a number");
+}</code></pre>
+
+  <p><code>abc</code> yazın, bu döngü sonsuza dek çalışır. <code>scanf</code>, <code>a</code> ile karşılaşır, onun bir tam sayının parçası olamayacağını görür, 0 döndürür — ve <strong><code>abc</code>'yi tamponda bırakır</strong>. Sonraki yineleme aynı karakterlerle karşılaşır ve işlemcinin elinden geldiğince hızlı biçimde aynı şekilde başarısız olur.</p>
+
+  <p>Kurtulmak, kötü girdiyi açıkça atmayı gerektirir:</p>
+<pre><code>static void discard_line(void)
+{
+    int c;
+    while ((c = getchar()) != '\n' &amp;&amp; c != EOF) {
+        /* throw away the rest of the line */
+    }
+}</code></pre>
+
+  <h3>Hata biçimi 3 — <code>%s</code> ve tampon taşması</h3>
+<pre><code>char name[10];
+scanf("%s", name);      /* no bound: 50 characters will be written */</code></pre>
+
+  <p>Bu, C11'in kaldırdığı kadar güvensiz bir fonksiyon olan <code>gets</code> ile aynı türden bir kusurdur. <code>%s</code>, dizinizin ne kadar büyük olduğuna aldırmadan boşlukla karşılaşana kadar yazar. Daima bir genişlik verin; sonlandırıcıya yer kalması için dizi boyutundan bir eksik olsun:</p>
+
+<pre><code>char name[10];
+scanf("%9s", name);     /* at most 9 characters plus '\0' */</code></pre>
+
+  <div class="c-wk-note">
+    <p><strong>Profesyoneller gerçekte ne yapar.</strong> Üretimdeki C kodunun çoğu, bütün bir satırı <code>fgets</code> ile okur, sonra <code>strtol</code> ya da <code>sscanf</code> ile ayrıştırır. Bu, "girdiyi al" ile "girdiyi yorumla" işlerini ayırır; hata yönetimini kolaylaştırır ve tamponda öngörülemeyen hiçbir şey bırakmaz. 23. hafta tam olarak bunu kurar. <code>scanf</code>'i, her ders kitabında ve var olan kodun büyük bölümünde karşınıza çıkacağı için öğrenin — sonra alternatifi tercih edin.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Karakter karakter girdi ve çıktı</h2>
+
+<pre><code>int c = getchar();      /* one character, or EOF */
+putchar(c);             /* one character out     */</code></pre>
+
+  <p>Türe dikkat edin: <code>getchar</code>, <code>char</code> değil <code>int</code> döndürür. Olası her karakteri <em>ve</em> negatif olan ayrı <code>EOF</code> değerini döndürebilmesi gerekir. Sonucu bir <code>char</code>'da saklamak bu ayrımı yok eder ve girdi sonu sınamasının başarısız olmasına yol açabilir — düz <code>char</code>'ın işaretsiz olduğu bir makinede sonsuza dek döngüye girebilir.</p>
+
+<pre><code>int c;                             /* correct */
+while ((c = getchar()) != EOF) {
+    putchar(c);
+}</code></pre>
+
+  <p>Bu döngü standart girdiyi standart çıktıya kopyalar — Unix'in <code>cat</code> komutunun tamamı ve tanımaya değer bir kalıp. Atamanın çevresindeki fazladan parantezler zorunludur, çünkü <code>=</code>, <code>!=</code>'den daha gevşek bağlanır (6. hafta).</p>
+
+  <p>Bir terminalde girdi sonu Linux ve macOS'ta Ctrl-D, Windows'ta Ctrl-Z ve ardından Enter'dır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Çalışılmış örnek: bozulamayan bir girdi döngüsü</h2>
+
+  <p>Amaç: 1 ile 100 arasında bir tam sayı okumak. Doğru girdiyi kabul etmek, gerisini açık bir iletiyle reddetmek ve ne yazılırsa yazılsın — hiç girdi olmaması dahil — asla takılmamak ya da boşa dönmemek.</p>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+/* Throw away the remainder of the current input line.
+   Returns false if input ended while doing so. */
+static bool discard_line(void)
+{
+    int c;
+    while ((c = getchar()) != '\n') {
+        if (c == EOF) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* Read one integer in [low, high].
+   Returns false only if input ends; otherwise keeps asking. */
+static bool read_int_in_range(const char *prompt, int low, int high, int *out)
+{
+    for (;;) {
+        printf("%s (%d-%d): ", prompt, low, high);
+        fflush(stdout);
+
+        int value;
+        int converted = scanf("%d", &amp;value);
+
+        if (converted == EOF) {
+            putchar('\n');
+            return false;                    /* Ctrl-D, or piped input ran out */
+        }
+
+        if (converted == 0) {
+            fprintf(stderr, "  not a number — try again\n");
+            if (!discard_line()) {           /* essential: remove the bad text */
+                return false;
+            }
+            continue;
+        }
+
+        if (!discard_line()) {               /* remove the trailing newline
+                                                and anything after the number */
+            return false;
+        }
+
+        if (value &lt; low || value &gt; high) {
+            fprintf(stderr, "  %d is out of range — try again\n", value);
+            continue;
+        }
+
+        *out = value;
+        return true;
+    }
+}
+
+int main(void)
+{
+    int score;
+    if (!read_int_in_range("Enter a score", 1, 100, &amp;score)) {
+        fprintf(stderr, "no input; giving up\n");
+        return EXIT_FAILURE;
+    }
+
+    printf("\n%-12s %s\n", "score", "bar");
+    printf("%-12d ", score);
+    for (int i = 0; i &lt; score / 5; i++) {
+        putchar('#');
+    }
+    printf("\n%-12s %6.1f%%\n", "as percent", (double)score);
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -o prompt prompt.c
+./prompt</code></pre>
+
+  <h3>Düzgünce sınayın</h3>
+  <p>Bunların her birini deneyin. Doğru bir program altısından da sağ çıkar.</p>
+
+  <table>
+    <thead><tr><th>Girdi</th><th>Beklenen</th></tr></thead>
+    <tbody>
+      <tr><td><code>42</code></td><td>kabul edilir</td></tr>
+      <tr><td><code>abc</code></td><td>bir kez reddedilir, yeniden istenir — boşa dönmez</td></tr>
+      <tr><td><code>999</code></td><td>aralık dışı olarak reddedilir</td></tr>
+      <tr><td><code>42abc</code></td><td>42'yi kabul eder, satırın geri kalanını atar</td></tr>
+      <tr><td>Yalnızca Enter</td><td>bir sayı beklemeyi sürdürür (%d boş satırı atlar)</td></tr>
+      <tr><td>Ctrl-D</td><td>başarısızlık durumuyla temiz biçimde çıkar</td></tr>
+    </tbody>
+  </table>
+
+  <p>Bir de bir betikten, çünkü gerçek programlar genellikle böyle sürülür:</p>
+<pre><code>echo "42" | ./prompt          ; echo "exit status $?"
+echo "abc" | ./prompt         ; echo "exit status $?"
+printf "" | ./prompt          ; echo "exit status $?"</code></pre>
+
+  <p>Üçüncü durum — boş girdi — elle sınamada hep gözden kaçandır. <code>scanf</code> hemen <code>EOF</code> döndürür ve yalnızca 0'ı denetleyen bir döngü hiç sonlanmaz.</p>
+
+  <h3>Dikkate değer üç ayrıntı</h3>
+
+  <p><strong>İstemden sonra <code>fflush(stdout)</code>.</strong> Bir terminale giden standart çıktı satır tamponludur; bu yüzden sonunda yeni satır olmayan bir istem, program girdi beklerken bloke olmadan önce görünmeyebilir. Boşaltma onu dışarı iter. 26. hafta tamponlamayı düzgünce ele alıyor.</p>
+
+  <p><strong>Hatalar <code>stderr</code>'e, sonuçlar <code>stdout</code>'a.</strong> Bu ayrım, kullanıcının tanılamaları kaybetmeden veriyi yönlendirmesine olanak verir — <code>./prompt &gt; results.txt</code> hata iletilerini yine gösterir. 31. hafta bunu bir tasarım kuralı yapıyor.</p>
+
+  <p><strong>Üç ayrı sonuç, üç ayrı yanıt.</strong> <code>EOF</code>, bir dönüşüm hatası ve geçerli ama aralık dışı bir değer farklı durumlardır ve kod bunlara farklı davranır. Hepsini tek bir "kötü girdi" dalında toplamak, programların takılmasının yoludur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>&amp;</code> olmadan <code>scanf("%d", age)</code></td><td>Bellek bozulması ya da çökme</td><td>Adresi geçirin. <code>-Wall</code> bunu yakalar.</td></tr>
+      <tr><td><code>scanf</code>'in dönüş değerini yok saymak</td><td>Program atanmamış bir değişken üzerinden ilerler</td><td>İstediğiniz öğe sayısıyla karşılaştırın.</td></tr>
+      <tr><td>Girdiyi atmadan <code>scanf</code>'i yeniden denemek</td><td>Tam hızda sonsuz döngü</td><td>Yeniden denemeden önce satırın kalanını tüketin.</td></tr>
+      <tr><td><code>%d</code>'den sonra <code>scanf("%c", &amp;ch)</code></td><td>Artakalan yeni satırı okur</td><td><code>scanf(" %c", &amp;ch)</code> — boşluğa dikkat.</td></tr>
+      <tr><td>Genişliksiz <code>scanf("%s", buf)</code></td><td>Tampon taşması</td><td>10 baytlık dizi için <code>%9s</code>.</td></tr>
+      <tr><td><code>char c = getchar();</code></td><td><code>EOF</code> bir karakterden ayırt edilemez olur</td><td><code>int c</code> bildirin.</td></tr>
+      <tr><td>İstemin girdiden önce görünmemesi</td><td>Program donmuş gibi görünür</td><td><code>fflush(stdout)</code> ya da istemi <code>\n</code> ile bitirin.</td></tr>
+      <tr><td>Yalnızca 0'ı denetleyip <code>EOF</code>'u hiç denetlememek</td><td>Boş ya da borulanmış girdide sonsuz döngü</td><td><code>EOF</code>'u ayrı bir durum olarak ele alın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">7</span>Kendini dene</h2>
+
+  <details>
+    <summary>Bir <code>%d</code> okumasını bir <code>%c</code> okuması izlediğinde ikinci istem neden atlanmış gibi görünür?</summary>
+    <p>Çünkü <code>%d</code> yeni satırda durur ve onu girdi tamponunda bırakır. <code>%c</code> boşlukları atlamaz; bu yüzden artakalan yeni satırı hemen tüketir ve beklemeden döner. <code>" %c"</code> yazmak — baştaki boşlukla — <code>scanf</code>'e önce boşlukları atlamasını söyler.</p>
+  </details>
+
+  <details>
+    <summary><code>while (scanf("%d", &amp;n) != 1) puts("try again");</code> harf girildiğinde neden sonsuza dek döner?</summary>
+    <p><code>scanf</code>, dönüştüremediği ilk karakterde durur ve o karakteri tamponda bırakır. Her yineleme aynı sorunlu metni görür, aynı şekilde başarısız olur ve döner. Yeniden denemeden önce satırın kalanını açıkça tüketmelisiniz.</p>
+  </details>
+
+  <details>
+    <summary><code>getchar</code>'ın sonucu neden bir <code>int</code>'te saklanmalıdır?</summary>
+    <p>Olası her karakter değerini ve ayrı bir <code>EOF</code>'u döndürür; <code>EOF</code> negatiftir. Bir <code>char</code> bunların hepsini ayrı ayrı gösteremez. Düz <code>char</code>'ın işaretsiz olduğu yerde <code>EOF</code> pozitif bir değere dönüşür ve girdi sonu sınaması hiçbir zaman başarılı olmaz.</p>
+  </details>
+
+  <details>
+    <summary><code>%d</code> yazılan yere bir <code>double</code> geçirdiğinizi <code>printf</code> neden saptayamaz?</summary>
+    <p>Çünkü değişken argümanlı bir fonksiyondur: çalışma zamanında fazladan argümanlar hakkında hiçbir tür bilgisi almaz, yalnızca biçim dizgisinin onlar hakkındaki iddiasını alır. Baytları bu iddiaya göre okur. Biçim dizgisi sabit olduğunda derleyici denetleyebilir — <code>-Wformat</code>'ın yaptığı budur — ama fonksiyonun kendisi denetleyemez. 30. hafta değişken argümanlı bir fonksiyon kuruyor ve nedenini gösteriyor.</p>
+  </details>
+
+  <details>
+    <summary>Etkileşimli programınız çalışıyor, ama biri ona girdiyi boruyla verince bozuluyor. Muhtemelen neyi unuttunuz?</summary>
+    <p><code>EOF</code>'u ele almayı. Etkileşimli kullanımda kullanıcı program memnun olana dek yazmayı sürdürür; borulanmış girdi ise yalnızca tükenir ve <code>scanf</code> 0 yerine <code>EOF</code> döndürür. Yalnızca başarıyı dönüşüm hatasından ayıran kod, girdi bittiğinde sonsuza dek döner. Her zaman <code>printf "" | ./prog</code> ile sınayın.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Bundan sonrası</h2>
+  <p>Artık bir programa veri sokabilir, veri çıkarabilir ve onu kötü girdiye karşı savunabilirsiniz. 9. ve 10. haftalar, bu veri üzerinde harekete geçmek için gereken denetim yapılarını — koşullar ve döngüler — veriyor; bu da bu parçaları karar veren ve yineleyen programlara dönüştürüyor. Burada kurulan girdi doğrulama kalıbı 23. haftada <code>fgets</code> ve <code>strtol</code> ile yeniden yazılmış olarak, ve bir fuzzer'ın ona saldırdığı 48. haftada yeniden karşınıza çıkar.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_07_Tur_Donusumleri.html">← Hafta 7</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_09_Kosul_Deyimleri.html">Hafta 9 →</a>
+</div>
+
+</div>

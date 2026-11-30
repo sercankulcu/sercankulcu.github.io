@@ -1,0 +1,511 @@
+---
+layout: without-sidebar
+title: "Hafta 52 — Bağlayıcı Betikleri ve Ürün Yazılımında Bellek Düzeni"
+permalink: /files/c/Hafta_52_Baglayici_Betikleri.html
+excerpt: "Barındırılan bir sistemde bağlayıcının varsayılan betiği görünmez ve doğrudur. Çıplak donanımda (bare metal) onu siz yazarsınız ve her baytın nereye yerleşeceğine o karar verir. Bu hafta, 49. ile 51. haftaların sessizce dayandığı dosyayı açıyoruz."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_52_Baglayici_Betikleri.html
+  en: /files/c/Week_52_Linker_Scripts_and_Firmware_Layout.html
+seo_title: "Hafta 52 — Bağlayıcı Betikleri ve Ürün Yazılımında Bellek Düzeni · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 52</div>
+  <h1>Bağlayıcı Betikleri ve Ürün Yazılımında Bellek Düzeni</h1>
+  <p class="c-wk-lead">Barındırılan bir sistemde bağlayıcının varsayılan betiği görünmez ve doğrudur. Çıplak donanımda (bare metal) onu siz yazarsınız ve her baytın nereye yerleşeceğine o karar verir. Bu hafta, 49. ile 51. haftaların sessizce dayandığı dosyayı açıyoruz.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Bellek bölgelerini ve bölümlerin yerleşimini tanımlayan bir bağlayıcı betiği (linker script) yazmak.</li>
+      <li>Yükleme adresi ile sanal adres arasındaki farkı ve <code>.data</code> bölümünün neden ikisine birden sahip olduğunu açıklamak.</li>
+      <li>C kodunun okuyabileceği semboller tanımlamak ve kullanmak.</li>
+      <li>Yığını yerleştirmek ve bir taşmayı hiçbir şeyi bozmadan önce yakalamak.</li>
+      <li>Bir harita dosyasını (map file) okuyup imajın her baytının hesabını vermek.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week52_linker_scripts_and_firmware_memory_layout">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Bölümler</h2>
+
+  <p>Derleyici düz bir bayt akışı üretmez. Her şeyi adlandırılmış <em>bölümlere (section)</em> ayırır; bağlayıcı da her nesne dosyasından aynı adlı bölümleri toplar ve her grubu bir adrese yerleştirir.</p>
+
+  <table>
+    <thead><tr><th>Bölüm</th><th>İçeriği</th><th>Bulunduğu yer</th><th>İmajda var mı?</th></tr></thead>
+    <tbody>
+      <tr><td><code>.text</code></td><td>Makine kodu</td><td>Flash</td><td>Evet</td></tr>
+      <tr><td><code>.rodata</code></td><td><code>const</code> veriler, dizgi sabitleri</td><td>Flash</td><td>Evet</td></tr>
+      <tr><td><code>.data</code></td><td>İlk değer verilmiş global değişkenler</td><td>RAM</td><td><strong>Evet — ilk değerler</strong></td></tr>
+      <tr><td><code>.bss</code></td><td>Sıfırla başlatılan global değişkenler</td><td>RAM</td><td>Hayır — yalnızca boyutu</td></tr>
+      <tr><td>Yığın</td><td>Yerel değişkenler, çağrı çerçeveleri</td><td>RAM</td><td>Hayır</td></tr>
+      <tr><td>Heap</td><td><code>malloc</code>, kullanılıyorsa</td><td>RAM</td><td>Hayır</td></tr>
+    </tbody>
+  </table>
+
+  <p>17. hafta bunlarla barındırılan bir sistemde, yani yükleyicinin hepsini yönettiği bir ortamda tanışmıştı. Burada aynı dört bölüm vardır ve sizin yerinize hiçbir şey onları yönetmez.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Yükleme adresi ve sanal adres</h2>
+
+  <p>Betiğin bütünü bu fikir üzerine kuruludur. Çoğu bölüm saklandığı yerde yaşar. <code>.data</code> öyle değildir.</p>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 620 180" role="img" aria-label="Flash text, rodata ve data bölümünün ilk değerlerini tutar; RAM, başlangıç kopyasından sonra data ve bss bölümlerini tutar" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="24" y="26" width="150" height="34" rx="6"/>
+        <rect x="24" y="62" width="150" height="34" rx="6"/>
+        <rect x="24" y="98" width="150" height="34" rx="6"/>
+        <rect x="420" y="26" width="150" height="34" rx="6"/>
+        <rect x="420" y="62" width="150" height="34" rx="6"/>
+        <rect x="420" y="98" width="150" height="46" rx="6"/>
+      </g>
+      <g fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">
+        <text x="99" y="47">.text</text>
+        <text x="99" y="83">.rodata</text>
+        <text x="99" y="119">.data ilk değerleri</text>
+        <text x="495" y="47">.data</text>
+        <text x="495" y="83">.bss (sıfırlanmış)</text>
+        <text x="495" y="120">yığın</text><text x="495" y="136" opacity=".6">aşağı büyür</text>
+        <text x="99" y="16" opacity=".7">FLASH  0x00000000</text>
+        <text x="495" y="16" opacity=".7">RAM  0x20000000</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" opacity=".6">
+        <path d="M176 112 C 280 112, 300 46, 416 44"/>
+        <path d="M408 39l8 5-8 6" fill="none"/>
+      </g>
+      <text x="300" y="98" fill="currentColor" font-size="11" text-anchor="middle" opacity=".7" font-family="inherit">reset işleyicisi tarafından kopyalanır</text>
+      <text x="310" y="170" fill="currentColor" font-size="11" text-anchor="middle" opacity=".6" font-family="inherit">LMA = saklandığı yer · VMA = adreslendiği yer</text>
+    </svg>
+    <p class="c-wk-cap">49. haftanın başlangıç döngüsü, bağlayıcının bakış açısından.</p>
+  </div>
+
+  <ul>
+    <li><strong>VMA</strong> (virtual memory address, sanal bellek adresi), kodun bölümün bulunmasını beklediği yerdir. <code>.data</code> için bu RAM'dir.</li>
+    <li><strong>LMA</strong> (load memory address, yükleme bellek adresi), bölümün imajda gerçekte saklandığı yerdir. <code>.data</code> için bu flash'tır.</li>
+  </ul>
+
+  <p><code>.text</code> ve <code>.rodata</code> için ikisi aynıdır: kod doğrudan flash'tan çalışır. <code>.data</code> için ikisi farklıdır ve başlangıç kopyası tam olarak bu aradaki farkı kapatır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Betik</h2>
+
+<pre><code>ENTRY(reset_handler)                 /* the entry symbol, for debuggers */
+
+MEMORY
+{
+    FLASH (rx)  : ORIGIN = 0x00000000, LENGTH = 256K
+    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 64K
+}
+
+_stack_size = 4K;
+_heap_size  = 0;                     /* no heap: week 53 */
+
+SECTIONS
+{
+    .text : {
+        KEEP(*(.vectors))            /* must be first, and never discarded */
+        *(.text*)
+        *(.rodata*)
+        . = ALIGN(4);
+        _etext = .;
+    } &gt; FLASH
+
+    .data : {
+        . = ALIGN(4);
+        _data_start = .;
+        *(.data*)
+        . = ALIGN(4);
+        _data_end = .;
+    } &gt; RAM AT&gt; FLASH                /* VMA in RAM, LMA in FLASH */
+
+    _data_load = LOADADDR(.data);    /* where the startup code reads from */
+
+    .bss (NOLOAD) : {
+        . = ALIGN(4);
+        _bss_start = .;
+        *(.bss*)
+        *(COMMON)
+        . = ALIGN(4);
+        _bss_end = .;
+    } &gt; RAM
+
+    .stack (NOLOAD) : {
+        . = ALIGN(8);                /* ARM requires 8-byte stack alignment */
+        _stack_bottom = .;
+        . = . + _stack_size;
+        _stack_top = .;
+    } &gt; RAM
+
+    /* Fail the build rather than the device. */
+    ASSERT(_stack_top &lt;= ORIGIN(RAM) + LENGTH(RAM), "RAM overflow")
+}</code></pre>
+
+  <table>
+    <thead><tr><th>Yapı</th><th>Anlamı</th></tr></thead>
+    <tbody>
+      <tr><td><code>MEMORY</code></td><td>Fiziksel bölgeleri ve boyutlarını adlandırır</td></tr>
+      <tr><td><code>&gt; FLASH</code></td><td>Bu bölümü o bölgeye yerleştirir</td></tr>
+      <tr><td><code>AT&gt; FLASH</code></td><td>…ama bunu şurada sakla — LMA'yı belirler</td></tr>
+      <tr><td><code>.</code></td><td>Konum sayacı; değer atanabilir</td></tr>
+      <tr><td><code>KEEP(...)</code></td><td>Hiçbir şey kullanmasa bile atma</td></tr>
+      <tr><td><code>NOLOAD</code></td><td>Yeri ayır; imajda hiçbir şey saklama</td></tr>
+      <tr><td><code>_symbol = .;</code></td><td>C'nin başvurabileceği bir sembol tanımlar</td></tr>
+      <tr><td><code>ASSERT(...)</code></td><td>Koşul yanlışsa bağlamayı başarısız kılar</td></tr>
+    </tbody>
+  </table>
+
+  <p>Vektör tablosunda <code>KEEP</code> kullanmak isteğe bağlı değildir. <code>--gc-sections</code> ile bağlayıcı kimsenin başvurmadığı her şeyi atar ve C'de hiçbir şey vektör tablosuna başvurmaz; işlemci onu doğrudan okur. <code>KEEP</code> olmadan tablo kaybolur ve aygıt açılmaz.</p>
+
+  <p><code>ASSERT</code>, bir bağlama hatası ile yığın <code>.bss</code>'e çarpana kadar çalışan bir aygıt arasındaki farktır. Her gömülü projede bulunmalıdır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>C'de bağlayıcı sembolleri</h2>
+
+  <p>Betikte tanımlanan bir sembolün depolaması yoktur; bağlayıcı yalnızca bir <em>adres</em> kaydeder. Bu da C bildirimini sezgiye aykırı yapar:</p>
+
+<pre><code>extern uint32_t _data_start;      /* declares a variable AT that address */
+
+uint32_t *p = &amp;_data_start;       /* CORRECT: take its address */
+uint32_t  v = _data_start;        /* WRONG: reads whatever is stored there */</code></pre>
+
+  <p>Bir bağlayıcı sembolünün değeri, tam olarak onun adresidir; bu yüzden her zaman <code>&amp;</code> istersiniz. Bazı projeler tuzaktan, sembolleri dizi olarak bildirerek kaçınır; çünkü dizinin adı zaten bir adrese dönüşür:</p>
+
+<pre><code>extern uint32_t _data_start[];    /* now _data_start is the address */
+uint32_t *p = _data_start;        /* no &amp; needed, and no way to misuse it */</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Yığın yerleşimi ve taşma</h2>
+
+  <p>Yığın tepesinden aşağı doğru büyür. Onu RAM'in sonuna koyarsanız <code>.bss</code>'e doğru büyür; koruma sayfası da yoktur, hata da oluşmaz. Bu, 49. haftada MMU'nun bulunmamasıyla ilgili vurgulanan noktadır.</p>
+
+  <p>Maliyeti giderek artan üç savunma:</p>
+
+  <p><strong>Boyanmış bölge.</strong> Yığını başlangıçta bir örüntüyle doldurun, sonra desenin ne kadar aşağıya kadar bozulduğuna bakın. Bu, en yüksek doluluk işaretini (high-water mark) ölçer ve gerçekte ne kadar payınız olduğunu söyler.</p>
+
+<pre><code>#define STACK_PAINT 0xC0DEC0DEu
+
+void paint_stack(void)               /* called early, before deep calls */
+{
+    uint32_t *p = _stack_bottom;
+    uint32_t marker;
+    while (p &lt; &amp;marker) *p++ = STACK_PAINT;   /* up to the current frame */
+}
+
+size_t stack_used(void)
+{
+    uint32_t *p = _stack_bottom;
+    while (p &lt; _stack_top &amp;&amp; *p == STACK_PAINT) p++;
+    return (size_t)((uint8_t *)_stack_top - (uint8_t *)p);
+}</code></pre>
+
+  <p><strong>Kanarya.</strong> Yığının dibinde bir sözcük ayırın, onu bilinen bir değere ayarlayın ve düzenli aralıklarla kontrol edin. Ucuzdur; ancak taşmayı önceden değil, olduktan sonra fark eder.</p>
+
+  <p><strong>Donanım.</strong> Yığının altında erişime kapalı işaretlenmiş bir MPU bölgesi, taşmayı gerçekleştiği anda bir hataya dönüştürür. Birçok Cortex-M parçasında bulunur ve güvenlikle ilgili her üründe yapılandırmaya değer.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: bir imajı parçalarına ayırmak</h2>
+
+<pre><code>/* layout.c — every section populated deliberately */
+#include &lt;stdint.h&gt;
+
+/* Linker symbols, declared as arrays so no &amp; is needed. */
+extern uint32_t _etext[], _data_start[], _data_end[], _data_load[];
+extern uint32_t _bss_start[], _bss_end[];
+extern uint32_t _stack_bottom[], _stack_top[];
+
+/* .rodata — stays in flash, costs no RAM */
+static const char banner[]      = "firmware layout demo";
+static const uint32_t table[16] = { 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 };
+
+/* volatile on all four: never written, they would otherwise be folded into
+   constants and vanish from the image, and the checks at the end of main
+   would test the compiler instead of the startup code. */
+
+/* .data — initial values in flash, variable in RAM */
+static volatile uint32_t marker   = 0xA5A5A5A5u;
+static volatile uint16_t revision = 42;
+
+/* .bss — no flash cost at all */
+static volatile uint32_t counter;
+static volatile uint8_t  scratch[1024];
+
+/* ---------- UART, from week 50 ---------- */
+
+#define UART0_DR (*(volatile uint32_t *)0x4000C000u)
+#define UART0_FR (*(volatile uint32_t *)0x4000C018u)
+
+static void putc_raw(char c)
+{
+    while (UART0_FR &amp; (1u &lt;&lt; 5)) { }
+    UART0_DR = (uint32_t)(unsigned char)c;
+}
+static void puts_raw(const char *s)
+{
+    for (; *s; s++) { if (*s == '\n') putc_raw('\r'); putc_raw(*s); }
+}
+static void put_hex(uint32_t v)
+{
+    static const char d[] = "0123456789ABCDEF";
+    puts_raw("0x");
+    for (int s = 28; s &gt;= 0; s -= 4) putc_raw(d[(v &gt;&gt; s) &amp; 0xFu]);
+}
+static void put_uint(uint32_t v)
+{
+    char t[11]; int i = 0;
+    if (!v) { putc_raw('0'); return; }
+    while (v) { t[i++] = (char)('0' + v % 10); v /= 10; }
+    while (i) putc_raw(t[--i]);
+}
+
+/* ---------- stack painting ---------- */
+
+#define PAINT 0xC0DEC0DEu
+
+void paint_stack(void)
+{
+    uint32_t here;
+    for (uint32_t *p = _stack_bottom; p &lt; &amp;here; p++) {
+        *p = PAINT;
+    }
+}
+
+static uint32_t stack_used_bytes(void)
+{
+    uint32_t *p = _stack_bottom;
+    while (p &lt; _stack_top &amp;&amp; *p == PAINT) p++;
+    return (uint32_t)((uint8_t *)_stack_top - (uint8_t *)p);
+}
+
+/* Recursion to consume stack on demand. */
+static uint32_t consume(uint32_t depth)
+{
+    volatile uint8_t frame[64];
+    frame[0] = (uint8_t)depth;
+    if (depth == 0) return frame[0];
+    return consume(depth - 1) + frame[0];
+}
+
+int main(void)
+{
+    puts_raw("\n=== firmware layout ===\n\n");
+
+    puts_raw("FLASH\n");
+    puts_raw("  .text + .rodata end : "); put_hex((uint32_t)(uintptr_t)_etext);
+    puts_raw("\n  banner (rodata)     : ");
+    put_hex((uint32_t)(uintptr_t)banner);
+    puts_raw("\n  table  (rodata)     : ");
+    put_hex((uint32_t)(uintptr_t)table);
+    puts_raw("\n  .data initial values: ");
+    put_hex((uint32_t)(uintptr_t)_data_load);
+    puts_raw("   &lt;-- LMA, in flash\n");
+
+    puts_raw("\nRAM\n");
+    puts_raw("  .data  "); put_hex((uint32_t)(uintptr_t)_data_start);
+    puts_raw(" .. ");      put_hex((uint32_t)(uintptr_t)_data_end);
+    puts_raw("   &lt;-- VMA, in RAM\n");
+    puts_raw("  .bss   "); put_hex((uint32_t)(uintptr_t)_bss_start);
+    puts_raw(" .. ");      put_hex((uint32_t)(uintptr_t)_bss_end);
+    puts_raw("\n  scratch "); put_hex((uint32_t)(uintptr_t)scratch);
+    puts_raw("   &lt;-- 1 KB of it, no FLASH");
+    puts_raw("\n  stack  "); put_hex((uint32_t)(uintptr_t)_stack_bottom);
+    puts_raw(" .. ");        put_hex((uint32_t)(uintptr_t)_stack_top);
+    puts_raw("\n");
+
+    puts_raw("\nsizes\n");
+    puts_raw("  .data : ");
+    put_uint((uint32_t)((uint8_t *)_data_end - (uint8_t *)_data_start));
+    puts_raw(" bytes  (also occupies that much FLASH)\n");
+    puts_raw("  .bss  : ");
+    put_uint((uint32_t)((uint8_t *)_bss_end - (uint8_t *)_bss_start));
+    puts_raw(" bytes  (zero FLASH)\n");
+    puts_raw("  stack : ");
+    put_uint((uint32_t)((uint8_t *)_stack_top - (uint8_t *)_stack_bottom));
+    puts_raw(" bytes reserved\n");
+
+    puts_raw("\nstartup did its job\n");
+    puts_raw("  marker   = "); put_hex(marker);
+    puts_raw(marker == 0xA5A5A5A5u ? "  .data copied\n" : "  NOT COPIED\n");
+    puts_raw("  revision = "); put_uint(revision); puts_raw("\n");
+    puts_raw("  counter  = "); put_uint(counter);
+    puts_raw(counter == 0 ? "  .bss zeroed\n" : "  NOT ZEROED\n");
+
+    puts_raw("\nstack high-water mark\n");
+    puts_raw("  at entry        : "); put_uint(stack_used_bytes());
+    puts_raw(" bytes\n");
+
+    (void)consume(8);
+    puts_raw("  after 8 frames  : "); put_uint(stack_used_bytes());
+    puts_raw(" bytes\n");
+
+    (void)consume(40);
+    puts_raw("  after 40 frames : "); put_uint(stack_used_bytes());
+    puts_raw(" bytes\n");
+
+    uint32_t reserved = (uint32_t)((uint8_t *)_stack_top -
+                                   (uint8_t *)_stack_bottom);
+    uint32_t used = stack_used_bytes();
+    puts_raw("  headroom        : "); put_uint(reserved - used);
+    puts_raw(" of "); put_uint(reserved); puts_raw(" bytes\n");
+    puts_raw("\n  this is a measurement, not an estimate — which is what\n");
+    puts_raw("  lets you size the stack with evidence\n");
+
+    for (;;) { }
+}</code></pre>
+
+  <p><code>paint_stack()</code> fonksiyonunu reset işleyicisinden, <code>.bss</code> sıfırlandıktan hemen sonra ve <code>main</code> çağrılmadan önce çağırın.</p>
+
+<pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
+    -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+    -T firmware.ld -Wl,-Map=firmware.map \
+    -o firmware.elf startup.c layout.c -lgcc
+
+qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
+
+  <h3>Çıktıyı araçlarla karşılaştırın</h3>
+
+<pre><code>arm-none-eabi-size firmware.elf</code></pre>
+<pre><code>   text    data     bss     dec     hex filename
+   1632       8    1028    2668     a6c firmware.elf</code></pre>
+
+  <p>Sekiz bayt <code>.data</code> (<code>uint32_t</code> ile dolgulu <code>uint16_t</code>) ve 1028 bayt <code>.bss</code>; bu, 1024 baytlık <code>scratch</code> ile <code>counter</code>'ın toplamıdır. <code>.data</code> değeri hem flash'ta <em>hem de</em> RAM'de yer kaplar; <code>.bss</code> değeri yalnızca RAM'de. <code>scratch</code>'a <code>= {1}</code> ekleyin ve <code>.data</code>'ya geçtiği için <code>data</code> sütununun bir kilobayt büyüdüğünü izleyin.</p>
+
+<pre><code>arm-none-eabi-objdump -h firmware.elf</code></pre>
+<pre><code>Idx Name      Size      VMA       LMA       File off  Algn
+  0 .text     00000660  00000000  00000000  00010000  2**2
+  1 .data     00000008  20000000  00000660  00020000  2**2
+  2 .bss      00000404  20000008  20000008  00020008  2**2</code></pre>
+
+  <p>İşte araç tarafından basılmış hâliyle: <code>.text</code> için VMA, LMA'ya eşittir; <code>.data</code> için eşit değildir. VMA RAM'deki <code>0x20000000</code>, LMA flash'taki <code>0x00000660</code>'tır. Bu tek satır, 2. bölümün bütün içeriğidir.</p>
+
+  <h3>Harita dosyasını okuyun</h3>
+
+<pre><code>grep -A20 'Memory Configuration' firmware.map
+grep -E '^\s+\.(text|data|bss)' firmware.map | head -20
+grep -B2 -A8 '_stack_top' firmware.map</code></pre>
+
+  <p>Harita dosyası her baytın hesabını verir: hangi nesne dosyası hangi bölüme hangi baytları, hangi adreste kattı. Bir imaj beklenmedik biçimde büyükse cevap buradadır; genellikle tek bir fonksiyon ya da tek bir <code>printf</code> çağrısıyla içeri çekilen bir kütüphane.</p>
+
+<pre><code>arm-none-eabi-nm --size-sort -S firmware.elf | tail -10   # the biggest symbols</code></pre>
+
+  <h3>Bir değişkeni flash'a taşıyın</h3>
+
+<pre><code>__attribute__((section(".rodata"))) static const uint32_t big_table[256] = { … };</code></pre>
+
+  <p>Yeniden derleyin ve <code>size</code> çıktısını karşılaştırın: <code>text</code> bir kilobayt büyür, RAM'e dokunulmaz. 8 KB RAM ve 64 KB flash'a sahip bir parçada sabit tabloları RAM'den çıkarmak çoğu zaman sığmakla sığmamak arasındaki farktır.</p>
+
+  <h3>Bağlayıcıya bir hatayı yakalatın</h3>
+
+  <p>Betikte <code>_stack_size = 128K;</code> yazın ve yeniden derleyin:</p>
+
+<pre><code>arm-none-eabi-ld: RAM overflow
+collect2: error: ld returned 1 exit status</code></pre>
+
+  <p><code>ASSERT</code>, çalışma zamanında kendi belleğini bozacak bir aygıtı bir derleme hatasına çevirdi. Burada yığın, <code>RAM</code>'e yerleştirilmiş kendi başına bir bölümdür; bu yüzden onay olmasa bile GNU ld “region `RAM' overflowed” hatasıyla durur. <code>ASSERT</code>, yığının tepesi bir bölüm değil de bir sembol (örneğin RAM'in sonu) olduğunda yerini hak eder; çünkü o durumda <code>.bss</code> ile yığının sığıp sığmadığını başka hiçbir şey denetlemez.</p>
+
+  <h3>Yığının tehlike bölgesine büyümesini izleyin</h3>
+
+  <p>Özyineleme derinliğini, en yüksek doluluk işareti ayrılan boyuta yaklaşana kadar artırın:</p>
+
+<pre><code>(void)consume(50);   /* 50 frames of 64 bytes plus overhead */</code></pre>
+
+  <p>Raporlanan boş pay sıfıra doğru küçülür. Onu aşarsanız <code>.bss</code>'teki değişkenler değişmeye başlar; hem de sessizce, çünkü hiçbir şey izlemiyordur. Bu haftanın yığın boyama tekniğinin ve <code>ASSERT</code>'in görünür kılmak için var olduğu hata budur ve gömülü projelerin yığın boyutunu tahminle değil ölçümle belirlemesinin nedeni de budur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Vektör tablosunda <code>KEEP</code> yok</td><td><code>--gc-sections</code> tarafından atılır; aygıt açılmaz</td><td><code>KEEP(*(.vectors))</code>.</td></tr>
+      <tr><td>Vektör tablosu en başta değil</td><td>İşlemci yanlış başlangıç SP değerini okur</td><td><code>.text</code>'in başına yerleştirin.</td></tr>
+      <tr><td><code>.data</code> için <code>AT&gt; FLASH</code>'ı atlamak</td><td>İlk değerler imajda hiç saklanmaz</td><td>LMA'yı açıkça belirleyin.</td></tr>
+      <tr><td>Bağlayıcı sembolünün değerini okumak</td><td>O adresteki belleği okur</td><td>Adresini alın ya da dizi olarak bildirin.</td></tr>
+      <tr><td>RAM taşması için <code>ASSERT</code> yok</td><td>Yığın sessizce <code>.bss</code> ile çakışır</td><td>Denetimi betiğe ekleyin.</td></tr>
+      <tr><td>Yığın boyutunu tahmin etmek</td><td>Ya boşa giden RAM ya da sahada bir taşma</td><td>Boyayın ve ölçün.</td></tr>
+      <tr><td><code>ALIGN</code>'ı unutmak</td><td>Hizasız erişim hataları — 37. hafta</td><td>Bölümleri 4'e, yığını 8'e hizalayın.</td></tr>
+      <tr><td><code>const</code> olmayan büyük tablolar</td><td>Flash'ın yanı sıra RAM'i de kaplarlar</td><td><code>const</code> onları <code>.rodata</code>'da tutar.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Bir bölümün LMA'sı ile VMA'sı arasındaki fark nedir ve hangi bölümün ikisine de ihtiyacı vardır?</summary>
+    <p>LMA, bölümün imajda saklandığı yerdir; VMA ise kodun bölümü bulmayı beklediği adrestir. Flash'tan çalışan <code>.text</code> ve <code>.rodata</code> için ikisi aynıdır. <code>.data</code> ikisine de ihtiyaç duyar: güç verildiğinde RAM boş olduğu için ilk değerler flash'ta saklanmalıdır, ama değişkenlere RAM'de erişilir; başlangıç kodu birini diğerine kopyalar.</p>
+  </details>
+
+  <details>
+    <summary><code>.bss</code> neden imajda yer kaplamaz?</summary>
+    <p>Çünkü her bayt sıfırdır, dolayısıyla saklanacak bir şey yoktur; yalnızca boyut kaydedilir ve başlangıç kodu o kadar RAM'i temizler. Bir <code>.bss</code> değişkenine sıfırdan farklı bir ilk değer verirseniz <code>.data</code>'ya geçer; orada içeriğin gerçekten flash'ta bulunması gerekir.</p>
+  </details>
+
+  <details>
+    <summary>Vektör tablosu neden <code>KEEP</code> içine alınmalıdır?</summary>
+    <p>Çünkü C kodunda hiçbir şey ona başvurmaz; işlemci onu doğrudan 0 adresinden okur. Bu yüzden bölüm çöp toplama, kullanılmayan bir bölüm görür ve onu atar. <code>KEEP</code> olmadan imaj sorunsuz bağlanır ama aygıt açılmaz; bu özellikle yardımcı olmayan bir birleşimdir.</p>
+  </details>
+
+  <details>
+    <summary><code>uint32_t v = _data_start;</code> neden yanlıştır?</summary>
+    <p>Çünkü bir bağlayıcı sembolünün depolaması yoktur: bağlayıcı yalnızca bir adres kaydeder ve <code>extern uint32_t _data_start</code> bildirimi, o adreste <em>bulunan</em> bir değişkeni tanımlar. Onu okumak, orada ne varsa onu okumaktır. İstediğiniz <code>&amp;_data_start</code>'tır; ya da adın zaten adres olduğu bir dizi olarak bildirin.</p>
+  </details>
+
+  <details>
+    <summary>Bir yığının boyutunu tahminle değil kanıtla nasıl belirlersiniz?</summary>
+    <p>Ayrılan bölgeyi başlangıçta bilinen bir örüntüyle doldurun, en kötü durum iş yükünü çalıştırın, sonra örüntünün üzerine yazılmış en düşük adresi bulun. Oradan tepeye kadar olan uzaklık en yüksek doluluk işaretidir. Bölgelerin sığdığını doğrulayan bir bağlayıcı betiği <code>ASSERT</code>'iyle birleşince bu, bir tahmini ölçüme ve derleme zamanı denetimine çevirir.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>53. hafta kısıtı ciddiye alır: hiç heap yok. Havuz ayırıcılar (pool allocator), halka tamponlar, kayan noktanın yerine sabit noktalı aritmetik ve kod boyutu için eniyileme; yani bir programın bu haftanın betiğinin ölçmekte olduğu flash ve RAM'e sığmasını sağlayan teknikler.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_51_Kesmeler_ve_Gercek_Zaman.html">← Hafta 51</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_53_Kisitli_Kaynaklarla_Programlama.html">Hafta 53 →</a>
+</div>
+
+</div>

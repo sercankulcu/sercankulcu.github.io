@@ -1,0 +1,530 @@
+---
+layout: without-sidebar
+title: "Hafta 19 — Dinamik Bellek Ayırma"
+permalink: /files/c/Hafta_19_Dinamik_Bellek_Ayirma.html
+excerpt: "Şimdiye kadar yaşam süresine sizin yerinize karar verildi: yerel değişkenler kapanış parantezinde ölür, static değişkenler sonsuza dek yaşar. Heap bu güvencenin yerine kararı size bırakır. Bundan sonra kurduğunuz her şey — 28. haftanın modülü, 29. haftanın kütüphanesi, 32. ve 33. haftaların veri…"
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_19_Dinamik_Bellek_Ayirma.html
+  en: /files/c/Week_19_Dynamic_Memory_Allocation.html
+seo_title: "Hafta 19 — Dinamik Bellek Ayırma · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 19</div>
+  <h1>Dinamik Bellek Ayırma</h1>
+  <p class="c-wk-lead">Şimdiye kadar yaşam süresine sizin yerinize karar verildi: yerel değişkenler kapanış parantezinde ölür, static değişkenler sonsuza dek yaşar. Heap bu güvencenin yerine kararı size bırakır. Bundan sonra kurduğunuz her şey — 28. haftanın modülü, 29. haftanın kütüphanesi, 32. ve 33. haftaların veri yapıları — bu derste yazılan büyüyebilen dizinin üzerinde yükselir.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Heap ayırmanın ne zaman gerekli, ne zaman yerel bir değişkenin yeterli olduğunu söylemek.</li>
+      <li><code>malloc</code>, <code>calloc</code>, <code>realloc</code> ve <code>free</code> fonksiyonlarını doğru kullanmak ve her birinin sonucunu denetlemek.</li>
+      <li>Sona ekleme işlemi amortize sabit zamanda yapılan, büyüyebilen bir dizi gerçekleştirmek.</li>
+      <li>İki boyutlu bir diziyi iki farklı biçimde ayırmak ve seçiminizi gerekçelendirmek.</li>
+      <li>İşaretçi döndüren ya da alan her fonksiyon için bir sahiplik kuralı belirtmek.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week19_dynamic_memory_allocation">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Heap neden var?</h2>
+
+  <p>Otomatik ve static depolama gereksinimlerin çoğunu karşılar. Ama karşılayamadıkları üç durum vardır:</p>
+
+  <ul>
+    <li><strong>Boyut çalışma zamanına kadar bilinmez.</strong> Dosyanın kaç satırı olduğunu bilmeden bir dizi tanımlayamazsınız.</li>
+    <li><strong>Nesne, kendisini oluşturan fonksiyondan uzun yaşamalıdır.</strong> Bir liste kurup döndüren fonksiyon onu yığına koyamaz — 13. haftanın sarkan işaretçisi.</li>
+    <li><strong>Nesne yığın için fazla büyüktür.</strong> 17. haftanın 8 MB sınırı; 100 MB'lık bir tamponun gidecek başka yeri yoktur.</li>
+  </ul>
+
+  <table>
+    <thead><tr><th></th><th>Yığın</th><th>Heap</th></tr></thead>
+    <tbody>
+      <tr><td>Boyuta karar verildiği an</td><td>Derleme zamanı</td><td>Çalışma zamanı</td></tr>
+      <tr><td>Yaşam süresi</td><td>Blok bitene kadar</td><td>Siz <code>free</code> edene kadar</td></tr>
+      <tr><td>Ayırma maliyeti</td><td>Bir yazmacı ayarlamak — neredeyse bedava</td><td>Bir kütüphane çağrısı; onlarca ile yüzlerce çevrim</td></tr>
+      <tr><td>Kapasite</td><td>Birkaç megabayt</td><td>Kullanılabilir belleğin büyük bölümü</td></tr>
+      <tr><td>Temizlik</td><td>Otomatik</td><td>Sizin işiniz, tam bir kez</td></tr>
+      <tr><td>Başarısızlık</td><td>Ölümcül sinyal</td><td><code>NULL</code>; bunu ele alabilirsiniz</td></tr>
+    </tbody>
+  </table>
+
+  <p>Varsayılan seçim yine otomatik depolama olmalıdır. Heap'e alışkanlıktan değil, yukarıdaki üç nedenden biri geçerli olduğunda başvurun.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Dört fonksiyon</h2>
+
+<pre><code>#include &lt;stdlib.h&gt;
+
+void *malloc(size_t size);
+void *calloc(size_t count, size_t size);
+void *realloc(void *ptr, size_t new_size);
+void  free(void *ptr);</code></pre>
+
+  <h3><code>malloc</code></h3>
+<pre><code>int *values = malloc(n * sizeof *values);
+if (values == NULL) {
+    return false;                 /* allocation failed */
+}</code></pre>
+
+  <p><code>size</code> bayt uzunluğunda ilklendirilmemiş bir bellek bölgesine işaretçi döndürür; olmazsa <code>NULL</code> döndürür. O tek satırda üç ayrıntı vardır:</p>
+
+  <p><strong><code>sizeof(int)</code> değil, <code>sizeof *values</code>.</strong> Boyutu işaretçi cinsinden yazarsanız türü sonradan değiştirmek ikisini birbirinden koparamaz. Bu standart bir deyimdir ve hemen benimsemeye değer.</p>
+
+  <p><strong>Tür dönüşümü yok.</strong> C'de <code>void *</code>, herhangi bir nesne işaretçisine örtük olarak dönüşür. Açık dönüşüm gereksizdir ve C99'dan önce eksik bir <code>#include &lt;stdlib.h&gt;</code> satırını gizleyebilirdi. (C++'ta dönüşüm zorunludur — bu yüzden her iki dille de derlenmek üzere yazılmış kodlarda görürsünüz.)</p>
+
+  <p><strong>İçerik çöptür.</strong> Sıfır değil. Yazmadan okumak, ilklendirilmemiş bir yerel değişken gibi tanımsız davranıştır.</p>
+
+  <h3><code>calloc</code></h3>
+<pre><code>int *values = calloc(n, sizeof *values);   /* zero-filled */</code></pre>
+  <p>Eleman sayısını ve eleman boyutunu ayrı alır ve <strong>belleği sıfırlar</strong>. Ayrı argümanlar süs değildir: <code>calloc</code>, <code>count * size</code> çarpımındaki taşmayı algılar ve <code>NULL</code> döndürür; <code>malloc(count * size)</code> ise sessizce başa sarar ve gereğinden çok daha az bellek ayırır — klasik bir güvenlik açığı. Eleman sayısı programınızın dışından geliyorsa <code>calloc</code>'u tercih edin.</p>
+
+  <h3><code>realloc</code></h3>
+<pre><code>int *bigger = realloc(values, new_count * sizeof *values);
+if (bigger == NULL) {
+    free(values);                 /* the original is still valid */
+    return false;
+}
+values = bigger;</code></pre>
+
+  <p>Bir bloğu büyütür ya da küçültür; iki boyuttan küçük olanına kadar içeriği korur. Veriyi kopyalayıp <em>farklı</em> bir adres döndürebilir — bu durumda eski blokta bir yeri gösteren diğer tüm işaretçiler sarkan işaretçi (dangling pointer) olur.</p>
+
+  <div class="c-wk-trap">
+    <p><strong>Asla <code>values = realloc(values, …)</code> yazmayın.</strong> Başarısız olursa <code>NULL</code> döndürür, asıl blok ise ayrılmış olarak kalır. Doğrudan atama, o bloğa giden tek işaretçinizin üzerine yazar; bellek bir daha serbest bırakılamaz — üstelik tam da bellek zaten kıtken ortaya çıkan bir sızıntı. Yukarıdaki gibi her zaman geçici bir değişken kullanın.</p>
+
+<div class="c-wk-step" role="group" aria-label="Bir bloğun adım adım büyümesi">
+  <input type="radio" name="w19realloc" id="w19realloc-1" checked>
+  <input type="radio" name="w19realloc" id="w19realloc-2">
+  <input type="radio" name="w19realloc" id="w19realloc-3">
+  <input type="radio" name="w19realloc" id="w19realloc-4">
+  <div class="c-wk-step-tabs"><b>Adım</b><label for="w19realloc-1">1</label><label for="w19realloc-2">2</label><label for="w19realloc-3">3</label><label for="w19realloc-4">4</label></div>
+  <div class="c-wk-step-panes">
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="values, dört tamsayılık dolu bir bloğu gösteriyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w19realloc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g><rect x="168" y="44" width="184" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="44" x2="214" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="44" x2="260" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="44" x2="306" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="191" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">10</text><text x="237" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">20</text><text x="283" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">30</text><text x="329" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">40</text></g><text x="260" y="34" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">kapasite 4</text><rect x="20" y="44" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="93" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">values</text><circle cx="59" cy="61" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="61" x2="164" y2="61" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc1)"/></svg><figcaption>Dört göz, dördü de dolu. Bir sonraki eklemenin gidecek yeri yok.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="daha büyük bir blok dört tamsayının kopyasını tutuyor, eski blok hâlâ duruyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w19realloc2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g><rect x="168" y="44" width="184" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="44" x2="214" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="44" x2="260" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="44" x2="306" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="191" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">10</text><text x="237" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">20</text><text x="283" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">30</text><text x="329" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">40</text></g><text x="260" y="34" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">kapasite 4</text><g><rect x="168" y="122" width="368" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="122" x2="214" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="122" x2="260" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="122" x2="306" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="352" y1="122" x2="352" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="398" y1="122" x2="398" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="444" y1="122" x2="444" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="490" y1="122" x2="490" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="191" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">10</text><text x="237" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">20</text><text x="283" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">30</text><text x="329" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">40</text></g><text x="352" y="172" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">kapasite 8</text><rect x="20" y="44" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="93" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">values</text><circle cx="59" cy="61" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="61" x2="164" y2="61" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc2)"/><rect x="20" y="122" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="172" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">bigger</text><circle cx="59" cy="139" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="139" x2="164" y2="139" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc2)"/></svg><figcaption><code>realloc</code> iki katı boyda bir blok bulur ve içeriği oraya kopyalar. Bir an için ikisi birlikte vardır ve <code>bigger</code> yenisini gösterir.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="eski blok bellek ayırıcıya geri verildi ve içindeki herhangi bir yeri gösteren işaretçi sarkan durumda" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w19realloc3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g opacity=".3"><rect x="168" y="44" width="184" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="44" x2="214" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="44" x2="260" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="44" x2="306" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/></g><text x="260" y="34" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".45">ayırıcıya geri verildi</text><g><rect x="168" y="122" width="368" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="122" x2="214" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="122" x2="260" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="122" x2="306" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="352" y1="122" x2="352" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="398" y1="122" x2="398" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="444" y1="122" x2="444" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="490" y1="122" x2="490" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="191" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">10</text><text x="237" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">20</text><text x="283" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">30</text><text x="329" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">40</text></g><text x="352" y="172" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">kapasite 8</text><rect x="20" y="44" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="93" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">values</text><circle cx="59" cy="61" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="61" x2="164" y2="61" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc3)" opacity=".3" stroke-dasharray="4 3"/><rect x="20" y="122" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="172" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">bigger</text><circle cx="59" cy="139" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="139" x2="164" y2="139" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc3)"/><text x="260" y="66" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">sarkan</text></svg><figcaption>Ardından eski bloğu serbest bırakır. Asıl tuzak burada: <code>values</code> hâlâ o adresi tutuyor olsa bile <em>eski blokta bir yeri gösteren diğer tüm işaretçiler artık sarkandır</em>.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="values artık sekizlik yeni bloğu gösteriyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w19realloc4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g opacity=".3"><rect x="168" y="44" width="184" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="44" x2="214" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="44" x2="260" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="44" x2="306" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/></g><text x="260" y="34" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".45">ayırıcıya geri verildi</text><g><rect x="168" y="122" width="368" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="122" x2="214" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="122" x2="260" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="122" x2="306" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="352" y1="122" x2="352" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="398" y1="122" x2="398" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="444" y1="122" x2="444" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="490" y1="122" x2="490" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="191" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">10</text><text x="237" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">20</text><text x="283" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">30</text><text x="329" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">40</text></g><text x="352" y="172" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">kapasite 8</text><rect x="20" y="44" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="93" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">values</text><circle cx="59" cy="61" r="3" fill="currentColor" stroke="none"/><path d="M98,61 C 130,61 130,139 164,139" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc4)"/></svg><figcaption><code>values = bigger</code>. Sıraya dikkat edin &mdash; geçici değişken, <code>realloc</code> başarısız olsaydı asıl bloğun erişilebilir ve serbest bırakılabilir kalması için vardı.</figcaption></figure>
+  </div>
+</div>
+
+  </div>
+
+  <h3><code>free</code></h3>
+<pre><code>free(values);
+values = NULL;        /* not required, but a good habit */</code></pre>
+
+  <p>Bloğu bellek ayırıcıya geri verir. <code>free(NULL)</code> açıkça güvenlidir ve hiçbir şey yapmaz; bu da bir koruma denetimine duyulan gereksinimi ortadan kaldırır. İşaretçiyi sonradan <code>NULL</code> yapmak, ileride yapılacak bir serbest bıraktıktan sonra kullanma (use after free) hatasını sessiz bozulma yerine hemen bir null işaretçi çökmesine çevirir — 20. haftanın konusu.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Her ayırmayı denetlemek</h2>
+
+  <p><code>malloc</code> başarısız olabilir. Aşırı taahhüt (overcommit) yapan bir masaüstü sistemde nadiren olur; denetlenmemiş ayırmaların üretime kadar sağ çıkıp sonra kısıtlı bir makinede, bir bellek sınırı altında ya da bozulmuş bir boyut isteği dört gigabayt istediğinde çökmesinin nedeni tam olarak budur.</p>
+
+<pre><code>/* wrong */
+int *p = malloc(n * sizeof *p);
+p[0] = 1;                         /* if p is NULL, this crashes */
+
+/* right */
+int *p = malloc(n * sizeof *p);
+if (p == NULL) {
+    fprintf(stderr, "out of memory\n");
+    return EXIT_FAILURE;
+}</code></pre>
+
+  <p>Bir incelik: <code>malloc(0)</code> <code>NULL</code> döndürebilir <em>ya da</em> yine de serbest bırakmanız gereken benzersiz bir işaretçi döndürebilir. İkisi de standarda uygundur. <code>NULL</code>'ı başarısızlık sayan kod, sıfır boyutlu bir isteği yanlış raporlar; bu yüzden sıfır durumu ortaya çıkabiliyorsa onu açıkça ele alın.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Sahiplik</h2>
+
+  <p>C'de çöp toplayıcı da yıkıcı (destructor) da yoktur. Ayrılan her blok için tam olarak bir <code>free</code> olmalıdır ve onu <em>kimin</em> çağıracağına karar vermek, arayüzde yer alması gereken bir tasarım kararıdır.</p>
+
+  <p>Bunu üç yoldan biriyle açıkça belirtin:</p>
+
+<pre><code>/* 1. The caller owns the result and must free it. */
+char *duplicate_string(const char *s);      /* caller frees */
+
+/* 2. The caller supplies the storage; nobody allocates. */
+bool copy_into(char *dst, size_t dst_size, const char *src);
+
+/* 3. Paired create and destroy — the clearest for anything with state. */
+Buffer *buffer_create(size_t capacity);
+void    buffer_destroy(Buffer *b);</code></pre>
+
+  <p>Basit olmayan her şey için benimsenecek olan üçüncü uzlaşımdır. İkisini bir çift olarak adlandırmak yükümlülüğü çağrı noktasında görünür kılar; ayrıca içeride birkaç ayırmaya sahip türlere de ölçeklenir — <code>buffer_destroy</code> her şeyi serbest bırakır ve çağıranın "her şey"in ne olduğunu bilmesi gerekmez. 33. hafta bunu, çağıranın bilmesinin <em>mümkün olmadığı</em> opak bir tanıtıcıya (opaque handle) dönüştürür.</p>
+
+  <p>Sahiplik kuralını yazıya dökün. Prototipin üstüne konan tek satırlık bir yorum — <code>/* returns a new string; caller frees */</code> — hem sızıntıyı hem de çifte free'yi (double free) önler ve hiçbir şeye mal olmaz.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Bir matrisi ayırmanın iki yolu</h2>
+
+<pre><code>/* A: one contiguous block, indexed manually */
+int *m = malloc(rows * cols * sizeof *m);
+m[r * cols + c] = 7;
+free(m);
+
+/* B: an array of row pointers */
+int **m = malloc(rows * sizeof *m);
+for (size_t r = 0; r &lt; rows; r++) {
+    m[r] = malloc(cols * sizeof *m[r]);
+}
+m[r][c] = 7;
+for (size_t r = 0; r &lt; rows; r++) free(m[r]);
+free(m);</code></pre>
+
+  <table>
+    <thead><tr><th></th><th>A — düz</th><th>B — satır işaretçileri</th></tr></thead>
+    <tbody>
+      <tr><td>Ayırma sayısı</td><td>1</td><td>satır + 1</td></tr>
+      <tr><td>Söz dizimi</td><td><code>m[r * cols + c]</code></td><td><code>m[r][c]</code></td></tr>
+      <tr><td>Önbellek davranışı</td><td>Bitişik — hızlı</td><td>Satırlar dağınık — daha yavaş</td></tr>
+      <tr><td>Farklı uzunlukta satırlar</td><td>Hayır</td><td>Evet</td></tr>
+      <tr><td>Serbest bırakma</td><td>Tek çağrı</td><td>Bir döngü; yanlış yapmak kolay</td></tr>
+    </tbody>
+  </table>
+
+  <p>Gerçekten düzensiz (farklı uzunlukta) satırlara gereksinim duymuyorsanız <strong>A'yı tercih edin</strong>. Tek ayırma, tek free, bitişik bellek. Biraz çirkin indeksleme küçük bir bedeldir ve bir erişim fonksiyonunun ya da makronun arkasına saklanabilir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: büyüyebilen dizi</h2>
+
+  <p>Dersin geri kalanının sürekli döndüğü veri yapısı budur. 28. hafta onu başlık dosyalı bir modüle dönüştürür; 29. hafta kütüphane olarak derler; 30. hafta onu genel hâle getirir; 45. hafta paketler.</p>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdbool.h&gt;
+
+typedef struct {
+    int    *data;
+    size_t  count;      /* elements in use   */
+    size_t  capacity;   /* elements allocated */
+} IntArray;
+
+/* Paired with array_destroy. After this returns true the caller owns
+   the array and must call array_destroy exactly once. */
+static bool array_init(IntArray *a, size_t initial_capacity)
+{
+    if (initial_capacity == 0) {
+        initial_capacity = 4;
+    }
+    a-&gt;data = malloc(initial_capacity * sizeof *a-&gt;data);
+    if (a-&gt;data == NULL) {
+        a-&gt;count = a-&gt;capacity = 0;
+        return false;
+    }
+    a-&gt;count = 0;
+    a-&gt;capacity = initial_capacity;
+    return true;
+}
+
+static void array_destroy(IntArray *a)
+{
+    free(a-&gt;data);              /* free(NULL) is safe */
+    a-&gt;data = NULL;
+    a-&gt;count = a-&gt;capacity = 0;
+}
+
+/* Doubling gives amortized O(1) append: n appends cost O(n) copies total. */
+static bool array_grow(IntArray *a)
+{
+    size_t new_capacity = a-&gt;capacity * 2;
+
+    int *bigger = realloc(a-&gt;data, new_capacity * sizeof *a-&gt;data);
+    if (bigger == NULL) {
+        return false;           /* a-&gt;data is still valid and still ours */
+    }
+    a-&gt;data = bigger;
+    a-&gt;capacity = new_capacity;
+    return true;
+}
+
+static bool array_push(IntArray *a, int value)
+{
+    if (a-&gt;count == a-&gt;capacity &amp;&amp; !array_grow(a)) {
+        return false;
+    }
+    a-&gt;data[a-&gt;count++] = value;
+    return true;
+}
+
+static bool array_get(const IntArray *a, size_t index, int *out)
+{
+    if (index &gt;= a-&gt;count) {
+        return false;
+    }
+    *out = a-&gt;data[index];
+    return true;
+}
+
+static void array_print(const IntArray *a, const char *label)
+{
+    printf("  %-10s count=%-3zu capacity=%-3zu [", label, a-&gt;count, a-&gt;capacity);
+    for (size_t i = 0; i &lt; a-&gt;count; i++) {
+        printf("%d%s", a-&gt;data[i], i + 1 &lt; a-&gt;count ? " " : "");
+    }
+    puts("]");
+}
+
+/* Caller frees the result. Named so the obligation is hard to miss. */
+static char *duplicate_string(const char *s)
+{
+    size_t bytes = strlen(s) + 1;          /* room for the terminator */
+    char *copy = malloc(bytes);
+    if (copy == NULL) {
+        return NULL;
+    }
+    memcpy(copy, s, bytes);
+    return copy;
+}
+
+int main(void)
+{
+    puts("== growable array ==");
+    IntArray a;
+    if (!array_init(&amp;a, 2)) {
+        fprintf(stderr, "out of memory\n");
+        return EXIT_FAILURE;
+    }
+
+    array_print(&amp;a, "empty");
+    for (int i = 1; i &lt;= 9; i++) {
+        if (!array_push(&amp;a, i * i)) {
+            fprintf(stderr, "out of memory\n");
+            array_destroy(&amp;a);
+            return EXIT_FAILURE;
+        }
+        if (a.count == a.capacity) {
+            array_print(&amp;a, "full");
+        }
+    }
+    array_print(&amp;a, "final");
+    puts("  capacity doubled 2 -&gt; 4 -&gt; 8 -&gt; 16: three reallocations for nine pushes");
+
+    int value;
+    printf("  element 3  : %s", array_get(&amp;a, 3, &amp;value) ? "" : "refused\n");
+    if (array_get(&amp;a, 3, &amp;value)) printf("%d\n", value);
+    printf("  element 99 : %s\n",
+           array_get(&amp;a, 99, &amp;value) ? "returned a value" : "refused");
+
+    array_destroy(&amp;a);
+    puts("  destroyed; calling array_destroy again would also be safe");
+    array_destroy(&amp;a);
+
+    puts("\n== calloc zeroes, malloc does not ==");
+    int *raw = malloc(4 * sizeof *raw);
+    int *zeroed = calloc(4, sizeof *zeroed);
+    if (raw != NULL &amp;&amp; zeroed != NULL) {
+        printf("  malloc: %d %d %d %d   (garbage — do not rely on it)\n",
+               raw[0], raw[1], raw[2], raw[3]);
+        printf("  calloc: %d %d %d %d   (guaranteed zero)\n",
+               zeroed[0], zeroed[1], zeroed[2], zeroed[3]);
+    }
+    free(raw);
+    free(zeroed);
+
+    puts("\n== a flat matrix: one allocation, one free ==");
+    const size_t rows = 3, cols = 4;
+    int *m = malloc(rows * cols * sizeof *m);
+    if (m == NULL) {
+        return EXIT_FAILURE;
+    }
+    for (size_t r = 0; r &lt; rows; r++) {
+        for (size_t c = 0; c &lt; cols; c++) {
+            m[r * cols + c] = (int)(r * cols + c);
+        }
+    }
+    for (size_t r = 0; r &lt; rows; r++) {
+        printf("  ");
+        for (size_t c = 0; c &lt; cols; c++) {
+            printf("%3d", m[r * cols + c]);
+        }
+        putchar('\n');
+    }
+    free(m);
+
+    puts("\n== ownership, stated in the name ==");
+    char *copy = duplicate_string("the caller frees this");
+    if (copy != NULL) {
+        printf("  \"%s\"\n", copy);
+        free(copy);
+    }
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o dynarray dynarray.c
+./dynarray</code></pre>
+
+  <h3>Neden iki katına çıkarma?</h3>
+
+  <p>Her eklemede bir eleman büyütmek her seferinde dizinin tamamını kopyalamak demektir: <em>n</em> ekleme <em>n²</em>/2 kopyaya mal olur. İki katına çıkarma yalnızca dizi dolduğunda kopyalar ve <em>n</em> eklemedeki toplam iş <em>n</em> + <em>n</em>/2 + <em>n</em>/4 + … &lt; 2<em>n</em> olur. Dolayısıyla tek tek eklemeler ara sıra O(n) tutsa da her ekleme <em>amortize</em> O(1)'dir. 33. hafta bu akıl yürütmeye bir ad verir.</p>
+
+  <p>Çıktı, dokuz ekleme için üç yeniden ayırma gösterir. Büyütmeyi <code>capacity + 1</code> olarak değiştirin ve yeniden sayın.</p>
+
+  <h3>Sızıntı olmadığını doğrulamak</h3>
+
+  <p>AddressSanitizer bir sızıntı algılayıcı içerir ve yukarıdaki program temizdir:</p>
+<pre><code>./dynarray
+(no LeakSanitizer output = nothing leaked)</code></pre>
+
+  <p>Şimdi bir <code>free</code> çağrısını — sondaki <code>free(copy)</code> satırını — silin ve yeniden çalıştırın:</p>
+<pre><code>==1234==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 22 byte(s) in 1 object(s) allocated from:
+    #0 0x... in malloc
+    #1 0x... in duplicate_string dynarray.c:81
+    #2 0x... in main dynarray.c:155
+
+SUMMARY: AddressSanitizer: 22 byte(s) leaked in 1 allocation(s).</code></pre>
+
+  <p>Tam boyut, tam ayırma noktası, tam çağrı yolu. Valgrind aynı bilgiyi yeniden derlemeden verir:</p>
+<pre><code>valgrind --leak-check=full ./dynarray</code></pre>
+
+  <h3><code>realloc</code> hatası, uygulamalı</h3>
+
+  <p><code>array_grow</code>'u cazip tek satırlık biçimiyle değiştirin:</p>
+<pre><code>a-&gt;data = realloc(a-&gt;data, new_capacity * sizeof *a-&gt;data);
+if (a-&gt;data == NULL) return false;</code></pre>
+
+  <p><code>realloc</code> başarısız olana dek çalışır. O zaman <code>a-&gt;data</code> <code>NULL</code> olur, eski blok hâlâ ayrılmış durumdadır ve ona giden tek işaretçi yok edilmiştir. Bunu bir masaüstünde canlandırmak zordur; mesele de budur: hata testlerde görünmez ve tam bellek kıt olduğunda patlar.</p>
+<!-- c-try:grow begin -->
+<div class="c-wk-try" id="try-grow">
+  <p class="c-wk-try-h">Kendin dene: büyüyebilen dizi</p>
+  <div class="c-wk-try-row">
+    <button type="button" id="tg-push">push(x)</button>
+    <button type="button" id="tg-push10">10 tane daha push</button>
+    <button type="button" id="tg-reset">sıfırla</button>
+    <label>Büyüme <select id="tg-mode" aria-label="Büyüme kuralı"><option value="2" selected>kapasite &times; 2</option><option value="1">kapasite + 1</option></select></label>
+  </div>
+  <div class="c-wk-try-arr" id="tg-arr" aria-live="polite"></div>
+  <div class="c-wk-try-out" id="tg-out"></div>
+  <p class="c-wk-try-n">Dizi dolunca push, daha büyük bir kapasiteyle realloc çağırır; ayırıcı bloğu taşıyabilir, bu da her elemanın kopyalanması demektir. Blok adresleri resim için uydurulmuştur.</p>
+</div>
+<script>
+(function () {
+  var n, cap, copies, reallocs, addr, log;
+  var A = document.getElementById("tg-arr"), O = document.getElementById("tg-out"), M = document.getElementById("tg-mode");
+  function reset() { n = 0; cap = 0; copies = 0; reallocs = 0; addr = 0; log = []; draw(); }
+  function push() {
+    if (n === cap) {
+      var nc = cap === 0 ? 1 : (M.value === "2" ? cap * 2 : cap + 1);
+      reallocs++; copies += n; addr = 4096 + reallocs * 256;
+      log.unshift("realloc, kapasite " + nc + ": " + (n ? n + " eleman yeni bloğa kopyalandı" : "ilk blok ayrıldı"));
+      cap = nc;
+    }
+    n++;
+  }
+  function draw() {
+    var h = "";
+    for (var i = 0; i < cap; i++) h += "<span class=\"" + (i < n ? "u" : "f") + "\">" + (i < n ? i + 1 : "") + "</span>";
+    A.innerHTML = cap ? "<em>data &rarr; 0x" + addr.toString(16) + "</em>" + h : "<em>data = NULL</em>";
+    O.innerHTML = "<table><tr><th>boyut</th><td>" + n + "</td><th>kapasite</th><td>" + cap + "</td></tr>" +
+      "<tr><th>realloc çağrısı</th><td>" + reallocs + "</td><th>kopyalanan eleman</th><td>" + copies + (n ? " (" + (copies / n).toFixed(2) + " push başına)" : "") + "</td></tr></table>" +
+      (log.length ? "<p>" + log.slice(0, 3).join("<br>") + "</p>" : "");
+  }
+  document.getElementById("tg-push").addEventListener("click", function () { push(); draw(); });
+  document.getElementById("tg-push10").addEventListener("click", function () { for (var i = 0; i < 10; i++) push(); draw(); });
+  document.getElementById("tg-reset").addEventListener("click", reset);
+  M.addEventListener("change", reset);
+  reset();
+})();
+</script>
+<!-- c-try:grow end -->
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>malloc</code>'un sonucunu denetlememek</td><td>Bellek darlığında null işaretçiye dolaylı erişim</td><td>Her ayırmayı denetleyin.</td></tr>
+      <tr><td><code>p = realloc(p, n)</code></td><td>Başarısızlıkta sızıntı; tek işaretçi kaybolur</td><td>Önce geçici bir değişkene atayın.</td></tr>
+      <tr><td><code>malloc</code> ile ayrılan belleği yazmadan okumak</td><td>Tanımsız davranış; çöp değerler</td><td>İlklendirin ya da <code>calloc</code> kullanın.</td></tr>
+      <tr><td>Güvenilmeyen bir <code>count</code> ile <code>malloc(count * size)</code></td><td>Tamsayı taşması, olması gerekenden küçük tampon</td><td>Denetim yapan <code>calloc(count, size)</code>.</td></tr>
+      <tr><td>Dizgi sonlandırıcısı için <code>+ 1</code> unutmak</td><td>Tampon taşması</td><td><code>malloc(strlen(s) + 1)</code>.</td></tr>
+      <tr><td><code>realloc</code> sonrasında bloğun içini gösteren bir işaretçiyi tutmak</td><td>Sarkan — blok taşınmış olabilir</td><td>İşaretçileri yeni taban adresinden yeniden hesaplayın.</td></tr>
+      <tr><td>Belirsiz sahiplik</td><td>Çifte free ya da sızıntı</td><td>Belgeleyin; oluşturma/yok etme çiftleri kullanın.</td></tr>
+      <tr><td>İki boyutlu bir dizinin yalnızca satır işaretçilerini serbest bırakmak</td><td>Her satır sızar</td><td>Önce satırları, sonra diziyi serbest bırakın. Ya da düz bir blok kullanın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Neden <code>malloc(n * sizeof(int))</code> yerine <code>malloc(n * sizeof *p)</code> tercih edilir?</summary>
+    <p>Çünkü boyut, atama yapılan işaretçi cinsinden ifade edilir; eleman türü sonradan değişse bile boyut eski kalmaz. Ayrıca daha kısadır ve tür dönüşümü gerektirmez. Aynı gerekçe <code>calloc(n, sizeof *p)</code> için de geçerlidir.</p>
+  </details>
+
+  <details>
+    <summary><code>calloc</code> neden tek bir çarpım yerine iki argüman alır?</summary>
+    <p><code>count × size</code> çarpımındaki taşmayı algılayıp güvenli biçimde başarısız olabilsin diye. <code>malloc(count * size)</code> çarpımı önce <code>size_t</code> içinde hesaplar; çarpım başa sararsa program bloğun büyük olduğunu sanırken küçük bir blok ayrılır — bir tamsayı taşması açığı. <code>calloc</code> ayrıca belleği sıfırlar, <code>malloc</code> sıfırlamaz.</p>
+  </details>
+
+  <details>
+    <summary><code>p = realloc(p, new_size);</code> ifadesinde ne yanlış?</summary>
+    <p><code>realloc</code> başarısız olursa asıl bloğu ayrılmış bırakarak <code>NULL</code> döndürür. Doğrudan <code>p</code>'ye atamak o bloğa giden tek işaretçinin üzerine yazar; blok bir daha serbest bırakılamaz. Geçici bir değişkene atayın, sınayın ve ancak ondan sonra <code>p</code>'yi güncelleyin.</p>
+  </details>
+
+  <details>
+    <summary>Kapasiteyi iki katına çıkarmak neden amortize sabit zamanlı ekleme sağlar?</summary>
+    <p>Çünkü kopyalama yalnızca dizi dolduğunda olur ve her kopyalama bir öncekinden iki kat uzakta gerçekleşir. <em>n</em> eklemedeki toplam kopyalama <em>n</em> + <em>n</em>/2 + <em>n</em>/4 + … toplamıdır ve bu 2<em>n</em>'den küçüktür; dolayısıyla ekleme başına ortalama maliyet sabittir. Bunun yerine sabit miktarda büyütmek toplamı ikinci dereceden yapar.</p>
+  </details>
+
+  <details>
+    <summary>İşaretçi döndüren bir fonksiyonun sonucunu kim serbest bırakır?</summary>
+    <p>Arayüz kimi söylüyorsa o — ve arayüz mutlaka söylemelidir. Uygulanabilir üç uzlaşım şunlardır: döndürülen ayırmayı çağıran serbest bırakır, çağıran tamponu sağlar ve böylece hiçbir şey ayrılmaz ya da eşli bir oluşturma/yok etme çifti her şeyi içeride sahiplenir. Olmaması gereken şey, bunun belirtilmemesidir; bu da ya sızıntıya ya da çifte free'ye yol açar.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>Artık belleği doğru ayırıp serbest bırakabiliyorsunuz — çalışan kodda. 20. hafta çalışmayan kodla ilgilidir: sızıntılar, serbest bıraktıktan sonra kullanma, çifte free ve taşmalar; her biri az önce kurduğunuz diziye bilerek yerleştirilir, sonra farklı bir araçla avlanır. C'de heap programlamayı korkutucu olmaktan çıkarıp yönetilebilir kılan şey bu araçlardır.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_18_Ozyineleme.html">← Hafta 18</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_20_Bellek_Hatalari.html">Hafta 20 →</a>
+</div>
+
+</div>

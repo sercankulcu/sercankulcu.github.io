@@ -1,0 +1,496 @@
+---
+layout: without-sidebar
+title: "Hafta 38 — Tür Niteleyicileri, Satır İçi Fonksiyonlar ve Modern C"
+permalink: /files/c/Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html
+excerpt: "Geriye kalan özellikler — her biri küçük, her biri ara sıra vazgeçilmez. Bunlardan ikisi, eniyileyicinin doğrulayamadığı sözlerdir; biri donanım programlamaya açılan köprüdür; biri de çoğu C programcısının hiç kullanmadığı, ama karşılaştığında tanımanız gereken bir akış denetimi yapısıdır."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html
+  en: /files/c/Week_38_Type_Qualifiers_and_Modern_C.html
+seo_title: "Hafta 38 — Tür Niteleyicileri, Satır İçi Fonksiyonlar ve Modern C · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 38</div>
+  <h1>Tür Niteleyicileri, Satır İçi Fonksiyonlar ve Modern C</h1>
+  <p class="c-wk-lead">Geriye kalan özellikler — her biri küçük, her biri ara sıra vazgeçilmez. Bunlardan ikisi, eniyileyicinin doğrulayamadığı sözlerdir; biri donanım programlamaya açılan köprüdür; biri de çoğu C programcısının hiç kullanmadığı, ama karşılaştığında tanımanız gereken bir akış denetimi yapısıdır.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li><code>volatile</code> niteleyicisinin gerçekte neyi engellediğini ve neyi engellemediğini söyleyebilirsiniz.</li>
+      <li><code>restrict</code> niteleyicisini doğru uygulayabilir ve üretilen koddaki farkı görebilirsiniz.</li>
+      <li><code>inline</code> ve <code>static inline</code> kullanabilir, C'nin satır içi kurallarını açıklayabilirsiniz.</li>
+      <li>Kodu daha açık kılan yerlerde bileşik sabit değerler (compound literal) ve anonim birleşimler yazabilirsiniz.</li>
+      <li>Değişken uzunluklu dizilerin neden riskli olduğunu söyleyebilir, <code>setjmp</code>/<code>longjmp</code> çiftini tanıyabilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week38_type_qualifiers_inlining_and_modern_c">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span><code>volatile</code></h2>
+
+  <p><code>volatile</code>, derleyiciye bir nesnenin göremediği yollarla değişebileceğini söyler; bu yüzden <strong>her okuma gerçekten okumalı, her yazma gerçekten yazmalıdır</strong>; program sırasıyla, yazmaçlarda önbelleğe alma olmadan ve "gereksiz" erişimler elenmeden.</p>
+
+<pre><code>/* without volatile, the compiler may hoist the load out of the loop */
+while (flag == 0) { }              /* becomes an infinite loop at -O2 */
+
+volatile int flag;
+while (flag == 0) { }              /* re-reads memory every iteration */</code></pre>
+
+  <p>Üç meşru kullanım vardır ve yalnızca üç:</p>
+
+  <table>
+    <thead><tr><th>Kullanım</th><th>Neden</th></tr></thead>
+    <tbody>
+      <tr><td>Bellek eşlemeli donanım yazmaçları</td><td>Değeri aygıt değiştirir; okumanın kendisi de bir etki yaratabilir. 50. hafta.</td></tr>
+      <tr><td>Bir sinyal işleyicisiyle paylaşılan değişken</td><td><code>volatile sig_atomic_t</code> olmalıdır. 39. hafta.</td></tr>
+      <tr><td><code>setjmp</code>/<code>longjmp</code> boyunca değiştirilen bir değişken</td><td>Aksi hâlde sıçramadan sonraki değeri belirsizdir.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="c-wk-trap">
+    <p><strong><code>volatile</code> iş parçacıkları için değildir.</strong> Erişimin gerçekleşmesini garanti eder; atomiklik hakkında ve diğer değişkenlere göre sıralama hakkında hiçbir şey garanti etmez. <code>volatile int counter; counter++;</code> hâlâ bir veri yarışıdır — artırma bir yükleme, bir toplama ve bir saklamadır. 41. haftada ele alınan <code>&lt;stdatomic.h&gt;</code> başlığını kullanın. Bu yanlış anlayış yaygındır ve yalnızca yük altında ortaya çıkan hatalar üretir.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span><code>restrict</code></h2>
+
+  <p>36. hafta bunu bir söz olarak tanıtmıştı: bu kapsam içinde, bu işaretçi aracılığıyla erişilen nesneye başka hiçbir yoldan erişilmez. Karşılığı üretilen kodda görünür.</p>
+
+<pre><code>void add_plain(int *dst, const int *a, const int *b, size_t n)
+{
+    for (size_t i = 0; i &lt; n; i++) dst[i] = a[i] + b[i];
+}
+
+void add_restrict(int *restrict dst, const int *restrict a,
+                  const int *restrict b, size_t n)
+{
+    for (size_t i = 0; i &lt; n; i++) dst[i] = a[i] + b[i];
+}</code></pre>
+
+  <p>İlkinde <code>dst[i]</code> ifadesi <code>a[i+1]</code> ile örtüşebilir; bu yüzden derleyici her yinelemede saklayıp yeniden yüklemek zorundadır — vektörleştirme yok. İkincisinde ise <code>a</code> ve <code>b</code> dizilerinden bir blok yükleyebilir, vektör komutlarıyla toplayabilir ve bir blok saklayabilir.</p>
+
+  <p>Söz denetlenmez ve onu çiğnemek, tanı iletisi olmayan tanımsız davranıştır. <code>memcpy</code> ile <code>memmove</code> arasındaki ayrımı yapan sözleşme tam olarak budur.</p>
+
+  <h3><code>register</code></h3>
+
+  <p>Eniyileme olarak eskimiştir — derleyiciler 1980'lerden beri yazmaçları insanlardan daha iyi ayırıyor. Tek bir etkisi kalmıştır: bir <code>register</code> nesnesinin adresini alamazsınız; bu da ara sıra niyeti belgeler. C23 ona yeni bir anlam vermez. Yalnızca eski kodda karşılaşırsınız.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span><code>inline</code></h2>
+
+  <p>C'nin satır içi kuralları C++'ınkilerden farklıdır ve insanları düzenli olarak şaşırtır.</p>
+
+<pre><code>/* In a header — this is the form to use. */
+static inline int max_int(int a, int b)
+{
+    return a &gt; b ? a : b;
+}</code></pre>
+
+  <p>Bir başlıkta <code>static inline</code> kullanmak pratik yanıttır. Her çeviri birimi iç bağlantılı kendi kopyasını alır; dolayısıyla çoklu tanım sorunu yoktur ve derleyici onu serbestçe satır içine açar. Bu, işlev benzeri bir makronun modern karşılığıdır ve 28. haftadaki iki makro tehlikesini de giderir: argümanlar bir kez değerlendirilir ve sonuç tür denetiminden geçer.</p>
+
+  <p><code>static</code> olmadan yalın <code>inline</code>, dış tanım olmayan bir <em>satır içi tanım</em> sağlar; bu yüzden derleyici bir çağrıyı satır içine açmamayı seçerse, tam olarak bir çeviri birimi ayrıca bir dış tanım sağlamadıkça tanımsız başvuru (undefined reference) hatası alırsınız. Kural sezgiye aykırıdır ve çoğu kod tabanının doğrudan <code>static inline</code> yazmasının nedeni budur.</p>
+
+  <p>Her durumda <code>inline</code> bir ipucudur. Derleyici küçük fonksiyonları <code>-O2</code> düzeyinde siz isteseniz de istemeseniz de satır içine açar, büyük olanları ise ne derseniz deyin açmaz.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Bileşik sabit değerler ve anonim üyeler</h2>
+
+  <p>Bir <em>bileşik sabit değer</em> (compound literal), verilen türden adsız bir nesneyi yerinde yaratır:</p>
+
+<pre><code>draw_point((Point){ .x = 3, .y = 4 });          /* no temporary variable */
+
+int *table = (int[]){ 1, 1, 2, 3, 5, 8 };       /* an unnamed array */
+
+config = (Config){ 0 };                          /* reset every field */</code></pre>
+
+  <p>Ömrü kapsayan bloğun ömrüdür; bu yüzden bir fonksiyondan onlardan birine işaretçi döndürmek, 13. haftadaki sarkan işaretçi hatasının yeni bir kılıkta tekrarıdır.</p>
+
+  <p><em>Anonim yapılar ve birleşimler</em> (C11), iç içe bir üyeye doğrudan erişiliyormuş gibi erişmenizi sağlar — bu da 22. haftadaki etiketli birleşimi (tagged union) önemli ölçüde daha okunabilir kılar:</p>
+
+<pre><code>typedef struct {
+    ValueKind kind;
+    union {                          /* no member name */
+        int    as_int;
+        double as_double;
+    };
+} Value;
+
+v.as_int = 42;                       /* not v.data.as_int */</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Değişken uzunluklu diziler</h2>
+
+<pre><code>void process(size_t n)
+{
+    int buffer[n];              /* size decided at run time */
+    …
+}</code></pre>
+
+  <p>C99'da eklendi, C11'de isteğe bağlı yapıldı — bir gerçekleştirim <code>__STDC_NO_VLA__</code> tanımlayıp bunları reddedebilir ve MSVC bunları hiç desteklemedi. Yalnızca bu, onları taşınabilir koddan dışlamaya yeter.</p>
+
+  <p>Daha büyük sorun, bir VLA'nın yığında olması ve <strong>başarısızlığı algılamanın hiçbir yolunun bulunmamasıdır</strong>. 17. hafta, yığın taşmasının bir dönüş değeri değil ölümcül bir sinyal olduğunu belirlemişti. Girdiden türetilen bir boyut, bunu uzaktan tetiklenebilir bir çökmeye çevirir:</p>
+
+<pre><code>void handle(size_t count)      /* count came from the network */
+{
+    int buffer[count];         /* count = 10000000 kills the process */
+}</code></pre>
+
+  <p>Başarısızlığını denetleyebileceğiniz <code>malloc</code> ya da açık bir sınırı olan sabit boyutlu bir tampon kullanın. VLA'lar mevcut kodda tanınmaya değer, yeni kodda kaçınılmaya değerdir.</p>
+
+  <p>Değişken olarak değiştirilmiş <em>parametre</em> türleri ise başka bir konudur ve yararlı olmayı sürdürür — 16. haftadaki <code>void f(size_t rows, size_t cols, int m[rows][cols])</code> hiçbir şey ayırmaz ve derleyicinin doğru konumları hesaplamasını sağlar.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span><code>_Noreturn</code>, <code>setjmp</code> ve <code>longjmp</code></h2>
+
+<pre><code>_Noreturn void fatal(const char *message)      /* C11; [[noreturn]] in C23 */
+{
+    fprintf(stderr, "fatal: %s\n", message);
+    exit(EXIT_FAILURE);
+}</code></pre>
+
+  <p>Bir fonksiyonun asla dönmediğini bildirmek, derleyicinin ona yapılan çağrıdan sonraki kodu atmasını sağlar ve uyarılarını iyileştirir — <code>fatal</code> çağrısından sonra "control reaches end of non-void function" uyarısı çıkmaz.</p>
+
+  <h3>Yerel olmayan sıçramalar</h3>
+
+<pre><code>#include &lt;setjmp.h&gt;
+
+static jmp_buf recovery;
+
+if (setjmp(recovery) == 0) {
+    deep_call_chain();              /* may longjmp back here */
+} else {
+    /* arrived via longjmp: handle the failure */
+}
+
+/* somewhere far below */
+longjmp(recovery, 1);               /* unwinds straight back */</code></pre>
+
+  <p>Bu, C'nin istisnaya en yakın olduğu şeydir ve kaba bir araçtır. <code>setjmp</code> makine durumunu kaydeder; <code>longjmp</code> onu geri yükler ve aradaki her çerçeveyi <strong>hiçbir temizlik çalıştırmadan</strong> atar. İkisi arasında açık kalan her dosya ve ayrılan her blok sızdırılır.</p>
+
+  <p>Başka kurallar: <code>setjmp</code> çağıran fonksiyon döndüğünde <code>jmp_buf</code> geçersiz olur ve <code>setjmp</code> ile <code>longjmp</code> arasında değiştirilen her yerel değişken <code>volatile</code> olmalıdır; yoksa sonrasında değeri belirsizdir.</p>
+
+  <p>Meşru kullanımlar enderdir — derinlemesine iç içe bir iniş işlemini bırakan bir ayrıştırıcı ya da başarısız bir sınamadan (assertion) kurtulan bir test düzeneği. Geri kalan her şey için doğru araç, 27. haftanın hata sözleşmesidir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Çalışılmış örnek: niteleyicilerin iş başında görülmesi</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;setjmp.h&gt;
+#include &lt;time.h&gt;
+
+#define N 2000000
+#define REPS 50
+
+static double now(void)
+{
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &amp;t);
+    return (double)t.tv_sec + (double)t.tv_nsec / 1e9;
+}
+
+/* ---------- restrict ---------- */
+
+static void add_plain(int *dst, const int *a, const int *b, size_t n)
+{
+    for (size_t i = 0; i &lt; n; i++) dst[i] = a[i] + b[i];
+}
+
+static void add_restrict(int *restrict dst, const int *restrict a,
+                         const int *restrict b, size_t n)
+{
+    for (size_t i = 0; i &lt; n; i++) dst[i] = a[i] + b[i];
+}
+
+/* ---------- static inline replaces a macro ---------- */
+
+#define MAX_MACRO(a, b) ((a) &gt; (b) ? (a) : (b))     /* evaluates twice */
+
+static inline int max_int(int a, int b)             /* evaluates once */
+{
+    return a &gt; b ? a : b;
+}
+
+static int side_effect_count = 0;
+static int with_side_effect(int v)
+{
+    side_effect_count++;
+    return v;
+}
+
+/* ---------- compound literals ---------- */
+
+typedef struct { int x, y; } Point;
+
+static int manhattan(Point a, Point b)
+{
+    int dx = a.x - b.x, dy = a.y - b.y;
+    return (dx &lt; 0 ? -dx : dx) + (dy &lt; 0 ? -dy : dy);
+}
+
+/* ---------- anonymous union ---------- */
+
+typedef enum { V_INT, V_DOUBLE, V_TEXT } VKind;
+
+typedef struct {
+    VKind kind;
+    union {                            /* anonymous: C11 */
+        int    as_int;
+        double as_double;
+        char   as_text[16];
+    };
+} Value;
+
+static void value_print(const Value *v)
+{
+    switch (v-&gt;kind) {
+    case V_INT:    printf("  int    %d\n", v-&gt;as_int);       break;
+    case V_DOUBLE: printf("  double %g\n", v-&gt;as_double);    break;
+    case V_TEXT:   printf("  text   \"%s\"\n", v-&gt;as_text);  break;
+    }
+}
+
+/* ---------- _Noreturn ---------- */
+
+_Noreturn static void fatal(const char *msg)
+{
+    fprintf(stderr, "fatal: %s\n", msg);
+    exit(EXIT_FAILURE);
+}
+
+/* ---------- setjmp / longjmp ---------- */
+
+static jmp_buf recovery;
+
+static void level_three(int depth)
+{
+    printf("    level three, depth %d\n", depth);
+    if (depth &gt; 2) {
+        puts("    jumping back, skipping every frame between");
+        longjmp(recovery, depth);       /* no cleanup runs */
+    }
+}
+static void level_two(int depth)   { printf("   level two\n");  level_three(depth); }
+static void level_one(int depth)   { printf("  level one\n");   level_two(depth); }
+
+int main(void)
+{
+    puts("== restrict: the same loop, two contracts ==");
+    int *a   = malloc(N * sizeof *a);
+    int *b   = malloc(N * sizeof *b);
+    int *dst = malloc(N * sizeof *dst);
+    if (a == NULL || b == NULL || dst == NULL) fatal("out of memory");
+
+    for (size_t i = 0; i &lt; N; i++) { a[i] = (int)i; b[i] = (int)(i * 2); }
+
+    double t = now();
+    for (int r = 0; r &lt; REPS; r++) add_plain(dst, a, b, N);
+    double plain_secs = now() - t;
+
+    t = now();
+    for (int r = 0; r &lt; REPS; r++) add_restrict(dst, a, b, N);
+    double restrict_secs = now() - t;
+
+    printf("  without restrict : %.4f s\n", plain_secs);
+    printf("  with restrict    : %.4f s\n", restrict_secs);
+    printf("  ratio %.2fx (check the assembly for vector instructions)\n",
+           plain_secs / restrict_secs);
+    printf("  last element %d, both versions agree\n", dst[N - 1]);
+
+    puts("\n== static inline versus a macro ==");
+    side_effect_count = 0;
+    int m1 = MAX_MACRO(with_side_effect(3), with_side_effect(5));
+    printf("  MAX_MACRO gave %d after %d calls  &lt;-- evaluated twice\n",
+           m1, side_effect_count);
+
+    side_effect_count = 0;
+    int m2 = max_int(with_side_effect(3), with_side_effect(5));
+    printf("  max_int   gave %d after %d calls  &lt;-- evaluated once\n",
+           m2, side_effect_count);
+
+    puts("\n== compound literals ==");
+    printf("  manhattan((0,0),(3,4)) = %d   no temporaries declared\n",
+           manhattan((Point){ .x = 0, .y = 0 }, (Point){ .x = 3, .y = 4 }));
+
+    int *fib = (int[]){ 1, 1, 2, 3, 5, 8, 13 };
+    printf("  an unnamed array: ");
+    for (int i = 0; i &lt; 7; i++) printf("%d ", fib[i]);
+    puts("\n  it lives until the end of this block, and no longer");
+
+    puts("\n== anonymous union ==");
+    Value values[] = {
+        { .kind = V_INT,    .as_int    = 42 },
+        { .kind = V_DOUBLE, .as_double = 3.14 },
+        { .kind = V_TEXT,   .as_text   = "hello" }
+    };
+    for (size_t i = 0; i &lt; 3; i++) value_print(&amp;values[i]);
+    printf("  accessed as v->as_int, not v->data.as_int\n");
+
+    puts("\n== volatile ==");
+    int          normal = 0;
+    volatile int observed = 0;
+    for (int i = 0; i &lt; 3; i++) { normal++; observed++; }
+    printf("  normal = %d, volatile = %d\n", normal, observed);
+    puts("  at -O2 the first may be computed at compile time;");
+    puts("  the volatile one must be loaded and stored three times");
+    puts("  volatile does NOT make ++ atomic — that is week 41");
+
+    puts("\n== setjmp and longjmp ==");
+    int landed = setjmp(recovery);
+    if (landed == 0) {
+        puts("  first pass, descending:");
+        level_one(3);
+        puts("  never reached");
+    } else {
+        printf("  back in main via longjmp with value %d\n", landed);
+        puts("  three frames were discarded and no cleanup ran");
+        puts("  anything they allocated has leaked");
+    }
+
+    puts("\n== why VLAs are avoided ==");
+    size_t safe_size = 100;
+    printf("  a VLA of %zu ints would be fine\n", safe_size);
+    puts("  a VLA of a size taken from input cannot report failure:");
+    puts("  too large and the process dies with no way to catch it");
+    int *heap = malloc(safe_size * sizeof *heap);
+    printf("  malloc can: %s\n", heap ? "allocation checked" : "refused");
+    free(heap);
+
+    free(a); free(b); free(dst);
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -O2 -o modern modern.c
+./modern</code></pre>
+
+  <h3><code>restrict</code> niteleyicisini assembly çıktısında doğrulayın</h3>
+
+  <p>Zamanlama farkı derleyiciye göre değişir ve küçük olabilir — GCC bazen çalışma zamanında bir örtüşme denetimi ve iki döngü sürümü üretir ve niteleyici olmadan kazancın çoğunu geri alır. Güvenilir kanıt assembly çıktısıdır:</p>
+
+<pre><code>gcc -O2 -S modern.c -o modern.s
+sed -n '/^add_plain:/,/ret/p'    modern.s | grep -c 'xmm\|ymm'   # needs add_plain non-static or noinline
+sed -n '/^add_restrict:/,/ret/p' modern.s | grep -c 'xmm\|ymm'</code></pre>
+
+  <p>Vektör yazmaçları <code>restrict</code> sürümünde görünür, diğerinde çoğunlukla görünmez. Niteleyicinin işini yapması budur: derleyicinin kendini karşı koruması gereken olasılığı ortadan kaldırmıştır.</p>
+
+  <h3>Sözü çiğneyin</h3>
+
+<pre><code>add_restrict(a, a, b, N);        /* dst and a are the same array */</code></pre>
+
+  <p>Bu sessizce derlenir ve tanımsız davranıştır. Sonuç doğru olabilir ya da vektör genişliğine bağlı bir biçimde yanlış olabilir. Hiçbir şey bunu bildirmez — <code>restrict</code> niteleyicisinin yalnızca koşulu garanti edebildiğiniz yerlerde uygulanması gerekmesinin nedeni tam olarak budur.</p>
+
+  <h3><code>volatile</code> niteleyicisinin üretilen kodu nasıl değiştirdiğini izleyin</h3>
+
+<pre><code>gcc -O2 -S modern.c -o modern.s
+grep -B3 -A6 'observed' modern.s   # build modern.s with -fverbose-asm so local names appear</code></pre>
+
+  <p>Yalın sayaç genellikle bir sabite katlanır; <code>volatile</code> olan ise üç yükleme ve üç saklama üretir. Sonra bunun neden önemli olduğunu gösteren döngüyü deneyin:</p>
+
+<pre><code>int flag = 0;
+while (flag == 0) { }        /* -O2: the load is hoisted; infinite loop */</code></pre>
+
+  <p><code>volatile</code> ekleyin; yükleme döngü gövdesine geri döner. 50. haftada bu fark, çalışan bir sürücü ile donup kalan bir sürücü arasındaki farktır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>İş parçacığı eşzamanlaması için <code>volatile</code></td><td>Hâlâ veri yarışı; atomiklik yok</td><td><code>&lt;stdatomic.h&gt;</code> — 41. hafta.</td></tr>
+      <tr><td>Bir donanım yazmacında <code>volatile</code> kullanmamak</td><td>Okumalar önbellekten gelir; sürücü donar</td><td>50. hafta buna bağlıdır.</td></tr>
+      <tr><td>Örtüşebilecek işaretçilerde <code>restrict</code></td><td>Tanımsız, tanı iletisi yok</td><td>Yalnızca garanti edebildiğiniz sözü verin.</td></tr>
+      <tr><td>Başlıkta yalın <code>inline</code></td><td>Satır içine açılmadığında <code>undefined reference</code></td><td><code>static inline</code>.</td></tr>
+      <tr><td>Bir bileşik sabit değere işaretçi döndürmek</td><td>Blok sonunda sarkar</td><td>Değerle döndürün ya da bellek ayırın.</td></tr>
+      <tr><td>Girdiden boyutlanan bir VLA</td><td>Durdurulamaz yığın taşması</td><td>Başarısızlığını denetleyebileceğiniz <code>malloc</code>.</td></tr>
+      <tr><td>Kaynakların üzerinden <code>longjmp</code></td><td>Dosyalar ve ayrılan bellek sızar</td><td>Bir hata sözleşmesini yeğleyin — 27. hafta.</td></tr>
+      <tr><td><code>setjmp</code> boyunca <code>volatile</code> olmayan yerel değişken</td><td>Sıçramadan sonra belirsiz değer</td><td>Onu <code>volatile</code> yapın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">9</span>Kendini dene</h2>
+
+  <details>
+    <summary><code>volatile</code> neyi garanti eder, neyi etmez?</summary>
+    <p>Kaynaktaki her okumanın ve yazmanın program sırasıyla gerçek bir bellek erişimi üretmesini, hiçbir şeyin bir yazmaçta önbelleğe alınmamasını ya da eniyilemeyle atılmamasını garanti eder. Atomiklik ya da diğer değişkenlere göre sıralama hakkında hiçbir şey garanti etmez; dolayısıyla <code>counter++</code> işlemini iş parçacıkları arasında güvenli kılmaz. Gerçek kullanımları donanım yazmaçları, sinyal işleyicisi bayrakları ve <code>longjmp</code> boyunca canlı olan değişkenlerdir.</p>
+  </details>
+
+  <details>
+    <summary><code>restrict</code> bir döngünün vektörleştirilmesine neden izin verir?</summary>
+    <p>O olmadan derleyici hedefin bir kaynakla örtüşebileceğini varsaymak zorundadır; bu durumda bir saklama, yüklenmek üzere olan bir değeri değiştirebilir — bu da her yinelemede yeniden yüklemeye ve her seferinde bir öğe işlemeye zorlar. <code>restrict</code> bu olasılığı kaldırır; böylece derleyici tüm blokları vektör komutlarıyla yükleyip toplayabilir.</p>
+  </details>
+
+  <details>
+    <summary>Bir başlıkta neden yalın <code>inline</code> yerine <code>static inline</code> yeğlenir?</summary>
+    <p>Çünkü yalın <code>inline</code>, dış tanım olmayan bir satır içi tanım sağlar: derleyici bir çağrıyı satır içine açmazsa, bağlayıcı bir dış tanıma gerek duyar ve bunu tam olarak bir çeviri birimi sağlamak zorundadır. <code>static inline</code> ise her birime iç bağlantılı kendi kopyasını verir; çoklu tanım sorunu da eksik simge sorunu da kalmaz.</p>
+  </details>
+
+  <details>
+    <summary>Değişken uzunluklu bir dizi neden asla dış girdiden boyutlandırılmamalıdır?</summary>
+    <p>Çünkü yığında ayrılır ve başarısızlığı algılamanın hiçbir yolu yoktur. Yığını aşmak bir hata döndürmek yerine ölümcül bir sinyal üretir; bu nedenle bir dosyadan ya da ağdan gelen büyük bir değer, programın yakalayamayacağı bir çökmeye dönüşür. <code>malloc</code> ise <code>NULL</code> döndürür; bunu denetleyip ele alabilirsiniz.</p>
+  </details>
+
+  <details>
+    <summary><code>longjmp</code> neyi yapmaz ki tehlikeli olur?</summary>
+    <p>Sıçrama ile <code>setjmp</code> arasındaki her yığın çerçevesini hiçbir temizlik çalıştırmadan atar — C'de yıkıcılar yoktur; bu yüzden açık dosyalar açık kalır, ayrılan bloklar sızar. Ayrıca aradaki değiştirilen yerel değişkenlerin <code>volatile</code> olmasını ve <code>setjmp</code> içeren fonksiyonun henüz dönmemiş olmasını gerektirir. Açık bir hata sözleşmesi hemen her zaman daha iyi araçtır.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
+  <p>Dil artık tamamlandı — tanıtılacak C söz dizimi kalmadı. 39. hafta altta yatan işletim sistemine dönüyor: dosya tanımlayıcıları, süreçler, sinyaller ve borular; bunlar bir C programı ile dışındaki her şey arasındaki arayüzdür. <code>volatile sig_atomic_t</code> ilk gerçek görünümünü orada yapar.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_37_Tasinabilirlik.html">← Hafta 37</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_39_Surecler_ve_Sinyaller.html">Hafta 39 →</a>
+</div>
+
+</div>

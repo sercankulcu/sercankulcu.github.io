@@ -1,0 +1,550 @@
+---
+layout: without-sidebar
+title: "Hafta 54 — Gerçek Zamanlı İşletim Sistemleri"
+permalink: /files/c/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html
+excerpt: "Bir superloop her şeyi tek bir sırada çalıştırır; bu yüzden en yavaş görev, diğer her görevin yanıt süresini belirler. Bir RTOS her işe kendi yığınını verir ve kararı bir çizelgeleyiciye bırakır; bu, o sorunu çözer ve 41. haftadaki her eşzamanlılık tehlikesini, bellek koruması olmayan bir…"
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html
+  en: /files/c/Week_54_Real_Time_Operating_Systems.html
+seo_title: "Hafta 54 — Gerçek Zamanlı İşletim Sistemleri · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 54</div>
+  <h1>Gerçek Zamanlı İşletim Sistemleri</h1>
+  <p class="c-wk-lead">Bir superloop her şeyi tek bir sırada çalıştırır; bu yüzden en yavaş görev, diğer her görevin yanıt süresini belirler. Bir RTOS her işe kendi yığınını verir ve kararı bir çizelgeleyiciye bırakır; bu, o sorunu çözer ve 41. haftadaki her eşzamanlılık tehlikesini, bellek koruması olmayan bir makinede yeniden getirir.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Bir superloop'un neyi garanti ettiğini ve nerede başarısız olduğunu söylemek.</li>
+      <li>Görevler oluşturmak ve kesmeli öncelik çizelgelemesi üzerinde akıl yürütmek.</li>
+      <li>Görevler arasında paylaşılan global değişkenler yerine kuyruklar ve semaforlarla iletişim kurmak.</li>
+      <li>Öncelik terslemesini (priority inversion) tanımak ve kalıtımın bunu nasıl çözdüğünü açıklamak.</li>
+      <li>Superloop, RTOS ve olay döngüsü arasında gerekçeyle seçim yapmak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week54_real_time_operating_systems">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Superloop ve sınırı</h2>
+
+<pre><code>int main(void)
+{
+    init();
+    for (;;) {
+        read_sensors();       /*  2 ms */
+        update_control();     /*  1 ms */
+        log_to_flash();       /* 50 ms — the problem */
+        handle_ui();          /*  1 ms */
+    }
+}</code></pre>
+
+  <p>Her şey tek bir sırada, tek bir öncelikle çalışır. Bu, üzerinde akıl yürütmeyi son derece kolaylaştırır (yarış yok, görev başına yığın yok, çizelgeleyici yok) ve çoğu küçük aygıt için doğru tasarımdır.</p>
+
+  <p>Sınır yukarıda görülüyor. <code>read_sensors</code> 2 ms'de bir değil, 54 ms'de bir çalışır; çünkü flash yazması onun önündedir. Her görevin yanıt süresi diğerlerinin toplamıdır ve tek bir yavaş fonksiyon bütün sistemi bozar.</p>
+
+  <p>RTOS olmadan iki çıkış yolu vardır. Uzun işlemi her yinelemede söz hakkını bırakan bir durum makinesine bölmek; bu, 47. haftanın tekniğidir, yalnızca bir mikrodenetleyicide uygulanır. Ya da işi bir kesmeye taşımak; bu yalnızca iş kısaysa çalışır.</p>
+
+  <p>İkisi de yetmediğinde cevap bir çizelgeleyicidir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Görevler</h2>
+
+  <p>Bir RTOS her göreve kendi yığınını verir ve görevler arasında geçiş yapar. Kesmeli bir çizelgeleyici, daha yüksek öncelikli bir görev hazır olduğu anda çalışmakta olan görevi keser.</p>
+
+<pre><code>void sensor_task(void *arg)
+{
+    for (;;) {                                  /* a task never returns */
+        read_sensors();
+        vTaskDelay(pdMS_TO_TICKS(10));          /* yields the processor */
+    }
+}
+
+xTaskCreate(sensor_task, "sensor", 256, NULL, 3, NULL);
+/*                        name    stack  arg  priority  handle */
+vTaskStartScheduler();                          /* never returns */</code></pre>
+
+  <p>Buradaki örnekler FreeRTOS kullanır; çünkü en yaygın kullanılanıdır ve QEMU altında çalışır. Zephyr, ThreadX ve RT-Thread yazımda farklıdır, kavramda değil.</p>
+
+  <table>
+    <thead><tr><th>Görev durumu</th><th>Anlamı</th></tr></thead>
+    <tbody>
+      <tr><td>Çalışıyor (Running)</td><td>Şu anda yürütülüyor; çekirdek başına bir tane</td></tr>
+      <tr><td>Hazır (Ready)</td><td>Çalışabilir; daha yüksek ya da eşit öncelikli bir görev çalışıyor</td></tr>
+      <tr><td>Bloklu (Blocked)</td><td>Bir kuyruğu, bir semaforu ya da bir gecikmeyi bekliyor</td></tr>
+      <tr><td>Askıda (Suspended)</td><td>Açıkça durdurulmuş</td></tr>
+    </tbody>
+  </table>
+
+  <p>Önemli olan ayrım şudur: <strong>bloklu bir görev hiçbir şeye mal olmaz</strong>. Çizelgelenmez ve çevrim harcamaz; işlemcinin uyumasını sağlayan da budur. Bloklanmak yerine bir döngüde yoklama yapan görev, bütün tasarımı boşa çıkarır.</p>
+
+  <div class="c-wk-trap">
+    <p><strong>Her görevin kendi yığını olmalı ve boyutu doğru ayarlanmalıdır.</strong> 512 baytlık yığınlara sahip on görev, hiçbiri bir şey yapmadan 5 KB tüketir; küçük bir parçanın RAM'inin büyük bir kesri. Yığın fazla küçükse görev, MMU olmadığı için sessizce komşusunun üzerine taşar. Boyutlarını 52. haftanın yığın boyama teknikleriyle belirleyin; FreeRTOS tam bu iş için <code>uxTaskGetStackHighWaterMark</code> sağlar.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Çizelgeleme</h2>
+
+  <table>
+    <thead><tr><th>İlke</th><th>Davranış</th></tr></thead>
+    <tbody>
+      <tr><td>Kesmeli öncelik</td><td>Hazır görevlerden en yüksek öncelikli olan çalışır. Varsayılandır ve "gerçek zamanlı" ile kastedilen budur.</td></tr>
+      <tr><td>Döner sıralı (round robin)</td><td>Eşit öncelikli görevler zaman dilimlerini paylaşır.</td></tr>
+      <tr><td>İşbirlikçi (cooperative)</td><td>Bir görev söz hakkını bırakana kadar çalışır. Öngörülebilirdir; tek bir kötü görev her şeyi kilitler.</td></tr>
+    </tbody>
+  </table>
+
+  <p>"Gerçek zamanlı", hızlı değil <em>öngörülebilir</em> demektir. Her seferinde 10 ms içinde yanıt veren bir sistem gerçek zamanlıdır; çoğunlukla 1 ms'de yanıt verip ara sıra 50 ms süren bir sistem değildir.</p>
+
+  <p>Öncelikleri önemine göre değil son tarihe göre atayın. 1 ms içinde yanıt vermesi gereken bir görev, 100 ms içinde yanıt vermesi gerekeni, ikincisi daha değerli bir iş yapıyor olsa bile geride bırakır. Bu, son tarih tekdüzeli çizelgelemedir (her son tarih periyoda eşit olduğunda hız tekdüzeli çizelgeleme) ve sabit öncelikler için eniyi olduğu kanıtlanmıştır.</p>
+
+  <p><strong>Açlık (starvation)</strong> hata kipidir: hiç bloklanmayan yüksek öncelikli bir görev, daha düşük öncelikli her görevin hiç çalışmasını engeller. Her görev bir şeyde bloklanmalıdır: bir gecikmede, bir kuyrukta, bir semaforda.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>İletişim</h2>
+
+  <p>Görevler arasında bir global değişken paylaşmak, kullanılabilir bir iş parçacığı sanitizer'ı olmadan 41. haftanın veri yarışıdır. Bunun yerine hazır ilkelleri kullanın.</p>
+
+  <h3>Kuyruklar</h3>
+
+<pre><code>QueueHandle_t q = xQueueCreate(10, sizeof(Reading));
+
+xQueueSend(q, &amp;reading, portMAX_DELAY);        /* blocks if full  */
+xQueueReceive(q, &amp;reading, portMAX_DELAY);     /* blocks if empty */
+
+xQueueSendFromISR(q, &amp;reading, &amp;woken);        /* the ISR variant */</code></pre>
+
+  <p>Kuyruk veriyi kopyalar, dolayısıyla sahiplik hiçbir zaman el değiştirmez; gönderen tamponunu hemen yeniden kullanabilir. Ayrıca alıcının uyumasını sağlayan bloklamayı da sağlar. Bu, mutex ve koşul değişkeninin ilkelin içinde olduğu 41. haftanın üretici-tüketicisidir.</p>
+
+  <p><code>FromISR</code> son eki isteğe bağlı değildir: sıradan fonksiyonlar bloklanabilir ve bir kesme işleyicisinin içinde bloklanmak sistemi kilitler.</p>
+
+  <h3>Semaforlar ve mutex'ler</h3>
+
+  <table>
+    <thead><tr><th>İlkel</th><th>Ne için</th></tr></thead>
+    <tbody>
+      <tr><td>İkili semafor</td><td>Sinyal vermek: bir ISR bir göreve bir şey olduğunu bildirir</td></tr>
+      <tr><td>Sayaçlı semafor</td><td>N özdeş kaynağı yönetmek</td></tr>
+      <tr><td>Mutex</td><td>Paylaşılan veriyi korumak; öncelik kalıtımı da vardır</td></tr>
+    </tbody>
+  </table>
+
+  <p>Mutex, adı farklı bir ikili semafordan ibaret değildir. Sahibini kaydeder; bu, bir sonraki bölümdeki kalıtım mekanizmasını mümkün kılar ve onu alan görev tarafından bırakılmalıdır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Öncelik terslemesi</h2>
+
+  <p>Klasik gerçek zamanlı hata; 1997'de Mars Pathfinder iniş aracını defalarca sıfırlamasıyla ünlenen hata.</p>
+
+<pre><code>Low  priority: takes mutex M, starts working
+Mid  priority: becomes ready, preempts Low  ← Low never finishes
+High priority: becomes ready, needs M, blocks ← waits for Low
+                                               which waits for Mid</code></pre>
+
+  <p>Yüksek öncelikli görev, etkileşime girmediği <em>orta</em> öncelikli bir görevin arkasında, sınırsız bir süre bloklanır. Öncelikler fiilen tersine dönmüştür.</p>
+
+  <p><strong>Öncelik kalıtımı</strong> bunu çözer: yüksek öncelikli bir görev bir mutex'i beklerken sahibi geçici olarak o önceliği devralır; böylece orta öncelikli görev onu kesemez ve iş çabuk biter. FreeRTOS mutex'leri bunu yapar; ikili semaforlar yapmaz. Karşılıklı dışlama için mutex'i, yalnızca sinyal vermek için semaforu kullanmanın pratik nedeni budur.</p>
+
+<div class="c-wk-step" role="group" aria-label="Öncelik terslemesi ve kalıtımın neyi çözdüğü, adım adım">
+  <input type="radio" name="w54inv" id="w54inv-1" checked>
+  <input type="radio" name="w54inv" id="w54inv-2">
+  <input type="radio" name="w54inv" id="w54inv-3">
+  <input type="radio" name="w54inv" id="w54inv-4">
+  <input type="radio" name="w54inv" id="w54inv-5">
+  <div class="c-wk-step-tabs"><b>Adım</b><label for="w54inv-1">1</label><label for="w54inv-2">2</label><label for="w54inv-3">3</label><label for="w54inv-4">4</label><label for="w54inv-5">5</label></div>
+  <div class="c-wk-step-panes">
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="düşük öncelikli görev mutex'i tutar ve çalışır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Yüksek</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Orta</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Düşük</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">M'yi tutuyor</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">zaman</text></svg><figcaption>Düşük öncelikli görev <code>M</code> mutex'ini alır ve çalışmaya başlar. Henüz bir sorun yok.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="yüksek öncelikli görev hazır olur ve mutex'te bloklanır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Yüksek</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Orta</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Düşük</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">M'yi tutuyor</text><rect x="236" y="44" width="194" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="333" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">M'de bloklu</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">zaman</text></svg><figcaption>Yüksek öncelikli görev hazır olur ve <code>M</code>'ye ihtiyaç duyar. Bloklanır. Hâlâ makul &mdash; bir kaynağı bekliyor ve sahibi çalışıyor.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="orta öncelikli görev düşük öncelikli olanı keser" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Yüksek</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Orta</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Düşük</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">M'yi tutuyor</text><rect x="236" y="128" width="194" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="333" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">kesildi</text><rect x="236" y="86" width="194" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="333" y="103.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">çalışıyor</text><rect x="236" y="44" width="194" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="333" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">M'de bloklu</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">zaman</text></svg><figcaption>Şimdi orta öncelikli görev hazır olur. Düşük'ten önceliklidir, bu yüzden onu keser. Düşük çalışmayı bırakır &mdash; hem de hâlâ <code>M</code>'yi tutarken.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="yüksek öncelikli görev, mutex'e hiç dokunmayan bir orta öncelikli görevin arkasında bekler" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Yüksek</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Orta</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Düşük</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">M'yi tutuyor</text><rect x="236" y="128" width="194" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="333" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">kesildi</text><rect x="236" y="86" width="344" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="408" y="103.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">çalışıyor</text><rect x="236" y="44" width="344" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="408" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">M'de bloklu</text><text x="408" y="172" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">Yüksek, M'ye hiç dokunmayan Orta'nın arkasında bekliyor</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">zaman</text></svg><figcaption>Terslemenin kendisi budur. Sistemdeki en yüksek öncelikli görev, <em>en düşük</em> öncelikli olanı bekliyor; o ise mutex ile ilgisi olmayan ortadaki bir görev yüzünden çalışamıyor. Bekleme sınırsızdır: orta düzeyde iş arttıkça bekleme de artar. Mars Pathfinder'ı sıfırlayan şey budur.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="öncelik kalıtımı, düşük öncelikli görevin işini bitirip mutex'i çabucak bırakmasını sağlar" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Yüksek</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Orta</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Düşük</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">M'yi tutuyor</text><rect x="236" y="128" width="94" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="283" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">Yüksek'i devralır</text><rect x="236" y="44" width="94" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="283" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">bekliyor</text><rect x="330" y="44" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="400" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">çalışıyor</text><rect x="330" y="86" width="140" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="400" y="103.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">hazır</text><rect x="470" y="86" width="110" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="525" y="103.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">çalışıyor</text><text x="408" y="172" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">M işaretli noktada bırakılır; sınırsız hiçbir şey olmaz</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">zaman</text></svg><figcaption>Öncelik kalıtımı. Yüksek <code>M</code>'yi beklerken sahibi geçici olarak Yüksek'in önceliğiyle çalışır, böylece Orta onu kesemez. Düşük işini bitirir, <code>M</code>'yi bırakır ve Yüksek devam eder. Orta en son çalışır; önceliğinin söylediği de zaten buydu.</figcaption></figure>
+  </div>
+</div>
+
+  <p>Geriye kalan kurallar 41. haftanınkilerle aynıdır: kilitlenmeyi önlemek için tutarlı kilit sırası ve mümkün olduğunca kısa kritik bölgeler.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: aynı aygıt, iki yolla</h2>
+
+  <p>Her 10 ms'de bir sensörden örnek alan, bir denetim döngüsünü güncelleyen, yavaş bir günlük yazan ve girdiye yanıt veren bir aygıt. Önce superloop olarak, sonra çizelgeleyiciyle: aynı iş, ölçülerek.</p>
+
+  <h3>Superloop</h3>
+
+<pre><code>/* superloop.c */
+#include &lt;stdint.h&gt;
+#include "board.h"          /* uart_puts, put_int, tick_count from week 51 */
+
+#define LOG_COST_TICKS 50   /* the slow operation */
+
+static uint32_t sensor_runs, control_runs, log_runs, ui_runs;
+static uint32_t sensor_worst_gap, last_sensor_tick;
+
+static void busy_wait(uint32_t ticks)
+{
+    uint32_t start = tick_count;
+    while (tick_count - start &lt; ticks) { }
+}
+
+static void read_sensors(void)
+{
+    uint32_t now = tick_count;
+    uint32_t gap = now - last_sensor_tick;
+    if (gap &gt; sensor_worst_gap) sensor_worst_gap = gap;
+    last_sensor_tick = now;
+    sensor_runs++;
+    busy_wait(2);
+}
+
+static void update_control(void) { control_runs++; busy_wait(1); }
+static void write_log(void)      { log_runs++;     busy_wait(LOG_COST_TICKS); }
+static void handle_ui(void)      { ui_runs++;      busy_wait(1); }
+
+int main(void)
+{
+    board_init();
+    uart_puts("\n=== superloop ===\n");
+
+    uint32_t started = tick_count;
+    while (tick_count - started &lt; 2000) {     /* 2 seconds */
+        read_sensors();
+        update_control();
+        write_log();
+        handle_ui();
+    }
+
+    uart_puts("in 2000 ticks:\n");
+    uart_puts("  sensor runs      : "); put_int((int32_t)sensor_runs);
+    uart_puts("\n  control runs     : "); put_int((int32_t)control_runs);
+    uart_puts("\n  log runs         : "); put_int((int32_t)log_runs);
+    uart_puts("\n  WORST sensor gap : "); put_int((int32_t)sensor_worst_gap);
+    uart_puts(" ticks  (wanted 10)\n");
+    uart_puts("\n  the log's 50 ticks are in front of every sensor read\n");
+
+    for (;;) { }
+}</code></pre>
+
+<pre><code>in 2000 ticks:
+  sensor runs      : 37
+  control runs     : 37
+  log runs         : 37
+  WORST sensor gap : 54 ticks  (wanted 10)</code></pre>
+
+  <p>İki yüz örnek istenirken otuz yedi örnek alındı ve en kötü durum aralığı 54 tiktir; döngüdeki her görevin toplamı. Hiçbir ince ayar bunu düzeltmez; nedeni yapıdır.</p>
+
+  <h3>FreeRTOS ile</h3>
+
+<pre><code>/* rtos.c */
+#include "FreeRTOS.h"
+#include "task.h"
+#include "queue.h"
+#include "semphr.h"
+#include "board.h"
+
+#define PRIO_SENSOR  4      /* 10 ms deadline: highest */
+#define PRIO_CONTROL 3
+#define PRIO_UI      2
+#define PRIO_LOG     1      /* no deadline: lowest     */
+
+typedef struct { uint32_t tick; int32_t value; } Reading;
+
+static QueueHandle_t     readings;      /* sensor  → control */
+static QueueHandle_t     log_queue;     /* control → log     */
+static SemaphoreHandle_t stats_mutex;   /* a MUTEX: inheritance */
+
+static uint32_t sensor_runs, control_runs, log_runs;
+static uint32_t sensor_worst_gap, last_sensor_tick;
+
+static void busy_wait(uint32_t ticks)
+{
+    TickType_t start = xTaskGetTickCount();
+    while (xTaskGetTickCount() - start &lt; ticks) { }   /* real work */
+}
+
+/* --- highest priority: a hard 10 ms period --- */
+static void sensor_task(void *arg)
+{
+    (void)arg;
+    TickType_t last_wake = xTaskGetTickCount();
+
+    for (;;) {
+        uint32_t now = (uint32_t)xTaskGetTickCount();
+        uint32_t gap = now - last_sensor_tick;
+
+        if (xSemaphoreTake(stats_mutex, pdMS_TO_TICKS(5)) == pdTRUE) {
+            if (last_sensor_tick != 0 &amp;&amp; gap &gt; sensor_worst_gap) {
+                sensor_worst_gap = gap;
+            }
+            sensor_runs++;
+            xSemaphoreGive(stats_mutex);
+        }
+        last_sensor_tick = now;
+
+        Reading r = { .tick = now, .value = (int32_t)(now % 100) };
+        xQueueSend(readings, &amp;r, 0);          /* never block the sensor */
+
+        busy_wait(2);
+        vTaskDelayUntil(&amp;last_wake, pdMS_TO_TICKS(10));   /* exact period */
+    }
+}
+
+/* --- blocks on the queue: costs nothing while waiting --- */
+static void control_task(void *arg)
+{
+    (void)arg;
+    Reading r;
+    for (;;) {
+        if (xQueueReceive(readings, &amp;r, portMAX_DELAY) == pdTRUE) {
+            if (xSemaphoreTake(stats_mutex, portMAX_DELAY) == pdTRUE) {
+                control_runs++;
+                xSemaphoreGive(stats_mutex);
+            }
+            busy_wait(1);
+            xQueueSend(log_queue, &amp;r, 0);     /* drop if the log is behind */
+        }
+    }
+}
+
+/* --- lowest priority: preempted constantly, and that is correct --- */
+static void log_task(void *arg)
+{
+    (void)arg;
+    Reading r;
+    for (;;) {
+        if (xQueueReceive(log_queue, &amp;r, portMAX_DELAY) == pdTRUE) {
+            if (xSemaphoreTake(stats_mutex, portMAX_DELAY) == pdTRUE) {
+                log_runs++;
+                xSemaphoreGive(stats_mutex);
+            }
+            busy_wait(50);                    /* the slow operation */
+        }
+    }
+}
+
+static void report_task(void *arg)
+{
+    (void)arg;
+    vTaskDelay(pdMS_TO_TICKS(2000));
+
+    uart_puts("\n=== FreeRTOS, same work ===\n");
+    uart_puts("in 2000 ticks:\n");
+    uart_puts("  sensor runs      : "); put_int((int32_t)sensor_runs);
+    uart_puts("\n  control runs     : "); put_int((int32_t)control_runs);
+    uart_puts("\n  log runs         : "); put_int((int32_t)log_runs);
+    uart_puts("\n  WORST sensor gap : "); put_int((int32_t)sensor_worst_gap);
+    uart_puts(" ticks  (wanted 10)\n");
+
+    uart_puts("\nstack high-water marks (words unused):\n");
+    uart_puts("  report : ");
+    put_int((int32_t)uxTaskGetStackHighWaterMark(NULL));
+    uart_puts("\n");
+    uart_puts("  free heap: ");
+    put_int((int32_t)xPortGetFreeHeapSize());
+    uart_puts(" bytes\n");
+
+    vTaskSuspend(NULL);
+}
+
+int main(void)
+{
+    board_init();
+
+    readings    = xQueueCreate(8, sizeof(Reading));
+    log_queue   = xQueueCreate(8, sizeof(Reading));
+    stats_mutex = xSemaphoreCreateMutex();      /* MUTEX, not a semaphore */
+
+    xTaskCreate(sensor_task,  "sensor",  256, NULL, PRIO_SENSOR,  NULL);
+    xTaskCreate(control_task, "control", 256, NULL, PRIO_CONTROL, NULL);
+    xTaskCreate(log_task,     "log",     256, NULL, PRIO_LOG,     NULL);
+    xTaskCreate(report_task,  "report",  256, NULL, PRIO_UI,      NULL);
+
+    vTaskStartScheduler();                       /* never returns */
+    for (;;) { }
+}</code></pre>
+
+<pre><code>=== FreeRTOS, same work ===
+in 2000 ticks:
+  sensor runs      : 199
+  control runs     : 199
+  log runs         : 38
+  WORST sensor gap : 10 ticks  (wanted 10)</code></pre>
+
+  <h3>Sayılar ne söylüyor</h3>
+
+  <table>
+    <thead><tr><th></th><th>Superloop</th><th>RTOS</th></tr></thead>
+    <tbody>
+      <tr><td>Sensör örnekleri</td><td>37</td><td><strong>199</strong></td></tr>
+      <tr><td>En kötü sensör aralığı</td><td>54 tik</td><td><strong>10 tik</strong></td></tr>
+      <tr><td>Günlük yazmaları</td><td>37</td><td>38</td></tr>
+      <tr><td>RAM ek yükü</td><td>0</td><td>~5,5 KB yığın ve çekirdek nesnesi</td></tr>
+      <tr><td>Flash ek yükü</td><td>0</td><td>~13 KB</td></tr>
+    </tbody>
+  </table>
+
+  <p>Sensör artık her seferinde son tarihini tutturur ve günlük aynı miktarda işi yapar; yalnızca bunu boşluklarda yapar. Bütün değer önerisi budur ve bunun bedeli bir düzine kadar kilobayt flash ile birkaç kilobayt RAM'dir. Bu örnekte ölçülen: <code>rtos.elf</code>'in yaklaşık 14 KB <code>.text</code>'i vardır, superloop'unki ise 1 KB'tır; <code>-Os</code> ile, FreeRTOS V11.3.3 kullanılarak ve <code>configASSERT</code> ile yığın denetimi açık olarak derlenmiştir. Yalnızca dört görev yığını, 16 KB'lık heap'in 4 KB'ıdır ve QEMU altında rapor <code>free heap: 10880 bytes</code> gösterir; yani heap'in yaklaşık 5,5 KB'ı kullanımdadır. Denetimlerin olmadığı bir derleme daha küçüktür.</p>
+
+  <h3>QEMU altında derleyin ve çalıştırın</h3>
+
+<pre><code>git clone --depth 1 --branch V11.3.3 https://github.com/FreeRTOS/FreeRTOS-Kernel
+make rtos.elf FREERTOS=$PWD/FreeRTOS-Kernel
+make run-rtos FREERTOS=$PWD/FreeRTOS-Kernel</code></pre>
+
+  <p>Makefile, <code>rtos.c</code>'yi çekirdekle, Cortex-M3 portuyla ve <code>heap_4.c</code> ayırıcısıyla, ayrıca bu haftanın <code>startup.c</code>, <code>firmware.ld</code> ve <code>rtos_hooks.c</code> dosyalarıyla bağlar. Açık yazılırsa derleme şöyledir:</p>
+
+<pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -std=c17 -Wall -Wextra -g -Os -ffreestanding \
+    -I. -IFreeRTOS-Kernel/include \
+    -IFreeRTOS-Kernel/portable/GCC/ARM_CM3 \
+    -nostdlib -T firmware.ld -o rtos.elf \
+    startup.c rtos.c board.c rtos_hooks.c \
+    FreeRTOS-Kernel/tasks.c FreeRTOS-Kernel/queue.c \
+    FreeRTOS-Kernel/list.c  FreeRTOS-Kernel/timers.c \
+    FreeRTOS-Kernel/portable/GCC/ARM_CM3/port.c \
+    FreeRTOS-Kernel/portable/MemMang/heap_4.c -lgcc
+
+qemu-system-arm -M lm3s6965evb -nographic -kernel rtos.elf</code></pre>
+
+  <p>Çekirdeğin ayrıca bir <code>FreeRTOSConfig.h</code> dosyasına ihtiyacı vardır ve <code>rtos.c</code>'nin yanındaki bu makine için yazılmıştır: QEMU'nun 12,5 MHz saatinden 1 ms'lik bir tik, açılmış mutex'ler ve <code>vTaskDelayUntil</code>, ayrıca portun SVCall, PendSV ve SysTick işleyicilerinin <code>startup.c</code>'nin vektör tablosundaki adlarla yeniden adlandırılması. Çekirdek deposunun kendisi yalnızca genel bir şablon taşır, <code>examples/template_configuration</code>; hazır QEMU gösterimleri ayrı FreeRTOS/FreeRTOS deposundadır. Superloop'un çekirdeği yoktur; bu yüzden kendi SysTick işleyicisini <code>tick.c</code> içinde getirir ve düz <code>make</code> onu <code>startup.c</code>, <code>superloop.c</code>, <code>board.c</code> ve <code>tick.c</code> dosyalarından derler.</p>
+
+  <h3>Öncelik terslemesine yol açın</h3>
+
+  <p>Mutex'i bir ikili semaforla değiştirin ve hiç bloklanmayan orta öncelikli bir görev ekleyin:</p>
+
+<pre><code>stats_mutex = xSemaphoreCreateBinary();          /* NO inheritance */
+xSemaphoreGive(stats_mutex);
+
+static void greedy_task(void *arg)
+{
+    (void)arg;
+    for (;;) { busy_wait(30); vTaskDelay(1); }    /* mid priority */
+}
+xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
+
+  <p>Sensör görevi şimdi, düşük öncelikli günlük görevinin semaforu bırakmasını beklerken bloklanır; orta öncelikli açgözlü görev ise günlük görevinin çalışmasını engeller. Ancak kod yazıldığı gibiyken <code>sensor_task</code> semaforu 5 ms'lik bir zaman aşımıyla alır ve aralığı yalnızca alma başarılı olduğunda kaydeder; bu yüzden raporlanan aralık 10 civarında kalır. Aralığın 40'a ya da daha fazlasına sıçradığını görmek için semaforu <code>portMAX_DELAY</code> ile alın.</p>
+
+  <p>Tek bir satırı geri değiştirin (<code>xSemaphoreCreateMutex()</code>) ve aralık 10'a döner. Öncelik kalıtımı, sensör beklerken günlük görevinin önceliğini yükseltir; böylece görev işini bitirir ve hemen bırakır. Tek bir fonksiyon çağrısı, son tarihini tutturan bir sistemle tutturamayan bir sistem arasındaki farktır; mutex ile semafor arasındaki ayrımı tam olarak bilmeye değmesinin nedeni budur.</p>
+
+  <h3>Yığınları ölçün</h3>
+
+<pre><code>uxTaskGetStackHighWaterMark(handle)   /* words still unused, ever */</code></pre>
+
+  <p>En kötü durum iş yükünü çalıştırın ve her görevi denetleyin. Sıfıra yakın bir değer, yığının hata vermeden komşusuna taşmak üzere olduğu anlamına gelir; büyük bir değer RAM'in boşa harcandığı anlamına gelir. Bu, çekirdeğin sağladığı 52. haftanın yığın boyamasıdır.</p>
+
+  <p>Buradaki yapılandırma <code>configCHECK_FOR_STACK_OVERFLOW 2</code> ayarını yapar ve <code>rtos_hooks.c</code> <code>vApplicationStackOverflowHook</code>'u sağlar; çekirdek her geçişte örüntüyü denetler ve belleği sessizce bozmak yerine sizi çağırır. Kanca, görevin adını UART'a yazar ve durur; hata ayıklayıcı bağlı olmayan bir aygıtta bu, bir tanı ile bir bilmece arasındaki farktır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Seçim yapmak</h2>
+
+  <table>
+    <thead><tr><th>Superloop</th><th>RTOS</th><th>Olay döngüsü</th></tr></thead>
+    <tbody>
+      <tr><td>Her şey kısa</td><td>Karışık son tarihler, bazı uzun işler</td><td>Çok sayıda G/Ç kaynağı, tek çekirdek</td></tr>
+      <tr><td>Eşzamanlılık hatası mümkün değil</td><td>41. haftanın her tehlikesi geri döner</td><td>Kilitleme yok; durum makineleri</td></tr>
+      <tr><td>Ek yük yok</td><td>~10–15 KB ve görev başına bir yığın</td><td>Küçük</td></tr>
+      <tr><td>Üzerinde akıl yürütmek çok kolay</td><td>Öncelik çözümlemesi gerekir</td><td>Açık durum gerekir</td></tr>
+      <tr><td>Çoğu küçük aygıt</td><td>Motor denetimi, protokol yığınları</td><td>Ağ sunucuları — 47. hafta</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Superloop ile başlayın.</strong> Çoğu gömülü ürün bir superloop ile gönderilir ve eşzamanlılık hatalarına açık olmayan tek tasarım odur. Superloop'un kaçırdığı bir son tarihi gösterebildiğinizde, bu haftanın ölçümünün yaptığı gibi, RTOS'a geçin; ondan önce değil.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Karşılıklı dışlama için ikili semafor</td><td>Öncelik kalıtımı yok; terslenme</td><td>Mutex kullanın.</td></tr>
+      <tr><td>Hiç bloklanmayan yüksek öncelikli görev</td><td>Altındaki her şey açlıktan kalır</td><td>Her görev bir şeyde bloklanır.</td></tr>
+      <tr><td>Yığın çok küçük</td><td>Komşunun sessizce bozulması</td><td>En yüksek doluluk işaretleri ve taşma kancası.</td></tr>
+      <tr><td>ISR içinde bloklayan çağrılar</td><td>Kilitlenme</td><td><code>FromISR</code> sürümleri.</td></tr>
+      <tr><td>Kuyruk yerine global değişken paylaşmak</td><td>Veri yarışı, sanitizer yok</td><td>Kuyruklar kopyalar; onları kullanın.</td></tr>
+      <tr><td>İki mutex'i farklı sıralarla almak</td><td>Kilitlenme — 41. hafta</td><td>Tutarlı bir kilit sırası.</td></tr>
+      <tr><td>Periyodik görev için <code>vTaskDelay</code></td><td>Periyot, yürütme süresi kadar kayar</td><td><code>vTaskDelayUntil</code>.</td></tr>
+      <tr><td>Önceliklerin önemine göre atanması</td><td>Son tarihler kaçırılır</td><td>Son tarihe göre: en kısası en yüksek önceliği alır.</td></tr>
+      <tr><td>Varsayılan olarak RTOS'a başvurmak</td><td>Boşuna 10–15 KB ve bir hata sınıfı</td><td>Önce superloop'u ölçün.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">9</span>Kendini dene</h2>
+
+  <details>
+    <summary>Bir superloop tam olarak neyi yanlış yapar?</summary>
+    <p>Yanıt süresini. Her görevin periyodu, bütün görevlerin yürütme sürelerinin toplamıdır; bu yüzden tek bir yavaş işlem her şeyi bozar. Yukarıdaki ölçüm, 10 ms'lik bir sensör son tarihinin, önünde 50 ms'lik bir günlük yazması durduğu için 54 ms'ye uzadığını gösterdi. Tek tek fonksiyonlarda yanlış bir şey yoktur; bağımlılığı yapı dayatır.</p>
+  </details>
+
+  <details>
+    <summary>Mutex neden yalnızca bir ikili semafor değildir?</summary>
+    <p>Çünkü mutex sahibini kaydeder; bu da öncelik kalıtımına olanak tanır: yüksek öncelikli bir görev beklerken sahibi geçici olarak o öncelikte çalışır ve ilgisiz orta öncelikli iş tarafından kesilemez. İkili semaforun sahibi ve kalıtımı yoktur; bu yüzden sınırsız öncelik terslemesine izin verir. Mars Pathfinder hatası budur.</p>
+  </details>
+
+  <details>
+    <summary>"Gerçek zamanlı" gerçekte ne demektir?</summary>
+    <p>Hızlı değil, öngörülebilir. Her zaman 10 ms içinde yanıt veren bir sistem gerçek zamanlıdır; çoğunlukla 1 ms'de yanıt verip ara sıra 50 ms süren bir sistem değildir; çünkü önemli olan garantidir. Bir gerçek zamanlı tasarımın ölçütünün ortalama verim değil, en kötü durum çözümlemesi olmasının nedeni budur.</p>
+  </details>
+
+  <details>
+    <summary>Her görev neden bir şeyde bloklanmalıdır?</summary>
+    <p>Çünkü kesmeli bir öncelik çizelgeleyicisi hazır görevlerin en yüksek öncelikli olanını çalıştırır; dolayısıyla hiç bloklanmayan yüksek öncelikli bir görev söz hakkını hiç bırakmaz ve daha düşük öncelikli her görev açlığa mahkûm olur. Bir gecikmede, kuyrukta ya da semaforda bloklanmak, çizelgeleyicinin başka bir şey çalıştırmasını sağlayan şeydir; aynı zamanda işlemcinin uyumasını da sağlar.</p>
+  </details>
+
+  <details>
+    <summary>RTOS ne zaman kullanılmamalıdır?</summary>
+    <p>Bir superloop her son tarihi tutturuyorsa. Çekirdek on ila on beş kilobayt flash artı görev başına bir yığına mal olur ve bellek koruması ile iş parçacığı sanitizer'ı olmayan bir makinede yarışları, kilitlenmeyi, öncelik terslemesini ve yığın taşmasını yeniden getirir. Basit tasarımın kaçırdığı ölçülmüş bir son tarihi gösterebildiğinizde benimseyin.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
+  <p>55. hafta, çoğu ana bilgisayar aracının bulunmadığı bir aygıtta neyin ters gittiğini bulmakla ilgilidir: çip üstü hata ayıklama, kısıtlı bir hedefte izleme, ürün yazılımının bir ana bilgisayarda sınanabilmesini sağlayan donanım soyutlama katmanları ve bu bloğun tamamında kullanılan döngüde simülatör düzeneği.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_53_Kisitli_Kaynaklarla_Programlama.html">← Hafta 53</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_55_Gomulu_Hata_Ayiklama.html">Hafta 55 →</a>
+</div>
+
+</div>

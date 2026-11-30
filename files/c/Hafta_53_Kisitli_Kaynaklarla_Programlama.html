@@ -1,0 +1,628 @@
+---
+layout: without-sidebar
+title: "Hafta 53 — Kısıtlı Kaynaklarla Programlama"
+permalink: /files/c/Hafta_53_Kisitli_Kaynaklarla_Programlama.html
+excerpt: "Sekiz kilobayt RAM, altmış dört kilobayt flash ve bir pille, yeniden başlatılmadan bir yıl çalışması gereken bir aygıt. Bu haftanın her tekniği esnekliği öngörülebilirlik karşılığında feda eder; hata telafi edilemediğinde doğru takas budur."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_53_Kisitli_Kaynaklarla_Programlama.html
+  en: /files/c/Week_53_Constrained_Resource_Programming.html
+seo_title: "Hafta 53 — Kısıtlı Kaynaklarla Programlama · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 53</div>
+  <h1>Kısıtlı Kaynaklarla Programlama</h1>
+  <p class="c-wk-lead">Sekiz kilobayt RAM, altmış dört kilobayt flash ve bir pille, yeniden başlatılmadan bir yıl çalışması gereken bir aygıt. Bu haftanın her tekniği esnekliği öngörülebilirlik karşılığında feda eder; hata telafi edilemediğinde doğru takas budur.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li><code>malloc</code>'un çoğu gömülü standartta neden yasaklandığını ve yerine neyin geçtiğini söylemek.</li>
+      <li>Zamanlaması belirli (deterministik) sabit bloklu bir havuz ayırıcı gerçekleştirmek.</li>
+      <li>Sabit noktalı aritmetikle işlem yapmak ve ne zaman kayan noktaya tercih edileceğini bilmek.</li>
+      <li>Kod boyutunu bilinçli olarak küçültmek ve sonucu ölçmek.</li>
+      <li>Bir watchdog kullanmak ve bir çökmeden yararlı biçimde sağ çıkan bir hata işleyicisi yazmak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week53_constrained_resource_programming">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span><code>malloc</code> neden yasaktır</h2>
+
+  <p>MISRA C, JPL'nin uçuş kuralları ve otomotiv ile tıp alanındaki çoğu standart, ilk kurulumdan sonra dinamik bellek ayırmayı yasaklar. Dört neden vardır; her biri, 19. haftadaki masaüstü ayırıcının sorun çıkarmadan atlattığı, gömülü bir ayırıcının ise atlatamadığı bir sorundur.</p>
+
+  <table>
+    <thead><tr><th>Sorun</th><th>Masaüstünde</th><th>Mikrodenetleyicide</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Parçalanma (fragmentation)</strong></td><td>Gigabaytlar bunu emer</td><td>8 KB emmez; 3 KB boş olduğu hâlde 100 baytlık bir istek başarısız olur</td></tr>
+      <tr><td><strong>Belirsizlik (non-determinism)</strong></td><td>Ara sıra yavaş çalışan bir <code>malloc</code> sorun olmaz</td><td>50 mikrosaniyelik bir sapma bir son tarihi kaçırır</td></tr>
+      <tr><td><strong>Hata yönetimi</strong></td><td>Raporla ve çık</td><td>Çıkılacak bir yer yoktur</td></tr>
+      <tr><td><strong>Kanıt</strong></td><td>Sına ve gönder</td><td>Belleğin tükenemeyeceği gösterilmelidir; genel amaçlı bir heap ile bu imkânsızdır</td></tr>
+    </tbody>
+  </table>
+
+  <p>Belirleyici olan parçalanmadır. Farklı boyutlarda bellek ayırıp serbest bırakan, uzun süre çalışan bir aygıtta er geç bol miktarda boş bellek vardır, ancak parçalar kullanılamayacak kadar küçüktür. Masaüstünde süreç yeniden başlar; sahadaki bir aygıt başlamaz.</p>
+
+  <p>Çözüm, <strong>her şeyi başlangıçta ayırıp hiç serbest bırakmamak</strong> ya da yapısı gereği parçalanmanın imkânsız olduğu sabit boyutlu havuzlar kullanmaktır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Statik ayırma ve havuzlar</h2>
+
+  <h3>Statik</h3>
+<pre><code>#define MAX_SENSORS 8
+static Sensor sensors[MAX_SENSORS];     /* .bss: exists from power-on */
+static size_t sensor_count = 0;</code></pre>
+
+  <p>Basittir, sınırlı olduğu kanıtlanabilir ve 52. haftadaki <code>size</code> çıktısında görünür. Sınır, üzerinde akıl yürütebileceğiniz bir derleme zamanı sabitine dönüşür; standartların istediği özellik tam olarak budur.</p>
+
+  <h3>Sabit bloklu havuz</h3>
+
+  <p>Nesneler gelip gittiğinde havuz, parçalanma olmadan bellek ayırmanızı sağlar: her blok aynı boyuttadır, dolayısıyla her boş blok her isteği karşılar.</p>
+
+<div class="c-wk-step" role="group" aria-label="Sabit bloklu bir havuz, ayırma ayırma, adım adım">
+  <input type="radio" name="w53pool" id="w53pool-1" checked>
+  <input type="radio" name="w53pool" id="w53pool-2">
+  <input type="radio" name="w53pool" id="w53pool-3">
+  <input type="radio" name="w53pool" id="w53pool-4">
+  <input type="radio" name="w53pool" id="w53pool-5">
+  <div class="c-wk-step-tabs"><b>Adım</b><label for="w53pool-1">1</label><label for="w53pool-2">2</label><label for="w53pool-3">3</label><label for="w53pool-4">4</label><label for="w53pool-5">5</label></div>
+  <div class="c-wk-step-panes">
+    <figure><svg viewBox="0 0 640 190" role="img" aria-label="dört blok da boş listede" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><line x1="138" y1="74" x2="482" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool1)" opacity=".7"/><path d="M534,54 C 534,28 422,28 422,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool1)"/><path d="M422,54 C 422,28 310,28 310,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool1)"/><path d="M310,54 C 310,28 198,28 198,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool1)"/><text x="320" y="168" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">4 boş, 0 kullanımda &mdash; her blok aynı boyutta</text></svg><figcaption><code>pool_init</code>, her bloğu bir boş listeye dizer; bağlantıyı tutmak için her bloğun ilk baytlarını kullanır. Hiçbir ek kayıt belleği gerekmez.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 190" role="img" aria-label="bir blok verildi" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">kullanımda</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><line x1="138" y1="74" x2="370" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool2)" opacity=".7"/><path d="M422,54 C 422,28 310,28 310,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool2)"/><path d="M310,54 C 310,28 198,28 198,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool2)"/><text x="320" y="168" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">3 boş, 1 kullanımda &mdash; her blok aynı boyutta</text></svg><figcaption><code>pool_alloc</code> listenin başını çıkarıp döndürür. Her zaman sabit süre &mdash; arama yoktur, çünkü her blok her isteğe uyar.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 190" role="img" aria-label="iki blok kullanımda" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">kullanımda</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">kullanımda</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><line x1="138" y1="74" x2="258" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool3)" opacity=".7"/><path d="M310,54 C 310,28 198,28 198,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool3)"/><text x="320" y="168" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">2 boş, 2 kullanımda &mdash; her blok aynı boyutta</text></svg><figcaption>Bir sonraki ayırma bir sonraki bloğu çıkarır. Burada neyin olamayacağına dikkat edin: iki farklı boyutun arada kullanılamaz bir boşluk bırakması.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 190" role="img" aria-label="serbest bırakılan blok listenin başına geri itilir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">kullanımda</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">boş</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><line x1="138" y1="74" x2="258" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool4)" opacity=".7"/><path d="M310,54 C 310,28 198,28 198,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool4)"/><path d="M198,54 C 198,28 534,28 534,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool4)"/><text x="320" y="168" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">3 boş, 1 kullanımda &mdash; her blok aynı boyutta</text></svg><figcaption><code>pool_free</code> bloğu listenin <em>başına</em> geri iter. Hangi blok olduğunun ya da dizide nerede durduğunun önemi yoktur.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 190" role="img" aria-label="her blok kullanımda ve boş liste boş" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">kullanımda</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">kullanımda</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">kullanımda</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">kullanımda</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">blok 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><text x="198" y="30" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".8">NULL</text><line x1="138" y1="70" x2="180" y2="34" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool5)" opacity=".6"/><text x="320" y="168" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".85">pool_alloc NULL döndürür &mdash; ama hiçbir şey parçalanmış değildir</text></svg><figcaption>Tükenme tek hata kipidir ve dürüsttür: <code>pool_alloc</code> <code>NULL</code> döndürür ve siz bunu ele alırsınız. Bunu, bir aygıtta bol bellek boşken parçalanma yüzünden bir isteğin başarısız olabildiği <code>malloc</code> ile karşılaştırın.</figcaption></figure>
+  </div>
+</div>
+
+<pre><code>typedef struct Block { struct Block *next; } Block;
+
+static uint8_t  pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
+static Block   *free_list = NULL;
+
+void pool_init(void)
+{
+    free_list = NULL;
+    for (size_t i = 0; i &lt; POOL_BLOCKS; i++) {
+        Block *b = (Block *)&amp;pool_storage[i * POOL_BLOCK_SIZE];
+        b-&gt;next = free_list;                 /* push onto the free list */
+        free_list = b;
+    }
+}
+
+void *pool_alloc(void)                       /* O(1), always */
+{
+    if (free_list == NULL) return NULL;
+    Block *b = free_list;
+    free_list = b-&gt;next;
+    return b;
+}
+
+void pool_free(void *p)                      /* O(1), always */
+{
+    Block *b = p;
+    b-&gt;next = free_list;
+    free_list = b;
+}</code></pre>
+
+  <p>Boş liste, boş blokların <em>içinde</em> yaşar: bir blok ya kullanımdadır ya da bir <code>next</code> işaretçisi tutar, asla ikisi birden olmaz. Bu, ek bellek gerektirmez ve standart numaradır.</p>
+
+  <p>İki işlem de döngüsüz birkaç komuttan ibarettir, dolayısıyla süre her çağrıda aynıdır. Bu belirlilik, parçalanmanın olmamasından aşağı kalmaz.</p>
+
+  <p>Bir kesme bellek ayırabiliyorsa liste işlemi 51. haftanın kritik bölgesine ihtiyaç duyar; çünkü paylaşılan bir işaretçi üzerinde oku-değiştir-yaz işlemidir.</p>
+
+  <h3>Halka tampon</h3>
+
+  <p>Nesneler yerine akışlar için halka tampon hiçbir şey ayırmaz. 51. hafta bir tanesini ISR ile ana döngü arasında kullandı; bir aygıttaki sınırlı kuyruklar için genel cevap budur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Sabit noktalı aritmetik</h2>
+
+  <p>Birçok mikrodenetleyicide kayan nokta birimi yoktur; bu yüzden tek bir <code>float</code> çarpması yaklaşık yüz çevrimlik bir kütüphane çağrısına ve birkaç kilobaytlık bağlanmış koda dönüşür.</p>
+
+  <p>Sabit nokta, bir kesri örtük ikili noktası olan bir tam sayı olarak gösterir. <em>Q16.16</em> 32 bit kullanır: 16'sı tam sayı kısmı, 16'sı kesir kısmı için.</p>
+
+<pre><code>typedef int32_t q16_t;
+
+#define Q16_SHIFT 16
+#define Q16_ONE   (1 &lt;&lt; Q16_SHIFT)
+
+#define INT_TO_Q16(n)   ((q16_t)((n) * Q16_ONE))
+#define Q16_TO_INT(q)   ((int32_t)((q) &gt;&gt; Q16_SHIFT))
+#define FLOAT_TO_Q16(f) ((q16_t)((f) * Q16_ONE))     /* compile time only */
+
+static inline q16_t q16_add(q16_t a, q16_t b) { return a + b; }
+
+static inline q16_t q16_mul(q16_t a, q16_t b)
+{
+    return (q16_t)(((int64_t)a * b) &gt;&gt; Q16_SHIFT);   /* 64-bit intermediate */
+}
+
+static inline q16_t q16_div(q16_t a, q16_t b)
+{
+    return (q16_t)((((int64_t)a) &lt;&lt; Q16_SHIFT) / b);
+}</code></pre>
+
+  <p>Toplama ve çıkarma sıradan tam sayı işlemleridir. Çarpma 64 bitlik bir ara değere ihtiyaç duyar: iki Q16.16 değerin çarpımı Q32.32 olur ve kaydırma onu geri getirir. Tür dönüşümünü atlarsanız gerçek çarpım 0,5'e ulaşır ulaşmaz, yani işlenenler yaklaşık 0,7'nin üzerindeyse çarpım 32 bitten taşar.</p>
+
+  <table>
+    <thead><tr><th></th><th>Sabit nokta</th><th>FPU olmadan <code>float</code></th></tr></thead>
+    <tbody>
+      <tr><td>Çarpma</td><td>~3 çevrim</td><td>~100 çevrim</td></tr>
+      <tr><td>Kod boyutu</td><td>Ek bir şey yok</td><td>2–6 KB kütüphane</td></tr>
+      <tr><td>Süre</td><td>Sabit</td><td>İşlenenlere göre değişir</td></tr>
+      <tr><td>Aralık</td><td>Sabit; sessizce taşar</td><td>Çok geniş</td></tr>
+      <tr><td>Duyarlık</td><td>Düzgün: her yerde 1/65536</td><td>Bağıl: sıfıra yakınken daha iyi</td></tr>
+    </tbody>
+  </table>
+
+  <p>Değerlerinizin aralığı biliniyorsa (sensör okumaları, yüzdeler, PID katsayıları) sabit noktayı, bilinmiyorsa kayan noktayı kullanın. Düzgün duyarlık çoğu zaman bir avantajdır: bir Q16.16 değeri 1000'de de 0,001'de de aynı mutlak çözünürlüğe sahiptir; bir <code>float</code> için bu geçerli değildir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Kod boyutu</h2>
+
+<pre><code>-Os                      # optimize for size instead of speed
+-ffunction-sections -fdata-sections
+-Wl,--gc-sections        # discard anything unreferenced
+-flto                    # link-time optimization, across files</code></pre>
+
+  <p>Bölüm bayrakları göründüğünden daha önemlidir: bunlar olmadan bağlayıcının ayrıntı birimi nesne dosyasının tamamıdır, dolayısıyla kullanılan tek bir fonksiyon, o dosyadaki bütün öteki fonksiyonları da içeri sürükler.</p>
+
+  <table>
+    <thead><tr><th>Pahalıya mal olan</th><th>Daha ucuz seçenek</th></tr></thead>
+    <tbody>
+      <tr><td>Kayan noktalı <code>printf</code></td><td>Yalnızca tam sayı biçimlendiren bir fonksiyon ya da kendi yazdığınız</td></tr>
+      <tr><td><code>malloc</code> ve heap</td><td>Statik ayırma</td></tr>
+      <tr><td><code>double</code> aritmetiği</td><td><code>float</code> ya da sabit nokta</td></tr>
+      <tr><td>Çalışma zamanında <code>sin</code> hesaplamak</td><td>Flash'ta bir <code>const</code> arama tablosu</td></tr>
+      <tr><td><code>const</code> olmayan tablolar</td><td><code>const</code>: onları RAM'in dışında tutar</td></tr>
+    </tbody>
+  </table>
+
+  <p>Flash'ı RAM ve çevrimle takas etmek gömülü dünyanın tipik hamlesidir: 256 girişli bir sinüs tablosu 512 bayt flash'a mal olur ve bir kütüphane çağrısını bir dizi indisine dönüştürür.</p>
+
+  <p>Tahmin etmek yerine ölçün; 52. haftanın harita dosyası ve <code>nm --size-sort</code> çoğunlukla bir ya da iki sembolün baskın olduğunu gösterir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Hatadan sağ çıkmak</h2>
+
+  <h3>Düşük güç</h3>
+
+<pre><code>for (;;) {
+    if (work_pending) { do_work(); }
+    else              { __asm__ volatile ("wfi"); }   /* wait for interrupt */
+}</code></pre>
+
+  <p><code>wfi</code>, bir kesme gelene kadar çekirdeği durdurur. Pille çalışan bir aygıtta bu, haftalarla yıllar arasındaki farktır; meşgul bekleme döngüsü hiçbir iş yapmadan tam akım çeker. Bunu mümkün kılan, 51. haftanın kesme güdümlü tasarımıdır.</p>
+
+  <h3>Watchdog</h3>
+
+  <p>Yazılım düzenli aralıklarla bunu yapmamasını söylemedikçe aygıtı sıfırlayan bir donanım zamanlayıcısı. Program donarsa watchdog onu yeniden başlatır.</p>
+
+<pre><code>watchdog_enable(2000);              /* reset if not fed within 2 s */
+
+for (;;) {
+    do_work();
+    watchdog_feed();                /* only on the healthy path */
+}</code></pre>
+
+  <div class="c-wk-trap">
+    <p><strong>Watchdog'u asla bir zamanlayıcı kesmesinden beslemeyin.</strong> Aksi hâlde ana döngü kilitlenmişken bile beslenmeye devam eder ve bütün mekanizma boşa çıkar: aygıt canlı görünür ama hiçbir şey yapmaz. Onu ana döngüden, yalnızca asıl işin yapıldığını doğruladıktan sonra besleyin.</p>
+  </div>
+
+  <h3>Hata işleyicileri</h3>
+
+  <p>49. haftanın varsayılan işleyicisi sonsuz bir döngüydü. Gerçek bir üründe ne olduğunu kaydetmelidir; çünkü sahadaki bir aygıta hata ayıklayıcı bağlanamaz.</p>
+
+<pre><code>void hard_fault_handler(void)
+{
+    /* The processor stacked eight registers; recover the PC. */
+    uint32_t *frame;
+    __asm__ volatile ("mrs %0, msp" : "=r"(frame)); /* only valid if nothing was pushed yet; real code uses a naked asm stub */
+
+    crash_log.magic    = CRASH_MAGIC;
+    crash_log.pc       = frame[6];      /* where it faulted */
+    crash_log.lr       = frame[5];      /* who called it */
+    crash_log.psr      = frame[7];
+    crash_log.count++;
+
+    system_reset();
+}</code></pre>
+
+  <p><code>crash_log</code>'u, bağlayıcı betiğinin <code>NOLOAD</code> olarak işaretlediği ve başlangıç kodunun temizlemediği bir bölgeye koyarsanız sıfırlamadan sağ çıkar. Bir sonraki açılışta program hatanın oluştuğu adresi bildirebilir; hatayı yalnızca harita dosyasından belirlemek için çoğu zaman bu yeter.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: havuz, sabit nokta ve ölçüm</h2>
+
+<pre><code>/* constrained.c */
+#include &lt;stdint.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+
+/* ---------- UART (weeks 50, 52) ---------- */
+#define UART0_DR (*(volatile uint32_t *)0x4000C000u)
+#define UART0_FR (*(volatile uint32_t *)0x4000C018u)
+
+static void putc_raw(char c)
+{
+    while (UART0_FR &amp; (1u &lt;&lt; 5)) { }
+    UART0_DR = (uint32_t)(unsigned char)c;
+}
+static void puts_raw(const char *s)
+{
+    for (; *s; s++) { if (*s == '\n') putc_raw('\r'); putc_raw(*s); }
+}
+static void put_int(int32_t v)
+{
+    char t[12]; int i = 0;
+    if (v &lt; 0) { putc_raw('-'); v = -v; }
+    if (!v) { putc_raw('0'); return; }
+    while (v) { t[i++] = (char)('0' + v % 10); v /= 10; }
+    while (i) putc_raw(t[--i]);
+}
+
+/* ---------- fixed point, Q16.16 ---------- */
+
+typedef int32_t q16_t;
+#define Q16_SHIFT 16
+#define Q16_ONE   (1 &lt;&lt; Q16_SHIFT)
+#define INT_TO_Q16(n) ((q16_t)((n) * Q16_ONE))
+
+static inline q16_t q16_mul(q16_t a, q16_t b)
+{
+    return (q16_t)(((int64_t)a * b) &gt;&gt; Q16_SHIFT);
+}
+static inline q16_t q16_div(q16_t a, q16_t b)
+{
+    return (q16_t)((((int64_t)a) &lt;&lt; Q16_SHIFT) / b);
+}
+
+/* Print a Q16.16 with three decimal places, no floating point. */
+static void put_q16(q16_t q)
+{
+    if (q &lt; 0) { putc_raw('-'); q = -q; }
+    put_int(q &gt;&gt; Q16_SHIFT);
+    putc_raw('.');
+    uint32_t frac = (uint32_t)(q &amp; 0xFFFFu);
+    frac = (frac * 1000u) &gt;&gt; Q16_SHIFT;          /* to thousandths */
+    if (frac &lt; 100) putc_raw('0');
+    if (frac &lt; 10)  putc_raw('0');
+    put_int((int32_t)frac);
+}
+
+/* ---------- a fixed-block pool ---------- */
+
+#define POOL_BLOCKS     8
+#define POOL_BLOCK_SIZE 32
+
+typedef struct Block { struct Block *next; } Block;
+
+static uint8_t pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
+static Block  *free_list;
+static uint32_t pool_in_use;
+static uint32_t pool_peak;
+
+static void pool_init(void)
+{
+    free_list = NULL;
+    for (size_t i = 0; i &lt; POOL_BLOCKS; i++) {
+        Block *b = (Block *)(void *)&amp;pool_storage[i * POOL_BLOCK_SIZE];
+        b-&gt;next = free_list;
+        free_list = b;
+    }
+    pool_in_use = pool_peak = 0;
+}
+
+static void *pool_alloc(void)
+{
+    if (free_list == NULL) return NULL;        /* exhausted, not undefined */
+    Block *b = free_list;
+    free_list = b-&gt;next;
+    pool_in_use++;
+    if (pool_in_use &gt; pool_peak) pool_peak = pool_in_use;
+    return b;
+}
+
+static void pool_free(void *p)
+{
+    if (p == NULL) return;
+    Block *b = p;
+    b-&gt;next = free_list;
+    free_list = b;
+    pool_in_use--;
+}
+
+/* ---------- a ring buffer: no allocation at all ---------- */
+
+#define RING_SIZE 16
+typedef struct {
+    uint8_t data[RING_SIZE];
+    uint8_t head, tail;
+} Ring;
+
+static bool ring_push(Ring *r, uint8_t v)
+{
+    uint8_t next = (uint8_t)((r-&gt;head + 1u) % RING_SIZE);
+    if (next == r-&gt;tail) return false;          /* full: refuse, not grow */
+    r-&gt;data[r-&gt;head] = v;
+    r-&gt;head = next;
+    return true;
+}
+
+static bool ring_pop(Ring *r, uint8_t *out)
+{
+    if (r-&gt;tail == r-&gt;head) return false;
+    *out = r-&gt;data[r-&gt;tail];
+    r-&gt;tail = (uint8_t)((r-&gt;tail + 1u) % RING_SIZE);
+    return true;
+}
+
+/* ---------- a lookup table, in flash ---------- */
+
+/* sin(x) scaled to Q16.16, 17 entries over a quarter turn.
+   const keeps it in .rodata — week 52. */
+static const q16_t sine_table[17] = {
+        0,  6423, 12785, 19024, 25079, 30893, 36409, 41575,
+    46340, 50660, 54491, 57797, 60547, 62714, 64276, 65220, 65536
+};
+
+static q16_t q16_sin_quarter(uint8_t index)     /* 0..16 */
+{
+    return sine_table[index &gt; 16 ? 16 : index];
+}
+
+/* ---------- a PID step, entirely in fixed point ---------- */
+
+typedef struct {
+    q16_t kp, ki, kd;
+    q16_t integral, previous;
+} Pid;
+
+static q16_t pid_step(Pid *p, q16_t setpoint, q16_t measured)
+{
+    q16_t error = setpoint - measured;
+    p-&gt;integral += error;
+
+    q16_t derivative = error - p-&gt;previous;
+    p-&gt;previous = error;
+
+    return q16_mul(p-&gt;kp, error)
+         + q16_mul(p-&gt;ki, p-&gt;integral)
+         + q16_mul(p-&gt;kd, derivative);
+}
+
+int main(void)
+{
+    puts_raw("\n=== constrained resources ===\n");
+
+    /* --- pool --- */
+    puts_raw("\nfixed-block pool: ");
+    put_int(POOL_BLOCKS); puts_raw(" blocks of ");
+    put_int(POOL_BLOCK_SIZE); puts_raw(" bytes\n");
+
+    pool_init();
+    void *held[POOL_BLOCKS + 2];
+    size_t got = 0;
+
+    for (size_t i = 0; i &lt; POOL_BLOCKS + 2; i++) {
+        held[i] = pool_alloc();
+        puts_raw("  alloc "); put_int((int32_t)i);
+        puts_raw(held[i] ? " -&gt; ok\n" : " -&gt; refused (pool exhausted)\n");
+        if (held[i]) got++;
+    }
+
+    puts_raw("  succeeded: "); put_int((int32_t)got);
+    puts_raw(", peak in use: "); put_int((int32_t)pool_peak); puts_raw("\n");
+
+    for (size_t i = 0; i &lt; POOL_BLOCKS + 2; i++) pool_free(held[i]);
+    puts_raw("  after freeing all, in use: ");
+    put_int((int32_t)pool_in_use); puts_raw("\n");
+
+    puts_raw("  allocation is O(1) every time — no search, no coalescing,\n");
+    puts_raw("  and fragmentation is impossible: every block is the same size\n");
+
+    /* --- ring buffer --- */
+    puts_raw("\nring buffer of ");
+    put_int(RING_SIZE); puts_raw(" bytes, allocating nothing\n");
+
+    Ring r = { .head = 0, .tail = 0 };
+    int pushed = 0;
+    for (uint8_t v = 1; v &lt;= 20; v++) {
+        if (ring_push(&amp;r, v)) pushed++;
+    }
+    puts_raw("  pushed "); put_int(pushed);
+    puts_raw(" of 20; the rest were refused\n  drained: ");
+    uint8_t v;
+    while (ring_pop(&amp;r, &amp;v)) { put_int(v); putc_raw(' '); }
+    puts_raw("\n");
+
+    /* --- fixed point --- */
+    puts_raw("\nfixed point, Q16.16\n");
+
+    q16_t a = INT_TO_Q16(3);
+    q16_t b = q16_div(INT_TO_Q16(1), INT_TO_Q16(4));    /* 0.25 */
+
+    puts_raw("  a        = "); put_q16(a); puts_raw("\n");
+    puts_raw("  b        = "); put_q16(b); puts_raw("\n");
+    puts_raw("  a * b    = "); put_q16(q16_mul(a, b)); puts_raw("\n");
+    puts_raw("  a / b    = "); put_q16(q16_div(a, b)); puts_raw("\n");
+    puts_raw("  a + b    = "); put_q16(a + b); puts_raw("\n");
+    puts_raw("  resolution is 1/65536 everywhere, unlike a float\n");
+
+    /* --- lookup table --- */
+    puts_raw("\nsine from a flash table (no library call)\n");
+    for (uint8_t i = 0; i &lt;= 16; i += 4) {
+        puts_raw("  sin("); put_int(i * 90 / 16); puts_raw(" deg) = ");
+        put_q16(q16_sin_quarter(i));
+        puts_raw("\n");
+    }
+    puts_raw("  17 entries = 68 bytes of flash, zero RAM\n");
+
+    /* --- PID --- */
+    puts_raw("\na PID controller in fixed point\n");
+    Pid pid = {
+        .kp = INT_TO_Q16(1),
+        .ki = q16_div(INT_TO_Q16(1), INT_TO_Q16(10)),
+        .kd = q16_div(INT_TO_Q16(1), INT_TO_Q16(20)),
+        .integral = 0, .previous = 0
+    };
+    q16_t setpoint = INT_TO_Q16(100);
+    q16_t measured = 0;
+
+    for (int step = 0; step &lt; 6; step++) {
+        q16_t out = pid_step(&amp;pid, setpoint, measured);
+        measured += q16_div(out, INT_TO_Q16(10));      /* crude plant model */
+        puts_raw("  step "); put_int(step);
+        puts_raw(": output "); put_q16(out);
+        puts_raw(", measured "); put_q16(measured);
+        puts_raw("\n");
+    }
+    puts_raw("  no FPU, no soft-float library, constant timing\n");
+
+    for (;;) {
+        __asm__ volatile ("wfi");        /* sleep until an interrupt */
+    }
+}</code></pre>
+
+<pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
+    -ffreestanding -nostdlib -Os -Wall -Wextra -g \
+    -ffunction-sections -fdata-sections -Wl,--gc-sections \
+    -T firmware.ld -Wl,-Map=firmware.map \
+    -o firmware.elf startup.c constrained.c -lgcc
+
+arm-none-eabi-size firmware.elf
+qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
+
+  <h3>Her seçimin neye mal olduğunu ölçün</h3>
+
+  <p><strong>Sabit nokta ile <code>float</code> karşılaştırması.</strong> Q16.16 aritmetiğini <code>float</code> ile değiştirin ve yeniden derleyin:</p>
+
+<pre><code>arm-none-eabi-size firmware.elf
+arm-none-eabi-nm --size-sort -S firmware.elf | tail -15</code></pre>
+
+  <p>İmaj tipik olarak iki ila altı kilobayt büyür ve yeni sembollerin en büyükleri <code>__aeabi_fmul</code>, <code>__aeabi_fdiv</code> ve benzerleridir; Cortex-M3'te FPU olmadığı için bağlanan yazılımsal kayan nokta kütüphanesi. 32 KB flash'lı bir parçada bu, gerek duymadığınız bir aritmetik için bütçenin beşte biridir.</p>
+
+  <p><strong>Eniyileme düzeyi.</strong></p>
+<pre><code>for opt in -O0 -O1 -O2 -O3 -Os; do
+    arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding -nostdlib \
+        $opt -ffunction-sections -fdata-sections -Wl,--gc-sections \
+        -T firmware.ld -o /tmp/f.elf startup.c constrained.c -lgcc
+    printf "%-4s " $opt; arm-none-eabi-size /tmp/f.elf | tail -1
+done</code></pre>
+
+  <p><code>-Os</code> genellikle en küçük, <code>-O3</code> en büyük imajı verir; fark bazen iki kata varır. Masaüstünde bu fark önemsizdir; burada ürün yazılımının sığıp sığmayacağını belirler.</p>
+
+  <p><strong>Bölüm çöp toplama.</strong> <code>-ffunction-sections -fdata-sections -Wl,--gc-sections</code> seçeneklerini çıkarıp karşılaştırın. Daha önce atılan kullanılmayan fonksiyonlar artık kalır; çünkü bağlayıcının ayrıntı birimi nesne dosyasının tamamına geri dönmüştür.</p>
+
+  <h3>Havuzu bilerek tüketin</h3>
+
+  <p>Program, sekiz bloklu bir havuzdan on blok ister. Dokuzuncu ve onuncu reddedilir; çağıranın ele alması gereken bir <code>NULL</code> dönüşüdür, tıpkı <code>malloc</code>'ta olacağı gibi, ama derleme zamanında belirtebileceğiniz bir sınırla. <code>POOL_BLOCKS</code>'u artırmak, <code>size</code>'ın raporlayacağı <code>.bss</code>'teki bir sayıyı değiştirir; aygıtın beklenmedik biçimde tükenebileceği bir senaryo yoktur.</p>
+
+  <h3>Sabit nokta taşmasını sınayın</h3>
+
+<pre><code>q16_t big = INT_TO_Q16(200);
+puts_raw("200 * 200 = "); put_q16(q16_mul(big, big));</code></pre>
+
+  <p>40.000, 16 bitlik tam sayı kısmına sığmaz, dolayısıyla sonuç yanlıştır. Sabit noktanın aralığı sabittir ve sessizce taşar; bu, hızının bedelidir. Biçimi seçmeden önce değer aralığınızı bilin ve denge farklı olduğunda Q8.24 ya da Q24.8'i düşünün.</p>
+
+  <p>Sonra <code>q16_mul</code>'daki <code>(int64_t)</code> dönüşümünü kaldırın ve <code>3 * 0.25</code>'i yeniden deneyin: 32 bitlik çarpım kaydırmadan önce taşar ve cevap, biçimin belirtilen aralığından çok daha küçük işlenenler için bile anlamsızdır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Uzun süre çalışan aygıtta <code>malloc</code></td><td>Parçalanma; ayırma er geç başarısız olur</td><td>Statik ayırma ya da sabit boyutlu havuzlar.</td></tr>
+      <tr><td>Kritik bölge olmadan havuz işlemleri</td><td>Bir ISR bellek ayırırsa boş liste bozulur</td><td>Listeyi koruyun — 51. hafta.</td></tr>
+      <tr><td>Sabit noktalı çarpmada 64 bitlik ara değer yok</td><td>Küçük değerlerde sessiz taşma</td><td>Kaydırmadan önce <code>int64_t</code>'ye dönüştürün.</td></tr>
+      <tr><td>Sabit nokta aralığını yok saymak</td><td>Hiçbir belirti vermeden başa sarar</td><td>Q biçimini bilinen aralığa göre seçin.</td></tr>
+      <tr><td><code>const</code> olmayan arama tabloları</td><td>Başlangıçta RAM'e kopyalanır</td><td><code>const</code> onları flash'ta tutar.</td></tr>
+      <tr><td>Watchdog'u zamanlayıcı ISR'sinden beslemek</td><td>Mekanizmayı tümüyle boşa çıkarır</td><td>Ana döngüden, asıl iş bittikten sonra besleyin.</td></tr>
+      <tr><td><code>wfi</code> yerine meşgul bekleme</td><td>Hiçbir şey yapmadan tam akım çeker</td><td>Kesmeler arasında uyuyun.</td></tr>
+      <tr><td>Yalnızca dönüp duran hata işleyicisi</td><td>Sahadan tanı koymak mümkün olmaz</td><td>Hata adresini korunan RAM'e kaydedin.</td></tr>
+      <tr><td>Ölçmeden boyut için eniyileme yapmak</td><td>Emek yanlış sembole harcanır</td><td><code>nm --size-sort</code> ve harita dosyası.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Gömülü kodlama standartları neden ilk kurulumdan sonra <code>malloc</code>'u yasaklar?</summary>
+    <p>Başlıca neden parçalanmadır: değişen boyutlarda bellek ayırıp serbest bırakan, uzun süre çalışan bir aygıtta boş bellek, bir isteği karşılayamayacak kadar küçük parçalara bölünür ve bunu temizleyecek bir süreç yeniden başlatması yoktur. Ayırma süresi de sınırsızdır; bu, gerçek zamanlı son tarihleri bozar ve hatanın bildirileceği bir yer yoktur. Statik ayırma ve sabit boyutlu havuzlar en kötü durumu kanıtlanabilir kılar.</p>
+  </details>
+
+  <details>
+    <summary>Sabit bloklu bir havuz neden parçalanamaz?</summary>
+    <p>Çünkü her blok aynı boyuttadır, dolayısıyla her boş blok her isteği karşılar. Kullanılamayacak kadar küçük bir boşluk kavramı yoktur; birleştirme de arama da yoktur. Ayırma ve serbest bırakma, her çağrıda aynı sürede çalışan birkaç işaretçi atamasından ibarettir. Bunun karşılığında, değişken boyutlu nesneler için her boyut sınıfına ayrı bir havuz gerekir.</p>
+  </details>
+
+  <details>
+    <summary><code>q16_mul</code> neden 64 bitlik bir ara değere ihtiyaç duyar?</summary>
+    <p>Çünkü iki Q16.16 değerin çarpımı, kaydırma onu Q16.16'ya geri getirmeden önce 64 bit gerektiren bir Q32.32 sonucu üretir. Çarpmayı 32 bitte yapmak, çarpım 0,5'e ulaşır ulaşmaz, biçimin nominal aralığına çok önce taşar; üstelik sessizce taşar.</p>
+  </details>
+
+  <details>
+    <summary>Sabit nokta ne zaman kayan noktaya tercih edilir?</summary>
+    <p>İşlemcide FPU yoksa ve değerlerin aralığı önceden biliniyorsa. Birkaç kilobaytlık bir yazılımsal kayan nokta kütüphanesinden kurtarır, yüz çevrim yerine birkaç çevrimde çalışır ve zamanlaması sabittir. Düzgün mutlak duyarlığı, sensör ve denetim değerleri için de bir avantajdır; çünkü orada bir float'ın sıfıra yakın ekstra duyarlığına gerek yoktur ve büyük büyüklüklerde duyarlığı daha kabadır.</p>
+  </details>
+
+  <details>
+    <summary>Watchdog neden bir zamanlayıcı kesmesinden beslenmemelidir?</summary>
+    <p>Çünkü ana döngü kilitlenmiş olsa bile kesme tetiklenmeye devam eder; böylece watchdog, hiçbir şey yapmayan bir aygıtla yatıştırılmış olur. Mekanizmanın amacı yararlı işin durduğunu saptamaktır; bunun için onu, o işi yapan kod yolundan, iş tamamlandıktan sonra beslemek gerekir.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>54. hafta; görevler, kuyruklar ve semaforlar sunan (bu haftanın havuzunun ve halka tamponunun genel sürümleri) bir RTOS'u tanıtır ve şimdiye dek yazdığınız superloop'un ne zaman bir çizelgeleyiciyle değiştirilmesi gerektiğini sorar.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_52_Baglayici_Betikleri.html">← Hafta 52</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html">Hafta 54 →</a>
+</div>
+
+</div>

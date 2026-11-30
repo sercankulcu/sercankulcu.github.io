@@ -1,0 +1,514 @@
+---
+layout: without-sidebar
+title: "Hafta 28 — Önişlemci ve Modüler Programlama"
+permalink: /files/c/Hafta_28_Onislemci_ve_Moduler_Programlama.html
+excerpt: "Şimdiye kadar her şey tek bir dosyada yaşadı. Bu hafta bir programı birkaç dosyaya bölüyoruz; bu da C'nin modül sistemini tanımlayan iki soruyu doğurur: bir başlık dosyası neyi dışarıya açar, neyi görünmez bırakır? Hafta 19'daki büyüyen dizi, haftanın sonunda gerçek bir modül olacak."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_28_Onislemci_ve_Moduler_Programlama.html
+  en: /files/c/Week_28_Preprocessor_and_Modular_Programming.html
+seo_title: "Hafta 28 — Önişlemci ve Modüler Programlama · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 28</div>
+  <h1>Önişlemci ve Modüler Programlama</h1>
+  <p class="c-wk-lead">Şimdiye kadar her şey tek bir dosyada yaşadı. Bu hafta bir programı birkaç dosyaya bölüyoruz; bu da C'nin modül sistemini tanımlayan iki soruyu doğurur: bir başlık dosyası neyi dışarıya açar, neyi görünmez bırakır? Hafta 19'daki büyüyen dizi, haftanın sonunda gerçek bir modül olacak.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Her argümanla doğru davranan makrolar yazmak ve ne zaman bunun yerine fonksiyon kullanmanız gerektiğini söylemek.</li>
+      <li>Koşullu derlemeyi ve dâhil etme korumalarını kullanmak.</li>
+      <li>İç ve dış bağlantıyı açıklamak ve çoklu tanım hatasını gidermek.</li>
+      <li>Bir programı bilinçli bir genel arayüzle başlık ve kaynak dosyalarına bölmek.</li>
+      <li>Bir gerçekleştirimi opak işaretçinin arkasına tümüyle gizlemek.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week28_the_preprocessor_and_modular_programming">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Önişlemci bir metin aracıdır</h2>
+
+  <p>Hafta 2'de önişlemcinin derleyiciden önce çalıştığını ve C hakkında hiçbir şey bilmediğini görmüştük. Yalnızca <code>#</code> yönergelerine uyar ve sonucu metin olarak ileriye aktarır.</p>
+
+<pre><code>#define MAX_ITEMS 100          /* object-like macro */
+#define SQUARE(x) ((x) * (x))  /* function-like macro */
+#include &lt;stdio.h&gt;             /* paste in a file */
+#ifdef DEBUG … #endif          /* conditional compilation */</code></pre>
+
+  <h3>Makro tuzakları</h3>
+
+  <p><strong>Her şeyi parantez içine alın.</strong> İki kez: hem gövdenin tamamını hem de parametrenin her kullanımını.</p>
+
+<pre><code>#define SQUARE(x) x * x            /* broken */
+SQUARE(2 + 3)   ->  2 + 3 * 2 + 3  ->  11
+
+#define SQUARE(x) ((x) * (x))      /* correct */
+SQUARE(2 + 3)   ->  ((2 + 3) * (2 + 3))  ->  25</code></pre>
+
+  <p><strong>Çift değerlendirmeye dikkat edin.</strong> Gövdede iki kez geçen bir parametre iki kez değerlendirilir:</p>
+
+<pre><code>#define MAX(a, b) ((a) &gt; (b) ? (a) : (b))
+
+MAX(i++, j)     /* i is incremented once or twice, depending on the comparison */
+MAX(f(), g())   /* one of the calls happens twice */</code></pre>
+
+  <p>Standart C'de bunun genel bir çaresi yoktur. Fonksiyon kullanmanın en güçlü gerekçesi budur: fonksiyon her argümanı tam bir kez değerlendirir ve küçük bir fonksiyonu her derleyici <code>-O2</code> ile satır içine alır.</p>
+
+  <p><strong>Alternatifleri tercih edin.</strong> Sabit için <code>const</code> ya da bir <code>enum</code> — hafta 5. Küçük bir işlem için <code>static inline</code> fonksiyon — hafta 38. Makrolar hâlâ koşullu derleme, başlık korumaları, dizgiye çevirme (stringification) ve türler arasında çalışması gereken genel kod için gereklidir (hafta 30).</p>
+
+  <h3>Dizgiye çevirme ve birleştirme</h3>
+<pre><code>#define STRINGIFY(x) #x
+#define CONCAT(a, b) a ## b
+
+STRINGIFY(hello)     /* becomes "hello" */
+CONCAT(my_, var)     /* becomes my_var  */</code></pre>
+
+  <p>Yaygın pratik kullanım, değerlendirdiği ifadeyi bildiren bir hata ayıklama makrosudur:</p>
+<pre><code>#define TRACE(expr) \
+    fprintf(stderr, "%s:%d: %s = %d\n", __FILE__, __LINE__, #expr, (expr))</code></pre>
+
+  <table>
+    <thead><tr><th>Öntanımlı makro</th><th>Şuna açılır</th></tr></thead>
+    <tbody>
+      <tr><td><code>__FILE__</code></td><td>Geçerli kaynak dosyanın adı</td></tr>
+      <tr><td><code>__LINE__</code></td><td>Geçerli satır numarası</td></tr>
+      <tr><td><code>__func__</code></td><td>İçinde bulunulan fonksiyonun adı (C99; makro değil, bir tanımlayıcı)</td></tr>
+      <tr><td><code>__DATE__</code>, <code>__TIME__</code></td><td>Derleme tarihi ve saati</td></tr>
+      <tr><td><code>__STDC_VERSION__</code></td><td>C17 için <code>201710L</code>, C23 için <code>202311L</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Koşullu derleme</h2>
+
+<pre><code>#ifdef DEBUG
+    fprintf(stderr, "state = %d\n", state);
+#endif
+
+#if defined(__linux__)
+    …
+#elif defined(_WIN32)
+    …
+#else
+#   error "unsupported platform"
+#endif</code></pre>
+
+  <p>Komut satırından <code>-DDEBUG</code> ya da <code>-DDEBUG=1</code> ile etkinleştirilir. Hata ayıklama sürümü ile yayın sürümünün, kaynağın iki kopyasını tutmadan birbirinden farklı olması böyle sağlanır.</p>
+
+  <p>Bir uyarı: yoğun biçimde koşullu kod aynı anda yalnızca tek bir yapılandırmada derlenir; dolayısıyla derlemediğiniz dallar derleyici tarafından hiç denetlenmez. <code>#ifdef _WIN32</code> içindeki bir blok, bir Linux derlemesinin hiç bildirmeyeceği sözdizimi hataları içerebilir. Koşullu bölgeleri küçük tutun ve maliyet elverirse çalışma zamanı <code>if</code>'ini tercih edin — <code>if (debug_enabled)</code> her derlemede tür denetiminden geçer.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Başlık dosyaları ve dâhil etme korumaları</h2>
+
+  <p>Koruma olmadan bir başlık dosyasını iki kez dâhil etmek, türlerini iki kez tanımlar:</p>
+
+<pre><code>/* buffer.h */
+#ifndef BUFFER_H
+#define BUFFER_H
+
+…declarations…
+
+#endif /* BUFFER_H */</code></pre>
+
+  <p>İlk dâhil etme <code>BUFFER_H</code>'yi tanımlar; sonrakilerin hepsi gövdeyi atlar. <code>#pragma once</code> aynı işi tek satırda yapar ve standartta olmasa da her yaygın derleyici tarafından desteklenir. İkisi de uygundur; bir proje içinde tutarlı olun.</p>
+
+  <h3>Başlık dosyasında neler bulunur</h3>
+  <table>
+    <thead><tr><th>Başlık (<code>.h</code>)</th><th>Kaynak (<code>.c</code>)</th></tr></thead>
+    <tbody>
+      <tr><td>Fonksiyon <em>bildirimleri</em></td><td>Fonksiyon <em>tanımları</em></td></tr>
+      <tr><td>Çağıranların gereksindiği <code>typedef</code>'ler ve yapı tanımları</td><td>Yalnızca gerçekleştirimin kullandığı yapılar</td></tr>
+      <tr><td>Arayüzün parçası olan <code>#define</code>'lı sabitler</td><td>İç sabitler</td></tr>
+      <tr><td>Paylaşılan değişkenlerin <code>extern</code> bildirimleri</td><td>Her birinin tek tanımı</td></tr>
+      <tr><td>Sözleşmenin belgelenmesi</td><td><code>static</code> yardımcı fonksiyonlar</td></tr>
+    </tbody>
+  </table>
+
+  <p>Bir başlık dosyası yalnızca kendi bildirimlerinin gerektirdiklerini dâhil etmeli, bir kaynak dosya da kullandıklarını dâhil etmelidir. Başlıkların "ne olur ne olmaz" diye başka başlıkları dâhil etmesi, sonradan ayıklaması zahmetli bir derleme zamanı bağımlılığı yaratır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Bağlantı ve tek tanım kuralı</h2>
+
+  <table>
+    <thead><tr><th>Bildirim</th><th>Bağlantı</th><th>Kimlere görünür</th></tr></thead>
+    <tbody>
+      <tr><td>Dosya kapsamında <code>int counter;</code></td><td>Dış</td><td>Her çeviri birimi</td></tr>
+      <tr><td>Dosya kapsamında <code>static int counter;</code></td><td>İç</td><td>Yalnızca bu dosya</td></tr>
+      <tr><td><code>extern int counter;</code></td><td>Dış — bir bildirimdir, tanım değil</td><td>Başka yerdeki bir tanıma işaret eder</td></tr>
+      <tr><td><code>void f(void)</code></td><td>Dış</td><td>Her çeviri birimi</td></tr>
+      <tr><td><code>static void f(void)</code></td><td>İç</td><td>Yalnızca bu dosya</td></tr>
+      <tr><td>Bir fonksiyonun içindeki her şey</td><td>Yok</td><td>O blok</td></tr>
+    </tbody>
+  </table>
+
+  <p>Klasik hata ve çözümü:</p>
+
+<pre><code>/* config.h — WRONG */
+int verbose = 0;            /* a DEFINITION in a header */</code></pre>
+<pre><code>/usr/bin/ld: multiple definition of `verbose'</code></pre>
+
+  <p>Başlığı dâhil eden her kaynak dosya kendi tanımını alır ve bağlayıcı birden çok tanım bulur. Doğru bölünüş şöyledir:</p>
+
+<pre><code>/* config.h */
+extern int verbose;         /* declaration: this exists somewhere */
+
+/* config.c */
+int verbose = 0;            /* the single definition */</code></pre>
+
+  <p><strong>Arayüzün parçası olmayan her şeyi <code>static</code> yapın.</strong> Bu, bağlama zamanındaki kazara ad çakışmalarını önler, derleyicinin daha atak en iyileme yapmasını sağlar ve niyeti belgeler. Başlığındakiler dışında <code>static</code> olmayan adı bulunmayan bir kaynak dosya, düzgün biçimlenmiş bir modüldür.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Bilgi gizleme ve opak işaretçiler</h2>
+
+  <p>Bir yapı tanımını dışarıya açan başlık, çağıranların içine erişmesine izin verir — ve bir kez erişirlerse düzeni bir daha asla değiştiremezsiniz. Opak işaretçi bunu tümüyle önler:</p>
+
+<pre><code>/* buffer.h — the caller sees a name, not a layout */
+#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+
+typedef struct Buffer Buffer;      /* incomplete type */
+
+Buffer *buffer_create(size_t capacity);
+void    buffer_destroy(Buffer *b);
+bool    buffer_append(Buffer *b, int value);
+size_t  buffer_count(const Buffer *b);</code></pre>
+
+<pre><code>/* buffer.c — the definition lives here and nowhere else */
+struct Buffer {
+    int    *data;
+    size_t  count;
+    size_t  capacity;
+};</code></pre>
+
+  <p>Çağıranlar bir <code>Buffer *</code> tutabilir ve onu aktarabilir; ama bir <code>Buffer</code> bildiremez, üyeleri göremez ve boyuta bağımlı olamaz. Gerçekleştirimi özgürce değiştirebilirsiniz — bir alan eklemek, bağlı yapıya geçmek gibi — ve her çağıran hiçbir değişiklik yapılmadan yine derlenir.</p>
+
+<div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 640 196" role="img" aria-label="başlık dosyası yalnızca bir ad gösterir, tanım kaynak dosyada kalır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w28fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="320" y1="26" x2="320" y2="178" stroke="currentColor" stroke-width="1.5" opacity=".25" stroke-dasharray="6 5"/><text x="160" y="34" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">çağıranın gördüğü</text><text x="480" y="34" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">kütüphanenin bildiği</text><text x="320" y="190" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">buffer.h</text><rect x="40" y="52" width="240" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="160" y="74" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">typedef struct Buffer Buffer;</text><text x="160" y="104" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">bir ad, düzen yok</text><text x="160" y="126" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">buffer_create(...)</text><text x="160" y="143" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">buffer_append(...)</text><text x="160" y="160" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">buffer_destroy(...)</text><rect x="360" y="52" width="240" height="96" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="480" y="72" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">struct Buffer {</text><text x="480" y="90" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">int *data;</text><text x="480" y="107" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">size_t count;</text><text x="480" y="124" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">size_t capacity;</text><text x="480" y="142" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">};</text><text x="480" y="168" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">özgürce değiştirin &mdash; kimse ona bağımlı olamaz</text></svg></div>
+<p class="c-wk-cap" data-gen="1">Sınır başlık dosyasıdır. Sağındaki her şey, solundaki hiçbir şeyi yeniden derlemeden değiştirilebilir.</p>
+
+  <table>
+    <thead><tr><th>Açık yapı</th><th>Opak işaretçi</th></tr></thead>
+    <tbody>
+      <tr><td>Çağıran yığında ayırabilir</td><td><code>create</code> çağrılmak zorundadır</td></tr>
+      <tr><td>Doğrudan üye erişimi; hızlı</td><td>Erişim fonksiyonları</td></tr>
+      <tr><td>Düzen sonsuza dek donar</td><td>Değiştirmekte özgürsünüz</td></tr>
+      <tr><td>Her değişiklikte tüm çağıranlar yeniden derlenir</td><td>Çağıranlar etkilenmez</td></tr>
+    </tbody>
+  </table>
+
+  <p>Korunacak bir değişmezi (invariant) ya da öngöremediğiniz bir geleceği olan her şey için opak biçimi kullanın — hafta 33 bunu soyut veri türü kurmanın standart yolu hâline getirir, hafta 45 ise ABI'si kararlı kalması gereken bir kütüphane için vazgeçilmez olduğunu gösterir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: modül olarak büyüyen dizi</h2>
+
+  <p>Üç dosya. Hafta 29, bu yapıyı bir kütüphaneye derler.</p>
+
+  <h3><code>intarray.h</code> — genel arayüz</h3>
+<pre><code>/* intarray.h — a growable array of int.
+ *
+ * Error contract:
+ *   Functions returning bool give true on success, false on failure;
+ *   on failure the array is left unchanged and usable.
+ *
+ * Ownership:
+ *   intarray_create returns a handle the caller must pass to
+ *   intarray_destroy exactly once. No other function frees anything.
+ */
+#ifndef INTARRAY_H
+#define INTARRAY_H
+
+#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+
+typedef struct IntArray IntArray;     /* opaque: no layout exposed */
+
+IntArray *intarray_create(size_t initial_capacity);
+void      intarray_destroy(IntArray *a);
+
+bool      intarray_push(IntArray *a, int value);
+bool      intarray_get(const IntArray *a, size_t index, int *out);
+size_t    intarray_count(const IntArray *a);
+size_t    intarray_capacity(const IntArray *a);
+void      intarray_clear(IntArray *a);
+
+#endif /* INTARRAY_H */</code></pre>
+
+  <h3><code>intarray.c</code> — gerçekleştirim</h3>
+<pre><code>#include "intarray.h"
+
+#include &lt;stdlib.h&gt;
+#include &lt;assert.h&gt;
+
+#define DEFAULT_CAPACITY 4          /* internal: not in the header */
+
+struct IntArray {                   /* the definition lives only here */
+    int    *data;
+    size_t  count;
+    size_t  capacity;
+};
+
+/* static: invisible outside this file, no link-time collisions */
+static bool grow(IntArray *a)
+{
+    size_t bigger = a-&gt;capacity * 2;
+    int *moved = realloc(a-&gt;data, bigger * sizeof *moved);
+    if (moved == NULL) {
+        return false;               /* a-&gt;data still valid */
+    }
+    a-&gt;data = moved;
+    a-&gt;capacity = bigger;
+    return true;
+}
+
+IntArray *intarray_create(size_t initial_capacity)
+{
+    if (initial_capacity == 0) {
+        initial_capacity = DEFAULT_CAPACITY;
+    }
+
+    IntArray *a = malloc(sizeof *a);
+    if (a == NULL) {
+        return NULL;
+    }
+    a-&gt;data = malloc(initial_capacity * sizeof *a-&gt;data);
+    if (a-&gt;data == NULL) {
+        free(a);                    /* release what we got */
+        return NULL;
+    }
+    a-&gt;count = 0;
+    a-&gt;capacity = initial_capacity;
+    return a;
+}
+
+void intarray_destroy(IntArray *a)
+{
+    if (a == NULL) {
+        return;                     /* destroy(NULL) is safe, like free */
+    }
+    free(a-&gt;data);
+    free(a);
+}
+
+bool intarray_push(IntArray *a, int value)
+{
+    assert(a != NULL);
+    if (a-&gt;count == a-&gt;capacity &amp;&amp; !grow(a)) {
+        return false;
+    }
+    a-&gt;data[a-&gt;count++] = value;
+    return true;
+}
+
+bool intarray_get(const IntArray *a, size_t index, int *out)
+{
+    assert(a != NULL &amp;&amp; out != NULL);
+    if (index &gt;= a-&gt;count) {
+        return false;
+    }
+    *out = a-&gt;data[index];
+    return true;
+}
+
+size_t intarray_count(const IntArray *a)    { assert(a); return a-&gt;count; }
+size_t intarray_capacity(const IntArray *a) { assert(a); return a-&gt;capacity; }
+void   intarray_clear(IntArray *a)          { assert(a); a-&gt;count = 0; }</code></pre>
+
+  <h3><code>main.c</code> — içini göremeyen bir çağıran</h3>
+<pre><code>#include "intarray.h"
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+/* A debug macro that reports the expression it evaluated. */
+#define TRACE(expr) \
+    fprintf(stderr, "%s:%d: %s = %zu\n", __FILE__, __LINE__, #expr, (size_t)(expr))
+
+int main(void)
+{
+    printf("compiled against C standard %ld\n", __STDC_VERSION__);
+
+    IntArray *a = intarray_create(2);
+    if (a == NULL) {
+        fprintf(stderr, "out of memory\n");
+        return EXIT_FAILURE;
+    }
+
+    for (int i = 1; i &lt;= 9; i++) {
+        if (!intarray_push(a, i * i)) {
+            fprintf(stderr, "push failed\n");
+            intarray_destroy(a);
+            return EXIT_FAILURE;
+        }
+    }
+
+    printf("count = %zu, capacity = %zu\n",
+           intarray_count(a), intarray_capacity(a));
+
+    printf("contents:");
+    for (size_t i = 0; i &lt; intarray_count(a); i++) {
+        int value;
+        if (intarray_get(a, i, &amp;value)) {
+            printf(" %d", value);
+        }
+    }
+    putchar('\n');
+
+    int value;
+    printf("index 99 -&gt; %s\n",
+           intarray_get(a, 99, &amp;value) ? "value" : "refused");
+
+    TRACE(intarray_count(a));
+
+    /* Neither of these compiles — and that is the point:
+     *   IntArray local;          // incomplete type
+     *   printf("%zu", a-&gt;count); // dereferencing an incomplete type
+     */
+
+    intarray_destroy(a);
+    intarray_destroy(NULL);        /* documented as safe */
+    return EXIT_SUCCESS;
+}</code></pre>
+
+  <h3>Derleme</h3>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -c intarray.c -o intarray.o
+gcc -std=c17 -Wall -Wextra -g -fsanitize=address -c main.c     -o main.o
+gcc -fsanitize=address intarray.o main.o -o app
+./app</code></pre>
+
+  <p>İki derleme, ardından bir bağlama — hafta 2'deki model, bu kez bağlanacak bir şeyle. Yalnızca <code>main.c</code>'yi değiştirirseniz tüm programı değil tek bir dosyayı yeniden derlersiniz; projelerin en başta bölünmesinin pratik nedeni budur. Hafta 29 bunu bir Makefile ile otomatikleştirir.</p>
+
+  <h3>Kapsüllemeyi kanıtlayın</h3>
+
+  <p><code>main.c</code> içindeki yorum satırlarından birini ekleyin:</p>
+
+<pre><code>IntArray local;</code></pre>
+<pre><code>error: storage size of 'local' isn't known</code></pre>
+
+<pre><code>printf("%zu", a-&gt;count);</code></pre>
+<pre><code>error: invalid use of incomplete typedef 'IntArray'</code></pre>
+
+  <p>Çağıran gerçekten içeri erişemiyor. Şimdi gerçekleştirimi değiştirin — diziyi bağlı listeyle değiştirin ya da bir alan ekleyin — ve yalnızca <code>intarray.c</code>'yi yeniden derleyin. <code>main.o</code>'nun yeniden derlenmesi bile gerekmez, çünkü bağımlı olduğu hiçbir şey değişmedi.</p>
+
+  <h3>Çoklu tanım hatasını kışkırtın</h3>
+
+  <p><code>intarray.h</code>'ye <code>int shared_counter = 0;</code> ekleyin ve yeniden derleyin:</p>
+
+<pre><code>/usr/bin/ld: main.o:(.bss+0x0): multiple definition of `shared_counter';
+             intarray.o:(.bss+0x0): first defined here</code></pre>
+
+  <p>Her iki çeviri birimi de başlığı dâhil etti ve ikisi de değişkeni tanımladı. Başlığı <code>extern int shared_counter;</code> olarak değiştirin ve <code>int shared_counter = 0;</code> satırını <code>intarray.c</code>'ye koyun — her yerde tek bildirim, tam bir yerde tek tanım.</p>
+
+  <h3>Makro tuzağını görün</h3>
+
+<pre><code>#define SQUARE_BAD(x)  x * x
+#define SQUARE_OK(x)  ((x) * (x))
+
+printf("bad:  %d\n", SQUARE_BAD(2 + 3));   /* 11 */
+printf("good: %d\n", SQUARE_OK(2 + 3));    /* 25 */
+
+int i = 3;
+printf("%d\n", SQUARE_OK(i++));            /* undefined: i modified twice, unsequenced */
+printf("i is now %d\n", i);                /* often 5, but the behavior is undefined */</code></pre>
+
+  <p>Derleyicinin tam olarak neyi aldığını görmek için önişlemciyi tek başına çalıştırın:</p>
+<pre><code>gcc -E main.c | tail -40</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Parantezsiz makro gövdesi ya da parametresi</td><td>İşleç önceliği anlamı değiştirir</td><td>İkisini de parantez içine alın; fonksiyonu tercih edin.</td></tr>
+      <tr><td>İki kez kullanılan makro parametresi</td><td>Yan etkilerin çift değerlendirilmesi</td><td><code>static inline</code> fonksiyon kullanın.</td></tr>
+      <tr><td>Başlıkta bir tanım</td><td>Bağlama zamanında <code>multiple definition</code></td><td>Başlıkta <code>extern</code>, tanım tek bir <code>.c</code> dosyasında.</td></tr>
+      <tr><td>Eksik dâhil etme koruması</td><td>Yeniden tanımlama hataları</td><td><code>#ifndef</code>/<code>#define</code>/<code>#endif</code> ya da <code>#pragma once</code>.</td></tr>
+      <tr><td>Yardımcılarda <code>static</code> yok</td><td>Adlar sızar; dosyalar arasında çakışma</td><td>Başlıkta olmayan her şey <code>static</code> olur.</td></tr>
+      <tr><td>Çağıranların bağımlı olacağı bir yapıyı açmak</td><td>Düzen donar; her değişiklik dünyayı yeniden derletir</td><td>Opak işaretçi.</td></tr>
+      <tr><td>Makro tanımından sonra noktalı virgül</td><td>Açılımın parçası olur</td><td><code>#define N 10</code>, <code>#define N 10;</code> değil.</td></tr>
+      <tr><td>Büyük <code>#ifdef</code> blokları</td><td>Derlenmeyen dallar hiç denetlenmez</td><td>Küçük tutun; çalışma zamanı <code>if</code>'ini tercih edin.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary><code>#define SQUARE(x) ((x) * (x))</code> neden hâlâ bir fonksiyonla eşdeğer değildir?</summary>
+    <p>Çünkü parametre iki kez geçer; dolayısıyla argümandaki her yan etki iki kez gerçekleşir — <code>SQUARE(i++)</code>, aralarında dizilim noktası olmadan <code>i</code>'yi iki kez değiştirir ve bu tanımsız davranıştır. Parantezler işleç önceliğini düzeltir, ama değerlendirme sayısını düzeltmez. <code>static inline</code> fonksiyon her argümanı bir kez değerlendirir ve <code>-O2</code> ile aynı etkinlikte satır içine alınır.</p>
+  </details>
+
+  <details>
+    <summary><code>int verbose = 0;</code> satırını başlığa koymak neden bağlama hatasına yol açar?</summary>
+    <p>Çünkü önişlemci başlığı onu dâhil eden her kaynak dosyaya yapıştırır; böylece her çeviri birimi kendi <code>verbose</code>'unu tanımlar ve bağlayıcı tek bir dış ad için birden çok tanım bulur. Başlıklar bildirir; tanımı tam bir kaynak dosya yapar. Başlıkta <code>extern int verbose;</code> kullanın.</p>
+  </details>
+
+  <details>
+    <summary><code>static</code>, dosya kapsamındaki bir fonksiyona ne yapar ve neden kullanılır?</summary>
+    <p>Adı iç bağlantılı yapar; böylece başka hiçbir çeviri birimi ona başvuramaz. Bu, bağlama zamanındaki kazara çakışmaları önler, fonksiyonun bir gerçekleştirim ayrıntısı olduğunu belgeler ve her çağrıyı görebildiği için derleyicinin daha atak en iyileme yapmasını sağlar. Başlıkta olmayan her şey <code>static</code> olmalıdır.</p>
+  </details>
+
+  <details>
+    <summary>Opak işaretçi ne kazandırır, neye mal olur?</summary>
+    <p>Yapının düzenini tümüyle gizler; böylece çağıranlar ona bağımlı olamaz ve gerçekleştirimi onları yeniden derlemeden değiştirebilirsiniz — kararlı arayüzlü bir kütüphane için vazgeçilmezdir. Maliyeti ise çağıranların yığında ayırmak yerine bir create fonksiyonuyla ayırmak zorunda olması ve her erişimin üyeyi doğrudan okumak yerine bir erişim fonksiyonundan geçmesidir.</p>
+  </details>
+
+  <details>
+    <summary><code>#ifdef</code> bölgeleri neden küçük tutulur?</summary>
+    <p>Çünkü aynı anda yalnızca tek bir yapılandırma derlenir; derlemediğiniz bir dalın içindeki kodu derleyici hiç görmez — başka bir platformda ortaya çıkacak sözdizimi hataları, kullanılmayan değişkenler ya da eskimiş API çağrıları içerebilir. Küçük bölgeler bu riski sınırlar, çalışma zamanı <code>if</code>'i ise her derlemede tür denetiminden geçer.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>Bununla Orta düzey tamamlandı. Genel bir başlığı, gizli bir gerçekleştirimi, bir hata sözleşmesi olan ve sızıntısız bir modülünüz var. Hafta 29 İleri düzeyi, bunu doğru dürüst derleyerek açar: bir Makefile, sonra CMake, sonra aynı kod statik ve paylaşımlı kütüphane olarak — hafta 45'in paketlediği ve hafta 46'nın Python'dan çağırdığı biçim.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_27_Hata_Yonetimi.html">← Hafta 27</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_29_Program_ve_Kutuphane_Derleme.html">Hafta 29 →</a>
+</div>
+
+</div>

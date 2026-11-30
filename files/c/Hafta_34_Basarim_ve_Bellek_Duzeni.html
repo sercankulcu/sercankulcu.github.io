@@ -1,0 +1,469 @@
+---
+layout: without-sidebar
+title: "Hafta 34 — Başarım ve Bellek Düzeni"
+permalink: /files/c/Hafta_34_Basarim_ve_Bellek_Duzeni.html
+excerpt: "32. ve 33. haftalar, büyük-O ile açıklanamayan ölçümler üretti: aynı karmaşıklık, birkaç kat fazla çalışma süresi. Açıklama bellek hiyerarşisinde yatıyor; onu görmeye başladığınızda, C'de başarım çalışmalarının çoğunun akıllıca yazılmış koddan çok veri düzeniyle ilgili olduğunu fark edersiniz."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_34_Basarim_ve_Bellek_Duzeni.html
+  en: /files/c/Week_34_Performance_and_Memory_Layout.html
+seo_title: "Hafta 34 — Başarım ve Bellek Düzeni · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 34</div>
+  <h1>Başarım ve Bellek Düzeni</h1>
+  <p class="c-wk-lead">32. ve 33. haftalar, büyük-O ile açıklanamayan ölçümler üretti: aynı karmaşıklık, birkaç kat fazla çalışma süresi. Açıklama bellek hiyerarşisinde yatıyor; onu görmeye başladığınızda, C'de başarım çalışmalarının çoğunun akıllıca yazılmış koddan çok veri düzeniyle ilgili olduğunu fark edersiniz.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Önbellek ıskalamasının (cache miss) maliyetini ve yerelliğin neden aritmetiğe baskın geldiğini açıklamak.</li>
+      <li>Verileri, bir döngünün belleğe ardışık biçimde erişeceği şekilde yeniden düzenlemek.</li>
+      <li>Derleyicinin ürettiği assembly kodunu okuyup nelerin optimize edildiğini görmek.</li>
+      <li>Tahmin yürütmek yerine bir programı <code>perf</code> veya <code>gprof</code> ile profillemek.</li>
+      <li>Optimizasyonu ne zaman bırakacağınızı ve okunabilirliğin neden çoğu zaman öne geçtiğini söylemek.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları; bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Bellek hiyerarşisi</h2>
+
+  <table>
+    <thead><tr><th>Düzey</th><th>Tipik boyut</th><th>Gecikme</th><th>Göreli</th></tr></thead>
+    <tbody>
+      <tr><td>Yazmaç</td><td>birkaç yüz bayt</td><td>0 çevrim</td><td>1</td></tr>
+      <tr><td>L1 önbellek</td><td>32–64 KB</td><td>~4 çevrim</td><td>4</td></tr>
+      <tr><td>L2 önbellek</td><td>256 KB – 1 MB</td><td>~12 çevrim</td><td>12</td></tr>
+      <tr><td>L3 önbellek</td><td>8–32 MB</td><td>~40 çevrim</td><td>40</td></tr>
+      <tr><td>Ana bellek</td><td>8–64 GB</td><td>~200 çevrim</td><td><strong>200</strong></td></tr>
+      <tr><td>SSD</td><td>terabaytlar</td><td>~100.000 çevrim</td><td>100.000</td></tr>
+    </tbody>
+  </table>
+
+  <p>Ana belleğe bir erişim yaklaşık iki yüz çevrime mal olur; bu, birkaç yüz aritmetik komutu çalıştırmaya yetecek bir süredir. Modern donanımda <strong>asıl soru nadiren kaç işlem yaptığınızdır; belleği ne sıklıkla beklediğinizdir</strong>.</p>
+
+  <h3>Önbellek satırları</h3>
+
+  <p>Bellek bir seferde bir bayt olarak getirilmez. Donanım, hemen her yerde 64 bayt olan bir <em>önbellek satırının</em> (cache line) tamamını taşır. Bir <code>int</code> okuduğunuzda çevresindeki on beş tanesi de bedavaya gelir.</p>
+
+  <p>32. haftanın sonucunu bu tek olgu açıklar. Bir diziyi gezmek ardışık adreslere erişir; dolayısıyla tek bir ıskalama on altı elemana yeter. Bağlı listeyi gezmek ise dağınık ayrılmış bloklara işaretçileri izler; hemen her adım yeni bir ıskalamadır ve aynı aritmetik için bellek trafiği on altı kat artar.</p>
+
+  <p>Donanım ayrıca <em>önden getirme</em> (prefetching) yapar: ardışık bir örüntü fark ettiğinde veriyi siz istemeden önce getirir. Önden getiriciler ileri ve geri adımları tanır. İşaretçi takibini ise tahmin edemezler.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Veri düzeni</h2>
+
+  <h3>Döngü sırası</h3>
+<pre><code>/* fast: sequential in memory */
+for (size_t r = 0; r &lt; ROWS; r++)
+    for (size_t c = 0; c &lt; COLS; c++)
+        sum += m[r][c];
+
+/* slow: strides a whole row per step */
+for (size_t c = 0; c &lt; COLS; c++)
+    for (size_t r = 0; r &lt; ROWS; r++)
+        sum += m[r][c];</code></pre>
+
+  <p>Sonuçlar aynı, işlem sayısı aynı. 12. hafta satır öncelikli (row-major) düzeni anlatmıştı; bedelini burada ödersiniz. Büyük bir matriste fark çoğunlukla beş ila on kattır.</p>
+
+<div class="c-wk-step" role="group" aria-label="Döngü sırasının hızı neden belirlediği, adım adım">
+  <input type="radio" name="w34cache" id="w34cache-1" checked>
+  <input type="radio" name="w34cache" id="w34cache-2">
+  <input type="radio" name="w34cache" id="w34cache-3">
+  <input type="radio" name="w34cache" id="w34cache-4">
+  <div class="c-wk-step-tabs"><b>Adım</b><label for="w34cache-1">1</label><label for="w34cache-2">2</label><label for="w34cache-3">3</label><label for="w34cache-4">4</label></div>
+  <div class="c-wk-step-panes">
+    <figure><svg viewBox="0 0 660 196" role="img" aria-label="bellekte satır satır, üç önbellek satırına yayılmış bir matris" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w34cache1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="36" y="70" width="576" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="60" y1="70" x2="60" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="84" y1="70" x2="84" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="108" y1="70" x2="108" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="132" y1="70" x2="132" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="156" y1="70" x2="156" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="180" y1="70" x2="180" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="204" y1="70" x2="204" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="228" y1="70" x2="228" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="252" y1="70" x2="252" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="276" y1="70" x2="276" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="300" y1="70" x2="300" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="324" y1="70" x2="324" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="348" y1="70" x2="348" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="372" y1="70" x2="372" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="396" y1="70" x2="396" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="420" y1="70" x2="420" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="444" y1="70" x2="444" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="468" y1="70" x2="468" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="492" y1="70" x2="492" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="516" y1="70" x2="516" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="540" y1="70" x2="540" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="564" y1="70" x2="564" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="588" y1="70" x2="588" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="38" y1="105" x2="226" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="38" y1="101" x2="38" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="226" y1="101" x2="226" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="132" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 0</text><line x1="230" y1="105" x2="418" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="230" y1="101" x2="230" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="418" y1="101" x2="418" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="324" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 1</text><line x1="422" y1="105" x2="610" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="422" y1="101" x2="422" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="610" y1="101" x2="610" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="516" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 2</text><text x="36" y="58" fill="currentColor" font-size="11" text-anchor="start" font-family="inherit" opacity=".6">bellekteki matris, satır satır</text></svg><figcaption>4&times;6'lık bir matris, satır satır saklanan tek bir bitişik bloktur &mdash; 12. haftanın satır öncelikli düzeni. Donanım hiçbir zaman tek bir <code>int</code> getirmez; bir önbellek satırının tamamını getirir, tipik bir makinede bu on altı <code>int</code>'tir (burada sekizi çizilmiştir).</figcaption></figure>
+    <figure><svg viewBox="0 0 660 196" role="img" aria-label="altı ardışık erişimin tümü tek bir önbellek satırına düşer" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w34cache2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="36" y="70" width="576" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="60" y1="70" x2="60" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="84" y1="70" x2="84" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="108" y1="70" x2="108" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="132" y1="70" x2="132" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="156" y1="70" x2="156" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="180" y1="70" x2="180" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="204" y1="70" x2="204" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="228" y1="70" x2="228" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="252" y1="70" x2="252" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="276" y1="70" x2="276" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="300" y1="70" x2="300" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="324" y1="70" x2="324" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="348" y1="70" x2="348" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="372" y1="70" x2="372" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="396" y1="70" x2="396" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="420" y1="70" x2="420" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="444" y1="70" x2="444" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="468" y1="70" x2="468" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="492" y1="70" x2="492" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="516" y1="70" x2="516" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="540" y1="70" x2="540" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="564" y1="70" x2="564" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="588" y1="70" x2="588" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><rect x="37" y="71" width="22" height="24" fill="currentColor" fill-opacity=".12"/><text x="48" y="87.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">1</text><rect x="61" y="71" width="22" height="24" fill="currentColor" fill-opacity=".12"/><text x="72" y="87.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">2</text><rect x="85" y="71" width="22" height="24" fill="currentColor" fill-opacity=".12"/><text x="96" y="87.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">3</text><rect x="109" y="71" width="22" height="24" fill="currentColor" fill-opacity=".12"/><text x="120" y="87.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">4</text><rect x="133" y="71" width="22" height="24" fill="currentColor" fill-opacity=".12"/><text x="144" y="87.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">5</text><rect x="157" y="71" width="22" height="24" fill="currentColor" fill-opacity=".12"/><text x="168" y="87.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">6</text><line x1="38" y1="105" x2="226" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="38" y1="101" x2="38" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="226" y1="101" x2="226" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="132" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 0</text><line x1="230" y1="105" x2="418" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="230" y1="101" x2="230" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="418" y1="101" x2="418" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="324" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 1</text><line x1="422" y1="105" x2="610" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="422" y1="101" x2="422" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="610" y1="101" x2="610" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="516" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 2</text><text x="36" y="58" fill="currentColor" font-size="11" text-anchor="start" font-family="inherit" opacity=".6">bellekteki matris, satır satır</text><text x="330" y="148" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".85" font-weight="700">altı erişim, bir satır getirildi</text></svg><figcaption>Satırları dış, sütunları iç döngüye koymak, bu blok boyunca düz ilerler. İlk erişim ıskalar ve bir satır getirir; sonraki birkaç erişimin verisi zaten oradadır.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 196" role="img" aria-label="sütun sütun yapılan dört erişim üç farklı önbellek satırına düşer" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w34cache3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="36" y="70" width="576" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="60" y1="70" x2="60" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="84" y1="70" x2="84" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="108" y1="70" x2="108" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="132" y1="70" x2="132" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="156" y1="70" x2="156" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="180" y1="70" x2="180" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="204" y1="70" x2="204" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="228" y1="70" x2="228" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="252" y1="70" x2="252" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="276" y1="70" x2="276" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="300" y1="70" x2="300" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="324" y1="70" x2="324" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="348" y1="70" x2="348" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="372" y1="70" x2="372" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="396" y1="70" x2="396" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="420" y1="70" x2="420" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="444" y1="70" x2="444" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="468" y1="70" x2="468" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="492" y1="70" x2="492" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="516" y1="70" x2="516" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="540" y1="70" x2="540" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="564" y1="70" x2="564" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="588" y1="70" x2="588" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><rect x="37" y="71" width="22" height="24" fill="currentColor" fill-opacity=".12"/><text x="48" y="87.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">1</text><rect x="181" y="71" width="22" height="24" fill="currentColor" fill-opacity=".12"/><text x="192" y="87.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">2</text><rect x="325" y="71" width="22" height="24" fill="currentColor" fill-opacity=".12"/><text x="336" y="87.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">3</text><rect x="469" y="71" width="22" height="24" fill="currentColor" fill-opacity=".12"/><text x="480" y="87.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">4</text><line x1="38" y1="105" x2="226" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="38" y1="101" x2="38" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="226" y1="101" x2="226" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="132" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 0</text><line x1="230" y1="105" x2="418" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="230" y1="101" x2="230" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="418" y1="101" x2="418" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="324" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 1</text><line x1="422" y1="105" x2="610" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="422" y1="101" x2="422" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="610" y1="101" x2="610" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="516" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 2</text><text x="36" y="58" fill="currentColor" font-size="11" text-anchor="start" font-family="inherit" opacity=".6">bellekteki matris, satır satır</text><text x="330" y="148" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".85" font-weight="700">dört erişim, üç satır getirildi</text></svg><figcaption>Döngüleri değiştirirseniz her adım bir satırın tamamını atlar. Dört erişim, üç farklı satır &mdash; gerçek bir matriste ise hemen her seferinde yeni bir satır; adım ardışık olmadığı için önden getirici de yardım edemez.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 196" role="img" aria-label="aynı iş yanlış sırada beş ila on kat daha pahalıya mal olur" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w34cache4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="36" y="70" width="576" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="60" y1="70" x2="60" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="84" y1="70" x2="84" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="108" y1="70" x2="108" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="132" y1="70" x2="132" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="156" y1="70" x2="156" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="180" y1="70" x2="180" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="204" y1="70" x2="204" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="228" y1="70" x2="228" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="252" y1="70" x2="252" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="276" y1="70" x2="276" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="300" y1="70" x2="300" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="324" y1="70" x2="324" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="348" y1="70" x2="348" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="372" y1="70" x2="372" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="396" y1="70" x2="396" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="420" y1="70" x2="420" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="444" y1="70" x2="444" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="468" y1="70" x2="468" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="492" y1="70" x2="492" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="516" y1="70" x2="516" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="540" y1="70" x2="540" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="564" y1="70" x2="564" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="588" y1="70" x2="588" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="38" y1="105" x2="226" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="38" y1="101" x2="38" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="226" y1="101" x2="226" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="132" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 0</text><line x1="230" y1="105" x2="418" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="230" y1="101" x2="230" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="418" y1="101" x2="418" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="324" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 1</text><line x1="422" y1="105" x2="610" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="422" y1="101" x2="422" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="610" y1="101" x2="610" y2="105" stroke="currentColor" stroke-width="1.5" opacity=".4"/><text x="516" y="120" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">önbellek satırı 2</text><text x="36" y="58" fill="currentColor" font-size="11" text-anchor="start" font-family="inherit" opacity=".6">bellekteki matris, satır satır</text><text x="330" y="152" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".75">aynı işlemler, aynı sonuç</text><text x="330" y="178" fill="currentColor" font-size="14" text-anchor="middle" font-family="inherit" font-weight="700">süre farkı beş ila on kat</text></svg><figcaption>Aynı sonuç, aynı işlem sayısı, aynı büyük-O. Tek fark, belleği ne sıklıkla beklediğinizdir.</figcaption></figure>
+  </div>
+</div>
+
+  <h3>Dizilerin yapısı (structure of arrays)</h3>
+
+  <p>Bir döngü çok sayıda kaydın yalnızca tek bir alanına eriştiğinde, diğer alanlar yine de önbellek satırlarını işgal eder:</p>
+
+<pre><code>/* array of structures — the conventional layout */
+typedef struct { int id; char name[32]; double score; } Student;
+Student students[N];
+for (size_t i = 0; i &lt; N; i++) total += students[i].score;
+/* each 48-byte record carries one score and 40 bytes you did not want */
+
+/* structure of arrays — one array per field */
+typedef struct {
+    int    *id;
+    char  (*name)[32];
+    double *score;
+} Students;
+for (size_t i = 0; i &lt; N; i++) total += s.score[i];
+/* each line carries eight scores */</code></pre>
+
+  <p>Bu, sayısal hesaplama ve oyun kodlarında standart bir dönüşümdür. Aynı zamanda daha az okunaklıdır ve bakımı daha zordur; bu yüzden her yere değil, profilleyicinin önemli olduğunu gösterdiği yerlere uygulayın.</p>
+
+  <h3>Alan sıralaması</h3>
+
+  <p>22. hafta, üyeleri en büyükten başlayarak bildirmenin dolgu baytlarını ortadan kaldırdığını göstermişti. Aynı değişiklik burada da işe yarar: daha küçük bir yapı, önbellek satırı başına daha çok kayıt demektir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Optimizasyon düzeyleri</h2>
+
+  <table>
+    <thead><tr><th>Seçenek</th><th>Etki</th></tr></thead>
+    <tbody>
+      <tr><td><code>-O0</code></td><td>Yok. Hızlı derleme, öngörülebilir hata ayıklama. Varsayılandır.</td></tr>
+      <tr><td><code>-O1</code></td><td>Ucuz optimizasyonlar; hata ayıklamak hâlâ makul.</td></tr>
+      <tr><td><code>-O2</code></td><td>Olağan yayın ayarı. Satır içi açma, vektörleştirme, döngü dönüşümleri.</td></tr>
+      <tr><td><code>-O3</code></td><td>Daha saldırgan; kod büyümesi yüzünden bazen daha yavaş. Ölçün.</td></tr>
+      <tr><td><code>-Os</code></td><td>Boyut için optimize eder; 53. haftada gömülü hedeflerin varsayılanıdır.</td></tr>
+      <tr><td><code>-march=native</code></td><td>Bu makinenin komut kümesini kullanır. Başka işlemcilere taşınamaz.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Optimize edilmemiş bir derleme, <code>-O2</code>'den çoğunlukla üç ila on kat yavaştır. <strong><code>-O0</code> ile asla kıyas ölçümü yapmayın</strong>: programınızı değil, derleyicinin hata ayıklama çıktısını ölçersiniz.</p>
+
+  <div class="c-wk-trap">
+    <p><strong>Optimizasyon tanımsız davranışı açığa çıkarır.</strong> İşaretli taşmaya, katı takma ad (strict aliasing) ihlallerine ya da ilkellenmemiş okumalara dayanan bir program <code>-O0</code>'da çalışıp <code>-O2</code>'de bozulabilir; çünkü optimize edici, tanımsız davranışın hiç olmayacağı varsayımından yola çıkarak akıl yürütür. Hata her zaman oradaydı. 36. hafta tam olarak bunu gösteren bir program kurar.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Üretilen assembly kodunu okumak</h2>
+
+  <p>Assembly okumanın yararını görmek için assembly yazmanız gerekmez. Soru çoğunlukla yalnızca şudur: "derleyici umduğumu yaptı mı?"</p>
+
+<pre><code>gcc -O2 -S -masm=intel prog.c -o prog.s     # generate assembly
+objdump -d --demangle prog.o | less          # disassemble an object file</code></pre>
+
+  <p>Ders kaynaklarında bağlantısı verilen Compiler Explorer, kaynak kodu ile assembly'yi yan yana ve karşılıkları renklerle eşleştirilmiş olarak gösterir; öğrenmek için bu çok daha kolaydır.</p>
+
+  <p>Bakmaya değer dört şey:</p>
+
+  <table>
+    <thead><tr><th>Aranacak şey</th><th>Anlamı</th></tr></thead>
+    <tbody>
+      <tr><td>Küçük fonksiyonunuza <code>call</code> yok</td><td>Satır içine açılmış</td></tr>
+      <tr><td>Aritmetik yazdığınız yerde bir sabitin <code>mov</code> ile yüklenmesi</td><td>Derleme zamanında hesaplanmış</td></tr>
+      <tr><td><code>addpd</code>, <code>addps</code>, <code>vpaddd</code> gibi paketli komutlar</td><td>Döngü vektörleştirilmiş</td></tr>
+      <tr><td>Döngü gövdesinin birkaç kez görünmesi</td><td>Döngü açılmış (unrolled)</td></tr>
+    </tbody>
+  </table>
+
+  <p>15. hafta, indisle ve işaretçiyle gezmenin aynı koda derlendiğini böyle göstermişti; 38. haftada bir <code>restrict</code> belirtiminin gerçekten bir şey değiştirip değiştirmediğini de böyle doğrularsınız.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Profilleme (profiling)</h2>
+
+  <p>Programcılar zamanın nereye gittiği konusunda sürekli yanılır. Ölçün.</p>
+
+<pre><code># perf — Linux, sampling, no recompilation, very low overhead
+perf stat ./prog
+perf record -g ./prog &amp;&amp; perf report
+
+# gprof — portable, needs instrumentation
+gcc -pg -O2 prog.c -o prog &amp;&amp; ./prog &amp;&amp; gprof ./prog gmon.out | head -30
+
+# callgrind — exact instruction counts, ~50x slower
+valgrind --tool=callgrind ./prog &amp;&amp; callgrind_annotate callgrind.out.*</code></pre>
+
+  <p>Çalıştırılacak ilk komut <code>perf stat</code>'tır. Geçen sürenin yanı sıra <em>cache-misses</em> (önbellek ıskalamaları) ve <em>instructions per cycle</em> (çevrim başına komut) değerlerini de verir; bu iki sayı, başka bir şeye bakmadan önce sorunun hesaplamada mı yoksa bellekte mi olduğunu çoğunlukla ortaya koyar.</p>
+
+  <h3>Süreyi doğru ölçmek</h3>
+<pre><code>struct timespec t0, t1;
+clock_gettime(CLOCK_MONOTONIC, &amp;t0);
+work();
+clock_gettime(CLOCK_MONOTONIC, &amp;t1);
+double secs = (double)(t1.tv_sec - t0.tv_sec)
+            + (double)(t1.tv_nsec - t0.tv_nsec) / 1e9;</code></pre>
+
+  <p>Duvar saati değil <code>CLOCK_MONOTONIC</code> kullanın, çünkü duvar saati geriye gidebilir. Her ölçümü birkaç kez çalıştırıp en küçük değeri alın; en küçük değer, diğer etkinliklerden en az etkilenen çalıştırmadır ve ortalamadan daha kararlıdır.</p>
+
+  <p>Derleyicinin kıyas ölçümünüzü silmesine dikkat edin: bir sonuç kullanılmıyorsa hesaplamanın tamamı kaldırılabilir. Sonucu yazdırın ya da bir <code>volatile</code> değişkende biriktirin.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: aynı döngü, üç kat hızlandırılmış</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;time.h&gt;
+
+#define SIZE 1024
+#define REPS 20
+#define RECORDS 2000000
+
+static double now(void)
+{
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &amp;t);
+    return (double)t.tv_sec + (double)t.tv_nsec / 1e9;
+}
+
+/* ---------- 1. loop order over a matrix ---------- */
+
+static double sum_row_major(const double *m)
+{
+    double total = 0.0;
+    for (int rep = 0; rep &lt; REPS; rep++)
+        for (size_t r = 0; r &lt; SIZE; r++)
+            for (size_t c = 0; c &lt; SIZE; c++)
+                total += m[r * SIZE + c];         /* sequential */
+    return total;
+}
+
+static double sum_column_major(const double *m)
+{
+    double total = 0.0;
+    for (int rep = 0; rep &lt; REPS; rep++)
+        for (size_t c = 0; c &lt; SIZE; c++)
+            for (size_t r = 0; r &lt; SIZE; r++)
+                total += m[r * SIZE + c];         /* strides 8 KB per step */
+    return total;
+}
+
+/* ---------- 2. array of structures versus structure of arrays ---------- */
+
+typedef struct {
+    int    id;
+    char   name[32];
+    double score;
+} Record;                       /* 48 bytes; the loop needs only the 8-byte score */
+
+typedef struct {
+    int    *id;
+    char  (*name)[32];
+    double *score;
+} Columns;
+
+static double sum_aos(const Record *r, size_t n)
+{
+    double total = 0.0;
+    for (int rep = 0; rep &lt; 20; rep++)
+        for (size_t i = 0; i &lt; n; i++)
+            total += r[i].score;
+    return total;
+}
+
+static double sum_soa(const Columns *c, size_t n)
+{
+    double total = 0.0;
+    for (int rep = 0; rep &lt; 20; rep++)
+        for (size_t i = 0; i &lt; n; i++)
+            total += c-&gt;score[i];
+    return total;
+}
+
+/* ---------- 3. what the optimizer can and cannot see ---------- */
+
+__attribute__((noinline)) static long sum_to(long n)
+{
+    long total = 0;
+    for (long i = 1; i &lt;= n; i++) total += i;
+    return total;
+}
+
+int main(void)
+{
+    puts("== 1. loop order ==");
+    double *m = malloc((size_t)SIZE * SIZE * sizeof *m);
+    if (m == NULL) return EXIT_FAILURE;
+    for (size_t i = 0; i &lt; (size_t)SIZE * SIZE; i++) m[i] = 1.0;
+    printf("  matrix is %zu MB, cache lines hold %zu doubles\n",
+           (size_t)SIZE * SIZE * sizeof *m / (1024 * 1024), 64 / sizeof(double));
+
+    double t = now();
+    double a = sum_row_major(m);
+    double row_secs = now() - t;
+
+    t = now();
+    double b = sum_column_major(m);
+    double col_secs = now() - t;
+
+    printf("  row-major    : %.4f s  (sum %.0f)\n", row_secs, a);
+    printf("  column-major : %.4f s  (sum %.0f)\n", col_secs, b);
+    printf("  same result, same operation count, %.1fx difference\n",
+           col_secs / row_secs);
+    free(m);
+
+    puts("\n== 2. array of structures versus structure of arrays ==");
+    Record *recs = malloc(RECORDS * sizeof *recs);
+    Columns cols = {
+        .id    = malloc(RECORDS * sizeof *cols.id),
+        .name  = malloc(RECORDS * sizeof *cols.name),
+        .score = malloc(RECORDS * sizeof *cols.score)
+    };
+    if (recs == NULL || cols.id == NULL || cols.name == NULL || cols.score == NULL)
+        return EXIT_FAILURE;
+
+    for (size_t i = 0; i &lt; RECORDS; i++) {
+        recs[i].id = (int)i;  recs[i].score = 1.0;
+        cols.id[i] = (int)i;  cols.score[i] = 1.0;
+    }
+
+    t = now();  double s1 = sum_aos(recs, RECORDS);  double aos_secs = now() - t;
+    t = now();  double s2 = sum_soa(&amp;cols, RECORDS); double soa_secs = now() - t;
+
+    printf("  sizeof(Record) = %zu, so a 64-byte line holds %.1f scores\n",
+           sizeof(Record), 64.0 / (double)sizeof(Record));
+    printf("  array of structures : %.4f s  (sum %.0f)\n", aos_secs, s1);
+    printf("  structure of arrays : %.4f s  (sum %.0f)\n", soa_secs, s2);
+    printf("  %.1fx, purely from how much of each line is useful\n",
+           aos_secs / soa_secs);
+
+    free(recs); free(cols.id); free(cols.name); free(cols.score);
+
+    puts("\n== 3. what the optimizer does ==");
+    t = now();
+    long total = sum_to(100000000L);
+    double loop_secs = now() - t;
+    printf("  sum 1..100000000 = %ld in %.4f s\n", total, loop_secs);
+    puts("  compile at -O2 and inspect the assembly:");
+    puts("    gcc -O2 -S perf.c -o perf.s &amp;&amp; grep -A20 'sum_to:' perf.s");
+    puts("  the loop may have become a closed-form multiplication");
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -O2 -o perf perf.c
+./perf</code></pre>
+
+  <h3>Tipik sonuçlar</h3>
+
+  <table>
+    <thead><tr><th>Karşılaştırma</th><th>Oran</th><th>Neden</th></tr></thead>
+    <tbody>
+      <tr><td>Sütun öncelikli ve satır öncelikli</td><td>4–10×</td><td>Erişim başına sekiz yerine bir önbellek satırı kullanılması</td></tr>
+      <tr><td>Yapı dizisi ve sütunlar</td><td>2–4×</td><td>48 baytlık kayıtlar; her 48 baytın 40'ı boşa gidiyor</td></tr>
+      <tr><td><code>-O0</code> ve <code>-O2</code></td><td>3–10×</td><td>Satır içi açma yok, vektörleştirme yok, her şey belleğe taşmış</td></tr>
+    </tbody>
+  </table>
+
+  <p>Teşhisi varsaymak yerine doğrulayın:</p>
+
+<pre><code>perf stat -e cache-misses,cache-references,instructions,cycles ./perf</code></pre>
+
+  <p>Sütun öncelikli aşama, esasen aynı komut sayısında, satır öncelikli aşamadan bir büyüklük mertebesi daha yüksek bir önbellek ıskalama oranı gösterir. Açıklamanın tamamı budur ve iki sayı olarak görülebilir.</p>
+
+  <h3>Assembly koduna bakın</h3>
+
+<pre><code>gcc -O2 -S perf.c -o perf.s
+sed -n '/^sum_to:/,/ret/p' perf.s</code></pre>
+
+  <p>Sürüme bağlı olarak GCC toplamayı tanıyıp kapalı biçimi <code>n(n+1)/2</code> üretebilir; yüz milyon yinelemenin yerine üç komut koyar. <code>-O0</code> ile karşılaştırın:</p>
+
+<pre><code>gcc -O0 -S perf.c -o perf0.s
+sed -n '/^sum_to:/,/ret/p' perf0.s      # a literal loop, everything in memory</code></pre>
+
+  <p>Sonra iki derlemenin de süresini ölçün. <code>-O0</code> ile çalıştırılan bir kıyas ölçümü bunların hiçbirini ölçmez.</p>
+
+  <h3>Optimize etmeden önce profilleyin</h3>
+
+<pre><code>perf record -g ./perf
+perf report --stdio | head -20</code></pre>
+
+  <p>Rapor, fonksiyonları tükettikleri örnek payına göre sıralar. En üstteki girdiyi optimize edin; altındaki her şey gürültüdür. Bu önerinin ardındaki aritmetik Amdahl yasasıdır: çalışma süresinin yüzde 5'ini alan bir fonksiyonu iki kat hızlandırmak programı yüzde 2,5 iyileştirir; aynı çaba yüzde 60'ını alan bir fonksiyona harcanırsa on iki kat daha değerlidir.</p>
+
+  <h3>Ne zaman durmalı</h3>
+
+  <p>Sırasıyla dört soru. Gerçekten çok yavaş mı; bir hisse değil, bir gereksinime göre ölçülmüş olarak? Profilleyici, zamanın nereye gittiği konusundaki tahmininizle uyuşuyor mu? Daha iyi bir algoritma var mı; çünkü bu, her türlü mikro optimizasyonu çoğunlukla geride bırakır. Ve kodun yıllarca bakımının yapılması gerektiği düşünülürse, hızlanma okunabilirlik kaybına değer mi?</p>
+
+  <p>C kodunun çoğu, yalın yazıldığında ve makul bir veri düzeniyle <code>-O2</code> ile derlendiğinde yeterince hızlıdır. Önceden düşünmeye değer olan kısım düzendir; çünkü sonradan değiştirilmesi en zor kısım odur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>-O0</code> ile kıyas ölçümü yapmak</td><td>Hata ayıklama derlemesini ölçer</td><td><code>-O2</code> ile ölçün.</td></tr>
+      <tr><td>Profilleme yapmadan optimize etmek</td><td>Çaba, çalışma süresinin yüzde 2'sine harcanır</td><td>Önce <code>perf record</code>.</td></tr>
+      <tr><td>Matrisi önce sütun sütun gezmek</td><td>Aynı iş için birkaç kat daha yavaş</td><td>Satırlar dış döngüde olsun.</td></tr>
+      <tr><td>Kıyas ölçümünün sonucunu atmak</td><td>Derleyici döngüyü siler</td><td>Yazdırın veya <code>volatile</code> kullanın.</td></tr>
+      <tr><td>Süreyi duvar saatiyle ölçmek</td><td>Saat ayarlamaları ölçümü bozar</td><td><code>CLOCK_MONOTONIC</code>.</td></tr>
+      <tr><td>Tek ölçüm</td><td>Gürültü, sinyalden ayırt edilemez</td><td>Tekrarlayın; en küçüğünü alın.</td></tr>
+      <tr><td>Algoritmayı düzeltmeden mikro optimizasyon yapmak</td><td>İkinci dereceden bir döngüde sabit çarpan kazançları</td><td>Önce algoritma, sonra düzen, en son komutlar.</td></tr>
+      <tr><td>Dağıtılan ikili dosyalarda <code>-march=native</code></td><td>Eski işlemcilerde çöker</td><td>Yalnızca denetlediğiniz makineler için.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Aynı karmaşıklığa sahip iki döngü neden on kat farklı olabilir?</summary>
+    <p>Çünkü karmaşıklık işlemleri sayar, verinin nerede olduğunu yok sayar. Bellek 64 baytlık önbellek satırları halinde getirilir; bu yüzden ardışık bir döngü her getirmede on altı tamsayı alırken adımlı veya işaretçi takip eden bir döngü yalnızca birini kullanabilir. Ana belleğe bir erişim yaklaşık iki yüz çevrime mal olur; dolayısıyla ıskalama sayısı komut sayısına baskın gelir.</p>
+  </details>
+
+  <details>
+    <summary><code>-O0</code> ile kıyas ölçümü yapmak neden anlamsızdır?</summary>
+    <p>Çünkü optimize edilmemiş bir derleme her değişkeni bellekte tutar, hiçbir şeyi satır içine açmaz ve hiçbir şeyi vektörleştirmez; yayın derlemesinden tipik olarak üç ila on kat yavaştır ve darboğazları farklıdır. Derleyicinin hata ayıklama kipini ölçmüş olursunuz ve bundan çıkardığınız sonuçlar dağıtacağınız kod için geçerli olmak zorunda değildir.</p>
+  </details>
+
+  <details>
+    <summary>Dizilerin yapısı (structure of arrays) okunabilirlik kaybına ne zaman değer?</summary>
+    <p>Sık çalışan bir döngü çok sayıda kayıttan bir iki alan okuyorsa ve kayıt büyükse, yani her önbellek satırının çoğu boşa gidiyorsa. Alanları paralel dizilere bölmek, döngüyü tam olarak ihtiyaç duyduğu veri üzerinde ardışık hale getirir. Bu, profilleyicinin yönlendirdiği bir dönüşümdür, varsayılan bir tercih değil; kodun diğer her bölümünü karmaşıklaştırır.</p>
+  </details>
+
+  <details>
+    <summary>Bir program neden <code>-O0</code>'da çalışıp <code>-O2</code>'de başarısız olabilir?</summary>
+    <p>Çünkü optimize edici, programın tanımsız davranış içermediğini varsayma ve akıl yürütmesini bu varsayımdan yürütme hakkına sahiptir. İşaretli taşmaya, takma ad ihlaline ya da ilkellenmemiş bir okumaya dayanan kod, birebir çeviriyle ayakta kalabilir; ama derleyici standardın izin verdiği bir sonucu yaydığında bozulur. Kusur her iki düzeyde de vardı; yalnızca biri onu açığa çıkardı.</p>
+  </details>
+
+  <details>
+    <summary>Bir program çok yavaş olduğunda önce neye bakmalısınız?</summary>
+    <p>Gerçek bir gereksinime göre gerçekten çok yavaş olup olmadığına, ardından <code>perf stat</code>'a: geçen süre, önbellek ıskalamaları ve çevrim başına komut birlikte sorunun hesaplamada mı bellekte mi olduğunu söyler. Sonra hangi fonksiyonun baskın olduğunu bulmak için <code>perf record</code>. Daha iyi bir algoritma seçmek mikro optimizasyondan, veri düzenini düzeltmek de komutları yeniden yazmaktan üstündür.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>35. hafta, kodu hızlı yapmaktan doğru tutmaya geçer: GDB ile hata ayıklama, birim testleri ve kapsam, statik analiz ve her değişiklikte sanitizer'ları çalıştıran bir sürekli tümleştirme yapılandırması. 29. haftada oluşturulan uyarı profili orada zorunlu bir geçide dönüşür.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_33_Agaclar_ve_Hash_Tablolari.html">← Hafta 33</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_35_Hata_Ayiklama_ve_Test.html">Hafta 35 →</a>
+</div>
+
+</div>

@@ -1,0 +1,469 @@
+---
+layout: without-sidebar
+title: "Hafta 16 — Fonksiyon Parametresi Olarak İşaretçiler"
+permalink: /files/c/Hafta_16_Parametre_Olarak_Isaretciler.html
+excerpt: "İşaretçiler bu hafta bir mekanizma olmaktan çıkıp bir tasarım aracına dönüşüyor. Bir fonksiyonun hatayı nasıl bildirdiği, neyi değiştirmeyeceğine söz verdiği, döndürdüğü belleğin sahibinin kim olduğu — bunların hepsi parametre listesinde ifade edilir ve izin verirseniz derleyici bunların çoğunu…"
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_16_Parametre_Olarak_Isaretciler.html
+  en: /files/c/Week_16_Pointers_as_Parameters.html
+seo_title: "Hafta 16 — Fonksiyon Parametresi Olarak İşaretçiler · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 16</div>
+  <h1>Fonksiyon Parametresi Olarak İşaretçiler</h1>
+  <p class="c-wk-lead">İşaretçiler bu hafta bir mekanizma olmaktan çıkıp bir tasarım aracına dönüşüyor. Bir fonksiyonun hatayı nasıl bildirdiği, neyi değiştirmeyeceğine söz verdiği, döndürdüğü belleğin sahibinin kim olduğu — bunların hepsi parametre listesinde ifade edilir ve izin verirseniz derleyici bunların çoğunu sizin yerinize denetler.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Bir durum döndüren ve sonucunu çıktı parametresi (output parameter) üzerinden yazan bir fonksiyon tasarlamak.</li>
+      <li><code>const char *</code>, <code>char * const</code> ve <code>const char * const</code> arasındaki farkı ayırt etmek ve doğru olanı kullanmak.</li>
+      <li><code>const</code> doğruluğunu süs olarak değil, bir disiplin olarak uygulamak.</li>
+      <li>Bir işaretçiyi güvenle döndürmek ve bunu güvensiz yapmanın her yolunu tanımak.</li>
+      <li>Herhangi bir C bildirimini tahmin yürütmeden, sağ-sol kuralıyla okumak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week16_pointers_as_function_parameters">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Çıkış parametreleri ve durum dönüşü</h2>
+
+  <p>11. hafta, bir C fonksiyonunun hatayı bildirebileceği üç yolu sıralamıştı. Artık işaretçilere sahip olduğumuza göre, bunların en genel amaçlı olanı doğru biçimde yazılabilir: <strong>bir durum döndürün, sonucu bir işaretçi üzerinden yazın</strong> (durum dönüşü, status return).</p>
+
+<pre><code>bool parse_int(const char *text, int *out);</code></pre>
+
+  <p>İmzayı bir sözleşme gibi okuyun. Fonksiyon <code>text</code>'i okur ve değiştirmez. Başarılı olursa <code>true</code> döndürür; bu durumda ayrıştırılan değeri <code>*out</code>'a yazmıştır. Başarısız olursa <code>false</code> döndürür ve çağıran <code>*out</code>'a güvenmemelidir.</p>
+
+<pre><code>int value;
+if (!parse_int(input, &amp;value)) {
+    fprintf(stderr, "not a number: %s\n", input);
+    return EXIT_FAILURE;
+}
+/* value is trustworthy only inside this branch */</code></pre>
+
+  <p>Bu, <em>her</em> değerin geçerli bir sonuç olduğu durumlarda kullanılacak kuraldır. Sıcaklık döndüren bir fonksiyon hata kodu olarak −1'i kullanamaz, 0'ı da kullanamaz. "İşe yaradı mı" sorusunu "cevap nedir" sorusundan ayırmak sorunu kökten ortadan kaldırır.</p>
+
+  <h3>Çıkış parametrelerini kullanışlı kılan kurallar</h3>
+  <ul>
+    <li>Çıkış parametrelerini girdilerden sonra, en sona koyun. Standart kütüphane böyle yapar ve okurlar bunu bekler.</li>
+    <li>Hata yolunda <code>*out</code>'a yazmayın. Çağıranın değişkenine dokunmamak, onu kısmen doldurmaktan çok daha kolay akıl yürütülür.</li>
+    <li><code>out</code>'un <code>NULL</code> olup olamayacağını belgeleyin. Olabiliyorsa denetleyin. Olamıyorsa bunu belirtin — ayrıca 27. haftada tanıtılan <code>assert</code>'i düşünün.</li>
+    <li>Bir çıktı parametresi sorun değildir; üç tane ise sonuçların bir yapıda (structure) bir araya ait olduğunun işaretidir; bu da 21. haftanın konusudur.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span><code>const</code> ve neyi nitelediği</h2>
+
+  <p>İşaretçilerde sabit olabilecek iki şey vardır — işaretçinin kendisi ya da gösterdiği nesne — ve C ikisini de ifade edebilir.</p>
+
+  <table>
+    <thead><tr><th>Bildirim</th><th>İşaretçi değiştirilebilir mi?</th><th>Hedef değiştirilebilir mi?</th></tr></thead>
+    <tbody>
+      <tr><td><code>char *p</code></td><td>evet</td><td>evet</td></tr>
+      <tr><td><code>const char *p</code></td><td>evet</td><td><strong>hayır</strong></td></tr>
+      <tr><td><code>char * const p</code></td><td><strong>hayır</strong></td><td>evet</td></tr>
+      <tr><td><code>const char * const p</code></td><td>hayır</td><td>hayır</td></tr>
+    </tbody>
+  </table>
+
+  <p>Bunları okuma kuralı şudur: <code>const</code>, hemen solundakini niteler; solunda hiçbir şey yoksa sağındakini niteler. Dolayısıyla <code>const char *p</code> ile <code>char const *p</code> aynı anlama gelir — sabit karakterleri gösteren bir işaretçi.</p>
+
+<pre><code>const char *p = "hello";
+p[0] = 'H';        /* error: target is const   */
+p = "world";       /* fine: the pointer is not */
+
+char * const q = buffer;
+q[0] = 'H';        /* fine: target is writable */
+q = other;         /* error: the pointer is const */</code></pre>
+
+  <p>Açık ara en yaygın ve en yararlı olanı <code>const char *</code>'dır; daha genel olarak, fonksiyonun yalnızca okuduğu her parametre için <code>const T *</code> kullanılır.</p>
+
+  <h3>Bir disiplin olarak <code>const</code> doğruluğu (const correctness)</h3>
+  <p>Kural basittir: <strong>fonksiyonun değiştirmediği her işaretçi parametresi <code>const</code> olmalıdır</strong>. Yararlar birbirini katlar.</p>
+
+  <p>Arayüzü <em>belgeler</em>. <code>void process(const char *in, char *out)</code>, gövdenin tek satırını okumadan verinin hangi yönde aktığını söyler.</p>
+
+  <p><em>Zorunlu kılınır</em>. Kazara yapılan bir yazma, hata değil derleme hatası olur. Bunu, denetlenmeyen ve zamanla eskiyen "src'yi değiştirmez" gibi bir yorumla karşılaştırın.</p>
+
+  <p><em>Yayılır</em>. Elinde <code>const char *</code> olan bir çağıran, onu <code>char *</code> alan bir fonksiyona geçiremez. Bir yerde <code>const</code>'ı atlarsanız çağıranlar da onu atlamak ya da tür dönüşümüyle kaldırmak zorunda kalır — içine dönüşümler serpiştirilmiş bir kod tabanı yararın tamamını yitirmiştir. <code>const</code>'ı en baştan ekleyin; sonradan eklemek gerçekten zahmetlidir.</p>
+
+  <div class="c-wk-trap">
+    <p><strong><code>const</code>'ı tür dönüşümüyle atmak.</strong> <code>char *bad = (char *)some_const_pointer;</code> derlenir. Nesne gerçekten sabitse — örneğin bir dizgi sabiti — sonuç üzerinden yazmak tanımsız davranıştır (undefined behavior) ve genellikle çökmeye yol açar. <code>const</code>'ı kaldıran bir dönüşüm, nesnenin gerçekten yazılabilir olduğunu bildiğiniz iddiasıdır; bu iddiayı gerekçelendiremiyorsanız dönüşüm bir hatadır.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>İşaretçi döndürmek</h2>
+
+  <p>İşaretçi döndüren bir fonksiyon, gösterdiği nesnenin ömrü hakkında söz vermiş olur. Kaynak tam olarak dörttür ve bunlardan biri her zaman yanlıştır.</p>
+
+  <table>
+    <thead><tr><th>Döndürülen işaretçi neyi gösterir</th><th>Güvenli mi?</th><th>Kim serbest bırakır</th></tr></thead>
+    <tbody>
+      <tr><td>Bir yerel değişken</td><td><strong>Hayır</strong> — çerçeve yok oldu</td><td>—</td></tr>
+      <tr><td>Bir dizgi sabiti ya da başka bir static nesne</td><td>Evet</td><td>Kimse; sonsuza kadar yaşar</td></tr>
+      <tr><td>Çağıranın sağladığı bellek</td><td>Evet</td><td>Zaten sahibi olan çağıran</td></tr>
+      <tr><td><code>malloc</code>'tan gelen bellek</td><td>Evet</td><td>Çağıran — ve bu belgelenmelidir</td></tr>
+    </tbody>
+  </table>
+
+<pre><code>/* WRONG: the array dies when the function returns */
+char *broken(void)
+{
+    char buffer[32];
+    strcpy(buffer, "hello");
+    return buffer;
+}
+
+/* Fine: the literal has static storage duration */
+const char *describe(int code)
+{
+    return (code == 0) ? "success" : "failure";
+}
+
+/* Fine, and the most common good design: the caller supplies the space */
+bool format_into(char *dst, size_t dst_size, int code)
+{
+    int n = snprintf(dst, dst_size, "code %d", code);
+    return n &gt;= 0 &amp;&amp; (size_t)n &lt; dst_size;
+}
+
+/* Fine, but the caller must free it — say so in the name or a comment */
+char *duplicate(const char *s);   /* caller frees the result */</code></pre>
+
+  <p>Üçüncü biçimi varsayılan olarak benimsemeye değer. Belleğin nereden geleceğini çağıranın denetimine bırakır, sızıntı yapamaz ve tampon yığında, bir static değişkende ya da heap'te olsun aynı şekilde çalışır. 19. hafta dördüncüsünü ele alır; orada sahiplik her arayüzün açık bir parçası olur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Dizgileri ve çok boyutlu dizileri geçirmek</h2>
+
+  <p>Bir dizgi parametresi bir <code>char *</code>'dır; yalnızca okunuyorsa üstüne <code>const</code> eklenir:</p>
+<pre><code>size_t count_vowels(const char *s);            /* reads only        */
+void   to_upper_in_place(char *s);             /* modifies in place */
+bool   copy_into(char *dst, size_t dst_size,
+                 const char *src);             /* both directions   */</code></pre>
+
+  <p>Üçüncüdeki örüntüye dikkat edin: yazılabilir bir tampona her zaman boyutu eşlik eder. Fonksiyonun içinde boyutu geri elde etmenin yolu yoktur — 12. hafta, bir parametre üzerinde <code>sizeof</code>'un işaretçi boyutunu verdiğini göstermişti — bu yüzden boyutu çağıran sağlamalıdır. Hedef tampon alıp boyut almayan bir fonksiyon güvenle kullanılamaz; <code>strcpy</code>'nin kusuru tam olarak budur.</p>
+
+  <h3>İki boyutlu diziler</h3>
+<pre><code>void print_grid(size_t rows, size_t cols, const int grid[rows][cols]);</code></pre>
+
+  <p>Bu C99 biçimi boyutları önceki parametreler olarak alır ve dizi türünde kullanır; böylece derleyici her şekil için ofsetleri doğru hesaplayabilir. Eski alternatiflerden daha açıktır:</p>
+
+<pre><code>void print_grid(const int grid[][COLS], size_t rows);   /* fixed width  */
+void print_grid(const int (*grid)[COLS], size_t rows);  /* the same     */
+void print_grid(const int *flat, size_t rows, size_t cols); /* manual   */</code></pre>
+
+  <p>Son biçim — <code>flat[r * cols + c]</code> ile tek boyutlu — gerçek kodların çoğunun kullandığı biçimdir; çünkü şeklin çalışma zamanına kadar bilinmediği, dinamik olarak ayrılmış matrislerde de çalışır. 19. hafta bunu kurar.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Bildirimleri okumak: sağ-sol kuralı</h2>
+
+  <p>C bildirimlerinin okunması kötü şöhretlidir; çünkü sözdizimi yapıyı değil <em>kullanımı</em> yansıtır. Mekanik bir yöntem vardır ve onu bildiğinizde hiçbir şey belirsiz kalmaz.</p>
+
+  <div class="c-wk-note">
+    <p><strong>Kural.</strong> Tanımlayıcıdan başlayın. Önce olabildiğince sağa, sonra sola gidin; sırayla değiştirin ve parantezlere uyun. <code>[]</code>'i "... dizisi", <code>()</code>'i "... döndüren fonksiyon" ve <code>*</code>'ı "... işaretçisi" diye okuyun.</p>
+  </div>
+
+  <p>Kolaydan zahmetliye doğru çözümlü örnekler:</p>
+
+  <table>
+    <thead><tr><th>Bildirim</th><th>Okunuşu</th></tr></thead>
+    <tbody>
+      <tr><td><code>int *p</code></td><td><code>p</code>, <code>int</code> işaretçisidir</td></tr>
+      <tr><td><code>int *p[5]</code></td><td><code>p</code>, 5 adet <code>int</code> işaretçisinden oluşan bir dizidir</td></tr>
+      <tr><td><code>int (*p)[5]</code></td><td><code>p</code>, 5 <code>int</code>'lik bir dizinin işaretçisidir</td></tr>
+      <tr><td><code>int *f(void)</code></td><td><code>f</code>, <code>int</code> işaretçisi döndüren bir fonksiyondur</td></tr>
+      <tr><td><code>int (*f)(void)</code></td><td><code>f</code>, <code>int</code> döndüren bir fonksiyonun işaretçisidir</td></tr>
+      <tr><td><code>char *(*f[3])(int)</code></td><td><code>f</code>, <code>int</code> alıp <code>char</code> işaretçisi döndüren fonksiyonların 3 işaretçisinden oluşan bir dizidir</td></tr>
+    </tbody>
+  </table>
+
+  <p>Sonuncuyu adım adım çözün. <code>f</code>'den başlayın. Sağda <code>[3]</code> var — 3 elemanlı dizi. Parantez kapanır, o halde sola gidin: <code>*</code> — işaretçilerinden. Şimdi parantezin dışında yine sağa: <code>(int)</code> — <code>int</code> alan fonksiyonların. Sonra sola: <code>char *</code> — <code>char</code> işaretçisi döndüren. Bitti ve hiçbir şey tahmin edilmedi.</p>
+
+  <p>İki pratik not. Çevrimiçi ve paket olarak bulunan <code>cdecl</code> aracı bildirimleri iki yönde çevirir ve kural henüz yeniyken kullanmaya değer. Kendi kodunuzda ise bir <code>typedef</code> genellikle gösterişli bir bildirimden iyidir:</p>
+
+<pre><code>typedef char *(*string_maker)(int);
+string_maker f[3];          /* the same type, comprehensible */</code></pre>
+
+  <p>30. hafta bunu fonksiyon işaretçileri için gerektirir; <code>typedef</code>'i ise 22. hafta düzgün biçimde işler.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: dürüst bir sözleşmeye sahip ayrıştırıcı</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;ctype.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;limits.h&gt;
+
+/* Parse a complete decimal integer.
+   Returns true and writes *out only on success.
+   text is read and never modified, which the signature enforces. */
+static bool parse_int(const char *text, int *out)
+{
+    if (text == NULL || out == NULL) {
+        return false;
+    }
+
+    while (isspace((unsigned char)*text)) {
+        text++;
+    }
+    if (*text == '\0') {
+        return false;                       /* empty or all whitespace */
+    }
+
+    errno = 0;
+    char *end = NULL;                       /* strtol writes here */
+    long value = strtol(text, &amp;end, 10);
+
+    if (end == text)      return false;     /* no digits at all      */
+    if (*end != '\0')     return false;     /* trailing rubbish      */
+    if (errno == ERANGE)  return false;     /* out of long's range   */
+    if (value &lt; INT_MIN || value &gt; INT_MAX) return false;
+
+    *out = (int)value;
+    return true;
+}
+
+/* Two results, so two output parameters — and at three it would be a struct. */
+static bool min_max(const int *values, size_t n, int *lo, int *hi)
+{
+    if (values == NULL || n == 0) {
+        return false;
+    }
+    *lo = *hi = values[0];
+    for (size_t i = 1; i &lt; n; i++) {
+        if (values[i] &lt; *lo) *lo = values[i];
+        if (values[i] &gt; *hi) *hi = values[i];
+    }
+    return true;
+}
+
+/* Caller supplies the buffer and its size: cannot leak, cannot overflow. */
+static bool describe_into(char *dst, size_t dst_size, int lo, int hi)
+{
+    int n = snprintf(dst, dst_size, "range %d..%d (span %d)", lo, hi, hi - lo);
+    return n &gt;= 0 &amp;&amp; (size_t)n &lt; dst_size;
+}
+
+/* Safe: the literals have static storage duration. */
+static const char *verdict(int span)
+{
+    if (span == 0)  return "all equal";
+    if (span &lt; 10)  return "tight";
+    if (span &lt; 100) return "moderate";
+    return "wide";
+}
+
+/* const correctness: this reads, so every pointer it takes is const. */
+static size_t count_matching(const int *values, size_t n, int target)
+{
+    size_t found = 0;
+    for (size_t i = 0; i &lt; n; i++) {
+        if (values[i] == target) {
+            found++;
+        }
+    }
+    return found;
+}
+
+int main(void)
+{
+    puts("== parsing, with failure reported rather than guessed ==");
+    const char *inputs[] = { "42", "  -7 ", "abc", "", "12abc", "99999999999" };
+    const size_t input_count = sizeof inputs / sizeof inputs[0];
+
+    int parsed[8];
+    size_t good = 0;
+
+    for (size_t i = 0; i &lt; input_count; i++) {
+        int value;
+        if (parse_int(inputs[i], &amp;value)) {
+            printf("  \"%s\" -&gt; %d\n", inputs[i], value);
+            parsed[good++] = value;
+        } else {
+            printf("  \"%s\" -&gt; rejected\n", inputs[i]);
+        }
+    }
+
+    puts("\n== two outputs ==");
+    int lo, hi;
+    if (min_max(parsed, good, &amp;lo, &amp;hi)) {
+        printf("  lowest %d, highest %d\n", lo, hi);
+
+        char text[64];
+        if (describe_into(text, sizeof text, lo, hi)) {
+            printf("  %s — %s\n", text, verdict(hi - lo));
+        }
+
+        char tiny[8];
+        if (!describe_into(tiny, sizeof tiny, lo, hi)) {
+            printf("  into an 8-byte buffer: truncated to \"%s\", and detected\n",
+                   tiny);
+        }
+    }
+
+    puts("\n== the empty case is a failure, not a wrong answer ==");
+    printf("  min_max on 0 values -&gt; %s\n",
+           min_max(parsed, 0, &amp;lo, &amp;hi) ? "succeeded?!" : "correctly refused");
+
+    puts("\n== const correctness ==");
+    printf("  count of 42 = %zu\n", count_matching(parsed, good, 42));
+    puts("  count_matching takes const int * — the compiler guarantees");
+    puts("  it cannot modify the caller's array, and says so in the signature");
+
+    puts("\n== declarations, read with the right-left rule ==");
+    int   n1 = 5;
+    int  *p1 = &amp;n1;             /* p1: pointer to int                    */
+    int  *a1[3] = { &amp;n1, NULL, NULL };  /* a1: array of 3 pointers to int */
+    int   m[2][3] = { { 1, 2, 3 }, { 4, 5, 6 } };
+    int (*r1)[3] = m;           /* r1: pointer to array of 3 int         */
+
+    printf("  *p1      = %d\n", *p1);
+    printf("  *a1[0]   = %d\n", *a1[0]);
+    printf("  r1[1][2] = %d\n", r1[1][2]);
+    printf("  sizeof a1 = %zu (3 pointers), sizeof *r1 = %zu (3 ints)\n",
+           sizeof a1, sizeof *r1);
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o params params.c
+./params</code></pre>
+
+  <h3><code>parse_int</code> neden böyle yazılmış</h3>
+
+  <p>Bunu, çoğu ders kitabının başvurduğu <code>atoi</code> ile karşılaştırın. <code>atoi("abc")</code> 0 döndürür — <code>atoi("0")</code>'dan ayırt edilemez. Taşmayı bildiremez. Sonda artık karakterler olduğunu söylemenin yolu yoktur. Bunların her biri gerçek bir kusurdur; denetlenen bir <code>endptr</code> ve <code>errno</code> ile kullanılan <code>strtol</code> üçünü de kapatır.</p>
+
+  <p><code>char *end</code> argümanı da başlı başına bir çıktı parametresidir; <code>strtol</code> nerede durduğunu söylemek için ona yazar. <code>end == text</code> denetimi "hiç rakam yok" durumunu, <code>*end != '\0'</code> denetimi sondaki artıkları yakalar. Bu örüntüyü ezberlemeye değer — 23. hafta bunu komut satırı argümanları için kullanır, 48. hafta ise fuzzing ile sınar.</p>
+
+  <h3><code>const</code>'ı derleyiciye denetlettirin</h3>
+
+  <p>Değiştirmeyeceğine söz vermiş bir fonksiyonun içine bir yazma ekleyin:</p>
+
+<pre><code>static size_t count_matching(const int *values, size_t n, int target)
+{
+    values[0] = 0;        /* add this line */</code></pre>
+
+<pre><code>params.c:71:15: error: assignment of read-only location '*values'</code></pre>
+
+  <p>Uyarı değil — hata. İmzadaki sözleşme, her derlemede, bedavaya, sonsuza dek derleyici tarafından denetlenir. <code>const</code>'ı bir yorumdan ayıran budur.</p>
+
+  <h3>Sarkan bir dönüşün nasıl bozulduğunu izleyin</h3>
+
+<pre><code>static char *broken(void)
+{
+    char buffer[32];
+    strcpy(buffer, "hello");
+    return buffer;
+}
+/* in main: */
+printf("%s\n", broken());</code></pre>
+
+<pre><code>warning: function returns address of local variable [-Wreturn-local-addr]</code></pre>
+
+  <p>Bunu <code>ASAN_OPTIONS=detect_stack_use_after_return=1</code> ile sanitizer altında çalıştırın (GCC bu denetimi varsayılan olarak kapalı tutar) ve teşhis kesin olur:</p>
+<pre><code>==1234==ERROR: AddressSanitizer: stack-use-after-return</code></pre>
+
+  <p>Sonra doğru biçimde düzeltin — <code>describe_into</code>'nun yaptığı gibi tamponu çağırana sağlatarak — ve düzeltmenin gövdeyi değil arayüzü değiştirdiğine dikkat edin. Ömür bir arayüz sorusudur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Her değerin geçerli olduğu yerde −1 gibi bir bekçi değer kullanmak</td><td>Hata, bir sonuçtan ayırt edilemez</td><td>Durum dönüşü artı bir çıktı parametresi.</td></tr>
+      <tr><td>Doğrulamadan önce <code>*out</code>'a yazmak</td><td>Hatada çağıranın değişkeni bozulur</td><td>Yalnızca başarı yolunda yazın.</td></tr>
+      <tr><td>Yalnızca okunan parametrelerde <code>const</code>'ı atlamak</td><td>Sözleşme belirtilmemiş olur; <code>const</code> kullanan çağıranlar dönüşüm yapmaya zorlanır</td><td>En baştan ekleyin; sonradan eklemek zahmetlidir.</td></tr>
+      <tr><td>Bir hatayı susturmak için <code>const</code>'ı dönüşümle atmak</td><td>Salt okunur belleğe yazma olasılığı</td><td>Bunun yerine imzayı düzeltin.</td></tr>
+      <tr><td>Bir yerel değişkene işaretçi döndürmek</td><td>Sarkan işaretçi (dangling pointer)</td><td>Çağıranın sağladığı tampon, static veri ya da sahipliği belgelenmiş <code>malloc</code>.</td></tr>
+      <tr><td>Boyut parametresi olmayan bir hedef tampon</td><td>Güvenle kullanılamaz — <code>strcpy</code> kusuru</td><td>Boyutu her zaman yanında geçirin.</td></tr>
+      <tr><td>Kullanıcı girdisi için <code>atoi</code> kullanmak</td><td>0 ile hatayı ayırt edemez</td><td><code>endptr</code> ve <code>errno</code> denetlenen <code>strtol</code>.</td></tr>
+      <tr><td>Bir bildirimin anlamını tahmin etmek</td><td>Yanlış tür, kafa karıştıran hatalar</td><td>Sağ-sol kuralını uygulayın ya da bir <code>typedef</code> getirin.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Durum dönüşü artı çıktı parametresi, değeri doğrudan döndürmekten ne zaman daha iyidir?</summary>
+    <p>Her olası değer geçerli bir sonuç olduğunda, yani hiçbir değer hata bekçisi olarak kullanılamadığında. Bir sıcaklığı, ayrıştırılmış bir tamsayıyı ya da meşru biçimde sıfır olabilen bir sayıyı döndürmek bu kapsamdadır. "Başarılı oldu mu" ile "cevap nedir" sorusunu ayırmak, çağıranı sonuca dokunmadan önce hatayı ele almaya da zorlar.</p>
+  </details>
+
+  <details>
+    <summary><code>const char *p</code> ile <code>char * const p</code> arasındaki fark nedir?</summary>
+    <p>Birincisi sabit karakterleri gösteren bir işaretçidir: <code>p</code>'yi başka yere yöneltebilirsiniz ama üzerinden yazamazsınız. İkincisi yazılabilir karakterleri gösteren sabit bir işaretçidir: üzerinden yazabilirsiniz ama başka yere yöneltemezsiniz. <code>const</code>'ı, hemen solundakini niteleyen; solunda bir şey yoksa sağındakini niteleyen sözcük olarak okuyun.</p>
+  </details>
+
+  <details>
+    <summary><code>const</code>, fonksiyonun argümanını değiştirmediğini söyleyen bir yorumdan neden daha iyidir?</summary>
+    <p>Çünkü denetlenir. Kazara bir yazma, hata yerine derleme hatası olur; güvence çağıranlara da yayılır, onlar da <code>const</code> veriyi dönüşüm yapmadan geçirebilir. Yorum doğrulanmaz ve zamanla eskir; <code>const</code> her derlemede yeniden doğrulanır.</p>
+  </details>
+
+  <details>
+    <summary>Döndürülen bir işaretçinin dört kaynağından hangisi her zaman yanlıştır ve neden?</summary>
+    <p>Bir yerel değişkene işaretçi. Yerel değişken fonksiyonun yığın çerçevesinde (stack frame) yaşar; çerçeve dönüşte atılır, dolayısıyla çağıran, artık sonraki çağrıya ait olan bir bellek adresi alır. Baytlar henüz üzerine yazılmadığı için çoğu zaman çalışıyormuş gibi görünür; bu da hatayı bulmayı kolaylaştırmaz, zorlaştırır.</p>
+  </details>
+
+  <details>
+    <summary><code>char *(*f[3])(int)</code> bildirimini okuyun.</summary>
+    <p><code>f</code>'den başlayın, sağa <code>[3]</code>'e gidin — 3 elemanlı dizi. Parantez kapanır, sola <code>*</code>'a gidin — işaretçilerinden. Parantezin dışında sağa <code>(int)</code>'e — bir <code>int</code> alan fonksiyonların. Sonra sola <code>char *</code>'a — <code>char *</code> döndüren. Yani: bir <code>int</code> alıp <code>char *</code> döndüren fonksiyonların üç işaretçisinden oluşan bir dizi. Bir <code>typedef</code> bunu çok daha anlaşılır biçimde ifade ederdi.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>17. hafta parametrelerden depolamaya geçer: değişkenler gerçekte nerede yaşar, ne kadar süre kalır ve programın bellek haritası tek bir resim olarak nasıl görünür. Bu resim, 18. haftadaki özyinelemeyi hata ayıklayıcıda görünür kılar ve belleği heap'ten alıp geri vermekten sorumlu olduğunuz 19. haftanın ön koşuludur.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_15_Isaretci_Aritmetigi_ve_Diziler.html">← Hafta 15</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_17_Kapsam_ve_Bellek_Duzeni.html">Hafta 17 →</a>
+</div>
+
+</div>

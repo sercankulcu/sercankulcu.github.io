@@ -1,0 +1,439 @@
+---
+layout: without-sidebar
+title: "Hafta 23 — Program Argümanları ve Girdi"
+permalink: /files/c/Hafta_23_Program_Argumanlari_ve_Girdi.html
+excerpt: "Yalnızca bir istemde insanla konuşan bir program betiklenemez, sınanamaz ve başka hiçbir şeyle birleştirilemez. Bu hafta programlarınızı komut satırına ve standart girdiye bağlıyor, doğrulamayı da ciddiye alıyoruz; çünkü bu girdilerin her biri sizin denetiminiz dışından gelir."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_23_Program_Argumanlari_ve_Girdi.html
+  en: /files/c/Week_23_Program_Arguments_and_Input.html
+seo_title: "Hafta 23 — Program Argümanları ve Girdi · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 23</div>
+  <h1>Program Argümanları ve Girdi</h1>
+  <p class="c-wk-lead">Yalnızca bir istemde insanla konuşan bir program betiklenemez, sınanamaz ve başka hiçbir şeyle birleştirilemez. Bu hafta programlarınızı komut satırına ve standart girdiye bağlıyor, doğrulamayı da ciddiye alıyoruz; çünkü bu girdilerin her biri sizin denetiminiz dışından gelir.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Komut satırı argümanlarını okumak ve <code>argv</code>'nin yapısını açıklamak.</li>
+      <li>Metni, tam hata denetimiyle sayıya dönüştürmek ve <code>atoi</code>'nin bunu neden yapamadığını söylemek.</li>
+      <li>Biçimi bozuk, aralık dışı ve eksik girdiyi yararlı iletilerle reddetmek.</li>
+      <li>Standart girdiden istenen sayıda satırı güvenle okumak.</li>
+      <li>Bir kabuk boru hattı (pipeline) içinde doğru davranan bir program yazmak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week23_program_arguments_and_input">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span><code>argc</code> ve <code>argv</code></h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(int argc, char *argv[])
+{
+    for (int i = 0; i &lt; argc; i++) {
+        printf("argv[%d] = \"%s\"\n", i, argv[i]);
+    }
+    return 0;
+}</code></pre>
+
+<pre><code>$ ./prog hello 42 "two words"
+argv[0] = "./prog"
+argv[1] = "hello"
+argv[2] = "42"
+argv[3] = "two words"</code></pre>
+
+  <p><code>argv</code>, dizgilere işaretçilerden oluşan bir dizidir; tam olarak 15. haftada tanıtılan biçim. Hakkında dört olgu:</p>
+
+  <ul>
+    <li><code>argv[0]</code>, programın çağrıldığı biçimdeki adıdır. Hata iletilerinin kendilerini tanıtması için onları bu adla başlatın.</li>
+    <li>Gerçek argümanlar <code>argv[1]</code>'den başlar. <code>argc</code> normalde en az 1'dir, ancak standart 0'a izin verir; çözümlü örneğin <code>argc &gt; 0</code> denetimi yapmasının nedeni budur.</li>
+    <li><code>argv[argc]</code>'nin <code>NULL</code> olması garantidir; bu da saymaya alternatif olarak işaretçiyle yürüyen bir döngüye izin verir.</li>
+    <li><strong>Her şey bir dizgidir.</strong> Kabuk komut satırını boşluklardan bölüp tırnakları kaldırmıştır; <code>42</code> bir tamsayı olarak değil, iki karakter ve bir sonlandırıcı olarak gelir.</li>
+  </ul>
+
+<pre><code>/* two equivalent traversals */
+for (int i = 1; i &lt; argc; i++)        { use(argv[i]); }
+for (char **p = argv + 1; *p; p++)    { use(*p);      }</code></pre>
+
+  <p>Dizinlemeden önce her zaman <code>argc</code>'yi denetleyin. Kullanıcı hiç argüman vermemişken <code>argv[1]</code>'i okumak, garantili <code>NULL</code>'ı okumak ve ardından onu yönlendirmek (dereference) demektir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Metinden sayıya, doğru yoldan</h2>
+
+  <p>16. hafta <code>strtol</code>'u tanıttı; işte onun için tam gerekçe.</p>
+
+  <table>
+    <thead><tr><th></th><th><code>atoi</code></th><th><code>strtol</code></th></tr></thead>
+    <tbody>
+      <tr><td>"Sayı değil" bildirir</td><td>Hayır, 0 döndürür</td><td>Evet, <code>endptr</code> aracılığıyla</td></tr>
+      <tr><td>Sondaki çöpü bildirir</td><td>Hayır, <code>"12abc"</code> 12 verir</td><td>Evet, <code>endptr</code> aracılığıyla</td></tr>
+      <tr><td>Taşmayı bildirir</td><td>Hayır, tanımsız davranış</td><td>Evet, <code>errno</code> aracılığıyla</td></tr>
+      <tr><td>Diğer tabanları işler</td><td>Hayır</td><td>Evet</td></tr>
+    </tbody>
+  </table>
+
+  <p><code>atoi("abc")</code> 0 döndürür ve <code>atoi("0")</code>'dan ayırt edilemez. Farkı geri kazandıracak hiçbir denetim birleşimi yoktur. Kendinizin üretmediği girdi için <code>atoi</code>'yi kullanılamaz sayın.</p>
+
+  <h3>Eksiksiz <code>strtol</code> kalıbı</h3>
+
+<pre><code>#include &lt;stdlib.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;limits.h&gt;
+
+bool parse_int(const char *text, int *out)
+{
+    if (text == NULL || *text == '\0') {
+        return false;                       /* empty */
+    }
+
+    errno = 0;
+    char *end;
+    long value = strtol(text, &amp;end, 10);
+
+    if (end == text)                        return false;  /* no digits   */
+    if (*end != '\0')                       return false;  /* trailing    */
+    if (errno == ERANGE)                    return false;  /* long range  */
+    if (value &lt; INT_MIN || value &gt; INT_MAX) return false;  /* int range   */
+
+    *out = (int)value;
+    return true;
+}</code></pre>
+
+  <p>Her satır yerini hak eder. Çağrıdan önceki <code>errno = 0</code> gereklidir, çünkü <code>strtol</code> <code>errno</code>'yu yalnızca <em>atar</em>; önceki bir çağrıdan kalma bir <code>ERANGE</code> aksi hâlde yanlış okunurdu. Son aralık denetimi ayrıdır, çünkü <code>strtol</code> Linux'ta <code>int</code>'ten geniş olan <code>long</code> döndürür; o olmadan <code>"3000000000"</code> başarıyla ayrıştırılır ve sonra kırpılır.</p>
+
+  <p><code>strtod</code> kayan noktalı sayılar için, <code>strtoul</code> ise işaretsiz değerler için aynı kalıbı izler; tek bir tuzakla: <code>strtoul("-1", …)</code> başarılı olur ve <code>ULONG_MAX</code> döndürür, çünkü olumsuzlama dönüşümden sonra uygulanır. Baştaki eksiyi kendiniz reddedin.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Standart girdiyi okumak</h2>
+
+  <p>8. hafta, <code>scanf</code>'i güvenle kullanmanın zor olduğunu ortaya koydu. Profesyonel kalıp, bütün bir satırı okuyup sonra ayrıştırmaktır; bu, <code>scanf</code>'in birbirine kattığı iki kaygıyı ayırır.</p>
+
+<pre><code>char line[256];
+while (fgets(line, sizeof line, stdin) != NULL) {
+    line[strcspn(line, "\n")] = '\0';     /* strip the newline */
+    process(line);
+}</code></pre>
+
+  <p><code>fgets</code> en çok <code>size - 1</code> karakter okur ve her zaman sonlandırır; bu yüzden taşamaz. Girdi bittiğinde <code>NULL</code> döndürür, bu da döngü koşulunu doğal kılar. Satır sığdığında sondaki satır sonunu tuttuğu için <code>strcspn</code> deyimi onu kaldırır: <code>strcspn(line, "\n")</code> ilk satır sonunun dizinini, yoksa uzunluğu döndürür; dolayısıyla atama her iki durumda da doğrudur.</p>
+
+  <h3>Aşırı uzun bir satırı saptamak</h3>
+  <p>Satır sonu yoksa satır tampondan uzundu ve geri kalanı hâlâ beklemektedir:</p>
+
+<pre><code>if (strchr(line, '\n') == NULL &amp;&amp; !feof(stdin)) {
+    /* line was truncated: consume the remainder */
+    int c;
+    while ((c = getchar()) != '\n' &amp;&amp; c != EOF) { }
+}</code></pre>
+
+  <p>Kırpılmış bir satırı sessizce işlemek gerçek bir kusurdur; bir yapılandırma ayrıştırıcısında uzun bir girdiyi başka, geçerli bir girdiye dönüştürebilir. 26. hafta akış durumunu ayrıntısıyla ele alır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Boru hattında iyi davranmak</h2>
+
+  <p>Bir Unix aracının dört geleneğe uyması beklenir. Onlara uymak hiçbir şeye mal olmaz ve programınızı birleştirilebilir kılar:</p>
+
+  <table>
+    <thead><tr><th>Gelenek</th><th>Neden</th></tr></thead>
+    <tbody>
+      <tr><td>Sonuçlar <code>stdout</code>'a, tanılar <code>stderr</code>'e</td><td><code>prog &gt; out.txt</code> hataları görünür tutar</td></tr>
+      <tr><td>Başarıda 0, başarısızlıkta sıfırdan farklı değerle çık</td><td><code>prog &amp;&amp; next</code> çalışır</td></tr>
+      <tr><td>Dosya verilmediğinde <code>stdin</code>'i oku</td><td><code>cat data | prog</code> çalışır</td></tr>
+      <tr><td>Başarıda fazladan hiçbir şey söyleme</td><td>Çıktı başka bir araca borulanabilir</td></tr>
+    </tbody>
+  </table>
+
+  <p>Sonuncusu insanları en çok şaşırtanıdır. <code>stdout</code>'a "Processing complete!" yazdıran bir program, çıktısını onu tüketen herkes için bozmuştur. İleti önemliyse onu <code>stderr</code>'e gönderin.</p>
+
+<pre><code>fprintf(stderr, "%s: cannot open '%s'\n", argv[0], path);
+return EXIT_FAILURE;</code></pre>
+
+  <p><code>argv[0]</code> ile başlatmak standart biçimdir: uzun bir boru hattında kaynağı belirsiz bir hata iletisi neredeyse işe yaramaz.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Çözümlü örnek: sayısal bir süzgeç</h2>
+
+  <p>Standart girdiden sayı okuyan, argüman olarak verilen bir ölçek ve bir öteleme uygulayan ve sonuçları yazdıran bir araç; her şeyi doğrular ve düzgün biçimde birleştirilebilir.</p>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;limits.h&gt;
+
+static const char *program_name = "scale";
+
+static void usage(void)
+{
+    fprintf(stderr,
+        "usage: %s SCALE OFFSET\n"
+        "  reads one number per line from standard input,\n"
+        "  prints value * SCALE + OFFSET to standard output\n",
+        program_name);
+}
+
+/* Full validation: empty, non-numeric, trailing text, out of range. */
+static bool parse_double(const char *text, double *out)
+{
+    if (text == NULL || *text == '\0') {
+        return false;
+    }
+    errno = 0;
+    char *end;
+    double value = strtod(text, &amp;end);
+
+    if (end == text)     return false;      /* no conversion   */
+    while (*end == ' ' || *end == '\t') end++;   /* allow trailing spaces */
+    if (*end != '\0')    return false;      /* trailing rubbish */
+    if (errno == ERANGE) return false;      /* overflow/underflow */
+
+    *out = value;
+    return true;
+}
+
+static bool parse_int(const char *text, int *out)
+{
+    if (text == NULL || *text == '\0') {
+        return false;
+    }
+    errno = 0;
+    char *end;
+    long value = strtol(text, &amp;end, 10);
+
+    if (end == text)                        return false;
+    if (*end != '\0')                       return false;
+    if (errno == ERANGE)                    return false;
+    if (value &lt; INT_MIN || value &gt; INT_MAX) return false;
+
+    *out = (int)value;
+    return true;
+}
+
+int main(int argc, char *argv[])
+{
+    if (argc &gt; 0 &amp;&amp; argv[0] != NULL) {
+        program_name = argv[0];
+    }
+
+    if (argc != 3) {
+        fprintf(stderr, "%s: expected 2 arguments, got %d\n",
+                program_name, argc - 1);
+        usage();
+        return EXIT_FAILURE;
+    }
+
+    double scale, offset;
+    if (!parse_double(argv[1], &amp;scale)) {
+        fprintf(stderr, "%s: SCALE is not a number: \"%s\"\n",
+                program_name, argv[1]);
+        return EXIT_FAILURE;
+    }
+    if (!parse_double(argv[2], &amp;offset)) {
+        fprintf(stderr, "%s: OFFSET is not a number: \"%s\"\n",
+                program_name, argv[2]);
+        return EXIT_FAILURE;
+    }
+
+    char line[256];
+    long line_number = 0;
+    long accepted = 0, rejected = 0;
+
+    while (fgets(line, sizeof line, stdin) != NULL) {
+        line_number++;
+
+        /* Detect a line too long for the buffer. */
+        if (strchr(line, '\n') == NULL &amp;&amp; !feof(stdin)) {
+            fprintf(stderr, "%s: line %ld too long, skipping\n",
+                    program_name, line_number);
+            int c;
+            while ((c = getchar()) != '\n' &amp;&amp; c != EOF) { }
+            rejected++;
+            continue;
+        }
+
+        line[strcspn(line, "\n")] = '\0';
+
+        if (line[0] == '\0' || line[0] == '#') {
+            continue;                        /* blank line or comment */
+        }
+
+        double value;
+        if (!parse_double(line, &amp;value)) {
+            fprintf(stderr, "%s: line %ld: not a number: \"%s\"\n",
+                    program_name, line_number, line);
+            rejected++;
+            continue;
+        }
+
+        printf("%g\n", value * scale + offset);   /* result to stdout */
+        accepted++;
+    }
+
+    if (ferror(stdin)) {
+        fprintf(stderr, "%s: error reading input\n", program_name);
+        return EXIT_FAILURE;
+    }
+
+    fprintf(stderr, "%s: %ld accepted, %ld rejected\n",
+            program_name, accepted, rejected);
+
+    return rejected == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o scale scale.c</code></pre>
+
+  <h3>Kabuktan deneyin</h3>
+
+<pre><code>printf '1\n2\n3\n' | ./scale 2 10
+</code></pre>
+<pre><code>12
+14
+16
+./scale: 3 accepted, 0 rejected</code></pre>
+
+  <p>Özetin <code>stderr</code>'e gittiğine, dolayısıyla terminalde göründüğüne ama çıktının parçası olmadığına dikkat edin. Kanıtlayın:</p>
+
+<pre><code>printf '1\n2\n3\n' | ./scale 2 10 &gt; results.txt
+cat results.txt</code></pre>
+<pre><code>12
+14
+16</code></pre>
+
+  <p>Sonuç dosyası yalnızca sayılar içerir; aracın zincirlenebilmesini sağlayan da budur:</p>
+
+<pre><code>printf '1\n2\n3\n' | ./scale 2 0 | ./scale 10 0 | paste -sd+ | bc</code></pre>
+
+  <h3>Her başarısızlık kipi, denetlenmiş</h3>
+
+<pre><code>./scale                        ; echo "status $?"   # too few arguments
+./scale 2                      ; echo "status $?"   # still too few
+./scale two 10                 ; echo "status $?"   # bad SCALE
+printf 'x\n' | ./scale 2 10    ; echo "status $?"   # bad data line
+printf '' | ./scale 2 10       ; echo "status $?"   # empty input
+printf '1e400\n' | ./scale 2 0 ; echo "status $?"   # overflow
+python3 -c "print('1' * 500)" | ./scale 1 0 ; echo "status $?"   # over-long line</code></pre>
+
+  <table>
+    <thead><tr><th>Girdi</th><th>Beklenen</th></tr></thead>
+    <tbody>
+      <tr><td>Argüman yok</td><td><code>stderr</code>'e kullanım iletisi, durum 1</td></tr>
+      <tr><td>SCALE olarak <code>two</code></td><td>Adı belirtilmiş hata, durum 1</td></tr>
+      <tr><td>Sayısal olmayan bir veri satırı</td><td>Satır numarası bildirilir, diğer satırlar işlenmeyi sürdürür</td></tr>
+      <tr><td>Boş girdi</td><td>Çıktı yok, durum 0; sıfır satır bir hata değildir</td></tr>
+      <tr><td><code>1e400</code></td><td><code>ERANGE</code> aracılığıyla reddedilir, sessizce sonsuza çevrilmez</td></tr>
+      <tr><td>500 karakterlik bir satır</td><td>Çok uzun olarak bildirilir; kalanı atılır, yanlış ayrıştırılmaz</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Aşırı uzun satır neden önemli</h3>
+
+  <p>Uzunluk denetimini kaldırın ve ona uzun bir satır verin:</p>
+
+<pre><code>python3 -c "print('1' * 300)" | ./scale 1 0</code></pre>
+
+  <p>Denetim olmadan <code>fgets</code> ilk 255 karakteri (kusursuz geçerli bir sayı) döndürür ve kalan 45 karakter, o da geçerli bir sayı olan <em>ikinci</em> bir satır olur. Tek bir girdi satırı sessizce iki çıktıya dönüşür. Bir faturalama sisteminde ya da bir algılayıcı günlüğünde bu, biçimlendirme değil veri bozulması hatasıdır.</p>
+
+  <h3><code>atof</code> ile karşılaştırma</h3>
+
+  <p><code>parse_double</code>'ı <code>atof</code> ile değiştirin ve başarısızlık durumlarını yeniden deneyin. <code>atof("two")</code> 0,0 döndürür, <code>atof("1e400")</code> sonsuz döndürür; ikisi de sessizce. Yukarıdaki tablodaki her ret, kabul edilmiş yanlış bir yanıta dönüşür.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>argc</code>'yi denetlemeden <code>argv[1]</code>'i okumak</td><td><code>NULL</code> yönlendirilir</td><td>Önce her zaman <code>argc</code>'yi denetleyin.</td></tr>
+      <tr><td>Kullanıcı girdisinde <code>atoi</code> kullanmak</td><td>Başarısızlık 0'dan ayırt edilemez</td><td><code>endptr</code> ve <code>errno</code> ile <code>strtol</code>.</td></tr>
+      <tr><td><code>strtol</code>'dan önce <code>errno = 0</code> yazmayı unutmak</td><td>Eskimiş bir <code>ERANGE</code> yanlış bildirilir</td><td>Onu çağrıdan hemen önce sıfırlayın.</td></tr>
+      <tr><td><code>long</code> sonucunun aralığını denetlememek</td><td><code>int</code>'e sessizce kırpılır</td><td><code>INT_MIN</code>/<code>INT_MAX</code> ile karşılaştırın.</td></tr>
+      <tr><td><code>"12abc"</code>'yi kabul etmek</td><td>Sondaki çöp yok sayılır</td><td><code>*end == '\0'</code> koşulunu isteyin.</td></tr>
+      <tr><td>Tanıları <code>stdout</code>'a yazmak</td><td>Borulanan çıktıyı bozar</td><td>Sonuçlar dışındaki her şey <code>stderr</code>'e gider.</td></tr>
+      <tr><td>Hep 0 döndürmek</td><td>Betikler başarısızlığı saptayamaz</td><td>Her hatada sıfırdan farklı değer.</td></tr>
+      <tr><td>Kırpılmış bir <code>fgets</code> satırını yok saymak</td><td>Tek satır sessizce iki kayıt olur</td><td>Satır sonunu denetleyin ve kalanı boşaltın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">7</span>Kendini dene</h2>
+
+  <details>
+    <summary><code>argv[argc]</code> nedir ve neden yararlıdır?</summary>
+    <p>Değerinin <code>NULL</code> olması garantidir. Bu, argümanları saymak yerine boş girdide biten bir işaretçi döngüsüyle dolaşmanıza izin verir ve <code>argv[argc]</code>'nin aralık dışı okunmasının çöp değil <code>NULL</code> vermesi anlamına gelir; yine de onu yönlendirmek bir çökmedir, bu yüzden dizinlemeden önce <code>argc</code>'yi denetleyin.</p>
+  </details>
+
+  <details>
+    <summary><code>atoi</code> ek denetimlerle neden güvenli kılınamaz?</summary>
+    <p>Çünkü ihtiyaç duyacağınız bilgiyi atar. Hem <code>"0"</code> dizgisi hem de ayrıştırılamayan her şey için 0 döndürür, ilk rakam olmayan karakterde sessizce durur ve taşmada tanımsız davranışa sahiptir. Sonradan uygulanan hiçbir denetim hangisinin olduğunu geri getiremez. <code>strtol</code> üçünü de <code>endptr</code> ve <code>errno</code> aracılığıyla bildirir.</p>
+  </details>
+
+  <details>
+    <summary><code>strtol</code> çağrılmadan önce <code>errno</code> neden 0'a atanmalıdır?</summary>
+    <p>Çünkü kütüphane fonksiyonları <code>errno</code>'yu yalnızca atar; onu hiçbir şey temizlemez. İlgisiz bir önceki başarısızlıktan kalan değer hâlâ orada olur ve başarılı bir dönüşüm taşmış gibi görünebilir. Çağrıdan hemen önce sıfırlamak, sonraki sınamayı anlamlı kılar.</p>
+  </details>
+
+  <details>
+    <summary>Başarılı bir program sonuçlarının ötesinde neden hiçbir şey yazdırmamalıdır?</summary>
+    <p>Çünkü <code>stdout</code>, başka bir programın okuduğu kanaldır. "done!" satırı bir sonraki aracın girdisinde bir kayda dönüşür ve onu bozar. İlerleme ve özet iletileri <code>stderr</code>'e aittir; çıktı yönlendirildiğinde o terminalde kalır ve bir boru hattınca yok sayılır.</p>
+  </details>
+
+  <details>
+    <summary><code>fgets</code>'in bir satırı kırpmış olabileceğini yok sayarsanız ne ters gider?</summary>
+    <p>Satırın kalanı hâlâ akıştadır ve bir sonraki çağrıyla döndürülür; böylece tek bir girdi satırı, görünüşte geçerli iki kayıt olur. İki yarı da ayrıştırılabiliyorsa (uzun bir rakam dizisinde olduğu gibi) program hiçbir hata vermeden yanlış çıktı üretir. Satır sonunu denetleyin ve kalanı açıkça atın.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Bundan sonrası</h2>
+  <p>24. hafta standart kütüphanenin geri kalanını, yani şimdiye dek gerek duymadığınız matematik, zaman ve rastgele sayı olanaklarını gözden geçirir ve belgelerini ezberlemek yerine okumayı öğretir. 31. hafta ise <code>getopt</code>, ortam değişkenleri ve katmanlı yapılandırmayla komut satırına döner ve az önce yazdığınız süzgeci düzgün seçenekli bir araca dönüştürür.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_22_Birlesimler_ve_Numaralandirmalar.html">← Hafta 22</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_24_Standart_Kutuphane.html">Hafta 24 →</a>
+</div>
+
+</div>

@@ -1,0 +1,522 @@
+---
+layout: without-sidebar
+title: "Hafta 22 — Birleşimler, Numaralandırmalar ve Tür Takma Adları"
+permalink: /files/c/Hafta_22_Birlesimler_ve_Numaralandirmalar.html
+excerpt: "C'nin tür sistemini tamamlayan üç küçük özellik. Bunlardan biri, yani numaralandırma (enumeration), dilin başka hiçbir yerde sunmadığı gerçek bir statik denetim sağlar. Bir diğeri, yani birleşim (union), C'nin aynı baytları iki farklı biçimde yorumlamanıza izin verdiği tek yerdir; güçlüdür ama…"
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_22_Birlesimler_ve_Numaralandirmalar.html
+  en: /files/c/Week_22_Unions_Enums_and_Typedef.html
+seo_title: "Hafta 22 — Birleşimler, Numaralandırmalar ve Tür Takma Adları · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 22</div>
+  <h1>Birleşimler, Numaralandırmalar ve Tür Takma Adları</h1>
+  <p class="c-wk-lead">C'nin tür sistemini tamamlayan üç küçük özellik. Bunlardan biri, yani numaralandırma (enumeration), dilin başka hiçbir yerde sunmadığı gerçek bir statik denetim sağlar. Bir diğeri, yani birleşim (union), C'nin aynı baytları iki farklı biçimde yorumlamanıza izin verdiği tek yerdir; güçlüdür ama disiplin gerektirir.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Numaralandırmaları tanımlamak ve onların açtığı derleyici uyarısından yararlanmak.</li>
+      <li><code>typedef</code>'i işe yaradığı yerde kullanmak ve fazla şey gizlediği yerleri tanımak.</li>
+      <li>Birleşimin ne olduğunu ve çıplak bir birleşimin neden hemen her zaman yanlış olduğunu açıklamak.</li>
+      <li>Etiketli birleşim (tagged union) kurmak ve ona güvenle erişmek.</li>
+      <li>Yapı dolgusunu (structure padding) açıklamak, üye uzaklıklarını hesaplamak ve yer kazanmak için üyeleri yeniden sıralamak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week22_unions_enumerations_and_type_aliases">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Numaralandırmalar</h2>
+
+<pre><code>typedef enum {
+    STATE_IDLE,        /* 0 */
+    STATE_RUNNING,     /* 1 */
+    STATE_PAUSED,      /* 2 */
+    STATE_STOPPED      /* 3 */
+} State;
+
+State s = STATE_IDLE;</code></pre>
+
+  <p>Numaralandırma, adlandırılmış bir tamsayı sabitleri kümesi tanımlar. Aksini belirtmedikçe değerler 0'dan başlar ve birer birer artar:</p>
+
+<pre><code>typedef enum {
+    HTTP_OK        = 200,
+    HTTP_NOT_FOUND = 404,
+    HTTP_ERROR     = 500
+} HttpStatus;
+
+typedef enum {
+    FLAG_READ  = 1 &lt;&lt; 0,    /* 1 */
+    FLAG_WRITE = 1 &lt;&lt; 1,    /* 2 */
+    FLAG_EXEC  = 1 &lt;&lt; 2     /* 4 */
+} Permission;</code></pre>
+
+  <p>İkinci biçim adlandırılmış bit bayrakları verir; 25. hafta bunları bit düzeyindeki işleçlerle birleştirir.</p>
+
+  <h3>Onları kullanmanın nedeni</h3>
+
+  <p>Numaralandırmalar yalnızca <code>#define</code>'dan daha derli toplu değildir. C'nin başka hiçbir yerde sunmadığı bir derleme zamanı denetimini de mümkün kılarlar:</p>
+
+<pre><code>const char *describe(State s)
+{
+    switch (s) {
+    case STATE_IDLE:    return "idle";
+    case STATE_RUNNING: return "running";
+    case STATE_PAUSED:  return "paused";
+    /* STATE_STOPPED not handled, and no default */
+    }
+    return "unknown";
+}</code></pre>
+
+<pre><code>warning: enumeration value 'STATE_STOPPED' not handled in switch [-Wswitch]</code></pre>
+
+  <p>Bir yıl sonra numaralandırmaya yeni bir durum eklerseniz derleyici, güncellenmesi gereken her <code>switch</code>'i size gösterir. Bu gerçek bir statik doğrulamadır ve bir <code>default</code> etiketi yazdığınız anda kaybolur; bu yüzden bir numaralandırma üzerindeki <code>switch</code>'te <strong><code>default</code>'u bilerek yazmayın</strong> ve aralık dışı durumu <code>switch</code>'ten sonra ele alın.</p>
+
+  <div class="c-wk-note">
+    <p><strong>Bir enum'un altında ne var.</strong> Sabitlerinin türü <code>int</code>'tir; numaralandırma türünün kendisi ise bu sabitleri tutacak kadar geniş, gerçekleştirimin seçtiği bir tamsayı türüdür. Bir <code>enum</code> değişkeni, listelenen kümenin dışında bir değeri yasal olarak tutabilir (<code>(State)99</code> derlenir); dolayısıyla <code>switch</code> uyarısı bir yardımdır, garanti değildir. C23, alttaki türü sabitlemenize izin verir: <code>enum State : unsigned char { … }</code>.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span><code>typedef</code></h2>
+
+  <p><code>typedef</code>, var olan bir türe takma ad getirir. Yeni bir tür yaratmaz; bir adlandırma aracıdır ve derleyici takma adı ile aslını özdeş sayar.</p>
+
+<pre><code>typedef unsigned long  Timestamp;
+typedef struct Point   Point;
+typedef int          (*Comparator)(const void *, const void *);</code></pre>
+
+  <h3>Açıkça işe yaradığı yerler</h3>
+  <ul>
+    <li><strong>Yapılar</strong>: her kullanımda <code>struct</code> yazmaktan kurtulmak için.</li>
+    <li><strong>Fonksiyon işaretçileri</strong>: ham bildirimin gerçekten okunması zor olduğu yerde; 30. hafta buna dayanır.</li>
+    <li><strong>Taşınabilirlik</strong>: bir genişliği değiştirmek için tek bir yer sağlar. <code>&lt;stdint.h&gt;</code>'nin <code>int32_t</code> ile yaptığı tam olarak budur.</li>
+    <li><strong>Opak tanıtıcılar (opaque handle)</strong>: çağıranın tanımı görmemesi gereken yerde; 33. hafta.</li>
+  </ul>
+
+  <h3>Zarar verdiği yerler</h3>
+<pre><code>typedef int *IntPtr;
+IntPtr a, b;              /* both pointers — surprising, but fine */
+const IntPtr p = q;       /* a CONST POINTER, not a pointer to const */</code></pre>
+
+  <p>Bir <code>*</code>'ı takma adın ardına gizlemek, <code>const</code>'un hedefe değil işaretçiye uygulanmasına yol açar; bu da okuyucunun nadiren beklediği şeydir. Standart kütüphane işaretçi typedef'lerinden tam bu nedenle kaçınır, siz de kaçınmalısınız; bilinçli istisna, gizlemenin amaç olduğu opak tanıtıcılardır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Birleşimler</h2>
+
+  <p>Bir birleşimin bütün üyeleri <em>aynı</em> belleği paylaşır. Boyutu en büyük üyesinin boyutudur ve herhangi bir anda yalnızca bir üye anlamlı bir değer tutar.</p>
+
+<pre><code>union Value {
+    int    as_int;
+    double as_double;
+    char   as_text[16];
+};
+
+union Value v;
+v.as_int = 42;
+printf("%d\n", v.as_int);      /* fine */
+printf("%f\n", v.as_double);   /* garbage: you did not store a double */</code></pre>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 620 150" role="img" aria-label="Bir struct üyeleri yan yana saklar, bir union ise onları aynı alanda üst üste bindirir" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="20" y="30" width="70" height="34" rx="6"/><rect x="92" y="30" width="130" height="34" rx="6"/>
+        <rect x="224" y="30" width="70" height="34" rx="6"/>
+      </g>
+      <g fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">
+        <text x="55" y="51">int</text><text x="157" y="51">double</text><text x="259" y="51">char[8]</text>
+        <text x="157" y="20" opacity=".7">struct: 20 bayt, yan yana</text>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="360" y="24" width="130" height="18" rx="4"/>
+        <rect x="360" y="46" width="230" height="18" rx="4"/>
+        <rect x="360" y="68" width="130" height="18" rx="4"/>
+      </g>
+      <g fill="currentColor" font-size="11.5" font-family="inherit">
+        <text x="368" y="37" opacity=".85">int</text>
+        <text x="368" y="59" opacity=".85">double</text>
+        <text x="368" y="81" opacity=".85">char[8]</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1" opacity=".35" stroke-dasharray="3 3">
+        <path d="M360 18v76M590 18v76"/>
+      </g>
+      <text x="475" y="110" fill="currentColor" font-size="11.5" text-anchor="middle" opacity=".75" font-family="inherit">union: 8 bayt, hepsi üst üste — aynı anda biri geçerli</text>
+    </svg>
+    <p class="c-wk-cap">Yazmadığınız bir üyeyi okumak belirtilmemiş bir değer verir ve tür değiştirerek okuma (type punning) böyle yapılır.</p>
+  </div>
+
+  <p>En son yazılan dışındaki bir üyeyi okumak C'de <em>belirtilmemiş</em> davranıştır; gerçekleştirimler bunu genellikle baytları yeniden yorumlamak olarak tanımlar, bu da birleşimleri bir değerin gösterimini incelemenin standart yolu yapar. Bu meşru ve yararlıdır; 4. haftadaki float bayt dökümü de tam olarak bunu başka bir yoldan yapmıştı.</p>
+
+  <p>Meşru <em>olmayan</em> şey, hangi üyenin geçerli olduğunu unutmaktır. Çıplak bir birleşim bunun kaydını tutmaz; bu yüzden tek başına hemen her zaman yanlıştır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Etiketli birleşim</h2>
+
+  <p>Birleşimi, hangi üyenin geçerli olduğunu kaydeden bir numaralandırmayla eşleyin ve ikisini bir yapının içine alın. Bu disiplinli biçimdir ve C'de değişken türlü (variant) tipler böyle kurulur.</p>
+
+<pre><code>typedef enum { VAL_INT, VAL_DOUBLE, VAL_TEXT } ValueKind;
+
+typedef struct {
+    ValueKind kind;
+    union {
+        int    as_int;
+        double as_double;
+        char   as_text[24];
+    } data;
+} Value;</code></pre>
+
+  <p>Her erişim etiketten geçer:</p>
+
+<pre><code>void print_value(const Value *v)
+{
+    switch (v-&gt;kind) {
+    case VAL_INT:    printf("%d\n",  v-&gt;data.as_int);    break;
+    case VAL_DOUBLE: printf("%g\n",  v-&gt;data.as_double); break;
+    case VAL_TEXT:   printf("%s\n",  v-&gt;data.as_text);   break;
+    }
+}</code></pre>
+
+  <p>Ayrıca <code>switch</code> bir numaralandırmayı <code>default</code> olmadan kapsadığı için dördüncü bir tür eklemek burada ve bir <code>Value</code>'yu inceleyen her yerde uyarı üretir. Birleşimi güvenli kılan etikettir; etiketi denetlenebilir kılan da enum'dur.</p>
+
+  <p>C11, birleşimin adsız olmasına izin verir; bu da <code>.data</code> adımını ortadan kaldırır:</p>
+
+<pre><code>typedef struct {
+    ValueKind kind;
+    union {                     /* no name */
+        int    as_int;
+        double as_double;
+    };
+} Value;
+
+v.as_int = 42;                  /* accessed as if it were a direct member */</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Dolgu, hizalama ve <code>offsetof</code></h2>
+
+  <p>21. hafta, bütün üyeleri eşit olan iki yapının <code>memcmp</code> ile karşılaştırıldığında eşit çıkmamasıyla bitmişti. Nedeni şu.</p>
+
+  <p>Her türün bir <strong>hizalama gereksinimi</strong> vardır: bir <code>int</code> genellikle 4'e, bir <code>double</code> 8'e bölünebilen bir adreste durmalıdır. Derleyici bunu sağlamak için üyeler arasına, ayrıca yapının dizileri hizalı kalsın diye son üyeden sonra adsız <em>dolgu</em> baytları ekler.</p>
+
+<pre><code>struct Wasteful {          /* 24 bytes */
+    char   a;              /* offset 0  */
+                           /* 7 bytes padding */
+    double b;              /* offset 8  */
+    char   c;              /* offset 16 */
+                           /* 7 bytes padding */
+};
+
+struct Tight {             /* 16 bytes */
+    double b;              /* offset 0  */
+    char   a;              /* offset 8  */
+    char   c;              /* offset 9  */
+                           /* 6 bytes padding */
+};</code></pre>
+
+  <p>Aynı üç üye, üçte bir daha az yer. Pratik kural: <strong>üyeleri en büyükten en küçüğe doğru bildirin</strong>. Tek bir yapıda bu önemsizdir; bir milyon kayıtlık bir dizide megabaytlar eder ve 34. hafta, bir önbellek satırına daha çok kayıt sığdığı için bunun ölçülebilir biçimde daha hızlı olduğunu gösterir.</p>
+
+  <p><code>&lt;stddef.h&gt;</code> içindeki <code>offsetof</code>, bir üyenin gerçekte nerede durduğunu bildirir:</p>
+
+<pre><code>#include &lt;stddef.h&gt;
+printf("%zu\n", offsetof(struct Wasteful, b));   /* 8 */</code></pre>
+
+  <p>Dolgu baytlarının içeriği belirtilmemiştir; <code>= {0}</code> bile olsa ilklendirildiklerini hiçbir şey garanti etmez. <code>memcmp</code>'yi yanıltan budur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: değişken türlü bir tip ve yer denetimi</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;stdint.h&gt;
+
+/* ---------- enumeration with a checkable switch ---------- */
+
+typedef enum {
+    TOKEN_NUMBER,
+    TOKEN_WORD,
+    TOKEN_SYMBOL
+} TokenKind;
+
+/* No default label: adding a TokenKind makes the compiler
+   point at this function. That is the whole reason for the enum. */
+static const char *kind_name(TokenKind k)
+{
+    switch (k) {
+    case TOKEN_NUMBER: return "number";
+    case TOKEN_WORD:   return "word";
+    case TOKEN_SYMBOL: return "symbol";
+    }
+    return "unknown";          /* reached only for an out-of-range value */
+}
+
+/* ---------- tagged union ---------- */
+
+typedef struct {
+    TokenKind kind;
+    union {
+        double as_number;
+        char   as_word[24];
+        char   as_symbol;
+    } data;
+} Token;
+
+static Token token_number(double v)
+{
+    Token t = { .kind = TOKEN_NUMBER };
+    t.data.as_number = v;
+    return t;
+}
+
+static Token token_word(const char *w)
+{
+    Token t = { .kind = TOKEN_WORD };
+    snprintf(t.data.as_word, sizeof t.data.as_word, "%s", w);
+    return t;
+}
+
+static Token token_symbol(char c)
+{
+    Token t = { .kind = TOKEN_SYMBOL };
+    t.data.as_symbol = c;
+    return t;
+}
+
+static void token_print(const Token *t)
+{
+    printf("  %-7s ", kind_name(t-&gt;kind));
+    switch (t-&gt;kind) {
+    case TOKEN_NUMBER: printf("%g\n",  t-&gt;data.as_number); break;
+    case TOKEN_WORD:   printf("\"%s\"\n", t-&gt;data.as_word); break;
+    case TOKEN_SYMBOL: printf("'%c'\n", t-&gt;data.as_symbol); break;
+    }
+}
+
+/* ---------- named bit flags ---------- */
+
+typedef enum {
+    PERM_READ  = 1 &lt;&lt; 0,
+    PERM_WRITE = 1 &lt;&lt; 1,
+    PERM_EXEC  = 1 &lt;&lt; 2
+} Permission;
+
+static void print_permissions(unsigned flags)
+{
+    printf("  %c%c%c  (0x%02X)\n",
+           (flags &amp; PERM_READ)  ? 'r' : '-',
+           (flags &amp; PERM_WRITE) ? 'w' : '-',
+           (flags &amp; PERM_EXEC)  ? 'x' : '-',
+           flags);
+}
+
+/* ---------- padding ---------- */
+
+struct Wasteful { char a; double b; char c; };
+struct Tight    { double b; char a; char c; };
+
+/* ---------- type punning, the legitimate use of a bare union ---------- */
+
+union FloatBits {
+    float    value;
+    uint32_t bits;
+};
+
+int main(void)
+{
+    puts("== tagged union ==");
+    Token tokens[] = {
+        token_number(3.14),
+        token_word("hello"),
+        token_symbol('+'),
+        token_number(42)
+    };
+    const size_t n = sizeof tokens / sizeof tokens[0];
+    for (size_t i = 0; i &lt; n; i++) {
+        token_print(&amp;tokens[i]);
+    }
+    printf("  sizeof(Token) = %zu: a tag plus the largest member\n",
+           sizeof(Token));
+
+    puts("\n== what a bare union looks like when you lose track ==");
+    union { int as_int; float as_float; } raw;
+    raw.as_int = 1065353216;
+    printf("  stored as int   : %d\n", raw.as_int);
+    printf("  read as float   : %g   &lt;-- same bytes, different meaning\n",
+           (double)raw.as_float);
+    puts("  nothing in the union records which member is live");
+
+    puts("\n== bit flags from an enumeration ==");
+    unsigned p = PERM_READ | PERM_WRITE;
+    print_permissions(p);
+    p |= PERM_EXEC;
+    print_permissions(p);
+    p &amp;= ~(unsigned)PERM_WRITE;
+    print_permissions(p);
+
+    puts("\n== padding: same members, different order ==");
+    printf("  sizeof(struct Wasteful) = %zu\n", sizeof(struct Wasteful));
+    printf("    a at %zu, b at %zu, c at %zu\n",
+           offsetof(struct Wasteful, a),
+           offsetof(struct Wasteful, b),
+           offsetof(struct Wasteful, c));
+    printf("  sizeof(struct Tight)    = %zu\n", sizeof(struct Tight));
+    printf("    b at %zu, a at %zu, c at %zu\n",
+           offsetof(struct Tight, b),
+           offsetof(struct Tight, a),
+           offsetof(struct Tight, c));
+    printf("  the members total %zu bytes; the rest is padding\n",
+           sizeof(char) * 2 + sizeof(double));
+    printf("  one million records: %zu MB versus %zu MB\n",
+           sizeof(struct Wasteful) * 1000000 / 1048576,
+           sizeof(struct Tight)    * 1000000 / 1048576);
+
+    puts("\n== why memcmp fails on structures ==");
+    struct Wasteful p1, p2;
+    memset(&amp;p1, 0x00, sizeof p1);
+    memset(&amp;p2, 0xFF, sizeof p2);
+    p1.a = 'A'; p1.b = 1.5; p1.c = 'C';
+    p2.a = 'A'; p2.b = 1.5; p2.c = 'C';
+    printf("  all members equal : %s\n",
+           (p1.a == p2.a &amp;&amp; p1.b == p2.b &amp;&amp; p1.c == p2.c) ? "yes" : "no");
+    printf("  memcmp says equal : %s\n",
+           memcmp(&amp;p1, &amp;p2, sizeof p1) == 0 ? "yes" : "no");
+    puts("  the padding bytes differ, and memcmp compares them too");
+
+    puts("\n== type punning through a union ==");
+    union FloatBits fb;
+    fb.value = 1.0f;
+    printf("  1.0f has the bit pattern 0x%08X\n", fb.bits);
+    fb.bits = 0x40490FDB;
+    printf("  0x40490FDB read as a float is %g\n", (double)fb.value);
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -o variants variants.c
+./variants</code></pre>
+
+  <p>Program, <code>uint32_t</code> için <code>&lt;stdint.h&gt;</code>'yi içerir. 37. hafta bu sabit genişlikli türleri ayrıntısıyla ele alır.</p>
+
+  <h3>Enum'ları değerli kılan uyarıyı tetikleyin</h3>
+
+  <p>Dördüncü bir sözcük birim (token) türü ekleyin ve başka hiçbir şeye dokunmadan yeniden derleyin:</p>
+
+<pre><code>typedef enum {
+    TOKEN_NUMBER,
+    TOKEN_WORD,
+    TOKEN_SYMBOL,
+    TOKEN_STRING          /* new */
+} TokenKind;</code></pre>
+
+<pre><code>variants.c:20:5: warning: enumeration value 'TOKEN_STRING' not handled
+                 in switch [-Wswitch]
+variants.c:63:5: warning: enumeration value 'TOKEN_STRING' not handled
+                 in switch [-Wswitch]</code></pre>
+
+  <p>Güncellenmesi gereken iki fonksiyonu tam olarak gösteren iki uyarı. Şimdi <code>kind_name</code>'e <code>default: return "?";</code> ekleyip yeniden derleyin: bir uyarı kaybolur ve onunla birlikte garanti de. Ödünleşim budur ve bir numaralandırma üzerindeki <code>switch</code>'te genellikle yanlış taraf seçilmiş olur.</p>
+
+  <h3>Dolguyu kendiniz ölçün</h3>
+
+<pre><code>pahole ./variants          # if installed: prints every struct with its holes</code></pre>
+
+  <p><code>pahole</code> yoksa yukarıdaki <code>offsetof</code> çıktısı aynı hikâyeyi anlatır: <code>a</code> 1. uzaklıkta bitmesine karşın <code>Wasteful</code>, <code>b</code>'yi 8. uzaklığa koyar; yani yedi bayt kullanılmaz. Yeniden sıralama kayıt başına sekiz bayt kazandırır; bir milyon kayıtta sekiz megabayt eder.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Bir enum üzerindeki <code>switch</code>'e <code>default</code> eklemek</td><td>Ele alınmayan değer uyarısı kaybolur</td><td>Eklemeyin; aralık dışı durumu <code>switch</code>'ten sonra ele alın.</td></tr>
+      <tr><td>Yazmadığınız bir birleşim üyesini okumak</td><td>Belirtilmemiş değer</td><td>Geçerli üyeyi bir etiketle izleyin.</td></tr>
+      <tr><td>Bir arayüzde çıplak birleşim</td><td>Çağıranlar neyin geçerli olduğunu bilemez</td><td>Onu bir enum etiketiyle birlikte bir struct içine alın.</td></tr>
+      <tr><td><code>sizeof</code>'un üyelerin toplamına eşit olduğunu varsaymak</td><td>Dolgu kadar sapma olur</td><td><code>sizeof</code> ve <code>offsetof</code> kullanın; elle hesaplamayın.</td></tr>
+      <tr><td>Üyeleri küçükten büyüğe bildirmek</td><td>Boşa yer, daha kötü önbellek kullanımı</td><td>Büyükten küçüğe sıralayın.</td></tr>
+      <tr><td><code>typedef int *IntPtr;</code> ve ardından <code>const IntPtr</code></td><td>Sabit bir işaretçi olur, sabite işaretçi olmaz</td><td><code>*</code>'ı bir typedef'in ardına gizlemeyin.</td></tr>
+      <tr><td>Bir struct'ın baytlarını doğrudan dosyaya yazmak</td><td>Dolgu ve yerleşim taşınabilir değildir</td><td>Üye üye serileştirin (37. hafta).</td></tr>
+      <tr><td>Bir enum değişkeninin yalnızca listelenen değerleri tuttuğunu varsaymak</td><td>Alttaki türün her değerini tutabilir</td><td>Üzerinde <code>switch</code> yapmadan önce girdiyi doğrulayın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Numaralandırma, bir <code>#define</code> sabitleri kümesinin vermediği neyi verir?</summary>
+    <p>Bir derleme zamanı denetimi. <code>default</code> etiketi olmayan bir numaralandırma <code>switch</code>'i, ele almayı unuttuğunuz her numaralandırıcıyı uyarır; böylece sonradan bir değer eklemek derleyicinin güncellenmesi gereken her yeri listelemesini sağlar. Numaralandırmalar ayrıca kapsama uyar ve hata ayıklayıcıda görünür; makrolar için bunların hiçbiri doğru değildir.</p>
+  </details>
+
+  <details>
+    <summary>Bir enum üzerindeki <code>switch</code>'e <code>default</code> etiketi eklemek neden genellikle hatadır?</summary>
+    <p>Çünkü her değeri "ele alınmış" yapar ve <code>-Wswitch</code> uyarısını kapatır. Statik bir garantiyi çalışma zamanı yedeğiyle takas etmiş olursunuz. Bunun yerine gerçekten aralık dışı durumu <code>switch</code>'ten sonra ele alın; böylece derleyici adı geçen her numaralandırıcının bir <code>case</code>'i olup olmadığını denetlemeyi sürdürür.</p>
+  </details>
+
+  <details>
+    <summary>Çıplak bir birleşim bir arayüzde neden hemen her zaman yanlıştır?</summary>
+    <p>Çünkü içinde hangi üyenin şu anda geçerli bir değer tuttuğunu kaydeden hiçbir şey yoktur ve yanlış olanı okumak belirtilmemiş bir sonuç verir. Çağıranın bunu ayrıca ve doğru biçimde izlemesi gerekir. Birleşimi bir yapı içinde bir enum etiketiyle eşlemek durumu açık kılar ve derleyicinin her erişim noktasını denetlemesini sağlar.</p>
+  </details>
+
+  <details>
+    <summary>Yapı dolgusu nereden gelir ve çoğundan nasıl kaçınılır?</summary>
+    <p>Hizalama gereksinimlerinden: her üye, hizalamasının katı olan bir adreste başlamalıdır ve diziler hizalı kalsın diye yapı sonda dolgulanır. Üyeleri en büyükten en küçüğe bildirmek onları en az boşlukla sıkıştırır; çoğu kez boyutu üçte bir azaltır ve bu, büyük kayıt dizileri için önemlidir.</p>
+  </details>
+
+  <details>
+    <summary>Üye değerleri aynı olan iki yapı neden <code>memcmp</code> denetiminden geçemeyebilir?</summary>
+    <p>Çünkü <code>memcmp</code>, içeriği belirtilmemiş olan ve genellikle o bellekte daha önce ne varsa onu tutan dolgu dahil her baytı karşılaştırır. Aynı üye değerleri atanmış iki yapı yine de bu boşluklarda farklı olabilir. Bunun yerine üyeleri tek tek karşılaştırın.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>Tür sistemi artık tamam: skalerler, diziler, işaretçiler, yapılar, birleşimler, numaralandırmalar ve takma adlar. 23. hafta bunları dış dünya için işe koşar (komut satırından argüman okumak ve doğrulamak); 24. hafta ise baştan beri <code>printf</code> ve <code>malloc</code>'u sağlayan standart kütüphaneyi gözden geçirir.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_21_Yapilar.html">← Hafta 21</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_23_Program_Argumanlari_ve_Girdi.html">Hafta 23 →</a>
+</div>
+
+</div>

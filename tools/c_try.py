@@ -363,6 +363,129 @@ TOOLS = [
 ]
 
 
+# Turkce notlar (tools/c_tr): ayni araclar, gorunen metinler cevrilmis. Her (ingilizce, turkce) parcasi
+# kaynakta bulunmali (her gecisi degisir); bulunmazsa betik durur.
+TR = {
+    'bits': [
+        ('Try it: the bits behind a value', 'Kendin dene: bir değerin bitleri'),
+        ('>Integer <input', '>Tamsayı <input'), ('aria-label="Integer value"', 'aria-label="Tamsayı değeri"'),
+        ('>Width <select', '>Genişlik <select'), ('aria-label="Width in bits"', 'aria-label="Bit cinsinden genişlik"'),
+        ('aria-label="Floating-point value"', 'aria-label="Kayan noktalı değer"'),
+        ('Integers may be written in decimal or with 0x. A value that does not fit is reduced modulo 2<sup>w</sup>, which is what converting it to an unsigned type of that width does.',
+         'Tamsayılar onluk ya da 0x ile yazılabilir. Sığmayan bir değer 2<sup>w</sup> modunda indirgenir; o genişlikte işaretsiz bir türe dönüştürmek de tam olarak bunu yapar.'),
+        ('"<b>Not an integer.</b>"', '"<b>Tamsayı değil.</b>"'),
+        ('<th>binary</th>', '<th>ikilik</th>'), ('<th>hex</th>', '<th>onaltılık</th>'), ('<th>octal</th>', '<th>sekizlik</th>'),
+        ('<th>as unsigned</th>', '<th>işaretsiz okunursa</th>'),
+        ("<th>as signed (two's complement)</th>", '<th>işaretli okunursa (ikiye tümleyen)</th>'),
+        ('" does not fit in " + w + " bits;</b> the bits shown are the value modulo 2<sup>" + w + "</sup>.</p>"',
+         '" değeri " + w + " bite sığmıyor;</b> gösterilen bitler değerin 2<sup>" + w + "</sup> modundaki karşılığıdır.</p>"'),
+        ('"<p>The top bit is 1: read as signed it carries the weight &minus;2<sup>" + (w - 1) + "</sup>.</p>"',
+         '"<p>En üst bit 1: işaretli okunduğunda ağırlığı &minus;2<sup>" + (w - 1) + "</sup> olur.</p>"'),
+        ('"<b>Not a number.</b>"', '"<b>Sayı değil.</b>"'),
+        ('"NaN (exponent all ones, fraction not zero)" : "infinity (exponent all ones, fraction zero)"',
+         '"NaN (üs bitlerinin hepsi 1, kesir sıfır değil)" : "sonsuz (üs bitlerinin hepsi 1, kesir sıfır)"'),
+        ('"subnormal: value = 0." + "fraction &times; 2<sup>&minus;126</sup>" : "zero"',
+         '"alt normal: değer = 0." + "kesir &times; 2<sup>&minus;126</sup>" : "sıfır"'),
+        ('"normal: value = (&minus;1)<sup>" + sg + "</sup> &times; 1.fraction &times; 2<sup>"',
+         '"normal: değer = (&minus;1)<sup>" + sg + "</sup> &times; 1.kesir &times; 2<sup>"'),
+        ('<th>sign &middot; exponent &middot; fraction</th>', '<th>işaret &middot; üs &middot; kesir</th>'),
+        ('<th>hex of the 4 bytes</th>', '<th>4 baytın onaltılık değeri</th>'), ('<th>reading</th>', '<th>okuma</th>'),
+        ('<th>value actually stored</th>', '<th>gerçekte saklanan değer</th>'),
+        ('" (not exactly " + esc(F.value.trim()) + ")"', '" (tam olarak " + esc(F.value.trim()) + " değil)"'),
+    ],
+    'printf': [
+        ('Try it: one conversion specification', 'Kendin dene: tek bir dönüşüm belirtimi'),
+        ('>Format <input', '>Biçim <input'), ('aria-label="Format string"', 'aria-label="Biçim dizgisi"'),
+        ('>Argument type <select', '>Argüman türü <select'), ('aria-label="Argument type"', 'aria-label="Argüman türü"'),
+        ('<option value="str">string</option>', '<option value="str">dizgi</option>'),
+        ('>Value <input', '>Değer <input'), ('aria-label="Argument value"', 'aria-label="Argüman değeri"'),
+        ('<span>Examples:</span>', '<span>Örnekler:</span>'),
+        ('One conversion per format, plus literal text. Spaces in the output are shown as &middot;. The flags, width and precision follow the C standard; length modifiers l, ll and z are accepted and do not change the result here.',
+         'Biçimde tek bir dönüşüm ve düz metin olabilir. Çıktıdaki boşluklar &middot; olarak gösterilir. Bayraklar, genişlik ve duyarlık C standardına uyar; l, ll ve z uzunluk değiştiricileri kabul edilir ama buradaki sonucu değiştirmez.'),
+        ('"<b>No conversion specification found.</b> Write one, such as %d or %8.2f."',
+         '"<b>Dönüşüm belirtimi bulunamadı.</b> %d ya da %8.2f gibi bir tane yazın."'),
+        ('"<p><b>Type mismatch:</b> %"', '"<p><b>Tür uyuşmazlığı:</b> %"'),
+        ('" expects " + (c === "s" ? "a char *" : isDbl ? "a double" : "an int")',
+         '" bir " + (c === "s" ? "char *" : isDbl ? "double" : "int") + " bekler"'),
+        ('" but the argument is " + (t === "str" ? "a string" : t === "char" ? "a char (promoted to int)" : "a" + (t === "int" ? "n int" : " double"))',
+         '", argüman ise " + (t === "str" ? "bir dizgi" : t === "char" ? "bir char (int türüne yükseltilir)" : (t === "int" ? "bir int" : "bir double"))'),
+        ('". That is undefined behavior; <code>-Wall</code> warns about it.</p>"',
+         '". Bu tanımsız davranıştır; <code>-Wall</code> bu konuda uyarır.</p>"'),
+        ('"<b>The value is not an integer.</b>"', '"<b>Değer bir tamsayı değil.</b>"'),
+        ('"<b>The value does not fit in a 32-bit int.</b>"', '"<b>Değer 32 bitlik int türüne sığmıyor.</b>"'),
+        ('"A negative int printed with %" + c + " is shown as the unsigned value with the same bits, " + u + "."',
+         '"%" + c + " ile basılan negatif bir int, aynı bitlere sahip işaretsiz değer olarak görünür: " + u + "."'),
+        ('"<b>The value is not a number.</b>"', '"<b>Değer bir sayı değil.</b>"'),
+        ('"flags <code>"', '"bayraklar <code>"'), ('"width " + w', '"genişlik " + w'), ('"precision " + p', '"duyarlık " + p'),
+        ('"length <code>"', '"uzunluk <code>"'), ('"conversion <code>"', '"dönüşüm <code>"'),
+        ('" characters printed.</p>"', '" karakter basıldı.</p>"'),
+    ],
+    'memmap': [
+        ('Try it: where every object lives', 'Kendin dene: her nesne nerede yaşar?'),
+        ('&larr; Back', '&larr; Geri'), ('Next &rarr;', 'İleri &rarr;'),
+        ('"Before main runs, the loader has already set up the static regions: initialized globals in .data, zeroed ones (and the static local calls) in .bss, the string literal in .rodata, the code in .text. Nothing is on the heap and the stack holds no frame of ours."',
+         '"main çalışmadan önce yükleyici durağan bölgeleri hazırlamıştır: ilk değeri verilmiş genel değişkenler .data içinde, sıfırlananlar (ve static yerel değişken calls) .bss içinde, dizgi sabiti .rodata içinde, kod .text içindedir. Heap boştur ve yığında henüz bizim bir çerçevemiz yoktur."'),
+        ('"main is called: its frame is pushed on the stack. Its locals a and p get space in that frame."',
+         '"main çağrılır: çerçevesi yığına itilir. Yerel değişkenleri a ve p bu çerçevede yer alır."'),
+        ('"a is an automatic variable in main\'s frame. p is declared but not yet assigned."',
+         '"a, main fonksiyonunun çerçevesindeki otomatik bir değişkendir. p bildirilmiştir ama henüz değer atanmamıştır."'),
+        ('"malloc reserves a block on the heap. The block has no name; the only way to it is the address stored in p, which itself lives on the stack."',
+         '"malloc heap üzerinde bir blok ayırır. Bloğun adı yoktur; ona ulaşmanın tek yolu p içinde saklanan adrestir ve p\'nin kendisi yığındadır."'),
+        ('"square is called: a new frame is pushed above main\'s. Its parameter x is a copy of a; r lives in square\'s frame."',
+         '"square çağrılır: main çerçevesinin üstüne yeni bir çerçeve itilir. Parametresi x, a\'nın bir kopyasıdır; r, square çerçevesinde yaşar."'),
+        ('"square returns: its frame is popped and r no longer exists. The returned value 16 is stored into the heap block through p."',
+         '"square döner: çerçevesi yığından çıkarılır ve r artık yoktur. Dönen 16 değeri p üzerinden heap bloğuna yazılır."'),
+        ('"calls lives in .bss, not in the frame, so it keeps its value between calls of main\'s code; here it becomes 1."',
+         '"calls çerçevede değil .bss içinde yaşar; bu yüzden değerini korur. Burada 1 olur."'),
+        ('"free returns the block to the allocator. p still holds the old address: it is now dangling and must not be used."',
+         '"free bloğu ayırıcıya geri verir. p hâlâ eski adresi tutar: artık sarkan bir işaretçidir ve kullanılmamalıdır."'),
+        ('"main returns: its frame is popped. The static regions live until the program ends."',
+         '"main döner: çerçevesi yığından çıkarılır. Durağan bölgeler program bitene kadar yaşar."'),
+        ('block: 4 bytes, value ?', 'blok: 4 bayt, değer ?'), ('block: 4 bytes, value 16', 'blok: 4 bayt, değer 16'),
+        ('p &rarr; heap block', 'p &rarr; heap bloğu'), ('p &rarr; freed (dangling)', 'p &rarr; serbest (sarkan)'),
+        ('"<i>empty</i>"', '"<i>boş</i>"'), ('<b>stack &darr; grows down</b>', '<b>yığın &darr; aşağı büyür</b>'),
+        ('"<i>no frames</i>"', '"<i>çerçeve yok</i>"'), ('"Step " + (k + 1) + " of " + S.length', '"Adım " + (k + 1) + " / " + S.length'),
+    ],
+    'grow': [
+        ('Try it: a growable array', 'Kendin dene: büyüyebilen dizi'),
+        ('>push 10 more<', '>10 tane daha push<'), ('>reset<', '>sıfırla<'),
+        ('>Growth <select', '>Büyüme <select'), ('aria-label="Growth rule"', 'aria-label="Büyüme kuralı"'),
+        ('>capacity &times; 2<', '>kapasite &times; 2<'), ('>capacity + 1<', '>kapasite + 1<'),
+        ('When the array is full, push calls realloc with a larger capacity; the allocator may move the block, copying every element. The block addresses are made up for the picture.',
+         'Dizi dolunca push, daha büyük bir kapasiteyle realloc çağırır; ayırıcı bloğu taşıyabilir, bu da her elemanın kopyalanması demektir. Blok adresleri resim için uydurulmuştur.'),
+        ('"realloc to capacity " + nc + ": " + (n ? n + " element" + (n > 1 ? "s" : "") + " copied to a new block" : "first block allocated")',
+         '"realloc, kapasite " + nc + ": " + (n ? n + " eleman yeni bloğa kopyalandı" : "ilk blok ayrıldı")'),
+        ('<th>size</th>', '<th>boyut</th>'), ('<th>capacity</th>', '<th>kapasite</th>'),
+        ('<th>realloc calls</th>', '<th>realloc çağrısı</th>'), ('<th>elements copied</th>', '<th>kopyalanan eleman</th>'),
+        ('" per push)"', '" push başına)"'),
+    ],
+    'bitops': [
+        ('Try it: operators and idioms on 8 bits', 'Kendin dene: 8 bit üzerinde işleçler ve kalıplar'),
+        ('>shift n <input', '>kaydırma n <input'), ('aria-label="Shift count"', 'aria-label="Kaydırma miktarı"'),
+        ('aria-label="Bit index"', 'aria-label="Bit sırası"'),
+        ('Click a bit to flip it. a and b are unsigned char values (0&ndash;255); results are shown after conversion back to 8 bits, as storing them in an unsigned char would do. Bit 7 is on the left.',
+         'Bir bite tıklayarak onu tersine çevirin. a ve b, unsigned char değerleridir (0&ndash;255); sonuçlar, unsigned char bir değişkene yazılınca olacağı gibi yeniden 8 bite indirgenerek gösterilir. Bit 7 soldadır.'),
+        ('<th>expression</th><th>binary</th><th>hex</th><th>dec</th>', '<th>ifade</th><th>ikilik</th><th>onaltılık</th><th>onluk</th>'),
+        ('"1 where both are 1"', '"ikisi de 1 olan yerlerde 1"'), ('"1 where either is 1"', '"en az biri 1 olan yerlerde 1"'),
+        ('"1 where they differ"', '"farklı oldukları yerlerde 1"'), ('"every bit flipped"', '"her bit tersine döner"'),
+        ('"bits shifted out of the top are lost"', '"üstten taşan bitler kaybolur"'),
+        ('"zeros enter from the left (unsigned)"', '"soldan sıfır girer (işaretsiz)"'),
+        ('"set bit " + k', '"bit " + k + " birlenir"'), ('"clear bit " + k', '"bit " + k + " sıfırlanır"'),
+        ('"toggle bit " + k', '"bit " + k + " tersine döner"'),
+        ('" &mdash; bit " + k + " of a is " + ((a >> k) & 1 ? "set" : "clear")',
+         '" &mdash; a değişkeninin " + k + ". biti " + ((a >> k) & 1 ? "1" : "0")'),
+        (" bits set (Kernighan's loop runs " + '" + pc + "' + " times)", " bit 1 (Kernighan döngüsü " + '" + pc + "' + " kez döner)"),
+    ],
+}
+
+
+def turkce(name, block):
+    for en, tr in TR[name]:
+        assert block.count(en) >= 1, (name, en)
+        block = block.replace(en, tr)
+    return block
+
+
 def check(name, s):
     for sc in re.findall(r'<script>(.*?)</script>', s, re.S):
         for line in sc.splitlines():
@@ -373,7 +496,15 @@ def check(name, s):
 
 
 def main():
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'c_tr'))
+    from haftalar import tr_dosya
+    isler = list(TOOLS)
     for fname, sec, name, block in TOOLS:
+        trf = tr_dosya(int(fname[5:7]))
+        if os.path.exists(os.path.join(C, trf)):
+            isler.append((trf, sec, name, turkce(name, block)))
+    for fname, sec, name, block in isler:
         check(name, block)
         p = os.path.join(C, fname)
         s = io.open(p, encoding='utf-8').read()

@@ -1,0 +1,469 @@
+---
+layout: without-sidebar
+title: "Hafta 44 — Ortak Geliştirme ve Kod İncelemesi"
+permalink: /files/c/Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html
+excerpt: "C kodunu incelemek, çoğu dilin kodunu incelemekten farklı bir iştir. Derleyici daha az şey yakalar, çalışma zamanı hiçbir şey yakalamaz ve önemli kusurlar (sahiplik, ömür, sınırlar) nereye bakacağınızı bilmiyorsanız bir farkta görünmez. Bu hafta bir denetim listesi ve bir iş akışıdır."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html
+  en: /files/c/Week_44_Collaborative_Development_and_Code_Review.html
+seo_title: "Hafta 44 — Ortak Geliştirme ve Kod İncelemesi · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 44</div>
+  <h1>Ortak Geliştirme ve Kod İncelemesi</h1>
+  <p class="c-wk-lead">C kodunu incelemek, çoğu dilin kodunu incelemekten farklı bir iştir. Derleyici daha az şey yakalar, çalışma zamanı hiçbir şey yakalamaz ve önemli kusurlar (sahiplik, ömür, sınırlar) nereye bakacağınızı bilmiyorsanız bir farkta görünmez. Bu hafta bir denetim listesi ve bir iş akışıdır.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Bir dalda çalışabilir, onu güncel tutabilir ve birleştirme (merge) ile rebase arasında seçim yapabilirsiniz.</li>
+      <li>Bir inceleyicinin, gerekçenizi yeniden kurmak zorunda kalmadan değerlendirebileceği bir değişiklik sunabilirsiniz.</li>
+      <li>C kodunu bellek güvenliği, sahiplik ve tanımsız davranış açısından sistemli biçimde inceleyebilirsiniz.</li>
+      <li>Anlamı olan işleme iletileri ve sürüm numaraları yazabilirsiniz.</li>
+      <li>Birinin harekete geçebileceği bir hata raporu açabilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week44_collaborative_development_and_code_review">💻 Bu haftanın kodu GitHub'da</a> — incelenen değişiklik, öncesi ve sonrasıyla, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Dallanma</h2>
+
+<pre><code>git switch -c fix-config-leak      # branch and switch (modern spelling)
+# … work, commit …
+git push -u origin fix-config-leak</code></pre>
+
+  <p>Değişiklik başına bir dal açın ve dalı değişikliğin adıyla adlandırın. Ömrünü kısa tutun: üç hafta açık kalan bir dal, birleştirilmesi başlı başına bir projeye dönüşecek kadar ayrışır.</p>
+
+  <h3>Birleştirmek mi, rebase mi</h3>
+
+<pre><code>git switch fix-config-leak
+git fetch origin
+git merge origin/main             # preserves history; adds a merge commit
+# or
+git rebase origin/main            # replays your commits; linear history</code></pre>
+
+  <table>
+    <thead><tr><th>Birleştirme (merge)</th><th>Rebase</th></tr></thead>
+    <tbody>
+      <tr><td>Dağınık kısımlar dahil gerçek geçmiş</td><td>Doğrusal, okunaklı geçmiş</td></tr>
+      <tr><td>Paylaşılan bir dalda güvenli</td><td><strong>Paylaşılan dalda asla</strong>, çünkü işlemeleri yeniden yazar</td></tr>
+      <tr><td>Çakışmalar bir kez çözülür</td><td>Çakışmalar belki işleme başına bir kez çözülür</td></tr>
+      <tr><td>Bisect birleştirmeyi görür</td><td>Bisect daha temiz çalışır</td></tr>
+    </tbody>
+  </table>
+
+  <p>İşe yarayan kural şudur: <strong>kendi henüz gönderilmemiş çalışmanızı rebase edin, geri kalan her şeyi birleştirin.</strong> Başkasının çektiği işlemeleri rebase etmek, onların elinde zaten var olan geçmişi yeniden yazar ve bunun toparlanması hoş değildir.</p>
+
+  <p>Göndermeden önce kendi dalınızı derleyip toparlayın:</p>
+
+<pre><code>git rebase -i origin/main         # squash "fix typo" into its parent
+git log --oneline origin/main..   # review what you are about to submit</code></pre>
+
+  <p>Kimsenin "wip", "fix typo" ve "actually fix it" iletilerini görmesine gerek yok. Herkesin görmek istediği, fikir başına tutarlı bir işlemedir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Değişiklik sunmak</h2>
+
+  <p>Bir pull request'in bir inceleyicinin sırayla okuduğu üç parçası vardır: başlık, açıklama ve fark. İncelemenin kalitesinin büyük bölümü fark okunmadan önce belirlenir.</p>
+
+<pre><code>Title:  Fix use-after-free when config reload fails
+
+What
+  parse_config() freed the old configuration before validating the
+  new one. A malformed file left the global pointer dangling and the
+  next request dereferenced freed memory.
+
+Why this fix
+  Validate into a temporary, then swap and free. The alternative —
+  copying the old config first — doubles peak memory for a case that
+  should be rare.
+
+Testing
+  New test reloads with a syntax error and checks the old config is
+  still served. Full suite passes under ASan and UBSan.
+
+Risk
+  The swap is not atomic; a concurrent reader could observe either
+  version. That was already true and is out of scope here (#1240).</code></pre>
+
+  <p><em>Risk</em> bölümü insanların atladığı, inceleyicilerin ise en çok değer verdiği bölümdür. Neyi düzeltmediğinizi ve nedenini belirtmek, incelemenin dikkatini bunu yeniden keşfetmeye harcamasını önler.</p>
+
+  <table>
+    <thead><tr><th>Yapın</th><th>Yapmayın</th></tr></thead>
+    <tbody>
+      <tr><td>İstek başına bir mantıksal değişiklik</td><td>Bir düzeltmeyi bir yeniden düzenlemeyle (refactor) birleştirmek</td></tr>
+      <tr><td>Yaklaşık 400 satırın altında</td><td>2000 satır gönderip gerçek bir inceleme beklemek</td></tr>
+      <tr><td>Nasıl sınadığınızı söyleyin</td><td>İnceleyiciyi tahmin etmeye bırakmak</td></tr>
+      <tr><td>Her yorumu yanıtlayın</td><td>Yanıt vermek yerine sessizce değişiklik göndermek</td></tr>
+      <tr><td>İnceleme sırasında düzeltmeleri yeni işlemeler olarak gönderin</td><td>İnceleme ortasında zorla push etmek (force-push); inceleyici kaldığı yeri kaybeder</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>C'yi incelemek</h2>
+
+  <p>Farkı iki kez okuyun. Bir kez ne yaptığı için, bir kez de bu listeye göre; sırayla, çünkü erken maddeler pahalı hatalara yol açar.</p>
+
+  <h3>Bellek</h3>
+  <ul>
+    <li>Her ayırma <code>NULL</code> için denetlenmiş mi?</li>
+    <li>Her yol, erken dönüşlerin tamamı dahil, ayırdığını serbest bırakıyor mu?</li>
+    <li><code>free</code>'den sonra kullanılan bir işaretçi var mı? Sonrasında <code>NULL</code>'a ayarlanmış mı?</li>
+    <li><code>realloc</code> asıl işaretçiye değil, geçici bir değişkene mi atanıyor?</li>
+    <li>Sahiplik belirtilmiş mi: sonucu kim serbest bırakıyor ve bu belgelenmiş mi?</li>
+  </ul>
+
+  <h3>Sınırlar</h3>
+  <ul>
+    <li>Her dizi indisinin aralık içinde olduğu kanıtlanabilir mi?</li>
+    <li>Her arabellek yazımı sınırlı mı ve boyut işaretçiyle birlikte geçiriliyor mu?</li>
+    <li>Herhangi bir yerde <code>strcpy</code>, <code>strcat</code>, <code>sprintf</code> ya da <code>gets</code> var mı? Her biri bir bulgudur.</li>
+    <li>Sonlandırıcı için yer var mı: uzunluk + 1?</li>
+    <li>Döngü sınırları <code>&lt;=</code> yerine <code>&lt;</code> mi?</li>
+  </ul>
+
+  <h3>Tamsayılar ve tanımsız davranış</h3>
+  <ul>
+    <li>İşaretli ve işaretsiz değerler karşılaştırılıyor ya da aritmetikte karıştırılıyor mu?</li>
+    <li>Çarpmayla hesaplanan ve taşabilecek bir boyut var mı?</li>
+    <li>Taşma denetimi işlemden <em>sonra</em> mı yapılıyor?</li>
+    <li>Kaydırma sayıları türün genişliğiyle sınırlı mı?</li>
+    <li>Yazılmadan önce okunan bir değişken var mı?</li>
+  </ul>
+
+  <h3>Hatalar ve eşzamanlılık</h3>
+  <ul>
+    <li>Başarısız olabilen her dönüş değeri gerçekten denetleniyor mu?</li>
+    <li><code>errno</code>, araya giren herhangi bir çağrıdan önce saklanıyor mu?</li>
+    <li>Paylaşılan duruma kilitsiz erişiliyor mu? Kilitler tutarlı bir sırayla mı alınıyor?</li>
+    <li>İş parçacıklı kodda yeniden girişli olmayan bir fonksiyon, örneğin <code>strtok</code> ya da <code>localtime</code>, var mı?</li>
+  </ul>
+
+  <div class="c-wk-note">
+    <p><strong>Silinen satırları da inceleyin.</strong> Bir fark gözü eklemelere çeker; oysa bir sınır denetimini, bir <code>free</code>'yi ya da bir <code>NULL</code> koruyucusunu kaldırmak, yalnızca kırmızı yarıda görünen bir kusurdur. Giden şeyi, gelen kadar dikkatle okuyun.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>İnceleme yorumu nasıl yazılır</h2>
+
+  <p>Kodu inceleyin, kişiyi asla. Aynı bulgunun iki ifadesi:</p>
+
+<pre><code>Poor:  You forgot to free buf on the error path.
+
+Good:  Line 47: if parse() fails we return without freeing buf.
+       A goto cleanup here would match the pattern used in
+       load_index() and cover both exits.</code></pre>
+
+  <p>İkincisi yeri adlandırır, sonucu belirtir, bir çözüm önerir ve aynı kod tabanından bir örnek gösterir. Üstelik harekete geçmesi de daha kısadır.</p>
+
+  <p>Önem derecesini belirtin, çünkü her şey eşit değildir:</p>
+
+  <table>
+    <thead><tr><th>Önek</th><th>Anlamı</th></tr></thead>
+    <tbody>
+      <tr><td><strong>blocking</strong></td><td>Bir kusur. Birleştirmeden önce değişmeli.</td></tr>
+      <tr><td><strong>question</strong></td><td>Anlamadım; açıklayın ya da netleştirin.</td></tr>
+      <tr><td><strong>suggestion</strong></td><td>Daha iyi olurdu; karar sizin.</td></tr>
+      <tr><td><strong>nit</strong></td><td>Biçem ya da yazım hatası; katılmıyorsanız göz ardı edin.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Etiketler olmazsa, bir inceleyicinin yazım hatası yorumu ile kullanım sonrası serbest bırakma (use-after-free) yorumu aynı görünür ve yazar hangisinin birleştirmeyi engellediğini tahmin etmek zorunda kalır.</p>
+
+  <p>İki alışkanlık daha: mükemmel olmasını beklemek yerine yeterince iyi olduğunda onaylayın, çünkü mükemmellik isteyen bir inceleme her şeyi tıkar; ve neyi beğendiğinizi söyleyin, çünkü yalnızca şikâyetlerden oluşan bir inceleme neyin tekrarlanması gerektiğini öğretmez.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Sürümler ve değişiklik günlükleri</h2>
+
+  <p>Anlamsal sürümleme (semantic versioning), yani <code>MAJOR.MINOR.PATCH</code>, bir tüketicinin ne yapması gerektiğini söyler:</p>
+
+  <table>
+    <thead><tr><th>Artış</th><th>Ne zaman</th><th>Tüketici ne yapmalı</th></tr></thead>
+    <tbody>
+      <tr><td>PATCH</td><td>Bir hata düzeltmesi, arayüz değişikliği yok</td><td>Hiçbir şey</td></tr>
+      <tr><td>MINOR</td><td>Yeni işlev, geriye dönük uyumlu</td><td>Hiçbir şey</td></tr>
+      <tr><td>MAJOR</td><td>Uyumsuz bir değişiklik</td><td>Kodunu değiştirmeli</td></tr>
+    </tbody>
+  </table>
+
+  <p>Bir C kütüphanesi için kural çoğu dildekinden daha katıdır, çünkü uyumluluğun iki düzeyi vardır. <strong>API</strong> uyumluluğu, mevcut kaynağın hâlâ derlenmesi demektir. <strong>ABI</strong> uyumluluğu, önceden derlenmiş bir programın hâlâ bağlanıp çalışması demektir; bu da başlığın metninde görünmeyen değişikliklerde bozulur: çağıranın görebildiği bir yapıya üye eklemek ya da sabitlerin sırasını değiştirmek gibi. 45. hafta mekanikleri ele alıyor; burada yalnızca şunu not edin: "sadece bir alan ekledim" bir ana sürüm (major) olabilir.</p>
+
+  <p>Bir değişiklik günlüğü (changelog) <code>git log</code>'dan değil, kullanıcılar için yazılır:</p>
+
+<pre><code>## 2.3.0 — 2026-09-20
+
+### Added
+- `config_reload()` for reloading without a restart
+
+### Fixed
+- Use-after-free when a config reload failed (#1234)
+- Memory leak in the error path of `index_open()` (#1251)
+
+### Changed
+- `parse_line()` now rejects trailing whitespace. Previously it was
+  silently ignored; scripts relying on that will need updating.</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: bir incelemenin tamamı</h2>
+
+  <p>İşte sunulduğu haliyle bir yama. Devamını okumadan önce inceleyin.</p>
+
+<pre><code>--- a/src/config.c
++++ b/src/config.c
+@@ -39,0 +40,28 @@ static Config *global_config = NULL;
++/* Load a configuration file and install it. */
++int config_reload(const char *path)
++{
++    FILE *f = fopen(path, "r");
++    if (!f) return -1;
++
++    char *buf = malloc(8192);
++    fread(buf, 1, 8192, f);
++
++    free(global_config);
++    global_config = malloc(sizeof(Config));
++
++    char *line = strtok(buf, "\n");
++    while (line) {
++        char key[32], value[64];
++        sscanf(line, "%s = %s", key, value);
++
++        if (strcmp(key, "timeout")) {
++            global_config-&gt;timeout = atoi(value);
++        } else if (strcmp(key, "name") == 0) {
++            strcpy(global_config-&gt;name, value);
++        }
++        line = strtok(NULL, "\n");
++    }
++
++    fclose(f);
++    return 0;
++}</code></pre>
+
+  <h3>İnceleme</h3>
+
+  <p><strong>blocking — satır 46: denetlenmemiş ayırma.</strong> <code>malloc(8192)</code> denetlenmemiş ve <code>fread</code> hemen <code>buf</code>'a yazıyor. Başarısızlıkta bu bir null göstericisi erişimidir. Aynısı 50. satırda <code>Config</code> için de geçerli.</p>
+
+  <p><strong>blocking — satır 47: <code>buf</code> null ile sonlandırılmamış.</strong> <code>fread</code>'in döndürdüğü sayı yok sayılıyor ve hiçbir şey <code>'\0'</code> yazmıyor. Bunun üzerine <code>strtok</code> ayrılan bellek alanının ötesini okuyor. Dönüş değerini yakalayın ve sonlandırın:</p>
+
+<pre><code>size_t n = fread(buf, 1, 8191, f);
+buf[n] = '\0';</code></pre>
+
+  <p><strong>blocking — satır 49: yeni yapılandırma geçerli olmadan eski yapılandırma serbest bırakılıyor.</strong> Bu değişikliğin önlemek için yapıldığı kusur tam olarak budur. Ayrıştırma başarısız olursa <code>global_config</code> serbest bırakılmış belleği gösterir ve bir sonraki istek onu okur. Yeni yapılandırmayı bir yerel değişkende kurun, sonra değiştirin:</p>
+
+<pre><code>Config *fresh = calloc(1, sizeof *fresh);
+/* … parse into fresh, returning on error … */
+Config *old = global_config;
+global_config = fresh;
+free(old);</code></pre>
+
+  <p><strong>blocking — satır 57: <code>strcmp</code> ters kullanılmış.</strong> <code>if (strcmp(key, "timeout"))</code>, dizgiler <em>farklı</em> olduğunda doğrudur. Timeout dışındaki her anahtar timeout'u ayarlıyor. 14. haftanın tuzağı bu; derleyici yardımcı olamaz.</p>
+
+  <p><strong>blocking — satır 55: sınırsız <code>sscanf</code>.</strong> <code>char key[32]</code> içine genişliksiz <code>%s</code>, bir yapılandırma dosyasından gelen yığın arabellek taşmasıdır. <code>%31s</code> ve <code>%63s</code> kullanın ve dönüş değerini denetleyin; bozuk bir satır şu anda iki arabelleği de ilklenmemiş bırakıyor ve yine de kullanılıyorlar.</p>
+
+  <p><strong>blocking — satır 60: sabit bir arabelleğe <code>strcpy</code>.</strong> Saldırgan denetimindeki metnin sınırsız kopyası. <code>snprintf(global_config-&gt;name, sizeof global_config-&gt;name, "%s", value)</code>.</p>
+
+  <p><strong>blocking — <code>buf</code> sızdırılıyor.</strong> 46. satırda ayrılıyor, hiçbir yolda serbest bırakılmıyor.</p>
+
+  <p><strong>blocking — erken dönüşte <code>f</code> sızdırılıyor</strong> (satır 44)? Hayır; dönüş, <code>fopen</code> başarılı olmadan önce gerçekleşiyor. Ama önerildiği gibi <code>malloc</code> denetimi eklenirse, o yeni yol <code>f</code>'yi kapatmak zorunda. 27. haftanın dağınık dönüşler yerine tek bir temizlik etiketini tercih etmesinin nedeni tam olarak budur.</p>
+
+  <p><strong>question — bu birden fazla iş parçacığından çağrılıyor mu?</strong> <code>strtok</code> gizli statik durum tutar ve <code>global_config</code> eşzamanlama olmadan değiştiriliyor. Yeniden yüklemeler isteklerle eşzamanlı olabiliyorsa ikisi de yarış durumudur. En azından <code>strtok_r</code>.</p>
+
+  <p><strong>suggestion — <code>atoi</code> başarısızlığı bildiremez.</strong> Bozuk bir timeout sessizce 0 olur. <code>parse_port()</code>'taki gibi <code>endptr</code> ile <code>strtol</code>; iki dosya ötede.</p>
+
+  <p><strong>nit — yorum fonksiyonun ne yaptığını söylüyor; ilginç olan kısım sahiplik.</strong> Çağıranın sonucun sahibi olmadığını ve önceki yapılandırmanın serbest bırakıldığını belirtmeye değer.</p>
+
+  <h3>Gözden geçirilmiş sürüm</h3>
+
+<pre><code>#include "config.h"
+
+/* Load a configuration file and install it as the active config.
+ * On failure the previous configuration remains installed and is
+ * unchanged. The caller does not own the result.
+ * Returns 0 on success, -1 on failure with errno set where possible. */
+int config_reload(const char *path)
+{
+    int      status = -1;
+    FILE    *f      = NULL;
+    char    *buf    = NULL;
+    Config  *fresh  = NULL;
+
+    f = fopen(path, "r");
+    if (f == NULL) {
+        goto cleanup;
+    }
+
+    buf = malloc(CONFIG_MAX + 1);
+    if (buf == NULL) {
+        goto cleanup;
+    }
+
+    size_t n = fread(buf, 1, CONFIG_MAX, f);
+    if (ferror(f)) {
+        goto cleanup;
+    }
+    buf[n] = '\0';                       /* fread does not terminate */
+
+    fresh = calloc(1, sizeof *fresh);    /* calloc: every field defined */
+    if (fresh == NULL) {
+        goto cleanup;
+    }
+
+    char *save = NULL;                   /* strtok_r: no hidden state */
+    for (char *line = strtok_r(buf, "\n", &amp;save);
+         line != NULL;
+         line = strtok_r(NULL, "\n", &amp;save)) {
+
+        char key[32], value[64];
+        if (sscanf(line, "%31s = %63s", key, value) != 2) {
+            continue;                    /* skip malformed lines */
+        }
+
+        if (strcmp(key, "timeout") == 0) {
+            long v;
+            if (!parse_long(value, &amp;v) || v &lt; 0) {
+                goto cleanup;            /* refuse rather than default to 0 */
+            }
+            fresh-&gt;timeout = (int)v;
+        } else if (strcmp(key, "name") == 0) {
+            snprintf(fresh-&gt;name, sizeof fresh-&gt;name, "%s", value);
+        }
+    }
+
+    /* Only now is the old configuration replaced. */
+    Config *old = global_config;
+    global_config = fresh;
+    fresh = NULL;                        /* ownership transferred */
+    free(old);
+    status = 0;
+
+cleanup:
+    free(fresh);                         /* NULL unless we failed */
+    free(buf);
+    if (f != NULL) {
+        fclose(f);
+    }
+    return status;
+}</code></pre>
+
+  <h3>Ne değişti ve hangi haftadan geldi</h3>
+
+  <table>
+    <thead><tr><th>Düzeltme</th><th>Kaynak</th></tr></thead>
+    <tbody>
+      <tr><td>Her ayırma denetleniyor</td><td>19. hafta</td></tr>
+      <tr><td>Tek temizlik etiketi, hiçbir yolda sızıntı yok</td><td>27. hafta</td></tr>
+      <tr><td>Eski yapılandırmayı değiştirmeden önce doğrulama</td><td>20. hafta — serbest bırakıldıktan sonra kullanım</td></tr>
+      <tr><td><code>%31s</code>, <code>strcpy</code> yerine <code>snprintf</code></td><td>8. ve 14. haftalar</td></tr>
+      <tr><td><code>strcmp(...) == 0</code></td><td>14. hafta</td></tr>
+      <tr><td><code>atoi</code> yerine <code>strtol</code></td><td>23. hafta</td></tr>
+      <tr><td><code>strtok_r</code></td><td>41. hafta</td></tr>
+      <tr><td><code>fread</code> dönüş değeri kullanılıyor; arabellek sonlandırılıyor</td><td>26. hafta</td></tr>
+    </tbody>
+  </table>
+
+  <p>Yirmi sekiz satırda sekiz engelleyici bulgu ve her biri bu dersin önceki bir konusu. Bir denetim listesini değerli kılan da bu: kusurlar egzotik değil ve belleğinden çalışan bir inceleyici, bir cuma öğleden sonrası bunlardan ikisini ya da üçünü kaçırır.</p>
+
+  <h3>Kendiniz deneyin</h3>
+
+  <p>GitHub'da bir C projesinde açık bir pull request bulun ve 3. bölümün listesine göre inceleyin. Yorumları, paylaşmayacak olsanız bile yazın; sonra gerçek inceleyicilerin ne dediğini okuyun. Sizin listenizle onlarınki arasındaki fark, C'yi nasıl okuduğunuz konusunda elde edebileceğiniz en doğrudan geri bildirimdir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Paylaşılan bir dalı rebase etmek</td><td>Başkalarının elindeki geçmişi yeniden yazar</td><td>Yalnızca kendi gönderilmemiş çalışmanızı rebase edin.</td></tr>
+      <tr><td>2000 satırlık bir pull request</td><td>Okunmadan onaylanır</td><td>Bölün.</td></tr>
+      <tr><td>Bir düzeltmeyi yeniden düzenlemeyle birleştirmek</td><td>İncelenemez, geri alınamaz ve geriye taşınamaz</td><td>Ayrı işlemeler, ayrı istekler.</td></tr>
+      <tr><td>Yalnızca eklenen satırları incelemek</td><td>Silinmiş bir sınır denetimi gözden kaçar</td><td>Kırmızı yarıyı da okuyun.</td></tr>
+      <tr><td>Etiketsiz inceleme yorumları</td><td>Yazar bir yazım hatasını bir kusurdan ayıramaz</td><td>blocking / question / suggestion / nit.</td></tr>
+      <tr><td>Kişiyi incelemek</td><td>Savunmacılık; daha kötü sonuçlar</td><td>Satırı ve sonucu adlandırın.</td></tr>
+      <tr><td>İnceleme ortasında zorla push etmek</td><td>İnceleyici kaldığı yeri kaybeder</td><td>İşleme ekleyin; en sonda squash edin.</td></tr>
+      <tr><td>Bir ABI kırılması için MINOR artırmak</td><td>Kurulu programlar çöker</td><td>ABI kırılması MAJOR'dır.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Rebase ne zaman tehlikelidir?</summary>
+    <p>Başkasının çektiği herhangi bir dalda. Rebase yeni kimlikli yeni işlemeler oluşturur; böylece iş birliği yapanların geçmişi artık eşleşmez ve bir sonraki çekmeleri yinelenen işlemeler ya da çakışmalar üretir. Kendi gönderilmemiş çalışmanızı toparlamak için rebase edin; geri kalan her şeyi birleştirin.</p>
+  </details>
+
+  <details>
+    <summary>Bir farkta silinen satırlar neden incelenir?</summary>
+    <p>Çünkü kod silmek, kod eklemek kadar kusur getirebilir. Silinmiş bir sınır denetimi, <code>free</code> ya da null koruyucusu eklenen yarıda hiçbir iz bırakmaz ve göz eklemelere çekilir. Bunları yakalamanın yolu kırmızı satırları incelemektir.</p>
+  </details>
+
+  <details>
+    <summary>İnceleme yorumları neden önem derecesine göre etiketlenir?</summary>
+    <p>Çünkü bir yazım hatası ile bir serbest bırakıldıktan sonra kullanım yorum olarak aynı görünür ve yazar hangisinin birleştirmeyi engellediğini söyleyemez. Etiketler ayrıca bir inceleyicinin küçük noktaları koşul olduklarını ima etmeden dile getirmesini sağlar; bu da onları söylemeyi kolaylaştırır.</p>
+  </details>
+
+  <details>
+    <summary>Bir C kütüphanesi neden bir yapıya üye eklemek için MAJOR artışı gerektirebilir?</summary>
+    <p>Çünkü yapı genel bir başlıkta görünüyorsa, eski tanıma karşı derlenmiş çağıranlar eski boyutu ayırmış ve eski ofsetleri kullanmıştır. Yeni bir üye düzeni değiştirir; dolayısıyla yeni kütüphaneye bağlanan, önceden derlenmiş bir program yanlış baytları okur ve yazar. Kaynak hâlâ derlense bile bu bir ABI kırılmasıdır.</p>
+  </details>
+
+  <details>
+    <summary>Çalışılmış örnekteki hangi inceleme bulgusunu bir derleyici yakalardı?</summary>
+    <p>Engelleyici olanların hiçbirini. <code>-Wall</code> yok sayılan <code>fread</code> sonucu için uyarabilir ve <code>-Wformat</code> burada hiçbir şey için uyarmaz; ama ters <code>strcmp</code>, sınırsız <code>%s</code>, erken <code>free</code> ve sızdırılan arabellek sessizce derlenir. C incelemesinin bir okuma yerine bir denetim listesine ihtiyaç duymasının nedeni tam olarak budur.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>45. hafta, incelemekte olduğunuz modülü başkalarının kurabileceği bir şeye dönüştürür: sürümleme, <code>soname</code>, sembol görünürlüğü, <code>pkg-config</code> ve bir yapıya üye eklemenin yama mı yoksa ana sürüm mü olduğuna karar veren ABI kuralları.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_43_Var_Olan_Kod_Tabani.html">← Hafta 43</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_45_Kutuphane_Paketleme.html">Hafta 45 →</a>
+</div>
+
+</div>

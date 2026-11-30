@@ -1,0 +1,643 @@
+---
+layout: without-sidebar
+title: "Hafta 30 — Fonksiyon İşaretçileri, Geri Çağırma ve Genel Programlama"
+permalink: /files/c/Hafta_30_Fonksiyon_Isaretcileri.html
+excerpt: "C'de şablon, arayüz ve aşırı yükleme yoktur. Elinde olan fonksiyon işaretçileri ile void *'dır — ve ikisi birlikte, bu özelliklerin sunduğu her şeyi, mekanizma görünür kalacak biçimde kurmaya yeter."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_30_Fonksiyon_Isaretcileri.html
+  en: /files/c/Week_30_Function_Pointers_and_Generic_Programming.html
+seo_title: "Hafta 30 — Fonksiyon İşaretçileri, Geri Çağırma ve Genel Programlama · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 30</div>
+  <h1>Fonksiyon İşaretçileri, Geri Çağırma ve Genel Programlama</h1>
+  <p class="c-wk-lead">C'de şablon, arayüz ve aşırı yükleme yoktur. Elinde olan fonksiyon işaretçileri ile <code>void *</code>'dır — ve ikisi birlikte, bu özelliklerin sunduğu her şeyi, mekanizma görünür kalacak biçimde kurmaya yeter.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Bir fonksiyon işaretçisi bildirmek, atamak ve çağırmak, bildirimini de okumak.</li>
+      <li><code>qsort</code> ve <code>bsearch</code>'ü kendi yazdığınız karşılaştırıcılarla kullanmak.</li>
+      <li>Bir dağıtım tablosu kurmak ve çok biçimli davranışı benzetmek.</li>
+      <li><code>void *</code> üzerinden her eleman türüyle çalışan bir kapsayıcı yazmak.</li>
+      <li>Değişken sayıda argümanlı bir fonksiyon yazmak ve argümanlarını neden denetleyemediğini açıklamak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week30_function_pointers_callbacks_and_generic_programming">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Fonksiyon işaretçileri</h2>
+
+  <p>Bir fonksiyonun adresi vardır; dolayısıyla bir işaretçi onu tutabilir:</p>
+
+<pre><code>int add(int a, int b) { return a + b; }
+
+int (*operation)(int, int) = add;      /* declare and assign */
+int result = operation(3, 4);          /* call through it    */</code></pre>
+
+  <p>Hafta 16'daki sağdan sola kuralını <code>int (*operation)(int, int)</code> üzerine uygulayın: <code>operation</code>'dan başlayın, parantezler sizi sola, <code>*</code>'a zorlar — bir işaretçi, neye? — sonra sağa, <code>(int, int)</code>'e — iki int alan bir fonksiyon — sonra sola, <code>int</code>'e — int döndüren. Parantezler şarttır: onlar olmadan <code>int *operation(int, int)</code>, <code>int *</code> döndüren bir fonksiyon bildirir.</p>
+
+  <p><code>&amp;</code> ve <code>*</code> her iki yönde de isteğe bağlıdır. <code>operation = &amp;add</code> ve <code>(*operation)(3, 4)</code> geçerlidir ve kısa biçimlerle aynı anlama gelir. Çoğu kod bunları yazmaz.</p>
+
+  <p>Bir <code>typedef</code>, türü kullanılabilir kılar:</p>
+
+<pre><code>typedef int (*BinaryOp)(int, int);
+
+BinaryOp operation = add;
+void apply_all(const int *v, size_t n, BinaryOp op);</code></pre>
+
+  <p>Bir işaretçiyi <code>typedef</code> arkasına gizlemenin standart uygulama olduğu tek durum budur, çünkü ham bildirimin okunması gerçekten zordur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Geri çağırmalar ve <code>qsort</code></h2>
+
+  <p>Geri çağırma (callback), başka bir fonksiyona verdiğiniz ve onun sizi geri çağırabilmesi için aktardığınız bir fonksiyondur. Standart kütüphanenin sıralaması bunun örnek niteliğindeki örneğidir:</p>
+
+<pre><code>void qsort(void *base, size_t count, size_t size,
+           int (*compare)(const void *, const void *));</code></pre>
+
+  <p><code>qsort</code> eleman türünüz hakkında hiçbir şey bilmez. Taban adresi, eleman sayısını, birinin boyutunu ve ikisini sıralayabilen bir fonksiyonu alır. Türe özgü her şey karşılaştırıcıda yaşar.</p>
+
+<pre><code>static int compare_int(const void *a, const void *b)
+{
+    int x = *(const int *)a;
+    int y = *(const int *)b;
+    return (x &gt; y) - (x &lt; y);      /* -1, 0, or 1 without overflow */
+}
+
+qsort(values, n, sizeof values[0], compare_int);</code></pre>
+
+  <div class="c-wk-trap">
+    <p><strong><code>return x - y;</code> yazmayın.</strong> Ders kitabı karşılaştırıcısıdır ve taşar: <code>x = INT_MAX</code> ve <code>y = -1</code> iken çıkarma tanımsız davranıştır ve işaret yanlış çıkabilir; sıralama da sessizce yanlış bir sıra üretir. <code>(x &gt; y) - (x &lt; y)</code> dallanmasızdır, taşamaz ve tam olarak −1, 0 ya da 1 verir.</p>
+  </div>
+
+  <p><code>bsearch</code> aynı biçime sahiptir ve <em>sıralı</em> bir diziyi aynı karşılaştırıcıyla arar:</p>
+
+<pre><code>int key = 42;
+int *found = bsearch(&amp;key, values, n, sizeof values[0], compare_int);</code></pre>
+
+  <p>İnsanların unuttuğu iki gereklilik: dizi aynı karşılaştırıcıyla önceden sıralanmış olmalıdır ve anahtar <em>adresiyle</em> verilir, çünkü karşılaştırıcı <code>const void *</code> alır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Dağıtım tabloları</h2>
+
+  <p>Fonksiyon işaretçilerinden oluşan bir dizi, uzun bir <code>switch</code>'in yerini bir aramayla tutar:</p>
+
+<pre><code>typedef struct {
+    const char *name;
+    int (*handler)(int, int);
+} Command;
+
+static const Command commands[] = {
+    { "add", add }, { "sub", sub }, { "mul", mul }
+};
+
+for (size_t i = 0; i &lt; COUNT; i++) {
+    if (strcmp(input, commands[i].name) == 0) {
+        return commands[i].handler(a, b);
+    }
+}</code></pre>
+
+  <p>Avantaj hız değildir — küçük tamsayılar üzerindeki bir <code>switch</code> zaten bir atlama tablosuna derlenir. Avantaj, tablonun <em>veri</em> olmasıdır: komut eklemek tek yerde tek satırdır, küme bir yardım listesi üretmek için dolaşılabilir ve bir eklenti çalışma zamanında onu genişletebilir.</p>
+
+<div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 640 212" role="img" aria-label="bir fonksiyon işaretçisi dizisi üç işleyiciye indeksler" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w30fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="159" y="34" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">commands[]</text><rect x="44" y="52" width="230" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="152" y1="52" x2="152" y2="86" stroke="currentColor" stroke-width="1.5" opacity=".35"/><text x="98" y="73.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">"add"</text><text x="213" y="73.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">işleyici</text><line x1="274" y1="69" x2="420" y2="69" stroke="currentColor" stroke-width="1.5" marker-end="url(#w30fig)" opacity=".6"/><rect x="420" y="52" width="150" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="495" y="73.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">int add(int,int)</text><rect x="44" y="96" width="230" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="152" y1="96" x2="152" y2="130" stroke="currentColor" stroke-width="1.5" opacity=".35"/><text x="98" y="117.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">"sub"</text><text x="213" y="117.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">işleyici</text><line x1="274" y1="113" x2="420" y2="113" stroke="currentColor" stroke-width="1.5" marker-end="url(#w30fig)" opacity=".6"/><rect x="420" y="96" width="150" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="495" y="117.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">int sub(int,int)</text><rect x="44" y="140" width="230" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="152" y1="140" x2="152" y2="174" stroke="currentColor" stroke-width="1.5" opacity=".35"/><text x="98" y="161.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">"mul"</text><text x="213" y="161.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">işleyici</text><line x1="274" y1="157" x2="420" y2="157" stroke="currentColor" stroke-width="1.5" marker-end="url(#w30fig)" opacity=".6"/><rect x="420" y="140" width="150" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="495" y="161.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">int mul(int,int)</text><text x="320" y="192" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">komut eklemek tek yerde tek satırdır</text></svg></div>
+<p class="c-wk-cap" data-gen="1">Switch veriye dönüşür: komut başına bir satır ve satır, çalıştırılacak kodu taşır.</p>
+
+  <h3>Çok biçimlilik</h3>
+
+  <p>Fonksiyon işaretçilerini bir yapının içine koyarsanız sanal metotlarınız olur:</p>
+
+<pre><code>typedef struct Shape {
+    const char *name;
+    double (*area)(const struct Shape *);
+    double (*perimeter)(const struct Shape *);
+} Shape;
+
+typedef struct {
+    Shape base;            /* must be first: layout matters */
+    double radius;
+} Circle;
+
+static double circle_area(const Shape *s)
+{
+    const Circle *c = (const Circle *)s;      /* safe: base is first */
+    return 3.14159265358979 * c-&gt;radius * c-&gt;radius;
+}</code></pre>
+
+  <p>Taban yapı ilk üye olduğundan, bir <code>Circle *</code> ve bir <code>Shape *</code> aynı adresi gösterir; dolayısıyla dönüşüm iyi tanımlıdır. C++ tekli kalıtımı tam olarak böyle gerçekleştirir, Linux çekirdeğinin aygıt modeli de böyle çalışır — mekanizma aynıdır, yalnızca açıkça yazılmıştır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span><code>void *</code> ile genel kapsayıcılar</h2>
+
+  <p>Bilinmeyen türde eleman saklayan bir kapsayıcı üç şeyi bilmelidir: elemanın nerede olduğunu, ne kadar büyük olduğunu ve onun üzerinde nasıl işlem yapılacağını.</p>
+
+<pre><code>typedef struct {
+    void   *data;          /* raw bytes             */
+    size_t  count;
+    size_t  capacity;
+    size_t  element_size;  /* supplied at creation  */
+} Vector;
+
+static void *element_at(const Vector *v, size_t i)
+{
+    return (char *)v-&gt;data + i * v-&gt;element_size;   /* char *: byte arithmetic */
+}</code></pre>
+
+  <p><code>char *</code>'a dönüştürme şarttır. <code>void *</code> üzerinde işaretçi aritmetiği standart C değildir — GCC bunu bir eklenti olarak, bayt aritmetiği sayarak kabul eder, ama taşınabilir kod, eleman boyutu tanım gereği 1 olan <code>char *</code>'a dönüştürür.</p>
+
+  <table>
+    <thead><tr><th>Kazanç</th><th>Maliyet</th></tr></thead>
+    <tbody>
+      <tr><td>Her tür için tek gerçekleştirim</td><td>Hiç tür denetimi yok</td></tr>
+      <tr><td>Her eleman boyutuyla çalışır</td><td>Her erişim bir dönüştürme ister</td></tr>
+      <tr><td>Standart, taşınabilir</td><td>Atama yerine eleman başına <code>memcpy</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>Alternatif, her eleman türü için türü belirli bir kapsayıcı üreten bir makrodur — tür güvenli ve hızlıdır; bedeli okunmaz makrolar ve kopyalanmış koddur. İkisi de gerçek projelerde kullanılır; doğru kurması daha kolay olan <code>void *</code>'dır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Değişken sayıda argümanlı fonksiyonlar</h2>
+
+<pre><code>#include &lt;stdarg.h&gt;
+
+int sum_all(int count, ...)
+{
+    va_list args;
+    va_start(args, count);          /* last NAMED parameter */
+
+    int total = 0;
+    for (int i = 0; i &lt; count; i++) {
+        total += va_arg(args, int); /* you state the type */
+    }
+
+    va_end(args);
+    return total;
+}</code></pre>
+
+  <p>Üç kural. C23 öncesinde en az bir adlandırılmış parametre bulunmalıdır ve <code>va_start</code> onu adlandırır. <code>va_arg</code>'da her argümanın türünü belirtmeniz gerekir, çünkü çalışma zamanında hiçbir şey onu kaydetmez. Ve dönmeden önce <code>va_end</code> çağrılmalıdır.</p>
+
+  <p>Fonksiyonun kaç argüman aldığını bilmesinin yolu yoktur; bu yüzden sayı başka bir yoldan gelmelidir — açık bir sayı, <code>NULL</code> gibi bir bekçi değer ya da bir biçim dizgisi. Sonuncusu <code>printf</code>'in yaptığıdır ve hafta 8'deki uyarıyı açıklar: yanlış bir belirtici, <code>printf</code>'in yanlış sayıda baytı yanlış tür olarak okumasına yol açar ve bunu hiçbir şey saptayamaz.</p>
+
+  <p>Argümanlar ayrıca <em>varsayılan yükseltmelerden</em> geçer: <code>float</code>, <code>double</code> olur ve <code>int</code>'ten dar türler <code>int</code> olur. Dolayısıyla <code>va_arg(args, float)</code> her zaman yanlıştır — <code>double</code> kullanın. Aynı şekilde <code>va_arg(args, char)</code> için <code>int</code> kullanın.</p>
+
+  <p><code>printf</code> benzeri bir fonksiyonu sarmalamak için, bir <code>va_list</code> alan <code>v</code> biçimlerini kullanın:</p>
+
+<pre><code>void log_message(const char *fmt, ...)
+{
+    va_list args;
+    va_start(args, fmt);
+    vfprintf(stderr, fmt, args);    /* vfprintf, not fprintf */
+    va_end(args);
+}</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span><code>_Generic</code></h2>
+
+  <p>C11'in <code>_Generic</code>'i, bir denetleyici ifadenin <em>türüne</em> göre derleme zamanında bir ifade seçer:</p>
+
+<pre><code>#define type_name(x) _Generic((x),        \
+    int:         "int",                   \
+    double:      "double",                \
+    char *:      "char *",                \
+    const char *: "const char *",         \
+    default:     "something else")
+
+#define absolute(x) _Generic((x), \
+    int:    abs,                  \
+    long:   labs,                 \
+    double: fabs)(x)</code></pre>
+
+  <p>Bu, çalışma zamanı maliyeti olmayan türe dayalı dağıtım sağlar — derleyici bir dalı seçer ve gerisini atar. <code>&lt;tgmath.h&gt;</code>'ın türden bağımsız matematiği sağlama yolu budur ve C'nin aşırı yüklemeye en çok yaklaştığı yerdir.</p>
+
+  <p>Sınırları gerçektir: yalnızca türe göre seçer, dalların hepsi geçerli ifade olmalıdır ve sözdizimi bir avuç durumu aşınca okunmaz hâle gelir. Onu ince sarmalayıcılar için kullanın, genel bir dağıtım mekanizması olarak değil.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Çözümlü örnek: genel hâle getirilen hafta 19 dizisi</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdarg.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;math.h&gt;
+
+/* ================= generic vector ================= */
+
+typedef struct {
+    void   *data;
+    size_t  count;
+    size_t  capacity;
+    size_t  element_size;
+} Vector;
+
+static bool vector_init(Vector *v, size_t element_size, size_t capacity)
+{
+    if (capacity == 0) capacity = 4;
+    v-&gt;data = malloc(capacity * element_size);
+    if (v-&gt;data == NULL) return false;
+    v-&gt;count = 0;
+    v-&gt;capacity = capacity;
+    v-&gt;element_size = element_size;
+    return true;
+}
+
+static void vector_destroy(Vector *v)
+{
+    free(v-&gt;data);
+    v-&gt;data = NULL;
+    v-&gt;count = v-&gt;capacity = 0;
+}
+
+static void *vector_at(const Vector *v, size_t i)
+{
+    return (char *)v-&gt;data + i * v-&gt;element_size;   /* byte arithmetic */
+}
+
+static bool vector_push(Vector *v, const void *element)
+{
+    if (v-&gt;count == v-&gt;capacity) {
+        size_t bigger = v-&gt;capacity * 2;
+        void *moved = realloc(v-&gt;data, bigger * v-&gt;element_size);
+        if (moved == NULL) return false;
+        v-&gt;data = moved;
+        v-&gt;capacity = bigger;
+    }
+    memcpy(vector_at(v, v-&gt;count), element, v-&gt;element_size);
+    v-&gt;count++;
+    return true;
+}
+
+/* A callback applied to every element: the visitor pattern in C. */
+static void vector_each(const Vector *v, void (*visit)(const void *, void *),
+                        void *context)
+{
+    for (size_t i = 0; i &lt; v-&gt;count; i++) {
+        visit(vector_at(v, i), context);
+    }
+}
+
+static void vector_sort(Vector *v, int (*cmp)(const void *, const void *))
+{
+    qsort(v-&gt;data, v-&gt;count, v-&gt;element_size, cmp);
+}
+
+/* ================= comparators ================= */
+
+typedef struct { char name[16]; int score; } Student;
+
+/* Never x - y: it overflows. */
+static int cmp_int(const void *a, const void *b)
+{
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x &gt; y) - (x &lt; y);
+}
+
+static int cmp_double(const void *a, const void *b)
+{
+    double x = *(const double *)a, y = *(const double *)b;
+    return (x &gt; y) - (x &lt; y);
+}
+
+static int cmp_student_score(const void *a, const void *b)
+{
+    const Student *x = a, *y = b;
+    return (y-&gt;score &gt; x-&gt;score) - (y-&gt;score &lt; x-&gt;score);   /* descending */
+}
+
+static int cmp_student_name(const void *a, const void *b)
+{
+    return strcmp(((const Student *)a)-&gt;name, ((const Student *)b)-&gt;name);
+}
+
+/* ================= visitors ================= */
+
+static void print_int(const void *e, void *ctx)
+{
+    (void)ctx;
+    printf("%d ", *(const int *)e);
+}
+
+static void sum_int(const void *e, void *ctx)
+{
+    *(long *)ctx += *(const int *)e;
+}
+
+static void print_student(const void *e, void *ctx)
+{
+    (void)ctx;
+    const Student *s = e;
+    printf("    %-10s %3d\n", s-&gt;name, s-&gt;score);
+}
+
+/* ================= dispatch table ================= */
+
+static int op_add(int a, int b) { return a + b; }
+static int op_sub(int a, int b) { return a - b; }
+static int op_mul(int a, int b) { return a * b; }
+
+typedef struct {
+    const char *name;
+    int (*fn)(int, int);
+    const char *help;
+} Command;
+
+static const Command commands[] = {
+    { "add", op_add, "a + b" },
+    { "sub", op_sub, "a - b" },
+    { "mul", op_mul, "a * b" }
+};
+#define COMMAND_COUNT (sizeof commands / sizeof commands[0])
+
+/* ================= polymorphism ================= */
+
+typedef struct Shape {
+    const char *name;
+    double (*area)(const struct Shape *);
+} Shape;
+
+typedef struct { Shape base; double radius; }        Circle;
+typedef struct { Shape base; double w, h; }          Rect;
+
+static double circle_area(const Shape *s)
+{
+    return 3.14159265358979 * ((const Circle *)s)-&gt;radius
+                            * ((const Circle *)s)-&gt;radius;
+}
+static double rect_area(const Shape *s)
+{
+    const Rect *r = (const Rect *)s;
+    return r-&gt;w * r-&gt;h;
+}
+
+/* ================= variadic ================= */
+
+static int sum_all(int count, ...)
+{
+    va_list args;
+    va_start(args, count);
+    int total = 0;
+    for (int i = 0; i &lt; count; i++) {
+        total += va_arg(args, int);
+    }
+    va_end(args);
+    return total;
+}
+
+/* A sentinel-terminated variadic function: no count needed. */
+static void print_all(const char *first, ...)
+{
+    va_list args;
+    va_start(args, first);
+    for (const char *s = first; s != NULL; s = va_arg(args, const char *)) {
+        printf("[%s] ", s);
+    }
+    va_end(args);
+    putchar('\n');
+}
+
+static void log_message(const char *fmt, ...)
+{
+    va_list args;
+    va_start(args, fmt);
+    fprintf(stderr, "log: ");
+    vfprintf(stderr, fmt, args);     /* the v-variant takes a va_list */
+    va_end(args);
+}
+
+/* ================= _Generic ================= */
+
+#define type_name(x) _Generic((x),   \
+    int:          "int",             \
+    long:         "long",            \
+    double:       "double",          \
+    char *:       "char *",          \
+    const char *: "const char *",    \
+    default:      "other")
+
+int main(void)
+{
+    puts("== one implementation, three element types ==");
+
+    Vector ints;
+    vector_init(&amp;ints, sizeof(int), 4);
+    int sample[] = { 42, 7, 99, 13, 5, 77 };
+    for (size_t i = 0; i &lt; 6; i++) vector_push(&amp;ints, &amp;sample[i]);
+
+    printf("  unsorted: ");  vector_each(&amp;ints, print_int, NULL);
+    vector_sort(&amp;ints, cmp_int);
+    printf("\n  sorted:   ");  vector_each(&amp;ints, print_int, NULL);
+
+    long total = 0;
+    vector_each(&amp;ints, sum_int, &amp;total);
+    printf("\n  sum via a visitor with context: %ld\n", total);
+
+    int key = 99;
+    int *found = bsearch(&amp;key, ints.data, ints.count, sizeof(int), cmp_int);
+    printf("  bsearch 99: %s\n", found ? "found" : "not found");
+
+    Vector doubles;
+    vector_init(&amp;doubles, sizeof(double), 4);
+    double d[] = { 2.5, 1.0, 3.75 };
+    for (size_t i = 0; i &lt; 3; i++) vector_push(&amp;doubles, &amp;d[i]);
+    vector_sort(&amp;doubles, cmp_double);
+    printf("  doubles sorted: %g %g %g\n",
+           *(double *)vector_at(&amp;doubles, 0),
+           *(double *)vector_at(&amp;doubles, 1),
+           *(double *)vector_at(&amp;doubles, 2));
+
+    Vector students;
+    vector_init(&amp;students, sizeof(Student), 4);
+    Student roster[] = {
+        { "Ada", 95 }, { "Dennis", 88 }, { "Ken", 91 }, { "Grace", 78 }
+    };
+    for (size_t i = 0; i &lt; 4; i++) vector_push(&amp;students, &amp;roster[i]);
+
+    puts("  students by score:");
+    vector_sort(&amp;students, cmp_student_score);
+    vector_each(&amp;students, print_student, NULL);
+    puts("  students by name:");
+    vector_sort(&amp;students, cmp_student_name);
+    vector_each(&amp;students, print_student, NULL);
+    puts("  the same sort and the same container, three element types");
+
+    puts("\n== dispatch table ==");
+    for (size_t i = 0; i &lt; COMMAND_COUNT; i++) {
+        printf("  %-4s (%s): %d\n", commands[i].name, commands[i].help,
+               commands[i].fn(10, 3));
+    }
+
+    puts("\n== polymorphism through a function pointer ==");
+    Circle c = { { "circle", circle_area }, 2.0 };
+    Rect   r = { { "rect",   rect_area   }, 3.0, 4.0 };
+    Shape *shapes[] = { (Shape *)&amp;c, (Shape *)&amp;r };
+    for (size_t i = 0; i &lt; 2; i++) {
+        printf("  %-7s area = %.4f\n", shapes[i]-&gt;name,
+               shapes[i]-&gt;area(shapes[i]));
+    }
+
+    puts("\n== variadic functions ==");
+    printf("  sum_all(3, 1,2,3)       = %d\n", sum_all(3, 1, 2, 3));
+    printf("  sum_all(5, 10,20,30,40,50) = %d\n",
+           sum_all(5, 10, 20, 30, 40, 50));
+    printf("  sentinel-terminated: ");
+    print_all("alpha", "beta", "gamma", NULL);
+    log_message("a wrapped printf, value = %d\n", 42);
+
+    puts("\n== _Generic ==");
+    int i_val = 1; double d_val = 1.0; const char *s_val = "x";
+    printf("  1     is %s\n", type_name(i_val));
+    printf("  1.0   is %s\n", type_name(d_val));
+    printf("  \"x\"   is %s\n", type_name(s_val));
+
+    vector_destroy(&amp;ints);
+    vector_destroy(&amp;doubles);
+    vector_destroy(&amp;students);
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o generic generic.c -lm
+./generic</code></pre>
+
+  <h3>Karşılaştırıcı taşmasını gösterin</h3>
+
+  <p><code>cmp_int</code>'in yerine ders kitabı sürümünü koyun ve düşmanca bir diziyi sıralayın:</p>
+
+<pre><code>static int cmp_int_broken(const void *a, const void *b)
+{
+    return *(const int *)a - *(const int *)b;     /* overflows */
+}
+
+int hostile[] = { INT_MAX, -1, 0, INT_MIN, 5 };
+qsort(hostile, 5, sizeof hostile[0], cmp_int_broken);</code></pre>
+
+  <p><code>INT_MAX - (-1)</code> taşar ve işaret yanlış çıkar; sıralama <code>INT_MAX</code>'in −1'den küçük olduğu sonucuna varır. <code>-fsanitize=undefined</code> ile derlerseniz bildirilir:</p>
+
+<pre><code>runtime error: signed integer overflow: 2147483647 - -1 cannot be
+represented in type 'int'</code></pre>
+
+  <p>Çıkarmasız biçimi yerine koyun, aynı dizi doğru sıralanır. Bu, aksi hâlde ders kitabı kadar kusursuz görünen C kodundaki en yaygın hatalardan biridir.</p>
+
+  <h3>Tür sisteminin gerçekten ortadan kalktığını görün</h3>
+
+<pre><code>double wrong = 3.14;
+vector_push(&amp;ints, &amp;wrong);      /* compiles without a murmur */</code></pre>
+
+  <p>Vektör, bir <code>double</code>'ın içinden <code>sizeof(int)</code> bayt kopyalar ve sonucu tamsayı olarak saklar. Uyarı yok, hata yok — <code>void *</code>'ın bedeli budur. Bu, bir C++ şablonunun ya da bir Rust genel türünün yapacağı denetimin tam kendisidir ve makroya dayalı alternatifin geri kazandırdığı şey de odur.</p>
+
+  <h3>Değişken argüman yükseltme kuralını doğrulayın</h3>
+
+<pre><code>static double average(int count, ...)
+{
+    va_list args;
+    va_start(args, count);
+    double total = 0;
+    for (int i = 0; i &lt; count; i++) {
+        total += va_arg(args, float);    /* WRONG: always promoted to double */
+    }
+    va_end(args);
+    return total / count;
+}</code></pre>
+
+  <p><code>average(2, 1.5f, 2.5f)</code> ile çağırırsanız davranış tanımsızdır: argümanlar <code>double</code>'a yükseltilmişken <code>va_arg</code> bir <code>float</code> ister. GCC, <code>float</code>'ın yükseltildiği konusunda uyarır ve çağrıyı bir tuzağa derler, böylece program sonlanır; başka derleyiciler sessizce saçma bir değer döndürebilir. <code>float</code>'ı <code>double</code> yapın, doğru olur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Karşılaştırıcıda <code>return x - y;</code></td><td>Taşma; yanlış sıralama düzeni</td><td><code>(x &gt; y) - (x &lt; y)</code>.</td></tr>
+      <tr><td>Fonksiyon işaretçisi istenirken <code>int *f(void)</code></td><td>Bir işaretçi döndüren fonksiyon bildirir</td><td><code>int (*f)(void)</code> — parantezler.</td></tr>
+      <tr><td>Anahtarı <code>bsearch</code>'e değerle vermek</td><td>Derleme hatası ya da yanlış sonuç</td><td>Adresini verin.</td></tr>
+      <tr><td>Sıralanmamış dizide <code>bsearch</code></td><td>Sessizce yanlış sonuçlar</td><td>Önce aynı karşılaştırıcıyla sıralayın.</td></tr>
+      <tr><td><code>void *</code> üzerinde işaretçi aritmetiği</td><td>Standart C değil</td><td><code>char *</code>'a dönüştürün.</td></tr>
+      <tr><td><code>va_arg(args, float)</code></td><td>Sekiz baytlık bir değerin dört baytını okur</td><td><code>double</code> kullanın; <code>char</code> için de aynı şekilde <code>int</code>.</td></tr>
+      <tr><td>Eksik <code>va_end</code></td><td>Bazı ABI'lerde tanımsız davranış</td><td>Dönmeden önce her zaman çağırın.</td></tr>
+      <tr><td>"Türetilmiş" bir türde taban yapı ilk üye değil</td><td>Yukarı dönüşüm yanlış üyeyi gösterir</td><td>İlk üye yapın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">9</span>Kendini dene</h2>
+
+  <details>
+    <summary>Bir karşılaştırıcı neden <code>return x - y;</code>'den kaçınmalıdır?</summary>
+    <p>Çünkü çıkarma taşabilir — <code>INT_MAX - (-1)</code> tanımsız davranıştır — ve sarıldığında işaret yanlış olur; böylece sıralama büyük değerin küçük olduğu sonucuna varır. Sonuç, sessizce yanlış sıralanmış bir dizidir. <code>(x &gt; y) - (x &lt; y)</code>, taşabilecek bir aritmetik olmadan aynı üç yönlü yanıtı hesaplar.</p>
+  </details>
+
+  <details>
+    <summary><code>qsort</code>, hakkında hiçbir şey bilmediği bir türün elemanlarını nasıl sıralar?</summary>
+    <p>Gereken her şey kendisine söylenir: taban adresi, eleman sayısı, adresleri hesaplayıp baytları takas edebilmesi için bir elemanın boyutu ve herhangi ikisini sıralayabilen bir karşılaştırıcı. Türe özgü tüm bilgi sizin verdiğiniz karşılaştırıcıda yaşar; o da <code>const void *</code> argümanlarını gerçek türe geri dönüştürür.</p>
+  </details>
+
+  <details>
+    <summary><code>void *</code> üzerinde aritmetik yapmadan önce neden <code>char *</code>'a dönüştürülür?</summary>
+    <p>Çünkü <code>void *</code> üzerinde aritmetik standart C değildir — eleman boyutu bilinmez, dolayısıyla ölçekleme tanımsızdır. GCC bunu bayt sayarak bir eklenti olarak kabul eder, ama taşınabilir kod, eleman boyutunu standardın 1 olarak belirlediği <code>char *</code>'a dönüştürür; bu da bayt aritmetiğini açık ve her yerde doğru kılar.</p>
+  </details>
+
+  <details>
+    <summary>Değişken sayıda argümanlı bir fonksiyon argümanlarını neden denetleyemez?</summary>
+    <p>Çünkü fazladan argümanlar hakkında hiçbir şey çalışma zamanına ulaşmaz — ne sayı ne tür. Fonksiyona bunun ayrıca söylenmesi gerekir: açık bir sayı, bekçi bir değer ya da bir biçim dizgisi aracılığıyla. <code>va_arg</code> yalnızca adını verdiğiniz tür için o kadar baytı okur; yanlış tür yanlış baytları okur. Uyuşmayan bir <code>printf</code> belirticisinin tanımsız davranış olmasının nedeni tam olarak budur.</p>
+  </details>
+
+  <details>
+    <summary>Kalıtımı benzetirken taban yapı neden ilk üye olmalıdır?</summary>
+    <p>Çünkü standart, uygun biçimde dönüştürülmüş bir yapı işaretçisinin ilk üyesini göstereceğini ve tersinin de geçerli olduğunu garanti eder. Taban ilk olduğunda bir <code>Circle *</code> ve bir <code>Shape *</code> aynı adresi taşır, dolayısıyla aralarındaki dönüşüm iyi tanımlıdır. Başka bir üyeyi ilk yaparsanız dönüşüm sessizce yanlış baytlara bir işaretçi verir.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
+  <p>Hafta 31, geri çağırma fikrini programın dışına uygular: komut satırı seçeneklerini ayrıştırmak, yapılandırmayı dosyalardan ve ortamdan katmanlamak ve bir kabuk betiğinin güvenebileceği bir arayüz tasarlamak. Ardından hafta 32 ve 33, aynı fikirleri, yani geri çağırmaları ve opak türleri, bağlı yapılara ve soyut bir veri türüne uygular.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_29_Program_ve_Kutuphane_Derleme.html">← Hafta 29</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_31_Komut_Satiri_ve_Ortam.html">Hafta 31 →</a>
+</div>
+
+</div>

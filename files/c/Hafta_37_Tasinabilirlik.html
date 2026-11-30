@@ -1,0 +1,550 @@
+---
+layout: without-sidebar
+title: "Hafta 37 — Taşınabilirlik ve Makine Modeli"
+permalink: /files/c/Hafta_37_Tasinabilirlik.html
+excerpt: "36. hafta hiçbir gereksinimin bulunmadığı davranışı ele aldı. Bu hafta ise tamamen tanımlı olan, ama başka bir yerde yalnızca farklı çalışan davranışı ele alıyoruz: tür genişlikleri, bayt sırası, hizalama, karakter kodlaması. Burada çalışan kod ile her yerde çalışan kod arasındaki fark budur."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_37_Tasinabilirlik.html
+  en: /files/c/Week_37_Portability_and_Machine_Model.html
+seo_title: "Hafta 37 — Taşınabilirlik ve Makine Modeli · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 37</div>
+  <h1>Taşınabilirlik ve Makine Modeli</h1>
+  <p class="c-wk-lead">36. hafta hiçbir gereksinimin bulunmadığı davranışı ele aldı. Bu hafta ise tamamen tanımlı olan, ama başka bir yerde yalnızca farklı çalışan davranışı ele alıyoruz: tür genişlikleri, bayt sırası, hizalama, karakter kodlaması. Burada çalışan kod ile her yerde çalışan kod arasındaki fark budur.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li><code>&lt;stdint.h&gt;</code> başlığını kullanabilir ve sabit genişliğin ne zaman tercih değil zorunluluk olduğunu söyleyebilirsiniz.</li>
+      <li>Bayt sırasını algılayıp dönüştürebilir, ağ protokollerinin bunu neden belirttiğini açıklayabilirsiniz.</li>
+      <li>Hizalama üzerine akıl yürütebilir, <code>_Alignas</code> ve <code>_Alignof</code> kullanabilirsiniz.</li>
+      <li>UTF-8'i kütüphane kullanmadan doğru biçimde ele alabilirsiniz.</li>
+      <li>Makineler arasında taşındığında bozulmayan bir ikili biçim yazabilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week37_portability_and_the_machine_model">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Standardın sabitlemediği şeyler</h2>
+
+  <table>
+    <thead><tr><th>Özellik</th><th>Garanti edilen</th><th>Değişen</th></tr></thead>
+    <tbody>
+      <tr><td><code>sizeof(char)</code></td><td>Tam olarak 1</td><td>Hiçbir zaman</td></tr>
+      <tr><td><code>CHAR_BIT</code></td><td>En az 8</td><td>Karşılaşacağınız her yerde 8</td></tr>
+      <tr><td><code>sizeof(int)</code></td><td>En az 2</td><td>Küçük gömülü sistemlerde 2, başka yerlerde 4</td></tr>
+      <tr><td><code>sizeof(long)</code></td><td>En az 4</td><td><strong>Windows'ta 4, Linux ve macOS'ta 8</strong></td></tr>
+      <tr><td><code>sizeof(void *)</code></td><td>Hiçbir şey</td><td>4 veya 8; <code>sizeof(int)</code> ile ilgisi yok</td></tr>
+      <tr><td>Yalın <code>char</code> türünün işaretliliği</td><td>Hiçbir şey</td><td>x86'da işaretli, ARM'de işaretsiz</td></tr>
+      <tr><td>Bayt sırası</td><td>Hiçbir şey</td><td>x86 ve ARM'de little-endian; ağ protokollerinde big-endian</td></tr>
+      <tr><td>Yapı dolgusu</td><td>Hiçbir şey</td><td>Derleyiciye ve hedefe bağlı</td></tr>
+    </tbody>
+  </table>
+
+  <p>Çalışan programcıları en çok yakalayan satır <code>long</code> satırıdır. Üç yaygın veri modeli birbiriyle uyuşmaz:</p>
+
+  <table>
+    <thead><tr><th>Model</th><th><code>int</code></th><th><code>long</code></th><th>işaretçi</th><th>Kullanıldığı yer</th></tr></thead>
+    <tbody>
+      <tr><td>LP64</td><td>4</td><td>8</td><td>8</td><td>Linux, macOS, BSD'ler</td></tr>
+      <tr><td>LLP64</td><td>4</td><td><strong>4</strong></td><td>8</td><td>64 bit Windows</td></tr>
+      <tr><td>ILP32</td><td>4</td><td>4</td><td>4</td><td>32 bit sistemler</td></tr>
+    </tbody>
+  </table>
+
+  <p><code>long</code> türünün bir işaretçiyi ya da 64 biti tuttuğunu varsayan kod Linux'ta çalışır, Windows'ta bozulur. 64 bit kastediyorsanız <code>int64_t</code>, "bir işaretçiye yetecek kadar geniş" kastediyorsanız <code>intptr_t</code> kullanın.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Sabit genişlikli türler</h2>
+
+<pre><code>#include &lt;stdint.h&gt;
+#include &lt;inttypes.h&gt;
+
+int8_t  int16_t  int32_t  int64_t        /* exactly this many bits */
+uint8_t uint16_t uint32_t uint64_t
+int_least16_t                            /* at least 16, smallest available */
+int_fast32_t                             /* at least 32, fastest available */
+intptr_t  uintptr_t                      /* can hold a pointer */
+size_t    ptrdiff_t                      /* sizes and differences */</code></pre>
+
+  <p>Bunları yazdırmak için <code>&lt;inttypes.h&gt;</code> içindeki makrolar gerekir, çünkü asıl tür platforma göre değişir:</p>
+
+<pre><code>printf("%" PRId64 "\n", value);      /* int64_t  */
+printf("%" PRIu32 "\n", count);      /* uint32_t */
+printf("%zu\n", size);               /* size_t has its own specifier */</code></pre>
+
+  <p>Söz dizimi dizgi sabitlerinin birleştirilmesine dayanır: <code>PRId64</code> duruma göre <code>"ld"</code> ya da <code>"lld"</code> olarak açılır ve bitişik sabitler derleme sırasında birleşir.</p>
+
+  <h3>Hangisi ne zaman kullanılır</h3>
+
+  <table>
+    <thead><tr><th>Kullanım</th><th>Ne zaman</th></tr></thead>
+    <tbody>
+      <tr><td><code>int</code></td><td>Olağan aritmetik, döngü sayaçları, küçük değerler. Hâlâ varsayılan tür.</td></tr>
+      <tr><td><code>size_t</code></td><td>Boyutlar, sayılar, dizi indisleri</td></tr>
+      <tr><td><code>int32_t</code>, <code>uint8_t</code></td><td>Dosya biçimleri, protokoller, donanım yazmaçları — genişliğin sözleşmenin parçası olduğu her yer</td></tr>
+      <tr><td><code>int_fast32_t</code></td><td>En az 32 bit ve hız istediğiniz sıcak döngüler</td></tr>
+      <tr><td><code>intptr_t</code></td><td>Bir işaretçiyi tam sayı içinde saklamak (nadiren gerekir)</td></tr>
+    </tbody>
+  </table>
+
+  <p>Her <code>int</code> türünü <code>int32_t</code> ile değiştirmeyin. Sabit genişlikler, düzeni belirlenmiş veriler içindir; olağan aritmetikte makinenin tercih ettiği ve herkesin beklediği tür <code>int</code> türüdür.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Bayt sırası</h2>
+
+  <p>Çok baytlı bir tam sayı, en önemsiz baytı önce (<em>little-endian</em>) ya da sonda (<em>big-endian</em>) olacak biçimde saklanabilir. <code>0x12345678</code> değerinin bellekteki hâli:</p>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 620 130" role="img" aria-label="Aynı 32 bitlik değerin little-endian ve big-endian saklanışı" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="120" y="20" width="70" height="34" rx="5"/><rect x="192" y="20" width="70" height="34" rx="5"/>
+        <rect x="264" y="20" width="70" height="34" rx="5"/><rect x="336" y="20" width="70" height="34" rx="5"/>
+        <rect x="120" y="70" width="70" height="34" rx="5"/><rect x="192" y="70" width="70" height="34" rx="5"/>
+        <rect x="264" y="70" width="70" height="34" rx="5"/><rect x="336" y="70" width="70" height="34" rx="5"/>
+      </g>
+      <g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">
+        <text x="155" y="42">78</text><text x="227" y="42">56</text><text x="299" y="42">34</text><text x="371" y="42">12</text>
+        <text x="155" y="92">12</text><text x="227" y="92">34</text><text x="299" y="92">56</text><text x="371" y="92">78</text>
+      </g>
+      <g fill="currentColor" font-size="11.5" font-family="inherit" opacity=".75">
+        <text x="12" y="42">little-endian</text><text x="12" y="92">big-endian</text>
+        <text x="424" y="42">x86, ARM</text><text x="424" y="92">ağ sırası</text>
+      </g>
+      <g fill="currentColor" font-size="10.5" text-anchor="middle" opacity=".55" font-family="inherit">
+        <text x="155" y="122">adres+0</text><text x="227" y="122">+1</text><text x="299" y="122">+2</text><text x="371" y="122">+3</text>
+      </g>
+    </svg>
+    <p class="c-wk-cap">Aynı değer, aynı dört bayt, ters sıra. 26. haftadaki ham yapı dosya biçimi, dosyayı hangi makinenin yazdığına bağlıdır.</p>
+  </div>
+
+  <p>Bu, baytlar sürecinizin dışına çıktığı anda önem kazanır: bir dosya, bir soket, farklı mimariler arasında paylaşılan bellek.</p>
+
+<pre><code>#include &lt;arpa/inet.h&gt;        /* POSIX */
+
+uint32_t on_wire = htonl(host_value);     /* host TO network long  */
+uint32_t local   = ntohl(on_wire);        /* network TO host long  */
+uint16_t port    = htons(1234);           /* short version         */</code></pre>
+
+  <p>"Ağ bayt sırası" big-endian'dır; en eski internet protokollerinden beri gelenekle sabitlenmiştir. Big-endian bir makinede bu fonksiyonlar hiçbir şey yapmaz; little-endian bir makinede baytları takas eder. Bunları koşulsuz çağırmak her yerde doğrudur, asıl amaç da budur.</p>
+
+  <p>POSIX olmadan işi açıkça yapın — bu sürüm, ana makinenin sırasını umursamaz:</p>
+
+<pre><code>static void store_be32(uint8_t *out, uint32_t v)
+{
+    out[0] = (uint8_t)(v &gt;&gt; 24);
+    out[1] = (uint8_t)(v &gt;&gt; 16);
+    out[2] = (uint8_t)(v &gt;&gt;  8);
+    out[3] = (uint8_t)(v);
+}
+
+static uint32_t load_be32(const uint8_t *in)
+{
+    return ((uint32_t)in[0] &lt;&lt; 24) | ((uint32_t)in[1] &lt;&lt; 16)
+         | ((uint32_t)in[2] &lt;&lt;  8) |  (uint32_t)in[3];
+}</code></pre>
+
+  <p>Kaydırma, bellekteki baytlar üzerinde değil <em>değerler</em> üzerinde çalışır; bu yüzden sonuç her iki mimaride aynıdır. Bir dosya biçimi için kullanılacak teknik budur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Hizalama</h2>
+
+  <p>Çoğu mimari, bir nesnenin adresinin kendi boyutunun katı olmasını ister — <code>int</code> için 4'ün, <code>double</code> için 8'in katı. 22. haftadaki yapı dolgusu buradan gelmişti.</p>
+
+<pre><code>printf("%zu\n", _Alignof(double));        /* usually 8 */
+_Alignas(64) char cache_line[64];         /* aligned to a cache line */</code></pre>
+
+  <p>Hizasız erişim bazı mimarilerde çökmeye yol açar, x86'da ise yalnızca yavaştır. Bir bayt tamponundan doğrudan <code>uint32_t</code> okumak, bunu yaşatmanın olağan yoludur:</p>
+
+<pre><code>uint32_t bad  = *(uint32_t *)(buffer + 1);   /* alignment + aliasing UB */
+
+uint32_t good;
+memcpy(&amp;good, buffer + 1, sizeof good);      /* correct everywhere */</code></pre>
+
+  <p><code>memcpy</code>, hizalama sorununu ve 36. haftadaki katı takma ad kuralı (strict aliasing) sorununu aynı anda çözer; hizasız yüklemeye izin veren bir platformda da aynı tek komuta derlenir. "Bir tamponun içinden tam sayıyı nasıl okurum?" sorusunun standart yanıtı budur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>ASCII ötesi metin</h2>
+
+  <p>4. hafta ASCII'nin 128 kodunu ele aldı. Türkçe için ş, ğ, ı, ö, ü, ç gerekir; başka diller çok daha fazlasını ister. İki yaklaşım vardır ve biri kazanmıştır.</p>
+
+  <p><strong>Geniş karakterler</strong> — <code>wchar_t</code> ve <code>&lt;wchar.h&gt;</code> — her karakter için sabit genişlikli bir tür kullanır. Sorun şudur: <code>wchar_t</code> Linux'ta 32 bit, Windows'ta 16 bittir; dolayısıyla taşınabilir değildir, üstelik 16 bit zaten Unicode'un tamamına yetmez.</p>
+
+  <p><strong>UTF-8</strong> her kod noktasını bir ila dört bayt ile kodlar. Onu evrensel yapan üç özelliği vardır:</p>
+
+  <ul>
+    <li>ASCII değişmez — 0x80'in altındaki bir bayt her zaman ne anlama geliyorsa onu ifade eder.</li>
+    <li>Çok baytlı bir dizinin hiçbir baytı ASCII ile karıştırılamaz; bu yüzden <code>strchr(s, '/')</code> hâlâ doğru çalışır.</li>
+    <li>Bayt sırasından bağımsızdır; dolayısıyla taşınırken dönüşüm gerekmez.</li>
+  </ul>
+
+  <p>C açısından sonuç şudur: <code>char *</code> UTF-8'i gayet iyi tutar ve dizgi kodlarının çoğu değişmeden çalışır. Değişen şey saymadır:</p>
+
+<pre><code>const char *s = "türkçe";
+strlen(s)          /* 8 BYTES, not 6 characters */</code></pre>
+
+  <p>Karakterleri saymak için devam baytı olmayan baytları sayın. Devam baytının en üst iki biti <code>10</code> değerindedir:</p>
+
+<pre><code>static size_t utf8_length(const char *s)
+{
+    size_t chars = 0;
+    for (; *s != '\0'; s++) {
+        if (((unsigned char)*s &amp; 0xC0) != 0x80) {
+            chars++;                       /* not a continuation byte */
+        }
+    }
+    return chars;
+}</code></pre>
+
+  <p>Uygulamadaki kural: <strong>metni mümkün olduğu her yerde bayt olarak ele alın</strong> — kopyalama, karşılaştırma, arama ve yazma değişmeden çalışır. Yalnızca karakter saymanız, görüntü için kırpmanız ya da harf büyüklüğünü değiştirmeniz gerektiğinde çözümleyin. Ve bir UTF-8 dizgisini asla rastgele bir baytta kesmeyin; yoksa bir karakteri ikiye bölersiniz.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: taşınabilir bir kayıt biçimi</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;inttypes.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+
+/* ---------- what this machine looks like ---------- */
+
+static bool is_little_endian(void)
+{
+    uint32_t probe = 1;
+    unsigned char first;
+    memcpy(&amp;first, &amp;probe, 1);
+    return first == 1;
+}
+
+/* ---------- explicit big-endian accessors ---------- */
+
+static void store_be16(uint8_t *out, uint16_t v)
+{
+    out[0] = (uint8_t)(v &gt;&gt; 8);
+    out[1] = (uint8_t)(v);
+}
+static void store_be32(uint8_t *out, uint32_t v)
+{
+    out[0] = (uint8_t)(v &gt;&gt; 24); out[1] = (uint8_t)(v &gt;&gt; 16);
+    out[2] = (uint8_t)(v &gt;&gt;  8); out[3] = (uint8_t)(v);
+}
+static void store_be64(uint8_t *out, uint64_t v)
+{
+    for (int i = 0; i &lt; 8; i++) {
+        out[i] = (uint8_t)(v &gt;&gt; (56 - 8 * i));
+    }
+}
+static uint16_t load_be16(const uint8_t *in)
+{
+    return (uint16_t)(((uint16_t)in[0] &lt;&lt; 8) | in[1]);
+}
+static uint32_t load_be32(const uint8_t *in)
+{
+    return ((uint32_t)in[0] &lt;&lt; 24) | ((uint32_t)in[1] &lt;&lt; 16)
+         | ((uint32_t)in[2] &lt;&lt;  8) |  (uint32_t)in[3];
+}
+static uint64_t load_be64(const uint8_t *in)
+{
+    uint64_t v = 0;
+    for (int i = 0; i &lt; 8; i++) v = (v &lt;&lt; 8) | in[i];
+    return v;
+}
+
+/* ---------- the in-memory record ---------- */
+
+#define NAME_BYTES 32
+
+typedef struct {
+    uint32_t id;
+    uint16_t score;
+    uint64_t timestamp;
+    char     name[NAME_BYTES];      /* UTF-8 bytes, NUL padded */
+} Record;
+
+/* ---------- the wire format: fixed offsets, fixed widths, big-endian ----------
+ *   offset  size  field
+ *        0     4  magic   "CREC"
+ *        4     2  version
+ *        6     4  id
+ *       10     2  score
+ *       12     8  timestamp
+ *       20    32  name (UTF-8, NUL padded)
+ *   total 52 bytes, identical on every machine
+ */
+
+#define WIRE_SIZE   52
+#define WIRE_MAGIC  "CREC"
+#define WIRE_VERSION 1
+
+static void record_encode(const Record *r, uint8_t out[WIRE_SIZE])
+{
+    memcpy(out, WIRE_MAGIC, 4);
+    store_be16(out + 4,  WIRE_VERSION);
+    store_be32(out + 6,  r-&gt;id);
+    store_be16(out + 10, r-&gt;score);
+    store_be64(out + 12, r-&gt;timestamp);
+    memset(out + 20, 0, NAME_BYTES);
+    memcpy(out + 20, r-&gt;name, strnlen(r-&gt;name, NAME_BYTES));
+}
+
+static bool record_decode(const uint8_t in[WIRE_SIZE], Record *out)
+{
+    if (memcmp(in, WIRE_MAGIC, 4) != 0) {
+        return false;                       /* not our format */
+    }
+    uint16_t version = load_be16(in + 4);
+    if (version != WIRE_VERSION) {
+        return false;                       /* version check, not a guess */
+    }
+    out-&gt;id        = load_be32(in + 6);
+    out-&gt;score     = load_be16(in + 10);
+    out-&gt;timestamp = load_be64(in + 12);
+    memcpy(out-&gt;name, in + 20, NAME_BYTES);
+    out-&gt;name[NAME_BYTES - 1] = '\0';       /* guarantee termination */
+    return true;
+}
+
+/* ---------- UTF-8 ---------- */
+
+static size_t utf8_length(const char *s)
+{
+    size_t chars = 0;
+    for (; *s != '\0'; s++) {
+        if (((unsigned char)*s &amp; 0xC0) != 0x80) chars++;
+    }
+    return chars;
+}
+
+/* Truncate to at most max_bytes without splitting a character. */
+static size_t utf8_safe_truncate(const char *s, size_t max_bytes)
+{
+    if (strlen(s) &lt;= max_bytes) return strlen(s);
+    size_t cut = max_bytes;
+    while (cut &gt; 0 &amp;&amp; ((unsigned char)s[cut] &amp; 0xC0) == 0x80) {
+        cut--;                              /* back off to a lead byte */
+    }
+    return cut;
+}
+
+int main(void)
+{
+    puts("== this machine ==");
+    printf("  CHAR_BIT assumed 8; sizeof: int %zu, long %zu, void * %zu\n",
+           sizeof(int), sizeof(long), sizeof(void *));
+    printf("  data model  : %s\n",
+           sizeof(long) == 8 ? "LP64 (Linux/macOS)" :
+           sizeof(void *) == 8 ? "LLP64 (Windows)" : "ILP32");
+    printf("  byte order  : %s\n",
+           is_little_endian() ? "little-endian" : "big-endian");
+    printf("  alignment   : int %zu, double %zu, max %zu\n",
+           _Alignof(int), _Alignof(double), _Alignof(max_align_t));
+    printf("  plain char is %s\n", (char)-1 &lt; 0 ? "signed" : "unsigned");
+
+    puts("\n== why a raw struct is not a format ==");
+    printf("  sizeof(Record) = %zu, but the fields total %zu\n",
+           sizeof(Record), (size_t)(4 + 2 + 8 + NAME_BYTES));
+    printf("  offsets: id %zu, score %zu, timestamp %zu, name %zu\n",
+           offsetof(Record, id), offsetof(Record, score),
+           offsetof(Record, timestamp), offsetof(Record, name));
+    printf("  the wire format is a fixed %d bytes on every machine\n",
+           WIRE_SIZE);
+
+    puts("\n== encode and decode ==");
+    Record original = {
+        .id = 0x12345678u,
+        .score = 950,
+        .timestamp = UINT64_C(1735689600),
+        .name = "Ada Lovelace"
+    };
+
+    uint8_t wire[WIRE_SIZE];
+    record_encode(&amp;original, wire);
+
+    printf("  first 20 bytes: ");
+    for (int i = 0; i &lt; 20; i++) printf("%02X ", wire[i]);
+    putchar('\n');
+    puts("  note bytes 6-9 are 12 34 56 78 — most significant first,");
+    puts("  regardless of how this machine stores integers internally");
+
+    Record restored;
+    if (record_decode(wire, &amp;restored)) {
+        printf("  id        : 0x%08" PRIX32 " %s\n", restored.id,
+               restored.id == original.id ? "ok" : "MISMATCH");
+        printf("  score     : %" PRIu16 " %s\n", restored.score,
+               restored.score == original.score ? "ok" : "MISMATCH");
+        printf("  timestamp : %" PRIu64 " %s\n", restored.timestamp,
+               restored.timestamp == original.timestamp ? "ok" : "MISMATCH");
+        printf("  name      : \"%s\"\n", restored.name);
+    }
+
+    puts("\n== rejecting foreign and future data ==");
+    uint8_t alien[WIRE_SIZE] = { 'X','X','X','X' };
+    printf("  wrong magic   : %s\n",
+           record_decode(alien, &amp;restored) ? "accepted (bad)" : "rejected");
+    memcpy(alien, WIRE_MAGIC, 4);
+    store_be16(alien + 4, 99);
+    printf("  future version: %s\n",
+           record_decode(alien, &amp;restored) ? "accepted (bad)" : "rejected");
+
+    puts("\n== unaligned access ==");
+    uint8_t buffer[16] = { 0, 0x12, 0x34, 0x56, 0x78 };
+    uint32_t value;
+    memcpy(&amp;value, buffer + 1, sizeof value);     /* the correct way */
+    printf("  memcpy from an odd offset: 0x%08" PRIX32 "\n", value);
+    puts("  *(uint32_t *)(buffer + 1) would be an alignment and");
+    puts("  aliasing violation; it crashes on some architectures");
+
+    puts("\n== UTF-8 ==");
+    const char *turkish = "türkçe karakterler";
+    printf("  \"%s\"\n", turkish);
+    printf("  strlen      = %zu bytes\n", strlen(turkish));
+    printf("  utf8_length = %zu characters\n", utf8_length(turkish));
+
+    for (size_t limit = 1; limit &lt;= 4; limit++) {
+        size_t cut = utf8_safe_truncate(turkish, limit);
+        printf("  truncate to %zu bytes -&gt; %zu bytes: \"%.*s\"\n",
+               limit, cut, (int)cut, turkish);
+    }
+    puts("  cutting at an arbitrary byte would split a character in half");
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -fsanitize=address,undefined -o portable portable.c
+./portable</code></pre>
+
+  <h3>Aktarım biçimi neden böyle kurulmuş</h3>
+
+  <p><strong>Bir sihirli sayı.</strong> Biçimi tanımlayan dört bayt; böylece yanlış bir dosya yanlış okunmak yerine reddedilir. Her gerçek ikili biçimde bulunur.</p>
+
+  <p><strong>Bir sürüm alanı.</strong> Varsayılmaz, denetlenir. Bu alan olmadan, sürüm 2 dosyasını okuyan sürüm 1 programı sessizce yanlış değerler üretir. Alan varsa program reddeder ve nedenini söyler.</p>
+
+  <p><strong>Sabit genişlikler ve sabit konumlar.</strong> Hiçbir şey <code>sizeof</code> değerine ya da derleyicinin dolgusuna bağlı değildir. Kayıt, 32 bit bir ARM kartında da 64 bit bir x86 sunucuda da 52 bayttır.</p>
+
+  <p><strong>Açık bayt sırası.</strong> Kaydırmaya dayalı erişim fonksiyonları değerler üzerinde çalışır; bu yüzden ana makinenin sırası ne olursa olsun aynı baytları üretir. Makine <code>0x12345678</code> değerini içeride <code>78 56 34 12</code> olarak saklasa bile programın <code>12 34 56 78</code> yazdırdığına dikkat edin.</p>
+
+  <h3>Bayt sırası işlemeyi kanıtlayın</h3>
+
+<pre><code>./portable | grep -A1 'first 20 bytes'
+xxd -l 20 record.bin           # for comparison with a raw struct dump</code></pre>
+
+  <p>Big-endian bir ortama erişiminiz varsa — QEMU bir tanesini öykünebilir, zaten 49. haftadan itibaren de kullanılıyor — aynı programı orada çalıştırın. Bayt sırasına ilişkin hata ayıklama çıktısı değişir; aktarım biçiminin yirmi baytı değişmez. Bütün amaç budur.</p>
+
+<pre><code>qemu-s390x -L /usr/s390x-linux-gnu ./portable_s390x   # big-endian target</code></pre>
+
+  <h3>Bilerek bozun</h3>
+
+  <p><code>record_encode</code> fonksiyonunu ham bir yapı yazımıyla değiştirin:</p>
+
+<pre><code>fwrite(&amp;original, sizeof original, 1, f);</code></pre>
+
+  <p>Artık dosya bu derleyicinin dolgusunu, bu makinenin bayt sırasını ve bu platformun tür boyutlarını içerir. Diğer yapılandırmaların çoğunda kullanılamaz; daha kötüsü, boyutları aynı ama bayt sırası farklı bir makinede okunabilir ama <em>yanlış</em> olur. 26. hafta tam olarak bu kestirmeyi kullanmıştı; veri alışverişi için uygun olmadığının işaretlenme nedeni budur.</p>
+
+  <h3>UTF-8 kırpması</h3>
+
+  <p>Çıktı, <code>"türkçe"</code> dizgisini 2 bayta kırpmanın 1 bayt verdiğini gösterir; çünkü <code>ü</code> 1. ve 2. baytları kaplar ve aralarından kesmek geçersiz UTF-8 üretirdi. Saf kırpma, bir veri tabanı alanının ya da ekran etiketinin yer tutucu bir karakterle bitmesinin yoludur — bir protokolde ise görsel değil, ayrıştırma hatası olabilir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>long</code> türünün 64 bit olduğunu varsaymak</td><td>Linux'ta çalışır, Windows'ta bozulur</td><td><code>int64_t</code>.</td></tr>
+      <tr><td>Bir dosyaya ham yapı yazmak</td><td>Dolgu ve bayt sırası dosyaya gömülür</td><td>Alan alan açık kodlama.</td></tr>
+      <tr><td>Soket üzerinde <code>htonl</code> kullanmayı unutmak</td><td>Yalnızca özdeş makineler arasında çalışır</td><td>Her sınırda dönüştürün.</td></tr>
+      <tr><td><code>*(uint32_t *)(buf + 1)</code></td><td>Hizasız erişim ve takma ad kuralı ihlali</td><td><code>memcpy</code>.</td></tr>
+      <tr><td><code>int64_t</code> için <code>%ld</code></td><td>Bazı platformlarda biçim uyuşmazlığı</td><td><code>&lt;inttypes.h&gt;</code> içindeki <code>PRId64</code>.</td></tr>
+      <tr><td>Bir bayt değerini yalın <code>char</code> içinde saklamak</td><td>x86'da işaretli, ARM'de işaretsiz</td><td><code>uint8_t</code>.</td></tr>
+      <tr><td>Karakter sayısı için <code>strlen</code></td><td>ASCII dışı her metinde yanlış</td><td>Devam baytı olmayan baytları sayın.</td></tr>
+      <tr><td>UTF-8'i bir bayt sınırında kırpmak</td><td>Geçersiz dizi; bozuk görüntü</td><td>Bir baş bayta geri çekilin.</td></tr>
+      <tr><td>İkili biçimde sihirli sayı ya da sürüm olmaması</td><td>Yanlış dosyalar sessizce yanlış okunur</td><td>İkisi de olsun ve ikisi de denetlensin.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>64 bitlik bir değer için <code>long</code> neden kötü bir seçimdir?</summary>
+    <p>Çünkü standart yalnızca 32 biti garanti eder ve yaygın 64 bit platformlar birbiriyle uyuşmaz: Linux ve macOS'taki LP64 altında 8 bayt, Windows'taki LLP64 altında 4 bayttır. Daha geniş boyutu varsayan kod her ikisinde de derlenir ve birinde yanlış sonuç üretir. <code>int64_t</code> gereksinimi tam olarak ifade eder.</p>
+  </details>
+
+  <details>
+    <summary>Kaydırmaya dayalı kodlayıcılar ana makinenin bayt sırasından bağımsız olarak neden çalışır?</summary>
+    <p>Çünkü kaydırma, sayının bellekteki gösterimi üzerinde değil sayısal <em>değeri</em> üzerinde işler. <code>v &gt;&gt; 24</code> ifadesi, her makinede sayının en önemli baytını çıkarır; onu ilk yazmak her zaman big-endian çıktı verir. Tür dönüştürüp kopyalama yaklaşımı ise ana makinenin o an neyi sakladığını açığa çıkarırdı.</p>
+  </details>
+
+  <details>
+    <summary>Bir bayt tamponundan tam sayı okumak için neden <code>memcpy</code> kullanılır?</summary>
+    <p>Çünkü iki sorunu birden çözer: tampon konumu tam sayının hizalama gereksinimini karşılamayabilir (bu bazı mimarilerde çökmeye yol açar) ve işaretçiyi dönüştürmek katı takma ad kuralını ihlal eder. <code>memcpy</code> her iki açıdan da tanımlıdır ve donanım hizasız yüklemeye izin veriyorsa aynı tek komuta derlenir.</p>
+  </details>
+
+  <details>
+    <summary>UTF-8'i evrensel kodlama yapan üç özellik nedir?</summary>
+    <p>ASCII değişmeden geçer; böylece mevcut metin ve mevcut kod çalışmayı sürdürür. Çok baytlı bir dizinin hiçbir baytı ASCII karakteriyle karıştırılamaz; böylece bayt odaklı arama ve bölme doğru kalır. Ve bayt sırasından bağımsızdır; böylece makineler arasında taşınırken dönüşüm gerektirmez.</p>
+  </details>
+
+  <details>
+    <summary>Bir ikili biçim neden sihirli sayı ve sürüm taşımak zorundadır?</summary>
+    <p>Sihirli sayı biçimi tanımlar; böylece yanlış bir dosya çöp olarak yorumlanmak yerine reddedilir. Sürüm ise okuyucunun, daha yeni bir yazıcının yazdığı veriyi yanlış okumak yerine geri çevirmesini sağlar — alternatifi sessizce yanlış değerlerdir ve bu, bir hatadan çok daha kötüdür. İkisi de yalnızca yazılmamalı, denetlenmelidir.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>38. hafta dili tamamlıyor: <code>volatile</code> ve <code>restrict</code> niteleyicileri, <code>register</code> depolama sınıfı, satır içi fonksiyonlar, bileşik sabit değerler (compound literal), anonim yapılar, değişken uzunluklu diziler ve yerel olmayan sıçramalar. Özellikle <code>volatile</code>, gömülü haftalara açılan köprüdür; orada bir eniyileme ayrıntısı olmaktan çıkar ve çalışan bir sürücü ile donup kalan bir sürücü arasındaki fark olur.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html">← Hafta 36</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html">Hafta 38 →</a>
+</div>
+
+</div>

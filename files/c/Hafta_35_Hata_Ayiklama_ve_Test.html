@@ -1,0 +1,593 @@
+---
+layout: without-sidebar
+title: "Hafta 35 — Hata Ayıklama, Test ve Analiz"
+permalink: /files/c/Hafta_35_Hata_Ayiklama_ve_Test.html
+excerpt: "Bu haftadaki her araç, C'nin neyin yanlış olduğunu kendiliğinden söylememesi yüzünden vardır. Birlikte kullanıldıklarında — uyarılar, bir hata ayıklayıcı, statik analiz, testler, sanitizer'lar ve hepsini çalıştıran bir geçit — C'yi hataların saklandığı bir dilden, hataların yazıldıkları gün…"
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_35_Hata_Ayiklama_ve_Test.html
+  en: /files/c/Week_35_Debugging_and_Testing.html
+seo_title: "Hafta 35 — Hata Ayıklama, Test ve Analiz · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 35</div>
+  <h1>Hata Ayıklama, Test ve Analiz</h1>
+  <p class="c-wk-lead">Bu haftadaki her araç, C'nin neyin yanlış olduğunu kendiliğinden söylememesi yüzünden vardır. Birlikte kullanıldıklarında — uyarılar, bir hata ayıklayıcı, statik analiz, testler, sanitizer'lar ve hepsini çalıştıran bir geçit — C'yi hataların saklandığı bir dilden, hataların yazıldıkları gün bulunduğu bir dile dönüştürürler.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>GDB'yi kullanmak: kesme noktaları, adım adım ilerleme, inceleme, izleme noktaları ve geri izlemeler.</li>
+      <li>Siz yokken olmuş bir çökmenin çekirdek dökümünü (core dump) okumak.</li>
+      <li>C'de birim testleri yazmak ve bunların gerçekte hangi satırları çalıştırdığını ölçmek.</li>
+      <li>Başarısız olan bir girdiyi, hâlâ başarısız olan en küçük duruma indirgemek.</li>
+      <li>Bir uyarıda, bir test başarısızlığında ya da bir sanitizer raporunda başarısız olan bir derleme yapılandırmak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week35_debugging_testing_and_analysis">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları; bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Araçları uygulama sırası</h2>
+
+  <table>
+    <thead><tr><th>Aşama</th><th>Araç</th><th>Yakaladığı</th></tr></thead>
+    <tbody>
+      <tr><td>Yazarken</td><td>Derleyici uyarıları</td><td>Tür hataları, bariz yanlışlar — bedava</td></tr>
+      <tr><td>Çalıştırmadan önce</td><td>Statik analiz</td><td>Null erişimleri, bazı yollardaki sızıntılar</td></tr>
+      <tr><td>Çalışırken</td><td>Sanitizer'lar</td><td>Bellek hataları, tanımsız davranış</td></tr>
+      <tr><td>Tekrar tekrar</td><td>Birim testleri</td><td>Mantık hataları; gerilemeler</td></tr>
+      <tr><td>Bir şey bozulduğunda</td><td>GDB</td><td>Geri kalan her şey</td></tr>
+      <tr><td>Sürekli</td><td>CI</td><td>Yukarıdakilerin hepsi, her değişiklikte</td></tr>
+    </tbody>
+  </table>
+
+  <p>Önce en ucuzu. Bir uyarı hiçbir şeye mal olmaz ve anında iletilir; bir hata ayıklama oturumu ise bir saate mal olur. Bir yeni başlayanın <code>printf</code> ile ayıkladığı hataların çoğu, <code>-Wall -Wextra</code> ile bir uyarı olarak karşısına çıkardı.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>GDB</h2>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -O0 prog.c -o prog     # -g, and -O0 for sanity
+gdb ./prog</code></pre>
+
+  <table>
+    <thead><tr><th>Komut</th><th>Ne yapar</th></tr></thead>
+    <tbody>
+      <tr><td><code>run</code> / <code>r</code></td><td>Başlatır; isteğe bağlı olarak argümanlarla</td></tr>
+      <tr><td><code>break f</code> / <code>b f</code></td><td>Bir fonksiyonda, bir satırda veya <code>file.c:42</code>'de durur</td></tr>
+      <tr><td><code>break f if x &gt; 100</code></td><td>Koşullu kesme noktası</td></tr>
+      <tr><td><code>next</code> / <code>n</code></td><td>Bir satır; çağrıların üzerinden geçer</td></tr>
+      <tr><td><code>step</code> / <code>s</code></td><td>Bir satır; çağrıların içine girer</td></tr>
+      <tr><td><code>finish</code></td><td>Geçerli fonksiyon dönene kadar çalıştırır</td></tr>
+      <tr><td><code>continue</code> / <code>c</code></td><td>Bir sonraki kesme noktasına kadar çalıştırır</td></tr>
+      <tr><td><code>print x</code> / <code>p *p</code></td><td>Bir ifadeyi değerlendirir</td></tr>
+      <tr><td><code>p arr[3]@5</code></td><td>3. indisten başlayarak beş elemanı yazdırır</td></tr>
+      <tr><td><code>backtrace</code> / <code>bt</code></td><td>Çağrı yığını</td></tr>
+      <tr><td><code>frame 2</code></td><td>Çağıranın çerçevesine geçer</td></tr>
+      <tr><td><code>watch x</code></td><td><code>x</code> değiştiğinde durur</td></tr>
+      <tr><td><code>info locals</code></td><td>Bu çerçevedeki tüm yerel değişkenler</td></tr>
+      <tr><td><code>layout src</code></td><td>Kaynak koduyla bölünmüş görünüm</td></tr>
+    </tbody>
+  </table>
+
+  <h3>İzleme noktası (watchpoint)</h3>
+
+  <p>Özellikle öğrenmeye değer olan komut budur; çünkü başka hiçbir şeyin çözemediği bir sorunu çözer: <em>bu değişkeni kim değiştirdi?</em></p>
+
+<pre><code>(gdb) watch total
+Hardware watchpoint 2: total
+(gdb) continue
+Hardware watchpoint 2: total
+Old value = 100
+New value = 0
+update_totals (…) at report.c:88</code></pre>
+
+  <p>Hata ayıklayıcı, değişkeni değiştiren komutta tam olarak durur ve size yığını gösterir. İlgisiz bir kod tarafından bozulan bir değişken için — örneğin 12. haftadaki sınır dışı yazma — çoğu zaman tek pratik yaklaşım budur.</p>
+
+  <h3>Çekirdek dökümleri (core dump)</h3>
+
+  <p>Bir program, başında olmadığınız bir makinede çöktüğünde çekirdek, bellek imajını bir dosyaya yazabilir:</p>
+
+<pre><code>ulimit -c unlimited        # enable core dumps for this shell
+./prog                     # crashes
+gdb ./prog core            # examine the corpse
+(gdb) bt
+(gdb) info locals</code></pre>
+
+  <p>Geri izleme (backtrace), hiçbir şeyi yeniden üretmeden programın tam olarak nerede ve hangi değerlerle öldüğünü gösterir. systemd kullanan sistemlerde dosyayı <code>coredumpctl</code> yönetir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Statik analiz</h2>
+
+  <p>Programı çalıştırmadan yapılan analizdir; bu yüzden testlerinizin hiç izlemediği yollara da ulaşır.</p>
+
+<pre><code>gcc -fanalyzer -Wall -Wextra -c prog.c      # GCC 10+, built in
+clang --analyze prog.c
+cppcheck --enable=all --std=c17 prog.c
+scan-build make                              # clang, whole project</code></pre>
+
+  <p><code>-fanalyzer</code> en kolay kazançtır: GCC ile birlikte gelir, ek bir araç gerektirmez ve belirli yollar üzerinde çifte serbest bırakmaları, serbest bıraktıktan sonra kullanmaı (use-after-free), null erişimlerini ve sızıntıları bulur; izlediği yolu da raporlar, raporu eyleme dönüştürülebilir kılan budur.</p>
+
+  <p>Yanlış pozitifler bekleyin. Statik çözümleyici olası tüm yollar üzerinde akıl yürütür; buna, sizin değişmezlerinizin dışarıda bıraktığı ama kodun belirtmediği yollar da dahildir. Bunları ayıklayın, doğruladıklarınızı bastırın ve raporu sıfırda tutun; böylece yeni bir girdi bir anlam taşır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Birim testleri</h2>
+
+  <p>C'nin standart kütüphanesinde bir test çatısı yoktur. Unity, Check, Criterion, µnit gibi çatılar var; ama kullanışlı bir test donanımı yaklaşık yirmi satırdır ve onu bir kez yazmak, çatıların ne kattığını açıkça gösterir.</p>
+
+<pre><code>static int tests_run = 0, tests_failed = 0;
+
+#define CHECK(cond) do {                                        \
+    tests_run++;                                                \
+    if (!(cond)) {                                              \
+        tests_failed++;                                         \
+        fprintf(stderr, "FAIL %s:%d: %s\n",                     \
+                __FILE__, __LINE__, #cond);                     \
+    }                                                           \
+} while (0)</code></pre>
+
+  <p>Bu makrodaki iki ayrıntı önemlidir. <code>#cond</code> ifadeyi dizgiye çevirir, böylece rapor neyin sınandığını gösterir; 28. haftadaki dizgiye çevirme (stringification) burada yerini hak eder. <code>do { … } while (0)</code> ise makronun tek bir deyim gibi davranmasını sağlar; böylece <code>if (x) CHECK(y); else …</code> doğru ayrıştırılır. Bu olmasa, kapanış küme parantezinden sonraki noktalı virgül <code>else</code>'i bozardı.</p>
+
+  <h3>Neyi sınamalı</h3>
+
+  <table>
+    <thead><tr><th>Durum</th><th>Neden</th></tr></thead>
+    <tbody>
+      <tr><td>Boş girdi</td><td>Bir fark hatalarının (off-by-one) çoğu sıfır elemanda yaşar</td></tr>
+      <tr><td>Tek eleman</td><td>En az iki eleman varsayan döngüler</td></tr>
+      <tr><td>Sınırlar</td><td>İlk, son ve bir ötesi — 10. haftanın kontrol listesi</td></tr>
+      <tr><td>Hata yolları</td><td>Bellek ayırma hatası, bozuk girdi — varsayılan olarak sınanmaz</td></tr>
+      <tr><td>Düzelttiğiniz her hata</td><td>Bir gerileme testi geri gelmesini engeller</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Kapsam (coverage)</h3>
+
+<pre><code>gcc --coverage -O0 -o tests tests.c lib.c
+./tests
+gcov lib.c
+# or, readable:
+lcov --capture --directory . --output-file cov.info
+genhtml cov.info --output-directory report</code></pre>
+
+  <p>Kapsam, hangi satırların çalıştığını söyler; bu, tam da kimsenin sınamadığı hata yollarını ortaya çıkardığı için yararlıdır. Testlerin iyi olduğunu söylemez: hiç doğrulama (assertion) içermeyen yüzde 100 kapsam hiçbir şey kanıtlamaz. Düşük bir sayıyı kesin bir sorun, yüksek bir sayıyı ise iki yönde de kanıt olmayan bir şey sayın.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Bir hatayı indirgemek</h2>
+
+  <p>50 MB'lık bir girdide olan bir çökme üzerine akıl yürütmek neredeyse imkânsızdır. On bir baytlık bir girdide olan bir çökmeyi yanlış anlamak ise neredeyse imkânsızdır. İndirgeme mekanik bir yöntemdir:</p>
+
+  <ol>
+    <li>Güvenilir biçimde yeniden üretildiğinden emin olun. Ara sıra olan bir hata genellikle ilkellenmemiş bellek ya da bir yarış durumudur; önce yeniden üretilebilirliği sağlayın.</li>
+    <li>Girdiyi yarıya bölün. Hâlâ başarısız oluyor mu? Başarısız olan yarıyı tutun; olmuyorsa diğerini tutun.</li>
+    <li>Herhangi bir şeyi çıkarmak başarılı olmasına yol açana kadar tekrarlayın.</li>
+    <li>Program seçeneklerini ve özelliklerini de aynı şekilde çıkarın.</li>
+  </ol>
+
+  <p>Girdinin hâlâ başarısız olup olmadığını bildiren bir betik verildiğinde <code>creduce</code> ve <code>halfempty</code> bunu otomatikleştirir. 48. hafta bir fuzzer'dan bu tür girdileri binlerce üretir ve onları kullanılabilir kılan şey indirgemedir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Sürekli tümleştirme (CI)</h2>
+
+  <p>Yukarıdaki her araç, yalnızca biri hatırladığında çalıştırılıyorsa değersizdir. CI bunları her değişiklikte çalıştırır ve şikâyet ettiklerinde derlemeyi başarısız kılar.</p>
+
+<pre><code>name: build and test
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: strict build
+        run: make clean &amp;&amp; make CFLAGS="-std=c17 -Wall -Wextra -Werror -O2"
+
+      - name: sanitizers
+        run: make clean &amp;&amp; make test CFLAGS="-std=c17 -Wall -Wextra -g -O1 -fsanitize=address,undefined"
+
+      - name: static analysis
+        run: make clean &amp;&amp; make CFLAGS="-std=c17 -Wall -Wextra -fanalyzer"
+
+      - name: valgrind
+        run: |
+          sudo apt-get install -y valgrind
+          make clean &amp;&amp; make
+          valgrind --error-exitcode=1 --leak-check=full ./tests
+
+      - name: coverage
+        run: make clean &amp;&amp; make CFLAGS="--coverage -O0" &amp;&amp; ./tests &amp;&amp; gcov *.c</code></pre>
+
+  <p>İki seçenek bunu bir rapor yerine bir geçit olarak çalıştırır. <code>-Werror</code> bir uyarıyı başarısız bir derlemeye dönüştürür. <code>--error-exitcode=1</code> Valgrind'in bulgularının adımı başarısız kılmasını sağlar; bu olmadan Valgrind raporunu yazdırır, başarıyla çıkar ve kimse onu okumaz.</p>
+
+  <p>Sızıntı algılamanın varsayılan olarak kapalı olduğu platformlarda sanitizer'lar ayrıca <code>ASAN_OPTIONS=detect_leaks=1</code> ister. AddressSanitizer bir bulguda sıfırdan farklı bir çıkış durumu verir (UndefinedBehaviorSanitizer bunu yalnızca -fno-sanitize-recover=undefined ile yapar); bu nedenle araçlandırılmış ikili dosyayı çalıştıran bir test hedefi kendiliğinden başarısız olur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Çözümlü örnek: 33. haftadaki eşlemeyi sınamak</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdbool.h&gt;
+
+/* ---------- a twenty-line test harness ---------- */
+
+static int tests_run = 0;
+static int tests_failed = 0;
+static const char *current_suite = "";
+
+#define SUITE(name) do { current_suite = (name); \
+    printf("\n-- %s\n", current_suite); } while (0)
+
+#define CHECK(cond) do {                                            \
+    tests_run++;                                                    \
+    if (cond) {                                                     \
+        printf("  ok   %s\n", #cond);                               \
+    } else {                                                        \
+        tests_failed++;                                             \
+        printf("  FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);    \
+    }                                                               \
+} while (0)
+
+#define CHECK_EQ_INT(actual, expected) do {                         \
+    tests_run++;                                                    \
+    long a_ = (long)(actual), e_ = (long)(expected);                \
+    if (a_ == e_) {                                                 \
+        printf("  ok   %s == %ld\n", #actual, e_);                  \
+    } else {                                                        \
+        tests_failed++;                                             \
+        printf("  FAIL %s:%d: %s was %ld, expected %ld\n",          \
+               __FILE__, __LINE__, #actual, a_, e_);                \
+    }                                                               \
+} while (0)
+
+/* ---------- the unit under test: a small string map ---------- */
+
+typedef struct Entry {
+    char         *key;
+    int           value;
+    struct Entry *next;
+} Entry;
+
+typedef struct {
+    Entry **buckets;
+    size_t  bucket_count;
+    size_t  count;
+} Map;
+
+static size_t hash_string(const char *s)
+{
+    size_t h = 14695981039346656037u;
+    for (; *s != '\0'; s++) { h ^= (unsigned char)*s; h *= 1099511628211u; }
+    return h;
+}
+
+static Map *map_create(size_t buckets)
+{
+    if (buckets == 0) buckets = 8;
+    Map *m = malloc(sizeof *m);
+    if (m == NULL) return NULL;
+    m-&gt;buckets = calloc(buckets, sizeof *m-&gt;buckets);
+    if (m-&gt;buckets == NULL) { free(m); return NULL; }
+    m-&gt;bucket_count = buckets;
+    m-&gt;count = 0;
+    return m;
+}
+
+static void map_destroy(Map *m)
+{
+    if (m == NULL) return;
+    for (size_t b = 0; b &lt; m-&gt;bucket_count; b++) {
+        Entry *e = m-&gt;buckets[b];
+        while (e != NULL) { Entry *n = e-&gt;next; free(e-&gt;key); free(e); e = n; }
+    }
+    free(m-&gt;buckets);
+    free(m);
+}
+
+static bool map_put(Map *m, const char *key, int value)
+{
+    size_t i = hash_string(key) % m-&gt;bucket_count;
+    for (Entry *e = m-&gt;buckets[i]; e != NULL; e = e-&gt;next) {
+        if (strcmp(e-&gt;key, key) == 0) { e-&gt;value = value; return true; }
+    }
+    Entry *e = malloc(sizeof *e);
+    if (e == NULL) return false;
+    size_t bytes = strlen(key) + 1;
+    e-&gt;key = malloc(bytes);
+    if (e-&gt;key == NULL) { free(e); return false; }
+    memcpy(e-&gt;key, key, bytes);
+    e-&gt;value = value;
+    e-&gt;next = m-&gt;buckets[i];
+    m-&gt;buckets[i] = e;
+    m-&gt;count++;
+    return true;
+}
+
+static bool map_get(const Map *m, const char *key, int *out)
+{
+    size_t i = hash_string(key) % m-&gt;bucket_count;
+    for (Entry *e = m-&gt;buckets[i]; e != NULL; e = e-&gt;next) {
+        if (strcmp(e-&gt;key, key) == 0) { *out = e-&gt;value; return true; }
+    }
+    return false;
+}
+
+static bool map_remove(Map *m, const char *key)
+{
+    size_t i = hash_string(key) % m-&gt;bucket_count;
+    for (Entry **link = &amp;m-&gt;buckets[i]; *link != NULL; link = &amp;(*link)-&gt;next) {
+        if (strcmp((*link)-&gt;key, key) == 0) {
+            Entry *dead = *link;
+            *link = dead-&gt;next;
+            free(dead-&gt;key); free(dead);
+            m-&gt;count--;
+            return true;
+        }
+    }
+    return false;
+}
+
+/* ---------- the tests ---------- */
+
+static void test_empty(void)
+{
+    SUITE("an empty map");
+    Map *m = map_create(8);
+    int v = -1;
+    CHECK(m != NULL);
+    CHECK_EQ_INT(m-&gt;count, 0);
+    CHECK(!map_get(m, "absent", &amp;v));
+    CHECK_EQ_INT(v, -1);                  /* untouched on failure */
+    CHECK(!map_remove(m, "absent"));
+    map_destroy(m);
+}
+
+static void test_single(void)
+{
+    SUITE("one entry");
+    Map *m = map_create(8);
+    int v = 0;
+    CHECK(map_put(m, "key", 42));
+    CHECK_EQ_INT(m-&gt;count, 1);
+    CHECK(map_get(m, "key", &amp;v));
+    CHECK_EQ_INT(v, 42);
+    CHECK(!map_get(m, "Key", &amp;v));        /* case sensitive */
+    map_destroy(m);
+}
+
+static void test_replace(void)
+{
+    SUITE("replacing a value");
+    Map *m = map_create(8);
+    int v = 0;
+    map_put(m, "k", 1);
+    CHECK(map_put(m, "k", 2));
+    CHECK_EQ_INT(m-&gt;count, 1);            /* not 2 */
+    map_get(m, "k", &amp;v);
+    CHECK_EQ_INT(v, 2);
+    map_destroy(m);
+}
+
+static void test_collisions(void)
+{
+    SUITE("forced collisions");
+    Map *m = map_create(1);               /* one bucket: everything collides */
+    int v = 0;
+    for (int i = 0; i &lt; 20; i++) {
+        char key[16];
+        snprintf(key, sizeof key, "k%d", i);
+        map_put(m, key, i);
+    }
+    CHECK_EQ_INT(m-&gt;count, 20);
+    CHECK(map_get(m, "k0", &amp;v));   CHECK_EQ_INT(v, 0);
+    CHECK(map_get(m, "k19", &amp;v));  CHECK_EQ_INT(v, 19);
+    CHECK(map_remove(m, "k10"));
+    CHECK(!map_get(m, "k10", &amp;v));
+    CHECK_EQ_INT(m-&gt;count, 19);
+    map_destroy(m);
+}
+
+static void test_edge_keys(void)
+{
+    SUITE("awkward keys");
+    Map *m = map_create(8);
+    int v = 0;
+    CHECK(map_put(m, "", 1));                    /* empty key */
+    CHECK(map_get(m, "", &amp;v));   CHECK_EQ_INT(v, 1);
+
+    char long_key[512];
+    memset(long_key, 'x', sizeof long_key - 1);
+    long_key[sizeof long_key - 1] = '\0';
+    CHECK(map_put(m, long_key, 2));
+    CHECK(map_get(m, long_key, &amp;v)); CHECK_EQ_INT(v, 2);
+
+    CHECK(map_put(m, "türkçe", 3));              /* multibyte UTF-8 */
+    CHECK(map_get(m, "türkçe", &amp;v)); CHECK_EQ_INT(v, 3);
+    map_destroy(m);
+}
+
+static void test_remove_order(void)
+{
+    SUITE("removal from every chain position");
+    const char *keys[] = { "a", "b", "c" };
+    for (int victim = 0; victim &lt; 3; victim++) {
+        Map *m = map_create(1);                  /* all in one chain */
+        for (int i = 0; i &lt; 3; i++) map_put(m, keys[i], i);
+        CHECK(map_remove(m, keys[victim]));
+        CHECK_EQ_INT(m-&gt;count, 2);
+        int v;
+        for (int i = 0; i &lt; 3; i++) {
+            if (i == victim) CHECK(!map_get(m, keys[i], &amp;v));
+            else             CHECK(map_get(m, keys[i], &amp;v));
+        }
+        map_destroy(m);
+    }
+}
+
+int main(void)
+{
+    puts("running tests");
+    test_empty();
+    test_single();
+    test_replace();
+    test_collisions();
+    test_edge_keys();
+    test_remove_order();
+
+    printf("\n%d checks, %d failed\n", tests_run, tests_failed);
+    return tests_failed == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -O1 -fsanitize=address,undefined -o tests tests.c
+./tests ; echo "exit status $?"</code></pre>
+
+  <h3>Neden başka testler değil de bunlar</h3>
+
+  <p><strong>Önce boş eşleme.</strong> Bir fark hataları (off-by-one) sıfır elemanda yaşar ve sorunsuz yol testinin hiç ulaşmadığı durum budur.</p>
+
+  <p><strong>Bilerek tek kova.</strong> <code>map_create(1)</code> her anahtarı aynı zincire zorlar; böylece normalde şansa kalan zincir gezme kodu bilerek çalıştırılır. Aksi halde ortaya çıkması olasılığa bağlı olan bir kod yolunu bu şekilde sınarsınız.</p>
+
+  <p><strong>Zincirin her konumundan silme.</strong> Baş, orta ve son, bağlı liste kodunda üç ayrı durumdur. Yalnızca birini sınamak, fonksiyonun üçte birini sınamaktır.</p>
+
+  <p><strong>Zor anahtarlar.</strong> Boş dizgi, 511 baytlık bir anahtar ve çok baytlı UTF-8. Her biri bir yerlerde gerçek bir hash tablosunu bozmuştur.</p>
+
+  <p><strong>Çıkış durumu.</strong> Bir şey başarısız olduğunda <code>main</code> sıfırdan farklı bir değer döndürür; takımın <code>make test</code> ve CI içinden kullanılabilir olmasını sağlayan budur. Her zaman 0 ile çıkan bir test programı hiçbir şeyi engelleyemez.</p>
+
+  <h3>Kapsamı ölçün</h3>
+
+<pre><code>gcc -std=c17 --coverage -O0 -o tests_cov tests.c
+./tests_cov
+gcov tests.c | head -5
+less tests.c.gcov      # lines marked ##### were never executed</code></pre>
+
+  <p><code>map_put</code> içindeki bellek ayırma hatası dallarında <code>#####</code> arayın. Hiçbir test oralara ulaşmaz; çünkü <code>malloc</code> istenildiğinde başarısız olmaz. 27. haftanın, her programdaki en az sınanmış kod olduğu konusunda uyardığı hata yolları bunlardır; onlara ulaşmak için hata enjekte eden bir bellek ayırıcı ya da bir hata enjeksiyonu kütüphanesi gerekir.</p>
+
+  <h3>Hata ayıklayıcıyı gerçek bir hata üzerinde deneyin</h3>
+
+  <p>Bir hata ekleyin, sonra farkı okumadan bulun:</p>
+
+<pre><code>/* in map_remove, forget to decrement: */
+/* m-&gt;count--; */</code></pre>
+
+<pre><code>./tests                      # FAIL: m-&gt;count was 3, expected 2
+gdb ./tests
+(gdb) break map_remove
+(gdb) run
+(gdb) finish
+(gdb) print m-&gt;count</code></pre>
+
+  <p>Şimdi bunun yerine, nereye bakacağınızı bilmeden bulan izleme noktası yaklaşımını deneyin:</p>
+
+<pre><code>(gdb) break test_remove_order
+(gdb) run
+(gdb) next 4
+(gdb) watch m-&gt;count
+(gdb) continue</code></pre>
+
+  <p>İzleme noktası, alandaki her değişikliği bildirir. Silme gerçekleşip hiçbir bildirim gelmediğinde, eksik azaltma kendini ele vermiş olur.</p>
+
+  <h3>Statik çözümleyiciyi çalıştırın</h3>
+
+<pre><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code></pre>
+
+  <p>Bu kodda sessiz kalmalıdır. <code>map_destroy</code> içindeki <code>free(e-&gt;key)</code> satırını silin; çözümleyici, sonuca varırken izlediği yolla birlikte sızıntıyı bildirir; üstelik program bir kez bile çalıştırılmamıştır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Optimize edilmiş bir derlemeyi ayıklamak</td><td>Değişkenler "optimized out" olur; satırlar zıplar</td><td><code>-O0 -g</code> ile ayıklayın.</td></tr>
+      <tr><td><code>-g</code> unutmak</td><td>Kaynak satırları ya da değişken adları görünmez</td><td>Geliştirme ikili dosyalarını her zaman onunla derleyin.</td></tr>
+      <tr><td>Yalnızca sorunsuz yolu sınamak</td><td>Hata yolları sınanmadan yayına çıkar</td><td>Boş, sınır ve hata durumlarını sınayın.</td></tr>
+      <tr><td>Her zaman 0 ile çıkan bir test takımı</td><td>CI bir hatayı algılayamaz</td><td>Bir şey başarısız olduğunda sıfırdan farklı değer döndürün.</td></tr>
+      <tr><td>Kapsamı bir kalite puanı saymak</td><td>Hiç doğrulama içermeyen testler yüzde 100'e ulaşır</td><td>Yalnızca sınanmamış yolları bulmak için kullanın.</td></tr>
+      <tr><td><code>--error-exitcode</code> olmadan Valgrind</td><td>Bulguları bildirir ve 0 ile çıkar</td><td>Adımın başarısız olması için ayarlayın.</td></tr>
+      <tr><td>Çok büyük bir girdiyi ayıklamak</td><td>Üzerinde akıl yürütülemeyecek kadar çok durum</td><td>Önce indirgeyin.</td></tr>
+      <tr><td>Statik analiz çıktısını yok saymak</td><td>Gerçek bulgular yanlış pozitiflerin altında kalır</td><td>Sıfıra kadar ayıklayın ve orada tutun.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">9</span>Kendini dene</h2>
+
+  <details>
+    <summary>Neden <code>-O2</code> yerine <code>-O0</code> ile hata ayıklanır?</summary>
+    <p>Çünkü optimizasyon değişkenleri kaldırır, satırları birleştirir ve yeniden sıralar, fonksiyonları satır içine açar; bu yüzden hata ayıklayıcı "optimized out" bildirir ve yürütme noktası oradan oraya zıplar. <code>-O0</code>'da makine kodu kaynağa satır satır karşılık gelir. Kıyas ölçümü ise ters durumdur; orada <code>-O0</code> anlamsızdır.</p>
+  </details>
+
+  <details>
+    <summary>İzleme noktası, kesme noktasının çözemediği hangi sorunu çözer?</summary>
+    <p>Yazmanın nerede olduğunu bilmediğinizde bir değişkeni <em>kimin</em> değiştirdiğini bulmayı. Kesme noktası konumu bilmeyi gerektirir; izleme noktası ise değeri değiştiren komutta durur ve yığını gösterir. Başka bir yerdeki sınır dışı yazmayla bozulan bir değişken için çoğu zaman tek pratik yöntemdir.</p>
+  </details>
+
+  <details>
+    <summary>Bir hash tablosu testinde neden her anahtar tek bir kovaya zorlanır?</summary>
+    <p>Çünkü zincir gezme kodu, aksi halde yalnızca çakışmalar tesadüfen olduğunda çalışır; bu olasılığa bağlıdır ve küçük bir testte hiç gerçekleşmeyebilir. Tabloyu tek kovayla oluşturmak çakışma işlemeyi belirlenimci kılar; böylece bir zincirin başından, ortasından ve sonundan silme bilerek sınanabilir.</p>
+  </details>
+
+  <details>
+    <summary>Yüzde 100 kapsam neden testlerin iyi olduğunun kanıtı değildir?</summary>
+    <p>Çünkü kapsam hangi satırların çalıştığını kaydeder, herhangi bir şeyin denetlenip denetlenmediğini değil. Her fonksiyonu çağıran ama hiçbir şeyi doğrulamayan bir takım tam kapsama ulaşır ve hiçbir hata bulmaz. Düşük kapsam kesin bir sorundur; o yollar sınanmamıştır. Ama yüksek kapsam diğer yönde bir kanıt değildir.</p>
+  </details>
+
+  <details>
+    <summary>Bir test programı başarısızlıkta neden sıfırdan farklı bir çıkış durumu döndürmelidir?</summary>
+    <p>Çünkü <code>make</code>'in, bir kabuk betiğinin ve bir CI sisteminin görebildiği tek şey budur. "FAIL" yazdırıp 0 ile çıkan bir takım, kimsenin okumadığı bir rapordur; sıfırdan farklı çıkan ise derlemeyi başarısız kılar ve değişikliği engeller. 23. haftanın komut satırı araçlarına uyguladığı çıkış durumu disiplininin aynısıdır.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
+  <p>36. hafta, bu araçların hiçbirinin <code>-O0</code>'da güvenilir biçimde yakalayamadığı hata sınıfını ele alır: doğru görünen bir programın yalnızca optimize edici ona inandığında başarısız olmasına yol açabilen tanımsız davranışı. AddressSanitizer ile birlikte çalıştırdığınız tanımsız davranış sanitizer'ı orada ana araç olur.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_34_Basarim_ve_Bellek_Duzeni.html">← Hafta 34</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html">Hafta 36 →</a>
+</div>
+
+</div>

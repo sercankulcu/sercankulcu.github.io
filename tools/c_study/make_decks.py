@@ -127,6 +127,67 @@ def deck(no, name, a, b, W, tpl):
     return fname, Q
 
 
+TR_TPL = os.path.join(REPO, 'files', 'algorithms', 'sunumlar', 'Bolum_01_Giris_Calisma_Sorulari.html')
+TR_OUT = os.path.join(REPO, 'files', 'c', 'sunumlar')
+TR_DUZEY = {1: ('Temel', 'Temel'), 2: ('Orta', 'Orta'), 3: ('İleri', 'Ileri'), 4: ('Profesyonel', 'Profesyonel')}
+TR_KIND = {'mc': 'Çoktan Seçmeli', 'output': 'Çıktı Sorusu', 'classic': 'Klasik Soru'}
+
+
+def deck_tr(no, a, b, tpl):
+    """Turkce deste: tools/c_study/partN_tr.py -> files/c/sunumlar/Kisim_N_<Duzey>_Calisma_Sorulari.html"""
+    p = os.path.join(HERE, 'part%d_tr.py' % no)
+    if not os.path.exists(p):
+        return None
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'c_tr'))
+    from haftalar import HAFTALAR
+    W = {n: (None, t) for n, (t, _) in HAFTALAR.items()}
+    ad, dosya_ad = TR_DUZEY[no]
+    Q = sorted(runpy.run_path(p)['QUESTIONS'], key=lambda q: q['week'])
+    fname = 'Kisim_%d_%s_Calisma_Sorulari.html' % (no, dosya_ad)
+    en_name = 'Part_%d_%s_Study_Questions.html' % (no, LEVELS[no - 1][1])
+    title = 'Kısım %d: %s — Çalışma Soruları' % (no, ad)
+    i = tpl.index('\n---', 4) + 4
+    j = tpl.index('<div class="ds-deck__viewport" aria-live="polite">') + len('<div class="ds-deck__viewport" aria-live="polite">')
+    k = tpl.index('      <div class="ds-deck__bar">')
+    head = re.sub(r'aria-label="[^"]*Çalışma Soruları sunumu"', 'aria-label="%s sunumu"' % html.escape(title), tpl[i:j], count=1)
+    head = head.replace('</style>', CSS + '</style>', 1)
+    fm = ['---', 'layout: without-sidebar', 'title: "%s"' % title, 'permalink: /files/c/sunumlar/%s' % fname,
+          'excerpt: "C ile Programlama, %s düzeyi (hafta %d–%d): cevaplarıyla çoktan seçmeli, çıktı ve klasik sorular. '
+          'Her çıktı sorusunun programı derlenip çalıştırıldı."' % (ad, a, b),
+          'lang: tr', 'hreflang:', '  tr: /files/c/sunumlar/%s' % fname, '  en: /files/c/slides/%s' % en_name,
+          'seo_title: "%s · C ile Programlama"' % title,
+          'og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg',
+          'resource: "Practice questions"', 'course:', '  name: "C ile Programlama"',
+          '  url: "/teaching/programming-with-c/?lang=tr"', '---']
+    weeks = sorted({q['week'] for q in Q})
+    agenda = ''.join('<span>%d · %s</span>' % (w, html.escape(W[w][1])) for w in weeks)
+    S = ['\n        <section class="ds-deck__slide ds-deck__slide--title" data-title="%s" data-section="">\n'
+         '          <h1>%s Düzey Çalışma Soruları</h1>\n'
+         '          <div class="ds-deck__subtitle">C ile Programlama · Kısım %d · Hafta %d–%d</div>\n'
+         '          <div class="ds-deck__agenda" aria-label="Kapsanan haftalar">%s</div>\n'
+         '          <small>Sercan KÜLCÜ · Giresun Üniversitesi · Bilgisayar Mühendisliği</small>\n        </section>\n'
+         % (html.escape(title), ad, no, a, b, agenda)]
+    for n, q in enumerate(Q, 1):
+        s = slide(q, n, W)
+        s = s.replace('data-title="Question %d: ' % n, 'data-title="Soru %d: ' % n)
+        s = s.replace('<h2>Question %d: ' % n, '<h2>Soru %d: ' % n)
+        s = s.replace('data-section="Week %d"' % q['week'], 'data-section="Hafta %d"' % q['week'])
+        s = s.replace('%s · Week %d: ' % (KIND[q['kind']], q['week']), '%s · Hafta %d: ' % (TR_KIND[q['kind']], q['week']))
+        s = s.replace('<summary>Show answer</summary>', '<summary>Cevabı göster</summary>')
+        S.append(s)
+    s = '\n'.join(fm) + head + '\n' + ''.join(S) + '\n' + tpl[k:]
+    assert '{{' not in s and '{%' not in s, fname
+    os.makedirs(TR_OUT, exist_ok=True)
+    io.open(os.path.join(TR_OUT, fname), 'w', encoding='utf-8', newline='\n').write(s)
+    # Ingilizce desteye karsilik
+    pe = os.path.join(OUT, en_name)
+    e = io.open(pe, encoding='utf-8').read()
+    if 'hreflang:' not in e.split('\n---', 1)[0]:
+        e = e.replace('\nlang: en\n', '\nlang: en\nhreflang:\n  tr: /files/c/sunumlar/%s\n  en: /files/c/slides/%s\n' % (fname, en_name), 1)
+        io.open(pe, 'w', encoding='utf-8', newline='\n').write(e)
+    return fname, Q
+
+
 def check_outputs(allq):
     """Her cikti sorusunu derleyip calistirir; cevaptaki <pre> ile karsilastirir."""
     bad = 0
@@ -160,6 +221,10 @@ def main():
         f, Q = deck(no, name, a, b, W, tpl)
         allq += [(no, q) for q in Q]
         print(f, len(Q))
+        r = deck_tr(no, a, b, io.open(TR_TPL, encoding='utf-8').read())
+        if r:
+            allq += [(no, q) for q in r[1]]
+            print(r[0], len(r[1]))
     if '--check' in sys.argv:
         check_outputs(allq)
 

@@ -1,0 +1,516 @@
+---
+layout: without-sidebar
+title: "Hafta 17 — Kapsam, Yaşam Süresi ve Program Bellek Düzeni"
+permalink: /files/c/Hafta_17_Kapsam_ve_Bellek_Duzeni.html
+excerpt: "İki farklı soru sürekli birbirine karıştırılır: bir adın nerede görülebildiği ve adlandırdığı nesnenin ne kadar süre var olduğu. C bunları ayrı ayrı yanıtlar ve yanıtlar birlikte çalışan bir programın bütün bellek haritasını açıklar."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_17_Kapsam_ve_Bellek_Duzeni.html
+  en: /files/c/Week_17_Scope_and_Program_Memory_Layout.html
+seo_title: "Hafta 17 — Kapsam, Yaşam Süresi ve Program Bellek Düzeni · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 17</div>
+  <h1>Kapsam, Yaşam Süresi ve Program Bellek Düzeni</h1>
+  <p class="c-wk-lead">İki farklı soru sürekli birbirine karıştırılır: bir adın nerede <em>görülebildiği</em> ve adlandırdığı nesnenin ne kadar süre <em>var olduğu</em>. C bunları ayrı ayrı yanıtlar ve yanıtlar birlikte çalışan bir programın bütün bellek haritasını açıklar.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Kapsamı (scope) depolama süresinden (storage duration) ayırt etmek ve ikisinin farklılaştığı bir örnek vermek.</li>
+      <li>Bir <code>static</code> yerel değişkenin ne olduğunu ve ne zaman doğru araç olduğunu açıklamak.</li>
+      <li>Çalışan bir programın belleğindeki altı bölgeyi adlandırmak ve her birinde neyin bulunduğunu söylemek.</li>
+      <li>Bir yığın çerçevesini (stack frame) betimlemek ve yerel değişkenlerin dönüşten sonra neden yaşamadığını açıklamak.</li>
+      <li>Kendi bellek haritasını yazdıran bir program yazmak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week17_scope_lifetime_and_program_memory_layout">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Kapsam: bir adın görünür olduğu yer</h2>
+
+  <table>
+    <thead><tr><th>Kapsam</th><th>Geçerlilik alanı</th><th>Neyle oluşur</th></tr></thead>
+    <tbody>
+      <tr><td>Blok</td><td>Bildirimden kapanış parantezine kadar</td><td><code>{ }</code> içindeki herhangi bir bildirim</td></tr>
+      <tr><td>Fonksiyon</td><td>Fonksiyon gövdesinin tamamı</td><td>Yalnızca <code>goto</code> için etiketler</td></tr>
+      <tr><td>Dosya</td><td>Bildirimden dosyanın sonuna kadar</td><td>Herhangi bir fonksiyonun dışındaki bildirimler</td></tr>
+      <tr><td>Fonksiyon prototipi</td><td>Parametre listesinin içinde</td><td>Bir bildirimdeki parametre adları</td></tr>
+    </tbody>
+  </table>
+
+<pre><code>int global = 1;              /* file scope: visible below, in this file */
+
+void demo(void)
+{
+    int local = 2;           /* block scope: this function only */
+
+    {
+        int inner = 3;       /* block scope: these braces only  */
+        printf("%d\n", inner);
+    }
+    /* inner does not exist here */
+}</code></pre>
+
+  <p>Adları, işe yarayan en küçük kapsamda bildirin. Yalnızca kullanıldığı yerde görünen bir değişken başka bir yerde kazara okunamaz ya da yazılamaz; okurun da başka kullanımları aramasına gerek kalmaz.</p>
+
+  <h3>Gölgeleme (shadowing)</h3>
+<pre><code>int count = 10;
+
+void demo(void)
+{
+    int count = 20;          /* shadows the file-scope count */
+    printf("%d\n", count);   /* 20 — the inner one wins      */
+}</code></pre>
+
+  <p>İçteki bir bildirim, aynı adlı dıştaki bildirimi gizler. Bu yasaldır ve ara sıra bilinçlidir; ama çok daha sık, derleyicinin istenmedikçe söz etmeyeceği bir hataya yol açan bir kazadır. Uyarıyı açın:</p>
+
+<pre><code>gcc -Wshadow …</code></pre>
+
+  <p><code>-Wshadow</code>, <code>-Wall</code> ya da <code>-Wextra</code> içinde yer almaz. Standart komut satırınıza eklemeye değer.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Depolama süresi: bir nesnenin ne kadar yaşadığı</h2>
+
+  <table>
+    <thead><tr><th>Süre</th><th>Yaşam aralığı</th><th>Nasıl bildirilir</th></tr></thead>
+    <tbody>
+      <tr><td>Otomatik</td><td>Bloğa girişten çıkışa kadar</td><td>Sıradan bir yerel değişken</td></tr>
+      <tr><td>Static</td><td>Programın bütün çalışması boyunca</td><td><code>static</code> ya da dosya kapsamındaki herhangi bir değişken</td></tr>
+      <tr><td>Ayrılmış (allocated)</td><td><code>malloc</code>'tan <code>free</code>'ye kadar</td><td>19. hafta</td></tr>
+      <tr><td>İş parçacığı</td><td>Bir iş parçacığının ömrü boyunca</td><td><code>_Thread_local</code> — 41. hafta</td></tr>
+    </tbody>
+  </table>
+
+  <p>Kapsam ile süre birbirinden bağımsızdır; onları ayırmanın amacı da budur. <code>static</code> bir yerel değişkenin (static local) <em>blok kapsamı</em> vardır — yalnızca kendi fonksiyonu ona ad verebilir — ve <em>static süresi</em> vardır — bütün çalışma boyunca var olur ve değerini çağrılar arasında korur.</p>
+
+<pre><code>void counter(void)
+{
+    static int calls = 0;    /* initialized once, at program start */
+    calls++;
+    printf("call number %d\n", calls);
+}
+/* 1, 2, 3, … across separate calls */</code></pre>
+
+  <p>Bilmeye değer iki güvence. Bir <code>static</code> değişkenin ilk değeri sabit bir ifade olmalıdır ve <code>main</code>'den önce bir kez çalışır. Ayrıca ilk değeri olmayan her static nesne <strong>sıfırla başlatılır</strong> — çöp değer içeren otomatik bir değişkenden farklı olarak.</p>
+
+  <h3>Static yerel değişken ne zaman doğrudur</h3>
+  <p>Tek bir fonksiyona özel bir sayaç ya da önbellek için tam olarak doğru araçtır: dosya kapsamında görünür olması onu gereksiz yere dışarı açardı. Bedeli, fonksiyonun artık yeniden girişli (reentrant) olmamasıdır — onu çağıran iki iş parçacığı değişkeni paylaşır, iç içe iki çağrı da öyle. 14. haftadaki <code>strtok</code>, standart kütüphanenin bu tasarıma ve sonuçlarına örneğidir.</p>
+
+  <h3>Dosya kapsamındaki <code>static</code> başka bir anlama gelir</h3>
+<pre><code>static int helper_count;         /* not visible to other .c files */
+static void helper(void) { … }   /* likewise */</code></pre>
+  <p>Dosya kapsamındaki bir ada uygulandığında <code>static</code>, süreyi değil <em>bağlamayı</em> (linkage) kısıtlar — ad başka bir çeviri biriminden (translation unit) anılamaz. Bu 28. haftanın konusudur ve C'de bilgi gizlemenin temelidir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Çalışan bir programın bellek haritası</h2>
+
+  <p>İşletim sistemi çalıştırılabilir dosyanızı yüklediğinde birkaç ayrı bölge oluşturur. Şimdiye kadar bildirdiğiniz her nesne bunlardan birinde yaşar.</p>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 560 330" role="img" aria-label="Çalışan bir programın bellek bölgeleri: üstte yüksek adresler, altta düşük adresler" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="150" y="16" width="260" height="42" rx="8"/>
+        <rect x="150" y="64" width="260" height="52" rx="8"/>
+        <rect x="150" y="170" width="260" height="42" rx="8"/>
+        <rect x="150" y="218" width="260" height="34" rx="8"/>
+        <rect x="150" y="258" width="260" height="34" rx="8"/>
+        <rect x="150" y="298" width="260" height="26" rx="8"/>
+      </g>
+      <g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">
+        <text x="280" y="34">komut satırı, ortam</text>
+        <text x="280" y="86">yığın</text><text x="280" y="104" opacity=".6">yerel değişkenler, parametreler, dönüş adresleri</text>
+        <text x="280" y="190">heap</text><text x="280" y="206" opacity=".6">malloc — 19. hafta</text>
+        <text x="280" y="239">.bss — sıfırla başlatılan static'ler</text>
+        <text x="280" y="279">.data — ilk değerli static'ler</text>
+        <text x="280" y="316">.text ve .rodata — kod, sabitler</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" opacity=".55">
+        <path d="M280 120v34"/><path d="M275 146l5 8 5-8" fill="none"/>
+        <path d="M280 166v-12"/><path d="M275 158l5-8 5 8" fill="none"/>
+      </g>
+      <g fill="currentColor" font-size="11" opacity=".6" font-family="inherit">
+        <text x="420" y="34">yüksek adresler</text>
+        <text x="420" y="318">düşük adresler</text>
+        <text x="20" y="90">aşağı</text><text x="20" y="104">büyür</text>
+        <text x="20" y="190">yukarı</text><text x="20" y="204">büyür</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1" opacity=".3" stroke-dasharray="3 3">
+        <path d="M150 140h260"/>
+      </g>
+      <text x="280" y="136" fill="currentColor" font-size="10.5" text-anchor="middle" opacity=".55" font-family="inherit">kullanılmayan boşluk</text>
+    </svg>
+    <p class="c-wk-cap">Klasik düzen. 52. hafta aynı bölümleri bir ürün yazılımı (firmware) imgesinde <code>objdump</code> ile inceler.</p>
+  </div>
+
+  <table>
+    <thead><tr><th>Bölge</th><th>İçeriği</th><th>Yazılabilir</th><th>Ömür</th></tr></thead>
+    <tbody>
+      <tr><td><code>.text</code></td><td>Makine kodu</td><td>Hayır</td><td>Bütün çalışma</td></tr>
+      <tr><td><code>.rodata</code></td><td>Dizgi sabitleri, <code>const</code> veri</td><td>Hayır</td><td>Bütün çalışma</td></tr>
+      <tr><td><code>.data</code></td><td>Sıfırdan farklı ilk değeri olan static'ler</td><td>Evet</td><td>Bütün çalışma</td></tr>
+      <tr><td><code>.bss</code></td><td>Sıfırla başlatılan static'ler</td><td>Evet</td><td>Bütün çalışma</td></tr>
+      <tr><td>Heap</td><td><code>malloc</code> ile ayrılan bloklar</td><td>Evet</td><td><code>free</code>'ye kadar</td></tr>
+      <tr><td>Yığın</td><td>Yerel değişkenler, parametreler, dönüş adresleri</td><td>Evet</td><td>Fonksiyon dönene kadar</td></tr>
+    </tbody>
+  </table>
+
+  <p><code>.bss</code> için bir not düşmek gerekir. Sıfırla başlatılan static'ler çalıştırılabilir dosyada hiç saklanmaz — yalnızca toplam boyutları kaydedilir ve yükleyici başlangıçta o kadar belleği sıfırlar. On megabaytlık sıfırlanmış bir dizisi olan programın çalıştırılabilir dosyası küçücüktür. 52. hafta bunu <code>size</code> komutuyla görünür kılar.</p>
+
+  <p>Bu harita 14. haftadaki çökmeyi de açıklar. Bir dizgi sabiti, donanımın salt okunur işaretlediği <code>.rodata</code> içinde yaşar; oraya yazmayı C değil, bellek yönetim birimi (MMU) reddeder.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Çağrı yığını</h2>
+
+  <p>Her fonksiyon çağrısı; parametrelerini, yerel değişkenlerini ve dönülecek adresi içeren bir <strong>yığın çerçevesi</strong> (stack frame) yığına iter. Çerçeve dönüşte yığından çıkarılır.</p>
+
+<pre><code>void inner(int x)
+{
+    int local = x * 2;      /* lives in inner's frame */
+    printf("%d\n", local);
+}                           /* frame popped here      */
+
+void outer(void)
+{
+    int value = 21;         /* lives in outer's frame */
+    inner(value);           /* inner's frame sits above outer's */
+}</code></pre>
+
+  <p>Üç sonuç var; hepsiyle zaten karşılaştınız.</p>
+
+  <p><strong>Yerel değişkenler dönüşten sonra yaşamaz</strong> — 11. haftanın kuralı ve 13. haftanın sarkan işaretçisi (dangling pointer). Bellek silinmez; yalnızca sonraki çağrıya ait olur, bu yüzden dönüşten sonra kullanım çoğu zaman çalışıyormuş gibi görünür.</p>
+
+  <p><strong>Özyineleme yığın tüketir</strong>. Her çağrı bir çerçeve daha demektir. 18. hafta kaç tanesinin sığdığını ölçer.</p>
+
+  <p><strong>Yığın küçük ve sabittir.</strong> Genellikle Linux'ta 8 MB, Windows'ta 1 MB. Büyük bir yerel dizi tek başına onu tüketebilir:</p>
+
+<pre><code>void reckless(void)
+{
+    int huge[4000000];      /* 16 MB on the stack — crashes */
+    huge[0] = 1;
+}</code></pre>
+
+  <p>Bunun için bir hata iletisi yoktur, yalnızca bir bölütleme hatası (segmentation fault) vardır. Büyük olan her şey heap'e aittir; bu da 19. haftadır. Sınırınızı <code>ulimit -s</code> ile denetleyin.</p>
+
+  <div class="c-wk-trap">
+    <p><strong>Yığın taşması (stack overflow) düzgün biçimde bildirilmez.</strong> Yığın aşağı doğru büyüyerek eşlenmemiş bir koruma sayfasına girer ve program ölümcül bir sinyal alır. Denetlenecek bir <code>NULL</code> ya da hata kodu yoktur. Sanitizer'lar bunu yakalar — <code>-fsanitize=address</code> <em>stack-overflow</em> bildirir — ama dilin kendisi size hiçbir şey vermez.</p>
+  </div>
+<!-- c-try:memmap begin -->
+<div class="c-wk-try" id="try-mem">
+  <p class="c-wk-try-h">Kendin dene: her nesne nerede yaşar?</p>
+  <div class="c-wk-try-mem">
+    <pre class="c-wk-try-src" id="tm-src"></pre>
+    <div class="c-wk-try-regions" id="tm-reg"></div>
+  </div>
+  <div class="c-wk-try-row">
+    <button type="button" id="tm-prev">&larr; Geri</button>
+    <button type="button" id="tm-next">İleri &rarr;</button>
+    <span id="tm-pos" aria-live="polite"></span>
+  </div>
+  <p class="c-wk-try-n" id="tm-note"></p>
+</div>
+<script>
+(function () {
+  var SRC = ["int counter = 3;", "int total;", "const char *msg = \"hi\";", "", "int square(int x)", "{", "    int r = x * x;", "    return r;", "}", "",
+    "int main(void)", "{", "    static int calls;", "    int a = 4;", "    int *p = malloc(sizeof *p);", "    *p = square(a);", "    calls++;", "    free(p);", "    return 0;", "}"];
+  var G = { text: ["square()", "main()"], rodata: ["\"hi\""], data: ["counter = 3", "msg &rarr; \"hi\""], bss: ["total = 0", "calls = 0"] };
+  var S = [
+    { l: [0, 1, 2, 12], heap: [], stack: [], n: "main çalışmadan önce yükleyici durağan bölgeleri hazırlamıştır: ilk değeri verilmiş genel değişkenler .data içinde, sıfırlananlar (ve static yerel değişken calls) .bss içinde, dizgi sabiti .rodata içinde, kod .text içindedir. Heap boştur ve yığında henüz bizim bir çerçevemiz yoktur." },
+    { l: [10], heap: [], stack: [["main", []]], n: "main çağrılır: çerçevesi yığına itilir. Yerel değişkenleri a ve p bu çerçevede yer alır." },
+    { l: [13], heap: [], stack: [["main", ["a = 4", "p = ?"]]], n: "a, main fonksiyonunun çerçevesindeki otomatik bir değişkendir. p bildirilmiştir ama henüz değer atanmamıştır." },
+    { l: [14], heap: ["blok: 4 bayt, değer ?"], stack: [["main", ["a = 4", "p &rarr; heap bloğu"]]], n: "malloc heap üzerinde bir blok ayırır. Bloğun adı yoktur; ona ulaşmanın tek yolu p içinde saklanan adrestir ve p'nin kendisi yığındadır." },
+    { l: [4, 6], heap: ["blok: 4 bayt, değer ?"], stack: [["main", ["a = 4", "p &rarr; heap bloğu"]], ["square", ["x = 4", "r = 16"]]], n: "square çağrılır: main çerçevesinin üstüne yeni bir çerçeve itilir. Parametresi x, a'nın bir kopyasıdır; r, square çerçevesinde yaşar." },
+    { l: [15], heap: ["blok: 4 bayt, değer 16"], stack: [["main", ["a = 4", "p &rarr; heap bloğu"]]], n: "square döner: çerçevesi yığından çıkarılır ve r artık yoktur. Dönen 16 değeri p üzerinden heap bloğuna yazılır." },
+    { l: [16], heap: ["blok: 4 bayt, değer 16"], stack: [["main", ["a = 4", "p &rarr; heap bloğu"]]], n: "calls çerçevede değil .bss içinde yaşar; bu yüzden değerini korur. Burada 1 olur.", bss: ["total = 0", "calls = 1"] },
+    { l: [17], heap: [], stack: [["main", ["a = 4", "p &rarr; serbest (sarkan)"]]], n: "free bloğu ayırıcıya geri verir. p hâlâ eski adresi tutar: artık sarkan bir işaretçidir ve kullanılmamalıdır.", bss: ["total = 0", "calls = 1"] },
+    { l: [18], heap: [], stack: [], n: "main döner: çerçevesi yığından çıkarılır. Durağan bölgeler program bitene kadar yaşar.", bss: ["total = 0", "calls = 1"] }
+  ];
+  var k = 0, src = document.getElementById("tm-src"), reg = document.getElementById("tm-reg");
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function box(name, items, cls) {
+    return "<div class=\"r " + cls + "\"><b>" + name + "</b>" + (items.length ? items.map(function (x) { return "<span>" + x + "</span>"; }).join("") : "<i>boş</i>") + "</div>";
+  }
+  function draw() {
+    var s = S[k];
+    src.innerHTML = SRC.map(function (t, i) { return "<span" + (s.l.indexOf(i) >= 0 ? " class=\"on\"" : "") + ">" + (esc(t) || " ") + "</span>"; }).join("\n");
+    var st = s.stack.slice().reverse().map(function (f) { return "<span class=\"fr\"><em>" + f[0] + "()</em> " + (f[1].join(", ") || "&nbsp;") + "</span>"; });
+    reg.innerHTML = "<div class=\"r stack\"><b>yığın &darr; aşağı büyür</b>" + (st.join("") || "<i>çerçeve yok</i>") + "</div>" +
+      "<div class=\"gap\">&#8942;</div>" + box("heap &uarr;", s.heap, "heap") + box(".bss", s.bss || G.bss, "bss") +
+      box(".data", G.data, "data") + box(".rodata", G.rodata, "rodata") + box(".text", G.text, "text");
+    document.getElementById("tm-pos").textContent = "Adım " + (k + 1) + " / " + S.length;
+    document.getElementById("tm-note").textContent = "";
+    document.getElementById("tm-note").innerHTML = s.n;
+    document.getElementById("tm-prev").disabled = k === 0; document.getElementById("tm-next").disabled = k === S.length - 1;
+  }
+  document.getElementById("tm-prev").addEventListener("click", function () { if (k > 0) { k--; draw(); } });
+  document.getElementById("tm-next").addEventListener("click", function () { if (k < S.length - 1) { k++; draw(); } });
+  draw();
+})();
+</script>
+<!-- c-try:memmap end -->
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Genel durumun bedeli</h2>
+
+  <p>Dosya kapsamındaki bir değişken, altındaki her fonksiyonca görülür; bu kullanışlı görünür ve aşırı kullanılmasının nedeni de budur.</p>
+
+<pre><code>int total = 0;                    /* everyone can read and write this */
+
+void add(int n)   { total += n; }
+void reset(void)  { total = 0;  }
+int  report(void) { return total; }</code></pre>
+
+  <p>Bedeli şudur:</p>
+
+  <ul>
+    <li><strong>Akıl yürütme.</strong> <code>report</code>'un ne döndürdüğünü bilmek için <code>add</code> ve <code>reset</code>'e yapılmış her çağrıyı bilmeniz gerekir. Parametre alıp değer döndüren bir fonksiyon tek başına anlaşılabilir.</li>
+    <li><strong>Test.</strong> Testler durumu senaryolar arasında sıfırlamak zorundadır ve paralel çalışamaz. 35. hafta buna hemen çarpar.</li>
+    <li><strong>Yeniden kullanım.</strong> Tam olarak bir tane <code>total</code> vardır. İki bağımsız toplamı ele almak için üç fonksiyonun hepsini yeniden yazmak gerekir.</li>
+    <li><strong>İş parçacıkları.</strong> <code>add</code>'i eşzamanlı çağıran iki iş parçacığı değeri bozar. 41. hafta.</li>
+  </ul>
+
+  <p>Alternatif, durumu açıkça geçirmektir — şimdilik bir parametre, 21. haftadan itibaren bir yapı (structure) işaretçisi:</p>
+
+<pre><code>typedef struct { int total; } Accumulator;
+
+void add(Accumulator *a, int n)   { a-&gt;total += n; }
+void reset(Accumulator *a)        { a-&gt;total = 0;  }
+int  report(const Accumulator *a) { return a-&gt;total; }</code></pre>
+
+  <p>Yazması daha uzun, her bakımdan daha iyi: bağımsız örnekler, yalıtılmış test edilebilirlik, yapısı gereği iş parçacığı güvenliği ve <code>const</code> hangi işlemlerin salt okunur olduğunu söyler. 33. hafta bunu bir opak tanıtıcıya (opaque handle) dönüştürür.</p>
+
+  <p>Gerçekten genel bir kaynak varsa — bir günlük dosyası, bir kez yüklenen bir yapılandırma — onu dosya kapsamında <code>static</code> yapın; böylece en azından ad başka çeviri birimlerine sızmaz.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: kendi bellek haritasını yazdıran program</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+/* .data — initialized, writable, whole-run lifetime */
+int    global_initialized = 42;
+double global_double      = 3.14;
+
+/* .bss — zero-initialized; costs no space in the executable */
+int    global_zero;
+int    big_zero_array[100000];
+
+/* .rodata — read-only */
+const char *const message = "stored in read-only memory";
+const int  lookup[4] = { 1, 2, 3, 4 };
+
+/* file scope but not exported: week 28 */
+static int file_private = 7;
+
+/* A static local: block scope, static duration. */
+static int call_count(void)
+{
+    static int calls = 0;       /* initialized once, before main */
+    return ++calls;
+}
+
+/* Demonstrates that each frame is distinct and reused. */
+static void frame_depth(int depth)
+{
+    int marker = depth;
+    printf("    depth %d: &amp;marker = %p\n", depth, (void *)&amp;marker);
+    if (depth &lt; 3) {
+        frame_depth(depth + 1);
+    }
+}
+
+static void shadowing_demo(void)
+{
+    int file_private = 999;     /* shadows the file-scope one */
+    printf("  inside the function, file_private = %d\n", file_private);
+    printf("  (the file-scope one is still 7, but unreachable by name here)\n");
+}
+
+int main(void)
+{
+    int    local          = 1;
+    char   local_array[64] = "on the stack";
+    void  *heap_block      = malloc(1024);
+
+    if (heap_block == NULL) {
+        fprintf(stderr, "allocation failed\n");
+        return EXIT_FAILURE;
+    }
+
+    puts("== where things live (addresses vary between runs) ==\n");
+    printf("  %-26s %p\n", ".text  (code: main)",      (void *)(void *)main);
+    printf("  %-26s %p\n", ".rodata (string literal)", (void *)message);
+    printf("  %-26s %p\n", ".rodata (const array)",    (void *)lookup);
+    printf("  %-26s %p\n", ".data  (global = 42)",     (void *)&amp;global_initialized);
+    printf("  %-26s %p\n", ".data  (static file var)", (void *)&amp;file_private);
+    printf("  %-26s %p\n", ".bss   (global zero)",     (void *)&amp;global_zero);
+    printf("  %-26s %p\n", ".bss   (big zero array)",  (void *)big_zero_array);
+    printf("  %-26s %p\n", "heap   (malloc 1024)",     heap_block);
+    printf("  %-26s %p\n", "stack  (local int)",       (void *)&amp;local);
+    printf("  %-26s %p\n", "stack  (local array)",     (void *)local_array);
+
+    puts("\n  read the addresses: code and constants lowest, then the");
+    puts("  writable statics, then the heap, with the stack far above");
+
+    puts("\n== automatic versus static duration ==");
+    printf("  call_count() -&gt; %d\n", call_count());
+    printf("  call_count() -&gt; %d\n", call_count());
+    printf("  call_count() -&gt; %d   (the value persisted between calls)\n",
+           call_count());
+
+    puts("\n== zero-initialization ==");
+    printf("  global_zero (static, no initializer) = %d  -- guaranteed 0\n",
+           global_zero);
+    puts("  an uninitialized LOCAL would hold garbage instead");
+
+    puts("\n== stack frames ==");
+    printf("  main's local is at      %p\n", (void *)&amp;local);
+    frame_depth(1);
+    puts("  each frame sits at a lower address; they are popped on return");
+
+    puts("\n== scope and shadowing ==");
+    printf("  at file scope, file_private = %d\n", file_private);
+    shadowing_demo();
+
+    puts("\n== read-only memory ==");
+    printf("  message = \"%s\"\n", message);
+    puts("  writing through it would be refused by the hardware");
+
+    free(heap_block);
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -Wshadow -g -o layout layout.c
+./layout</code></pre>
+
+  <h3>Derleyicinin eklediği</h3>
+  <p><code>-Wshadow</code> açık olduğu için:</p>
+<pre><code>layout.c:39:9: warning: declaration of 'file_private' shadows
+              a global declaration [-Wshadow]</code></pre>
+  <p>Bu uyarı varsayılan olarak kapalıdır ve gerçek bir hata sınıfını bulur. Kalıcı olarak ekleyin.</p>
+
+  <h3>Bölümleri programın dışından doğrulayın</h3>
+
+<pre><code>size layout</code></pre>
+<pre><code>   text	   data	    bss	    dec	    hex	filename
+   3521	    664	 400064	 404249	  62b19	layout</code></pre>
+
+  <p><code>bss</code> değeri yaklaşık 400 KB'tır — 100.000 elemanlı sıfırlanmış dizi — oysa diskteki çalıştırılabilir dosya yalnızca birkaç kilobayttır. Sıfırlanmış static'ler içerik olarak değil, boyut olarak kaydedilir. <code>big_zero_array</code>'i silin, yeniden derleyin ve <code>bss</code>'in çöküşünü izleyin.</p>
+
+<pre><code>nm layout | grep -E ' [BbDdRrTt] ' | sort</code></pre>
+  <p><code>nm</code> çıktısındaki harf bölümü gösterir: <code>T</code> text, <code>D</code> data, <code>B</code> bss, <code>R</code> salt okunur için. Her değişkenin, 3. bölümdeki tablonun öngördüğü yere tam olarak yerleştiğini görebilirsiniz.</p>
+
+  <h3>Yığını bilerek tüketin</h3>
+
+<pre><code>static void recurse(int depth)
+{
+    char padding[1024];
+    padding[0] = (char)depth;
+    printf("\rdepth %d", depth);
+    recurse(depth + 1);
+}</code></pre>
+
+<pre><code>ulimit -s            # your stack limit in kilobytes
+./layout             # add a call to recurse(1)</code></pre>
+
+  <p>Artan bir derinlik yazdırır, sonra bir bölütleme hatasıyla ölür — ileti yok, toparlanma şansı yok. Her çerçeve 1 KB'lık bir dizi ve biraz ek yük taşır; bu yüzden başarısız olduğu derinlik, kilobayt cinsinden yığın sınırınızın biraz altında olmalıdır. 18. hafta bu hesabı bilerek yapar.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Bir yerel değişkene işaretçi döndürmek</td><td>Çerçeve yığından çıkınca sarkan işaretçi</td><td>Çağıranın sağladığı tampon, static ya da heap.</td></tr>
+      <tr><td>İlk değersiz bir yerel değişkenin 0 olmasını beklemek</td><td>Çöp değer; static'ler sıfırlanır, yerel değişkenler sıfırlanmaz</td><td>Her yerel değişkene bildirimde ilk değer verin.</td></tr>
+      <tr><td>Yerel değişken olarak büyük bir dizi</td><td>Yığın taşması, tanı iletisi yok</td><td>Heap'i kullanın — 19. hafta.</td></tr>
+      <tr><td>Bir değişkeni kazara gölgelemek</td><td>Yanlış nesne değiştirilir</td><td><code>-Wshadow</code> ile derleyin.</td></tr>
+      <tr><td>Parametre yerine genel değişkenler</td><td>Test edilemez, yeniden kullanılamaz, iş parçacığı açısından güvensiz</td><td>Durumu açıkça geçirin; bir yapıda (struct) toplayın.</td></tr>
+      <tr><td>İş parçacıklarından çağrılan bir fonksiyonda static yerel değişken</td><td>Paylaşılan durum, veri yarışı (data race)</td><td>Durumu parametre yapın — 41. hafta.</td></tr>
+      <tr><td>Bir sabite işaretçi üzerinden yazmak</td><td>Çökme: <code>.rodata</code> salt okunurdur</td><td>Onu <code>const char *</code> olarak bildirin.</td></tr>
+      <tr><td>Static ilk değerinin ilk çağrıda çalıştığını varsaymak</td><td>Bir kez, <code>main</code>'den önce çalışır</td><td>Tembel ilk değerleme gerekiyorsa bir bayrak kullanın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Kapsam ile depolama süresinin farklılaştığı bir örnek verin.</summary>
+    <p><code>static</code> bir yerel değişken. Kapsamı bildirildiği bloktur — başka hiçbir fonksiyon ona ad veremez — ama depolama süresi programın bütün çalışmasıdır; bu yüzden değerini çağrılar arasında korur. Kapsam adın görünürlüğüyle, süre nesnenin ömrüyle ilgilidir.</p>
+  </details>
+
+  <details>
+    <summary>İlk değersiz bir static değişkenin sıfır olması garantiyken ilk değersiz bir yerel değişkenin olmaması neden?</summary>
+    <p>Static'ler program başlarken bir kez ayrılır ve yükleyici <code>main</code> çalışmadan önce <code>.bss</code> bölgesini sıfırlar. Yerel değişken her çağrıda yığın göstergesi ayarlanarak oluşturulur; bu işlem belleği temizlemez, önceki çağrının bıraktığı ne varsa orada kalır.</p>
+  </details>
+
+  <details>
+    <summary>On megabaytlık sıfırlanmış bir genel dizi çalıştırılabilir dosyanın boyutunu neden neredeyse hiç artırmaz?</summary>
+    <p>Çünkü <code>.bss</code>'e gider; orada yalnızca bir boyut kaydedilir. Saklanacak bir şey yoktur — her bayt sıfırdır — bu yüzden yükleyici başlangıçta o kadar belleği ayırıp temizler. Aynı diziye sıfırdan farklı bir ilk değer verirseniz <code>.data</code>'ya taşınır; orada içeriğin gerçekten dosyada bulunması gerekir.</p>
+  </details>
+
+  <details>
+    <summary>Yığın tükendiğinde ne olur ve bunu nasıl fark edersiniz?</summary>
+    <p>Yığın eşlenmemiş bir koruma sayfasına doğru büyür ve program ölümcül bir sinyal alır — iletisiz, toparlanma fırsatsız bir bölütleme hatası. Denetlenecek bir dönüş kodu yoktur. Olağan nedenler sınırsız özyineleme ve çok büyük yerel dizilerdir; ikisi de veriyi heap'e taşıyarak ya da derinliği sınırlayarak çözülür.</p>
+  </details>
+
+  <details>
+    <summary>Parametre yerine dosya kapsamında bir değişken kullanmanın iki somut bedelini söyleyin.</summary>
+    <p>Şunlardan herhangi ikisi: değişkene dokunan diğer her fonksiyonu izlemeden bir fonksiyonu anlayamazsınız; testler paylaşılan durumu sıfırlamak zorundadır ve paralel çalışamaz; yalnızca tek bir örnek var olabilir, dolayısıyla kod iki bağımsız veri kümesi için yeniden kullanılamaz; ve iş parçacıklarından eşzamanlı erişim değeri bozar. Durumu açıkça geçirmek dördünü de ortadan kaldırır.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>Artık her nesnenin nerede yaşadığını gözünüzde canlandırabilirsiniz. 18. hafta bu resmin yığın yarısını doğrudan kullanır: özyineleme çerçeveleri görünür kılan yapıdır ve onların birikip çözülmesini hata ayıklayıcıda izleyeceksiniz. 19. hafta ise heap yarısını kullanır; orada ömür otomatik olmaktan çıkar ve sizin sorumluluğunuza geçer.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_16_Parametre_Olarak_Isaretciler.html">← Hafta 16</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_18_Ozyineleme.html">Hafta 18 →</a>
+</div>
+
+</div>

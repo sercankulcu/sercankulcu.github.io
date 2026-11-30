@@ -1,0 +1,650 @@
+---
+layout: without-sidebar
+title: "Hafta 40 — Soketlerle Ağ Programlama"
+permalink: /files/c/Hafta_40_Ag_Programlama.html
+excerpt: "Soket bir dosya tanımlayıcısıdır; dolayısıyla 39. haftadan her şey hâlâ geçerlidir: kısa aktarımlar, EINTR, close. Yeni olan, öbür ucun artık başka bir makine olmasıdır; bu da bayt sırasını önemli kılar ve ileti sınırlarını kendinizin icat etmesi gereken bir şey hâline getirir."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_40_Ag_Programlama.html
+  en: /files/c/Week_40_Network_Programming_with_Sockets.html
+seo_title: "Hafta 40 — Soketlerle Ağ Programlama · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 40</div>
+  <h1>Soketlerle Ağ Programlama</h1>
+  <p class="c-wk-lead">Soket bir dosya tanımlayıcısıdır; dolayısıyla 39. haftadan her şey hâlâ geçerlidir: kısa aktarımlar, <code>EINTR</code>, <code>close</code>. Yeni olan, öbür ucun artık başka bir makine olmasıdır; bu da bayt sırasını önemli kılar ve ileti sınırlarını kendinizin icat etmesi gereken bir şey hâline getirir.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>İstemci ve sunucu çağrı dizilerini ve her adımın ne yaptığını açıklamak.</li>
+      <li>Bir ana makineyi ve portu, koda gömülü yapılar yerine <code>getaddrinfo</code> ile çözmek.</li>
+      <li>Gerçek ağ koşullarına dayanan bir TCP istemcisi ve fork eden bir sunucu yazmak.</li>
+      <li>İleti sınırı olmayan bir akış üzerinde iletileri çerçevelemek.</li>
+      <li>Kısmi aktarımları, zaman aşımlarını ve ortadan kaybolan bir karşı ucu ele almak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week40_network_programming_with_sockets">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Model</h2>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 620 190" role="img" aria-label="İstemci ve sunucu soket çağrı dizileri" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.4" opacity=".85">
+        <rect x="30" y="18" width="150" height="26" rx="6"/>
+        <rect x="30" y="54" width="150" height="26" rx="6"/>
+        <rect x="30" y="112" width="150" height="26" rx="6"/>
+        <rect x="30" y="148" width="150" height="26" rx="6"/>
+        <rect x="400" y="18" width="180" height="26" rx="6"/>
+        <rect x="400" y="54" width="180" height="26" rx="6"/>
+        <rect x="400" y="90" width="180" height="26" rx="6"/>
+        <rect x="400" y="126" width="180" height="26" rx="6"/>
+      </g>
+      <g fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">
+        <text x="105" y="35">socket()</text><text x="105" y="71">connect()</text>
+        <text x="105" y="129">send() / recv()</text><text x="105" y="165">close()</text>
+        <text x="490" y="35">socket()</text><text x="490" y="71">bind() + listen()</text>
+        <text x="490" y="107">accept()  — bekler</text><text x="490" y="143">send() / recv()</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.4" opacity=".5">
+        <path d="M182 67h216"/><path d="M390 62l8 5-8 5" fill="none"/>
+        <path d="M398 125h-216"/><path d="M190 120l-8 5 8 5" fill="none"/>
+      </g>
+      <g fill="currentColor" font-size="10.5" text-anchor="middle" opacity=".6" font-family="inherit">
+        <text x="290" y="60">bağlantı isteği</text>
+        <text x="290" y="145">veri, iki yönlü</text>
+        <text x="105" y="8">istemci</text><text x="490" y="8">sunucu</text>
+      </g>
+    </svg>
+    <p class="c-wk-cap"><code>accept</code>, bağlantı için <em>yeni</em> bir tanımlayıcı döndürür; dinleyen soket bir sonraki bağlantı için açık kalır.</p>
+  </div>
+
+  <table>
+    <thead><tr><th></th><th>TCP (<code>SOCK_STREAM</code>)</th><th>UDP (<code>SOCK_DGRAM</code>)</th></tr></thead>
+    <tbody>
+      <tr><td>Bağlantı</td><td>Önce kurulur</td><td>Yok</td></tr>
+      <tr><td>Teslim</td><td>Güvenilir, sıralı</td><td>En iyi çaba; kaybolabilir, çoğalabilir, sırası bozulabilir</td></tr>
+      <tr><td>Sınırlar</td><td><strong>Yok — bir bayt akışı</strong></td><td>Her veri birimi için korunur</td></tr>
+      <tr><td>Kullanım alanı</td><td>HTTP, SSH, veri tabanları</td><td>DNS, video, oyunlar</td></tr>
+    </tbody>
+  </table>
+
+  <p>İnsanları şaşırtan üçüncü satırdır ve 4. bölüm yalnızca bu konuyu işler.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Adresler</h2>
+
+  <p><code>struct sockaddr_in</code> yapısını elle doldurmayın. <code>getaddrinfo</code> bir ana makineyi ve hizmeti çözer, IPv4 ile IPv6'yı aynı biçimde ele alır ve hazır yapılar döndürür:</p>
+
+<pre><code>#include &lt;sys/socket.h&gt;
+#include &lt;netdb.h&gt;
+
+struct addrinfo hints;
+memset(&amp;hints, 0, sizeof hints);
+hints.ai_family   = AF_UNSPEC;      /* IPv4 or IPv6, whichever resolves */
+hints.ai_socktype = SOCK_STREAM;    /* TCP */
+
+struct addrinfo *list;
+int rc = getaddrinfo("example.com", "8080", &amp;hints, &amp;list);
+if (rc != 0) {
+    fprintf(stderr, "%s\n", gai_strerror(rc));   /* not perror */
+    return -1;
+}
+
+for (struct addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
+    int fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+    if (fd &lt; 0) continue;
+    if (connect(fd, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0) break;   /* success */
+    close(fd);
+}
+freeaddrinfo(list);                  /* the list is allocated */</code></pre>
+
+  <p>İki ayrıntı: <code>getaddrinfo</code> kendi hata kodlarını döndürür, bu yüzden <code>perror</code> yerine <code>gai_strerror</code> kullanın; ayrıca sonuç <code>freeaddrinfo</code> ile serbest bırakılmalıdır; bu, 19. haftadaki sahiplik kuralının bir kütüphaneye uygulanmış hâlidir.</p>
+
+  <p>Her adresi sırayla denemek önemlidir. Hem IPv6 hem IPv4 adresi olan bir ana makineye bunlardan yalnızca biriyle ulaşılabiliyor olabilir.</p>
+
+  <h3>Bayt sırası</h3>
+
+  <p>Port numaraları ve adresler ağ bayt sırasıyla (big-endian) taşınır; bunu 37. haftada görmüştük. <code>getaddrinfo</code>, doldurduğu yapılar için bunu kendisi halleder, ancak bir iletiye <em>sizin</em> koyduğunuz her tam sayının dönüştürülmesi gerekir:</p>
+
+<pre><code>uint32_t on_wire = htonl(value);
+uint32_t local   = ntohl(on_wire);</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Sunucu dizisi</h2>
+
+<pre><code>int listener = socket(AF_INET6, SOCK_STREAM, 0);
+
+int yes = 1;
+setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &amp;yes, sizeof yes);
+
+bind(listener, addr, addrlen);
+listen(listener, 16);                        /* backlog */
+
+for (;;) {
+    int conn = accept(listener, NULL, NULL); /* a NEW descriptor */
+    handle(conn);
+    close(conn);
+}</code></pre>
+
+  <p><code>SO_REUSEADDR</code> uygulamada isteğe bağlı değildir. Bir sunucu çıktıktan sonra çekirdek adresi iki dakikaya kadar <code>TIME_WAIT</code> durumunda tutar ve <code>bind</code> "Address already in use" hatasıyla başarısız olur; bu, her yeni başlayanın ikinci çalıştırmada karşılaştığı hatadır. Seçenek, adrese yeniden bağlanmanın kabul edilebilir olduğunu bildirir.</p>
+
+  <p>Backlog, <code>accept</code> için bekleyen tamamlanmış bağlantıların kuyruğudur. Bunun ötesinde, sisteme bağlı olarak yeni bağlantılar bekletilir ya da reddedilir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Çerçeveleme</h2>
+
+  <p>TCP, <strong>hiçbir kayıt sınırı olmayan</strong> bir bayt akışı teslim eder. 10 baytlık üç <code>send</code> çağrısı 30 baytlık tek bir <code>recv</code> olarak ya da 1 baytlık 30 <code>recv</code> olarak ulaşabilir. İleti yapınızı hiçbir şey korumaz; onu sizin dayatmanız gerekir.</p>
+
+<div class="c-wk-step" role="group" aria-label="Bir akışın ileti sınırı yoktur, adım adım">
+  <input type="radio" name="w40frame" id="w40frame-1" checked>
+  <input type="radio" name="w40frame" id="w40frame-2">
+  <input type="radio" name="w40frame" id="w40frame-3">
+  <input type="radio" name="w40frame" id="w40frame-4">
+  <div class="c-wk-step-tabs"><b>Adım</b><label for="w40frame-1">1</label><label for="w40frame-2">2</label><label for="w40frame-3">3</label><label for="w40frame-4">4</label></div>
+  <div class="c-wk-step-panes">
+    <figure><svg viewBox="0 0 660 206" role="img" aria-label="göndericinin ulaşacağını düşündüğü üç ileti" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w40frame1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="64" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">gönderilen</text><rect x="60" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="148" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 1</text><rect x="240" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="328" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 2</text><rect x="420" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="508" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 3</text><text x="330" y="32" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">on baytlık üç send çağrısı</text><line x1="330" y1="80" x2="330" y2="124" stroke="currentColor" stroke-width="1.5" marker-end="url(#w40frame1)" opacity=".35"/><text x="370" y="110" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">TCP sırayı korur &mdash; başka bir şeyi değil</text><text x="46" y="152" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">recv</text><rect x="60" y="132" width="176" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35" stroke-dasharray="5 4"/><rect x="240" y="132" width="176" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35" stroke-dasharray="5 4"/><rect x="420" y="132" width="176" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35" stroke-dasharray="5 4"/><text x="330" y="184" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">sizin olacağını sandığınız</text></svg><figcaption>Üç ileti gönderdiniz, dolayısıyla üç varış beklemek doğaldır. TCP bunu hiçbir zaman vaat etmedi.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 206" role="img" aria-label="otuz baytın hepsi tek bir recv ile ulaşır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w40frame2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="64" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">gönderilen</text><rect x="60" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="148" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 1</text><rect x="240" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="328" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 2</text><rect x="420" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="508" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 3</text><text x="330" y="32" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">on baytlık üç send çağrısı</text><line x1="330" y1="80" x2="330" y2="124" stroke="currentColor" stroke-width="1.5" marker-end="url(#w40frame2)" opacity=".35"/><text x="370" y="110" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">TCP sırayı korur &mdash; başka bir şeyi değil</text><text x="46" y="152" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">recv</text><rect x="60" y="132" width="540" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="330" y="152" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">tek recv, otuz bayt</text></svg><figcaption>Otuz baytlık <strong>tek</strong> bir <code>recv</code> olarak ulaşabilirler. Yanlış giden bir şey yoktur, kaybolan da yoktur &mdash; TCP'nin garanti ettiği tek şey bayt sırasıdır.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 206" role="img" aria-label="aynı otuz bayt birer birer ulaşır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w40frame3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="64" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">gönderilen</text><rect x="60" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="148" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 1</text><rect x="240" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="328" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 2</text><rect x="420" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="508" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 3</text><text x="330" y="32" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">on baytlık üç send çağrısı</text><line x1="330" y1="80" x2="330" y2="124" stroke="currentColor" stroke-width="1.5" marker-end="url(#w40frame3)" opacity=".35"/><text x="370" y="110" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">TCP sırayı korur &mdash; başka bir şeyi değil</text><text x="46" y="152" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">recv</text><rect x="60" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="78" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="96" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="114" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="132" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="150" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="168" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="186" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="204" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="222" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="240" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="258" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="276" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="294" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="312" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="330" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="348" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="366" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="384" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="402" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="420" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="438" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="456" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="474" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="492" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="510" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="528" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="546" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="564" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="582" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="330" y="184" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">otuz recv, her biri bir bayt &mdash; aynı akış</text></svg><figcaption>Ya da birer baytlık otuz <code>recv</code> çağrısı olarak. Akış da baytlar da aynıdır; ama bir send'e bir recv düştüğünü varsayan kod, yalnızca yük altında ortaya çıkan bir biçimde bozulur.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 206" role="img" aria-label="her yükün önündeki uzunluk öneki sınırları geri getirir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w40frame4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="64" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">gönderilen</text><rect x="60" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="148" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 1</text><rect x="240" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="328" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 2</text><rect x="420" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="508" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ileti 3</text><text x="330" y="32" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">on baytlık üç send çağrısı</text><line x1="330" y1="80" x2="330" y2="124" stroke="currentColor" stroke-width="1.5" marker-end="url(#w40frame4)" opacity=".35"/><text x="370" y="110" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">TCP sırayı korur &mdash; başka bir şeyi değil</text><text x="46" y="152" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">recv</text><rect x="60" y="132" width="69" height="30" rx="4" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="94.5" y="152" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">uzn</text><rect x="132" y="132" width="177" height="30" rx="4" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.5"/><text x="220.5" y="152" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">yük</text><rect x="312" y="132" width="69" height="30" rx="4" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="346.5" y="152" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">uzn</text><rect x="384" y="132" width="177" height="30" rx="4" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.5"/><text x="472.5" y="152" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">yük</text><text x="330" y="184" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">sınırı siz dayatırsınız; uzunluk her iletinin nerede bittiğini söyler</text></svg><figcaption>Bu yüzden yapıyı kendiniz dayatırsınız. Her yükün önüne konan dört baytlık bir uzunluk, baytlar nasıl teslim edilmiş olursa olsun alıcının bir iletinin sonunu bulmasını sağlar &mdash; ve uzunluk sınırlandırılmalıdır, yoksa ayırma boyutunu bir saldırgana vermiş olursunuz.</figcaption></figure>
+  </div>
+</div>
+
+  <table>
+    <thead><tr><th>Yöntem</th><th>Nasıl</th><th>Ödünleşim</th></tr></thead>
+    <tbody>
+      <tr><td>Ayraç</td><td>İletiler <code>\n</code> ile biter</td><td>Basit; ayraç veride geçemez</td></tr>
+      <tr><td>Uzunluk öneki</td><td>4 baytlık big-endian bir uzunluk, ardından yük</td><td>İkili veriyle güvenli; uzunluk sınırlandırılmalı</td></tr>
+      <tr><td>Sabit boyut</td><td>Her ileti aynı boyutta</td><td>Çok kolay; savurgan ve esnek değil</td></tr>
+    </tbody>
+  </table>
+
+  <div class="c-wk-trap">
+    <p><strong>Bildirilen uzunluğu sınırlandırın.</strong> Öneke güvenen bir uzunluk önekli protokol, saldırgana <code>malloc(0xFFFFFFFF)</code> verir; ya da bir tam sayı taşmasından sonra küçücük bir tampon ve ardından devasa bir kopyalama sunar. Ayırmadan <em>önce</em> uzunluğu bir üst sınırla karşılaştırın. Bu, 36. haftadaki ayırma taşması hatasının ağ üzerinden gelen hâlidir.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Kısmi aktarımlar ve hatalar</h2>
+
+  <p><code>send</code> ve <code>recv</code> istenenden azını aktarabilir; ağ yavaş olduğu ve tamponlar dolduğu için bu, yerel dosyalara göre daha sık olur. 39. haftadaki döngü burada zorunludur:</p>
+
+<pre><code>static ssize_t send_all(int fd, const void *data, size_t n)
+{
+    const char *p = data;
+    size_t sent = 0;
+    while (sent &lt; n) {
+        ssize_t s = send(fd, p + sent, n - sent, MSG_NOSIGNAL);
+        if (s &lt; 0) {
+            if (errno == EINTR) continue;
+            return -1;
+        }
+        sent += (size_t)s;
+    }
+    return (ssize_t)sent;
+}</code></pre>
+
+  <p><code>recv</code>'in 0 döndürmesi, karşı ucun bağlantıyı düzenli biçimde kapattığı anlamına gelir; bu bir hata değildir, kısa okuma da değildir.</p>
+
+  <table>
+    <thead><tr><th>Durum</th><th>Anlamı</th></tr></thead>
+    <tbody>
+      <tr><td><code>recv</code> returns 0</td><td>Karşı uç kapattı; işiniz bitti</td></tr>
+      <tr><td><code>ECONNRESET</code></td><td>Karşı uç aniden ortadan kayboldu</td></tr>
+      <tr><td><code>EPIPE</code> + <code>SIGPIPE</code></td><td>Kapalı bir bağlantıya yazdınız</td></tr>
+      <tr><td><code>ETIMEDOUT</code></td><td>Sınır içinde yanıt gelmedi</td></tr>
+      <tr><td><code>EINTR</code></td><td>Bir sinyal geldi; yeniden deneyin</td></tr>
+    </tbody>
+  </table>
+
+  <p><code>SIGPIPE</code> özel dikkat ister: varsayılan olarak, karşı ucun kapattığı bir bağlantıya yazmak <strong>sürecinizi sonlandırır</strong>. <code>send</code>'e <code>MSG_NOSIGNAL</code> verin ya da sinyali başlangıçta bir kez yok sayın; aksi hâlde yanlış anda bağlantıyı kesen bir istemci sunucunuzu öldürür.</p>
+
+  <h3>Zaman aşımları</h3>
+
+<pre><code>struct timeval tv = { .tv_sec = 5, .tv_usec = 0 };
+setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &amp;tv, sizeof tv);</code></pre>
+
+  <p>Zaman aşımı olmazsa, yanıt vermeyi bırakan bir karşı uç sizi sonsuza dek bloke eder. Zaman aşımı olmayan bir ağ programı bitmiş sayılmaz.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: bir satır sunucusu ve istemcisi</h2>
+
+<pre><code>/* echoserver.c — a TCP server, one forked child per connection */
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;signal.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;sys/time.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;netdb.h&gt;
+
+#define BACKLOG      16
+#define MAX_LINE   4096
+
+static volatile sig_atomic_t stop = 0;
+
+static void on_signal(int sig) { (void)sig; stop = 1; }
+
+/* Reap children so they do not become zombies — week 39. */
+static void on_child(int sig)
+{
+    (void)sig;
+    int saved = errno;                      /* waitpid may change errno */
+    while (waitpid(-1, NULL, WNOHANG) &gt; 0) { }
+    errno = saved;
+}
+
+static ssize_t send_all(int fd, const void *data, size_t n)
+{
+    const char *p = data;
+    size_t sent = 0;
+    while (sent &lt; n) {
+        ssize_t s = send(fd, p + sent, n - sent, MSG_NOSIGNAL);
+        if (s &lt; 0) {
+            if (errno == EINTR) continue;
+            return -1;
+        }
+        sent += (size_t)s;
+    }
+    return (ssize_t)sent;
+}
+
+/* Newline framing: accumulate until a '\n' appears. A stream has no
+   message boundaries, so this loop is what creates them. */
+static void serve_connection(int fd)
+{
+    char    buffer[MAX_LINE];
+    size_t  used = 0;
+    long    lines = 0;
+
+    struct timeval tv = { .tv_sec = 30, .tv_usec = 0 };
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &amp;tv, sizeof tv);
+
+    const char *greeting = "ready\n";
+    if (send_all(fd, greeting, strlen(greeting)) &lt; 0) return;
+
+    for (;;) {
+        ssize_t r = recv(fd, buffer + used, sizeof buffer - used, 0);
+
+        if (r == 0) {
+            break;                          /* orderly close: not an error */
+        }
+        if (r &lt; 0) {
+            if (errno == EINTR) continue;
+            if (errno == EAGAIN || errno == EWOULDBLOCK) {
+                send_all(fd, "timeout\n", 8);
+            }
+            break;
+        }
+        used += (size_t)r;
+
+        /* One recv may contain zero, one, or several complete lines. */
+        char *start = buffer;
+        char *nl;
+        while ((nl = memchr(start, '\n', (size_t)(buffer + used - start)))) {
+            size_t len = (size_t)(nl - start);
+            lines++;
+
+            if (len == 4 &amp;&amp; memcmp(start, "quit", 4) == 0) {
+                send_all(fd, "bye\n", 4);
+                return;
+            }
+
+            char out[MAX_LINE + 32];
+            int n = snprintf(out, sizeof out, "%ld: %.*s\n",
+                             lines, (int)len, start);
+            if (n &gt; 0 &amp;&amp; send_all(fd, out, (size_t)n) &lt; 0) return;
+
+            start = nl + 1;
+        }
+
+        /* Move the incomplete remainder to the front. */
+        size_t leftover = (size_t)(buffer + used - start);
+        memmove(buffer, start, leftover);
+        used = leftover;
+
+        if (used == sizeof buffer) {        /* a line longer than the buffer */
+            send_all(fd, "line too long\n", 14);
+            /* Closing while the client is still sending makes TCP reset the
+               connection, and a reset can discard the reply before it is read.
+               Stop sending, drain the rest (the 30 s timeout bounds this), then close. */
+            shutdown(fd, SHUT_WR);
+            while (recv(fd, buffer, sizeof buffer, 0) &gt; 0) { }
+            return;
+        }
+    }
+}
+
+int main(int argc, char *argv[])
+{
+    const char *port = (argc &gt; 1) ? argv[1] : "8080";
+
+    struct sigaction sa;
+    memset(&amp;sa, 0, sizeof sa);
+    sa.sa_handler = on_signal;
+    sigaction(SIGINT,  &amp;sa, NULL);
+    sigaction(SIGTERM, &amp;sa, NULL);
+
+    memset(&amp;sa, 0, sizeof sa);
+    sa.sa_handler = on_child;
+    sa.sa_flags   = SA_RESTART | SA_NOCLDSTOP;
+    sigaction(SIGCHLD, &amp;sa, NULL);
+
+    signal(SIGPIPE, SIG_IGN);               /* a closed peer must not kill us */
+
+    struct addrinfo hints;
+    memset(&amp;hints, 0, sizeof hints);
+    hints.ai_family   = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_flags    = AI_PASSIVE;         /* for bind */
+
+    struct addrinfo *list;
+    int rc = getaddrinfo(NULL, port, &amp;hints, &amp;list);
+    if (rc != 0) {
+        fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(rc));
+        return EXIT_FAILURE;
+    }
+
+    int listener = -1;
+    for (struct addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
+        listener = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+        if (listener &lt; 0) continue;
+
+        int yes = 1;
+        setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &amp;yes, sizeof yes);
+
+        if (bind(listener, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0) break;
+        close(listener);
+        listener = -1;
+    }
+    freeaddrinfo(list);
+
+    if (listener &lt; 0) {
+        perror("bind");
+        return EXIT_FAILURE;
+    }
+    if (listen(listener, BACKLOG) &lt; 0) {
+        perror("listen");
+        return EXIT_FAILURE;
+    }
+
+    printf("listening on port %s; Ctrl-C to stop\n", port);
+
+    while (!stop) {
+        int conn = accept(listener, NULL, NULL);
+        if (conn &lt; 0) {
+            if (errno == EINTR) continue;   /* a signal, not a failure */
+            perror("accept");
+            break;
+        }
+
+        pid_t pid = fork();
+        if (pid == 0) {
+            close(listener);                /* the child does not need it */
+            serve_connection(conn);
+            close(conn);
+            _exit(0);                       /* _exit in a child */
+        }
+        close(conn);                        /* the parent does not need it */
+        if (pid &lt; 0) perror("fork");
+    }
+
+    close(listener);
+    puts("\nstopped");
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>/* echoclient.c */
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;poll.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;netdb.h&gt;
+
+static ssize_t send_all(int fd, const void *data, size_t n)
+{
+    const char *p = data;
+    size_t sent = 0;
+    while (sent &lt; n) {
+        ssize_t s = send(fd, p + sent, n - sent, MSG_NOSIGNAL);
+        if (s &lt; 0) { if (errno == EINTR) continue; return -1; }
+        sent += (size_t)s;
+    }
+    return (ssize_t)sent;
+}
+
+int main(int argc, char *argv[])
+{
+    const char *host = (argc &gt; 1) ? argv[1] : "localhost";
+    const char *port = (argc &gt; 2) ? argv[2] : "8080";
+
+    struct addrinfo hints;
+    memset(&amp;hints, 0, sizeof hints);
+    hints.ai_family   = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+
+    struct addrinfo *list;
+    int rc = getaddrinfo(host, port, &amp;hints, &amp;list);
+    if (rc != 0) {
+        fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(rc));
+        return EXIT_FAILURE;
+    }
+
+    int fd = -1;
+    for (struct addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
+        fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+        if (fd &lt; 0) continue;
+        if (connect(fd, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0) break;
+        close(fd);
+        fd = -1;
+    }
+    freeaddrinfo(list);
+
+    if (fd &lt; 0) { perror("connect"); return EXIT_FAILURE; }
+
+    /* Wait on both the socket and the keyboard: the server speaks first
+       ("ready") and may answer several lines in one recv, so "send one
+       line, then read one reply" would fall out of step. */
+    struct pollfd fds[2] = {
+        { .fd = fd,           .events = POLLIN },
+        { .fd = STDIN_FILENO, .events = POLLIN },
+    };
+    nfds_t watched = 2;          /* stop watching stdin once it is done */
+    bool   input_ended = false;  /* stdin reached end of file */
+    char   buf[4096];
+
+    for (;;) {
+        if (poll(fds, watched, -1) &lt; 0) {
+            if (errno == EINTR) continue;
+            perror("poll");
+            break;
+        }
+
+        if (fds[0].revents &amp; (POLLIN | POLLHUP | POLLERR)) {   /* the server */
+            ssize_t r = recv(fd, buf, sizeof buf, 0);
+            if (r &lt; 0 &amp;&amp; errno == EINTR) continue;
+            if (r &lt;= 0) {                /* 0: closed; &lt; 0: reset */
+                if (!input_ended) puts("server closed the connection");
+                break;
+            }
+            fwrite(buf, 1, (size_t)r, stdout);
+            fflush(stdout);
+        }
+
+        if (watched == 2 &amp;&amp; (fds[1].revents &amp; (POLLIN | POLLHUP))) {  /* stdin */
+            ssize_t n = read(STDIN_FILENO, buf, sizeof buf);
+            if (n &lt; 0 &amp;&amp; errno == EINTR) continue;
+            if (n &lt;= 0) {                /* end of input: tell the server */
+                input_ended = true;
+                watched = 1;
+                shutdown(fd, SHUT_WR);
+            } else if (send_all(fd, buf, (size_t)n) &lt; 0) {
+                watched = 1;             /* keep reading what the server sent */
+            }
+        }
+    }
+
+    close(fd);
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -o echoserver echoserver.c
+gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -o echoclient echoclient.c
+
+./echoserver 8080 &amp;
+printf 'hello\nworld\nquit\n' | ./echoclient localhost 8080</code></pre>
+
+<pre><code>ready
+1: hello
+2: world
+bye</code></pre>
+
+  <h3>Bir akışın ileti sınırı olmadığını kanıtlayın</h3>
+
+<pre><code>{ printf 'he'; sleep 0.3; printf 'llo\nwor'; sleep 0.3; printf 'ld\nquit\n'; } \
+    | nc localhost 8080</code></pre>
+
+  <p>Baytlar satırlarla örtüşmeyen üç parça hâlinde ulaşır ve sunucu yine de numaralandırılmış tam iki satır bildirir. Çerçeveleme döngüsünün işleyişi budur: biriktirir, her tam satırı ayıklar ve kalanı bir sonraki <code>recv</code> için saklar. <code>memmove</code>'u kaldırırsanız yarım kalan <code>"wor"</code> kaybolur.</p>
+
+  <p>Öbür yön de aynı ölçüde gerçektir: hızla bin kısa satır gönderirseniz birkaçı tek bir <code>recv</code> ile ulaşır. Bunun işe yaramasının nedeni <code>memchr</code> üzerindeki iç <code>while</code> döngüsüdür.</p>
+
+  <h3>Başarısızlık durumlarını sınayın</h3>
+
+<pre><code>./echoclient localhost 9999            # nothing listening
+./echoclient no.such.host.invalid 8080 # resolution fails
+nc localhost 8080                      # connect with netcat, type, Ctrl-C
+head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</code></pre>
+
+  <table>
+    <thead><tr><th>Sınama</th><th>Beklenen</th></tr></thead>
+    <tbody>
+      <tr><td>Dinleyen yok</td><td><code>connect: Connection refused</code></td></tr>
+      <tr><td>Hatalı ana makine adı</td><td>Ad çözümleme iletisiyle birlikte <code>getaddrinfo:</code></td></tr>
+      <tr><td>İstemci oturum ortasında öldürülür</td><td>Sunucunun çocuk süreci çıkar; ana süreç hizmet vermeyi sürdürür</td></tr>
+      <tr><td>Tampondan uzun bir satır</td><td><code>line too long</code>, bağlantı kapatılır; taşma olmaz</td></tr>
+      <tr><td>Aynı anda iki istemci</td><td>İkisine de hizmet verilir; her biri için bir çocuk süreç</td></tr>
+      <tr><td>Otuz saniye sessizlik</td><td><code>timeout</code>, bağlantı kapatılır</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Sunucuyu ayakta tutan üç savunma</h3>
+
+  <p><strong><code>SIGPIPE</code> yok sayılır.</strong> <code>signal(SIGPIPE, SIG_IGN)</code> satırını kaldırın, <code>nc</code> ile bağlanın ve sunucu yanıt verirken istemciyi öldürün. Sunucu süreci ölür; bir istemci doğru anda bağlantıyı keserek hizmetinizi sonlandırabilir.</p>
+
+  <p><strong><code>SIGCHLD</code> toplanır.</strong> İşleyiciyi kaldırın, bir döngüde yüz bağlantı çalıştırın, sonra <code>ps -el | grep defunct</code> komutuna bakın. Hepsi hâlâ oradadır.</p>
+
+  <p><strong><code>SO_REUSEADDR</code>.</strong> Kaldırın, sunucuyu durdurun ve hemen yeniden başlatın: iki dakikaya kadar <code>bind: Address already in use</code> alırsınız.</p>
+
+  <h3>Baytları izleyin</h3>
+
+<pre><code>sudo tcpdump -i lo -A 'port 8080'</code></pre>
+
+  <p>Kendi protokolünüzü tel üzerinde görmek bir kez yapmaya değer. Ayrıca TCP'de bir iletinin nerede bittiğini hiçbir şeyin işaretlemediğini, bunu yalnızca sizin satır sonu karakterinizin yaptığını somutlaştırır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Bir <code>send</code>'in bir <code>recv</code>'e eşit olduğunu varsaymak</td><td>İletiler bölünür ya da birleşir</td><td>Açıkça çerçeveleyin ve biriktirin.</td></tr>
+      <tr><td>Kısa kalan bir <code>send</code>'i yok saymak</td><td>Sessizce kesilme</td><td><code>send_all</code> ile döngüye alın.</td></tr>
+      <tr><td><code>recv</code> == 0 durumunu hata saymak</td><td>Düzenli bir kapanışı yanlış bildirir</td><td>Sıfır, karşı ucun bitirdiği anlamına gelir.</td></tr>
+      <tr><td><code>SO_REUSEADDR</code> yok</td><td>Yeniden başlatmada <code>Address already in use</code></td><td><code>bind</code>'dan önce ayarlayın.</td></tr>
+      <tr><td><code>SIGPIPE</code>'ı yok saymamak</td><td>Bağlantıyı kesen bir istemci sunucuyu öldürür</td><td><code>SIG_IGN</code> ya da <code>MSG_NOSIGNAL</code>.</td></tr>
+      <tr><td>Çocuk süreçleri toplamamak</td><td>Zombiler birikir</td><td><code>WNOHANG</code> ile bir <code>SIGCHLD</code> işleyicisi.</td></tr>
+      <tr><td>Uzunluk önekine güvenmek</td><td>Devasa ayırma ya da taşma</td><td>Ayırmadan önce sınırlandırın.</td></tr>
+      <tr><td>Zaman aşımı olmaması</td><td>Sessiz bir karşı uç sizi sonsuza dek bloke eder</td><td><code>SO_RCVTIMEO</code> ve <code>SO_SNDTIMEO</code>.</td></tr>
+      <tr><td>Tam sayıları dönüştürmeden göndermek</td><td>Yalnızca özdeş makineler arasında çalışır</td><td><code>htonl</code>/<code>ntohl</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Bir TCP protokolü neden kendi ileti sınırlarını tanımlamak zorundadır?</summary>
+    <p>Çünkü TCP kayıt değil, bayt akışı teslim eder. Birkaç <code>send</code> çağrısının baytları tek bir <code>recv</code> ile ulaşabilir, tek bir <code>send</code> da birçok parçaya bölünerek ulaşabilir. Protokolde bir iletinin nerede bittiğini işaretleyen hiçbir şey yoktur; bu yüzden uygulama bir ayraç, bir uzunluk öneki ya da sabit bir boyut dayatmalı ve tam bir ileti oluşana dek biriktirmelidir.</p>
+  </details>
+
+  <details>
+    <summary><code>recv</code>'in 0 döndürmesi ne anlama gelir ve negatif bir dönüş değerinden nasıl farklıdır?</summary>
+    <p>Sıfır, karşı ucun düzenli bir kapanış yaptığı anlamına gelir; artık veri gelmeyecektir ve bu normaldir. Negatif bir dönüş değeri hata demektir ve nedeni <code>errno</code> içindedir: karşı uç ortadan kaybolduysa <code>ECONNRESET</code>, zaman aşımında <code>EAGAIN</code>, bir sinyal geldiyse ve yeniden denemeniz gerekiyorsa <code>EINTR</code>. Sıfırı hata saymak, temiz bir bağlantı kapanışını yanlış bildirir.</p>
+  </details>
+
+  <details>
+    <summary><code>SO_REUSEADDR</code> bir sunucuda neden fiilen zorunludur?</summary>
+    <p>Çünkü bir bağlantı kapandıktan sonra çekirdek, başıboş paketleri yakalamak için adresi iki dakikaya kadar <code>TIME_WAIT</code> durumunda tutar ve bu bekleme sırasında o adrese <code>bind</code> başarısız olur. Seçenek olmadan bir sunucuyu yeniden başlatmak beklemek demektir; seçenekle çekirdek yeniden bağlanmaya izin verir.</p>
+  </details>
+
+  <details>
+    <summary>Bağlantıyı kesen bir istemci, hiç çökmemiş bir sunucuyu nasıl öldürebilir?</summary>
+    <p>Karşı ucu kapanmış bir bağlantıya yazmak <code>SIGPIPE</code> üretir; bunun varsayılan eylemi süreci sonlandırmaktır. Sunucu yanıt verirken bağlantıyı kesen bir istemci bu yüzden sunucuyu öldürür. Sinyali başlangıçta yok sayın ya da hatanın bunun yerine <code>EPIPE</code> olarak gelmesi için <code>send</code>'e <code>MSG_NOSIGNAL</code> verin.</p>
+  </details>
+
+  <details>
+    <summary>Uzunluk önekli bir protokol bildirilen uzunluğu neden sınırlandırmalıdır?</summary>
+    <p>Çünkü önek, düşmanca davranabilecek karşı uçtan gelir. Sınırsız bir değer devasa bir ayırmaya, yani hizmet engellemeye dönüşür; uzunluk, taşan bir eleman boyutuyla çarpılırsa da küçük bir tampon ve ardından büyük bir kopyalama ortaya çıkar. Herhangi bir şey ayırmadan önce uzunluğu bir üst sınırla doğrulayın.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>Bu sunucu her bağlantı için bir süreç fork eder; bu basittir ve süreç başına birkaç yüz kilobayta mal olur. Onlarca istemci için yeterlidir, on binlercesi için umutsuzdur. 47. hafta bunu <code>epoll</code> kullanan tek iş parçacıklı bir olay döngüsü olarak yeniden yazar ve farkı ölçer. 41. hafta ise önce öbür yaklaşımı ele alır: tek bir adres uzayını paylaşan iş parçacıkları.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_39_Surecler_ve_Sinyaller.html">← Hafta 39</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_41_Eszamanlilik.html">Hafta 41 →</a>
+</div>
+
+</div>

@@ -1,0 +1,70 @@
+# -*- coding: utf-8 -*-
+"""Programming with C Turkce surumu: hafta basliklari ve dosya adlari.
+
+Ingilizce not files/c/Week_NN_<X>.html  <->  Turkce not files/c/Hafta_NN_<Y>.html
+"""
+HAFTALAR = {
+    1: ('Bilgisayarlar, Programlar ve C Araç Zinciri', 'Bilgisayarlar_ve_Arac_Zinciri'),
+    2: ('Tarihçe, Standartlar ve Derleme Modeli', 'Tarihce_Standartlar_ve_Derleme'),
+    3: ('Program Yapısı, Üslup ve Temel Çıktı', 'Program_Yapisi_ve_Uslup'),
+    4: ('Verinin Gösterimi', 'Verinin_Gosterimi'),
+    5: ('Değişkenler, Türler ve Sabitler', 'Degiskenler_Turler_ve_Sabitler'),
+    6: ('İşleçler ve İfadeler', 'Islecler_ve_Ifadeler'),
+    7: ('Tür Dönüşümleri', 'Tur_Donusumleri'),
+    8: ('Biçimli Girdi ve Çıktı', 'Bicimli_Girdi_ve_Cikti'),
+    9: ('Koşul Deyimleri', 'Kosul_Deyimleri'),
+    10: ('Döngüler ve Akış Denetimi', 'Donguler_ve_Akis_Denetimi'),
+    11: ('Fonksiyonlar', 'Fonksiyonlar'),
+    12: ('Tek ve Çok Boyutlu Diziler', 'Diziler'),
+    13: ('İşaretçilere Giriş', 'Isaretcilere_Giris'),
+    14: ('Dizgiler ve Karakter İşleme', 'Dizgiler_ve_Karakterler'),
+    15: ('İşaretçi Aritmetiği ve Diziler', 'Isaretci_Aritmetigi_ve_Diziler'),
+    16: ('Fonksiyon Parametresi Olarak İşaretçiler', 'Parametre_Olarak_Isaretciler'),
+    17: ('Kapsam, Yaşam Süresi ve Program Bellek Düzeni', 'Kapsam_ve_Bellek_Duzeni'),
+    18: ('Özyineleme', 'Ozyineleme'),
+    19: ('Dinamik Bellek Ayırma', 'Dinamik_Bellek_Ayirma'),
+    20: ('Bellek Hataları ve Tanılanması', 'Bellek_Hatalari'),
+    21: ('Yapılar', 'Yapilar'),
+    22: ('Birleşimler, Numaralandırmalar ve Tür Takma Adları', 'Birlesimler_ve_Numaralandirmalar'),
+    23: ('Program Argümanları ve Girdi', 'Program_Argumanlari_ve_Girdi'),
+    24: ('Standart Kütüphanenin Araç Kutusu', 'Standart_Kutuphane'),
+    25: ('Bit Düzeyinde İşlemler', 'Bit_Duzeyinde_Islemler'),
+    26: ('Dosyalar ve Akışlar', 'Dosyalar_ve_Akislar'),
+    27: ('Hata Yönetimi Stratejileri', 'Hata_Yonetimi'),
+    28: ('Önişlemci ve Modüler Programlama', 'Onislemci_ve_Moduler_Programlama'),
+    29: ('Program ve Kütüphane Derlemek', 'Program_ve_Kutuphane_Derleme'),
+    30: ('Fonksiyon İşaretçileri, Geri Çağırma ve Genel Programlama', 'Fonksiyon_Isaretcileri'),
+    31: ('Komut Satırı Arayüzleri ve Ortam', 'Komut_Satiri_ve_Ortam'),
+    32: ('Bağlı Veri Yapıları', 'Bagli_Veri_Yapilari'),
+    33: ('Ağaçlar, Hash Tabloları ve Soyut Veri Türleri', 'Agaclar_ve_Hash_Tablolari'),
+    34: ('Başarım ve Bellek Düzeni', 'Basarim_ve_Bellek_Duzeni'),
+    35: ('Hata Ayıklama, Test ve Analiz', 'Hata_Ayiklama_ve_Test'),
+    36: ('Tanımsız Davranış ve Güvenli Kodlama', 'Tanimsiz_Davranis_ve_Guvenli_Kodlama'),
+    37: ('Taşınabilirlik ve Makine Modeli', 'Tasinabilirlik'),
+    38: ('Tür Niteleyicileri, Satır İçi Fonksiyonlar ve Modern C', 'Tur_Niteleyicileri_ve_Modern_C'),
+    39: ('Süreçler, Sinyaller ve Alt Düzey G/Ç', 'Surecler_ve_Sinyaller'),
+    40: ('Soketlerle Ağ Programlama', 'Ag_Programlama'),
+    41: ('Eşzamanlılık ve C Bellek Modeli', 'Eszamanlilik'),
+    42: ('Usta İşi C Kodunu Okumak', 'Usta_Isi_C_Kodu'),
+    43: ('Var Olan Bir Kod Tabanında Çalışmak', 'Var_Olan_Kod_Tabani'),
+    44: ('Ortak Geliştirme ve Kod İncelemesi', 'Ortak_Gelistirme_ve_Kod_Incelemesi'),
+    45: ('C Kütüphanelerini Paketlemek ve Dağıtmak', 'Kutuphane_Paketleme'),
+    46: ('ABI ve Başka Dillerle Birlikte Çalışma', 'ABI_ve_Diller_Arasi_Calisma'),
+    47: ('Olay Güdümlü ve Ölçeklenebilir G/Ç', 'Olay_Gudumlu_GC'),
+    48: ('Fuzzing ve Güvenlik Testi', 'Fuzzing_ve_Guvenlik_Testi'),
+    49: ('Gömülü C ve Çapraz Derleme', 'Gomulu_C_ve_Capraz_Derleme'),
+    50: ('Belleğe Eşlemli G/Ç ve Donanım Yazmaçları', 'Donanim_Yazmaclari'),
+    51: ('Kesmeler ve Gerçek Zamanlı Davranış', 'Kesmeler_ve_Gercek_Zaman'),
+    52: ('Bağlayıcı Betikleri ve Ürün Yazılımında Bellek Düzeni', 'Baglayici_Betikleri'),
+    53: ('Kısıtlı Kaynaklarla Programlama', 'Kisitli_Kaynaklarla_Programlama'),
+    54: ('Gerçek Zamanlı İşletim Sistemleri', 'Gercek_Zamanli_Isletim_Sistemleri'),
+    55: ('Gömülü Sistemlerde Hata Ayıklama ve Test', 'Gomulu_Hata_Ayiklama'),
+    56: ('Uzun Ömürlü C Kod Tabanlarının Bakımı', 'Uzun_Omurlu_Kod_Tabanlari'),
+}
+
+DUZEYLER = [(1, 14, 'Temel', 'Dilin kendisi'), (15, 28, 'Orta', 'Bellek, veri ve kalıcı programlar'),
+            (29, 42, 'İleri', 'Araçlar, makineler ve sistemler'), (43, 56, 'Profesyonel', 'C programcısı olarak çalışmak')]
+
+
+def tr_dosya(n):
+    return 'Hafta_%02d_%s.html' % (n, HAFTALAR[n][1])

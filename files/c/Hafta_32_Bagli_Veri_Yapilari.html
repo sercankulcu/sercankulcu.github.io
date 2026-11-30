@@ -1,0 +1,585 @@
+---
+layout: without-sidebar
+title: "Hafta 32 — Bağlı Veri Yapıları"
+permalink: /files/c/Hafta_32_Bagli_Veri_Yapilari.html
+excerpt: "Bağlı liste, 21. haftanın kendine gönderimli yapısı ile 19. haftanın bellek ayırmasının buluştuğu yerdir. Aynı zamanda en sık yanlış nedenle seçilen yapıdır; bu yüzden bu hafta onu doğru biçimde kuruyor, sonra gerçekten ne zaman doğru seçim olduğunu ölçüyoruz."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_32_Bagli_Veri_Yapilari.html
+  en: /files/c/Week_32_Linked_Data_Structures.html
+seo_title: "Hafta 32 — Bağlı Veri Yapıları · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 32</div>
+  <h1>Bağlı Veri Yapıları</h1>
+  <p class="c-wk-lead">Bağlı liste, 21. haftanın kendine gönderimli yapısı ile 19. haftanın bellek ayırmasının buluştuğu yerdir. Aynı zamanda en sık yanlış nedenle seçilen yapıdır; bu yüzden bu hafta onu doğru biçimde kuruyor, sonra gerçekten ne zaman doğru seçim olduğunu ölçüyoruz.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Tek bağlı, çift bağlı ve dairesel bağlı listeleri doğru ekleme ve silme işlemleriyle kurmak.</li>
+      <li>İşaretçiye işaretçi kullanarak, başı ayrı bir durum olarak ele almadan bir düğümü silmek.</li>
+      <li>Tek bir düğüm türü üzerinde bir yığın ve bir kuyruk gerçekleştirmek.</li>
+      <li>Bir listeyi yerinde ters çevirmek.</li>
+      <li>Bir listenin ne zaman diziyi geçtiğini söylemek ve ne zaman geçmediğini göstermek.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week32_linked_data_structures">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Düğüm</h2>
+
+<pre><code>typedef struct Node {
+    int          value;
+    struct Node *next;
+} Node;</code></pre>
+
+  <p>Her düğüm kendi verisini ve sonraki düğümün adresini tutar. Listenin kendisi yalnızca ilk düğümü gösteren bir işaretçidir; sonu, <code>NULL</code> olan bir <code>next</code> belirtir.</p>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 640 110" role="img" aria-label="next işaretçileriyle bağlanmış, NULL ile biten üç düğüm" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="60" y="34" width="60" height="40" rx="6"/><rect x="120" y="34" width="42" height="40" rx="6"/>
+        <rect x="230" y="34" width="60" height="40" rx="6"/><rect x="290" y="34" width="42" height="40" rx="6"/>
+        <rect x="400" y="34" width="60" height="40" rx="6"/><rect x="460" y="34" width="42" height="40" rx="6"/>
+      </g>
+      <g fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">
+        <text x="90" y="59">10</text><text x="260" y="59">20</text><text x="430" y="59">30</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" opacity=".6">
+        <path d="M141 54h89"/><path d="M222 49l8 5-8 5" fill="none"/>
+        <path d="M311 54h89"/><path d="M392 49l8 5-8 5" fill="none"/>
+        <path d="M472 44l18 20M490 44l-18 20"/>
+      </g>
+      <g fill="currentColor" font-size="10.5" text-anchor="middle" opacity=".6" font-family="inherit">
+        <text x="141" y="90">next</text><text x="311" y="90">next</text><text x="481" y="90">NULL</text>
+        <text x="30" y="59">head</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" opacity=".6">
+        <path d="M40 54h20"/><path d="M52 49l8 5-8 5" fill="none"/>
+      </g>
+    </svg>
+    <p class="c-wk-cap">Düğümlerin bellekte yan yana olması gerekmez; bu hem gücü hem de zayıflığıdır.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Ekleme ve silme</h2>
+
+<pre><code>/* At the front: O(1) */
+bool push_front(Node **head, int value)
+{
+    Node *node = malloc(sizeof *node);
+    if (node == NULL) return false;
+    node-&gt;value = value;
+    node-&gt;next  = *head;
+    *head = node;                     /* modifies the caller's pointer */
+    return true;
+}</code></pre>
+
+  <p><code>Node **</code> türüne dikkat edin. Fonksiyonun çağıranın <code>head</code> değişkenini değiştirmesi gerekir; bu yüzden onun adresini alır — 15. haftanın işaretçiye işaretçisi, en yaygın gerçek kullanımında.</p>
+
+  <h3>Silme ve özel durum</h3>
+
+  <p>Saf biçimde yazıldığında silme işlemi, baş için ayrı bir dal gerektirir:</p>
+
+<pre><code>void remove_value(Node **head, int value)
+{
+    if (*head == NULL) return;
+
+    if ((*head)-&gt;value == value) {     /* special case */
+        Node *dead = *head;
+        *head = dead-&gt;next;
+        free(dead);
+        return;
+    }
+    Node *prev = *head;                /* general case */
+    while (prev-&gt;next != NULL &amp;&amp; prev-&gt;next-&gt;value != value) {
+        prev = prev-&gt;next;
+    }
+    if (prev-&gt;next != NULL) {
+        Node *dead = prev-&gt;next;
+        prev-&gt;next = dead-&gt;next;
+        free(dead);
+    }
+}</code></pre>
+
+  <p>Özel durum, başın diğer tüm bağlardan farklı türde bir yerde saklanmasından doğar. Bunun yerine <em>işaretçiye giden bir işaretçiyi</em> izlerseniz bu ayrım ortadan kalkar:</p>
+
+<pre><code>void remove_value(Node **head, int value)
+{
+    for (Node **link = head; *link != NULL; link = &amp;(*link)-&gt;next) {
+        if ((*link)-&gt;value == value) {
+            Node *dead = *link;
+            *link = dead-&gt;next;
+            free(dead);
+            return;
+        }
+    }
+}</code></pre>
+
+  <p><code>link</code>, geçerli düğümün adresini tutan her neyse onu gösterir — ilk düğüm için çağıranın <code>head</code> değişkenini, sonrasında bir önceki düğümün <code>next</code> alanını. Onun üzerinden yazmak, her iki durumda da doğru yeri günceller. Kodun yarısı kadar, dal yok ve baş durumunu yanlış yazmanın bir yolu yok.</p>
+
+  <div class="c-wk-note">
+    <p><strong>Bu deyimi içselleştirmeye değer.</strong> Linus Torvalds, onu anlamayı C yazan biriyle işaretçileri anlayan biri arasındaki fark olarak tanımlamıştır. Genelleşir: bağlı bir yapının ilk elemanını ayrı bir durum olarak ele aldığınızı fark ettiğiniz her an, işaretçiye işaretçi o durumu ortadan kaldırır.</p>
+  </div>
+
+<div class="c-wk-step" role="group" aria-label="İşaretçiye işaretçi aracılığıyla bir düğümü silmek, adım adım">
+  <input type="radio" name="w32rm" id="w32rm-1" checked>
+  <input type="radio" name="w32rm" id="w32rm-2">
+  <input type="radio" name="w32rm" id="w32rm-3">
+  <input type="radio" name="w32rm" id="w32rm-4">
+  <input type="radio" name="w32rm" id="w32rm-5">
+  <div class="c-wk-step-tabs"><b>Adım</b><label for="w32rm-1">1</label><label for="w32rm-2">2</label><label for="w32rm-3">3</label><label for="w32rm-4">4</label><label for="w32rm-5">5</label></div>
+  <div class="c-wk-step-panes">
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="link, çağıranın head işaretçisinin adresini tutar; ilk düğüm 10 değerini tutar" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w32rm1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85"><rect x="14" y="78" width="70" height="38" rx="8"/><circle cx="49" cy="97" r="3" fill="currentColor" stroke="none" opacity=".85"/><g><rect x="132" y="78" width="104" height="38" rx="8"/><line x1="196" y1="78" x2="196" y2="116"/></g><g><rect x="304" y="78" width="104" height="38" rx="8"/><line x1="368" y1="78" x2="368" y2="116"/></g><g><rect x="476" y="78" width="104" height="38" rx="8"/><line x1="540" y1="78" x2="540" y2="116"/></g></g><g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit"><text x="49" y="132" opacity=".6">head</text><g><text x="164" y="102">10</text><text x="216" y="102" opacity=".55">next</text></g><g><text x="336" y="102">20</text><text x="388" y="102" opacity=".55">next</text></g><g><text x="508" y="102">30</text><text x="560" y="102" opacity=".55">next</text></g><text x="624" y="102" opacity=".6">NULL</text></g><g stroke="currentColor" stroke-width="1.5" fill="none"><line x1="84" y1="97" x2="128" y2="97" marker-end="url(#w32rm1-ah)" opacity=".85"/><line x1="236" y1="97" x2="300" y2="97" marker-end="url(#w32rm1-ah)" opacity=".85"/><line x1="408" y1="97" x2="472" y2="97" marker-end="url(#w32rm1-ah)" opacity=".85"/><line x1="580" y1="97" x2="600" y2="97" marker-end="url(#w32rm1-ah)" opacity=".85"/></g><g stroke="currentColor" stroke-width="1.5" fill="none" opacity=".9"><line x1="49" y1="38" x2="49" y2="72" marker-end="url(#w32rm1-ah)"/></g><text x="49" y="30" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" font-weight="700">link</text></svg><figcaption><code>link = head</code>. Çağıranın <code>head</code> işaretçisinin adresini tutar; bir düğümün adresini değil. <code>*link</code> ilk düğümdür, değeri 10'dur; yani aranan bu değil.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="link artık 10 düğümünün next alanının adresini tutar ve eriştiği düğüm 20 değerini tutar" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w32rm2-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85"><rect x="14" y="78" width="70" height="38" rx="8"/><circle cx="49" cy="97" r="3" fill="currentColor" stroke="none" opacity=".85"/><g><rect x="132" y="78" width="104" height="38" rx="8"/><line x1="196" y1="78" x2="196" y2="116"/></g><g><rect x="304" y="78" width="104" height="38" rx="8"/><line x1="368" y1="78" x2="368" y2="116"/></g><g><rect x="476" y="78" width="104" height="38" rx="8"/><line x1="540" y1="78" x2="540" y2="116"/></g></g><g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit"><text x="49" y="132" opacity=".6">head</text><g><text x="164" y="102">10</text><text x="216" y="102" opacity=".55">next</text></g><g><text x="336" y="102">20</text><text x="388" y="102" opacity=".55">next</text></g><g><text x="508" y="102">30</text><text x="560" y="102" opacity=".55">next</text></g><text x="624" y="102" opacity=".6">NULL</text></g><g stroke="currentColor" stroke-width="1.5" fill="none"><line x1="84" y1="97" x2="128" y2="97" marker-end="url(#w32rm2-ah)" opacity=".85"/><line x1="236" y1="97" x2="300" y2="97" marker-end="url(#w32rm2-ah)" opacity=".85"/><line x1="408" y1="97" x2="472" y2="97" marker-end="url(#w32rm2-ah)" opacity=".85"/><line x1="580" y1="97" x2="600" y2="97" marker-end="url(#w32rm2-ah)" opacity=".85"/></g><g stroke="currentColor" stroke-width="1.5" fill="none" opacity=".9"><line x1="216" y1="38" x2="216" y2="72" marker-end="url(#w32rm2-ah)"/></g><text x="216" y="30" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" font-weight="700">link</text></svg><figcaption><code>link = &amp;(*link)-&gt;next</code>. Şimdi 10 düğümünün <code>next</code> alanının adresini tutuyor. <code>*link</code>, 20 değerini tutan düğümdür: eşleşen bu.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="dead, 20 değerini tutan düğümü, ona giden tek işaretçi üzerine yazılmadan önce adlandırır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w32rm3-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85"><rect x="14" y="78" width="70" height="38" rx="8"/><circle cx="49" cy="97" r="3" fill="currentColor" stroke="none" opacity=".85"/><g><rect x="132" y="78" width="104" height="38" rx="8"/><line x1="196" y1="78" x2="196" y2="116"/></g><g><rect x="304" y="78" width="104" height="38" rx="8"/><line x1="368" y1="78" x2="368" y2="116"/></g><g><rect x="476" y="78" width="104" height="38" rx="8"/><line x1="540" y1="78" x2="540" y2="116"/></g></g><g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit"><text x="49" y="132" opacity=".6">head</text><g><text x="164" y="102">10</text><text x="216" y="102" opacity=".55">next</text></g><g><text x="336" y="102">20</text><text x="388" y="102" opacity=".55">next</text></g><g><text x="508" y="102">30</text><text x="560" y="102" opacity=".55">next</text></g><text x="624" y="102" opacity=".6">NULL</text></g><g stroke="currentColor" stroke-width="1.5" fill="none"><line x1="84" y1="97" x2="128" y2="97" marker-end="url(#w32rm3-ah)" opacity=".85"/><line x1="236" y1="97" x2="300" y2="97" marker-end="url(#w32rm3-ah)" opacity=".85"/><line x1="408" y1="97" x2="472" y2="97" marker-end="url(#w32rm3-ah)" opacity=".85"/><line x1="580" y1="97" x2="600" y2="97" marker-end="url(#w32rm3-ah)" opacity=".85"/></g><g stroke="currentColor" stroke-width="1.5" fill="none" opacity=".9"><line x1="216" y1="38" x2="216" y2="72" marker-end="url(#w32rm3-ah)"/></g><text x="216" y="30" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" font-weight="700">link</text><g stroke="currentColor" stroke-width="1.5" fill="none" opacity=".9"><line x1="336" y1="158" x2="336" y2="122" marker-end="url(#w32rm3-ah)"/></g><text x="336" y="172" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" font-weight="700">dead</text></svg><figcaption><code>Node *dead = *link;</code> — sonraki deyim ona giden tek işaretçinin üzerine yazmadan önce düğümü adlandırın. Bunu unutursanız bellek erişilemez ve serbest bırakılamaz hale gelir.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="link üzerinden yazmak, 10 düğümünün next alanının silinen düğümü atlayıp 30 değerini tutan düğümü göstermesini sağlar" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w32rm4-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85"><rect x="14" y="78" width="70" height="38" rx="8"/><circle cx="49" cy="97" r="3" fill="currentColor" stroke="none" opacity=".85"/><g><rect x="132" y="78" width="104" height="38" rx="8"/><line x1="196" y1="78" x2="196" y2="116"/></g><g opacity=".35"><rect x="304" y="78" width="104" height="38" rx="8"/><line x1="368" y1="78" x2="368" y2="116"/></g><g><rect x="476" y="78" width="104" height="38" rx="8"/><line x1="540" y1="78" x2="540" y2="116"/></g></g><g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit"><text x="49" y="132" opacity=".6">head</text><g><text x="164" y="102">10</text><text x="216" y="102" opacity=".55">next</text></g><g opacity=".35"><text x="336" y="102">20</text><text x="388" y="102" opacity=".55">next</text></g><g><text x="508" y="102">30</text><text x="560" y="102" opacity=".55">next</text></g><text x="624" y="102" opacity=".6">NULL</text></g><g stroke="currentColor" stroke-width="1.5" fill="none"><line x1="84" y1="97" x2="128" y2="97" marker-end="url(#w32rm4-ah)" opacity=".85"/><path d="M236,97 C 296,26 416,26 472,97" marker-end="url(#w32rm4-ah)" stroke-dasharray="none"/><g opacity=".35"><line x1="408" y1="97" x2="472" y2="97" marker-end="url(#w32rm4-ah)" opacity=".85"/></g><line x1="580" y1="97" x2="600" y2="97" marker-end="url(#w32rm4-ah)" opacity=".85"/></g><g stroke="currentColor" stroke-width="1.5" fill="none" opacity=".9"><line x1="216" y1="38" x2="216" y2="72" marker-end="url(#w32rm4-ah)"/></g><text x="216" y="30" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" font-weight="700">link</text><g stroke="currentColor" stroke-width="1.5" fill="none" opacity=".9"><line x1="336" y1="158" x2="336" y2="122" marker-end="url(#w32rm4-ah)"/></g><text x="336" y="172" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" font-weight="700">dead</text></svg><figcaption><code>*link = dead-&gt;next;</code> — yazma işlemi <code>link</code> <em>üzerinden</em> gider; dolayısıyla 10 düğümünün <code>next</code> alanına yazılır. Eşleşen ilk düğüm olsaydı, <code>link</code> hâlâ <code>head</code>'i gösteriyor olurdu ve aynı deyim onu güncellerdi. Özel durumun olmamasının bütün nedeni budur.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="20 değerini tutan düğüm serbest bırakılır ve liste doğrudan 10'dan 30'a gider" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w32rm5-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85"><rect x="14" y="78" width="70" height="38" rx="8"/><circle cx="49" cy="97" r="3" fill="currentColor" stroke="none" opacity=".85"/><g><rect x="132" y="78" width="104" height="38" rx="8"/><line x1="196" y1="78" x2="196" y2="116"/></g><g><rect x="476" y="78" width="104" height="38" rx="8"/><line x1="540" y1="78" x2="540" y2="116"/></g></g><g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit"><text x="49" y="132" opacity=".6">head</text><g><text x="164" y="102">10</text><text x="216" y="102" opacity=".55">next</text></g><g><text x="508" y="102">30</text><text x="560" y="102" opacity=".55">next</text></g><text x="624" y="102" opacity=".6">NULL</text></g><g stroke="currentColor" stroke-width="1.5" fill="none"><line x1="84" y1="97" x2="128" y2="97" marker-end="url(#w32rm5-ah)" opacity=".85"/><path d="M236,97 C 296,26 416,26 472,97" marker-end="url(#w32rm5-ah)" stroke-dasharray="none"/><line x1="580" y1="97" x2="600" y2="97" marker-end="url(#w32rm5-ah)" opacity=".85"/></g><g stroke="currentColor" stroke-width="1.5" fill="none" opacity=".9"><line x1="216" y1="38" x2="216" y2="72" marker-end="url(#w32rm5-ah)"/></g><text x="216" y="30" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" font-weight="700">link</text></svg><figcaption><code>free(dead);</code> — liste 10 → 30 olarak ilerler ve hiçbir şey sızmamıştır. Dört deyim ve düğümün ilk düğüm olup olmadığına bakan tek bir dal bile yok.</figcaption></figure>
+  </div>
+</div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Çift bağlı ve dairesel</h2>
+
+<pre><code>typedef struct DNode {
+    int           value;
+    struct DNode *prev;
+    struct DNode *next;
+} DNode;</code></pre>
+
+  <p>Geriye giden bir bağ, düğüm başına bir işaretçiye mal olur ve iki şey kazandırır: iki yönde dolaşma ve düğüm elinizdeyse onu O(1) sürede silme — öncülünü aramak gerekmez.</p>
+
+<pre><code>void dlist_remove(DList *l, DNode *node)
+{
+    if (node-&gt;prev != NULL) node-&gt;prev-&gt;next = node-&gt;next;
+    else                    l-&gt;head          = node-&gt;next;
+
+    if (node-&gt;next != NULL) node-&gt;next-&gt;prev = node-&gt;prev;
+    else                    l-&gt;tail          = node-&gt;prev;
+
+    free(node);
+}</code></pre>
+
+  <p>İki özel durum geri döndü. <strong>Bekçi düğümlü dairesel bir liste</strong> onları ortadan kaldırır: <code>next</code> ve <code>prev</code> alanları halkayı kapatan kalıcı bir sahte düğümdür; böylece her gerçek düğümün her zaman iki komşusu vardır.</p>
+
+<pre><code>/* with a sentinel, removal has no branches at all */
+node-&gt;prev-&gt;next = node-&gt;next;
+node-&gt;next-&gt;prev = node-&gt;prev;
+free(node);</code></pre>
+
+  <p>Linux çekirdeğinin <code>list_head</code> yapısı böyle çalışır ve liste kodunda boş işaretçi denetimlerinin olmamasının nedeni budur. Bedeli, liste başına bir düğümlük bellektir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Yığınlar ve kuyruklar</h2>
+
+  <p>İkisi de kısıtlı bir arayüze sahip listelerdir; asıl nokta da budur: yapıyı yararlı kılan şey kısıtlamadır.</p>
+
+  <table>
+    <thead><tr><th></th><th>Yığın (LIFO)</th><th>Kuyruk (FIFO)</th></tr></thead>
+    <tbody>
+      <tr><td>Ekleme</td><td>push — başa</td><td>enqueue — sona</td></tr>
+      <tr><td>Çıkarma</td><td>pop — baştan</td><td>dequeue — baştan</td></tr>
+      <tr><td>İkisi de O(1) olması için</td><td>Yalnızca baş işaretçisi</td><td>Baş <em>ve</em> son işaretçileri</td></tr>
+    </tbody>
+  </table>
+
+  <p>Son işaretçisi olmayan bir kuyrukta enqueue O(n) olur, çünkü her ekleme sona kadar yürür. Tasarım kararının tamamı bir son işaretçisi tutmaktır; doğru yapılması gereken şey de liste boşaldığında onu güncellemektir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Liste gerçekten ne zaman kazanır</h2>
+
+  <table>
+    <thead><tr><th>İşlem</th><th>Dizi</th><th>Bağlı liste</th></tr></thead>
+    <tbody>
+      <tr><td><em>i</em>. elemana indisle erişim</td><td>O(1)</td><td>O(n)</td></tr>
+      <tr><td>Başa ekleme</td><td>O(n)</td><td>O(1)</td></tr>
+      <tr><td>Sona ekleme</td><td>O(1) amortize</td><td>Son işaretçisiyle O(1)</td></tr>
+      <tr><td>Ortaya ekleme, konum biliniyor</td><td>O(n)</td><td>O(1)</td></tr>
+      <tr><td>Ortaya ekleme, konum aranıyor</td><td>O(n)</td><td>O(n)</td></tr>
+      <tr><td>Eleman başına bellek</td><td>Elemanın kendisi</td><td>Eleman + işaretçi + ayırıcı ek yükü</td></tr>
+      <tr><td>Önbellek davranışı</td><td>Bitişik</td><td>Dağınık</td></tr>
+    </tbody>
+  </table>
+
+  <p>Beşinci satırı dikkatle okuyun. Listelerin ortaya eklemede daha iyi olduğu yönündeki ders kitabı iddiası, konuma giden bir işaretçiyi zaten elinizde tuttuğunuzu varsayar. Önce onu <em>bulmanız</em> gerekiyorsa arama baskın çıkar ve ikisi de O(n) olur; pratikte dizi daha hızlıdır, çünkü dolaşma ardışıktır.</p>
+
+  <p>Bu yüzden modern donanımda dizi, karmaşıklık tablolarının gösterdiğinden çok daha sık kazanır. Her liste düğümü ayrı bir bellek ayırmasıdır; tipik olarak 4 bayt veri için 32 bayt tutar ve bellekte öyle dağılır ki her adım olası bir önbellek ıskalamasıdır. 34. hafta bunu doğrudan ölçüyor.</p>
+
+  <p><strong>Bağlı listeyi şu durumlarda kullanın:</strong> elemanlara işaretçiler tutup onları kapsayıcılar arasında aktarıyorsanız, başka şeyler elemanları gösterdiği için elemanlar yer değiştirmemeliyse, çekirdeğin yaptığı gibi içine gömülü (intrusive) bir yapı kuruyorsanız ya da ihtiyacınız olan tek şey bir yığın veya kuyruksa. <strong>Aksi halde bir diziyle başlayın.</strong></p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: liste, yığın, kuyruk ve bir ölçüm</h2>
+
+<pre><code>#include &lt;stddef.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;time.h&gt;
+
+/* ================= singly linked list ================= */
+
+typedef struct Node {
+    int          value;
+    struct Node *next;
+} Node;
+
+typedef struct {
+    Node   *head;
+    Node   *tail;          /* for O(1) append and enqueue */
+    size_t  count;
+} List;
+
+static void list_init(List *l)
+{
+    l-&gt;head = l-&gt;tail = NULL;
+    l-&gt;count = 0;
+}
+
+static void list_destroy(List *l)
+{
+    Node *n = l-&gt;head;
+    while (n != NULL) {
+        Node *next = n-&gt;next;      /* save before freeing */
+        free(n);
+        n = next;
+    }
+    list_init(l);
+}
+
+static bool list_push_front(List *l, int value)
+{
+    Node *n = malloc(sizeof *n);
+    if (n == NULL) return false;
+    n-&gt;value = value;
+    n-&gt;next  = l-&gt;head;
+    l-&gt;head  = n;
+    if (l-&gt;tail == NULL) l-&gt;tail = n;      /* first node is also the tail */
+    l-&gt;count++;
+    return true;
+}
+
+static bool list_push_back(List *l, int value)
+{
+    Node *n = malloc(sizeof *n);
+    if (n == NULL) return false;
+    n-&gt;value = value;
+    n-&gt;next  = NULL;
+    if (l-&gt;tail != NULL) l-&gt;tail-&gt;next = n;
+    else                 l-&gt;head       = n;
+    l-&gt;tail = n;
+    l-&gt;count++;
+    return true;
+}
+
+/* The pointer-to-pointer idiom: no special case for the head. */
+static bool list_remove(List *l, int value)
+{
+    for (Node **link = &amp;l-&gt;head; *link != NULL; link = &amp;(*link)-&gt;next) {
+        if ((*link)-&gt;value == value) {
+            Node *dead = *link;
+            *link = dead-&gt;next;
+            if (dead == l-&gt;tail) {
+                l-&gt;tail = (link == &amp;l-&gt;head) ? NULL : (Node *)((char *)link -
+                          offsetof(Node, next));
+            }
+            free(dead);
+            l-&gt;count--;
+            return true;
+        }
+    }
+    return false;
+}
+
+/* Reverse in place: three pointers, one pass, no allocation. */
+static void list_reverse(List *l)
+{
+    Node *prev = NULL;
+    Node *curr = l-&gt;head;
+    l-&gt;tail = l-&gt;head;
+    while (curr != NULL) {
+        Node *next = curr-&gt;next;   /* save the rest */
+        curr-&gt;next = prev;          /* flip this link */
+        prev = curr;                /* advance */
+        curr = next;
+    }
+    l-&gt;head = prev;
+}
+
+static void list_print(const List *l, const char *label)
+{
+    printf("  %-12s (%zu)", label, l-&gt;count);
+    for (const Node *n = l-&gt;head; n != NULL; n = n-&gt;next) {
+        printf(" %d", n-&gt;value);
+    }
+    putchar('\n');
+}
+
+/* ================= stack ================= */
+
+typedef struct { List inner; } Stack;
+
+static void stack_init(Stack *s)    { list_init(&amp;s-&gt;inner); }
+static void stack_destroy(Stack *s) { list_destroy(&amp;s-&gt;inner); }
+static bool stack_push(Stack *s, int v) { return list_push_front(&amp;s-&gt;inner, v); }
+
+static bool stack_pop(Stack *s, int *out)
+{
+    Node *top = s-&gt;inner.head;
+    if (top == NULL) return false;
+    *out = top-&gt;value;
+    s-&gt;inner.head = top-&gt;next;
+    if (s-&gt;inner.head == NULL) s-&gt;inner.tail = NULL;
+    free(top);
+    s-&gt;inner.count--;
+    return true;
+}
+
+/* ================= queue ================= */
+
+typedef struct { List inner; } Queue;
+
+static void queue_init(Queue *q)    { list_init(&amp;q-&gt;inner); }
+static void queue_destroy(Queue *q) { list_destroy(&amp;q-&gt;inner); }
+static bool queue_enqueue(Queue *q, int v) { return list_push_back(&amp;q-&gt;inner, v); }
+
+static bool queue_dequeue(Queue *q, int *out)
+{
+    Node *front = q-&gt;inner.head;
+    if (front == NULL) return false;
+    *out = front-&gt;value;
+    q-&gt;inner.head = front-&gt;next;
+    if (q-&gt;inner.head == NULL) q-&gt;inner.tail = NULL;
+    free(front);
+    q-&gt;inner.count--;
+    return true;
+}
+
+/* ================= measurement ================= */
+
+#define N 200000
+
+static double time_list_traversal(void)
+{
+    List l;
+    list_init(&amp;l);
+    for (int i = 0; i &lt; N; i++) list_push_front(&amp;l, i);
+
+    clock_t t0 = clock();
+    long sum = 0;
+    for (int pass = 0; pass &lt; 20; pass++) {
+        for (const Node *n = l.head; n != NULL; n = n-&gt;next) sum += n-&gt;value;
+    }
+    double secs = (double)(clock() - t0) / CLOCKS_PER_SEC;
+    printf("    (list sum %ld)\n", sum);
+    list_destroy(&amp;l);
+    return secs;
+}
+
+static double time_array_traversal(void)
+{
+    int *a = malloc(N * sizeof *a);
+    if (a == NULL) return -1.0;
+    for (int i = 0; i &lt; N; i++) a[i] = i;
+
+    clock_t t0 = clock();
+    long sum = 0;
+    for (int pass = 0; pass &lt; 20; pass++) {
+        for (int i = 0; i &lt; N; i++) sum += a[i];
+    }
+    double secs = (double)(clock() - t0) / CLOCKS_PER_SEC;
+    printf("    (array sum %ld)\n", sum);
+    free(a);
+    return secs;
+}
+
+int main(void)
+{
+    puts("== list operations ==");
+    List l;
+    list_init(&amp;l);
+    for (int i = 1; i &lt;= 5; i++) list_push_back(&amp;l, i * 10);
+    list_print(&amp;l, "built");
+
+    list_push_front(&amp;l, 5);
+    list_print(&amp;l, "push_front");
+
+    printf("  remove 30: %s\n", list_remove(&amp;l, 30) ? "yes" : "no");
+    list_print(&amp;l, "after");
+
+    printf("  remove 5 (the head): %s\n", list_remove(&amp;l, 5) ? "yes" : "no");
+    list_print(&amp;l, "after");
+    puts("  no special case was needed for the head");
+
+    printf("  remove 999: %s\n", list_remove(&amp;l, 999) ? "yes" : "no");
+
+    list_reverse(&amp;l);
+    list_print(&amp;l, "reversed");
+
+    list_destroy(&amp;l);
+
+    puts("\n== stack: last in, first out ==");
+    Stack s;
+    stack_init(&amp;s);
+    for (int i = 1; i &lt;= 4; i++) {
+        stack_push(&amp;s, i);
+        printf("  pushed %d\n", i);
+    }
+    int v;
+    while (stack_pop(&amp;s, &amp;v)) printf("  popped %d\n", v);
+    printf("  pop on empty: %s\n", stack_pop(&amp;s, &amp;v) ? "value" : "refused");
+    stack_destroy(&amp;s);
+
+    puts("\n== queue: first in, first out ==");
+    Queue q;
+    queue_init(&amp;q);
+    for (int i = 1; i &lt;= 4; i++) {
+        queue_enqueue(&amp;q, i);
+        printf("  enqueued %d\n", i);
+    }
+    while (queue_dequeue(&amp;q, &amp;v)) printf("  dequeued %d\n", v);
+    queue_destroy(&amp;q);
+
+    puts("\n== traversal: list versus array ==");
+    double list_secs  = time_list_traversal();
+    double array_secs = time_array_traversal();
+    printf("  %d elements, 20 passes\n", N);
+    printf("  linked list : %.4f s\n", list_secs);
+    printf("  array       : %.4f s\n", array_secs);
+    if (array_secs &gt; 0) {
+        printf("  the array is %.1fx faster for the same operation count\n",
+               list_secs / array_secs);
+    }
+    puts("  same asymptotic complexity; the difference is cache locality");
+
+    printf("\n  memory per element: array %zu bytes, list node %zu bytes\n",
+           sizeof(int), sizeof(Node));
+    puts("  plus allocator overhead of roughly 16 bytes per node");
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+  <p>Yukarıdaki <code>list_remove</code> içindeki son düğüm düzeltmesi <code>offsetof</code> kullanır; bu da <code>&lt;stddef.h&gt;</code> gerektirir. Gerçek kodda çift bağlı bir liste bu cambazlıkları büsbütün önler; buradaki sürüm, işaretçiye işaretçi deyimini yalıtılmış olarak göstermek için bilerek tek bağlı bırakılmıştır.</p>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o lists lists.c
+./lists</code></pre>
+
+  <h3>Ölçüm ne gösteriyor</h3>
+
+  <p>İki dolaşma da O(n)'dir ve aynı sayıda toplama yapar. Dizi tipik olarak üç ila on kat daha hızlıdır. Algoritmada hiçbir fark yoktur: dizinin elemanları bitişiktir, bu yüzden her önbellek satırı getirmesi on altı tamsayı getirir; her liste düğümü ise ayrı bir bellek ayırmasıdır ve her adım olası bir önbellek ıskalamasıdır.</p>
+
+  <p>Bellek rakamları aynı noktayı öbür yandan gösterir: dizide eleman başına 4 bayt veri, listede ise 16 bayt düğüm ve yaklaşık 16 bayt ayırıcı kayıt tutma. Aynı bilgi için sekiz kat bellek.</p>
+
+  <p>"Sık ekleme için bağlı liste kullan" önerisi, kayıtsız şartsız verildiğinde bu yüzden kötü bir tavsiyedir. Seçmeden önce ölçün; 34. hafta bunun nasıl yapıldığını gösteriyor.</p>
+
+  <h3>Deyimin dalı kaldırdığını doğrulayın</h3>
+
+  <p><code>list_remove</code> fonksiyonunu saf baş özel durumuyla yeniden yazın, sonra ikisini de şu dört girdiyle çalıştırın: başı silmek, ortadaki bir düğümü silmek, sondakini silmek ve boş bir listeden silmek. İki sürüm de aynı davranmalıdır; işaretçiye işaretçi sürümü ise yarı uzunlukta olup yanlış yazılabilecek bir dal içermez.</p>
+
+  <h3>Sızıntıları bilerek yoklayın</h3>
+
+  <p><code>main</code>'in liste bölümünün sonundaki <code>list_destroy(&amp;l)</code> çağrısını silin ve yeniden çalıştırın:</p>
+<pre><code>==1234==ERROR: LeakSanitizer: detected memory leaks
+Direct leak of 64 byte(s) in 4 object(s) allocated from:
+    #1 0x... in list_push_back lists.c:51</code></pre>
+
+  <p>Her düğüm ayrı bir bellek ayırmasıdır; dolayısıyla liste, bellek sızdırma olasılığı en yüksek yapıdır. 19. haftadaki <code>init</code>/<code>destroy</code> eşleşmesi burada isteğe bağlı değildir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>free(n); n = n-&gt;next;</code></td><td>Serbest bıraktıktan sonra kullanım</td><td>Serbest bırakmadan önce <code>next</code>'i saklayın.</td></tr>
+      <tr><td>Dolaşırken başı kaybetmek</td><td>Listenin tamamı sızar</td><td>İşaretçinin bir kopyasıyla yürüyün.</td></tr>
+      <tr><td><code>tail</code>'i güncellemeyi unutmak</td><td>Ekleme, serbest bırakılmış bir düğümün ardına yazar</td><td>Her ekleme ve silmede güncelleyin.</td></tr>
+      <tr><td>Başı elle özel durum yapmak</td><td>Yinelenen mantık; bir dal yanlış</td><td><code>Node **</code> deyimi.</td></tr>
+      <tr><td>Başın değişmesi gereken yerde <code>Node *</code> geçirmek</td><td>Çağıranın işaretçisi değişmez</td><td><code>Node **</code> geçirin.</td></tr>
+      <tr><td>Düğümleri serbest bırakmamak</td><td>Düğüm başına bir sızıntı</td><td>Eşleşen bir <code>destroy</code>.</td></tr>
+      <tr><td>Son işaretçisiz kuyruk</td><td>Enqueue O(n) olur</td><td>İki ucu da tutun.</td></tr>
+      <tr><td>İndisle erişim için liste seçmek</td><td>Her erişim O(n) ve zayıf yerellik</td><td>Dizi kullanın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Bir ekleme fonksiyonu neden <code>Node *head</code> yerine <code>Node **head</code> alır?</summary>
+    <p>Çünkü başa eklemek, çağıranın <code>head</code> işaretçisinin hangi düğümü gösterdiğini değiştirir ve argümanlar kopyalanır. İşaretçinin adresini geçirmek, fonksiyonun onun üzerinden yazıp çağıranın değişkenini güncellemesini sağlar; <code>scanf</code>'in <code>&amp;</code> istemesiyle aynı neden, bu kez bir işaretçiye uygulanmış.</p>
+  </details>
+
+  <details>
+    <summary><code>Node **link</code> deyimi baş özel durumunu nasıl ortadan kaldırır?</summary>
+    <p><code>link</code>, geçerli düğümün adresini tutan her neresi ise onu gösterir: ilk düğüm için çağıranın <code>head</code> değişkenini, sonrasında bir önceki düğümün <code>next</code> alanını. <code>*link = dead-&gt;next</code> yazmak her iki durumda da doğru konumu günceller; böylece baş özel olmaktan çıkar ve dal ortadan kalkar.</p>
+  </details>
+
+  <details>
+    <summary>Karmaşıklıkları aynı olsa bile dizi neden genellikle listeden daha hızlıdır?</summary>
+    <p>Önbellek yerelliği nedeniyle. Dizinin elemanları bitişiktir; bu yüzden tek bir önbellek satırı getirmesi çoğunu birden getirir. Liste düğümleri ise bellekte dağılmış ayrı bellek ayırmalarıdır; bu yüzden her adım ıskalayabilir. İşlem sayısı aynıdır ama bellek sistemi tamamen farklı davranır ve modern donanımda belirleyici olan budur.</p>
+  </details>
+
+  <details>
+    <summary>Bir liste ortaya eklemede hangi koşulda gerçekten daha iyidir?</summary>
+    <p>Yalnızca ekleme noktasına giden bir işaretçiyi zaten elinizde tutuyorsanız. O zaman araya ekleme O(1)'dir; dizinin O(n) kaydırmasına karşı. Önce konumu aramanız gerekiyorsa arama ikisi için de O(n)'dir ve pratikte dizi kazanır, çünkü dolaşması ardışıktır.</p>
+  </details>
+
+  <details>
+    <summary><code>free(n); n = n-&gt;next;</code> neden başarısız olur?</summary>
+    <p>Çünkü <code>free</code>'den sonra blok ayırıcıya aittir ve <code>n-&gt;next</code> okumak serbest bıraktıktan sonra kullanımdır (use-after-free). Bellek henüz yeniden kullanılmadığı için çoğu zaman çalışıyor gibi görünür; hatanın testlerden sağ çıkmasının nedeni budur. Serbest bırakmadan önce ardılı yerel bir değişkende saklayın.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>33. hafta, işaretçi emeğinin karşılığını verdiği yapıları ekliyor: 18. haftanın özyinelemesinin vazgeçilmez hale geldiği ikili arama ağaçları ve sabit sürede arama sağlayan hash tabloları. İkisi de 28. haftanın opak arayüzünün arkasına konuyor ve bu haftaki ölçümün başlattığı karmaşıklık akıl yürütmesi kendi doğru sözvarlığına kavuşuyor.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_31_Komut_Satiri_ve_Ortam.html">← Hafta 31</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_33_Agaclar_ve_Hash_Tablolari.html">Hafta 33 →</a>
+</div>
+
+</div>

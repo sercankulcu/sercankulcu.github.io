@@ -1,0 +1,444 @@
+---
+layout: without-sidebar
+title: "Hafta 4 — Verinin Gösterimi"
+permalink: /files/c/Hafta_04_Verinin_Gosterimi.html
+excerpt: "Bellek bayt tutar, bir bayt da yalnızca sekiz bittir. Geri kalan her şey — tam sayılar, ondalık sayılar, harfler — bu bitlerin nasıl yorumlanacağına dair bir anlaşmadır. C bu anlaşmayı çoğu dilden daha doğrudan ortaya koyar; bu yüzden onu şimdi öğrenmek, ileride karşınıza çıkacak uzun bir…"
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_04_Verinin_Gosterimi.html
+  en: /files/c/Week_04_Data_Representation.html
+seo_title: "Hafta 4 — Verinin Gösterimi · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Temel · Hafta 4</div>
+  <h1>Verinin Gösterimi</h1>
+  <p class="c-wk-lead">Bellek bayt tutar, bir bayt da yalnızca sekiz bittir. Geri kalan her şey — tam sayılar, ondalık sayılar, harfler — bu bitlerin nasıl yorumlanacağına dair bir anlaşmadır. C bu anlaşmayı çoğu dilden daha doğrudan ortaya koyar; bu yüzden onu şimdi öğrenmek, ileride karşınıza çıkacak uzun bir sürpriz listesini önler.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>İkili, sekizli, onaltılık ve onlu sayı sistemleri arasında dönüşüm yapabilir ve onaltılığın neden kullanıldığını söyleyebilirsiniz.</li>
+      <li>İkiye tümleyeni ve bunun neden bütün modern makinelerin kullandığı gösterim olduğunu açıklayabilirsiniz.</li>
+      <li>IEEE 754 kayan noktalı sayının üç alanını anlatabilir ve <code>0.1 + 0.2 != 0.3</code> olmasının nedenini açıklayabilirsiniz.</li>
+      <li>Bir C programı için karakterin gerçekte ne olduğunu açıklayabilirsiniz.</li>
+      <li>Herhangi bir değerin altta yatan baytlarını yazdıran bir program yazabilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week04_data_representation">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Bu hafta neden var?</h2>
+
+  <p>Bu konuyu atlayan bir öğrenci bir süre çalışan C kodu yazmayı sürdürebilir. Sorun daha sonra, birdenbire ve birbiriyle ilgisiz görünen bir dizi bilmece olarak çıkar:</p>
+
+  <ul>
+    <li>En büyük <code>int</code> değerine 1 eklemek neden büyük bir negatif sayı üretir?</li>
+    <li><code>0.1 + 0.2 == 0.3</code> neden yanlıştır?</li>
+    <li><code>'A' + 1</code> neden <code>'B'</code> verir?</li>
+    <li>İkisinden biri işaretsizse <code>if (x &lt; y)</code> neden bazen yanlış sonuç verir?</li>
+    <li>İnsanlar neden <code>255</code> yerine <code>0xFF</code> yazar?</li>
+  </ul>
+
+  <p>Bunların hepsinin cevabı aynıdır: değerin nasıl saklandığından. Şimdi gösterime ayıracağınız yarım saat, 7., 12. ve 25. haftalarda bir haftalık kafa karışıklığından sizi kurtarır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Konumsal sayı sistemleri</h2>
+
+  <p>Onlu sistem konumsaldır: her basamağın katkısı bulunduğu yere bağlıdır ve her yer on'un bir kuvvetidir. <code>247</code>, 2×10² + 4×10¹ + 7×10⁰ demektir. Bu düzen için on olması şart değildir; herhangi bir taban çalışır.</p>
+
+  <table>
+    <thead><tr><th>Taban</th><th>Rakamlar</th><th>C gösterimi</th><th>Kullanım alanı</th></tr></thead>
+    <tbody>
+      <tr><td>İkili (2)</td><td>0 1</td><td><code>0b1010</code> (C23)</td><td>Donanımın gerçekte sakladığı</td></tr>
+      <tr><td>Sekizli (8)</td><td>0–7</td><td><code>0755</code> — başta sıfır</td><td>Unix dosya izinleri ve pek az başka şey</td></tr>
+      <tr><td>Onlu (10)</td><td>0–9</td><td><code>255</code></td><td>İnsanlar</td></tr>
+      <tr><td>Onaltılık (16)</td><td>0–9 A–F</td><td><code>0xFF</code></td><td>Adresler, bit örüntüleri, renkler</td></tr>
+    </tbody>
+  </table>
+
+  <h3>İkiliyi okumak</h3>
+  <p>İkili <code>1101</code>, 1×8 + 1×4 + 0×2 + 1×1 = 13 eder. Ters yönde gitmek için art arda ikiye bölün ve kalanları sondan başa doğru toplayın: 13 ÷ 2 = 6 kalan 1, 6 ÷ 2 = 3 kalan 0, 3 ÷ 2 = 1 kalan 1, 1 ÷ 2 = 0 kalan 1 → 1101.</p>
+
+  <h3>Neden onaltılık?</h3>
+  <p>On altı, ikinin dördüncü kuvveti olduğundan <strong>bir onaltılık rakam her zaman tam olarak dört bittir</strong>; hesap gerekmez. Bu da onaltılığı, bir insanın bir bakışta dönüştürebileceği bit örüntüleri için derli toplu bir kısaltma yapar.</p>
+
+  <table>
+    <thead><tr><th>Onaltılık</th><th>Bitler</th><th>Onaltılık</th><th>Bitler</th><th>Onaltılık</th><th>Bitler</th><th>Onaltılık</th><th>Bitler</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>0000</td><td>4</td><td>0100</td><td>8</td><td>1000</td><td>C</td><td>1100</td></tr>
+      <tr><td>1</td><td>0001</td><td>5</td><td>0101</td><td>9</td><td>1001</td><td>D</td><td>1101</td></tr>
+      <tr><td>2</td><td>0010</td><td>6</td><td>0110</td><td>A</td><td>1010</td><td>E</td><td>1110</td></tr>
+      <tr><td>3</td><td>0011</td><td>7</td><td>0111</td><td>B</td><td>1011</td><td>F</td><td>1111</td></tr>
+    </tbody>
+  </table>
+
+  <p>Böylece <code>0x3A</code> hiç düşünmeden <code>0011 1010</code> olur ve bir bayt her zaman tam iki onaltılık rakamdır. 25. hafta sizden bir yazmacın 5. bitini 1 yapmanızı istediğinde <code>0x20</code> yazacak ve aklınızda <code>0010 0000</code> göreceksiniz.</p>
+
+  <div class="c-wk-trap">
+    <p><strong>Baştaki sıfır sekizli demektir.</strong> C'de <code>012</code> on iki değil, ondur. Bu, tarih ya da saat gibi başı sıfırla doldurulmuş sabitler yazanları yakalar. <code>int minutes = 08;</code> ise derlenmez bile, çünkü 8 bir sekizli rakam değildir.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Bitler, baytlar ve sözcükler</h2>
+
+  <p><strong>Bit</strong>, bir ikili rakamdır. <strong>Bayt</strong>, belleğin tek başına adreslenebilen en küçük birimidir — karşılaşabileceğiniz her makinede sekiz bit. Sekiz bit, 2⁸ = 256 farklı örüntü verir.</p>
+
+  <p><strong>Sözcük</strong> (word), işlemcinin doğal olarak çalıştığı boyuttur: modern bir masaüstünde 64 bit, birçok gömülü parçada 32 bit. C'deki <code>int</code> türü bir sözcük olması amaçlanarak tasarlandı, ama 64 bitlik masaüstü makinelerde hâlâ 32 bittir.</p>
+
+  <p>C'de <code>sizeof(char)</code> <em>tanım gereği</em> 1'dir. Diğer bütün boyutlar <code>char</code> birimiyle ölçülür. Standart yalnızca asgari aralıkları garanti eder, kesin boyutları değil — 37. haftanın çok üzerinde durduğu bir nokta. Şimdilik:</p>
+
+  <table>
+    <thead><tr><th>Tür</th><th>Tipik boyut</th><th>Tipik aralık</th></tr></thead>
+    <tbody>
+      <tr><td><code>char</code></td><td>1 bayt</td><td>−128 … 127 veya 0 … 255</td></tr>
+      <tr><td><code>short</code></td><td>2 bayt</td><td>−32.768 … 32.767</td></tr>
+      <tr><td><code>int</code></td><td>4 bayt</td><td>−2.147.483.648 … 2.147.483.647</td></tr>
+      <tr><td><code>long</code></td><td>8 bayt (Windows'ta 4)</td><td>platforma bağlı</td></tr>
+      <tr><td><code>long long</code></td><td>8 bayt</td><td>yaklaşık ±9,2 × 10¹⁸</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>İşaretli tam sayılar ve ikiye tümleyen</h2>
+
+  <p>İşaretsiz sayılar kolaydır: bitler sayının kendisidir. Negatif sayılar için bir kural gerekir ve birkaçı denenmiştir.</p>
+
+  <h3>Akla gelen ilk fikir ve neden tutmadığı</h3>
+  <p><em>İşaret-büyüklük</em> gösterimi en üstteki biti işarete ayırır, kalanı büyüklük olarak ele alır. İnsan için okuması kolaydır, donanım için kötüdür: sıfırın iki gösterimi vardır (<code>0000</code> ve <code>1000</code>) ve toplama işlemi işaretlere göre özel durum mantığı gerektirir.</p>
+
+  <h3>İkiye tümleyen</h3>
+  <p>Her modern makinenin kullandığı — ve C23'ten beri C standardının izin verdiği tek — gösterim <strong>ikiye tümleyen</strong>dir (two's complement). Kural şudur: en anlamlı bit <em>negatif</em> bir ağırlık taşır.</p>
+
+  <p>4 bitlik bir sayı için basamak değerleri −8, 4, 2, 1'dir:</p>
+
+  <table>
+    <thead><tr><th>Bitler</th><th>İşlem</th><th>Değer</th></tr></thead>
+    <tbody>
+      <tr><td><code>0000</code></td><td>0</td><td>0</td></tr>
+      <tr><td><code>0111</code></td><td>4+2+1</td><td>7 (en büyük)</td></tr>
+      <tr><td><code>1000</code></td><td>−8</td><td>−8 (en küçük)</td></tr>
+      <tr><td><code>1111</code></td><td>−8+4+2+1</td><td>−1</td></tr>
+      <tr><td><code>1110</code></td><td>−8+4+2</td><td>−2</td></tr>
+    </tbody>
+  </table>
+
+  <p>İki özellik bunu kazanan yapar. Tam olarak <strong>tek bir sıfır</strong> vardır. Ve <strong>çıkarma yalnızca toplamadır</strong>: aynı toplayıcı devre, hiçbir işaret sınaması yapmadan hem işaretli hem işaretsiz işlenenleri halleder. Donanımın bunu böyle yapmasının nedeni budur; C'nin de böyle davranmasının nedeni budur.</p>
+
+  <h3>Bir sayının işaretini değiştirmek</h3>
+  <p>Her biti ters çevirin, sonra bir ekleyin. 4 bitlik 5 = <code>0101</code> için: ters çevirince <code>1010</code>, bir ekleyince <code>1011</code> = −8+2+1 = −5. Doğru.</p>
+
+  <h3>Taşma</h3>
+  <p>Aralık simetrik değildir: negatif değerler pozitiften bir fazladır, çünkü sıfır pozitif taraftaki bir yeri kaplar. 32 bitlik bir <code>int</code> için en büyük değer 2.147.483.647'dir. Bir ekleyin:</p>
+
+<pre><code>0111 1111 … 1111   =  2147483647
+              + 1
+1000 0000 … 0000   = -2147483648</code></pre>
+
+  <p>Bitler işaret konumuna taştı. Değer başa sardı.</p>
+
+  <div class="c-wk-trap">
+    <p><strong>Bu başa sarma, işaretli türlerde tanımsız davranıştır.</strong> İşaretsiz taşmanın başa saracağı tanımlıdır; işaretli taşma ise hiç tanımlı değildir ve en iyileme yapan bir derleyici bunun asla olmadığını varsayma hakkına sahiptir. Bu varsayım sınır denetiminizi silebilir. 36. hafta, tam olarak bu nedenle <code>-O0</code> ve <code>-O2</code> ile farklı davranan bir program gösterir.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Kayan noktalı sayılar: IEEE 754</h2>
+
+  <p>Gerçel sayılar, bilimsel gösterimin ikili bir sürümüyle saklanır. Bir <code>float</code>, üç alana bölünmüş 32 bittir:</p>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 700 110" role="img" aria-label="32 bitlik bir IEEE 754 float'ın düzeni: bir işaret biti, sekiz üs biti, yirmi üç mantis biti" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="10" y="30" width="46" height="42" rx="6"/>
+        <rect x="60" y="30" width="150" height="42" rx="6"/>
+        <rect x="214" y="30" width="476" height="42" rx="6"/>
+      </g>
+      <g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">
+        <text x="33" y="50">işaret</text><text x="33" y="65" opacity=".6">1 bit</text>
+        <text x="135" y="50">üs</text><text x="135" y="65" opacity=".6">8 bit</text>
+        <text x="452" y="50">mantis (kesir)</text><text x="452" y="65" opacity=".6">23 bit</text>
+      </g>
+      <g fill="currentColor" font-size="11" text-anchor="middle" opacity=".6" font-family="inherit">
+        <text x="33" y="92">31</text><text x="135" y="92">30 – 23</text><text x="452" y="92">22 – 0</text>
+      </g>
+    </svg>
+    <p class="c-wk-cap">Bir <code>double</code> aynı düzeni 1 + 11 + 52 bitle kullanır.</p>
+  </div>
+
+  <p>Değer kabaca <em>işaret</em> × 1,<em>mantis</em> × 2<sup><em>üs</em>−sapma</sup> biçimindedir. Baştaki 1 örtüktür ve saklanmaz; bu da bir bit fazladan duyarlılığı bedavaya kazandırır.</p>
+
+  <h3>0,1 neden 0,1 değildir?</h3>
+  <p>Onlu sistemde üçte bir tam olarak yazılamaz: 0,3333… sonsuza kadar gider. Aynı şey ikili sistemde de olur, ama farklı bir sayı kümesi için. İkili sistemde onda bir, sonsuza kadar tekrar eden <code>0.0001100110011…</code> olur. Yalnızca 23 ya da 52 bit olduğundan bir yerde kesilmesi gerekir. Saklanan, gösterilebilen en yakın değerdir; bu değer 0,1'e <em>yakındır</em> ama ona eşit değildir.</p>
+
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    double a = 0.1, b = 0.2;
+    printf("%.20f\n", a + b);
+    printf("%s\n", (a + b == 0.3) ? "equal" : "not equal");
+    return 0;
+}</code></pre>
+
+<pre><code>0.30000000000000004441
+not equal</code></pre>
+
+  <p>Bu, C'de, derleyicinizde ya da bilgisayarınızda bir hata değildir. Sonsuz sayıda gerçel sayıyı sonlu sayıda bitte saklamanın sonucudur ve IEEE 754 kullanan her dil — Python, Java, JavaScript — aynı biçimde davranır.</p>
+
+  <p>7. haftanın geliştireceği pratik kural şudur: <strong>kayan noktalı değerleri asla <code>==</code> ile karşılaştırmayın</strong>. Bunun yerine bir toleransla karşılaştırın.</p>
+
+  <h3>Özel değerler</h3>
+  <p>Bazı bit örüntüleri ayrılmıştır. Sonsuz, taşmadan ya da sıfıra bölmeden çıkar; NaN — Sayı Değil (Not a Number) — 0.0/0.0 gibi tanımsız bir işlemden çıkar. NaN'ın herkesi bir kez yakalayan bir özelliği vardır: <strong>kendisine eşit değildir</strong>; bu yüzden <code>x != x</code> geçerli bir NaN sınamasıdır.</p>
+<!-- c-try:bits begin -->
+<div class="c-wk-try" id="try-bits">
+  <p class="c-wk-try-h">Kendin dene: bir değerin bitleri</p>
+  <div class="c-wk-try-row">
+    <label>Tamsayı <input id="tb-int" value="-5" spellcheck="false" aria-label="Tamsayı değeri"></label>
+    <label>Genişlik <select id="tb-w" aria-label="Bit cinsinden genişlik"><option>8</option><option>16</option><option selected>32</option></select></label>
+  </div>
+  <div class="c-wk-try-out" id="tb-int-out" aria-live="polite"></div>
+  <div class="c-wk-try-row">
+    <label>float <input id="tb-f" value="0.1" spellcheck="false" aria-label="Kayan noktalı değer"></label>
+  </div>
+  <div class="c-wk-try-out" id="tb-f-out" aria-live="polite"></div>
+  <p class="c-wk-try-n">Tamsayılar onluk ya da 0x ile yazılabilir. Sığmayan bir değer 2<sup>w</sup> modunda indirgenir; o genişlikte işaretsiz bir türe dönüştürmek de tam olarak bunu yapar.</p>
+</div>
+<script>
+(function () {
+  var I = document.getElementById("tb-int"), W = document.getElementById("tb-w"), IO = document.getElementById("tb-int-out");
+  var F = document.getElementById("tb-f"), FO = document.getElementById("tb-f-out");
+  function grp(s, k) { var o = []; for (var i = 0; i < s.length; i += k) o.push(s.slice(i, i + k)); return o.join(" "); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function ints() {
+    var w = +W.value, t = I.value.trim().toLowerCase(), neg = false, v;
+    if (t.charAt(0) === "-") { neg = true; t = t.slice(1); }
+    if (/^0x[0-9a-f]+$/.test(t)) v = parseInt(t.slice(2), 16);
+    else if (/^[0-9]+$/.test(t)) v = parseInt(t, 10);
+    else { IO.innerHTML = "<b>Tamsayı değil.</b>"; return; }
+    if (neg) v = -v;
+    var m = Math.pow(2, w), u = ((v % m) + m) % m, s = u >= m / 2 ? u - m : u;
+    var fits = v >= -m / 2 && v < m;
+    var b = u.toString(2); while (b.length < w) b = "0" + b;
+    var h = u.toString(16).toUpperCase(); while (h.length < w / 4) h = "0" + h;
+    IO.innerHTML = "<table><tr><th>ikilik</th><td><code>" + grp(b, 4) + "</code></td></tr>" +
+      "<tr><th>onaltılık</th><td><code>0x" + h + "</code></td></tr>" +
+      "<tr><th>sekizlik</th><td><code>0" + u.toString(8) + "</code></td></tr>" +
+      "<tr><th>işaretsiz okunursa</th><td>" + u + "</td></tr>" +
+      "<tr><th>işaretli okunursa (ikiye tümleyen)</th><td>" + s + "</td></tr></table>" +
+      (fits ? "" : "<p><b>" + esc(I.value) + " değeri " + w + " bite sığmıyor;</b> gösterilen bitler değerin 2<sup>" + w + "</sup> modundaki karşılığıdır.</p>") +
+      (b.charAt(0) === "1" ? "<p>En üst bit 1: işaretli okunduğunda ağırlığı &minus;2<sup>" + (w - 1) + "</sup> olur.</p>" : "");
+  }
+  function flt() {
+    var t = F.value.trim().toLowerCase(), x;
+    if (t === "inf" || t === "infinity") x = Infinity; else if (t === "-inf" || t === "-infinity") x = -Infinity;
+    else if (t === "nan") x = NaN; else x = Number(t);
+    if (t === "" || (isNaN(x) && t !== "nan")) { FO.innerHTML = "<b>Sayı değil.</b>"; return; }
+    var dv = new DataView(new ArrayBuffer(4)); dv.setFloat32(0, x);
+    var u = dv.getUint32(0), b = u.toString(2); while (b.length < 32) b = "0" + b;
+    var sg = b.charAt(0), ex = b.slice(1, 9), fr = b.slice(9), e = parseInt(ex, 2), stored = dv.getFloat32(0), kind;
+    if (e === 255) kind = parseInt(fr, 2) ? "NaN (üs bitlerinin hepsi 1, kesir sıfır değil)" : "sonsuz (üs bitlerinin hepsi 1, kesir sıfır)";
+    else if (e === 0) kind = parseInt(fr, 2) ? "alt normal: değer = 0." + "kesir &times; 2<sup>&minus;126</sup>" : "sıfır";
+    else kind = "normal: değer = (&minus;1)<sup>" + sg + "</sup> &times; 1.kesir &times; 2<sup>" + e + " &minus; 127 = " + (e - 127) + "</sup>";
+    var st = isFinite(stored) ? stored.toPrecision(9).replace(/\.?0+$/, "").replace(/\.?0+e/, "e") : String(stored);
+    FO.innerHTML = "<p class=\"c-wk-try-bits\"><span class=\"s\">" + sg + "</span> <span class=\"e\">" + ex + "</span> <span class=\"m\">" + grp(fr, 4) + "</span></p>" +
+      "<table><tr><th>işaret &middot; üs &middot; kesir</th><td>" + sg + " &middot; " + e + " &middot; 0x" + parseInt(fr, 2).toString(16).toUpperCase() + "</td></tr>" +
+      "<tr><th>4 baytın onaltılık değeri</th><td><code>0x" + ("0000000" + u.toString(16).toUpperCase()).slice(-8) + "</code></td></tr>" +
+      "<tr><th>okuma</th><td>" + kind + "</td></tr>" +
+      "<tr><th>gerçekte saklanan değer</th><td><code>" + esc(st) + "</code>" + (isFinite(x) && stored !== x ? " (tam olarak " + esc(F.value.trim()) + " değil)" : "") + "</td></tr></table>";
+  }
+  I.addEventListener("input", ints); W.addEventListener("change", ints); F.addEventListener("input", flt);
+  ints(); flt();
+})();
+</script>
+<!-- c-try:bits end -->
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Karakterler</h2>
+
+  <p>Donanımda karakter türü yoktur. <code>char</code> küçük bir tam sayıdır ve tam sayıdan görüntüye (glif) eşleme bir gelenektir. Geleneksel olanı, 0–127 kodlarını atayan ASCII'dir.</p>
+
+  <table>
+    <thead><tr><th>Karakter</th><th>Onlu</th><th>Onaltılık</th></tr></thead>
+    <tbody>
+      <tr><td><code>'\0'</code> (null)</td><td>0</td><td>0x00</td></tr>
+      <tr><td><code>'\n'</code> (satır sonu)</td><td>10</td><td>0x0A</td></tr>
+      <tr><td>boşluk</td><td>32</td><td>0x20</td></tr>
+      <tr><td><code>'0'</code></td><td>48</td><td>0x30</td></tr>
+      <tr><td><code>'A'</code></td><td>65</td><td>0x41</td></tr>
+      <tr><td><code>'a'</code></td><td>97</td><td>0x61</td></tr>
+    </tbody>
+  </table>
+
+  <p>Karakter bir sayı olduğu için karakterlerle aritmetik çalışır ve ara sıra işe yarar. <code>'A' + 1</code> 66'dır, yani <code>'B'</code>. <code>'7' - '0'</code> 7'dir; bir rakam karakterini değerine çevirir. Büyük ve küçük harf arasındaki fark tam 32'dir, bu da tek bir bit — <code>0x20</code> — demektir; büyük/küçük harf dönüşümünün eskiden bitsel bir işleçle yazılmasının nedeni budur.</p>
+
+  <p>İleriye taşımanız gereken iki şey var. Değeri sıfır olan karakter <code>'\0'</code>, her C dizgisinin sonunu belirtir; bu 14. haftanın konusu. Ve ASCII yalnızca İngilizceyi kapsar — ş ve ğ gibi Türkçe karakterler 127'den fazla koda ihtiyaç duyar; UTF-8'in var olma nedeni budur ve 37. hafta bunu ele alır.</p>
+
+  <div class="c-wk-note">
+    <p><strong>Yalın <code>char</code>'ın işaretliliği sabit değildir.</strong> <code>char</code>'ın işaretli mi işaretsiz mi olduğu gerçekleme tanımlıdır: x86 Linux'ta işaretli, ARM Linux'ta işaretsizdir. Yalın <code>char</code> içinde 127'nin üstündeki değerleri saklayıp karşılaştıran kod farklı makinelerde farklı davranır. Küçük bir sayı kastettiğinizde <code>signed char</code> ya da <code>unsigned char</code> yazın; yalın <code>char</code>'ı metin için saklayın.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Çözümlü örnek: baytlara bakmak</h2>
+
+  <p>Gerçek bitleri yazdırmak kadar konuyu somutlaştıran bir şey yoktur. <code>bits.c</code> olarak kaydedin:</p>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+/* Print the bits of an int, most significant first. */
+static void print_int_bits(int value)
+{
+    for (int bit = 31; bit &gt;= 0; bit--) {
+        putchar((value &gt;&gt; bit) &amp; 1 ? '1' : '0');
+        if (bit % 8 == 0 &amp;&amp; bit != 0) {
+            putchar(' ');
+        }
+    }
+    putchar('\n');
+}
+
+/* Print the raw bytes of any object, lowest address first. */
+static void print_raw_bytes(const void *object, size_t size)
+{
+    const unsigned char *byte = object;
+    for (size_t i = 0; i &lt; size; i++) {
+        printf("%02X ", byte[i]);
+    }
+    putchar('\n');
+}
+
+int main(void)
+{
+    int positive = 13;
+    int negative = -13;
+
+    printf("13  decimal = %d, octal = %o, hex = %X\n", positive, positive, positive);
+    printf("13  bits    = ");  print_int_bits(positive);
+    printf("-13 bits    = ");  print_int_bits(negative);
+
+    printf("\nsum of the two: %d\n", positive + negative);
+
+    float f = 0.1f;
+    printf("\n0.1f occupies %zu bytes: ", sizeof f);
+    print_raw_bytes(&amp;f, sizeof f);
+    printf("0.1f printed to 20 places: %.20f\n", (double)f);
+
+    printf("\n'A' = %d, 'A' + 1 = %c, '7' - '0' = %d\n",
+           'A', 'A' + 1, '7' - '0');
+
+    printf("\nlargest int  = %d\n", 2147483647);
+    printf("plus one     = %d\n", 2147483647 + 1);  /* see the note below */
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -o bits bits.c
+./bits</code></pre>
+
+  <h3>Nelere bakmalı?</h3>
+  <p>13 ile −13'ün bit örüntülerini karşılaştırın. Birincinin her bitini ters çevirip bir eklediğinizde ikinciyi elde edersiniz — 4. bölümdeki işaret değiştirme kuralı, gözle görülür hâlde.</p>
+
+  <p><code>0.1f</code>'in dört baytına bakın. Tipik bir x86 makinede <code>CD CC CC 3D</code> göreceksiniz; bu, <code>3DCCCCCD</code> örüntüsünün <em>tersten</em> saklanmış hâlidir. Buna küçük uçlu (little-endian) bayt sırası denir ve 37. haftanın konusudur.</p>
+
+  <p>Son olarak, GCC'nin <code>2147483647 + 1</code> için uyarı verdiğine dikkat edin:</p>
+<pre><code>bits.c:47:46: warning: integer overflow in expression of type 'int'
+              results in '-2147483648' [-Woverflow]</code></pre>
+  <p>Derleyici sabiti derleme zamanında hesapladı, taştığını fark etti ve size söyledi. Bu, 1. haftanın uyarıların yapacağını vaat ettiği işin tam olarak kendisidir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur?</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>On kastederek <code>010</code> yazmak</td><td>Değer 8 olur</td><td>Baştaki sıfır sekizli demektir. Sıfırı kaldırın.</td></tr>
+      <tr><td>Kayan noktalıları <code>==</code> ile karşılaştırmak</td><td>Matematiksel olarak eşit değerler eşit çıkmaz</td><td><code>fabs(a - b) &lt; tolerans</code> ile karşılaştırın. Toleransın nasıl seçileceğini 7. hafta işler.</td></tr>
+      <tr><td>İşaretli taşmanın başa saracağını beklemek</td><td><code>-O0</code>'da çalışır, <code>-O2</code>'de bozulur</td><td>İşaretli taşma tanımsızdır. Daha geniş bir tür kullanın ya da işlemden önce denetleyin.</td></tr>
+      <tr><td>Yalın <code>char</code> içinde 127'nin üstünde bir değer saklamak</td><td>x86 ve ARM'de farklı davranır</td><td>Bayt değerleri için <code>unsigned char</code> kullanın.</td></tr>
+      <tr><td>Bir <code>float</code>'ı <code>%d</code> ile yazdırmak</td><td>Tanımsız davranış; anlamsız çıktı</td><td><code>%f</code> kullanın. Kayan noktalılar <code>printf</code>'e geçirilirken <code>double</code>'a yükseltilir.</td></tr>
+      <tr><td><code>int</code>'in her zaman 32 bit olduğunu varsaymak</td><td>Kod başka bir platformda bozulur</td><td>Genişlik önemliyse <code>&lt;stdint.h&gt;</code> türlerini kullanın. 37. hafta.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">9</span>Kendini dene</h2>
+
+  <details>
+    <summary>Sistem programlamada onlu yerine onaltılık neden bu kadar çok kullanılır?</summary>
+    <p>Çünkü 16, 2'nin bir kuvvetidir; bir onaltılık rakam hesap gerektirmeden tam olarak dört bite karşılık gelir. Bir bayt her zaman iki onaltılık rakamdır, dolayısıyla onaltılık bir sabit, doğrudan okunabilen derli toplu bir bit örüntüsüdür. Onlu sistemde böyle bir hizalanma yoktur: 200'ü bitlere çevirmek iş ister, <code>0xC8</code> ise bir bakışta <code>1100 1000</code>'dir.</p>
+  </details>
+
+  <details>
+    <summary>İkiye tümleyeni işaret-büyüklüğe karşı kazandıran iki özellik nedir?</summary>
+    <p>Sıfırın tek bir gösterimi vardır; toplama ve çıkarma da işarete ilişkin özel bir durum olmadan, işaretli ve işaretsiz değerler için aynı devreyi kullanır. Seçimi donanım sadeliği belirledi ve C'nin aritmetik davranışı bundan çıkar.</p>
+  </details>
+
+  <details>
+    <summary><code>0.1 + 0.2 == 0.3</code> ifadesinin yanlış olması C'deki bir kusurdan mı kaynaklanır?</summary>
+    <p>Hayır. 0,1, 0,2 ve 0,3'ün hiçbirinin sonlu sayıda bitle tam ikili gösterimi yoktur; her biri yakın bir değer olarak saklanır ve yuvarlama hataları birbirini götürmez. IEEE 754 kullanan her dil aynı sonucu gösterir. <code>==</code> yerine bir toleransla karşılaştırın.</p>
+  </details>
+
+  <details>
+    <summary><code>'7' - '0'</code> neden 7 verir?</summary>
+    <p>Karakterler küçük tam sayılardır. ASCII'de rakam karakterleri 48'den başlayarak ardışıktır; yani <code>'7'</code> 55, <code>'0'</code> 48'dir ve fark rakamın sayısal değeridir. Standart rakamların ardışık olduğunu garanti eder, dolayısıyla bu deyim taşınabilirdir — aynı numaranın harflerde işlemesinin aksine.</p>
+  </details>
+
+  <details>
+    <summary>En büyük <code>int</code>'e 1 eklemek negatif bir sayı verir. Buna güvenebilir misiniz?</summary>
+    <p>Hayır. Bit düzeyindeki açıklama gerçektir — elde işaret konumuna düşer — ama işaretli taşma C'de tanımlı bir başa sarma değil, <em>tanımsız davranıştır</em>. Derleyici bunun olamayacağını varsayıp buna göre en iyileyebilir; bu yüzden gözlenen sonuç en iyileme düzeyiyle değişebilir. İşaretsiz türlerin başa saracağı tanımlıdır; işaretli türlerinki değildir.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
+  <p>Artık bir baytın içinde gerçekte ne olduğunu biliyorsunuz. 5. hafta bu baytlara ad ve tür verir: C bir değişkeni nasıl bildirir, her temel tür neyi garanti eder ve <code>sizeof</code> ile <code>&lt;limits.h&gt;</code> bir programın kendi makinesinin özelliklerini nasıl bildirmesini sağlar. 7. hafta ise farklı türlerden değerler tek bir ifadede buluştuğunda ne olduğunu açıklamak için bu konuya geri döner — dönüşümlerin ısırdığı yer burasıdır.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_03_Program_Yapisi_ve_Uslup.html">← Hafta 3</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_05_Degiskenler_Turler_ve_Sabitler.html">Hafta 5 →</a>
+</div>
+
+</div>

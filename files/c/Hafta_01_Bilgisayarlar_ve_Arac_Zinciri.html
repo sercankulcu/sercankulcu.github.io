@@ -1,0 +1,313 @@
+---
+layout: without-sidebar
+title: "Hafta 1 — Bilgisayarlar, Programlar ve C Araç Zinciri"
+permalink: /files/c/Hafta_01_Bilgisayarlar_ve_Arac_Zinciri.html
+excerpt: "C yazmaya başlamadan önce, bir programın makine için aslında ne olduğunu ve derleyicinin metin dosyanızı bir programa dönüştürürken ne yaptığını bilmek işe yarar. Bu hafta o resmi çiziyor, ardından elinize çalışan bir araç zinciri veriyor."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_01_Bilgisayarlar_ve_Arac_Zinciri.html
+  en: /files/c/Week_01_Computers_and_Toolchain.html
+seo_title: "Hafta 1 — Bilgisayarlar, Programlar ve C Araç Zinciri · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Temel · Hafta 1</div>
+  <h1>Bilgisayarlar, Programlar ve C Araç Zinciri</h1>
+  <p class="c-wk-lead">C yazmaya başlamadan önce, bir programın makine için aslında ne olduğunu ve derleyicinin metin dosyanızı bir programa dönüştürürken ne yaptığını bilmek işe yarar. Bu hafta o resmi çiziyor, ardından elinize çalışan bir araç zinciri veriyor.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Bir program çalışırken işlemcinin, ana belleğin ve depolamanın ayrı ayrı ne katkı sağladığını açıklayabilirsiniz.</li>
+      <li>Derleyici, yorumlayıcı ve assembler arasındaki farkı anlatıp C'nin bunların neresinde durduğunu söyleyebilirsiniz.</li>
+      <li>Bir C derleyicisi kurup terminalden çalıştığını doğrulayabilirsiniz.</li>
+      <li>İlk C programınızı komut satırından yazıp derleyebilir ve çalıştırabilirsiniz.</li>
+      <li>Bir derleyici tanısını okuyup işaret ettiği satırı bulabilir, hata ile uyarıyı ayırt edebilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week01_computers_programs_and_the_c_toolchain">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Bir bilgisayar programı nasıl çalıştırır?</h2>
+
+  <p>Çalışan program, sizin yazdığınız dosya değildir. Dosya metindir. Çalışan şey, belirli bir işlemcinin yürütmeyi bildiği sayısal komutlardan oluşan bir dizidir. İşin içindeki üç donanım parçasını anlamak, bu dersin ilerleyen bölümlerinde hemen her şeyi akıl yürütmeyi kolaylaştırır.</p>
+
+  <h3>İşlemci</h3>
+  <p>Merkezi işlem birimi saniyede milyarlarca kez tek bir basit çevrimi yineler: sıradaki komutu bellekten getirir, ne anlama geldiğini çözer, yürütür ve bir sonrakine geçer. Her komut küçüktür: iki sayıyı topla, bir değeri bir yerden başka bir yere kopyala, bir koşul sağlanıyorsa başka bir komuta atla. Bundan daha karmaşık hiçbir şey olmaz. Bir bilgisayarın yaptığı her şey bu adımlardan kurulur.</p>
+  <p>İşlemci, <em>yazmaç</em> (register) denen az sayıda son derece hızlı depolama gözü tutar. Bunlardan yalnızca birkaç düzine vardır ve işlemcinin şu anda üzerinde çalıştığı değerleri barındırırlar. Daha sonrası için önemli bir bilgi: bir yazmaç bir değer tutar ve kendine ait bir adı yoktur. C'de <code>int count = 0;</code> yazdığınızda <code>count</code>'un bir yazmaçta mı yoksa bellekte mi duracağına derleyici karar verir; bir fonksiyonun ortasında bile fikrini değiştirebilir.</p>
+
+  <h3>Ana bellek</h3>
+  <p>Ana bellek (RAM), numaralandırılmış çok uzun bir bayt listesidir. Her baytın bir adresi vardır; bu adres düz bir tam sayıdır. Modelin tamamı budur. Bellekte değişken, tür ya da ad yoktur; yalnızca adreslerde duran baytlar vardır. Programınızın komutları da verisi de orada durur.</p>
+  <p>Bu, ileriye taşımanız gereken en önemli fikirdir. C, modern diller arasında tam olarak bu adreslerle doğrudan çalışmanıza izin vermesiyle sıra dışıdır. 13. ile 20. haftalar, bir bakıma bu paragrafın uzun bir sonucudur.</p>
+
+  <h3>Depolama</h3>
+  <p>Diskler ve katı hal sürücüleri, güç kesildiğinde de dosyaları saklar. Bellekten çok daha büyük, çok daha yavaştırlar. Kaynak dosyanız orada durur; derleyicinin ürettiği çalıştırılabilir dosya da. Bir programı çalıştırdığınızda işletim sistemi onu depolamadan belleğe kopyalar ve ardından işlemciyi ilk komutuna yöneltir.</p>
+
+  <div class="c-wk-note">
+    <p><strong>Büyüklük mertebeleri.</strong> Bir yazmaç erişimi nanosaniyenin çok altında sürer. Bir ana bellek erişimi onlarca nanosaniye sürer. Bir katı hal sürücüsü okuması onlarca mikrosaniye sürer; bu, kabaca bir bin kat daha uzundur. 34. haftanın bütün bir oturumunu bellek yerleşimine ve önbellek davranışına ayırmasının nedeni bu oranlardır.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Derleyiciler, yorumlayıcılar ve assembler'lar</h2>
+
+  <p>İşlemci yalnızca makine kodunu anlar: kendi komut kümesini kodlayan ham sayıları. İnsanlar makine kodu yazmaz. Bu boşluğu kapatmak için birkaç tür program vardır ve her biri boşluğu başka biçimde kapatır.</p>
+
+  <h3>Assembler</h3>
+  <p>Assembler, <em>assembly dili</em>ni (makine komutlarına verilmiş ince, insan tarafından okunabilir adlar) makine koduna çevirir. Eşleme neredeyse bir komuta bir komut biçimindedir. Assembly belirli bir işlemci ailesine özgüdür; bir ARM yongası için yazılmış assembly, x86 yongası için hiçbir anlam taşımaz.</p>
+
+  <h3>Derleyici</h3>
+  <p>Derleyici, yüksek düzeyli bir dilde yazılmış bütün bir kaynak dosyayı önceden makine koduna çevirir. Sonuç, tek başına çalışan bir çalıştırılabilir dosyadır. Derleme bir kez yapılır; program sonra tam hızla çalışır, ortada çevirici yoktur. C derlenen bir dildir ve C programlarının hızlı olmasının, derleyicinin bu derste bu kadar merkezî bir kişi olmasının nedeni budur.</p>
+
+  <h3>Yorumlayıcı</h3>
+  <p>Yorumlayıcı (interpreter) kaynak kodu okur ve anlamını, program her çalıştığında, deyim deyim doğrudan yerine getirir. Ayrı bir çalıştırılabilir dosya yoktur. Bu kullanışlıdır, çünkü derleme adımı yoktur, ama daha yavaştır, çünkü çeviri program çalışırken tekrar tekrar yapılır. Python ve JavaScript genellikle bu biçimde çalıştırılır.</p>
+
+  <p>Bunun sizin için pratik sonucu, C'nin bir <em>derleme adımı</em> (build step) olmasıdır. Bir dosyayı düzenler, bir komut çalıştırır ve ikinci bir dosya elde edersiniz. Kaynağı değiştirip yeniden derlemeyi unutursanız eski programı çalıştırır ve bütünüyle şaşırırsınız. Bu herkesin başına en az bir kez gelir.</p>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 720 120" role="img" aria-label="Araç zinciri: kaynak dosya önişlemciden, derleyiciden, assembler'dan ve bağlayıcıdan geçerek bir çalıştırılabilir dosya üretir" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85">
+        <rect x="4" y="34" width="104" height="52" rx="10"/>
+        <rect x="148" y="34" width="104" height="52" rx="10"/>
+        <rect x="292" y="34" width="104" height="52" rx="10"/>
+        <rect x="436" y="34" width="104" height="52" rx="10"/>
+        <rect x="580" y="34" width="136" height="52" rx="10"/>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" opacity=".55">
+        <path d="M108 60h40M252 60h40M396 60h40M540 60h40"/>
+        <path d="M140 55l8 5-8 5M284 55l8 5-8 5M428 55l8 5-8 5M572 55l8 5-8 5" fill="none"/>
+      </g>
+      <g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">
+        <text x="56" y="57">hello.c</text><text x="56" y="73" opacity=".6">kaynak</text>
+        <text x="200" y="57">önişlemci</text><text x="200" y="73" opacity=".6">#include</text>
+        <text x="344" y="57">derleyici</text><text x="344" y="73" opacity=".6">assembly</text>
+        <text x="488" y="57">assembler</text><text x="488" y="73" opacity=".6">hello.o</text>
+        <text x="648" y="57">bağlayıcı</text><text x="648" y="73" opacity=".6">çalıştırılabilir</text>
+      </g>
+    </svg>
+    <p class="c-wk-cap"><code>gcc hello.c</code>'nin gerçekte çalıştırdığı şeyler. 2. hafta bu aşamaların her birini ayırıp çıktısını inceler.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Bir araç zinciri kurmak</h2>
+
+  <p>İki şeye ihtiyacınız var: bir derleyici ve bir metin düzenleyici. İkisi de her platformda ücretsizdir.</p>
+
+  <h3>Linux</h3>
+  <p>Derleyici büyük olasılıkla tek bir komut uzağınızdadır. Debian veya Ubuntu'da:</p>
+<pre><code>sudo apt update
+sudo apt install build-essential gdb</code></pre>
+  <p>Fedora'da <code>sudo dnf install gcc gdb make</code>. Arch'ta <code>sudo pacman -S base-devel gdb</code>.</p>
+
+  <h3>macOS</h3>
+  <p><code>gcc</code> adı altında Clang'i sağlayan Komut Satırı Araçlarını (Command Line Tools) kurun:</p>
+<pre><code>xcode-select --install</code></pre>
+
+  <h3>Windows</h3>
+  <p>En yararlı seçenek Windows Subsystem for Linux'tur, çünkü size dersin geri kalanının varsaydığı ortamın aynısını verir:</p>
+<pre><code>wsl --install</code></pre>
+  <p>Ardından ortaya çıkan Ubuntu kabuğunun içinde Linux yönergelerini izleyin. Yerel Windows'ta kalmayı tercih ediyorsanız seçenekler MSYS2 veya MinGW-w64'tür.</p>
+
+  <h3>Çalıştığını doğrulamak</h3>
+<pre><code>gcc --version</code></pre>
+  <p>Bir sürüm başlığı görmelisiniz. Bunun yerine <code>command not found</code> görürseniz derleyici kurulu değildir ya da <code>PATH</code> üzerinde değildir; bu satır bir çıktı üretene kadar devam etmeyin.</p>
+
+  <p>Düzenleyici olarak düz metin kaydeden her şey işinizi görür. C/C++ eklentisiyle Visual Studio Code makul bir varsayılandır. Kelime işlemcilerden kaçının: bir <code>.c</code> dosyası biçimlendirmesiz düz metin olmalıdır.</p>
+
+  <div class="c-wk-note">
+    <p><strong>En azından başlangıçta terminali kullanın.</strong> Bir tümleşik geliştirme ortamı (IDE) derleme adımını bir düğmenin arkasına saklar. Bu, ileride kolaylık, şimdi ise zarardır: 1. ve 2. haftanın bütün amacı düğmenin ne yaptığını görmektir. Komutlar sıkıcı gelene kadar kendiniz yazın.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>İlk programınız</h2>
+
+  <p><code>hello.c</code> adında bir dosya oluşturun:</p>
+
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf("Hello, world\n");
+    return 0;
+}</code></pre>
+
+  <p>Derleyin ve çalıştırın:</p>
+
+<pre><code>gcc -Wall -Wextra -g -o hello hello.c
+./hello</code></pre>
+
+  <p>WSL dışındaki Windows'ta çalıştırılabilir dosya <code>hello.exe</code> olur ve <code>hello.exe</code> olarak çalıştırırsınız.</p>
+
+  <h3>Satır satır</h3>
+  <table>
+    <thead><tr><th>Satır</th><th>Ne yapar?</th></tr></thead>
+    <tbody>
+      <tr><td><code>#include &lt;stdio.h&gt;</code></td><td>Önişlemciye, standart girdi ve çıktı kütüphanesinin bildirimlerini araya yapıştırmasını söyler; <code>printf</code> oradan gelir. Bu satır olmazsa derleyici <code>printf</code>'in ne olduğunu bilmez.</td></tr>
+      <tr><td><code>int main(void)</code></td><td>İşletim sisteminin programınızı başlatmak için çağırdığı fonksiyonu bildirir. Bir <code>int</code> döndürür, <code>(void)</code> ise parametre almadığını söyler. Her C programında tam olarak bir <code>main</code> vardır.</td></tr>
+      <tr><td><code>{ … }</code></td><td>Küme parantezleri, fonksiyon gövdesini oluşturan deyimleri gruplar.</td></tr>
+      <tr><td><code>printf("Hello, world\n");</code></td><td>Terminale metin yazan kütüphane fonksiyonunu çağırır. <code>\n</code> tek bir karakterdir (satır sonu), bir ters eğik çizgiyi izleyen bir <code>n</code> değildir. Noktalı virgül deyimi bitirir.</td></tr>
+      <tr><td><code>return 0;</code></td><td><code>main</code>'i bitirir ve işletim sistemine 0 verir; bu değer geleneksel olarak başarı anlamına gelir. 3. hafta buna geri dönüyor.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Şu seçenekler hakkında</h3>
+  <p><code>-Wall -Wextra</code> seçeneklerini ilk derlemenizden itibaren kullanın ve hiç bırakmayın. Bunlar, geçerli C olan ama neredeyse kesinlikle hata olan kod için uyarıları açar. Bu dersin tanılamaya haftalar harcadığı hataların büyük bir bölümü, derleyiciye sorulsaydı derleyicinin zaten söyleyeceği hatalardır. <code>-g</code> hata ayıklama bilgisini ekler; bunu 18. haftadan sonra isteyeceksiniz. <code>-o hello</code> ise çıktı dosyasını adlandırır.</p>
+
+  <p><code>-o</code> olmadan derleyici <code>a.out</code> adında bir dosya yazar. Bu ad, 1970'lerin Unix'inden miras kalmıştır ve var olma nedenlerinin hepsinden daha uzun yaşamıştır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Çalışılmış örnek: bilerek bozmak</h2>
+
+  <p>Bu haftanın amacı doğru bir program yazmak değildir. Amaç, derleyicinin çıktısından korkmaz hâle gelmektir. Bu yüzden çalışan <code>hello.c</code>'yi alın ve her seferinde bir değişiklik yaparak, her değişiklikten sonra yeniden derleyerek bozun.</p>
+
+  <h3>Deney 1 — noktalı virgülü silin</h3>
+<pre><code>    printf("Hello, world\n")
+    return 0;</code></pre>
+  <p>GCC şuna yakın bir şey bildirir:</p>
+<pre><code>hello.c: In function 'main':
+hello.c:5:29: error: expected ';' before 'return'
+    5 |     printf("Hello, world\n")
+      |                             ^
+      |                             ;
+    6 |     return 0;
+      |     ~~~~~~</code></pre>
+  <p>Bunu dikkatle okuyun, çünkü bugüne kadar göreceğiniz her tanı aynı biçimdedir. <code>hello.c:5:29</code> dosya, satır ve sütundur. <code>error</code> ciddiyet düzeyidir. Sonra ileti gelir, ardından kusurlu kaynak satırı ve tam konumun altında bir şapka işareti; burada GCC düzeltmeyi bile önerir.</p>
+  <p>Derleyicinin 5. satırı suçladığına ama ancak 6. satırda fark ettiğine dikkat edin. <code>printf(...)</code>'i okudu, noktalı virgül bulamadı, okumaya devam etti, <code>return</code>'e çarptı ve ancak o zaman bir şeylerin ters olduğunu anladı. <strong>Bildirilen satır, derleyicinin pes ettiği yerdir; hatayı yaptığınız yer her zaman değildir.</strong> Refleks olarak bir satır yukarıya bakın.</p>
+
+  <h3>Deney 2 — include satırını silin</h3>
+  <p><code>#include</code> satırını silin. Derleyicinize ve standarda bağlı olarak ya örtük bildirim (implicit declaration) uyarısı ya da kesin bir hata alırsınız. Modern bir derleyicide:</p>
+<pre><code>hello.c:4:5: error: implicit declaration of function 'printf' [-Wimplicit-function-declaration]</code></pre>
+  <p>Derleyici <code>printf</code>'in ne olduğunu bilmez, çünkü ona bunu hiçbir şey söylememiştir. Bu, C'nin her şeyin kullanımdan önce bildirilmesini istediği gerçeğiyle ilk karşılaşmanızdır; başlık dosyaları bunun için vardır ve 28. hafta bununla ilgilidir.</p>
+
+  <h3>Deney 3 — bir adı yanlış yazın</h3>
+  <p>Include satırını koruyarak <code>printf</code>'i <code>printff</code> yapın. Eski bir derleyici örtük bildirim için yalnızca uyarır ve devam eder, sonra <em>bağlayıcı</em> başarısız olur (GCC 14 ve sonrası daha erken durur, Deney 2'deki örtük bildirim hatasıyla):</p>
+<pre><code>/usr/bin/ld: /tmp/ccXXXXXX.o: in function `main':
+hello.c:(.text+0xe): undefined reference to `printff'
+collect2: error: ld returned 1 exit status</code></pre>
+  <p>Bu ileti öncekilere hiç benzemez: farklı program, farklı söz dağarcığı, satır ve sütun gösteren şapka yok. <em>Hangi aracın</em> yakındığını tanımak başlı başına bir beceridir. "undefined reference" (tanımsız başvuru) her zaman, çağırdığınız bir fonksiyonun gövdesinin bağlayıcı tarafından bulunamadığı anlamına gelir. 29. hafta bunu derinlemesine ele alıyor.</p>
+
+  <h3>Deney 4 — kullanılmayan bir değişken</h3>
+  <p><code>main</code>'e <code>int x = 5;</code> ekleyip yeniden derleyin. Program yine derlenir ve çalışır, ama şu çıktıyı verir:</p>
+<pre><code>hello.c:5:9: warning: unused variable 'x' [-Wunused-variable]</code></pre>
+  <p>Bir <strong>uyarı</strong> derlemeyi durdurmaz. Derleyici bunun geçerli C olduğunu ama büyük olasılıkla kastettiğiniz şey olmadığını söylüyor. Uyarıları kendi alışkanlıklarınızda hata gibi ele alın; daha sonra, 29. haftada, derleme sistemine bunu <code>-Werror</code> ile zorlatacaksınız.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Derleyici iletilerini okumak</h2>
+
+  <p>İlk haftaların çoğunu üç kural kapsar:</p>
+  <p><strong>Yalnızca ilk hatayı düzeltin, sonra yeniden derleyin.</strong> Tek bir yanlış çoğu zaman bir düzine iletiye yayılır. İkinciden on ikinciye kadar olanlar genellikle kafası karışmış bir ayrıştırıcının ürettiği kurgudur. İlkini düzeltmek çoğunu birden temizler.</p>
+  <p><strong>İki noktadan sonraki sözcüğü okuyun.</strong> <code>error</code> hiçbir program üretilmediği anlamına gelir. <code>warning</code>, derleyicinin kuşku duyduğu bir program üretildiği anlamına gelir. <code>note</code> üstündeki iletiye eklenmiş ek bağlamdır, ayrı bir sorun değildir.</p>
+  <p><strong>Şapka işaretine, sonra bir satır yukarıya bakın.</strong> Şapka, derleyicinin fark ettiği belirteci gösterir; bu da çoğu zaman gerçek yanlışın bir belirteç ilerisidir.</p>
+
+  <table>
+    <thead><tr><th>İleti</th><th>Olağan neden</th></tr></thead>
+    <tbody>
+      <tr><td><code>expected ';' before …</code></td><td>Önceki deyimin sonunda noktalı virgül eksik.</td></tr>
+      <tr><td><code>implicit declaration of function 'X'</code></td><td><code>#include</code> eksik ya da ad yanlış yazılmış.</td></tr>
+      <tr><td><code>undefined reference to 'X'</code></td><td>Bağlayıcı aşaması: fonksiyon bildirilmiş ama gövdesi hiç bulunamamış. Yanlış yazım ya da <code>-lm</code> gibi eksik bir kütüphane.</td></tr>
+      <tr><td><code>'X' undeclared (first use in this function)</code></td><td>Hiç bildirilmemiş ya da başka bir kapsamda bildirilmiş bir değişkeni kullanmak.</td></tr>
+      <tr><td><code>expected declaration or statement at end of input</code></td><td>Kapatılmamış bir küme parantezi. Bütün dosyanın girintisini kontrol edin.</td></tr>
+      <tr><td><code>control reaches end of non-void function</code></td><td>Değer döndüreceğini vaat eden bir fonksiyonun, döndürmeyen bir yolu var.</td></tr>
+      <tr><td><code>format '%d' expects argument of type 'int'</code></td><td>Bir <code>printf</code> biçim belirteci, verilen bağımsız değişkenle uyuşmuyor. 8. hafta.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="c-wk-trap">
+    <p><strong>Birinci haftanın klasik tuzağı.</strong> Kaynağı düzeltirsiniz, bir terminalde yeniden derlersiniz, ama eski ikili dosyayı başka bir dizinden çalıştırırsınız; ya da <code>hello.c</code>'yi düzenlersiniz ama <code>hello2.c</code>'yi derlersiniz. Bir değişiklik hiçbir etki yapmıyor gibi göründüğünde ilk kuşkulanacağınız şey, gerçekten düşündüğünüz şeyi derleyip çalıştırıp çalıştırmadığınızdır.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur?</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>gcc hello.c</code> çalıştırıp ardından <code>./hello</code> yazmak</td><td><code>No such file or directory</code></td><td><code>-o hello</code> olmadan çıktı <code>a.out</code>'tur. Çıktınızı her zaman adlandırın.</td></tr>
+      <tr><td>Dosyayı <code>hello.c.txt</code> olarak kaydetmek</td><td>Derleyici dosya türünün tanınmadığından yakınır</td><td>Dosya yöneticinizde "bilinen dosya uzantılarını gizle" seçeneğini kapatın.</td></tr>
+      <tr><td>Bir web sayfasından kopyalanmış kıvrık tırnak işaretleri kullanmak</td><td><code>stray '\342' in program</code></td><td>Kodu yapıştırmak yerine yazın ya da önce düz metin düzenleyiciye yapıştırın.</td></tr>
+      <tr><td><code>Printf</code> veya <code>Main</code> yazmak</td><td>Örtük bildirim ya da program bağlanmaz</td><td>C her yerde, her zaman büyük/küçük harfe duyarlıdır.</td></tr>
+      <tr><td><code>\n</code> olmadan çıktı beklemek</td><td>Metin geç görünür ya da kabuk istemiyle karışır</td><td>Çıktı tamponlanır; satır sonu genellikle tamponu boşaltır. 26. hafta nedenini açıklıyor.</td></tr>
+      <tr><td>Program çalışıyor diye uyarıları görmezden gelmek</td><td>Bir hata 20. haftaya kadar yaşar ve bir akşamınıza mal olur</td><td>Her uyarıyı göründüğü gün düzeltin.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+  <p>Her birini açmadan önce yanıtlayın.</p>
+
+  <details>
+    <summary>Bir Python programının gerektirmediği bir derleme adımını bir C programı neden gerektirir?</summary>
+    <p>C, belirli bir işlemci için önceden makine koduna derlenir; dolayısıyla çeviri program çalışmadan önce bir kez yapılır ve ayrı bir çalıştırılabilir dosya üretir. Python ise normalde yorumlanır: çeviri program çalışırken, her seferinde yapılır. C yaklaşımı size bir derleme adımına mal olur, karşılığında hız ve yorumlayıcı olmadan çalışan bir program kazandırır.</p>
+  </details>
+
+  <details>
+    <summary>Derleyici 12. satırda hata bildiriyor, ama 12. satır gayet düzgün görünüyor. Neyden kuşkulanmalısınız?</summary>
+    <p>Gerçek yanlışın 11. satırda ya da daha yukarıda olmasından. Derleyici, metni artık anlamlandıramadığı yeri bildirir; bu da çoğu zaman eksikliğin bir belirteç ilerisidir. En yaygın örnekleri, daha yukarıdaki eksik bir noktalı virgül ya da kapatılmamış bir küme parantezi ya da parantezdir.</p>
+  </details>
+
+  <details>
+    <summary>Hata ile uyarı arasındaki fark nedir?</summary>
+    <p>Hata, derlemenin başarısız olduğu ve çalıştırılabilir dosyanın üretilmediği anlamına gelir. Uyarı ise bir çalıştırılabilir dosyanın üretildiği, ama derleyicinin geçerli C olan ve büyük olasılıkla yanlış olan bir şey fark ettiği anlamına gelir. Uyarılar, milyonlarca program okumuş bir araçtan gelen öğütlerdir; profesyonel alışkanlık onları hata gibi ele almaktır.</p>
+  </details>
+
+  <details>
+    <summary><code>&lt;math.h&gt;</code>'i eklediğiniz hâlde <code>undefined reference to 'sqrt'</code> alıyorsunuz. Neler oluyor?</summary>
+    <p>Başlık dosyası derleyiciye <code>sqrt</code>'in nasıl göründüğünü söyledi; bu yüzden derleme aşaması başarılı oldu. Ama başlık fonksiyonun gövdesini içermez; o, bağlayıcıya aramasını söylemeniz gereken matematik kütüphanesindedir. Komut satırına <code>-lm</code> ekleyin. Bildirim ile tanım arasındaki ayrım, 28. haftanın tam olarak konusudur.</p>
+  </details>
+
+  <details>
+    <summary>Bir değişken, program çalışırken gerçekte nerede yaşar?</summary>
+    <p>Bir yazmaçta ya da ana bellekte bir adreste; hangisi olduğuna derleyici karar verir, bazen tek bir fonksiyonun içinde fikrini değiştirir. Yazdığınız ad çalışma zamanında yoktur. Bu fikri şimdiden akılda tutmak, 13. ve 17. haftaları çok daha kolaylaştıracaktır.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
+  <p>Artık çalışan bir araç zincirine ve çalışan bir programa sahipsiniz. 2. hafta, yazıp durduğunuz tek komutu açıyor: <code>gcc -o hello hello.c</code> sessizce dört ayrı programı sırayla çalıştırır ve siz her birinin çıktısını inceleyeceksiniz. Aynı hafta C'yi tarihsel olarak yerine oturtuyor ve C89 ile C23 arasında neyin değiştiğini açıklıyor; bu, göründüğünden daha önemlidir, çünkü derleyicinin davranışı hangi standardı istediğinize bağlıdır.</p>
+</section>
+
+<div class="c-wk-next">
+  <span></span>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_02_Tarihce_Standartlar_ve_Derleme.html">Hafta 2 →</a>
+</div>
+
+</div>

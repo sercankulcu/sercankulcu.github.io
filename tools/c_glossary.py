@@ -39,7 +39,8 @@ def main():
     fm = ['---', 'layout: without-sidebar', 'title: "Programming with C: Dictionary of Terms"',
           'permalink: /files/c/Dictionary.html',
           'excerpt: "The terms used in the Programming with C lecture notes, each with a short definition and the '
-          'week that explains it."', 'lang: en', 'og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg',
+          'week that explains it."', 'lang: en', 'hreflang:', '  tr: /files/c/Sozluk.html', '  en: /files/c/Dictionary.html',
+          'og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg',
           'resource: "Reference"', 'course:', '  name: "Programming with C"', '  url: "/teaching/programming-with-c/"', '---']
     lead = ('The terms the lecture notes introduce, each with a short definition. The week column links to the '
             'notes where the term is explained. C names are written as they appear in code.')
@@ -64,6 +65,46 @@ def main():
         assert not re.search(pat, s), pat
     io.open(os.path.join(C, 'Dictionary.html'), 'w', encoding='utf-8', newline='\n').write(s)
     print('files/c/Dictionary.html', len(rows), 'terms')
+    turkce()
+
+
+def turkce():
+    """files/c/Sozluk.html: Ingilizce terim -> Turkce karsilik + Turkce tanim (tools/c_tr/terimler.json)."""
+    p = os.path.join(HERE, 'c_tr', 'terimler.json')
+    if not os.path.exists(p):
+        return
+    sys.path.insert(0, os.path.join(HERE, 'c_tr'))
+    from haftalar import HAFTALAR, tr_dosya
+    rows = json.load(io.open(p, encoding='utf-8'))
+    rows.sort(key=lambda r: (r['term'].lstrip('#_-.').lower(), r['week']))
+    tpl = io.open(os.path.join(REPO, 'files', 'os', 'Sozluk.html'), encoding='utf-8').read()
+    body = tpl[tpl.index('\n---', 4) + 4:]
+    fm = ['---', 'layout: without-sidebar', 'title: "C ile Programlama: Terim Sözlüğü"',
+          'permalink: /files/c/Sozluk.html',
+          'excerpt: "C ile Programlama ders notlarında geçen İngilizce terimler, notlarda kullanılan Türkçe karşılıkları, '
+          'kısa tanımları ve terimin anlatıldığı hafta."', 'lang: tr', 'hreflang:', '  tr: /files/c/Sozluk.html',
+          '  en: /files/c/Dictionary.html', 'og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg',
+          'resource: "Reference"', 'course:', '  name: "C ile Programlama"', '  url: "/teaching/programming-with-c/?lang=tr"', '---']
+    lead = ('Notların tanıttığı her İngilizce terim, notlarda kullanılan Türkçe karşılığı ve kısa tanımı. Hafta '
+            'sütunu, terimin anlatıldığı haftanın notuna bağlanır. C adları kodda göründükleri gibi yazılır.')
+    tbody = ''.join(
+        '      <tr data-ch="%d"><td lang="en">%s</td><td>%s<span class="soz__def">%s</span></td><td><a href="%s">%d · %s</a></td></tr>\n'
+        % (r['week'], html.escape(r['term']), html.escape(r['tr']), html.escape(r['tr_def']), tr_dosya(r['week']),
+           r['week'], html.escape(HAFTALAR[r['week']][0])) for r in rows)
+    body = re.sub(r'<h1 class="soz__title">.*?</h1>', '<h1 class="soz__title">C ile Programlama: Terim Sözlüğü</h1>', body, count=1)
+    body = re.sub(r'<p class="soz__lead">.*?</p>', '<p class="soz__lead">%s</p>' % lead, body, count=1, flags=re.S)
+    sel = '<option value="">Tüm haftalar</option>' + ''.join(
+        '<option value="%d">%d · %s</option>' % (n, n, html.escape(t)) for n, (t, _) in sorted(HAFTALAR.items()))
+    body = re.sub(r'(<select id="soz-chapter"[^>]*>).*?(</select>)', lambda m: m.group(1) + sel + m.group(2),
+                  body, count=1, flags=re.S)
+    body = body.replace('aria-label="Bölüm seç"', 'aria-label="Hafta seç"').replace('<th>Bölüm</th>', '<th>Hafta</th>')
+    body = re.sub(r'(<tbody id="soz-body">\n).*?(    </tbody>)', lambda m: m.group(1) + tbody + m.group(2),
+                  body, count=1, flags=re.S)
+    body = body.replace('href="slides/deck/deck.css"', 'href="/files/os/slides/deck/deck.css"')
+    s = '\n'.join(fm) + body
+    assert '{{' not in s and '{%' not in s
+    io.open(os.path.join(C, 'Sozluk.html'), 'w', encoding='utf-8', newline='\n').write(s)
+    print('files/c/Sozluk.html', len(rows), 'terim')
 
 
 if __name__ == '__main__':

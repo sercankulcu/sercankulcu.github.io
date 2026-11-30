@@ -1,0 +1,600 @@
+---
+layout: without-sidebar
+title: "Hafta 56 — Uzun Ömürlü C Kod Tabanlarının Bakımı"
+permalink: /files/c/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html
+excerpt: "C'yi tanımlayan özellik, 1985'te yazılmış kodun hâlâ derlenmesi ve üretimde hâlâ çalışmasıdır. Bu, dilin en büyük gücü ve en zor mühendislik probleminin kaynağıdır: kimsenin tam olarak anlamadığı bir şeyi, şu an yaptığını bozmadan değiştirmek."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html
+  en: /files/c/Week_56_Maintaining_Long_Lived_Codebases.html
+seo_title: "Hafta 56 — Uzun Ömürlü C Kod Tabanlarının Bakımı · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 56</div>
+  <h1>Uzun Ömürlü C Kod Tabanlarının Bakımı</h1>
+  <p class="c-wk-lead">C'yi tanımlayan özellik, 1985'te yazılmış kodun hâlâ derlenmesi ve üretimde hâlâ çalışmasıdır. Bu, dilin en büyük gücü ve en zor mühendislik probleminin kaynağıdır: kimsenin tam olarak anlamadığı bir şeyi, şu an yaptığını bozmadan değiştirmek.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>K&amp;R dönemi C kodunu okumak ve yeni koda artık ait olmayan yapıları tanımak.</li>
+      <li>Sınanmamış koda dokunmadan önce onu karakterizasyon testleriyle (characterization test) güvenceye almak.</li>
+      <li>Davranışı her adımda sabitleyerek kodu adım adım yeniden düzenlemek (refactoring).</li>
+      <li>Bir kod tabanını standartlar ve derleyiciler arasında güvenle taşımak.</li>
+      <li>Belirli bir teknik borcun ödenmesi için ya da ödenmemesi için gerekçe sunmak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week56_maintaining_long_lived_c_codebases">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları; bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Eski C kodunu okumak</h2>
+
+  <p>C89'dan önce yazılmış bir kod tabanı, dilin sonradan yerine başka yapılar koyduğu yapıları kullanır. Bunlar hata değildir — hâlâ derlenirler — ama ince biçimde farklı anlamlar taşırlar ve hangisinin hangisi olduğunu bilmek ilk beceridir.</p>
+
+<pre><code>/* K&amp;R parameter declarations: no type checking at the call site */
+int add(a, b)
+    int a;
+    int b;
+{
+    return a + b;
+}
+
+/* implicit int: gone in C99 */
+static count;                    /* means: static int count */
+foo(void) { }                    /* means: int foo(void)    */
+
+/* empty parameter list: "unspecified", not "none" */
+int process();                   /* any arguments accepted, unchecked */</code></pre>
+
+  <table>
+    <thead><tr><th>Eski biçim</th><th>Yerine</th><th>Neden önemli</th></tr></thead>
+    <tbody>
+      <tr><td>K&amp;R parametre listeleri</td><td>Prototipler</td><td>Çağrıların türleri denetlenir. C23'te kaldırıldı.</td></tr>
+      <tr><td>Örtük <code>int</code></td><td>Açık türler</td><td>C99'dan beri geçersiz.</td></tr>
+      <tr><td><code>int f()</code></td><td><code>int f(void)</code></td><td>11. hafta: ilki denetimi devre dışı bırakır.</td></tr>
+      <tr><td><code>malloc</code>'ın sonucuna tür dönüşümü uygulamak</td><td>Dönüşüm yok</td><td>Eksik bir <code>&lt;stdlib.h&gt;</code>'i gizleyebilir.</td></tr>
+      <tr><td>Bir sabit değer için <code>char *</code></td><td><code>const char *</code></td><td>14. hafta: onun üzerinden yazmak çökertir.</td></tr>
+      <tr><td><code>register</code>, eski <code>auto</code></td><td>Silin</td><td>Hiçbir modern derleyicide etkisi yok.</td></tr>
+      <tr><td><code>gets</code>, <code>strcpy</code>, <code>sprintf</code></td><td><code>fgets</code>, <code>snprintf</code></td><td>14. hafta: sınırsız yazmalar.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Üç uyarı seçeneği denetimi mekanik hale getirir:</p>
+
+<pre><code>gcc -Wstrict-prototypes -Wold-style-definition -Wmissing-prototypes …</code></pre>
+
+  <div class="c-wk-note">
+    <p><strong>Eski, yanlış demek değildir.</strong> Bir yapıyı modernleştirmeden önce yük taşıyıp taşımadığına bakın. Gereksiz görünen bir tür dönüşümü, sizde olmayan bir derleyicideki bir uyarıyı susturuyor olabilir; tuhaf bir döngü, derlemediğiniz bir hedefteki bir hatanın etrafından dolanıyor olabilir. 43. haftanın öğüdü geçerlidir: önce <code>git log -S</code>; geçmişteki sessizliği izin değil, ihtiyat gerekçesi sayın.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Karakterizasyon testleri</h2>
+
+  <p>Kural koşulsuzdur: <strong>sınanmamış kodu yeniden düzenlemeyin.</strong> Test olmadan, bir yeniden düzenlemeyi tesadüfen derlenen bir yeniden yazımdan ayırt edemezsiniz.</p>
+
+  <p>Ama eski kodun testi yoktur ve doğru test yazmak, amaçlanan davranışı bilmeyi gerektirir — eksik olan tam olarak budur. Çıkış yolu, bunu denemekten vazgeçmektir. Bir <em>karakterizasyon testi</em>, kodun doğru olsun ya da olmasın <em>şu anda</em> ne yaptığını kaydeder:</p>
+
+  <ol>
+    <li>Fonksiyonu geniş bir girdi yelpazesiyle çağırın.</li>
+    <li>Çıktıları, her ne iseler, kaydedin.</li>
+    <li>Bu kayıtları sınamalara (assertion) dönüştürün.</li>
+    <li>Yeniden düzenleyin. Davranıştaki her değişiklik artık bir testi başarısız kılar.</li>
+  </ol>
+
+  <p>2. adım yanlış bir şey ortaya çıkarırsa onu düzeltme isteğine direnin. Mevcut davranışı sabitleyin, yeniden düzenlemeyi tamamlayın ve hatayı sonradan ayrı bir değişiklik olarak düzeltin — 43. haftanın asgari değişiklik disiplini. İkisini birden yaparsanız başarısız olan bir test, hangi değişikliğin nedeni olduğunu söyleyemez.</p>
+
+<pre><code>/* Generated from the current implementation, not from the specification. */
+CHECK(legacy_parse("42")      == 42);
+CHECK(legacy_parse("  42  ")  == 42);
+CHECK(legacy_parse("42abc")   == 42);     /* questionable, but current */
+CHECK(legacy_parse("abc")     == 0);      /* indistinguishable from "0" */
+CHECK(legacy_parse("")        == 0);
+CHECK(legacy_parse("99999999999") == -1); /* whatever it actually returns */</code></pre>
+
+  <p>Yeterli sayıda test olup olmadığını kapsama (coverage) söyler. Testleri 35. haftadaki <code>--coverage</code> ile çalıştırın ve fonksiyon kapsanana kadar durum ekleyin; kapsanmayan dallar, testlerinizin koruyamadığı davranıştır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Güvenle yeniden düzenleme</h2>
+
+  <p>Aşağıdaki her adım açıkça doğru olacak kadar küçüktür ve her birinden sonra testler çalıştırılır. Bütün teknik budur.</p>
+
+  <table>
+    <thead><tr><th>Adım</th><th>Etki</th></tr></thead>
+    <tbody>
+      <tr><td>Eksik prototipleri ekleyin</td><td>Derleyici çağrıları denetlemeye başlar</td></tr>
+      <tr><td>Uyarıları birer birer açın</td><td>Sonrakini eklemeden önce çıkan sorunları düzeltin</td></tr>
+      <tr><td>Hiçbir şeyin değiştirilmediği yerlere <code>const</code> ekleyin</td><td>Belgeler ve zorlar — 16. hafta</td></tr>
+      <tr><td>Dosyaya yerel fonksiyonları <code>static</code> işaretleyin</td><td>Arayüzü küçültür — 28. hafta</td></tr>
+      <tr><td>Tekrarlanan bir ifade için değişken tanımlayın</td><td>Bir kavrama ad verir; davranış değişmez</td></tr>
+      <tr><td>Bir bloğu fonksiyona çıkarın</td><td>Onu tek başına sınanabilir kılar</td></tr>
+      <tr><td>Sınırsız bir çağrıyı sınırlı olanla değiştirin</td><td>Bir hata sınıfını ortadan kaldırır — 14. hafta</td></tr>
+      <tr><td>Sihirli sayıyı adlandırılmış bir sabitle değiştirin</td><td>Onu açıklar</td></tr>
+    </tbody>
+  </table>
+
+  <p>Yapabildiğiniz yerde mekanik olarak doğrulayın. Saf bir fonksiyonda, derlenmiş çıktıyı önce ve sonra karşılaştırın:</p>
+
+<pre><code>gcc -O2 -S old.c -o old.s
+gcc -O2 -S new.c -o new.s
+diff old.s new.s        # identical means the behavior cannot have changed</code></pre>
+
+  <p>Assembly değişmediğinde, yeniden düzenlemenin davranışı koruduğu kanıtlanmış olur — herhangi bir test takımından daha güçlü bir güvence. Yeniden adlandırma, sabit çıkarma ve <code>const</code> ekleme için işe yarar; bir fonksiyon çıkarıldığında geçerli kalmaz ve bu sorun değildir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Standartlar ve derleyiciler arasında geçiş</h2>
+
+  <p>Her adım arasında tüm test takımını çalıştırarak birer birer ilerleyin:</p>
+
+<pre><code>-std=c89  →  -std=c99  →  -std=c11  →  -std=c17  →  -std=c23</code></pre>
+
+  <table>
+    <thead><tr><th>Hedef</th><th>Dikkat edilecekler</th></tr></thead>
+    <tbody>
+      <tr><td>C99</td><td>Örtük <code>int</code> kaldırıldı; örtük fonksiyon bildirimleri kaldırıldı</td></tr>
+      <tr><td>C11</td><td><code>gets</code> kaldırıldı; değişken uzunluklu diziler (VLA) isteğe bağlı oldu</td></tr>
+      <tr><td>C23</td><td>K&amp;R tanımları kaldırıldı; <code>bool</code>/<code>true</code>/<code>false</code> anahtar sözcük oldu</td></tr>
+    </tbody>
+  </table>
+
+  <p>Yeni bir derleyici ayrı bir geçiştir ve çoğu zaman yeni bir standarttan daha çok şey ortaya çıkarır — farklı eniyileme yapar, bu yüzden gizli tanımsız davranış (undefined behavior) yüzeye çıkar. 36. haftanın dersi, GCC 9 ile çalışan ve GCC 14 ile başarısız olan bir derleme biçiminde karşınıza çıkar.</p>
+
+<pre><code>gcc -std=c17 -O2 -fsanitize=undefined …      # run the suite under UBSan
+clang -std=c17 -O2 …                          # a second opinion
+gcc -fanalyzer …                              # week 35's static analysis</code></pre>
+
+  <p>Testleri geçişten <em>önce</em> sanitizer'lar altında çalıştırın. Eski derleyicide <code>-O0</code> ile geçen, yenisinde <code>-O2</code> ile başarısız olan bir test takımı, genellikle hep var olan bir hatayı bildiriyordur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Teknik borç</h2>
+
+  <p>Her borç ödenmeye değmez. Karar, dört girdisi olan bir mühendislik yargısıdır:</p>
+
+  <table>
+    <thead><tr><th>Sorun</th><th>Şu durumda ödeyin</th></tr></thead>
+    <tbody>
+      <tr><td>Bu kod ne sıklıkla değişiyor?</td><td>Sık sık. Dokunulmayan kodu bırakmak hiçbir şeye mal olmaz.</td></tr>
+      <tr><td>Ne kadar tehlikeli?</td><td>Önce bellek güvenliği ve girdi işleme.</td></tr>
+      <tr><td>Neyi engelliyor?</td><td>Yapmanız gereken bir işi engelliyor.</td></tr>
+      <tr><td>Düzeltme ne risk taşıyor?</td><td>Risk, mevcut durumdan düşük.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Sekiz yıldır kimsenin düzenlemediği, bilinen hatası olmayan karmaşık bir fonksiyon, nasıl okunduğuna bakılmaksızın öncelik değildir. Ağ girdisi üzerindeki bir <code>strcpy</code> ise, kod başka bakımlardan kusursuz olsa bile önceliktir.</p>
+
+  <p>Sürdürülebilir yaklaşım <strong>izci kuralıdır</strong>: yaptığınız işin parçası olarak dokunduğunuz her şeyi biraz daha iyi bırakın. Kendi projesi olarak önerilen bir yeniden yazım özelliklerle yarışır ve genellikle kaybeder — kazandığında da yılların birikmiş hata düzeltmelerini, hiç kullanıcıyla karşılaşmamış bir kod uğruna çöpe atar.</p>
+
+  <p>Yapmamaya karar verdiklerinizi gerekçesiyle kaydedin. Gerekçesiz bir <code>TODO</code> gürültüdür; <em>"sınırsız kopyalama, ama girdi parse.c:88'de çağıran tarafından doğrulanıyor; bu değişirse düzeltin"</em> diyen bir <code>TODO</code> ise belgedir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: 1990'lardan kalma bir fonksiyonu modernleştirmek</h2>
+
+  <p>Kod, bulunduğu hâliyle burada. Çalışıyor, yayınlanıyor ve testi yok.</p>
+
+<pre><code>/* legacy.c — as found */
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+char buf[256];
+int count;
+
+parse_record(line, out_name, out_value)
+char *line;
+char *out_name;
+int *out_value;
+{
+    char *p, *q;
+    int i;
+
+    strcpy(buf, line);
+
+    p = buf;
+    while (*p == ' ' || *p == '\t') p++;
+
+    q = p;
+    while (*q != '=' &amp;&amp; *q != 0) q++;
+    if (*q == 0) return 0;
+
+    *q = 0;
+    i = strlen(p);
+    while (i &gt; 0 &amp;&amp; (p[i-1] == ' ' || p[i-1] == '\t')) { p[i-1] = 0; i--; }
+
+    strcpy(out_name, p);
+
+    q++;
+    while (*q == ' ' || *q == '\t') q++;
+    *out_value = atoi(q);
+
+    count++;
+    return 1;
+}</code></pre>
+
+  <p>Altı kusur var, her biri daha önceki bir haftadan: prototipsiz bir K&amp;R tanımı, örtük <code>int</code> dönüşü, iki sınırsız <code>strcpy</code> çağrısı, fonksiyonu yeniden girişsiz (non-reentrant) yapan global bir tampon, başarısızlığı bildiremeyen <code>atoi</code> ve kimsenin istemediği global bir sayaç.</p>
+
+  <h3>1. adım — ne yaptığını öğrenin</h3>
+
+<pre><code>/* characterize.c — generates the assertions */
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int parse_record();                 /* no prototype exists yet */
+
+int main(void)
+{
+    const char *inputs[] = {
+        "timeout = 30", "  name = 42  ", "key=7", "noequals",
+        "= 5", "empty =", "x = abc", "x = 99999999999", ""
+    };
+
+    for (size_t i = 0; i &lt; sizeof inputs / sizeof inputs[0]; i++) {
+        char name[256] = { 0 };
+        int  value = -999;
+        char copy[256];
+        snprintf(copy, sizeof copy, "%s", inputs[i]);
+
+        int rc = parse_record(copy, name, &amp;value);
+        printf("CHECK_PARSE(\"%s\", %d, \"%s\", %d);\n",
+               inputs[i], rc, name, value);
+    }
+    return 0;
+}</code></pre>
+
+<pre><code>gcc -w -o characterize characterize.c legacy.c &amp;&amp; ./characterize &gt; pinned.h</code></pre>
+
+<pre><code>CHECK_PARSE("timeout = 30", 1, "timeout", 30);
+CHECK_PARSE("  name = 42  ", 1, "name", 42);
+CHECK_PARSE("key=7", 1, "key", 7);
+CHECK_PARSE("noequals", 0, "", -999);
+CHECK_PARSE("= 5", 1, "", 5);            /* an empty name is accepted */
+CHECK_PARSE("empty =", 1, "empty", 0);   /* missing value becomes 0 */
+CHECK_PARSE("x = abc", 1, "x", 0);       /* atoi cannot say "not a number" */
+CHECK_PARSE("x = 99999999999", 1, "x", …);
+CHECK_PARSE("", 0, "", -999);</code></pre>
+
+  <p>Bunlardan üçü yanlış. Yine de sabitleyin — şu anki amaç bir yeniden düzenleme ve davranış değişikliklerini işin içine katmak, bir başarısızlığın nedenini bulabilme imkânını yok eder.</p>
+
+  <h3>2. adım — bir prototip ve bir test düzeneği</h3>
+
+<pre><code>/* legacy.h */
+#ifndef LEGACY_H
+#define LEGACY_H
+int parse_record(char *line, char *out_name, int *out_value);
+#endif</code></pre>
+
+<pre><code>/* test_legacy.c */
+#include "legacy.h"
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+
+static int checks = 0, failures = 0;
+
+#define CHECK_PARSE(input, want_rc, want_name, want_value) do {        \
+    char line[256], name[256] = { 0 };                                 \
+    int value = -999;                                                  \
+    snprintf(line, sizeof line, "%s", (input));                        \
+    int rc = parse_record(line, name, &amp;value);                         \
+    checks++;                                                          \
+    if (rc != (want_rc) || strcmp(name, (want_name)) != 0              \
+        || value != (want_value)) {                                    \
+        failures++;                                                    \
+        printf("  FAIL \"%s\": rc %d name \"%s\" value %d\n",          \
+               (input), rc, name, value);                              \
+    }                                                                  \
+} while (0)
+
+int main(void)
+{
+    #include "pinned.h"
+    printf("%d checks, %d failed\n", checks, failures);
+    return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+}</code></pre>
+
+  <h3>3. adım — birer değişiklikle modernleştirin</h3>
+
+  <p>Testleri her adımdan sonra çalıştırın.</p>
+
+<pre><code>/* 1. a prototype-style definition — behavior identical */
+int parse_record(char *line, char *out_name, int *out_value)
+
+/* 2. mark file-local helpers static, remove the unused global counter */
+
+/* 3. bound the copies: the first real defect fixed */
+snprintf(buf, sizeof buf, "%s", line);
+
+/* 4. remove the global buffer — the function becomes reentrant.
+      This changes the SIGNATURE, so callers must be updated. */
+int parse_record(const char *line, char *out_name, size_t name_size,
+                 int *out_value);
+
+/* 5. replace atoi with strtol, but KEEP the pinned behavior for now:
+      report 0 on failure exactly as before, and record the intent */
+long v;
+*out_value = parse_long(value_start, &amp;v) ? (int)v : 0;   /* TODO: reject */</code></pre>
+
+  <p>5. adım, disiplinin küçük bir örneğidir. <code>strtol</code> artık bozuk bir değeri algılayabilir, ama fonksiyon bozuk değer için hâlâ 0 döndürür — çünkü testlerin sabitlediği budur ve bunu değiştirmek, kendi incelemesi olan ayrı bir commit'e ait bir davranış değişikliğidir.</p>
+
+  <h3>Sonuç</h3>
+
+  <p>Önce prototip. Onu yazmak değişikliğin büyük kısmıdır: derleyici artık her çağrıyı denetleyebilir; K&amp;R tanımı buna hiçbir zaman izin vermiyordu.</p>
+
+<pre><code>/* parser.h - the modernized parser from step 4.
+ *
+ * legacy.c is the 1990s original; this is the same behavior behind a
+ * prototype the compiler can check.
+ */
+#ifndef PARSER_H
+#define PARSER_H
+
+#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+
+/* Parse "name=value" out of line. Writes at most name_size bytes to out_name
+   (always terminated) and the number to out_value. Returns false and leaves
+   the outputs untouched if the line does not parse. */
+bool parse_record(const char *line, char *out_name, size_t name_size,
+                  int *out_value);
+
+#endif /* PARSER_H */</code></pre>
+
+<pre><code>/* parser.c — after the refactoring, before the behavior fixes */
+#include "parser.h"
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;errno.h&gt;
+
+#define LINE_MAX_LEN 256
+
+static const char *skip_space(const char *s)
+{
+    while (*s == ' ' || *s == '\t') s++;
+    return s;
+}
+
+static void trim_trailing(char *s)
+{
+    size_t n = strlen(s);
+    while (n &gt; 0 &amp;&amp; (s[n-1] == ' ' || s[n-1] == '\t')) s[--n] = '\0';
+}
+
+static bool parse_long(const char *text, long *out)
+{
+    if (text == NULL || *text == '\0') return false;
+    errno = 0;
+    char *end;
+    long v = strtol(text, &amp;end, 10);
+    if (end == text || errno == ERANGE) return false;
+    *out = v;
+    return true;
+}
+
+/* No globals: safe to call from two threads. */
+bool parse_record(const char *line, char *out_name, size_t name_size,
+                  int *out_value)
+{
+    if (line == NULL || out_name == NULL || out_value == NULL) {
+        return false;
+    }
+
+    char work[LINE_MAX_LEN];
+    if ((size_t)snprintf(work, sizeof work, "%s", line) &gt;= sizeof work) {
+        return false;                       /* too long: refuse, not truncate */
+    }
+
+    char *equals = strchr(work, '=');
+    if (equals == NULL) {
+        return false;
+    }
+    *equals = '\0';
+
+    const char *name = skip_space(work);
+    trim_trailing((char *)name);
+
+    if ((size_t)snprintf(out_name, name_size, "%s", name) &gt;= name_size) {
+        return false;                       /* caller's buffer too small */
+    }
+
+    const char *value_text = skip_space(equals + 1);
+
+    long v;
+    /* TODO(#412): pinned legacy behavior — a malformed value yields 0.
+       Changing this to a rejection is a separate, reviewed change. */
+    *out_value = parse_long(value_text, &amp;v) ? (int)v : 0;
+    return true;
+}</code></pre>
+
+  <p>Test düzeneği de onunla birlikte değişir. Sınamalar değişmez: <code>pinned.h</code>, bunların hiçbiri başlamadan önce eski davranıştan üretilmiş aynı dosyadır.</p>
+
+<pre><code>/* test_parser.c - the same pinned assertions, driving the new parser.
+ *
+ * pinned.h is not regenerated. It still records what the legacy code did.
+ * Only the macro body changes, because parse_record now takes the size of
+ * the destination and returns bool. If these assertions still pass, the
+ * rewrite changed no behavior - which is the whole claim being made.
+ */
+#include "parser.h"
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+
+static int checks = 0, failures = 0;
+
+#define CHECK_PARSE(input, want_rc, want_name, want_value) do {         \
+    char line[256], name[256] = { 0 };                                  \
+    int value = -999;                                                   \
+    snprintf(line, sizeof line, "%s", (input));                         \
+    int rc = parse_record(line, name, sizeof name, &amp;value) ? 1 : 0;     \
+    checks++;                                                           \
+    if (rc != (want_rc) || strcmp(name, (want_name)) != 0               \
+        || value != (want_value)) {                                     \
+        failures++;                                                     \
+        printf("  FAIL \"%s\": rc %d name \"%s\" value %d\n",           \
+               (input), rc, name, value);                               \
+    }                                                                   \
+} while (0)
+
+int main(void)
+{
+    #include "pinned.h"
+    printf("%d checks, %d failed\n", checks, failures);
+    return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -Wstrict-prototypes -Wold-style-definition \
+    -g -fsanitize=address,undefined -o test_parser test_parser.c parser.c
+./test_parser</code></pre>
+
+<pre><code>9 checks, 0 failed</code></pre>
+
+  <p>Sabitlenen her davranış korundu ve fonksiyon artık prototipli, sınırlı, yeniden girişli, <code>const</code> açısından doğru ve sanitizer'lar altında temiz.</p>
+
+  <h3>4. adım — şimdi davranışı ayrıca düzeltin</h3>
+
+<pre><code>git commit -m "Modernize parse_record without changing behavior"
+git commit -m "Reject malformed values instead of returning 0
+
+parse_record() returned 0 for 'x = abc', indistinguishable from
+'x = 0'. Callers cannot detect the difference. Now returns false.
+
+Updates the two pinned tests that encoded the old behavior, and the
+three call sites that relied on it. Closes #412."</code></pre>
+
+  <p>İki commit. İlki davranışı koruduğu kanıtlanabilir ve hızla incelenebilir; ikincisi tam olarak bir şeyi değiştirir, etkilenen çağıranları adlandırır ve bir şeyin eski davranışa bağımlı olduğu ortaya çıkarsa tek başına geri alınabilir.</p>
+
+  <h3>Bir adımın hiçbir şeyi değiştirmediğini kanıtlayın</h3>
+
+<pre><code>gcc -O2 -S before.c -o before.s
+gcc -O2 -S after.c  -o after.s
+diff before.s after.s &amp;&amp; echo "identical machine code"</code></pre>
+
+  <p>1. adım için — K&amp;R tanımını prototipe dönüştürmek — assembly tipik olarak aynıdır; bu, testlerin söyleyebileceğinden daha güçlü bir ifadedir.</p>
+
+  <h3>Sonra standardı taşıyın</h3>
+
+<pre><code>for std in c89 c99 c11 c17 c23; do
+    printf "%-5s " $std
+    gcc -std=$std -Wall -Wextra -o /tmp/t test_parser.c parser.c 2&gt;&amp;1 \
+        | head -1 || true
+    /tmp/t &gt;/dev/null &amp;&amp; echo "pass" || echo "FAIL"
+done</code></pre>
+
+  <p>Özgün sürüm C99'da başarısız olur — örtük <code>int</code> yok — C23'te, K&amp;R tanımları da gidince daha da kapsamlı biçimde başarısız olur. Yeniden düzenlenmiş sürüm her düzeyde geçer; modernleştirmenin pratik ölçüsü budur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Testsiz yeniden düzenleme</td><td>Yeniden düzenlemeyi yeniden yazımdan ayıramazsınız</td><td>Önce karakterize edin.</td></tr>
+      <tr><td>Yeniden düzenlerken hata düzeltmek</td><td>Başarısız bir test nedeni göstermez</td><td>Sabitleyin, yeniden düzenleyin, sonra düzeltin.</td></tr>
+      <tr><td>Adım adım değişiklik yerine yeniden yazım</td><td>Yılların düzeltmeleri çöpe gider</td><td>Yerinde yeniden düzenleyin.</td></tr>
+      <tr><td>Anlamadığınız kodu silmek</td><td>Eski bir kusuru geri getirir</td><td><code>git log -S</code> — 43. hafta.</td></tr>
+      <tr><td>Birkaç standardı bir anda taşımak</td><td>Başarısızlıkların nedeni bulunamaz</td><td>Birer adım; arada tüm takım çalıştırılır.</td></tr>
+      <tr><td>Geçişten önce sanitizer çalıştırmamak</td><td>Yeni derleyici eski tanımsız davranışı ortaya çıkarır</td><td>Önce eski derleyicide UBSan.</td></tr>
+      <tr><td>Kimsenin dokunmadığı kodu modernleştirmek</td><td>Getirisi olmayan risk</td><td>Değişim sıklığına ve tehlikeye göre önceliklendirin.</td></tr>
+      <tr><td>Gerekçesiz bir <code>TODO</code></td><td>Kimsenin harekete geçemeyeceği gürültü</td><td>Koşulu ve kısıtı belirtin.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">8</span>Kendini dene</h2>
+
+  <details>
+    <summary>Karakterizasyon testi nedir ve yanlış olduğunu düşündüğünüz davranışı neden sabitlersiniz?</summary>
+    <p>Kodun yapması gerekeni değil şu anda yaptığını kaydeder; böylece bir belirtim olmadan bile yeniden düzenleme doğrulanabilir. Yanlış davranış bilerek sabitlenir: yeniden düzenleme sırasında bir test başarısız olursa nedeninin yeniden düzenleme olduğunu bilirsiniz. Davranışı düzeltmek, kendi commit'i ve kendi incelemesi olan ayrı bir değişikliktir.</p>
+  </details>
+
+  <details>
+    <summary>Bir yeniden düzenleme adımının hiçbir şeyi değiştirmediğini nasıl kanıtlarsınız?</summary>
+    <p>Önce ve sonra aynı eniyileme düzeyinde <code>-S</code> ile derleyin ve assembly'yi karşılaştırın. Özdeş çıktı, gözlemlenebilir davranışın değişmiş olamayacağı anlamına gelir — herhangi bir test takımından daha güçlü bir güvence. Yeniden adlandırmalar, eklenen <code>const</code> ve prototip dönüşümü için işe yarar; bir fonksiyon çıkarıldığında geçerli kalmaz.</p>
+  </details>
+
+  <details>
+    <summary>Standartları neden birer birer taşırsınız?</summary>
+    <p>Çünkü her revizyon farklı şeyleri kaldırır ya da değiştirir — C99'da örtük <code>int</code>, C11'de <code>gets</code>, C23'te K&amp;R tanımları — ve birkaçını birden atlamak, nedeni bulunamayan bir başarısızlık yığını üretir. Arada tüm test takımı çalıştırılan tek adım, her başarısızlığı belirli bir değişikliğe kadar izlenebilir kılar.</p>
+  </details>
+
+  <details>
+    <summary>Yeniden yazım neden genellikle adım adım yeniden düzenlemeden daha kötüdür?</summary>
+    <p>Çünkü mevcut kod, kimsenin hatırlamadığı ve hiçbir şeyin belgelemediği yılların hata düzeltmelerini, uç durumlarını ve geçici çözümlerini içinde taşır. Yeniden yazım hepsini çöpe atar ve hiç kullanıcıyla karşılaşmamış bir kodla başlar. Yerinde yeniden düzenleme bu birikmiş bilgiyi korur ve her adımı, korumak zorunda olduğu davranışa karşı doğrulamanızı sağlar.</p>
+  </details>
+
+  <details>
+    <summary>Hangi teknik borç ödenmeye değer?</summary>
+    <p>Sık değiştirilen koddaki borç; ya da tehlikeli olan — sınırsız kopyalamalar, doğrulanmamış girdi, bellek güvenliği tehlikeleri — ya da yapmanız gereken bir işi fiilen engelleyen borç. Yıllardır kimsenin düzenlemediği, bilinen hatası olmayan zor bir fonksiyon, nasıl okunduğuna bakılmaksızın öncelik değildir: düzeltmenin riski vardır, getirisi yoktur.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Dersin sonu</h2>
+
+  <p>Elli altı hafta önce ilk program bir satır yazdırdı. O günden bugüne: makinenin bellek modeli, C23'e kadar dilin tamamı, standart kütüphane, C'yi yönetilebilir kılan araçlar, veri yapıları, işletim sistemi arayüzü, ağ iletişimi, eşzamanlılık, başkalarıyla çalışma pratikleri ve hiç işletim sistemi bulunmayan bir işlemcide çıplak donanım (bare-metal) geliştirme.</p>
+
+  <p>Profesyonel bir C programcısını ayıran şey söz diziminin bilgisi değildir — o, 1. ile 14. haftalardı. Asıl ayıran, dersin geri kalanının aslında öğrettiği alışkanlıklar bütünüdür:</p>
+
+  <ul>
+    <li>Uyarılar açıkken derleyin ve her birini düzeltin.</li>
+    <li>Bir şey bozulduğunda değil, varsayılan olarak sanitizer'lar altında çalıştırın.</li>
+    <li>Başarısız olabilecek her dönüş değerini denetleyin.</li>
+    <li>Her ayırmanın sahibinin kim olduğunu arayüzde belirtin.</li>
+    <li>Her kopyalamayı sınırlayın ve her girdiyi sınırda doğrulayın.</li>
+    <li>Boş durumu, sınır durumunu ve hata yolunu sınayın.</li>
+    <li>Çalışan ile garanti edilen arasındaki farkı bilin.</li>
+    <li>Eniyilemeden önce ölçün; önemli olduğunda üretilen kodu okuyun.</li>
+    <li>Sonraki okuyucuya — çoğunlukla kendinize — güvenle değiştirebileceği bir şey bırakın.</li>
+  </ul>
+
+  <p>C bunların hiçbirini sizin yerinize zorlamaz. Onu zor yapan her şey budur ve bu disiplini edinmeye değer kılan her şey de budur.</p>
+
+  <p>Sırada ne var: 42. haftadaki kod tabanlarını ciddiyetle okuyun, 43. ve 44. haftaları kullanarak bunlardan birine küçük bir düzeltme katkısı yapın ve bir alan seçin — sistemler, gömülü, güvenlik ya da sayısal hesaplama — ve bu dersin gidebileceğinden daha derine inin. Dil elli yıldır kararlı ve hakkında yazılanların çoğundan uzun yaşayacak. Bu, düzgünce öğrenilmiş olmaya değer bir şey.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_55_Gomulu_Hata_Ayiklama.html">← Hafta 55</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <span></span>
+</div>
+
+</div>

@@ -1,0 +1,651 @@
+---
+layout: without-sidebar
+title: "Hafta 33 — Ağaçlar, Hash Tabloları ve Soyut Veri Türleri"
+permalink: /files/c/Hafta_33_Agaclar_ve_Hash_Tablolari.html
+excerpt: "Aynı soruyu — 'bu anahtar var mı ve değeri nedir?' — tamamen farklı ödünleşimlerle yanıtlayan iki yapı. İkisi de 28. haftanın opak arayüzünün arkasına konur; böylece çağırana biri verilip daha sonra fark ettirmeden diğeri verilebilir."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_33_Agaclar_ve_Hash_Tablolari.html
+  en: /files/c/Week_33_Trees_Hash_Tables_and_ADTs.html
+seo_title: "Hafta 33 — Ağaçlar, Hash Tabloları ve Soyut Veri Türleri · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 33</div>
+  <h1>Ağaçlar, Hash Tabloları ve Soyut Veri Türleri</h1>
+  <p class="c-wk-lead">Aynı soruyu — "bu anahtar var mı ve değeri nedir?" — tamamen farklı ödünleşimlerle yanıtlayan iki yapı. İkisi de 28. haftanın opak arayüzünün arkasına konur; böylece çağırana biri verilip daha sonra fark ettirmeden diğeri verilebilir.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Ekleme, arama ve özyinelemeli dolaşım içeren bir ikili arama ağacı gerçekleştirmek.</li>
+      <li>Dengesiz bir ağacın neden listeye dönüştüğünü ve dengelemenin neyi düzelttiğini açıklamak.</li>
+      <li>Zincirlemeli bir hash tablosu gerçekleştirmek ve makul bir hash fonksiyonu seçmek.</li>
+      <li>Büyük-O gösterimini doğru kullanmak ve nerede yanıltıcı olduğunu söylemek.</li>
+      <li>Gerçekleştirimi, çağıranlara dokunmadan değiştirilebilen bir soyut veri türü tasarlamak.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week33_trees_hash_tables_and_abstract_data_types">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>İkili arama ağaçları</h2>
+
+<pre><code>typedef struct TreeNode {
+    int              key;
+    struct TreeNode *left;
+    struct TreeNode *right;
+} TreeNode;</code></pre>
+
+  <p>Yapının tamamı bu değişmezdir: <strong>sol alt ağaçtaki her anahtar düğümün anahtarından küçük, sağ alt ağaçtaki her anahtar ondan büyüktür</strong>. Bunu korumak, aramayı her adımda kalan adayları yarıya indiren bir karşılaştırma dizisine dönüştürür.</p>
+
+  <div class="c-wk-fig">
+    <svg viewBox="0 0 520 170" role="img" aria-label="Kökünde 50 olan, altında 30 ve 70 bulunan ve dört yaprağı olan bir ikili arama ağacı" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="currentColor" stroke-width="1.5" opacity=".5" fill="none">
+        <path d="M260 44 L170 84 M260 44 L350 84 M170 100 L110 140 M170 100 L230 140 M350 100 L290 140 M350 100 L410 140"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".9">
+        <circle cx="260" cy="30" r="18"/><circle cx="170" cy="92" r="18"/><circle cx="350" cy="92" r="18"/>
+        <circle cx="110" cy="150" r="16"/><circle cx="230" cy="150" r="16"/>
+        <circle cx="290" cy="150" r="16"/><circle cx="410" cy="150" r="16"/>
+      </g>
+      <g fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">
+        <text x="260" y="35">50</text><text x="170" y="97">30</text><text x="350" y="97">70</text>
+        <text x="110" y="155">20</text><text x="230" y="155">40</text>
+        <text x="290" y="155">60</text><text x="410" y="155">80</text>
+      </g>
+      <g fill="currentColor" font-size="11" opacity=".6" font-family="inherit">
+        <text x="16" y="34">40 aranıyor:</text><text x="16" y="50">50 → sol</text>
+        <text x="16" y="66">30 → sağ</text><text x="16" y="82">bulundu</text>
+      </g>
+    </svg>
+    <p class="c-wk-cap">Yedi yerine üç karşılaştırma. Kazanç katlanarak büyür: bir milyon anahtar için yaklaşık yirmi karşılaştırma yeter.</p>
+  </div>
+
+  <h3>Ekleme ve arama</h3>
+<pre><code>/* The Node ** idiom from week 32: no special case for an empty tree. */
+static bool tree_insert(TreeNode **link, int key)
+{
+    while (*link != NULL) {
+        if      (key &lt; (*link)-&gt;key) link = &amp;(*link)-&gt;left;
+        else if (key &gt; (*link)-&gt;key) link = &amp;(*link)-&gt;right;
+        else return false;                 /* already present */
+    }
+    TreeNode *n = malloc(sizeof *n);
+    if (n == NULL) return false;
+    n-&gt;key = key;
+    n-&gt;left = n-&gt;right = NULL;
+    *link = n;
+    return true;
+}</code></pre>
+
+  <h3>Dolaşım</h3>
+  <p>Düğümün kendisinin alt ağaçlarına göre ne zaman ziyaret edildiğiyle ayrılan üç sıra:</p>
+
+  <table>
+    <thead><tr><th>Sıra</th><th>Ziyaret</th><th>Ürettiği</th></tr></thead>
+    <tbody>
+      <tr><td>Ara sıralı (in-order)</td><td>sol, düğüm, sağ</td><td><strong>Sıralı düzen</strong></td></tr>
+      <tr><td>Ön sıralı (pre-order)</td><td>düğüm, sol, sağ</td><td>Kopyalanabilir bir yapı</td></tr>
+      <tr><td>Ardıl sıralı (post-order)</td><td>sol, sağ, düğüm</td><td>Güvenli yok etme — önce çocuklar serbest bırakılır</td></tr>
+    </tbody>
+  </table>
+
+  <p>Ardıl sıralı dolaşım bir merak konusu değildir: bir ağacı başka herhangi bir sırayla serbest bırakmak, düğümü çocuklarından önce serbest bırakır ve onlara giden işaretçileri kaybettirir.</p>
+
+  <div class="c-wk-trap">
+    <p><strong>Dengesiz bir ağaç bir bağlı listedir.</strong> 1, 2, 3, 4, 5 değerlerini sırayla ekleyin; her düğüm bir öncekinin sağ çocuğu olur. Arama O(log n) değil O(n) olur — üstelik sıralı girdi son derece yaygındır. Kendini dengeleyen türler (AVL, kırmızı-siyah) eklemeden sonra döndürme yaparak güvenceyi geri getirir; bunların gerçekleştirimi bu haftanın dışındadır, ama sade bir ikili arama ağacının en kötü durum güvencesi olmadığını bilmek dışında değildir.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Hash tabloları</h2>
+
+  <p>Hash tablosu bir anahtarı doğrudan bir dizi indisine dönüştürür; böylece arama, bir arama işlemi yerine bir hesaplamaya ve bir erişime mal olur.</p>
+
+<pre><code>size_t index = hash(key) % bucket_count;</code></pre>
+
+  <p>Farklı anahtarlar aynı indisi üretebilir — bir <em>çakışma</em> (collision) — ve bunu nasıl ele aldığınız tabloyu tanımlar. En basit ve en yaygın yaklaşım <strong>zincirlemedir</strong> (chaining): her kova, oraya düşen girdilerin bağlı bir listesini tutar.</p>
+
+<pre><code>typedef struct Entry {
+    char         *key;
+    int           value;
+    struct Entry *next;        /* chain within this bucket */
+} Entry;
+
+typedef struct {
+    Entry **buckets;
+    size_t  bucket_count;
+    size_t  count;
+} HashMap;</code></pre>
+
+  <h3>Hash fonksiyonu</h3>
+
+<pre><code>/* FNV-1a: short, well distributed, and good enough for a hash table. */
+static size_t hash_string(const char *s)
+{
+    size_t h = 14695981039346656037u;       /* offset basis */
+    for (; *s != '\0'; s++) {
+        h ^= (unsigned char)*s;
+        h *= 1099511628211u;                /* prime */
+    }
+    return h;
+}</code></pre>
+
+  <p>İyi bir hash anahtarları eşit dağıtır ve ucuzdur. Kriptografik olması <em>gerekmez</em>; ancak öngörülebilir bir hash, saldırganın hepsi tek bir kovaya düşen anahtarlar seçmesine ve her aramayı bir liste yürüyüşüne çevirmesine olanak tanır. Bu gerçek bir hizmet reddi (denial-of-service) tekniğidir ve dil çalışma zamanlarının hash tohumunu rastgeleleştirmesinin nedeni budur. 48. hafta buna geri dönüyor.</p>
+
+  <p>Gerçek kullanım için kendi hash fonksiyonunuzu yazmayın; FNV-1a, xxHash ya da SipHash, doğaçlama yazılan her şeyden daha iyidir.</p>
+
+  <h3>Yük faktörü ve yeniden boyutlandırma</h3>
+
+  <p>Başarım <em>yük faktörüne</em> (load factor) bağlıdır — girdi sayısının kova sayısına bölümü. Yaklaşık 0,75'in altında zincirler kısa kalır ve arama fiilen sabit sürelidir. Üstünde zincirler uzar ve tablo bir listeye doğru bozulur.</p>
+
+  <p>Çözüm, kova sayısını ikiye katlamak ve <strong>her girdiyi yeniden hash'lemektir</strong> (rehash), çünkü her anahtarın indisi kova sayısına bağlıdır. 19. haftanın büyüyebilen dizisi gibi, ikiye katlama eklemeyi amortize O(1) yapar.</p>
+
+<div class="c-wk-step" role="group" aria-label="Tabloyu ikiye katlamak ve yeniden hash'lemek, adım adım">
+  <input type="radio" name="w33rehash" id="w33rehash-1" checked>
+  <input type="radio" name="w33rehash" id="w33rehash-2">
+  <input type="radio" name="w33rehash" id="w33rehash-3">
+  <input type="radio" name="w33rehash" id="w33rehash-4">
+  <input type="radio" name="w33rehash" id="w33rehash-5">
+  <div class="c-wk-step-tabs"><b>Adım</b><label for="w33rehash-1">1</label><label for="w33rehash-2">2</label><label for="w33rehash-3">3</label><label for="w33rehash-4">4</label><label for="w33rehash-5">5</label></div>
+  <div class="c-wk-step-panes">
+    <figure><svg viewBox="0 0 640 232" role="img" aria-label="dört kova üç girdi tutuyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w33rehash1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="60" y="40" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="59.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="60" y="76" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="60" y="112" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="131.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="60" y="148" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><text x="119" y="28" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">4 kova</text><line x1="178" y1="55" x2="194" y2="55" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash1)" opacity=".6"/><rect x="198" y="40" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="59.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">ash</text><line x1="178" y1="91" x2="194" y2="91" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash1)" opacity=".6"/><rect x="198" y="76" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">bee</text><line x1="178" y1="163" x2="194" y2="163" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash1)" opacity=".6"/><rect x="198" y="148" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">cod</text><text x="190" y="210" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">yük faktörü 3 / 4 = 0,75</text></svg><figcaption>Dört kovada üç girdi. Yük faktörü 0,75, zincirler bir uzunlukta, arama fiilen sabit sürelidir.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 232" role="img" aria-label="dördüncü bir girdi bir zinciri iki uzunluğa çıkardı" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w33rehash2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="60" y="40" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="59.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="60" y="76" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="60" y="112" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="131.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="60" y="148" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><text x="119" y="28" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">4 kova</text><line x1="178" y1="55" x2="194" y2="55" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash2)" opacity=".6"/><rect x="198" y="40" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="59.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">ash</text><line x1="252" y1="55" x2="268" y2="55" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash2)" opacity=".6"/><rect x="272" y="40" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="303" y="59.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">dov</text><line x1="178" y1="91" x2="194" y2="91" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash2)" opacity=".6"/><rect x="198" y="76" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">bee</text><line x1="178" y1="163" x2="194" y2="163" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash2)" opacity=".6"/><rect x="198" y="148" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">cod</text><text x="190" y="210" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">yük faktörü 4 / 4 = 1,0</text></svg><figcaption>Dördüncü bir girdi gelir ve 0. kovaya düşer. Yük faktörü 1,0 olur ve bir zincir artık iki uzunluktadır. Böyle sürerse tablo bir listeye doğru bozulur.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 232" role="img" aria-label="sekiz boş kovalık yeni bir dizi eski dört kovanın yanında duruyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w33rehash3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="60" y="40" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="59.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="60" y="76" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="60" y="112" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="131.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="60" y="148" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><text x="119" y="28" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">4 kova</text><line x1="178" y1="55" x2="194" y2="55" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash3)" opacity=".6"/><rect x="198" y="40" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="59.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">ash</text><line x1="252" y1="55" x2="268" y2="55" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash3)" opacity=".6"/><rect x="272" y="40" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="303" y="59.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">dov</text><line x1="178" y1="91" x2="194" y2="91" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash3)" opacity=".6"/><rect x="198" y="76" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">bee</text><line x1="178" y1="163" x2="194" y2="163" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash3)" opacity=".6"/><rect x="198" y="148" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">cod</text><rect x="372" y="30" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="44" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="372" y="54" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="68" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="372" y="78" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="92" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="372" y="102" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="116" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><rect x="372" y="126" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="140" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">4</text><rect x="372" y="150" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="164" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">5</text><rect x="372" y="174" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="188" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">6</text><rect x="372" y="198" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="212" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">7</text><text x="424" y="20" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">8 kova</text></svg><figcaption>Kova sayısını ikiye katlayın: sekiz tane ayırın, hepsi boş. Henüz hiçbir şey taşınmadı.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 232" role="img" aria-label="her girdi yeni diziye yeniden hash'lendi ve farklı bir kovaya düştü" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w33rehash4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="60" y="30" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="44" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="60" y="54" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="68" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="60" y="78" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="92" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="60" y="102" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="116" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><rect x="60" y="126" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="140" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">4</text><rect x="60" y="150" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="164" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">5</text><rect x="60" y="174" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="188" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">6</text><rect x="60" y="198" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="212" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">7</text><text x="112" y="20" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">8 kova</text><line x1="164" y1="64" x2="184" y2="64" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash4)" opacity=".6"/><rect x="184" y="54" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="68" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">bee</text><line x1="164" y1="88" x2="184" y2="88" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash4)" opacity=".6"/><rect x="184" y="78" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="92" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ash</text><line x1="164" y1="160" x2="184" y2="160" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash4)" opacity=".6"/><rect x="184" y="150" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="164" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">cod</text><line x1="164" y1="184" x2="184" y2="184" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash4)" opacity=".6"/><rect x="184" y="174" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="188" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">dov</text></svg><figcaption>Şimdi <em>her</em> girdiyi yeniden hash'leyin. İnsanların unuttuğu kısım budur: indis <code>hash(key) % bucket_count</code> olduğundan, sayıyı değiştirmek her anahtarın nereye ait olduğunu değiştirir. Dördünden hiçbiri yerinde kalmaz.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 232" role="img" aria-label="eski dizi gitti ve tabloda artık sekiz kova var" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w33rehash5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="60" y="30" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="44" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="60" y="54" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="68" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="60" y="78" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="92" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="60" y="102" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="116" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><rect x="60" y="126" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="140" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">4</text><rect x="60" y="150" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="164" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">5</text><rect x="60" y="174" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="188" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">6</text><rect x="60" y="198" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="212" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">7</text><text x="112" y="20" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">8 kova</text><line x1="164" y1="64" x2="184" y2="64" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash5)" opacity=".6"/><rect x="184" y="54" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="68" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">bee</text><line x1="164" y1="88" x2="184" y2="88" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash5)" opacity=".6"/><rect x="184" y="78" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="92" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ash</text><line x1="164" y1="160" x2="184" y2="160" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash5)" opacity=".6"/><rect x="184" y="150" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="164" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">cod</text><line x1="164" y1="184" x2="184" y2="184" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash5)" opacity=".6"/><rect x="184" y="174" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="188" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">dov</text><text x="430" y="212" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">yük faktörü 4 / 8 = 0,5</text></svg><figcaption>Eski dizi serbest bırakılır. Yük faktörü yeniden 0,5 olur ve zincirler yine kısadır. Bunu amortize O(1) yapan şey ikiye katlamadır; tıpkı 19. haftanın büyüyebilen dizisindeki gibi.</figcaption></figure>
+  </div>
+</div>
+
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Karmaşıklık, dürüstçe</h2>
+
+  <table>
+    <thead><tr><th>İşlem</th><th>Dizi</th><th>Sıralı dizi</th><th>Liste</th><th>İkili arama ağacı (dengeli)</th><th>Hash tablosu</th></tr></thead>
+    <tbody>
+      <tr><td>Anahtarla arama</td><td>O(n)</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td><td>O(1) ortalama</td></tr>
+      <tr><td>Ekleme</td><td>O(1) amortize</td><td>O(n)</td><td>O(1)</td><td>O(log n)</td><td>O(1) ortalama</td></tr>
+      <tr><td>Silme</td><td>O(n)</td><td>O(n)</td><td>İşaretçiyle O(1)</td><td>O(log n)</td><td>O(1) ortalama</td></tr>
+      <tr><td>Sıralı yineleme</td><td>O(n log n)</td><td>O(n)</td><td>O(n log n)</td><td><strong>O(n)</strong></td><td>O(n log n)</td></tr>
+      <tr><td>En kötü durum</td><td>—</td><td>—</td><td>—</td><td>O(n) dengesiz</td><td>O(n) hepsi çakışırsa</td></tr>
+    </tbody>
+  </table>
+
+  <p>Büyük-O'nun size söylemediği üç şey var ve üçü de gerçek seçimleri belirler.</p>
+
+  <p><strong>Sabitler önemlidir.</strong> Bir hash hesabı ve bir işaretçi takibiyle yapılan O(1), yirmi bitişik eleman üzerindeki O(log n)'den yavaş olabilir. Küçük koleksiyonlarda bir dizinin doğrusal taraması ikisini de geçer.</p>
+
+  <p><strong>Bellek yerelliği gösterime görünmez.</strong> 32. hafta, özdeş karmaşıklıkta bir dizinin listeyi birkaç kat geçtiğini ölçtü. Ağaçlarda ve hash tablolarında da aynı sorun vardır: her düğüm ayrı bir bellek ayırmasıdır.</p>
+
+  <p><strong>Ortalama, en kötü durum değildir.</strong> Hash tablosu ortalamada O(1), her anahtar çakıştığında O(n)'dir. Anahtarları bir saldırgan seçiyorsa en kötü durumu bilerek yaşarsınız.</p>
+
+  <p>Sıralı yineleme ya da aralık sorguları gerekiyorsa ağaç; yalnızca tam anahtarla arama gerekiyorsa hash tablosu; koleksiyon küçükse ya da aramaktan çok yineliyorsanız dizi seçin.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>Soyut veri türü</h2>
+
+  <p>İki yapı da aynı soruyu yanıtladığı için ikisi de tek bir arayüzün arkasına saklanabilir — 28. haftanın opak işaretçisi, şimdi hakkını veriyor:</p>
+
+<pre><code>/* map.h — the caller sees no implementation at all */
+#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+
+typedef struct Map Map;
+
+Map   *map_create(void);
+void   map_destroy(Map *m);
+bool   map_put(Map *m, const char *key, int value);
+bool   map_get(const Map *m, const char *key, int *out);
+bool   map_remove(Map *m, const char *key);
+size_t map_count(const Map *m);
+void   map_each(const Map *m, void (*visit)(const char *, int, void *), void *ctx);</code></pre>
+
+  <p>O başlıkta hiçbir yerde "ağaç" ya da "hash" yazmaz. Ağaç sürümünü yayımlayabilir, sıralı yinelemenin hiç kullanılmadığını fark edip bir hash tablosuna geçebilirsiniz; her çağıran değişmeden derlenmeye devam eder. Başkaları kütüphanenize bağımlı hale geldiğinde bu özelliğin şart olduğunu 45. hafta gösteriyor.</p>
+
+  <p><code>map_each</code> içindeki ziyaretçiye dikkat edin: bu, 30. haftanın geri çağırmasıdır (callback) ve çağıran, göremediği bir yapı üzerinde dolaşım döngüsü yazamadığı için vardır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Çözümlü örnek: tek arayüz, iki gerçekleştirim</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;time.h&gt;
+
+/* ================= binary search tree ================= */
+
+typedef struct TreeNode {
+    int              key;
+    struct TreeNode *left, *right;
+} TreeNode;
+
+static bool tree_insert(TreeNode **link, int key)
+{
+    while (*link != NULL) {
+        if      (key &lt; (*link)-&gt;key) link = &amp;(*link)-&gt;left;
+        else if (key &gt; (*link)-&gt;key) link = &amp;(*link)-&gt;right;
+        else return false;
+    }
+    TreeNode *n = malloc(sizeof *n);
+    if (n == NULL) return false;
+    n-&gt;key = key;
+    n-&gt;left = n-&gt;right = NULL;
+    *link = n;
+    return true;
+}
+
+static bool tree_contains(const TreeNode *n, int key, int *steps)
+{
+    while (n != NULL) {
+        (*steps)++;
+        if      (key &lt; n-&gt;key) n = n-&gt;left;
+        else if (key &gt; n-&gt;key) n = n-&gt;right;
+        else return true;
+    }
+    return false;
+}
+
+static void tree_inorder(const TreeNode *n, void (*visit)(int, void *), void *ctx)
+{
+    if (n == NULL) return;
+    tree_inorder(n-&gt;left, visit, ctx);      /* recursion from week 18 */
+    visit(n-&gt;key, ctx);
+    tree_inorder(n-&gt;right, visit, ctx);
+}
+
+/* Post-order: children must be freed before their parent. */
+static void tree_destroy(TreeNode *n)
+{
+    if (n == NULL) return;
+    tree_destroy(n-&gt;left);
+    tree_destroy(n-&gt;right);
+    free(n);
+}
+
+static int tree_height(const TreeNode *n)
+{
+    if (n == NULL) return 0;
+    int l = tree_height(n-&gt;left), r = tree_height(n-&gt;right);
+    return 1 + (l &gt; r ? l : r);
+}
+
+/* ================= hash map, behind an opaque handle ================= */
+
+typedef struct Entry {
+    char         *key;
+    int           value;
+    struct Entry *next;
+} Entry;
+
+struct Map {                              /* defined here only */
+    Entry **buckets;
+    size_t  bucket_count;
+    size_t  count;
+};
+typedef struct Map Map;
+
+static size_t hash_string(const char *s)
+{
+    size_t h = 14695981039346656037u;
+    for (; *s != '\0'; s++) {
+        h ^= (unsigned char)*s;
+        h *= 1099511628211u;
+    }
+    return h;
+}
+
+static Map *map_create(void)
+{
+    Map *m = malloc(sizeof *m);
+    if (m == NULL) return NULL;
+    m-&gt;bucket_count = 8;
+    m-&gt;buckets = calloc(m-&gt;bucket_count, sizeof *m-&gt;buckets);
+    if (m-&gt;buckets == NULL) { free(m); return NULL; }
+    m-&gt;count = 0;
+    return m;
+}
+
+static void map_destroy(Map *m)
+{
+    if (m == NULL) return;
+    for (size_t b = 0; b &lt; m-&gt;bucket_count; b++) {
+        Entry *e = m-&gt;buckets[b];
+        while (e != NULL) {
+            Entry *next = e-&gt;next;        /* save before freeing */
+            free(e-&gt;key);
+            free(e);
+            e = next;
+        }
+    }
+    free(m-&gt;buckets);
+    free(m);
+}
+
+/* Every key's index depends on bucket_count, so all must be rehashed. */
+static bool map_grow(Map *m)
+{
+    size_t new_count = m-&gt;bucket_count * 2;
+    Entry **fresh = calloc(new_count, sizeof *fresh);
+    if (fresh == NULL) return false;
+
+    for (size_t b = 0; b &lt; m-&gt;bucket_count; b++) {
+        Entry *e = m-&gt;buckets[b];
+        while (e != NULL) {
+            Entry *next = e-&gt;next;
+            size_t i = hash_string(e-&gt;key) % new_count;
+            e-&gt;next = fresh[i];
+            fresh[i] = e;
+            e = next;
+        }
+    }
+    free(m-&gt;buckets);
+    m-&gt;buckets = fresh;
+    m-&gt;bucket_count = new_count;
+    return true;
+}
+
+static bool map_put(Map *m, const char *key, int value)
+{
+    size_t i = hash_string(key) % m-&gt;bucket_count;
+    for (Entry *e = m-&gt;buckets[i]; e != NULL; e = e-&gt;next) {
+        if (strcmp(e-&gt;key, key) == 0) {
+            e-&gt;value = value;             /* replace */
+            return true;
+        }
+    }
+
+    if ((m-&gt;count + 1) * 4 &gt; m-&gt;bucket_count * 3) {   /* load factor 0.75 */
+        if (!map_grow(m)) return false;
+        i = hash_string(key) % m-&gt;bucket_count;
+    }
+
+    Entry *e = malloc(sizeof *e);
+    if (e == NULL) return false;
+
+    size_t bytes = strlen(key) + 1;
+    e-&gt;key = malloc(bytes);
+    if (e-&gt;key == NULL) { free(e); return false; }
+    memcpy(e-&gt;key, key, bytes);
+
+    e-&gt;value = value;
+    e-&gt;next = m-&gt;buckets[i];
+    m-&gt;buckets[i] = e;
+    m-&gt;count++;
+    return true;
+}
+
+static bool map_get(const Map *m, const char *key, int *out, int *steps)
+{
+    size_t i = hash_string(key) % m-&gt;bucket_count;
+    for (Entry *e = m-&gt;buckets[i]; e != NULL; e = e-&gt;next) {
+        if (steps) (*steps)++;
+        if (strcmp(e-&gt;key, key) == 0) {
+            *out = e-&gt;value;
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool map_remove(Map *m, const char *key)
+{
+    size_t i = hash_string(key) % m-&gt;bucket_count;
+    for (Entry **link = &amp;m-&gt;buckets[i]; *link != NULL; link = &amp;(*link)-&gt;next) {
+        if (strcmp((*link)-&gt;key, key) == 0) {
+            Entry *dead = *link;
+            *link = dead-&gt;next;
+            free(dead-&gt;key);
+            free(dead);
+            m-&gt;count--;
+            return true;
+        }
+    }
+    return false;
+}
+
+static size_t map_count(const Map *m)
+{
+    return m-&gt;count;                      /* maintained by put and remove */
+}
+
+static void map_stats(const Map *m)
+{
+    size_t used = 0, longest = 0;
+    for (size_t b = 0; b &lt; m-&gt;bucket_count; b++) {
+        size_t len = 0;
+        for (const Entry *e = m-&gt;buckets[b]; e != NULL; e = e-&gt;next) len++;
+        if (len &gt; 0) used++;
+        if (len &gt; longest) longest = len;
+    }
+    printf("  %zu entries in %zu buckets, %zu used, longest chain %zu, load %.2f\n",
+           m-&gt;count, m-&gt;bucket_count, used, longest,
+           (double)m-&gt;count / (double)m-&gt;bucket_count);
+}
+
+/* ================= visitors ================= */
+
+static void print_key(int key, void *ctx)
+{
+    (void)ctx;
+    printf("%d ", key);
+}
+
+static void count_key(int key, void *ctx)
+{
+    (void)key;
+    (*(long *)ctx)++;
+}
+
+int main(void)
+{
+    puts("== binary search tree ==");
+    TreeNode *root = NULL;
+    int keys[] = { 50, 30, 70, 20, 40, 60, 80 };
+    for (size_t i = 0; i &lt; 7; i++) tree_insert(&amp;root, keys[i]);
+
+    printf("  in-order (sorted): ");
+    tree_inorder(root, print_key, NULL);
+    printf("\n  height = %d for 7 keys (log2(7) = 2.8)\n", tree_height(root));
+
+    int steps = 0;
+    printf("  contains 40: %s in %d comparisons\n",
+           tree_contains(root, 40, &amp;steps) ? "yes" : "no", steps);
+    steps = 0;
+    printf("  contains 45: %s in %d comparisons\n",
+           tree_contains(root, 45, &amp;steps) ? "yes" : "no", steps);
+
+    long visited = 0;
+    tree_inorder(root, count_key, &amp;visited);
+    printf("  visitor counted %ld nodes\n", visited);
+    tree_destroy(root);
+
+    puts("\n== the degenerate case ==");
+    TreeNode *sorted_root = NULL;
+    for (int i = 1; i &lt;= 1000; i++) tree_insert(&amp;sorted_root, i);
+    printf("  1000 keys inserted in sorted order: height = %d\n",
+           tree_height(sorted_root));
+    steps = 0;
+    tree_contains(sorted_root, 1000, &amp;steps);
+    printf("  finding the last key took %d comparisons, not ~10\n", steps);
+    puts("  the tree became a linked list; this is why balancing exists");
+    tree_destroy(sorted_root);
+
+    TreeNode *balanced = NULL;
+    int mid[] = { 500, 250, 750, 125, 375, 625, 875 };
+    for (size_t i = 0; i &lt; 7; i++) tree_insert(&amp;balanced, mid[i]);
+    for (int i = 1; i &lt;= 1000; i++) tree_insert(&amp;balanced, i);
+    printf("  same keys, better insertion order: height = %d\n",
+           tree_height(balanced));
+    tree_destroy(balanced);
+
+    puts("\n== hash map behind an opaque handle ==");
+    Map *m = map_create();
+    if (m == NULL) return EXIT_FAILURE;
+
+    const char *words[] = { "alpha","beta","gamma","delta","epsilon",
+                            "zeta","eta","theta","iota","kappa" };
+    for (int i = 0; i &lt; 10; i++) map_put(m, words[i], i * 10);
+
+    map_stats(m);
+
+    int value;
+    steps = 0;
+    printf("  get \"gamma\": %s = %d in %d probes\n",
+           map_get(m, "gamma", &amp;value, &amp;steps) ? "found" : "missing",
+           value, steps);
+    printf("  get \"omega\": %s\n",
+           map_get(m, "omega", &amp;value, NULL) ? "found" : "missing");
+
+    map_put(m, "gamma", 999);
+    map_get(m, "gamma", &amp;value, NULL);
+    printf("  after replacing: gamma = %d, count still %zu\n",
+           value, map_count(m));
+
+    printf("  remove \"beta\": %s\n", map_remove(m, "beta") ? "yes" : "no");
+    map_stats(m);
+    map_destroy(m);
+
+    puts("\n== growth and rehashing ==");
+    Map *big = map_create();
+    char key[32];
+    for (int i = 0; i &lt; 100; i++) {
+        snprintf(key, sizeof key, "key%03d", i);
+        map_put(big, key, i);
+    }
+    map_stats(big);
+    puts("  buckets doubled from 8 as the load factor crossed 0.75;");
+    puts("  every entry was rehashed, because the index depends on the count");
+
+    clock_t t0 = clock();
+    long hits = 0;
+    for (int pass = 0; pass &lt; 20000; pass++) {
+        snprintf(key, sizeof key, "key%03d", pass % 100);
+        if (map_get(big, key, &amp;value, NULL)) hits++;
+    }
+    printf("  20000 lookups in %.4f s, %ld hits\n",
+           (double)(clock() - t0) / CLOCKS_PER_SEC, hits);
+    map_destroy(big);
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+  <p>Listedeki <code>map_count</code>, <code>m-&gt;count</code> döndüren tek satırlık erişimcidir (accessor); opak bir türün neden erişimcilere ihtiyaç duyduğunun olabilecek en küçük gösterimidir.</p>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o adt adt.c
+./adt</code></pre>
+
+  <h3>Dejenere durum ne gösteriyor</h3>
+
+  <p>Bin anahtarın sıralı eklenmesi 1000 yüksekliğinde bir ağaç üretir; her düğüm bir öncekinin sağ çocuğudur. Son anahtarı bulmak yaklaşık 10 yerine 1000 karşılaştırma alır. Yapı, bir ağacın türünü giymiş bağlı bir listedir.</p>
+
+  <p>Sıralı girdi, göz ardı edebileceğiniz sıra dışı bir durum değildir; sıralı bir dosyadan, bir veritabanı dökümünden ya da kendiliğinden artan bir tanımlayıcıdan elde ettiğiniz şeydir. Sade bir ikili arama ağacının en kötü durum güvencesi yoktur; AVL ve kırmızı-siyah ağaçların var olmasının ve çoğu dilin standart kütüphanesinin birini kullanmasının tam nedeni budur.</p>
+
+  <h3>Yeniden hash'lemeyi izleyin</h3>
+
+  <p>Girdileri tek tek ekleyin ve her eklemeden sonra <code>map_stats</code> yazdırın. Yük faktörü 0,75'i aştıkça kova sayısı 8 → 16 → 32 → 64 → 128 → 256 olarak sıçrar ve her sıçramadan sonra en uzun zincir bir ya da iki uzunluğa geri düşer. Büyütme denetimini kaldırıp sekiz kovaya bin anahtar ekleyin: en uzun zincir yaklaşık 125'e ulaşır ve arama bir liste yürüyüşüne dönüşür.</p>
+
+  <h3>Çakışma saldırısını somutlaştırın</h3>
+
+  <p><code>hash_string</code> fonksiyonunu bilerek berbat bir hash ile değiştirin:</p>
+
+<pre><code>static size_t hash_string(const char *s) { return (size_t)strlen(s); }</code></pre>
+
+  <p>Şimdi aynı uzunlukta yüz anahtar ekleyin. Hepsi aynı kovaya düşer, <code>map_stats</code> en uzun zincirin 100 olduğunu bildirir ve arama süresi iki büyüklük mertebesi artar. Anahtarlarınızı seçebilen ve hash fonksiyonunuzu bilen bir saldırgan tam olarak bunu bilerek yapabilir; gerçek kullanımdaki hash tablolarının tohumlarını rastgeleleştirmesinin nedeni budur.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td>Bir ağacı ön sıralı serbest bırakmak</td><td>Çocuklar sızar; işaretçiler kaybolur</td><td>Ardıl sıralı: önce çocuklar.</td></tr>
+      <tr><td>Bir ikili arama ağacının O(log n) olduğunu varsaymak</td><td>Sıralı girdi onu O(n) yapar</td><td>Dengeleyin ya da hash tablosu kullanın.</td></tr>
+      <tr><td>Büyütmeden sonra yeniden hash'lemeyi unutmak</td><td>Girdilere eski indislerinde erişilemez</td><td>Her girdiyi yeniden ekleyin.</td></tr>
+      <tr><td>Çağıranın anahtar işaretçisini saklamak</td><td>Çağıran serbest bırakınca sarkan işaretçi olur</td><td>Anahtarı kopyalayın; <code>destroy</code> içinde serbest bırakın.</td></tr>
+      <tr><td>Hiç yeniden boyutlandırmamak</td><td>Zincirler büyür; O(1), O(n) olur</td><td>Yük faktörü yaklaşık 0,75'i aşınca büyütün.</td></tr>
+      <tr><td>Zayıf ya da öngörülebilir bir hash</td><td>Her şey çakışır; hizmet reddi</td><td>FNV-1a ya da daha iyisi; tohumu rastgeleleştirin.</td></tr>
+      <tr><td>Yapıyı başlıkta açığa çıkarmak</td><td>Gerçekleştirim donar</td><td>Opak tanıtıcı ve erişimciler.</td></tr>
+      <tr><td>On elemanlı bir küme için O(1) seçmek</td><td>Doğrusal taramadan yavaştır</td><td>Ölçün; küçük boyutlarda sabitler baskındır.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">7</span>Kendini dene</h2>
+
+  <details>
+    <summary>Bir ağaç neden ardıl sıralı serbest bırakılmalıdır?</summary>
+    <p>Çünkü bir düğüm, çocuklarına giden tek işaretçileri tutar. Önce ebeveyni serbest bırakmak bu işaretçileri erişilemez kılar; alt ağaçlar sızar ve sonradan onları okumak serbest bıraktıktan sonra kullanımdır (use-after-free). Ardıl sıralı dolaşım, her iki çocuğu da onlara başvuran düğümden önce serbest bırakır.</p>
+  </details>
+
+  <details>
+    <summary>Sıralı girdi verilen bir ikili arama ağacına ne olur ve bu neden önemlidir?</summary>
+    <p>Her anahtar bir öncekinden büyüktür; bu yüzden her biri öncülünün sağ çocuğu olur ve ağaç n yüksekliğinde bağlı bir listeye dönüşür. Arama O(log n)'den O(n)'e düşer. Önemlidir, çünkü sıralı girdi — dışa aktarılmış veri, ardışık tanımlayıcılar — yapmacık bir durum değil, yaygın bir durumdur. Kendini dengeleyen ağaçlar bu olasılığı ortadan kaldırmak için vardır.</p>
+  </details>
+
+  <details>
+    <summary>Bir hash tablosu büyüdüğünde her girdi neden yeniden hash'lenmelidir?</summary>
+    <p>Çünkü bir girdinin kovası <code>hash(key) % bucket_count</code> değeridir ve sayıyı değiştirmek neredeyse her anahtar için sonucu değiştirir. Eski kovalarında bırakılan girdilere, aramanın artık hesapladığı indiste erişilemez. Büyütme bu yüzden O(n)'e mal olur; ikiye katlama bunu ekleme başına amortize O(1)'e indirir.</p>
+  </details>
+
+  <details>
+    <summary>Bir hash tablosunun O(1)'i neden yalnızca bir ortalamadır?</summary>
+    <p>Çünkü anahtarların kovalara eşit dağıldığını varsayar. Hepsi aynı kovaya hash'lenirse her arama tek bir uzun zinciri yürür ve maliyet O(n) olur. Bu, zayıf bir hash ile kötü şansla olabilir ya da bir saldırgan anahtarları seçebiliyor ve fonksiyonu biliyorsa bilerek yapılabilir; gerçek gerçekleştirimlerin hash tohumunu rastgeleleştirmesinin nedeni budur.</p>
+  </details>
+
+  <details>
+    <summary>Opak tanıtıcı burada özellikle size ne kazandırır?</summary>
+    <p>Bir ağacı hash tablosuyla değiştirme, bir önbellek ekleme ya da büyüme ilkesini değiştirme özgürlüğünü; yeniden derlemeden ve çağıranlara haber vermeden. Başlık yapıyı hiçbir zaman açığa çıkarmadığı için hiçbir çağıran ona bağımlı olamaz. Bedeli, her alan erişiminin yazmayı unutmamanız gereken bir erişimci fonksiyondan geçmesidir.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Bundan sonrası</h2>
+  <p>34. hafta bu haftanın başlattığı ölçümleri ciddiye alıyor: bitişik bir dizinin aynı karmaşıklıkta işaretçi takip eden bir yapıyı neden geçtiği, derleyicinin ürettiği assembly kodunun nasıl okunacağı ve tahmin etmek yerine nasıl profil çıkarılacağı. Büyük-O ile kronometre arasındaki farkın nihayet açıklandığı yer burası.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_32_Bagli_Veri_Yapilari.html">← Hafta 32</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_34_Basarim_ve_Bellek_Duzeni.html">Hafta 34 →</a>
+</div>
+
+</div>

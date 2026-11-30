@@ -1,0 +1,429 @@
+---
+layout: without-sidebar
+title: "Hafta 7 — Tür Dönüşümleri"
+permalink: /files/c/Hafta_07_Tur_Donusumleri.html
+excerpt: "Farklı türden işlenenler bir araya geldiğinde C, herhangi bir işlem yapmadan önce onları dönüştürür. Kurallar sabittir, sessizdir ve yazdığınız her ifadeye uygulanır. Bu hafta, uyarı vermeden derlenen ve bir gün bozulana dek kusursuz çalışan hataları açıklıyor."
+lang: tr
+hreflang:
+  tr: /files/c/Hafta_07_Tur_Donusumleri.html
+  en: /files/c/Week_07_Type_Conversions.html
+seo_title: "Hafta 7 — Tür Dönüşümleri · C ile Programlama"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Lecture notes"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="/files/c/week.css">
+
+<div class="c-wk">
+
+<header class="c-wk-hero">
+  <div class="c-wk-eyebrow">C ile Programlama · Temel · Hafta 7</div>
+  <h1>Tür Dönüşümleri</h1>
+  <p class="c-wk-lead">Farklı türden işlenenler bir araya geldiğinde C, herhangi bir işlem yapmadan önce onları dönüştürür. Kurallar sabittir, sessizdir ve yazdığınız her ifadeye uygulanır. Bu hafta, uyarı vermeden derlenen ve bir gün bozulana dek kusursuz çalışan hataları açıklıyor.</p>
+  <div class="c-wk-goals">
+    <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
+    <ul>
+      <li>Tam sayı yükseltmesini ve olağan aritmetik dönüşümleri uygulayarak bir ifadenin türünü kestirebilirsiniz.</li>
+      <li>İşaretli ve işaretsiz bir değerin karşılaştırılmasının neden matematiksel olarak yanlış bir sonuç verebildiğini açıklayabilirsiniz.</li>
+      <li>Tür dönüştürmeyi (cast) bilinçli kullanabilir, bir dönüştürmenin hatayı düzeltmek yerine gizlediği durumları fark edebilirsiniz.</li>
+      <li>Bir değer, atandığı türe sığmadığında ne olduğunu anlatabilirsiniz.</li>
+      <li>İki kayan noktalı sayıyı doğru biçimde karşılaştırabilir, <code>NaN</code> ve sonsuzu saptayabilirsiniz.</li>
+    </ul>
+  </div>
+</header>
+
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week07_type_conversions">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+
+<section>
+  <h2><span class="c-wk-num">1</span>Dönüşümler siz istemeseniz de olur</h2>
+
+  <p>C, hoşgörülü bir yaklaşımı olan, statik türlü bir dildir: işlenenleri farklı olan bir ifadeyi reddetmek yerine onları ortak bir türe dönüştürür ve devam eder. Bu <em>örtük dönüştürmeler</em> dört yerde gerçekleşir:</p>
+
+  <ul>
+    <li>Aritmetik ya da karşılaştırma ifadesinde, iki işleneni tek bir türe getirmek için.</li>
+    <li>Atamada, sağ taraftaki değeri sol taraftaki türe çevirmek için.</li>
+    <li>Bir fonksiyona argüman geçirirken, parametre türüyle eşleştirmek için.</li>
+    <li><code>return</code> sırasında, fonksiyonun bildirilmiş dönüş türüyle eşleştirmek için.</li>
+  </ul>
+
+  <p>Çoğu zaman bu kullanışlı ve doğrudur. Bu haftanın geri kalanı, öyle olmadığı durumlarla ilgilidir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">2</span>Tam sayı yükseltmesi</h2>
+
+  <p>Herhangi bir aritmetikten önce, <code>int</code>'ten küçük işlenenler <code>int</code>'e dönüştürülür. Bu; <code>char</code>, <code>signed char</code>, <code>unsigned char</code>, <code>short</code>, <code>unsigned short</code> ve <code>_Bool</code> için geçerlidir.</p>
+
+  <p>Gerekçe hem tarihsel hem pratiktir: ilk işlemciler sözcükten küçük işlenenler üzerinde aritmetik yapamıyordu; bu yüzden dil, aritmetiğin sözcük genişliğinde yapılmasını tanımladı.</p>
+
+<pre><code>char a = 100;
+char b = 100;
+char c = a + b;      /* a and b promoted to int: 200. Stored back
+                        into a char, which cannot hold 200. */</code></pre>
+
+  <p>Toplamanın kendisinde sorun yoktur — <code>int</code> olarak yapılır ve 200 verir. Zarar atamada olur: 200, yeniden bir <code>char</code>'a sıkıştırılır; düz <code>char</code> işaretliyse bu değer sığmaz.</p>
+
+  <p>Yeni başlayanları şaşırtan ilgili bir tuhaflık daha var:</p>
+
+<pre><code>printf("%zu\n", sizeof(char));      /* 1 */
+printf("%zu\n", sizeof('A'));       /* 4 — in C, 'A' is an int  */
+printf("%zu\n", sizeof(char) + 1);  /* 2, computed in size_t, not int */</code></pre>
+
+  <p><code>'A'</code> gibi bir karakter sabitinin türü C'de <code>char</code> değil, <code>int</code>'tir. Bu, C++'tan farklıdır ve ara sıra önem kazanır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">3</span>Olağan aritmetik dönüşümler</h2>
+
+  <p>İki işlenen de en az <code>int</code> olduğunda C, aşağıdaki listeyi baştan aşağı yürüyüp uygulanabilen ilk durumda durarak onları ortak bir türe getirir:</p>
+
+  <table>
+    <thead><tr><th>Adım</th><th>Kural</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>İkisinden biri <code>long double</code> ise diğerini <code>long double</code>'a dönüştür.</td></tr>
+      <tr><td>2</td><td>Değilse, biri <code>double</code> ise diğerini <code>double</code>'a dönüştür.</td></tr>
+      <tr><td>3</td><td>Değilse, biri <code>float</code> ise diğerini <code>float</code>'a dönüştür.</td></tr>
+      <tr><td>4</td><td>Değilse ikisi de tam sayıdır: tam sayı yükseltmesini uygula, sonra daha yüksek sıralı (rank) türe doğru dönüştür.</td></tr>
+      <tr><td>5</td><td>İkisinin sırası eşit ama işaretlilikleri farklıysa <strong>işaretli olan işaretsize dönüştürülür</strong>.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Can yakan, 5. adımdır. Gerisi sezgiseldir: bir <code>int</code> ile bir <code>double</code>'ı karıştırmak <code>double</code> verir; herkesin beklediği de budur.</p>
+
+  <p>Adım adım uygulanışı:</p>
+<pre><code>int    i = 3;
+double d = 2.0;
+i / 2          /* int / int    -&gt; int    -&gt; 1   */
+i / 2.0        /* int / double -&gt; double -&gt; 1.5 */
+i / d          /* int / double -&gt; double -&gt; 1.5 */
+(i + 1) / 2    /* 4 / 2        -&gt; int    -&gt; 2   */</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">4</span>İşaretli-işaretsiz tuzağı</h2>
+
+  <p>C'deki en kötü şöhretli dönüşüm hatası şudur:</p>
+
+<pre><code>int      a = -1;
+unsigned b = 1;
+
+if (a &lt; b) {
+    puts("-1 is less than 1");     /* never printed */
+} else {
+    puts("-1 is NOT less than 1"); /* this one runs */
+}</code></pre>
+
+  <p>İki işlenenin sırası da <code>int</code>'tir ve biri işaretsizdir; dolayısıyla 5. kural uygulanır: <code>a</code>, <code>unsigned int</code>'e dönüştürülür. İkiye tümleyende −1, 4.294.967.295 olur. Bu sayı 1'den küçük değildir, bu yüzden karşılaştırma yanlıştır — ve dile göre <em>doğrudur</em>. Hata programdadır, derleyicide değil.</p>
+
+<div class="c-wk-step" role="group" aria-label="Aynı bitler iki biçimde okunuyor, adım adım">
+  <input type="radio" name="w7su" id="w7su-1" checked>
+  <input type="radio" name="w7su" id="w7su-2">
+  <input type="radio" name="w7su" id="w7su-3">
+  <div class="c-wk-step-tabs"><b>Adım</b><label for="w7su-1">1</label><label for="w7su-2">2</label><label for="w7su-3">3</label></div>
+  <div class="c-wk-step-panes">
+    <figure><svg viewBox="0 0 640 178" role="img" aria-label="on altı bit, eksi bir olarak okunur" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w7su1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="96" y="58" width="432" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="123" y1="58" x2="123" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="150" y1="58" x2="150" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="177" y1="58" x2="177" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="204" y1="58" x2="204" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="231" y1="58" x2="231" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="258" y1="58" x2="258" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="285" y1="58" x2="285" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="312" y1="58" x2="312" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="339" y1="58" x2="339" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="366" y1="58" x2="366" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="393" y1="58" x2="393" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="420" y1="58" x2="420" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="447" y1="58" x2="447" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="474" y1="58" x2="474" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="501" y1="58" x2="501" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><text x="109.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="136.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="163.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="190.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="217.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="244.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="271.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="298.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="325.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="352.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="379.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="406.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="433.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="460.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="487.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="514.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="82" y="78.5" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">bit</text><text x="312" y="44" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">aynı on altı bit, her adımda değişmeden</text><text x="312" y="116" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">int a bunu <tspan font-weight="700">&minus;1</tspan> olarak okur</text></svg><figcaption><code>int a = -1;</code> &mdash; ikiye tümleyende bu, her bitin 1 olması demektir. (On altı bit çizildi; gerçek bir <code>int</code> otuz iki bittir.)</figcaption></figure>
+    <figure><svg viewBox="0 0 640 178" role="img" aria-label="aynı bitler altmış beş bin beş yüz otuz beş olarak okunur" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w7su2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="96" y="58" width="432" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="123" y1="58" x2="123" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="150" y1="58" x2="150" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="177" y1="58" x2="177" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="204" y1="58" x2="204" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="231" y1="58" x2="231" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="258" y1="58" x2="258" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="285" y1="58" x2="285" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="312" y1="58" x2="312" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="339" y1="58" x2="339" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="366" y1="58" x2="366" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="393" y1="58" x2="393" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="420" y1="58" x2="420" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="447" y1="58" x2="447" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="474" y1="58" x2="474" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="501" y1="58" x2="501" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><text x="109.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="136.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="163.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="190.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="217.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="244.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="271.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="298.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="325.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="352.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="379.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="406.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="433.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="460.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="487.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="514.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="82" y="78.5" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">bit</text><text x="312" y="44" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">aynı on altı bit, her adımda değişmeden</text><text x="312" y="116" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">unsigned bunu <tspan font-weight="700">65.535</tspan> olarak okur</text><text x="312" y="140" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">işlenenlerden biri unsigned olduğu için a dönüştürülür &mdash; hiçbir bit yer değiştirmez</text></svg><figcaption>Şimdi bunu bir <code>unsigned</code> ile karşılaştırın. İki işlenenin sırası da <code>int</code>'tir ve biri işaretsizdir; bu yüzden <code>a</code> işaretsize dönüştürülür. <strong>Bellekte hiçbir şey değişmez.</strong> Yalnızca okuma biçimi değişir.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 178" role="img" aria-label="işaretli değer büyük bir işaretsiz değere dönüştüğü için karşılaştırma yanlıştır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w7su3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="96" y="58" width="432" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="123" y1="58" x2="123" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="150" y1="58" x2="150" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="177" y1="58" x2="177" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="204" y1="58" x2="204" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="231" y1="58" x2="231" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="258" y1="58" x2="258" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="285" y1="58" x2="285" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="312" y1="58" x2="312" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="339" y1="58" x2="339" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="366" y1="58" x2="366" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="393" y1="58" x2="393" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="420" y1="58" x2="420" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="447" y1="58" x2="447" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="474" y1="58" x2="474" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="501" y1="58" x2="501" y2="90" stroke="currentColor" stroke-width="1.5" opacity=".35"/><text x="109.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="136.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="163.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="190.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="217.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="244.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="271.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="298.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="325.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="352.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="379.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="406.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="433.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="460.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="487.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="514.5" y="78.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1</text><text x="82" y="78.5" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">bit</text><text x="312" y="44" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">aynı on altı bit, her adımda değişmeden</text><text x="312" y="116" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit">unsigned bunu <tspan font-weight="700">65.535</tspan> olarak okur</text><text x="312" y="142" fill="currentColor" font-size="13" text-anchor="middle" font-family="inherit" font-weight="700">a &lt; b, 65.535 &lt; 1 olur</text><text x="312" y="164" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">yanlış &mdash; ve dil haklıdır</text></svg><figcaption>Yani <code>a &lt; b</code>, 65.535'in 1'den küçük olup olmadığını sorar. Değildir. Karşılaştırma yanlıştır, derleyici haklıdır, hata programdadır &mdash; derlemenin hiçbir şikâyet olmadan geçmesinin nedeni de tam budur.</figcaption></figure>
+  </div>
+</div>
+
+  <p>Aynı mekanizma döngüleri sonsuz döngüye çevirir:</p>
+
+<pre><code>size_t n = 0;
+for (size_t i = 0; i &lt; n - 1; i++) {
+    /* n - 1 is unsigned. 0 - 1 wraps to SIZE_MAX.
+       This loop runs about 18 quintillion times. */
+}</code></pre>
+
+  <p>Ve <code>size_t</code> döndüren <code>strlen</code>'e dikkat etmeyi gerektiren de odur:</p>
+
+<pre><code>if (strlen(s) - 1 &gt;= 0)   /* always true: unsigned is never negative */</code></pre>
+
+  <h3>Savunmalar</h3>
+  <ul>
+    <li><code>-Wextra</code>'nın etkinleştirdiği <code>-Wsign-compare</code> ile derleyin. Tam da bunu işaretler.</li>
+    <li>Tek bir ifadede işaretliliği karıştırmayın. Fonksiyon başına bir kural seçin ve dönüştürmeyi sınırda yapın.</li>
+    <li>Çıkarmak yerine yeniden düzenleyin: <code>i &lt; n - 1</code> yerine <code>i + 1 &lt; n</code> yazın.</li>
+    <li>Gerçekten negatif olamayan nicelikler için — boyutlar, indisler, bit örüntüleri — işaretsiz; geri kalan her şey için işaretli türleri kullanın.</li>
+  </ul>
+
+  <div class="c-wk-trap">
+    <p><strong>İşaretsiz aritmetik asla taşmaz; başa sarar.</strong> Bu tanımlı davranıştır ve 2<sup>N</sup> modülünde hesaplanır. Hata değildir, hiçbir şey bildirilmez ve program yanlış bir değerle devam eder. İşaretli taşma ise tanımsız davranıştır — bkz. 36. hafta. İkisi de bir güvenlik ağı değildir.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">5</span>Açık dönüştürme: cast</h2>
+
+  <p>Cast bir dönüştürmeyi zorlar:</p>
+<pre><code>double average = (double)total / count;</code></pre>
+
+  <p>Yerleşim tümüyle önemlidir. <code>(double)total / count</code> önce <code>total</code>'ı dönüştürür; böylece bölme <code>double / int</code> → <code>double</code> olur. <code>(double)(total / count)</code> ise önce tam sayı bölmesini yapar, sonra zaten kırpılmış sonucu genişletir. Doğru bir ortalama ile yanlış bir ortalama arasındaki bütün fark parantezlerdir.</p>
+
+  <h3>Cast ne zaman doğrudur</h3>
+  <ul>
+    <li>Yukarıdaki gibi, tam sayılar arasında kayan noktalı bölmeyi zorlamak için.</li>
+    <li>Aralığı zaten denetlediğiniz, meşru bir daralmayı susturmak için.</li>
+    <li><code>void *</code>'ı türlü bir işaretçiye dönüştürmek için — 30. hafta.</li>
+    <li>Değişken argümanlı bir fonksiyonun beklediği türle eşleştirmek için; örneğin <code>printf("%f")</code>'ten önce <code>(double)x</code>.</li>
+  </ul>
+
+  <h3>Cast ne zaman yanlıştır</h3>
+  <p>Cast, derleyiciye "Ne yaptığımı biliyorum" der. Bilmiyorsanız cast, size durumu söyleyecek uyarıyı yalnızca siler. Bir uyarıyı kaldırmak için, yüksek sesle söyleyebileceğiniz bir gerekçe olmadan eklenen cast, alarmı devre dışı bırakılmış bir hatadır.</p>
+
+<pre><code>/* Wrong: hides a real narrowing problem */
+short s = (short)some_large_int;
+
+/* Right: the check makes the cast honest */
+if (some_large_int &gt;= SHRT_MIN &amp;&amp; some_large_int &lt;= SHRT_MAX) {
+    short s = (short)some_large_int;
+}</code></pre>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">6</span>Değer sığmadığında</h2>
+
+  <table>
+    <thead><tr><th>Dönüşüm</th><th>Ne olur</th></tr></thead>
+    <tbody>
+      <tr><td>Büyük tam sayı → küçük tam sayı</td><td>Yüksek basamaklı bitler atılır. İşaretsiz hedefler için bu, modüler aritmetikle tanımlıdır; işaretli hedefler için gerçekleme tanımlıdır.</td></tr>
+      <tr><td>Negatif → işaretsiz</td><td>Tanımlı: 2<sup>N</sup> eklenir. −1, en büyük değer olur.</td></tr>
+      <tr><td><code>double</code> → tam sayı</td><td>Kesirli kısım atılır — yuvarlanmaz, sıfıra doğru kırpılır. Değer aralık dışındaysa davranış tanımsızdır.</td></tr>
+      <tr><td>Tam sayı → <code>float</code></td><td>Duyarlık kaybedilebilir. 32 bitlik bir <code>int</code>, bir <code>float</code>'ın tutabileceğinden fazla anlamlı basamağa sahiptir.</td></tr>
+      <tr><td><code>double</code> → <code>float</code></td><td>Gösterilebilen en yakın <code>float</code>'a yuvarlanır; sonsuz olabilir.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Kayan noktalıdan tam sayıya kırpma kuralına dikkat edin: <code>(int)3.99</code> 3, <code>(int)-3.99</code> ise −3'tür. Yuvarlamak için <code>&lt;math.h&gt;</code>'taki <code>round</code>, <code>floor</code> veya <code>ceil</code>'i kullanın — ve <code>-lm</code> ile bağlamayı unutmayın.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">7</span>Kayan noktalı değerleri karşılaştırmak</h2>
+
+  <p>4. hafta, ondalık kesirlerin çoğunun tam bir ikili gösterimi olmadığını ortaya koydu. Bunun karşılaştırma açısından sonucu doğrudandır: tam olarak gösterilebildiğini bildiğiniz bir değerle — örneğin sabit olarak atanmış 0,0 ile — karşılaştırmıyorsanız <strong>kayan noktalı değerlerde asla <code>==</code> kullanmayın</strong>.</p>
+
+  <h3>Saf çözüm ve neden yetmediği</h3>
+<pre><code>if (fabs(a - b) &lt; 1e-9) { … }   /* absolute tolerance */</code></pre>
+  <p>Bu, sayılar 1'e yakınken işe yarar. İki uçta da çöker: 10⁻¹⁵ civarındaki değerlerde her çift eşit çıkar; 10¹⁵ civarındaki değerlerde ise hiçbir çift eşit çıkmaz, çünkü komşu iki gösterilebilir <code>double</code> arasındaki aralık zaten 10⁻⁹'dan büyüktür.</p>
+
+  <h3>Ölçeklenen bir tolerans</h3>
+<pre><code>#include &lt;math.h&gt;
+#include &lt;float.h&gt;
+#include &lt;stdbool.h&gt;
+
+static bool nearly_equal(double a, double b, double relative)
+{
+    double diff = fabs(a - b);
+    if (diff &lt;= DBL_EPSILON) {      /* handles a == b and both near zero */
+        return true;
+    }
+    double scale = fmax(fabs(a), fabs(b));
+    return diff &lt;= relative * scale;
+}</code></pre>
+
+  <p><code>relative</code> değerini seçmek, dilin bir özelliği değil, sorununuza ilişkin bir yargıdır. Birkaç aritmetik adımdan türetilen değerler için <code>double</code>'da <code>1e-9</code> civarı makuldür. Uzun bir birikimde hata büyür ve tolerans da onunla birlikte büyümelidir.</p>
+
+  <h3>Biriken hata</h3>
+<pre><code>double sum = 0.0;
+for (int i = 0; i &lt; 10; i++) {
+    sum += 0.1;
+}
+/* sum is 0.99999999999999988898, not 1.0 */</code></pre>
+  <p>Her toplama yuvarlar ve hatalar birbirini götürmez. Kesinliğin önemli olduğu yerde — başta para olmak üzere — kayan nokta kullanmayın. Tutarları tam sayı olarak en küçük birim (kuruş, sent) cinsinden saklayın ve yalnızca gösterirken biçimlendirin.</p>
+
+  <h3><code>NaN</code> ve sonsuz</h3>
+<pre><code>#include &lt;math.h&gt;
+
+double x = 0.0 / 0.0;    /* NaN      */
+double y = 1.0 / 0.0;    /* infinity */
+
+isnan(x)      /* true  */
+isinf(y)      /* true  */
+isfinite(y)   /* false */
+(x == x)      /* false — NaN is not equal to itself */</code></pre>
+
+  <p>Son satır <code>NaN</code>'ın tanımlayıcı özelliğidir ve onu sınamanın meşru bir yoludur; yine de <code>isnan</code> ne demek istediğinizi daha açık söyler. Bu aynı zamanda bir <code>NaN</code>'ın her karşılaştırmayı sessizce zehirlediği anlamına gelir: biri <code>NaN</code> olduğunda <code>a &lt; b</code>, <code>a &gt; b</code> ve <code>a == b</code> hepsi yanlıştır; dolayısıyla veriye bir <code>NaN</code> sızarsa bir sıralama tuhaf davranabilir.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">8</span>Çalışılmış örnek: temiz derlenen iki hata</h2>
+
+  <p><code>convert.c</code> adıyla kaydedin.</p>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;string.h&gt;
+#include &lt;math.h&gt;
+#include &lt;float.h&gt;
+#include &lt;limits.h&gt;
+
+static bool nearly_equal(double a, double b, double relative)
+{
+    double diff = fabs(a - b);
+    if (diff &lt;= DBL_EPSILON) {
+        return true;
+    }
+    double scale = fmax(fabs(a), fabs(b));
+    return diff &lt;= relative * scale;
+}
+
+int main(void)
+{
+    puts("== bug 1: a comparison that is wrong but not incorrect ==");
+    int      signed_value   = -1;
+    unsigned unsigned_value = 1;
+    printf("  -1 &lt; 1u  evaluates to %d\n", signed_value &lt; unsigned_value);
+    printf("  because -1 converted to unsigned is %u\n",
+           (unsigned)signed_value);
+    printf("  fix: compare in a signed type -&gt; %d\n",
+           signed_value &lt; (int)unsigned_value);
+
+    puts("\n== the loop that would never end ==");
+    const char *empty = "";
+    size_t length = strlen(empty);
+    printf("  strlen(\"\") = %zu\n", length);
+    printf("  length - 1 = %zu   &lt;-- wrapped\n", length - 1);
+    puts("  so  for (i = 0; i &lt; length - 1; i++)  would run ~1.8e19 times");
+    puts("  fix: write  i + 1 &lt; length  instead");
+
+    puts("\n== bug 2: floating point equality ==");
+    double a = 0.1, b = 0.2;
+    printf("  0.1 + 0.2        = %.20f\n", a + b);
+    printf("  == 0.3           -&gt; %s\n", (a + b == 0.3) ? "true" : "false");
+    printf("  nearly_equal     -&gt; %s\n",
+           nearly_equal(a + b, 0.3, 1e-9) ? "true" : "false");
+
+    double sum = 0.0;
+    for (int i = 0; i &lt; 10; i++) {
+        sum += 0.1;
+    }
+    printf("  0.1 added ten times = %.20f\n", sum);
+    printf("  == 1.0           -&gt; %s\n", (sum == 1.0) ? "true" : "false");
+    printf("  nearly_equal     -&gt; %s\n",
+           nearly_equal(sum, 1.0, 1e-9) ? "true" : "false");
+
+    puts("\n== promotion and narrowing ==");
+    char small_a = 100, small_b = 100;
+    printf("  100 + 100 as int  = %d\n", small_a + small_b);
+    printf("  stored in a char  = %d   &lt;-- did not fit\n",
+           (char)(small_a + small_b));
+
+    printf("\n  (int)3.99  = %d      (truncates, never rounds)\n", (int)3.99);
+    printf("  (int)-3.99 = %d\n", (int)-3.99);
+    printf("  lround(3.99) = %ld\n", lround(3.99));
+
+    puts("\n== the average, done wrong and right ==");
+    int total = 7, count = 2;
+    printf("  total / count             = %d\n", total / count);
+    printf("  (double)(total / count)   = %g   &lt;-- cast too late\n",
+           (double)(total / count));
+    printf("  (double)total / count     = %g   &lt;-- correct\n",
+           (double)total / count);
+
+    puts("\n== NaN and infinity ==");
+    double nan_value = 0.0 / 0.0;
+    double inf_value = 1.0 / 0.0;
+    printf("  0.0/0.0 = %f, isnan -&gt; %d, equals itself -&gt; %d\n",
+           nan_value, isnan(nan_value), nan_value == nan_value);
+    printf("  1.0/0.0 = %f, isinf -&gt; %d\n", inf_value, isinf(inf_value));
+
+    return EXIT_SUCCESS;
+}</code></pre>
+
+<pre><code>gcc -std=c17 -Wall -Wextra -g -o convert convert.c -lm
+./convert</code></pre>
+
+  <p><code>-lm</code> gereklidir: <code>&lt;math.h&gt;</code>, <code>fmax</code> ve <code>lround</code>'u bildirir, ama gerçekleştirimleri matematik kütüphanesindedir ve bağlayıcı, söylenmedikçe orayı aramaz. Bunu atlarsanız 1. haftadaki <code>undefined reference</code> hatasını alırsınız.</p>
+
+  <h3>Önce uyarıları okuyun</h3>
+<pre><code>convert.c:24:57: warning: comparison of integer expressions of different
+                 signedness: 'int' and 'unsigned int' [-Wsign-compare]</code></pre>
+
+  <p>Bu tek uyarı, 4. bölümün bütün konusudur; derleyici onu bedavaya teslim etmiştir. Uyarıları açık derleyip sonra onları yok sayan bir proje, araç takımının maliyetini ödemiş ama yararını toplamamıştır.</p>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">9</span>Sık yapılan hatalar</h2>
+  <table>
+    <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+    <tbody>
+      <tr><td><code>int</code> ile <code>size_t</code>'i karşılaştırmak</td><td>Negatif değerler çok büyük olur; karşılaştırma tersine döner</td><td>İfade başına tek bir işaretlilik kullanın; <code>-Wsign-compare</code>'e kulak verin.</td></tr>
+      <tr><td><code>length</code> 0 iken <code>i &lt; length - 1</code></td><td><code>SIZE_MAX</code>'a sarar; döngü hiç bitmez</td><td><code>i + 1 &lt; length</code> yazın.</td></tr>
+      <tr><td><code>(double)(a / b)</code></td><td>Tam sayı bölmesi zaten kırpmıştır</td><td><code>(double)a / b</code>.</td></tr>
+      <tr><td><code>if (x == 0.1)</code></td><td>Neredeyse her zaman yanlış</td><td>Ölçeklenen bir toleransla karşılaştırın.</td></tr>
+      <tr><td>Uyarıyı susturmak için cast eklemek</td><td>Hata kalır, alarm gider</td><td>Uyarıyı anlayın; yalnızca nedenini söyleyebiliyorsanız cast kullanın.</td></tr>
+      <tr><td>Para için <code>double</code> kullanmak</td><td>Biriken yuvarlama hatası</td><td>Tam sayı olarak en küçük birimi saklayın.</td></tr>
+      <tr><td><code>-lm</code>'i unutmak</td><td><code>undefined reference to 'fabs'</code></td><td>Matematik kütüphanesini bağlayın.</td></tr>
+      <tr><td><code>(int)x</code>'in yuvarladığını varsaymak</td><td>3,99, 3 olur</td><td><code>lround</code>, <code>floor</code> veya <code>ceil</code> kullanın.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="c-wk-check">
+  <h2><span class="c-wk-num">10</span>Kendini dene</h2>
+
+  <details>
+    <summary><code>-1 &lt; 1u</code> neden yanlıştır?</summary>
+    <p>İki işlenenin de sırası <code>int</code>'inkine eşittir ve biri işaretsizdir; bu yüzden olağan aritmetik dönüşümler işaretli işleneni işaretsize çevirir. İkiye tümleyende −1, 4.294.967.295 olur; bu da 1'den küçük değildir. Karşılaştırma tam olarak belirtildiği gibi davranmaktadır; kusur, ifadede işaretliliğin karıştırılmasındadır.</p>
+  </details>
+
+  <details>
+    <summary><code>(double)total / count</code> ile <code>(double)(total / count)</code> arasındaki fark nedir?</summary>
+    <p>Birincisi bölmeden önce <code>total</code>'ı dönüştürür; böylece bölme <code>double</code> olarak yapılır ve kesir korunur. İkincisi iki tam sayıyı böler — hemen kırparak — sonra zaten yanlış olan sonucu genişletir. Yalnızca birincisi ortalamayı doğru hesaplar.</p>
+  </details>
+
+  <details>
+    <summary><code>a</code> ve <code>b</code> ikisi de 100 iken <code>char c = a + b;</code> bir hata mıdır?</summary>
+    <p>Derleme hatası değildir. İşlenenler <code>int</code>'e yükseltilir, 200 toplamı doğru hesaplanır ve sonra atamada yeniden <code>char</code>'a dönüştürülür. Düz <code>char</code> işaretli ve 8 bitse 200 sığmaz ve sonuç gerçekleme tanımlıdır. Sorun hiçbir zaman aritmetik değildi; depolamaydı.</p>
+  </details>
+
+  <details>
+    <summary><code>fabs(a-b) &lt; 1e-9</code> gibi mutlak bir tolerans neden genel bir çözüm değildir?</summary>
+    <p>Çünkü gösterilebilir <code>double</code>'lar arasındaki aralık büyüklükle birlikte büyür. 10¹⁵ civarında bu aralık zaten 10⁻⁹'u aşar; dolayısıyla birbirinden farklı iki değer asla eşit çıkmaz; 10⁻¹⁵ civarında ise neredeyse her çift eşit çıkar. Tolerans, karşılaştırılan değerlerin büyüklüğüyle ölçeklenmelidir.</p>
+  </details>
+
+  <details>
+    <summary><code>double</code> dizinizin sıralaması anlamsız çıkıyor. Bir eleman <code>NaN</code>. Bu sıralamayı neden bozar?</summary>
+    <p><code>NaN</code> içeren her karşılaştırma yanlıştır — <code>&lt;</code>, <code>&gt;</code> ve <code>==</code> hep aynı. Bu yüzden bir karşılaştırma fonksiyonu, <code>NaN</code>'ın hiçbir şeyden ne önce, ne sonra ne de ona eşit olduğunu bildirir; bu da sıralama algoritmasının varsaydığı düzeni bozar ve sonucun tamamını bozabilir. Sıralamadan önce <code>NaN</code>'ları süzün ya da reddedin.</p>
+  </details>
+</section>
+
+<section>
+  <h2><span class="c-wk-num">11</span>Bundan sonrası</h2>
+  <p>Artık herhangi bir ifadenin türünü ve değerini kestirebilirsiniz. 8. hafta bunu doğrudan kullanır: <code>printf</code> ve <code>scanf</code>, belirteçlerinin argüman türleriyle tam olarak eşleşmesi gereken bir biçim dizgisi alır ve eşleşip eşleşmediğine bu haftanın dönüşümleri karar verir. Bir argümanı yanlış verirseniz belleği bozabilen ilk fonksiyonla da orada tanışırsınız.</p>
+</section>
+
+<div class="c-wk-next">
+  <a href="Hafta_06_Islecler_ve_Ifadeler.html">← Hafta 6</a>
+  <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a>
+  <a href="Hafta_08_Bicimli_Girdi_ve_Cikti.html">Hafta 8 →</a>
+</div>
+
+</div>

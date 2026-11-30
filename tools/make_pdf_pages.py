@@ -52,7 +52,8 @@ BOOKS = [
     ('microprocessors/Microprocessors.pdf', 'en', '/teaching/microprocessors/?lang=en'),
     ('os/Isletim-Sistemleri.pdf', 'tr', '/teaching/operating-systems/?lang=tr'),
     ('os/Operating-Systems.pdf', 'en', '/teaching/operating-systems/?lang=en'),
-    ('c/Programming-with-C.pdf', 'en', '/teaching/programming-with-c/'),
+    ('c/Programming-with-C.pdf', 'en', '/teaching/programming-with-c/?lang=en'),
+    ('c/C-ile-Programlama.pdf', 'tr', '/teaching/programming-with-c/?lang=tr'),
     ('ai_courses/Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf', 'tr', '/teaching/ai-courses/?lang=tr'),
     ('ai_courses/Guide-to-AI-and-Data-Courses.pdf', 'en', '/teaching/ai-courses/?lang=en'),
 ]
@@ -78,6 +79,7 @@ ART = {
     'os/Isletim-Sistemleri.pdf': ('teaching-operating-systems.webp', '#3b5bdb'),
     'os/Operating-Systems.pdf': ('teaching-operating-systems.webp', '#3b5bdb'),
     'c/Programming-with-C.pdf': ('teaching-procedural-programming-c.webp', '#d9483b'),
+    'c/C-ile-Programlama.pdf': ('teaching-procedural-programming-c.webp', '#d9483b'),
     'ai_courses/Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf': ('teaching-ai-courses.webp', '#7048c8'),
     'ai_courses/Guide-to-AI-and-Data-Courses.pdf': ('teaching-ai-courses.webp', '#7048c8'),
 }
