@@ -42,7 +42,7 @@ Data structures provide systematic ways to organize, store, and access data. Cho
 
 Veri yapıları, verinin bellekte nasıl düzenleneceğini ve ona nasıl erişileceğini belirler. Bu bölümde verinin sayısal ortamda nasıl temsil edildiği, Java'daki ilkel ve referans tipler, referans kopyalama ve jenerikler ele alınır. Soyut veri tipi (hangi işlemlerin sunulduğu) ile veri yapısı (bu işlemlerin nasıl gerçeklendiği) arasındaki ayrım bir yığın örneğiyle gösterilir. Bölüm, veri yapısı seçimi ve dersteki temel yapıların kısa bir karşılaştırma tablosuyla kapanır.
 
-- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_01_Giris.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_01_Giris.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_01_Giris_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_01_Giris_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum01/src)
+- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_01_Giris.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_01_Giris.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_01_Giris_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_01_Giris_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum01/src) · [▶️ Video](https://youtu.be/ROEEIU78TcU)
 
 ---
 
@@ -50,7 +50,7 @@ Veri yapıları, verinin bellekte nasıl düzenleneceğini ve ona nasıl erişil
 
 Algoritma analizi, çözümleri uygulamadan önce karşılaştırmayı sağlar. Deneysel ölçüm ve katlama deneyi çalışma süresinin pratikte nasıl büyüdüğünü gösterir; ilkel işlemleri saymak ise makineden bağımsız bir ölçü verir. Büyük O, büyük Omega ve büyük Teta üst, alt ve sıkı sınırları anlatır; en iyi, ortalama ve en kötü durum ayrı ayrı incelenir. Döngü kalıpları, doğrusal ve ikili arama ile önek ortalamaları kodun yapısının karmaşıklığı nasıl belirlediğini gösterir. Alan karmaşıklığı, doğruluk ve sağlamlık da bu bölümdedir.
 
-- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_02_Algoritma_Analizi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_02_Algoritma_Analizi.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_02_Algoritma_Analizi_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_02_Algoritma_Analizi_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum02/src)
+- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_02_Algoritma_Analizi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_02_Algoritma_Analizi.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_02_Algoritma_Analizi_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_02_Algoritma_Analizi_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum02/src) · [▶️ Video](https://youtu.be/iTHoEE3IS1Y)
 
 ---
 
@@ -58,7 +58,7 @@ Algoritma analizi, çözümleri uygulamadan önce karşılaştırmayı sağlar. 
 
 Dizi, öğeleri bellekte ardışık yerleşen en temel veri yapısıdır; her öğeye indisiyle sabit sürede erişilir. Java'da dizi tanımlama, kopyalama, java.util.Arrays ve çok boyutlu diziler; ortalama, ortanca, mod ve tersine çevirme gibi temel dizi algoritmaları; matris işlemleri ve küçük bir XOX oyunu bu bölümde yer alır. Erişimin O(1), araya ekleme ve silmenin ise öğe kaydırma yüzünden O(n) olduğu gösterilir; seçimli ve eklemeli sıralama da dizi üzerinde incelenir.
 
-- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_03_Diziler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_03_Diziler.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_03_Diziler_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_03_Diziler_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum03/src)
+- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_03_Diziler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_03_Diziler.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_03_Diziler_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_03_Diziler_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum03/src) · [▶️ Video](https://youtu.be/zUENZChaCCA)
 - 🕹️ **Simülatörler:** [Dizi Simülatörü](/files/data_structures/sunumlar/Bolum_03_Dizi_Simulatoru.html)
 
 ---
@@ -67,7 +67,7 @@ Dizi, öğeleri bellekte ardışık yerleşen en temel veri yapısıdır; her ö
 
 Özyineleme, bir problemi taban durumuna ulaşana kadar aynı problemin daha küçük örneklerine indirger. Her özyinelemeli çağrı çağrı yığınında kendi çerçevesini alır; bir özyinelemeli metodu izlemek bu çerçevelerin eklenip çıkarılmasını izlemektir. Doğrusal özyineleme (toplam, tersine çevirme, hızlı üs alma), ikili özyineleme (Fibonacci, ikili arama), Hanoi Kuleleri ve geri izleme örnekleri (alt kümeler, permütasyonlar) adım adım incelenir. Yineleme bağıntıları özyinelemeli algoritmaların zaman ve alan maliyetini verir; kuyruk özyinelemesi ve döngüye çevirme ile bölüm tamamlanır.
 
-- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_04_Ozyineleme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_04_Ozyineleme.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_04_Ozyineleme_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_04_Ozyineleme_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum04/src)
+- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_04_Ozyineleme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_04_Ozyineleme.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_04_Ozyineleme_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_04_Ozyineleme_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum04/src) · [▶️ Video](https://youtu.be/bBMx7hgjSPY)
 - 🕹️ **Simülatörler:** [Hanoi Kuleleri Simülatörü](/files/data_structures/sunumlar/Bolum_04_Hanoi_Kuleleri_Simulatoru.html)
 
 ---
@@ -78,7 +78,7 @@ Dizi, öğeleri bellekte ardışık yerleşen en temel veri yapısıdır; her ö
 
 Bağlı liste, her biri veri ve bir sonraki düğüme referans taşıyan düğümlerden oluşur. Ardışık bellek gerektirmediği için başa ekleme ve silme sabit sürede yapılır; buna karşılık rastgele erişim yoktur ve bir öğeye ulaşmak için baştan gezinmek gerekir. Tek yönlü listede gezinme, ekleme, silme, tersine çevirme, tekrarları kaldırma ve sıralı listeleri birleştirme; çift yönlü listede bekçi düğümler; dairesel listede döngü tespiti ve döndürme bu bölümün konularıdır.
 
-- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_05_Bagli_Listeler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_05_Bagli_Listeler.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_05_Bagli_Listeler_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_05_Bagli_Listeler_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum05/src)
+- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_05_Bagli_Listeler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_05_Bagli_Listeler.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_05_Bagli_Listeler_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_05_Bagli_Listeler_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum05/src) · [▶️ Video](https://youtu.be/W1-MbzLgDLA)
 - 🕹️ **Simülatörler:** [Bağlı Liste Simülatörü](/files/data_structures/sunumlar/Bolum_05_Bagli_Liste_Simulatoru.html) · [Çift Yönlü Bağlı Liste Simülatörü](/files/data_structures/sunumlar/Bolum_05_Cift_Yonlu_Bagli_Liste_Simulatoru.html) · [Dairesel Bağlı Liste Simülatörü](/files/data_structures/sunumlar/Bolum_05_Dairesel_Bagli_Liste_Simulatoru.html)
 
 ---
@@ -87,7 +87,7 @@ Bağlı liste, her biri veri ve bir sonraki düğüme referans taşıyan düğü
 
 Liste, öğelerin sıralı bir dizisini temsil eden soyut veri tipidir; büyüyüp küçülebilir ve ekleme, silme, erişim ve gezinme işlemlerini destekler. Java'nın koleksiyon hiyerarşisi (Iterable, Collection, List), Iterator ve ListIterator ile gezinme ve gezinirken güvenli silme bu bölümde ele alınır. ArrayList'in dinamik dizi olarak büyümesi ve amortize analizi, LinkedList ile karşılaştırması, konumsal liste ADT'si, Vector, CopyOnWriteArrayList ve Arrays.asList de incelenir.
 
-- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_06_Liste_ADT_ve_Java_Koleksiyonlari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_06_Liste_ADT_ve_Java_Koleksiyonlari.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_06_Liste_ADT_ve_Java_Koleksiyonlari_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_06_Liste_ADT_ve_Java_Koleksiyonlari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum06/src)
+- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_06_Liste_ADT_ve_Java_Koleksiyonlari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_06_Liste_ADT_ve_Java_Koleksiyonlari.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_06_Liste_ADT_ve_Java_Koleksiyonlari_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_06_Liste_ADT_ve_Java_Koleksiyonlari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum06/src) · [▶️ Video](https://youtu.be/dIgyOMOUJvo)
 - 🕹️ **Simülatörler:** [Liste ADT Simülatörü](/files/data_structures/sunumlar/Bolum_06_Liste_ADT_Simulatoru.html)
 
 ---
@@ -96,7 +96,7 @@ Liste, öğelerin sıralı bir dizisini temsil eden soyut veri tipidir; büyüy�
 
 Yığın, son giren ilk çıkar (LIFO) ilkesiyle çalışır: ekleme (push) ve çıkarma (pop) yalnızca üstten yapılır. Yığın ADT'si, dizi ve bağlı liste ile gerçeklenmesi ve işlemlerin maliyeti ele alınır. Geri/ileri gezinme, çağrı yığını, parantez kontrolü, sonraki büyük öğe, en küçük öğeyi tutan yığın, Hanoi Kulelerinin yığınla çözümü ve stock span problemi yığının uygulamalarıdır. Ara ek (infix), önek (prefix) ve sonek (postfix) gösterimleri arasında dönüşüm ve sonek ifadelerin değerlendirilmesi bölümü tamamlar.
 
-- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_07_Yiginlar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_07_Yiginlar.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_07_Yiginlar_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_07_Yiginlar_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum07/src)
+- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_07_Yiginlar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_07_Yiginlar.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_07_Yiginlar_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_07_Yiginlar_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum07/src) · [▶️ Video](https://youtu.be/NmYmrit4c_Q)
 - 🕹️ **Simülatörler:** [Yığın Simülatörü](/files/data_structures/sunumlar/Bolum_07_Yigin_Simulatoru.html) · [Infix → Prefix Simülatörü](/files/data_structures/sunumlar/Bolum_07_Infix_Prefix_Simulatoru.html) · [Infix → Postfix Simülatörü](/files/data_structures/sunumlar/Bolum_07_Infix_Postfix_Simulatoru.html)
 
 ---
@@ -105,7 +105,7 @@ Yığın, son giren ilk çıkar (LIFO) ilkesiyle çalışır: ekleme (push) ve �
 
 Kuyruk, ilk giren ilk çıkar (FIFO) ilkesiyle çalışır: öğeler bir uçtan eklenir (enqueue), öbür uçtan çıkarılır (dequeue). Basit dizi kuyruğunun sorunu, dairesel kuyruk ve indis formülleri, dolu/boş ayrımı, kuyruğun büyütülmesi ve bağlı liste ile gerçekleme bu bölümdedir. İki uçtan da ekleme ve çıkarmaya izin veren deque, kayan pencere maksimumu gibi problemlerde kullanılır. Round robin çizelgeleme, Josephus problemi, ikilik sayıların üretilmesi ve iki yığınla kuyruk uygulama örnekleridir.
 
-- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_08_Kuyruklar_ve_Deque.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_08_Kuyruklar_ve_Deque.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_08_Kuyruklar_ve_Deque_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_08_Kuyruklar_ve_Deque_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum08/src)
+- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_08_Kuyruklar_ve_Deque.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_08_Kuyruklar_ve_Deque.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_08_Kuyruklar_ve_Deque_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_08_Kuyruklar_ve_Deque_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum08/src) · [▶️ Video](https://youtu.be/YVldKZiTZgA)
 - 🕹️ **Simülatörler:** [Kuyruk Simülatörü](/files/data_structures/sunumlar/Bolum_08_Kuyruk_Simulatoru.html) · [Deque Simülatörü](/files/data_structures/sunumlar/Bolum_08_Deque_Simulatoru.html) · [Dairesel Kuyruk Simülatörü](/files/data_structures/sunumlar/Bolum_08_Dairesel_Kuyruk_Simulatoru.html) · [Round Robin Çizelgeleyici Simülatörü](/files/data_structures/sunumlar/Bolum_08_Round_Robin_Cizelgeleyici_Simulatoru.html)
 
 ---
@@ -116,7 +116,7 @@ Kuyruk, ilk giren ilk çıkar (FIFO) ilkesiyle çalışır: öğeler bir uçtan 
 
 Ağaç, düğümlerin kenarlarla bağlandığı hiyerarşik bir yapıdır: bir kökten başlar, her düğümün tek ebeveyni ve birden çok çocuğu olabilir. Dosya sistemleri, kurum şemaları ve HTML belgeleri ağaçla temsil edilir. Derece, derinlik ve yükseklik gibi temel kavramlar, ikili ağaç türleri (dolu, tam, mükemmel) ve özellikleri, dizi ve bağlı gösterimler incelenir. Kök önde, kök ortada, kök sonda ve düzey sırası gezinmeleri hem özyinelemeli hem yığın ve kuyrukla gerçeklenir; ifade ağaçları ve özyinelemeli ağaç fonksiyonları (boyut, yükseklik, yaprak sayısı) uygulamalardır.
 
-- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_09_Agaclar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_09_Agaclar.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_09_Agaclar_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_09_Agaclar_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum09/src)
+- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_09_Agaclar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_09_Agaclar.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_09_Agaclar_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_09_Agaclar_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum09/src) · [▶️ Video](https://youtu.be/B90Ix3PYKhM)
 - 🕹️ **Simülatörler:** [Genel Ağaç Simülatörü](/files/data_structures/sunumlar/Bolum_09_Genel_Agac_Simulatoru.html)
 
 ---
@@ -125,7 +125,7 @@ Ağaç, düğümlerin kenarlarla bağlandığı hiyerarşik bir yapıdır: bir k
 
 İkili arama ağacında (BST) her düğümün sol alt ağacındaki anahtarlar düğümünkinden küçük, sağ alt ağacındakiler büyüktür. Arama, ekleme ve silme O(h) sürer; h ağacın yüksekliğidir. Dengeli ağaçta bu O(log n) olur, en kötü durumda O(n)'ye düşer. BST'de arama, ekleme, ardıl ve öncül, üç durumlu silme ve aralık sorguları incelendikten sonra yüksekliği sınırlı tutan AVL, kırmızı-siyah ve splay ağaçları ele alınır. Diskteki veriler için B-ağacı ve B+ ağacı gibi çok yollu arama ağaçları düğüm başına çok sayıda anahtar tutarak ağacı sığ tutar.
 
-- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_10_Arama_Agaclari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_10_Arama_Agaclari.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_10_Arama_Agaclari_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_10_Arama_Agaclari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum10/src)
+- [🖼️ Sunum](/files/data_structures/sunumlar/Bolum_10_Arama_Agaclari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Bolum_10_Arama_Agaclari.pdf) · [📖 Ders notu](/files/data_structures/notlar/Bolum_10_Arama_Agaclari_Ders_Notu.html) · [📝 Sorular](/files/data_structures/sunumlar/Bolum_10_Arama_Agaclari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/data-structures-java/tree/main/Bolum10/src) · [▶️ Video](https://youtu.be/7qKFphMTTAg)
 - 🕹️ **Simülatörler:** [İkili Arama Ağacı Simülatörü](/files/data_structures/sunumlar/Bolum_10_Ikili_Arama_Agaci_Simulatoru.html) · [İkili Arama Ağacı Gezinme Simülatörü](/files/data_structures/sunumlar/Bolum_10_Ikili_Arama_Agaci_Gezinme_Simulatoru.html) · [Kırmızı-Siyah Ağaç Simülatörü](/files/data_structures/sunumlar/Bolum_10_Kirmizi_Siyah_Agac_Simulatoru.html) · [AVL Ağacı Simülatörü](/files/data_structures/sunumlar/Bolum_10_AVL_Agaci_Simulatoru.html) · [Splay Ağacı Simülatörü](/files/data_structures/sunumlar/Bolum_10_Splay_Agaci_Simulatoru.html) · [B-Ağacı Simülatörü](/files/data_structures/sunumlar/Bolum_10_B_Agaci_Simulatoru.html) · [B+ Ağacı Simülatörü](/files/data_structures/sunumlar/Bolum_10_B_Arti_Agaci_Simulatoru.html)
 
 ---
