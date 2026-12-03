@@ -1,6 +1,6 @@
 ---
-title: "Closing Documents in Bulk with a Small Browser Script"
-excerpt: "A short console script that opens and closes the documents in an electronic document management inbox one by one: what it does, how to use it, and why you should think twice before running it."
+title: "Automating Repetitive Clicks with a Small Browser Script: A Worked Example"
+excerpt: "How to turn a boring, repeated task in a web page into a few lines of JavaScript: observe, inspect, act, wait, repeat. A worked example with its code, how to run it, and its limits."
 date: 2026-12-03
 permalink: /posts/2026/12/closing-documents-in-bulk/
 tags:
@@ -21,64 +21,67 @@ tags:
 .cb-warn p { margin: .3em 0; }
 </style>
 
-Anyone who works at a university or a public institution in Türkiye knows the electronic document management system, EBYS. Most of what lands in its inbox is not a task. It is a circular, an announcement or a copy sent "for information". Each one still has to be opened and closed by hand before it leaves the list. When a few hundred of them pile up after a busy week, clearing the inbox becomes an afternoon of clicking the same two buttons.
+Many web applications make you repeat the same small action again and again. A typical case is a document inbox: every item has to be opened and then closed with a button before it leaves the list. One item takes five seconds. Three hundred items take an afternoon.
 
-A colleague shared a small script that does those clicks for you. You paste it into the browser console while the inbox is open, and it opens each document, presses **Evrak Kapat** (close document), confirms, and moves on. I translated its comments into English and wrote down what it does, how to use it, and where it can go wrong. Please read the last part before you run it.
+When a task is exactly the same every time, it is a good candidate for a small script. This post walks through one such script as a worked example. The goal is not the script itself but the way of thinking behind it, so that you can write your own for a different page.
 
-## What the script does
+## The method in five steps
 
-The script works only with what is on the page. It does not talk to any server directly; it clicks the same buttons you would click.
+Every browser automation, from a ten-line console script to a large testing framework, follows the same pattern.
 
-1. **Finds the documents.** Every heading on the page that starts with `Konu:` (subject) is treated as a document in the list.
-2. **Opens the first one.** It clicks the heading and waits one second for the preview to load.
-3. **Closes it.** It looks for the button labelled `Evrak Kapat` and clicks it. If the system then asks for confirmation (the button with the id `mainPreviewForm:onaysizKapatId`, "close without approval"), it clicks that too.
-4. **Clears the pop-up.** The green "İşlem başarılıdır!" (operation successful) notification is removed from the page so it does not cover the list.
-5. **Repeats.** After a one-second pause it starts again from step 1. A closed document leaves the list, so the "first" document is always a new one.
-6. **Reports.** Every step is written to the console, so you can watch what it is doing.
+1. **Observe the manual task.** Do it by hand a few times and write the steps down: click the first item, wait for it to open, press the close button, confirm, wait, repeat.
+2. **Inspect the page.** Open the developer tools (**F12**), choose the element picker and click the things you click by hand. Note how each one can be found: its tag, its text, its `id` or its class name.
+3. **Act on the elements.** In JavaScript, `document.querySelector` finds an element and `element.click()` presses it, exactly as a mouse would.
+4. **Wait.** A page needs time to react to a click. The script must pause (`setTimeout`) before it looks for the next element, or it will look too early and find nothing.
+5. **Repeat and report.** Wrap the steps in a function that calls itself again, and write each step to the console so you can see what is happening.
 
-## The script
+## The example
+
+In the example page, each item in the list has a heading that starts with the word for "subject". Clicking it opens a preview with a close button. The close button sometimes asks for a confirmation, and after closing, a small "operation successful" pop-up appears. When an item is closed, it leaves the list, so the next item moves to the top.
+
+The script below follows the five steps above. The labels it searches for are written in the language of that page (`Konu:`, `Evrak Kapat`), so they are the first thing you would change for another application.
 
 <div class="cb-wrap" markdown="1">
 
 ```javascript
 (function() {
-  var DELAY = 1000;          // pause between two documents (ms)
+  var DELAY = 1000;          // pause between two items (ms)
   var PREVIEW_WAIT = 1000;   // time given to the preview to load (ms)
   var currentIndex = 0;
 
-  // Every heading that starts with "Konu:" (subject) is one document in the list
+  // Step 2 in code: every heading that starts with "Konu:" (subject) is one item in the list
   function getMessages() {
     return Array.from(document.querySelectorAll('h3')).filter(function(h) {
       return h.innerText.trim().startsWith('Konu:');
     });
   }
 
-  // Close the "İşlem başarılıdır!" (operation successful) notification
+  // Remove the "operation successful" pop-up so it does not cover the list
   function dismissNotification() {
     var notify = document.querySelector('.lobibox-notify-msg');
     if (notify) {
-      // Find the element that wraps the notification and remove it
+      // Find the element that wraps the pop-up and remove it
       var parent = notify.closest('.lobibox-notify, .lobibox, [class*="lobibox"]');
       if (parent) parent.remove();
       else notify.closest('div[style*="display"]') && notify.parentElement.remove();
-      console.log('🔔 Bildirim kapatıldı.');
+      console.log('🔔 Notification closed.');
     }
   }
 
-  // Find the "Evrak Kapat" (close document) button: a modalButton whose text is "Evrak Kapat"
+  // Find the close button: a modalButton whose text is "Evrak Kapat" (close document)
   function clickEvrakKapat(callback) {
     var buttons = Array.from(document.querySelectorAll('button.modalButton'));
     var kapatBtn = buttons.find(function(btn) {
       return btn.innerText.trim() === 'Evrak Kapat';
     });
     if (kapatBtn) {
-      console.log('📂 Evrak Kapat tıklanıyor: ' + kapatBtn.id);
+      console.log('📂 Clicking the close button: ' + kapatBtn.id);
       kapatBtn.click();
       setTimeout(function() {
-        // If a confirmation button appears (mainPreviewForm:onaysizKapatId), click it
+        // If a confirmation button appears, click it too
         var onayBtn = document.getElementById('mainPreviewForm:onaysizKapatId');
         if (onayBtn) {
-          console.log('✅ Onay butonu tıklanıyor.');
+          console.log('✅ Clicking the confirmation button.');
           onayBtn.click();
           setTimeout(function() {
             dismissNotification();
@@ -90,7 +93,7 @@ The script works only with what is on the page. It does not talk to any server d
         }
       }, 800);
     } else {
-      console.log('⚠️ Evrak Kapat butonu bulunamadı, devam...');
+      console.log('⚠️ Close button not found, moving on...');
       callback();
     }
   }
@@ -101,20 +104,20 @@ The script works only with what is on the page. It does not talk to any server d
       return a.innerText.trim() === 'N';
     });
     if (nextBtn) {
-      console.log('📄 Sonraki sayfaya geçiliyor...');
+      console.log('📄 Going to the next page...');
       nextBtn.click();
       setTimeout(function() {
         currentIndex = 0;
         processNext();
       }, 3000);
     } else {
-      console.log('🏁 Tüm sayfalar tamamlandı!');
+      console.log('🏁 All pages are done!');
     }
   }
 
-  // Main loop: open the first document, close it, wait, repeat
+  // Step 5: open the first item, close it, wait, repeat
   function processNext() {
-    // Close a leftover notification first, if there is one
+    // Close a leftover pop-up first, if there is one
     dismissNotification();
 
     var messages = getMessages();
@@ -126,11 +129,11 @@ The script works only with what is on the page. It does not talk to any server d
     }
 
     if (currentIndex === 0) {
-      console.log('📬 Sayfada ' + messages.length + ' evrak bulundu.');
+      console.log('📬 Found ' + messages.length + ' items on this page.');
     }
 
     if (currentIndex >= messages.length) {
-      console.log('✅ Sayfa bitti! Sonraki sayfaya geçiliyor...');
+      console.log('✅ Page finished! Going to the next page...');
       goToNextPage();
       return;
     }
@@ -138,12 +141,12 @@ The script works only with what is on the page. It does not talk to any server d
     console.log('📧 ' + (currentIndex + 1) + '/' + messages.length + ': ' +
       messages[currentIndex].innerText.trim().substring(0, 55));
     messages[currentIndex].click();
-    // The index is not increased on purpose: a closed document leaves the list,
-    // so the next document moves to the top
+    // The index is not increased on purpose: a closed item leaves the list,
+    // so the next item moves to the top
     // currentIndex++;
 
     setTimeout(function() {
-      dismissNotification(); // close a notification shown when the preview opens
+      dismissNotification(); // close a pop-up shown when the preview opens
       clickEvrakKapat(function() {
         setTimeout(processNext, DELAY);
       });
@@ -156,42 +159,61 @@ The script works only with what is on the page. It does not talk to any server d
 
 </div>
 
-## How to use it
+## Reading the code
 
-1. Log in to EBYS in a desktop browser (Chrome, Edge or Firefox) and open the inbox list you want to clear. If the system lets you filter the list, show only the documents that came to you for information.
-2. Open the developer tools with **F12** (or **Ctrl+Shift+I**) and switch to the **Console** tab.
-3. Copy the script with the button above, paste it into the console and press **Enter**. Chrome may ask you to type `allow pasting` first; this is a safety check for exactly this kind of code.
-4. Watch the console. Each document is listed as `📧 1/20: Konu: ...` while it is being closed.
+- **The outer `(function() { ... })();`** keeps every variable inside the script, so nothing leaks into the page or clashes with its own code.
+- **`getMessages`** is step 2 turned into code. It does not rely on an `id` or a class for the items, because those are often generated and change between visits. It relies on visible text instead, which is more stable.
+- **`clickEvrakKapat`** shows how to handle a step that happens only sometimes. After clicking the close button it waits, then checks whether a confirmation button exists before clicking it. Always check that an element is there; never assume it.
+- **Callbacks and `setTimeout`** are how the script waits. Each function finishes by scheduling the next one. This is the same idea as `await`, written in an older style that works everywhere.
+- **`currentIndex` stays 0.** Because a closed item disappears, the first item in the list is always the next one to process. Watching what the page does after each action, and not only what you expect it to do, is what makes this choice possible.
+- **`console.log`** lines are not decoration. Without them you could not tell a slow page from a stuck script.
+
+## How to run it
+
+1. Open the page in a desktop browser and go to the list you want to process.
+2. Press **F12** and switch to the **Console** tab.
+3. Copy the script with the button above, paste it into the console and press **Enter**. Chrome may first ask you to type `allow pasting`; this is a safety check for exactly this kind of code.
+4. Watch the console. Each item is reported as `📧 1/20: ...` while it is processed.
 5. To stop, **refresh the page** (F5). The script lives only in that tab and disappears with it.
 
-Start with a short list. Let it close two or three documents, refresh the page, and check in the "closed" folder that they look the way you expect. Only then let it run on the rest.
+Start small. Let it process two or three items, refresh the page, and check that the result is what you expected. Only then let it run on the rest.
 
-## The good side
+## Why this approach is useful
 
-- **It saves real time.** A list that takes an hour of clicking is cleared while you make tea.
-- **Nothing to install.** No extension, no program, no password typed anywhere. It runs in your own logged-in session and does only what you could do by hand.
-- **It is short and readable.** About a hundred lines. You can read every line before you run it, which is more than you can say for most tools.
-- **It is easy to adapt.** The delays are two numbers at the top. The button labels are plain strings, so if your system words them differently you can change them.
-- **It is a nice small lesson in automation.** Finding elements, clicking them, waiting and repeating is the core of every browser automation tool, and here it is in plain JavaScript.
+- **It saves real time.** A list that takes an hour of clicking is done in minutes.
+- **Nothing to install.** No extension and no program. It runs in your own logged-in session and does only what you could do by hand.
+- **It is short and readable.** About a hundred lines, so you can read every line before you run it.
+- **It is easy to adapt.** The delays are two numbers at the top, and the labels are plain strings.
+- **It teaches the core of automation.** Find, act, wait and repeat is how every browser automation tool works, here without any library.
 
-## The other side
+## Limits and risks
 
 <div class="cb-warn" markdown="1">
 
-**It closes documents without reading them.** That is the whole point, and also the whole risk. If a real task is hidden among the circulars, it is closed too, and in the record it is closed by you. Use it only on lists you know contain information-only documents.
+**A script does not read.** It clicks what you told it to click. If an item in the list needed your attention, the script closes it anyway, and the record shows that you closed it. Run it only on lists whose items you know you do not need to read.
 
 </div>
 
-- **"Close without approval" is recorded in your name.** Some institutions expect every document to be read before it is closed. Check your unit's rules, or ask your manager or IT office, before using it on official correspondence.
 - **There is no stop button.** The only way to stop it is to refresh the page.
-- **It does not finish on its own.** When the list is empty it keeps checking every three seconds. That is harmless, but you have to refresh the page to end it. Because the index is never increased, the "next page" step is reached only in unusual cases.
-- **It hides notifications.** It removes the notification box after each close. If an error is shown in the same kind of box, it disappears too, and you will not see that something failed. Keep an eye on the console.
-- **It depends on the page layout.** It finds things by their text (`Konu:`, `Evrak Kapat`, `N`) and by class names. When the system is updated, the script may stop working or, worse, click the wrong thing. Test it again after every update.
-- **Never paste code you do not understand.** The console runs whatever you give it with your full access. The same trick that saves you clicks can be used to steal a session, which is why browsers warn you. This script is safe to read; the habit of pasting code from strangers is not.
+- **It does not finish on its own.** When the list is empty it keeps checking every three seconds. Because the index is never increased, the "next page" step is reached only in unusual cases.
+- **It hides pop-ups.** It removes the notification box after each action. If an error appears in the same kind of box, it disappears too. Keep an eye on the console.
+- **It depends on the page layout.** It finds things by their text and class names. When the application is updated, the script may stop working or, worse, click the wrong thing. Test it again after every update.
+- **Rules may apply.** In some workplaces an action done in bulk is not acceptable even if it is technically possible. Check before you automate anything that is recorded in your name.
+- **Never paste code you do not understand.** The console runs whatever you give it with your full access. The same trick that saves clicks can be used to steal a session, which is why browsers warn you.
+
+## Exercises
+
+If you want to practise, improve the script step by step:
+
+1. Add a stop switch: check a global variable such as `window.stopAuto` at the start of `processNext` and return when it is `true`.
+2. Stop cleanly when the list is empty instead of checking forever, and only then call `goToNextPage`.
+3. Add a limit, for example "process at most 20 items", so a first run can never go too far.
+4. Collect the subjects of the processed items in an array and print them as a table with `console.table` at the end.
+5. Rewrite the waiting with `async`/`await` and a small `sleep` function, and compare how readable the two versions are.
 
 ## Closing
 
-Small scripts like this are one of the most practical things programming gives you: you notice a boring, repeated task, you read how the page is built, and fifteen minutes later the computer does the boring part. That is the habit I would like students to take from it. The other habit matters just as much: understand what the code does before you let it act in your name, and keep the decisions that need a person with a person.
+Small scripts like this are one of the most practical things programming gives you. You notice a boring, repeated task, you read how the page is built, and a short while later the computer does the boring part. The second habit matters just as much: understand what the code does before you let it act in your name, and keep the decisions that need a person with a person.
 
 <script>
 (function () {
