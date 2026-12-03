@@ -12,11 +12,11 @@
     var status = demo.querySelector(".a012-lab__status");
     var MIN = 1, MAX = 40;
 
-    /* adım sayıları kodun mantığıyla: f1, f2, f6 için x++; f3, f4 için çağrı; f5 için çağrı + f1 adımları */
+    /* adım sayıları kodun mantığıyla: f1, f2, f6 için x++; f3, f4 için çağrı; f5 için dönüş değeri (f1 döngü adımları + taban durumların 1'i) */
     function f2(n) { var s = 0; for (var i = 0; i < n; i++) s += i * i; return s; }
     function f3(n) { return n <= 1 ? 1n : (1n << BigInt(n)) - 1n; }
     function f4(n) { return n <= 1 ? 1 : 1 + 2 * f4(Math.floor(n / 2)); }
-    function f5(n) { return n <= 1 ? 1 : 1 + n + 2 * f5(Math.floor(n / 2)); }
+    function f5(n) { return n <= 1 ? 1 : n + 2 * f5(Math.floor(n / 2)); }
     function f6(n) { var x = 0; for (var i = 0; i < n; i = Math.pow(2, i)) x++; return x; }
 
     var rows = [
