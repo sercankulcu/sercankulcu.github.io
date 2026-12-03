@@ -61,8 +61,8 @@ Stratejik etkileşimden önce tek bir karar verici incelenir. Beklenen fayda ve 
 
 Bir oyunun ne olduğu ve nasıl yazıldığı: oyuncular, stratejiler, kazançlar ve bilgi; normal form ve genişletilmiş form; oyunların sınıflandırılması; Mahkûmun İkilemi ve Pareto optimallik; klasik 2×2 oyunlar; 2/3 ortalaması oyunu ve seviye-k düşünme; kombinatoryal oyunlar ve minimaks; minimaksı hızlandıran alfa-beta budaması, derinlik sınırlı arama ve değerlendirme fonksiyonları; sıralı oyunlar, geriye doğru çıkarım, alt oyun mükemmel denge ve tetik stratejisi.
 
-- **Oyunlar ve Temsiller** — [🖼️ Sunum](/files/agt/sunumlar/Bolum_02_Oyunlar_ve_Temsiller.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_02_Oyunlar_ve_Temsiller.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_02_Oyunlar_ve_Temsiller_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_02_Oyunlar_ve_Temsiller_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum02)
-- **Minimaks ve Alfa-Beta Budaması** — [🖼️ Sunum](/files/agt/sunumlar/Bolum_02_Minimaks_ve_Budama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_02_Minimaks_ve_Budama.pdf) · [📝 Sorular](/files/agt/sunumlar/Bolum_02_Minimaks_ve_Budama_Calisma_Sorulari.html)
+- **Oyunlar ve Temsiller** — [🖼️ Sunum](/files/agt/sunumlar/Bolum_02_Oyunlar_ve_Temsiller.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_02_Oyunlar_ve_Temsiller.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_02_Oyunlar_ve_Temsiller_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_02_Oyunlar_ve_Temsiller_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum02) · [▶️ Video](https://youtu.be/YvGWtfL17a4)
+- **Minimaks ve Alfa-Beta Budaması** — [🖼️ Sunum](/files/agt/sunumlar/Bolum_02_Minimaks_ve_Budama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_02_Minimaks_ve_Budama.pdf) · [📝 Sorular](/files/agt/sunumlar/Bolum_02_Minimaks_ve_Budama_Calisma_Sorulari.html) · [▶️ Video](https://youtu.be/suz1OyO8DZI)
 - 🕹️ **Oyunlar ve simülatörler:** [2/3 Ortalaması Oyunu](/files/agt/sunumlar/Bolum_02_Guess_Average.html) · [Minimaks XOX](/files/agt/sunumlar/Bolum_02_TicTacToe.html) · [Nim](/files/agt/sunumlar/Bolum_02_Nim.html) · [21'i Söyleme](/files/agt/sunumlar/Bolum_02_Dont-Say-21.html) · [Dörtlü Bağla](/files/agt/sunumlar/Bolum_02_Connect-Four.html) · [Hex](/files/agt/sunumlar/Bolum_02_Hex.html) · [Othello](/files/agt/sunumlar/Bolum_02_Othello.html) · [Mangala](/files/agt/sunumlar/Bolum_02_Mangala.html) · [Satranç (YZ'ye karşı)](/files/agt/sunumlar/Bolum_02_Chess.html) · [Dama](/files/agt/sunumlar/Bolum_02_Checkers.html) · [Tilki ve Kazlar](/files/agt/sunumlar/Bolum_02_Fox-and-Geese.html) · [Dokuz Taş](/files/agt/sunumlar/Bolum_02_Nine-Mens-Morris.html)
 
 ---
@@ -71,7 +71,7 @@ Bir oyunun ne olduğu ve nasıl yazıldığı: oyuncular, stratejiler, kazançla
 
 Nash dengesi, hiçbir oyuncunun tek başına sapmakla kazançlı çıkamadığı strateji profilidir. Bölümde en iyi tepki, Cournot ve Bertrand rekabeti, baskılanan stratejilerin art arda elenmesi, karışık strateji dengeleri ve kayıtsızlık ilkesi, Nash'in varlık teoremi, denge seçimi, korelasyonlu denge, sıfır toplamlı oyunlarda minimaks, güvenlik oyunları ve denge hesaplamanın PPAD karmaşıklığı ele alınır.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_03_Nash_Dengesi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_03_Nash_Dengesi.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_03_Nash_Dengesi_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_03_Nash_Dengesi_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum03)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_03_Nash_Dengesi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_03_Nash_Dengesi.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_03_Nash_Dengesi_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_03_Nash_Dengesi_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum03) · [▶️ Video](https://youtu.be/CR-uC9iMgCk)
 - 🕹️ **Oyunlar ve simülatörler:** [Mahkûmun İkilemi Simülatörü](/files/agt/sunumlar/Bolum_03_Prisoners_Dilemma.html) · [Matris Oyunu ve Nash Dengesi Laboratuvarı](/files/agt/sunumlar/Bolum_03_Matrix-Nash.html) · [Taş Kağıt Makas](/files/agt/sunumlar/Bolum_03_Rock_Scissors_Paper.html) · [Albay Blotto](/files/agt/sunumlar/Bolum_03_Colonel-Blotto.html)
 
 ---
@@ -82,7 +82,7 @@ Nash dengesi, hiçbir oyuncunun tek başına sapmakla kazançlı çıkamadığı
 
 Mekanizma tasarımı soruyu tersine çevirir: Hedef belli olduğunda, kendi çıkarını gözeten katılımcıları bu hedefe doğru davranmaya hangi kurallar yöneltir? Sosyal seçim fonksiyonları, açıklama ilkesi, teşvik uyumluluğu ve bireysel rasyonellik, Myerson lemması, VCG mekanizması, Gale–Shapley kararlı eşleştirme, medyan mekanizması, En İyi Takas Döngüleri (TTC) ve Bayesçi oyunlar.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_04_Mekanizma_Tasarimi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_04_Mekanizma_Tasarimi.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_04_Mekanizma_Tasarimi_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_04_Mekanizma_Tasarimi_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum04)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_04_Mekanizma_Tasarimi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_04_Mekanizma_Tasarimi.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_04_Mekanizma_Tasarimi_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_04_Mekanizma_Tasarimi_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum04) · [▶️ Video](https://youtu.be/0eVavyx36r8)
 - 🕹️ **Oyunlar ve simülatörler:** [Ültimatom Oyunu](/files/agt/sunumlar/Bolum_04_Ultimatum-Game.html)
 
 ---
@@ -91,7 +91,7 @@ Mekanizma tasarımı soruyu tersine çevirir: Hedef belli olduğunda, kendi çı
 
 Açık artırmalar, malların dağıtılmasında ve fiyatların belirlenmesinde en yaygın kullanılan mekanizmalardır. Dört temel biçim (İngiliz, Hollanda, birinci fiyat ve ikinci fiyat kapalı zarf), denge teklif stratejileri, gelir eşdeğerliği ve bilginin rolü, alıcıların da satıcıların da teklif verdiği çift taraflı açık artırma piyasaları.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_05_Acik_Artirmalar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_05_Acik_Artirmalar.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_05_Acik_Artirmalar_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_05_Acik_Artirmalar_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum05)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_05_Acik_Artirmalar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_05_Acik_Artirmalar.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_05_Acik_Artirmalar_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_05_Acik_Artirmalar_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum05) · [▶️ Video](https://youtu.be/9HXU-iYPIpU)
 - 🕹️ **Oyunlar ve simülatörler:** [Monopoly (isteğe bağlı)](/files/agt/sunumlar/Bolum_05_Monopoly.html)
 
 ---
@@ -100,7 +100,7 @@ Açık artırmalar, malların dağıtılmasında ve fiyatların belirlenmesinde 
 
 Dijital platformlar kendi çıkarını gözeten kullanıcıları bir araya getirir ve aralarındaki oyunun kurallarını koyar. İki taraflı pazarlar, ağ etkisi ve kritik kitle, iki taraflı fiyatlandırma, sponsorlu arama açık artırmaları (GSP ve VCG), bütçe kısıtlı çevrim içi tahsis, itibar sistemleri ve platformlar arası rekabet.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_06_Cevrim_Ici_Platformlar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_06_Cevrim_Ici_Platformlar.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_06_Cevrim_Ici_Platformlar_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_06_Cevrim_Ici_Platformlar_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum06)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_06_Cevrim_Ici_Platformlar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_06_Cevrim_Ici_Platformlar.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_06_Cevrim_Ici_Platformlar_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_06_Cevrim_Ici_Platformlar_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum06) · [▶️ Video](https://youtu.be/G6L7bIkn-yE)
 
 ---
 
@@ -108,7 +108,7 @@ Dijital platformlar kendi çıkarını gözeten kullanıcıları bir araya getir
 
 Sosyal seçim, bireysel tercihlerin ortak bir karara nasıl dönüştürüldüğünü inceler. Aynı tercih profili üzerinde sayılan çoğunluk, çoğulluk, Borda, onay, anında ikinci tur ve Condorcet kuralları, Condorcet döngüsü, stratejik oy ile Arrow, Gibbard–Satterthwaite ve May teoremleri.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_07_Sosyal_Secim_ve_Oylama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_07_Sosyal_Secim_ve_Oylama.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_07_Sosyal_Secim_ve_Oylama_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_07_Sosyal_Secim_ve_Oylama_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum07)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_07_Sosyal_Secim_ve_Oylama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_07_Sosyal_Secim_ve_Oylama.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_07_Sosyal_Secim_ve_Oylama_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_07_Sosyal_Secim_ve_Oylama_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum07) · [▶️ Video](https://youtu.be/luX1POiReyo)
 - 🕹️ **Oyunlar ve simülatörler:** [Oylama Kuralları ve Manipülasyon](/files/agt/sunumlar/Bolum_07_Voting-Rules.html) · [Tesis Yerleşimi](/files/agt/sunumlar/Bolum_07_Facility_Location.html)
 
 ---
@@ -119,7 +119,7 @@ Sosyal seçim, bireysel tercihlerin ortak bir karara nasıl dönüştürüldüğ
 
 Her sürücü ya da paket kendi yolunu seçtiğinde ortaya çıkan sonuç, merkezî bir planlayıcının seçeceğinden farklı olabilir. Yönlendirmenin temelleri, bencil yönlendirme, Wardrop dengesi ile sistem optimumunun karşılaştırılması, Braess paradoksu, tıkanıklık oyunları ve Rosenthal potansiyeli, ağ oluşturma oyunları.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_08_Ag_Tasarimi_ve_Yonlendirme.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum08)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_08_Ag_Tasarimi_ve_Yonlendirme.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum08) · [▶️ Video](https://youtu.be/DggsFKpk144)
 
 ---
 
@@ -127,7 +127,7 @@ Her sürücü ya da paket kendi yolunu seçtiğinde ortaya çıkan sonuç, merke
 
 Anarşinin Bedeli, en kötü dengeyi optimumla karşılaştırarak bencil davranış yüzünden ne kadar verim kaybedildiğini ölçer; İstikrarın Bedeli aynı karşılaştırmayı en iyi denge için yapar. İki yollu ağda ve Pigou ağında bu oranlar, doğrusal gecikmelerde 4/3 sınırı, pürüzsüzlük, Braess ağı, yük dengeleme, İstikrarın Bedeli için logaritmik sınır, tıkanıklık ücreti ve öteki müdahaleler.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_09_Anarsinin_Bedeli.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_09_Anarsinin_Bedeli.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_09_Anarsinin_Bedeli_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_09_Anarsinin_Bedeli_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum09)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_09_Anarsinin_Bedeli.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_09_Anarsinin_Bedeli.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_09_Anarsinin_Bedeli_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_09_Anarsinin_Bedeli_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum09) · [▶️ Video](https://youtu.be/LYFYRfY7NMo)
 
 ---
 
@@ -137,7 +137,7 @@ Anarşinin Bedeli, en kötü dengeyi optimumla karşılaştırarak bencil davran
 
 Çoklu ajan sistemleri, ortak bir ortamda işbirliği yapan ya da birbiriyle rekabet eden özerk ajanlardan oluşur. Ajanların özellikleri, işbirliği ve rekabet, sözleşme ağıyla görev dağıtımı, koalisyon oyunları, Shapley değeri, çekirdek ve kamu mallarında beleşçilik.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_10_Coklu_Ajan_Sistemleri.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_10_Coklu_Ajan_Sistemleri.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_10_Coklu_Ajan_Sistemleri_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_10_Coklu_Ajan_Sistemleri_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum10)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_10_Coklu_Ajan_Sistemleri.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_10_Coklu_Ajan_Sistemleri.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_10_Coklu_Ajan_Sistemleri_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_10_Coklu_Ajan_Sistemleri_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum10) · [▶️ Video](https://youtu.be/UldpS83bqjw)
 
 ---
 
