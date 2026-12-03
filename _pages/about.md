@@ -56,7 +56,7 @@ I studied Computer Engineering at Hacettepe University and spent much of my prof
 
 My interests span software engineering, embedded systems, machine learning, computer vision, algorithms, and intelligent systems.
 
-This website brings together my academic work, software projects, teaching materials, technical notes, personal writing, and other things I find worth exploring.
+I built this website mainly to encourage students: the course materials, videos, tools and games here are free for anyone who wants to learn at their own pace. It also brings together my academic work, software projects, technical notes, personal writing, and other things I find worth exploring.
 
 <p id="install" style="display: none;">For easier mobile access, <button id="installPWA" style="margin: 0.25rem 0.12rem;">🚀 Install App</button> directly on your device.</p>
 
