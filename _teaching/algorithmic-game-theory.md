@@ -44,7 +44,7 @@ Algorithmic game theory studies strategic interaction through the lens of comput
 
 Derste gerçekten kullanılan matematik, oyun örnekleri üzerinden yeniden ele alınır: küme ve fonksiyon gösterimi, toplam sembolü, max ve argmax, olasılık ve beklenen değer, karışık strateji fikri, kazanç matrisinin okunması, en iyi tepki, kayıtsızlık denkleminin çözümü ve oyun ağacında geriye doğru çıkarım.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_00_Hazirlik.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_00_Hazirlik.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_00_Hazirlik_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_00_Hazirlik_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum00)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_00_Hazirlik.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_00_Hazirlik.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_00_Hazirlik_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_00_Hazirlik_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum00) · [▶️ Video](https://youtu.be/OLkyb8wC3n0)
 
 ---
 
@@ -52,7 +52,7 @@ Derste gerçekten kullanılan matematik, oyun örnekleri üzerinden yeniden ele 
 
 Stratejik etkileşimden önce tek bir karar verici incelenir. Beklenen fayda ve von Neumann–Morgenstern aksiyomları, fayda ölçeğinin hangi dönüşümlere kadar tek olduğu, Allais ve Ellsberg paradoksları, risk tutumları ve kesinlik eşdeğeri, belirsizlik altında karar ölçütleri, Bayesçi karar, karar ağaçlarında geriye doğru çıkarım ve bilginin değeri bu bölümün konularıdır.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_01_Karar_Kurami.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_01_Karar_Kurami.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_01_Karar_Kurami_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_01_Karar_Kurami_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum01)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_01_Karar_Kurami.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_01_Karar_Kurami.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_01_Karar_Kurami_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_01_Karar_Kurami_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum01) · [▶️ Video](https://youtu.be/_UcwaUboiXg)
 - 🕹️ **Oyunlar ve simülatörler:** [Bayesçi Karar Laboratuvarı](/files/agt/sunumlar/Bolum_01_Bayesian-Decision-Lab.html) · [Blackjack Karar Laboratuvarı](/files/agt/sunumlar/Bolum_01_Blackjack.html) · [Poker Oyunu](/files/agt/sunumlar/Bolum_01_Poker.html) · [Tavla YZ](/files/agt/sunumlar/Bolum_01_Backgammon.html) · [Mayın Tarlası](/files/agt/sunumlar/Bolum_01_Minesweeper.html) · [Pişti](/files/agt/sunumlar/Bolum_01_Pisti.html) · [Hokm](/files/agt/sunumlar/Bolum_01_Hokm.html)
 
 ---
