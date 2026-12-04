@@ -374,7 +374,7 @@ def svg_komsular(kod):
     cx, cy = W / 2, 190
     n = len(kom)
     rx, ry = (300, 165) if n > 6 else (270, 150)
-    parts = ['<svg class="ds-svg" viewBox="0 0 %d %d" role="img" aria-label="%s" style="max-width:720px">' % (W, H, e(T('%s dersinin komşuları', 'Neighbours of %s') % ad(kod)))]
+    parts = ['<svg class="ds-svg" viewBox="0 0 %d %d" role="img" aria-label="%s" style="max-width:720px">' % (W, H, e(T('%s dersinin komşuları', 'Neighbors of %s') % ad(kod)))]
     nodes = []
     for i, (k, _, _) in enumerate(kom):
         ang = -math.pi / 2 + 2 * math.pi * (i + 0.5) / n
@@ -563,7 +563,7 @@ def ders_sunumu(kod, C):
                           T('Çoğuna "evet" diyebiliyorsan derse hazırsın; bir ya da iki "hayır" dönem içinde kapanabilir.',
                             'If you can say "yes" to most of these, you are ready; one or two gaps can be closed during the semester.'))))
     # 7 komsuluk semasi
-    t7 = T('Dersin Komşuları', 'Neighbouring Courses')
+    t7 = T('Dersin Komşuları', 'Neighboring Courses')
     S.append(slide(t7, ksec, head(ksec, t7) +
                    '\n          <div class="ds-deck__figure" style="margin:0">%s</div>\n          %s' % (svg_komsular(kod), legend())))
     # 8 ortusme tablosu (8 satirda bir sayfa)

@@ -145,7 +145,7 @@ Anarşinin Bedeli, en kötü dengeyi optimumla karşılaştırarak bencil davran
 
 Algoritmik kararlar ve dağıtımlar bireyleri ve grupları farklı biçimlerde etkiler. Karışıklık matrisinden hesaplanan adalet ölçütleri (demografik eşitlik, eşitlenmiş olasılıklar, tahmin eşitliği, kalibrasyon) ve bu ölçütlerin neden aynı anda sağlanamadığı; kes-ve-seç, orantılılık ve kıskançsızlık ile adil bölüşüm; etik ilkeler ve algoritmik denetim.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_11_Algoritmik_Adalet_ve_Etik.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_11_Algoritmik_Adalet_ve_Etik.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_11_Algoritmik_Adalet_ve_Etik_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_11_Algoritmik_Adalet_ve_Etik_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum11)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_11_Algoritmik_Adalet_ve_Etik.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_11_Algoritmik_Adalet_ve_Etik.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_11_Algoritmik_Adalet_ve_Etik_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_11_Algoritmik_Adalet_ve_Etik_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum11) · [▶️ Video](https://youtu.be/DRkdJOvTecg)
 - 🕹️ **Oyunlar ve simülatörler:** [Adil Bölüşüm Oyunu](/files/agt/sunumlar/Bolum_11_Fair-Division-Game.html)
 
 ---
@@ -154,7 +154,7 @@ Algoritmik kararlar ve dağıtımlar bireyleri ve grupları farklı biçimlerde 
 
 Gerçek insanlar rasyonel modelden sapar; gruplar da tek tek bireylerin karşılaşmadığı ikilemlerle yüz yüze gelir. Sınırlı rasyonellik, beklenti kuramı, kayıptan kaçınma ve çerçeveleme, ortak mallar trajedisi ve en iyi tepki dinamiği, vergi, kota ve yaptırım gibi kurumsal çözümler, kamu malı deneyleri ve sosyal refah ölçütleri.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_12_Davranissal_ve_Kolektif_Karar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_12_Davranissal_ve_Kolektif_Karar.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_12_Davranissal_ve_Kolektif_Karar_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_12_Davranissal_ve_Kolektif_Karar_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum12)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_12_Davranissal_ve_Kolektif_Karar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_12_Davranissal_ve_Kolektif_Karar.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_12_Davranissal_ve_Kolektif_Karar_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_12_Davranissal_ve_Kolektif_Karar_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum12) · [▶️ Video](https://youtu.be/1-avJyfmPes)
 - 🕹️ **Oyunlar ve simülatörler:** [Kamu Malı Oyunu](/files/agt/sunumlar/Bolum_12_Public-Goods-Game.html)
 
 ---
@@ -165,7 +165,7 @@ Gerçek insanlar rasyonel modelden sapar; gruplar da tek tek bireylerin karşıl
 
 Deneyimden öğrenen ajanlar dengeye nasıl ulaşır, ya da neden ulaşamaz? En iyi tepki dinamiği, kurgusal oyun, pişmanlık ve çarpımsal ağırlıklar, çok kollu haydut problemleri (ε-açgözlü ve UCB), replikatör dinamiği ve tekrarlanan Mahkûmun İkilemi.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_13_Ogrenme_ve_Adaptasyon.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_13_Ogrenme_ve_Adaptasyon.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_13_Ogrenme_ve_Adaptasyon_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_13_Ogrenme_ve_Adaptasyon_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum13)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_13_Ogrenme_ve_Adaptasyon.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_13_Ogrenme_ve_Adaptasyon.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_13_Ogrenme_ve_Adaptasyon_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_13_Ogrenme_ve_Adaptasyon_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum13) · [▶️ Video](https://youtu.be/0hFMF78eC3Y)
 - 🕹️ **Oyunlar ve simülatörler:** [Çok Kollu Haydut Öğrenme Oyunu](/files/agt/sunumlar/Bolum_13_Multi-Armed-Bandit.html) · [Tekrarlanan Mahkûmun İkilemi Turnuvası](/files/agt/sunumlar/Bolum_13_Repeated-Prisoners-Dilemma-Tournament.html) · [Replikatör Dinamiği ve Evrimsel Oyun Laboratuvarı](/files/agt/sunumlar/Bolum_13_Replicator-Dynamics.html)
 
 ---
@@ -174,7 +174,7 @@ Deneyimden öğrenen ajanlar dengeye nasıl ulaşır, ya da neden ulaşamaz? En 
 
 Alanın sınırındaki açık problemler: yapay zekâ ajanları ve algoritmik danışıklılık, veriden öğrenilen mekanizmalar ve örneklem karmaşıklıkları, diferansiyel mahremiyet, blokzincirlerde işlem ücreti mekanizmaları ve MEV. Bölüm, dersin genel haritasıyla kapanır.
 
-- [🖼️ Sunum](/files/agt/sunumlar/Bolum_14_Gelecek_Yonelimler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_14_Gelecek_Yonelimler.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_14_Gelecek_Yonelimler_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_14_Gelecek_Yonelimler_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum14)
+- [🖼️ Sunum](/files/agt/sunumlar/Bolum_14_Gelecek_Yonelimler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_14_Gelecek_Yonelimler.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_14_Gelecek_Yonelimler_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_14_Gelecek_Yonelimler_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum14) · [▶️ Video](https://youtu.be/PmDb6NPg3pc)
 - 🕹️ **Oyunlar ve simülatörler:** [YZ Ajanı Strateji Turnuvası](/files/agt/sunumlar/Bolum_14_Ai-Agent-Strategy-Tournament.html) · [Age of Çotanak (isteğe bağlı)](/files/agt/sunumlar/Bolum_14_Age-of-Cotanak.html)
 
 </div>
