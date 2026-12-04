@@ -8,44 +8,24 @@ tags:
   - aging
 ---
 
-Most of us will be forgotten.
+Most of us will be forgotten. Not immediately: our families will remember us, friends will tell stories, photographs will remain, and perhaps our work will continue for a while. But move a few generations forward and the details begin to disappear. The person becomes a name, and then the name becomes a line in somebody else's family tree.
 
-Not immediately. Our families will remember us. Friends will tell stories. Photographs will remain. Perhaps our work will continue for a while.
+I know the names of my parents and grandparents. Beyond that, memory becomes thinner. A great-grandparent may survive as a photograph, a sentence, or a name attached to someone else's story. Most of us have seen an old photograph in a drawer with nobody's name written on the back. Someone in the family once knew exactly who that serious young man was. Now we guess, and our guesses are probably wrong.
 
-But move a few generations forward and the details begin to disappear.
+At first, I find this sad. We spend years building a life, and it is natural to imagine that the building matters. We worry about reputation, achievement and recognition. We wonder whether what we do will leave something behind. Then time performs a kind of editing. A complicated person becomes a few remembered traits: kind, stubborn, good with numbers. A lifetime becomes an anecdote. Eventually even the anecdote may disappear.
 
-I know the names of my parents and grandparents. Beyond that, memory becomes thinner. A great-grandparent may survive as a photograph, a sentence, or a name attached to someone else's story.
+Strangely, the same thought also removes pressure. If permanence is mostly unavailable, then perhaps permanence is a poor standard for deciding what matters. A conversation does not become worthless because nobody will know about it in a century. A meal with someone we love does not need historical importance. Helping one person through a difficult afternoon may leave no record at all. Its value happened while it was happening, and nothing that comes later can take that away.
 
-At first, I find this sad.
+This is different from saying that legacy is meaningless. Our actions continue through other people in ways that may never carry our names. A habit learned from a parent may pass to a child. A sentence from a teacher may change a decision years later, long after the student has forgotten which teacher said it. Gardens work the same way. Someone shows a neighbour how to cut back a rose bush in late winter, and the neighbour shows her grandson, who later shows his own neighbour. Thirty years on, the roses on a street are pruned in a certain way, and nobody living knows whose hands started it. Kindness can travel farther than the memory of the person who began it.
 
-We spend years constructing a life and naturally imagine that the construction matters. We worry about reputation, achievement, recognition, and whether what we do will leave something behind.
+But this kind of influence is anonymous. That is what I find comforting about it. It continues without needing us to be remembered, and it does not ask us to manage how we will look to people who have not been born yet.
 
-Then time performs a kind of editing.
+The desire to be remembered can turn the present into evidence for a future audience. We begin living as if our days need to justify themselves later, as if each year should produce something that will look good in a summary. They do not need to.
 
-A complicated person becomes a few remembered traits. A lifetime becomes an anecdote. Eventually even the anecdote may disappear.
+Seneca returned again and again to the shortness of life. The idea I find most useful in him is not simply that time is limited. It is that much of our anxiety concerns things that will not remain ours for long anyway: reputation, possessions, status, even the version of ourselves that other people carry in their minds. We worry about keeping things that were only lent to us.
 
-Strangely, this thought also removes pressure.
+I should admit that I have not fully accepted this. I still feel a small pleasure when someone remembers something I wrote or said, and I would be lying if I claimed I did not care at all. Perhaps the honest position is a lighter grip rather than indifference. Being remembered would be nice. It just cannot be the reason.
 
-If permanence is mostly unavailable, then perhaps permanence is a poor standard for deciding what matters.
-
-A conversation does not become worthless because nobody will know about it in a century. A meal with someone we love does not need historical importance. Helping one person through a difficult afternoon may leave no record at all.
-
-Its value occurred while it was happening.
-
-This is different from saying legacy is meaningless. Our actions continue through other people in ways that may never carry our names. A habit learned from a parent may pass to a child. A sentence from a teacher may alter a decision years later. Kindness can travel farther than memory of the person who began it.
-
-But this kind of influence is anonymous.
-
-That is what I find comforting about it.
-
-The desire to be remembered can turn the present into evidence for a future audience. We begin living as if our days need to justify themselves later.
-
-They do not.
-
-Seneca repeatedly returned to the shortness of life, but the idea I find most useful is not simply that time is limited. It is that much of our anxiety concerns things that will not remain ours for long anyway: reputation, possession, status, even the version of ourselves other people carry in their minds.
-
-So the possibility of being forgotten does not make ordinary life smaller for me.
-
-It makes ordinary life sufficient.
+So the possibility of being forgotten does not make ordinary life smaller for me. It makes ordinary life sufficient.
 
 A life does not need to remain visible forever in order to have been fully lived.

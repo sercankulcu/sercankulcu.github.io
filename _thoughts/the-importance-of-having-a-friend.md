@@ -8,50 +8,22 @@ tags:
   - reflection
 ---
 
-Friendship is often measured by time.
-
-How long have you known each other?
-
-How often do you meet?
-
-How many messages pass between you?
-
-Those things matter, but I have come to think there is another measure that tells me more:
+Friendship is often measured by time. How long have you known each other? How often do you meet? How many messages pass between you in a week? These questions are easy to answer, and they do matter. But I have come to think there is another measure that tells me more, and it is harder to count.
 
 **How edited do I have to be around this person?**
 
-With some people, conversation requires constant management. Do not mention this. Explain that carefully. Make the story shorter. Hide the uncertainty. Soften the good news so it does not sound like showing off. Hide the bad news so it does not sound like complaining.
+With some people, every conversation needs quiet management. Do not mention this. Explain that part carefully. Make the story shorter. Hide the uncertainty. Soften the good news so it does not sound like showing off, and hide the bad news so it does not sound like complaining. I do most of this without noticing. Only later, on the way home, do I feel a little tired and cannot say why. The conversation may have been pleasant. But it was expensive.
 
-The conversation may still be pleasant.
+A good friendship lowers that cost. You can say, "I do not know what I am doing," and not lose your place in the other person's eyes. You can share good news without acting modest about it. You can admit envy, embarrassment, fear, or confusion while it is still raw, before you have turned it into a respectable explanation. Most of us tell a hard week to a colleague in its tidy version, with a lesson at the end. With a close friend, we can give the untidy version first, and the lesson can wait, or never come.
 
-But it is expensive.
+This does not mean friendship is a place without judgment. Sometimes a good friend should tell us that we are wrong, and that is part of what being less edited means. If I can be honest with you, you must also be free to be honest with me. Aristotle separated friendships based on usefulness or pleasure from friendships based on character. I find the idea helpful here, because the strongest friendships offer more than comfort: they are safe enough for honesty in both directions.
 
-A good friendship reduces that cost.
+A friend who agrees with everything is easy to keep and hard to trust. I have noticed that when someone praises every plan I share, the praise slowly stops meaning anything. A friend who can disagree without turning the disagreement into distance is much rarer. You argue about something on Tuesday, and on Wednesday nothing has changed between you. That small fact says a lot about the friendship.
 
-You can say, "I do not know what I am doing," without immediately losing status. You can share good news without performing modesty. You can admit envy, embarrassment, fear, or confusion before turning the feeling into a respectable explanation.
+This is also why some friendships survive long silences. When the basic permission is still there, frequency matters less. Months may pass, sometimes years, but the next conversation does not start from zero. Both people carry a memory of who the other has been, and enough curiosity to notice who they have become. I do not fully understand why this works with some people and not with others whom I saw far more often. Maybe meeting often is not the same as being known.
 
-This does not mean friendship is a place without judgment.
+Of course, no relationship removes all editing, and probably none should. We still choose our timing. We still protect other people's privacy. We still avoid using "I am just being honest" as an excuse for being cruel. A friend who tells you everything they think about your new haircut is not a better friend. But there is a difference between tact and disappearing. Tact changes how I say something. Disappearing means I stop saying anything real at all, and the person in the room is mostly a careful performance.
 
-Sometimes a good friend should tell us that we are wrong.
+The friendships I value most are the ones where I do not have to build a polished version of myself before I walk in. I can arrive half-formed, in the middle of a thought, unsure of my own opinion, and that is fine. The same permission has to run the other way, so it is worth asking from time to time: who can be less edited around you?
 
-Aristotle distinguished friendships of utility and pleasure from friendships grounded more deeply in character. I find that useful because the strongest friendships are not simply comfortable. They are safe enough for honesty.
-
-A friend who agrees with everything can be easy to keep and difficult to trust.
-
-A friend who can disagree without turning disagreement into distance is rarer.
-
-This is also why friendship can survive periods of silence.
-
-Frequency matters less when the underlying permission remains intact. Months may pass, but the next conversation does not begin from zero. The relationship still contains a memory of who each person has been, together with enough curiosity to notice who they have become.
-
-Of course, no relationship removes all editing.
-
-We still choose timing. We still protect privacy. We still avoid using honesty as an excuse for cruelty.
-
-But there is a difference between tact and self-erasure.
-
-The friendships I value most are the ones where I do not have to construct a polished version of myself before entering the room.
-
-Perhaps that is one reason friendship matters so much.
-
-It gives us somewhere to be known before we are finished explaining ourselves.
+Perhaps this is one reason friendship matters so much. It gives us somewhere to be known before we are finished explaining ourselves.

@@ -8,44 +8,20 @@ tags:
   - self-deception
 ---
 
-Some writers become dated because the world they describe disappears.
+Some writers become dated because the world they describe disappears. Jean de La Bruyère has the opposite effect on me. In seventeenth-century France he wrote *The Characters*, a book of short portraits of people at court and in the city. He wrote about vanity, ambition, conversation, wealth, status and hypocrisy, and about the small performances people use to manage how others see them. The clothing has changed. The rooms have changed. The performances have not disappeared.
 
-Jean de La Bruyère has the opposite effect on me.
+That is what interests me. We often imagine personality as something private and stable: this is simply who I am. But social situations show how much of the self is adjusted for an audience. A person speaks differently to a manager than to a close friend. Someone becomes more certain when they want to impress. Another person mentions a success casually enough to make sure everyone hears it without seeming to boast. We laugh harder at the joke of someone powerful. We become modest in ways that still advertise what we want noticed.
 
-He wrote in seventeenth-century France about vanity, ambition, conversation, wealth, status, hypocrisy, and the small performances people use to manage how others see them. The clothing has changed. The rooms have changed. The performances have not disappeared.
+None of this requires deliberate deception. Performance can become so habitual that the performer no longer experiences it as performance. A new staff member in their first meetings is a good example. At the start they choose their words carefully, watching who speaks first and whose opinion moves the room. A year later they no longer notice they are doing it. The calculation has turned into personality.
 
-That is what interests me.
+That is where La Bruyère becomes uncomfortable. It is easy to recognize vanity in someone else. The person who dominates a conversation, exaggerates an achievement, collects important acquaintances, or treats status as proof of worth is visible from across the room. Reading his portraits, I recognize several people I know within a few pages. It takes longer to recognize myself, and I suspect that delay is the real lesson of the book.
 
-We often imagine personality as something private and stable: this is simply who I am.
+My own versions are harder to see. When do I explain something because it is useful, and when because I want to appear knowledgeable? A neighbour asks a simple question about a phone setting, and I can feel the pull to add two more details than the question needs. When does modesty become a cleverer form of self-promotion? When do I disagree because the argument is weak, and when because agreement would place someone else above me? I do not have clean answers to these questions. Often the honest answer is "both".
 
-But social situations reveal how much of the self is adjusted for an audience.
+A moralist is useful when the observation turns around. The point is not to discover that other people are vain. That discovery requires very little intelligence. The harder task is noticing the forms of vanity that feel reasonable from inside our own motives, the ones that come with a good explanation already attached.
 
-A person speaks differently to a manager than to a close friend. Someone becomes more certain when they want to impress. Another person mentions a success casually enough to make sure everyone hears it without appearing to boast. We laugh harder at the joke of someone powerful. We become modest in ways that still advertise what we want noticed.
+I should add a limit, because this line of thought can go too far. Not every performance is a lie. Politeness is a performance. So is staying calm in front of a frightened child, or sounding confident when a team needs someone to make a decision. A world of total sincerity, where everyone said exactly what they felt at every moment, would be tiring and probably cruel. The trouble starts later, when we forget we are performing and then defend the role as if it were the person.
 
-None of this requires deliberate deception.
-
-Performance can become so habitual that the performer no longer experiences it as performance.
-
-That is where La Bruyère becomes uncomfortable.
-
-It is easy to recognize vanity in someone else. The person who dominates a conversation, exaggerates an achievement, collects important acquaintances, or treats status as evidence of worth is visible from across the room.
-
-My own versions are harder to see.
-
-When do I explain something because it is useful, and when because I want to appear knowledgeable?
-
-When does modesty become a more sophisticated form of self-promotion?
-
-When do I disagree because the argument is weak, and when because agreement would place someone else above me?
-
-A moralist is useful when the observation turns around.
-
-The point is not to discover that other people are vain. That discovery requires very little intelligence.
-
-The harder task is noticing the forms of vanity that feel reasonable from inside our own motives.
-
-Maybe this is why observations written centuries ago can still feel current.
-
-Technology changes the stage faster than it changes the actor.
+Maybe this is why observations written centuries ago can still feel current. Technology changes the stage faster than it changes the actor. A courtier who once waited to be seen near the king now posts a photograph next to someone important, and the gesture is almost the same.
 
 And the most convincing performance is usually the one we have stopped recognizing as a performance.

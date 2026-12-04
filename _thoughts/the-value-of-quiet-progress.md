@@ -7,36 +7,22 @@ tags:
   - progress
 ---
 
-We usually imagine progress as addition.
+We usually imagine progress as addition. More knowledge. More skill. More projects. More money. More responsibility. More visible evidence that life is moving forward. When someone asks "what have you been doing lately?", we answer with what we added, because that is what can be counted and shown.
 
-More knowledge. More skill. More projects. More money. More responsibility. More visible evidence that life is moving forward.
+That picture is incomplete. Some of the most important changes in my life have looked like subtraction. Removing a feature from a project because it made everything harder to use. Dropping a habit that consumed attention. Saying no to work that no longer justified its cost. Ending a commitment I had kept only because I had already invested time in it. None of these would look good on a CV, and yet each one made the following months lighter.
 
-That picture is incomplete.
+From outside, subtraction can resemble retreat. Nothing new appears. There may be less to show. If you stop going to a weekly meeting that had become pointless, nobody congratulates you. They may even think you have lost interest. The gain is real, but it is invisible: a free evening, a clearer head, one less thing to feel guilty about. Invisible gains are hard to defend, even to yourself.
 
-Some of the most important changes in my life have looked like subtraction.
+Thoreau's idea of simplification interests me because it treats removal as a way of seeing what actually matters, rather than as a failure. He went to the woods partly to find out what he really needed, and the answer was much less than he had assumed. I have no plans to live in a cabin. But his question is useful for people who will never leave the city. A crowded life can hide its own priorities. When every hour is full, everything looks equally important, and so nothing stands out.
 
-Removing a feature from a project because it made everything harder to use. Dropping a habit that consumed attention. Saying no to work that no longer justified its cost. Ending a commitment I had kept only because I had already invested time in it.
+This is easy to forget in work especially. Adding a new feature feels productive. Deleting unnecessary code can be more valuable. Anyone who has maintained an old program knows the feeling: a function nobody calls, a setting nobody uses, a special case written for a customer who left years ago. Each one is small. Together they make every change slower and every bug harder to find. On the best days of programming, I finish with fewer lines than I started with, and the program does the same job more clearly. Beginning another project feels ambitious. Finishing or abandoning an old one may create more freedom.
 
-From outside, subtraction can resemble retreat.
+The same is true outside work. Progress can mean fewer obligations, fewer possessions, fewer arguments we feel compelled to win, fewer relationships maintained only from habit. That last one is uncomfortable to write. I do not mean cutting people off coldly. I mean noticing when a meeting with someone has become a duty both sides perform, and allowing it to become less frequent without drama.
 
-Nothing new appears. There may be less to show.
+Of course, subtraction is not automatically wise. Quitting because something is difficult is different from removing something because it no longer belongs. Someone who has played in an amateur football team for ten years tells the others he will not come on Sundays any more. Maybe his knees really are telling him something, and the mornings belong elsewhere now. Maybe he is just tired of sitting on the bench since a younger player joined. From outside, both decisions look the same. Only he can tell the difference, and even he may not be honest about it. I have certainly called avoidance "simplifying" more than once.
 
-But Thoreau's idea of simplification interests me because it treats removal not as failure but as a way of seeing what actually matters. A crowded life can hide its own priorities.
+So the hard question is whether an absence creates emptiness or space. Emptiness is when something is gone and nothing better grows there; you just feel the loss. Space is when something is gone and you can finally move. I do not have a clean test for this. The best I have found is to wait a few weeks and see what fills the gap. If I miss the thing, I may have cut too much. If I barely remember it, I probably cut too late.
 
-This is easy to forget in work especially. Adding a new feature feels productive. Deleting unnecessary code can be more valuable. Beginning another project feels ambitious. Finishing or abandoning an old one may create more freedom.
+I used to look for progress mostly in what had accumulated. Now I also look at what I no longer need.
 
-The same is true outside work.
-
-Progress can mean fewer obligations, fewer possessions, fewer arguments we feel compelled to win, fewer relationships maintained only from habit.
-
-Of course, subtraction is not automatically wise. Quitting because something is difficult is different from removing something because it no longer belongs.
-
-The hard question is whether an absence creates emptiness or space.
-
-I used to look for progress mostly in what had accumulated.
-
-Now I also look at what I no longer need.
-
-A life can improve by becoming larger.
-
-It can also improve by becoming less crowded.
+A life can improve by becoming larger. It can also improve by becoming less crowded.

@@ -8,40 +8,22 @@ tags:
   - responsibility
 ---
 
-Other people's needs can become obligations in our minds before anyone has actually asked us to accept them.
+Other people's needs can become obligations in our minds before anyone has actually asked us to accept them. A family member is struggling. A friend needs help. A colleague is overwhelmed. Someone wants our time, attention, money, or emotional energy, and before we have thought about it, we have already started rearranging our week around them. The need may be real. That does not automatically make it ours to carry.
 
-A family member is struggling. A friend needs help. A colleague is overwhelmed. Someone wants our time, attention, money, or emotional energy.
+I find this distinction hard because refusing a request can feel morally worse than accepting one. Saying yes looks generous right away. The cost of saying yes usually shows up later: less time, less money, a little resentment, tiredness, or the quiet abandonment of something that mattered to us. A refusal is paid for in one uncomfortable moment. A yes we did not really mean is paid for in small pieces over months, and nobody sees the bill except us.
 
-The need may be real.
+A woman lives next door to an old man who lives alone. One day she carries his shopping up the stairs. Soon she is also collecting his medicine from the pharmacy, fixing his television, and answering his phone calls every evening. Each request is reasonable, and each need is real. But after a few months she has stopped going to her evening class, she is behind on her own bills, and she is a little short with him when he knocks on Sunday morning. He never asked for all of it at once. She simply never decided where the limit was, so the limit was decided by whoever knocked last.
 
-That does not automatically make it ours to carry.
+Aristotle's idea of practical wisdom helps me here, because for him generosity is not giving as much as possible. It is giving the right amount, to the right person, at the right time. A virtue without judgment can turn into its own kind of fault. Too little care becomes indifference. Too much care can become self-erasure, and a person who has erased themselves is not much help to anyone for long.
 
-I find this distinction difficult because refusing a request can feel morally worse than accepting one. Saying yes looks generous immediately. The cost of saying yes often appears later: less time, less money, resentment, exhaustion, or the quiet abandonment of something that mattered to us.
+So the harder question is proportion. What does this person really need from me? What can I give without turning help into resentment? Am I helping because I choose to, or because I am afraid of looking selfish? I notice that the last question is the one I least like answering honestly. Sometimes my yes has much more to do with my own picture of myself than with the other person.
 
-Aristotle's idea of practical wisdom is useful here because generosity is not simply giving as much as possible. A virtue without judgment can become its own distortion.
+Money makes the issue easy to see. Lending to someone in a real crisis can be generous. Paying again and again to meet an expectation that nobody says out loud can damage our own future without anyone noticing, including us. Time works the same way, only with less paperwork. Every yes is paid for with something else we cannot do, and the thing we give up is often the thing with no one to defend it: sleep, rest, our own unfinished work.
 
-Too little care becomes indifference.
+This does not mean relationships should become transactions counted to the minute. Some periods of life are unequal. A parent gets ill, a friend loses a job, a sibling goes through a divorce. Someone we love may need much more from us for a while, and serious friendship and family life require that kind of imbalance. I would not trust a person who kept exact accounts with the people closest to them.
 
-Too much care can become self-erasure.
+But temporary sacrifice and permanent availability are different things. The first is a choice made for a reason and a season. The second is what happens when we stop choosing at all. I think the honest test is whether I could explain my yes to myself a month later without feeling that I was pushed.
 
-The harder question is proportion.
+A boundary, as I understand it, is a decision about which part of another person's problem can honestly become mine. It does not say that the problem does not matter. Usually there is some part: an hour, a phone call, a piece of advice, a lift to the hospital. The rest belongs to them, or to other people, or to nobody yet.
 
-What does this person genuinely need from me? What can I give without turning help into resentment? Am I helping because I choose to, or because I am afraid of appearing selfish?
-
-Money makes the issue especially visible. Spending to support someone can be generous. Spending repeatedly to satisfy expectations can quietly damage our own future. Time behaves the same way. Every yes is paid for with something else we cannot do.
-
-This does not mean relationships should become transactions calculated to the minute.
-
-Some periods of life are unequal. Someone we love may need much more from us for a while. Serious friendship and family life require that kind of asymmetry.
-
-But temporary sacrifice and permanent availability are different things.
-
-A boundary is not a declaration that another person's problem does not matter.
-
-It is a decision about which part of that problem can honestly become ours.
-
-Not every request is selfish.
-
-Not every refusal is selfish either.
-
-And not every genuine need creates a duty in the person who happens to be nearby.
+Not every request is selfish. Not every refusal is selfish either. And not every genuine need creates a duty in the person who happens to be nearby.

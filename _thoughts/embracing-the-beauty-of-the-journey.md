@@ -8,34 +8,20 @@ tags:
   - time
 ---
 
-I used to think of many periods of life as preparation.
+I used to think of many periods of life as preparation. Study now, live later. Work now, rest later. Finish this project, solve this problem, reach that milestone, and then life will become clearer. It is a reasonable plan on paper, and for a while it even feels responsible. You are delaying pleasure, which is supposed to be a sign of maturity.
 
-Study now, live later. Work now, rest later. Finish this project, solve this problem, reach that milestone, and then life will become clearer.
+The dangerous word is *then*. It turns the present into a waiting room.
 
-The dangerous word is *then*.
+Anyone who has sat in a hospital or a government office knows what a waiting room does to time. You do not read properly, you do not talk properly, you keep looking at the door. The hours are not used; they are only gone through. Many of us organize whole years in the same way. There is always another condition we can attach to being satisfied: when the semester ends, when the promotion comes, when the debt is paid, when the house is finished, when the difficult year is over. Each of these is a reasonable goal. The trouble is that they connect to each other like train carriages, and the train never seems to stop at a station where you are allowed to get off.
 
-It turns the present into a waiting room.
+Many families know a version of this. A couple with small children says they will travel once the children are older. When the children are older, it becomes "after the university fees." Then it is after the wedding, and then after the father's knee operation. Each reason is real, and none of them is an excuse. But the trip to the Black Sea villages they have talked about for thirty years can easily stay a topic of conversation and never become a trip. I do not tell such stories to feel superior. Lecturers have their own "after": after the grading, after the paper is accepted, after this busy semester.
 
-There is always another condition we can attach to being satisfied: when the semester ends, when the promotion comes, when the debt is paid, when the house is finished, when the difficult year is over. Some of these goals matter. But a life organized entirely around arrival quietly teaches us to treat most of our days as disposable.
+I want to be careful here, because there is an opposite mistake. The advice to "enjoy the journey" can become a way of romanticizing everything, including things that are simply hard. Some periods are just exhausting. Some roads are ugly. Some work is only work, and pretending to love it adds a second job on top of the first. I do not think every moment has to be beautiful, and I distrust people who say they find every moment beautiful.
 
-That does not require romanticizing every difficult moment. Some periods are simply exhausting. Some roads are ugly. Some work is only work.
+But even an unpleasant stage is still part of the finite amount of time we have. That changes the question. Instead of asking only, "When will I get there?" I try to ask, "What is happening to me while I am getting there?" Am I becoming more patient, more capable, more bitter, more distracted? Am I noticing the people beside me, or only checking whether they are ahead or behind? Am I postponing small pleasures that have no reason to wait, like a long dinner, a walk by the sea, or a book that is not for work? A destination can justify effort. It cannot justify absence from one's own life.
 
-But even an unpleasant stage is still part of the finite amount of time we have.
+Perhaps maturity is partly learning that there is no final platform where everything settles and the real journey finally begins. We arrive somewhere, and almost immediately another road appears. That used to sound depressing to me, as if the finish line kept running away. Now it sounds more like a relief. If there is no final platform, then this one, the ordinary Tuesday with too many emails, is not less real than some future one. It is simply where I am.
 
-That changes the question.
+So I still make plans. I still want things, and I still work toward outcomes, sometimes with more stress than I would like to admit. I just try not to confuse the future with life itself. Whether I succeed at this on a given week is another matter.
 
-Instead of asking only, "When will I get there?" I try to ask, "What is happening to me while I am getting there?"
-
-Am I becoming more patient, more capable, more bitter, more distracted? Am I noticing the people beside me? Am I postponing small pleasures that have no reason to wait?
-
-A destination can justify effort. It cannot justify absence from one's own life.
-
-Perhaps maturity is partly learning that there is no final platform where everything settles and the real journey finally begins. We arrive somewhere, and almost immediately another road appears.
-
-So I still make plans. I still want things. I still work toward outcomes.
-
-I just try not to confuse the future with life itself.
-
-The journey is not valuable because every step is beautiful.
-
-It is valuable because the steps are where the days are.
+The journey is not valuable because every step is beautiful. It is valuable because the steps are where the days are.
