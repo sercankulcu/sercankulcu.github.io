@@ -20,7 +20,7 @@ This is one of the ridiculous things about liking somebody without telling them:
 
 The longer you wait, the harder the simplest action becomes. On the first day, saying hello is easy. After one week, it is slightly awkward. After one month, it starts to feel like a major diplomatic event. Every day that you do not talk makes tomorrow more difficult.
 
-Routine magnifies everything. You begin noticing a jacket, a bag, a hairstyle, the exact stop where she gets on. None of this information has practical value, yet the mind stores it as if there will be an exam. Then one morning she does not appear, and uncertainty begins doing what uncertainty does best: inventing possibilities.
+Routine makes everything bigger. You begin noticing a jacket, a bag, a hairstyle, the exact stop where she gets on. None of this information has practical value, yet the mind stores it as if there will be an exam. Then one morning she does not appear, and uncertainty begins doing what uncertainty does best: inventing possibilities.
 
 Did she miss the shuttle? Is she sick? Did she take the day off? Did she stay somewhere else last night? That last possibility can destroy an otherwise peaceful morning, even though nothing has actually happened. The person has not promised anything. She may not even know you are thinking about her. Still, you react emotionally to scenarios that exist only in your own head.
 
@@ -32,7 +32,7 @@ Kierkegaard wrote about possibility as something that can produce both freedom a
 
 Occasionally, something extraordinary happens: the seat next to her is empty. This should be the easiest situation imaginable. There is an empty seat. You need a seat. You sit down. That is how normal transportation works. But by then the possibility has become too important. You wonder whether sitting there would look intentional, what you would say, what she would think. Then courage disappears and you sit somewhere else.
 
-That moment matters because the obstacle is no longer distance. It is the cost of replacing possibility with information.
+That moment matters because the real obstacle has changed: now it is the cost of replacing possibility with information.
 
 The moment you speak, imagination loses control. There will be an answer. Maybe a good one. Maybe an ordinary one. Maybe a disappointing one. But there will finally be something real.
 
@@ -40,12 +40,10 @@ Years ago, I described this situation very simply: every day passes, and the lon
 
 We imagine courage as something needed for dramatic moments: quitting a job, moving to another city, standing in front of a crowd, taking some enormous risk. Sometimes courage is much smaller. Sometimes it is sitting in the empty seat. Sometimes it is saying, "Good morning."
 
-The tragedy of unspoken love is not always rejection. Rejection would at least provide an answer. The more durable regret can come from protecting a possibility so carefully that it is never allowed to become real.
+The tragedy of unspoken love is not always rejection. Rejection would at least provide an answer. The more lasting regret can come from protecting a possibility so carefully that it is never allowed to become real.
 
 Maybe the person would have liked you. Maybe not. Maybe you would have had coffee once and discovered there was nothing there. Maybe something important would have happened. You never know.
 
 Years later, you may forget the jacket, the exact route, even the model of the shuttle.
 
-But you remember the empty seat.
-
-And that you did not sit there.
+But you remember the empty seat, and that you did not sit there.

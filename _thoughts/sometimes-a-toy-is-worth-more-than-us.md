@@ -16,13 +16,13 @@ That can hurt a parent's pride. It does not tell us what the child thinks our lo
 
 The work that supports a household can be difficult for a young child to understand. Some children notice money worries early; others are protected from them. Either way, an adult's sacrifice and a child's attachment do not become comparable simply because both matter.
 
-The toy is easier to grasp. It is there, in the child's hands, and it belongs to a world the child can arrange. The house, the furniture, the rules, even bedtime are largely decided by adults. One small truck can feel like a kingdom.
+The toy is easier to understand. It is there, in the child's hands, and it belongs to a world the child can arrange. The house, the furniture, the rules, even bedtime are largely decided by adults. One small truck can feel like a kingdom.
 
 A toy does not come home tired. It does not say "not now" or ask the child to be quiet because guests are coming. It is available for whatever story needs to happen next. Losing it interrupts more than ownership.
 
 Having few toys can make a loss harder to replace. But a room full of them does not make one particular toy interchangeable. Its history may be invisible to the adult trying to offer a substitute.
 
-We understand that better with our own objects: a father's radio, a mother's ring, a watch kept long after it stopped working. Their value is not exhausted by what they do. We should recognize at least something familiar in the child's attachment.
+We understand that better with our own objects: a father's radio, a mother's ring, a watch kept long after it stopped working. Their value goes beyond what they do. We should recognize at least something familiar in the child's attachment.
 
 A child sees a plastic truck and imagines a road. An adult sees a new car and imagines freedom. Sometimes the difference is mostly the bank loan.
 

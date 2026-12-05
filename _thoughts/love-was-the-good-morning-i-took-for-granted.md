@@ -26,7 +26,7 @@ This can feel quieter than the beginning without being less intimate. There is a
 
 Yet familiarity can also make us careless. A message becomes expected. A daily kindness becomes the baseline. We notice the one occasion when someone disappoints us more readily than the many occasions when they remembered. Reliability asks for little attention, so we give it little.
 
-Then the greeting fails to arrive, and the empty space acquires a shape.
+Then the greeting fails to arrive, and the empty space takes on a shape.
 
 That was the reversal in my old entry. I had taken the routine as a sign that love was becoming ordinary. Its interruption made me wonder whether ordinary life was where much of the love had gone to live.
 
@@ -38,7 +38,7 @@ The distinction matters because longing can make any familiar arrangement look v
 
 There is a more practical question inside it: how do we keep noticing someone once their presence is no longer a surprise?
 
-I do not think the answer is constant novelty. A relationship does not need a succession of grand gestures to escape neglect. Sometimes it needs an ordinary question asked with attention. Sometimes it needs a thank-you for something that has been done so often that nobody calls it a favor anymore. Familiarity should help us understand the other person; it should not persuade us that we already know everything worth asking.
+I do not think the answer is constant novelty. A relationship does not need a series of grand gestures to escape neglect. Sometimes it needs an ordinary question asked with attention. Sometimes it needs a thank-you for something that has been done so often that nobody calls it a favor anymore. Familiarity should help us understand the other person; it should not persuade us that we already know everything worth asking.
 
 The beginning of a relationship has curiosity built into it. Later, curiosity needs more deliberate care. The person beside us still changes, even when the greeting stays the same. Work worries them differently. An old ambition loses its importance. They begin wanting something they would not have wanted a year ago. A routine can hold a relationship together while those changes happen, provided we still look at the person inside it.
 

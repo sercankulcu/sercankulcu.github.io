@@ -12,9 +12,9 @@ Writing on the internet now feels increasingly temporary. Most platforms are bui
 
 A personal blog feels different because it does not have to behave like a feed.
 
-I can write something without asking whether it will perform well today. A technical note can sit beside a memory. A teaching reflection can sit beside a small observation about a film or a habit. The arrangement would look incoherent on a company site, but on a personal site the inconsistency is part of the point. A person is not a content category.
+I can write something without asking whether it will perform well today. A technical note can sit beside a memory. A teaching reflection can sit beside a small observation about a film or a habit. The arrangement would look strange on a company site, but on a personal site the inconsistency is part of the point. A person is not a content category.
 
-Montaigne's essays still feel alive partly because they preserve the movement of a mind rather than the polish of a final doctrine. I like personal blogs for a smaller, modern version of that reason. They let unfinished intellectual history remain visible.
+Montaigne's essays still feel alive partly because they preserve the movement of a mind rather than the polish of a finished theory. I like personal blogs for a smaller, modern version of that reason. They let the unfinished history of a person's thinking remain visible.
 
 Sometimes I begin a post certain of what I think and end with a weaker, more complicated conclusion. Writing exposes where an opinion relies on vague language or where two beliefs I hold do not fit together. The post becomes less a declaration than a record of revision.
 
@@ -22,19 +22,15 @@ My old [note about a missing good morning](/thoughts/love-was-the-good-morning-i
 
 That record matters to me even when nobody else reads it. Years later, an old post can show not only what I believed but what I noticed, what I worried about, which tools I used, and what kind of questions seemed important at the time.
 
-This is different from keeping a private notebook. Publishing changes the writing slightly. Knowing that another person *could* read the page forces enough clarity to make the thought inspectable. But because the page is mine, it does not need to become optimized for maximum reach.
+This is different from keeping a private notebook. Publishing changes the writing slightly. Knowing that another person *could* read the page forces enough clarity for the thought to be checked. But because the page is mine, it does not need to become optimized for maximum reach.
 
-There is freedom in that middle ground: public enough to require care, private enough to tolerate idiosyncrasy.
+There is freedom in that middle ground: public enough to require care, private enough to allow personal quirks.
 
 Of course, owning a site does not automatically produce independence. I can still become obsessed with traffic, search rankings, analytics, or the appearance of consistency. A personal blog can become another performance if every entry is written for an imagined audience.
 
-The reason I still like it is simpler. A blog gives thoughts a stable address.
+The reason I still like it is simpler. A blog gives thoughts a stable address. Feeds ask what is new. A personal archive can also ask what is still worth returning to.
 
-Feeds ask what is new. A personal archive can also ask what is still worth returning to.
-
-Some entries will age badly. Some will become embarrassing. Some may turn out to be more interesting years later than they were when written. I do not see that unevenness as a defect.
-
-It is evidence that the archive belongs to a changing person.
+Some entries will age badly. Some will become embarrassing. Some may turn out to be more interesting years later than they were when written. I do not see that unevenness as a defect. It is evidence that the archive belongs to a changing person.
 
 Maybe that is what I value most. A personal blog does not need to prove that every thought was important.
 

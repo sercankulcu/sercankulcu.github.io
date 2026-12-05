@@ -18,7 +18,7 @@ That was the entire idea behind an old entry I wrote in 2012. It was a very smal
 
 We see someone using a tool and ask why they need it. We see a routine and call it unnecessary. We see someone spending money on specialized equipment and assume they are overdoing things. Then life introduces the missing variable: pain, fatigue, repetition, risk, inconvenience. Experience changes the equation.
 
-The gloves themselves were not the interesting part. The transition was. Before the blisters, I evaluated them aesthetically: they looked unnecessary. After the blisters, I evaluated them functionally: they solved a problem. That difference is useful because people often judge tools before understanding the problem the tool was created to solve.
+The interesting part was the transition, more than the gloves themselves. Before the blisters, I evaluated them aesthetically: they looked unnecessary. After the blisters, I evaluated them functionally: they solved a problem. That difference is useful because people often judge tools before understanding the problem the tool was created to solve.
 
 This happens everywhere. Why do programmers use two monitors? Why would anyone buy noise-canceling headphones, hiking poles, a proper office chair, or a power bank? From outside, specialization can look like obsession. From inside, specialization often looks like accumulated pain.
 
@@ -28,13 +28,13 @@ The gym gave me a physical version of that lesson. My first impression was "unne
 
 There is also a social side to this. When you are new to something, you often do not want to look as if you are trying too hard. Gyms make that especially visible. Gloves? Too serious. A belt? Who do I think I am? Special shoes? Come on. The fear is not really about the object. It is about identity.
 
-Am I experienced enough to use this? Do I deserve the equipment? Will people think I am pretending? These are strange questions. Tools do not require status. If something is appropriate and useful, that should be enough. Ironically, refusing useful tools can be one of the strongest signs that we are new.
+Am I experienced enough to use this? Do I deserve the equipment? Will people think I am pretending? These are odd questions. Tools do not require status. If something is appropriate and useful, that should be enough. Ironically, refusing useful tools can be one of the strongest signs that we are new.
 
 Experience gradually changes the way preparation looks. Carrying the charger, the adapter, the extra cable, checking the address, making backups, putting fuel in the car early, these things can look overly cautious when nothing has gone wrong yet. After enough mistakes, prevention begins to look less dramatic and more intelligent.
 
-Useful precautions have a peculiar problem: when they work, the result is often that nothing happens. The backup restores the file. The helmet prevents the injury. The gloves prevent the blister. We notice interventions more easily than prevented events, so successful protection can look unnecessary precisely because it succeeded.
+Useful precautions have a strange problem: when they work, the result is often that nothing happens. The backup restores the file. The helmet prevents the injury. The gloves prevent the blister. We notice interventions more easily than prevented events, so successful protection can look unnecessary precisely because it succeeded.
 
-Of course, gym gloves are not equivalent to serious safety equipment. The stakes are different. But the cognitive pattern is similar. We tend to understand protection better after discomfort. This is why experienced people sometimes sound annoyingly repetitive: wear this, check that, bring one more, do not skip this step. The beginner hears unnecessary rules. The experienced person often hears old mistakes.
+Of course, gym gloves are not equivalent to serious safety equipment. The stakes are different. But the mental pattern is similar. We tend to understand protection better after discomfort. So experienced people sometimes sound annoyingly repetitive: wear this, check that, bring one more, do not skip this step. The beginner hears unnecessary rules. The experienced person often hears old mistakes.
 
 That is also why practical knowledge is difficult to transfer. You can explain the rule, but you cannot transfer the feeling that created it. Someone tells you to back up your work. You understand the sentence. Then you lose a project. Now you understand the same sentence differently.
 
@@ -62,12 +62,8 @@ I do not remember the exact day my hands started blistering or which exercise fi
 
 That is enough to remind me that opinions formed before experience should be held lightly, especially opinions about other people's solutions.
 
-Maybe the tool really is unnecessary. Maybe the person using it is overdoing things. That happens too.
-
-But before laughing, there is one useful question:
+Maybe the tool really is unnecessary. Maybe the person using it is overdoing things. That happens too. But before laughing, there is one useful question:
 
 **What do they know that I have not experienced yet?**
 
-Sometimes the answer is nothing.
-
-Sometimes the answer is a blister.
+Sometimes the answer is nothing. Sometimes the answer is a blister.

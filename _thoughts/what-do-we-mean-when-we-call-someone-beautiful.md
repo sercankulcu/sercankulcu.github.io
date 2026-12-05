@@ -21,11 +21,11 @@ The response still has a pattern. I notice balance in some appearances, intensit
 
 A photograph encourages us to treat a face as an arrangement of parts. We can isolate the eyes, jaw, lips, or shape of a smile and try to say which one explains the effect. But a face in ordinary life is changing while we look at it.
 
-An expression arrives gradually. Someone listens, becomes amused, hesitates, then speaks. What attracts attention may be the transition rather than the finished expression. A still image can preserve one instant beautifully and still miss much of what makes watching the person compelling.
+An expression arrives gradually. Someone listens, becomes amused, hesitates, then speaks. What attracts attention may be the transition rather than the finished expression. A still image can preserve one instant beautifully and still miss much of what makes the person worth watching.
 
 Acting complicates this further. An expression we remember may belong partly to a character and a scene. The script, the camera, and our involvement in the story help create its meaning. If I call that expression warm or confident, I am describing an impression made under those conditions. I have not discovered warmth or confidence as a permanent personal trait.
 
-This does not make the attraction meaningless. It makes it an encounter between an appearance and an observer with a history. What I have watched, remembered, and associated with a face enters what I see next.
+The attraction still means something, but it is an encounter between an appearance and an observer with a history. What I have watched, remembered, and associated with a face enters what I see next.
 
 ## Parts and relationships
 
@@ -33,9 +33,9 @@ I find it difficult to separate the feature I like from the whole in which I lik
 
 Music offers a useful comparison. A note does something through its relationship with the notes around it. Isolating the part changes the thing we are trying to explain.
 
-That may be why a list of preferred features feels less accurate than it initially promises. The checklist records elements after the impression has already formed. It does not necessarily explain how they worked together.
+That may be why a list of preferred features feels less accurate than it initially promises. The checklist records parts after the impression has already formed. It does not necessarily explain how they worked together.
 
-It also makes the word "flaw" less secure. A feature may depart from a fashionable ideal while contributing exactly what makes a face recognizable. Removing the departure would not simply subtract a fault; it would change the whole. I can admire regularity in one face and distinctiveness in another without either response canceling the other.
+It also makes the word "flaw" less certain. A feature may depart from a fashionable ideal while contributing exactly what makes a face recognizable. Removing the departure would not simply subtract a fault; it would change the whole. I can admire regularity in one face and distinctiveness in another without either response canceling the other.
 
 ## A family of preferences
 
@@ -65,6 +65,6 @@ I began by looking for the feature that different attractions had in common. I a
 
 What seems more consistent is a response to individuality: an appearance that remains recognizable while expressing something different from moment to moment. That description is still partly a record of my taste, and it may change. I do not need it to become a standard that other people should meet.
 
-There is room in it for calmness and intensity, familiarity and surprise. Those qualities can appeal through different faces without converging on one ideal person who contains them all.
+There is room in it for calmness and intensity, familiarity and surprise. Those qualities can appeal through different faces without coming together in one ideal person who contains them all.
 
 The variety is not a failure to identify my preference. It may be part of the preference itself. I do not want every face I find beautiful to look like the previous one. I want there to remain something I have not already finished seeing.

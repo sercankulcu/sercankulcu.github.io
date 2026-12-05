@@ -12,7 +12,7 @@ When I start using a new program or programming language, my first instinct is u
 
 That is why I still like manuals.
 
-A search engine is strongest when the question already exists. A manual is valuable when the missing part is the question itself. Its order exposes features, assumptions, vocabulary, and relationships that would never have entered my search box because I had no reason to suspect they were there.
+A search engine is strongest when the question already exists. A manual is valuable when the missing part is the question itself. Its structure shows features, assumptions, vocabulary, and relationships that would never have entered my search box because I had no reason to suspect they were there.
 
 I learned this repeatedly with programming tools. I can use the same command for months, believing I understand it well enough, then read a few pages of documentation and discover an option that makes the entire workaround unnecessary. The embarrassing part is not that the option was hidden. It is that I had built a stable habit around incomplete understanding.
 
@@ -30,6 +30,4 @@ There is also something valuable about the slower attention it requires. Search 
 
 That does not make manuals superior to search. They address different gaps in understanding.
 
-Search helps when I know what I do not know.
-
-A good manual helps when I do not yet know that there is something to know.
+Search helps when I know what I do not know. A good manual helps when I do not yet know that there is something to know.

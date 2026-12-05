@@ -20,8 +20,8 @@ Knowing its origin does not prove it wrong. A parent's advice may remain wise de
 
 The work is to make the expectation explicit enough to examine. What does this rule protect? What does following it cost? Do those conditions still apply? Would I ask someone else in my current situation to make the same sacrifice?
 
-That last question can expose a difference between a value I endorse and a demand I have become accustomed to making only of myself. I might defend a friend's right to change careers while treating my own wish to do so as disloyalty. The inconsistency deserves attention before it deserves a verdict.
+That last question can expose a difference between a value I truly hold and a demand I have got used to making only of myself. I might defend a friend's right to change careers while treating my own wish to do so as disloyalty. The inconsistency deserves attention before it deserves a verdict.
 
 Some inherited beliefs become more genuinely ours through that examination. Others need limits. Valuing work does not require treating every free hour as waste. Loyalty can matter without requiring permanent agreement.
 
-I do not expect to discover a self untouched by other people. The language of the inquiry came from them too. I want to become more deliberate about what I continue carrying, and able to explain why it still belongs.
+I do not expect to discover a self untouched by other people. The language I use to ask these questions came from them too. I want to become more deliberate about what I continue carrying, and able to explain why it still belongs.

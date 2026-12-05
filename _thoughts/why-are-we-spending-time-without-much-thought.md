@@ -10,7 +10,7 @@ tags:
 
 Sometimes I reach for a distraction at a very precise moment: a task has become uncertain, a difficult conversation has come to mind, or the room has gone quiet enough for an uncomfortable question to return.
 
-The phone is convenient, but the sequence interests me more than the device. Something becomes hard to remain with. I look elsewhere. For a few minutes the discomfort recedes.
+The phone is convenient, but the sequence interests me more than the device. Something becomes hard to remain with. I look elsewhere. For a few minutes the discomfort fades.
 
 An interruption is usually easy to identify when it comes from outside. This kind begins before the notification. I am already looking for something that will let me stop feeling unsure about the paragraph, the decision, or the conversation.
 
@@ -24,4 +24,4 @@ The useful clue is whether I am getting the rest or enjoyment I sought. Delibera
 
 I do not want to eliminate escape. I want to recognize when I am using it. Naming the discomfort can make the choice less automatic: I am stuck here; I need a break; I do not yet want to make this decision.
 
-Then I can either return with a smaller question or leave the task deliberately for a while. Both give the pause an ending that another swipe rarely supplies.
+Then I can either return with a smaller question or leave the task deliberately for a while. Both give the pause an ending that another swipe rarely gives it.

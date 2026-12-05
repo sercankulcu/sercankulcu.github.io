@@ -18,7 +18,7 @@ The detail that still interests me is the material being removed. Each attempt t
 
 Relationships do require adjustment. Two people learn each other's habits, negotiate differences, apologize, and make room. Some of those changes make a shared life possible. The trouble is that a reasonable compromise and a damaging one can look similar at first.
 
-One person stops asking for something. The other avoids a subject. An expectation is lowered because the argument seems too exhausting to repeat. Any single decision may be understandable. Only later does the accumulation become visible: there is less conflict, perhaps, but also less of the relationship either person wanted.
+One person stops asking for something. The other avoids a subject. An expectation is lowered because the argument seems too exhausting to repeat. Any single decision may be understandable. Only later does the total effect become visible: there is less conflict, perhaps, but also less of the relationship either person wanted.
 
 That is the question the statue asks me now: what are we removing in order to keep this alive?
 
@@ -30,7 +30,7 @@ But the years already spent cannot decide whether the next years will be good. T
 
 This does not make a relationship an accounting exercise. It makes the question of staying a question about the future as well as the past. What is changing? Which promises have become behavior? Is repair allowing us to return to living together, or has repair become almost everything we do?
 
-A couple can become so occupied with discussing the relationship that they have little energy left to experience it. Every conversation becomes another review of what went wrong. Every calm period feels provisional. The effort may be sincere, but sincerity does not prevent exhaustion.
+A couple can become so occupied with discussing the relationship that they have little energy left to experience it. Every conversation becomes another review of what went wrong. Every calm period feels temporary. The effort may be sincere, but sincerity does not prevent exhaustion.
 
 Still, a difficult season is not necessarily a failed relationship. Illness, grief, work, distance, and money can make two people temporarily hard to live with. Patience matters when it gives them a chance to respond to those conditions. The useful evidence is what happens over time: whether responsibility is shared, whether behavior changes, whether trust has room to recover.
 

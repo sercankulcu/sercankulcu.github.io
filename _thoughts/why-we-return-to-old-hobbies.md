@@ -12,7 +12,7 @@ An old hobby rarely returns alone.
 
 A game, a camera, a keyboard, a chessboard, or a book may look like an object from the present, but touching it can reopen a much older arrangement of life. The room returns. The people return. The version of ourselves who once cared intensely about that activity returns with them.
 
-This is why returning to an old hobby can feel disproportionate to the activity itself. We are not only resuming something we once did. We are comparing two versions of the person doing it.
+So returning to an old hobby can feel much bigger than the activity itself. Along with picking up something we once did, we start comparing two versions of the person doing it.
 
 An old hobby makes change visible through something familiar. The activity may be almost identical, but the motive has changed. A game once played competitively may now feel peaceful. A book once abandoned as boring may suddenly contain something we were too young to notice. Something we once wanted to master may now be valuable precisely because we no longer need to be good at it.
 
@@ -30,6 +30,4 @@ Returning to an old hobby therefore tests two things at once: what the activity 
 
 Maybe I will keep doing it. Maybe I will stop after two weeks. Either result can be enough.
 
-The point is not to recover the old life.
-
-It is to notice what has changed in the person who came back.
+The point is not to recover the old life. It is to notice what has changed in the person who came back.

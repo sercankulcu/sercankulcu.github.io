@@ -18,7 +18,7 @@ He became good at the work. His responsibilities increased, and eventually he mo
 
 Then two things changed.
 
-The first was the company. As it grew, deadlines and profit became more prominent in decisions. John felt that some ethical questions were being treated as obstacles rather than responsibilities. He raised his concerns. Leadership listened and made efforts to recover some of the original mission.
+The first was the company. As it grew, deadlines and profit played a bigger part in decisions. John felt that some ethical questions were being treated as obstacles rather than responsibilities. He raised his concerns. Leadership listened and made efforts to recover some of the original mission.
 
 <img width="200" alt="john" src="/images/posts/john-left-his-beloved-work-so-why-did-he-do-that-3.webp" style="float: left; margin-right: 10px;" />
 
@@ -30,13 +30,13 @@ That distinction matters to me because career stories are usually told as if dis
 
 John's decision makes more sense when the whole life is considered. Work can remain valuable while the time it requires becomes harder to give. Family and health do not have to prove the career worthless before they deserve a larger place in the decision.
 
-John and his wife eventually moved to a smaller town. She found work at a local university, and he stepped away from the career he had spent years building. He lost income and accepted uncertainty. Someone looking only at his professional trajectory could call that a step backward.
+John and his wife eventually moved to a smaller town. She found work at a local university, and he stepped away from the career he had spent years building. He lost income and accepted uncertainty. Someone looking only at his career path could call that a step backward.
 
 <img width="200" alt="john" src="/images/posts/john-left-his-beloved-work-so-why-did-he-do-that-5.webp" style="float: left; margin-right: 10px;" />
 
-But a career is only one axis on which a life can move forward.
+But a career is only one direction in which a life can move forward.
 
-This is the part I find difficult and useful: leaving does not prove that the thing we left was a mistake. A choice can make sense for years and still need reconsideration when the circumstances change.
+This is the part I find difficult and useful: leaving does not prove that the thing we left was a mistake. A choice can make sense for years and still need to be reconsidered when the circumstances change.
 
 We often demand consistency from ourselves long after the conditions that made the original decision sensible have changed. We call that loyalty, discipline, or perseverance. Sometimes it is simply reluctance to disappoint an older version of ourselves.
 

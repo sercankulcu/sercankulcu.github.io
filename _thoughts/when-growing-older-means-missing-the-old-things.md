@@ -30,7 +30,7 @@ The old entry used my friends' possessions as well as my own. I like that detail
 
 Photographs sometimes preserve this world accidentally. A birthday picture was taken for the people in its center. Years later, the television in the corner or the wallpaper behind them may attract as much attention. The background becomes something worth studying.
 
-There is a peculiar pleasure in noticing an object nobody intended to document. There it is. We had one of those. I remember that chair. A photograph keeps more than the occasion it was meant to preserve, and time changes which detail we want from it.
+There is a strange pleasure in noticing an object nobody intended to document. There it is. We had one of those. I remember that chair. A photograph keeps more than the occasion it was meant to preserve, and time changes which detail we want from it.
 
 This does not make keeping everything a solution. Homes need space, broken things need replacing, and objects can become burdens. One generation's meaningful possession may be an unexplained box for the next. The fact that something has a history does not tell us who must store it, or for how long.
 
@@ -38,7 +38,7 @@ That is the difficult part of preservation. We rarely know in advance which smal
 
 A photograph or a written detail can sometimes preserve what we need without preserving the whole object. The story may matter more than the material. An old appliance means little until somebody explains where it came from or what the family saved to buy it. Asking while there is still someone to answer can be more valuable than keeping another box.
 
-Age changes the parents' side of my old example too. A child sees a worn bag and feels embarrassment. A parent may see something still usable and another expense that can wait. Growing older does not make every parental decision right. It does make a viewpoint available that the child could not easily inhabit.
+Age changes the parents' side of my old example too. A child sees a worn bag and feels embarrassment. A parent may see something still usable and another expense that can wait. Growing older does not make every parental decision right. It does make a viewpoint available that the child could not easily take.
 
 The sequence is almost comic. First I want the object replaced. Later I understand why it was kept. Later still, I wish it had survived. The bag passes through several arguments without taking part in any of them.
 

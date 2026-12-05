@@ -20,6 +20,6 @@ None of this guarantees a vivid memory. I would be suspicious of treating attent
 
 There is a small experiment worth trying: at the end of an ordinary day, name one thing specific to it. A sentence somebody said, a problem that changed shape, something unexpected on the walk home. It need not become a diary entry or a photograph. The question simply asks whether anything received enough attention to stand apart.
 
-If nothing comes to mind, that is information rather than a failure. Perhaps the day was exhausting. Perhaps the routine was useful. Perhaps too much happened while attention was elsewhere.
+If nothing comes to mind, that is information rather than a failure. Maybe the day was exhausting, or the routine was useful, or too much happened while attention was elsewhere.
 
 The aim is not to make every afternoon memorable. It is to keep the familiar from becoming something we no longer experience because we already know how it usually goes.

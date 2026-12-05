@@ -20,9 +20,9 @@ The difficulty is that other decisions continue during the delay. I make commitm
 
 A useful question is: what evidence would actually change my mind now?
 
-If I can name it, waiting may have a purpose. A changed behavior sustained over time, a result from a real trial, or a conversation that clarifies what both people want could matter. If no answer seems sufficient, more time may only extend a conclusion I am unwilling to reach.
+If I can name it, waiting may have a purpose. A changed behavior sustained over time, a result from a real trial, or a conversation that clarifies what both people want could matter. If no answer seems enough, more time may only extend a conclusion I am unwilling to reach.
 
-This is not an argument for confronting every difficult truth immediately. Grief and shock need room. Incomplete information is sometimes genuinely incomplete. We should be able to wait without accusing ourselves of cowardice.
+This is not an argument for confronting every difficult truth immediately. Grief and shock need room. Sometimes the information really is incomplete. We should be able to wait without accusing ourselves of cowardice.
 
 But waiting becomes more honest when it has a reason we can describe. What remains unknown? What will the next month allow us to learn? What are we committing in the meantime?
 

@@ -21,13 +21,13 @@ Both sides may still feel completely reasonable. From your side, the story makes
 
 This is especially dangerous at the beginning of a relationship, when there is not enough history to interpret missing information. After years with someone, you know how they joke, what silence means when they are tired, and which reactions are unusual. With a new person, you have much less evidence, so you build the missing parts yourself.
 
-A new person does not yet exist completely in your mind. You construct them from a message, a look, a sentence, something they wrote somewhere, something another person told you. Inevitably, part of that person is imaginary. Then comes the dangerous part: you begin expecting the real person to behave like the version you created.
+A new person does not yet exist completely in your mind. You construct them from a message, a look, a sentence, something they wrote somewhere, something another person told you. So part of that person is always imaginary. Then comes the dangerous part: you begin expecting the real person to behave like the version you created.
 
 A harmless sentence becomes evidence. A late reply becomes evidence. A joke becomes evidence. Soon you are no longer trying to understand a person; you are trying to prove your theory about them.
 
 Trust is difficult at the beginning because neither person has enough shared history yet. We test people, usually without telling them there is a test. Will they call? Will they remember? Will they become jealous? Will they disappear? The other person does not know the rules, and then we are disappointed when they fail.
 
-First impressions therefore become too powerful. A mistake that would be forgotten after ten years together can become decisive after ten days because there is no history to balance it. Only the mistake remains visible.
+So first impressions become too powerful. A mistake that would be forgotten after ten years together can become decisive after ten days because there is no history to balance it. Only the mistake remains visible.
 
 Time can make this worse. If a misunderstanding is resolved quickly, it may disappear. If it is left alone, it begins collecting meaning. The original sentence becomes less important than the questions around it: Why didn't you explain? Why didn't you call? Why did you wait? Why didn't you care enough to fix it?
 
@@ -41,7 +41,7 @@ We make the same mistake offline. We reduce people to moments: the thing they sa
 
 Perhaps understanding someone requires allowing them to contradict the version of them we have created. That is difficult because being wrong about another person can hurt our pride. Sometimes it is easier to lose the person than admit our interpretation was wrong.
 
-After enough misunderstandings, fixing things really can become difficult, not because the original problem was impossible, but because too much has been built on top of it: new suspicion, new arguments, new sentences, new silence.
+After enough misunderstandings, fixing things really can become difficult. The original problem was not impossible. Too much has simply been built on top of it: new suspicion, new arguments, new sentences, new silence.
 
 Maybe that is why certain conversations need to happen early, face to face if possible, with enough time and without trying to win. Not every disagreement needs a clever answer. Sometimes all that is needed is a simple question: **What did you mean?**
 

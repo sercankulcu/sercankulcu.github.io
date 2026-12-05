@@ -26,7 +26,7 @@ We constantly check reality against other people. A joke lands and we turn. A su
 
 That can feel empty. It can also feel clean. There is something honest about liking a film without needing the person beside you to like it too. No post-film diplomacy. No saying "It was okay" when you loved it or "Yes, it was great" when you spent the last hour wondering whether falling asleep would be rude.
 
-I think that is part of what I learned from going alone: solitude removes some performance. Not all of it, we can perform even for ourselves, but enough to notice the difference. If a scene affects you, there is no reason to hide it except habit. If the film bores you, you are free to admit it. Freedom sometimes looks very small: one ticket, one seat, no coordination.
+I think that is part of what I learned from going alone: solitude removes some performance. Not all of it, since we can perform even for ourselves, but enough to notice the difference. If a scene affects you, there is no reason to hide it except habit. If the film bores you, you are free to admit it. Freedom sometimes looks very small: one ticket, one seat, no coordination.
 
 This became more valuable as life became more complicated. Getting several adults to do something together can require project management: which day, what time, who has work, who has family obligations, who dislikes the genre, who already saw the film. At some point, the effort required to organize the experience becomes larger than the experience itself.
 
@@ -34,7 +34,7 @@ The younger version of you waits. Maybe next week. Maybe someone will be free. T
 
 Waiting for company can become waiting for permission.
 
-A surprising number of things become possible once another person's participation stops being a requirement. You can eat somewhere because you want to eat there, attend a concert because you like the band, visit a museum, sit in a café, travel, walk around a city, watch a film. None of these actions announces that you have no friends. It announces only that the activity was worth doing.
+A surprising number of things become possible once another person's participation stops being a requirement. You can eat somewhere because you want to eat there, attend a concert because you like the band, visit a museum, sit in a café, travel, walk around a city, watch a film. None of these actions means that you have no friends. Each one shows only that the activity was worth doing.
 
 Before learning this, solitude can feel public. You imagine everyone noticing: the waiter, the ticket clerk, the couple beside you. They probably are not. Most people are too busy wondering what other people think of them. The audience is mostly imaginary.
 
@@ -48,12 +48,8 @@ I do not think everything is better alone. Some films become permanent memories 
 
 But connection should add to an experience, not authorize it.
 
-If someone comes with you, good. If nobody can, decide whether the thing itself is still worth doing. If it is, go.
-
-There is no prize for missing your own life politely.
+If someone comes with you, good. If nobody can, decide whether the thing itself is still worth doing. If it is, go. There is no prize for missing your own life politely.
 
 Years ago, I reduced all of this to one line: going to the cinema alone? Sure. For *Kaybedenler Kulübü*, it can be done.
 
-Today I would remove the condition.
-
-It can simply be done.
+Today I would remove the condition. It can simply be done.
