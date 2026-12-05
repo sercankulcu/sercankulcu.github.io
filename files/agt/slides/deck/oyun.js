@@ -14,7 +14,20 @@
     stage.parentNode.insertBefore(frame, stage);
     frame.appendChild(stage);
     function isFull() { return document.fullscreenElement === frame; }
+    /* .agt-oyun--pencere: sahne tam ekran olmadan da bütün pencereyi kaplar (projeksiyon);
+       yükseklik 600'e göre ölçeklenir, geniş pencerede sahne yana doğru genişler */
+    var pencere = stage.classList.contains("agt-oyun--pencere");
+    if (pencere) frame.classList.add("agt-oyun-frame--pencere");
     function fit() {
+      if (pencere) {
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var ps = Math.min(vh / H, vw / W);
+        var genislik = Math.max(W, Math.floor(vw / ps));
+        stage.style.width = genislik + "px";
+        stage.style.transform = "translate(" + Math.max(0, (vw - genislik * ps) / 2) + "px," + Math.max(0, (vh - H * ps) / 2) + "px) scale(" + ps + ")";
+        frame.style.height = "";
+        return;
+      }
       if (isFull()) {
         /* tam ekran: sahne pencereye sığacak kadar büyür ve ortalanır */
         var s = Math.min(window.innerWidth / W, window.innerHeight / H);
