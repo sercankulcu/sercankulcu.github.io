@@ -9,7 +9,7 @@ tags:
   - history
 ---
 
-NVIDIA held GTC 2025 in San Jose from March 17–21, with Jensen Huang's keynote detailing the Blackwell Ultra accelerator and announcing the Rubin architecture roadmap. Blackwell Ultra — the B200 Ultra — raised HBM3e memory to 288 GB per GPU (up from 192 GB on the B200) and increased FP4 throughput to support the larger context windows and reasoning chains frontier models were beginning to require. NVLink 6 connected up to 576 B200 Ultra GPUs within a single NVLink domain, enabling the full weight matrix of a large model to reside in fast GPU memory rather than requiring frequent host-memory transfers.
+NVIDIA held GTC 2025 in San Jose from March 17–21, with Jensen Huang's keynote detailing the Blackwell Ultra accelerator and announcing the Rubin architecture roadmap. Blackwell Ultra — the B300, sold in rack form as the GB300 — raised HBM3e memory to 288 GB per GPU (up from 192 GB on the B200) and increased FP4 throughput to support the larger context windows and reasoning chains frontier models were beginning to require. NVLink 5 connected up to 72 Blackwell Ultra GPUs within a single NVLink domain, enabling the full weight matrix of a large model to reside in fast GPU memory rather than requiring frequent host-memory transfers.
 
 The Rubin architecture, planned for 2026, was announced alongside the Vera CPU — NVIDIA's first custom Arm CPU for server use — to form a paired CPU-GPU compute node. Rubin GPUs would use HBM4 memory and a new NVLink generation, with NVIDIA signaling that power delivery and cooling for 1,000+ watt per-GPU envelopes were now first-class engineering problems requiring liquid cooling from the factory rather than an afterthought handled by data-center operators.
 

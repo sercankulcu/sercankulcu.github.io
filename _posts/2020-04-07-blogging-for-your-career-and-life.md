@@ -16,13 +16,13 @@ A résumé says what you have done. A blog can show how you think. A software de
 
 Writing forces an honest reckoning with your own understanding. A concept that feels clear in your head often becomes less clear when you try to turn it into sentences. That difficulty is diagnostic, not a sign that you are bad at writing. It means your understanding has gaps that speech can paper over but prose cannot.
 
-This is why I write about things I want to understand, not things I have already mastered. The act of explaining a subject in clear language is part of how I finish understanding it. Paul Graham, Derek Sivers, and Joel Spolsky — three writers whose technical blogs influenced how many developers think about software — each made a version of this point: writing is thinking, not just recording thought.
+This is why I write about things I want to understand, not things I have already mastered. The act of explaining a subject in clear language is part of how I finish understanding it. Paul Graham, Derek Sivers, and Joel Spolsky are three writers whose blogs influenced how many developers think about software, and Graham in particular has argued that writing is thinking, not just recording thought.
 
 ## The compounding nature of a public archive
 
 A blog has a property that a conversation does not: it persists. A post explaining how to debug a specific error, written in April 2020, can still be found via search in 2025 and solve the same problem for someone who was not yet searching for it in 2020. Technical writing compounds in a way that most professional output does not.
 
-Scott Hanselman, a developer at Microsoft who has written publicly since 2002, has described his blog as the reason he got job opportunities he could not have predicted. He calls each post a "talk that lasts forever" — you give the explanation once and it keeps working. One post read by ten people who all needed exactly that information is more valuable than one post read by a thousand people who immediately forget it.
+Scott Hanselman, a developer at Microsoft who has written publicly since 2002, has described his blog as the reason he got job opportunities he could not have predicted. A post works like a talk that lasts forever — you give the explanation once and it keeps working. One post read by ten people who all needed exactly that information is more valuable than one post read by a thousand people who immediately forget it.
 
 ## Platform and setup
 

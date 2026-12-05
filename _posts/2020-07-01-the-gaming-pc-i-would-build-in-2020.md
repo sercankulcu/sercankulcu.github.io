@@ -37,7 +37,7 @@ The honest verdict: this is a bad time to buy a GPU. Building in July 2020 means
 
 ### Why this CPU?
 
-The ten-core 10900K was Intel’s Q2 2020 enthusiast gaming part, with boost clocks up to 5.3 GHz and a recommended tray price around $537. For a gaming machine, its frequency advantage mattered more to me than chasing workstation core counts.
+The ten-core 10900K was Intel’s Q2 2020 enthusiast gaming part, with boost clocks up to 5.3 GHz and a recommended tray price around $488. For a gaming machine, its frequency advantage mattered more to me than chasing workstation core counts.
 
 ### Why this GPU?
 

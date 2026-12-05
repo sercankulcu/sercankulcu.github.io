@@ -9,7 +9,7 @@ tags:
   - computing-history
 ---
 
-Ryan Dahl created Node.js and first presented it at JSConf EU on November 8, 2009. By mid-2010, it had attracted significant developer attention following the release of Express.js (the first major web framework for Node, 2010) and the creation of npm (Node Package Manager, January 2010) by Isaac Schlueter. Node 0.2 shipped in August 2010, stabilizing the API enough for production experiments. Microsoft, Joyent (which hired Dahl and was paying for the project), and Heroku were all actively supporting or evaluating Node deployments by late 2010.
+Ryan Dahl created Node.js and first presented it at JSConf EU on November 8, 2009. By mid-2010, it had attracted significant developer attention following the release of Express.js (the first major web framework for Node, 2010) and the creation of npm (Node Package Manager, January 2010) by Isaac Schlueter. Node 0.2 shipped in August 2010, stabilizing the API enough for production experiments. Joyent, which hired Dahl and was paying for the project, was actively supporting Node deployments by late 2010.
 
 Node's architectural novelty was running a single-threaded event loop backed by libuv's non-blocking I/O — the same pattern Nginx had used for HTTP serving since 2004, but exposed as a JavaScript programming model. A PHP or Rails application typically allocated one OS thread per request, blocking that thread while waiting for a database query or file read; Node handled thousands of concurrent connections in one thread by registering callbacks that fired when I/O completed, never blocking execution. This "C10K problem" handling was significant when most web servers struggled above a few hundred concurrent connections; Node could sustain 10,000+ with modest memory.
 

@@ -18,7 +18,7 @@ HTTPS does more than protect passwords in transit. It encrypts the entire connec
 
 The other function of HTTPS is authentication: the certificate proves to the browser that the server it is talking to is the server at the claimed domain, not a server that has inserted itself into the path. Without this, a network between you and the destination can serve different content than what the destination intended.
 
-Two developments in 2015 are accelerating the shift. In August 2014, Google announced HTTPS as a ranking signal — HTTPS sites receive a small ranking boost in search results. In September 2015, Chrome 45 began marking HTTP pages with password fields as "Not Secure." The signal is subtle now; the direction is clear.
+Two developments in 2015 are accelerating the shift. In August 2014, Google announced HTTPS as a ranking signal — HTTPS sites receive a small ranking boost in search results. In December 2014, the Chrome team proposed marking all HTTP pages as non-secure. The signal is subtle now; the direction is clear.
 
 HTTP/2, standardized in May 2015, provides significant performance improvements over HTTP/1.1 — multiplexed connections, header compression, server push. In practice, browsers only implement HTTP/2 over TLS, meaning switching to HTTPS is effectively required to benefit from the new protocol's performance gains.
 

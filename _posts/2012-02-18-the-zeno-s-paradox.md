@@ -25,9 +25,9 @@ The key is that an infinite sum of decreasing terms can have a finite total. The
 
 **1/2 + 1/4 + 1/8 + 1/16 + ...**
 
-For a geometric series with ratio r where |r| < 1, the sum converges to 1/(1-r). With r = 1/2:
+For a geometric series with ratio r where |r| < 1, the sum converges to a/(1-r), where a is the first term. With a = 1/2 and r = 1/2:
 
-Sum = 1/(1 - 1/2) = **1**
+Sum = (1/2)/(1 - 1/2) = **1**
 
 So crossing a room by repeatedly covering half the remaining distance produces infinitely many segments whose total length is exactly 1 room. An infinite process with a finite result.
 

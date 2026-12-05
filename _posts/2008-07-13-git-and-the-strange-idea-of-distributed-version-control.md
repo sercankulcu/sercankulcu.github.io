@@ -13,13 +13,13 @@ Version control becomes important the first time a project grows large enough th
 
 ## Why Git exists
 
-For most of the 2000s, Subversion (SVN) was the dominant version control system for open-source projects. It improved on CVS by treating commits as atomic snapshots, but it still used a single central repository as the source of truth. Every commit required a network connection to the central server. Branches were expensive — creating one meant duplicating the entire directory tree. Working offline meant working without version control.
+For most of the 2000s, Subversion (SVN) was the dominant version control system for open-source projects. It improved on CVS by treating commits as atomic snapshots, but it still used a single central repository as the source of truth. Every commit required a network connection to the central server. Branches were just directory copies inside the repository, and merging them back was painful. Working offline meant working without version control.
 
-The Linux kernel project used a commercial distributed system called BitKeeper from 2002 until April 2005, when BitKeeper revoked the free licence for open-source projects. Linus Torvalds, unwilling to go back to a centralized system for a project with thousands of contributors across dozens of time zones, spent April and May 2005 writing a replacement. The first version of Git was self-hosting by June 2005. The kernel project migrated to it the same month.
+The Linux kernel project used a commercial distributed system called BitKeeper from 2002 until April 2005, when BitKeeper revoked the free licence for open-source projects. Linus Torvalds, unwilling to go back to a centralized system for a project with thousands of contributors across dozens of time zones, spent April 2005 writing a replacement. Git was self-hosting within days, and the kernel project moved to it the same month.
 
 ## How the mental model differs
 
-Git approaches version control through content-addressed storage. Every object — a file, a directory tree, a commit — is stored by the SHA-1 hash of its contents. A commit records a snapshot of the entire project tree plus a pointer to its parent commit. The result is a directed acyclic graph (DAG) of immutable snapshots rather than a list of file diffs. Two commits that produce the same tree produce the same SHA-1 hash; corruption is detectable because the hash no longer matches.
+Git approaches version control through content-addressed storage. Every object — a file, a directory tree, a commit — is stored by the SHA-1 hash of its contents. A commit records a snapshot of the entire project tree plus a pointer to its parent commit. The result is a directed acyclic graph (DAG) of immutable snapshots rather than a list of file diffs. Two identical trees produce the same SHA-1 hash; corruption is detectable because the hash no longer matches.
 
 The staging area (also called the index) is another unusual concept. Between a working tree and a commit, there is an intermediate space where the developer explicitly marks which changes belong in the next snapshot. This feels strange at first — why not just commit everything — but it becomes valuable when a working session touches several unrelated things and the developer wants to record them as separate, coherent commits.
 

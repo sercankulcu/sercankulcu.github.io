@@ -18,7 +18,7 @@ The Booch method was distinctive in how it organized the development process —
 
 ## The Three Amigos and UML
 
-In the mid-1990s, Booch, Jacobson, and James Rumbaugh joined Rational Software and began the work of unifying their methods. The result was the Unified Modeling Language, first released in 1996 and standardized by the OMG in 1997.
+In the mid-1990s, Jacobson and James Rumbaugh joined Booch at Rational Software, where he had worked since 1981, and the three began the work of unifying their methods. The result was the Unified Modeling Language, first released in 1996 and standardized by the OMG in 1997.
 
 Each brought a different emphasis:
 - **Rumbaugh** contributed OMT's strong data modeling and class diagram notation

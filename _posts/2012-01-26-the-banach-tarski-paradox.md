@@ -19,7 +19,7 @@ This cannot be done with a physical orange. The important word is *mathematical*
 
 Measure theory is the branch of mathematics that formalizes the idea of size — length, area, volume — in a way that is consistent and well-behaved. A "measurable" set is one to which you can assign a well-defined size. Most sets we encounter in everyday mathematics are measurable.
 
-A non-measurable set is one for which no consistent assignment of size is possible. The first example was constructed by Giuseppe Vitali in 1905: using a choice axiom, he built a set of real numbers on the unit interval that cannot be given a length without creating a contradiction. If you assign it a length of zero, infinitely many translated copies of it fit inside a finite interval. If you assign it any positive length, finitely many copies would exceed the interval.
+A non-measurable set is one for which no consistent assignment of size is possible. The first example was constructed by Giuseppe Vitali in 1905: using a choice axiom, he built a set of real numbers on the unit interval that cannot be given a length without creating a contradiction. If you assign it a length of zero, countably many translated copies of it would cover the whole interval, so the interval would have length zero. If you assign it any positive length, infinitely many disjoint copies would fit inside a finite interval, so the interval would have infinite length.
 
 The pieces used in the Banach-Tarski decomposition are similarly pathological — infinitely intricate collections of points, not regions with smooth boundaries. Volume does not apply to them in any meaningful way.
 

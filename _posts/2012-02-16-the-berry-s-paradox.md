@@ -15,7 +15,7 @@ The paradox was communicated to Bertrand Russell in a letter around 1905 by G. G
 
 <img width="200" height="143" alt="berry paradox" src="/images/posts/the-berry-s-paradox.webp" style="float: left; margin-right: 10px;" />
 
-The standard form: consider "the smallest positive integer that cannot be described in fewer than twenty words." Count the words: *the-smallest-positive-integer-that-cannot-be-described-in-fewer-than-twenty-words* is fourteen words. So the sentence is itself a description of a number — in fewer than twenty words — that claims to be indescribable in fewer than twenty words.
+The standard form: consider "the smallest positive integer that cannot be described in fewer than twenty words." Count the words: *the-smallest-positive-integer-that-cannot-be-described-in-fewer-than-twenty-words* is thirteen words. So the sentence is itself a description of a number — in fewer than twenty words — that claims to be indescribable in fewer than twenty words.
 
 If the definition succeeds, it refutes itself. The number exists but cannot be pinned down without the definition collapsing.
 

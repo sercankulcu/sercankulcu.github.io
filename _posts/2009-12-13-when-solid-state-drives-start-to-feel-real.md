@@ -21,9 +21,9 @@ The improvement is most noticeable on systems where the processor has excess cap
 
 ## The state in December 2009
 
-The Intel X25-M, released in 2008, established SSDs as a serious product category for the first time. At around $400 for the 80 GB model in late 2009, it is expensive but measurably better than what came before. OCZ's Vertex series (using the Indilinx Barefoot controller) represents the competitive alternative.
+The Intel X25-M, released in 2008, established SSDs as a serious product category for the first time. At around $250 for the 80 GB model in late 2009, it is expensive but measurably better than what came before. OCZ's Vertex series (using the Indilinx Barefoot controller) represents the competitive alternative.
 
-The price per gigabyte for SSDs in December 2009 is approximately $5–8 per gigabyte. A 2 TB hard drive costs $100–120 — roughly $0.05–0.06 per gigabyte. The difference is more than 100x.
+The price per gigabyte for SSDs in December 2009 is approximately $3 per gigabyte. A 2 TB hard drive costs $100–120 — roughly $0.05–0.06 per gigabyte. The difference is roughly 50x.
 
 This makes the purchase decision straightforward: SSDs are impractical as primary storage for photographs, video libraries, and bulk data. As the system drive — holding the operating system, applications, and active working files — they are transformative.
 
@@ -31,12 +31,12 @@ This makes the purchase decision straightforward: SSDs are impractical as primar
 
 Not all SSDs in 2009 perform consistently. The controller is as important as the flash chips. Some early drives with poor controllers perform well when freshly written but degrade significantly as free space is consumed — a phenomenon that TRIM support (added to Windows 7 and Linux 2.6.33) addresses by allowing the OS to inform the drive which blocks are no longer needed.
 
-Flash memory cells also have a finite write endurance — typically tens of thousands of write cycles for MLC (multi-level cell) NAND used in most consumer SSDs. Wear-leveling algorithms in the controller spread writes across all cells to extend practical lifetime. For typical consumer usage patterns, the endurance is not a practical concern, but it is a legitimate technical question for drives in high-write workloads.
+Flash memory cells also have a finite write endurance — typically around 10,000 write cycles for MLC (multi-level cell) NAND used in most consumer SSDs. Wear-leveling algorithms in the controller spread writes across all cells to extend practical lifetime. For typical consumer usage patterns, the endurance is not a practical concern, but it is a legitimate technical question for drives in high-write workloads.
 
 ## The direction
 
 For laptops specifically, the case for SSDs is already compelling. Mechanical drives are fragile — a laptop dropped while a hard drive is spinning can cause head crashes and data loss. SSDs survive ordinary physical shock. They also use less power during operation, which helps battery life on a portable machine.
 
-The price barrier will fall. Flash memory manufacturing is a high-volume semiconductor process, subject to the same economic pressure as all semiconductor production. What costs $400 for 80 GB in 2009 will cost a fraction of that within a few years.
+The price barrier will fall. Flash memory manufacturing is a high-volume semiconductor process, subject to the same economic pressure as all semiconductor production. What costs $250 for 80 GB in 2009 will cost a fraction of that within a few years.
 
 Storage is often the most overlooked component in a system's performance. Improving the slowest subsystem matters more than making an already-fast component faster. The SSD is the most significant single upgrade available for most computers in 2009, and the feeling of using one makes the argument more convincingly than any benchmark chart.

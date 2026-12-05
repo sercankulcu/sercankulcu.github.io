@@ -14,7 +14,7 @@ In 2017, choosing Computer Engineering means entering a field that is expanding 
 
 The signals are hard to miss. In May 2017, DeepMind's AlphaGo defeated Ke Jie, the world's top-ranked Go player, three games to zero. Go was long considered beyond the reach of machines because the number of possible positions exceeds the number of atoms in the observable universe — and yet a neural network trained on self-play achieved superhuman performance. The demonstrations are arriving quickly now. Image recognition systems surpass human accuracy on benchmark datasets. Speech interfaces from Google, Amazon, Apple, and Microsoft have left the research laboratory and are running on consumer devices in millions of homes. Self-driving vehicles are accumulating millions of kilometres on public roads.
 
-TensorFlow, released by Google in November 2015, has reached version 1.0 in February 2017. PyTorch, released by Facebook's AI Research lab in September 2016, is beginning to attract academic users who prefer its dynamic computation graph. These tools have made machine learning accessible to engineers who are not specialists in the field.
+TensorFlow, released by Google in November 2015, has reached version 1.0 in February 2017. PyTorch, released by Facebook's AI Research lab in January 2017, is beginning to attract academic users who prefer its dynamic computation graph. These tools have made machine learning accessible to engineers who are not specialists in the field.
 
 Cloud platforms are now infrastructure, not experiments. AWS, Google Cloud Platform, and Microsoft Azure run services that would have required large dedicated data centres a decade ago. This changes what a small team can build and how quickly they can build it.
 

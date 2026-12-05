@@ -29,8 +29,8 @@ This triple asserts a relationship between two identified resources using a name
 ```sparql
 SELECT ?country ?capital WHERE {
   ?country rdf:type dbo:Country ;
-           dbo:isCapitalOf ?capital ;
            dbo:isMemberOf dbr:European_Union .
+  ?capital dbo:isCapitalOf ?country .
 }
 ```
 

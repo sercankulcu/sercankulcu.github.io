@@ -17,7 +17,7 @@ The Pi 3 uses a Broadcom BCM2837, a 64-bit quad-core ARM Cortex-A53 running at 1
 
 RAM stays at 1 GB, which the Pi 2 also had. The USB and HDMI ports are unchanged. The GPIO header has the same 40-pin layout as the Pi 2, so boards and accessories designed for the Pi 2 work on the Pi 3 without modification.
 
-The additions that change how the board is used are **802.11n Wi-Fi** and **Bluetooth 4.1**, both built directly into the board. These did not exist on the Pi 2. To add Wi-Fi to a Pi 2, you plugged in a USB dongle. This worked, but it used one of the two USB ports and required finding a compatible dongle.
+The additions that change how the board is used are **802.11n Wi-Fi** and **Bluetooth 4.1**, both built directly into the board. These did not exist on the Pi 2. To add Wi-Fi to a Pi 2, you plugged in a USB dongle. This worked, but it used one of the four USB ports and required finding a compatible dongle.
 
 ## Why built-in Wi-Fi changes the use cases
 

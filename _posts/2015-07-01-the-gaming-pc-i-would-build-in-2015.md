@@ -17,7 +17,7 @@ If I were building a gaming PC on **July 1, 2015**, this is the machine I would 
 
 Mid-2015 is a pivotal moment in gaming hardware. NVIDIA’s Maxwell architecture delivered a significant efficiency improvement over Kepler — the GTX 980, launched in September 2014, offered performance close to the two-GPU GTX 690 while consuming half the power. The GTX 980 Ti, announced June 1, 2015, brings Maxwell’s high-end capability down to a justifiable price.
 
-AMD is at a disadvantage. The R9 390X, launched June 2015, is a competent 4K card with 8 GB of HBM memory, but it runs hot, consumes more power than comparable NVIDIA cards, and at 1440p the GTX 980 Ti matches or beats it. AMD’s true next-generation architecture (Fiji) is the R9 Fury X, also launched June 2015, but its 4 GB HBM memory is a constraint at 4K.
+AMD is at a disadvantage. The R9 390X, launched June 2015, is a competent 4K card with 8 GB of GDDR5 memory, but it runs hot, consumes more power than comparable NVIDIA cards, and at 1440p the GTX 980 Ti matches or beats it. AMD’s true next-generation architecture (Fiji) is the R9 Fury X, also launched June 2015, but its 4 GB HBM memory is a constraint at 4K.
 
 Intel’s Skylake and DDR4 are expected later in 2015, but nothing has launched by July 1. Popular games: The Witcher 3 (launched May 2015 and immediately became the GPU benchmark reference), GTA V (PC port launched April 2015), Batman: Arkham Knight, Project Cars.
 
@@ -39,7 +39,7 @@ Skylake had not launched by July 1 — it arrived in August 2015. The enthusiast
 
 ### Why this GPU?
 
-The GTX 980 Ti launched June 1 at $649. It uses the same GM200 chip as the $999 Titan X, with two SMXes disabled and a slightly smaller frame buffer (6 GB versus 12 GB). In most gaming benchmarks, it delivers 90–95% of Titan X performance at 65% of the price. The 6 GB frame buffer is adequate for 4K gaming in 2015 and significantly more future-proof than the 2 GB of the 2012-era flagship.
+The GTX 980 Ti launched June 1 at $649. It uses the same GM200 chip as the $999 Titan X, with two SMMs disabled and a slightly smaller frame buffer (6 GB versus 12 GB). In most gaming benchmarks, it delivers 90–95% of Titan X performance at 65% of the price. The 6 GB frame buffer is adequate for 4K gaming in 2015 and significantly more future-proof than the 2 GB of the 2012-era flagship.
 
 The R9 Fury X from AMD is a genuine alternative but runs warmer and louder under sustained load. For a build emphasizing quiet operation (the Define R5 case, the NH-D15 cooler), the GTX 980 Ti fits better.
 

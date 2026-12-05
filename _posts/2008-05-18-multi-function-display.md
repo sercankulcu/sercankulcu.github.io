@@ -15,7 +15,7 @@ A Multi-Function Display, usually called an MFD, is one of the cockpit systems t
 
 ## Where the idea came from
 
-Military aviation adopted the concept first. The F-16 Fighting Falcon, which entered service in 1978, was among the earliest production aircraft to replace a set of dedicated analogue gauges with a small cathode-ray tube that could display different information depending on the mode selected. The capability was limited by early CRT technology, but the principle proved itself: a reconfigurable display could show what the mission currently required rather than showing everything all the time.
+Military aviation adopted the concept first. The F/A-18 Hornet, which entered service in 1983, was among the earliest production aircraft to replace a set of dedicated analogue gauges with cathode-ray tube displays that could show different information depending on the mode selected. The capability was limited by early CRT technology, but the principle proved itself: a reconfigurable display could show what the mission currently required rather than showing everything all the time.
 
 Commercial aviation followed with the Boeing 737 Classic series in 1984, which introduced an Electronic Flight Instrument System (EFIS) using CRT screens for the primary flight display and navigation display. The Boeing 777 (1995) extended this further with a fully glass cockpit — six large LCD screens replacing the hundreds of individual round instruments that had filled earlier widebody flight decks.
 

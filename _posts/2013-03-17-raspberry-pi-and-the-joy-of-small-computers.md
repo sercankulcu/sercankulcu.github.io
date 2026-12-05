@@ -12,7 +12,7 @@ tags:
 
 The Raspberry Pi is one year old. It launched in February 2012, and in the time since, about a million boards have been sold — far more than the Raspberry Pi Foundation expected when they planned the initial production run of ten thousand.
 
-The device is a credit-card-sized computer built around a Broadcom BCM2835 system-on-chip. The Model B version has a 700 MHz ARM processor, 512 megabytes of RAM (upgraded from 256MB last October), HDMI and composite video outputs, USB ports, an Ethernet port, and a row of GPIO pins along one edge. It runs from a microSD card. It costs $35.
+The device is a credit-card-sized computer built around a Broadcom BCM2835 system-on-chip. The Model B version has a 700 MHz ARM processor, 512 megabytes of RAM (upgraded from 256MB last October), HDMI and composite video outputs, USB ports, an Ethernet port, and a row of GPIO pins along one edge. It runs from an SD card. It costs $35.
 
 Those specifications are not impressive by the standards of 2013. What is interesting is why it exists and what people are doing with it.
 
@@ -42,7 +42,7 @@ This is what makes the Raspberry Pi more than a cheap desktop computer. The GPIO
 
 ## What the first year has shown
 
-The uses people have found are wider than the Foundation expected. The Pi is running as a home media center with Kodi. It is working as a network-attached storage device. It is inside weather stations sending data to the internet. It is a small web server for personal projects. Students have used it for robotics competitions.
+The uses people have found are wider than the Foundation expected. The Pi is running as a home media center with XBMC. It is working as a network-attached storage device. It is inside weather stations sending data to the internet. It is a small web server for personal projects. Students have used it for robotics competitions.
 
 The educational use cases are there too, but the Pi has found an audience beyond schools — hobbyists, makers, and developers who want a cheap Linux machine they can leave running and destroy without regret.
 

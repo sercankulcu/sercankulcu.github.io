@@ -21,7 +21,7 @@ This matters for build priorities. 1440p gaming at high refresh rates — which 
 
 On the CPU side, Intel's Skylake (6th generation Core, August 2015) introduced DDR4 support on the mainstream platform, though Skylake's performance improvement over Haswell in gaming was modest. AMD's competing CPUs in mid-2016 — Carrizo and Kaveri derivatives — are not competitive with Intel at the high end. Zen has been announced but is not yet available.
 
-AMD's RX 480 was announced on June 29, 2016 — just two days before July 1. At $199 for the 4GB model, it is an interesting value proposition but not yet available at retail on July 1, 2016.
+AMD's RX 480 went on sale on June 29, 2016 — just two days before July 1. At $199 for the 4GB model, it is an interesting value proposition, though it is a mid-range card and supply is tight in its first days on sale.
 
 ### The build
 

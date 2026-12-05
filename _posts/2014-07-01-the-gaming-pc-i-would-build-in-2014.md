@@ -15,7 +15,7 @@ If I were building a gaming PC on **July 1, 2014**, this is the machine I would 
 
 ### The context
 
-Mid-2014 is a quiet moment in GPU development. NVIDIA’s Kepler architecture has been the dominant performance GPU since the GTX 680 in 2012, and the GTX 780 Ti — launched November 2013 — represents its peak. AMD’s R9 290X (launched October 2013) is a credible competitor; it matches or beats the 780 Ti in several benchmarks and costs less, but runs significantly hotter (AMD specifies up to 95°C junction temperature) and louder under sustained load.
+Mid-2014 is a quiet moment in GPU development. NVIDIA’s Kepler architecture has been the dominant performance GPU since the GTX 680 in 2012, and the GTX 780 Ti — launched November 2013 — represents its peak. AMD’s R9 290X (launched October 2013) is a credible competitor; it matches or beats the 780 Ti in several benchmarks and costs less, but runs significantly hotter (AMD specifies a target of up to 95°C) and louder under sustained load.
 
 Intel’s Devil’s Canyon (4790K) launched in June 2014, providing a meaningful clock increase over the 4770K at the same price. NVIDIA’s Maxwell architecture is coming — the GTX 750 Ti (Maxwell) launched in February 2014 demonstrated dramatically better efficiency — but no high-end Maxwell card exists as of July 1. The Maxwell GTX 980 will not arrive until September 2014.
 

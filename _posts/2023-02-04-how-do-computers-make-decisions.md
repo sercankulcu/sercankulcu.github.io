@@ -45,7 +45,7 @@ The full trace from a high-level `if` to a gate:
 2. Bytecode: `if_acmpne` — branch if not equal references
 3. Machine code: `CMP` followed by `JNE` — compare and conditional jump
 4. In the processor's ALU: XOR the two values and check if the result is zero
-5. XOR is implemented in gates: for each bit position, one AND gate, two NOT gates, and one OR gate
+5. XOR is implemented in gates: for each bit position, two AND gates, two NOT gates, and one OR gate
 
 The decision "are these two values equal?" reduces, at the lowest level, to whether a specific set of transistor-based gates produce a 1 or a 0.
 

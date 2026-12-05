@@ -28,7 +28,7 @@ The ILSVRC results from 2012 to now tell the story clearly:
 |------|--------------|------------|
 | 2011 | Conventional | 25.8%      |
 | 2012 | AlexNet      | 15.3%      |
-| 2014 | VGGNet       | 7.3%       |
+| 2014 | GoogLeNet    | 6.7%       |
 | 2015 | ResNet       | 3.57%      |
 
 Humans, by comparison, perform at approximately 5% error on the same task. ResNet — from Microsoft Research — surpassed human performance in 2015. The improvement from 2012 to 2015 was driven by deeper networks, better training techniques, and increased GPU power.

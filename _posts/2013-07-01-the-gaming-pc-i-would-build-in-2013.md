@@ -39,7 +39,7 @@ Haswell's gaming improvement over Ivy Bridge is real but modest — around five 
 
 ### Why this GPU?
 
-The GTX 780 launched at $649 with 3 GB of GDDR5 and NVIDIA's GK110 chip — the same die as the Titan, with two SMXes disabled and the memory bus reduced from 384-bit to 384-bit (the same). Reviews found it within ten to fifteen percent of the $999 Titan in most games, making the Titan almost impossible to defend at twice the price. For 1440p gaming at high settings, the 780 is the realistic choice.
+The GTX 780 launched at $649 with 3 GB of GDDR5 and NVIDIA's GK110 chip — the same die as the Titan, with two SMXes disabled and the same 384-bit memory bus. Reviews found it within ten to fifteen percent of the $999 Titan in most games, making the Titan almost impossible to defend at roughly 50 percent more. For 1440p gaming at high settings, the 780 is the realistic choice.
 
 ### What I would pay
 

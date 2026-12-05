@@ -22,7 +22,7 @@ The same search on a weighted graph is Dijkstra's algorithm; the [Dijkstra simul
 
 A* (A-star) extends BFS with a heuristic — a function that estimates how close each cell is to the goal, typically the straight-line distance. By prioritizing cells that are closer to the goal as well as closer to the start, A* reaches the goal much faster than BFS in large spaces, at the cost of not always finding the absolute shortest path if the heuristic is imperfect.
 
-Video games use A* extensively for enemy navigation — pathfinding around obstacles, finding a route from an enemy's position to the player's position in a changing map. The same algorithm that finds a path in Pacman's pursuit of the player can be traced directly to a textbook description of A* with a Manhattan distance heuristic.
+Video games use A* extensively for enemy navigation — pathfinding around obstacles, finding a route from an enemy's position to the player's position in a changing map. The same algorithm that finds a path for an enemy chasing the player can be traced directly to a textbook description of A* with a Manhattan distance heuristic.
 
 ## Decision-making and minimax
 
@@ -30,7 +30,7 @@ Two-player zero-sum games — chess, checkers, tic-tac-toe — have a natural al
 
 You can play against a computer opponent that searches ahead in this way in [Tic-Tac-Toe](/game/tictactoe/) and [Connect Four](/game/connectfour/) on this site.
 
-Alpha-beta pruning eliminates branches of the tree that cannot affect the result — if we already know the maximizing player can guarantee a score of 5, we can stop examining a subtree where the minimizing player can force the value below 5. Alpha-beta allows the same minimax decision with roughly half the tree nodes examined.
+Alpha-beta pruning eliminates branches of the tree that cannot affect the result — if we already know the maximizing player can guarantee a score of 5, we can stop examining a subtree where the minimizing player can force the value below 5. Alpha-beta allows the same minimax decision while examining far fewer nodes — in the best case roughly the square root of the full tree.
 
 A student who has played tic-tac-toe and then implements minimax for it discovers immediately that the algorithm is mechanical — it does not "understand" the game. It just searches. The insight that machine intelligence can come from exhaustive search rather than understanding is one of the foundational ideas of the field, and games make it concrete.
 

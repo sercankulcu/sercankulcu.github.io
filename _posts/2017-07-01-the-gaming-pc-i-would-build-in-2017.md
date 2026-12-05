@@ -15,7 +15,7 @@ If I were building a gaming PC on **July 1, 2017**, this is the machine I would 
 
 ### The context
 
-2017 is an interesting moment for PC gaming hardware. AMD’s Ryzen processors launched in March and broke Intel’s monopoly on high-performance desktop CPUs with competitive multi-threaded performance at lower prices. The CPU landscape is genuinely interesting for the first time in years. NVIDIA’s Pascal architecture (launched mid-2016) remains unchallenged by AMD on the GPU side — Vega has been announced but is not yet available as of July 1. For enthusiasts, this means waiting on AMD’s GPU response or buying Pascal now.
+2017 is an interesting moment for PC gaming hardware. AMD’s Ryzen processors launched in March and broke Intel’s monopoly on high-performance desktop CPUs with competitive multi-threaded performance at lower prices. The CPU landscape is genuinely interesting for the first time in years. NVIDIA’s Pascal architecture (launched mid-2016) remains unchallenged by AMD on the GPU side — Vega has been announced, but as of July 1 only the workstation-oriented Vega Frontier Edition is on sale and there is no gaming card yet. For enthusiasts, this means waiting on AMD’s GPU response or buying Pascal now.
 
 1440p at 144Hz has become the premium gaming target. 4K gaming is possible but GPU-limited even at this price point — the 1080 Ti is the only card that makes it practical. Popular games of the period include The Witcher 3, Battlefield 1, Overwatch, DOOM (2016), and the newly released Prey and Nier:Automata.
 
@@ -37,7 +37,7 @@ The AMD Ryzen 7 1800X has eight cores at competitive prices and is compelling fo
 
 ### Why this GPU?
 
-The GTX 1080 Ti launched March 10 at $699 with 11 GB of GDDR5X and Pascal’s GP102 chip. NVIDIA positioned it as up to 35% faster than the GTX 1080 and ahead of the $1,200 Titan X in many gaming workloads. That makes the Titan impossible to justify. Vega 64 has been announced but AMD has not shipped it by July 1, so it is not a real option yet regardless of the paper specs.
+The GTX 1080 Ti launched March 10 at $699 with 11 GB of GDDR5X and Pascal’s GP102 chip. NVIDIA positioned it as up to 35% faster than the GTX 1080 and ahead of the $1,200 Titan X in many gaming workloads. That makes the Titan impossible to justify. AMD has not shipped a gaming Vega card by July 1, so it is not a real option yet regardless of the paper specs.
 
 ### What I would pay
 

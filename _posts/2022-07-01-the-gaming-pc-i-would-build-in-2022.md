@@ -35,7 +35,7 @@ DDR5 memory is available on the 12th generation Intel platform but still expensi
 
 ### Why this CPU?
 
-The 12900K’s hybrid architecture (8 P-cores + 8 E-cores, 16 total cores, 24 threads) made it the gaming flagship in late 2021. I skip the 12900KS released in January 2022 — it costs significantly more for a modest clock-speed increase that gaming benchmarks do not meaningfully reflect. The 12900K already outperforms AMD’s Ryzen 9 5900X in most gaming workloads while matching or exceeding it in content creation.
+The 12900K’s hybrid architecture (8 P-cores + 8 E-cores, 16 total cores, 24 threads) made it the gaming flagship in late 2021. I skip the 12900KS released in April 2022 — it costs significantly more for a modest clock-speed increase that gaming benchmarks do not meaningfully reflect. The 12900K already outperforms AMD’s Ryzen 9 5900X in most gaming workloads while matching or exceeding it in content creation.
 
 ### Why this GPU?
 

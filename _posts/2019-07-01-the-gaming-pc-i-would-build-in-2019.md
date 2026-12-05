@@ -19,7 +19,7 @@ July 2019 is a frustrating time to build — not because the hardware is bad, bu
 
 On the GPU side, NVIDIA Turing (RTX 20 series) launched September 2018. The RTX 2080 Ti at $999–1199 is the performance leader, with hardware ray tracing support and tensor cores for DLSS. Early ray tracing in Battlefield V and Metro Exodus demonstrated the technology, though performance costs were significant and DLSS 1.0 quality was disappointing. The RTX 2080 Super would launch July 23 — again, just weeks after the snapshot date.
 
-Intel's Coffee Lake Refresh (9th gen) remains the gaming CPU standard. The i9-9900K launched October 2018 at $488, with eight cores and Hyper-Threading re-enabled after the 8700K, boosting to 5.0 GHz single-core. At 1440p and 4K, where GPUs bottleneck before CPUs in most titles, the difference between i9-9900K and cheaper i7-9700K is small in practice.
+Intel's Coffee Lake Refresh (9th gen) remains the gaming CPU standard. The i9-9900K launched October 2018 at $488, with eight cores and Hyper-Threading (which the cheaper i7-9700K lacked), boosting to 5.0 GHz single-core. At 1440p and 4K, where GPUs bottleneck before CPUs in most titles, the difference between i9-9900K and cheaper i7-9700K is small in practice.
 
 ### The build
 

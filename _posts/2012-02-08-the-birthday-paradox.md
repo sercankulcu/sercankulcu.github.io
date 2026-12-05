@@ -39,7 +39,7 @@ Person 23 must avoid 22 birthdays: **343/365**
 
 Multiply these together:
 
-P(all different) = (365 × 364 × 363 × ... × 343) / 365^22
+P(all different) = (365 × 364 × 363 × ... × 343) / 365^23
 
 This works out to approximately 0.493.
 

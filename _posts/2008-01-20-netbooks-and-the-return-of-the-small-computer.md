@@ -17,7 +17,7 @@ The Eee PC 701 has a 7-inch display at 800×480 resolution, 4GB of SSD storage, 
 
 To call this underpowered by desktop standards is an understatement. The entire machine would struggle to run Vista at acceptable speed, and the storage is too small for a serious application library. But the machine is not trying to be a desktop. It fits in a medium-sized bag, starts in seconds, has no moving parts to fail, and costs about a third of a comparable ultraportable laptop.
 
-This week at CES 2008, Intel announced the Atom processor — a chip specifically designed for low-power devices. Combined with the Eee PC's market reception, this signals that the netbook category is not an accident. Manufacturers including HP, Dell, and Acer are expected to announce their own entries.
+Intel is preparing its Silverthorne and Diamondville processors — chips specifically designed for low-power devices. Combined with the Eee PC's market reception, this signals that the netbook category is not an accident. Manufacturers including HP, Dell, and Acer are expected to announce their own entries.
 
 ## The question this raises
 

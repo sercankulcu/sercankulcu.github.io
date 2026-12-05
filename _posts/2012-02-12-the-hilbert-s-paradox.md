@@ -29,7 +29,7 @@ Two sets have the same cardinality if their elements can be put into a one-to-on
 
 The hotel thought experiment demonstrates this: adding one to ℵ₀ gives ℵ₀. Adding ℵ₀ to ℵ₀ gives ℵ₀. The ordinary arithmetic of finite numbers breaks down.
 
-Cantor also showed that not all infinities are equal. His diagonal argument proves that the real numbers cannot be put into bijection with the natural numbers — the real numbers form a strictly larger infinite set, with cardinality called ℵ₁ or "uncountably infinite." No Hilbert Hotel trick can accommodate the real numbers if the rooms are numbered with natural numbers.
+Cantor also showed that not all infinities are equal. His diagonal argument proves that the real numbers cannot be put into bijection with the natural numbers — the real numbers form a strictly larger infinite set, with cardinality 2^ℵ₀ (the cardinality of the continuum), or "uncountably infinite." No Hilbert Hotel trick can accommodate the real numbers if the rooms are numbered with natural numbers.
 
 ## Why it matters outside mathematics
 

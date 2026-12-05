@@ -16,7 +16,7 @@ Claude 3 Opus launched March 4, 2024, and GPT-4o followed May 13 with multimodal
 
 NVIDIA's market capitalisation briefly surpassed Apple's in June 2024, making it the world's most valuable company. The H100 GPU, central to training large models, was selling on the spot market for $30,000 or more, with waitlists stretching months. The demand reveals what AI infrastructure actually requires: specialised hardware, data-centre power at scale, and the engineering to make it all work reliably.
 
-The Stack Overflow Developer Survey 2024 found that 76% of developers are using or planning to use AI coding tools, while 62% express concern that AI may threaten their jobs — yet 70% believe AI will increase their productivity. The tension in those numbers is real, and it defines some of the most important questions in engineering education right now.
+The Stack Overflow Developer Survey 2024 found that 76% of developers are using or planning to use AI coding tools, and 81% of those using them cite increased productivity as the main benefit, while about 70% of professional developers do not see AI as a threat to their jobs. These numbers are real, and they define some of the most important questions in engineering education right now.
 
 ## What Computer Engineering provides
 

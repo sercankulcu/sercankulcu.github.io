@@ -1,7 +1,7 @@
 ---
 title: 'How Japanese Carpenters Built Without Nails'
 date: 2026-09-07
-excerpt: "How Japanese carpenters joined timber without nails: kigumi joints, the suspended shinbashira of the Horyuji pagoda, and lessons for modern engineering."
+excerpt: "How Japanese carpenters joined timber without nails: kigumi joints, the free-standing shinbashira of the Horyuji pagoda, and lessons for modern engineering."
 permalink: /posts/2026/09/how-japanese-carpenters-built-without-nails/
 tags:
   - engineering
@@ -26,7 +26,7 @@ The preferred materials were *hinoki* (Japanese cypress) and *sugi* (Japanese ce
 
 The Five-Storey Pagoda of Horyuji Temple near Nara is the world's oldest surviving wooden building, originally built in 607 CE and rebuilt after a fire in approximately 711 CE. It has survived over thirteen centuries of earthquakes, typhoons, and temperature cycles in a seismically active country.
 
-The structure's earthquake resistance depends in part on a central column called the *shinbashira* (心柱). In the Horyuji pagoda, this column does not rest on the ground floor — it is suspended from the top of the structure and hangs down through the centre, almost touching the foundation stone below but not fixed to it. The surrounding timber frame is built around it. During an earthquake, the frame and the central column can move semi-independently; the column acts as a pendulum, its inertia partially out of phase with the lateral movement of the surrounding structure. The net effect is that the energy of ground motion is not transmitted uniformly to the entire building at once.
+The structure's earthquake resistance depends in part on a central column called the *shinbashira* (心柱). In the Horyuji pagoda, this column is not rigidly joined to the floors around it — it stands free through the centre of the structure, resting on a foundation stone below without being fixed to the surrounding frame. The surrounding timber frame is built around it. During an earthquake, the frame and the central column can move semi-independently; the column acts as a pendulum, its inertia partially out of phase with the lateral movement of the surrounding structure. The net effect is that the energy of ground motion is not transmitted uniformly to the entire building at once.
 
 Modern seismic engineering sometimes refers to a similar concept as a "tuned mass damper." The Taipei 101 skyscraper contains a steel pendulum mass of 660 tonnes suspended near the top of the building for exactly the same reason. The principle was embedded in Japanese timber construction more than 1,300 years earlier.
 

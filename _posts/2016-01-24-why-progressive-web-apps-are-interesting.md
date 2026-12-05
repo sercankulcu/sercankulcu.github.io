@@ -45,7 +45,7 @@ This returns a cached response when one exists and falls back to the network oth
 
 When Chrome on Android detects a site with a service worker, HTTPS, and a valid manifest, it prompts the user to add the site to their home screen. The installed app launches without a browser URL bar.
 
-**HTTPS** is required for service worker registration — by design, to prevent man-in-the-middle attacks from intercepting the service worker script. Let's Encrypt, which launched in April 2016, is making HTTPS obtainable at no cost for all sites. This was a significant barrier previously.
+**HTTPS** is required for service worker registration — by design, to prevent man-in-the-middle attacks from intercepting the service worker script. Let's Encrypt, which opened its public beta in December 2015, is making HTTPS obtainable at no cost for all sites. This was a significant barrier previously.
 
 ## Early production examples
 

@@ -14,7 +14,7 @@ That question is actually a good reason to study Computer Engineering.
 
 ## What changed this year
 
-ChatGPT launched November 30, 2022 and reached 100 million users within two months — the fastest consumer technology adoption on record. GPT-4 followed on March 14, 2023 with substantially stronger reasoning and the ability to process images. Google released Bard in February. Meta released LLaMA in February, making large language model weights available to researchers and enabling an explosion of open-source fine-tuning and experimentation. GitHub Copilot crossed 1 million paid users by early 2023 and is now embedded in editors used by professional developers daily.
+ChatGPT launched November 30, 2022 and reached 100 million users within two months — the fastest consumer technology adoption on record. GPT-4 followed on March 14, 2023 with substantially stronger reasoning and the ability to process images. Google released Bard in February. Meta released LLaMA in February, making large language model weights available to researchers and enabling an explosion of open-source fine-tuning and experimentation. GitHub Copilot crossed 1 million users by early 2023 and is now embedded in editors used by professional developers daily.
 
 These are not peripheral events. They represent a measurable shift in how code is written, how text is generated, and what kinds of tasks people expect software to handle. Asking whether to study computing in this environment is, in a sense, answering the question in reverse.
 
