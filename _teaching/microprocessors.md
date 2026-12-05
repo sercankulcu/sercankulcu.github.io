@@ -20,9 +20,6 @@ Microprocessors execute instructions, process data, and coordinate the operation
 
 <div data-lt="tr" lang="tr" markdown="1">
 
-**Ders yolu** · Önce: [Bilgisayar ve Programlamaya Giriş](/teaching/computer-and-introduction-to-programming/) · Sonra: [İşletim Sistemleri](/teaching/operating-systems/)
-
-
 ---
 
 ## Ders Kitabı
@@ -161,9 +158,6 @@ Makrolar, tekrar eden bir kod parçasına ad verir; prosedürlerden farklı olar
 </div>
 
 <div data-lt="en" lang="en" markdown="1">
-
-**Course path** · Before: [Computer Fundamentals and Introduction to Programming](/teaching/computer-and-introduction-to-programming/?lang=en) · Next: [Operating Systems](/teaching/operating-systems/?lang=en)
-
 
 ---
 

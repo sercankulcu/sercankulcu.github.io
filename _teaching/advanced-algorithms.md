@@ -20,9 +20,6 @@ This course is the continuation of [Algorithms](/teaching/algorithms/). It studi
 
 <div data-lt="tr" lang="tr" markdown="1">
 
-**Ders yolu** · Sonra: [Algoritmik Oyun Kuramı](/teaching/algorithmic-game-theory/)
-
-
 ---
 
 ## Ders Kitabı
@@ -123,9 +120,6 @@ Paralel algoritmalar, hesaplamayı birden çok işlem birimine bölerek çalış
 </div>
 
 <div data-lt="en" lang="en" markdown="1">
-
-**Course path** · Next: [Algorithmic Game Theory](/teaching/algorithmic-game-theory/?lang=en)
-
 
 ---
 

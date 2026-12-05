@@ -24,9 +24,6 @@ Every week is anchored to a worked example that is built and explained in the le
 
 <div data-lt="tr" lang="tr" markdown="1">
 
-**Ders yolu** · Sonra: [C ile Veri Yapıları ve Algoritmalar](/teaching/data-structures-and-algorithms-with-c/), [İşletim Sistemleri](/teaching/operating-systems/), [Mikroişlemciler](/teaching/microprocessors/)
-
-
 ---
 
 ## Ders Kitabı
@@ -842,9 +839,6 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 </div>
 
 <div data-lt="en" lang="en" markdown="1">
-
-**Course path** · Next: [Data Structures and Algorithms with C](/teaching/data-structures-and-algorithms-with-c/?lang=en), [Operating Systems](/teaching/operating-systems/?lang=en), [Microprocessors](/teaching/microprocessors/?lang=en)
-
 
 ---
 
