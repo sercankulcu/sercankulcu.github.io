@@ -20,6 +20,9 @@ Operating systems are a fundamental part of modern computing. Operating systems 
 
 <div data-lt="tr" lang="tr" markdown="1">
 
+**Ders yolu** · Önce: [C ile Programlama](/teaching/programming-with-c/), [Mikroişlemciler](/teaching/microprocessors/)
+
+
 ---
 
 ## Ders Kitabı
@@ -175,6 +178,9 @@ Linux, dersin kavramlarını gerçek bir sistemde bir arada gösterir. Bu bölü
 </div>
 
 <div data-lt="en" lang="en" markdown="1">
+
+**Course path** · Before: [Programming with C](/teaching/programming-with-c/?lang=en), [Microprocessors](/teaching/microprocessors/?lang=en)
+
 
 ---
 

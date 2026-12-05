@@ -20,6 +20,9 @@ An algorithm is a finite and well-defined sequence of steps for solving a proble
 
 <div data-lt="tr" lang="tr" markdown="1">
 
+**Ders yolu** · Önce: [Veri Yapıları](/teaching/data-structures/) · Sonra: [İleri Algoritmalar](/teaching/advanced-algorithms/), [Algoritmik Oyun Kuramı](/teaching/algorithmic-game-theory/)
+
+
 ---
 
 ## Ders Kitabı
@@ -145,6 +148,9 @@ Tasarım paradigmaları (böl ve fethet, açgözlü algoritmalar, dinamik progra
 </div>
 
 <div data-lt="en" lang="en" markdown="1">
+
+**Course path** · Before: [Data Structures](/teaching/data-structures/?lang=en) · Next: [Advanced Algorithms](/teaching/advanced-algorithms/?lang=en), [Algorithmic Game Theory](/teaching/algorithmic-game-theory/?lang=en)
+
 
 ---
 

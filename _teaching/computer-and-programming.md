@@ -20,6 +20,9 @@ Modern computing encompasses a vast ecosystem of interconnected technologies and
 
 <div data-lt="tr" lang="tr" markdown="1">
 
+**Ders yolu** · Sonra: [C ile Programlama](/teaching/programming-with-c/), [Java ile Nesne Yönelimli Programlama](/teaching/object-oriented-programming-with-java/)
+
+
 ---
 
 ## Ders Kitabı
@@ -161,6 +164,9 @@ Dizgiler karakter dizilerini temsil eder ve metin işlemede kullanılır. Bölü
 </div>
 
 <div data-lt="en" lang="en" markdown="1">
+
+**Course path** · Next: [Programming with C](/teaching/programming-with-c/?lang=en), [Object-Oriented Programming with Java](/teaching/object-oriented-programming-with-java/?lang=en)
+
 
 ---
 

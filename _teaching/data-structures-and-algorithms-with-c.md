@@ -20,6 +20,9 @@ This course studies data structures and algorithms through their memory represen
 
 <div data-lt="tr" lang="tr" markdown="1">
 
+**Ders yolu** · Önce: [C ile Programlama](/teaching/programming-with-c/) · Sonra: [İşletim Sistemleri](/teaching/operating-systems/)
+
+
 ---
 
 ## Ders Kitabı
@@ -208,6 +211,9 @@ Hızlı sıralama bölümleme değişmezi üzerinden anlatılır; en kötü, en 
 </div>
 
 <div data-lt="en" lang="en" markdown="1">
+
+**Course path** · Before: [Programming with C](/teaching/programming-with-c/?lang=en) · Next: [Operating Systems](/teaching/operating-systems/?lang=en)
+
 
 ---
 

@@ -19,6 +19,9 @@ Data structures provide systematic ways to organize, store, and access data. Cho
 
 <div data-lt="tr" lang="tr" markdown="1">
 
+**Ders yolu** · Önce: [Java ile Nesne Yönelimli Programlama](/teaching/object-oriented-programming-with-java/) · Sonra: [Algoritmalar](/teaching/algorithms/)
+
+
 ---
 
 ## Ders Kitabı
@@ -169,6 +172,9 @@ Küme, birbirinden farklı öğelerin sırasız topluluğudur; tekrar eden öğe
 </div>
 
 <div data-lt="en" lang="en" markdown="1">
+
+**Course path** · Before: [Object-Oriented Programming with Java](/teaching/object-oriented-programming-with-java/?lang=en) · Next: [Algorithms](/teaching/algorithms/?lang=en)
+
 
 ---
 

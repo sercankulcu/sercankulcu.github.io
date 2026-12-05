@@ -20,6 +20,9 @@ Java is one of the most popular programming languages, extensively used in vario
 
 <div data-lt="tr" lang="tr" markdown="1">
 
+**Ders yolu** · Sonra: [Veri Yapıları](/teaching/data-structures/)
+
+
 ---
 
 ## Ders Kitabı
@@ -156,6 +159,9 @@ Veri tabanları, verinin kalıcı, tutarlı ve sorgulanabilir biçimde saklanmas
 </div>
 
 <div data-lt="en" lang="en" markdown="1">
+
+**Course path** · Next: [Data Structures](/teaching/data-structures/?lang=en)
+
 
 ---
 

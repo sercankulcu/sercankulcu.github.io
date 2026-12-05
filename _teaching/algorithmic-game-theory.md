@@ -20,6 +20,9 @@ Algorithmic game theory studies strategic interaction through the lens of comput
 
 <div data-lt="tr" lang="tr" markdown="1">
 
+**Ders yolu** · Önce: [Algoritmalar](/teaching/algorithms/)
+
+
 ---
 
 ## Ders Kitabı
@@ -180,6 +183,9 @@ Alanın sınırındaki açık problemler: yapay zekâ ajanları ve algoritmik da
 </div>
 
 <div data-lt="en" lang="en" markdown="1">
+
+**Course path** · Before: [Algorithms](/teaching/algorithms/?lang=en)
+
 
 ---
 
