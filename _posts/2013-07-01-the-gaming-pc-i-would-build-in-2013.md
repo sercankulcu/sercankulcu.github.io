@@ -11,15 +11,7 @@ tags:
   - technology
 ---
 
-If I were building a gaming PC on **July 1, 2013**, this is the machine I would actually want. I am not simply choosing the most expensive part in every category. The priority is gaming performance, then reliability, cooling and enough headroom to keep the system useful for years.
-
-### The context
-
-2013 marks the year when 2560×1440 gaming becomes a serious target rather than a curiosity. Korean IPS monitors from manufacturers like Achieva Shimian and Qnix have brought 27-inch 1440p panels to the $350–400 range, and the GTX 780 is one of the first GPUs that makes running demanding games at that resolution at high settings actually practical.
-
-Intel launched Haswell (4th generation Core) in June 2013. The gaming improvement over Ivy Bridge is modest, but building on a new platform rather than a previous-generation socket makes sense for longevity. AMD launched the Radeon HD 7970 GHz Edition as a competitive response to Kepler, but NVIDIA's GTX 780 — launched May 23 — is a stronger single-GPU option at the flagship price point. The GTX Titan launched in February at $999 and remains the fastest single card available, but its price-to-performance ratio is difficult to justify.
-
-Popular games this year: Crysis 3, Tomb Raider (2013), BioShock Infinite, Far Cry 3, Metro Last Light.
+The biggest news for PC gamers this year came from consoles. Sony showed the PlayStation 4 in February and Microsoft revealed the Xbox One in May; at E3 in June they were priced at $399 and $499. Both use eight-core AMD processors and 8 GB of memory, far more than the 512 MB in the current generation. When games are designed for those machines, PC ports will ask for more memory and more video memory too. That is the main thought behind the machine below, which I would build on July 1, 2013, with gaming first and quiet, long-lasting parts close behind.
 
 ### The build
 
@@ -33,24 +25,26 @@ Popular games this year: Crysis 3, Tomb Raider (2013), BioShock Infinite, Far Cr
 - **CPU cooling:** Noctua NH-D14
 - **Gaming target:** 2560×1440 at high/ultra settings
 
-### Why this CPU?
+### Why 1440p now
 
-Haswell's gaming improvement over Ivy Bridge is real but modest — around five to ten percent in most titles. The reason to choose the 4770K over keeping a 3770K is the new platform: Z87 supports DDR3 at higher speeds with better memory controllers, and starting on Haswell means staying on a current socket for future upgrades. Eight threads are increasingly useful for game streaming and background tasks even if games themselves still primarily use four.
+This is the year 2560×1440 stops being a curiosity. Korean IPS monitors from Achieva Shimian, Qnix and others have brought 27-inch 1440p panels down to $350–400, and the GTX 780 is one of the first cards that can drive demanding games at that resolution at high settings. Crysis 3, Tomb Raider, BioShock Infinite, Far Cry 3 and Metro: Last Light all look very different at 1440p.
 
-### Why this GPU?
+### The new releases
 
-The GTX 780 launched at $649 with 3 GB of GDDR5 and NVIDIA's GK110 chip — the same die as the Titan, with two SMXes disabled and the same 384-bit memory bus. Reviews found it within ten to fifteen percent of the $999 Titan in most games, making the Titan almost impossible to defend at roughly 50 percent more. For 1440p gaming at high settings, the 780 is the realistic choice.
+The timing is tight. NVIDIA launched the GTX 780 on May 23 and the GTX 770 a week later. Intel launched Haswell, its 4th-generation Core, in early June. AMD's strongest single card is still the Radeon HD 7970 GHz Edition from last year, and NVIDIA's GTX Titan, out since February at $999, remains the fastest single card but is very hard to justify on price.
 
-### What I would pay
+### Why the 4770K
 
-A complete build would be roughly **$1,850–2,100** in the U.S. market of the period. This is an approximate enthusiast-system total, not a claim that every retailer sold every part at MSRP on July 1.
+Haswell is five to ten percent faster than Ivy Bridge in most games: real, but modest. The reason to start on the 4770K rather than a 3770K is the platform. Z87 runs DDR3 at higher speeds with a better memory controller, and a current socket leaves room for upgrades. Eight threads are also more and more useful for streaming and background tasks, even though games still lean mostly on four, and with eight-core consoles coming that may change.
 
-### The weak point
+### Why the GTX 780
 
-The GTX 770 at $399 offers significantly better value per dollar for 1080p gaming. I am paying for 1440p headroom — specifically the 3 GB frame buffer, which matters at higher resolutions with high texture quality — rather than raw price/performance.
+It costs $649 and has 3 GB of GDDR5 on NVIDIA's GK110 chip, the same die as the Titan with two SMXes disabled and the same 384-bit memory bus. Reviews put it within ten to fifteen percent of the Titan in most games, so the Titan's roughly 50 percent higher price is almost impossible to defend. For high-setting 1440p, the 780 is the realistic choice.
 
-### My verdict
+### Where the money goes, and where it is wasted
 
-For 2013 I want a quiet, serious 1440p machine rather than a flashy benchmark rig. The Define R4 case, the NH-D14 cooler, and the 840 Pro SSD are all chosen for quality and longevity rather than aesthetics. The 4770K and GTX 780 fit that goal.
+The full machine comes to about **$1,850–2,100** in U.S. shops. The weak point is value. The GTX 770 at $399 gives much more performance per dollar at 1080p. I am paying extra for 1440p headroom, and above all for the 3 GB frame buffer, which matters at high resolutions with high-quality textures. The 16 GB of system memory follows the same logic.
 
-The date matters. I am judging only hardware that was available by July 1, not products announced or released later in the year. That makes each build a snapshot of what I could realistically have assembled at that moment.
+### Summing up
+
+I want a quiet, serious 1440p machine, not a flashy benchmark rig. The Define R4, the NH-D14 and the 840 Pro are chosen for quality and long life, and the 4770K and GTX 780 fit that plan. The new consoles arrive later this year; I would like a PC that is ready for their games before they do. As always, I am only counting parts already on sale by July 1.

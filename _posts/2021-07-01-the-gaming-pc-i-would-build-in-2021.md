@@ -11,19 +11,9 @@ tags:
   - technology
 ---
 
-If I were building a gaming PC on **July 1, 2021**, this is the machine I would actually want. I am not simply choosing the most expensive part in every category. The priority is gaming performance, then reliability, cooling and enough headroom to keep the system useful for years.
+Choosing the parts for a gaming PC in the summer of 2021 is the easy half of the job. The hard half is finding a graphics card that someone will sell you for a sane price. The list below is what I would want on **July 1, 2021**; whether I could actually get it is another question.
 
-### The context
-
-July 2021 is the worst time in recent memory to buy graphics hardware. The causes are layered: a global semiconductor shortage affecting production across all categories, plus cryptocurrency mining profitability — Ethereum was trading around $2,000–2,500 in July 2021 after recovering from a May crash — making GPUs profitable to mine with, which consumed retail stock. RTX 3080 cards were launching at $699 MSRP but selling consistently for $1,200–1,500 in the secondary market. Bots were clearing retail stock within seconds of restocking alerts. "Founding edition" partner board pricing was theoretical.
-
-AMD launched Ryzen 5000 (Zen 3) in November 2020. The architecture produced the biggest IPC improvement AMD had delivered in years, and the Ryzen 5 5600X ($299), Ryzen 7 5800X ($449), and Ryzen 9 5900X ($549) reclaimed the gaming CPU crown from Intel. The i9-11900K (Intel Rocket Lake, March 2021) was a disappointment — minor performance improvement over Comet Lake at higher prices — so AMD's lead in mid-2021 is clear.
-
-NVIDIA's Ampere (RTX 30 series) launched September 2020 on Samsung's 8nm process. The RTX 3090 (September, $1,499) and RTX 3080 (September, $699) were the initial flagships. The RTX 3080 Ti launched June 3, 2021 at $1,199, positioned between the 3080 and 3090 in performance and price. AMD's Radeon RX 6000 series (RDNA2, October 2020) is competitive in rasterization at similar price points, but driver maturity and DLSS availability give NVIDIA an edge in many workflows.
-
-PCIe 4.0 NVMe SSDs are now the standard for enthusiast builds. Samsung's 980 Pro is the mainstream performance choice.
-
-### The build
+### Parts first
 
 - **CPU:** AMD Ryzen 9 5900X
 - **GPU:** NVIDIA GeForce RTX 3080 Ti 12 GB
@@ -35,24 +25,28 @@ PCIe 4.0 NVMe SSDs are now the standard for enthusiast builds. Samsung's 980 Pro
 - **CPU cooling:** Arctic Liquid Freezer II 360
 - **Gaming target:** 4K high settings with ray tracing/DLSS; 1440p very high refresh
 
-### Why this CPU?
+### The shortage
 
-AMD launched the 5900X at $549 with 12 Zen 3 cores and marketed it directly around top gaming performance. It gives me excellent frame rates without sacrificing streaming, compiling or background workloads.
+This is the worst time in years to buy graphics hardware, and there are two causes on top of each other. A global semiconductor shortage is limiting production of almost everything with a chip in it. At the same time, mining cryptocurrency on GPUs is still profitable: Ethereum is trading around $2,000–2,500 after its May crash, so miners keep buying cards. An RTX 3080 has a $699 list price but sells for $1,200–1,500 on the secondary market, and bots empty retail stock within seconds of a restock alert. NVIDIA started shipping "Lite Hash Rate" versions of its cards in May to make them less attractive to miners, but shelves are still mostly empty.
 
-### Why this GPU?
+### Why AMD for the processor
 
-The RTX 3080 Ti had launched only weeks earlier, on June 3, at $1,199 and NVIDIA called it its new gaming flagship. I choose it over the RTX 3090 because the 3090’s huge 24 GB memory pool is more useful to creators than to games.
+AMD launched Ryzen 5000 (Zen 3) in November 2020. It was the biggest jump in instructions per clock AMD had delivered in years, and the Ryzen 5 5600X ($299), Ryzen 7 5800X ($449) and Ryzen 9 5900X ($549) took the gaming crown from Intel. Intel's answer, the i9-11900K (Rocket Lake, March 2021), was a disappointment: little gain over Comet Lake at a higher price. So AMD's lead in mid-2021 is clear.
 
-### What I would pay
+The 5900X itself has twelve Zen 3 cores, and AMD marketed it directly on gaming performance. It gives me excellent frame rates without giving up streaming, compiling or background work.
 
-A complete build would be roughly **$2,500–3,000 at MSRP, often much more during the shortage** in the U.S. market of the period. This is an approximate enthusiast-system total, not a claim that every retailer sold every part at MSRP on July 1.
+There is also a new reason to check the CPU list this week. Microsoft announced Windows 11 on June 24, and its requirements include TPM 2.0 and a fairly recent processor. Ryzen 5000 is on the supported list, and the platform has AMD's firmware TPM built in, so this build is ready for it.
 
-### The weak point
+### Why the 3080 Ti for graphics
 
-Availability. The semiconductor and crypto-era GPU shortage means MSRP is almost theoretical; actually finding the card may be harder than paying for it.
+NVIDIA's Ampere generation (RTX 30 series) launched in September 2020 on Samsung's 8 nm process, with the RTX 3090 at $1,499 and the RTX 3080 at $699. The RTX 3080 Ti arrived only four weeks ago, on June 3, at $1,199, and NVIDIA calls it its new gaming flagship. I choose it over the RTX 3090 because the 3090's huge 24 GB memory is more useful to creators than to games. AMD's Radeon RX 6000 series (RDNA2, October 2020) competes well in rasterization, but DLSS and NVIDIA's lead in ray tracing still tip the balance for me.
 
-### My verdict
+For storage, PCIe 4.0 NVMe drives are now normal in enthusiast builds, and Samsung's 980 Pro is the mainstream performance choice.
 
-This is where I stop equating 'most expensive' with 'best gaming choice.' The 3080 Ti gives me flagship-class gaming without paying for 24 GB of memory I probably will not use.
+### What it would really cost
 
-The date matters. I am judging only hardware that was available by July 1, not products announced or released later in the year. That makes each build a snapshot of what I could realistically have assembled at that moment.
+At list prices the machine is roughly **$2,500–3,000**. In practice, in the U.S. market of this summer, it will often be much more, because almost nobody is selling the GPU at list price.
+
+### Verdict
+
+This is the year I stop treating "most expensive" as "best for games." The 3080 Ti gives me flagship-level gaming without paying for 24 GB of memory I would probably never use. My honest advice to a friend, though, would be different: if your current card still works, keep it, and let the miners and the bots fight over this generation.

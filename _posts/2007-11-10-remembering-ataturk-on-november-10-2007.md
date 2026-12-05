@@ -10,12 +10,14 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye remembers Mustafa Kemal Ataturk with silence, respect, and reflection.
+Seventy-five years ago, on 12 July 1932, a society for the study of the Turkish language was founded in Turkey at Ataturk's initiative. We know it today as the Turkish Language Association (Türk Dil Kurumu). A few months later, on 26 September 1932, the first Turkish Language Congress met at Dolmabahçe Palace in Istanbul. That is why 26 September is still celebrated as Language Day.
 
-In 2007, public life often returned to questions about democracy, institutions, and the meaning of the Republic. In such a year, Ataturk's memory should not be reduced to a formal ceremony. His work reminds us that a republic is not only founded once; it is protected through civic responsibility.
+The language reform came after the alphabet reform of 1928. Once people could write Turkish with Latin letters, the next question was the vocabulary itself. Much of the written language was full of Arabic and Persian words that ordinary people did not use. The aim was a language closer to the one spoken in homes and markets, so that newspapers, laws and school books could be read by everyone.
 
-That responsibility is not dramatic every day. Sometimes it means learning history properly. Sometimes it means respecting institutions. Sometimes it means defending reason in a conversation where slogans are easier. Ataturk's achievement was not only military or political; it was also the creation of a public direction built around education, citizenship, and national confidence.
+As someone who teaches engineering, I find one part of this story especially close to my work. In the 1930s Ataturk himself wrote a short geometry book for teachers, and it proposed Turkish terms such as üçgen (triangle) and açı (angle). Students use these words every day without knowing that they were once new. Every field needs words before it can be taught well, and someone has to do that patient work.
 
-The silence at 09:05 is brief. What matters is what remains after it: the question of whether we are worthy of the trust placed in future generations.
+This is also a lesson about institutions. A reform that lives only in one person's enthusiasm does not last. The language work lasted because it was given an institution, a congress, publications and people who continued after him. A republic is protected in a similar way: by citizens who respect its institutions, learn its history properly and keep them working.
 
-We remember him with respect, gratitude, and a sense of duty.
+Today at 09:05 the country will be silent for a minute. After that minute, it is worth asking a simple question: do we use our language with care, in class, in writing, in public debate?
+
+We remember Ataturk today with gratitude and a sense of responsibility for what he left us.

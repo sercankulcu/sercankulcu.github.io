@@ -9,26 +9,39 @@ tags:
   - technology-history
 ---
 
-Google announced Android in 2007 as part of the Open Handset Alliance, and the announcement immediately changed the shape of the mobile software conversation. The iPhone had already shown that the phone could become a general-purpose computing device. Android suggested that this new world would not belong to a single hardware maker or a single closed ecosystem.
+For months the rumour was that Google would build a "gPhone" to compete with the iPhone. On 5 November Google announced something different: not a phone, but software for phones, and a group of companies to build it with. The platform is called Android, and the group is the Open Handset Alliance.
 
-At the time, mobile development was fragmented. Different phones had different capabilities, carrier influence was strong, and building rich applications for mobile devices was often awkward. Android promised an open platform built around Linux, Java-style application development, and a common set of APIs that multiple manufacturers could adopt.
+## What was announced
 
-## Why The Announcement Mattered
+The Alliance starts with 34 members. The list covers the whole chain of making and selling a phone:
 
-The most important part of Android was not simply that Google wanted to make phone software. It was the ecosystem strategy. By working with handset makers, chip vendors, and carriers, Android aimed to create a shared platform that could appear across many devices and price points.
+- handset makers: HTC, LG, Motorola and Samsung;
+- chip makers: Qualcomm, Intel, Texas Instruments, Broadcom, Marvell, Nvidia and SiRF;
+- operators: T-Mobile, Sprint Nextel, NTT DoCoMo, KDDI, China Mobile, Telefónica and Telecom Italia;
+- software companies such as Wind River, Nuance and PacketVideo, plus eBay.
 
-That mattered because smartphones were about to become the main personal computer for much of the world. A platform that could scale from premium devices to inexpensive models had the potential to bring modern mobile computing to far more people.
+Android itself is described as a complete software stack: an operating system based on the Linux kernel, middleware, a user interface and a set of applications. It will be released under an open-source licence (the Apache licence for most of the code), so manufacturers and operators can use and change it without paying Google. The first phones are expected in the second half of 2008.
 
-## A Different Kind Of Competition
+On 12 November the early software development kit appeared. Applications are written in Java and run on a new virtual machine called Dalvik, designed for devices with little memory. Google also announced the Android Developer Challenge, with $10 million in prizes for the best applications, which is a direct way to get developers interested before any phone exists.
 
-Android also changed how Apple, Microsoft, Nokia, BlackBerry, and others had to think about mobile platforms. The competition was no longer just about hardware design or carrier deals. It was about application ecosystems, developer tools, maps, search, cloud services, updates, and identity.
+## Why it is built this way
 
-For developers, Android opened another path into mobile software. It promised tools, documentation, and a marketplace model that would eventually make phone applications a normal part of software careers.
+Today, making a smartphone application is painful. Symbian, Windows Mobile, BlackBerry, Palm and many phones with Java ME all differ, and Java ME applications often behave differently from one handset to the next. Operators decide what can be installed. The iPhone showed in June what a phone with a real web browser and a good touch interface can do, but Apple does not yet allow third-party applications (an SDK is promised for February), and it works with one operator per country.
 
-## The Long-Term Impact
+Android tries the opposite approach. Instead of one company controlling one device, many companies share one platform. A manufacturer gets a modern operating system without writing it. An operator gets phones that can compete with the iPhone. Google, which makes its money from search and advertising, gets millions of phones on which its services are easy to reach. Google does not need to sell a single handset for this to pay off.
 
-Looking back, the 2007 announcement was one of the most consequential moments in consumer computing. Android became a global platform, shaped mobile hardware competition, and brought app-based computing to billions of users.
+## Who is missing
 
-It also showed how quickly computing platforms can shift. The desktop had dominated software thinking for decades, but Android helped confirm that the next major platform would fit in a pocket, travel everywhere, and stay connected by default.
+The absences are interesting too. Nokia, the largest phone maker, is not in the Alliance, and neither are Apple, Research In Motion, Palm or Microsoft. In the US, the two largest operators, AT&T and Verizon, are also missing. And no one outside these companies has used an Android phone yet. Until then it is a promise, a set of slides and an emulator.
+
+There is also a risk built into the openness. If every manufacturer and operator can change the software, phones may end up behaving differently, which is exactly the problem developers have with Java ME today. The Alliance will have to keep a common core that applications can rely on.
+
+## My view
+
+From the SDK and its documentation, the platform already looks serious for a first release, with real APIs for location, maps, the browser and background services. I think the Alliance model is the smart part. Apple will probably make the better single phone for a while, but Android could be on dozens of phones from many makers at many prices. If that happens, developers will follow the numbers. The big question is whether the members will cooperate once they start competing with each other's devices.
+
+## Afterwards
+
+Android became a global platform, shaped competition in mobile hardware, and brought app-based computing to billions of users. It confirmed that the next major computing platform would fit in a pocket.
 
 **Sources:** [Industry Leaders Announce Open Platform for Mobile Devices (Open Handset Alliance)](https://www.openhandsetalliance.com/press_110507.html), [Google's New Mobile Alliance (Fortune)](https://fortune.com/2007/11/05/googles-new-mobile-alliance/)

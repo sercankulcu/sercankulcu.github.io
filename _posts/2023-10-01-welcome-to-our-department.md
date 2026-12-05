@@ -11,14 +11,20 @@ tags:
 
 Welcome to Computer Engineering in 2023.
 
-This year, generative AI is impossible to ignore. Tools can write code, explain concepts, summarize documentation, and sometimes sound more confident than they deserve. For a new student, this is both useful and dangerous.
+Before anything about computers, I want to remember February. The earthquakes of 6 February, centred in Kahramanmaraş, caused great destruction across eleven provinces, and tens of thousands of people lost their lives. Some of you may come from those cities. Some of you may have prepared for the university entrance exam in a container, a tent or a relative's house, or while grieving. Universities across Turkey moved the spring term to distance education from 20 February, and from April students could return to campus for hybrid teaching. You have arrived here after a very hard year, and that deserves to be said plainly.
 
-Use these tools, but do not outsource your understanding to them. If an assistant gives you code you cannot explain, you have not learned the topic yet. If it solves an assignment while you remain confused, it has helped you finish a task but not become an engineer.
+If you are carrying some of that weight, you do not have to carry it alone. Talk to your friends, to your advisor and to your instructors. Asking for time or support is not a weakness, and nobody expects you to pretend that this year was normal.
 
-The fundamentals matter even more now. Programming, algorithms, data structures, mathematics, computer architecture, operating systems, databases, and networks give you the ability to judge what a tool produces. Without that judgment, automation can make you faster at being wrong.
+In those days, many people also saw what technology can and cannot do. Phones, maps and social networks helped people share locations and coordinate help. At the same time, networks went down, rumours spread quickly, and much depended on people who stayed calm and checked information before passing it on. Engineers who build systems for emergencies need to think about exactly these moments.
 
-Build your own projects. Debug your own mistakes. Ask why a solution works. Compare alternatives. Talk with classmates. Learn to read error messages patiently.
+The other big change of the year is in your pocket. ChatGPT, released at the end of November 2022, reached millions of users within weeks, and now similar tools can write code, explain concepts and summarise documentation. They sometimes sound more confident than they deserve.
 
-Computer engineering in 2023 is not less important because AI tools exist. It is more interesting because understanding, judgment, and responsibility have become even more valuable.
+Use these tools, but do not hand your understanding over to them. If an assistant gives you code you cannot explain, you have not learned the topic yet. If it finishes an assignment while you remain confused, it has helped you complete a task, not become an engineer. A useful test: close the chat window and try to write the solution again yourself. What you cannot rebuild, you do not yet know.
 
-Welcome to the department.
+This is why the fundamentals matter even more now. Programming, algorithms, data structures, mathematics, computer architecture, operating systems and networks give you the ability to judge what a tool produces. Without that judgment, automation can make you faster at being wrong.
+
+So build your own small projects, debug your own mistakes, and learn to read error messages patiently. Study with classmates; after the year we have had, company helps more than any tool.
+
+Welcome to the department. I am glad you are here.
+
+**Sources:** [AFAD, Kahramanmaraş earthquakes (6 February 2023)](https://deprem.afad.gov.tr/); [Medyascope, YÖK: spring term starts 20 February by distance education (17 February 2023)](https://medyascope.tv/2023/02/17/yok-baskani-ozvar-acikladi-universitelerde-bahar-donemi-20-subatta-uzaktan-egitimle-basliyor-hibrit-egitim-nisan-basinda-degerlendirilecek/); [OpenAI, "Introducing ChatGPT" (30 November 2022)](https://openai.com/index/chatgpt/)

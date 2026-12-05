@@ -8,24 +8,28 @@ tags:
   - computer-engineering
   - education
 ---
-In 2017, choosing Computer Engineering means entering a field that is expanding far beyond traditional software development.
+Every September I hear the same few questions from students who are deciding whether to study computer engineering. In 2017 the questions have a particular flavour, so let me answer them one by one.
 
-## What is happening in 2017
+## "Will computers soon write the programs themselves?"
 
-The signals are hard to miss. In May 2017, DeepMind's AlphaGo defeated Ke Jie, the world's top-ranked Go player, three games to zero. Go was long considered beyond the reach of machines because the number of possible positions exceeds the number of atoms in the observable universe — and yet a neural network trained on self-play achieved superhuman performance. The demonstrations are arriving quickly now. Image recognition systems surpass human accuracy on benchmark datasets. Speech interfaces from Google, Amazon, Apple, and Microsoft have left the research laboratory and are running on consumer devices in millions of homes. Self-driving vehicles are accumulating millions of kilometres on public roads.
+This question comes up more this year because of artificial intelligence. In May 2017, DeepMind's AlphaGo beat Ke Jie, the world's top-ranked Go player, three games to nothing. Speech assistants such as Amazon's Alexa and Google Assistant now sit on kitchen tables, and image recognition is part of ordinary phone apps.
 
-TensorFlow, released by Google in November 2015, has reached version 1.0 in February 2017. PyTorch, released by Facebook's AI Research lab in January 2017, is beginning to attract academic users who prefer its dynamic computation graph. These tools have made machine learning accessible to engineers who are not specialists in the field.
+The tools behind this are becoming easier to use. TensorFlow reached version 1.0 in February 2017, and in January Facebook's AI Research lab released PyTorch, which many researchers like because it lets them change the model while it runs. Somebody still has to collect the data, design the model, write the surrounding software, and make it run on real hardware at a reasonable cost. The jobs are changing shape, but they are growing, not disappearing. In its 2014–2024 projections, the US Bureau of Labor Statistics expects software developer employment to rise by about 17 percent.
 
-Cloud platforms are now infrastructure, not experiments. AWS, Google Cloud Platform, and Microsoft Azure run services that would have required large dedicated data centres a decade ago. This changes what a small team can build and how quickly they can build it.
+## "Isn't it just writing apps?"
 
-## What the degree provides
+Apps are one part. A computer engineering student also studies digital electronics, computer architecture, operating systems and networks. This matters because more and more products are a mix of hardware and software: a smart speaker, a drone, a car with driver assistance, a sensor in a factory. Someone who understands only one side can build only half of such a product.
 
-Computer Engineering sits between several worlds, which is part of its value in 2017. Students do not only learn to write code. They study algorithms, operating systems, networks, databases, computer architecture, and digital electronics. That combination makes it possible to understand complete systems — from the hardware a program runs on to the network a service depends on — rather than only one layer.
+Cloud platforms have also changed what a small team can do. With Amazon Web Services, Microsoft Azure or Google Cloud, three students can rent computing power that once needed a whole server room. But someone has to know how those distributed systems behave when a machine fails or traffic suddenly doubles.
 
-The Bureau of Labor Statistics projected 24% job growth for software developers between 2016 and 2026, roughly three times the average for all occupations. Computing skills transfer between industries: banking, healthcare, transportation, manufacturing, logistics, and entertainment all now require people who can design and maintain digital systems.
+## "Is security really a career?"
 
-## Why the breadth matters
+On 12 May 2017 a piece of ransomware called WannaCry spread around the world in about a day. It infected more than 200,000 computers in about 150 countries, locked their files and demanded payment in Bitcoin. In the United Kingdom it disrupted part of the National Health Service, and some hospitals had to cancel appointments. Many of the machines were running old, unpatched versions of Windows.
 
-A student beginning Computer Engineering in 2017 may think they want to build mobile applications and later discover that cybersecurity, embedded systems, data science, or computer architecture interests them more. The degree supports that change. The mathematical and algorithmic foundations transfer across these specialisations in a way that narrow vocational training cannot.
+That one weekend showed why security cannot be added at the end. Patching, network design, operating system internals and careful programming all play a part, and they are all part of a computer engineering degree. So yes, security is a career, and after this year few companies doubt it.
 
-The field demands constant learning — a framework popular today may have a shorter shelf life than a career. The strongest preparation is therefore not memorising fashionable tools but understanding the principles behind them: why does this data structure perform better here, what makes a distributed system reliable, how does a processor actually execute an instruction? Those questions remain relevant long after a specific library version has been replaced.
+## "Will what I learn be out of date?"
+
+Some of it, yes. A framework you learn in your first year may be replaced by the time you graduate. The answer is to learn the parts that age slowly: algorithms, data structures, how a processor executes instructions, how an operating system schedules work. With those, a new framework is a few weeks of reading rather than a new career.
+
+If these questions worry you, that is a good sign. It means you are already thinking like an engineer: asking what could go wrong before it does.

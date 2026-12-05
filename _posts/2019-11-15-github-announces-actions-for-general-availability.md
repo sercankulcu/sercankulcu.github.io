@@ -13,6 +13,10 @@ GitHub Actions reached general availability on November 13, 2019, extending a be
 
 The GitHub Marketplace launched simultaneously with thousands of community-contributed actions for common steps: `actions/checkout` to clone a repository, `actions/setup-node` or `actions/setup-python` to configure a language runtime, deployment actions for AWS, Azure, and Google Cloud, and security scanning integrations. Because actions were just Docker containers or JavaScript modules, any team could publish a reusable step. The self-hosted runner option (launched November 2019) allowed jobs to run on a team's own hardware, addressing compliance requirements or performance needs that GitHub-hosted runners couldn't meet.
 
-Before GitHub Actions, the dominant CI/CD tools in open-source projects were Travis CI (which had long offered free pipelines for GitHub repositories) and CircleCI. The integration of CI directly into the platform reduced the friction of setting up a pipeline from authorizing an external OAuth app and configuring webhooks to adding a YAML file. Travis CI's subsequent deprecation of free tiers in November 2020 (for open-source projects) accelerated migration to GitHub Actions. By 2021, GitHub Actions had become the most commonly used CI platform for new open-source projects on GitHub, with Jenkins, GitLab CI, and CircleCI as primary alternatives in enterprise contexts.
+Before GitHub Actions, the dominant CI/CD tools in open-source projects were Travis CI (which had long offered free pipelines for GitHub repositories) and CircleCI. The integration of CI directly into the platform reduced the friction of setting up a pipeline from authorizing an external OAuth app and configuring webhooks to adding a YAML file.
+
+## Afterwards
+
+In November 2020, Travis CI deprecated its free tiers for open-source projects, which accelerated migration to GitHub Actions. By 2021, GitHub Actions had become the most commonly used CI platform for new open-source projects on GitHub, with Jenkins, GitLab CI, and CircleCI as primary alternatives in enterprise contexts.
 
 **Sources:** [GitHub Actions now supports CI/CD (GitHub Blog)](https://github.blog/news-insights/product-news/github-actions-now-supports-ci-cd/)

@@ -11,17 +11,9 @@ tags:
   - technology
 ---
 
-If I were building a gaming PC on **July 1, 2023**, this is the machine I would actually want. I am not simply choosing the most expensive part in every category. The priority is gaming performance, then reliability, cooling and enough headroom to keep the system useful for years.
+The word I have heard most from PC players this year is "VRAM." When The Last of Us Part I came to PC in March, cards with 8 GB of video memory struggled at high texture settings, and the argument about how much memory a graphics card needs has not stopped since. Add Diablo IV in June and Starfield coming on September 6, and many people are looking at their machines and asking whether they are ready. Here is what I would build on **July 1, 2023** if the answer were no.
 
-### The context
-
-July 2023 is one of the most interesting CPU moments in recent gaming history. AMD launched the Ryzen 7 7800X3D on April 6, 2023 at $449. It uses AMD's 3D V-Cache technology — a second SRAM die stacked directly on top of the compute die, bringing total L3 cache to 96MB from the usual 32MB on the standard 7700X. In games, cache-bound performance problems are common, and this extra cache frequently makes the 7800X3D the fastest gaming CPU available, often beating Intel's Core i9-13900K despite the Intel chip having 24 cores (8 performance and 16 efficiency) and higher single-thread clock speeds. The 7800X3D is a narrowly optimized product — it runs at lower clocks and costs more than alternatives for productivity workloads — but for pure gaming, it is the right choice.
-
-NVIDIA's RTX 40 series (Ada Lovelace, TSMC 4N) launched in October 2022 and has expanded since. The RTX 4090 at $1,599 is the undisputed single-card performance leader. DLSS 3 Frame Generation (exclusive to RTX 40 series) uses optical flow to generate intermediate frames, doubling frame rates in supported titles at a latency cost. AMD's RX 7900 XTX is competitive in rasterization performance but lacks frame generation and trails in ray-traced workloads.
-
-The RTX 4090's 12VHPWR connector was flagged for melt incidents on some cables. Using the cable without sharp bends is essential.
-
-### The build
+## Build list
 
 - **CPU:** AMD Ryzen 7 7800X3D
 - **GPU:** NVIDIA GeForce RTX 4090 24 GB
@@ -33,24 +25,26 @@ The RTX 4090's 12VHPWR connector was flagged for melt incidents on some cables. 
 - **CPU cooling:** Arctic Liquid Freezer II 360
 - **Gaming target:** 4K high-refresh, including ray tracing
 
-### Why this CPU?
+## A processor made for games
 
-The 7800X3D launched April 6 and is the kind of CPU a gaming build should celebrate: eight cores plus a large 3D V-Cache rather than extra cores that mostly sit idle. I would take it over a more expensive Ryzen 9 for gaming.
+This is one of the most interesting CPU moments in years. AMD launched the Ryzen 7 7800X3D on April 6 at $449. It uses 3D V-Cache: a second SRAM die stacked directly on the compute die, which raises the L3 cache to 96 MB instead of the 32 MB on the standard 7700X. Many games are limited by cache, so this extra memory often makes the 7800X3D the fastest gaming CPU available. It frequently beats Intel's Core i9-13900K, even though the Intel chip has 24 cores (8 performance and 16 efficiency) and higher single-thread clocks.
 
-### Why this GPU?
+The 7800X3D is a narrow product. It runs at lower clocks and is not the best value for productivity work. For pure gaming, though, it is the right choice, and I would take it over a more expensive Ryzen 9. Eight cores and a large cache are worth more to me here than extra cores that mostly sit idle.
 
-The RTX 4090 had been available since October 2022 at $1,599, with 24 GB of GDDR6X. NVIDIA positioned it for maximum-settings 4K high-frame-rate gaming, and nothing else changes the experience as much as this GPU.
+## Plenty of video memory
 
-### What I would pay
+NVIDIA's RTX 40 series (Ada Lovelace, TSMC 4N) started in October 2022 and has filled out since. The RTX 4090, available since then at $1,599, is the clear single-card leader, with 24 GB of GDDR6X — enough that this year's VRAM worries simply do not apply. DLSS 3 Frame Generation, available only on RTX 40 cards, uses optical flow to create in-between frames and can roughly double frame rates in supported games, at some cost in latency. AMD's RX 7900 XTX competes in rasterization but has no frame generation yet and falls behind in ray tracing.
 
-A complete build would be roughly **$2,700–3,100** in the U.S. market of the period. This is an approximate enthusiast-system total, not a claim that every retailer sold every part at MSRP on July 1.
+NVIDIA built the 4090 for maximum-settings 4K at high frame rates, and no other part changes the experience as much.
 
-### The weak point
+## Things to be careful about
 
-The GPU is physically enormous and power hungry. Case clearance, the 12VHPWR cable bend and PSU quality are engineering concerns, not cosmetic details.
+The card is physically enormous and power hungry. Some 4090 owners reported melted 12VHPWR power connectors, so the cable has to sit fully in its socket without a sharp bend near the plug. Case clearance, that cable and the quality of the power supply are engineering questions, not details.
 
-### My verdict
+## The bill
 
-This is one of the best-balanced extreme builds in the series. The CPU is chosen for games, not status; almost all of the extravagance is concentrated where it matters: the RTX 4090.
+Roughly **$2,700–3,100** in the U.S. market, as an estimate for the full system rather than a promise of list prices at every shop.
 
-The date matters. I am judging only hardware that was available by July 1, not products announced or released later in the year. That makes each build a snapshot of what I could realistically have assembled at that moment.
+## How I feel about it
+
+This is one of the best-balanced extreme builds in the series. The processor is chosen for games, not for the bigger number on the box, and almost all of the extravagance sits where it matters: the RTX 4090. If Starfield is the game that sends you shopping this summer, this machine should be waiting for it with room to spare.

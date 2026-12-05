@@ -10,14 +10,16 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye pauses to remember Mustafa Kemal Ataturk.
+Autumn 1922 was the season when the war ended and the old order closed. This year, Türkiye passed through the hundredth anniversaries of those weeks one after another.
 
-In 2022, the Republic was one year away from its centennial. That approaching milestone made remembrance feel like preparation. The question was not only how to honor the founder, but how to enter the second century with seriousness.
+The Great Offensive began at dawn on 26 August 1922. Mustafa Kemal Pasha followed the start of the attack from Kocatepe, near Afyon. On 30 August the main Greek forces were defeated in the battle that is now remembered as the Commander-in-Chief's Battle, and 30 August is still celebrated as Victory Day. On 9 September Turkish troops entered İzmir. On 11 October the Armistice of Mudanya was signed, and the fighting in Anatolia was over.
 
-Ataturk's legacy should make people uncomfortable in a useful way. It asks whether education is strong enough, whether public life is guided by reason, whether young people are given confidence, and whether the country is producing knowledge instead of only consuming it.
+Then, only three weeks later, on 1 November 1922, the Grand National Assembly abolished the Ottoman sultanate. A dynasty that had ruled for more than six centuries was ended by a vote in Ankara. The last sultan, Mehmed VI, left Istanbul on a British warship on 17 November.
 
-A centennial is not a finish line. It is a mirror. It shows what has endured, but also what needs repair. November 10 helps place that mirror in front of the country with respect rather than noise.
+I find it worth noticing the order of these events. First came the victory, then almost at once a decision about who would govern. Mustafa Kemal could have stayed a victorious commander and left politics as it was. Instead the question of sovereignty was settled in the Assembly, and the way was opened for the Republic in the following year.
 
-At 09:05, we remember the life that opened the path. After that moment, the question belongs to us: what kind of Republic will we carry forward?
+That is why the centenary of 1922 also feels like a preparation. Next October the Republic itself will be a hundred years old. The anniversaries of this autumn remind us that the Republic did not appear in a single day; it was built over months of military effort and political decisions, each of which could have gone another way.
 
-We remember Ataturk with gratitude and responsibility.
+This morning at 09:05, eighty-four years after Atatürk's death, the sirens sounded and people stood still. It was a year of round numbers, and round numbers can make remembrance feel ceremonial.
+
+I hope we use them instead as a reason to read the history again. That would be the most fitting way to honour him.

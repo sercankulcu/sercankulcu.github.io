@@ -9,10 +9,40 @@ tags:
   - history
 ---
 
-Apple previewed a redesigned Siri at WWDC26 on June 8, 2026, alongside iOS 27, iPadOS 27, macOS 27 (Golden Gate), watchOS 27, visionOS 27, and tvOS 27. The updated Siri replaced the older intent-parsing pipeline with a model capable of maintaining multi-turn conversational context — remembering what a user said two exchanges earlier and acting on cumulative instructions without requiring each request to be self-contained.
+Apple previewed a redesigned Siri, now called Siri AI, at WWDC26 on June 8, 2026, together with iOS 27, iPadOS 27, macOS 27, watchOS 27, visionOS 27 and tvOS 27. For Apple, this keynote was less about new features than about closing a gap. Siri was the first mainstream voice assistant in 2011, and for the last few years it has been the one people joke about.
 
-Apple continued the Apple Intelligence framework introduced with iOS 18 in 2024, which split request routing between on-device models running on the Neural Engine and Private Cloud Compute nodes — Apple-operated servers using Apple silicon that process requests without retaining data and whose software can be verified against a published binary. The routing decision remained opaque to users: simple requests like setting a timer ran locally; requests requiring broader knowledge or access to larger models used the Private Cloud Compute path.
+## How we got here
 
-For users, Apple described Siri AI as drawing on personal context across messages, emails and photos, answering questions about on-screen content, and completing tasks across apps through systemwide app actions, with a dedicated Siri app for resuming past conversations or starting new ones. Apple said developers could begin testing it that day on iOS 27, iPadOS 27, macOS 27 and visionOS 27.
+Apple announced Apple Intelligence with iOS 18 in June 2024. It promised a more personal Siri that would understand your own data, see what is on your screen and act inside apps. Those Siri features did not arrive with iOS 18. In March 2025 Apple admitted they would take longer than planned.
 
-**Sources:** [Apple unveils next generation of Apple Intelligence, Siri AI, and more (Apple Newsroom)](https://www.apple.com/newsroom/2026/06/apple-unveils-next-generation-of-apple-intelligence-siri-ai-and-more/), [WWDC 2026: everything announced on Siri AI, OS 27, Apple Intelligence and more (TechCrunch)](https://techcrunch.com/2026/06/09/wwdc-2026-everything-announced-on-siri-ai-os-27-apple-intelligence-and-more/)
+Then, in January 2026, Apple and Google published a joint statement: the next generation of Apple Foundation Models would be based on Google's Gemini models and cloud technology, under a multi-year agreement. Apple said Apple Intelligence would still run on its own devices and on Private Cloud Compute. For a company that prefers to build everything itself, this was a remarkable admission. At WWDC, Apple confirmed that it had worked with Google and the Gemini family to develop the new models behind Siri AI.
+
+## What Siri AI does
+
+According to Apple, the new Siri can:
+
+- search your messages, emails, photos and other content using personal context,
+- answer questions about what is on your screen,
+- complete tasks across apps through systemwide app actions,
+- look up current information on the web and write an answer,
+- and keep a conversation going over several turns, instead of treating every request as new.
+
+There is also a dedicated Siri app where you can return to past conversations or start new ones, with history synced privately through iCloud.
+
+## The privacy architecture
+
+The basic design from 2024 stays. Simple requests run on the device's Neural Engine. Larger ones go to **Private Cloud Compute**: Apple-operated servers built on Apple silicon that process a request without keeping the data, and whose software images are published so outside researchers can check what is running. Users do not choose the path; the system decides. Craig Federighi summed up Apple's position with the line "privacy in AI is non-negotiable".
+
+With Gemini-based models now in the stack, this architecture carries more weight than before. Apple's argument is that it does not matter who trained the model, as long as the model runs on hardware Apple controls and the data never goes to Google. That is a reasonable argument, but it depends entirely on the verification promises being kept.
+
+## Availability
+
+Developers can test Siri AI now on iOS 27, iPadOS 27, macOS 27 and visionOS 27, with watchOS in a later beta. A public beta follows next month, and the free OS updates arrive in the autumn. But Siri AI itself will launch as a **beta, later this year, in English only**, with more languages to follow. In the EU it will first be available only on Mac and Vision Pro, and it is not available in China for now.
+
+It needs an iPhone 15 Pro, any iPhone 16 or later, an iPad or Mac with M1 or later, or Apple Vision Pro. Owners of older iPhones get iOS 27 but not the new Siri.
+
+## My view
+
+The demos were good, and the feature list is finally close to what Apple promised two years ago. But I notice the word "beta" in a feature that Apple will advertise all autumn, and the English-only start leaves most of the world, including Turkish users, waiting again. I also think the Gemini partnership is the real news of this WWDC. It shows that even Apple, with all its money and its own chips, decided it could not build a competitive large model in time. Integration, privacy and hardware are still Apple's strengths. The model itself, for now, comes from someone else.
+
+**Sources:** [Apple unveils next generation of Apple Intelligence, Siri AI, and more (Apple Newsroom)](https://www.apple.com/newsroom/2026/06/apple-unveils-next-generation-of-apple-intelligence-siri-ai-and-more/), [WWDC 2026: everything announced on Siri AI, OS 27, Apple Intelligence and more (TechCrunch)](https://techcrunch.com/2026/06/09/wwdc-2026-everything-announced-on-siri-ai-os-27-apple-intelligence-and-more/), [Joint statement from Google and Apple (Google)](https://blog.google/company-news/inside-google/company-announcements/joint-statement-google-apple/)

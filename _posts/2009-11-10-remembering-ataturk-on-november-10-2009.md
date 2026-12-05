@@ -10,14 +10,14 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye remembers Mustafa Kemal Ataturk.
+In 1919 the Ottoman Empire had lost the First World War, and its lands were being occupied. On 19 May of that year, Mustafa Kemal stepped off the ship Bandırma at Samsun, on the Black Sea coast. This year we marked ninety years since that day.
 
-By 2009, smartphones, social networks, and online services were changing how people learned, communicated, and followed the world. This speed made Ataturk's trust in science and rational thought feel less like a historical slogan and more like a daily need.
+Officially, he had been sent to Anatolia as an army inspector. In practice, he used the journey to organise resistance. Within a few months came the Amasya Circular in June, the Erzurum Congress in July and the Sivas Congress in September 1919. These meetings set out a clear idea: the nation would decide its own future. The road from Samsun led, step by step, to the War of Independence and later to the Republic.
 
-Modern life brings information quickly, but not always wisely. A society shaped by Ataturk's principles should not only consume information; it should question it, test it, and turn it into knowledge. That is one reason his emphasis on education remains so important.
+Ninety years is long enough for a story to turn into a picture in a school book. The landing at Samsun is often told as a single heroic moment. When I read about that year more carefully, I see something else as well: letters, telegrams, meetings, arguments, and a lot of planning by people who had very little certainty about the outcome.
 
-Ataturk's legacy is strongest when it helps people think more clearly about the present. It is not enough to admire his reforms from a distance. The more useful question is whether we continue the habits behind those reforms: curiosity, discipline, public responsibility, and confidence in reason.
+Samsun has one more connection that I like to remember. Speaking to teachers there in 1924, Ataturk said that the truest guide in life is science. In 2009 that sentence feels practical. We now carry the internet in our phones, and news and rumours travel at the same speed. A society that values science has to do more than receive information quickly. It has to check it, question it and turn it into real knowledge. That is a daily task for schools and universities, and for each of us.
 
-The silence at 09:05 is a reminder of loss, but also of direction.
+Today, at 09:05, Turkey will fall silent for him once more. Ninety years after Samsun, I think the best way to honour that journey is to keep thinking clearly when it would be easier not to.
 
-We remember Mustafa Kemal Ataturk with respect, gratitude, and reflection.
+We remember Mustafa Kemal Ataturk with respect, and with thanks for the road that began at Samsun.

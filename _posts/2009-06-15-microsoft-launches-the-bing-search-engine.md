@@ -9,10 +9,38 @@ tags:
   - history
 ---
 
-Microsoft launched Bing on June 3, 2009 — replacing Live Search, which had itself replaced MSN Search in 2006. CEO Steve Ballmer had positioned it as a “decision engine” rather than a search engine, emphasizing structured results for specific high-value query categories: flight prices and schedules (Farecast acquisition, 2008), restaurant and business reviews, health conditions and drug information, and shopping comparison. The homepage featured a rotating scenic background photograph with mouse-over hotspots linking to related searches — a deliberate visual departure from Google's sparse interface.
+Microsoft has a new search engine, and for the third time in a few years, a new name for it. MSN Search became Live Search in 2006. Now Live Search becomes Bing. Microsoft unveiled it on 28 May, and it was fully available worldwide on 3 June. It has been in use for less than two weeks, so this is a first impression, not a verdict.
 
-Bing's underlying architecture used Microsoft's own web crawling infrastructure and ranking system, building on years of investment through MSN Search and Live Search. Like Google, Bing combined link analysis (PageRank-equivalent), TF-IDF text matching, anchor text from linking pages, freshness, user-behavior signals (clickthrough rates from previous searchers), and geographic relevance — all weighted by a machine-learning model trained on human-labeled query-result pairs. Microsoft had acquired Powerset (natural language search) in 2008 and Farecast (flight price prediction) the same year to add structured-answer capabilities. Google's US search market share was approximately 65% at Bing's launch; Live Search had about 8%.
+## A "decision engine"
 
-On July 29, 2009, Microsoft and Yahoo announced the Yahoo Search Alliance: Yahoo would use Bing's search index and ranking for all Yahoo Search results globally, while Yahoo's sales force would sell premium search ads for both companies on Microsoft's ad platform, in exchange for an 88% revenue share to Yahoo for the first five years. The deal gave Bing approximately 28% of US search queries when Yahoo's volume was added to Microsoft's 9–10%, creating a meaningful number two position against Google for advertisers who needed a second platform. Bing maintained US market share in the 15–30% range through the 2010s before AI search integrations beginning in February 2023 (Bing Chat, based on GPT-4) dramatically raised user interest.
+Microsoft does not want Bing to be seen as another Google. Its marketing calls Bing a "decision engine". The idea is that many searches are not about finding one page. People are trying to make a decision: what to buy, where to travel, what a medical symptom means, which restaurant to try. Microsoft cites a comScore study saying that up to 30% of searches are abandoned without a good result, and about two-thirds of the rest need to be refined.
 
-**Sources:** [Microsoft's new search at Bing.com helps people make better decisions (Microsoft News Center)](https://news.microsoft.com/2009/05/28/microsofts-new-search-at-bing-com-helps-people-make-better-decisions/)
+So Bing puts most of its effort into four areas: shopping, travel, health and local businesses. In practice this means:
+
+- **Explore pane:** a column on the left with related searches and categories for the query.
+- **Best Match and Deep Links:** when the answer is clearly one site, Bing shows it on top with links to its main sections.
+- **Preview:** hovering over a result shows a short extract from the page before you click.
+- **Instant Answers:** some information appears directly on the results page, so you do not need to open another site.
+- **Travel tools:** a Price Predictor that suggests whether to buy a plane ticket now or wait, based on Farecast, a company Microsoft bought in April 2008. There is also a hotel rating tool that compares price and location.
+
+The cashback programme, which pays users back part of the price of some purchases made through Microsoft search, is now called Bing cashback. The homepage shows a large photograph that changes every day, with small hotspots that lead to searches. It is a clear visual break from Google's white page.
+
+## Under the hood
+
+Behind the new interface, Bing builds on the crawling and ranking systems that Microsoft has developed since MSN Search. Like every large search engine, it combines many signals: the text of a page, the links pointing to it and their anchor text, freshness, location and the behaviour of earlier users. Microsoft Research has published work on learning ranking functions from labelled examples instead of tuning them by hand, and Microsoft's search has used this approach for some years. Microsoft also bought Powerset, a natural-language search startup, last year.
+
+None of this is enough on its own to beat Google. Search quality depends heavily on data, and the more people use a search engine, the more click data it has to improve its results. That is the circle Microsoft must somehow break into.
+
+## The numbers Bing starts from
+
+The latest comScore figures, for May 2009 and before Bing's launch, give Google 65.0% of US searches, Yahoo 20.1% and Microsoft only 8.0%. Microsoft has tried to change this before. Last year it offered to buy Yahoo for about $44.6 billion and then withdrew the offer. Now it is trying with its own product and, reportedly, a large advertising campaign.
+
+## My view
+
+Judging by the first reviews, Bing is a solid search engine. It is clearly better than Live Search, and in travel and shopping it can be more useful than Google. The name is short and easy to use as a verb, which Live Search never was. But "good enough" does not move people away from a habit, and searching with Google is one of the strongest habits on the web. I expect Bing to gain a few points of market share. I do not expect it to change the market unless Microsoft finds a partner that brings it more searches.
+
+## Afterwards
+
+On 29 July 2009 Microsoft and Yahoo announced a search agreement. Yahoo would use Bing's index and ranking for its search results. Yahoo's sales force would sell premium search ads for both companies, while self-serve ads for both would run on Microsoft's adCenter platform. Yahoo would keep 88% of the search revenue from its own sites for the first five years. In February 2023 Microsoft added an AI chat assistant to Bing, Bing Chat, based on GPT-4, which brought the search engine new attention.
+
+**Sources:** [Microsoft's new search at Bing.com helps people make better decisions (Microsoft News Center)](https://news.microsoft.com/2009/05/28/microsofts-new-search-at-bing-com-helps-people-make-better-decisions/), [comScore Releases May 2009 U.S. Search Engine Rankings](https://www.comscore.com/Insights/Press-Releases/2009/6/Comscore-Releases-May-2009-U.S.-Search-Engine-Rankings)

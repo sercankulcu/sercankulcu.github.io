@@ -9,10 +9,58 @@ tags:
   - computing-history
 ---
 
-Canonical released Ubuntu 26.04 LTS “Resolute Raccoon” on April 23, 2026, following the two-year LTS cadence from Ubuntu 24.04 LTS “Noble Numbat” (April 2024) and four years after Ubuntu 22.04 LTS “Jammy Jellyfish” (April 2022). As the eleventh long-term-support release, 26.04 carries the standard five-year free security and maintenance update commitment from Canonical for desktop and server, extensible to ten years through the Ubuntu Pro subscription for enterprise users. The kernel version shipped as the 26.04 HWE (Hardware Enablement) base, with a GA kernel selected for stability and broad driver compatibility across the hardware range certified through Canonical's Ubuntu Certified programme — spanning AMD Ryzen and EPYC, Intel Core and Xeon, Ampere Altra, and the ARM server lineup that had grown substantially in cloud deployments since Graviton2. GNOME 50 on the desktop introduced refinements to fractional scaling (HiDPI displays at non-integer ratios, a long-standing pain point), improved color management pipeline integration, and updated Wayland protocol support across graphics hardware. PipeWire had fully replaced PulseAudio for audio and JACK for pro-audio use cases, completing the audio subsystem transition that began with Ubuntu 22.10.
+Canonical released Ubuntu 26.04 LTS "Resolute Raccoon" today, April 23, 2026. It is the eleventh long-term-support release, two years after 24.04 "Noble Numbat" and four years after 22.04 "Jammy Jellyfish". Standard support runs until April 2031, and Ubuntu Pro extends security maintenance to ten years, until April 2036.
 
-The 26.04 LTS release coordinated closely with the Ubuntu AI stack: Canonical had been expanding the open-source AI tooling layer across LTS releases since 24.04, and 26.04 shipped with updated versions of Lemonade Server (for local LLM serving), ROCm (AMD GPU compute stack for AI acceleration), and CUDA compatibility packages. Confidential computing support advanced with better integration of AMD SEV-SNP (Secure Nested Paging) and Intel TDX (Trust Domain Extensions) for cloud tenants running sensitive workloads in hardware-isolated VMs — both cloud providers and enterprise on-premises deployments were extending their use of TEE (Trusted Execution Environments) for regulated workloads in healthcare, finance, and government. The Snap application packaging format continued alongside APT/deb, with Canonical updating the policy around core system snaps (the browser snap remained controversial among users preferring apt-managed Chrome and Firefox). Ubuntu Core 26 (the all-Snap minimal server/IoT variant) shipped alongside desktop/server, targeting embedded Linux deployments in IoT gateways, industrial controllers, and edge computing appliances.
+Most people do not install interim releases, so for them this is the moment when two years of changes arrive at once. Anyone coming from 24.04 will find a different system under the familiar orange theme.
 
-As an LTS release, Ubuntu 26.04 became the target for cloud image maintenance, CI/CD pipeline base images, and development container images — environments where predictable behavior and five years of security patches matter more than having the latest upstream versions. Docker Hub's official ubuntu:26.04 image, GitHub Actions' ubuntu-26.04 runner, and cloud marketplace AMIs (Amazon EC2, Google Compute Engine, Azure) were updated in coordination with the release. Canonical's commercial support extended to Ubuntu on Raspberry Pi 5 (BCM2712/Cortex-A76) and AWS Graviton4 (Neoverse V2), both of which had matured as production server platforms since 24.04. Ubuntu 26.04 will reach end of standard support in April 2031; ESM (Extended Security Maintenance) through Ubuntu Pro extends that to April 2036, the same ten-year horizon as Ubuntu 22.04's extended support.
+## Kernel and toolchain
+
+The generic kernel jumps from 6.8 in 24.04 to **Linux 7.0**. The "7" is only a new number, not a revolution; Linus Torvalds moves to a new major number when the minor number gets large. Still, it means two years of hardware support, scheduler work and filesystem fixes in one step.
+
+The developer toolchain moves just as far:
+
+| | 24.04 LTS | 26.04 LTS |
+|---|---|---|
+| GCC | 14 | 15.2 |
+| glibc | 2.39 | 2.43 |
+| Python | 3.12 | 3.14 |
+| LLVM | 18 | 21 |
+| Rust | 1.75 | 1.93 |
+| Go | 1.22 | 1.25 |
+| OpenJDK (default) | 21 | 25 |
+
+Zig is now packaged in the archive too, and systemd moves from 255 to 259. For anyone who teaches or builds software, this table is the main reason to upgrade: modern C++ and Rust features, and a Python that is no longer two versions behind.
+
+## The desktop
+
+The desktop is **GNOME 50**, up from GNOME 46. The Ubuntu session is now Wayland only; X11 applications still work through XWayland, and other desktops such as KDE, Xfce or MATE can still use X.org. Several default applications changed: Ptyxis replaces GNOME Terminal, Loupe replaces Eye of GNOME, Papers replaces Evince, and Resources replaces System Monitor. Software & Updates is no longer installed by default.
+
+NVIDIA users get better news than in recent releases. Canonical describes Wayland support for NVIDIA as complete, and suspend and resume now work with the proprietary driver.
+
+## Under the hood
+
+Many changes that first appeared in the interim releases, especially 25.10, are now part of an LTS:
+
+- **sudo-rs** is the default `sudo`, and **Rust coreutils** provides most core commands (the GNU versions stay available).
+- **Dracut** replaces initramfs-tools, and **Chrony** replaces systemd-timesyncd on new installs.
+- **APT 3.1** adds a history command and removes the old `apt-key`.
+- **TPM-backed full-disk encryption** is available on the desktop, with an optional PIN or passphrase.
+- **Post-quantum cryptography** arrives in OpenSSL, and OpenSSH 10.2 uses a hybrid post-quantum key exchange by default.
+- **cgroup v1** is gone, and System V init script compatibility is in its last release.
+
+For AI work, AMD's ROCm 7.1 and NVIDIA's CUDA toolkit are both available from the Ubuntu archive, and Lemonade Server is available for running language models locally. Intel TDX host support and AMD SEV-SNP support are included for confidential computing, where virtual machines run in hardware-isolated memory.
+
+## Notes for upgraders
+
+- From **24.04 LTS** (or 25.10), the upgrade is direct.
+- From **22.04 LTS**, you must first upgrade to 24.04, then to 26.04.
+- The desktop now asks for at least 6 GB of RAM and 25 GB of disk. On older machines, Canonical recommends lighter flavours such as Xubuntu or Lubuntu.
+- Removed pieces such as `apt-key`, cgroup v1 and DSA host keys can break old scripts and very old containers. Test before upgrading servers.
+
+As usual, the safest plan for production systems is to wait for the first point release in the summer, when upgrades from 24.04 are switched on automatically.
+
+## My view
+
+This is the most adventurous Ubuntu LTS in years. Wayland-only sessions, Rust replacements for sudo and coreutils, Dracut, Chrony, post-quantum SSH: each change is reasonable on its own, but together they are a lot for a release that people install for stability. I think Canonical made the right call by testing them in the interim releases first. My advice is simple: upgrade a development laptop soon, mainly for the toolchain, and leave servers on 24.04 until the summer.
 
 **Sources:** [Ubuntu 26.04 LTS release notes (Ubuntu documentation)](https://documentation.ubuntu.com/release-notes/26.04/), [Summary for LTS users (Ubuntu documentation)](https://documentation.ubuntu.com/release-notes/26.04/summary-for-lts-users/)

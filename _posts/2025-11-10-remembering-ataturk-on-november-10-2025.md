@@ -10,14 +10,18 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye remembers Mustafa Kemal Ataturk.
+Next month brings a centenary that is easy to overlook. On 26 December 1925, the Grand National Assembly passed two laws about time. One divided the day into twenty-four hours starting at midnight. The other adopted the Gregorian calendar, so that the day after 31 December 1341 in the old reckoning became 1 January 1926.
 
-In 2025, artificial intelligence, automation, advanced computing, and global technological competition made knowledge more important than ever. In such a world, Ataturk's emphasis on science and education does not feel distant. It feels practical.
+Before these laws, daily life in the country used more than one way of counting. Clocks often followed the traditional system in which the day began at sunset, so "twelve o'clock" moved through the year with the seasons. Several calendars were in use for different purposes, including the Hijri calendar and the Rumi calendar used by the state. Trade, railways, telegraphs and diplomacy with the rest of the world all needed constant conversion.
 
-Independence today is not only defended at borders. It is also defended in schools, universities, laboratories, factories, software teams, and research centers. A country that cannot understand or produce technology becomes dependent on decisions made elsewhere.
+The change sounds technical, and in a way it was. But it was also part of a larger decision: to share a common framework with the wider world, so that a train timetable, a contract or a scientific record in Türkiye could be read without translation. Like the alphabet reform three years later, it lowered a barrier between the country and the knowledge being produced elsewhere.
 
-That is why November 10 in 2025 should lead naturally to questions about education and capability. Are young people being prepared to think deeply? Are institutions supporting knowledge? Are we using technology with judgment, or only following it from behind?
+In my own field this is very easy to appreciate. Computers depend completely on agreed standards for time. Every log file, every network message and every database record carries a timestamp, and systems around the world can work together only because they count the hours in the same way. A century ago, adopting a shared clock was a policy choice. Today it is something we rarely notice.
 
-Ataturk's legacy does not answer these questions for us, but it gives a direction: trust reason, invest in education, and build the confidence to produce.
+That, I think, connects to November 10 as well. Many of Atatürk's reforms have become so normal that we forget they were decisions at all. Remembering him can mean noticing these ordinary things again: the hours on a clock, the date on a page, the letters we write with.
 
-We remember Mustafa Kemal Ataturk with respect, gratitude, and responsibility.
+This morning, eighty-seven years after his death, the clocks all over Türkiye showed 09:05 together, and people stopped. Even that shared minute rests on the law of 1925.
+
+I remember Atatürk today with quiet respect and thanks.
+
+**Sources:** [TBMM, law text](https://www5.tbmm.gov.tr/tutanaklar/KANUNLAR_KARARLAR/kanuntbmmc004/kanuntbmmc004/kanuntbmmc00400698.pdf); [Turkey adopts European time and calendar, 26 December 1925](https://t-vine.com/turkey-adopts-european-time-and-calendar-26-december-1925); [697 sayılı Kanun](https://alomaliye.com/2000/01/02/gunun-yirmi-dort-saate-taksimine-697-sayili-kanun/)

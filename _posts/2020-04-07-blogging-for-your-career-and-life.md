@@ -20,7 +20,7 @@ This is why I write about things I want to understand, not things I have already
 
 ## The compounding nature of a public archive
 
-A blog has a property that a conversation does not: it persists. A post explaining how to debug a specific error, written in April 2020, can still be found via search in 2025 and solve the same problem for someone who was not yet searching for it in 2020. Technical writing compounds in a way that most professional output does not.
+A blog has a property that a conversation does not: it persists. A post explaining how to debug a specific error, written in April 2020, can keep being found via search and solve the same problem for someone who is not yet searching for it. Technical writing compounds in a way that most professional output does not.
 
 Scott Hanselman, a developer at Microsoft who has written publicly since 2002, has described his blog as the reason he got job opportunities he could not have predicted. A post works like a talk that lasts forever — you give the explanation once and it keeps working. One post read by ten people who all needed exactly that information is more valuable than one post read by a thousand people who immediately forget it.
 
@@ -37,3 +37,7 @@ The most durable technical posts answer a specific question: how to do one thing
 Personal posts and observations age differently — they become more interesting over time, not less. An honest account of how you thought about something in 2020 will be more interesting in 2030 than it is now, when the distance makes the perspective visible.
 
 Traffic is not the right measure of value for a personal blog. A post read by ten people who each needed exactly that information is successful. The strange thing about blogging is that old posts sometimes matter more than recent ones. A technical note from three years ago keeps solving the same problem. A personal paragraph from five years ago reminds you who you were, which turns out to be worth something.
+
+## Afterwards
+
+A post explaining how to debug a specific error, written in April 2020, could still be found via search in 2025 and solve the same problem for someone who was not yet searching for it in 2020.

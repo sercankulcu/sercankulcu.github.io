@@ -10,14 +10,16 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye pauses at 09:05 to remember Mustafa Kemal Ataturk.
+On 23 April 1920, ninety years ago this spring, the Grand National Assembly opened in Ankara. It met in a modest building in the old part of the city, while Istanbul was under occupation and the outcome of the struggle was still very uncertain. The next day, the Assembly elected Mustafa Kemal as its president.
 
-In 2010, a generation was growing up with the internet as a normal part of life. For students and young people, Ataturk's message should not be treated as a fixed sentence repeated on special days. It is a challenge: use your mind, develop yourself, and take the future seriously.
+The importance of that day is in a simple principle: sovereignty belongs to the nation. Decisions about the country's future would be taken by an assembly of elected representatives, not by a palace or by foreign powers. The War of Independence was fought under the authority of this Assembly, and three and a half years later the same Assembly proclaimed the Republic.
 
-Ataturk trusted youth not because youth is automatically wise, but because every republic eventually depends on the generation that inherits it. That trust carries a demand. It asks young people to study, to question, to produce, and to avoid the comfort of simply repeating what others say.
+In Turkey, 23 April is also National Sovereignty and Children's Day. Ataturk dedicated the day to children, and every year schools fill with songs, costumes and small ceremonies. I find this combination meaningful. The day that marks the nation's right to govern itself is also the day given to the people who will inherit that right.
 
-The Republic was not built so that later generations could only admire it. It was built so that they could improve it. That is a harder form of respect.
+That gift carries a demand. Ataturk trusted young people, but not because youth is wise by default. He trusted them because a republic must be carried forward by each new generation. In 2010, many young people grow up with the internet as a normal part of life. They have more tools than any generation before them. The question is whether they use those tools to study, to question and to build, or only to repeat what they hear.
 
-On November 10, the country becomes quiet for a moment. The better tribute begins after the silence: in classrooms, laboratories, libraries, workshops, and every place where people try to do their work well.
+The first Assembly worked in poor conditions, with little money and a war at the door. It still met, argued and made decisions. That is a useful picture to keep in mind when our own difficulties seem large.
 
-We remember Ataturk with respect and gratitude.
+This morning at 09:05 we will be silent for a minute. Then the better part of remembering starts, in classrooms, libraries and workshops, wherever people try to do their work well.
+
+We honour the memory of Ataturk with gratitude for the Assembly he opened and the trust he placed in the young.

@@ -11,19 +11,19 @@ tags:
   - technology
 ---
 
-If I were building a gaming PC on **July 1, 2016**, this is the machine I would actually want. I am not simply choosing the most expensive part in every category. The priority is gaming performance, then reliability, cooling and enough headroom to keep the system useful for years.
+For four years, every high-end graphics card was made on the same 28 nm process, from the GTX 680 and HD 7970 in 2012 to the GTX 980 Ti last summer. That has finally ended. In the last five weeks NVIDIA has released two 16 nm Pascal cards, and AMD's first Polaris card went on sale two days ago. Add the first consumer VR headsets this spring, and July 1, 2016 feels like one of the most exciting moments to build a gaming PC in years. This is what I would put together, aiming for performance first and then for quiet, reliable parts that last.
 
-### The context
+### Why this summer is different
 
-Mid-2016 is one of the more exciting moments in recent PC gaming history, and the reason is NVIDIA's Pascal architecture. The GTX 1080 launched May 27, 2016, and the GTX 1070 followed on June 10. Both are manufactured on TSMC's 16nm FinFET process — a significant process node improvement from the 28nm used by Maxwell — delivering a rare combination of substantially better performance and substantially lower power consumption simultaneously. The GTX 1080 is meaningfully faster than the GTX 980 Ti while using roughly 80 watts less power under load.
+The GTX 1080 went on sale on May 27 and the GTX 1070 on June 10, both built on TSMC's 16 nm FinFET process. The jump from 28 nm gives something rare: much more performance and much lower power at the same time. The GTX 1080 is clearly faster than the GTX 980 Ti while using roughly 80 watts less under load.
 
-This matters for build priorities. 1440p gaming at high refresh rates — which required a GTX 980 Ti or Titan X to be confident in, and still had rough edges — becomes comfortable with a GTX 1080. VR is a genuine consideration in July 2016: the Oculus Rift launched in March and the HTC Vive in April, and NVIDIA's "VR Ready" certification is based around GTX 970 or better. The GTX 1080 handles both VR and 1440p without compromise.
+That changes what a single card can do. High-refresh 1440p, which needed a GTX 980 Ti or Titan X and still had rough edges, becomes comfortable with a GTX 1080. VR is now a real reason to buy: the Oculus Rift launched in March and the HTC Vive in April, and NVIDIA's "VR Ready" label starts at the GTX 970. The 1080 handles both VR and 1440p without compromise.
 
-On the CPU side, Intel's Skylake (6th generation Core, August 2015) introduced DDR4 support on the mainstream platform, though Skylake's performance improvement over Haswell in gaming was modest. AMD's competing CPUs in mid-2016 — Carrizo and Kaveri derivatives — are not competitive with Intel at the high end. Zen has been announced but is not yet available.
+AMD's Radeon RX 480 went on sale on June 29 at $199 for the 4 GB model. It is an interesting value card, but it is mid-range, and stock is tight in its first days.
 
-AMD's RX 480 went on sale on June 29, 2016 — just two days before July 1. At $199 for the 4GB model, it is an interesting value proposition, though it is a mid-range card and supply is tight in its first days on sale.
+Processors are calmer. Intel's Skylake (6th-generation Core, August 2015) brought DDR4 to the mainstream platform, with only a modest gaming gain over Haswell. AMD's FX chips and its APUs cannot compete at the high end. AMD has announced its new Zen design, but it is not on sale yet.
 
-### The build
+### The parts
 
 - **CPU:** Intel Core i7-6700K
 - **GPU:** NVIDIA GeForce GTX 1080 8 GB
@@ -35,24 +35,16 @@ AMD's RX 480 went on sale on June 29, 2016 — just two days before July 1. At $
 - **CPU cooling:** Corsair H110i
 - **Gaming target:** 1440p/144 Hz, with credible 4K gaming
 
-### Why this CPU?
+### The thinking
 
-The 6700K was the fast, unlocked Skylake gaming choice. Four cores look modest now, but games in 2016 still rewarded clock speed heavily and DDR4/Z170 gave the platform a modern foundation.
+The **6700K** is the fast, unlocked Skylake chip. Four cores may look modest, but games still reward clock speed heavily, and DDR4 on Z170 gives the platform a modern base.
 
-### Why this GPU?
+The **GTX 1080** is the reason for the build. Partner cards are expected from $599, and Pascal's jump in both speed and efficiency makes one-card high-refresh 1440p feel easy.
 
-The GTX 1080 went on sale May 27, with partner cards expected from $599. NVIDIA’s 16 nm Pascal architecture delivered a rare jump in both performance and efficiency and made one-card 1440p high-refresh gaming feel easy.
+### Price, and the catch
 
-### What I would pay
+The full system comes to roughly **$1,850–2,100** at U.S. prices. The catch is the graphics card. NVIDIA's own Founders Edition costs $699, early stock is limited, and real prices can sit above the $599 figure. I would wait a few weeks for a good partner cooler rather than pay extra for the reference card.
 
-A complete build would be roughly **$1,850–2,100** in the U.S. market of the period. This is an approximate enthusiast-system total, not a claim that every retailer sold every part at MSRP on July 1.
+### Verdict
 
-### The weak point
-
-Early availability and Founders Edition pricing could push the real GPU cost above MSRP. I would wait for a good partner cooler rather than pay extra for the reference card.
-
-### My verdict
-
-This is one of the clearest builds in the series. If I loved games in 2016, the GTX 1080 is the part around which I would design everything else.
-
-The date matters. I am judging only hardware that was available by July 1, not products announced or released later in the year. That makes each build a snapshot of what I could realistically have assembled at that moment.
+This is one of the clearest builds in the series. If I loved games in 2016, the GTX 1080 is the part I would design everything else around. Only hardware on sale by July 1 is included, which is why the RX 480 appears here only as a two-day-old newcomer.

@@ -10,14 +10,14 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye remembers Mustafa Kemal Ataturk.
+Ninety years ago last month, between 15 and 20 October 1927, Mustafa Kemal spoke to the second congress of the Republican People's Party in Ankara. He talked for six days, about 36 hours in total. The text became known as *Nutuk*, "The Speech", and it is still printed and read in Turkey today.
 
-In 2017, the founding years were far enough away that memory required conscious care. Dates remain on calendars, photographs remain on walls, but understanding does not preserve itself automatically.
+In it he told the story of the years from 1919 to 1927: his landing at Samsun, the congresses, the opening of the Assembly in Ankara, the war, the end of the sultanate and the founding of the Republic. He also explained, in detail and with documents, the disagreements of those years and why he had made the decisions he made. It is a personal account, and it should be read as one. But it is also a rare thing: a founder sitting down to give reasons, at length, to the people who would have to carry the work on.
 
-Ataturk's work on language, education, culture, and public life reminds us that a nation is held together by shared meanings as much as shared borders. Those meanings need to be taught, discussed, and renewed. Otherwise memory becomes decoration.
+The final part of the speech is addressed to the youth of Turkey. Generations of students have memorized it at school, often before they were old enough to understand it. Read again as an adult, it feels different. It asks young people to protect independence and the Republic, even in conditions that seem impossible. It assumes that the future will not be easy, and it places responsibility on ordinary citizens rather than on a single leader.
 
-This is why November 10 should make room for more than official words. It should lead people back to reading, listening, and thinking: what problem was Ataturk trying to solve, what kind of citizen did he imagine, and what does that ask of us now?
+This is why I think the anniversary matters on November 10. Memory can easily turn into photographs on walls and a few familiar sentences. *Nutuk* pushes in another direction. It is a long text that asks to be read, questioned and understood, not only quoted. A ninetieth anniversary is a good reason to open it again, chapter by chapter, and to think about what kind of citizen it imagines.
 
-The answer will not be exactly the same in every decade. But the need for reason, education, and responsibility remains.
+Seventy-nine years after his death, the best tribute may be the simplest one: to read what Atatürk wrote, and to take it seriously.
 
-We remember Mustafa Kemal Ataturk with respect and gratitude.
+With that intention, I remember him today with deep respect.

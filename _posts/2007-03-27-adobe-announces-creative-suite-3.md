@@ -9,26 +9,39 @@ tags:
   - history
 ---
 
-Adobe announced Creative Suite 3 in 2007, and the release represented more than another bundle of design applications. It arrived at a moment when print design, web design, photography, video, and interactive media were converging inside the same professional workflows. Designers increasingly needed to move between formats rather than live inside one tool.
+Adobe announced Creative Suite 3 today. It is the first suite since Adobe bought Macromedia in 2005, which means Flash, Dreamweaver and Fireworks now sit in the same box as Photoshop, Illustrator and InDesign. For many designers, these used to be products from two rival companies. From now on they are one product line.
 
-Creative Suite 3 brought familiar names such as Photoshop, Illustrator, InDesign, Flash, Dreamweaver, and Premiere Pro into a more coordinated product family. The suite model encouraged studios, agencies, students, and freelancers to think of creative work as a connected pipeline.
+## Six suites instead of one
 
-## A Suite For A Changing Web
+Instead of one Creative Suite, there are now six editions, each built around a type of work:
 
-The web in 2007 was becoming more visual and interactive. Broadband was spreading, AJAX applications were becoming common, and Flash still played a major role in animation, video, and rich web experiences. At the same time, traditional print work remained essential. A designer might prepare a brochure, edit photos, create a logo, mock up a website, and deliver interactive material in the same week.
+- **Design Premium** and **Design Standard** for print and graphic designers, built on Photoshop, Illustrator and InDesign. Design Premium adds Flash, Dreamweaver and Acrobat 8 Professional.
+- **Web Premium** and **Web Standard** for web designers, built on Dreamweaver and Flash.
+- **Production Premium** for video: Premiere Pro, After Effects, Encore and the new audio editor Soundbooth.
+- **Master Collection**, which bundles almost everything.
 
-CS3 tried to meet that reality. The value was not only in individual application features, but in smoother movement between tools. A change made in one part of the workflow could be reused elsewhere with less friction.
+US prices are about $1,799 for Design Premium and $2,499 for the Master Collection. The design and web editions ship in April. Production Premium and the Master Collection follow in the third quarter.
 
-## Why It Mattered To Professionals
+## What actually changes
 
-For creative teams, tool compatibility matters because deadlines are often shaped by revisions. Clients change copy, logos evolve, images are replaced, and layouts need to be exported in multiple formats. When software shares assumptions about files, color, fonts, and assets, the production process becomes less fragile.
+Most of the attention will go to Photoshop CS3, which many people have already tried: Adobe released a public beta in December. Photoshop now comes in two editions. The standard one is for photographers and designers. Photoshop CS3 Extended, at around $999, adds 3D, motion graphics and image measurement and analysis tools, aimed at video, architecture, science and medicine.
 
-CS3 also reflected Adobe's growing influence after acquiring Macromedia. Bringing Flash and Dreamweaver into the same broader ecosystem made Adobe central to both visual design and web production.
+For Mac users the bigger news is simpler. Most CS3 applications are universal binaries, so they run natively on Intel Macs. Apple started switching to Intel processors more than a year ago, and until now Photoshop on a new MacBook Pro ran through the Rosetta translation layer, which was noticeably slower. Premiere Pro also returns to the Mac after being Windows-only for several years, although the video tools run on Intel Macs only.
 
-## Looking Back
+Flash CS3 Professional brings ActionScript 3.0 into the authoring tool, and it gets proper Photoshop and Illustrator import. A new tool, Device Central, lets designers preview content on simulated mobile phones. That is a small sign of where Adobe thinks content is going.
 
-Some parts of the CS3 world now feel distant. Flash is gone from the modern web, and subscription software later replaced the boxed-suite era. But the basic idea behind CS3 remains familiar: creative work is rarely a single-file activity.
+## The idea behind the bundle
 
-The announcement matters historically because it captured a transitional moment. Designers were becoming multi-platform publishers, and the software industry was reorganizing around integrated workflows rather than isolated applications.
+The promise of the suite is less about any single feature and more about moving work between tools. In a small studio, the same week can include a brochure, a set of retouched photos, a logo, a website mock-up and a short Flash animation. Every time a file moves from one program to another, something can break: fonts, colours, layers, or the link to the original image. If the programs share assumptions about files and assets, revisions become less painful. And designers spend much of their time on revisions.
 
-**Sources:** [Adobe Creative Suite branches out (DPReview)](https://www.dpreview.com/articles/6857365213/adobecs3), [Adobe Debuts Creative Suite 3 (Post Magazine)](https://postmagazine.com/Press-Center/Daily-News/2007/ADOBE-DEBUTS-CREATIVE-SUITE-3.aspx)
+After the Macromedia deal, Adobe is the only company that can offer this across print, web and video. That is good for workflows. It is less good for competition. There is no serious alternative to Photoshop, and now there is no serious alternative to Flash or Dreamweaver from a different company either.
+
+## My view
+
+I think the Intel Mac support is what most working designers will notice first, more than any new tool. The six-way split is sensible but also a clever way to sell expensive bundles. Many people will pay for applications they never open because the one they need is only in the bigger box. Still, if the promised round trips between Photoshop, Illustrator and Flash really work, CS3 will save studios a lot of small, boring problems.
+
+## Afterwards
+
+Some parts of the CS3 world later disappeared. Flash left the web, and subscription software replaced the boxed suites.
+
+**Sources:** [Adobe Creative Suite branches out (DPReview)](https://www.dpreview.com/articles/6857365213/adobecs3), [Adobe Debuts Creative Suite 3 (Post Magazine)](https://postmagazine.com/Press-Center/Daily-News/2007/ADOBE-DEBUTS-CREATIVE-SUITE-3.aspx), [Adobe Creative Suite 3 Announced (MacRumors)](https://www.macrumors.com/2007/03/27/adobe-creative-suite-3-announced/)

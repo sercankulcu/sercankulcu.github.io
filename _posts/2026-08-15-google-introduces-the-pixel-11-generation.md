@@ -9,10 +9,39 @@ tags:
   - technology-history
 ---
 
-Google unveiled the Pixel 11 family on August 12, 2026, maintaining the late-summer announcement window that Google established with Pixel 9 (August 2024) and Pixel 10 (August 2025). The lineup — Pixel 11, 11 Pro, 11 Pro XL, and Pro Fold — is built around the Tensor G6, the sixth generation of Google's custom SoC (first introduced with Pixel 6 in October 2021). Tensor G6 continues the custom silicon strategy Google started to give it control over the NPU (Neural Processing Unit) for on-device AI inference, the ISP (Image Signal Processor) for computational photography pipelines, and the modem for radio performance — components that third-party Qualcomm Snapdragon chips would optimize for a broader market rather than for Google's specific software features. The Tensor lineup has moved through successive silicon partners and manufacturing nodes since Tensor G1 (Samsung 5nm), with each generation improving the NPU throughput and energy efficiency available for on-device AI tasks.
+Google introduced the Pixel 11 family at its Made by Google event in New York on August 12, 2026, keeping the August slot it used for the Pixel 9 and Pixel 10. There are four models: Pixel 11, Pixel 11 Pro, Pixel 11 Pro XL and Pixel 11 Pro Fold. All of them run on the new Tensor G6, the sixth generation of the chip Google first put in the Pixel 6 in 2021.
 
-The Pixel 11 adds Magic Capture (an AI-assisted capture mode that analyzes almost 400 frames of a moment and picks out well-timed, high-quality photos) and deeper Gemini integration — Gemini Nano (the smallest on-device Gemini model) runs directly on the Tensor G6's NPU for on-device tasks without server round-trips. The Pro models extend the camera system: the Pixel 11 Pro and Pro XL add a longer telephoto zoom (building on the periscope optical zoom first introduced in Pixel 6 Pro) and increased display peak brightness for outdoor readability. The Pro Fold brings the foldable form factor (first introduced in Pixel Fold, June 2023) to the sixth-generation Tensor platform.
+## Prices and dates
 
-Tensor's strategic value for Google has been consistent across generations: features that require tight co-design between hardware and software — computational photography pipelines that run across the CPU, GPU, NPU, and ISP simultaneously within a single frame budget; on-device large language model inference that requires specific memory bandwidth and quantization support; real-time ML on sensor streams — are possible on Tensor because Google designs both the chip and the software. The Pixel 11 generation arrives as Gemini has become the primary interface layer across Google's mobile products, making the NPU's on-device inference capacity as commercially important as the camera system for differentiating Pixel from Android phones running standard Qualcomm silicon with third-party AI applications.
+The three regular phones start at $899 (Pixel 11), $1,099 (Pro) and $1,299 (Pro XL), all with 256 GB of storage, and go on sale on August 20. The base model is $100 more than the Pixel 10 was a year ago. The Pro Fold starts at $1,899; Google has not given its shipping date yet. All models get seven years of OS and security updates, which is still longer than most Android makers promise.
 
-**Sources:** [The Pixel 11 series: Your most personal Pixel yet (Google)](https://blog.google/products-and-platforms/devices/pixel/google-pixel-11-pro-xl/), [Pixel 11 Magic Capture (Google)](https://blog.google/products-and-platforms/devices/pixel/pixel-11-magic-capture/)
+## Tensor G6
+
+Google's claims for the chip, compared with last year's Tensor G5:
+
+- about 25% faster web browsing and 15% faster app launches,
+- 50% more compute in the TPU, Google's name for its AI accelerator,
+- on-device AI tasks up to 3.5 times faster while using up to 3.5 times less energy,
+- a new Titan M3 security chip, with post-quantum cryptography for secure boot.
+
+The CPU numbers are modest. The AI numbers are the point. Tensor has never won raw benchmark races against Qualcomm's Snapdragon or Apple's A-series chips, and Google has never really tried. Since the first generation, which was built by Samsung on a 5 nm process, Tensor has been designed around Google's own software: the image pipeline for the camera, speech recognition and, more and more, running Gemini Nano on the phone itself. Last year's Tensor G5 moved production from Samsung to TSMC, partly in answer to complaints about heat and battery life in earlier generations.
+
+## Cameras and the rest
+
+The base Pixel 11 gets a new 48-megapixel main sensor that Google says collects 56% more light, and a 5x telephoto with up to 30x Super Zoom. The Pro models get a new main sensor, an upgraded 48-megapixel telephoto with 30% more light sensitivity, Portrait Mode at 5x, and "Pro Zoom" up to 120x, which relies heavily on AI to fill in detail. Night Sight is up to 4.5 times faster.
+
+**Magic Capture**, available on all Pixel 11 phones, may be the most typical Google feature in the lineup. You start a session when something is happening, such as a child blowing out candles or a dog catching a ball, and the phone analyses almost 400 frames to pick the best-timed, sharpest shots. If you opt in, it can also crop, straighten or unblur them.
+
+Other changes: Pro displays reach 3,600 nits peak brightness, the base model's camera bar is 40% thinner, Pixelsnap magnets are built in, and the Pixel 11 and 11 Pro get 25 W Qi 2.2 wireless charging. The Pro phones also gain **HiLight**, coloured LEDs around the flash that show notifications when the phone is face down and pulse while Gemini is listening or answering.
+
+## Why Google keeps making its own chip
+
+Designing a phone chip is expensive, and Google sells far fewer phones than Samsung or Apple. The reason it continues is control. Computational photography runs across the CPU, GPU, TPU and image processor within the time budget of a single frame. Running a language model on the phone needs specific memory bandwidth and support for low-precision arithmetic. If you design the chip and the software together, you can make these work. If you buy a general-purpose chip, you get what the chip vendor decided most phone makers would need.
+
+With Gemini now the main interface across Google's mobile products, the on-device AI part of the chip has become as important for selling Pixels as the camera has always been.
+
+## My view
+
+The Pixel 11 looks like a careful, incremental generation, and that is fine. The more interesting question is the price. A $100 increase on the base model, together with a bundle of six months of Google AI Pro, suggests Google wants to sell the Pixel more and more as a way into its AI subscription. Features like Magic Capture are clever, but I would like to see how they hold up in real use, outside the launch demos, before deciding whether the higher price is justified.
+
+**Sources:** [The Pixel 11 series: Your most personal Pixel yet (Google)](https://blog.google/products-and-platforms/devices/pixel/google-pixel-11-pro-xl/), [Pixel 11 Magic Capture (Google)](https://blog.google/products-and-platforms/devices/pixel/pixel-11-magic-capture/), [This is the $1,900 Google Pixel 11 Pro Fold (Engadget)](https://engadget.com/2235151/this-is-the-1900-google-pixel-11-pro-fold)

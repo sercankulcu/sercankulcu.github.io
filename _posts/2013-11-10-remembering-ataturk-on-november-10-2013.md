@@ -10,14 +10,14 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye remembers Mustafa Kemal Ataturk.
+Ataturk died seventy-five years ago, on 10 November 1938. And only a few weeks ago, on 29 October 2013, the Republic he founded turned ninety. This autumn the two numbers sit side by side, and it is hard to think about one without the other.
 
-In 2013, the Republic turned ninety. That milestone made remembrance feel connected to measurement: what had been built, what had endured, and what still needed care. A republic can be celebrated, but it also has to be examined honestly.
+The Republic was proclaimed on 29 October 1923, and Ataturk became its first president. He led it for fifteen years, until his death at Dolmabahçe Palace. His body was first placed in a temporary tomb at the Ethnography Museum in Ankara, and in 1953 it was moved to Anıtkabir, where millions of people visit him today.
 
-Ataturk's legacy is often strongest when it becomes a standard rather than a slogan. Education should be better. Public reason should be stronger. Citizens should feel responsible for more than their private lives. Institutions should serve the public with dignity. These expectations are not old-fashioned; they are the normal requirements of a modern country.
+Fifteen years is a short time. In that period the country changed its alphabet, its legal system, its calendar and its schools. Women gained the right to vote, and universities were reorganised. When I think of how long it takes to change a single course curriculum, the scale of that work is hard to imagine.
 
-The silence at 09:05 carries both gratitude and uneasiness. Gratitude for what was founded, uneasiness because the work is never finished.
+This year's anniversary of the Republic was marked with a new piece of infrastructure: the Marmaray rail tunnel under the Bosphorus was opened on 29 October 2013, linking the European and Asian sides of Istanbul by train. Large projects like this are good news. But a republic is measured by more than its buildings. It is also measured by the quality of its schools, the strength of its public reason, and how its institutions treat citizens.
 
-Remembering Ataturk in the Republic's ninetieth year means accepting that history gave later generations not only pride, but also homework.
+That is why I prefer to see Ataturk's legacy as a standard rather than a slogan. A slogan asks us to repeat. A standard asks us to check ourselves: is education getting better, are decisions based on knowledge, do people feel responsible for the common good? Ninety years after the Republic was founded, these questions are still the right ones.
 
-We remember him with respect and reflection.
+At 09:05 we will stand in silence once more. Seventy-five years after his death, we remember Mustafa Kemal Ataturk with honest respect, and with the knowledge that his work still needs our care.

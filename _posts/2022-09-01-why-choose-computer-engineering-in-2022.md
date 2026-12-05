@@ -8,26 +8,28 @@ tags:
   - computer-engineering
   - education
 ---
-In 2022, the importance of computing can be seen from two very different directions: software and chips.
+This summer, many people typed a sentence into a website and got back a picture that no one had drawn. That experience is the clearest sign of where computing stands in 2022.
 
-## What 2022 is showing about hardware
+## Pictures from text, code from comments
 
-The global semiconductor shortage that began in 2020 continues into 2022. Automotive manufacturers have been among the most visibly affected — cars shipping with missing features, stuck on lots waiting for chips, production lines halted. The shortage has made it obvious that the software world depends on physical manufacturing capacity that does not scale on demand.
+In April, OpenAI showed DALL-E 2, which creates images from a written description. Midjourney opened a public beta in July. On 22 August, Stability AI released Stable Diffusion with its model weights openly available, so anyone with a good graphics card can run it at home. Designers, art teachers and lawyers are all arguing about what this means.
 
-Ukraine produced roughly 70% of the world's neon gas used in chip lithography lasers before the February 2022 invasion, and the conflict created additional supply chain uncertainty for an industry already under strain. The United States responded with the CHIPS and Science Act, signed into law August 9, 2022, committing $52.7 billion to domestic semiconductor manufacturing and research. TSMC, the world's leading foundry, is constructing a new fabrication facility in Arizona; Intel has announced a major expansion of its US manufacturing under its IDM 2.0 strategy.
+Programmers have their own version. GitHub Copilot, which was in preview last year, became a paid product on 21 June 2022 at $10 a month, free for verified students. You write a comment or the start of a function, and it proposes the rest. It is often helpful and sometimes confidently wrong.
 
-These events highlight something that Computer Engineering has always understood: software requires hardware, and hardware requires engineers who understand the full stack.
+For a student choosing a department, these tools raise a fair question: what will a programmer do in ten years? I cannot predict the details. I can say that each of these systems is itself a large piece of engineering: data pipelines, training on thousands of GPUs, software that serves millions of requests, and careful testing. Someone has to build that, and someone has to check what it produces.
 
-## What is happening in software
+## The money side has cooled
 
-GitHub Copilot, an AI-powered code completion tool built on OpenAI's Codex model, became generally available on June 21, 2022, at $10 per month for individual users. This is the first AI tool widely adopted by professional developers as part of their daily workflow. Its arrival raises questions that will define the field for years: what does engineering skill mean when a tool can generate plausible code for many problems? Intel's Alder Lake processors (November 2021) introduced a hybrid architecture combining performance and efficiency cores, the most significant architectural change to Intel desktop CPUs in years.
+The other half of 2022 is less exciting. Technology shares have fallen sharply this year, cryptocurrency prices have dropped, and several large tech companies have said they are slowing down hiring. After two years of very fast growth during the pandemic, the market is correcting. If you read the business news, you might wonder whether you have arrived too late.
 
-## What the degree provides
+I would look at it differently. Booms and slowdowns come in cycles of a few years; a degree takes four years, and a career forty. Graduates with solid fundamentals have always found it easier to get through a slow year than those who only followed the most fashionable tool.
 
-Computer Engineering is attractive because it connects software and hardware layers. A typical education includes programming, algorithms, data structures, databases, operating systems, networks, digital logic, and computer architecture. Students can later specialise in cybersecurity, AI systems, embedded hardware, cloud infrastructure, or chip design.
+## Chips become a matter of state
 
-Cybersecurity is one area that has become impossible to ignore. Ransomware attacks on hospitals, pipeline operators, and governments made security a board-level concern. Engineers who understand systems across multiple layers are valuable precisely because security vulnerabilities often live at the boundary between layers.
+Hardware is in the news too, and the chip shortage of the last two years is not fully over. When Russia invaded Ukraine in February, two Ukrainian companies that together supplied roughly half of the world's semiconductor-grade neon, a gas used in chip-making lasers, stopped production. On 9 August, the United States signed the CHIPS and Science Act into law, with $52.7 billion for semiconductor manufacturing and research. Governments now treat chip factories as strategic, like ports or power plants. That means more work for people who understand digital design and computer architecture.
 
-Machine learning shows why fundamentals still matter. Training and running large models requires algorithms, data engineering, software infrastructure, distributed systems, and specialised processors. Understanding only the application is not enough to understand the engineering problem.
+## Why study it anyway
 
-A better reason to choose the department than job market popularity is curiosity: wanting to know how a processor executes instructions, how information travels across a network, how an operating system manages resources, or how software can solve a real problem. In 2022, computers are becoming both more important and more complex. That combination is an invitation to study them carefully. The [Microprocessors](/teaching/microprocessors/?lang=en) and [Operating Systems](/teaching/operating-systems/?lang=en) courses on this site are good places to start.
+A computer engineering program teaches programming, data structures, algorithms, digital logic, computer architecture, operating systems and networks. Security runs through all of them. Together they cover the image generators, the GPUs they run on and the networks that carry their results. That is a good position to be in when nobody knows which layer will change next.
+
+Choose the department because you want to know how these things work, not because one headline says the field is hot or another says it is cooling. The [Microprocessors](/teaching/microprocessors/?lang=en) and [Operating Systems](/teaching/operating-systems/?lang=en) courses here give a taste of where that curiosity leads.

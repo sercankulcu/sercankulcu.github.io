@@ -35,10 +35,14 @@ For most accounts and most users, SMS 2FA is substantially better than no 2FA. F
 
 YubiKey and similar hardware tokens implement the FIDO U2F (Universal 2nd Factor) and FIDO2 standards. The token plugs into a USB port (or taps via NFC) and signs a challenge from the server using a private key stored on the device. The private key never leaves the hardware. Phishing is defeated because the token verifies the domain of the request — a phishing site with a different domain cannot obtain a valid signature even if the user types their password there.
 
-Major services including Google and GitHub support hardware tokens. Google reported in 2018 that after requiring hardware tokens for all employees, account takeovers dropped to zero among their 85,000-person workforce.
+Major services including Google and GitHub support hardware tokens.
 
 ## Recovery matters as much as setup
 
 2FA introduces a new problem: if the second factor is lost, the account may be inaccessible. Every service that offers 2FA should also offer backup codes — typically a set of ten or twenty single-use codes that bypass the normal second factor — which should be stored securely offline. Setting up 2FA without saving backup codes is a mistake that can result in permanent lockout.
 
 The security improvement from 2FA is real and significant. A stolen password without the second factor is nearly worthless to an attacker. For email, cloud storage, and financial accounts especially, the extra step is proportional to what is being protected.
+
+## Afterwards
+
+In 2018, Google reported that after requiring hardware tokens for all employees, account takeovers dropped to zero among their 85,000-person workforce.

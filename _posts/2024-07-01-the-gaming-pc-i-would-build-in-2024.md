@@ -11,19 +11,17 @@ tags:
   - technology
 ---
 
-If I were building a gaming PC on **July 1, 2024**, this is the machine I would actually want. I am not simply choosing the most expensive part in every category. The priority is gaming performance, then reliability, cooling and enough headroom to keep the system useful for years.
+Last year's build was a Ryzen 7 7800X3D with an RTX 4090. This year's build, for **July 1, 2024**, is also a Ryzen 7 7800X3D with an RTX 4090. I did look for a reason to change, and the summer gave me a few to think about, but none that holds up today.
 
-### The context
+## Why nothing big changed
 
-By July 2024, the Ryzen 7 7800X3D — launched April 2023 — has been the recommended gaming CPU for fifteen months, and it is still the right answer. AMD refreshed the AM5 lineup with Ryzen 9000 (Zen 5) announced at Computex June 2024, but launch is not until August 2024. Intel's Core i9-14900K (14th gen, Raptor Lake Refresh) is a competitive alternative but draws around 250W under sustained multi-core load, which requires a serious cooler and may throttle in smaller cases. For pure gaming, the 7800X3D's 3D V-Cache advantage remains decisive in most benchmarks.
+AMD announced Ryzen 9000 (Zen 5) at Computex in June, with the first chips due at the end of July. They fit the same AM5 socket, so this build can take one later. But until reviews appear, I would not build around a processor I cannot buy.
 
-The GPU market is stable relative to 2022's supply chaos. NVIDIA's RTX 4090 (October 2022) remains the uncontested single-card performance leader in July 2024. The RTX 4080 Super launched January 2024 at $999 — a meaningful improvement over the original 4080 and a better value relative to the 4090 for buyers who prioritize efficiency. AMD's RX 7900 XTX is competitive in rasterization but trails in ray tracing and does not support DLSS 3 Frame Generation, which has become an important differentiator in supported titles.
+On the Intel side, the Core i9-14900K (14th gen, Raptor Lake Refresh) is fast, but it draws around 250 W under sustained multi-core load, needs a serious cooler and may throttle in smaller cases. There is also a bigger worry this spring. Owners of high-end 13th- and 14th-gen chips have been reporting crashes, and in May Intel asked motherboard makers to use its default power settings while it investigates. I would not put that question mark into a new machine. For pure gaming, the 7800X3D's 3D V-Cache still wins most benchmarks anyway, fifteen months after its launch.
 
-DDR5 memory prices have fallen considerably from 2022 launch levels. DDR5-6000 CL30 at 32GB is now the performance sweet spot for AM5 — AMD's memory controller is tuned for DDR5-6000, and prices have normalized to roughly 20–30% more than comparable DDR4 capacity.
+Intel's next desktop platform, Arrow Lake, is expected later in the year, and NVIDIA's RTX 50 series exists only as rumour.
 
-Intel Arrow Lake (Intel Core Ultra 200 series) was announced but is not available until October 2024. The RTX 50 series (Blackwell) exists only in rumor.
-
-### The build
+## The parts
 
 - **CPU:** AMD Ryzen 7 7800X3D
 - **GPU:** NVIDIA GeForce RTX 4090 24 GB
@@ -35,24 +33,24 @@ Intel Arrow Lake (Intel Core Ultra 200 series) was announced but is not availabl
 - **CPU cooling:** Arctic Liquid Freezer III 360
 - **Gaming target:** 4K high-refresh with maximum image quality
 
-### Why this CPU?
+## Graphics: still the 4090
 
-A newer model number is not automatically better for games. On July 1, 2024 the 7800X3D remained an extraordinary gaming CPU, and spending more on a many-core chip would not improve the thing I care about most.
+The GPU market is calm compared with the chaos of 2022. The RTX 4090 (October 2022) is still the uncontested single-card leader. The RTX 4080 Super arrived in January at $999, a real improvement over the original 4080 and better value than the 4090 for buyers who care about efficiency. AMD's RX 7900 XTX is strong in rasterization but falls behind in ray tracing and has no answer to DLSS 3 Frame Generation, which has become an important difference in supported games. Since the best card is still the best, I keep it rather than invent an upgrade that does not exist.
 
-### Why this GPU?
+## Where the extra money goes
 
-The RTX 4090 was still the uncontested enthusiast target. Rather than inventing an upgrade that does not exist yet, I keep it and improve the surrounding machine with more SSD capacity, airflow and quieter cooling.
+Memory is one area that did get better. DDR5 prices have fallen a lot since 2022, and 32 GB of DDR5-6000 CL30 is now the sweet spot for AM5 — AMD's memory controller is tuned for that speed — at roughly 20–30% more than the same amount of DDR4.
 
-### What I would pay
+So instead of a new CPU or GPU, the changes from last year are around them: twice the SSD space, a quieter case with more airflow, and a newer cooler. For the games I am looking forward to, such as Black Myth: Wukong in August, a bigger drive is a sensible use of the money.
 
-A complete build would be roughly **$2,800–3,300** in the U.S. market of the period. This is an approximate enthusiast-system total, not a claim that every retailer sold every part at MSRP on July 1.
+The whole thing comes to roughly **$2,800–3,300** in the U.S. market, as an estimate. The GPU remains extremely expensive, and the platform feels almost the same as in 2023.
 
-### The weak point
+## Verdict
 
-The platform feels almost unchanged from 2023, and the GPU remains extremely expensive. But that is historically honest: some years are refinement years.
+Some years are refinement years, and that is fine. I like this build because it refuses upgrades for their own sake. If the best gaming CPU and GPU are still the best, I keep them and spend on silence, storage and comfort.
 
-### My verdict
+## Afterwards
 
-I like this build because it refuses pointless upgrades. If the best gaming CPU/GPU combination is still the best, I would keep it and spend money on silence, storage and ergonomics.
+On July 24, 2024 AMD delayed Ryzen 9000 for quality checks; the first models went on sale on August 8 and the Ryzen 9 models on August 15. Intel Arrow Lake (Core Ultra 200 series) became available in October 2024.
 
-The date matters. I am judging only hardware that was available by July 1, not products announced or released later in the year. That makes each build a snapshot of what I could realistically have assembled at that moment.
+**Sources:** [PC Gamer on the Ryzen 9000 delay](https://pcgamer.com/hardware/processors/amd-delays-ryzen-9000-series-retail-launch-by-a-couple-of-weeks-after-discovering-an-issue-with-the-first-batch-of-chips), [AnandTech on Intel's power-settings request](https://www.anandtech.com/show/21374)

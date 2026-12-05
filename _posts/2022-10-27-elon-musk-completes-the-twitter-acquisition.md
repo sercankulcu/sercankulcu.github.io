@@ -9,26 +9,34 @@ tags:
   - history
 ---
 
-Elon Musk completed the acquisition of Twitter in October 2022, ending months of legal, financial, and public drama around one of the world's most visible social platforms. The deal mattered not only because of the price or the personalities involved, but because Twitter had become a strange kind of public infrastructure: part newswire, part social network, part professional identity system, and part political arena.
+Late on Thursday, October 27, 2022, Elon Musk completed his purchase of Twitter for about $44 billion, or $54.20 per share. Within hours, reports said that the chief executive Parag Agrawal, the chief financial officer Ned Segal and the head of legal and policy Vijaya Gadde had been fired. Twitter will now leave the stock market and become a private company owned by one person.
 
-A change in ownership therefore raised questions far beyond ordinary corporate strategy. Users, advertisers, journalists, governments, researchers, and developers all depended on the platform in different ways.
+## Six months of drama
 
-## Why Twitter Was Hard To Treat Like A Normal Company
+The deal has had a strange history. Musk made his offer in April, and Twitter's board accepted it later that month. In July he tried to cancel it, saying Twitter had not given him reliable numbers about fake and spam accounts. Twitter sued him in the Delaware Court of Chancery to force him to complete the purchase, and a trial was set for mid-October. At the start of October, Musk changed course and said he would go ahead at the original price after all. The court gave the two sides until October 28 to close. This week he walked into Twitter's San Francisco headquarters carrying a sink, a joke for his followers, and today the deal was done.
 
-Twitter was never the largest social network by user count, but it had unusual influence. News often broke there first. Public institutions used it for announcements. Academics studied it to understand information flow. Software developers used its API to build tools, archives, bots, and analytics.
+The price is high by any measure. Twitter's share price had been well below $54.20 for most of the year, and the purchase is partly paid for with around $13 billion of bank loans, which now sit on Twitter's own balance sheet. A company that has rarely made a profit will now also have to pay large interest every year.
 
-That made platform governance central. Moderation rules, verification systems, API access, recommendation algorithms, and advertising policy were not minor product settings. They shaped how public conversation moved.
+## Why this matters more than most acquisitions
 
-## The Acquisition As A Platform Shock
+Twitter has never been the biggest social network. Facebook, YouTube, Instagram and TikTok all have many more users. But Twitter has an influence far beyond its size. News often breaks there first. Journalists, governments, scientists and companies use it for announcements. Researchers study it to understand how information spreads, because, unlike most platforms, it has offered a public API that made large-scale data collection possible. Developers have built clients, archives, bots and analytics tools on that API for over fifteen years.
 
-The completion of the deal introduced uncertainty. Employees, advertisers, and users had to adjust to rapid changes in leadership and policy direction. Some people stayed to see what would happen, while others began exploring alternatives such as Mastodon, Bluesky, Threads, newsletters, or smaller communities.
+In other words, Twitter works a bit like public infrastructure, but it is run as a private business. When infrastructure changes owners, the decisions that used to be "product settings" suddenly look like public policy: what the moderation rules are, who gets a verification badge, how the timeline algorithm ranks posts, who may use the API and at what price.
 
-The episode showed how fragile dependence on a single platform can be. When a communication layer changes quickly, the effects ripple through media, politics, businesses, and personal networks.
+Musk has said he wants Twitter to be a place for freer speech, that he wants to defeat spam bots, and that he would like to make the recommendation algorithm open source. On the same day the deal closed, he also posted a message to advertisers saying that Twitter should not become a place where anything goes without consequences. These goals pull in different directions, and how he balances them will decide what kind of place Twitter becomes. Advertising is still almost all of Twitter's income, and advertisers are nervous about brand safety.
 
-## The Longer View
+## The dependency problem
 
-The acquisition became a case study in platform power. It raised durable questions: Who controls digital public squares? How portable should social identity be? What happens when APIs disappear or pricing changes? How should societies balance speech, safety, and business incentives?
+The part I keep thinking about is how many people and organisations have built on a single platform without any exit plan. A government agency's emergency announcements, a researcher's dataset, a small company's customer support, a developer's app: all of these depend on rules that can now be changed by one person, quickly.
 
-Whatever one thinks of the deal, October 2022 marked a turning point. Twitter was no longer just evolving as a product; it had become a live experiment in ownership, governance, and the future of online public conversation.
+Alternatives exist. Mastodon, a decentralised network where many independent servers talk to each other, has been around since 2016 and is the alternative people mention most often. Newsletters and personal websites never went away. But none of them carries your followers with you. Your social graph, the list of people who follow you and whom you follow, is locked inside the platform. That is the real lock-in, and it is a technical design choice, not a law of nature.
+
+## My view
+
+I do not know whether Musk will make Twitter better or worse; nobody does yet, probably including him. What I am fairly sure of is that this week is a useful reminder for anyone who builds on a platform they do not control, whether it is an API, an audience or an archive. It can change overnight. Protocols that let identity and followers move between services, like the ones behind email and the web, start to look less like an idealistic hobby and more like basic engineering.
+
+## Afterwards
+
+In the months after the deal, many users who were unhappy with the changes looked for other places to go, trying Mastodon and newer services such as Bluesky and, from 2023, Threads.
 
 **Sources:** [Elon Musk completes purchase of Twitter, fires CEO (Popular Science)](https://www.popsci.com/technology/elon-musk-buys-twitter/), [Elon Musk completes $44 billion Twitter takeover (MacRumors)](https://macrumors.com/2022/10/28/elon-musk-completes-44-billion-twitter-takeover)

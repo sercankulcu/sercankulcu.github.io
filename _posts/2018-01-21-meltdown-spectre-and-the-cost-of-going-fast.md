@@ -51,6 +51,25 @@ Variant 2 poisons the branch target buffer — the predictor the processor uses 
 
 **Mitigation:** Spectre mitigations are more varied and ongoing. Retpoline is a compiler-level technique that replaces indirect jumps with a construction that avoids the branch prediction mechanism. Microcode updates add new instructions (IBPB, IBRS, STIBP) that flush or isolate predictor state at privilege transitions.
 
+## What a Spectre gadget looks like
+
+It helps to look at the actual shape of code that Spectre variant 1 abuses. The Spectre paper uses an example very close to this:
+
+```c
+if (x < array1_size)
+    y = array2[array1[x] * 4096];
+```
+
+This is completely ordinary, correct code. The bounds check makes sure `x` is a valid index before `array1` is read. Architecturally, nothing can go wrong.
+
+The attack has three steps. First, the attacker calls this code many times with valid values of `x`, so the branch predictor learns that the condition is usually true. Second, the attacker removes `array2` from the cache, for example with the `clflush` instruction on x86, and makes sure `array1_size` is also not in the cache. Third, the attacker calls the code with a malicious `x` that points far outside `array1`, at a secret byte somewhere else in the process's memory.
+
+Because `array1_size` must come from slow memory, the processor does not wait. It follows the trained prediction and speculatively reads the secret byte `array1[x]`. It then uses that byte as an index and loads one line of `array2` into the cache. A few hundred cycles later the comparison finishes, the processor sees that the prediction was wrong, and it throws the results away. But one line of `array2` is now in the cache, and which line it is depends on the secret value.
+
+The final step is measurement. The attacker reads `array2[0]`, `array2[4096]`, `array2[2 * 4096]` and so on for all 256 possible byte values, timing each read. One of them is much faster than the others, and its position is the secret byte. This flush-then-time technique is known as Flush+Reload. The multiplication by 4096 places each possible value on a different memory page, so that neighbouring values do not share a cache line and the hardware prefetcher does not blur the result.
+
+Repeat this for the next address and the attacker can read memory byte by byte. The same pattern can appear in a browser's JavaScript engine, which is why browsers made their timers less precise: without a fine-grained clock, the difference between a cache hit and a miss is much harder to see. The software fix for this variant is also local: a fence instruction after the bounds check, or masking the index so that even a speculative access cannot go out of bounds. The difficulty is finding every such pattern in millions of lines of code.
+
 ## The architectural lesson
 
 For thirty years, software developers have generally been able to treat the processor as a deterministic machine: given the same inputs and the same architecture, a program produces the same outputs. Security models assumed that two programs could not observe each other's behavior if they ran in separate processes or privilege levels.

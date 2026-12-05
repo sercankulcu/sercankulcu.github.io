@@ -11,15 +11,17 @@ tags:
   - technology
 ---
 
-If I were building a gaming PC on **July 1, 2018**, this is the machine I would actually want. I am not simply choosing the most expensive part in every category. The priority is gaming performance, then reliability, cooling and enough headroom to keep the system useful for years.
+In 2018 you cannot plan a PC without first looking at prices. Cryptocurrency mining pushed graphics cards well above list price through 2017 and into this year, and memory has been just as painful: DDR4 prices roughly doubled between mid-2016 and mid-2017 and are still far above where they were two years ago. Things are easing, but slowly. On top of that, the fastest graphics card on the market is more than a year old and everyone is waiting for NVIDIA's next step. With all that, here is the machine I would build on July 1, 2018, gaming first and reliability close behind.
 
-### The context
+### The situation
 
-Mid-2018 is a strange moment to buy gaming hardware. On the GPU side, NVIDIA’s Pascal architecture (launched 2016) remains the only real option for enthusiasts — AMD’s Vega architecture, launched in 2017, cannot match the GTX 1080 Ti at the flagship price point. Rumors of NVIDIA’s next-generation Turing architecture are circulating, but no announcement has been made as of July 1. The honest advice is to either buy now or wait indefinitely.
+NVIDIA's Pascal architecture, launched in 2016, is still the only real choice for enthusiasts. AMD's Vega (2017) cannot match the GTX 1080 Ti at the top. Rumors of a new NVIDIA architecture called Turing are everywhere, but nothing has been announced as of today. The honest advice is to buy now or wait for an unknown date.
 
-On the CPU side, Intel’s Coffee Lake (8th generation) brought six cores to the mainstream platform — a meaningful change from the four-core era that Intel maintained for several years. AMD’s Ryzen 2000 series (Pinnacle Ridge) launched in April 2018 with the Ryzen 7 2700X as the flagship, and it is genuinely competitive. The CPU choice is more interesting than it has been in years.
+Mining profits have fallen, so GPU prices have partly come back toward normal, but stock is still uneven from shop to shop.
 
-The GPU market is also affected by cryptocurrency mining in 2018. Mining demand drove GPU prices well above MSRP throughout 2017 and into early 2018. Prices have partially normalized by July 2018 as mining profitability declined, but availability remains inconsistent. Popular games: Monster Hunter World, Far Cry 5, God of War (PS4 exclusive but discussed everywhere), The Witcher 3 continues to drive GPU benchmarks.
+The CPU side is much more lively. Intel's Coffee Lake (8th generation) brought six cores to the mainstream platform after years of four. AMD's Ryzen 2000 series launched in April, with the Ryzen 7 2700X at the top, and it is genuinely competitive.
+
+People are playing Far Cry 5, God of War (a PS4 exclusive, but discussed everywhere) and the console version of Monster Hunter: World, with PC players still waiting for their port. The Witcher 3 remains a standard GPU benchmark.
 
 ### The build
 
@@ -33,24 +35,26 @@ The GPU market is also affected by cryptocurrency mining in 2018. Mining demand 
 - **CPU cooling:** Noctua NH-D15
 - **Gaming target:** 1440p/144 Hz or 4K/60
 
-### Why this CPU?
+### The hardest choice: Intel or AMD
 
-The choice between the Intel i7-8700K and AMD’s Ryzen 7 2700X is the most interesting CPU decision in this series. The 2700X has eight cores with sixteen threads and competes closely in price. For a gaming-first machine, the 8700K edges ahead in most gaming benchmarks due to Intel’s higher single-core performance and better memory latency. For a machine that does streaming, content creation, or video encoding alongside gaming, the 2700X’s extra cores make it a reasonable alternative. I am building for gaming first.
+This is the most interesting CPU decision in the series so far. The Ryzen 7 2700X has eight cores and sixteen threads at a similar price to the i7-8700K. For a gaming-first machine, the 8700K is ahead in most gaming benchmarks thanks to Intel's higher single-core performance and lower memory latency. For streaming, content creation or video encoding alongside games, the 2700X's extra cores make it a sensible alternative. I am building for gaming first.
 
-### Why this GPU?
+### The graphics card
 
-RTX was not announced by July 1. The GTX 1080 Ti — with its 11 GB GDDR5X frame buffer, 3584 CUDA cores, and 484 GB/s memory bandwidth — remained the undisputed fastest gaming GPU available. Without knowing when or what the next generation will be, waiting is purely speculative. I would buy the 1080 Ti.
+No successor to Pascal has been announced. The GTX 1080 Ti, with 11 GB of GDDR5X, 3584 CUDA cores and 484 GB/s of memory bandwidth, is still the fastest gaming GPU you can buy. Without knowing when the next generation will come or what it will be, waiting is pure guesswork. I would buy the 1080 Ti.
 
-### What I would pay
+### What it costs
 
-A complete build would be roughly **$1,850–2,100** in the U.S. market of the period. This is an approximate enthusiast-system total, not a claim that every retailer sold every part at MSRP on July 1.
+About **$1,850–2,100** for the whole system at U.S. prices. The 16 GB memory kit costs noticeably more than it would have two years ago, and the GPU price is worth checking in more than one shop.
 
-### The weak point
+### Weak point
 
-The GPU is the same choice as the 2017 build. A year of NVIDIA’s Pascal dominance has produced no competitor and no upgrade path. Anyone who bought a 1080 Ti in mid-2017 has no reason to upgrade in mid-2018. Buying in 2018 means the GPU is already a year old and a new generation may arrive in months.
+The graphics card is the same choice as in the 2017 build. A year of Pascal at the top has brought no competitor and no upgrade. Anyone who bought a 1080 Ti last summer has no reason to replace it now, and anyone buying today gets a card that is already a year old, with a new generation possibly months away.
 
 ### My verdict
 
-I would rather own six months of excellent gaming than spend six months waiting for an unannounced product. The 8700K’s six-core Coffee Lake platform finally gives the 1080 Ti a CPU that does not create a bottleneck. The Meshify C’s excellent airflow suits the 1080 Ti’s thermal output.
+I would rather have six months of excellent gaming than six months of waiting for a product nobody has announced. The six-core 8700K finally gives the 1080 Ti a processor that does not hold it back, and the Meshify C's strong airflow suits the card's heat. I am judging only what was on sale by July 1, and in 2018 that means paying a little extra for memory and putting up with an old GPU.
 
-The date matters. I am judging only hardware that was available by July 1, not products announced or released later in the year. That makes each build a snapshot of what I could realistically have assembled at that moment.
+## Afterwards
+
+NVIDIA announced the Turing-based GeForce RTX 20 series in August 2018. Monster Hunter: World reached PC on August 9, 2018.

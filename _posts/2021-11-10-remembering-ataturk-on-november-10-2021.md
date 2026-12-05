@@ -10,14 +10,16 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye remembers Mustafa Kemal Ataturk.
+Two events from 1921 have been on my mind this year, one in March and one in late summer.
 
-In 2021, after long months of disruption, students, teachers, families, and institutions were still trying to recover their rhythm. Education had been interrupted, moved online, reorganized, and tested in ways few people expected.
+On 12 March 1921, the Grand National Assembly adopted the İstiklal Marşı, the National Anthem, written by Mehmet Akif Ersoy. A competition had been held, but Akif had not wanted to enter it for the prize money. He agreed to write the poem only after he was persuaded, and he gave the prize to a charity. Its ten verses were written while the war was still going badly, and they speak to a nation that is not yet sure it will survive.
 
-That experience makes Ataturk's emphasis on education feel very close. Schools are not only places where information is delivered. They are where a society repairs its future, gives young people confidence, and teaches the habits needed for public life.
+A few months later came the Battle of Sakarya. From 23 August to 13 September 1921, the army fought for twenty-two days along the Sakarya River, not far from Ankara. Mustafa Kemal's order is still remembered: there is no line of defence, there is a surface of defence, and every part of the homeland must be defended. The Greek army finally withdrew. On 19 September the Assembly gave him the rank of marshal and the title of Gazi.
 
-Remembering Ataturk in 2021 means thinking about what education requires after disruption: patience, support for teachers, curiosity from students, and the belief that learning cannot be postponed without cost.
+These two anniversaries fit together. One is a poem, the other a battle. One was written at a desk, the other was fought across hills in the heat of summer. Both, however, came from the same moment of doubt, when the outcome was not known and people had to choose to continue anyway.
 
-The silence at 09:05 is respectful, but it should not be empty. It should remind us that the Republic depends on minds that continue to grow even after difficult years.
+A hundred years later, the doubts are of a different kind. Schools in Turkey reopened fully in September after long months of online classes, and teachers and students are still finding their rhythm again. Holding on, starting again, and not giving up after a hard period are things I recognize in this year as well, on a much smaller scale.
 
-We remember Mustafa Kemal Ataturk with respect and gratitude.
+At 09:05 today, eighty-three years after his death, the country stood in silence once more. When the anthem is sung at the end of a ceremony, I now hear it a little differently: as a text written in 1921 by people who did not yet know they would win.
+
+With that in mind, I remember Atatürk, and everyone who stood with him that year, with respect.

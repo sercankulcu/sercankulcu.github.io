@@ -11,19 +11,19 @@ tags:
   - technology
 ---
 
-If I were building a gaming PC on **July 1, 2020**, this is the machine I would actually want. I am not simply choosing the most expensive part in every category. The priority is gaming performance, then reliability, cooling and enough headroom to keep the system useful for years.
+Many people have spent this spring at home, and a lot of them have decided that home needs a better computer. Webcams sold out in April, laptops were hard to find, and the PC market is still sorting out the supply problems that started when factories in China closed after the Lunar New Year. So it is a strange time to plan a gaming PC: demand is high, and the most important part of the machine is about to be replaced.
 
-### The context
+## The awkward timing
 
-July 2020 is one of the most uncomfortable months in recent PC building history. The GPU market is at a standstill: NVIDIA's Turing architecture (RTX 20 series) is two years old and aging, and RTX 30 series (Ampere) is widely rumored to arrive in September or October 2020. AMD's RDNA2 is also expected by the end of 2020. On July 1, none of this exists.
+The GPU market is standing still. NVIDIA's Turing architecture (RTX 20 series) is almost two years old, and its successor, called Ampere in the rumours, is widely expected in September or October. AMD has said that RDNA2 graphics will arrive before the end of the year, and the same architecture is inside the PlayStation 5 and Xbox Series X, both due this holiday season. Epic's Unreal Engine 5 demo in May ran on a PS5 and made many PC players wonder what their current cards will be worth. On July 1, though, none of this new hardware can be bought.
 
-On the CPU side, Intel launched 10th gen Comet Lake in May 2020. The i9-10900K adds two more cores versus the previous 9900K, reaching ten cores at up to 5.3 GHz single-core boost on an upgraded Z490 platform. AMD's Ryzen 3000 (Zen 2, 2019) remains competitive in multi-threaded work — the Ryzen 9 3950X with 16 cores is the content creation choice — but Intel maintains a single-thread gaming edge at the high end.
+The games are moving too. On June 18, CD Projekt Red pushed Cyberpunk 2077 back from September to November 19. Anyone building mainly for that game now has extra months to wait.
 
-The RTX 2080 Ti, launching September 2018 at $999–1199, is still the fastest gaming GPU available on July 1. DLSS 2.0 (released March 2020) dramatically improved NVIDIA's AI upscaling quality over the original version, and AMD's RDNA architecture with RX 5700 XT offers strong 1440p performance at lower cost.
+The CPU picture is clearer. Intel launched 10th-gen Comet Lake in May. The i9-10900K adds two cores over the 9900K, giving ten cores with up to 5.3 GHz single-core boost on the new Z490 platform. AMD's Ryzen 3000 (Zen 2, 2019) stays strong in multi-threaded work — the sixteen-core Ryzen 9 3950X is the content-creation pick — but Intel still has a small single-thread edge in games at the high end.
 
-The honest verdict: this is a bad time to buy a GPU. Building in July 2020 means accepting you may see 50–80% faster GPUs in September for the same money. I would build only if the need is immediate.
+The RTX 2080 Ti, launched in September 2018 at $999–1199, is still the fastest gaming GPU you can buy today. DLSS 2.0, released in March, made NVIDIA's AI upscaling far better than the first version, and AMD's RX 5700 XT offers strong 1440p performance for less money.
 
-### The build
+## What I would put in the box
 
 - **CPU:** Intel Core i9-10900K
 - **GPU:** NVIDIA GeForce RTX 2080 Ti 11 GB
@@ -35,24 +35,20 @@ The honest verdict: this is a bad time to buy a GPU. Building in July 2020 means
 - **CPU cooling:** Arctic Liquid Freezer II 360
 - **Gaming target:** 4K/60 and 1440p high refresh
 
-### Why this CPU?
+**CPU.** The ten-core 10900K is Intel's enthusiast gaming part for this quarter, with boost clocks up to 5.3 GHz and a recommended tray price around $488. For a gaming machine, its clock-speed advantage matters more to me than chasing workstation core counts.
 
-The ten-core 10900K was Intel’s Q2 2020 enthusiast gaming part, with boost clocks up to 5.3 GHz and a recommended tray price around $488. For a gaming machine, its frequency advantage mattered more to me than chasing workstation core counts.
+**GPU.** RTX 30-series has not been announced. That makes the 2080 Ti old, but still the fastest normal gaming card I can actually buy today.
 
-### Why this GPU?
+## Money and regret
 
-RTX 30-series had not yet been announced on July 1. That makes the 2080 Ti old but still the fastest conventional gaming choice I could actually buy that day.
+The whole machine would cost roughly **$2,700–3,000** in the U.S. That is an estimate for an enthusiast system; with this spring's supply problems, not every shop will have every part at list price.
 
-### What I would pay
+This is the year most likely to end in buyer's remorse. A new GPU generation is probably only a few months away, and a two-year-old flagship at full price is a hard thing to recommend. I would build only if I need the PC now, and I would keep the GPU box for resale.
 
-A complete build would be roughly **$2,700–3,000** in the U.S. market of the period. This is an approximate enthusiast-system total, not a claim that every retailer sold every part at MSRP on July 1.
+## Bottom line
 
-### The weak point
+If I could choose, I would buy everything except the graphics card today and borrow an old card until the autumn launches. The machine above is what I would build if I had to have it all on July 1, and I would know exactly which part of it was going to age first.
 
-This is the year most likely to produce buyer’s remorse: Ampere is only months away. I would build only if I need the PC now, and I would keep the GPU resale box.
+## Afterwards
 
-### My verdict
-
-The date rule matters. A July 2020 dream PC is not the machine we would recommend in September. Historical builds should respect what a buyer actually knew and could buy.
-
-The date matters. I am judging only hardware that was available by July 1, not products announced or released later in the year. That makes each build a snapshot of what I could realistically have assembled at that moment.
+NVIDIA announced the RTX 30 series on September 1, 2020, with the RTX 3080 at $699, far cheaper than the 2080 Ti it outperformed.

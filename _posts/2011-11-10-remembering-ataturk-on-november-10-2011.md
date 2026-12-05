@@ -10,14 +10,14 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye remembers Mustafa Kemal Ataturk.
+Two anniversaries meet in 2011. Mustafa Kemal Ataturk was born 130 years ago, in 1881. And ninety years ago, between 23 August and 13 September 1921, the Battle of Sakarya was fought along the Sakarya River, west of Ankara.
 
-In 2011, the Republic was approaching its ninetieth year. Such distance can make history feel settled, as if the founding years belong safely to books and ceremonies. But the institutions created after those years survive only when people understand why they matter.
+Sakarya lasted twenty-two days. The Greek army had advanced deep into Anatolia, and many feared that Ankara itself would fall. The Assembly had given Mustafa Kemal the title of commander-in-chief only weeks before. His well-known order during the battle was that there is no line of defence, only an area of defence, and that area is the whole country. The Turkish army held, and the Greek army withdrew. On 19 September 1921, the Assembly gave him the rank of marshal and the title Gazi.
 
-Ataturk's legacy is not only a memory of leadership. It is also a lesson in continuity. A republic needs laws, schools, public trust, and citizens who do not treat public life as someone else's responsibility. None of these can be protected by nostalgia alone.
+One detail from that summer stays with me more than the battle itself. On 16 July 1921, when the war was going badly and the front was not far away, an education congress opened in Ankara. Mustafa Kemal attended its opening and spoke about the kind of national education the country would need. Teachers were called to Ankara while soldiers were being called to the front.
 
-Remembering Ataturk in 2011 means asking what we are doing with the institutions and ideas we inherited. Are they becoming stronger, clearer, fairer, more open to knowledge? Or are they being repeated without being understood?
+That shows how he thought about continuity. Winning a battle was necessary, but it was not enough. A country also needed schools, laws and public trust that would outlast the war and the people who fought it. Institutions are passed from one generation to the next, and each generation either strengthens them or lets them weaken.
 
-The answer is never final. Each generation gives its own answer through its work.
+In 2011, those founding years can seem very far away, as if they belong only to books and ceremonies. Sakarya reminds me that the people of 1921 also did not know how their story would end. They kept working anyway, and they did not forget the classroom in the middle of a war.
 
-At 09:05, we pause with respect. Then the responsibility continues.
+At 09:05 we pause. On his 130th birth anniversary year, we remember Mustafa Kemal Ataturk with respect for both the commander of Sakarya and the man who called teachers to Ankara.

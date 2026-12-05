@@ -10,12 +10,14 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye stops at 09:05 to remember Mustafa Kemal Ataturk.
+This year marks 125 years since Mustafa Kemal Ataturk was born. He came into the world in 1881 in Salonica (today Thessaloniki), a busy port city of the Ottoman Empire. His exact birthday was not recorded, and he later chose 19 May, the day in 1919 when he landed at Samsun, as the date to remember it.
 
-In 2006, the country was living through a period when daily life was becoming more digital, faster, and more connected. That makes Ataturk's emphasis on education and reason feel very concrete. A modern republic cannot be carried only by symbols; it needs people who can read the world around them, ask careful questions, and think with independence.
+A round number like 125 makes me think about distance. The boy from Salonica grew up in an empire that was losing land and confidence. He was sent to a military school, became an officer, and lived through the Balkan Wars and the First World War. By the time he died in 1938, he had led a war of independence and founded a republic with new laws, a new alphabet and a new school system. All of this fits inside a life of 57 years.
 
-Ataturk's legacy is often described with large words: sovereignty, modernization, reform, republic. Those words matter, but they become meaningful only when they touch ordinary life. A good school, a curious student, a teacher who opens a door, a citizen who refuses easy answers: these are also parts of that legacy.
+At 09:05 today, Turkey will stop again for a minute of silence. The ceremony is the same every year, but the country around it changes. In 2006 many of us read the news on a screen, write e-mail more than letters, and look things up online before we open a book. Information has never been so easy to reach.
 
-Remembering him in 2006 is therefore not only about looking back. It is about asking whether the habits he valued are still alive: learning, producing, discussing, and trusting knowledge more than noise.
+That is exactly why Ataturk's trust in education and reason does not feel old to me. Easy access to information is not the same as knowledge. A republic needs people who can read carefully, compare sources, ask a second question, and form their own opinion. He wanted schools to produce such citizens, not only obedient ones.
 
-We remember Mustafa Kemal Ataturk with respect and gratitude.
+So on his 125th birthday year, I do not want to remember him only as a figure in a frame on the classroom wall. I would like to remember the young man who studied hard, read widely, and believed that a country could change its future by learning.
+
+With deep respect, we remember Mustafa Kemal Ataturk on this November 10.

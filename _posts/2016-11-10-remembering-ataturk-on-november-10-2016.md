@@ -10,14 +10,16 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye pauses to remember Mustafa Kemal Ataturk.
+This year Turkey marks the 78th anniversary of Mustafa Kemal Atatürk's death. It has been a heavy year for the country, and I find that the anniversary I keep thinking about this November is a quiet, legal one: ninety years ago, in 1926, Turkey adopted its new Civil Code.
 
-In 2016, the country lived through a difficult and tense year. In such periods, remembrance can easily become louder, but what is needed is often calmer: reason, law, education, and a sense of common responsibility.
+The Grand National Assembly accepted the code on 17 February 1926, and it came into force on 4 October of the same year. It was adapted from the Swiss Civil Code. On paper it is a long list of articles about marriage, families, property and inheritance. In practice it changed the daily lives of millions of people. Marriage became a civil contract registered by the state. Polygamy was no longer allowed. Women gained the right to ask a court for divorce, and daughters and sons were to inherit equal shares.
 
-Ataturk's legacy offers that calmer vocabulary. He believed that a nation could protect its independence by building modern institutions and citizens capable of thought. This matters most when public life feels heavy. The answer to uncertainty cannot be only fear or anger; it must also include knowledge, patience, and trust in civic order.
+None of this happened overnight in every village and every household. Laws take time to reach real lives. But the direction was clear, and it was chosen deliberately: the citizen, man or woman, was to stand in front of one common law.
 
-November 10 does not remove the difficulties of a year. It places them inside a longer history. The Republic was born from hard conditions, and its survival depends on how responsibly later generations behave in their own hard times.
+I think this is a useful thing to remember in a tense year. When public life is full of anger and worry, it is tempting to look for a strong voice or a quick answer. The Civil Code points somewhere else. It shows that a society changes most deeply through patient work on rules that apply to everyone, through schools that explain those rules, and through courts that people can trust.
 
-At 09:05, the country falls silent. In that silence, respect and responsibility stand together.
+Atatürk is often remembered through battles and speeches, and those memories are real. Yet a large part of his legacy sits in quieter documents like this one. They are less dramatic, but they still shape how families are formed and how rights are protected today.
 
-We remember Ataturk with gratitude.
+At 09:05 this morning the country stopped for a minute. For me, that minute was a reminder that reason and law are not cold words. They are a form of care for the people who live under them.
+
+I remember Atatürk today with gratitude for that care.

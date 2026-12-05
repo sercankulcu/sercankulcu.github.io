@@ -8,22 +8,24 @@ tags:
   - computer-engineering
   - education
 ---
-In 2024, artificial intelligence is becoming a normal part of software products rather than a separate research topic. The pace of change this year has been striking even by recent standards.
+On 19 July 2024, airports, banks, hospitals and TV stations around the world found their Windows computers stuck on a blue error screen. The cause was a faulty update to Falcon, a security product from the company CrowdStrike. Microsoft estimated that about 8.5 million devices were affected, less than one percent of all Windows machines. That small percentage was enough to ground flights and disrupt hospitals in many countries.
 
-## What happened in 2024
+The fix was simple in principle: remove one bad file. In practice, many machines had to be repaired by hand, one at a time, some with encrypted disks that needed recovery keys. If you want one example of why computer engineering matters in 2024, this is it. The problem sat exactly where an operating system kernel, a security tool and a software update process meet.
 
-Claude 3 Opus launched March 4, 2024, and GPT-4o followed May 13 with multimodal capabilities and a faster, free tier. Gemini 1.5 Pro, announced in February, introduced a one-million-token context window — allowing a model to reason over entire codebases or book-length documents in a single conversation. These are not research demonstrations; they are available through APIs that software teams are integrating into production products.
+## The year AI became ordinary
 
-NVIDIA's market capitalisation briefly surpassed Apple's in June 2024, making it the world's most valuable company. The H100 GPU, central to training large models, was selling on the spot market for $30,000 or more, with waitlists stretching months. The demand reveals what AI infrastructure actually requires: specialised hardware, data-centre power at scale, and the engineering to make it all work reliably.
+The bigger story of 2024, of course, is artificial intelligence. Anthropic released Claude 3 in March. OpenAI released GPT-4o in May, with voice and image abilities and a free tier. Google announced Gemini 1.5 Pro in February with a context window of up to one million tokens, enough to take in a large codebase or a long book at once. These models now appear as features inside ordinary products such as email, office software, search and code editors, rather than as separate experiments.
 
-The Stack Overflow Developer Survey 2024 found that 76% of developers are using or planning to use AI coding tools, and 81% of those using them cite increased productivity as the main benefit, while about 70% of professional developers do not see AI as a threat to their jobs. These numbers are real, and they define some of the most important questions in engineering education right now.
+The Stack Overflow Developer Survey 2024 gives a picture of how programmers feel about it. 76 percent of respondents said they use or plan to use AI tools in their work, and 81 percent named higher productivity as the biggest benefit. Seventy percent of professional developers said they do not see AI as a threat to their jobs. Trust is lower than use, though: only 43 percent said they trust the accuracy of these tools.
 
-## What Computer Engineering provides
+## Hardware is interesting again
 
-The strongest reason to choose the field is not that one technology is currently popular. It is that the discipline teaches the foundations that many technologies share. Programming, algorithms, data structures, operating systems, databases, networks, digital systems, and computer architecture remain useful even as individual tools change. Courses on this site cover several of them, such as [Algorithms](/teaching/algorithms/?lang=en), [Data Structures](/teaching/data-structures/?lang=en) and [Operating Systems](/teaching/operating-systems/?lang=en).
+All of this runs on chips. On 18 June, NVIDIA briefly became the most valuable public company in the world, passing Microsoft. Its H100 data-centre GPUs have been hard to get, and competitors are pushing in with AMD's Instinct MI300 series and Intel's Gaudi 3. AI data centres now raise questions about electricity and cooling that used to belong to other branches of engineering.
 
-This matters especially in the AI era. Generative models can assist with coding, documentation, and analysis, but they do not remove the need to understand what a system is doing. Engineers still need to define requirements, evaluate outputs, protect data, design architectures, optimise performance, and detect failures. A model that confidently generates incorrect code needs a reviewer who can catch the error — and that reviewer needs to understand the system.
+For many years, students could treat the processor as a fixed box under the software. That is less true now. Memory bandwidth, accelerator design and energy use decide what an AI system costs to run, and they are computer engineering topics.
 
-Hardware knowledge is becoming more relevant again. AI workloads require enormous computing resources, driving attention on GPUs, specialised accelerators, memory bandwidth, energy efficiency, and data-centre design. Intel's Gaudi 3 and AMD's Instinct MI300 series are competing with NVIDIA for AI compute share, which makes the hardware-software boundary important in a way it had not been for general-purpose computing for years.
+## What this means for you
 
-The field also offers diverse careers: software engineering, machine learning, cybersecurity, embedded systems, cloud platforms, networking, robotics, data engineering, or hardware design. In 2024, the most useful question is not whether AI will change engineering. It certainly will. The better question is who will understand those changes well enough to build the next generation of systems. Computer Engineering is one strong path toward becoming that person.
+A computer engineering program covers programming, algorithms, data structures, operating systems, databases, networks, digital systems and computer architecture. These courses sound traditional, yet the CrowdStrike outage was an operating systems problem, and the AI boom is an algorithms, hardware and distributed systems problem. You can see what some of these courses look like on this site: [Algorithms](/teaching/algorithms/?lang=en), [Data Structures](/teaching/data-structures/?lang=en) and [Operating Systems](/teaching/operating-systems/?lang=en).
+
+The tools will keep getting better at writing code. That makes it more important to have people who can tell when the code is wrong, and who know what to do when millions of computers will not start.

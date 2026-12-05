@@ -9,10 +9,38 @@ tags:
   - history
 ---
 
-Apple introduced the A17 Pro on September 12, 2023, exclusively in the iPhone 15 Pro ($999) and Pro Max ($1,199) — the first time Apple gave a chip a "Pro" designation to distinguish it from the A16 Bionic continuing in the iPhone 15 and 15 Plus. The A17 Pro was built on TSMC's first-generation 3nm process (N3B, using EUV lithography), containing 19 billion transistors — up from the A16 Bionic's 16 billion transistors on TSMC's 4nm node. The A17 Pro's 6-core CPU delivered 2 high-performance cores (at approximately 3.78 GHz) and 4 efficiency cores; Apple claimed 10% faster CPU performance than A16 while improving power efficiency at similar performance levels.
+Apple introduced the A17 Pro on September 12, 2023. It goes only into the iPhone 15 Pro ($999) and iPhone 15 Pro Max ($1,199); the cheaper iPhone 15 and 15 Plus get last year's A16 Bionic. Pre-orders open today, and the phones arrive in shops on September 22.
 
-The 6-core GPU was the A17 Pro's most significant architectural advance for the marketed use case. Apple added hardware ray tracing — dedicated fixed-function units accelerating ray-triangle intersection calculations and bounding volume hierarchy traversal — bringing a capability from desktop GPUs (NVIDIA's RTX series since 2018) to a smartphone SoC for the first time. The iPhone 15 Pro also received USB 3 connectivity (10 Gbps), up from the Lightning connector's USB 2 bandwidth (480 Mbps), enabling ProRes video direct to external SSD in 4K60 with LOG color grading. The 16-core Neural Engine delivered 35 TOPS (versus the A16 Bionic's 17 TOPS), doubling inference throughput for on-device machine learning tasks including camera computational photography, Autocorrect improvements, and Personal Voice.
+The name itself is new. Until now every iPhone chip was "A-something Bionic". Calling this one "Pro" makes official what Apple started last year, when the iPhone 14 kept the older chip: the newest silicon now belongs to the Pro models.
 
-Apple used the hardware ray tracing capability to support ports of existing console and PC games: Resident Evil Village (October 2023), Resident Evil 4 Remake (December 2023), and Assassin's Creed Mirage (2024) each ran as native iPhone applications with GPU ray tracing enabled on supported scene elements. These were technically full PC/console game ports at roughly PS4-equivalent graphical settings running on a battery-powered handheld device, establishing proof that iPhone SoC GPU performance had crossed a threshold sufficient for mainstream game titles. The A17 Pro also added hardware AV1 decode (avoiding the energy cost of software decoding for YouTube's and Netflix's AV1 streams) and kept the 48MP main camera with second-generation photonic engine computational pipeline introduced in the A16 generation.
+## The process and the CPU
+
+Apple calls the A17 Pro the industry's first 3-nanometer chip. It is made by TSMC and contains 19 billion transistors, up from about 16 billion in the A16, which is made on a 4nm-class process. Like recent iPhone chips, it has six CPU cores: two for performance and four for efficiency.
+
+The CPU gain is small. Apple says "up to 10% faster", which is a modest number for a full process step. Part of the explanation is that the first version of a new process is expensive and not yet at its best, and part of it is that Apple is spending the new transistors elsewhere. Where they went is clear from the presentation.
+
+## The GPU and the games
+
+Apple described the new 6-core GPU as the biggest redesign in the history of its GPUs. It is up to 20% faster than the A16's, and it adds hardware-accelerated ray tracing, which Apple says is four times faster than doing ray tracing in software.
+
+Ray tracing computes lighting by following rays of light through a scene. Most of the cost is in finding which triangle each ray hits, and dedicated hardware can do that search much faster than general shader cores. NVIDIA brought it to desktop graphics cards in 2018. In phones, Samsung's Exynos 2200 and Qualcomm's Snapdragon 8 Gen 2 already offered it in 2022, so Apple is not first, but it is the most visible company to adopt it so far.
+
+The more interesting part is what Apple did with it on stage. Instead of a demo, it showed real console games coming to the iPhone as native apps: Resident Evil Village, the Resident Evil 4 remake and Death Stranding Director's Cut later this year, and Assassin's Creed Mirage in the first half of 2024. These are full games that were made for PlayStation, Xbox and PC, not mobile versions.
+
+I want to see how they run before I get excited. A phone has a power budget of a few watts and a small battery, and a game console has a fan and a power cable. Short demos on stage do not tell us about heat, frame rate after twenty minutes, or battery life. Still, the fact that publishers like Capcom and Ubisoft are willing to port their games says the GPU is at least close to the line.
+
+## The rest of the chip
+
+- **Neural Engine:** still 16 cores, but Apple says it is up to twice as fast. Apple has said it reaches 35 trillion operations per second, against about 17 trillion for the A16. It runs features such as the improved autocorrect and Personal Voice in iOS 17.
+- **USB 3:** the iPhone 15 family moves from Lightning to USB-C, and on the Pro models a new USB controller supports USB 3 speeds of up to 10 Gb/s, against the old USB 2 speed of 480 Mb/s. This lets the phone record ProRes video at up to 4K and 60 fps directly to an external drive, which matters for people using the phone as a serious video camera.
+- **AV1:** a dedicated hardware decoder for the AV1 video format. Streaming services are moving to AV1 because it gives better quality at lower bitrates, and decoding it in hardware uses much less battery than decoding it in software.
+
+## My take
+
+The A17 Pro is an unusual iPhone chip. The CPU barely moved, while the GPU, the video hardware and the I/O changed a lot. Apple is clearly betting that the next reasons to buy a Pro phone are gaming and professional video, not faster web pages. Whether the gaming bet works depends less on the silicon than on whether enough big games actually arrive, and whether people want to play them on a 6-inch screen.
+
+## Afterwards
+
+Resident Evil Village came to the iPhone 15 Pro in October 2023 and Resident Evil 4 in December 2023, and Assassin's Creed Mirage followed in 2024.
 
 **Sources:** [Apple unveils iPhone 15 Pro and iPhone 15 Pro Max](https://www.apple.com/newsroom/2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/)

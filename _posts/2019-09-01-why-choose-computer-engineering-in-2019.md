@@ -8,26 +8,24 @@ tags:
   - computer-engineering
   - education
 ---
-In 2019, software is becoming an invisible layer inside almost everything we use. Phones, vehicles, payment systems, factories, streaming services, medical devices, and public infrastructure all depend on computing. Studying Computer Engineering means learning how this layer is designed.
+On 10 April 2019, the Event Horizon Telescope team published the first image of a black hole, in the galaxy M87. Most people saw an orange ring. Behind it was a computing project: radio telescopes on four continents recorded so much data that it was flown to processing centres on hard drives, because sending it over the internet would have been too slow. Algorithms then had to build a picture from very incomplete measurements. Astronomers got the headlines, but software and hardware engineers made the picture possible.
 
-## What is happening in 2019
+I start with this because it shows something students often miss. Computer engineering covers far more than the apps on your phone. It includes any problem where data has to be collected, moved, stored and turned into an answer.
 
-Commercial 5G networks launched in South Korea in April 2019, followed by Verizon and AT&T in the United States the same month. The technology is not yet widespread, but it represents a meaningful shift in what wireless infrastructure is expected to carry — not just phone calls and browsing, but low-latency machine-to-machine communication at scale. IoT devices, autonomous vehicles, and industrial automation all depend on connectivity assumptions that only 5G begins to satisfy.
+## Networks and politics
 
-Kubernetes, Google's container orchestration system open-sourced in 2014, has become the standard way to deploy large applications across cloud infrastructure. PyTorch 1.0 released in December 2018 and is gaining ground in academic research as an alternative to TensorFlow. The combination of accessible deep learning frameworks, large pre-trained models, and cloud compute has brought machine learning from research groups into production engineering teams at companies that were not previously considered AI organisations.
+The same month, mobile 5G service opened to the public. South Korea's three operators and Verizon in the United States both switched on their networks on 3 April, each claiming to be first; AT&T had already started a smaller, hotspot-only service in December 2018. Coverage is still thin and the phones are expensive, but 5G is designed for more than faster video. It aims at low delay and very many connected devices, which matters for factories, vehicles and remote control of machines.
 
-## What the degree provides
+In May, the US government added Huawei to a trade blacklist, and Google said it would limit Huawei's access to Android services. For a few weeks, people who had never thought about chip design or operating systems were reading about who makes the processors in their phones and who controls the software that runs on them. The lesson for students is simple: hardware, software and supply chains are now a matter of national policy, and countries want engineers who understand all three.
 
-The field is attractive because it combines theory with practical creation. Students learn algorithms and mathematics, but they also write programs, design systems, work with networks, study computer architecture, and understand how software interacts with hardware.
+## Machine learning grows up
 
-Machine learning continues to grow, but it is only one part of the picture. Cybersecurity is increasingly important as more critical systems move online. Cloud computing is now normal software infrastructure rather than an optional optimisation. Edge computing and embedded devices are bringing computation closer to sensors and users, which requires understanding the constraints of hardware that cannot lean on a data centre.
+In February, OpenAI announced GPT-2, a language model that writes surprisingly fluent paragraphs. At first OpenAI released only a smaller version, saying it was worried about misuse. Whether or not that was the right call, it was the first time many people heard engineers argue in public about whether a piece of software was too risky to publish.
 
-## The value of breadth
+Meanwhile, ordinary companies are putting machine learning into production. PyTorch 1.0 came out in December 2018, Kubernetes has become a common way to run services in the cloud, and job ads ask for people who can move a model from a notebook into a reliable service. That work is mostly engineering, not research.
 
-The breadth of Computer Engineering is one of its strongest features in 2019. A graduate can work in software development, cybersecurity, data engineering, embedded systems, networking, artificial intelligence, computer architecture, or research. The same principles of algorithms, data structures, concurrency, networking, and system design appear in very different products, which makes it possible to change industries without starting from zero.
+## Is it the right department for you?
 
-The Stack Overflow Developer Survey 2019 placed US developers at a median salary of around $114,000, and international remote work was making the global developer job market more accessible. These are useful signals, but the deeper reason to choose the field is intrinsic: Computer Engineering teaches how to break complicated problems into smaller pieces and turn abstract ideas into working systems.
+The degree covers algorithms, data structures, operating systems, networks, digital design, computer architecture, security and mathematics. That breadth is useful when the field moves this fast: a graduate can work on telescopes, telecom networks, phones or machine learning systems without starting over.
 
-Students should choose the department for the right reason. Interest in computers helps, but enjoying problem solving matters more. Programming often involves long periods of testing and debugging. Some courses require strong mathematical thinking. Continuous learning is unavoidable — not as a burden, but as the nature of a field that is still actively being built.
-
-In 2019, digital technology is not slowing down. For students who want to participate in building that technology rather than simply consuming it, Computer Engineering is a strong place to begin.
+But I would not choose it only for salaries or headlines. Choose it if you like puzzles that do not solve themselves on the first try. Much of the job is testing, measuring and fixing. If spending a week getting an algorithm to turn noisy data into a clear picture sounds interesting rather than tiring, you will probably be happy here.

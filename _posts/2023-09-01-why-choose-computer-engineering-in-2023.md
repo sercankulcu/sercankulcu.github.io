@@ -8,28 +8,30 @@ tags:
   - computer-engineering
   - education
 ---
-In 2023, generative artificial intelligence has changed the public conversation about computing. Tools that can produce text, images, and code have made many people ask what software work will look like in the future.
+Last November, OpenAI opened ChatGPT to the public. Within weeks, students were using it for homework, teachers were rewriting exams, and families were asking at dinner whether there was any point in learning to program. By January it reportedly had 100 million monthly users, which, if the estimate is right, made it the fastest-growing consumer app on record.
 
-That question is actually a good reason to study Computer Engineering.
+So the question I hear most this September is direct: should I still study computer engineering?
 
-## What changed this year
+## A crowded year
 
-ChatGPT launched November 30, 2022 and reached 100 million users within two months — the fastest consumer technology adoption on record. GPT-4 followed on March 14, 2023 with substantially stronger reasoning and the ability to process images. Google released Bard in February. Meta released LLaMA in February, making large language model weights available to researchers and enabling an explosion of open-source fine-tuning and experimentation. GitHub Copilot crossed 1 million users by early 2023 and is now embedded in editors used by professional developers daily.
+The releases have come one after another. On 14 March, OpenAI released GPT-4, which can also read images. Google opened its Bard chatbot to users in March. In February, Meta shared LLaMA, a family of language models, with researchers; within weeks the weights were circulating widely and a wave of open experiments followed. In July, Meta released Llama 2 for commercial use. GitHub said in February that Copilot had helped more than a million developers since its release.
 
-These are not peripheral events. They represent a measurable shift in how code is written, how text is generated, and what kinds of tasks people expect software to handle. Asking whether to study computing in this environment is, in a sense, answering the question in reverse.
+At the same time, the job news was harsh. In January, Microsoft announced it would cut 10,000 jobs and Google announced 12,000. Many other technology companies followed with layoffs of their own. For a prospective student, the two stories together are confusing: computing seems more powerful than ever, yet experienced engineers are losing their jobs.
 
-## Why the fundamentals matter more, not less
+## What I tell students
 
-When tools become more capable, understanding the systems behind them becomes more valuable, not less. AI applications still depend on algorithms, data structures, databases, networks, cloud infrastructure, processors, security, and software engineering. The transformer architecture that underlies GPT-4 is built on linear algebra and probability. The infrastructure running ChatGPT depends on distributed systems, GPU clusters, and low-latency networking. Someone has to design, build, evaluate, optimise, and maintain those systems.
+First, the layoffs largely reverse the hiring rush of 2020 and 2021, when companies grew very fast during the pandemic. They are painful, but they do not mean computing is shrinking.
 
-Computer Engineering provides foundations across these areas. Students learn programming, but the degree is not only about learning how to type code. It is about understanding computation: how information is represented, how algorithms use resources, how operating systems manage hardware, how computers communicate, and how complex systems are designed.
+Second, the new models do not reduce the need to understand computers. A large language model is linear algebra, probability, enormous datasets and thousands of GPUs connected by fast networks. Serving it to millions of people is a distributed systems problem. Making it safe and reliable is a testing and security problem. Every one of those is taught in a computer engineering program.
 
-## What changes for graduates
+Third, the daily work of a programmer will change. When a tool writes the first draft of a function, the engineer's job moves towards deciding what to build, checking that the draft is correct, and fitting it into a larger system. The models make mistakes that look plausible. Catching them needs someone who can read code carefully and reason about why it works, which is exactly what the early courses train.
 
-AI coding assistants may change the way programmers work, just as higher-level languages changed it before. Engineers will likely spend less time on routine code generation and more time deciding what should be built, verifying that AI-generated results are correct, integrating systems, and solving harder architectural problems. The ability to read code critically and reason about correctness becomes more important, not less, when the first draft comes from a model that is sometimes wrong in subtle ways.
+## The rest of the field
 
-The field also remains much broader than AI. Cybersecurity, robotics, cloud computing, embedded systems, data engineering, computer graphics, networking, and hardware design all need strong engineers who understand fundamentals.
+Generative AI is the loudest part of computing this year, but it is a small part of the whole. Cybersecurity, robotics, embedded systems, networks, graphics and hardware design all still need engineers. A degree that covers the whole stack keeps these options open while the dust settles.
 
-Students considering the department should expect difficulty. Mathematics matters. Debugging requires patience. New technologies appear constantly, and graduation is not the end of learning. But that continuous change is one of the best parts of the profession. A strong Computer Engineering education gives you a framework for understanding technologies that may not even exist when you begin university.
+## Before you decide
 
-In 2023, nobody can predict exactly how computing careers will look ten years from now. That uncertainty is not a reason to avoid the field. It is a reason to learn the fundamentals well enough to adapt. The [Algorithms](/teaching/algorithms/?lang=en) and [Operating Systems](/teaching/operating-systems/?lang=en) courses on this site cover two of those fundamentals.
+The department is hard. You will need mathematics, patience with bugs, and the habit of learning new tools on your own, because the tools of 2023 will not be the tools of 2030.
+
+Nobody can tell you what software jobs will look like ten years from now, and you should be suspicious of anyone who claims to know. What you can control is how well you understand the foundations. If you want a feeling for them, the [Algorithms](/teaching/algorithms/?lang=en) and [Operating Systems](/teaching/operating-systems/?lang=en) courses on this site are a reasonable place to begin.

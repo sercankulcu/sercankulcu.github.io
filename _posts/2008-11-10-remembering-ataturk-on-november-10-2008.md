@@ -10,14 +10,14 @@ tags:
   - turkey
 ---
 
-Every November 10, Turkiye pauses to remember Mustafa Kemal Ataturk.
+Seventy years ago today, at 09:05 in the morning, Mustafa Kemal Ataturk died at Dolmabahçe Palace in Istanbul. He was 57. This year has a second anniversary as well: in 1928, eighty years ago, Turkey changed its alphabet.
 
-In 2008, the world was shaken by a financial crisis. Even when such crises begin elsewhere, they remind every country that independence is not only a political word. It is also tied to education, production, institutions, and the ability to make sound decisions under pressure.
+On the evening of 9 August 1928, at a public gathering in Gülhane Park in Istanbul, Ataturk introduced the new Turkish letters and asked people to learn them as a national duty. In the following weeks he travelled and taught the alphabet himself, often with a blackboard in front of a crowd. The law that made the new alphabet official was passed on 1 November 1928. From the start of 1929, Nation's Schools (Millet Mektepleri) opened their doors to adults who wanted to learn to read and write.
 
-Ataturk understood independence in that broad sense. The Republic he founded was not meant to stand still after a military victory. It needed schools, factories, laws, universities, and citizens who believed that the future could be built with reason and effort.
+What strikes me about this reform is its speed and its practical side. The old script was hard to learn and was used by a small part of the population. The new letters fitted the sounds of Turkish much better. A child, or an adult after a day's work, could learn to read in months rather than years. Literacy was not treated as a privilege; it was treated as a basic tool for citizens.
 
-That is why November 10 should not feel distant. The questions behind it are still practical. How does a country become more capable? How does it educate its children? How does it avoid becoming dependent on decisions made elsewhere?
+This autumn the news is full of a global financial crisis, and it is a reminder that independence depends on more than borders. A country also needs people who can read, calculate, understand what is happening around them and make sound decisions. Ataturk saw literacy in that way: as part of a nation's ability to stand on its own feet.
 
-At 09:05, we remember not only a founder, but also the difficult work of remaining worthy of a republic.
+Seventy years after his death, the alphabet he introduced is so normal that we rarely think about it. Every book on my desk, every exam paper I mark, every line of code my students write is in those letters. That ordinary, daily presence may be the most lasting kind of memorial.
 
-We remember Ataturk with respect and gratitude.
+At 09:05 we stand in silence, and we remember him with gratitude for a gift we use every day.

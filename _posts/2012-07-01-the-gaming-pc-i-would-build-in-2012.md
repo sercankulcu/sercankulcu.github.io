@@ -11,17 +11,17 @@ tags:
   - technology
 ---
 
-If I were building a gaming PC on **July 1, 2012**, this is the machine I would actually want. I am not simply choosing the most expensive part in every category. The priority is gaming performance, then reliability, cooling and enough headroom to keep the system useful for years.
+This spring, for the first time in a while, both halves of a gaming PC moved to a smaller manufacturing process within weeks of each other. NVIDIA's first 28 nm Kepler card came out in March, and Intel's 22 nm Ivy Bridge processors followed in April. Not everything got cheaper, though: hard drives still cost more than they did before the Thailand floods last autumn, and analysts say prices may not return to pre-flood levels until 2014. With all that in mind, this is the machine I would assemble on July 1, 2012, for gaming first and for a long, quiet life after that.
 
-### The context
+### Three changes since last summer
 
-2012 is a transitional year. Intel's Ivy Bridge architecture launched in April, bringing 22nm manufacturing to the mainstream desktop platform. The Sandy Bridge i5-2500K (2011) was so good for overclocking that many users skipped Ivy Bridge entirely; the i5-3570K is the Ivy Bridge equivalent with somewhat less headroom for extreme overclocking but lower power consumption and a modest IPC improvement.
+1. **Kepler made NVIDIA efficient again.** The GTX 680 launched in March 2012 on TSMC's 28 nm process, and it changed the value picture completely. The old GTX 580 drew 244 W and ran at 87°C under load while being clearly slower than the 680. The 680 draws 195 W, runs cooler and is faster, a combination the Fermi generation never offered. Its GK104 chip replaces Fermi's shader-cluster layout with a simpler SMX design that does more work per watt.
 
-On the GPU side, NVIDIA's Kepler architecture (28nm TSMC) launched with the GTX 680 in March 2012 and changed the value calculation from the previous Fermi generation fundamentally. The GTX 580 drew 244 W and ran at 87°C under load while delivering clearly less performance than the new 680. Kepler's GTX 680 drew 195 W, ran cooler, and was faster — a combination the Fermi generation never offered. The GK104 chip used in the 680 replaced the "shader clusters" approach of Fermi with a simpler SMX design that was more efficient per watt.
+2. **AMD moved first, then lost the lead.** The Radeon HD 7970 launched in December 2011 at $549 and the HD 7950 in January 2012 at $449, both on the 28 nm Tahiti chip. The 7970 was competitive with the GTX 580, but the GTX 680 arrived at $499 and matched or beat it in most games while using less power. AMD answered with the 7970 GHz Edition in late June, yet on July 1 the GTX 680 is still the cleaner choice.
 
-AMD had launched the Radeon HD 7970 in December 2011 at $549 and the HD 7950 in January 2012 at $449. Both used the Tahiti chip on TSMC 28nm. At launch the HD 7970 was competitive with the GTX 580, but the GTX 680 launched at $499 and matched or beat the 7970 in most games while consuming less power. AMD responded with the 7970 GHz Edition in late June 2012, but by July 1 the GTX 680 remains the cleaner choice.
+3. **Ivy Bridge is a small step.** It brings 22 nm to the mainstream desktop, a modest IPC gain and lower power. The i5-3570K is its gaming chip, with somewhat less headroom for extreme overclocking than last year's 2500K, which is why many 2500K owners are skipping this generation.
 
-The dominant gaming target is still 1920×1080. A few early adopters are running 2560×1440 on Korean IPS panels available for around $350 (brands like Achieva Shimian), but 1440p is emerging rather than established. Popular games: Battlefield 3, Skyrim, Diablo III (launched May 2012), and Mass Effect 3. SSDs are affordable enough to be reasonable primary storage — the Samsung 830 is one of the best-regarded options at around $1.50 per gigabyte.
+Most people still play at 1920×1080. A few early adopters run 2560×1440 on Korean IPS panels that cost around $350 (Achieva Shimian and similar brands), but 1440p is emerging rather than established. Battlefield 3, Skyrim, Mass Effect 3 and Diablo III (May 2012) are what people are playing. SSDs are now affordable enough to be the main drive; the Samsung 830 is one of the best regarded, at about $1.50 per gigabyte.
 
 ### The build
 
@@ -35,24 +35,22 @@ The dominant gaming target is still 1920×1080. A few early adopters are running
 - **CPU cooling:** Noctua NH-D14
 - **Gaming target:** 1080p/120 Hz and early 2560×1440 gaming
 
-### Why this CPU?
+### The processor
 
-The i7-3770K offers Hyper-Threading and more cache but costs significantly more. In gaming benchmarks of this period, the difference between the 3570K and 3770K is generally within a few frames per second — not worth the price difference in a machine built to spend more on the GPU. The unlocked multiplier on the K-series makes modest overclocking straightforward.
+The i7-3770K adds Hyper-Threading and more cache, but it costs significantly more. In current gaming benchmarks the gap between the 3570K and 3770K is usually a few frames per second, which is not worth paying for in a machine meant to spend its money on the GPU. The unlocked K multiplier makes a modest overclock easy.
 
-### Why this GPU?
+### The graphics card
 
-The GTX 680 launched in March as NVIDIA's first high-end Kepler card, built on a 28nm process. Compared to the previous generation's GTX 580 — which ran hot and required significant cooling — the 680 is dramatically more efficient. It delivered better performance at lower power draw. AMD's HD 7970 is the primary alternative, released in December 2011; at this price point the competition is genuine, but the 680 is the card I would choose in July 2012 for its driver stability and raw gaming performance.
+The GTX 680 is NVIDIA's first high-end Kepler card. Next to the GTX 580, which ran hot and needed serious cooling, it is dramatically more efficient and also faster. The HD 7970 is a genuine rival at this price, but for driver stability and raw gaming performance the 680 is the card I would pick this summer.
 
-### What I would pay
+### Cost
 
-A complete build would be roughly **$1,550–1,800** in the U.S. market of the period. This is an approximate enthusiast-system total, not a claim that every retailer sold every part at MSRP on July 1.
+I estimate **$1,550–1,800** for the complete system at U.S. prices. The 2 TB hard disk is the part most likely to push that up while drive prices stay high.
 
-### The weak point
+### What will age first
 
-The GTX 680's 2 GB of VRAM is the machine's main aging concern. As 1440p gaming becomes more common and textures become larger, 2 GB becomes a real constraint. The CPU and platform will remain capable for gaming longer than the GPU's memory buffer will remain adequate.
+The 2 GB of VRAM on the GTX 680. As 1440p spreads and textures grow, 2 GB will become a real limit. The processor and platform should stay useful for gaming longer than the card's memory does.
 
-### My verdict
+### Verdict
 
-This is the generation where GPU efficiency starts to matter as much as raw performance. Compared with the GTX 480 era — when high-end NVIDIA cards were loud and power-hungry — the GTX 680 feels modern in every way. I would buy this machine confidently in mid-2012.
-
-The date matters. I am judging only hardware that was available by July 1, not products announced or released later in the year. That makes each build a snapshot of what I could realistically have assembled at that moment.
+Efficiency now matters as much as raw speed. Two years ago the fastest NVIDIA card was loud and power-hungry; this one feels modern in every way, and I would buy the whole machine with confidence today. I am counting only hardware on sale by July 1.

@@ -2,7 +2,9 @@
 title: "Automating Repetitive Clicks with a Small Browser Script: A Worked Example"
 excerpt: "How to turn a boring, repeated task in a web page into a few lines of JavaScript: observe, inspect, act, wait, repeat. A worked example with its code, how to run it, and its limits."
 date: 2026-12-03
-permalink: /posts/2026/12/closing-documents-in-bulk/
+permalink: /posts/2026/12/automating-repetitive-clicks/
+redirect_from:
+  - /posts/2026/12/closing-documents-in-bulk/
 tags:
   - programming
   - javascript

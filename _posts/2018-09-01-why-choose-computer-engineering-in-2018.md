@@ -8,26 +8,26 @@ tags:
   - computer-engineering
   - education
 ---
-Technology in 2018 is increasingly built around data. Companies collect it, applications process it, machine-learning systems learn from it, and users are becoming more aware — sometimes more alarmed — about how it is stored and protected. That makes Computer Engineering a particularly relevant field to study.
+The year began with a bug in the hardware. On 3 January 2018, researchers made public two families of security flaws called Meltdown and Spectre. Meltdown mainly affects Intel processors; Spectre affects chips from Intel, AMD and ARM. Both come from speculative execution, a trick processors use to run faster by guessing which instructions will come next. Operating system makers had to rush out patches, and some of those patches made certain workloads noticeably slower.
 
-## What 2018 has made visible
+For anyone thinking about computer engineering, Meltdown and Spectre are a good example of what the department is about. To understand them you need computer architecture, operating systems and security at the same time. A pure software person and a pure hardware person would each see only half of the problem.
 
-The Cambridge Analytica story, which broke in March 2018, showed that 87 million Facebook users' personal data had been collected and used for political profiling without clear consent. The reaction was significant: the US Senate called Mark Zuckerberg to testify in April, and the European Union's GDPR took effect on May 25, 2018 — the largest change to digital privacy regulation in decades, imposing significant data protection requirements on any company handling European citizens' data.
+## A year of questions about data
 
-These events are not peripheral to Computer Engineering. They are a reminder that systems built by engineers carry consequences beyond the technical domain. Data storage, access control, encryption, audit logging, and the design decisions that determine what gets collected and how long it is retained are engineering problems. Building systems that are secure and trustworthy is part of the craft, not an afterthought.
+In March, newspapers reported that the firm Cambridge Analytica had obtained data from millions of Facebook users without their clear consent; Facebook later put the number at up to 87 million. In April, Mark Zuckerberg answered questions in the US Congress. On 25 May, the European Union's General Data Protection Regulation (GDPR) came into force, and almost every website you use suddenly asked you to accept a new privacy policy.
 
-GitHub was acquired by Microsoft for $7.5 billion in June 2018 — at the time the largest acquisition of a developer tools company in history. It reflected the degree to which software development infrastructure had become strategically important.
+These stories may look like law and politics, but behind them are engineering decisions: what data a system collects, who can read it, how long it is kept, whether it is encrypted. Engineers make these choices every day, often without noticing. A good education teaches you to notice.
 
-## What the degree provides
+In June, Microsoft announced it would buy GitHub, the site where millions of developers store and share code, for $7.5 billion in stock. Whatever one thinks of the deal, the price tells you how valuable the daily work of programmers has become.
 
-A Computer Engineering education provides a foundation for understanding the systems behind this data-driven world. Programming and algorithms are important, but so are databases, operating systems, networks, security, and computer architecture. Modern applications depend on all of these areas working together.
+## A worry closer to home
 
-Cloud computing is changing how software is built. Instead of running everything on a single computer, many services now operate across large distributed infrastructures. Engineers need to think about scalability, reliability, security, and performance across these systems. TensorFlow, released by Google in 2015 and reaching version 1.0 in 2017, has brought machine learning into production software stacks that were not previously considered AI applications; PyTorch, gaining traction in academic research through 2018, is creating the next generation of practitioners.
+Students in Turkey have a more practical question this summer. In August the lira lost a large part of its value against the dollar, and families are worried about the cost of everything, including university. It is fair to ask which degrees hold their value in a difficult economy.
 
-## Career paths
+Software skills travel well. Code written in Turkey runs the same in Berlin or Toronto, and many companies now hire developers to work remotely across borders. I do not want to overstate this; a first job still usually comes through local connections, internships and hard work. But a computer engineer is less tied to one city's economy than many other graduates are.
 
-Computer Engineering graduates can move into security, network engineering, software development, hardware design, data science, or many other specialties. Computing is no longer a separate industry. Cars contain millions of lines of software. Factories use automation systems. Financial infrastructure depends on complex distributed computing. Scientific research generates datasets that require engineering to interpret.
+## What you will learn
 
-The department is demanding. Students should expect mathematics, programming assignments, debugging, and subjects that may initially feel abstract. But the reward is a way of thinking that remains useful even when individual technologies change.
+The degree covers programming, algorithms, databases, operating systems, networks, digital design and computer architecture. Later years let you lean towards machine learning, which is now part of many ordinary products, or towards security, embedded systems or cloud computing, where more and more companies run their services. The courses are hard, the mathematics is real, and debugging takes patience.
 
-In 2018, learning one programming language is not enough for a long career. Learning how computers represent information, execute programs, communicate, and solve problems is much more valuable. That is why Computer Engineering remains a strong choice: it prepares students not just to use technology, but to understand and build it.
+What you get in return is the ability to follow a problem through every layer of a system, from a privacy policy down to a processor pipeline. That is the kind of understanding the Spectre researchers needed, and it is still worth having long after this year's headlines are forgotten.

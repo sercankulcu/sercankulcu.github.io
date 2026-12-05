@@ -9,26 +9,41 @@ tags:
   - history
 ---
 
-Mac OS X Snow Leopard reached its gold master stage in 2009, signaling that Apple's next Mac operating system was ready for final release. Unlike many operating-system launches, Snow Leopard was not remembered mainly for dramatic visual changes. Its reputation came from refinement.
+On August 12, Apple seeded build 10A432 of Mac OS X 10.6 Snow Leopard to developers, and Mac sites report that it carries the "Golden Master" label. Apple has not said so officially, but a GM is normally the build that goes to the duplication plant, so the release promised for September now looks close.
 
-Apple presented Snow Leopard as a release focused on improving the foundations of Mac OS X: performance, reliability, disk footprint, 64-bit support, and technologies that would help developers use modern hardware more effectively.
+What makes Snow Leopard interesting is how little it tries to impress at first sight. When Apple showed it at WWDC in June, the message was almost the opposite of a normal operating-system launch: no long list of new features, few visible changes, and the work done mostly underneath.
 
-## Why A Refinement Release Mattered
+## What Apple actually promised
 
-Software platforms need moments of visible invention, but they also need periods of cleanup. Snow Leopard arrived after years of feature expansion in Mac OS X. Instead of adding a long list of user-facing novelties, Apple used the release to polish the system and prepare it for the future.
+The concrete claims from the June 8 announcement are modest but specific:
 
-That kind of release can be easy to underestimate. Faster startup, smoother Finder behavior, smaller installation size, and better use of memory may not sound dramatic, but they affect daily trust. Users notice when the machine feels calmer.
+- **Price:** $29 as an upgrade for Leopard users, or $49 for a five-user Family Pack. Tiger users with an Intel Mac need a $169 box set that also includes iLife '09 and iWork '09.
+- **Size:** about half the disk footprint of Leopard, freeing up to 6 GB after installation.
+- **Intel only:** Snow Leopard runs on Macs with Intel processors and needs at least 1 GB of RAM. PowerPC machines stay on Leopard.
+- **64-bit applications:** Finder, Mail, iCal, iChat and Safari are now 64-bit, while 32-bit applications keep working.
+- **Exchange:** Mail, Address Book and iCal support Exchange Server 2007 out of the box.
+- **QuickTime X:** a rewritten player that can also record, trim and share video.
 
-## Developer Foundations
+For most users, the $29 price says more than any feature list. Leopard cost $129. Apple is treating this release as a maintenance update, and it is pricing it that way.
 
-Snow Leopard also introduced and emphasized technologies such as Grand Central Dispatch and OpenCL. These were part of a broader effort to help software take advantage of multi-core CPUs and graphics processors without forcing every developer to manage low-level complexity alone.
+## The two technologies for developers
 
-The timing mattered because hardware was becoming increasingly parallel. Clock speeds were no longer rising in the old simple way, so operating systems and applications needed better models for concurrency.
+The parts I find most important are Grand Central Dispatch (GCD) and OpenCL.
 
-## The Longer View
+GCD answers a problem that every programmer now faces. Clock speeds stopped rising quickly some years ago, and the extra transistors go into more cores instead. A program written as one long sequence of steps does not get faster on a quad-core machine. Writing correct multithreaded code by hand is hard: you create threads, decide how many, protect shared data with locks, and debug race conditions that appear once a week. GCD lets the programmer describe small units of work, called blocks, and put them on queues. The operating system decides how many threads to run, based on the whole machine's load, not only on one program's guess.
 
-Snow Leopard is often remembered fondly because it made restraint feel productive. It showed that an operating system release could be valuable by making the existing experience better rather than constantly chasing visible novelty.
+OpenCL takes the same idea further. A modern graphics card has hundreds of simple processing units that sit idle when you are not playing a game. OpenCL is a C-based language for running general calculations on that hardware. Apple wrote the first version and gave it to the Khronos Group as an open standard, so it is not tied to Macs.
 
-In computing history, that is an important lesson. Mature platforms do not improve only by adding features. They also improve by reducing friction, strengthening foundations, and giving developers better tools for the hardware world that is coming next.
+Neither of these makes a Mac faster on the day you install it. They only pay off when developers rewrite their programs to use them. This is the trade-off of a release like Snow Leopard: the benefit is real, but it arrives slowly.
 
-**Sources:** [Apple to Ship Mac OS X Snow Leopard on August 28 (Apple Newsroom)](https://www.apple.com/newsroom/2009/08/24Apple-to-Ship-Mac-OS-X-Snow-Leopard-on-August-28/)
+## Dropping PowerPC
+
+The Intel-only decision is the hardest part of the release. Apple stopped selling PowerPC Macs in 2006, but many of those machines are still in use and still capable. Someone who bought a Power Mac G5 in 2006 is simply left out.
+
+From an engineering point of view, I understand it. Supporting two processor architectures means two sets of compiler settings, two test matrices and code paths that only half the users run. Removing PowerPC code is part of how Apple can claim a smaller system and spend its effort on 64-bit Intel code.
+
+## My view
+
+I like the idea of a release that only fixes and cleans. Most software gets slower with each version because new features are easy to sell and clean-up work is not. Snow Leopard is a test of whether users will pay, even $29, for a system that feels the same but works better. If the GM build behaves as well as the early reports suggest, I think the answer will be yes.
+
+**Sources:** [Apple Unveils Mac OS X Snow Leopard (Apple Newsroom, June 8, 2009)](https://www.apple.com/newsroom/2009/06/08Apple-Unveils-Mac-OS-X-Snow-Leopard/), [Apple Seeds Rumored Golden Master Mac OS X 10.6 (10A432) to Developers (MacRumors)](https://www.macrumors.com/2009/08/12/apple-seeds-rumored-golden-master-mac-os-x-10-6-10a432-to-developers/), [Apple to Ship Mac OS X Snow Leopard on August 28 (Apple Newsroom)](https://www.apple.com/newsroom/2009/08/24Apple-to-Ship-Mac-OS-X-Snow-Leopard-on-August-28/)

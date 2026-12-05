@@ -9,10 +9,39 @@ tags:
   - history
 ---
 
-The Raspberry Pi Foundation released the Raspberry Pi 3 Model A+ in November 2018 at $25, ten dollars less than the Model B+. It brought the processor and wireless capabilities of the Pi 3B+ — the fastest model in the third generation — into the smaller Model A form factor, which had always prioritized size and cost over maximum connectivity.
+The Raspberry Pi Foundation released the Raspberry Pi 3 Model A+ today, November 15, 2018, at $25, ten dollars less than the Model B+. It puts the processor and wireless chips of the Pi 3 B+, the fastest board in the third generation, onto the smaller "A" board.
 
-The board used a 1.4 GHz quad-core Broadcom BCM2837B0 Cortex-A53, dual-band 802.11ac Wi-Fi, Bluetooth 4.2/BLE, and 512 MB of LPDDR2 RAM. To reach the $25 price and 65×56 mm footprint it omitted Ethernet, reduced from four USB-A ports to one, and used a smaller form factor overall — the same footprint as the original Model A+. The 40-pin GPIO header, HDMI port, CSI camera connector, and DSI display connector remained, so most Pi hardware accessories worked without modification.
+## Why there is an "A" at all
 
-For embedded and battery-powered projects, the smaller board and lower power draw mattered more than Ethernet or additional USB ports. Projects such as small robotics platforms, camera systems, IoT sensors, and wearable computing prototypes all benefited from a full-featured Pi that needed less physical space and could be driven from a modest battery bank.
+Since the beginning, Raspberry Pi models have come in two shapes. The "B" boards are the full version, with Ethernet and several USB ports. The "A" boards remove parts to save money, size and power. The last small one was the original Model A+ in 2014: a Raspberry Pi 1 with half the memory (256 MB), no Ethernet and no USB hub, priced at $20 and small enough to match the size of a HAT add-on board.
+
+Then the line stopped. The Pi 2 and the Pi 3 never had an A+ version, and the Foundation says it was one of the most requested "missing" products. The 3A+ fills that gap. Eben Upton also describes it as the board that closes out the "classic" Raspberry Pi line, and says the next product will need new silicon, a new process node and new memory, so it will be less of a small evolution.
+
+## What it has and what it drops
+
+The specification:
+
+- 1.4 GHz 64-bit quad-core ARM Cortex-A53 (Broadcom BCM2837B0), the same chip as the 3B+
+- 512 MB of LPDDR2 RAM, half of the B+'s 1 GB
+- dual-band 802.11ac Wi-Fi and Bluetooth 4.2 with Bluetooth Low Energy
+- one USB 2.0 port instead of four, and no Ethernet
+- full-size HDMI, a CSI camera connector, a DSI display connector and the 40-pin GPIO header
+- a 65×56 mm board, the same outline as the 2014 Model A+
+
+Because the GPIO header and the camera and display connectors are the same, almost every HAT, camera module and add-on made for other Pi boards fits. The Foundation also mentions improved USB mass-storage booting and better thermal management, both inherited from the B+ work.
+
+A detail that sounds boring but matters for small companies: the whole board is certified as a radio module under FCC rules. If you build a commercial product around it, that can reduce the cost of radio conformance testing.
+
+## Where it fits
+
+Today the Pi family has three clear points. The Pi Zero W, at $10, is tiny and cheap but has a single-core processor and only 2.4 GHz Wi-Fi. The Pi 3 B+, at $35, has 1 GB of RAM, four USB ports and Ethernet. The 3A+ sits between them: the full quad-core performance of the B+ without the connectors that many projects never use.
+
+That combination makes sense for projects where the board is built into something and left alone. A robot needs computing power and wireless, but rarely four USB ports. A camera trap, a weather station or a home sensor connects over Wi-Fi and does not need a network cable. In these cases a smaller board is easier to fit into a case, and the missing USB hub and Ethernet controller mean lower power use when running from a battery. The Zero W would be cheaper still, but a single core becomes a limit quickly if you want to process images or run several services at once.
+
+The 512 MB of memory is the clear limit. For a desktop with a web browser it is tight. For a headless device running one Python program or a small server, it is usually enough.
+
+## My view
+
+I like this board because it is honest about what it is for. It is not trying to be a cheap desktop computer, which is what the B models are often used as. It is a compact, wireless, reasonably fast controller at a price where you do not mind building it permanently into a project. If I were starting a small hardware project today that did not need a keyboard and mouse, this is probably the board I would pick first. The 3A+ is also a quiet ending: if Upton is right, the next Raspberry Pi will be a much larger step.
 
 **Sources:** [New product: Raspberry Pi 3 Model A+ on sale now at $25](https://www.raspberrypi.com/news/new-product-raspberry-pi-3-model-a/), [Raspberry Pi 3 Model A+](https://www.raspberrypi.com/products/raspberry-pi-3-model-a-plus/)

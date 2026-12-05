@@ -9,24 +9,36 @@ tags:
   - history
 ---
 
-AMD's move to 65 nanometer desktop processors in 2006 was not the kind of launch that instantly changed what users saw on the screen. There was no new operating system, no dramatic interface, and no single feature that made a computer feel transformed overnight. Still, process transitions like this are part of the quiet machinery behind every generation of faster and more efficient hardware.
+On 5 December AMD announced its first desktop processors built on a 65 nanometer process. They are new versions of the Athlon 64 X2, code-named Brisbane, and for now they go to PC makers and system builders before the retail shelves. There is no new architecture here and no new feature you would notice on screen. It is a manufacturing change, and those are easy to ignore. They should not be.
 
-A smaller manufacturing process generally allows chip makers to place more transistors in a similar area, reduce power consumption, or improve yields over time. In practice, the benefits depend on design, factory maturity, and market timing. For AMD, 65 nm was a necessary step in staying competitive as desktop computing moved deeper into the multi-core era.
+## The chips
 
-## Why Process Shrinks Matter
+The first four models are the Athlon 64 X2 4000+, 4400+, 4800+ and 5000+. The 4000+ runs at 2.1 GHz and the 5000+ at 2.6 GHz. Each core has 512 KB of L2 cache. All four are rated at 65 watts, and the die is about 126 mm². AMD lists them at $169, $214, $271 and $301 in quantities of a thousand.
 
-Processor history is often told through product names and clock speeds, but manufacturing technology is just as important. A chip design that looks strong on paper still has to be produced reliably, in large volumes, and at a cost that makes sense. Moving from one process node to another is therefore both an engineering and business challenge.
+They are made in AMD's Fab 36 in Dresden, Germany.
 
-For desktop users, the effect could appear indirectly: cooler systems, lower power draw, smaller form factors, and eventually better performance per watt. These gains rarely arrive all at once. Early chips on a new process can be conservative, while later revisions take fuller advantage of the manufacturing improvements.
+The first reviews are honest about what Brisbane is. Tom's Hardware found no performance gain over the 90 nm chips. What changes is power: the same speed at lower power, and room to raise clock speeds later.
 
-## AMD's Position In 2006
+## What a shrink actually buys
 
-The timing was significant because Intel had regained momentum with Core 2 Duo. AMD had enjoyed a strong period with Athlon 64 and Opteron, especially when performance per watt and integrated memory controllers made its processors attractive. But the competitive balance in CPUs can change quickly.
+A smaller process means smaller transistors. With smaller transistors a chip maker can do one of three things, or a mix of them:
 
-The 65 nm transition was therefore about more than a single product refresh. It was part of AMD's attempt to keep its roadmap credible, manage power and thermals, and prepare for future architectures.
+- put the same design on a smaller die, so more chips fit on one wafer and each one costs less to make;
+- run the same design at lower power and heat;
+- spend the extra space on more cache or more cores.
 
-## The Longer Lesson
+With Brisbane AMD chose the first two. A smaller die is good for the factory's economics, and 65 W across the whole line is good for quiet desktops and small cases. The third option, more transistors for a new design, is what AMD's coming quad-core chips will need, and those chips need a mature 65 nm process first.
 
-This moment is a useful reminder that computing progress is not only about visible software experiences. Behind every laptop battery life claim, quiet desktop build, and server efficiency improvement, there are years of semiconductor work that most users never see.
+A new process rarely shows its best results on day one. Early chips on a new node are usually conservative. Yields improve over months, and later steppings reach higher clocks. So the first Brisbane parts should be seen as the start of a curve, not the end result.
 
-AMD's 65 nm desktop processors were one step in that long chain. They showed how competition in the PC market depends on design talent, manufacturing execution, and the ability to turn tiny physical changes into practical machines people can actually buy.
+## The competitive picture
+
+The timing is uncomfortable for AMD. Intel shipped its first 65 nm processors at the start of this year, so AMD is about a year behind on manufacturing. In July Intel launched Core 2 Duo, and it took back the performance lead that the Athlon 64 had held since 2003. AMD's advantages of the last few years, an integrated memory controller and good performance per watt, are no longer enough on their own.
+
+Seen this way, Brisbane is AMD catching up on the factory side so that its next architecture can compete on equal terms. A smaller, cheaper die also helps AMD keep its prices low, and low prices are its main weapon against Core 2 for now.
+
+## My view
+
+Processor history is usually told through product names and benchmark charts, but those depend on factories that few people ever think about. A good design is worth little if it cannot be made in volume, at a good yield, at a price people will pay. Brisbane is not an exciting product. It is a necessary one, and next year will show whether AMD's 65 nm process is ready for the quad-core fight.
+
+**Sources:** [AMD introduces 65 nm processors (Tom's Hardware)](https://www.tomshardware.com/news/amd-intros-65nm-cpus,3905.html), [Can AMD's 65 nm Core Fight Back? (Tom's Hardware)](https://www.tomshardware.com/reviews/can-amds-65-nm-core-fight-back,1455.html), [AMD Athlon 64 X2 65nm Brisbane-Core (HotHardware)](https://hothardware.com/viewarticle.aspx?articleid=922&cid=1)

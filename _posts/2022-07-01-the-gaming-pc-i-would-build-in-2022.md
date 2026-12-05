@@ -11,17 +11,11 @@ tags:
   - technology
 ---
 
-If I were building a gaming PC on **July 1, 2022**, this is the machine I would actually want. I am not simply choosing the most expensive part in every category. The priority is gaming performance, then reliability, cooling and enough headroom to keep the system useful for years.
+For the first time in almost two years, I can walk into a shop (or open a shop's website) and find an RTX 30-series card at its list price. That alone makes **July 1, 2022** feel different. The cards came out in September 2020, but for most of 2021 and early 2022 mining demand and broken supply chains pushed prices to two or three times MSRP. Then crypto fell. Ethereum dropped below $1,000 in June, mining stopped paying, and GPUs came back to the shelves.
 
-### The context
+So this year's question is not "can I get one?" but "how far should I go?" Since this series is about the PC I would want, I go all the way, and then explain why I would not recommend it.
 
-Mid-2022 is a complicated moment to buy GPU hardware. The RTX 3000 series launched in September 2020 but spent most of 2021 and early 2022 nearly impossible to buy at MSRP. Cryptocurrency mining and supply chain disruptions drove prices to two or three times MSRP. By July 2022, cryptocurrency prices have fallen sharply — Ethereum dropped below $1,000 — and mining profitability has collapsed, returning GPU inventory to shelves at or near MSRP for the first time in over a year. This is, finally, a reasonable time to buy.
-
-On the CPU side, Intel’s Alder Lake (12th generation, launched November 2021) introduced a hybrid architecture with Performance-cores and Efficient-cores on the same die — borrowed from mobile chip designs but applied to desktop. The i9-12900K was competitive with or ahead of AMD’s Ryzen 5000 in gaming. AMD’s Ryzen 7000 (Zen 4) has been announced but is not available by July 1. NVIDIA’s RTX 4000 has been mentioned but is months away. Popular games: Elden Ring (February 2022), Dying Light 2, God of War PC port, Horizon Zero Dawn.
-
-DDR5 memory is available on the 12th generation Intel platform but still expensive and with less mature XMP profiles than DDR4. The performance advantage over high-frequency DDR4 is real but modest for gaming.
-
-### The build
+## The machine
 
 - **CPU:** Intel Core i9-12900K
 - **GPU:** NVIDIA GeForce RTX 3090 Ti 24 GB
@@ -33,24 +27,26 @@ DDR5 memory is available on the 12th generation Intel platform but still expensi
 - **CPU cooling:** Arctic Liquid Freezer II 420
 - **Gaming target:** maximum-quality 4K gaming
 
-### Why this CPU?
+## Intel is back on top
 
-The 12900K’s hybrid architecture (8 P-cores + 8 E-cores, 16 total cores, 24 threads) made it the gaming flagship in late 2021. I skip the 12900KS released in April 2022 — it costs significantly more for a modest clock-speed increase that gaming benchmarks do not meaningfully reflect. The 12900K already outperforms AMD’s Ryzen 9 5900X in most gaming workloads while matching or exceeding it in content creation.
+Intel's Alder Lake (12th generation, launched November 2021) brought a hybrid design to the desktop: Performance-cores and Efficient-cores on the same chip, an idea taken from mobile processors. The i9-12900K has 8 P-cores and 8 E-cores, 16 cores and 24 threads in total, and it made Intel the gaming leader again in late 2021. It beats AMD's Ryzen 9 5900X in most games and matches or passes it in content creation.
 
-### Why this GPU?
+I skip the 12900KS that came out in April. It costs a good deal more for a small clock increase that gaming benchmarks barely show. AMD has announced Ryzen 7000 (Zen 4) for the autumn, but it is not available now.
 
-The RTX 3090 Ti launched March 29 at $1,999 with NVIDIA’s GA102 chip fully enabled: 10,752 CUDA cores, 24 GB of GDDR6X at 21 Gbps. In 4K gaming benchmarks, it is approximately 10–15% ahead of the RTX 3090. The value case is poor — the RTX 3080 Ti at $1,199 offers around 90% of the performance — but the premise here is a no-compromise dream build in July 2022.
+Alder Lake also means DDR5. The memory works on this platform, but it is still expensive, and its XMP profiles are less mature than DDR4's. The gain over fast DDR4 is real but modest in games. I take it anyway, because the premise is no compromise.
 
-### What I would pay
+## The last big Ampere card
 
-A complete build would be roughly **$3,500–4,100** in the U.S. market of the period. This is an approximate enthusiast-system total, not a claim that every retailer sold every part at MSRP on July 1.
+The RTX 3090 Ti launched on March 29 at $1,999, with NVIDIA's GA102 chip fully enabled: 10,752 CUDA cores and 24 GB of GDDR6X at 21 Gbps. In 4K benchmarks it is about 10–15% ahead of the RTX 3090. As value it is poor — the RTX 3080 Ti at $1,199 gives around 90% of the performance — but this is a dream build. A new NVIDIA generation is rumoured for later in the year, with nothing official yet.
 
-### The weak point
+What would I play on it? This has been a strong year for PC players already: Elden Ring and Dying Light 2 in February, and the God of War PC port in January.
 
-Power, heat and price. The 12900K can draw 250W under full load; the 3090 Ti can draw 450W. Together they demand a 1200W PSU, a 420mm radiator for the CPU, and a large case with strong airflow. This is the least elegant machine in the series.
+## Watts, heat and dollars
 
-### My verdict
+The 12900K can draw 250 W under full load, and the 3090 Ti can draw 450 W. Together they need a 1200 W power supply, a 420 mm radiator for the CPU and a large case with strong airflow. This is the least elegant machine in the series.
 
-I would build this only because the premise is a no-budget-limit gaming PC in July 2022. The RTX 3090 Ti is excessive in the way late-generation flagships always are — the RTX 3080 Ti at 60% of the price would make more practical sense. But if I am building a time capsule of maximum 4K performance at this specific moment, this is the machine.
+The total would be roughly **$3,500–4,100** in the U.S. market, as an estimate. With prices finally falling, some parts may already be cheaper by the time you read this.
 
-The date matters. I am judging only hardware that was available by July 1, not products announced or released later in the year. That makes each build a snapshot of what I could realistically have assembled at that moment.
+## Would I really buy it?
+
+Only because the premise is a gaming PC without a budget limit. The 3090 Ti is excessive in the way late-generation flagships always are; the 3080 Ti, at 60% of the price, makes more practical sense. But as a record of the fastest 4K machine I could put together in the month the GPU shortage finally eased, this is it.

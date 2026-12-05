@@ -8,22 +8,26 @@ tags:
   - computer-engineering
   - education
 ---
-The year 2020 has made the importance of digital infrastructure unusually visible. Work, education, communication, shopping, entertainment, and many public services have moved online at a scale few people expected, and in many cases at a speed that revealed which systems were ready and which were not.
+This is the first September I am writing to students who may begin university in front of a screen. Since March, schools, offices and families have moved much of their lives online, and almost everyone has learned something about computing the hard way.
 
-## What 2020 revealed about computing
+## A spring of stress tests
 
-Zoom began 2020 with roughly 10 million daily meeting participants. By April, that number had reached 300 million. The platform had to scale its infrastructure at a rate that would ordinarily take years to plan and execute. AWS, Google Cloud, and Microsoft Azure all reported record growth as businesses that had delayed cloud migration accelerated it under necessity. Remote work that had been a negotiation for years became a default for technical teams in weeks.
+Zoom is the clearest example. In December 2019 the service had about 10 million daily meeting participants. In April 2020 it reported a peak of more than 300 million. (The company later explained that this counts participants, so one person in three meetings is counted three times. The growth is still enormous.) Few systems are built to grow thirty-fold in four months, and Zoom's engineers had to add capacity and fix security problems at the same time, while the whole world watched.
 
-The cracks also showed. Healthcare systems built on legacy software struggled to share patient data across institutions. Schools discovered that "moving online" meant far more than uploading existing course materials. Government services designed for in-person access ran into queues, crashes, and capacity failures. The lesson was not only that computing matters — it was that poorly designed computing systems fail visibly and at scale when they are suddenly load-tested by millions of users.
+Not everything held up so well. Some online learning platforms slowed down on the first days of remote classes. Government websites built for a normal number of visitors suddenly had millions. Hospitals found it hard to share data between systems that were never designed to talk to each other. When a badly designed system meets a sudden load, everyone notices.
 
-Behind those services are software systems, networks, databases, cloud platforms, and security technologies. Computer Engineering is one of the disciplines that teaches how these pieces fit together — not just how to write code that works on your machine, but how to design systems that hold up under real conditions.
+If you are reading this, your own year was unusual too. The YKS was moved more than once and finally held on 27–28 June, with masks and distancing in the exam halls. You have already lived through a large real-world test of digital infrastructure as a user. Computer engineering is the chance to see it from the other side.
 
-## What the degree teaches
+## Other news that matters for the field
 
-A Computer Engineering education provides a broad foundation for these challenges. Students typically study programming, algorithms, data structures, operating systems, databases, networks, computer architecture, and mathematics. Later, they can specialise in areas such as cybersecurity, artificial intelligence, cloud systems, embedded devices, or software engineering.
+Two announcements this summer are worth knowing about. In June, Apple said it would move its Mac computers from Intel processors to chips of its own design, based on the ARM architecture. It is a reminder that processor design is not a closed chapter; companies still compete on how a chip is organised.
 
-The remote work shift of 2020 has also changed what collaboration looks like. Software development was already international, with open-source projects and distributed teams crossing time zones. This year demonstrated at scale that technical collaboration across cities and countries works — and that communication, documentation, and teamwork are skills as important as the technical ones.
+In May and June, OpenAI described GPT-3, a language model with 175 billion parameters, and opened it to a small group of testers through an API. Early demos show it writing text and even simple code from a short description. It is too early to know what this will mean, but it is the kind of development computer engineers will be asked to understand, use and question.
 
-There is also a durable lesson about technology trends that this year illustrates clearly. Tools can change quickly, and the right architecture for 2015 may be inadequate for 2020. A student who understands algorithms, operating systems, networking, and software design will be better prepared for the next change than someone who knows only one current framework.
+## What the degree gives you
 
-Computer Engineering is challenging. It requires persistence, mathematics, and many hours of practice. But it also gives students the ability to create useful systems from an idea and a computer. In 2020, the world received a very clear demonstration of how much modern life depends on computing. For students who want to understand, improve, and build those systems, Computer Engineering is a meaningful choice.
+The degree teaches programming, algorithms, data structures, operating systems, networks, databases and computer architecture, plus a good amount of mathematics. Later you can move towards security, machine learning, cloud systems or embedded devices. This year showed why the basics matter: scaling a video service is about networks and distributed systems; a slow school platform is often a database or capacity problem; a security hole in a meeting app is a question of operating systems and protocols.
+
+It also showed that engineering is teamwork, and that teams can work from different cities. Writing clearly, documenting your code and explaining a problem to a colleague on a video call are now part of the job.
+
+The department is demanding, and you may be starting it under strange conditions. But 2020 has given you something most earlier students did not have: you have seen with your own eyes what happens when computing systems work and when they do not.

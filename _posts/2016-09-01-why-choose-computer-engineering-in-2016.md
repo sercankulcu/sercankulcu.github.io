@@ -8,24 +8,26 @@ tags:
   - computer-engineering
   - education
 ---
-Choosing a university department means thinking about both the present and the future. In 2016, Computer Engineering is one of the fields where those two perspectives align better than in most others.
+In March 2016, a program called AlphaGo, built by Google's DeepMind, played five games of Go against Lee Sedol, one of the strongest players of the last decade. It won four of them. Many people in the field had thought this was still years away. A few months later, in July, millions of people were walking around parks with their phones held up, chasing Pokémon Go creatures that appeared on top of the camera image. One event came from a research lab and the other from a games company, but both rest on the same base: software, data, and hardware that fits in a pocket or fills a data centre.
 
-## What is driving the demand
+If you are choosing a department this autumn, these are the things you are probably hearing about. Here is how the field looks to me in September 2016.
 
-Software is no longer something that runs on a desktop. Smartphones, web applications, cloud services, embedded systems, and connected devices are woven into everyday infrastructure. The same engineering knowledge that builds a mobile app also applies to a hospital monitoring system, a financial trading platform, and a factory automation system. This breadth means that computer engineering graduates enter job markets with options that graduates in more narrowly defined fields do not have.
+## Where the work is
 
-The numbers in 2016 reflect this. The US Bureau of Labor Statistics projects software developer jobs to grow 22% over the decade ending 2022 — one of the faster growth rates among professional fields. In Turkey, technology employment is growing as domestic software companies scale and international companies open offices. Yemeksepeti, a Turkish food-delivery company, was acquired by Delivery Hero for $589 million in 2015 — the largest Turkish tech acquisition at the time — and represents a category of company that requires software engineers at every level.
+Most software no longer lives on one desktop computer. A typical app today has a phone client, a web version, and servers in the cloud behind both. Banks, hospitals, factories and delivery companies all need people who can build and run these systems.
 
-Globally, several industries are in the middle of software-driven transformations. Machine learning moved from research to products between 2012 and 2016: image recognition systems now outperform human accuracy on standard benchmarks, and tools like TensorFlow (released November 2015 by Google) make these techniques accessible to individual developers. Self-driving car research, which was a robotics curiosity in 2009, is now being pursued seriously by Google, Tesla, and established automakers. These are engineering problems, and they need engineers.
+The US Bureau of Labor Statistics, in its 2014–2024 projections, expects employment of software developers to grow by about 17 percent, much faster than the average for all jobs. Turkey has its own signs. In May 2015 the German company Delivery Hero bought Yemeksepeti, the Turkish food-ordering site, in a deal valued at $589 million, the largest purchase in the Turkish internet sector so far. A company like that started with a few engineers and a good idea, and it now needs software people at every level.
 
-## What the field actually teaches
+Machine learning is the other big story. Google released TensorFlow as open source in November 2015, and a student with a laptop can now train an image classifier that would have been a research project a few years ago. Google, Tesla and several carmakers are testing self-driving cars on public roads. These are engineering problems, and they need engineers who understand both the mathematics and the machines.
 
-A computer engineering curriculum in 2016 covers programming, data structures, algorithms, operating systems, computer networks, databases, digital logic, and computer architecture. This is wider than a pure software program, and narrower than pure electrical engineering — occupying the space where hardware and software interact.
+## What the degree covers
 
-This breadth creates multiple career paths: software development, embedded systems, networking, systems administration, machine learning engineering, security research, product engineering. A student who discovers during their second year that they prefer low-level systems work over web development can redirect without starting over.
+A computer engineering program sits between computer science and electrical engineering. You will study programming, data structures, algorithms, operating systems, networks, databases, digital logic and computer architecture. In other words, you learn how a program runs, from the logic gate up to the network.
 
-## What makes it difficult
+This mix keeps doors open. If you start out wanting to build mobile apps and find in your second year that you prefer embedded systems or security, you do not need to start again. The same early courses support all of these paths.
 
-The field is not easy simply because technology is popular. Mathematics is unavoidable: discrete mathematics, probability, linear algebra, and calculus are all relevant at various stages. The debugging process — identifying why a program does not do what you expect — is patience-intensive and cannot be rushed. Technologies change: a framework that is standard practice in 2016 may be unfashionable in 2021.
+## The honest part
 
-This last point is important. Computer Engineering teaches reasoning about computation as a discipline, not the tools of any particular moment. The student who understands how memory allocation works, how a network packet is routed, or how a compiler translates code is equipped to learn the next programming language, the next framework, and the next platform. The student who learned only a particular tool is not.
+Popularity does not make the department easy. You will take calculus, linear algebra, discrete mathematics and probability, and you will use them. You will spend evenings looking for one wrong line in a program. Some of the tools you learn in your first year will be out of fashion before you graduate. That is normal in this field, which is why good programs teach the ideas under the tools: how memory is managed, how a packet finds its way across a network, how a compiler turns your code into instructions. Those ideas were useful before Android and the iPhone, and they will still be useful after whatever comes next.
+
+If AlphaGo and Pokémon Go made you curious about how such things are built, that curiosity is the best reason to apply.

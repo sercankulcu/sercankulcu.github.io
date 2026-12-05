@@ -13,6 +13,10 @@ Google announced the Pixel and Pixel XL on October 4, 2016, with the Pixel (5-in
 
 The camera was the defining differentiator. DxOMark rated the Pixel camera at 89, the highest score of any phone tested to that date, above the iPhone 7 (86) and Galaxy S7 (88). The advantage came from HDR+ (previously available on Nexus 6P but refined here): the camera fired a burst of underexposed frames before and after the shutter press, aligned them at the pixel level using optical-flow algorithms to compensate for hand motion, then merged them using noise-reduction that averaged the aligned burst — reducing read noise proportional to the square root of the frame count. The result was cleaner shadow detail and preserved highlights in high-dynamic-range scenes without a dedicated telephoto or wide lens.
 
-Google Assistant launched exclusively on Pixel in October 2016 before becoming available on other Android devices in subsequent months. The Pixel was the first Android device to ship with Google Assistant replacing Google Now as the default voice and conversational AI interface. Google acquired HTC's Pixel hardware design team (approximately 2,000 engineers) for $1.1 billion in September 2017, giving Google a direct hardware engineering capability for subsequent Pixel generations, and introduced the custom Tensor SoC with Pixel 6 in October 2021.
+Google Assistant launched exclusively on Pixel in October 2016. The Pixel was the first Android device to ship with Google Assistant replacing Google Now as the default voice and conversational AI interface.
+
+## Afterwards
+
+Google Assistant became available on other Android devices in the months after the Pixel launch. In September 2017, Google acquired HTC's Pixel hardware design team (approximately 2,000 engineers) for $1.1 billion, giving Google a direct hardware engineering capability for subsequent Pixel generations. In October 2021, Google introduced the custom Tensor SoC with Pixel 6.
 
 **Sources:** [AnandTech: Google Announces Pixel and Pixel XL Phones](https://www.anandtech.com/show/10721/google-announces-pixel-phones), [DxOMark: Pixel smartphone camera review](https://www.dxomark.com/pixel-smartphone-camera-review-at-the-top/), [Google Research: HDR+ with Bracketing on Pixel Phones](https://research.google/blog/hdr-with-bracketing-on-pixel-phones/)
