@@ -2,7 +2,9 @@
 title: Google Announces the End of Google Plus for Consumers
 excerpt: "Why Google shut down consumer Google+ in 2019: the API bugs that exposed profile data, the late disclosure, weak engagement and the GDPR questions it raised."
 date: 2019-04-02
-permalink: /posts/2019/02/google-announces-the-end-of-google-plus-for-consumers/
+permalink: /posts/2019/04/google-announces-the-end-of-google-plus-for-consumers/
+redirect_from:
+  - /posts/2019/02/google-announces-the-end-of-google-plus-for-consumers/
 tags:
   - technology
   - computing-history

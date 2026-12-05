@@ -2,7 +2,9 @@
 title: OpenAI Releases GPT-2 in Stages
 excerpt: "OpenAI's staged GPT-2 release in 2019, how next-token prediction produced surprising abilities, and the open versus closed model debate that followed."
 date: 2019-11-05
-permalink: /posts/2019/08/openai-releases-gpt-2-in-stages/
+permalink: /posts/2019/11/openai-releases-gpt-2-in-stages/
+redirect_from:
+  - /posts/2019/08/openai-releases-gpt-2-in-stages/
 tags:
   - artificial-intelligence
   - software

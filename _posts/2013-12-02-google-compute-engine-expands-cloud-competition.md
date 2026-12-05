@@ -2,7 +2,9 @@
 title: Google Compute Engine Expands Cloud Competition
 excerpt: "Google Compute Engine reaches general availability in December 2013: VM types, pricing against Amazon EC2 and its place in the IaaS market."
 date: 2013-12-02
-permalink: /posts/2012/12/google-compute-engine-expands-cloud-competition/
+permalink: /posts/2013/12/google-compute-engine-expands-cloud-competition/
+redirect_from:
+  - /posts/2012/12/google-compute-engine-expands-cloud-competition/
 tags:
   - cloud
   - software

@@ -1,7 +1,7 @@
 ---
 title: Apple Announces the M2 Processor
 excerpt: "Apple's M2 at WWDC 2022: improvements over M1 in CPU, GPU, memory bandwidth and media engine, and why the evolutionary step mattered for the MacBook Air."
-date: 2022-07-15
+date: 2022-06-06
 permalink: /posts/2022/06/apple-announces-the-m2-processor/
 tags:
   - hardware

@@ -1,5 +1,5 @@
 ---
-title: 'Some Of Popular Java Developers'
+title: 'Some Popular Java Developers'
 excerpt: "Five people who shaped Java: Gosling, Bloch, Goetz, Lea and Johnson, and how their language design, API, concurrency and Spring work still affects Java in 2021."
 date: 2021-07-23
 permalink: /posts/2021/07/some-of-popular-java-developers/

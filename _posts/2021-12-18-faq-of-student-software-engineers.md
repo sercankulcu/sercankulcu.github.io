@@ -1,5 +1,5 @@
 ---
-title: 'FAQ Of Student Software Engineers'
+title: 'FAQ for Student Software Engineers'
 excerpt: "Straight answers to common student questions: first language, math, grades, projects, internships, specializing, and learning how to learn."
 date: 2021-12-18
 permalink: /posts/2021/12/faq-of-student-software-engineers/

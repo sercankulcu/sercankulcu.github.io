@@ -2,7 +2,9 @@
 title: Windows Vista Beta 2 Reaches the Public
 excerpt: "Windows Vista Beta 2 gave PC users a first serious look at Aero, User Account Control and the compatibility challenge of replacing Windows XP."
 date: 2006-06-08
-permalink: /posts/2006/05/windows-vista-beta-2-reaches-the-public/
+permalink: /posts/2006/06/windows-vista-beta-2-reaches-the-public/
+redirect_from:
+  - /posts/2006/05/windows-vista-beta-2-reaches-the-public/
 tags:
   - software
   - programming

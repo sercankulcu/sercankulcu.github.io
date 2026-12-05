@@ -1,5 +1,5 @@
 ---
-title: 'How Computer Computes?'
+title: 'How a Computer Computes'
 excerpt: "How a CPU runs code: the fetch-decode-execute cycle, registers, the cache hierarchy, speculative execution behind Spectre, and why all data is binary."
 date: 2018-09-04
 permalink: /posts/2018/09/how-computer-computes/
