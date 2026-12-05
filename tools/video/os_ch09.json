@@ -1,0 +1,616 @@
+{
+ "deck": "files/os/sunumlar/Bolum_09_Sanal_Bellek.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Bölüm 9, Sanal Bellek. İşletim Sistemleri dersi. Bu bölümde talebe bağlı sayfalamayı, sayfa hatasını, etkin erişim süresini, yazınca kopyalamayı ve bellek eşlemeli dosyaları işleyeceğiz. Sonra sayfa yer değiştirme algoritmalarına, çalışma kümesine, çerçeve tahsisine ve thrashing olayına geçeceğiz. Bölümün sonunda sayfa boyutu, TLB erimi, buddy ve slab ayırıcıları ile Linux ve Windows yaklaşımları yer alıyor."
+  },
+  {
+   "slide": 2,
+   "text": "Bu bölümün öğrenme çıktıları altı başlıkta toplanıyor. Birincisi talebe bağlı sayfalama: sanal belleğin amacını, geçerli ve geçersiz biti, sayfa hatasının işlenme adımlarını ve komutun yeniden başlatılmasını anlatabilmek. İkincisi performans: sayfa hatası olasılığından etkin erişim süresini hesaplamak, HDD, SSD ve sıkıştırılmış takas arasındaki farkı yorumlamak. Üçüncüsü yazınca kopyalama ve m map: fork sonrasında sayfaların nasıl paylaşıldığını ve bellek eşlemeli dosyaların sayfa önbelleğiyle ilişkisini izlemek. Dördüncüsü yer değiştirme: FIFO, OPT, LRU, ikinci şans, saat, NRU, yaşlandırma, çalışma kümesi ve WSClock algoritmalarını bir referans dizisi üzerinde elle çalıştırmak. Beşincisi tahsis ve thrashing: eşit ve orantılı, yerel ve genel tahsisi karşılaştırmak, thrashing olayını çalışma kümesi ve sayfa hatası sıklığı ile açıklamak. Altıncısı tasarım ve gerçek sistemler: sayfa boyutu, TLB erimi, program yapısı, sayfa sabitleme, buddy ve slab ayırıcıları, ayrıca Linux ve Windows yaklaşımlarını tanımak."
+  },
+  {
+   "slide": 3,
+   "text": "Önceki bölümden hatırlayalım. Sanal adres iki parçadan oluşur: sayfa numarası p ve sayfa içindeki bağıl konum d. Sayfa tablosu p değerini bir çerçeve numarasına çevirir, bağıl konum olduğu gibi kalır. TLB son çevirileri önbellekte tutar ve isabet oranı yüzde 99'un üzerindedir. Iskada sayfa tablosu yürünür, x86 64 mimarisinde bu 4 ya da 5 düzeydir. Her girdide çerçeve numarası, geçerli biti, erişim biti R, değiştirilmiş biti M ve koruma bitleri bulunur. Girdi geçersizse sayfa hatası oluşur. Sayfa bellekte değilse yedekleme deposundan getirilir ve gerekirse seçilen bir kurban sayfanın yerine yüklenir. Sunum sayfasındaki simülatörde farklı adresler deneyerek çeviriyi, TLB isabet ve ıskasını ve sayfa hatalarını görebilirsiniz."
+  },
+  {
+   "slide": 4,
+   "text": "Sanal belleğe neden ihtiyaç duyulur? Bir programın tamamı nadiren aynı anda kullanılır. Hata işleme kodları, seyrek kullanılan seçenekler ve gereğinden büyük ayrılmış diziler bunun örnekleridir. Takasta sürecin tamamı belleğe getirilir ya da diske götürülür, bu da büyük süreçlerde pahalıdır. Sanal bellek mantıksal belleği fiziksel bellekten ayırır ve süreç kısmen bellekteyken çalışabilir. Kazançlar şunlardır. Program fiziksel bellekle sınırlı değildir. Süreç başına daha az çerçeve gerektiği için daha fazla süreç çalıştırılabilir. Yükleme ve takas için daha az giriş çıkış yapılır. Paylaşım kolaylaşır. Eskiden büyük yazılımı elle parçalara bölmek gerekirdi, buna overlay denirdi. Artık bunu işletim sistemi sayfa düzeyinde yapıyor. Şekilde sanal sayfaların bir kısmı fiziksel bellekte, bir kısmı diskte duruyor ve MMU eşlemeyi sağlıyor."
+  },
+  {
+   "slide": 5,
+   "text": "Sürecin sanal adres alanı, belleği mantıksal olarak nasıl gördüğünü gösterir. Adresler sıfırdan başlayan bitişik adreslerdir. Fiziksel bellek ise dağınık çerçevelerden oluşur ve eşlemeyi MMU yapar. Yığın en yüksek kullanıcı adresinden aşağıya doğru, heap ise yukarıya doğru büyür. Aradaki kullanılmayan alan boşluktur ve hiçbir sayfa ya da çerçeve harcamaz. Yığın ya da heap yeni bir sayfaya taşana kadar o sayfa için fiziksel bellek gerekmez, buna seyrek adres alanı denir. x86 64 mimarisinde sanal adres 48 bittir ve kullanıcıya 128 tebibayt düşer. 5 düzeyli sayfalamayla bu 57 bit olur. ASLR, bölgelerin yerini her çalıştırmada rastgele değiştirir. Sanal bellek iki yolla kurulabilir: talebe bağlı sayfalama, ki bugün evrenseldir, ve talebe bağlı kesimleme, ki tarihsel bir yöntemdir. Linux'ta bir sürecin bölgelerini proc self maps dosyasından görebilirsiniz. Her satır bir sanal bellek alanıdır."
+  },
+  {
+   "slide": 6,
+   "text": "Sanal bellek, sayfaların birden çok süreç arasında paylaşılmasını kolaylaştırır. Aynı çerçeve birden çok sayfa tablosunda görünebilir. Paylaşımlı kütüphanelerde, örneğin libc içinde, salt okunur kod sayfaları her süreçte kendi adresinde eşlenir ama fiziksel kopya tektir. Şekilde süreç A ve süreç B aynı libc kodunu paylaşırken yığın ve heap sayfaları her süreçte ayrı çerçevelerde durur. Paylaşımlı bellekle süreçler arası iletişim de aynı mantıkla yapılır: iki süreç aynı bölgeyi eşler. Fork sırasında sayfalar kopyalanmadan paylaşılır, buna yazınca kopyalama diyoruz. Yazılabilir veri sayfaları ise her süreçte özeldir."
+  },
+  {
+   "slide": 7,
+   "text": "Talebe bağlı sayfalamada süreç başlarken hiçbir sayfa yüklenmez, ya da çok az sayfa yüklenir. Bir sayfa yalnızca erişildiğinde getirilir, buna tembel yükleme denir. Sonuç olarak daha az giriş çıkış, daha az bellek, daha hızlı başlatma ve daha çok kullanıcı elde edilir. Erişimde adres geçersizse, yani hiçbir bölgede değilse, süreç sonlandırılır. Adres geçerli ama sayfa bellekte değilse sayfa getirilir. Bütün süreçle değil tek tek sayfalarla uğraşan birime sayfalayıcı denir. Tembel takasçı eski ve yanıltıcı bir addır. Saf talebe bağlı sayfalamada ilk komut bile sayfa hatasıyla başlar. Ancak yerellik sayesinde hata oranı kısa sürede düşer. Şekilde sekiz mantıksal sayfadan yalnız üçü fiziksel bellekte, geri kalanı diskte duruyor."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "Geçerli geçersiz bit konusuna bakıyoruz. Her sayfa tablosu girdisinde bir bit vardır. V geçerli ve bellekte demektir, i ise sayfa bellekte değil ya da adres alanında değil demektir. İkisini ayırmak işletim sisteminin işidir. Başlangıçta tablonun bütün girdileri i yapılır ve hiçbir çerçeve ayrılmamıştır.",
+    "CPU sayfa 2'ye erişir. MMU girdide i görür ve sayfa hatası tuzağı üretir.",
+    "Çekirdek adresin geçerli bir bölgede olduğunu doğrular. Sayfayı diskten boş çerçeve 5'e okur ve girdiyi 5, v olarak günceller. Hataya yol açan komut yeniden çalışır.",
+    "Aynı sayfaya sonraki erişimler artık doğrudan çevrilir. Çeviri TLB'ye de yüklenir.",
+    "Şimdi sayfa 6'ya erişiliyor. Bu sayfa hiçbir bölgede değildir, yani geçersiz bir referanstır. Çekirdek süreci SIGSEGV sinyaliyle sonlandırır."
+   ]
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "Sayfa hatasının işlenmesini adım adım izleyelim. Süreç M adresine erişiyor. Sayfa tablosunda bu sayfanın girdisinde bit i durumunda.",
+    "Birinci adım referans. MMU girdiyi okur ve sayfanın bellekte olmadığını görür.",
+    "İkinci adım tuzak. Donanım çekirdeğe geçer. Çekirdek referansın geçerli olduğunu doğrular, geçerli değilse süreci sonlandırır.",
+    "Üçüncü adımda sayfanın yedek depoda, yani takas alanında ya da bir dosyada olduğu belirlenir. Sayfanın diskteki yeri bulunur ve boş bir çerçeve seçilir.",
+    "Dördüncü adım getirme. Disk okuma işi çizelgelenir ve sayfa çerçeve 7'ye okunur. Bu sırada CPU başka bir sürece verilir.",
+    "Beşinci adımda tablo güncellenir. Girdiye çerçeve 7 yazılır ve bit v yapılır.",
+    "Altıncı adımda hataya yol açan komut baştan çalıştırılır. Süreç, sayfa hiç eksik olmamış gibi devam eder. Bu şekil Silberschatz kitabındaki şeklin yeniden çizimidir. Sayfa hatası bir hata türü tuzaktır. Kaydedilen program sayacı hatalı komutu gösterir, böylece komut yeniden çalıştırılabilir. x86 mimarisinde hatalı adres CR2 yazmacına yazılır. Kirli bir kurban önce diske yazılır ve bu sırada çerçeve meşgul işaretlenir."
+   ]
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "Bu slayt, adres çevirisini ve sayfa hatasını kod üzerinde izliyor. Ceviri fonksiyonu sanal adresten sayfa numarasını ve bağıl konumu çıkarır, TLB'ye bakar, gerekirse sayfa tablosunu kullanır. Başlangıç durumunda TLB'de sayfa 0 ve 1'in çevirisi var. Sayfa 2 bellekte ama TLB'de yok. Sayfa 3 ise diskte. İlk çağrı sanal adres onaltılı 2A10 için.",
+    "Üst bitler sayfa numarasını, alt 12 bit bağıl konumu verir. Onaltılı 2A10 adresi için sayfa numarası 2, bağıl konum onaltılı A10 olur. Sayfa boyutu 4 kilobayttır.",
+    "TLB'de sayfa 2 yok, yani ıska oluştu ve f değeri eksi 1 döner. Çeviri için sayfa tablosuna gidilir, bu da bir bellek erişimi demektir.",
+    "Girdi 2'nin biti v. Sayfa bellekte olduğu için sayfa hatası yok ve hata işleyen satır atlanır.",
+    "Çerçeve numarası 5 tablodan okunur ve sayfa 2, çerçeve 5 çifti TLB'ye eklenir. Aynı sayfaya sonraki erişim tablo yürümeden çevrilir.",
+    "R biti 1 olur, yer değiştirme algoritmaları bunu kullanacak. Fiziksel adres, çerçeve numarasının 12 bit sola kaydırılıp bağıl konumla birleştirilmesiyle bulunur ve onaltılı 5A10 çıkar.",
+    "İkinci çağrı onaltılı 2B04 adresi için. Sayfa numarası yine 2, bağıl konum onaltılı B04. Bu kez TLB'de isabet olur ve sayfa tablosuna hiç gidilmez.",
+    "Aynı sayfadaki ikinci erişimde hata işleme bloğu atlandı ve sonuç onaltılı 5B04 çıktı. Yerellik sayesinde çoğu erişim bu yolu izler.",
+    "Üçüncü çağrı onaltılı 3008 adresi için. Sayfa numarası 3, bağıl konum 8. TLB'de yok, yani ıska.",
+    "Sayfa 3'ün girdisinin biti i, dolayısıyla sayfa hatası oluşur. Çekirdek sayfayı diskten boş çerçeve 7'ye okur ve süreç bu sırada bekler.",
+    "Hata işleyicisi girdiyi v, 7 olarak günceller. Komut yeniden çalışınca çerçeve 7 okunur ve çift TLB'ye eklenir.",
+    "Sonuç onaltılı 7008. Üç çeviride bir TLB isabeti, iki ıska görüldü. Iskalardan biri sayfa hatasıydı ve disk girişi çıkışı gerektirdi."
+   ]
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "Sayfa hatasının zaman çizelgesine bakalım. Ders kitabındaki 15 adım üç büyük maliyette toplanır: tuzağı işlemek, mikrosaniyeler sürer. Sayfayı okumak, HDD'de milisaniyeler, NVMe'de 10 ile 100 mikrosaniye sürer. Süreci yeniden başlatmak yine mikrosaniyeler sürer. Şekilde süreç A, çekirdek, disk ve süreç B zaman ekseninde görülüyor. İlk adımlarda çekirdeğe tuzak yapılır, yazmaçlar ve süreç durumu kaydedilir, kesmenin sayfa hatası olduğu ve referansın geçerli olduğu belirlenir. Sayfanın diskteki yeri bulunur.",
+    "Altıncıdan dokuzuncuya kadar olan adımlarda disk ya da SSD kuyruğuna okuma isteği konur ve aygıt beklenir. HDD'de bu bekleme arama ve dönme gecikmesinden oluşur. Bu arada CPU başka bir sürece, yani B'ye verilir. A ise bekliyor, yani bloke durumda.",
+    "10 ile 13 arasındaki adımlarda giriş çıkışın tamamlandığını bildiren kesme gelir. B'nin durumu kaydedilir, kesmenin diskten geldiği anlaşılır ve sayfa tablosu güncellenir. A hazır kuyruğuna alınır.",
+    "Son iki adımda A'ya yeniden CPU verilir, yazmaçlar ve sayfa tablosu yüklenir. Yarıda kalan komut baştan çalışır."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "Komutu yeniden başlatma, sayfa hatasının zor yanlarından biridir. Hata komut getirilirken ya da işlenen okunurken olabilir. Çoğu durumda komutu baştan çalıştırmak yeterlidir. Zor durum, komutun bir kısmını değiştirdikten sonra hata almasıdır. Örnek olarak IBM 360 mimarisinde blok taşıyan MVC komutu sayfa sınırını aşabilir. Otomatik artırmalı adreslemede ise bir yazmaç zaten değişmiş olabilir. Motorola 680x0 işlemcilerinde üç sözcüklü bir taşıma komutu işlenen okunurken hata alırsa işletim sistemi komutun nerede başladığını bilemez. Bazı işlemciler bu yüzden her komuttan önce program sayacını gizli bir yazmaca kopyalar. Çözüm olarak komut başlamadan iki ucu da yoklanabilir ya da eski değerler geçici yazmaçlarda tutulup geri alınabilir. Modern işlemcilerde kesin istisnalar bunu donanımda garanti eder. Tabloda Linux'taki hata türleri var. Küçük hatada sayfa zaten bellekte olduğu için yalnız tablo güncellenir ve giriş çıkış yoktur. Büyük hatada sayfa diskten ya da takastan okunur ve bekleme vardır. Geçersiz hatada bölge yoktur ya da izin ihlali vardır ve SIGSEGV gelir. Alttaki komutlarla bir programın hata sayısını time, ps ve perf stat ile görebilirsiniz."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "Etkin erişim süresi şu formülle bulunur: bir eksi p çarpı bellek erişim süresi, artı p çarpı sayfa hatası süresi. Burada bellek erişimi 100 nanosaniye alınıyor, hata süresi tuzak, okuma ve yeniden başlatmayı kapsıyor. P sıfırsa hiç hata yok demektir. Bu hesap diskten ya da takastan sayfa getiren büyük hata içindir. Sayfa zaten bellekteyken yalnız tabloyu güncelleyen küçük hata çok daha ucuzdur. HDD için hata süresi 25 milisaniye, yani 25 milyon nanosaniye. Formül 100 artı 24 milyon 999 bin 900 çarpı p olur. P 0,001 ise etkin erişim süresi yaklaşık 25 mikrosaniye çıkar. Bin erişimde bir hata, belleği yaklaşık 251 kat yavaşlatır.",
+    "Hedef en çok yüzde 10 yavaşlama olsun, yani 110 nanosaniye. Bunun için p, 4 çarpı 10 üzeri eksi 7'den küçük olmalıdır. Bu, 2,5 milyon erişimde birden az hata demektir. Hata oranı son derece düşük tutulmalıdır.",
+    "2026 için hızlı depolamaya bakalım. NVMe 10 ile 100 mikrosaniye, zram yaklaşık 10 mikrosaniye. NVMe için 100 mikrosaniye ve p 0,001 alırsak etkin erişim süresi yaklaşık 199,9 nanosaniye olur. Yüzde 10 sınırı için p, 10 üzeri eksi 4'ten küçük olmalı. Zram ile p 0,001 iken süre yaklaşık 109,9 nanosaniyedir. Hızlı depolama cezayı iki ila üç büyüklük mertebesi küçültür ama bellek hâlâ yüzlerce kat hızlıdır. Bu yüzden yer değiştirme algoritmaları önemini korur. Silberschatz'ın 10. baskısı aynı hesabı 200 nanosaniye ve 8 milisaniye ile yapar ve 8,2 mikrosaniye, yani 41 kat bulur. Zram ve zswap kullanımında sayfa RAM'de sıkıştırılmış durur ve okuma aslında bir sıkıştırma çözme işlemidir."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "Bir sayfa hatasında sayfanın nereden geleceği, sayfanın türüne bağlıdır. Dosya destekli sayfalar, yani kod, salt okunur veri ve eşlenmiş dosyalar, temizse atılabilir ve gerektiğinde dosyadan yeniden okunur. Anonim sayfalarda, yani heap, yığın ve değiştirilmiş veride, dosya yoktur. Bu sayfalar atılmadan önce takas alanına yazılmalıdır. Sıfırla doldur yönteminde bss ve yeni heap sayfaları ilk erişimde sıfırlanmış bir çerçeveyle karşılanır. Eski verinin sızmaması için bu şarttır. İşletim sistemi bir boş çerçeve havuzu tutar, böylece hata anında çerçeve aramak gerekmez. Havuz azalınca geri kazanım başlar. Takas alanı ayrı bir bölüm ya da dosya olabilir. Linux'ta swapon show komutuyla görülebilir."
+  },
+  {
+   "slide": 15,
+   "text": "Yedekleme deposu iki biçimde kurulabilir. Statik takas alanında süreç başlarken tüm boyu kadar bitişik takas alanı ayrılır ve başlangıç adresi süreç tablosunda tutulur. Sayfanın disk adresi, taban artı sayfa numarası çarpı sayfa boyutu ile bulunur. Kod, veri ve yığın için ayrı alanlar olabilir, böylece yığın büyüyebilir. Dinamik takas alanında önceden yer ayrılmaz. Sayfa diske çıkarken bir yuva bulunur ve adresi sayfa başına bir disk eşleminde tutulur. Değişmemiş kod sayfaları hiç takas edilmez, çalıştırılabilir dosyadan yeniden okunur. Takas alanı ayrı bir disk ya da bölümde, ya da dosya sistemindeki bir dosyada olabilir. Linux'ta swapfile, Windows'ta pagefile sys bunun örnekleridir."
+  },
+  {
+   "slide": 16,
+   "text": "Yazınca kopyalama, fork işlemini ucuzlatan yöntemdir. Fork ebeveynin bütün sayfalarını kopyalamaz. Ebeveyn ve çocuk aynı sayfaları paylaşır. Yazılabilir sayfalar iki tarafta da salt okunur olarak ve COW işaretiyle tutulur. Taraflardan biri yazınca koruma hatası oluşur, çekirdek yalnız o sayfayı kopyalar ve yazana yazılabilir kopyayı eşler. Şekilde süreç 1 sayfa C'ye yazınca C'nin bir kopyası oluşuyor, sayfa A ve B ortak kalıyor. Hiç değiştirilmeyen sayfalar, yani kod ve salt okunur veri, sonsuza dek paylaşılır. Bu yüzden fork ve exec birlikte neredeyse bedavaya gelir. Kopya için çerçeve sıfırla doldur havuzundan alınır. V fork sayfa tablosunu bile kopyalamaz ve ebeveyn bekler. Bugün bunun yerine posix spawn tercih edilir. Paylaşılan birim dosya değil sayfadır. Yalnızca yazılan sayfa kopyalanır."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Bu slayt, fork ve yazınca kopyalamayı bir C programı üzerinde izliyor. Programda bir global değişken x var, bir de malloc ile ayrılmış heap sayfası. Veri sayfasına D, heap sayfasına H diyoruz. Başlangıçta ebeveyn her iki sayfayı yazılabilir kullanıyor ve çerçeveler f1 ve f2 dolu.",
+    "Fork çağrılır. Yalnızca sayfa tabloları kopyalanır. İki taraf da sayfaları salt okunur kullanır ve referans sayıları 2 olur.",
+    "Çocuk x değerini okur. Okuma izinli olduğu için hata yoktur ve kopya da yoktur.",
+    "Çocuk x'e 2 yazar. Bu bir koruma hatasına yol açar. Çekirdek bunun yazınca kopyalama olduğunu anlar, f3 çerçevesini ayırır, D sayfasını kopyalar ve çocuğa yazılabilir olarak eşler.",
+    "Çocuk çıkar. Eşlemeleri kaldırılır, f3 boşa düşer ve f2'nin referans sayısı 1'e iner.",
+    "Ebeveyn heap sayfasına yazar ve yine bir hata oluşur. Referans sayısı 1 olduğu için kopyalamaya gerek yoktur. Sayfa yalnızca yazılabilir yapılır."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "M map çağrısı bir dosyayı adres alanının bir bölgesine eşler. Dosya read ve write yerine bellek erişimiyle okunur ve yazılır. Sayfalar talebe bağlı getirilir. İlk erişim küçük ya da büyük bir sayfa hatası üretir. Kirli sayfalar arka planda ya da m sync ve m unmap çağrılarıyla dosyaya yazılır. Üç tür eşleme var. MAP SHARED ile yapılan değişiklikler dosyada ve aynı dosyayı eşleyen herkese görünür, bu da paylaşımlı bellekle süreçler arası iletişim sağlar. MAP PRIVATE ile yazmalar yazınca kopyalama ile özel bir kopyaya gider ve dosya değişmez. Çalıştırılabilirlerin veri bölümü böyle yüklenir. MAP ANONYMOUS dosyasız bir bölgedir ve büyük malloc blokları bunu kullanır. Windows'ta karşılığı MapViewOfFile işlevidir. Şekilde iki süreç aynı dosyanın sayfalarını sayfa önbelleğindeki aynı çerçevelerle eşliyor."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "Bu slayt m map kullanımını kod üzerinde adım adım izliyor. İlk satırlarda dosya açılır ve boyutu öğrenilir. Dosya 12 kibibayt, yani 3 sayfadır.",
+    "M map çağrısı yalnızca bir sanal bellek alanı oluşturur. Tablo girdileri boştur ve henüz hiçbir sayfa okunmamıştır.",
+    "Dosya tanıtıcısı kapatılır. Bu eşlemeyi bozmaz, çünkü sanal bellek alanı dosyaya kendi referansını tutar.",
+    "Sayfa 0'a ilk erişimde sayfa hatası oluşur. Blok 0 sayfa önbelleğine okunur, bu bir büyük hatadır, ve girdi geçerli olur.",
+    "5000 numaralı bayta yazılıyor. 5000'i 4096'ya bölünce sayfa 1 bulunur. Hata, okuma ve yazma gerçekleşir ve sayfa kirli olur.",
+    "M sync kirli sayfayı dosyaya yazar ve M biti temizlenir. Sayfa 2'ye hiç dokunulmamıştır, hiç okunmamıştır.",
+    "M unmap sanal bellek alanını kaldırır. Sayfalar önbellekte kalabilir. Başka bir süreç dosyayı açarsa küçük hatayla bunları kullanır."
+   ]
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "Boş çerçeve yoksa sayfa yer değiştirme gerekir. Bellek çoğunlukla doludur, çünkü boş RAM boşa harcanmış RAM sayılır. Seçenekler şunlardır: süreci sonlandırmak, ki bu kabul edilemez, bütün süreci takaslamak ya da tek bir sayfayı değiştirmek. İlk adımda sayfa hatası oluşur. İstenen sayfa diskte bulundu ama boş çerçeve yok.",
+    "Birinci adım. Yer değiştirme algoritması bir kurban çerçeve seçer.",
+    "İkinci adım. Kurban kirliyse, yani M biti 1 ise, takasa ya da dosyaya yazılır. Temizse yazmaya gerek yoktur ve giriş çıkış yarıya iner.",
+    "Üçüncü adım. Kurbanın girdisi i yapılır ve TLB'den silinir. Çok çekirdekli sistemlerde bu işlem TLB shootdown olarak geçer.",
+    "Dördüncü adım. İstenen sayfa boşalan çerçeveye okunur.",
+    "Beşinci adım. Yeni girdi v yapılır ve tuzağa yol açan komut yeniden başlatılır. Burada iki karar vardır: çerçeve tahsisi, yani sürece kaç çerçeve verileceği, ve yer değiştirme, yani hangi sayfanın çıkacağı. Amaç en az sayfa hatasıdır, yani aynı sayfanın tekrar tekrar gidip gelmesini önlemektir."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "Sayfa yer değiştirme algoritmalarını değerlendirmek için algoritma bir referans dizisi üzerinde çalıştırılır. Bu dizi yalnızca sayfa numaralarından oluşur ve sayfa hataları sayılır. Dizi adres izinden elde edilir, ardışık aynı sayfalar tek sayılır. Örneğin 100 baytlık sayfalarla 0100, 0432, 0101, 0612, 0102 adresleri 1, 4, 1, 6, 1 dizisine dönüşür. Bu bölümün ortak dizisi Silberschatz kitabındandır ve 3 çerçeveyle çalışılacak. Dizi şöyle: 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1. Beklenen, çerçeve sayısı arttıkça hata sayısının azalmasıdır. İlk yüklemeler, yani burada 6 farklı sayfa, kaçınılmazdır. İnceleyeceğimiz algoritmalar OPT, FIFO, LRU, ikinci şans, saat, NRU, NFU ve yaşlandırma, çalışma kümesi ve WSClock. Şekilde FIFO, LRU ve OPT için çerçeve sayısına göre hata sayısı eğrileri var."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "FIFO, yani ilk giren ilk çıkar. Sayfalar yüklenme sırasına göre bir kuyrukta tutulur ve en son yüklenen sondadır. Yer gerekince kuyruğun başındaki en eski sayfa çıkar. Uygulaması kolaydır ve bit gerektirmez. Ancak kullanımı hiç dikkate almaz, en eski sayfa en yoğun kullanılan sayfa olabilir. Ortak dizi ve 3 çerçeveyle başlıyoruz. İlk referans 7, hata, boş çerçeveye yüklenir. Hata sayısı 1.",
+    "Referans 0, hata, boş çerçeveye yüklenir. Hata sayısı 2.",
+    "Referans 1, hata, son boş çerçeveye yüklenir. Hata sayısı 3.",
+    "Referans 2, hata. Kuyruğun başındaki en eski sayfa 7 çıkar, 2 sona girer. Hata sayısı 4.",
+    "Referans 0 bellekte, isabet. FIFO sırası değişmez.",
+    "Referans 3, hata. En eski sayfa 0 çıkar. Hata sayısı 5.",
+    "Referans 0, hata. En eski sayfa 1 çıkar. Az önce atılan 0 hemen yeniden gerekti. Hata sayısı 6.",
+    "Referans 4, hata. En eski sayfa 2 çıkar. Hata sayısı 7.",
+    "Referans 2, hata. En eski sayfa 3 çıkar. Hata sayısı 8.",
+    "Referans 3, hata. En eski sayfa 0 çıkar. Hata sayısı 9.",
+    "Referans 0, hata. En eski sayfa 4 çıkar. Hata sayısı 10.",
+    "Referans 3 bellekte, isabet.",
+    "Referans 2 bellekte, isabet.",
+    "Referans 1, hata. En eski sayfa 2 çıkar. Hata sayısı 11.",
+    "Referans 2, hata. En eski sayfa 3 çıkar. Hata sayısı 12.",
+    "Referans 0 bellekte, isabet.",
+    "Referans 1 bellekte, isabet.",
+    "Referans 7, hata. En eski sayfa 0 çıkar. Hata sayısı 13.",
+    "Referans 0, hata. En eski sayfa 1 çıkar. Hata sayısı 14.",
+    "Referans 1, hata. En eski sayfa 2 çıkar. Toplam 15 hata oldu, bunların 3'ü ilk yükleme, 12'si yer değiştirmedir. Ekranda kırmızı hücre hatayla yüklenen sayfayı, yeşil hücre isabeti gösteriyor. FIFO erişimi değil yüklenmeyi izler."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Belady anomalisi. Daha çok çerçeve daha az hata getirmeli, ama FIFO'da bu her zaman doğru değildir. Dizi şu: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5. Aynı diziyi 3 çerçeveyle ve 4 çerçeveyle çalıştırıyoruz. Referans 1 için ikisinde de hata olur.",
+    "Referans 2 için de iki durumda hata olur.",
+    "Referans 3 için yine ikisinde de hata olur.",
+    "Referans 4 için ikisinde de hata olur. 3 çerçevede 1 çıkar, 4 çerçevede boş çerçeve vardı.",
+    "Referans 1. 3 çerçevede hata olur ve 2 çıkar. 4 çerçevede ise 1 bellekte olduğu için isabet olur. Hata sayıları 5 ve 4.",
+    "Referans 2. 3 çerçevede hata olur ve 3 çıkar. 4 çerçevede isabet olur. Hata sayıları 6 ve 4.",
+    "Referans 5. İkisinde de hata olur. 3 çerçevede 4, 4 çerçevede 1 çıkar. Hata sayıları 7 ve 5.",
+    "Referans 1. 3 çerçevede isabet olur. 4 çerçevede ise 1 az önce atıldığı için hata olur ve 2 çıkar. Hata sayıları 7 ve 6.",
+    "Referans 2. 3 çerçevede yine isabet olur. 4 çerçevede hata olur ve 3 çıkar. Hata sayıları 7 ve 7.",
+    "Referans 3. 3 çerçevede hata olur ve 1 çıkar. 4 çerçevede hata olur ve 4 çıkar. Hata sayıları 8 ve 8.",
+    "Referans 4. 3 çerçevede hata olur ve 2 çıkar. 4 çerçevede hata olur ve 5 çıkar. Hata sayıları 9 ve 9.",
+    "Son referans 5. 3 çerçevede isabet olur, 4 çerçevede hata olur. Sonuçta 3 çerçeveyle 9 hata, 4 çerçeveyle 10 hata görülür. Daha çok çerçeve daha çok hata verdi. Yığın algoritmalarında, yani OPT ve LRU'da, n çerçevedeki sayfa kümesi her zaman n artı 1 çerçevedeki kümenin alt kümesidir. Bu yüzden onlarda anomali olamaz."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "OPT, yani en uzun süre kullanılmayacak olan sayfayı atan algoritma. Gelecekte en geç kullanılacak ya da hiç kullanılmayacak sayfa çıkar. Belady 1966'da tanımladı. Tanımı kolaydır ama uygulaması imkânsızdır, çünkü işletim sistemi geleceği bilemez. OPT bir alt sınırdır ve diğer algoritmaları kıyaslamak için kullanılır. Gerçek sistemde ancak bir izi iki kez çalıştırarak hesaplanabilir. Ortak dizi, 3 çerçeve. Referans 7, hata. Hata sayısı 1.",
+    "Referans 0, hata. Hata sayısı 2.",
+    "Referans 1, hata. Hata sayısı 3.",
+    "Referans 2, hata. Sonraki kullanımlara bakılır. 7 zaman 18'de, 0 zaman 5'te, 1 zaman 14'te kullanılacak. En uzağa kalan 7 çıkar. Hata sayısı 4.",
+    "Referans 0 bellekte, isabet.",
+    "Referans 3, hata. Sonraki kullanımlar 2 için 9, 0 için 7, 1 için 14. En uzağa kalan 1 çıkar. Hata sayısı 5.",
+    "Referans 0 bellekte, isabet.",
+    "Referans 4, hata. Sonraki kullanımlar 2 için 9, 0 için 11, 3 için 10. En uzağa kalan 0 çıkar. Hata sayısı 6.",
+    "Referans 2 bellekte, isabet.",
+    "Referans 3 bellekte, isabet.",
+    "Referans 0, hata. 4 bir daha kullanılmayacağı için o çıkar. Hata sayısı 7.",
+    "Referans 3 bellekte, isabet.",
+    "Referans 2 bellekte, isabet.",
+    "Referans 1, hata. 3 bir daha kullanılmayacak, o çıkar. Hata sayısı 8.",
+    "Referans 2 bellekte, isabet.",
+    "Referans 0 bellekte, isabet.",
+    "Referans 1 bellekte, isabet.",
+    "Referans 7, hata. 2 bir daha kullanılmayacak, o çıkar. Hata sayısı 9.",
+    "Referans 0 bellekte, isabet.",
+    "Referans 1 bellekte, isabet. Toplam 9 hata oldu, bunların 6'sı yer değiştirmedir. Bu dizi ve 3 çerçeve için alt sınır budur."
+   ]
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "LRU, yani en uzun süredir kullanılmayan sayfayı atan algoritma. Geçmişe bakan bir OPT gibidir. Yakın geçmişte kullanılmayan sayfa yakın gelecekte de kullanılmayacaktır, bu yerelliğin sonucudur. Ancak her erişimde kayıt güncellenmesi gerekir ve donanım desteği olmadan pahalıdır. En son kullanılanı atan algoritma MRU adını alır, LRU ise en eski kullanılanı atar. Ortak dizi, 3 çerçeve. Referans 7, hata. Hata sayısı 1.",
+    "Referans 0, hata. Hata sayısı 2.",
+    "Referans 1, hata. Hata sayısı 3.",
+    "Referans 2, hata. En uzun süredir kullanılmayan 7 çıkar. Hata sayısı 4.",
+    "Referans 0 bellekte, isabet. 0 en yeni sayfa olur.",
+    "Referans 3, hata. En uzun süredir kullanılmayan 1 çıkar. Hata sayısı 5.",
+    "Referans 0 bellekte, isabet.",
+    "Referans 4, hata. En uzun süredir kullanılmayan 2 çıkar. Hata sayısı 6.",
+    "Referans 2, hata. 3 çıkar. Hata sayısı 7.",
+    "Referans 3, hata. 0 çıkar. Hata sayısı 8.",
+    "Referans 0, hata. 4 çıkar. Hata sayısı 9.",
+    "Referans 3 bellekte, isabet.",
+    "Referans 2 bellekte, isabet.",
+    "Referans 1, hata. 0 çıkar. Hata sayısı 10.",
+    "Referans 2 bellekte, isabet.",
+    "Referans 0, hata. 3 çıkar. Hata sayısı 11.",
+    "Referans 1 bellekte, isabet.",
+    "Referans 7, hata. 2 çıkar. Hata sayısı 12.",
+    "Referans 0 bellekte, isabet.",
+    "Referans 1 bellekte, isabet. Toplam 12 hata oldu, bunların 9'u yer değiştirmedir. Sonuç FIFO'dan iyi, OPT'den kötü."
+   ]
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "LRU'yu gerçekleştirmenin iki yolu var: sayaç ve yığın. Sayaç yönteminde CPU'da bir mantıksal saat tutulur ve her erişimde sayfanın girdisine saat değeri yazılır. Kurban en küçük damgalı sayfadır, bu yüzden her hatada bütün tablo taranır. Bu da her bellek erişiminde tabloya bir yazma demektir ve donanım desteği şarttır. Yığın yönteminde sayfa numaraları bir yığında durur. Erişilen sayfa tepeye taşınır, kurban en alttaki sayfadır. Güncelleme pahalı, seçim ucuzdur. İkisi de bugün donanımda yoktur, pratikte yaklaşımlar kullanılır. Örnek dizide ilk referans 4, yığında yoktu, tepeye itilir.",
+    "Referans 7 de yığında yoktu, tepeye itilir.",
+    "Referans 0 yığında yoktu, tepeye itilir.",
+    "Referans 7 yığında vardı, ortadan çıkarılıp tepeye konur.",
+    "Referans 1 yığında yoktu, tepeye itilir.",
+    "Referans 0 yığında vardı, tepeye taşınır.",
+    "Referans 1 yığında vardı, tepeye taşınır.",
+    "Referans 2 yığında yoktu, tepeye itilir.",
+    "Referans 1 yığında vardı, tepeye taşınır.",
+    "Referans 2 yığında vardı, tepeye taşınır.",
+    "Referans 7 yığında vardı, tepeye taşınır.",
+    "Referans 1 yığında vardı, tepeye taşınır.",
+    "Son referans 2 de yığında vardı, tepeye taşınır. En altta 4 var. Bir yer değiştirme gerekse o çıkar."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "LRU'yu gerçekleştirmenin donanım çözümü matris yöntemidir, Tanenbaum'un kitabından. 4 çerçeve ve erişim sırası 0, 1, 2, 3, 2, 1, 0, 3, 2, 3. N çerçeve için n çarpı n bitlik bir matris tutulur. Bir sayfaya erişilince o sayfanın satırı bütün bitleriyle 1, sütunu bütün bitleriyle 0 yapılır. Satırın ikili değeri ne kadar büyükse sayfa o kadar yakın zamanda kullanılmıştır, kurban en küçük satırın sayfasıdır. Sayfa 0'a erişildi. Satır değerleri 7, 0, 0, 0. Boş çerçeve varken kurban seçilmez.",
+    "Sayfa 1'e erişildi. Satır değerleri 3, 11, 0, 0.",
+    "Sayfa 2'ye erişildi. Satır değerleri 1, 9, 13, 0.",
+    "Sayfa 3'e erişildi. Satır değerleri 0, 8, 12, 14. Çerçeveler artık dolu ve en küçük satır sayfa 0'a ait, LRU kurbanı odur.",
+    "Sayfa 2'ye yeniden erişildi. Satır değerleri 0, 8, 13, 12. En küçük satır hâlâ sayfa 0'ın.",
+    "Sayfa 1'e erişildi. Satır değerleri 0, 11, 9, 8. Kurban adayı yine sayfa 0.",
+    "Sayfa 0'a erişildi. Satır değerleri 7, 3, 1, 0. Artık en küçük değer sayfa 3'te, yani LRU sayfası 3 olur.",
+    "Sayfa 3'e erişildi. Satır değerleri 6, 2, 0, 14. En küçük değer sayfa 2'de.",
+    "Sayfa 2'ye erişildi. Satır değerleri 4, 0, 13, 12. En küçük değer sayfa 1'de.",
+    "Son erişim sayfa 3. Satır değerleri 4, 0, 12, 14. LRU sayfası yine 1 olarak kalır."
+   ]
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "İkinci şans algoritması FIFO'nun iyileştirilmiş hâlidir. Baştaki sayfanın R, yani referans bitine bakılır. R sıfırsa sayfa eski ve kullanılmamıştır, hemen atılır. R bir ise R temizlenir, sayfa sona taşınır ve arama sürer. Sorun, sayfaları liste içinde sürekli taşımanın gereksiz iş olmasıdır, bu da saat algoritmasına yol açar. Şekilde 8 sayfa FIFO sırasındadır. Üstteki sayılar yüklenme zamanıdır. Zaman 20'de sayfa hatası oluşur ve yer gerekir.",
+    "Baştaki A sayfasının R biti 1, yani yakın zamanda kullanılmış. Atmak yerine ikinci şans verilir.",
+    "A'nın R biti 0 yapılır ve sayfa yeni yüklenmiş gibi sona taşınır, zamanı 20 olur.",
+    "Yeni baştaki B sayfasının R biti 0. Hem eski hem kullanılmamış olduğu için kurban odur.",
+    "B atılır ve yeni sayfa I sona eklenir. Bütün R bitleri 1 olsaydı liste bir tur dönüp saf FIFO gibi davranırdı."
+   ]
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "Saat algoritması, ikinci şansla aynı kararı farklı bir yapıyla verir. Çerçeveler dairesel bir listede durur ve bir el, yani işaretçi, en eski sayfayı gösterir. Sayfa taşınmaz. Yüklenen ya da erişilen sayfanın R biti 1 olur. El yalnızca hata anında döner. R sıfırsa sayfa çıkar, R bir ise R sıfırlanır ve el ilerler. El sayfa tablosunda değil, çerçeve listesinde döner. Ortak dizi, 3 çerçeve. Referans 7, hata, boş çerçeveye yüklenir. Hata sayısı 1.",
+    "Referans 0, hata. Hata sayısı 2.",
+    "Referans 1, hata. Hata sayısı 3.",
+    "Referans 2, hata. Üç sayfanın da R biti 1 olduğu için el bir tam tur döner ve hepsini sıfırlar. Sonra elin gösterdiği 7 çıkar. Hata sayısı 4.",
+    "Referans 0 bellekte, isabet. Donanım R bitini 1 yapar, el hareket etmez.",
+    "Referans 3, hata. 0'ın R biti sıfırlanır ve el ilerler. Elin gösterdiği 1'in R biti 0 olduğu için 1 çıkar. Hata sayısı 5.",
+    "Referans 0, isabet. R biti 1 olur.",
+    "Referans 4, hata. R biti 1 olan 2, 0 ve 3 sırayla sıfırlanır. El 2'ye dönünce onun R biti 0 olduğu için 2 çıkar. Hata sayısı 6.",
+    "Referans 2, hata. Elin gösterdiği 0'ın R biti 0, o çıkar. Hata sayısı 7.",
+    "Referans 3 bellekte, isabet.",
+    "Referans 0, hata. Üç sayfanın R biti sıfırlanır ve el 3'te durur, 3 çıkar. Hata sayısı 8.",
+    "Referans 3, hata. Elin gösterdiği 4 çıkar. Hata sayısı 9.",
+    "Referans 2 bellekte, isabet.",
+    "Referans 1, hata. R bitleri sıfırlanır ve 2 çıkar. Hata sayısı 10.",
+    "Referans 2, hata. Elin gösterdiği 0 çıkar. Hata sayısı 11.",
+    "Referans 0, hata. Elin gösterdiği 3 çıkar. Hata sayısı 12.",
+    "Referans 1 bellekte, isabet.",
+    "Referans 7, hata. R bitleri sıfırlanır ve 1 çıkar. Hata sayısı 13.",
+    "Referans 0 bellekte, isabet.",
+    "Referans 1, hata. Elin gösterdiği 2 çıkar. Toplam 14 hata oldu. Bu FIFO'nun 15 hatasından bir az, LRU'nun 12 hatasından çoktur."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "Saat algoritmasını şimdi kod üzerinde izleyelim. Kurban seç fonksiyonu, elin gösterdiği çerçevenin R biti 1 olduğu sürece onu sıfırlar ve eli ilerletir. R biti 0 olan çerçeve kurbandır. Hata fonksiyonu kurbanı seçer, kirliyse diske yazar, sonra yeni sayfayı yükler. Dört çerçeve dolu ve el çerçeve 2'de. Sayfa 9 için hata oluştu ve bir kurban aranıyor.",
+    "Çerçeve 2'de sayfa 5'in R biti 1, yani yakın zamanda kullanılmış. R sıfırlanır, bu ikinci şanstır, ve el 3'e ilerler.",
+    "Çerçeve 3'te sayfa 6'nın R biti 1. R sıfırlanır ve el 0'a ilerler.",
+    "Çerçeve 0'da sayfa 3'ün R biti 1. R sıfırlanır ve el 1'e ilerler.",
+    "Çerçeve 1'de R biti 0, döngü biter. Kurban çerçeve 1'dir ve el bir sonraki çerçeveye, yani 2'ye geçer.",
+    "Sayfa 8'in M, yani kirli biti 1. Bellekteki kopya diskte yok, bu yüzden atılmadan önce diske yazılır. Bu ek bir giriş çıkış demektir.",
+    "Sayfa 9 çerçeve 1'e yüklenir, R biti 1, M biti 0 olur. Tam bir tur dönüldü ve üç sayfanın R biti artık 0.",
+    "Şimdi sayfa 4 için hata oluşur. El çerçeve 2'de ve R biti 0, çünkü önceki turda sıfırlanmış ve o zamandan beri kullanılmamış. Kurban hemen bulunur.",
+    "Sayfa 5 temiz, yani M biti 0. Diskteki kopya güncel olduğu için yazmaya gerek yoktur. Temiz kurban daha ucuzdur.",
+    "Sayfa 4 çerçeve 2'ye yüklendi. İki hatada üç R biti sıfırlandı, bir disk yazması yapıldı ve el çerçeve 3'te bekliyor."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "NRU, yani yakın zamanda kullanılmayan sayfa algoritması. Her sayfada R, yani erişildi biti, ve M, yani değişti biti vardır. Saat kesmesi R bitlerini periyodik olarak temizler. Sayfalar dört sınıfa ayrılır: sınıf 0, R ve M sıfır. Sınıf 1, R sıfır ve M bir. Sınıf 2, R bir ve M sıfır. Sınıf 3, ikisi de bir. En düşük boş olmayan sınıftan bir sayfa atılır, eşitlikte burada en eski yüklenen çıkar. Sınıf 1 mümkündür, çünkü değişmiş bir sayfanın R biti saat tıkıyla temizlenmiştir. LRU tam kullanım sırasını izler, NRU ise yalnızca son saat aralığında kullanılıp kullanılmadığına ve kirli olup olmadığına bakar. Kaba ama ucuzdur. Dizide yıldızlı referanslar yazma erişimidir ve saat tıkı her 4 referansta bir gelir. Referans 7, hata. Hata sayısı 1.",
+    "Referans 0 yazma, hata. Hata sayısı 2.",
+    "Referans 1, hata. Hata sayısı 3.",
+    "Referans 2, hata. Sınıflar 7 için 2, 0 için 3, 1 için 2. En düşük sınıf 2 ve eşitlikte en eski olan 7 çıkar. Hata sayısı 4. Ardından saat tıkı gelir ve bütün R bitleri sıfırlanır.",
+    "Referans 0 bellekte, isabet. R biti 1 olur.",
+    "Referans 3 yazma, hata. En düşük sınıftan 1 çıkar. Hata sayısı 5.",
+    "Referans 0 bellekte, isabet.",
+    "Referans 4, hata. En düşük sınıftan 2 çıkar. Hata sayısı 6. Saat tıkı gelir.",
+    "Referans 2 yazma, hata. 4 en düşük sınıfta olduğu için çıkar. Hata sayısı 7.",
+    "Referans 3 bellekte, isabet.",
+    "Referans 0 bellekte, isabet.",
+    "Referans 3, isabet. Saat tıkı gelir.",
+    "Referans 2, isabet.",
+    "Referans 1, hata. En düşük sınıftan 0 çıkar. Kirli olduğu için önce diske yazılır. Hata sayısı 8.",
+    "Referans 2 yazma, isabet. R ve M bitleri 1 olur.",
+    "Referans 0, hata. En düşük sınıftan 3 çıkar. Kirli olduğu için önce diske yazılır. Hata sayısı 9. Saat tıkı gelir.",
+    "Referans 1 bellekte, isabet.",
+    "Referans 7, hata. En düşük sınıftan 0 çıkar. Hata sayısı 10.",
+    "Referans 0, hata. En düşük sınıftan 2 çıkar. Kirli olduğu için önce diske yazılır. Hata sayısı 11.",
+    "Referans 1, isabet. Saat tıkı gelir. Toplam 11 hata ve 3 kirli sayfa yazımı oldu."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "Geliştirilmiş saat algoritması, R ile birlikte M bitine de bakar, çünkü temiz sayfayı atmak giriş çıkış gerektirmez. Birinci turda elden başlayarak R ve M sıfır olan sayfa aranır ve bitlere dokunulmaz. İkinci turda R sıfır, M bir olan sayfa aranır ve el geçtiği her sayfanın R bitini sıfırlar. Bulunamazsa birinci tura dönülür. Bu eski macOS'un ve Silberschatz'ın enhanced second chance algoritmasıdır. Aynı dizi, NRU ile aynı yazmalar. Referans 7, hata. Hata sayısı 1.",
+    "Referans 0 yazma, hata. Hata sayısı 2.",
+    "Referans 1, hata. Hata sayısı 3.",
+    "Referans 2, hata. İki tur tarama sonunda en düşük sınıftaki 7 seçilir. Hata sayısı 4.",
+    "Referans 0 bellekte, isabet.",
+    "Referans 3 yazma, hata. Bir tur tarama 1'i seçer. Hata sayısı 5.",
+    "Referans 0, isabet.",
+    "Referans 4, hata. İki tur tarama 2'yi seçer. Hata sayısı 6.",
+    "Referans 2 yazma, hata. Bir tur tarama 0'ı seçer. Kirli olduğu için önce diske yazılır. Hata sayısı 7.",
+    "Referans 3, isabet.",
+    "Referans 0, hata. İki tur tarama 4'ü seçer. Hata sayısı 8.",
+    "Referans 3, isabet.",
+    "Referans 2, isabet.",
+    "Referans 1, hata. İki tur tarama 0'ı seçer. Hata sayısı 9.",
+    "Referans 2 yazma, isabet. M biti 1 olur.",
+    "Referans 0, hata. Bir tur tarama 3'ü seçer, kirli olduğu için önce diske yazılır. Hata sayısı 10.",
+    "Referans 1, isabet.",
+    "Referans 7, hata. Bir tur tarama 2'yi seçer, kirli olduğu için önce diske yazılır. Hata sayısı 11.",
+    "Referans 0, isabet.",
+    "Referans 1, isabet. Toplam 11 hata ve 3 kirli yazım oldu. Burada R yalnızca el geçerken temizlenir, saat tıkı yoktur."
+   ]
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "NFU, yani sık kullanılmayan sayfa algoritması. Her sayfaya bir yazılım sayacı konur ve her saat tıkında sayaca R biti eklenir. En küçük sayaçlı sayfa atılır. NFU hiç unutmaz, eskiden çok kullanılan bir sayfa sonsuza dek kalır. Yaşlandırma bunu düzeltir: önce sayaç sağa kaydırılır, sonra R biti en sola eklenir. Böylece yakın geçmiş daha ağır basar. Yaşlandırma LRU'ya iyi yaklaşır. Farklar şunlardır: tık içindeki sıra bilinmez ve 8 bit yalnızca son 8 tıkı hatırlar. Şekilde 6 sayfa var. Tık 0'da R bitleri 1, 0, 1, 0, 1, 1. Bu bitler sayaçların soluna eklendi.",
+    "Tık 1'de R bitleri 1, 1, 0, 0, 1, 0. Sayaçlar bir sağa kaydırıldı ve yeni bitler sola eklendi.",
+    "Tık 2'de R bitleri 1, 1, 0, 1, 0, 1. Aynı işlem tekrarlanır.",
+    "Tık 3'te R bitleri 1, 0, 0, 0, 1, 0. Sayfa 2'nin sayacı çok küçülmeye başlıyor.",
+    "Tık 4'te R bitleri 0, 1, 1, 0, 0, 0. Şimdi bir hata olsa sayaç değeri en küçük olan sayfa 3 atılır. Sayaç değerleri ondalık olarak sayfa 3 için 32'dir."
+   ]
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "Yaşlandırmayı ortak dizide çalıştırıyoruz. Aynı dizi, 3 çerçeve, her 4 referansta bir saat tıkı. Yeni yüklenen sayfanın sayacı 0, R biti 1 olur. Karşılaştırmada bu aralığın R biti en anlamlı bit sayılır, yoksa yeni sayfa hemen atılırdı. Referans 7, hata. Hata sayısı 1.",
+    "Referans 0, hata. Hata sayısı 2.",
+    "Referans 1, hata. Hata sayısı 3.",
+    "Referans 2, hata. R ve sayaç birlikte karşılaştırılınca 7, 0 ve 1 eşit çıkar ve en küçük olarak 7 atılır. Hata sayısı 4. Sonra tık gelir, sayaçlar kaydırılır ve R bitleri sola eklenir.",
+    "Referans 0, isabet. R biti 1 olur.",
+    "Referans 3, hata. Karşılaştırmada 1 en küçük çıkar ve atılır. Hata sayısı 5.",
+    "Referans 0, isabet.",
+    "Referans 4, hata. 2 en küçük çıkar ve atılır. Hata sayısı 6. Tık gelir.",
+    "Referans 2, hata. 3 en küçük çıkar. Hata sayısı 7.",
+    "Referans 3, hata. 4 en küçük çıkar. Hata sayısı 8.",
+    "Referans 0, isabet.",
+    "Referans 3, isabet. Tık gelir.",
+    "Referans 2, isabet.",
+    "Referans 1, hata. 3 en küçük çıkar. Hata sayısı 9.",
+    "Referans 2, isabet.",
+    "Referans 0, isabet. Tık gelir.",
+    "Referans 1, isabet.",
+    "Referans 7, hata. 2 en küçük çıkar. Hata sayısı 10.",
+    "Referans 0, isabet.",
+    "Referans 1, isabet. Toplam 10 hata oldu. Tek bir kısa dizi algoritmaları sıralamaya yetmez, tık sıklığı ve eşitlik kuralı sonucu değiştirir."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "Çalışma kümesi modeli yerelliğe dayanır. Süreç bir süre küçük bir sayfa grubunu kullanır, sonra başka bir gruba geçer. Çalışma kümesi, son delta bellek referansında kullanılan sayfaların kümesidir ve Denning 1968'de önerdi. Delta küçükse yerellik kaçırılır, büyükse birkaç yerellik üst üste biner. Delta sonsuzsa küme bütün programdır. Çalışma kümesi bellekteyse az hata olur, değilse thrashing olur. Burada pencere 10 referanstır. Zaman 10'da pencere 1'den 10'a kadardır ve çalışma kümesi 1, 2, 5, 6, 7 olur, boyutu 5.",
+    "Zaman 14'te çalışma kümesi 1'den 7'ye kadar bütün sayfalardır, boyutu 7.",
+    "Zaman 18'de çalışma kümesi 1'den 6'ya kadar sayfalardır, boyutu 6.",
+    "Zaman 22'de çalışma kümesi 1, 2, 3, 4 olur, boyutu 4.",
+    "Zaman 26'da çalışma kümesi yalnızca 3 ve 4, boyutu 2. Süreç yeni bir yerelliğe geçti.",
+    "Zaman 30'da çalışma kümesi yeniden 1, 2, 3, 4 olur, boyutu 4.",
+    "Zaman 37'de çalışma kümesi 2, 3, 4, boyutu 3."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "Çalışma kümesi algoritması. Kesin tanım, yani son delta referans, her erişimde kaydırılan bir yazmaç ister ve bu çok pahalıdır. Bunun yerine son tau sanal zaman içinde kullanılan sayfalara bakılır. Sanal zaman sürecin kendi CPU süresidir ve tıklarla ölçülür. Her girdide son kullanım zamanı ve R biti vardır. Tau 500 olsun ve şimdiki sanal zaman 2204.",
+    "Sayfa hatasında tablo taranır. R biti 1 olan sayfalar bu tıkta kullanılmıştır, zamanları 2204 yapılır ve R bitleri temizlenir.",
+    "R biti 0 olanların yaşı hesaplanır. 2204 eksi 1213 eşittir 991, 2204 eksi 1620 eşittir 584. İkisi de tau değerinden büyük, yani çalışma kümesinde değiller.",
+    "Bulunan ilk uygun sayfa, zamanı 1213 olan, çıkarılır. Hepsi kümedeyse en eski R biti 0 olan sayfa seçilir, o da yoksa rastgele, tercihen temiz bir sayfa seçilir. Dezavantajı her hatada bütün tabloyu taramaktır."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "WSClock, çalışma kümesi fikrini saatin dairesel listesiyle birleştirir ve Carr ile Hennessy tarafından 1981'de önerildi. Böylece bütün tabloyu taramak gerekmez. Kirli eski sayfa hemen atılmaz, yazması çizelgelenir ve el temiz bir sayfa arar. El tam tur atarsa, en az bir yazma çizelgelendiyse ilk temizlenen sayfaya kadar döner. Hiç yazma yoksa bütün sayfalar kümededir, herhangi bir temiz sayfa seçilir, o da yoksa elin altındaki sayfa yazılıp atılır. Tau 500 ve şimdiki zaman 2204. Sayfa hatası oldu ve el zamanı 2014 olan sayfada. R biti 1, yani bu tıkta kullanılmış, iyi bir kurban değil.",
+    "R biti sıfırlanır, zamanı 2204 yapılır ve el ilerler. Sıradaki sayfanın zamanı 1213 ve R biti 0.",
+    "Yaş 2204 eksi 1213 eşittir 991, tau değerinden büyük, yani sayfa çalışma kümesinde değil. Temizse kurbandır. Kirli olsaydı yazması çizelgelenir ve el ilerlerdi.",
+    "Yeni sayfa bu çerçeveye yüklenir, zamanı 2204 ve R biti 1 olur. El bir sonraki çerçeveye geçer. Bu tasarım basit, verimli ve pratikte yaygındır."
+   ]
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "WSClock'u ortak dizide çalıştırıyoruz. Sanal zaman referans numarasıdır ve tau 4. Dizi ve yazmalar NRU ile aynı. Yazması çizelgelenen sayfa tur sonunda temizlenmiş kabul edilir. Referans 7, hata. Hata sayısı 1.",
+    "Referans 0 yazma, hata. Hata sayısı 2.",
+    "Referans 1, hata. Hata sayısı 3.",
+    "Referans 2, hata. El taraması üç sayfanın R bitlerini sıfırlar ve zamanlarını günceller. Tur bitti, yazma yok, ilk temiz sayfa 7 kurban olur. Hata sayısı 4.",
+    "Referans 0, isabet.",
+    "Referans 3 yazma, hata. Tur sonunda yazma yok ve ilk temiz sayfa 1, o çıkar. Hata sayısı 5.",
+    "Referans 0, isabet.",
+    "Referans 4, hata. İlk temiz sayfa 2 kurban olur. Hata sayısı 6.",
+    "Referans 2 yazma, hata. 4 kurban olur. 0 ve 3 çalışma kümesinde sayıldı. Hata sayısı 7.",
+    "Referans 3, isabet.",
+    "Referans 0, isabet.",
+    "Referans 3, isabet.",
+    "Referans 2, isabet.",
+    "Referans 1, hata. Tur bitti ve temiz sayfa yok. Bu yüzden 0 yazılıp atılır. Hata sayısı 8.",
+    "Referans 2 yazma, isabet.",
+    "Referans 0, hata. İlk temiz sayfa 1 kurban olur. Hata sayısı 9.",
+    "Referans 1, hata. İlk temiz sayfa 0 kurban olur. Hata sayısı 10.",
+    "Referans 7, hata. İlk temiz sayfa 1 kurban olur. Hata sayısı 11.",
+    "Referans 0, hata. Sayfa 3 çalışma kümesinde değil ve kirli, yazması çizelgelenir. Tur sonunda temizlenmiş sayılır ve kurban olur. Hata sayısı 12.",
+    "Referans 1, hata. İlk temiz sayfa 7 kurban olur. Toplam 13 hata ve 2 kirli yazım oldu. Yalnızca 3 çerçeve ve kısa bir dizide çalışma kümesi fikri avantaj sağlamaz."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "Algoritmaları karşılaştıralım. OPT uygulanamaz, kıyaslama için alt sınırdır. NRU, LRU'ya çok kaba bir yaklaşımdır ama ucuzdur. FIFO önemli sayfaları atabilir ve Belady anomalisi gösterir. İkinci şans FIFO'ya göre büyük bir iyileşmedir. Saat, ikinci şansın gerçekçi gerçeklemesidir. LRU çok iyidir ama tam hâli donanım ister. NFU, LRU'ya oldukça kaba yaklaşır, çünkü hiç unutmaz. Yaşlandırma LRU'ya iyi yaklaşan verimli bir algoritmadır. Çalışma kümesi iyidir ama uygulaması pahalıdır. WSClock iyi ve verimlidir. Ortak dizide hata sayıları şöyledir: OPT 9, yaşlandırma 10, NRU 11, geliştirilmiş saat 11, LRU 12, WSClock 13, saat 14, FIFO 15. R ve M bitli algoritmalar yazma ve tık bilgisini de kullanır, bu yüzden kısa tek bir dizi genel sıralama vermez. Farklı referans dizilerini sunum sayfasındaki sayfa yer değiştirme simülatöründe deneyebilirsiniz."
+  },
+  {
+   "slide": 40,
+   "steps": [
+    "İş yükü politikayı belirler. Grafikler dört politikanın, OPT, LRU, saat, FIFO ve rastgele seçimin, isabet oranını çerçeve sayısına göre gösteriyor. İlk iş yükünde yerellik yok. Her erişim 100 sayfadan rastgele yapılıyor. Dört eğri üst üste biner ve isabet oranı yaklaşık çerçeve sayısı bölü 100 olur. Yerellik yoksa hangi sayfanın tutulduğu fark etmez. Yalnız geleceği bilen OPT öndedir. Bellek bütün sayfaları alınca politika önemsizleşir.",
+    "İkinci iş yükü 80 20 dağılımı. Erişimlerin yüzde 80'i sayfaların yüzde 20'sine gider. 20 çerçevede OPT yüzde 81, LRU yüzde 58, saat yüzde 56, FIFO ve rastgele yüzde 53 isabet alır. Sıcak sayfalar varsa geçmişi kullanan politikalar kazanır. Saat LRU'ya çok yakın sonuç verir. FIFO rastgele seçimden iyi değildir.",
+    "Üçüncü iş yükü döngü: 50 sayfa sırayla tekrar tekrar okunur. 49 çerçevede LRU, FIFO ve saat yüzde 0 isabet alır. Rastgele yüzde 95,5, OPT yüzde 97,5 alır. 50 çerçevede hepsi yüzde 99,5 olur. Bellekten biraz büyük bir döngü LRU'nun en kötü durumudur, çünkü atılan sayfa hep en yakında gerekecek olandır. Ardışık tarama gerçek sistemlerde de LRU'yu vurur, büyük bir dosyayı bir kez okumak sıcak sayfaları kovabilir. Linux bu yüzden yeni sayfayı önce etkisiz listeye koyar ve ancak ikinci erişimde etkin listeye taşır."
+   ]
+  },
+  {
+   "slide": 41,
+   "text": "Çerçeve tahsisi, her sürece kaç çerçeve verileceği sorusudur. Alt sınırı mimari belirler: bir komutun dokunabileceği bütün sayfalar, yani komut, işlenenler ve dolaylı adresler, aynı anda bellekte olmalıdır. Üst sınır boş fiziksel bellektir. Eşit tahsiste m çerçeve ve n süreç varsa her sürece m bölü n, aşağı yuvarlanarak verilir. Orantılı tahsiste sürece, kendi boyutunun toplam boyuta oranı kadar çerçeve düşer. Örnekte iki süreç var, 10 ve 127 sayfalık, ve 62 çerçeve. Orantılı tahsis birine yaklaşık 4, diğerine 57 çerçeve verir. Öncelikli tahsiste oran boyut yerine ya da boyutun yanında önceliğe göre kurulur, yüksek öncelikli süreç düşük öncelikliden çerçeve alabilir. NUMA sistemlerinde çerçevenin nerede olduğu da önemlidir, süreç çalıştığı düğüme yakın bellekten beslenmelidir."
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "Yerel ve genel yer değiştirme. Genel yer değiştirmede kurban bütün çerçevelerden seçilir ve süreç başkasından çerçeve alabilir. Verim daha yüksektir ama bir sürecin süresi diğerlerinin davranışına göre çok değişebilir. Linux ve Windows genel geri kazanım kullanır, cgroup ya da iş nesnesi sınırlarıyla. Yerel yer değiştirmede süreç yalnızca kendi kümesinden seçer. Performans daha tutarlıdır ama boşta duran çerçeveler başkasına geçmez. Yerel politika, çalışma kümesi büyüyüp küçülürken çerçeve sayısını ayarlayan bir mekanizma ister, buna PFF denir. Şekilde A, B ve C süreçleri 16 çerçeveyi paylaşıyor. Sayılar yaşlandırma sayacı değeridir, küçük değer uzun süredir kullanılmamış demektir. A süreci A6 sayfasında hata yapar.",
+    "Yerel politikada kurban yalnızca A'nın çerçevelerinden seçilir ve en küçük değerli A5 çıkar. A'nın çerçeve sayısı sabit kalır, yani 6.",
+    "Genel politikada bütün çerçeveler adaydır ve en küçük değerli B3 çıkar. A büyür, B küçülür. Tahsis dinamik olarak değişir."
+   ]
+  },
+  {
+   "slide": 43,
+   "text": "Thrashing, Türkçesiyle boşa çabalama, süreçlerin etkin sayfaları yani çalışma kümeleri belleğe sığmadığında ortaya çıkar. Sayfa hatası oranı tırmanır, çünkü atılan sayfa hemen yeniden gerekir. Süreçler zamanlarının çoğunu sayfa beklemekle geçirir, disk kuyruğu dolar ve CPU kullanımı düşer. Eski uzun vadeli çizelgeleyiciler bunu CPU boşta diye yorumlayıp yeni süreç ekler ve durum daha da kötüleşir. Neden, çalışma kümelerinin toplamının bellekten büyük olmasıdır. Yerel yer değiştirme thrashing olayını bir süreçle sınırlar ama çözmez. Çare, çoklu programlama derecesini düşürmektir, yani süreç askıya almak ya da takaslamak. Daha çok RAM eklemek ya da sistemin OOM öldürücüsü de çözümdür. Şekilde çoklu programlama derecesi arttıkça CPU kullanımı önce yükseliyor, sonra thrashing başlayınca düşüyor. Linux'ta belirti, vmstat çıktısında yüksek si, so ve wa değerleridir. Proc pressure memory dosyası bellek baskısını yüzde olarak verir."
+  },
+  {
+   "slide": 44,
+   "text": "Thrashing olayını önlemenin iki yolu var. Çalışma kümesi stratejisinde bütün süreçlerin çalışma kümesi boyutları toplanarak toplam talep bulunur. Talep m çerçeveden büyükse bir süreç askıya alınır. Talep yeterince küçükse yeni süreç başlatılır. Askıdan dönen süreç için önce çalışma kümesini yüklemek, yani ön sayfalama, hata fırtınasını önler. İkinci yol PFF, yani sayfa hatası sıklığıdır ve daha doğrudan bir geri beslemedir. Hata oranı üst sınırı aşarsa sürece çerçeve verilir, alt sınırın altına inerse çerçeve geri alınır. Boş çerçeve yokken oran yüksekse süreç askıya alınır ve çerçeveleri dağıtılır. Sayfa hataları ile yerellikler arasında bağ vardır. Yeni bir yerelliğe geçişte hata oranında tepe oluşur ve çalışma kümesi yüklenince oran düşer."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "PFF algoritmasını kod üzerinde izleyelim. Pff fonksiyonu her sayfa hatasında çağrılır ve son hatadan bu yana geçen süreye bakar. Süre C eşiğinden büyükse, yani hatalar seyrekse, kümede R biti 0 olan sayfalar çıkarılır. Sonra bütün R bitleri sıfırlanır ve yeni sayfa eklenir. Eşik C iki referans. Süreç belleksiz başlıyor ve 14 referanslık bir dizi izleniyor.",
+    "Zaman 1'de ilk hata, sayfa 1. Son hata zamanı 0 olduğundan aralık 1, eşikten büyük değil. Çıkarılacak sayfa yok ve sayfa 1 eklenir.",
+    "Zaman 2'de sayfa 2 hatası. Aralık 1, hatalar sık. Hiçbir sayfa atılmaz, R bitleri sıfırlanır ve küme 2 sayfaya büyür.",
+    "Zaman 4'te sayfa 3 hatası. Aralık 2, yine hatalar sık. Küme 3 sayfaya büyür.",
+    "Zaman 9'da sayfa 4 hatası. Aralık 5, eşikten büyük, yani hatalar seyrek. Son hatadan beri kullanılmayan, R biti 0 olan sayfa 2 çıkarılır ve küme küçülür.",
+    "Zaman 11'de sayfa 5 hatası. Aralık 2, hatalar sık. Hiçbir sayfa atılmaz ve küme 4 sayfaya büyür.",
+    "Zaman 14'te sayfa 2 hatası. Aralık 3, hatalar seyrek. Son hatadan beri kullanılmayan sayfa 3 ve sayfa 1 çıkarılır, küme küçülür.",
+    "14 referansta 6 hata oldu. Yerellik değişince, yani sayfa 1 ile 3 grubundan 4 ile 5 grubuna geçilince, önce hatalar sıklaştı ve küme büyüdü. Sonra eski sayfalar seyrek bir hatada bırakıldı."
+   ]
+  },
+  {
+   "slide": 46,
+   "text": "Hata anında kurban aramak yerine bir sayfalama daemonu periyodik olarak uyanır. Boş çerçeve azsa sayfaları önceden serbest bırakır. Kirli sayfaları önceden diske yazar, böylece sayfa atılacağı anda temizdir ve hata yalnızca bir okuma bekler. Serbest bırakılan çerçeve hemen silinmez. Yeniden gerekirse havuzdan geri alınabilir, bu bir küçük hatadır. İki elli saat algoritmasında öndeki el kirli sayfaları yazdırır ya da R bitini temizler, arkadaki el uygun sayfaları serbest bırakır. Linux'ta kswapd, her bölge için min, low ve high su düzeyleriyle çalışır. Boş sayfa sayısı low düzeyinin altına inince kswapd uyanır, high düzeyine çıkınca uykuya döner, min düzeyinin altına inince doğrudan geri kazanım başlar. Kirli dosya sayfalarını writeback iş parçacıkları yazar."
+  },
+  {
+   "slide": 47,
+   "text": "Talebe bağlı sayfalama başlangıçta ve askıdan dönüşte bir hata fırtınası yaşar. Ön sayfalama, gerekecek sayfaları önceden toplu olarak getirir. S sayfa önceden getirilir ve bunların alfa oranı kullanılırsa kazanç alfa çarpı s hata olur, bedel ise 1 eksi alfa çarpı s gereksiz sayfadır. Alfa sıfıra yakınsa ön sayfalama kaybettirir. Klasik örnek, askıya alınan sürecin çalışma kümesini hatırlayıp geri dönüşte yüklemektir. Linux'ta dosyalar için readahead, takas için page cluster kullanılır. Uygulama madvise çağrısına WILLNEED ya da m map çağrısına MAP POPULATE vererek ipucu verebilir. Windows'ta Prefetcher ve SysMain, eski adıyla SuperFetch, sık kullanılan sayfaları boştayken yükler. Şekilde talebe bağlı yöntemde 8 hata ve 8 ayrı giriş çıkış var, ön sayfalamada tek toplu okuma var."
+  },
+  {
+   "slide": 48,
+   "text": "Sayfa boyutu seçimi bir denge sorunudur. Ek maliyet iki terimin toplamıdır: sayfa tablosu için s çarpı e bölü p, ve son sayfadaki iç parçalanma için p bölü 2. Burada s süreç boyutu, e girdi boyutu, p sayfa boyutudur. Türev sıfıra eşitlenince en uygun sayfa boyutu 2 çarpı s çarpı e değerinin karekökü çıkar. S 1 megabayt ve e 8 bayt ise sayfa boyutu 4 kilobayttır. Küçük sayfada iç parçalanma az, yerellik ince izlenir ama sayfa tablosu büyür ve TLB ıskası çok olur. Büyük sayfada sayfa tablosu küçülür, hata azalır, giriş çıkış verimli olur ve TLB erimi büyür. 2026'da x86 64 mimarisinde 4 kilobayt, ayrıca 2 megabayt ve 1 gigabayt kullanılır. Apple Silicon 16 kilobayt kullanır. Android 15 ve sonrası 16 kilobaytlık çekirdekleri destekler. Bazı ARM64 sunucular 64 kilobayt kullanır."
+  },
+  {
+   "slide": 49,
+   "text": "TLB erimi, TLB girdi sayısı çarpı sayfa boyutudur. TLB'den ıskasız erişilebilen bellek miktarını verir. Çalışma kümesi erime sığmıyorsa zaman sayfa yürüyüşüne gider. Girdi sayısını artırmak pahalıdır, çünkü ilişkisel bellek gerekir. Sayfayı büyütmek daha etkilidir. Şekilde 64 girdi ve 4 kilobaytla erim 256 kilobayt, 1536 girdi ve 4 kilobaytla 6 megabayt, aynı girdi sayısı ve 2 megabaytla 3 gigabayt, 16 girdi ve 1 gigabaytla 16 gigabayt olur. Büyük sayfalar x86 64 mimarisinde 2 megabayt ve 1 gigabayttır. Linux'ta hugetlbfs ve şeffaf büyük sayfalar, yani THP, kullanılır. 6 sürümü çekirdeklerinde çok boyutlu folio desteği de vardır. Windows'ta büyük sayfa ayrıcalığı bulunur. Bedeli iç parçalanma, büyük bitişik bölge bulma zorluğu ve sayfa başına daha uzun kopyalama ve sıfırlamadır. Veritabanları ve sanal makineler büyük sayfadan en çok yararlanır."
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "Program yapısı da sayfa hatası sayısını etkiler. 128 satır ve 128 sütunluk bir tamsayı dizisi var ve her satır bir sayfa tutuyor, yani sayfa 128 sözcük. Sürece 64 çerçeve veriliyor ve LRU kullanılıyor. A döngüsü diziyi sütun sütun, B döngüsü satır satır sıfırlıyor. Başlangıçta hiçbir sayfa bellekte değil.",
+    "A döngüsü sütun 0'da. Birinci elemana erişim sayfa 0'da hata verir.",
+    "Sütun 0 boyunca her satır farklı bir sayfadadır, yani 128 hata olur. 64 çerçeveye sığmadığı için sayfa 0 ile 63 çoktan atılmıştır.",
+    "Sütun 1'de ilk eleman yine sayfa 0'dadır ama sayfa atılmıştır, yeniden hata olur.",
+    "Her erişim hata verir. Toplam 128 çarpı 128, yani 16 bin 384 hata olur.",
+    "B döngüsünde satır 0'da ilk eleman sayfa 0'da hata verir. Aynı satırın diğer 127 elemanı aynı sayfada olduğu için isabet olur.",
+    "Satır 1 sayfa 1'de tek hata verir. Satır başına bir hata olur.",
+    "Toplam 128 hata oldu. Aynı iş, 128 kat daha az hatayla yapıldı. C dili diziyi satır öncelikli, Fortran sütun öncelikli saklar. Yığın iyi, hash tablosu ve işaretçi kovalayan yapılar kötü yerellik gösterir. Derleyiciler döngü değiştirme yapabilir."
+   ]
+  },
+  {
+   "slide": 51,
+   "steps": [
+    "Giriş çıkış kilitleme ve sayfa sabitleme. A süreci diskten okuma ister. Çekirdek DMA'yı, tamponun bulunduğu çerçeve 42'nin fiziksel adresiyle programlar.",
+    "A bloke olur ve aygıt çalışıyor. Çerçeve 42 bu sırada sıradan bir sayfa gibi görünür.",
+    "B süreci sayfa hatası yapar. Genel politika 42'yi kurban seçer ve B'nin sayfasını oraya yükler. DMA tamamlanınca B'nin sayfasının üstüne yazar ve bozulma olur.",
+    "Çözüm, giriş çıkış süresince çerçeveyi kilitlemektir. Kilit biti 1 olan çerçeve kurban olamaz. Başka bir çözüm, giriş çıkışı çekirdek tamponlarına yapıp sonra kopyalamaktır. Sabitlenen başka sayfalar da vardır: çekirdek kodu ve verisinin bir kısmı, gerçek zamanlı süreçlerin belleği, bunlar mlock ve mlockall ile sabitlenir. Linux sürücüleri kullanıcı sayfalarını pin user pages ile sabitler, RDMA, GPU ve io uring sabit tamponları gibi. IOMMU aygıtların da çevrilmiş adres kullanmasını sağlar. Yeni yüklenmiş ama henüz hiç çalışmamış düşük öncelikli sürecin sayfası da bir kez kullanılana kadar korunabilir. Risk şudur: kilitli sayfa unutulursa çerçeve sonsuza dek kullanılamaz. Bu yüzden kilitleme sınırlıdır."
+   ]
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "Çekirdek belleği kullanıcı belleğinden farklıdır. Çoğu zaman sayfalanmaz, farklı boyutlu yapılar ister ve DMA için fiziksel olarak bitişik olmalıdır. Buddy sistemi bu ihtiyaca yanıt verir. Çekirdeğin elinde fiziksel olarak bitişik 256 kilobaytlık bir bölge var ve 21 kilobaytlık bir istek geliyor.",
+    "Blok iki eş kardeşe, yani buddy'ye bölünür, 128'er kilobayt.",
+    "Soldaki blok yine bölünür, 64'er kilobayt.",
+    "Soldaki 64 kilobaytlık blok bölünür ve iki adet 32 kilobayt olur. 21 kilobaytı karşılayan en küçük ikinin kuvveti 32 kilobayttır, soldaki blok verilir.",
+    "21 kilobayt kullanılır ve 11 kilobayt iç parçalanma oluşur. Bedel iç parçalanmadır, istenen 21, verilen 32 kilobayt.",
+    "Bırakılınca kardeşler boşsa hızla birleşir. Kardeşin adresi tek bir bit değiştirerek bulunur. Birleşmeler sürer ve bölge yeniden 256 kilobayt olur. Linux sayfa ayırıcısı buddy sistemidir. 0'dan 10'a kadar mertebelerde, yani 4 kilobayttan 4 megabayta kadar listeler tutar. Bunları proc buddyinfo dosyasından görebilirsiniz."
+   ]
+  },
+  {
+   "slide": 53,
+   "steps": [
+    "Buddy ayırıcıyı kod üzerinde izleyelim. Ayir fonksiyonu 2 üzeri k kilobaytlık blok ister. Önce yeterince büyük boş listeyi bulur, bloğu alır ve gerektiği kadar ikiye böler, sağ yarıları listelere ekler. Birak fonksiyonu kardeşi bulur, boşsa birleştirir. Başlangıçta tek boş blok var, sıfır adresinde 256 kilobayt. 21 kilobaytlık istek 32 kilobayta, yani 2 üzeri 5'e yuvarlanır ve ayir 5 çağrılır.",
+    "Beşinci, altıncı ve yedinci listeler boş. İlk dolu liste sekizinci, yani 256 kilobaytlık liste. Daha büyük bir blok bölünecek.",
+    "256 kilobaytlık blok listeden alınır, adres 0.",
+    "Yedinci mertebede blok ikiye bölünür. Sağ yarı, adres 128, 128 kilobaytlık listeye eklenir. Sol yarı bölünmeye devam eder.",
+    "Altıncı mertebede blok yine ikiye bölünür. Sağ yarı, adres 64, 64 kilobaytlık listeye eklenir.",
+    "Beşinci mertebede son bölme yapılır. Adres 32 listeye gider. Hedef mertebeye ulaşıldığı için döngü biter ve sol yarı, adres 0, A'ya verilir.",
+    "Şimdi 64 kilobaytlık B isteniyor. Altıncı listede adres 64 hazır olduğu için bölme gerekmez, hemen döner. A'da iç parçalanma 32 eksi 21, yani 11 kilobayttır.",
+    "A geri veriliyor. Kardeşin adresi tek bit çevrilerek bulunur. 0 ile 32'nin özel veya işlemi 32 verir.",
+    "Adres 32 beşinci listede, yani kardeş boş. İkisi birleşir ve adres 0'da 64 kilobaytlık blok oluşur. Yeni kardeş adres 64.",
+    "Adres 64 altıncı listede değil, çünkü B onu kullanıyor. Birleşme durur ve adres 0'daki 64 kilobaytlık blok altıncı listeye eklenir.",
+    "Şimdi B geri veriliyor. Kardeşi adres 0 boş, birleşip 128 kilobaytlık blok oluşur. Yeni kardeş adres 128.",
+    "Adres 128 de boş, birleşip 256 kilobayt olur. Azami mertebeye ulaşıldığı için durur. Bölge başlangıçtaki gibi tek parçadır."
+   ]
+  },
+  {
+   "slide": 54,
+   "text": "Buddy ayırıcıda istek dizisi örneği. 1024 kilobaytlık tek boş blokla başlanır ve her istek ikinin bir üst kuvvetine yuvarlanır. Kardeşin adresi adres ile boyutun özel veya işlemiyle bulunur. A için 70 kilobayt istenir, 128 kilobaytlık blok verilir, iç parçalanma 58. B için 35 kilobayt istenir, 64 kilobaytlık blok verilir, iç parçalanma 29. C için 80 kilobayt istenir, 128 kilobaytlık blok verilir, iç parçalanma 48. A bırakılınca kardeşi bölünmüş ve içinde B olduğu için birleşme olmaz. D için 60 kilobayt istenir, B'nin boş kardeşi, 64 kilobayt, verilir ve iç parçalanma 4 olur. B bırakılınca kardeşi D dolu olduğu için birleşme olmaz. D bırakılınca 64 artı 64 birleşip 128 olur, A'nın boş 128'iyle birleşip 256 olur. C bırakılınca birleşmeler 1024'e kadar sürer ve bellek yine tek blok olur. A, B ve C için toplam iç parçalanma 135 kilobayttır. Buddy tahsiste ve birleştirmede hızlıdır, ama en kötü durumda bloğun yaklaşık yarısı boşa gider."
+  },
+  {
+   "slide": 55,
+   "steps": [
+    "Slab ayırıcı. Her sık kullanılan çekirdek nesnesi için bir önbellek vardır. Önbellek bir ya da daha çok slab'dan, slab ise bitişik sayfalardan oluşur. Şekilde task struct ve inode önbellekleri görülüyor. Nesneler önceden kurulmuş durumda bekler, ayırma listeden çekmektir.",
+    "Yeni bir task struct isteği geldi, örneğin fork çağrısından. Önce kısmi slab'daki boş nesneye bakılır, bulunur ve verilir.",
+    "Kısmi slab doldu. Parçalanma yoktur, çünkü nesneler tam boyutludur ve sayfa içinde yan yana paketlenir.",
+    "Kısmi ya da boş slab kalmadı. Buddy ayırıcıdan yeni sayfalar alınır ve yeni slab oluşturulur. Boşalan slab'lar bellek baskısında geri verilir. Slab ayırıcıyı Bonwick, Solaris için 1994'te geliştirdi. Yararları: iç parçalanma yok, ayırma ve bırakma sabit zamanlı, önbellekte sıcak ve hazır nesneler ve CPU başına listelerle kilitsiz hızlı yol. Linux'ta SLOB 6,4 sürümünde, klasik SLAB 6,8 sürümünde, 2024'te kaldırıldı. Bugün tek ayırıcı SLUB'dır. K malloc, boyut sınıflı slab önbelleklerinden gelir. İzlemek için slabtop komutu ve proc slabinfo dosyası kullanılır."
+   ]
+  },
+  {
+   "slide": 56,
+   "text": "Linux'ta sayfa geri kazanımı şöyle çalışır. Boş sayfalar low su düzeyinin altına inince kswapd uyanır. Min düzeyinin altında ayırma yapan süreç doğrudan geri kazanım yapar ve bu gecikmeye yol açar. Klasik LRU, saat benzeri iki liste çiftidir: etkin ve etkin olmayan listeler, anonim ve dosya sayfaları için ayrı ayrı. Kilitli sayfalar için ayrıca unevictable listesi vardır. Sayfa ikinci erişimde etkin listeye yükselir, yaşlanınca etkin olmayan listeye iner ve geri kazanım bu listenin sonundan yapılır. Anonim sayfa takasa ya da zswap'a gider, temiz dosya sayfası yalnızca atılır. Vm swappiness ayarı, sıfırdan 200'e kadar, anonim ile dosya sayfaları arasındaki tercihi belirler. Bellek tükenirse OOM killer bir süreci öldürür."
+  },
+  {
+   "slide": 57,
+   "text": "Linux'ta üç mekanizma öne çıkıyor. MGLRU, 6,1 sürümüyle 2022'de geldi. Çok nesilli bir LRU'dur: sayfalar 4 nesle ayrılır, erişim bitleri sayfa tabloları yürünerek toplanır ve kurban en yaşlı nesilden seçilir. Daha az CPU harcar ve kurbanı daha iyi seçer. Zswap, takasın önünde sıkıştırılmış bir önbellektir. Anonim sayfa diske gitmeden RAM'de sıkıştırılır, havuz dolunca en eski girdiler gerçek takasa yazılır. Zram, RAM'de sıkıştırılmış bir blok aygıtıdır ve takas olarak kullanılır, diske hiç gitmez. Fedora 33'ten beri, Android ve ChromeOS varsayılan olarak kullanır. MGLRU ChromeOS ve Android'de varsayılandır, birçok dağıtım çekirdeği derleme seçeneğiyle açar. Sıkıştırma CPU harcar ama diske gitmekten yüzlerce kat ucuzdur."
+  },
+  {
+   "slide": 58,
+   "text": "Windows'ta her sürecin bir çalışma kümesi vardır ve en az ile en çok sınırları bulunur. Hata, kümede yer açar ya da kümeyi büyütür. Bellek azalınca çalışma kümesi yöneticisi kümeleri kırpar. Kırpılan sayfa hemen silinmez. Bekleme ya da değiştirilmiş listesine gider ve küçük bir hatayla geri alınabilir. Bellek sıkıştırma Windows 10 ile 2015'te geldi. Kırpılan sayfalar sistem sürecindeki sıkıştırma deposunda tutulur ve pagefile sys dosyasına yazmak son çaredir. Önceden getirme için Prefetcher ve SysMain vardır. Büyük sayfalar VirtualAlloc çağrısında MEM LARGE PAGES seçeneğiyle istenir. macOS ve iOS da benzerdir: sıkıştırılmış bellek kullanılır, iOS'ta takas yoktur ve bellek baskısında uygulama Jetsam ile sonlandırılır."
+  },
+  {
+   "slide": 59,
+   "text": "Bölümü özetleyelim. Mekanizma olarak talebe bağlı sayfalamada geçersiz girdi sayfa hatası üretir, sayfa getirilir, tablo güncellenir ve komut yeniden başlatılır. Yazınca kopyalama ve m map aynı mekanizmayı kullanır. Performans açısından etkin erişim süresi hata oranına aşırı duyarlıdır. HDD'de p 0,001 olunca bellek 251 kat yavaşlar. Hızlı SSD ve sıkıştırma cezayı küçültür ama yok etmez. Politika olarak ortak dizide ve 3 çerçevede OPT 9, LRU 12, saat 14, FIFO 15 hata yapar. Pratikte saat, yaşlandırma ve WSClock türevleri kullanılır, Linux'ta MGLRU. Sistem tasarımında tahsis, yani eşit ya da orantılı, yerel ya da genel, thrashing olayına karşı çalışma kümesi ve PFF, sayfa boyutu ve TLB erimi, sabitleme, buddy ve slab ayırıcıları işlendi. Yerellik sayesinde süreçlerin yalnızca çalışma kümeleri bellekte olmalıdır. İşletim sisteminin işi, bu kümeyi az giriş çıkışla bellekte tutmaktır."
+  },
+  {
+   "slide": 60,
+   "text": "Kontrol soruları, bölümün son slaytı. Önce kendiniz çözmeye çalışın, cevaplar slaytın altında. Sorular şunlar. Birinci soru, 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 dizisinde FIFO'nun 3 ve 4 çerçeveyle kaç hata yaptığı ve LRU'nun neden bu anomaliyi göstermediği. İkinci soru, bellek erişimi 200 nanosaniye ve hata hizmeti 8 milisaniye iken p 0,001 için etkin erişim süresi ve yüzde 10 yavaşlama için p'nin en çok ne olması gerektiği. Üçüncüsü, 62 çerçeve ve 10 ile 127 sayfalık iki süreç için orantılı tahsis. Dördüncüsü, 64 girdili TLB'nin 4 kilobayt ve 2 megabayt sayfalarla erimi. Beşincisi, fork sonrası çocuk 100 sayfadan 3'üne yazıp exec çağırırsa kaç sayfanın kopyalanacağı. Altıncısı, küçük ve büyük sayfa hatasını birer örnekle ayırmak. Yedincisi, thrashing olayının CPU kullanımını neden düşürdüğü ve çalışma kümesi modelinin bunu nasıl önlediği. Sekizincisi, süreç boyutu 4 megabayt ve girdi boyutu 8 bayt için en uygun sayfa boyutu. Dokuzuncusu, giriş çıkış sırasında bir tampon sayfasının neden kilitlenmesi gerektiği. Onuncusu, 1 mebibaytlık buddy belleğinde 70 kilobaytlık isteğin hangi boyutta blok alacağı ve iç parçalanmanın ne kadar olduğu."
+  },
+  {
+   "slide": 61,
+   "text": "Bu bölümün kaynakları şunlar. Silberschatz, Galvin ve Gagne'nin Operating System Concepts kitabı, 10. baskı, 10. bölüm, Virtual Memory. Tanenbaum ve Bos'un Modern Operating Systems kitabı, 3. bölüm, Memory Management. Arpaci-Dusseau ve Arpaci-Dusseau'nun Operating Systems: Three Easy Pieces kitabı, swapping ve complete VM systems bölümleri. Belady'nin 1966 tarihli yer değiştirme algoritmaları çalışması ve Denning'in 1968 tarihli çalışma kümesi modeli makalesi. Carr ve Hennessy'nin 1981 tarihli WSCLOCK makalesi ve Bonwick'in 1994 tarihli slab ayırıcı makalesi. Linux çekirdek belgelerinden MGLRU, zswap, transhuge ve zram sayfaları. Ayrıca Yosifovich, Ionescu, Russinovich ve Solomon'un Windows Internals kitabı, 7. baskı, bellek yönetimi bölümü."
+  },
+  {
+   "slide": 62,
+   "text": "Bölüm 9, Sanal Bellek burada sona erdi. Sonraki bölüm Dosya Sistemleri."
+  }
+ ]
+}

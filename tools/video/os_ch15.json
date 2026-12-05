@@ -1,0 +1,358 @@
+{
+ "deck": "files/os/sunumlar/Bolum_15_Linux.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "İşletim Sistemleri dersi, Bölüm 15: Linux. Bu bölümde UNIX ve Linux tarihçesini, kabuk ve boru hatlarını, çekirdek yapısını, süreçleri ve çizelgelemeyi, önyüklemeyi, belleği, giriş çıkış sistemini, dosya sistemlerini, güvenliği ve Android'i ele alacağız."
+  },
+  {
+   "slide": 2,
+   "text": "Bu bölümün öğrenme çıktıları altı başlıkta toplanıyor. Önce UNIX'ten BSD, MINIX, GNU ve Linux'a uzanan çizgiyi, dağıtımları ve Android'i konumlandıracağız. Sonra kütüphane, sistem çağrısı ve çekirdek katmanlarını ayırıp boru hatlarının fork, pipe ve dup2 ile kurulduğunu göstereceğiz. Süreçlerde fork ve execve'nin çekirdekteki adımlarını, sinyal teslimini, task_struct yapısını ve clone bayraklarını inceleyeceğiz, çizelgelemede CFS'ten EEVDF'e geçişte nelerin değiştiğini açıklayacağız. Bellekte adres alanı düzenini, sayfa tablolarını, bellek bölgelerini, SLUB ayırıcısını, sayfa önbelleğini ve OOM'u yorumlayacağız. Giriş çıkışta aygıt dosyalarını, VFS'i ve ext4'ü, güvenlikte izinleri, yetenekleri, ad alanlarını, cgroups yapısını ve Android korumalı alanını tanıyacağız."
+  },
+  {
+   "slide": 3,
+   "steps": [
+    "UNIX'ten Linux'a zaman çizelgesi dört adımda ilerliyor. İlk adımda 1969 ile 1983 arası görünüyor: Thompson ve Ritchie UNIX'i 1969'da PDP-7 üzerinde yazdı, 1973'te C ile yeniden yazılması taşınabilirlik getirdi, AT&T kaynak kodunu üniversitelere verince Berkeley'den BSD doğdu.",
+    "İkinci adımda 1984 ile 1993 arası eklendi. Ticari UNIX'ler birbirinden ayrışınca POSIX ortak arayüzü tanımladı. Tanenbaum öğretim için MINIX'i yazdı, Torvalds 1991'de kendi çekirdeğini geliştirdi ve GNU araçlarıyla birleştirdi.",
+    "Üçüncü adım 1994 ile 2010 arasını gösteriyor. Linux \u0001 nokta \u0002 1994'te çıktı, \u0001 nokta \u0002 çok işlemci desteği getirdi, \u0001 nokta \u0002 kesilebilir çekirdek ve yeni çizelgeleyiciler getirdi. 2005'te Torvalds git'i yazdı, 2008'de ilk Android telefonu çıktı.",
+    "Son adımda 2011'den 2026'ya kadar olan dönem var. 2017'den beri dünyanın en hızlı 500 süper bilgisayarının tamamı Linux çalıştırıyor. 6.x serisinde Rust desteği, EEVDF ve sched_ext geldi, numaralar yalnızca büyüdüğü için artar."
+   ]
+  },
+  {
+   "slide": 4,
+   "text": "Linux, tam olarak yalnızca çekirdeğin adıdır. Kullanıcıların kurduğu sistem bir dağıtımdır ve çekirdeğin yanında GNU araçlarını, C kütüphanesini, init sistemi olarak systemd'yi, paket yöneticisini ve uygulamaları içerir. Android ise Linux çekirdeğini Bionic kütüphanesiyle kullanır, GNU araçları yoktur. Tabloda dağıtım aileleri görünüyor: Debian ailesi deb paketleri ve apt ile, Red Hat ailesi rpm paketleri ve dnf ile, Arch pacman ile, SUSE zypper ile, hafif Alpine ise musl ve BusyBox ile apk kullanır. Çekirdekte yaklaşık dokuz on haftada bir ana sürüm çıkar, her yılın son sürümü uzun süreli destek alır."
+  },
+  {
+   "slide": 5,
+   "text": "UNIX felsefesinin tasarım hedefleri şunlardır: basit, şık, tutarlı, güçlü ve esnek olmak. Sistem az sayıda iyi tanımlı kavramla kurulur: süreç, dosya ve boru. Küçük, tek iş yapan araçlar birleştirilerek büyük işler yapılır. Her şey dosyadır: disk, terminal, boru ve soket aynı read ve write çağrılarıyla kullanılır. McIlroy'un ifadesiyle her program tek bir işi iyi yapmalı, başka programlarla birlikte çalışabilmeli ve metin akışlarını işlemelidir, çünkü metin evrensel arayüzdür. POSIX bu arayüzü standartlaştırır, aynı kaynak kod Linux'ta, BSD'de ve macOS'ta derlenebilir."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "Slaytta bir printf çağrısının uygulamadan donanıma yolculuğu beş adımda izleniyor. Soldaki katmanlar kullanıcı modundan çekirdek moduna iniyor. Birinci adımda program printf çağırıyor, bu henüz bir sistem çağrısı değildir, glibc metni kullanıcı alanındaki bir tampona yazar.",
+    "İkinci adımda tampon boşaltılırken glibc'nin write sarmalayıcısı çalışır. Sistem çağrısı numarasını, x86 altmış dört bitte write için bir, rax yazmacına koyar, argümanları yazmaçlara yerleştirir ve syscall komutunu yürütür.",
+    "Üçüncü adımda CPU çekirdek moduna geçer. Giriş kodu, numarayla sistem çağrısı tablosundan işleyiciyi seçer, VFS, dosya tanımlayıcısı bir'in arkasındaki nesneyi bulur.",
+    "Dördüncü adımda sürücü devreye girer. Tanımlayıcı bir, sözde terminale bağlıdır, tty katmanı veriyi terminal öykünücüsüne iletir ve ekrana basılır. Disk olsaydı yol sayfa önbelleğine ve blok katmanına giderdi.",
+    "Beşinci adımda dönüş var. Yazılan bayt sayısı olan sekiz, rax yazmacında döner ve sysret ile kullanıcı moduna dönülür. Hata olursa negatif değer glibc'de errno'ya çevrilir ve eksi bir döner."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "Bu slayt temel komutları kategorilere ayırıyor: dosya ve dizin komutları, metin filtreleri, süreç ve sistem komutları, ağ komutları ve bilgi komutları. Filtreler standart girdiden okur, standart çıktıya yazar, bu yüzden boru hattında birleşirler. Proc bir komut değil, sözde dosya sistemidir. Aşağıda yönlendirme örnekleri var. Sıfır numaralı tanımlayıcı standart girdi, bir standart çıktı, iki standart hatadır. Küçüktür işareti girdiyi dosyadan okutur, büyüktür işareti çıktıyı dosyanın üzerine yazar, iki büyüktür işareti sona ekler. Sort komutunun tanımlayıcı tablosunu kabuk, exec çağrısından önce kurar."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "Bu slaytta cat, grep, sort ve uniq komutlarından oluşan bir boru hattında verinin aşamalardan akışı görülüyor. Kabuk satırı ayrıştırır, üç boru ve dört süreç oluşturur. Süreçler aynı anda çalışır, her biri yalnızca kendi standart girdisini ve çıktısını bilir.",
+    "Cat, dosyanın yedi satırını boruya yazar. Boru tamponu, varsayılan olarak 64 kibibayt dolarsa yazan süreç bloke olur, bu bir üretici tüketici ilişkisidir.",
+    "Grep satır satır okur ve eşleşen beş satırı hemen iletir. Filtre durumsuzdur, akışı bekletmez.",
+    "Sort ise tüm girdiyi dosya sonuna kadar okumadan çıktı veremez, çünkü son satır ilk sırayı değiştirebilir.",
+    "Uniq ile c yalnızca ardışık tekrarları sayar, bu yüzden önce sort gerekir. Sonuç: hata ağ iki kez, hata disk üç kez."
+   ]
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "Slaytta kabuğun ls ve wc ile bir boru hattını kuran kodu adım adım çalışıyor. Önce pipe çağrısı çekirdekte bir tampon ve iki uç oluşturur: en küçük boş numaralar olan üç okuma ucu, dört yazma ucu olur.",
+    "Fork ile çocuk, tanımlayıcı tablosunun kopyasını alır, iki süreç aynı boruyu işaret eder.",
+    "Birinci çocuk dup2 ile standart çıktısını borunun yazma ucuna çevirir ve fazla uçları kapatır.",
+    "Execlp görüntüyü ls ile değiştirir, tanımlayıcı tablosu korunur. Ls hiçbir şey bilmeden boruya yazar.",
+    "İkinci çocuk standart girdisini borunun okuma ucuna bağlar ve wc ile satır sayan hâle gelir.",
+    "Kabuk iki ucu da kapatır. Kapatmasaydı yazma ucu açık kalır, wc hiç dosya sonu görmez ve sonsuza dek beklerdi. Sonra iki çocuğu bekler, çıktı yedi olur."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "Linux monolitik bir çekirdektir: bütün bileşenler tek adres alanında çalışır. Üstte sistem çağrısı arayüzü, altta kesmeler ve dağıtıcı bulunur. Şekilde üç ana bileşen görünüyor. Giriş çıkış bileşeni sanal dosya sistemini, terminalleri ve karakter aygıt sürücülerini, soketleri ve ağ protokollerini, dosya sistemlerini, blok katmanını ve giriş çıkış çizelgeleyiciyi içerir. Bellek yönetimi sanal belleği, sayfalamayı ve sayfa önbelleğini kapsar. Süreç yönetimi sinyal işlemeyi, süreç ve iş parçacığı oluşturmayı, CPU çizelgelemeyi ve dağıtıcıyı içerir. Klasik \u0001 nokta \u0002BSD çekirdeği de aynı üç bileşene ayrılıyordu."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "Slaytta modprobe ile bir çekirdek modülünün, örneğin ebir sıfır sıfır sıfıre ağ sürücüsünün, yüklenme süreci altı adımda izleniyor. Linux monolitiktir ama modülerdir: sürücülerin çoğu yüklenebilir çekirdek modülüdür. Yönetici modprobe ile ister ya da udev aygıt görününce otomatik yükler.",
+    "Modprobe, modules dep dosyasından bağımlılıkları bulur ve önce onları yükler, insmod bunu yapmaz.",
+    "Finit_module sistem çağrısı modülü çekirdeğe kopyalar. Secure Boot açıkken imza doğrulanır ve CAP_SYS_MODULE yeteneği gerekir.",
+    "Çekirdek modülün yer değiştirmelerini yapar ve kullandığı sembolleri, dışa açılmış çekirdek fonksiyonlarına bağlar.",
+    "Module_init fonksiyonu çalışır, sürücü kendini PCI alt sistemine kaydeder.",
+    "Eşleşen aygıt için probe çağrılır ve ağ arayüzü oluşur. Lsmod listeler, rmmod kaldırır. Modül çekirdek ayrıcalığıyla çalıştığı için hatası tüm sistemi çökertebilir. Çekirdek kaynak ağacı yaklaşık kırk milyon satırdır, \u0001 nokta \u0002'den beri Rust desteği vardır."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "Slaytta fork ve exec'in çekirdekte ne yaptığı anlatılıyor. Fork sonrası iki süreç aynı programı çalıştırır, exec ise aynı sürecin görüntüsünü yeni bir programla değiştirir. Fork sırasında çekirdek yeni bir task_struct ayırır, yeni PID verir, çekirdek yığınını kurar ve yazmaçları kopyalar, çocukta dönüş değeri sıfırdır. Sayfa tabloları kopyalanır ve yazılabilir sayfalar salt okunur işaretlenir, buna yazınca kopyala, yani COW denir. Açık dosyalar paylaşılır, referans sayıları artar. Execve çağrısında ELF başlığı okunur, eski adres alanı bırakılıp yenisi kurulur, setuid bitine göre yeni kimlik bilgisi hazırlanır ve program sayacı dinamik bağlayıcıya ya da giriş noktasına gider. Çoğu fork'u hemen exec izlediği için kopyalanan sayfa çok azdır."
+  },
+  {
+   "slide": 13,
+   "text": "Sinyal, bir sürece olay bildiren yazılım kesmesidir. Senkron olabilir, örneğin geçersiz bellek erişimi ya da sıfıra bölme, eş zamansız olabilir, örneğin dışarıdan gelen Ctrl C. Süreç her sinyal için varsayılan eylemi, yok saymayı ya da bir işleyiciyi seçebilir. Tabloda sık kullanılanlar var: SIGINT Ctrl C ile gelir ve varsayılan olarak sonlandırır, SIGSEGV geçersiz bellek erişiminde çekirdek dökümüne yol açar, SIGKILL yakalanamaz ve yok sayılamaz, SIGTERM kill komutunun varsayılanıdır ve nazik bir sonlandırma isteğidir, SIGCHLD çocuk bitince gelir. SIGKILL ile SIGTERM arasındaki fark yakalanabilirliktir."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "Slaytta bir sinyalin teslimi altı adımda izleniyor. Solda kullanıcı modu, sağda çekirdek modu var. Kullanıcı Ctrl C'ye basınca tty satır disiplini ön plan süreç grubuna SIGINT üretir. Çekirdek yalnızca hedef görevin bekleyen sinyal kümesinde ikinci biti açar.",
+    "Sinyal hemen işlenmez. Süreç bir sistem çağrısından ya da kesmeden kullanıcı moduna dönerken çekirdek, bekleyen ve maskelenmemiş sinyal var mı diye bakar.",
+    "Sigaction ile işleyici kurulmuşsa çekirdek, kullanıcı yığınına kaydedilmiş yazmaçlar ve dönüş trampolini içeren bir sinyal çerçevesi yazar ve program sayacını işleyiciye ayarlar.",
+    "İşleyici kullanıcı modunda çalışır. İçinde yalnızca async-signal-safe fonksiyonlar, örneğin write ya da bir bayrak değişkeni güvenlidir, printf ve malloc değildir.",
+    "İşleyici dönünce trampolin rt_sigreturn sistem çağrısını yapar ve çekirdek çerçevedeki yazmaçları geri yükler.",
+    "Bağlam geri yüklenir ve süreç kesildiği komuttan devam eder. İşleyici olmasaydı varsayılan eylem uygulanırdı, SIGINT için bu sonlandırmadır."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "Slaytta çekirdeğin kullanıcı moduna dönerken bekleyen sinyalleri nasıl seçtiği kodla izleniyor. Her görevde sinyaller bir bit kümesidir. Başlangıçta bekleyen küme boş, süreç kritik bir bölüme girmeden SIGINT'i, yani ikinci biti, sigprocmask ile engellemiş.",
+    "Süreç uyurken üç sinyal gelir: Ctrl C, kill ile SIGUSR1 ve bir çocuğun bitişi. Çekirdek yalnızca bekleyen kümede bitleri açar, hiçbir şey hemen çalışmaz.",
+    "Süreç kullanıcı moduna dönerken çekirdek hazır kümeyi hesaplar: bekleyen ve engelli olmayanlar. SIGINT engelli olduğu için hazır olanlar 10 ve 17'dir.",
+    "En küçük numaralı hazır bit seçilir: 10. Bekleyenden silinir ve teslim edilir, SIGUSR1 işleyicisi çalışır. Hazır küme yeniden hesaplanır.",
+    "Sıra 17'de. SIGCHLD'ın varsayılan eylemi yok saymaktır, bit silinir ve teslim edilir.",
+    "Hazır küme boşalır, döngü biter ve süreç kullanıcı modunda sürer. SIGINT kaybolmadı, bekleyen kümede duruyor.",
+    "Kritik bölüm bitince SIGINT'in engeli kaldırılır. Sigprocmask'tan dönüşte aynı denetim yapılır ve hazır küme yalnızca ikidir.",
+    "SIGINT teslim edilir, işleyici kurulmadığı için varsayılan eylem uygulanır ve süreç sonlanır. Engellemek sinyali ertelemek demektir, yok saymak değil. Aynı sinyal birden çok gelseydi tek bit olarak birleşirdi."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Bu tablo süreç yönetimi sistem çağrılarını listeliyor. Fork süreci yazınca kopyala ile çoğaltır. Clone ve clone3, neyin paylaşılacağı bayraklarla seçilen yeni görev oluşturur, iş parçacığı ve konteyner buna dayanır. Execve süreç görüntüsünü yeni programla değiştirir. Waitpid çocuğun bitmesini bekler ve zombiyi toplar. Exit süreci sonlandırır. Kill sürece sinyal gönderir. Sigaction işleyici atar, sigprocmask sinyal maskesini değiştirir, sigpending bekleyen sinyalleri verir, sigsuspend maskeyi değiştirip sinyal bekler. Alttaki şekil süreç yaşam döngüsünü gösteriyor: fork, execve, çalışma, exit, zombi durumu ve ebeveynin waitpid ile toplaması. Linux x86 altmış dört bitte yaklaşık dört yüz altmış sistem çağrısı vardır."
+  },
+  {
+   "slide": 17,
+   "text": "Linux'ta her görev bir task_struct ile temsil edilir. Yapı durumu, PID ve tgid değerlerini, önceliği ve çizelgeleme politikasını, çizelgeleme varlığını ve işaretçileri tutar. İşaretçiler adres alanını anlatan mm_struct'a, açık dosyalar için files_struct'a, kök dizin ve umask için fs_struct'a, sinyal işleyicilerine, kimlik bilgilerine, ad alanlarına ve cgroup sınırlarına gider. İş parçacıkları bu yapıların bir kısmını paylaşabilir, her görevin ayrı bir çekirdek yığını vardır. Bu yüzden Linux'ta süreç ile iş parçacığı arasında yapısal fark yoktur, fark, hangi alt yapıların paylaşıldığıdır. Kullanıcının gördüğü PID aslında tgid'dir. Kesilemez uyku durumundaki görev SIGKILL ile bile hemen ölmez."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Slaytta clone çağrısının üç kullanımı görülüyor. Birincisi fork: glibc'de yalnızca SIGCHLD bayrağıyla çağrılan bir clone'dur. Çocuk her yapının kopyasını alır, bellek yazınca kopyala ile. Ayrı PID ve ayrı TGID vardır, yeni bir süreç oluşur.",
+    "İkincisi pthread_create: clone çağrısına paylaşım bayrakları verilir, yani adres alanı, dosyalar, dosya sistemi bilgisi ve sinyal işleyicileri paylaşılır. Yeni görev aynı TGID'e girer. NPTL'de her iş parçacığı bir çekirdek görevidir, yani birebir modeldir.",
+    "Üçüncüsü konteyner: ad alanı bayrakları çocuğa yeni bir görünüm verir, içeride kendini PID bir sanır. Konteynerlerin temeli budur."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "Bu tablo Linux çizelgeleyicisinin gelişimini özetliyor. Sürüm \u0001 nokta \u0002'te her seçimde tüm hazır görevler taranırdı. Sürüm \u0001 nokta \u0002'nın ilk yıllarında öncelik başına listeler ve iki dizi kullanan O bir çizelgeleyici geldi. Sürüm \u0001 nokta \u0002 nokta \u0003'ten \u0001 nokta \u0002'e kadar CFS, en küçük vruntime değerli görevi kırmızı-siyah ağaçtan seçti. Sürüm \u0001 nokta \u0002'dan beri EEVDF kullanılıyor: uygun görevler arasında en erken sanal son tarihe sahip olan seçilir. Değişmeyenler şunlar: sched_entity içindeki vruntime, nice değerinden ağırlığa tablo ve çalışma kuyruğundaki ağaç. CFS'in gecikme ayarlarının yerine tek bir temel dilim geldi. Gecikmeye duyarlı bir görev, sürüm \u0001 nokta \u00022'den itibaren daha kısa dilim isteyebilir, bu da daha erken son tarih ve daha sık seçilme demektir."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "Slaytta önyükleme, UEFI'den systemd'ye altı aşamada izleniyor. Güç verilince UEFI ürün yazılımı donanımı sınar ve ESP bölümündeki EFI uygulamasını yükler. Secure Boot açıksa her aşama bir sonrakinin imzasını doğrular.",
+    "Önyükleyici, yani GRUB ya da systemd-boot, çekirdek görüntüsü vmlinuz ile initramfs'i belleğe yükler ve komut satırı parametrelerini verir. Çekirdek doğrudan EFI uygulaması olarak da başlatılabilir.",
+    "Çekirdek kendini açar, start_kernel belleği, kesmeleri ve çizelgeleyiciyi kurar. İlk görev PID sıfır olan boşta görevi olur, kernel_init PID bir, kthreadd PID iki olarak oluşturulur.",
+    "Kök dosya sistemini bağlamak için gereken sürücüler çekirdekte olmayabilir, NVMe, RAID ya da şifreli disk gibi. Initramfs RAM'de geçici bir kök sağlar, gerçek kökü bağlar ve switch_root yapar.",
+    "PID bir artık systemd'dir. Birim dosyalarındaki bağımlılıklara göre hizmetleri paralel başlatır ve çok kullanıcılı ya da grafik hedefe ulaşır.",
+    "Son olarak oturum açılır: konsolda agetty, login ve kabuk, masaüstünde gdm, uzaktan sshd. Klasik UNIX'teki init, getty, login, sh zinciri hâlâ tanınabilir."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "Bu şekil bir sürecin sanal adres alanını gösteriyor. Altta kod kesimi var: salt okunur, çalıştırılabilir ve süreçler arasında paylaşılır. Üstünde ilk değerli ve sıfırla başlatılan küresel değişkenler, sonra yukarı doğru büyüyen heap bulunur. Üstte mmap bölgesi kütüphaneleri, eşlenmiş dosyaları ve iş parçacığı yığınlarını barındırır, en üstte yığın aşağı doğru büyür. Çekirdek alanı tüm süreçlerde aynıdır ve kullanıcı modunda erişilemez. Dört düzeyli, kırk sekiz bitlik adreslemede kullanıcı alanı 128 tebibayttır. Beş düzeyli sayfalamada 64 pebibayta çıkar. Her bölge bir vm_area_struct ile tanımlanır, aradaki boşluk yalnızca sanaldır, fiziksel bellek harcamaz."
+  },
+  {
+   "slide": 22,
+   "text": "Şekilde iki süreç ve fiziksel bellek görünüyor. Yeşil oklar paylaşılan çerçeveleri gösteriyor: iki sürecin kod sayfaları ve eşlenmiş dosya aynı fiziksel çerçevelere bağlanıyor, veri ve yığın sayfaları ise ayrı. Tabloda bellek çağrıları var. Brk heap'in sonunu taşır. Mmap dosyayı, aygıtı ya da anonim belleği adres alanına eşler. Munmap eşlemeyi kaldırır. Mprotect bölgenin izinlerini değiştirir. Madvise çekirdeğe kullanım ipucu verir. Msync paylaşımlı eşlemenin kirli sayfalarını dosyaya yazar. MAP_SHARED ile yazılanlar dosyaya ve diğer süreçlere görünür, MAP_PRIVATE ile yazınca kopyalanır ve dosya değişmez. Glibc malloc küçük istekleri heap'ten, 128 kibibayt ve üstünü doğrudan mmap ile karşılar."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Slaytta onaltılı 00007f3a1c2b5e88 sanal adresinin dört düzeyli tablodan çevrilişi izleniyor. Altmış üç ile kırk sekiz arası bitler kırk yedinci bitin kopyasıdır. Sonraki dört alan dokuz bitlik dizindir: PGD 254, PUD 232, PMD 225, PTE 181. Alt on iki bit bağıl konumdur, onaltılı e88. Dört kibibaytlık sayfa için on iki bit konum kalır, kalan otuz altı bit dört tabloya bölünür.",
+    "CR3 yazmacı sürecin en üst tablosunu, PGD'yi gösterir, bağlam değiştirmede CR3 değişir. Dizin 254 bizi PUD tablosunun adresine götürür.",
+    "PUD'un 232 numaralı girdisi bir PMD tablosunu gösterir. Burada 1 gibibaytlık dev sayfa da bitebilirdi.",
+    "PMD'nin 225 numaralı girdisi bir PTE tablosunu gösterir. 2 mebibaytlık dev sayfa ya da THP burada biterdi.",
+    "PTE'nin 181 numaralı girdisi geçerli biti, çerçeve numarasını ve R W, U S, NX, kirli ve erişildi bitlerini içerir. Geçerli bit sıfırsa sayfa hatası olur.",
+    "Çerçeve numarası bağıl konumla birleşir: fiziksel adres, çerçeve çarpı 4096 artı bağıl konumdur. Burada onaltılı 3c5a1e88 çıkar.",
+    "Her erişimde dört ek bellek okuması pahalıdır, TLB çeviriyi önbelleğe alır ve sonraki erişimde bu okumaları atlar. Beş düzeyli sayfalama araya P4D ekleyerek 57 bit adres sağlar, donanım daha az düzey kullanıyorsa düzeyler katlanır."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "Linux fiziksel belleği düğüm, bölge ve sayfa hiyerarşisiyle tanımlar. Her NUMA düğümünde bölgeler vardır: eski ISA aygıtları için ilk 16 mebibayt, otuz iki bit DMA için ilk 4 gibibayt, geri kalan RAM ve taşınabilir sayfalar. Her bölgede buddy ayırıcının boş listeleri ve LRU listeleri tutulur. Her 4 kibibaytlık sayfa için 64 baytlık bir struct page vardır, bu RAM'in yaklaşık yüzde 1,56'sına denk gelir. Folio, ardışık sayfaları tek birim olarak yönetir. Çok soketli makinede her CPU kendi düğümünden ayırmayı tercih eder. Altmış dört bit sistemlerde ZONE_HIGHMEM yoktur. Buddy listelerinin durumu proc altındaki buddyinfo dosyasından okunur."
+  },
+  {
+   "slide": 25,
+   "text": "Çekirdek, task_struct, dentry ve inode gibi çok sayıda küçük ve aynı boyda nesne ayırır. Her biri için bir sayfa ayırmak israf olur. SLUB bunun için nesne önbellekleri tutar. Her önbellek, buddy ayırıcıdan aldığı bir ya da birkaç ardışık sayfadan oluşan slab'lardan nesne verir. Her CPU'nun etkin bir slab'ı vardır ve kilitsiz hızlı yoldan ayırma yapar. Kısmen dolu slab'lar ayrı tutulur, tamamen dolu olanlar ayrıca izlenir. Kmalloc 8 bayttan 8 kibibayta kadar boy sınıfları kullanır. SLOB ve SLAB kaldırıldı, tek ayırıcı SLUB kaldı. Büyük ve fiziksel olarak bitişik olması gerekmeyen alanlar için vmalloc kullanılır."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "Slaytta SLUB serbest listesinin çalışması kodla izleniyor. Yeni bir slab: 4 kibibaytlık sayfa, 1 kibibaytlık dört nesneye bölünmüş. Boş nesneler bir listede, sonraki işaretçisi ayrı bir yapıda değil, boş nesnenin kendi içinde saklanır.",
+    "İlk ayırmada listenin başı, yani sıfır konumu, a'ya verilir, liste başı nesnenin içindeki sonraki işaretçiye ilerler. Kilit yok, sayfa ayırma yok, birkaç komut yeter.",
+    "İkinci ayırmada b için 1024 konumu verilir ve liste 2048'i gösterir.",
+    "Birak ile a serbest bırakılır: nesnenin ilk sekiz baytına eski baş yazılır ve liste başı yeniden sıfır olur. Liste bir yığın gibi çalışır, son giren ilk çıkar.",
+    "Yeni bir ayırma, a'nın az önce bıraktığı sıfır konumunu c'ye verir. Büyük olasılıkla hâlâ CPU önbelleğinde olduğu için sıcak bir nesnedir.",
+    "D ve e sırayla 2048 ve 3072 konumlarını alır. Son nesnenin sonraki işaretçisi boş olduğu için slab dolar ve liste boşalır.",
+    "F için liste boş: yavaş yol. Buddy ayırıcıdan yeni bir sayfa alınır, dört nesneye bölünür ve ilki f'ye verilir. Yaygın durum hızlı, nadir durum doğrudur."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "Slaytta 16 gibibaytlık bir makinede bellek baskısının artışı izleniyor. İlk durumda 5 gibibayt uygulama belleği, 8 gibibayt sayfa önbelleği ve 2 gibibayt boş bellek var. Boş bellek israftır, Linux kullanılmayan RAM'i dosya verisi için sayfa önbelleği yapar. Free komutundaki available değeri bu önbelleğin geri alınabilir kısmını da sayar.",
+    "Uygulama büyüdü ve boş bellek düşük su düzeyinin altına indi. Kswapd uyanır ve arka planda temiz önbellek sayfalarını bırakır, kirli olanlar önce diske yazılır.",
+    "MGLRU sayfaları erişim nesillerine ayırır, en soğuk nesil önce gider. Soğuk anonim sayfaların dosyası yoktur: zswap ile RAM'de sıkıştırılır, gerekirse takas alanına yazılır.",
+    "Ayırma hızı geri kazanımı geçti ve boş bellek min düzeyinin altına indi. Ayıran süreç kendisi doğrudan geri kazanım yapar ve takılır, gecikme artar.",
+    "Hiçbir şey yetmezse OOM killer, en yüksek oom_score değerli, çoğunlukla en büyük süreci SIGKILL ile öldürür. Burada bellek_yiyen süreci öldürüldü ve boş bellek 8,4 gibibayta çıktı. Oom_score_adj ile etkilenebilir, cgroup sınırı aşılırsa yalnız o gruptan seçilir."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "Linux'ta aygıtlar dosyadır. Ls ile dev dizinine bakınca boyut yerine major ve minor numaralar görünür. Baştaki b harfi blok aygıtını, c harfi karakter aygıtını gösterir. Karakter aygıtı bayt akışıdır, terminal, null ve fare örnektir. Blok aygıtı sabit boylu bloklarla rastgele erişim sağlar ve sayfa önbelleğini ve giriş çıkış çizelgeleyiciyi kullanır. Ağ arayüzleri dev altında yoktur, soketlerle kullanılır. Düğümleri devtmpfs ve udev dinamik olarak oluşturur. Major sayı sürücüyü, minor sayı o sürücünün yönettiği birimi seçer, örneğin sekiz major SCSI disk sürücüsüdür, minor sıfır tüm diski, bir ise birinci bölümü verir. Uygulama diske de terminale de aynı open, read ve write çağrılarıyla erişir."
+  },
+  {
+   "slide": 29,
+   "text": "Şekil, Linux giriş çıkış sisteminin yapısını gösteriyor. En üstte sistem çağrıları, altında VFS ve soket katmanı var. Üç aygıt türü üç ayrı yoldan iner. Karakter aygıtları terminal ve satır disiplini üzerinden karakter sürücüsüne gider. Blok aygıtlarında dosya sistemi, sayfa önbelleği, blk-mq blok katmanı, giriş çıkış çizelgeleyici ve NVMe gibi blok sürücüsü sırayla gelir. Ağ aygıtlarında TCP ve UDP, IP ile netfilter, kuyruk disiplini ve NAPI kullanan ağ sürücüsü bulunur. Ağ yolunda veri sk_buff yapılarında taşınır, XDP ve eBPF paketleri sürücü düzeyinde işleyebilir. System V'in STREAMS modül yığını ise Linux ana çekirdeğine hiç girmedi."
+  },
+  {
+   "slide": 30,
+   "text": "Linux'ta bir sürücü, file_operations yapısındaki fonksiyon işaretçileriyle VFS'e bağlanır. Örnek kodda open, release, read, write, ioctl, poll ve mmap işleyicileri tanımlanıyor, cdev_init çağrısı major ve minor numarayı bu yapıya bağlıyor. Klasik ders kitabı tablosu her sürücü için ayrı giriş noktaları listeler, Linux bunları tek bir yapıda toplar. VFS her read çağrısını ilgili sürücünün read işleyicisine yönlendirir. Terminal giriş çıkış'de termios kullanılır: kanonik modda satır düzenleme vardır, ham modda yoktur, ECHO yankıyı denetler. Baud hızı bugün çoğunlukla seri portlar için anlamlıdır, terminaller ise sözde terminaldir."
+  },
+  {
+   "slide": 31,
+   "text": "Linux blok katmanı blk-mq, çok kuyrukludur. Her CPU kendi yazılım kuyruğuna yazar. İstekler isteğe bağlı bir giriş çıkış çizelgeleyiciden geçer, seçenekler none, mq-deadline, bfq ve kyber'dir. Sonra istekler aygıtın donanım kuyruklarına dağıtılır. Böylece hızlı NVMe aygıtlarında tek bir kilit darboğaz olmaz. Etkin çizelgeleyici, aygıt başına sys altındaki block dizininde queue klasörünün scheduler dosyasından okunur ve değiştirilir."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "Slaytta bir TCP bağlantısının soketlerle kurulumu görülüyor. Sunucu bir soket oluşturur, bu bir dosya tanımlayıcısıdır. 80 numaralı porta bağlar ve listen ile dinleme kuyruğu açar.",
+    "Sunucu accept çağrısında bloke olur ve bağlantı bekler. İstemci kendi soketini oluşturur.",
+    "İstemcinin connect çağrısıyla çekirdek üçlü el sıkışmayı yapar: SYN, SYN-ACK ve ACK. Uygulama bu paketleri hiç görmez.",
+    "El sıkışma tamamlanınca accept yeni bir soket, tanımlayıcı dört döndürür, tanımlayıcı üç dinlemeye devam eder. Çok istemcili sunucular epoll ya da iş parçacıklarıyla binlerce soketi yönetir.",
+    "Veri write ve read ile akar: çekirdek veriyi sk_buff yapılarına koyar, TCP ve IP başlıklarını ekler, sürücü kartın halkasına yazar. Close, FIN gönderir."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "Windows'taki sürücü harfleri yerine Linux'ta tek bir dizin ağacı vardır, başka bir dosya sistemi herhangi bir dizine bağlanır. Şekilde bir USB bölümü mnt altındaki usb dizinine bağlanıyor. Dizin düzeni FHS standardına uyar. Usr altındaki bin komutları barındırır, bin artık oraya bir bağdır. Etc metin yapılandırma dosyalarını, dev aygıt dosyalarını, usr lib paylaşımlı kütüphaneleri ve çekirdek modüllerini tutar. Home kullanıcı dizinleridir, root ise yöneticinin dizinidir. Var değişken veriyi, yani günlükleri, kuyrukları ve önbelleği içerir. Proc ve sys çekirdeğin sözde dosya sistemleridir. Boot çekirdeği ve initramfs'i, tmp geçici dosyaları tutar. Çoğu dağıtım usrmerge ile bin ve lib dizinlerini usr altına taşıdı."
+  },
+  {
+   "slide": 34,
+   "text": "Şekil, tanımlayıcılar, açık dosyalar ve i-node'lar arasındaki ilişkiyi gösteriyor. Her sürecin bir tanımlayıcı tablosu vardır. Süreç A'nın üç numaralı tanımlayıcısı ile fork ile oluşan çocuğunun üç numaralı tanımlayıcısı aynı struct file'ı, yani birinci açık dosyayı gösterir, konum ve referans sayısı iki olur. Bağımsız açılan Süreç C ise ikinci struct file'a sahiptir. Struct file dentry üzerinden i-node'a, i-node da ext4 ile diske bağlanır. VFS nesneleri süperblok, i-node, dentry ve file'dır. Nesnelerin işlem tabloları çağrıyı ext4, XFS, Btrfs, NFS ya da procfs'in kendi işlevine yönlendirir. Dentry'ler dcache'te tutulur."
+  },
+  {
+   "slide": 35,
+   "text": "Bu slayt dosya ve dizin sistem çağrılarını ve stat yapısını gösteriyor. Open ve creat dosyayı açar, close kapatır, read ve write konumdan okur ya da yazar, lseek konumu taşır. Stat, fstat ve lstat bilgi verir, lstat bağın kendisini inceler. Pipe ve dup2 boru ve tanımlayıcı kopyalama içindir. Mkdir ve rmdir dizin oluşturur ve siler, link ve unlink ad ekler ve siler, rename atomik taşır, getdents64 dizin girdilerini okur. Stat alanları aygıtı, i-node numarasını, türü ve izin bitlerini, katı bağ sayısını, sahibi ve grubu, boyutu ve zaman damgalarını içerir. Ctime son i-node değişikliğidir, oluşturma zamanı değildir. Opendir ve readdir sistem çağrısı değil, getdents64 üzerine kurulu kütüphane fonksiyonlarıdır."
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "Slaytta fcntl ile bayt aralığı kilitleri gösteriliyor. A süreci 4 ile 7 arası baytlara paylaşımlı, yani okuma kilidi koyar. Paylaşımlı kilitler örtüşebilir, özel, yani yazma kilidi hiçbir kilitle örtüşemez.",
+    "B, 6 ile 9 arası baytlara paylaşımlı kilit ister. Örtüşme paylaşımlı kilitler arasında serbesttir, istek kabul edilir.",
+    "C, 2 ile 11 arasına paylaşımlı kilit koyar, 6 ve 7 numaralı baytlar artık üç kilitle kaplıdır.",
+    "D, 9 numaralı bayta özel kilit ister, B ve C'nin kilitleriyle çakışır. F_SETLK hemen hata döndürür, F_SETLKW kilitler kalkana dek bekler. Çekirdek bekleme döngüsü fark ederse EDEADLK döndürür. Bu kilitler tavsiye niteliğindedir, kilidi sormayan süreç yine yazabilir."
+   ]
+  },
+  {
+   "slide": 37,
+   "text": "Şekil ext2 ve ext4 disk düzenini gösteriyor. Disk bölümü blok gruplarına ayrılır, her grupta süperblok, grup tanımlayıcıları, blok ve i-node biteşlemleri, i-node tablosu ve veri blokları bulunur. I-node mod, sahip, boyut, zaman damgaları, bağ sayısı ve blok işaretçilerini tutar. On iki doğrudan blok 48 kibibayt, tekli dolaylı blok ile 4 mebibayt, ikili dolaylı ile 4 gibibayt, üçlü dolaylı ile 4 tebibayta kadar adresler. Ext4'te ise extent ağacı kullanılır: i-node'da dört extent sığar ve her extent mantıksal blok, uzunluk ve fiziksel bloğu tutar. Tek extent en çok 128 mebibayt kaplar. Böylece dolaylı blok yerine az sayıda büyük ardışık parça gelir. Kök dizinin i-node numarası her zaman ikidir."
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "Slaytta ext4 günlüklemesi izleniyor. Bir write ve fsync, veriyle birlikte i-node, blok biteşlemi ve extent gibi üst verileri de değiştirir. Biri yazılıp diğeri yazılmadan çökme olursa dosya sistemi tutarsız kalır.",
+    "Varsayılan data ordered modunda önce veri blokları asıl yerine yazılır, böylece üst veri hiçbir zaman çöp içeren bloğu göstermez.",
+    "Üst veri blokları günlüğe T42 adlı bir işlem olarak yazılır, en sonda commit kaydı gelir. Commit diske ulaştığı an işlem kalıcıdır.",
+    "Checkpoint aşamasında üst veri asıl yerlerine yazılır ve günlükteki alan, dairesel tampon olarak yeniden kullanılır.",
+    "Commit'ten sonra çökme olursa bağlarken T42 yeniden oynatılır. Commit'ten önce çökme olursa işlem yok sayılır ve eski tutarlı hâl kalır. Tam fsck yerine günlük okunduğu için tutarlılık saniyeler içinde sağlanır."
+   ]
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "Slaytta open çağrısıyla notlar.txt dosyasının yol çözümlemesi izleniyor. Mutlak yol kökten başlar: kök dizinin i-node'u okunur ve veri bloklarındaki girdilerde home aranır, bulunan numara 131073. Her dizin için x, yani arama izni denetlenir.",
+    "Home dizininin verisinde ali aranır ve 131074 bulunur.",
+    "Ali dizininde notlar.txt aranır ve 132010 bulunur. Göreli yol olsaydı süreç, çalışma dizininden başlardı.",
+    "Son bileşenin i-node'u okunur, izinler denetlenir, struct file oluşturulur ve tanımlayıcı döndürülür.",
+    "Dizin girdisi i-node numarası, kayıt uzunluğu, ad uzunluğu, tür ve addan oluşur. Her adım disk okuması gerektirseydi yavaş olurdu, dentry önbelleği ad ve i-node eşlemelerini bellekte tutar, sıcak yollar diske hiç gitmeden çözülür."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "Katı bağ ve sembolik bağ farklı mekanizmalardır. Katı bağda iki dizin girdisi aynı i-node'u gösterir ve bağ sayısı artar. Rm yalnızca adı siler, veri, sayaç sıfır olunca ve açık tanımlayıcı kalmayınca serbest kalır. Katı bağ dosya sistemi sınırını aşamaz ve dizinlere konamaz. Sembolik bağ ise hedefin yolunu içeren ayrı bir i-node'dur, başka dosya sistemine ya da dizine işaret edebilir. Hedef silinirse bağ sarkar. Örnekte ln ile katı, ln s ile sembolik bağ oluşturuluyor ve ls ile i-node numaraları ile bağ sayısı görülüyor."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "Slaytta bağ sayısı ve unlink davranışı kodla izleniyor. A txt oluşturuldu ve dört bayt yazıldı. Open yeni bir i-node ayırır, dizine girdiyi ekler, bağ sayısı bir. Tanımlayıcı üç açık, açık dosya sayısı da bir.",
+    "Link yalnızca yeni bir dizin girdisi yazar: b txt de aynı i-node'u gösterir. Veri kopyalanmaz, bağ sayısı iki olur. İkisi eşittir, hiçbiri asıl dosya değildir.",
+    "Symlink ayrı bir i-node oluşturur, içeriği yalnızca a txt yoludur. Asıl'i-node'un bağ sayısı değişmez.",
+    "Unlink a txt adını siler ve bağ sayısını bire indirir. Veri b txt üzerinden hâlâ erişilebilir.",
+    "B txt açılır, r bir dört olur, açık dosya sayısı iki.",
+    "S txt açılınca çekirdek içindeki yolu izler, ama o ad artık yok. Sembolik bağ sarkar: sonuç eksi bir, hata ENOENT.",
+    "Son ad da silinir: bağ sayısı sıfır. Ama iki tanımlayıcı açık olduğu için i-node ve veri henüz serbest bırakılmaz, ls artık göstermez.",
+    "Bir tanımlayıcı kapanır, açık dosya sayısı bire iner. Tanımlayıcı üç üzerinden okuma ve yazma hâlâ çalışır.",
+    "Son tanımlayıcı da kapanınca iki sayaç sıfır olur, i-node ve veri blokları serbest kalır. Geçici dosyalar için aç ve hemen unlink et kalıbı buna dayanır."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "Tablo ext4'ün ötesindeki dosya sistemlerini özetliyor. Ext4 günlükleme ve extent ile olgun ve hızlı bir seçimdir, çoğu dağıtımda varsayılandır. XFS paralel giriş çıkış ve büyük dosyalarda güçlüdür, RHEL varsayılanıdır. Btrfs yazınca kopyala, anlık görüntü, sağlama toplamı ve sıkıştırma sunar, Fedora ve openSUSE kullanır. F2FS flash belleğe uygun, günlük yapılıdır ve Android telefonlarda bulunur. Tmpfs tamamen RAM'dedir. NFS ve SMB ağ dosya sistemleridir. Şekil yazınca kopyalamayı gösteriyor: bir blok değişince yalnızca kökten o bloğa giden yol kopyalanır ve eski kök anlık görüntü olarak kalır. VFS sayesinde hepsi aynı sistem çağrılarıyla kullanılır."
+  },
+  {
+   "slide": 43,
+   "text": "Proc ve sys, çekirdeğe açılan pencerelerdir. Ekranda örnek komutlar var: loadavg yük ortalamasını, meminfo bellek bilgisini verir, proc self altında kendi sürecimizin cmdline, fd ve maps gibi dosyaları görünür, sys altındaki block dizininden giriş çıkış çizelgeleyici okunur. Sysctl, proc sys altındaki çekirdek parametrelerini gösterir. Proc, süreç başına dizinleri ve çekirdek istatistiklerini içerir, ps, top ve free verisini buradan okur. Sysfs ise aygıt modelini yansıtır, dosya başına tek değer vardır. Sunum sayfasında Linux Süreç Gezgini adlı etkileşimli simülatör var, ps, top ve proc ile süreç ağacını, dosya tanımlayıcılarını ve bellek haritalarını orada deneyebilirsiniz."
+  },
+  {
+   "slide": 44,
+   "steps": [
+    "Slaytta chmod ve umask hesapları bit bit gösteriliyor. Chmod 754: her sekizli rakam üç bittir, 7 rwx, 5 r-x, 4 ise yalnız okumadır. Sonuç rwxr-xr--.",
+    "Sembolik modda mevcut bitler değişir: g artı w grup yazma bitini ekler, o eksi r diğerlerinin okuma bitini siler. Sonuç 0770 olur.",
+    "Umask 022 ile yeni dosya 666, dizin 777 ister, umask'taki bitler silinir. Dosya 0644, dizin 0755 olur. Bu çıkarma değil, bit temizlemedir.",
+    "Daha sıkı umask 027 ile dosya 0640, yani rw-r-----, dizin 0750 olur. Diğerleri hiçbir şey göremez.",
+    "Chmod 4755: setuid biti çalışan sürece dosya sahibinin kimliğini verir. Setgid dizinde yeni dosyaların grubu miras almasını sağlar. Yapışkan bit tmp'de herkesin yazmasına izin verir ama silmeyi sahiple sınırlar, 1777 rwxrwxrwt olur. Sunum sayfasında İşletim Sistemi Koruma ve İzinler Laboratuvarı adlı simülatör var."
+   ]
+  },
+  {
+   "slide": 45,
+   "text": "Erişim denetimi sırayla ilerler. Etkin kimlik sıfırsa, yani root ise izin verilir, çalıştırma için en az bir x biti gerekir. Kimlik dosya sahibiyse yalnızca sahip bitlerine bakılır. Etkin grup ya da ek gruplardan biri dosya grubuysa grup bitleri kullanılır. Aksi halde diğer bitlerine bakılır. İlk eşleşen sınıf kazanır: sahibi okuma iznini kapatılmış bir dosyayı, diğerlerine okuma izni verilmiş olsa bile sahibi okuyamaz. Yetenekler root yetkisini parçalara böler, örneğin setcap ile ping, setuid root olmadan ham soket açabilir. Tabloda chmod, chown, access, uid ve gid çağrıları ve umask var. Kullanıcı bilgileri etc passwd ve group dosyalarında, parola özetleri yalnız root'un okuyabildiği shadow dosyasındadır."
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "Slaytta izin_var fonksiyonu ile dosya izin denetimi izleniyor. Rapor txt dosyasının sahibi ali, grubu ekip, modu 0640, yani rw-r-----. Veli ekip grubunda, can değil.",
+    "Ali dosyanın sahibi, sahip bitleri seçilir, bit altıdır, rw. Yazma isteği 6 ve 2 ile karşılanır: izin.",
+    "Veli ekip grubunda, grup bitleri seçilir, bit dörttür, yalnız okuma. Yazma isteği karşılanmaz: ret, EACCES.",
+    "Veli'nin okuma isteği için grup biti dört, okuma isteğiyle karşılanır: izin.",
+    "Can ne sahip ne grupta, diğer bitleri seçilir ve bit sıfırdır. Okuma isteği ret edilir.",
+    "Root için okuma ve yazmada izin bitlerine hiç bakılmaz, izin verilir. Yalnız çalıştırmada en az bir x biti aranır.",
+    "Şimdi mod 0066, yani ----rw-rw- olsun. Can ve veli okuyabilir, ama ali sahip sınıfına düşer ve orada bit yoktur: ret. İlk eşleşen sınıf kazanır, diğer bitlere hiç bakılmaz."
+   ]
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "Slaytta bir konteynerin nasıl kurulduğu beş adımda izleniyor. Tek bir Linux çekirdeği var ve çalışma zamanı, runc ya da crun, clone ve unshare ile yeni ad alanları oluşturur: kendi PID numaraları, bağlama ağacı, ağ yığını, ana makine adı, IPC, kullanıcı eşlemesi, cgroup ve saat görünümü.",
+    "Bağlama ad alanında pivot_root ile imajın kök dosya sistemine geçilir. Kök genelde overlayfs'tir: salt okunur imaj katmanları ve konteynere özel yazılabilir bir üst katman.",
+    "Cgroup v2 kaynakları sınırlar: örneğin cpu max yarım CPU, memory max 512 megabayt, pids max 100. Ad alanı ne görüleceğini, cgroup ne kadar kullanılacağını belirler.",
+    "Saldırı yüzeyi daraltılır: gereksiz yetenekler düşürülür, no_new_privs ayarlanır, seccomp filtresi onlarca riskli sistem çağrısını engeller ve AppArmor ya da SELinux profili uygulanır.",
+    "Son olarak execve çalışır: uygulama içeride PID bir, konakta PID 48213 olur. Hepsi aynı çekirdeği paylaşır, sanal makineden çok hafiftir ama çekirdek açığı tüm konteynerleri etkiler."
+   ]
+  },
+  {
+   "slide": 48,
+   "text": "Bir erişim isteği birkaç aşamadan geçer. Seccomp sürecin yapabileceği sistem çağrılarını filtreler. Sonra klasik rwx ve uid denetimi gelir, ardından yetenekler ve Linux güvenlik modüllerinin kancaları. Herhangi bir aşama hayır derse EPERM ya da EACCES döner, seccomp ise süreci öldürebilir. SELinux etiket tabanlı zorunlu erişim denetimidir: her süreç ve dosyanın bir tipi vardır ve politika hangi tipin ne yapabileceğini söyler, RHEL, Fedora ve Android kullanır. AppArmor yol tabanlı profiller kullanır, yazması kolaydır, Ubuntu ve SUSE'de bulunur. Landlock, sürüm \u0001 nokta \u00023'ten itibaren ayrıcalıksız bir sürecin kendini korumalı alana almasını sağlar. Seccomp BPF'yi Chrome, systemd hizmetleri, Docker ve Android uygulamaları kullanır."
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "Slaytta Android mimarisi görülüyor. Android Linux çekirdeği üzerinde çalışır ama GNU kullanıcı alanı yoktur: C kütüphanesi Bionic'tir, uygulamalar ART çalışma zamanında çalışır. Çekirdeğe eklenenler Binder IPC, enerji yönetimi ve zorunlu SELinux'tur.",
+    "Önyüklemede init, zygote sürecini başlatır. Zygote çatı sınıflarını ve kaynakları bir kez yükleyip bekler.",
+    "Uygulama açılırken zygote fork eder, yüklü sayfalar yazınca kopyala ile paylaşılır ve başlatma hızlanır. Çocuk, uygulamanın benzersiz uid değerine, SELinux bağlamına ve seccomp filtresine geçer.",
+    "Uygulama bir hizmeti, örneğin konum ya da kamerayı Binder ile çağırır. Çekirdek veriyi alıcının eşlenmiş tamponuna tek kopyayla taşır ve arayanın uid değerini iletir, hizmet izni buna göre denetler.",
+    "Korumalı alanda her uygulama ayrı bir Linux kullanıcısıdır ve verisi yalnız kendisine açıktır. Bellek azalınca kullanıcı alanındaki lmkd, PSI sinyalleriyle önemsiz arka plan uygulamalarını öldürür."
+   ]
+  },
+  {
+   "slide": 50,
+   "text": "Bu özet tablo, dersin kavramlarının Linux'taki karşılıklarını topluyor. Yapılarda sistem çağrısı ve monolitik çekirdek, Linux'ta syscall, yüklenebilir modüller ve eBPF olarak görünür. Süreçlerde task_struct, fork, exec, wait, sinyal ve boru vardır. İş parçacıkları clone ve NPTL ile birebir modeldir. Çizelgelemede EEVDF, gerçek zaman sınıfları ve sched_ext bulunur. Senkronizasyonda futex, spinlock ve RCU, kilitlenmede lockdep ve fcntl'in EDEADLK dönüşü yer alır. Bellekte bölgeler, buddy listeleri ve SLUB, sanal bellekte çok düzeyli tablolar, COW, MGLRU, zswap ve OOM, dosya sistemlerinde VFS, ext4, XFS ve Btrfs, giriş çıkış'de aygıt dosyaları, blk-mq ve io_uring, çok işlemcilide CPU başına kuyruklar ve çizelgeleme alanları, güvenlikte izinler, yetenekler, ad alanları, SELinux ve seccomp, tasarımda mekanizma ve politika ayrımı olarak cgroup ve sched_ext görünür."
+  },
+  {
+   "slide": 51,
+   "text": "Bu slaytta bölümün kontrol soruları var. Sorular fork'un neyi kopyalayıp neyi paylaştığını, kabuğun boru hattını nasıl kurduğunu, süreç ile iş parçacığı farkını, \u0001 nokta \u0002'da adil sınıfta neyin değiştiğini, verilen bir sanal adresin dört düzeyli tablodaki dizinlerini, SLUB'ın neden doğrudan sayfa ayırmaya göre daha iyi olduğunu, umask değeriyle oluşan izinleri, katı ve sembolik bağ farkını, ext4 günlüklemesinde çökme sonrası tutarlılığı ve konteynerlerin neyi sağladığını soruyor. Önce kendiniz yanıtlamaya çalışın, sonra slayttaki açılır yanıtlara bakın."
+  },
+  {
+   "slide": 52,
+   "text": "Kaynaklar şunlar: Tanenbaum ve Bos'un Modern Operating Systems kitabı, onuncu bölüm olan UNIX, Linux ve Android örnek incelemesi. Silberschatz, Galvin ve Gagne'nin Operating System Concepts kitabı, yirminci bölüm The Linux System. Robert Love'ın Linux Kernel Development kitabı. Michael Kerrisk'in The Linux Programming Interface kitabı ve man7 kılavuz sayfaları. Linux çekirdeği belgeleri, docs kernel org. Android Open Source Project sayfaları. Son olarak Ritchie ve Thompson'ın 1974 tarihli The UNIX Time-Sharing System makalesi."
+  },
+  {
+   "slide": 53,
+   "text": "Bölüm 15, Linux, burada bitti. Bu bölüm dersin son bölümüydü, İşletim Sistemleri dersi burada tamamlanıyor. Terim sözlüğü sunum sayfasında bulunuyor."
+  }
+ ]
+}

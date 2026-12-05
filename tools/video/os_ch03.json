@@ -1,0 +1,356 @@
+{
+ "deck": "files/os/sunumlar/Bolum_03_Surecler.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "İşletim Sistemleri dersi, üçüncü bölüm: Süreçler. Bu bölümde süreç kavramını, bellek yerleşimini, süreç oluşturma ve sonlandırmayı, süreç durumlarını ve süreç kontrol bloğunu inceleyeceğiz. Ardından çizelgeleme kuyruklarına, bağlam değiştirmeye, süreçler arası iletişime ve mobil sistemlerde çoklu göreve bakacağız."
+  },
+  {
+   "slide": 2,
+   "text": "Bölümün öğrenme çıktıları altı başlıkta toplanıyor. Önce program ile süreç arasındaki farkı ve bir sürecin bellek yerleşimini açıklayacağız. Sonra süreç durumlarını, geçişleri ve süreç kontrol bloğunun içeriğini tanımlayacağız. fork, exec, wait, exit ve pipe çağrılarını kullanan küçük programları izleyeceğiz. Hazır ve bekleme kuyruklarını ile bağlam değiştirmenin maliyetini açıklayacağız. Paylaşımlı bellek, ileti geçirme, boru ve soketleri karşılaştıracağız. Son olarak iOS ve Android'in arka plan süreçlerini neden ve nasıl sınırladığına bakacağız."
+  },
+  {
+   "slide": 3,
+   "text": "Süreç, yürütülmekte olan bir program örneğidir. Program pasiftir: diskte duran çalıştırılabilir bir dosyadır. Süreç ise aktiftir, program sayacı, yazmaçlar, bellek ve açık dosyalar ona aittir. Program belleğe yüklenince süreç olur. Aynı programdan birden çok süreç oluşabilir. Örneğin iki terminalde vim çalıştırırsak her biri ayrı adres alanına ve kaynaklara sahip olur, yalnızca metin bölümü paylaşılabilir. Şekilde a.out programından iki ayrı süreç görünüyor: PID 4021 ve PID 4022. Tek iş parçacıklı bir süreç komutlarını sırayla yürütür, çok iş parçacıklı bir süreç ise birden çok çekirdekte paralel ilerleyebilir."
+  },
+  {
+   "slide": 4,
+   "text": "Bir süreç bellekte belirli bölgelerden oluşur. Adres sıfıra yakın tarafta metin bölümü vardır, bu programın makine kodudur, salt okunurdur ve paylaşılabilir. Üstünde ilk değer verilmiş global ve static değişkenlerin bulunduğu veri bölümü, onun üstünde ilk değeri verilmemiş değişkenlerin bulunduğu ve sıfırlanan BSS bölümü gelir. Sonra heap yer alır, malloc ile çalışma anında ayrılan bellek buradadır ve yukarı doğru büyür. Yüksek adreslerde yığın vardır, yerel değişkenler, parametreler ve dönüş adresleri burada tutulur, aşağı doğru büyür. En üstte çekirdek alanı bulunur ve kullanıcı modunda erişilemez. Program sayacı bellekte değil, işlemcide bir yazmaçtır. Gerçek sistemlerde ASLR adresleri her çalıştırmada rastgele kaydırır."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "Bu slayt, küçük bir C programındaki değişkenlerin bellekte nereye yerleştiğini gösteriyor. Önce metin bölümü: main fonksiyonunun derlenmiş komutları burada durur. Bu bölüm salt okunurdur ve aynı programın süreçleri arasında paylaşılabilir.",
+    "Veri bölümü: ilk değeri verilmiş global değişken sayac burada yer alır. Değeri çalıştırılabilir dosyanın içinde saklanır.",
+    "BSS bölümü: ilk değeri verilmemiş global tablo dizisi ve static adet değişkeni burada. Yükleyici bu alanı sıfırla doldurur ve dosyada yer kaplamaz.",
+    "Yığın: main fonksiyonunun çağrı çerçevesi. Parametreler argc ve argv, yerel değişken ve p işaretçisinin kendisi burada durur.",
+    "Heap: malloc ile ayrılan 16 baytlık alan. p işaretçisi yığındadır ama gösterdiği alan heap'tedir. free çağrısıyla bu alan geri verilir. Linux'ta size komutu bölüm boyutlarını, proc altındaki maps dosyası çalışan sürecin bölgelerini gösterir."
+   ]
+  },
+  {
+   "slide": 6,
+   "text": "Tek çekirdekte herhangi bir anda yalnızca bir süreç yürütülür. Çizelgeleyici süreçler arasında hızla geçiş yaparak sözde paralellik yaratır. Şekilde üç görünüm var: tek bir program sayacının süreçler arasında değiştiği fiziksel durum, her sürecin kendi mantıksal program sayacına sahip olduğu kavramsal durum ve zaman içinde bir anda yalnız birinin çalıştığı gerçek durum. Geçişler birkaç milisaniyelik zaman dilimleriyle olur. Linux'ta EEVDF çizelgeleyicisinin taban dilimi yaklaşık 3 milisaniyedir, eski CFS'de hedef gecikme 6 ile 24 milisaniye arasındaydı. Kullanıcıya tüm süreçler aynı anda çalışıyormuş gibi görünür. Bu faydalıdır ama yönetimi zordur: süreçlerin ne zaman kesileceği öngörülemez, bu yüzden zamanlamaya dair varsayım yapılmamalıdır."
+  },
+  {
+   "slide": 7,
+   "text": "Eş zamanlılık ile paralellik farklı kavramlardır. Eş zamanlılıkta birden çok iş aynı zaman aralığında ilerler, tek çekirdekte bu, işlerin iç içe geçerek yürütülmesiyle olur. Paralellikte ise birden çok iş gerçekten aynı anda yürütülür ve bunun için birden çok çekirdek ya da işlemci gerekir. Şekilde solda tek çekirdekte A, B, C süreçlerinin sırayla değiştiği, sağda iki çekirdekte işlerin aynı anda ilerlediği görülüyor. 2026 itibarıyla telefonlar bile altı ile on arasında çekirdeğe sahiptir. Yine de çalışan süreç sayısı yüzlercedir ve çekirdek sayısından çok fazladır. Bu yüzden çoklu programlama ve süreçler arası geçişler her sistemde vardır."
+  },
+  {
+   "slide": 8,
+   "text": "Chrome tarayıcısı çok süreçli bir mimariye örnektir. Tarayıcı süreci arayüzü, sekmeleri, izinleri ve diski yönetir, ayrıcalıklı tek süreç odur. Oluşturucu süreçleri HTML, CSS ve JavaScript işler, site yalıtımı sayesinde her site için ayrı süreç kullanılır. Çizim için GPU süreci, HTTP ve önbellek için ağ hizmeti ve uzantılar için yardımcı süreçler de ayrıdır. Süreçler birbiriyle Mojo adlı bir IPC mekanizmasıyla haberleşir. Oluşturucular korumalı alanda çalışır, bir sekme çökse de tarayıcı ve diğer sekmeler yaşamaya devam eder. Eski eklenti desteği kaldırıldı: NPAPI 2015'te, Flash ise 2020 sonunda."
+  },
+  {
+   "slide": 9,
+   "text": "Süreç oluşturan dört olay var: sistem açılışı, çalışan bir sürecin süreç oluşturan bir sistem çağrısı yapması, kullanıcının bir komut ya da uygulama başlatması ve toplu bir işin başlatılması. Sistem açılışında init ya da systemd ile arka plan hizmetleri, yani daemon süreçleri başlar. Her durumda teknik olarak aynı şey olur: var olan bir süreç, yeni süreç oluşturan bir sistem çağrısı yürütür. UNIX ve Linux'ta bu çağrı fork ve ardından exec'tir, ayrıca posix spawn ve Linux'ta clone da vardır. Windows'ta CreateProcess hem süreci oluşturur hem programı yükler. Oluşturan sürece ebeveyn, oluşturulana çocuk denir, çocuklar da kendi çocuklarını oluşturarak bir süreç ağacı meydana getirir. Her sürecin tekil bir PID değeri vardır."
+  },
+  {
+   "slide": 10,
+   "text": "Şekilde tipik bir Linux sisteminin süreç ağacı görünüyor. Linux açılışta PID 1 olarak systemd ya da başka bir init süreci çalıştırır. PID 2 olan kthreadd ise çekirdek iş parçacıklarının ebeveynidir. systemd altında journald, sshd ve gdm gibi hizmetler yer alır. sshd altında bir oturum süreci, gdm altında gnome-shell, onun altında da bash, firefox ve vim gibi kullanıcı programları bulunur, bash'ten başlatılan ps bu ağacın yapraklarından biridir. Ağacı pstree ile ya da ps komutunun forest seçeneğiyle görebilirsiniz. Şekildeki PID değerleri örnektir."
+  },
+  {
+   "slide": 11,
+   "text": "Ebeveyn ile çocuk arasındaki ilişkinin birkaç boyutu var. Kaynak paylaşımında çocuk ebeveynin kaynaklarının tümünü, bir kısmını paylaşabilir ya da hiçbirini paylaşmayabilir, UNIX'te çocuk açık dosya tanımlayıcılarını miras alır. Yürütmede ebeveyn ve çocuk eş zamanlı çalışabilir ya da ebeveyn wait ile çocuğun bitmesini bekleyebilir. Adres alanında UNIX fork çocuğa ebeveynin adres alanının kopyasını verir, paylaşmaz, ardından çocuk exec ile yeni bir program yükleyebilir. Kimlik için getpid sürecin kendi PID değerini, getppid ise ebeveyninkini döndürür. fork sonrası adres alanları ayrıdır, ancak verimlilik için fiziksel sayfalar yazılana kadar ortak tutulur. Bu tekniğe yazınca kopyalama, yani copy-on-write denir."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "fork çağrısının ilginç yanı, bir kez çağrılıp iki kez dönmesidir. Kod dönüş değerine bakıyor: sıfırdan küçükse hata, sıfırsa çocuk, sıfırdan büyükse ebeveyn. Başlangıçta ebeveyn sürecin sayfa tablosu fiziksel bellekteki A, B ve C sayfalarını gösteriyor.",
+    "fork çağrılınca çekirdek yalnızca süreç kontrol bloğunu ve sayfa tablosunu kopyalar, sayfalar kopyalanmaz, ikisine de salt okunur olarak eşlenir. Ebeveyn çocuğun PID değerini, çocuk sıfır alır. Hata olursa çocuk oluşmaz ve yalnız ebeveyne eksi bir döner.",
+    "Çocuk C sayfasına yazınca sayfa hatası oluşur ve çekirdek yalnızca o sayfayı kopyalar, yeni sayfa C üssü olarak görünüyor. Bu, yazınca kopyalama tekniğidir."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "Şimdi fork ve wait kullanan bir programı adım adım izleyeceğiz. Başlangıçta tek süreç var: PID 1234 olan ebeveyn, x değişkeni on.",
+    "fork çağrısı 1235 numaralı çocuğu oluşturur. Ebeveynde pid değişkeni 1235, çocukta sıfır olur ve iki ayrı x değişkeni vardır. Başarısız fork eksi bir döndürür, bu durumda hata satırı yazıp çıkılır.",
+    "Ebeveynde pid sıfırdan büyük olduğu için iki if koşulu da atlanır. wait çağrısı çocuk bitene kadar ebeveyni bekliyor durumuna sokar.",
+    "Çocukta pid sıfırdır, bu yüzden çocuk dalına girer. Çocuk önce çalışmış olsaydı da sonuç aynı olurdu.",
+    "Çocuk kendi kopyasını değiştirir: x on beş olur. Ebeveynin x değeri on olarak kalır.",
+    "Çocuk kendi x değerini yazdırır: çocuk x on beş.",
+    "Çocuk return sıfır ile çıkar, bu exit sıfır demektir. Çocuk kısa süre zombi olur ve çekirdek ebeveyni SIGCHLD sinyaliyle uyandırır.",
+    "wait çocuğun PID değerini döndürür ve çocuğun girdisi süreç tablosundan silinir.",
+    "Ebeveyn kendi x değerini yazdırır: hâlâ on.",
+    "Ebeveyn de sonlanır. wait sayesinde çıktı sırası her çalıştırmada aynıdır: önce çocuk, sonra ebeveyn."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "Bu örnekte wait yok. Çocuk dalı çocuk yazar, ebeveyn dalı ebeveyn yazar. Şekilde iki olası çizelge var. Birinci çizelgede fork sonrası önce ebeveyn çalışır ve ebeveyn yazar, sonra çocuk yazar. İkinci çizelgede sıra tersine döner. fork sonrası hangi sürecin önce çalışacağını çizelgeleyici belirler, çok çekirdekte ikisi aynı anda bile çalışabilir. Bu yüzden programın doğruluğu bu sıraya bağlıysa wait ya da başka bir senkronizasyon yöntemi kullanılmalıdır."
+  },
+  {
+   "slide": 15,
+   "text": "exec ailesi, çağıran sürecin programını yenisiyle değiştirir. Şekilde solda exec öncesi a.out kodunu çalıştıran süreç, sağda execlp ile ls çağırdıktan sonraki hâli var. Adres alanı tümüyle yeniden yüklenir: yeni metin, yeni veri ve BSS, yeni boş heap ve argümanları taşıyan yeni bir yığın oluşur. Korunanlar ise PID, ebeveyn PID değeri, açık dosya tanımlayıcıları, çalışma dizini ve kimliklerdir. Tablodaki çağrılar liste ya da dizi biçiminde argüman alır. Adında p harfi olanlar programı PATH içinde arar. Adında e harfi olanlarda ortam açıkça verilir, diğerleri ortamı devralır. Hepsi sonunda execve sistem çağrısına varır. Başarılı exec geri dönmez, dönüyorsa bir hata vardır."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "Şimdi exec çağrısının çekirdekte ne yaptığını altı adımda görelim. Birinci adım: dosya açılır, izin ve biçim denetlenir, biçim ELF başlığı ya da kabuk betiği için kare işaretli ilk satır olabilir. Dosya yoksa ya da çalıştırılamıyorsa exec eksi bir döner ve eski program kaldığı yerden sürer.",
+    "İkinci adım: eski adres alanı bırakılır. Kod, veri, heap ve yığın eşlemeleri silinir, süreçteki diğer iş parçacıkları sonlandırılır. Bu noktadan sonra geri dönülecek bir program yoktur.",
+    "Üçüncü adım: close-on-exec işaretli tanımlayıcılar kapatılır ve sinyal işleyicileri sıfırlanır. Yakalanan sinyaller varsayılan eyleme döner, çünkü işleyici kodu artık bellekte değildir, yok sayılanlar yok sayılmaya devam eder.",
+    "Dördüncü adım: kod ve veri bölümleri dosyadan eşlenir. Kopyalama yapılmaz, bir sayfa ilk kez kullanıldığında sayfa hatası olur ve o sayfa diskten getirilir. Buna tembel yükleme denir.",
+    "Beşinci adım: BSS, heap ve yığın için sıfırlı bellek ayrılır. Yığının tepesine argüman ve ortam dizgileri, bunları gösteren işaretçi dizileri ve argc yerleştirilir.",
+    "Altıncı adım: program sayacı giriş noktasına ayarlanır ve kullanıcı moduna dönülür. start fonksiyonu C çalışma zamanını kurar ve main fonksiyonunu çağırır. PID hiç değişmemiştir. Diskteki program pasif bir dosyadır, exec onu çalışan bir sürecin adres alanına dönüştürür."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Şimdi fork, exec ve waitpid birlikte kullanılıyor. Kod, çocukta ls komutunu uzun biçimde çalıştırıyor. fork çağrısından sonra iki süreç aynı a.out görüntüsünü çalıştırır, ebeveynde pid 1235, çocukta sıfırdır. Pid sıfırdan küçük olsaydı hata yazılıp çıkılırdı.",
+    "Ebeveyn çocuk dalını atlar ve waitpid ile 1235 numaralı çocuğu bekleyerek bloke olur.",
+    "Çocuk execlp çağırır. PATH içinde ls bulunur ve çocuğun adres alanı usr bin ls programıyla değiştirilir. PID hâlâ 1235'tir.",
+    "Artık çocuk ls programıdır. Hata yazan satırlar hiç çalışmaz, çünkü exec başarılı olmuştur. ls, miras aldığı standart çıktıya dosya listesini yazar.",
+    "ls sıfır çıkış koduyla biter. waitpid çocuğun PID değerini döndürür, yani hata yoktur, ve st değişkeni çıkış durumunu taşır.",
+    "Çocuk normal çıkış yaptığı için WIFEXITED doğrudur ve WEXITSTATUS değeri olan sıfır yazdırılır: bitti sıfır."
+   ]
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Kabuğun her komutta yaptığı da fork, exec ve wait döngüsüdür. Bash, PID 2105, istemi gösterir ve kullanıcının yazdığı ls komutunu okur.",
+    "fork çağrısıyla kabuğun bir kopyası, PID 2300, oluşur. Ebeveyn kabuk waitpid ile beklemeye geçer.",
+    "Çocuk execvp ile ls programını çağırır, görüntüsü ls ile değişir.",
+    "ls çalışır ve miras aldığı terminal çıktısına yazar.",
+    "ls exit ile çıkar. Çekirdek ebeveyni SIGCHLD sinyaliyle bilgilendirir ve waitpid çocuğu biçer.",
+    "Kabuk yeni istemi gösterir. Komutun sonuna ve işareti eklenirse kabuk beklemeden devam eder, bu bir arka plan işidir."
+   ]
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "Neden fork ve exec ayrı çağrılardır? Çünkü aradaki boşlukta çocuk kendi ortamını hazırlayabilir. Örnek, wc komutunun çıktısını sayim.txt dosyasına yönlendiriyor. fork çağrısı çocuğa ebeveynin tanımlayıcı tablosunun kopyasını verir, sıfır, bir ve iki numaralı girişler terminaldir.",
+    "Ebeveyn waitpid ile bekler. Sonraki adımlar yalnızca çocuğun tablosunu değiştirir.",
+    "Çocuk close bir çağırır: kendi tablosundaki bir numaralı giriş boşalır. Ebeveynin standart çıktısı hâlâ terminaldir.",
+    "Çocuk sayim.txt dosyasını açar. open her zaman en küçük boş numarayı verir, yani bir numarayı. Artık çocuğun standart çıktısı bu dosyadır.",
+    "exec kodu ve veriyi değiştirir ama tanımlayıcı tablosunu korur. Olanlardan habersiz olan wc, bir numaralı tanımlayıcıya, yani dosyaya yazar.",
+    "wc biter ve waitpid döner. Dosyada satır sayısı ile notlar.txt yazılıdır. Ebeveyn terminale bitti yazar, ekranda yalnız bu görünür. Kabuk, büyüktür işaretiyle yönlendirmeyi böyle yapar: çocuk fork ile exec arasında ortamını hazırlar. Windows'un CreateProcess çağrısı bunları parametre olarak ister."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "Bir süreç dört şekilde sonlanabilir. Normal çıkış ve hata sonrası çıkış gönüllüdür, örneğin return sıfır ya da dosya bulunamadığında exit bir. Ölümcül hata istemsizdir, geçersiz bellek erişimi ya da sıfıra bölme buna örnektir. Başka bir süreç tarafından sonlandırma da istemsizdir: kill çağrısı ya da Windows'ta TerminateProcess. exit çağrısı C kütüphanesi tamponlarını boşaltır, atexit işleyicilerini çalıştırır ve sonra _exit sistem çağrısını yapar. abort ise çağıran sürecin kendine SIGABRT göndermesidir, süreç anormal biter ve çekirdek dökümü oluşabilir. Çekirdek sürecin belleğini, açık dosyalarını ve diğer kaynaklarını geri alır, çıkış durumu ise ebeveyn wait çağırana kadar saklanır. Bazı sistemlerde ebeveyn sonlanınca çocuklar da sonlandırılır, buna basamaklı sonlandırma denir. UNIX'te ise çocuklar yaşamaya devam eder."
+  },
+  {
+   "slide": 21,
+   "text": "Ölümcül hatalar, işletim sisteminin sürece sinyal göndermesine yol açar. Geçersiz ya da izinsiz bellek erişimi SIGSEGV, tam sayı sıfıra bölme SIGFPE, geçersiz komut SIGILL, hizalama ya da veri yolu hatası SIGBUS, kapalı boruya yazma ise SIGPIPE sinyalini üretir. İşletim sistemi donanım istisnasını yakalar ve sürece ilgili sinyali gönderir, süreç sinyali işlemezse sonlanır, bellekten temizlenir ve kaynakları serbest bırakılır. Şekilde boş bir işaretçiye yazma örneği görünüyor: MMU sayfa hatası verir, çekirdek adresin geçersiz olduğunu görür ve SIGSEGV gönderir. Süreç sonlanır ve çekirdek dökümü alınabilir. coredumpctl ya da gdb ile döküm incelenerek hatanın nedeni bulunur. Bellek sızıntısı ve kaynakları serbest bırakmamak kendi başına ölümcül hata değildir, süreç çalışmayı sürdürür. Bellek tükenirse Linux'un OOM killer mekanizması süreci SIGKILL ile sonlandırabilir."
+  },
+  {
+   "slide": 22,
+   "text": "Süreçleri sinyallerle sonlandırmak için kill, pkill ve killall komutları kullanılır. SIGTERM, on beş numaralı sinyaldir ve kibarca bitirmeyi ister, süreç onu yakalayıp temizlik yapabilir ve kill komutunun varsayılanıdır. SIGKILL, dokuz numaralıdır, zorla bitirir, yakalanamaz, yok sayılamaz ve temizlik yapılamaz. SIGINT terminalde Control C'dir. SIGTSTP Control Z ile süreci duraklatır, fg ve bg komutları sürdürür. SIGSTOP durdurur, SIGCONT sürdürür, SIGSTOP yakalanamaz. Bu numaralar x86 ve ARM Linux içindir, taşınabilir kod numaraları değil adları kullanır. Örnekte ps ile süreç bulunuyor, kill ile SIGTERM, kill dash dokuz ile SIGKILL gönderiliyor, pkill ada göre, killall de ada göre tüm eşleşmelere sinyal yollar. Genel kural: önce SIGTERM, yanıt yoksa SIGKILL. Sinyal göndermek için aynı kullanıcı ya da yetkili kullanıcı, yani root olmak gerekir."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Zombi ve yetim süreçleri iki senaryoyla görelim. Birinci senaryoda çocuk önce biter. Başlangıçta ebeveyn, PID 100, ve çocuk, PID 101, çalışıyor.",
+    "Çocuk exit ile bitti ama ebeveyn henüz wait çağırmadı: çocuk artık zombidir. Belleği serbesttir, ama süreç tablosunda PID değeri ve çıkış durumu bekler. ps çıktısında Z harfi ya da defunct olarak görünür.",
+    "Ebeveyn wait çağırır ve çıkış durumunu alır. Çekirdek girdiyi siler, buna biçme, yani reaping denir. Zombi kalmaz.",
+    "İkinci senaryoda ebeveyn, PID 100, çocuktan önce sonlandı. Çocuk, PID 101, hâlâ çalışıyor: bu bir yetim süreçtir.",
+    "Çekirdek yetimi systemd'ye, yani PID 1'e, ya da tanımlı bir alt-biçici sürece, yani subreaper'a bağlar. getppid artık 1 döndürür.",
+    "Yetim süreç bitince yeni ebeveyni onu wait ile biçer, böylece zombi birikmez. Zombi kaynak harcamaz ama PID tüketir. wait çağırmayan uzun ömürlü bir sunucu binlerce zombi biriktirip PID değerlerini tüketebilir. Çözüm wait ya da waitpid çağırmak ya da SIGCHLD işleyicisi kullanmaktır."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "Süreç durumları için beş durumlu bir model kullanılır. Yeni durumunda süreç oluşturuluyor. Hazır durumunda CPU'yu bekliyor. Çalışıyor durumunda komutları yürütülüyor. Bekliyor durumunda bir olayı, örneğin giriş çıkışın bitmesini bekliyor. Sonlandı durumunda yürütme bitmiştir. Geçişler şöyle: kabul ile Yeni durumundan Hazır durumuna, çizelgeleyicinin seçmesiyle Hazır durumundan Çalışıyor durumuna, kesme ya da zaman diliminin dolmasıyla Çalışıyor durumundan tekrar Hazır durumuna, giriş çıkış ya da olay beklemekle Çalışıyor durumundan Bekliyor durumuna, olay tamamlanınca Bekliyor durumundan Hazır durumuna, çıkışla Çalışıyor durumundan Sonlandı durumuna. Bir çekirdekte aynı anda yalnız bir süreç çalışıyor olabilir, pek çoğu hazır ya da bekliyor durumundadır."
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "Şimdi bir sürecin durum geçişlerini adım adım izleyelim. Kullanıcı programı başlattı: süreç kontrol bloğu oluşturuluyor, bellek ayrılıyor. Süreç Yeni durumunda.",
+    "Çekirdek süreci kabul etti ve hazır kuyruğuna koydu. Süreç Hazır durumunda.",
+    "Çizelgeleyici bu süreci seçti ve bağlamı yüklendi. Süreç Çalışıyor durumunda.",
+    "Süreç diskten read istedi. Veri gelene kadar CPU'yu bırakır ve Bekliyor durumuna geçer.",
+    "Disk kesmesi geldi: veri hazır. Süreç doğrudan çalışmaz, hazır kuyruğuna döner ve Hazır durumunda olur.",
+    "Çizelgeleyici süreci yeniden seçer ve süreç Çalışıyor durumuna geçer.",
+    "Zamanlayıcı kesmesi geldi: zaman dilimi doldu. Kesmeli çizelgelemede süreç tekrar Hazır durumuna döner.",
+    "Süreç tekrar seçilir ve Çalışıyor durumuna geçer.",
+    "Süreç exit çağırır ve Sonlandı durumuna geçer, ebeveyni wait edene kadar zombi olarak kalır. Burada önemli bir nokta var: Bekliyor durumundan Çalışıyor durumuna doğrudan geçiş yoktur. Olayı tamamlanan süreç önce hazır kuyruğuna girer."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "Linux'ta ps komutunun STAT sütunu süreç durumunu harflerle gösterir. R harfi çalışıyor ya da çalışmaya hazır demektir, modeldeki Çalışıyor ve Hazır durumlarına karşılık gelir. S harfi kesilebilir uyku, yani bir olay bekleme durumudur ve Bekliyor'a karşılık gelir. D harfi kesilemez uykudur, genellikle disk girişi çıkışı bekler ve o da Bekliyor'a karşılık gelir. T harfi durdurulmuş süreçtir, SIGSTOP almış ya da hata ayıklayıcıda olabilir. Z harfi zombidir, yani Sonlandı durumunda olup henüz biçilmemiş süreçtir. I harfi boşta bekleyen çekirdek iş parçacığını gösterir. Örnek çıktıda systemd, sshd ve bash uyku durumunda, ps çalışıyor ve yaz adlı bir süreç zombi görünüyor. Ek harfler vardır: s oturum lideri, artı işareti ön plan grubu demektir. Linux hazır ile çalışıyor durumunu ayırmaz, ikisi de R harfiyle gösterilir."
+  },
+  {
+   "slide": 27,
+   "text": "Çekirdek her süreç için bir süreç kontrol bloğu, yani PCB tutar. Sürece dair bilinmesi gereken her şey buradadır: süreç durumu, süreç kimliği, program sayacı, yazmaçlar, çizelgeleme bilgisi, bellek yönetim bilgisi, açık dosyalar listesi ve CPU süresi gibi muhasebe bilgisi. Tüm PCB'lerin oluşturduğu yapıya süreç tablosu denir. Süreç CPU'dan ayrıldığında program sayacı ve yazmaçlar PCB'ye kaydedilir, süreç geri döndüğünde değerler buradan yüklenir. Bu bilgiye bağlam denir. PCB'ler çekirdek belleğinde durur, kullanıcı süreçleri bunlara doğrudan erişemez."
+  },
+  {
+   "slide": 28,
+   "text": "Tanenbaum'a göre PCB alanları üç gruba ayrılır. Süreç yönetimi grubunda yazmaçlar, program sayacı, program durum sözcüğü, yığın işaretçisi, süreç durumu, öncelik, çizelgeleme parametreleri, PID, ebeveyn süreç, süreç grubu, sinyaller, başlama zamanı, kullanılan CPU zamanı, çocukların CPU zamanı ve sonraki alarm zamanı yer alır. Bellek yönetimi grubunda metin, veri ve yığın bölümlerinin işaretçileri bulunur, günümüzde bunun yerine sayfa tablosu işaretçisi ve bellek bölgeleri listesi vardır. Dosya yönetimi grubunda kök dizin, çalışma dizini, dosya tanımlayıcıları, kullanıcı kimliği ve grup kimliği tutulur. Program durum sözcüğü, durum bayraklarını, çalışma modunu ve kesme izinlerini içerir. Süreç grubu, birlikte yönetilen süreçlerdir: kabuktaki bir boru hattı tek grup olur ve Control C hepsine gider. Şekilde süreç tablosunun PID ile indislenen bir dizi olduğu ve her girdinin bir PCB'ye bağlandığı görülüyor."
+  },
+  {
+   "slide": 29,
+   "text": "Linux'ta PCB'nin karşılığı task struct yapısıdır. Slayttaki kod, bu yapının birkaç önemli alanını gösteriyor: süreç kimliği, süreç durumu, öncelik, çizelgeleme bilgisini taşıyan sched entity, ebeveyn süreç, çocuklar listesi, açık dosyalar ve adres uzayını gösteren mm alanı. Gerçekte yüzlerce alan daha vardır. Tüm görevler çift yönlü bağlı listede tutulur, current işaretçisi o çekirdekte çalışan görevi gösterir. Eski çekirdeklerdeki state ve time slice alanları güncel çekirdeklerde, durum için alt çizgili state alanına ve sched entity yapısının içine taşınmıştır."
+  },
+  {
+   "slide": 30,
+   "text": "Çizelgeleme altyapısı kuyruklar üzerine kuruludur. Çizelgeleyici, hazır süreçler arasından CPU'ya geçecek olanı seçer. Amaç CPU'yu meşgul tutmak ve kullanıcıya hızlı yanıt vermektir. Hazır kuyruğu, bellekte olup yürütülmeyi bekleyen süreçleri tutar. Bekleme kuyrukları belirli bir olayı bekleyenler içindir: giriş çıkışın bitişi, çocuğun sonlanması gibi, her olay türü için ayrı kuyruk vardır. Şekilde hazır kuyruğu, disk bekleme kuyruğu, ağ ve klavye bekleme kuyruğu ile CPU'da çalışan süreç görünüyor. Kuyruklar PCB'lere bağlı listeler olarak tutulur. Linux her çekirdeğe ayrı bir çalışma kuyruğu atar, CFS ve EEVDF bunu kırmızı siyah ağaçla tutar."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "Kuyruk diyagramı, bir sürecin sistemdeki yolculuğunu gösterir. Yeni süreç hazır kuyruğunun sonuna eklenir ve sırasını bekler.",
+    "Çizelgeleyici süreci seçer: süreç CPU'da çalışır.",
+    "Süreç giriş çıkış isteği yaparsa giriş çıkış bekleme kuyruğuna geçer, iş bitince hazır kuyruğuna döner.",
+    "Zaman dilimi dolarsa süreç zamanlayıcı kesmesiyle CPU'dan alınır ve doğrudan hazır kuyruğuna döner.",
+    "Süreç çocuk oluşturup wait çağırırsa çocuk bitene kadar bekler.",
+    "Süreç bir kesmeyi ya da olayı bekleyebilir, örneğin sleep çağrısı ya da bir ağ paketi.",
+    "İşi bitince süreç exit ile sistemden çıkar. PCB'si ebeveyn wait edince silinir."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "Süreçler davranışlarına göre iki türe ayrılır. CPU'ya bağlı süreçler uzun hesaplama patlamaları yapar ve seyrek giriş çıkış kullanır, derleme, video kodlama ve bilimsel hesaplar örnektir. Giriş çıkışa bağlı süreçler kısa CPU patlamaları yapar ve sık bekler, editör, web sunucusu ve veritabanı istemcisi örnektir. Şekilde a, CPU'ya bağlı sürecin uzun patlamalarını, b ise giriş çıkışa bağlı sürecin kısa patlamalarını ve aradaki bekleme sürelerini gösteriyor. CPU'lar disklerden çok daha hızlı geliştiği için süreçler giderek giriş çıkışa bağlı hâle gelir. Giriş çıkışa bağlı süreç hazır olunca hemen CPU almalıdır, bu hızlı bağlam değişimi gerektirir. İki tür süreç de dengeli biçimde karıştırılmalıdır."
+  },
+  {
+   "slide": 33,
+   "text": "Çoklu programlamanın CPU kullanımına etkisini basit bir modelle hesaplayabiliriz. Bir süreç zamanının p kesrini giriş çıkış bekleyerek geçirsin. Bellekte n bağımsız süreç varsa hepsinin aynı anda beklemesi olasılığı p üssü n'dir. CPU kullanımı bir eksi p üssü n olur. Örneğin p sıfır virgül sekiz iken n bir için yüzde yirmi, n dört için yüzde elli dokuz, n on için yüzde seksen dokuz elde edilir. Grafikte yüzde yirmi, elli ve seksen giriş çıkış bekleme oranları için kullanım eğrileri, bellekteki süreç sayısına, yani çoklu programlama derecesine göre çiziliyor. Bu kaba bir modeldir: süreçlerin bağımsız olduğu varsayılır."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "Aynı modeli küçük bir C döngüsüyle izleyelim. Giriş çıkış oranı p sıfır virgül sekiz, yani her süreç zamanının yüzde sekseni kadarını beklemeyle geçiriyor. CPU yalnızca bellekteki süreçlerin hepsi aynı anda beklerken boştur.",
+    "Döngünün ilk turunda n bir. Hepsinin beklemesi olasılığı pn sıfır virgül sekiz olur: tek süreç var ve CPU'nun boş kalma olasılığı bu kadar.",
+    "Kullanım bir eksi sıfır virgül sekiz, yani yüzde yirmi. Tek programlı sistemde CPU zamanın beşte dördünde boştur.",
+    "n iki: hepsinin birden beklemesi olasılığı sıfır virgül sekizin karesi, sıfır virgül altmış dört.",
+    "Kullanım yüzde otuz altı.",
+    "n üç: sıfır virgül sekizin küpü, sıfır virgül beş yüz on iki.",
+    "Kullanım yüzde kırk sekiz virgül sekiz, çıktıda yüzde kırk dokuz olarak yuvarlanıyor.",
+    "n dört: sıfır virgül sekizin dördüncü kuvveti, sıfır virgül dört bin doksan altı.",
+    "Kullanım yüzde elli dokuz virgül sıfır dört.",
+    "n beş: sıfır virgül sekizin beşinci kuvveti, sıfır virgül otuz iki bin yedi yüz altmış sekiz.",
+    "Kullanım yüzde altmış yedi virgül yirmi üç. Her yeni süreç bir öncekinden daha az kazandırıyor: son artış sekiz puan."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "Bağlam değiştirme, CPU'nun bir süreçten diğerine geçmesidir. Zaman çizelgesinde P sıfır çalışıyor, P bir hazır kuyruğunda bekliyor.",
+    "Bir kesme ya da sistem çağrısı gelir. CPU çekirdek moduna geçer ve P sıfırın program sayacı ile yazmaçları PCB sıfıra kaydedilir.",
+    "Çizelgeleyici P bir sürecini seçer. P birin bağlamı PCB birden yüklenir, adres alanı da değişir.",
+    "P bir çalışıyor. P sıfır ise boşta, yani hazır ya da bekliyor durumundadır.",
+    "Yeni bir kesme gelir ve P birin durumu PCB bire kaydedilir.",
+    "PCB sıfırdan geri yükleme yapılır ve P sıfır kaldığı yerden devam eder. Aradaki gri bölümlerde hiçbir kullanıcı işi yapılmaz, bu bir ek yüktür."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "Aynı olayı şimdi kodla izleyelim. PCB yapısı program sayacı, yığın işaretçisi, bir yazmaç ve durum tutuyor. baglam degistir fonksiyonu eski sürecin değerlerini kaydeder, yeni sürecinkini yükler. Başlangıçta P sıfır çalışıyor, yazmaçlar onun değerlerini taşıyor. P birin son durumu PCB birde saklı. Zamanlayıcı kesmesi gelir ve çekirdek P bire geçmeye karar verir.",
+    "Kaydet: P sıfırın program sayacı ve yığın işaretçisi PCB sıfıra yazılır. Bunlar kaybolursa P sıfır kaldığı yere dönemez.",
+    "Genel yazmaç da kaydedilir ve P sıfır artık hazırdır.",
+    "Yükle: P birin program sayacı ve yığın işaretçisi CPU'ya alınır. Bu andan sonra CPU P birin koduna ve yığınına bakar.",
+    "Yazmaç değeri iki yüklenir ve P bir çalışır. Bu arada hiçbir kullanıcı işi yapılmadı: bağlam değiştirme saf ek yüktür.",
+    "P bir birkaç komut çalıştırdı: program sayacı üç yüz kırktan üç yüz elli ikiye çıktı, yazmaç beş oldu, yığın işaretçisi dört yüz doksan iki. PCB bir bu sırada güncel değil, güncel değerler yalnızca CPU'dadır.",
+    "Yeni bir kesme gelir ve çekirdek P sıfıra dönmeye karar verir.",
+    "P birin program sayacı ve yığın işaretçisi PCB bire kaydedilir.",
+    "Yazmaç da kaydedilir ve P bir hazır olur.",
+    "PCB sıfırdaki değerler geri yüklenir: program sayacı yüz dört, yığın işaretçisi sekiz yüz doksan altı.",
+    "Yazmaç sekize döner. P sıfır tam olarak kesildiği durumdan sürer, kesildiğini fark etmez. Gerçekte yazmaç sayısı onlarcadır ve adres alanı da değişir."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "Sınırlı doğrudan yürütmede program CPU'da doğrudan çalışır, ayrıcalıklı işler çekirdekte yapılır ve CPU'yu işletim sistemi zorla geri alabilir. Açılışta, çekirdek modunda, işletim sistemi hangi olayda hangi kodun çalışacağını, yani tuzak ve kesme tablosunu, donanıma bildirir ve zamanlayıcıyı kurar. İkisi de ayrıcalıklı komuttur.",
+    "A programı kullanıcı modunda doğrudan CPU'da çalışır, arada yorumlayıcı yoktur, tam hızla çalışır. Ayrıcalıklı bir iş için sistem çağrısıyla tuzağa düşmesi gerekir.",
+    "Zamanlayıcı kesmesi gelir. A sonsuz döngüde olsa bile kesme gelir. Donanım A'nın yazmaçlarını çekirdek yığınına kaydeder, çekirdek moduna geçer ve işletim sisteminin işleyicisine atlar: denetim artık işletim sistemindedir.",
+    "İşletim sistemi, A'nın dilimi dolduğu için B'ye geçmeye karar verir. switch fonksiyonu A'nın bağlamını A'nın PCB'sine yazar, B'ninkini yükler ve B'nin çekirdek yığınına geçer.",
+    "Tuzaktan dönüşle B, sanki kesildiği yerden dönüyormuş gibi yazmaçlarını yükler ve kullanıcı moduna geçer: artık B çalışır. Kesme olmasaydı, yani işbirlikçi çok görevlilikte, örneğin Windows 3.x'te, sonsuz döngü makineyi kilitlerdi."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "CPU başka sürece geçerken eski sürecin durumunu kaydetmeli ve yenisininkini yüklemelidir. Bu süre saf ek yüktür: bu sırada sistem yararlı iş yapmaz. PCB ve işletim sistemi ne kadar karmaşıksa bağlam değiştirme o kadar uzun sürer. İki tür maliyet var. Doğrudan maliyet, yazmaçların kaydı ve yüklenmesi ile çekirdek kodudur, güncel Linux'ta tipik olarak birkaç mikrosaniye sürer. Dolaylı maliyet, önbelleğin ve TLB'nin soğumasıdır: yeni süreç ilk anlarda daha çok önbellek ıskası yaşar ve bu çoğu zaman doğrudan maliyetten büyüktür. Donanım desteği olarak birden çok yazmaç kümesi ve TLB'de adres alanı etiketi, yani ASID ya da PCID, kullanılır, böylece TLB'yi boşaltmaktan kaçınılır."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "Bir giriş çıkış kesmesi geldiğinde işletim sisteminin en alt katmanında olanları Tanenbaum'a göre sekiz adımda inceleyelim. Birinci adım: donanım program sayacı, program durum sözcüğü gibi değerleri yığına kaydeder. Kesme isteği komut sınırında kabul edilir ve CPU çekirdek moduna geçer.",
+    "İkinci adım: donanım kesme vektöründen yeni program sayacını yükler. Vektör, her kesme türü için işleyicinin adresini tutan tablodur.",
+    "Üçüncü adım: bir assembly yordamı yazmaçları kaydeder. Yazmaçlar o anki sürecin PCB'sine ya da çekirdek yığınına yazılır.",
+    "Dördüncü adım: assembly yordamı yeni bir yığın hazırlar. Kesme işleyicisi çekirdek yığınında çalışır.",
+    "Beşinci adım: C dilindeki kesme hizmet yordamı çalışır. Genellikle girdiyi okur ve tamponlar, bekleyen süreci hazır yapar.",
+    "Altıncı adım: çizelgeleyici sıradaki süreci seçer. Uyanan süreç daha öncelikliyse kesilen süreç yerine o seçilebilir.",
+    "Yedinci adım: C yordamı assembly koduna döner. Kalan iş, seçilen sürecin bağlamının yüklenmesidir.",
+    "Sekizinci adım: assembly yordamı yeni süreci başlatır. Yazmaçlar ve bellek eşlemesi yüklenir ve kullanıcı moduna dönülür."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "Süreçler bağımsız ya da işbirlikçi olabilir. Bağımsız süreç başkasını etkilemez, işbirlikçi süreç ise veri paylaşır. İşbirliğinin nedenleri bilgi paylaşımı, hızlanma yani işi parçalamak, modülerlik ve Chrome örneğindeki gibi güvenlik ve yalıtımdır. İşbirlikçi süreçler bir IPC, yani süreçler arası iletişim mekanizmasına ihtiyaç duyar. Üç temel soru var. Bir süreç diğerine bilgiyi nasıl iletir? Süreçler birbirinin yoluna çıkmasın: aynı koltuğa iki rezervasyon nasıl önlenir? Bağımlılıklarda doğru sıra nasıl sağlanır, nişan almadan ateş edilmemeli, üretilmeden tüketilmemeli. İki temel model vardır: paylaşımlı bellek ve ileti geçirme. Son iki soru eşgüdüm, yani senkronizasyon gerektirir: paylaşılan veriye denetimsiz erişim, sonucu yürütme sırasına bağlı kılar, buna yarış durumu denir. Aynı sorular iş parçacıkları için de geçerlidir."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "İki temel IPC modelini karşılaştıralım: solda paylaşımlı bellek, sağda ileti geçirme. Paylaşımlı bellekte çekirdek bir bölge oluşturur ve iki sürecin adres alanına eşler, sistem çağrısı yalnızca kurulumda gerekir. Bu iş shm open ve m map çağrılarıyla yapılır.",
+    "Süreç A bölgeye doğrudan yazar. Çekirdek devrede değildir, bu yüzden bu yöntem çok hızlıdır.",
+    "Süreç B aynı veriyi okur. Ancak senkronizasyonu, yani kim ne zaman yazar sorusunu, süreçler kendileri sağlamalıdır.",
+    "İleti geçirmede A send çağrısıyla bir ileti gönderir, çekirdek iletiyi kendi kuyruğuna kopyalar.",
+    "B receive çağrısıyla sıradaki iletiyi alır. Her iletide sistem çağrısı ve kopyalama vardır, ama senkronizasyon çekirdek tarafından sağlanır ve yöntem ağ üzerinden de çalışır."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "POSIX paylaşımlı bellek örneğinde üretici süreç shm open ile os03 adlı bir nesne oluşturur, Linux'ta bu nesne dev shm altında durur. ftruncate boyutu 4096 bayta ayarlar, m map ise nesneyi adres alanına eşler. Bundan sonrası sıradan bellek erişimidir: üretici dizgiyi doğrudan belleğe yazar. Tüketici başka bir süreçtir, aynı adla nesneyi açar, salt okunur eşler ve içeriği yazdırır. Sonunda shm unlink nesneyi siler. Şekilde iki sürecin farklı sanal adreslerinin aynı fiziksel belleğe eşlendiği görülüyor. Dikkat: tüketici üreticiden önce okursa boş görür, gerçek kodda semafor gibi bir senkronizasyon gerekir. Eski System V arayüzü ise shmget ve shmat çağrılarını kullanır."
+  },
+  {
+   "slide": 43,
+   "text": "İleti geçirmenin iki temel işlemi send ve receive'dir. Önce bir iletişim bağı kurulmalıdır. Tasarımda dört boyut var. Fiziksel bağ olarak paylaşımlı bellek, donanım veri yolu ya da ağ kullanılabilir. Adlandırma doğrudan, yani sürecin adıyla, ya da dolaylı, yani posta kutusu ya da port üzerinden olur. Eş zamanlılık bakımından bloklayan çağrılarda gönderen ileti alınana kadar, alıcı da ileti gelene kadar bekler, bloklamayan çağrılar ise hemen döner. Tamponlamada sıfır kapasiteli bağda gönderen bekler, buna buluşma, yani rendezvous denir, sınırlı kapasitede kuyruk doluysa bekler, sınırsız kapasitede hiç beklemez. Bloklayan send ile bloklayan receive birleşince buluşma olur ve üretici tüketici problemi kendiliğinden çözülür. Örnekler: POSIX mq send ve mq receive, Mach portları, Windows ALPC."
+  },
+  {
+   "slide": 44,
+   "text": "Adlandırma yöntemlerini karşılaştıralım. Doğrudan iletişimde send, P'ye gönder der, receive ise Q'dan alır. Bağlantı otomatik kurulur ve tam olarak bir çift sürece aittir. Her çift arasında tek bağlantı vardır ve genellikle çift yönlüdür. Dolaylı iletişimde iletiler posta kutusu üzerinden gider: send A ve receive A. Her posta kutusunun tekil bir kimliği vardır, aynı kutuyu paylaşan süreçler haberleşir. Bir bağlantı birden çok sürece, bir süreç çifti birden çok bağlantıya sahip olabilir, bağlantı tek ya da çift yönlü olabilir. Şekilde solda P ile Q arasında doğrudan bağ, sağda P, Q ve R süreçlerinin ortak bir posta kutusu ya da portu kullandığı görülüyor."
+  },
+  {
+   "slide": 45,
+   "text": "Boru, iki süreç arasında tek yönlü bir veri kanalıdır. Çekirdekte bir FIFO tampondur: bir uca yazılır, diğer uçtan okunur. Şekilde ebeveyn yazma ucunu kullanır ve okuma ucunu kapatır, çocuk okuma ucunu kullanır ve yazma ucunu kapatır. Tasarımda şu sorular sorulur: tek yönlü mü yoksa çift yönlü mü, çift yönlüyse yarı mı tam mı çift yönlü, süreçler arasında ebeveyn çocuk ilişkisi gerekli mi ve ağ üzerinden kullanılabilir mi. Sıradan, yani adsız borulara yalnız oluşturan süreç ve çocukları erişir, UNIX'te yarı çift yönlüdür, Windows'ta tam çift yönlüdür, süreçler kapatınca biter, ağ üzerinden kullanılamaz, Windows'ta ağ üzerinden kullanılabilir. Adlandırılmış borulara, yani FIFO'lara dosya adını bilen her süreç erişir, mkfifo ile oluşturulur ve dosya sisteminde kalır."
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "Şimdi pipe ve fork birlikte kullanan programı izleyelim. pipe çağrısı çekirdekte boş bir tampon açar. Okuma ucu fd sıfır numaralı, burada üç, yazma ucu fd bir numaralı, burada dört. Sıfır, bir ve iki numaralar standart giriş, çıkış ve hata için ayrılmıştır.",
+    "fork çağrısıyla çocuk tanımlayıcıları miras alır. Şimdi her iki uç da iki süreçte açıktır.",
+    "Çocuk kullanmayacağı yazma ucunu kapatır.",
+    "Boru boş olduğu için çocuğun read çağrısı onu bloke eder.",
+    "Ebeveyn kullanmayacağı okuma ucunu kapatır.",
+    "Ebeveyn yedi bayt yazar. Boru kapasitesinin altındaki yazımlar bölünmez, yani atomiktir. Bekleyen okuyucu uyanır.",
+    "Ebeveyn yazma ucunu da kapatır, böylece okuyucu ileride dosya sonunu görebilir, ve wait ile bekler.",
+    "read yedi döndürür, veri tampondan çocuğun buf dizisine kopyalanır.",
+    "Sonlandırıcı karakter eklenir ve çocuk, çocuk aldı merhaba, diye yazdırır.",
+    "Çocuk okuma ucunu kapatıp çıkar, ebeveyn wait çağrısından döner ve o da biter. Yalnız çocuk yazdığı için çıktı belirlenimlidir."
+   ]
+  },
+  {
+   "slide": 47,
+   "text": "Kabukta ls boru wc dash l komutu bir boru hattıdır. Kabuk bir boru oluşturur, iki kez fork yapar ve sonunda wait çağırır. Birinci çocukta dup2 ile standart çıktı boruya yönlendirilir ve ls çalıştırılır. İkinci çocukta dup2 ile standart giriş borudan okuyacak biçimde ayarlanır ve wc dash l çalıştırılır. dup2 çağrısı, ikinci tanımlayıcıyı birincinin kopyası yapar. Programlar standart giriş ve çıkışla çalıştığı için boruyu fark etmez. Her iki süreç de kullanmadığı uçları kapatmalıdır, aksi hâlde wc dosya sonunu göremez. Borunun tamponu 64 kibibayttır. Slayttaki kodda hata denetimleri kısalık için çıkarılmıştır."
+  },
+  {
+   "slide": 48,
+   "text": "Soket, iletişimin bir uç noktasıdır, IP adresi ve port ile tanımlanır. Şekilde istemci bir geçici port kullanıyor, web sunucusu ise iyi bilinen 80 numaralı portu, aralarında bir TCP bağlantısı var. İletişim bir çift soket arasında olur, port, makinedeki hizmeti ayırt eder. 1024'ün altındaki portlar iyi bilinen hizmetlere ayrılmıştır: SSH için 22, HTTP için 80, HTTPS için 443. Sunucu olarak bu portları açmak yetki gerektirir. 127 nokta 0 nokta 0 nokta 1, IPv6'da ise iki nokta iki nokta bir, geri döngü adresidir ve aynı makinedeki süreçler için kullanılır. TCP bağlantılı, sıralı ve güvenilir bir bayt akışı sağlar, UDP bağlantısız datagram sunar. Aynı makinede UNIX alan soketleri daha hızlıdır, Docker, systemd, X ve Wayland bunları kullanır."
+  },
+  {
+   "slide": 49,
+   "text": "Mobil sistemlerde çoklu görev farklı kısıtlarla çalışır. iOS ve iPadOS'un ilk sürümleri, 2007'de, yalnız tek kullanıcı uygulamasına izin veriyordu, iOS 4, 2010'da, sınırlı çoklu görev getirdi. Arka planda yalnızca izin verilen işler çalışır: ses çalma, konum, VoIP ve BGTaskScheduler görevleri, diğer uygulamalar askıya alınır. Android arka plan süreçlerine izin verir, uzun işler hizmet bileşeniyle, arayüz askıdayken bile sürer. Android 8'den beri arka plan kısıtları vardır: uzun iş için bildirimli bir ön plan hizmeti ya da WorkManager kullanılır. Şekilde Android süreç öncelikleri sıralanıyor: ön plan, görünür, hizmet ve önbellekteki süreçler. Bellek azalınca önce alttakiler sonlandırılır, bunu lmkd yapar. Kısıtların nedeni sınırlı bellek ve pildir. Eski belgelerdeki arka plan ve boş süreçler bugün önbellekteki grupta toplanır."
+  },
+  {
+   "slide": 50,
+   "text": "Özet. Süreç, yürütülen programdır: metin, veri, heap ve yığın ile CPU bağlamı ve kaynaklarından oluşur, çekirdek onu PCB ile izler. Yaşam döngüsü Yeni, Hazır, Çalışıyor, Bekliyor ve Sonlandı durumlarından geçer, çıkış durumu wait ile alınır. UNIX arayüzünde fork kopyalar ve yazınca kopyalama kullanır, exec görüntüyü değiştirir, wait bekler ve biçer, exit bitirir. Çizelgeleme altyapısı hazır ve bekleme kuyruklarından oluşur, bağlam değiştirme saf ek yüktür. Süreçler arası iletişimde paylaşımlı bellek hızlıdır ama senkronizasyon ister, ileti geçirme, boru ve soketler çekirdek aracılığıyla çalışır. Mobil sistemlerde sınırlı bellek ve pil yüzünden arka plandaki süreçler askıya alınır, gerekirse sonlandırılır."
+  },
+  {
+   "slide": 51,
+   "text": "Kontrol soruları yedi tane. İlk soruda fork iki kez art arda çağrıldığında ve bir döngüde üç kez çağrıldığında toplam süreç sayısı soruluyor. İkinci soruda stdout bir dosyaya yönlendirildiğinde, fork öncesi yazılan A ve sonrası yazılan B için çıktının ne olduğu ve nedeni soruluyor. Üçüncü soru, Bekliyor durumundaki sürecin doğrudan Çalışıyor durumuna geçip geçemeyeceğini soruyor. Dördüncüsü zombi ile yetim süreç arasındaki farkı ve hangisinin sistem için daha çok sorun çıkardığını soruyor. Beşinci soru, exec başarılı olursa ardından gelen satırın ne zaman çalışacağıdır. Altıncıda p sıfır virgül beş ve n üç için CPU kullanımı hesaplanıyor. Yedincide boru örneğinde ebeveyn yazma ucunu kapatmasaydı ne olacağı soruluyor. Önce kendiniz düşünün, cevapları slayttaki düğmeyle açabilirsiniz."
+  },
+  {
+   "slide": 52,
+   "text": "Kaynaklar. Silberschatz, Galvin ve Gagne'nin Operating System Concepts kitabı, onuncu baskı, üçüncü bölüm Processes. Tanenbaum ve Bos'un Modern Operating Systems kitabı, dördüncü baskı, ikinci bölüm Processes and Threads. Arpaci-Dusseau ve Arpaci-Dusseau'nun Operating Systems: Three Easy Pieces kitabı, Processes ve Process API bölümleri. Linux kılavuz sayfaları: fork, execve, wait, pipe, signal ve shm overview. Ayrıca Chromium Projects'in Multi-process Architecture ve Site Isolation belgeleri ile Android Developers'ın Processes and app lifecycle belgesi."
+  },
+  {
+   "slide": 53,
+   "text": "Üçüncü bölüm, Süreçler, burada bitti. Sonraki bölüm: İş Parçacıkları."
+  }
+ ]
+}

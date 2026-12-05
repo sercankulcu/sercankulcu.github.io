@@ -1,0 +1,525 @@
+{
+ "deck": "files/os/sunumlar/Bolum_11_Giris_Cikis.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "İşletim Sistemleri dersi, Bölüm 11: Giriş ve Çıkış. Bu bölümde G/Ç donanımını, veri yollarını, aygıt yazmaçlarını, yoklama, kesme ve doğrudan bellek erişimi yöntemlerini, G/Ç yazılım katmanlarını, saatleri, diskleri ve disk çizelgelemeyi, SSD ve NVMe aygıtlarını, RAID düzenlerini ve kararlı depolamayı ele alacağız."
+  },
+  {
+   "slide": 2,
+   "text": "Bölümün öğrenme çıktıları altı başlıkta toplanıyor. Donanım tarafında denetleyiciyi, aygıt yazmaçlarını ve PCIe, USB, NVMe veri yollarını, bir de kapı ve bellek eşlemeli G/Ç'yi açıklayacağız. Aktarım yöntemlerinde yoklama, kesme güdümlü G/Ç ve DMA'yı karşılaştıracağız. Yazılım katmanlarında bir read çağrısının izlediği yolu takip edeceğiz. Arayüzlerde bloke eden, bloke etmeyen ve eş zamansız G/Ç ile epoll ve io uring'i ayıracağız. Disklerde erişim süresini ve altı çizelgeleme algoritmasının toplam kafa hareketini hesaplayacağız. Son olarak SSD, aşınma dengeleme, TRIM ve RAID düzeylerini öğreneceğiz."
+  },
+  {
+   "slide": 3,
+   "text": "İşlemci yongasında çekirdekler, bellek denetleyicisi ve PCIe kök kompleksi bulunur. Ana belleğe bellek yolu, ekran kartına ve NVMe SSD'ye doğrudan PCIe hatları bağlanır. Daha yavaş aygıtlar yonga setine bağlanır: SATA diskler, USB, Ethernet, Wi-Fi ve ses denetleyicisi. İşletim sistemi aygıtlara komut verir, durumlarını okur, kesmeleri yakalar ve hataları ele alır. Uygulamalara ise aygıttan bağımsız, katmanlı ve tek tip bir arayüz sunar. Bu yüzden çekirdek kodunun büyük bölümü aygıt sürücülerinden oluşur. Linux kaynak kodunun yaklaşık yüzde 60 ila 70'i drivers dizinindedir."
+  },
+  {
+   "slide": 4,
+   "text": "Veri yolu, bileşenler arasında veri, adres ve denetim sinyallerini taşıyan bağlantıdır. Eski bilgisayarlarda paylaşılan paralel yollar kullanılırdı. Bugün noktadan noktaya seri hatlar var: PCIe, USB ve SATA. PCIe hattı tam çift yönlüdür ve bağlantı bir, dört, sekiz ya da on altı hat birleştirir. Tabloda hızlar görülüyor. PCIe 4,0 hattı yaklaşık 1,97 gigabayt, PCIe 5,0 hattı yaklaşık 3,94 gigabayt saniyede taşır. SATA III yaklaşık 600 megabayt, USB4 ise 40 ya da 80 gigabit hızındadır. Hesap şöyle: 16 gigatransfer çarpı 128 bölü 130, bölü 8, yaklaşık 1,97 gigabayt eder. Bellek denetleyicisi artık işlemcinin içindedir. Hızlı aygıtlar PCIe ile doğrudan işlemciye, yavaşlar yonga setine bağlanır."
+  },
+  {
+   "slide": 5,
+   "text": "Bu grafik aygıt veri hızlarını logaritmik eksende gösteriyor, her çizgi bin kat demek. Klavye saniyede yaklaşık 10 bayt üretir. Gigabit Ethernet 125 megabayt, sabit disk 250 megabayt, SATA SSD 550 megabayt hızındadır. NVMe SSD'ler 7 ile 14 gigabayt arasında, PCIe 5,0 on altı hat ise 63 gigabayta çıkar. Klavye ile en hızlı bağlantı arasında yaklaşık altı milyar kat fark var. Aynı işletim sistemi hem saniyede birkaç tuşu hem de saniyede milyonlarca NVMe isteğini yönetebilmelidir. Bu değerler tipik üst sınırlardır, gerçek hız aygıta ve protokol yüküne bağlıdır."
+  },
+  {
+   "slide": 6,
+   "text": "Aygıtlar üç ana sınıfa ayrılır. Blok aygıtları, yani HDD, SSD, USB bellek ve SD kart, sabit boyutlu ve adreslenebilir bloklarla çalışır, her blok bağımsız okunup yazılır. Karakter aygıtları, örneğin klavye, fare ve seri port, bayt akışıdır ve konum kavramı yoktur. Ağ aygıtları paket tabanlıdır, soket arayüzüyle kullanılır ve dev dizininde dosyaları yoktur. Saatler ve GPU gibi bazı aygıtlar bu sınıflara tam uymaz. Ekrandaki ls çıktısında, b harfi blok aygıtını, c harfi karakter aygıtını gösterir. Sayılar ise ana ve yan numaradır. Blok boyutu bugün çoğunlukla 512 bayt ya da 4 kibibayttır."
+  },
+  {
+   "slide": 7,
+   "text": "Bir G/Ç birimi, mekanik ya da aygıt kısmı ile elektronik denetleyiciden oluşur. Diskte mekanik kısım plaka, kafa ve motordur. Denetleyici ise yazmaçları, tamponu, hata düzeltme kodunu ve DMA motorunu içerir. Diskten gelen bit akışı öncül adı verilen bir desenle başlar, bu desen silindir ve sektör numarasını taşır. Denetleyici bit akışını bloğa çevirir, ECC ile hatayı düzeltir ve bloğu kendi tamponuna koyar. Sonra bu blok belleğe aktarılır. Açılışta ve aygıt takıldığında işletim sistemi yolları tarar, aygıt kimliğini okur ve uygun sürücüyü yükler. Buna tak çalıştır denir. İşletim sistemi aygıtla değil denetleyiciyle konuşur. Modern diskler 4 kibibayt fiziksel sektör kullanır, dışarıya 512 bayt gösterenlere 512e denir."
+  },
+  {
+   "slide": 8,
+   "text": "Denetleyicinin genellikle dört yazmacı vardır. Durum yazmacında meşgul, hazır ve hata bitleri bulunur, işlemci bunu okur. Komut yazmacına işlemci ne yapılacağını yazar. Veri çıkış yazmacına işlemciden aygıta giden bayt konur, veri giriş yazmacından ise aygıttan gelen bayt okunur. Yani yazmaca yazmak komut vermek, okumak ise durum öğrenmek demektir. Ayrıca çerçeve tamponu ya da ağ halkaları gibi büyük tamponlar da olabilir. Yazmaç düzeni aygıta özgüdür ve bu ayrıntıyı yalnız sürücü bilir. Ekrandaki bit adları örnek amaçlıdır."
+  },
+  {
+   "slide": 9,
+   "text": "İşlemci yazmaçlara iki yolla erişebilir. Kapı eşlemeli G/Ç'de G/Ç kapıları ayrı bir adres uzayındadır ve işlemci IN ve OUT adlı özel komutları kullanır. Tabloda x86 için tipik kapılar var: kesme denetleyicisi, zamanlayıcı, klavye denetleyicisi, seri port ve PCI yapılandırma. Bellek eşlemeli G/Ç'de ise aygıt yazmacı sıradan bir bellek adresidir ve adres çözücü erişimi ilgili aygıta yönlendirir. Üçüncü düzen ikisini karıştıran hibrit düzendir. Linux'ta kapılar için inb ve outb, bellek eşlemeli erişim için ioremap ile readl ve writel kullanılır. ARM ve RISC-V yalnız bellek eşlemeli G/Ç kullanır. PCIe aygıtları da yazmaçlarını BAR denen bölgelerle bellek eşlemeli olarak sunar."
+  },
+  {
+   "slide": 10,
+   "text": "Bellek eşlemeli G/Ç'nin üç artısı var. Özel komut gerekmez, sürücü tamamen C ile yazılabilir. Koruma sayfa tablosuyla sağlanır: yazmaç sayfası kullanıcı alanına eşlenmezse erişilemez, istenirse tek bir sürece verilebilir. Ayrıca her bellek komutu yazmaçla çalışabilir. Eksileri de var. Durum yazmacı önbelleğe alınırsa güncel değer görülmez, bu yüzden bu sayfalar önbelleklenemez diye işaretlenir. Bellek ayrı bir hızlı yoldaysa aygıt adresi göremez, yönlendirmeyi köprü ya da kök kompleks yapar. Son olarak derleyici erişimlerin sırasını değiştirebilir, bu yüzden volatile ve bellek bariyerleri gerekir. Sağdaki şekil tek yollu ve çift yollu düzenleri karşılaştırıyor."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "Bu slayt yoklamanın el sıkışmasını kod ve denetleyici yazmaçlarıyla gösteriyor. İlk adımda sürücü durum yazmacını tekrar tekrar okuyor. Denetleyici önceki işi bitirmediği için meşgul biti 1 ve işlemci bu sırada başka iş yapamıyor.",
+    "Meşgul biti 0 oldu, döngüden çıkılır. Bu bekleme süresi aygıta bağlıdır, birkaç döngüden milisaniyelere kadar sürebilir.",
+    "Komut yazmacına yazma biti konur. Yapılacak iş yazmadır.",
+    "Gönderilecek bayt, yani A harfinin kodu onaltılı 41, veri çıkış yazmacına konur.",
+    "Komut hazır biti 1 yapılır. Bu bit denetleyiciye işin başlayabileceğini söyler.",
+    "Denetleyici komut hazır bitini görür ve meşgul bitini 1 yapar. Böylece ana makineye artık meşgul olduğunu bildirir.",
+    "Denetleyici komut yazmacını okur, veri çıkış yazmacındaki baytı alır ve aygıta gönderir.",
+    "İş bitti. Komut hazır, hata ve meşgul bitleri temizlenir, hata 0 olduğu için işlem başarılıdır. Sonraki bayt için döngü baştan başlar. Bu yönteme programlanmış G/Ç denir. Basittir ama bekleme boyunca işlemci boşa döner."
+   ]
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "Bu slayt Tanenbaum'un yazıcı örneğini programlanmış G/Ç ile çalıştırıyor. Önce kullanıcının dört karakterlik ABCD dizisi çekirdek tamponuna kopyalanır. Kullanıcı belleği doğrudan kullanılmaz.",
+    "İndis 0 için yazıcı durumu meşgul olduğundan döngü, durum hazır olana kadar döner.",
+    "Yazıcı hazır oldu ve A karakteri veri yazmacına yazıldı. Yazıcı karakteri basar ve yeniden meşgul olur.",
+    "İndis 1. Yazıcı meşgul, işlemci durum yazmacını yoklamaya devam eder.",
+    "Hazır olunca B karakteri veri yazmacına yazılır.",
+    "İndis 2. Yazıcı yine meşgul, işlemci yoklar.",
+    "C karakteri yazılır.",
+    "İndis 3. Yazıcı meşgul, yoklama sürer.",
+    "D karakteri yazılır. Çıktı artık ABCD.",
+    "Döngü bitti ve sürece dönülür. İşlemci bütün bu süre boyunca bu sürece bağlı kaldı. Yazıcı saniyede 100 karakter basıyorsa her karakter için yaklaşık 10 milisaniye beklenir ve bu sürede milyonlarca komut çalıştırılabilirdi."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "Kesmelerin donanımına bakıyoruz. Disk, klavye ve yazıcı denetleyicilerinin her biri kesme denetleyicisine bağlıdır. Denetleyici işlemcinin kesme girişini paylaştırır ve öncelik belirler.",
+    "Disk denetleyicisi işini bitirince kendi kesme hattına sinyal verir.",
+    "Kesme denetleyicisi, başka kesme işlenmiyorsa ya da bu daha öncelikliyse işlemciye kesme iletir. Değilse istek bekletilir.",
+    "İşlemci kesmeyi kabul eder ve denetleyici vektör numarasını yola koyar. İşlemci bu sayıyı kesme vektör tablosunda indis olarak kullanır.",
+    "Modern PCIe aygıtlarında kablo yoktur. Aygıt, x86'da özel bir adres bölgesine vektörü içeren bir bellek yazması gönderir ve yerel APIC bunu kesmeye çevirir. Buna MSI ve MSI-X denir. Eski PC'lerdeki iki 8259 denetleyicisi bugün I/O APIC ve çekirdek başına yerel APIC'e dönüştü, ARM'da bu işi GIC yapar."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "Her kesme ve istisnanın bir vektör numarası vardır. Tabloda bölme hatası, kesme noktası, maskelenemez kesme, geçersiz işlem kodu, genel koruma hatası, sayfa hatası ve makine denetimi gibi örnekler görülüyor. Aygıt kesmeleri 32 ile 255 arasındadır. x86'da kesme vektör tablosu 256 girişlidir ve numara işleyici adresini verir. Maskelenebilir kesmeler kritik bölgede ertelenebilir, maskelenemez kesme ise donanım hatası gibi durumlar içindir ve ertelenemez. Öncelikte yüksek öncelikli kesme, düşük öncelikli işleyiciyi kesebilir. Aygıt sayısı vektörden fazlaysa her girdi bir işleyici listesine işaret eder. Hata durumunda, örneğin sayfa hatasında, komut işleyiciden sonra yeniden çalışır. Tuzakta ise sonraki komuttan devam edilir. MSI-X ile NVMe ve ağ kartları her kuyruk için ayrı vektör alır ve kesmeyi kuyruğun çekirdeğine yönlendirir."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "Kesme işleme adımlarını izleyeceğiz. Süreç A çalışıyor, süreç B ise bir disk okumasının bitmesini bekliyor. Disk kesme isteği gelir. İşlemci o anki komutu bitirir, sonra kesmeyi kabul eder.",
+    "Donanım program sayacını, durum yazmacını ve yığın işaretçisini çekirdek yığınına iter, çekirdek moduna geçer ve kesmeleri maskeler.",
+    "Vektör numarası kesme tablosunda indis olur ve işleyici adresi bulunur. Assembly ile yazılmış giriş kodu, donanımın kaydetmediği yazmaçları kaydeder.",
+    "Kesme hizmet yordamı aygıtın durumunu okur, veriyi alır ve denetleyiciye onay gönderir. Artık yeni kesmeler gelebilir. Uzun işler alt yarıya ertelenir.",
+    "Bekleyen süreç B, bloke durumundan hazır kuyruğuna alınır.",
+    "Çizelgeleyici sıradaki süreci seçer, burada B'yi. B'nin sayfa tablosu MMU'ya yüklenir ve yazmaçları geri alınır.",
+    "iret komutuyla kaydedilen program sayacı ve durum yazmacı geri yüklenir, kullanıcı moduna dönülür ve B kaldığı yerden devam eder. Çizelgeleyici A'yı da seçebilirdi, seçim politikaya bağlıdır. Ayrıntılı benzetim için sunum sayfasındaki simülatörü deneyebilirsiniz."
+   ]
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "Kesin kesmede program sayacı bilinen bir yere kaydedilir. Sayaçtan önceki her komut tamamen bitmiştir, sonrakilerin hiçbiri başlamamıştır ve sayaçtaki komutun durumu bilinir. Şekilde 316 numaralı komuttan öncekiler bitmiş, sonrakiler başlamamış.",
+    "Kesin olmayan kesmede ise boru hattı ya da sıra dışı yürütme yüzünden komutlar farklı aşamalarda yarım kalmıştır. Yeniden başlatmak için ya donanım geri alır ya da işletim sistemi çok miktarda iç durumu kaydedip çözmelidir. Modern x86, ARM ve RISC-V işlemciler kesin kesme sağlar. Yeniden sıralama arabelleği komutları program sırasıyla emekliye ayırır, kesmede sonraki komutların etkileri atılır. Bedeli yonga alanı ve karmaşıklıktır."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Bu slayt aynı yazıcı örneğini kesme güdümlü olarak gösteriyor. Üç karakterlik ABC dizisi çekirdek tamponuna kopyalanır ve yazıcı kesmeleri açılır.",
+    "Yazıcı hazır olunca yalnız ilk karakter yazılır.",
+    "Sayaçlar güncellenir ve çizelgeleyici çağrılır. Süreç bloke olur, işlemci başka bir süreci çalıştırır.",
+    "Birinci kesme geldi, A basıldı. Sayaç sıfır olmadığı için sıradaki karakter, yani B yazılır.",
+    "Kesme onaylanır ve kesilen sürece dönülür. İşlemci yazıcıyı beklerken boşa dönmedi.",
+    "İkinci kesme, B basıldı. Sıradaki karakter C yazılır.",
+    "Üçüncü kesmede sayaç sıfır, yani tüm karakterler basıldı. Kullanıcı süreci hazır kuyruğuna alınır. Her karakter için bir kesme geldi, üç karakter için üç kesme. Bedeli kesme başına bağlam kaydı ve yaklaşık bir iki mikrosaniyelik işleyici süresidir."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "Kesme işleyicisi iki parçaya bölünür. Üst yarı gerçek kesme hizmet yordamıdır. Kısa tutulur, aygıtı onaylar, veriyi tampona alır ve alt yarıyı planlar. Alt yarı ertelenmiş iştir. Linux'ta softirq, tasklet, workqueue ya da iş parçacıklı IRQ olarak, Windows'ta DPC olarak çalışır. Ağ kartları ve NVMe birkaç tamamlanmayı tek kesmede bildirebilir, buna kesme birleştirme denir. NAPI ise kesme ve yoklamayı birleştirir: yoğun trafikte sürücü kesmeyi kapatıp kuyruğu yoklar, trafik azalınca kesmeye döner. Olay hızı çok yüksek ve gecikme kritikse saf yoklama da seçilir, örneğin DPDK ve SPDK. Hatalı bir aygıt sürekli kesme üretirse kesme fırtınası çıkar. Çekirdek bu durumda hattı kapatır."
+  },
+  {
+   "slide": 19,
+   "text": "Bayt bayt aktarımda işlemci zamanı boşa gider. Doğrudan bellek erişimi, yani DMA, blok aktarımını işlemci olmadan yapar. İşlemci yalnızca kurulumla ve bitiş kesmesiyle ilgilenir. DMA denetleyicisinin yazmaçları bellek adresi, bayt sayısı ve denetim bilgisidir. Denetim yazmacında yön ve aktarım birimi gibi ayarlar bulunur. Anakartta tek bir DMA denetleyicisi olması düzeni yalnız tarihsel 8237 için geçerlidir. Bugün aygıtların çoğunun kendi DMA motoru vardır ve belleğe doğrudan PCIe yazması yapar. Şekilde üçüncü taraf DMA ile veri yolu yöneticisi olan aygıtlar karşılaştırılıyor."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "İşlemci DMA denetleyicisini programlar: adres onaltılı 7A000, sayaç 4096 ve yön. Disk denetleyicisine de sektörü okuması söylenir. Sonra işlemci başka işe döner.",
+    "Disk denetleyicisi sektörü kendi tamponuna okur ve ECC ile doğrular. Tampon sayesinde yol meşgulken veri kaybolmaz.",
+    "DMA denetleyicisi yolu ister, bellek adresini yola koyar ve disk denetleyicisine okuma isteği gönderir.",
+    "Disk denetleyicisi sözcüğü doğrudan belleğe yazar. İşlemci veri yolunda yer almaz.",
+    "Disk denetleyicisi onay gönderir, DMA adresi artırır ve sayacı azaltır. Sayaç sıfır olana kadar bu üç adım tekrarlanır.",
+    "Sayaç sıfır oldu ve DMA denetleyicisi işlemciyi kesmeyle uyarır. İşletim sistemi kesmeyi işlemeye başladığında veri zaten bellektedir. DMA her sözcük için yolu kısa süre alır, buna döngü çalma denir. Patlama modunda ise yol bir blok boyunca tutulur."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "DMA'da iki önemli kavram var. Dağıt-topla yönteminde aygıta adres ve uzunluk çiftlerinden oluşan bir liste verilir. Fiziksel bellekte bitişik olmayan üç parça tek komutla aktarılır, ek kopya gerekmez. Ağ paketleri, readv ve NVMe bu yöntemi kullanır. IOMMU ise aygıtın gördüğü adresi, yani IOVA'yı sayfa tablosuyla fiziksel adrese çevirir. Şekilde iyi aygıtın geçerli bir adresi eşlendi, kötü aygıtın izinsiz adresi engellendi. IOMMU bu sayede Thunderbolt DMA saldırılarına karşı koruma sağlar, sanal makineye aygıt atamaya izin verir ve 32 bit aygıtların yüksek belleğe erişmesini sağlar."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "Aynı yazıcı örneğini şimdi DMA ile çalıştırıyoruz. İlk olarak veri çekirdek tamponuna kopyalanır.",
+    "DMA denetleyicisi programlanır: tampon adresi, sayaç 3 ve hedef olarak yazıcı kapısı.",
+    "Süreç bloke edilir ve işlemci başka iş yapar. DMA karakterleri işlemci olmadan yazıcıya iletir.",
+    "Tüm karakterler aktarıldı. Bu arada işlemciye hiç kesme gelmedi.",
+    "DMA tek bir kesme üretir ve işleyici bunu onaylar.",
+    "Kullanıcı süreci uyandırılır ve kesmeden dönülür. Karakter başına değil, tampon başına bir kesme oldu. DMA işlemciyi G/Ç'den kurtarır ama DMA denetleyicisi genellikle işlemciden yavaştır. Aygıt çok yavaşsa ya da işlemcinin başka işi yoksa kesme güdümlü G/Ç ya da programlanmış G/Ç daha basit ve yeterli olabilir."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Üç yöntemin maliyetini hesaplayalım. Yazıcı saniyede bir sıfır sıfır sıfır karakter basıyor ve 4096 karakter yazdırılacak. Kesme işleme maliyeti 2 mikrosaniye, DMA kurulumu 5 mikrosaniye. Yoklamada işlemci her karakteri bekler: 4096 çarpı 1 milisaniye, yani 4,096 saniye boyunca meşgul kalır.",
+    "Kesme güdümlüde 4096 kesme çarpı 2 mikrosaniye, yaklaşık 8,19 milisaniye eder. Bu işin süresinin yüzde 0,2'sidir. Bekleme ortadan kalkar, bedel kesme sayısıdır.",
+    "DMA'da 5 mikrosaniye kurulum ile 1 kesmenin 2 mikrosaniyesi toplanır, yaklaşık 7 mikrosaniye eder. Kesme güdümlüden yaklaşık 1170 kat daha azdır. Ama DMA yol döngüsü çalar ve küçük aktarımlarda kurulumu kendini geri ödemez.",
+    "Grafikte işlemci süreleri logaritmik eksende görülüyor. Yoklama ile DMA arasında yaklaşık altı, kesme güdümlü ile DMA arasında üç basamaktan fazla fark var. Kısa aktarım, yavaş DMA ya da boşta bekleyen işlemci varsa DMA'nın kazancı kaybolur. Üç yöntemi aynı aktarımla karşılaştıran simülatör sunum sayfasında var, orada deneyebilirsiniz."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "G/Ç yazılımının altı hedefi var. Birincisi aygıt bağımsızlığı: program aygıtı bilmeden çalışmalı, sort komutu dosyada da SSD'de de aynı çalışmalı. İkincisi tek tip adlandırma: ad aygıt tipine bağlı olmamalı ve bağlama ile tek bir ağaç oluşmalı. Üçüncüsü hata ele alma: hata donanıma olabildiğince yakın çözülmeli, denetleyici ECC ile düzeltmeli, sürücü yeniden denemeli. Dördüncüsü eş zamanlı ve eş zamansız çalışma: donanımda aktarım çoğunlukla eş zamansızdır, ama kullanıcıya bloke eden arayüz sunmak programlamayı kolaylaştırır. Beşincisi tamponlama. Altıncısı paylaşılan ve adanmış aygıtlar: disk birçok kullanıcıya aynı anda hizmet verir, yazıcı ise tek kullanıcıya adanır ve bu da kilitlenme riski doğurur."
+  },
+  {
+   "slide": 25,
+   "text": "G/Ç yazılımı katmanlıdır. En üstte kullanıcı süreci read, printf ve biriktirme gibi işlevleri çağırır. Altında sistem çağrısı ve VFS katmanı dosya tanımlayıcısını dosyaya çevirir, izinleri ve adlandırmayı ele alır. Sonra sayfa önbelleği, dosya sistemi ve blok katmanı gelir. Dosya sistemi bağıl konumu disk adresine çevirir, blok katmanı isteği çizelgeler. Daha aşağıda aygıt sürücüsü komutu kurar ve yazmaçlara yazar. Kesme işleyicisi tamamlanmayı işler ve süreci uyandırır. En altta denetleyici ve aygıt vardır. İstek yukarıdan aşağı iner, yanıt aşağıdan yukarı çıkar. Tanenbaum dört katman sayar: kullanıcı düzeyi yazılım, aygıttan bağımsız yazılım, aygıt sürücüleri ve kesme işleyicileri. Linux'ta aygıttan bağımsız kısım VFS, sayfa önbelleği, dosya sistemi ve blok katmanına ayrılır."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "Bir read çağrısının bütün katmanlardaki yolunu izleyeceğiz. Süreç, 4096 baytlık bir read çağırır. C kütüphanesi sarmalayıcısı syscall komutuyla çekirdeğe geçer.",
+    "VFS dosya tanımlayıcısını açık dosyaya, dosyayı da i-node'a çevirir. Erişim izni açılışta zaten denetlenmiştir.",
+    "Sayfa önbelleğine bakılır ve istenen sayfa yoktur, yani ıska olur. Bir önbellek sayfası ayrılır ve okuma başlatılır.",
+    "Dosya sistemi, dosya içindeki konumu disk bloğuna çevirir. Örnekte bağıl konum 0, LBA 2048 olur. Blok katmanı bir istek oluşturup donanım kuyruğuna verir.",
+    "NVMe sürücüsü okuma komutunu gönderim kuyruğuna yazar ve kapı zili yazmacına yazar. Süreç bloke olur.",
+    "SSD veriyi DMA ile önbellek sayfasına yazar, tamamlanma kuyruğuna kayıt ekler ve MSI-X kesmesi üretir.",
+    "Kesme işleyicisi tamamlanmayı işler. Sayfa güncel olarak işaretlenir ve bekleyen süreç hazır olur.",
+    "Süreç çalışınca VFS veriyi önbellekten kullanıcı tamponuna kopyalar ve 4096 döndürür.",
+    "Aynı veri yeniden okunursa sayfa önbelleğinde isabet olur. Aygıta hiç gidilmez ve işlem mikrosaniyeler sürer."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "Aygıt sürücüsü, aygıta özgü kodu kapsüller. Yazmaçları, komutları ve tuhaflıkları yalnız o bilir. Linux'ta çoğu sürücü çekirdek ağacındadır, bazıları üreticiden gelir. Sürücü parametreleri doğrular, isteği aygıt komutuna çevirir, gerekirse aygıtı başlatır, yazmaçlara yazar, kesmeyi bekler, hatayı denetler ve sonucu döndürür. Yeniden girilebilir olmalıdır, çünkü işlerken yeni istek ya da kesme gelebilir. Sıcak takmada aygıt çalışırken kaybolabilir. Çekirdekteki hatalı bir sürücü tüm sistemi çökertebilir. Bu yüzden kullanıcı alanı sürücüleri vardır: MINIX 3, FUSE, VFIO ve UIO, DPDK ve SPDK. Linux'ta sürücüler yüklenebilir modül olarak modprobe ile yüklenir. Şekilde kullanıcı programı, aygıttan bağımsız katman ve NVMe, USB ile ağ sürücüleri görülüyor."
+  },
+  {
+   "slide": 28,
+   "text": "Aygıttan bağımsız katman, bütün sürücüler için tek tip bir arayüz sunar. Her sınıf aynı işlevleri sağlar ve çekirdek bunları bir fonksiyon işaretçisi tablosu üzerinden çağırır. Ekrandaki file operations yapısında open, release, read, ioctl ve poll gibi işlevler NVMe sürücüsünün kendi işlevlerine bağlanıyor. Adlandırma tarafında dev dizinindeki ad, ana numara yani sürücü, ve yan numara yani birim ile eşlenir. Koruma ise aygıt dosyasının izinleriyle yapılır. Blok boyutu, tamponlama, hata raporlama, adanmış aygıtların ayrılması ve bırakılması da bu katmandadır. Sağdaki şekil, arayüz olmadığında işletim sisteminin her aygıt için ayrı kod yazmak zorunda kalacağını, tek tip arayüzle ise tek biçimde konuşacağını gösteriyor."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "Ara belleğe alma, yani tamponlamanın beş biçimine bakıyoruz. İlkinde tampon yok. Her karakter için kesme gelir ve süreç uyandırılır. Çok sayıda bağlam değişimi olur ve verimsizdir.",
+    "İkincisinde tampon kullanıcı alanındadır. Kesme işleyicisi karakterleri doğrudan süreç tamponuna yazar. Ama tampon sayfası diske atılırsa ne olur? Sayfa kilitlenmelidir, çok süreç kilitlerse de bellek azalır.",
+    "Üçüncüsünde karakterler çekirdek tamponunda birikir, dolunca tek seferde kullanıcıya kopyalanır. Ancak kopyalanırken gelen veri nereye konacak sorusu kalır.",
+    "Dördüncüsü çift tamponlamadır. Biri dolarken diğeri kopyalanır, roller sırayla değişir. Daha genel biçimi dairesel tampondur.",
+    "Ağ üzerinden bir paket gönderilirken beş kez kopyalanabilir. Her kopya bellek bant genişliği ve gecikme demektir. Bu yüzden sendfile, splice ve io uring gibi sıfır kopya teknikleri geliştirilmiştir. Tamponlamanın üç nedeni vardır: üretici ile tüketici arasındaki hız farkı, aktarım boyutu farkı ve write döndükten sonra kullanıcı tamponunu değiştirebilmek."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "Dairesel tamponda sekiz yuva var. Baş sonraki okunacak yuvayı, kuyruk sonraki yazılacak yuvayı gösterir. Başlangıçta ikisi de 0'dadır, yani tampon boştur.",
+    "Kesme işleyicisi gelen üç baytı yazar ve kuyruk 3'e ilerler. Tüketici henüz okumadı.",
+    "Süreç iki bayt okur ve baş 2'ye ilerler. Okunan yuvalar yeniden kullanılabilir.",
+    "Üretici beş bayt daha yazar. Kuyruk sona gelince başa sarar ve değeri 0 olur. Bu işlem sekize göre mod alarak yapılır.",
+    "Bir bayt daha yazılınca kuyruk 1 olur ve kuyruktan sonraki yuva baş ile çakışır, yani tampon dolu. Boş ile dolu ayırt edilebilsin diye bir yuva boş bırakılır. Dolu tamponda üretici bekler ya da veriyi düşürür, ağda bu paket kaybı demektir. Dairesel tamponlar klavye ve seri port sürücülerinde, ağ ve NVMe kuyruklarında, io uring'de her yerde kullanılır."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "Dairesel tamponun koduna bakalım. Beş yuvalı tamponda en çok dört bayt tutulabilir. Başlangıçta baş ve kuyruk 0'dır, tampon boş. Kesme işleyicisi koy ile yazar, süreç al ile okur ve her biri yalnızca kendi indisini değiştirir.",
+    "Koy a: karakter yuva 0'a yazılır ve kuyruk 1 olur.",
+    "Koy b: karakter yuva 1'e yazılır, kuyruk 2 olur.",
+    "Koy c: karakter yuva 2'ye yazılır, kuyruk 3 olur.",
+    "Al: baş ile kuyruk eşit değil, yani tampon boş değil. Yuva 0'daki a okunur ve baş 1 olur. Yuva 0 yeniden kullanılabilir.",
+    "Koy d: karakter yuva 3'e yazılır ve kuyruk 4 olur.",
+    "Koy e: karakter yuva 4'e yazılır. Kuyruk sona gelip başa sardı ve 0 oldu.",
+    "Koy f: kuyruktan sonraki yuva 1, yani baş ile aynı. Tampon dolu. Bir yuva hep boş bırakılır, aksi halde baş eşittir kuyruk hem boş hem dolu anlamına gelirdi. Bayt reddedilir ve eksi 1 döner.",
+    "Al: yuva 1'deki b okunur ve baş 2 olur."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "Önbellek ile tampon aynı şey değildir. Tampon verinin tek kopyasını geçici tutar, önbellek ise başka yerde duran verinin hızlı kopyasıdır. Linux sayfa önbelleği ikisini birleştirir ve boş RAM önbelleğe gider. Biriktirme, yani spooling, adanmış aygıtlar için bir kuyruktur: kullanıcı dosyayı biriktirme dizinine koyar, tek bir arka plan süreci sırayla yazdırır, böylece hiçbir süreç yazıcıyı kilitlemez. Hata ele almada programlama hataları, örneğin geçersiz dosya tanımlayıcısı, hata koduyla döner. Gerçek G/Ç hatasında sürücü yeniden dener, kalıcıysa EIO döner ve günlüğe yazılır. Adanmış aygıt open ile ayrılır, meşgulse istek kuyruğa alınır ya da EBUSY döner. G/Ç komutları ayrıcalıklıdır, kullanıcı yalnız sistem çağrısıyla G/Ç yapar. Kullanıcı alanında printf ve scanf gibi kütüphane yordamları biçimlendirme ve tamponlama yapar, sonra write ve read çağrılır."
+  },
+  {
+   "slide": 33,
+   "text": "G/Ç arayüzünde üç model var. Bloke eden read, veri gelene kadar dönmez, süreç beklerken bloke olur. Bloke etmeyen read hemen döner, veri hazırsa onu verir, değilse EAGAIN hatası döndürür ve süreç başka iş yapabilir. Eş zamansız modelde istek gönderilir, süreç çalışmaya devam eder ve sonuç sonra bildirilir. Tabloda bu modellerin arayüzleri var. Select ve poll hazır olma bildirimi verir ama her çağrıda tüm tanımlayıcı listesini tarar. Linux'ta epoll ve BSD'de kqueue, ilgi listesini çekirdekte tutar ve yalnız hazır olanları döndürür. io uring ve Windows IOCP ise tamamlanma bildirimi verir, disk dahil gerçek eş zamansız G/Ç sağlar."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "Epoll ile olay döngüsünü adım adım izliyoruz. Önce bir epoll örneği oluşturulur. Çekirdekte ilgi ve hazır listelerini tutan bir nesnedir.",
+    "Üç soket, 5, 6 ve 7, bloke etmeyen modda ilgi listesine eklenir. Bu bir kez yapılır, select'teki gibi her turda tekrar verilmez.",
+    "Hiçbir soket hazır değilken epoll wait süreci bloke eder. İşlemci boşa dönmez.",
+    "Soket 7'ye paket geldi. Ağ kartının kesmesi ağ yığınına gider ve 7 numaralı tanımlayıcı hazır listesine eklenir. Süreç uyanır ve n değeri 1 olur.",
+    "Yalnız hazır olan tanımlayıcı işlenir ve 512 bayt okunur. Maliyet toplam tanımlayıcı sayısıyla değil, hazır olanların sayısıyla orantılıdır.",
+    "Veri işlendi. Bir sonraki read EAGAIN dönerse beklenecek veri kalmamıştır ve döngü yeniden epoll wait'e gider. Tek iş parçacığı on binlerce bağlantıyı yönetebilir, nginx, Node.js ve Redis böyle çalışır. Disk dosyaları her zaman hazır göründüğü için disk için gerçek eş zamansızlık io uring ile gelir."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "io uring, Linux 5.1 ile 2019'da geldi. Uygulama ile çekirdek iki halkayı paylaşımlı bellekte görür: gönderim halkası ve tamamlanma halkası. İstek ve sonuç kopyalanmaz.",
+    "Uygulama üç gönderim kaydı yazar: iki okuma, bir yazma. Her biri işlem kodu, tanımlayıcı, tampon ve bağıl konum taşır.",
+    "Tek bir io uring enter çağrısı üç isteği birden gönderir. SQPOLL modunda bir çekirdek iş parçacığı halkayı yoklar ve hiç sistem çağrısı gerekmez.",
+    "Aygıtlar işi bitirdikçe çekirdek tamamlanma kayıtlarını halkaya ekler. Sonuç alanı aktarılan bayt sayısıdır, hata olursa eksi hata numarasıdır.",
+    "Uygulama tamamlanma kayıtlarını doğrudan bellekten, sistem çağrısı olmadan okur ve başı ilerletir. Toplu gönderim ve toplu toplama sayesinde çok az bağlam değişimi olur. Bu bir tamamlanma modelidir, işin bittiği bildirilir. Güvenlik açıkları nedeniyle bazı ortamlarda kapalıdır."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "Saat donanımı bir kristal osilatör, bir sayaç ve bir tutucu yazmaçtan oluşur. Kristal sabit frekansta darbe üretir, sayaç her darbede bir azalır, sıfır olunca kesme üretilir ve tutucu yazmaç değeriyle yeniden yüklenir. Tek atım ve kare dalga olmak üzere iki mod vardır. Örnek 8254 zamanlayıcısı: saniyede bin kesme istiyorsak sayaç 1.193.182 bölü 1000, yaklaşık 1193 olur ve gerçek frekans 1000,15 hertz çıkar. Modern x86'da TSC, HPET ve yerel APIC zamanlayıcısı kullanılır. Pille çalışan RTC ise bilgisayar kapalıyken tarihi tutar. Saat yazılımı günün saatini, zaman dilimi tükenmesini, CPU kullanım muhasebesini, alarmları, izleme köpeğini ve profil çıkarmayı yönetir. Günün saati 64 bit sayaçla tutulmalıdır, çünkü 32 bit time t, 19 Ocak 2038'de taşar."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "Periyodik tikte zamanlayıcı her bir bölü HZ saniyede kesme üretir. Linux'ta HZ 100, 250 ya da bir sıfır sıfır sıfır olabilir, yani tik 10, 4 ya da 1 milisaniyedir. İşleyici süreyi artırır, kalan zaman dilimini azaltır ve süresi dolan zamanlayıcıları çalıştırır. Şekilde işlemci boştayken bile altı gereksiz uyanma var ve her biri işlemciyi derin uykudan çıkarır.",
+    "Tiksiz çekirdekte işlemci boştayken tik durdurulur ve saat bir sonraki olaya tek atım olarak kurulur. Şekilde zamanlayıcı 30 milisaniyede bir kez programlanıyor. nohz full ise tek süreç çalışırken bile tiki kaldırır, yüksek başarımlı ve gerçek zamanlı sistemlerde kullanılır.",
+    "Zamanlayıcı listesi Tanenbaum'un örneğidir. Bekleyen sinyaller 4203, 4207, 4213, 4215 ve 4216 zamanında. Liste yalnız farkları tutar ve baştaki sayaç sıfıra inince olay tetiklenir. Tiksiz çalışma dizüstü bilgisayarlarda ve sanal makinelerde enerji ve işlemci zamanı kazandırır."
+   ]
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "Zamanlayıcı listesinin kodunu izliyoruz. Şimdiki zaman 4200. Bekleyen olaylar A, B, C, D ve E, 4203, 4207, 4213, 4215 ve 4216'da. Liste yalnız farkları tutar: 3, 4, 6, 2 ve 1. Şimdi X adlı yeni bir zamanlayıcı 10 tik sonrasına, yani 4210'a ekleniyor.",
+    "A'nın farkı 3, t değerinden küçük, yani X ondan sonra gelir. t artık 7 olur ve sonraki düğüme geçilir.",
+    "B'nin farkı 4 de t değerinden küçük. X ondan sonra gelir, t 3 olur.",
+    "C'nin farkı 6, t olan 3'ten büyük. X, C'den önce girmeli ve döngü biter.",
+    "X, 3 farkıyla araya girer ve C'nin farkı 6 eksi 3, yani 3 olur. C'nin mutlak zamanı olan 4213 değişmedi, yalnız bir düğüm güncellendi.",
+    "Bir tik geçti, şimdi 4201. Yalnız baştaki fark azalır ve 2 olur.",
+    "Bir tik daha, şimdi 4202. Baştaki fark 1 olur.",
+    "4203'te baştaki fark 0 oldu. A çalıştırılır ve listeden çıkarılır. Tik başına iş yalnız baştaki sayacı azaltmaktır, liste ne kadar uzun olursa olsun sabit zamanda yapılır."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "Terminallerde tty ve satır disiplini bulunur. Kanonik modda satır düzenlenir, geri silme çalışır ve Enter'da teslim edilir. Ham modda her tuş hemen gelir, editörler böyle çalışır. Sözde terminaller terminal öykünücüleri ve ssh için kullanılır. Klavye tarama kodu gönderir, sürücü bunu tuş eşlemesiyle karaktere çevirir. USB HID aygıtları ana makine tarafından saniyede 125 ile bir sıfır sıfır sıfır kez yoklanır. Linux'ta giriş olayları input alt sisteminden evdev ve libinput üzerinden Wayland birleştiricisine, oradan da pencereye gider. Güç yönetiminde ACPI sistem durumları var: S0 çalışır, S3 belleğe askıya alır, S4 hazırda bekletir yani diske yazar, S5 kapalıdır. İşlemcide C durumları boşta uyku derinliğini, P durumları frekans ve gerilimi belirler. Aygıtların da D0 ile D3 durumları vardır. İşletim sistemi aygıtları doğru sırayla uyutur ve uyandırır, uyandırma kaynaklarını belirler. Pil ömrünün büyük kısmı boşta geçen süreye bağlıdır."
+  },
+  {
+   "slide": 40,
+   "text": "Manyetik disk geometrisine bakalım. Plakalar 5400 ile 7200 devir döner, sunucu disklerinde bu 10 ile 15 bindir. Her yüzeye bir kafa vardır. Aynı yarıçaptaki izler bir silindir oluşturur. Bölgeli kayıtta dış bölgelerde iz başına daha çok sektör bulunur, şekilde 32, 24 ve 16 sektör örneği var. İşletim sistemi silindir, kafa ve sektör yerine düz bir LBA numarası görür. Disk içindeki denetleyici bunu gerçek geometriye, yedek sektörlere ve önbelleğe kendisi çevirir. Eski silindir, kafa, sektör sınırı yaklaşık 8,4 gigabayttı."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "Disk erişim süresini hesaplayalım. Erişim süresi, arama, dönme gecikmesi ve aktarım sürelerinin toplamıdır. Disk 7200 devirli, ortalama arama 8 milisaniye, ortam hızı 200 megabayt saniyede ve blok 4 kibibayt.",
+    "Bir tur 60.000 bölü 7200, yani 8,33 milisaniyedir. Ortalama dönme gecikmesi yarım tur, 4,17 milisaniyedir.",
+    "Aktarım süresi 4096 bayt bölü 200 megabayt, yani 0,020 milisaniye. Toplam 8 artı 4,17 artı 0,02, 12,19 milisaniye eder. Mekanik gecikme baskındır. İşletim sistemi bu sürede beklemez, başka süreç çalıştırır.",
+    "Rastgele 4 kibibayt okumalarda saniyede bir sıfır sıfır sıfır bölü 12,19, yaklaşık 82 işlem yapılır, bu da saniyede yaklaşık 0,34 megabayt eder. Ardışık 1 mebibaytlık okuma 17,41 milisaniye sürer ve yaklaşık 60 megabayt saniyede verir. Aynı disk erişim düzenine göre 180 kat farklı hız verir, yerellik ve çizelgeleme bu yüzden önemlidir. Hesap her parça için yeniden arama ve dönme varsayar, gerçek uzun ardışık okumada arama bir kez yapılır.",
+    "Grafikte süre bileşenleri görülüyor: arama 8 milisaniye, dönme 4,17 milisaniye, aktarım yüzde 0,2'lik bir pay. Karşılaştırma için NVMe SSD'de 4 kibibayt rastgele okuma yaklaşık 50 ile 100 mikrosaniye sürer ve paralel kuyruklarla saniyede 1 milyonun üzerinde işlem yapılır."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "Düşük düzey format fabrikada yapılır. İzler, sektörler, öncül, ECC ve yedek sektörler oluşturulur, bu yüzden biçimlendirilmiş kapasite ham kapasiteden azdır. Üst düzey format ise bir bölüme boş bir dosya sistemi yazar: önyükleme bloğu, boş alan yönetimi ve kök dizin. Şekilde silindir eğriliği görülüyor. İzler arası geçişte sektör 0 kaçırılmasın diye her iz bir öncekine göre kaydırılır. Tanenbaum'un hesabı: 10.000 devirde bir tur 6 milisaniye, iz başına 300 sektör varsa sektör başına 20 mikrosaniye düşer. İz değiştirme 800 mikrosaniye sürüyorsa eğrilik 800 bölü 20, yani 40 sektör olur. Serpiştirme yavaş denetleyiciler için ardışık sektörleri aralıklı dizerdi, bugün denetleyici tüm izi tampona okuduğu için gereksizdir. Bugünkü diskler 4 kibibayt fiziksel sektör kullanır. 512e diskler 512 bayt öykünür ve hizasız yazma okuma, değiştirme ve yazma gerektirir."
+  },
+  {
+   "slide": 43,
+   "text": "Optik diskleri kısaca karşılaştıralım. CD 1982'de, DVD 1996'da, Blu-ray 2006'da geldi. Kapasite CD'de 650 ile 700 megabayt, DVD'de 4,7 ile 17 gigabayt, Blu-ray'de 25 ve 50 gigabayttır. Lazer dalga boyu küçüldükçe çukurlar ve iz aralığı küçülür, kapasite artar. Optik diskte tek bir sarmal iz vardır, manyetik diskte ise izler eş merkezlidir. Çukur ile düzlük arasındaki geçiş 1 bitini gösterir. Basılı disklerde çukurlar kalıpla basılır. CD-R ve DVD-R'de lazer boya katmanını ısıtıp yansıtıcılığı değiştirir. CD-ROM'da her bayt EFM ile 14 bitlik kanal sembolüne çevrilir, bu bir modülasyon kodudur. Hata düzeltme CIRC ile yapılır. Bir sektör 2352 bayttır ve mod 1'de bunun 2048 baytı kullanıcı verisidir. Optik ortam bugün çoğunlukla arşiv ve dağıtım içindir."
+  },
+  {
+   "slide": 44,
+   "text": "Disk kolu çizelgelemenin amacı, kol hareketini yani arama süresini azaltıp verimi artırmaktır. Ölçüt toplam kafa hareketidir, silindir cinsinden. Bugün LBA'dan fiziksel konuma eşleme diskin içindedir ve disk, NCQ ile 32 isteği dönme konumuna göre yeniden sıralar. İşletim sistemi yaklaşık olarak LBA yakınlığına göre çizelgeler. Tabloda altı algoritma var. FCFS istekleri geliş sırasıyla işler, adildir ama kol çok gezer. SSTF kafaya en yakın isteği seçer, uçtaki istekler açlık çekebilir. SCAN asansör gibi bir yönde uca kadar gidip döner. C-SCAN tek yönde tarar ve uçtan başa sıçrar. LOOK ve C-LOOK ise uca değil, son isteğe kadar gider ve pratikte kullanılan biçimlerdir. Örnekler Silberschatz'ın kuyruğunu kullanır: kafa 53'te, istekler 98, 183, 37, 122, 14, 124, 65 ve 67. Silindirler 0 ile 199 arasındadır."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "FCFS, ilk gelen ilk hizmet alır. Kafa 53'te, kuyruk 98, 183, 37, 122, 14, 124, 65, 67. Kırmızı bekleyen, yeşil hizmet verilmiş istekleri gösterir.",
+    "53'ten 98'e 45 silindir. Toplam 45.",
+    "98'den 183'e 85 silindir. Toplam 130.",
+    "183'ten 37'ye 146 silindir. Toplam 276.",
+    "37'den 122'ye 85 silindir. Toplam 361.",
+    "122'den 14'e 108 silindir. Toplam 469.",
+    "14'ten 124'e 110 silindir. Toplam 579.",
+    "124'ten 65'e 59 silindir. Toplam 638.",
+    "65'ten 67'ye 2 silindir. Toplam 640. FCFS adil ve açlıksızdır ama 122'den 14'e, oradan 124'e gibi gidip gelmeler çok pahalıdır."
+   ]
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "SSTF, en kısa arama süresi önce. Her adımda kafaya en yakın istek seçilir. Kafa yine 53'te ve aynı kuyruk var.",
+    "53'ten en yakın istek 65. 12 silindir, toplam 12.",
+    "65'ten 67'ye 2 silindir, toplam 14.",
+    "67'den en yakın 37'dir. 30 silindir, toplam 44.",
+    "37'den 14'e 23 silindir, toplam 67.",
+    "Aşağıdaki istekler bitti, 14'ten 98'e 84 silindir gidilir. Toplam 151.",
+    "98'den 122'ye 24 silindir, toplam 175.",
+    "122'den 124'e 2 silindir, toplam 177.",
+    "124'ten 183'e 59 silindir, toplam 236. Bu FCFS'nin yaklaşık yüzde 37'sidir. SSTF açgözlüdür ve en iyi sonucu garanti etmez. Önce 37, 14 sonra 65 gibi bir sıra 208 verirdi. Yoğun yükte merkezdeki istekler uçtakileri aç bırakabilir."
+   ]
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "SSTF'nin kodunu başka bir kuyrukla izleyelim. Kafa 50'de, kuyruk geliş sırasıyla 82, 170, 43, 140, 24, 16, 190. Her turda iç döngü bekleyen isteklerin hepsine bakar.",
+    "İlk turda kafa 50'de, en yakın bekleyen 43, uzaklık 7. Sonraki aday 24, uzaklık 26. Toplam 7.",
+    "İkinci turda kafa 43'te, en yakın 24, uzaklık 19. Toplam 26.",
+    "Üçüncü turda kafa 24'te, en yakın 16, uzaklık 8. Toplam 34.",
+    "Dördüncü turda kafa 16'da, en yakın bekleyen 82, uzaklık 66. Toplam 100. Aşağıdaki istekler bitti ve kol uzun bir yolu geri döner.",
+    "Kafa 82'de, en yakın 140, uzaklık 58. Toplam 158.",
+    "Kafa 140'ta, en yakın 170, uzaklık 30. Toplam 188.",
+    "Kafa 170'te, en yakın 190, uzaklık 20. Toplam 208.",
+    "Döngü biter ve toplam 208 silindir çıkar. FCFS bu kuyrukta 642 verirdi. Açgözlü seçim her adımda en kısa hareketi alır ama ortadaki istekler sürekli gelirse uçtakiler bekleyebilir."
+   ]
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "SCAN, yani asansör. Kafa bir yönde, burada sıfıra doğru, uca kadar gider, sonra döner. Kafa 53'te ve aynı kuyruk var.",
+    "53'ten 37'ye 16 silindir. Toplam 16.",
+    "37'den 14'e 23 silindir. Toplam 39.",
+    "14'ten 0'a 14 silindir. Toplam 53. Burada istek yoktur ama diskin ucuna kadar gidilir.",
+    "0'dan 65'e 65 silindir. Toplam 118.",
+    "65'ten 67'ye 2 silindir. Toplam 120.",
+    "67'den 98'e 31 silindir. Toplam 151.",
+    "98'den 122'ye 24 silindir. Toplam 175.",
+    "122'den 124'e 2 silindir. Toplam 177.",
+    "124'ten 183'e 59 silindir. Toplam 236. Kafanın bir bölgede sıkışabilmesi SSTF'ye özgüdür, SCAN açlığı önler. Uca kadar gidip dönmek, yani 14'ten 0'a ve geri, boşa harcanan 28 silindir demektir."
+   ]
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "C-SCAN, dairesel SCAN. Yalnız yukarı yönde hizmet verir, uca varınca hizmet vermeden başa döner. Kafa 53'te.",
+    "53'ten 65'e 12 silindir. Toplam 12.",
+    "65'ten 67'ye 2 silindir. Toplam 14.",
+    "67'den 98'e 31 silindir. Toplam 45.",
+    "98'den 122'ye 24 silindir. Toplam 69.",
+    "122'den 124'e 2 silindir. Toplam 71.",
+    "124'ten 183'e 59 silindir. Toplam 130.",
+    "183'ten 199'a 16 silindir. Toplam 146. İstek yoktur ama diskin ucuna kadar gidilir.",
+    "199'dan 0'a geri dönüş. Bu sıçrama 199 silindirdir ve hizmet verilmez. Burada sayıldığı için toplam 345 olur.",
+    "0'dan 14'e 14 silindir. Toplam 359.",
+    "14'ten 37'ye 23 silindir. Toplam 382. Dönüş sayılmazsa 183 olur. Disk bir halka gibi görülür ve bekleme süreleri SCAN'e göre daha eşit olur."
+   ]
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "LOOK, aşağı yönde SCAN gibidir ama uca kadar gitmez. O yöndeki son istekte döner.",
+    "53'ten 37'ye, oradan 14'e gidilir. Aşağıdaki istekler bitti, 0'a gidilmez. Toplam 39.",
+    "14'ten yön değiştirip 65'ten 183'e kadar gidilir. Toplam 208, SCAN'den 28 az. Uygulamada asansör denen davranış çoğunlukla bu LOOK'tur.",
+    "C-LOOK yukarı yönde, 53'ten 65'e ve 183'e kadar gider. Yukarıdaki son istek 183'tür. Toplam 130.",
+    "183'ten en küçük bekleyen isteğe, 14'e sıçrar. Bu 169 silindirdir. 199 ve 0'a gidilmez. Toplam 299.",
+    "14'ten 37'ye gidilir ve toplam 322 olur. Sıçrama sayılmazsa 153. Tek yönlü tarama bekleme sürelerini eşitler. Linux'un eski deadline ve CFQ çizelgeleyicileri ile bugünkü mq-deadline, istekleri LBA'ya göre sıralı gönderir. Bu C-LOOK'a benzer bir davranıştır."
+   ]
+  },
+  {
+   "slide": 51,
+   "steps": [
+    "LOOK'un kodunu izleyelim. Kuyruk sıralanmış: 16, 24, 43, 82, 140, 170, 190. Kafa 50'de ve yukarı yönde hareket ediyor.",
+    "İndis i, 50'den büyük ilk isteğin indisidir. Bu 82'dir. Altındaki 16, 24 ve 43 dönüşte alınacak.",
+    "82'ye gidilir, 32 silindir. Toplam 32.",
+    "140'a gidilir, 58 silindir daha. Toplam 90.",
+    "170'e gidilir, 30 silindir daha. Toplam 120.",
+    "190'a gidilir, 20 silindir daha. Toplam 140. Yukarıdaki son istek bu, kol 199'a gitmeden döner. SCAN'den farkı budur.",
+    "Yön değişti. 190'dan 43'e 147 silindir. Toplam 287. Dönüşteki en uzun hareket budur.",
+    "43'ten 24'e 19 silindir. Toplam 306.",
+    "24'ten 16'ya 8 silindir. Toplam 314.",
+    "Toplam 314. Aynı kuyrukta SSTF 208 vermişti. Kafa aşağı yönde olsaydı LOOK da 34 artı 174, yani 208 yapardı. Yön seçimi sonucu belirler ama hiçbir istek aç kalmaz."
+   ]
+  },
+  {
+   "slide": 52,
+   "text": "Algoritmaları karşılaştıralım. Silberschatz kuyruğunda FCFS 640, SSTF 236, SCAN 236, C-SCAN 382, LOOK 208 ve C-LOOK 322 silindir hareket eder. C-SCAN ve C-LOOK'ta sıçrama sayılmazsa bu değerler 183 ve 153 olur. Tabloda Tanenbaum'un örneği de var: kafa 11, istekler 1, 36, 16, 34, 9 ve 12. FCFS 111 silindir, SSTF 61 silindir, yukarı yönlü asansör 60 silindir hareket eder. Tanenbaum'un asansörü uca gitmediği için aslında LOOK'tur. Grafikteki kuyrukta SCAN yukarı yönde başlasaydı 331 olurdu, yani yön seçimi sonucu değiştirir. Farklı kuyruklarla ve yönlerle altı algoritmayı karşılaştıran Disk Kolu Çizelgeleme Simülatörü sunum sayfasında var."
+  },
+  {
+   "slide": 53,
+   "steps": [
+    "SPTF, yani en kısa konumlandırma süresi önce, dönme gecikmesini de sayar. Kafa iz 10'da, iki istek bekliyor. A isteği iz 11'de, arama 1 milisaniye. B isteği iz 30'da, arama 3 milisaniye. Disk 7200 devirde, bir tur 8,33 milisaniye ve 1 milisaniyede 43,2 derece döner. Yalnız iz farkına bakan SSTF için A açık ara yakındır. Ama süreyi arama değil, arama ile dönme birlikte belirler.",
+    "SSTF, A'yı seçer. 1 milisaniyelik aramada disk 43,2 derece döner. Kafaya 30 derece kalan sektör, arama bitince kafayı 13,2 derece geçmiş olur. Neredeyse bir tur beklenir ve toplam 1 artı 8,03, yani 9,03 milisaniye olur.",
+    "SPTF, B'yi seçer. 3 milisaniyelik aramada disk 129,6 derece döner ve B'ye 20,4 derece kalır. Toplam 3 artı 0,47, yani 3,47 milisaniye. Uzak iz, yakın izden 2,6 kat çabuk sonuç verdi. İşletim sistemi sektörlerin açısını bilmez, bu yüzden SPTF diskin içinde NCQ ile uygulanır. Açlığa karşı F-SCAN kullanılır: tarama başlarken kuyruk dondurulur, yeni istekler sonraki taramayı bekler."
+   ]
+  },
+  {
+   "slide": 54,
+   "steps": [
+    "Disk denetleyicisinin kendi DRAM'inde, yaklaşık 256 megabayt kadar iz önbelleği vardır. Kafanın altından geçen, istenmemiş blokları da okur. Bu işletim sistemi önbelleğinden ayrıdır. Yazma önbellekte bekleyebilir, kalıcılık için flush ya da FUA gerekir. NCQ ise 32 isteği dönme konumuna göre sıralar. Şimdi bozuk sektörlere bakalım. Bir izde 7 numaralı sektör bozulmuş ve iki yedek sektör var. Yazılan veri geri okunamaz. Denetleyici fabrika listesini ve kullanımda bulduklarını izler.",
+    "Birinci yöntemde bozuk sektör bir yedekle eşlenir. Basittir ama 7 numaralı sektöre giden ardışık okuma bir tur daha bekleyebilir.",
+    "İkinci yöntemde sektörler kaydırılır ve bozuk olan atlanır. 7 ile 15 arası sektörler bir kayar, bir yedek kullanılır ve sıralı okuma bozulmaz. Tüm iz yeniden yazılmalıdır. İşletim sistemi de bozuk blok listesi tutabilir."
+   ]
+  },
+  {
+   "slide": 55,
+   "text": "SSD'nin denetleyicisi FTL'yi, ECC'yi ve DRAM önbelleğini çalıştırır. NAND kalıpları dört ila sekiz kanal üzerinden paralel erişilir. Okuma ve yazma birimi sayfadır, yaklaşık 16 kibibayt. Silme birimi ise blok, yaklaşık 10 ile 40 mebibayttır. Tabloda hücre türleri var. SLC hücre başına 1 bit tutar ve 50 ile 100 bin silme döngüsüne dayanır. MLC 2 bit, TLC 3 bit, QLC 4 bit tutar ve dayanıklılık sırasıyla azalır. Çoğu tüketici SSD'si TLC'dir, QLC yüksek kapasiteli ve okuma ağırlıklı kullanımlar içindir. SSD'de hareketli parça yoktur, arama ve dönme gecikmesi yoktur ve rastgele erişim ardışık erişime yakındır. Ama yerinde güncelleme yoktur, önce silinir sonra yazılır ve her hücrenin silme ömrü sınırlıdır. 3D NAND 200 ile 300 katmanın üzerine çıkmıştır. Fiyat farkı azaldı ama HDD arşivde ve kapasitede hâlâ ucuzdur."
+  },
+  {
+   "slide": 56,
+   "steps": [
+    "FTL, mantıksal blokları fiziksel sayfalara eşler. Yalnız silinmiş sayfaya yazılabilir, silme ise blok düzeyinde yapılır. Üç mantıksal blok, LBA 0, 1 ve 2, B0 bloğunun boş sayfalarına yazılır ve eşleme tablosuna kaydedilir.",
+    "LBA 1 yeniden yazılıyor. Eski sayfanın üzerine yazılamaz. Yeni veri boş sayfaya gider ve eski sayfa geçersiz olur. Buna yer dışı güncelleme denir.",
+    "Dosya silinince dosya sistemi TRIM gönderir, NVMe'de adı Deallocate'tir. SSD, o sayfanın artık gereksiz olduğunu öğrenir. TRIM olmasa bu veri çöp toplamada boşuna kopyalanırdı.",
+    "B0 doldu ve LBA 3 B1'e yazıldı. B0'da sayfaların yarısı geçersiz.",
+    "Çöp toplamada B0'daki geçerli sayfalar, LBA 0 ve 1, B1'e kopyalanır ve B0 silinir. Bu ek iki sayfa yazması, yazma büyütmesi demektir.",
+    "Aşınma dengelemede FTL silme sayılarını dengeler. Uzun süre değişmeyen, yani soğuk veriyi de taşıyarak tüm blokları eşit yaşlandırır. Yedek alan çöp toplamayı kolaylaştırır. Windows'ta İyileştir komutu SSD'de birleştirme yapmaz, TRIM gönderir. SSD'yi birleştirmek yalnızca yazma ve aşınma ekler. Bölümleri 1 mebibayt sınırına hizalamak da mantıksal blokların flaş sayfalarına bölünmeden oturmasını sağlar."
+   ]
+  },
+  {
+   "slide": 57,
+   "text": "NVMe, PCIe üzerindeki flaş için tasarlanmış bir protokoldür. M.2 ise yalnız bir form faktörüdür ve M.2 kart SATA da olabilir. AHCI'de tek kuyruk, 32 komut ve bir kilit vardır. NVMe'de ise 65.535 kuyruk ve her kuyrukta 65.536 komut olabilir. Her işlemci çekirdeğinin kendi gönderim ve tamamlanma kuyruğu vardır, böylece gönderim kilitsiz yapılır. Sürücü desteği 2013'ten beri tüm işletim sistemlerinde yerleşiktir. Gecikme yaklaşık 10 ile 100 mikrosaniyedir. PCIe 5,0 dört hatlı sürücüler yaklaşık 14 gigabayt saniyede ve 2 milyonun üzerinde IOPS verir. NVMe-oF ile ağ üzerinden, ZNS ile bölgeli ad alanlarıyla kullanılabilir."
+  },
+  {
+   "slide": 58,
+   "text": "Linux blk-mq, her işlemci için ayrı yazılım kuyruğu tutar, bunlar donanım gönderim kuyruklarına eşlenir. Milyonlarca IOPS'de tek kuyruk kilidinin çekişmesi böylece önlenir. Tek kuyruklu eski blok katmanı Linux 5.0'da kaldırıldı. Aradaki çizelgeleyici isteğe bağlıdır. Tabloda dört seçenek var. None sıralama yapmaz ve doğrudan gönderir, NVMe için varsayılandır. Mq-deadline istekleri LBA'ya göre sıralar ve okuma ile yazmaya son tarih koyar, SATA diskler için uygundur. Bfq her sürece bütçe verip adil paylaşım yapar, masaüstünde etkileşim için iyidir. Kyber ise okuma ve yazma gecikme hedefleriyle sınırlama yapar. Ekranda sys dizininden mevcut çizelgeleyicinin nasıl okunup değiştirileceği görülüyor. SSD'de arama olmadığı için çizelgeleyicinin işi sıralamak değil, adaleti ve gecikmeyi korumaktır."
+  },
+  {
+   "slide": 59,
+   "text": "RAID, Patterson, Gibson ve Katz'ın 1988 tarihli önerisidir. Birçok diski işletim sistemine tek disk gibi gösterir. Şeritleme paralellik, aynalama ve eşlik ise artıklık sağlar. Karşıtı SLED, yani tek, büyük ve pahalı disktir. Bugün açılımı Redundant Array of Independent Disks diye yapılır. Donanım RAID kartı ya da yazılım RAID kullanılabilir: Linux mdadm, ZFS RAID-Z, Btrfs, Windows Depolama Alanları. RAID yedek değildir, silinen dosya her diskte silinir. Şekilde RAID 0 şeritleme, RAID 1 aynalama görülüyor. Tabloda dört adet 4 terabaytlık disk için kapasite var. RAID 0 16 terabayt verir ama hiçbir disk kaybına dayanmaz. RAID 1 dört kopyalı aynada 4 terabayt verir ve üç diske dayanır. RAID 10 8 terabayt verir. RAID 5 12 terabayt verir ve bir diske dayanır, küçük rastgele yazma 4 G/Ç tutar. RAID 6 8 terabayt verir, iki diske dayanır ve küçük yazma 6 G/Ç tutar."
+  },
+  {
+   "slide": 60,
+   "steps": [
+    "RAID 0, şeritleme, artıklık yok. Ardışık şeritler farklı disklere gider ve büyük isteklerde bant genişliği disk sayısı kadar artar. Bir disk bozulursa her şey kaybolur.",
+    "RAID 1, aynalama. Her yazma iki kez yapılır, okuma iki diskten birinden yapılabilir. Kapasitenin yarısı artıklığa gider.",
+    "RAID 10, önce aynalar sonra şeritler. Veritabanlarında yaygındır, yazma hızlıdır ve yeniden kurma hızlıdır.",
+    "RAID 2 ve 3, bit ya da bayt şeritleme yapar ve eşlik diski kullanır. Disklerin eş zamanlı dönmesi gerekir. Bugün kullanılmaz, çünkü disk zaten ECC yapar.",
+    "RAID 4, blok şeritleme ve ayrı eşlik diski kullanır. Her küçük yazma eşlik diskini günceller, bu yüzden eşlik diski darboğaz olur.",
+    "RAID 5'te eşlik blokları disklere sırayla dağıtılır ve darboğaz kalkar. Kapasite n eksi 1 disk kadardır ve bir disk kaybına dayanır.",
+    "RAID 6'da P ve Q olmak üzere iki eşlik vardır. P, XOR ile, Q ise Reed Solomon ile hesaplanır. İki disk kaybına dayanır. Büyük disklerde yeniden kurma saatler sürdüğü için tercih edilir."
+   ]
+  },
+  {
+   "slide": 61,
+   "steps": [
+    "Eşlik hesabına bir örnek. Bir şeritte üç veri bloğu var, burada 8 bitlik örnek. D0 bir sıfır bir bir 0010, D1 sıfır bir sıfır bir 1100, D2 bir bir bir sıfır 0111. Eşlik bloğu henüz hesaplanmadı.",
+    "Eşlik, bit bit XOR'dur: P eşittir D0 XOR D1 XOR D2, yani sıfır sıfır sıfır sıfır 1001. Her bit konumunda 1'lerin sayısı çift olacak biçimde tamamlanır.",
+    "Disk 1 bozuldu. XOR'un özelliği şudur: bir değerin kendisiyle XOR'u sıfırdır. Bu yüzden kayıp blok, kalanların XOR'udur.",
+    "D0 XOR D2 XOR P hesaplanınca sıfır bir sıfır bir bir bir sıfır sıfır çıkar. Bu özgün D1 ile aynıdır. Yeni diske tüm şeritler böyle yeniden yazılır, buna yeniden kurma denir.",
+    "Küçük yazmada D1'in yeni değeri sıfır sıfır sıfır sıfır bir bir bir bir olsun. Eski D1 ve P okunur, yeni P hesaplanır, yeni D1 ve yeni P yazılır. Bu 4 G/Ç eder, okuma, değiştirme ve yazma. Yeniden kurma riski de önemlidir. Tüketici diskte düzeltilemeyen okuma hatası yaklaşık 10 üzeri 14 bitte bir olur. 12 terabaytlık yeniden kurmada beklenen hata yaklaşık 0,96'dır ve en az bir hata olasılığı yaklaşık yüzde 62'dir. Bu yüzden büyük dizilerde RAID 6 seçilir."
+   ]
+  },
+  {
+   "slide": 62,
+   "steps": [
+    "RAID 5 küçük yazma ve kurtarma kodunu izliyoruz. Şeritte dört disk var ve P eşittir D0 XOR D1 XOR D2, yani sıfır sıfır sıfır bir 1110. D1 yerine sıfır sıfır bir bir sıfır sıfır bir bir yazılacak. Küçük yaz işlevi çağrılır.",
+    "Eski D1 okunur. Birinci G/Ç. Diğer veri diskleri okunmaz, çünkü şeritte yalnız bir veri diski değişiyor.",
+    "Eski eşlik okunur. İkinci G/Ç. P değeri sıfır sıfır sıfır bir 1110.",
+    "Yeni eşlik hesaplanır: eski eşlik XOR eski D1 XOR yeni D1, sonuç sıfır bir sıfır sıfır 0100. Eski değerle XOR, eski D1'in etkisini eşlikten çıkarır, yeni değerle XOR ise yenisini ekler.",
+    "Yeni D1 yazılır. Üçüncü G/Ç.",
+    "Yeni P yazılır. Dördüncü G/Ç. Toplam 2 okuma ve 2 yazma. Bu iki yazma arasında çökme olursa şerit tutarsız kalır, buna yazma deliği denir.",
+    "Şimdi kurtarma. Disk 2 bozuldu ve D2 okunamıyor. Kur işlevi onu kalan disklerin XOR'u olarak hesaplar.",
+    "Döngüde ilk olarak D0 ile XOR yapılır. Sonuç bir sıfır bir bir 0010.",
+    "Sonra D1 ile XOR yapılır. Sonuç bir sıfır sıfır sıfır 0001.",
+    "Bozuk disk atlanır, P ile XOR yapılır. Sonuç bir bir sıfır sıfır 0101.",
+    "Sonuç bir bir sıfır sıfır sıfır bir sıfır bir ve bu kaybolan D2 ile aynıdır. Yeni diske her şerit için üç okumayla yeniden kurulur. Bu sürede dizi korumasızdır."
+   ]
+  },
+  {
+   "slide": 63,
+   "text": "RAID performansını bir örnekle hesaplayalım. Tek disk 7200 devirli, arama 8 milisaniye, ortam hızı 200 megabayt saniyede. Rastgele 4 kibibayt erişim 12,19 milisaniye, yani yaklaşık 82 IOPS. Ardışık 10 mebibaytlık parça 64,6 milisaniye, yaklaşık 162 megabayt saniyede. Dizi dört diskten oluşuyor. Tabloda RAID 0'da ardışık hız dört katına çıkar, yaklaşık 649 megabayt, rastgele yazma 328 IOPS. İkili aynada ardışık okuma yalnız N bölü 2 kat olur, rastgele yazma 164. RAID 4'te her küçük yazma eşlik diskinde bir okuma ve bir yazma ister, dizi tek diskin yarı hızına, yaklaşık 41 IOPS'a iner ve disk eklemek işe yaramaz. RAID 5'te aynı dört G/Ç tüm disklere yayılır, rastgele yazma N çarpı R bölü 4, yani 82 olur ve disk sayısıyla büyür. Tam şerit yazmada eski veri okunmaz. Altta rastgele yazma çubuk grafiği var."
+  },
+  {
+   "slide": 64,
+   "steps": [
+    "Kararlı depolama, bir yazmanın ya doğru biçimde tamamlanması ya da eski verinin yerinde kalması demektir. Varsayımlar: iki diskte aynı bloğun birden bozulma olasılığı ihmal edilir, hatalı veri ECC ile fark edilir, işlemci çökerse süren yazma durur. Kararlı yazmada önce disk 1'e yazılır, geri okunup doğrulanır, sonra aynısı disk 2'ye yapılır. Kararlı okumada disk 1 geçerli ECC ile okunamazsa disk 2'den okunur. Önce çökme disk 1'e yazmadan önce olursa iki kopya da eskidir. Yazma hiç olmamış sayılır ve bir şey yapılmaz.",
+    "Çökme disk 1'e yazarken olursa disk 1 bozuktur, ECC bunu gösterir. Eski değer disk 2'den geri getirilir.",
+    "Disk 1 yazıldı, disk 2 yazılmadan çökme oldu. Yeni değer disk 1'den disk 2'ye kopyalanarak tamamlanır.",
+    "Disk 2'ye yazarken çökme olursa disk 2 bozuktur. Yeni değer disk 1'den kopyalanır.",
+    "İki kopya da yeni, yazma tamamlanmış. Her durumda sonuç ya tamamen eski ya da tamamen yenidir. RAID bozulan sektörlere karşı korur ama yazma sırasında çökmeye karşı korumaz. Bugün aynı fikir günlükleme, yazma bariyerleri ve FUA ile, kurumsal SSD'lerde de güç kaybı koruma kapasitörleriyle uygulanır."
+   ]
+  },
+  {
+   "slide": 65,
+   "text": "Bölümü özetleyelim. Donanım erişimi denetleyici yazmaçlarıyla yapılır, kapı ya da bellek eşlemeli olabilir, bugün PCIe BAR ile bellek eşlemeli G/Ç kullanılır. Aktarım yoklamadan kesmeye, oradan DMA'ya gelişti, bugün MSI-X, veri yolu yöneticisi DMA ve IOMMU var. Yazılım katmanları kullanıcı, aygıttan bağımsız, sürücü ve kesme işleyicisidir, Linux'ta VFS, sayfa önbelleği ve blk-mq. Arayüzlerde bloke eden, bloke etmeyen ve eş zamansız modeller var, bugünün araçları epoll ve io uring. Tamponlamada çift ve dairesel tamponlar, sıfır kopya var. HDD'de erişim süresi arama, dönme ve aktarımdır ve çizelgeleme önemlidir. SSD'de arama yoktur, FTL, çöp toplama ve TRIM önemlidir. Güvenilirlik için RAID ve kararlı depolama kullanılır. G/Ç tasarımının özü şudur: yavaş ve çeşitli aygıtları hızlı işlemciden ayırmak, farkları tek tip arayüzün arkasına gizlemek ve sırayı akıllıca seçmek."
+  },
+  {
+   "slide": 66,
+   "text": "Kontrol soruları dokuz tane. Kapı eşlemeli ve bellek eşlemeli G/Ç'de yazmaca hangi komutla erişilir ve önbellek sorunu nasıl çözülür? Saniyede bir sıfır sıfır sıfır karakter basan yazıcıya 4096 karakter kesme güdümlü G/Ç ile gönderilirse, kesme başına 2 mikrosaniyeyle işlemci maliyeti nedir? Döngü çalma nedir ve DMA ne zaman kendini geri ödemez? 7200 devirli, 8 milisaniye aramalı, 200 megabayt hızlı diskte 4 kibibayt rastgele okuma kaç milisaniye sürer? Kafa 53 iken SSTF ve C-LOOK toplam hareketi nedir? Kafa 11 iken verilen kuyrukta FCFS, SSTF ve asansör kaç silindir hareket eder? RAID 5'te verilen D0, D2 ve P değerleriyle bozulan D1 nedir ve tek disk 100 IOPS ise altı diskli RAID 5 ve RAID 4 küçük rastgele yazmada kaç IOPS verir? SSD'de TRIM neden gerekir ve NVMe için varsayılan G/Ç çizelgeleyicisi hangisidir? Son olarak epoll ile io uring arasındaki temel model farkı nedir? Önce kendiniz çözmeyi deneyin, cevaplar sunum sayfasında var."
+  },
+  {
+   "slide": 67,
+   "text": "Kaynaklar şunlar. Silberschatz, Galvin ve Gagne'nin Operating System Concepts kitabı, 10. baskı, Bölüm 11 ve 12. Tanenbaum ve Bos'un Modern Operating Systems kitabı, Bölüm 5, Giriş ve Çıkış. Arpaci-Dusseau ve Arpaci-Dusseau'nun Operating Systems: Three Easy Pieces kitabındaki G/Ç aygıtları, sabit diskler, RAID ve flaş SSD bölümleri. Patterson, Gibson ve Katz'ın 1988 tarihli RAID makalesi. NVM Express, PCIe, USB4 ve UEFI belirtimleri. Linux çekirdek belgelerinden blk-mq, NO HZ ve io uring, bir de Linux Device Drivers kitabı."
+  },
+  {
+   "slide": 68,
+   "text": "Bölüm 11, Giriş ve Çıkış burada bitti. Sonraki bölüm: Çok İşlemcili Sistemler."
+  }
+ ]
+}

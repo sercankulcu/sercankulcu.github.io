@@ -1,0 +1,522 @@
+{
+ "deck": "files/os/sunumlar/Bolum_06_Senkronizasyon.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "İşletim Sistemleri dersi, Bölüm 6: Senkronizasyon. Bu bölümde yarış durumunu ve kritik bölge problemini, Peterson algoritmasını ve bellek modelini, bellek bariyerlerini, donanımın sunduğu atomik komutları, spinlock ve mutex gibi kilitleri, semaforları, klasik problemleri, monitör ve koşul değişkenini, POSIX ve Java arayüzlerini, öncelik terslemesini ve kilitsiz yapıları göreceğiz."
+  },
+  {
+   "slide": 2,
+   "text": "Öğrenme çıktıları altı grupta toplanıyor. Önce yarış durumunu, kritik bölgeyi ve bir çözümün sağlaması gereken üç koşulu, yani karşılıklı dışlama, ilerleme ve sınırlı beklemeyi açıklayacağız. Sonra kilit değişkenini, katı sırayı ve Peterson çözümünü değerlendirecek, modern işlemcilerde yeniden sıralamanın etkisini ve bellek bariyerlerini inceleyeceğiz. Üçüncü grup donanım desteği: test and set, compare and swap, XCHG ve atomik değişkenlerle kilit ve sayaç yazmak. Ardından spinlock, mutex, semafor, monitör ve koşul değişkenini karşılaştıracağız. Klasik problemler olarak sınırlı tampon, okur yazar ve yemek yiyen filozofları çözeceğiz. Son olarak POSIX ve Java arayüzlerini kullanacak, öncelik terslemesini ve kilitsiz yapıların temelini yorumlayacağız."
+  },
+  {
+   "slide": 3,
+   "text": "Senkronizasyon, eş zamanlı çalışan süreç ya da iş parçacıklarının paylaşılan verilere erişimini düzenleyerek tutarlılığı korumaktır. Bir süreç komutlarının herhangi bir noktasında kesilebilir ve yaptığı güncelleme yarım kalmış olabilir. Çok çekirdekli sistemlerde kesme bile gerekmez, çünkü iki çekirdek gerçekten aynı anda aynı belleğe yazabilir. Sorunların belirtileri şunlardır: tutarsız veri, kayıp güncelleme ve bozuk bağlı liste. Yeniden girilemeyen bir fonksiyonun ortak tamponu ezilebilir. İş parçacıkları birbirini sonsuza dek bekleyebilir, buna kilitlenme denir. Bir iş parçacığına hiç sıra gelmeyebilir, buna da açlık denir. Şekilde iki iş parçacığı count değişkenini okuyup, değiştirip, yazıyor, araya giren bir kesme güncellemeyi yarıda bırakıyor."
+  },
+  {
+   "slide": 4,
+   "steps": [
+    "Bu slayt, çekirdekte yeni süreç numarası verilirken oluşan bir yarışı gösteriyor. Sıradaki boş süreç numarası next available pid değişkeninde tutulur ve şimdi değeri 2615. P0 ve P1 aynı anda fork çağırıyor.",
+    "P0, çekirdek kodunda bu değeri okuyor, yani 2615 görüyor, ama artırıp geri yazmadan önce kesiliyor.",
+    "Şimdi P1 de 2615 okuyor, bu numarayı kendi çocuğuna veriyor ve değişkene 2616 yazıyor.",
+    "P0 kaldığı yerden devam ediyor ve çocuğuna yine 2615 veriyor. İki sürece aynı numara verildi ve bir artış kayboldu. Sonuç işlemlerin hangi sırayla çalıştığına bağlı olduğu için buna yarış durumu denir. Aynı yarış, kullanıcı programında count artırma ifadesinin yazmaç düzeyinde iç içe geçmesiyle de oluşur."
+   ]
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "Bu örnekte yazıcı biriktirme dizini var. Yazdırılacak dosyalar sırayla yuvalara yazılır. Out sıradaki yazdırılacak yuvayı, in ise ilk boş yuvayı gösteriyor, şimdi in değeri 7.",
+    "A süreci in değerini okuyor, yani 7, ve yerel next free değişkenine koyuyor. Tam bu anda zaman diliminin süresi doluyor.",
+    "B süreci de in değerini okuyor ve yine 7 görüyor, çünkü A henüz bir şey yazmadı.",
+    "B, dosya adını yedinci yuvaya yazıyor ve in değerini 8 yapıyor.",
+    "A kaldığı yerden devam ediyor. Yerel değişkeni hâlâ 7 olduğundan kendi dosya adını yedinci yuvaya yazıyor ve B'nin girdisini eziyor. In değeri yine 8 oluyor.",
+    "Sonuçta B'nin dosyası hiç yazdırılmayacak. Dizin tutarlı görünüyor ama B'nin çıktısı kaybolmuş durumda. Sonuç kimin ne zaman çalıştığına bağlı olduğu için bu bir yarış durumudur: iki ya da daha çok süreç paylaşılan veriye eriştiğinde nihai sonucun yürütme sırasına bağlı olması."
+   ]
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "Üstteki kodda iki süreç aynı n değişkenini kullanıyor. N beş iken olası sıralara bakalım. Artırıp yazdırır ve sıfırlarsa çıktı 6 olur. Önce yazdırıp sonra sıfırlar ve artırırsa çıktı 5 olur ve n bir kalır. Üçüncü sırada yine 5 yazılır ve artış kaybolur. Aynı program her çalışmada farklı sonuç verebilir, buna tekrarlanamaz yürütme denir. Tek bir C satırı bile makinede üç komuttur. Başta count beş. Üretici, count artırmak için önce değeri yazmaca yüklüyor.",
+    "Üretici yazmacı artırıyor ve değer 6 oluyor. Henüz belleğe yazmadı ve kesildi.",
+    "Tüketici, count azaltmak için değeri okuyor. Bellekteki değer hâlâ 5 olduğundan kendi yazmacına 5 alıyor.",
+    "Tüketici kendi yazmacını azaltıyor ve değer 4 oluyor.",
+    "Üretici kaldığı yerden devam edip belleğe yazıyor ve count altı oluyor.",
+    "Tüketici de yazıyor ve count dört oluyor, üretici nin sonucunu eziyor. Doğru değer 5 olmalıydı. Sıra değişseydi 6 çıkabilirdi."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "Kritik bölge problemini şöyle kuruyoruz. Birden çok süreç var ve her birinin paylaşılan veriye eriştiği bir kritik bölgesi var: global değişkene yazmak, tablo güncellemek ya da dosyaya yazmak gibi. Kural, bir süreç kritik bölgedeyken başka hiçbir sürecin kendi kritik bölgesinde olmamasıdır. Her süreç girmek için giriş bölümünde izin ister, çıkarken çıkış bölümünde bunu duyurur. Bunların dışında kalan kod kalan bölümdür. Yarış durumu, sonucun yürütme sırasına bağlı olmasıdır. Karşılıklı dışlama ise paylaşılan veriye aynı anda yalnız bir sürecin erişmesidir. Şekildeki döngü bu düzeni gösteriyor: izin iste, kullan, bırak."
+  },
+  {
+   "slide": 8,
+   "text": "Bir çözümün sağlaması gereken üç koşul var. Birincisi karşılıklı dışlama: bir süreç kritik bölgesindeyken başka hiçbir süreç kendi kritik bölgesinde yürütülemez. İkincisi ilerleme: kritik bölge boşsa ve girmek isteyenler varsa, kimin gireceğine yalnızca kalan bölümde olmayanlar karar verir ve bu karar süresiz ertelenemez. Üçüncüsü sınırlı bekleme: bir süreç istek yaptıktan sonra, isteği karşılanana kadar diğerlerinin kaç kez girebileceğinin bir üst sınırı vardır, yani açlık olmaz. Tanenbaum aynı şeyi dört koşulla anlatır. İki süreç aynı anda kritik bölgede olmamalı. İşlemci hızı ve sayısı hakkında varsayım yapılmamalı. Kritik bölge dışındaki süreç diğerlerini engellememeli. Hiçbir süreç sonsuza dek beklememeli. Dışlama bir güvenlik özelliğidir, diğer ikisi canlılık özelliğidir."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "Zaman çizelgesinde A ve B süreçleri var. Birinci anda A kritik bölgesine giriyor.",
+    "İkinci anda B girmek istiyor. Bölge dolu olduğu için B bloke oluyor, ya da meşgul bekliyor.",
+    "Üçüncü anda A çıkıyor ve bekleyen B hemen giriyor. Hiçbir anda iki süreç birden bölgede değil.",
+    "Dördüncü anda B çıkıyor. İyi bir çözüm, hangi zamanlama olursa olsun bu davranışı garanti etmelidir."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "İlk yazılım yaklaşımı kesmeleri devre dışı bırakmaktır. Süreç kritik bölgeye girmeden kesmeleri kapatır, çıkınca açar. Zamanlayıcı kesmesi gelmediği için bağlam değişimi olmaz. Ancak sorunları var. Kesmeleri açmayı unutan ya da sonsuz döngüye giren süreç sistemi kilitler. Bu sürede giriş çıkış ve zamanlayıcı kesmeleri bekler, uzun bir kritik bölgede sistem tepkisizleşir. Çok çekirdekte işe yaramaz, çünkü diğer çekirdekler çalışmaya devam eder. Ayrıca cli ve sti ayrıcalıklı komutlardır, kullanıcı programı çalıştıramaz. Çekirdek içinde kısa süreli ve yerel kullanım yaygındır. Linux ta local irq save ve kesme işleyicisiyle paylaşılan veride spin lock irqsave bu amaçla kullanılır. Şekilde, kesmeyi kapatmanın yalnız yerel çekirdeği durdurduğu görülüyor."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "Şimdi kilit değişkenini adım adım izleyelim. Gir fonksiyonu lock sıfır olana kadar bekler, sonra lock değişkenine bir yazar. Çık fonksiyonu lock değişkenini sıfırlar. Başlangıçta lock sıfır, yani bölge boş. Her iki süreç de kritik bölge dışında.",
+    "P0, lock değişkenini okuyor ve sıfır görüyor. Bekleme döngüsünden çıkıyor.",
+    "Ama lock a bir yazmadan önce P0 kesiliyor. P1 de lock değişkenini okuyor ve sıfır görüyor.",
+    "P1, kilidi bir yapıyor ve kritik bölgeye giriyor.",
+    "P0 devam ediyor. Testi zaten geçtiği için o da bir yazıyor ve giriyor.",
+    "Şimdi iki süreç birden kritik bölgede. Karşılıklı dışlama bozuldu, çünkü test etme ve atama ayrı adımlar. Çözüm, ikisini tek bir atomik komutta yapmaktır, yani TSL ile. Kilidin kendisi de paylaşılan bir değişkendir, onu korumak için yine kilide ihtiyaç duyulur. Bu yüzden yazılım kilidi tek başına yetmez."
+   ]
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "Katı sırayla değişimde turn değişkeni hangi sürecin gireceğini belirler. P0 yalnız turn sıfırken, P1 yalnız turn birken girer. Şimdi turn sıfır: P0 giriyor, P1 meşgul bekliyor.",
+    "P0 çıkarken turn değişkenini bir yapıyor ve P1 giriyor. Karşılıklı dışlama sağlanıyor.",
+    "P1 çıkıyor, turn değerini sıfır yapıyor ve uzun bir kritik dışı işe başlıyor. P0 bir kez daha girip çıkıyor ve turn yine bir oluyor.",
+    "P0 yeniden girmek istiyor ama sıra P1 de. Bölge boş olduğu hâlde, kritik bölge dışında olan P1, P0'ı engelliyor. Bu, ilerleme koşulunun bozulması demektir."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "Peterson algoritması iki süreç için bir yazılım çözümüdür. Paylaşılan veriler iki elemanlı bir flag dizisi ve turn değişkenidir. Süreç'i önce kendi bayrağını doğru yapar, yani girmek istediğini bildirir. Sonra turn değişkenine diğer sürecin numarasını yazar, yani önce sen buyur der. Diğerinin bayrağı doğru ve sıra ondaysa meşgul bekler. Çıkarken bayrağını yanlış yapar. Algoritma 1981 de Peterson tarafından yayımlandı ve yalnız iki süreç içindir, çok süreç için fırıncı algoritması vardır. Karşılıklı dışlama sağlanır: ikisi de içerideyse iki bayrak doğru olmalı, ama turn aynı anda hem sıfır hem bir olamaz, turn e son yazan bekler. İlerleme sağlanır: diğer süreç ilgilenmiyorsa bayrağı yanlıştır ve süreç hiç beklemeden girer. Sınırlı bekleme de sağlanır: diğeri çıkıp yeniden girmek isterse turn değişkenini bizim lehimize yazar, böylece en fazla bir giriş beklenir. Bedeli meşgul beklemenin işlemciyi harcamasıdır. Daha önemlisi, kanıt sıralı tutarlılığı varsayar, modern donanımda bu varsayım yoktur."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "Peterson algoritmasını adım adım izleyelim. Gir fonksiyonu bayrağı doğru yapar, turn değişkenine diğer sürecin numarasını yazar ve bekler. Başlangıçta iki süreç de kalan bölümde ve iki bayrak yanlış. Bellek sıralı tutarlı varsayılıyor: bütün bellek işlemleri, her iş parçacığının program sırasını koruyan tek bir ortak sırayla açıklanabilir.",
+    "P0 girmek istiyor ve kendi bayrağını doğru yapıyor.",
+    "P1 de neredeyse aynı anda istiyor ve bayrağını doğru yapıyor.",
+    "P0 nezaket gösteriyor ve turn değerini bir yapıyor, yani önce sen diyor.",
+    "P1 de turn değerine sıfır yazıyor. Turn e son yazan P1 olduğu için beklemek ona düşüyor.",
+    "P0 için bekleme koşulu, P1'in bayrağı doğru ve turn bir ise, sağlanır. Turn sıfır olduğu için koşul yanlış. P0 döngüden çıkıyor ve kritik bölgeye giriyor.",
+    "P1 için koşul, P0'ın bayrağı doğru ve turn sıfır, doğru olduğundan P1 meşgul bekliyor. Karşılıklı dışlama korunuyor.",
+    "P0 çıkıyor ve bayrağını yanlış yapıyor.",
+    "P1'in bekleme koşulu artık yanlış, çünkü P0'ın bayrağı yanlış. P1 giriyor. İlerleme sağlanıyor.",
+    "P0 yeniden girmek istiyor: bayrağını doğru yapıyor ve turn değerini bir yapıyor.",
+    "P0 için koşul doğru, çünkü P1'in bayrağı doğru ve turn bir. P0 bekliyor. Şimdi turn e son yazan P0 olduğu için beklemek ona düşüyor.",
+    "P1 çıkıyor ve bayrağını yanlış yapıyor.",
+    "P0'ın koşulu yanlış oluyor ve P0 giriyor. P1 yeniden isteseydi turn değerine sıfır yazıp bekleyecekti. Yani P0 en fazla bir giriş bekler."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "Aynı Peterson kodu modern işlemcide neden bozulur, buna bakalım. Her çekirdeğin yazmaları önce kendi yazma tamponuna gider. Başlangıçta bellekte iki bayrak yanlış.",
+    "P0, iki yazmasını yapıyor: bayrağı doğru yapıyor ve turn değerini bir yapıyor. İkisi de tamponda bekliyor, bellekte henüz görünmüyor.",
+    "P1 de aynısını yapıyor. X86 bile, yani TSO modeli, bir yazmayı sonraki okumadan sonraya bırakabilir.",
+    "P0, P1'in bayrağını bellekten okuyor ve yanlış görüyor. Bekleme döngüsünden çıkıp kritik bölgeye giriyor.",
+    "P1 de P0'ın bayrağını yanlış okuyor ve giriyor. İkisi birden kritik bölgede.",
+    "Tamponlar sonra boşalıyor ama iş işten geçmiş durumda. Çözüm, yazma ile okuma arasına tam bellek bariyeri koymak ya da sıralı tutarlı atomikler kullanmaktır. Derleyici de bu yüklemeyi öne alabilir. C11 de atomic türü ve varsayılan seq cst sıralaması, Java da ise volatile alanlar bu sıralamayı geri getirir."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Bellek modelleri, işlemcinin ve derleyicinin bellek işlemlerinin sırasını ne kadar değiştirebileceğini belirler. Örnekte x ve y sıfırdır. İlk iş parçacığı x e bir yazıp y'yi okuyor, ikincisi y'ye bir yazıp x'i okuyor. Sezgiye göre en az biri bir görmeli. Ama x86, ARM ve RISC V de iki okuma da sıfır gözlenebilir, bu, store buffer testi olarak bilinir. Sıralı tutarlılıkta hiçbir yeniden sıralamaya izin yoktur, bütün işlemler, her iş parçacığının program sırasını koruyan tek bir ortak sırayla açıklanır. X86 64 de, yani TSO modelinde, yalnız bir yazma sonraki okumayı geçebilir. ARM sürüm 8 ve RISC V zayıf modellerdir: bağımlılık yoksa okuma ve yazmalar birbirini geçebilir. Derleyici de tek iş parçacığı için eşdeğerse her erişimi taşıyabilir, saklayabilir ya da silebilir. C deki volatile iş parçacıkları için ne atomiklik ne de sıralama sağlar. Doğru araçlar C11 stdatomic başlığı, Java volatile ve concurrent paketi ile kilitlerdir."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Bellek bariyerlerini bir örnekle görelim. İş parçacığı bir, flag doğru olana kadar bekleyip x'i yazdırıyor. İş parçacığı iki, x e yüz yazıp flag i doğru yapıyor. Bariyer yoksa zayıf modelde yazmaların görünme sırası değişebilir: İş parçacığı bir flag i doğru görür ama x hâlâ sıfırdır ve çıktı sıfır olur.",
+    "Ya da okuyan iş parçacığı kendisi x'i flag den önce okuyabilir. Bu, okuma okuma yeniden sıralamasıdır.",
+    "Araya bellek bariyerleri konunca sıra zorlanır ve çıktı yüz olur. Bellek bariyeri, öncesindeki tüm okuma ve yazmalar tamamlanmadan sonrakilerin başlamamasını sağlar. Yazan tarafta x önce, okuyan tarafta flag önce işlenir.",
+    "C11 release ve acquire sıralaması ya da Java volatile aynı garantiyi verir. Gerçek kodda x86 da mfence, ARM da dmb, Linux ta smp mb, C11 de atomic thread fence kullanılır, çoğu zaman release ve acquire atomikleri yeterlidir. Kilit ve semafor gerçeklemeleri bu bariyerleri zaten içerir, kilitle korunan kodda ayrıca bariyer yazmak gerekmez."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "Bu slayt, Peterson algoritmasının Java da doğru gerçeklemesini gösteriyor. İki bayrak ve turn alanı volatile olarak tanımlanıyor. Kilitle metodu, i sıfırsa flag sıfırı doğru yapıp turn e bir yazıyor ve diğer bayrak doğru ve turn bir iken Thread on spin wait ile bekliyor, i bir ise aynısı ters yönde yapılıyor. Bırak metodu kendi bayrağını yanlış yapıyor. Ana programda iki iş parçacığı, her biri yüz bin kez kilitle, sayacı artır, bırak yapıyor ve sonunda sayaç yazdırılıyor. Sık yapılan üç hata var. Volatile boolean dizisi yalnız dizi referansını volatile yapar, elemanlarını değil. Thread numarasının mod N alınması iki iş parçacığına aynı i değerini verebilir. Kritik bölgede print kullanmak ölçümü bozar. Java da volatile okuma ve yazmalar sıralı tutarlıdır, bu yüzden ayrı volatile alanlarla Peterson doğru çalışır. Thread on spin wait, Java 9'dan beri işlemciye meşgul beklediğimizi söyleyen bir ipucudur. Üç çalıştırmada da sayaç iki yüz bin çıkıyor."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "Senkronizasyon bariyeri, bir süreç grubunu belirli bir noktada buluşturur. Örneğin ızgara simülasyonu gibi fazlara bölünmüş paralel hesapta her süreç kendi dilimini hesaplıyor.",
+    "Hesabını bitiren süreç barrier wait çağırıp bloke oluyor. En yavaş süreç, yani C, beklenir.",
+    "Son süreç de gelince bariyer açılır ve hepsi birlikte bir sonraki faza geçer. Java daki CyclicBarrier ile bu, üç iş parçacığı ve iki faz için yazılmıştır, her fazın sonunda faz tamam çıktısı verilir. Bariyer iki farklı kavramın adıdır: senkronizasyon bariyeri bir süreç grubunu buluşturur, bellek bariyeri ise tek bir çekirdeğin bellek erişim sırasını zorlar."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "Yazılım çözümlerinin sorunu, okuma ve yazmanın ayrı adımlar olmasıdır. Donanım, bir bellek sözcüğünü kesintisiz test edip değiştiren komutlar sunar. Soldaki test and set fonksiyonu eski değeri okuyor, hedefe doğru yazıyor ve eski değeri döndürüyor, hepsi tek bir atomik komuttur. Bununla basit bir spinlock yazılır: test and set yanlış döndürene kadar bekle, kritik bölgeyi yürüt, sonra kilidi yanlış yap. Atomiklik çok çekirdekte de geçerlidir, önbellek tutarlılığı protokolü o satırı komut boyunca tek çekirdeğe ayırır. Eskiden bellek veri yolu kilitlenirdi. Tabloda mimarilere göre atomik okuma değiştirme yazma komutları var. X86 64 te XCHG, LOCK CMPXCHG, LOCK XADD ve LOCK BTS. ARM sürüm 8 de LDXR ve STXR çifti, yani LL SC, sürüm 8,1 de CAS, LDADD ve SWP. RISC V de LR SC, AMOSWAP ve AMOADD. Tanenbaum'un sanal işlemcisinde ise TSL komutu vardır."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "TSL ile kritik bölgeye giriş şöyle çalışır. Enter region altprogramı TSL komutuyla kilidin eski değerini yazmaca alır ve kilide bir yazar. Yazmaç sıfır değilse yeniden dener. Leave region ise kilide sıfır yazar. Başlangıçta kilit boş, yani LOCK sıfır.",
+    "İşlemci sıfır, TSL yürütüyor: eski değer olan sıfır yazmaca, LOCK a ise bir yazılıyor. Hepsi tek bölünmez adımda.",
+    "İşlemci bir de TSL yürütüyor. Yazmacına bir geliyor, çünkü LOCK zaten bir.",
+    "İşlemci sıfır, yazmaçta sıfır gördü ve kritik bölgeye girdi. İşlemci bir sıfır olmayan değer gördü ve meşgul bekliyor.",
+    "İşlemci sıfır çıkarken sıradan bir yazmayla LOCK değerini sıfır yapıyor.",
+    "İşlemci bir in sonraki TSL komutu sıfır okuyor ve kilidi alıyor. İki işlemci hiçbir an birlikte içeride değil. TSL çok çekirdekte de çalışır, kesme kapatmanın aksine diğer işlemcilerin o sözcüğe erişimini de engeller."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "XCHG komutu, iki işlenenin içeriğini tek adımda değiştirir ve etkisi TSL ile aynıdır. Önce yazmaca bir konur, sonra XCHG ile yazmaç ve LOCK takas edilir. Yazmaçtaki eski LOCK değeri sıfırsa kilit alınmış demektir, değilse döngü yinelenir. Çıkış, LOCK a sıfır yazmaktan ibarettir. Intel x86 da kilitleme için kullanılan komut budur: bellek işlenenli XCHG örtük olarak LOCK önekli, yani atomiktir. C11 karşılığı atomic exchange fonksiyonudur. Şekilde takasın sonucu görülüyor: yazmaç eski LOCK değerini alıyor, LOCK ise her durumda bir oluyor."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Compare and swap, bir bellek sözcüğünü beklenen değerle karşılaştırır, eşitse yeni değeri yazar ve her durumda eski değeri döndürür. Bunların hepsi tek atomik komuttur. Kilit için, CAS sıfırı bir yapmayı başarana kadar bekleyen bir döngü yeter. Başlangıçta kilit boş.",
+    "T0'ın CAS komutu lock değerini sıfır buluyor, bir yazıyor ve sıfır döndürüyor. Döngüden çıkıyor, kritik bölgede.",
+    "T1'in CAS komutu lock değerini bir buluyor. Beklenen değer olmadığı için hiçbir şey yazmıyor ve bir döndürüyor.",
+    "T1 meşgul bekliyor. Her deneme bellek sözcüğünü değiştirmeden dönüyor.",
+    "T0 çıkarken kilidi sıfır yapıyor. Gerçek kodda bu yazma release sıralamalı olur.",
+    "T1'in sıradaki CAS komutu başarılı oluyor ve T1 giriyor. Bu kilit sınırlı beklemeyi garanti etmez, şanssız bir iş parçacığı hep kaybedebilir. X86 da LOCK CMPXCHG, C11 de atomic compare exchange strong, Java da AtomicInteger sınıfının compareAndSet metodu kullanılır."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "CAS ile kilitsiz olarak atomik artırma yapılabilir. Artır fonksiyonu değeri okur, sonra CAS ile değerin değişmediğini doğrulayarak yazar, değiştiyse yeniden dener. C11 de sayaç atomik türdeyse bunun yerine tek satır atomic fetch add yeter. İki iş parçacığı aynı sayacı artırmak istiyor, başlangıçta değer 5.",
+    "T1 değeri okuyor: temp değişkeni 5. Burada kesilebilir, kilit yok.",
+    "T2 de 5 okuyor. Düz bir artırma olsaydı bir artış kaybolacaktı.",
+    "T2'nin CAS komutu değeri hâlâ 5 buluyor, 6 yazıyor ve 5 döndürüyor. Bu temp değerine eşit olduğu için T2 çıkıyor.",
+    "T1'in CAS komutu değeri artık 6 buluyor. Beklenen 5 olmadığı için yazmıyor ve 6 döndürüyor, döngü yeniden deniyor.",
+    "T1 güncel değeri okuyor: 6.",
+    "Bu kez CAS başarılı ve değer 7 oluyor. Hiçbir artış kaybolmadı ve kimse kilit tutmadı, buna kilitsiz güncelleme denir. Oku, hesapla, CAS yap, başarısızsa yeniden dene döngüsü kilitsiz veri yapılarının temel kalıbıdır."
+   ]
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "Basit CAS kilidi sınırlı beklemeyi sağlamıyordu. Bu çözümde her süreç bir waiting bayrağı koyar ve CAS ile kilidi almaya çalışır. Çıkarken, kendinden sonraki süreçleri halka biçiminde tarar. Birini bulursa kilidi bırakmaz, onun bayrağını yanlış yapıp sırayı ona devreder. Şekilde P1 kritik bölgede, P3 ve P4 waiting bayrağıyla bekliyor.",
+    "P1 çıkarken j değerini 2, 3 diye artırarak tarıyor. İkide bekleyen yok, üçte var, ilk bekleyen P3 oluyor.",
+    "P1 kilidi bırakmıyor, waiting bayrağını yanlış yapıyor. P3'ün döngüsü bitiyor ve P3 giriyor. Döngüsel tarama sınırlı beklemeyi sağlar, en fazla n eksi bir sıra beklenir."
+   ]
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "Aynı algoritmayı dört süreçle adım adım izleyelim. Kilit boş ve kimse beklemiyor. Dört süreç halka sırasıyla taranacak.",
+    "P2 geliyor ve waiting bayrağını doğru yapıyor. CAS lock değerini sıfır buluyor, bir yazıyor ve sıfır döndürüyor, key sıfır oluyor.",
+    "Döngü bitiyor. P2 bayrağını yanlış yapıyor ve kritik bölgeye giriyor.",
+    "P0 geliyor. CAS bir döndürüyor, çünkü kilit dolu, key bir oluyor ve P0 dönüyor.",
+    "P3 de geliyor ve dönüyor. Bekleyenler P0 ve P3.",
+    "P2 çıkarken taramaya kendinden sonraki j değeri üçten başlıyor. Waiting üç doğru olduğu için tarama duruyor.",
+    "P2 kilidi bırakmıyor, waiting üç bayrağını yanlış yapıyor. P3'ün döngüsü bitiyor ve P3 giriyor. Lock hâlâ bir.",
+    "P3 çıkıyor: j değeri üç artı bir mod dört, yani sıfır. Waiting sıfır doğru olduğu için tarama duruyor.",
+    "Sıra P0'a devrediliyor. P0, P3'ten önce gelmişti ama halka sırası P3'ü önce seçti. Yine de en fazla üç giriş bekler.",
+    "P0 çıkıyor. J değeri bir, iki, üç oluyor, hiçbiri beklemiyor, j yeniden sıfıra, yani i'ye dönüyor.",
+    "Bekleyen olmadığı için lock sıfır yapılıyor. Kilit ancak şimdi gerçekten boşalıyor."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "Atomik değişkenler, tek bir değişkenin güncellemesini bölünmez yapar. C11 de stdatomic başlığındaki atomic int türü kullanılır. Örnekte iki iş parçacığı yüz bin kez atomic fetch add çağırıyor ve sonuç iki yüz bin çıkıyor. Atomik türde sayaç artırma da atomiktir, x86 da lock xadd, ARMv8,1 de ldadd komutuna dönüşür. Java da bunun karşılığı AtomicInteger sınıfıdır: incrementAndGet metodu sayacı artırır, compareAndSet metodu beklenen değer doğruysa değeri değiştirir ve doğru ya da yanlış döndürür. Örnekteki çıktıda atomik sayaç ve synchronized sürümü iki yüz bin veriyor. Atomik değişken yalnız tek değişkeni korur. Birden çok değişkeni birlikte tutarlı tutmak için, örneğin tampon dizisi ile sayaç için, yine kilit ya da monitör gerekir. Şekilde düz artırmada bir güncelleme kayboluyor, fetch add ise iki artışı da tek adımda yapıyor."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "Bu slayt, çekirdek 1 de T1 kilidi tutarken T2'nin nasıl beklediğini iki yoldan karşılaştırıyor. Spinlock, bekleyen işlemciyi bırakmaz. Kilit boşalınca bağlam değişimi olmadan girer.",
+    "Uyuyan mutex ise bekleyeni bloke eder ve işlemciyi başka bir iş parçacığına verir. Bedeli iki bağlam değişimidir. Spinlock, çok çekirdekte ve iki bağlam değişiminden kısa kritik bölgelerde uygundur, örnekleri Linux spin lock ve pthread spin lock. Mutex, uzun ya da bloke olabilen kritik bölgelerde doğru seçimdir, örnekleri pthread mutex t ve Java synchronized. Tek çekirdekte spinlock anlamsızdır, çünkü kilidi tutan çalışamaz ve bekleyen diliminin süresini boşa harcar. Çoğu mutex gerçeklemesi önce kısa süre döner, sonra uyur."
+   ]
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "Mutex lock altprogramı, enter region den farklı olarak döngü yerine thread yield çağırır. Kilit dolu bulunursa işlemci bırakılır ve sonra yeniden denenir. Böylece kullanıcı düzeyi iş parçacıklarında meşgul bekleme önlenir. Linux ta bunun daha gelişmişi futex, yani fast userspace mutex tir. Çekişme yoksa sistem çağrısı yapılmaz, glibc pthread mutex, Java kilitleri ve Go bunun üstüne kuruludur. Birinci durumda çekişme yok: T1 kilit sözcüğünü tek CAS ile sıfırdan bire çeviriyor. Çekirdeğe hiç girilmiyor.",
+    "İkinci durumda T2 kilidi dolu buluyor, değeri 2 yapıyor, yani bekleyen var diyor, ve futex wait ile uyuyor.",
+    "T1 bırakırken eski değeri 2 görüyor, sözcüğü sıfır yapıyor ve futex wake çağırıyor. T2 uyanıyor, sözcüğü temkinli olarak yine 2 yapıyor ve eski değer sıfır olduğu için kilidi almış oluyor."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "Ölçeklenebilir sayaçta her çekirdeğin kendi sayacı ve kilidi vardır, genel sayaç yalnız arada bir güncellenir. Ekle fonksiyonu yerel sayacı artırır, eşik değerine ulaşınca yerel değeri genel sayaca aktarıp sıfırlar. Oku fonksiyonu genel sayacı döndürür, yani yaklaşık bir değerdir. Burada dört çekirdek var ve eşik S dört.",
+    "Çekirdek 1 ve 3 aynı anda ekle çağırıyor. Kilitleri farklı olduğundan birbirlerini beklemiyorlar.",
+    "Üç çekirdek daha artırıyor. Genel kilide hâlâ hiç dokunulmadı.",
+    "Gerçek değer 8 oldu ama genel sayaç hâlâ sıfır. Genel sayaç geride kalıyor.",
+    "Birinci çekirdek eşiğe ulaştı. Genel kilidi alıyor, dördü genel sayaca ekliyor ve yerel sayacını sıfırlıyor.",
+    "Üçüncü çekirdek de eşiğe ulaşıp aktarıyor. Genel sayaç 8 oluyor.",
+    "Oku fonksiyonu 8 döndürüyor ama gerçek değer 12. Fark yerel sayaçlarda bekliyor. En kötü durumda fark, çekirdek sayısı çarpı S eksi bir, yani dört çarpı üç, on iki olabilir. Tek kilitli sayaçta her artış aynı kilit için yarışır ve çekirdek eklendikçe süre uzar. Büyük S ile genel kilide seyrek gidilir ve ölçeklenme iyi olur ama oku fonksiyonu daha geride kalır. Linux taki percpu counter aynı fikirdir."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "Eş zamanlı veri yapılarında kilit düzeni, yapıya göre seçilir. Bağlı listede tek mutex basittir, malloc kilit dışında yapılmalı ve her dönüş yolunda unlock unutulmamalıdır. El ele kilitlemede düğüm başına kilit vardır, önce sonraki alınır sonra önceki bırakılır, ancak her düğümdeki kilit bedeli kazancı çoğu zaman yer. Kuyrukta baş ve kuyruk için ayrı kilit ve bir kukla düğüm kullanılır, böylece ekleme ile çıkarma aynı anda yapılabilir. Hash tablosunda kova başına kilitli liste vardır ve farklı kovalara giden işlemler birbirini beklemez. Kuyruk örneğinde başlangıçta tek bir kukla düğüm var, baş da kuyruk da onu gösteriyor.",
+    "Ekle A ve ekle B yalnız kuyruk kilidini alıyor ve kuyruk ucu ilerliyor.",
+    "Çıkar işlemi yalnız baş kilidini alıyor. Eski kukla serbest bırakılıyor, A'nın değeri dönüyor ve A yeni kukla oluyor. Kod önce tek kilitle doğru yazılır. Ölçüm kilidin darboğaz olduğunu gösterirse kilit bölünür. Daha çok kilit her zaman daha hızlı demek değildir."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "Semafor, Dijkstra'nın 1965 te tanımladığı, yalnızca iki atomik işlemle erişilen bir tam sayıdır. Wait, yani P ya da down, değer sıfırsa süreci bloke eder, değilse değeri bir azaltır ve devam eder. Signal, yani V ya da up, değeri bir artırır, bekleyen varsa birini uyandırır. Değer, kullanılabilir kaynak sayısı gibi düşünülebilir. Silberschatz gerçeklemesinde değer negatif olabilir, eksi k, k sürecin beklediğini gösterir. Wait ve signal in kendisi kısa bir kritik bölgedir: tek çekirdekte kesme kapatılarak, çok çekirdekte spinlock ile korunur. Meşgul bekleme yok olmaz ama birkaç komuta iner. Semafor bir değer ve bekleyen süreçlerin listesinden oluşan bir yapıdır. Değer sıfır iken down çağıran süreç, Dijkstra semaforunda ve gerçek sistemlerde uyur, meşgul bekleyen sürüm yalnızca kavramsal ilk tanımdır. Şekilde değer eksi iki: iki süreç, T2 ve T3, FIFO sırasıyla bekliyor. Sunum sayfasındaki Synchronization Lab adlı etkileşimli simülatörde mutex, semafor, üretici tüketici, okur yazar ve yemek yiyen filozoflar senaryolarını adım adım deneyebilirsiniz."
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "Semaforun wait fonksiyonu değeri azaltır, değer negatif olursa süreci listeye ekleyip uyutur. Signal fonksiyonu değeri artırır, değer sıfır ya da küçükse listenin başındaki süreci uyandırır. Kaynak bir tane olduğu için S bir ile başlıyor, bu bir ikili semafordur ve mutex gibi çalışır. Kuyruk boş.",
+    "T1 wait çağırıyor. Değer sıfır oluyor, negatif olmadığı için T1 devam ediyor.",
+    "T2 wait çağırıyor. Değer eksi bir oluyor, T2 kuyruğa ekleniyor ve uyuyor.",
+    "T3 de uyuyor. Eksi iki, iki sürecin beklediği anlamına gelir.",
+    "T1 signal çağırıyor. Değer eksi bir oluyor, hâlâ sıfırdan küçük ya da eşit olduğu için kuyruğun başındaki T2 uyandırılıyor ve giriyor.",
+    "T2 signal çağırıyor. Değer sıfır oluyor ve T3 uyandırılıyor.",
+    "T3 signal çağırıyor. Değer bir oluyor ve kimse beklemiyor. Kuyruk FIFO olduğu için bekleme sınırlıdır. Kuyruk sırası tanımda belirtilmez, FIFO kullanılmazsa açlık mümkündür."
+   ]
+  },
+  {
+   "slide": 34,
+   "text": "Semaforlar üç kalıpta kullanılır. İkili semafor, başlangıç değeri bir olan ve mutex gibi çalışan semafordur: wait, kritik bölge, signal. Sayma semaforu başlangıçta N değerini alır ve N özdeş kaynağı temsil eder, örneğin bağlantı havuzu ya da tampon yuvaları. Sinyal ya da sıralama kalıbında başlangıç değeri sıfırdır ve bir olay gerçekleşene kadar beklemek için kullanılır, sağdaki şekilde P1, S1'i bitirince signal çağırır ve P2, S2'yi ancak wait ten sonra yürütür. Yaygın hatalar şunlardır. Sıranın ters olması, yani önce signal sonra wait, birden çok sürecin kritik bölgeye girmesine yol açar. İki wait arka arkaya gelirse süreç kendini bekler ve kalıcı bloke olur. Wait ya da signal unutulursa dışlama bozulur ya da kilitlenme olur. İki semafor farklı sırayla alınırsa kilitlenme oluşur. Semafor güçlüdür ama yapısal değildir, doğruluk her wait ve signal çiftine bağlıdır. Monitörler bu yüzden geliştirildi."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "Semaforla bariyer, iki semafor ve bir sayaçla kurulur. Her iş parçacığı bariyer fonksiyonunda mutex altında sayacı artırır. Sayaç N olunca, yani son gelen, turnike semaforuna up yapar. Sonra herkes turnikeden geçer ve arkasındakini geçirmek için yine up yapar. Başlangıçta üç iş parçacığı fazı hesaplıyor. Turnike kapalı, yani sıfır, sayaç gelenleri sayıyor.",
+    "A işini bitirdi. Mutex'i alıp sayacı bir yapıyor.",
+    "Bir, üçe eşit değil. A mutex i bırakıyor ve turnike üzerindeki down çağrısında uyuyor.",
+    "B de geliyor. Sayaç iki oluyor ve B de turnikede uyuyor.",
+    "En yavaş olan C geliyor. Sayaç üç, yani N oluyor.",
+    "Son gelen C, turnikeye up yapıyor. Bekleyen olduğu için değer artmıyor, A uyandırılıyor.",
+    "C mutex i bırakıyor ve turnikede uyuyor. Turnikeden ancak biri geçirirse geçebilir.",
+    "A turnikeden geçti. Up ile arkasındaki B'yi uyandırıyor.",
+    "B geçiyor ve C'yi uyandırıyor. Turnike bir kişilik döner kapı gibi çalışıyor.",
+    "C geçiyor. Bekleyen kalmadığı için turnike bir oluyor. Hepsi sonraki faza geçti, yeniden kullanım için turnike kapatılmalıdır. Burada Tanenbaum semaforu kullanılıyor: up, uyuyan varsa değeri artırmadan birini uyandırır. Bu tek kullanımlık bir bariyerdir, tekrar kullanılabilir sürüm iki turnike ister."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "Üretici tüketici problemi, yani sınırlı tampon problemi şöyledir. İki süreç sabit boyutlu bir tamponu paylaşır: üretici yazar, tüketici okur. Sınırlı tamponda doluysa üretici, boşsa tüketici bekler. Sınırsız tamponda yalnız tüketici bekler. Şekildeki tampon sekiz yuvalı ve dairesel. Başta tampon boş: tüketici okuyamaz, beklemelidir.",
+    "Üretici A, B ve C'yi ekliyor. Her eklemede in değeri bir artıp N ile mod alınıyor.",
+    "Tüketici A'yı alıyor. Out bir oluyor ve count iki oluyor.",
+    "Üretici D'den I'ya kadar ekliyor, in başa sarıyor. Count N, yani sekiz oluyor: tampon dolu ve üretici beklemelidir.",
+    "Tüketici B ve C'yi alıyor. Out üç, count altı oluyor ve üretici yeniden yazabilir."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "Bu slayt, sleep ve wakeup ile yazılmış üretici tüketici kodundaki kayıp uyandırma sorununu gösteriyor. Üretici tampon doluysa uyur, öğe koyunca count bir olduysa tüketiciyi uyandırır. Tüketici tampon boşsa uyur, öğe alınca tampon bir eksik dolu hale geldiyse üreticiyi uyandırır. Tampon boş: tüketici count değerini okuyor, sıfır görüyor. Tam sleep çağıracakken kesiliyor.",
+    "Üretici bir öğe üretiyor ve tampona koyuyor.",
+    "Count bir oluyor.",
+    "Count bir olduğu için üretici, tüketici uyuyor sanıyor ve wakeup gönderiyor. Ama tüketici henüz uyumadı, sinyal kayboluyor.",
+    "Tüketici kaldığı yerden devam ediyor. Eski kararına göre sleep çağırıyor ve uyuyor.",
+    "Üretici tamponu dolduruyor. Tüketici uyuduğu için kimse okumuyor.",
+    "Count N olunca üretici de uyuyor. İkisi de sonsuza dek uyuyor. Sorun, count testi ile sleep in tek bir bölünmez adım olmamasıdır. Sleep çağıranı bloke eder, meşgul bekleme yoktur, wakeup ise uyuyan süreci hazır yapar. Semafor uyandırmayı sayaç olarak sakladığı için sinyal kaybolmaz."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "Sınırlı tampon problemi semaforlarla şöyle çözülür. Üç semafor var. Mutex bir ile başlar ve tampona erişimi korur, sıfırla başlasaydı hiç kimse giremezdi. Empty, N ile başlar ve boş yuva sayısını tutar, üretici tampon doluyken bununla bloke olur. Full sıfırla başlar ve dolu yuva sayısını tutar, tüketici tampon boşken bununla bloke olur, bu bir sıralama yani senkronizasyon görevidir. Üretici bir öğe üretir, boş yuva bekler, mutex ile kritik bölgeye girer, öğeyi koyar, mutex i bırakır ve full değerini artırır. Tüketici dolu yuva bekler, mutex ile girer, öğeyi alır, mutex i bırakır ve empty değerini artırır, sonra öğeyi tüketir."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "Aynı çözümü iki yuvalı bir tamponla adım adım izleyelim. Mutex bir, empty iki, full sıfır. Tampon boş: iki boş yuva, sıfır dolu yuva.",
+    "Tüketici önce çalışıyor. Full sıfır olduğu için wait full ile uyuyor. Meşgul bekleme yok.",
+    "Üretici empty değerini ikiden bire, mutex i birden sıfıra indiriyor ve A'yı koyuyor.",
+    "Üretici signal full yapıyor ve bekleyen tüketiciyi uyandırıyor. Uyanan süreç bu bir değerini kullandığı için full sıfır kalıyor.",
+    "Tüketici henüz çalışmadı, üretici B yi de koyuyor. Empty sıfır, full bir oluyor.",
+    "C için boş yuva yok: üretici wait empty ile uyuyor. Tampon taşmıyor.",
+    "Tüketici A'yı alıyor. Signal empty, uyuyan üreticiyi uyandırıyor.",
+    "Üretici C'yi boşalan yuvaya koyuyor. Her an empty artı full artı yoldaki işlemler, N e eşittir."
+   ]
+  },
+  {
+   "slide": 40,
+   "steps": [
+    "Şimdi üreticide iki down çağrısının yeri değişirse ne olduğuna bakalım. Önce mutex, sonra empty bekleniyor. Tampon tamamen dolu: empty sıfır.",
+    "Üretici mutex i alıyor, sonra down empty de uyuyor. Mutex elindeyken uyuyor.",
+    "Tüketici down full çağrısını geçiyor ama down mutex te uyuyor. Oysa up empty yapacak olan oydu.",
+    "Herkes ötekini bekliyor: döngüsel bekleme, yani kilitlenme. Kural şudur: önce sayma semaforu, sonra mutex beklenir, mutex tutulurken uyunmaz."
+   ]
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "Okur yazar problemi, bir veritabanına aynı anda birden çok okurun erişebildiği ama yazarın tek başına erişmesi gereken durumu modeller. Mutex, okuyan sayısı olan rc değişkenini korur, db semaforu veritabanını korur. Yazar doğrudan db yi alır. Okur ise sayacı artırır, ilk okursa db yi alır. Okuma bitince sayacı azaltır, son okursa db yi bırakır. Şimdi ilk okur R1 db yi kilitliyor. Okurlar birbirini dışlamaz, yalnız ilk okur db yi alır.",
+    "Bir yazar geliyor ve down db çağrısında bekliyor.",
+    "Yeni okur R2, db ye dokunmadan hemen giriyor. Okuyan sayısı iki oluyor.",
+    "R1 çıkarken R3 geliyor. Okuyan sayısı bire inip yeniden iki oluyor, hiç sıfır olmuyor.",
+    "R2 çıkıyor, R4 geliyor. Okur akışı sürdükçe yazar süresiz bekler. Bu çözüm okur önceliklidir ve yazar açlığına açıktır."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "Okur yazar probleminin birkaç varyantı var. Birinci okur yazar çözümünde okurlar önceliklidir: yazar ancak hiç okur yokken girer ve yazarlar aç kalabilir. İkinci çözümde yazar önceliklidir: bekleyen yazar varsa yeni okur giremez ve okurlar aç kalabilir. Adil çözümde gelen herkes önce aynı turnikeden geçer, yazar beklerken turnikeyi tutar. Gerçek sistemlerde pthread rwlock t, glibc varsayılanıyla okur önceliklidir ve yazar önceliği ayarlanabilir. Java da ReentrantReadWriteLock, adil seçeneğiyle FIFO sıralamasına yakın çalışır. Linux ta seqlock ve RCU, okurların hiç kilit almadığı, okuma ağırlıklı çekirdek yapılarıdır. Sağdaki kodda Downey'in açlıksız çözümü var: yazar turnikeyi ve oda boş semaforunu alır, yazar, sonra ikisini bırakır. Okur turnikeden geçip hemen bırakır, ilk okur oda boş semaforunu alır, son okur bırakır."
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "Yemek yiyen filozoflar problemi Dijkstra'nın 1965 teki problemidir. Her filozof düşünür, acıkınca iki komşu çatalı alıp yer. Kısıtlı kaynakların süreçler arasında kilitlenmesiz ve açlıksız paylaştırılmasının modelidir. Naif çözümde her çatal bir semafordur: filozof önce sol, sonra sağ çatalı alır, yer, sonra ikisini bırakır. Başlangıçta çatallar boşta, herkes düşünüyor.",
+    "Hepsi aynı anda acıkıyor ve sol çatalını alıyor.",
+    "Beşinci filozof da alıyor. Şimdi herkes sağ çatalı bekliyor.",
+    "Kimse bırakmıyor: kilitlenme, yani döngüsel bekleme. Her çatal semaforla korunsa bile bu çözüm yanlıştır."
+   ]
+  },
+  {
+   "slide": 44,
+   "text": "Filozoflar problemi için birkaç çözüm yolu var. Birincisi, masaya en fazla dört filozofun oturmasına izin vermektir: başlangıç değeri dört olan bir oda semaforu kullanılır, en az bir filozof iki çatala ulaşır ve döngüsel bekleme kırılır. İkincisi kaynak sıralamasıdır: her filozof önce numarası küçük çatalı alır, yani dördüncü filozof önce sıfırıncı çatalı ister. Genel kural, kilitleri hep aynı global sırayla almaktır. Üçüncüsü iki çatalı birlikte almaktır: Tanenbaum çözümünde bir state dizisi ve filozof başına bir semafor vardır, yalnız iki komşu da yemiyorsa yemeye geçilir. Dördüncüsü monitördür: Silberschatz çözümünde pickup ve putdown prosedürleri ile her filozof için bir koşul değişkeni kullanılır, test mantığı aynıdır. Kilitlenmesiz olmak açlıksız olmak demek değildir: iki komşusu sırayla yiyen bir filozof sonsuza dek bekleyebilir. Açlığı önlemek için sıra numarası ya da yaşlandırma gibi ek bir kural gerekir."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "Tanenbaum çözümünde her filozofun bir durumu var: düşünüyor, aç ya da yiyor. Take forks fonksiyonu durumu aç yapar ve test eder, çatal yoksa filozof kendi semaforunda bloke olur. Put forks fonksiyonu durumu düşünüyor yapar ve iki komşuyu test eder. Test fonksiyonu, filozof aç ve iki komşusu yemiyorsa durumu yiyor yapar ve semaforunu artırır. Başlangıçta herkes düşünüyor ve semaforlar sıfır.",
+    "F1 acıkıyor. Test fonksiyonu, komşuları F0 ve F2 yemediği için F1'i yiyor yapıyor ve semaforunu artırıyor, ardından down hemen geçiyor.",
+    "F2 acıkıyor. Sol komşusu F1 yediği için test başarısız oluyor ve F2 kendi semaforunda uyuyor.",
+    "F3 acıkıyor. F2 aç ama yemiyor, F4 düşünüyor, bu yüzden F3 yiyor. Aynı anda iki filozof yiyebilir.",
+    "F1 bırakıyor ve komşularını test ediyor. F2 için test başarısız, çünkü sağındaki F3 hâlâ yiyor.",
+    "F3 bırakınca F2 için test başarılı oluyor. F2 yiyor durumuna geçiyor ve semaforu onu uyandırıyor. Bu çözümde kilitlenme yoktur ve beş filozoftan en fazla ikisi aynı anda yer. Ancak F1 ve F3 sırayla yemeye devam ederse F2 teorik olarak aç kalabilir."
+   ]
+  },
+  {
+   "slide": 46,
+   "text": "Monitör, Hoare'nın 1974 ve Brinch Hansen'in 1975 teki önerisidir: veriyi, prosedürleri ve başlangıç kodunu bir arada tutan, dil düzeyinde bir soyut veri tipidir. Süreçler monitörün prosedürlerini çağırabilir ama iç verisine doğrudan erişemez. Aynı anda monitör içinde yalnız bir süreç etkin olabilir, giriş kilidini derleyici ekler, programcı unutamaz. Monitör doluysa çağıran giriş kuyruğunda bekler. Bir koşulu beklemek için koşul değişkenleri kullanılır. Semaforda down sırasını karıştırmak kilitlenme yaratıyordu, monitör bu hata sınıfını azaltır. Örnekte bir monitör, bir tam sayı, bir koşul değişkeni ve üretici ile tüketici prosedürleri var. Şekilde monitörün paylaşılan veri, prosedürler ve başlangıç kodu içerdiği, içeride en fazla bir sürecin bulunduğu, dışarıda bir giriş kuyruğu ve x ile y koşul kuyruklarının olduğu görülüyor."
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "Koşul değişkenleri monitör içinde beklemeyi sağlar. Başlangıçta P monitörde ve tampon boş olduğu için devam edemiyor. Q giriş kuyruğunda bekliyor.",
+    "P, x wait çağırıyor: monitörü bırakıyor ve x kuyruğunda uyuyor. Böylece Q girebiliyor.",
+    "Q koşulu sağlıyor ve x signal çağırıyor. X kuyruğundan bir süreç uyanıyor. Kimin çalışacağı anlamsal bir seçimdir.",
+    "X kuyruğunda kimse yokken x signal etkisizdir ve hiçbir iz bırakmaz. Semaforun signal işlemi ise değeri artırır ve bu hatırlanır. Tablodaki işlemler: x wait çağıranı askıya alır ve monitörü bırakır, x signal, x te bekleyen bir süreci, varsa, devam ettirir, broadcast ya da notifyAll, x te bekleyen herkesi uyandırır. Koşul değişkeninin değeri yoktur, yalnızca bir bekleme kuyruğudur. Beklenen koşul, örneğin count sıfırdan büyük mü, her zaman paylaşılan veride ayrıca tutulur."
+   ]
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "Sinyal verildiğinde kimin hemen çalışacağına göre iki anlam var. Hoare anlamında, yani signal and wait, uyanan P hemen çalışır, sinyal veren Q bekler. P koşulun doğru olduğundan emin olabilir, bu yüzden if yeterlidir.",
+    "Mesa anlamında, yani signal and continue, Q devam eder ve P yalnızca hazır olur. P çalışana kadar başkası koşulu bozabilir, bu yüzden yeniden kontrol şarttır. Tabloda üç anlam var. Hoare anlamında uyandırılan hemen çalışır, ders kitabı monitörleri böyledir. Brinch Hansen anlamında uyandırılan çalışır ve signal prosedürün son komutu olmalıdır, Concurrent Pascal bunu kullanır. Mesa anlamında sinyal veren çalışmaya devam eder, Pthreads, Java, C diyez, Go'nun sync Cond yapısı ve Linux çekirdeği böyledir."
+   ]
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "Mesa anlamında neden if değil de while kullanılır, buna bakalım. Yanlış sürümde tüketici count sıfırsa bir kez bekler, sonra doğrudan öğeyi alır. Doğru sürümde ise while ile her uyanışta koşulu yeniden sınar. Tampon boş: tüketici T1 koşul değişkeninde bekliyor.",
+    "Üretici bir öğe koyuyor, count bir oluyor ve signal yapıyor. T1 uyanıyor ama yalnızca hazır oluyor, önce kilidi geri alması gerekiyor.",
+    "Bu arada yeni gelen T2 kilidi önce kapıyor, yani araya giriyor, ve öğeyi alıyor. Count yine sıfır oluyor.",
+    "T1 sonunda çalışıyor. If ile koşulu yeniden sınamadığı için boş tampondan okuyor: hata.",
+    "While ile T1 koşulu yeniden sınıyor, count sıfır olduğu için tekrar bekliyor. POSIX ayrıca sahte uyanmalara izin verir, bu yüzden while her durumda zorunludur."
+   ]
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "Burada tek koşul değişkeninin neden yetmediği gösteriliyor. Yanlış sürümde hem tüketici hem üretici aynı c koşul değişkeninde bekler. Doğru sürümde iki koşul var: tüketici dolu koşulunda bekler ve boş koşulunu işaretler, üretici boş koşulunda bekler ve dolu koşulunu işaretler. Tampon boyutu bir ve boş. İki tüketici de aynı koşul değişkeni c de uyuyor.",
+    "Üretici bir öğe koyuyor ve signal c ile T1'i uyandırıyor.",
+    "Üretici yeniden deniyor, tampon dolu olduğu için o da c de uyuyor. Artık c de T2 ve üretici bekliyor.",
+    "T1 öğeyi alıyor ve signal c yapıyor. Hangi bekleyenin uyanacağı belli değil, bu kez T2 uyanıyor.",
+    "T2 tamponu boş buluyor ve uyuyor, T1 de bir sonraki turda uyuyor. Üreticiyi uyandıracak kimse kalmadı ve program duruyor. İki sürümde de kod m kilidi altında ve while ile çalışır. Hata, tüketicilerle üreticinin aynı kuyrukta beklemesidir: tüketici yalnız üreticiyi, üretici yalnız tüketicileri uyandırmalıdır."
+   ]
+  },
+  {
+   "slide": 51,
+   "steps": [
+    "Bu örnekte bellek ayırma var. Bellek al fonksiyonu, yeterli boş bayt yoksa bekler. Bellek ver fonksiyonu boş bayt sayısını artırır ve herkesi uyandırır, burada signal yetmez. Bellek tükenmiş: Ta yüz bayt, Tb on bayt istiyor. İkisi de while döngüsünde uyuyor ve c kuyruğunda bekliyor.",
+    "Tc elli bayt bırakıyor ve yalnız signal çağırıyor. Signal yalnız birini uyandırır. Bu Ta olursa yine uyur ve Tb'nin hakkı boşa gider, oysa Tb ilerleyebilirdi.",
+    "Broadcast ise herkesi uyandırır ve her biri koşulunu yeniden sınar. Tb elli bayttan on bayt alıp ilerliyor, Ta boşuna uyanıyor. Bedeli gereksiz uyanmalardır. Hangi bekleyenin ilerleyebileceği bilinmiyorsa pthread cond broadcast, Java da notifyAll kullanılır. Bekleyenler tek bir koşula ayrılabiliyorsa signal daha ucuzdur. Her iki durumda da bekleme while içinde olmalıdır."
+   ]
+  },
+  {
+   "slide": 52,
+   "text": "Bu slayt Tanenbaum'un monitörle üretici tüketici çözümünü, Pidgin Pascal biçiminde gösteriyor. Monitörde full ve empty koşul değişkenleri ile count sayacı var. Insert prosedürü, count N ise full üzerinde bekler, öğeyi koyar, count değerini artırır ve count bir olduysa empty koşulunu işaretler. Remove fonksiyonu, count sıfırsa empty üzerinde bekler, öğeyi alır, count değerini azaltır ve count N eksi bir olduysa full koşulunu işaretler. Count a erişim monitör tarafından zaten karşılıklı dışlanır. Tampon doluysa üretici wait full ile bloke olur ve monitörü bırakır, tüketici girip bir öğe alınca signal full ile üreticiyi uyandırır. Üreticiyi bloke eden wait tir, signal yalnızca uyandırır. Burada if yeterlidir, çünkü Tanenbaum Brinch Hansen anlamını, yani signal son komut olsun kuralını varsayar. Pthreads ve Java da aynı kod while ile yazılmalıdır. Kayıp uyandırma olmaz, çünkü test ile wait aynı monitör içinde, bölünmeden yapılır."
+  },
+  {
+   "slide": 53,
+   "steps": [
+    "Aynı monitörü, N iki olacak biçimde adım adım izleyelim. Tampon boş, count sıfır. Üretici Ü ve tüketici T monitöre sırayla girer.",
+    "T remove çağırıyor. Count sıfır olduğu için wait empty ile uyuyor ve monitörü bırakıyor.",
+    "Ü insert a çağırıyor. Tampon dolu değil, öğeyi koyuyor ve count bir oluyor.",
+    "Count bir olduğu için signal empty çağrılıyor ve T uyanıyor. Signal son komut olduğu için Ü hemen çıkıyor, monitörde iki süreç olmuyor.",
+    "T kaldığı yerden sürüyor: a'yı alıyor ve count sıfır oluyor. Sıfır, N eksi bire eşit olmadığı için sinyal yok.",
+    "Ü insert b çağırıyor. Count bir oluyor ve signal empty çağrılıyor ama bekleyen yok, sinyal kayboluyor, bu zararsızdır.",
+    "Ü insert c çağırıyor. Count iki oluyor ve tampon doluyor.",
+    "Ü insert d çağırıyor. Count N e eşit olduğu için wait full ile uyuyor ve monitör boşalıyor.",
+    "T remove ile b'yi alıyor. Count bir, yani N eksi bir olduğu için signal full Ü yü uyandırıyor.",
+    "Ü wait ten dönüyor ve d'yi koyuyor, count iki oluyor. Ne veri kayboldu ne de bir süreç sonsuza dek uyudu."
+   ]
+  },
+  {
+   "slide": 54,
+   "text": "Pthreads, mutex ve koşul değişkeni için bir çağrı kümesi sunar. Mutex tarafında pthread mutex init mutex oluşturur, destroy yok eder, lock kilidi alır ya da bloke olur, trylock alır ya da hemen EBUSY ile döner, unlock kilidi bırakır ve bunu yalnız sahibi yapabilir. Koşul tarafında cond init ve destroy koşul değişkenini oluşturur ve yok eder. Pthread cond wait mutex i atomik olarak bırakıp uyur ve dönerken yeniden alır. Cond signal bekleyenlerden en az birini, cond broadcast hepsini uyandırır. Kural şudur: cond wait her zaman mutex tutulurken ve bir while döngüsü içinde çağrılır. Mutex türleri normal, hata denetimli ve özyinelemeli olabilir, öncelik kalıtımı için PTHREAD PRIO INHERIT seçeneği vardır. Ek arayüzler olarak pthread rwlock, spin ve barrier çağrıları ile C11'in mtx t ve cnd t türleri bulunur. Statik başlatma için PTHREAD MUTEX INITIALIZER ve PTHREAD COND INITIALIZER kullanılır. Cond signal yalnız o koşulda bekleyenleri etkiler, bekleyen yoksa sinyal kaybolur."
+  },
+  {
+   "slide": 55,
+   "steps": [
+    "Pthreads ile üretici tüketici örneği, tek yuvalı bir tampon kullanıyor. Buffer sıfır ise boş. Üretici bir ile MAX arasındaki değerleri yazıyor, burada MAX iki. Üretici mutex i alıyor, tampon doluyken condp üzerinde bekliyor, değeri yazıyor ve condc ye sinyal veriyor. Tüketici mutex i alıyor, tampon boşken condc üzerinde bekliyor, değeri yazdırıp sıfırlıyor ve condp ye sinyal veriyor. Tüketici önce çalışıyor ve mutex i alıyor.",
+    "Tampon boş: cond wait mutex i atomik olarak bırakıp uyuyor. Kayıp uyandırma penceresi yok.",
+    "Üretici mutex i alıyor, tampon boş olduğu için döngüyü atlıyor ve bir yazıyor.",
+    "Üretici condc ye sinyal veriyor ve mutex i bırakıyor. Tüketici uyanıyor ama mutex i geri almadan dönemez, bu Mesa anlamıdır.",
+    "Üretici yarışı kazanıp mutex i yeniden almış olabilir. İkinci turda tampon dolu olduğu için bekliyor ve mutex i bırakıyor.",
+    "Tüketici mutex i alıyor, while koşulunu yeniden sınıyor ve öğeyi tüketiyor. Çıktı bir.",
+    "Tüketici condp ye sinyal veriyor. Üretici uyanıyor, tamponu boş buluyor ve iki yazıyor.",
+    "İkinci turda tüketici iki yi alıyor. Hangi sıra olursa olsun çıktı aynıdır."
+   ]
+  },
+  {
+   "slide": 56,
+   "text": "POSIX semaforları semaphore başlığındadır. Adsız semafor aynı sürecin iş parçacıkları için kullanılır: sem init ile oluşturulur, ikinci argüman sıfır ise süreç içidir. Sem wait boş yuva bekler, sem post dolu sayısını artırır, sem destroy semaforu yok eder. Adlandırılmış semafor ilgisiz süreçler arasında kullanılır: sem open ile açılır, sem wait ve sem post ile kritik bölge korunur, sem close ve sem unlink ile kapatılıp silinir. Sem wait, P ya da down işlemidir ve değer sıfırsa bloke olur. Sem trywait ve sem timedwait beklemeden ya da süre sınırıyla dener. Sem post, V ya da up işlemidir ve sinyal işleyicisinden çağrılabilir. Sem getvalue anlık değeri verir, yalnız bilgi amaçlıdır. Sem init in ikinci argümanı bir ise semafor süreçler arası paylaşımlı bellekte olmalıdır. macOS adsız semaforları desteklemez, adlandırılmış semafor ya da dispatch semaphore kullanılır. Java da java util concurrent Semaphore sınıfı, acquire ve release metotlarıyla ve isteğe bağlı adil modla aynı işi görür."
+  },
+  {
+   "slide": 57,
+   "text": "Java da her nesne bir monitördür: bir içsel kilit ve tek bir bekleme kümesi vardır. Örnekteki tek yuvalı sınıfta koy metodu synchronized olarak tanımlı, yuva doluyken wait ile bekler, kilidi bırakır, sonra değeri yazar ve notifyAll çağırır. Al metodu yuva boşken bekler, değeri alıp yuvayı boşaltır ve notifyAll çağırır. Ana programda üretici 10, 20, 30 ve 40 koyuyor, ana iş parçacığı dört kez al çağırıp yazdırıyor. Synchronized metot ya da blok kilidi alır, çıkışta, istisna olsa bile, bırakır, kilit yeniden girilebilirdir. Wait kilidi bırakıp uyur, notify birini, notifyAll hepsini uyandırır. Anlam Mesa dır, bu yüzden while şarttır. Üretici ve tüketici aynı bekleme kümesini paylaştığı için notifyAll daha güvenlidir. Çıktıda her çalıştırmada aynı biçimde dört değer sırayla alınıyor."
+  },
+  {
+   "slide": 58,
+   "text": "Java daki ReentrantLock ve Condition sınıfları, bir kilide birden çok koşul bağlamaya izin verir. Örnekteki tamponda iki yuva, bir dairesel dizi, bir kilit ve iki koşul var: boş yer ve dolu. Koy metodu kilidi alır, try bloğunda tampon doluyken boş yer koşulunda bekler, değeri yazar, sayacı artırır ve dolu koşulunu işaretler. Kilit finally bloğunda bırakılır. Al metodu benzer biçimde dolu koşulunda bekler ve boş yer koşulunu işaretler. Üretici bir ile beş arasını koyuyor, ana program beş kez al çağırıyor. Java util concurrent locks paketinde bir kilide birden çok koşul bağlanabilir ve signal doğru grubu uyandırır. Try lock, süre sınırlı ve kesilebilir kilitleme ve isteğe bağlı adil mod da vardır. Unlock mutlaka finally içinde çağrılmalıdır. Java 21 deki sanal iş parçacıkları, synchronized içinde bloke olunca taşıyıcı iş parçacığını sabitliyordu, JDK 24 teki JEP 491 bunu giderdi. Üç çalıştırmada da çıktı aynı: bir ile beş arası sayılar ve toplam on beş."
+  },
+  {
+   "slide": 59,
+   "steps": [
+    "Öncelik terslemesini üç görevle inceleyelim: yüksek öncelikli H, orta öncelikli M ve düşük öncelikli L. Sıfırıncı milisaniyede L, paylaşılan kaynak R'nin kilidini alıyor.",
+    "İkinci milisaniyede H geliyor ve L'yi kesiyor. Üçüncü milisaniyede R'yi istiyor ve bloke oluyor. L devam ediyor. Kısa bir bekleme beklenir: L çıkınca H girer.",
+    "Ama R ile ilgisi olmayan orta öncelikli M, L'yi kesiyor ve uzun süre çalışıyor. H dolaylı olarak M'yi bekliyor, buna öncelik terslemesi denir. M dördüncüden onuncu milisaniyeye kadar çalışırsa L, R'yi ancak on birinci milisaniyede bırakır. H sekiz milisaniye bekler ve M uzadıkça bu süre sınırsız uzar.",
+    "Çözüm öncelik kalıtımıdır: H, R'yi beklerken L geçici olarak H'nin önceliğini alır ve M araya giremez. L çıkınca eski önceliğine döner ve H hemen çalışır. Aynı örnekte H yalnız iki milisaniye bekler. Öncelik terslemesi bir çözüm değil, sorundur, çözüm öncelik kalıtımı ya da öncelik tavanıdır. Tek çekirdekte katı öncelikli, kesmeli çizelgelemede kilidi spinlock ile bekleyen H işlemciyi bırakmadan döner, daha düşük öncelikli L hiç çalışamaz, kilidi bırakamaz ve sistem kilitlenir."
+   ]
+  },
+  {
+   "slide": 60,
+   "text": "Temmuz 1997 de Mars yüzeyindeki Pathfinder, VxWorks gerçek zamanlı işletim sisteminde çalışırken tekrar tekrar kendini sıfırladı. Düşük öncelikli meteoroloji görevi veri yolu mutex ini tutarken, yüksek öncelikli veri yolu yönetim görevi bloke oldu, orta öncelikli iletişim görevi araya girdi. Yönetim görevi zamanında çalışamayınca bekçi zamanlayıcı, sistem asılı kaldı diyerek tam sıfırlama yaptı. JPL mühendisleri hatayı yerdeki kopyada üretti, mutex in öncelik kalıtımı seçeneği uzaktan yüklenen bir yamayla açıldı. Bugün aynı mekanizma PTHREAD PRIO INHERIT, Linux PI futex ve rt mutex olarak bulunur, Linux 6,12 de ana dala giren PREEMPT RT bu mekanizmaya dayanır."
+  },
+  {
+   "slide": 61,
+   "text": "Canlılık sorunları üç türlüdür. Kilitlenmede bir küme sürecin her biri, kümedeki başka birinin tuttuğu kaynağı bekler, iki süreç de bloke olur ve işlemci boşta kalır. Kilitlenme, dört gerekli koşul aynı anda sağlanınca oluşur. Canlı kilitte süreçler bloke değildir, birbirine tepki verip durmadan aynı adımları tekrarlar. Örneğin trylock başarısız olunca geri çekilip yeniden denerler, çalışıyor görünürler ama ilerleme yoktur. Çare rastgele geri çekilmedir, Ethernet te olduğu gibi. Açlıkta bir sürecin sırası hiç gelmez, başkaları sürekli onun önüne geçer. Okur yazar ve öncelik örnekleri buna yol açabilir. Çare FIFO kuyruk, adil kilit ve yaşlandırmadır. Sınırlı bekleme koşulu açlığı dışlar."
+  },
+  {
+   "slide": 62,
+   "steps": [
+    "Kilitsiz yapılara giriş olarak bir yığına push işlemini ele alalım. Push fonksiyonu mevcut tepeyi okur, yeni düğümün next alanını ona bağlar ve compare exchange ile tepeyi yeni düğüme çevirmeyi dener. Başarısız olursa eski değişkeni güncel tepe değerini alır ve döngü yinelenir. Üç ilerleme düzeyi vardır. Bloke eden yapıda kilidi tutan durursa herkes durur. Kilitsiz yapıda sistem bütün olarak her zaman ilerler. Beklemesiz yapıda her iş parçacığı sınırlı adımda biter. Yığın şu an top, A, B sırasında. Kilit yerine tek bir atomik işaretçi var.",
+    "T1, X'i eklemeye hazırlanıyor: eski değişkeni A ve X'nin next alanı A.",
+    "Bu arada T2, Y'yi ekliyor. CAS top, A, Y başarılı oluyor.",
+    "T1'in CAS komutu başarısız oluyor, çünkü top artık Y. C11 compare exchange güncel değeri eski değişkenine yazar, T1 X next alanını Y yaparak yeniden deniyor.",
+    "İkinci CAS başarılı oluyor. Kilit yok, bir iş parçacığı askıda kalsa da diğerleri ilerlemeye devam eder. Dikkat edilmesi gereken bir sorun ABA sorunudur: pop işleminde top A, B, A diye değişirse CAS bunu fark etmez. Bunun için sürüm sayacı ya da güvenli bellek geri kazanımı gerekir, hazard pointer ve epoch yöntemleri bunlara örnektir."
+   ]
+  },
+  {
+   "slide": 63,
+   "text": "Özet tablosunda bölümde gördüğümüz araçlar, sağladıkları şey ve kullanım yerleriyle sıralanıyor. Peterson ve katı sıra yalnız okuma ve yazmayla dışlama sağlar, sıralı tutarlılık varsayımıyla, kavramsaldır ve gerçek kodda kullanılmaz. Bellek bariyeri okuma ve yazma sırasını ve görünürlüğü sağlar, kilit ve atomik gerçeklemelerinin içindedir. TAS, XCHG ve CAS atomik okuma değiştirme yazma sunar ve kilitlerin ile kilitsiz yapıların temelidir. Atomik değişken tek değişkenin bölünmez güncellemesini sağlar, sayaç, bayrak ve referans sayımında kullanılır. Spinlock uyumadan dışlama sağlar, çok çekirdekte, çok kısa kritik bölgelerde ve çekirdek içinde uygundur. Mutex dışlama sağlar ve bekleyen uyur, genel amaçlı kritik bölgeler içindir. Semafor sayma, dışlama ve sıralama sağlar, N özdeş kaynak ve olay bildirimi için kullanılır. Monitör ile koşul değişkeni yapısal dışlama ve koşul bekleme sunar, karmaşık koşullarda, Java ve pthreads te kullanılır. Okur yazar kilidi çoklu okur ve tek yazara izin verir, okuma ağırlıklı veriler için uygundur. Her araç karşılıklı dışlamayı sağlar, ilerleme ve sınırlı bekleme doğru kullanım ve adil kuyruklarla gelir. Öncelik terslemesi ve kilitlenme ayrıca düşünülmelidir."
+  },
+  {
+   "slide": 64,
+   "text": "Alıştırmalarda önce ebeveyn ve çocuk iş parçacığı için iki hatalı bekleme kodu veriliyor. Ebeveyn bekle çağırır, çocuk işi bitince bitir çağırır. Birinci kodda durum değişkeni yok, ikincisinde kilit yok ve if kullanılmış. Birinci kodda çocuğun, ebeveyn bekle fonksiyonuna girmeden önce bitirmesi durumunda ne olduğunu sorun. İkinci kodda ebeveynin sonsuza dek uyuduğu bir sıralama yazmanız isteniyor. Üçüncü olarak yalnız bir mutex ve bir koşul değişkeniyle sem bekle ve sem ver işlemlerini gerçekleştirin. Dördüncü olarak sekiz çekirdekli yaklaşık sayaçta S bin yirmi dört iken oku fonksiyonunun gerçek değerden en fazla ne kadar geride kalacağını, S bir olsaydı ne olacağını hesaplayın. Cevaplar slaytta açılır biçimde var, önce kendiniz deneyin."
+  },
+  {
+   "slide": 65,
+   "text": "İlk kontrol sorusu grubunda dört soru var. Kritik bölge çözümünün üç koşulunu yazın ve katı sırayla değişimin hangisini ihlal ettiğini söyleyin. Peterson algoritmasının x86 üzerinde neden yanlış çalışabileceğini ve nasıl düzeltileceğini açıklayın. Test and set ile kurulan basit spinlock un hangi koşulu garanti etmediğini belirtin. CAS ile artırmada iki iş parçacığı aynı değeri okursa ne olduğunu ve son değerin neden doğru olduğunu açıklayın. Cevapları sunum sayfasında açabilirsiniz, önce kendiniz düşünün."
+  },
+  {
+   "slide": 66,
+   "text": "İkinci kontrol sorusu grubunda da dört soru var. Başlangıç değeri iki olan bir semaforda üç süreç art arda wait yaparsa değerin ve kuyruğun ne olacağını, Silberschatz gerçeklemesine göre söyleyin. Sınırlı tampon çözümünde üreticideki iki down çağrısının yeri değişirse ne olacağını açıklayın. Mesa anlamında koşul değişkeni beklemesinin neden while içinde yapılması gerektiğini yazın. Son olarak öncelik terslemesini tanımlayın ve öncelik kalıtımının onu nasıl çözdüğünü anlatın. Cevaplar slaytta açılır biçimde var, önce kendiniz deneyin."
+  },
+  {
+   "slide": 67,
+   "text": "Kaynaklar. Silberschatz, Galvin ve Gagne'nin Operating System Concepts kitabı, 10. baskı, Bölüm 6 ve Bölüm 7. Tanenbaum ve Bos'un Modern Operating Systems kitabı, süreçler arası iletişim ve klasik problemler bölümleri. Arpaci Dusseau ve Arpaci Dusseau'nun Operating Systems: Three Easy Pieces kitabı, kilitler, koşul değişkenleri, semaforlar ve yaygın eş zamanlılık problemleri. Downey'in ücretsiz The Little Book of Semaphores kitabı. POSIX standardı ile Linux futex kılavuz sayfası. Goetz ve arkadaşlarının Java Concurrency'in Practice kitabı ile Java SE 21 arayüzü ve JEP 491. Peterson'ın 1981 tarihli makalesi ve Jones'un Mars Pathfinder üzerine yazısı."
+  },
+  {
+   "slide": 68,
+   "text": "Bölüm 6, Senkronizasyon burada bitti. Sonraki bölüm: Kilitlenme."
+  }
+ ]
+}

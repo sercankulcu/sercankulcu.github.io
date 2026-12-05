@@ -1,0 +1,459 @@
+{
+ "deck": "files/os/sunumlar/Bolum_05_CPU_Cizelgeleme.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "İşletim Sistemleri dersi, Bölüm 5: CPU çizelgeleme. Bu bölümde CPU patlama döngüsünü, dağıtıcıyı ve çizelgeleme ölçütlerini göreceğiz. Ardından FCFS, SJF, SRTF, öncelik, Round Robin ve çok düzeyli kuyruk algoritmalarını aynı süreç kümesi üzerinde çalıştıracağız. Son olarak piyango ve stride gibi orantılı pay yöntemlerine, çok işlemcili çizelgelemeye, gerçek zamanlı çizelgelemeye, Linux ve Windows örneklerine bakacağız."
+  },
+  {
+   "slide": 2,
+   "text": "Öğrenme çıktıları altı başlıkta toplanıyor. Kavramlar: CPU ve G/Ç patlama döngüsü, kesmeli ve kesmesiz çizelgeleme, dağıtıcının görevi. Ölçütler: bekleme, dönüş ve tepki sürelerini Gantt şemasından hesaplamak. Algoritmalar: temel algoritmaları aynı süreç kümesinde uygulayıp karşılaştırmak. Tahmin ve adalet: sonraki patlamayı üstel ortalamayla tahmin etmek, açlığı önlemek. Çok işlemci ve gerçek zaman: yük dengeleme, afinite, RM ve EDF. Gerçek sistemler: Linux EEVDF ve Windows öncelik sınıfları."
+  },
+  {
+   "slide": 3,
+   "text": "Çok programlı bir sistemde birçok süreç bellekte hazır bekler. CPU boşaldığında hangisinin çalışacağına kısa vadeli çizelgeleyici karar verir. Amaç, CPU'yu boş bırakmamak ve tepki, verim, adalet ve son tarih gibi hedefleri iyileştirmektir. Şemada süreçler hazır kuyruğunda bekler, biri CPU'ya çıkar. Zaman dilimi dolarsa hazır kuyruğuna döner, G/Ç isterse bekleme kuyruğuna geçer, G/Ç bitince yeniden hazır olur. Hazır kuyruğunun FIFO olması gerekmez, öncelikli kuyruk ya da ağaç da olabilir. Modern çekirdekler aslında çekirdek iş parçacıklarını çizelgeler."
+  },
+  {
+   "slide": 4,
+   "text": "Süreçlerin yürütülmesi CPU patlaması ve G/Ç beklemesinin art arda gelmesinden oluşur. Önce hesap yapılır, sonra dosyadan okuma gibi bir G/Ç beklemesi gelir, sonra yine hesap yapılır. Sağdaki dağılımda çok sayıda kısa ve az sayıda uzun CPU patlaması vardır. CPU'ya bağlı süreçte patlamalar uzundur, G/Ç'ye bağlı süreçte kısadır. Belirleyici olan G/Ç beklemesinin uzunluğu değil, CPU patlamasının kısalığıdır. Hazır olan G/Ç'ye bağlı süreç hemen çalıştırılırsa disk ve ağ meşgul tutulur."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "Bu slayt, patlamaları ayrı iş saymanın CPU kullanımını nasıl etkilediğini gösteriyor. A ve B'nin her biri 50 milisaniye CPU ister. A, 10 milisaniye çalışıp 10 milisaniye diskte bekler, B hiç G/Ç yapmaz. Önce örtüşmesiz durum: A'nın işi tek parça sayılır ve B ancak A bitince başlar. A 90'da, B 140'ta biter, CPU 140 milisaniyenin 100'ünde dolu olur, yani yaklaşık yüzde 71.",
+    "Şimdi her patlama ayrı, kısa bir iş sayılıyor. A diskteyken B çalışır. A yine 90'da biter, B ise 100'de biter ve CPU 100 milisaniye boyunca hep dolu kalır. Ortalama dönüş süresi 115 milisaniyeden 95 milisaniyeye iner. Patlama sürelerini bilmeyen gerçek sistemde bu davranışı çok düzeyli geri beslemeli kuyruk öğrenir."
+   ]
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "Çizelgeleme kararlarının hangi durum geçişlerinde alındığına bakalım. Şemada süreç durumları ve geçişler görünüyor. Birinci geçiş, çalışıyor durumundan bekliyor durumuna geçiştir: süreç G/Ç ister ya da wait çağırır. CPU boşalır ve yeni bir seçim yapmak zorunludur.",
+    "İkinci geçiş, çalışıyor durumundan hazır durumuna geçiştir. Saat kesmesi gelir ve zaman dilimi dolar. Burada çalışanı kesmek isteğe bağlıdır.",
+    "Üçüncü geçiş, bekliyor durumundan hazır durumuna geçiştir, G/Ç tamamlanmıştır. Uyanan süreç çalışandan daha önemliyse onu kesebilir.",
+    "Dördüncü geçiş sonlanmadır. Süreç exit ile biter, CPU boşalır ve seçim yine zorunludur.",
+    "Yalnızca birinci ve dördüncü geçişte karar veren çizelgeleyici kesmesizdir, yani işbirlikçidir. İkinci ve üçüncü geçişte de karar veren çizelgeleyici ise kesmelidir."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "Kesmesiz çizelgelemede seçilen süreç, bloke olana, sonlanana ya da CPU'yu gönüllü bırakana kadar çalışır. Saat kesmesi gerekmez ve geçiş azdır. Windows 3.x ve klasik Mac OS işbirlikçi çoklu görevdi, tek bir hatalı program tüm sistemi kilitleyebiliyordu. Kesmeli çizelgelemede süreç, zaman dilimi dolunca ya da daha önemli bir süreç hazır olunca askıya alınır. Bunun için saat kesmesi şarttır ve genel amaçlı modern işletim sistemleri böyledir. Bedeli, paylaşılan veride yarış durumu riski ve daha çok bağlam değiştirmedir. Linux 2.6'dan beri çekirdek kodu da kilit tutulmadığında kesilebilir. Toplu işlerde kesmesiz algoritmalar yeterlidir, etkileşimli ve sunucu sistemlerinde kesme zorunludur."
+  },
+  {
+   "slide": 8,
+   "text": "Dağıtıcı, çizelgeleyicinin seçtiği sürece CPU'yu verir. Bağlam değiştirir, kullanıcı moduna geçer ve programdaki doğru adrese atlar. Şemada bir kesme ya da sistem çağrısıyla P0'ın durumu kendi PCB'sine kaydediliyor, P1'in durumu PCB'sinden yükleniyor. Bu arada geçen süreye dağıtıcı gecikmesi denir. Dağıtıcı her geçişte çalıştığı için hızlı olmalıdır, doğrudan maliyet bugün birkaç mikrosaniyedir. Süreçler arası geçişte yazmaçlar, program sayacı ve yığın göstergesi kaydedilir, sayfa tablosu tabanı değişir. TLB, süreç kimliği etiketi varsa boşaltılmaz, önbellekler boşaltılmaz ama soğuk kalır. Linux'ta vmstat çıktısındaki cs sütunu bağlam değiştirme sayısını gösterir."
+  },
+  {
+   "slide": 9,
+   "text": "Çizelgeleme hedefleri ortama göre değişir. Bütün sistemlerde adalet, politika uygulama ve CPU ile G/Ç aygıtlarının birlikte meşgul tutulması istenir. Toplu sistemlerde verim, kısa dönüş süresi ve yüksek CPU kullanımı önemlidir, kesmesiz ya da uzun dilimli kesmeli algoritmalar uygundur. Etkileşimli sistemlerde kısa tepki süresi ve kullanıcının beklentisine uygun gecikme gerekir, kısa zaman dilimli kesmeli çizelgeleme kullanılır. Gerçek zamanlı sistemlerde son tarihlere uymak ve öngörülebilir olmak esastır. Toplu işler bugün de yaygındır: gece çalışan bankacılık işleri, bilimsel hesap ve yapay zekâ eğitimi buna örnektir. Hedefler çoğu zaman çelişir, tepki süresini kısaltan sık geçişler verimi düşürür."
+  },
+  {
+   "slide": 10,
+   "text": "Çizelgeleme ölçütlerini bir süreç çizelgesi üzerinde tanımlayalım. G geliş anı, İ ilk çalışma anı, B bitiş anıdır. Tepki süresi ilk çalışma ile geliş arasındaki farktır. Dönüş süresi bitiş ile geliş arasındaki farktır, CPU süresi ile toplam bekleme süresinin toplamına eşittir. CPU kullanımı ve verim en büyük, dönüş, bekleme ve tepki süreleri en küçük olmalıdır. Bekleme süresi, hazır kuyruğunda geçen toplam süredir. Çizelgeleyici yalnızca bu bekleme süresini etkiler, CPU ve G/Ç süresi programa aittir. Etkileşimli sistemde ortalamadan çok tepki süresinin değişkenliğini küçültmek önemlidir. Ağırlıklı dönüş, dönüş süresinin CPU süresine bölünmesiyle bulunur."
+  },
+  {
+   "slide": 11,
+   "text": "Bu bölümün algoritmaları dört süreçten oluşan ortak bir küme üzerinde çalıştırılacak. P1 sıfırda gelir ve 8 milisaniye CPU ister. P2 birde gelir ve 4 milisaniye ister. P3 ikide gelir ve 9 milisaniye ister. P4 üçte gelir ve 5 milisaniye ister. Öncelikler sırasıyla 2, 3, 1 ve 4'tür, küçük sayı yüksek öncelik demektir ve eşitlikte önce gelen kazanır. Round Robin'de aynı anda gelen yeni süreç, dilimi biten süreçten önce kuyruğa girer. Bağlam değiştirme süresi sıfır kabul edilir ve G/Ç yoktur. Böylece sonuçlar doğrudan karşılaştırılabilir. Farklı süreç kümelerini sunum sayfasındaki CPU çizelgeleme simülatöründe deneyebilirsiniz."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "İlk gelen ilk hizmet alır algoritmasını, kısaca FCFS'yi ortak kümede izleyelim. Hazır kuyruğu FIFO'dur ve CPU'yu alan süreç bitene ya da bloke olana kadar bırakmaz. Sıfırda kuyrukta yalnızca P1 vardır, CPU'yu alır ve 8 milisaniye boyunca bırakmaz.",
+    "Sekizde P1 biter. Kuyruk geliş sırasıyla ilerler ve baştaki P2 çalışır. P2 7 milisaniye beklemiştir.",
+    "On ikide P2 biter ve baştaki P3 çalışır. P3 10 milisaniye beklemiştir.",
+    "Yirmi birde P3 biter ve P4 çalışır. P4 18 milisaniye beklemiştir.",
+    "Sonuç tablosunda ortalama bekleme 8,75, ortalama dönüş 15,25 ve ortalama tepki 8,75 milisaniyedir. Toplam üç bağlam değiştirme yapılmıştır."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "Konvoy etkisini görelim. Üç süreç sıfırda hazır, süreler 24, 3 ve 3 milisaniye. Sıra P1, P2, P3 ise bekleme süreleri 0, 24 ve 27 olur, ortalama 17 milisaniyedir. Uzun iş öndedir ve kısa işler onun arkasında bekler.",
+    "Aynı işler P2, P3, P1 sırasıyla gelirse bekleme süreleri 6, 0 ve 3 olur, ortalama yalnızca 3 milisaniyedir. FCFS'de sonuç geliş sırasına çok duyarlıdır.",
+    "Aynı durum G/Ç ile birlikte de görülür. CPU'ya bağlı bir süreç CPU'yu bırakmaz, G/Ç'ye bağlı üç süreç hazır kuyruğunda birikir ve disk sırayla boşta kalır. Buna konvoy etkisi denir. FCFS kesmesizdir, açlık yoktur ama etkileşimli sistemler için uygun değildir."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "Şimdi FCFS bekleme süresini hesaplayan C kodunu adım adım izleyelim. Süreçler geliş sırasına göre sıralıdır. İlk adımda saat t ve toplam bekleme sıfırlanır.",
+    "İlk süreç için döngüye giriyoruz. P1 sıfırda gelmişti ve CPU sıfırda boşaldı. Bekleme sıfır eksi sıfır, yani sıfırdır.",
+    "P1 sekiz milisaniye çalışır ve saat sekiz olur. P1'in bekleme süresi çıktıya yazılır, toplam bekleme hâlâ sıfırdır.",
+    "İkinci süreç P2 birde gelmişti, CPU sekizde boşaldı. Bekleme sekiz eksi bir, yani yedidir.",
+    "P2 dört milisaniye çalışır ve saat on iki olur. Toplam bekleme yedi olur.",
+    "P3 ikide gelmişti, CPU on ikide boşaldı. Bekleme on iki eksi iki, yani ondur.",
+    "P3 dokuz milisaniye çalışır ve saat yirmi bir olur. Toplam bekleme on yediye çıkar.",
+    "P4 üçte gelmişti, CPU yirmi birde boşaldı. Bekleme yirmi bir eksi üç, yani on sekizdir.",
+    "P4 beş milisaniye çalışır ve saat yirmi altı olur. Toplam bekleme otuz beş olur.",
+    "Döngü biter. Ortalama bekleme otuz beşin dörde bölümüyle 8,75 milisaniye çıkar, bu, FCFS Gantt şemasındaki sonuçla aynıdır."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "En kısa iş önce algoritması, yani SJF, hazır süreçlerden sonraki CPU patlaması en kısa olanı seçer, eşitlikte FCFS uygulanır. Tüm işler aynı anda hazırsa ortalama bekleme süresini en aza indirdiği kanıtlanabilir. Çünkü ilk işin süresi herkesin beklemesine eklenir, bu yüzden en kısa iş öne alınmalıdır. Şemada geliş sırasıyla ortalama dönüş 14 iken, en kısa önce sıralamasıyla 11 olur. Gelişler farklı zamanlardaysa kesmesiz SJF optimal değildir, optimal olan kesmeli sürümü SRTF'tir. Asıl sorun, sonraki patlama süresinin bilinmemesidir. Ayrıca uzun işler, sürekli gelen kısa işler yüzünden açlık çekebilir."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "Klasik örnekte dört süreç sıfırda hazır, CPU süreleri P1 için 6, P2 için 8, P3 için 7, P4 için 3 milisaniye. Aynı küme FCFS ile çalışsaydı ortalama bekleme 10,25 milisaniye olurdu. Sıfırda en kısa olan P4 seçilir.",
+    "Üçte P4 biter. Hazır olanlar P1 altı, P2 sekiz ve P3 yedi, en kısa P1 çalışır.",
+    "Dokuzda P1 biter. Hazır olanlar P3 yedi ve P2 sekiz, en kısa P3 çalışır.",
+    "On altıda P3 biter ve geriye yalnızca P2 kalır. P2 sekiz milisaniye çalışır.",
+    "Sonuçta ortalama bekleme 7, ortalama dönüş 13 ve ortalama tepki 7 milisaniyedir, üç bağlam değiştirme yapılmıştır."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Şimdi kesmesiz SJF'yi ortak kümede çalıştıralım. Sıfırda yalnızca P1 hazırdır ve kesilemez. Sonradan gelen kısa işler P1'i durduramaz.",
+    "Sekizde P1 biter. Hazır olanlar P2 dört, P3 dokuz, P4 beş, en kısa P2 çalışır.",
+    "On ikide P2 biter. Hazır olanlar P3 dokuz ve P4 beş, en kısa P4 çalışır.",
+    "On yedide P4 biter ve P3 çalışır.",
+    "Ortalama bekleme 7,75, ortalama dönüş 14,25 ve ortalama tepki 7,75 milisaniyedir. FCFS'nin 8,75 sonucundan daha iyidir."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "Tabloda beş süreç için FCFS ve SJF karşılaştırılıyor. Ağırlıklı dönüş, dönüş süresinin CPU süresine bölümüdür ve bir olması idealdir. Bu kümede SJF'nin ortalama dönüşü 8, ağırlıklı dönüşü ortalama 2,12 çıkar. FCFS'nin ortalama dönüşü 9, ağırlıklı dönüşü ortalama 2,8 olur. FCFS kısa işleri cezalandırır. Altta başka bir küme var: 1 milisaniyelik C, 100 milisaniyelik B'nin arkasında 99 milisaniye bekler ve ağırlıklı dönüşü 100 olur. Tablodaki C için ağırlıklı dönüş, 16'nın 5'e bölümüyle 3,2'dir."
+  },
+  {
+   "slide": 19,
+   "text": "SJF için sonraki CPU patlamasının bilinmesi gerekir, bu, geçmişten üstel ortalamayla tahmin edilir. Yeni tahmin, alfa çarpı son gerçek patlama artı bir eksi alfa çarpı önceki tahmindir. Alfa sıfır ile bir arasındadır. Alfa sıfırsa son ölçüm yok sayılır ve tahmin hiç değişmez, alfa bir ise yalnızca son patlama sayılır. Yaygın seçim yarımdır. Formül açılınca eski ölçümlerin ağırlığının üstel olarak azaldığı görülür. Örnek: alfa 0,5, ilk tahmin 10, ilk gerçek patlama 6 ise yeni tahmin 0,5 çarpı 6 artı 0,5 çarpı 10, yani 8 olur. Grafikte gerçek patlamalar ve tahminler birlikte görünüyor."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "Üstel ortalamayı hesaplayan kodu izleyelim. İlk tahmin tau sıfır 10, alfa 0,5. Henüz hiç patlama ölçülmedi.",
+    "Birinci tur: gerçek patlama 6, tahmin 10 idi. Yeni tahmin 0,5 çarpı 6 artı 0,5 çarpı 10, yani 8 olur.",
+    "İkinci tur: gerçek 4, tahmin 8 idi. Yeni tahmin 6 olur.",
+    "Üçüncü tur: gerçek 6, tahmin 6 idi. Tahmin 6 olarak kalır.",
+    "Dördüncü tur: gerçek 4, tahmin 6 idi. Yeni tahmin 5 olur.",
+    "Beşinci tur: patlama 13'e sıçradı, tahmin 5 idi. Yeni tahmin 9 olur.",
+    "Altıncı tur: gerçek 13, tahmin 9 idi. Yeni tahmin 11 olur.",
+    "Yedinci tur: gerçek 13, tahmin 11 idi. Yeni tahmin 12 olur.",
+    "Döngü biter ve sonraki tahmin 12 olarak yazılır. Patlamalar 13'e sıçradığında tahmin 5, 9, 11, 12 diye ilerleyerek birkaç adımda yetişir."
+   ]
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "En kısa kalan süre önce algoritması, SRTF, SJF'nin kesmeli sürümüdür. Yeni süreç gelince süresi, çalışanın kalan süresiyle karşılaştırılır. Sıfırda yalnızca P1 vardır ve çalışmaya başlar.",
+    "Birde P2 gelir, süresi 4. Çalışan P1'in kalanı 7. Dört, yediden küçük olduğu için P1 kesilir ve P2 çalışır.",
+    "İkide P3 gelir, süresi 9. Çalışan P2'nin kalanı 3 ve dokuzdan küçük, kesme yoktur.",
+    "Üçte P4 gelir, süresi 5. P2'nin kalanı 2 ve beşten küçük, yine kesme yoktur.",
+    "Beşte P2 biter. Kalan süreler P1 yedi, P3 dokuz, P4 beş, en kısa P4 çalışır.",
+    "Onda P4 biter. Kalan süreler P1 yedi ve P3 dokuz, P1 kaldığı yerden devam eder.",
+    "On yedide P1 biter ve geriye yalnızca P3 kalır, P3 çalışır.",
+    "Ortalama bekleme 6,5, ortalama dönüş 13 ve ortalama tepki 4,25 milisaniyedir. Dört bağlam değiştirme yapılmıştır. P1 sıfırda başlar, birde kesilir ve onda devam eder. Şimdiye kadar gördüğümüz en düşük ortalama bekleme budur."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "Öncelik çizelgelemede her sürece bir öncelik sayısı verilir ve en yüksek öncelikli hazır süreç çalışır. Bu derste küçük sayı yüksek öncelik demektir, Linux ve Windows'ta yön farklıdır. Öncelik iç etkenlerden ya da önem, ücret ve politika gibi dış etkenlerden gelir. SJF, önceliğin tahmini sonraki patlama olduğu özel bir durumdur. Kesmeli ya da kesmesiz olabilir, aynı öncelikteki süreçler arasında Round Robin uygulanabilir. Şemadaki ilk örnekte beş süreç kesmesiz öncelikle çalışıyor ve ortalama bekleme 8,2 milisaniye çıkıyor. İkinci örnekte öncelik ile Round Robin birleşiyor. Yan etkisi öncelik terslemesidir: yüksek öncelikli iş, düşük öncelikli işin tuttuğu kilidi beklerken orta öncelikli işler araya girer. Çözümü öncelik kalıtımıdır."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Kesmeli öncelik algoritmasını ortak kümede çalıştıralım. Öncelikler P1 için 2, P2 için 3, P3 için 1, P4 için 4. Yeni gelen süreç çalışandan daha yüksek öncelikliyse onu keser. Sıfırda yalnızca P1 vardır ve çalışır.",
+    "Birde P2 gelir, önceliği 3. P1'in önceliği 2 ve daha yüksek, kesme yoktur.",
+    "İkide P3 gelir, önceliği 1. P1'in önceliği daha düşük olduğu için kesilir ve P3 çalışır.",
+    "Üçte P4 gelir, önceliği 4. P3'ün önceliği daha yüksek, kesme yoktur.",
+    "On birde P3 biter. Hazır olanlar P1, P2 ve P4, en yüksek öncelikli P1 devam eder.",
+    "On yedide P1 biter. Hazır olanlar P2 ve P4, P2 çalışır.",
+    "Yirmi birde P2 biter ve P4 çalışır.",
+    "Ortalama bekleme 10,75, ortalama dönüş 17,25 ve ortalama tepki 8,5 milisaniyedir. Dört bağlam değiştirme yapılmıştır."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "Açlık, yüksek öncelikli işler sürekli gelirse düşük öncelikli işin hiç çalışamamasıdır. Yaşlandırma, beklerken önceliği adım adım artırır. Kural şu: hazırda geçen her dört milisaniye için öncelik sayısı bir azalır. L işi 3 milisaniye sürer ve önceliği 7'dir, sıfırda gelir. Her dört milisaniyede bir, süresi 4 ve önceliği 2 olan yeni bir H işi gelir. Sıfırda H1 çalışır, L dört milisaniye daha beklerse önceliği 6 olur.",
+    "Dörtte L'nin önceliği 6, yeni gelen H2'ninki 2, H2 çalışır. L'nin önceliği 5 olacak.",
+    "Sekizde L'nin önceliği 5, H3'ünki 2, H3 çalışır. L'nin önceliği 4 olacak.",
+    "On ikide L'nin önceliği 4, H4'ünki 2, H4 çalışır. L'nin önceliği 3 olacak.",
+    "On altıda L'nin önceliği 3, H5'inki 2, H5 çalışır. L'nin önceliği 2 olacak.",
+    "Yirmide L'nin önceliği 2'ye ulaştı ve H6 ile eşit. Eşitlikte önce gelen kazanır, L nihayet çalışır. L yirmi milisaniye beklemiştir.",
+    "Yaşlandırma olmasaydı H akışı sürdükçe L'nin önceliği 7'de kalır ve L hiç çalışamazdı. Yaşlandırma sınırsız beklemeyi sınırlı hâle getirir: en kötü durumda L, öncelik farkı çarpı 4 milisaniye, yani 20 milisaniye bekler."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "Round Robin, FCFS'ye kesme eklenmiş hâlidir. Her süreç en fazla bir zaman dilimi, yani q kadar çalışır, sonra kuyruğun sonuna gider. Hazır süreç sayısı n ise ve bağlam değiştirme ihmal edilirse hiçbir süreç n eksi bir çarpı q süresinden uzun beklemez. Yani tepki süresi sınırlıdır ve açlık yoktur. Dönüş süresi genellikle SJF'den kötü, tepki süresi daha iyidir. G/Ç'ye bağlı süreç dilimin küçük kısmını kullanıp bloke olur, CPU'ya bağlılar daha çok pay alır. Örnekte q 20 milisaniyedir ve dört süreç sıfırda gelir. Ortalama bekleme 73, ortalama tepki 28,5 milisaniye çıkar, SJF'de ortalama bekleme 38 olurdu."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "Round Robin'i ortak kümede q eşittir 2 milisaniye ile izleyelim. Küçük dilimde süreçler sık yer değiştirir ve herkes kısa sürede ilk kez CPU'ya çıkar. Sıfırda yalnızca P1 vardır, en fazla 2 milisaniye çalışır.",
+    "İkide P1 dilimini doldurdu, kalanı 6, kuyruğun sonuna gider. Arada gelen P2 ve P3 kuyruğa ondan önce girdi. Sıradaki P2'dir.",
+    "Dörtte P2 dilimini doldurdu, kalanı 2. Arada gelen P4 de kuyruğa onun önünde girdi. Sıradaki P3'tür.",
+    "Altıda P3 dilimini doldurdu, kalanı 7. Sıradaki P1'dir.",
+    "Sekizde P1 dilimini doldurdu, kalanı 4. Sıradaki P4'tür.",
+    "Onda P4 dilimini doldurdu, kalanı 3. Sıradaki P2'dir.",
+    "On ikide P2 işini dilim dolmadan bitirdi. Sıradaki P3'tür.",
+    "On dörtte P3 dilimini doldurdu, kalanı 5. Sıradaki P1'dir.",
+    "On altıda P1 dilimini doldurdu, kalanı 2. Sıradaki P4'tür.",
+    "On sekizde P4 dilimini doldurdu, kalanı 1. Sıradaki P3'tür.",
+    "Yirmide P3 dilimini doldurdu, kalanı 3. Sıradaki P1'dir.",
+    "Yirmi ikide P1 işini dilim dolmadan bitirdi. Sıradaki P4'tür.",
+    "Yirmi üçte P4 de dilim dolmadan bitti. Sıra P3'te.",
+    "Yirmi beşte P3 dilimini doldurdu ama kuyrukta başka süreç yok. Yeni dilim alır ve bağlam değiştirme olmaz.",
+    "Ortalama bekleme 12,75, ortalama dönüş 19,25 ve ortalama tepki 2 milisaniyedir. Toplam 12 bağlam değiştirme yapılmıştır."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "Şimdi q eşittir 5 milisaniye. Daha büyük dilimde geçiş sayısı azalır ama tepki süresi uzar. Sıfırda P1 başlar ve en fazla 5 milisaniye çalışır.",
+    "Beşte P1 dilimini doldurdu, kalanı 3. Arada gelen P2, P3 ve P4 kuyruğa ondan önce girdi. Sıradaki P2'dir.",
+    "Dokuzda P2 işini dilim dolmadan bitirdi. Sıradaki P3'tür.",
+    "On dörtte P3 dilimini doldurdu, kalanı 4. Sıradaki P4'tür.",
+    "On dokuzda P4 işini bitirdi. Sıradaki P1'dir.",
+    "Yirmi ikide P1 de bitti. Geriye yalnızca P3 kalır.",
+    "Ortalama bekleme 11, ortalama dönüş 17,5 ve ortalama tepki 5,5 milisaniyedir. Yalnızca 5 bağlam değiştirme yapılmıştır."
+   ]
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "Round Robin kodunu q eşittir 4 ile izleyelim. Kod zamanı t, gelmemiş sürecin sırasını k ile tutar. Önce sıfırda gelen süreçler kuyruğa eklenir, yalnızca P1 gelmiştir.",
+    "P1 kuyruktan çıkar ve 4 milisaniye çalışır, kalanı 4. Bu sırada P2, P3 ve P4 geldi. Önce onlar, sonra P1 kuyruğa girer.",
+    "Sekizde P2 son 4 milisaniyesini çalıştı ve bitti. Çıktıya bitiş anı yazılır.",
+    "On ikide P3 dilimini doldurdu, kalanı 5. Kuyruğun sonuna döner.",
+    "On altıda P4 dilimini doldurdu, kalanı 1. O da kuyruğun sonuna döner.",
+    "Yirmide P1 son 4 milisaniyesini çalıştı ve bitti.",
+    "Yirmi dörtte P3 dilimini doldurdu, kalanı 1. Kuyruğun sonuna döner.",
+    "Yirmi beşte P4 kalan 1 milisaniyeyi dilim dolmadan bitirdi ve kuyruğa dönmez.",
+    "Yirmi altıda P3 de kalan 1 milisaniyeyi bitirdi.",
+    "Kuyruk boş ve gelecek süreç yok, döngü biter. Ortalama bekleme 11,75, ortalama dönüş 18,25 ve ortalama tepki 4,5 milisaniyedir. 8 dağıtım, 7 bağlam değiştirme yapılmıştır. Yeni gelenlerin kesilen süreçten önce eklenmesi, kodda gelenleri ekleme çağrısının kuyruğa ekleme satırından önce gelmesinden kaynaklanır."
+   ]
+  },
+  {
+   "slide": 29,
+   "text": "Zaman dilimi seçiminde bir ödünleşim vardır. Tabloda ortak küme için farklı q değerlerinin sonuçları görünüyor. q eşittir 2 iken ortalama tepki 2 milisaniyedir ama 12 bağlam değiştirme yapılır. q büyüdükçe tepki süresi uzar ve geçiş sayısı azalır, q 9 ya da daha büyükse Round Robin tam olarak FCFS olur ve tepki 8,75 milisaniyeye çıkar. Ortalama bekleme ve dönüş ise q ile düzenli değişmez, q eşittir 3, q eşittir 2'den daha kötüdür. Her geçiş gerçek sistemde CPU zamanı yer."
+  },
+  {
+   "slide": 30,
+   "text": "Zaman dilimi ve bağlam değiştirme ilişkisine bakalım. Soldaki şemada 10 milisaniyelik tek süreç, q 12 iken hiç geçiş yapmaz, q 6 iken bir geçiş, q 1 iken dokuz geçiş yapar. Kayıp oranı, geçiş süresi s bölü q artı s kadardır. Örneğin q 4 milisaniye, geçiş 1 milisaniye ise CPU'nun yüzde 20'si boşa gider. q 100 milisaniye olursa kayıp yüzde 1 civarındadır ama sistem ağır yanıt verir. Bugün geçiş birkaç mikrosaniyedir ve tipik dilim 1 ile 100 milisaniye arasındadır. Pratik kural, CPU patlamalarının yaklaşık yüzde 80'inin q'dan kısa olmasıdır. Dönüş süresi q ile düzenli iyileşmez, sağdaki grafik bunu gösteriyor."
+  },
+  {
+   "slide": 31,
+   "text": "Çok düzeyli kuyrukta hazır kuyruğu sınıflara bölünür. Her süreç türüne göre, örneğin ön plan ya da arka plan olarak, kalıcı biçimde bir kuyruğa atanır. Her kuyruğun kendi algoritması vardır: ön plan için kısa dilimli Round Robin, arka plan için FCFS gibi. Kuyruklar arasında iki yöntem kullanılabilir. Sabit öncelikte üst kuyruk boşalmadan alt kuyruk çalışmaz, bu da açlığa yol açabilir. Zaman paylaşımında ise CPU'nun örneğin yüzde 80'i ön plana, yüzde 20'si arka plana verilir. Şemada gerçek zamanlı, sistem, etkileşimli ve toplu süreç kuyrukları öncelik sırasıyla dizilmiş. Yükü düşüktür ama esnek değildir, çünkü süreç kuyruk değiştiremez."
+  },
+  {
+   "slide": 32,
+   "text": "Çok düzeyli geri beslemeli kuyrukta, MLFQ'da, süreçler davranışlarına göre kuyruk değiştirir. Şemada üç kuyruk var: ilkinde q 8 milisaniye, ikincisinde 16 milisaniye, sonuncusu FCFS. Kurallar şöyle. Önceliği yüksek olan çalışır, eşitse Round Robin uygulanır. Yeni iş en üst kuyruğa girer, çünkü önce kısa olduğu varsayılır. Bir düzeydeki hakkını bitiren iş, kaç kez CPU'yu bırakmış olursa olsun bir alt düzeye iner. Belirli aralıklarla tüm işler en üst kuyruğa taşınır, bu öncelik yükseltme açlığı önler ve davranışı değişen işe yeni şans verir. Kısa işler üstte biter, uzun CPU işleri aşağı süzülür."
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "MLFQ'yu bir örnekte izleyelim. Üç kuyruk var: ilk kuyrukta q 8, ikincide q 16, üçüncü FCFS. İşler A sıfırda 30 milisaniye, B ikide 6, C dörtte 20, D yirmi beşte 4. Kesilen iş kuyruğunun başına döner ve dilimini tamamlar. Sıfırda A gelir ve ilk kuyrukta 8 milisaniye çalışır, B ve C de ilk kuyruğa eklenir.",
+    "Sekizde A dilimini doldurdu ve ikinci kuyruğa iner. İlk kuyruktaki sıradaki B çalışır.",
+    "On dörtte B, 6 milisaniyede dilim dolmadan bitti. Şimdi C ilk kuyrukta 8 milisaniye çalışır.",
+    "Yirmi ikide C de ikinci kuyruğa iner. İlk kuyruk boş olduğu için ikinci kuyruğun başındaki A, 16 milisaniyelik dilimle çalışır.",
+    "Yirmi beşte D gelir ve ilk kuyruğa girer. Üst kuyruk olduğu için A'yı keser. A, ikinci kuyruğun başına döner, dilim hakkından 13 milisaniyesi kalmıştır.",
+    "Yirmi dokuzda D 4 milisaniyede bitti, tepki ve bekleme sıfır. A, kalan 13 milisaniyelik dilimini kullanır.",
+    "Kırk ikide A ikinci kuyruk dilimini de doldurdu ve son kuyruğa iner. C ikinci kuyrukta çalışır, 12 milisaniye yeterlidir.",
+    "Elli dörtte ilk iki kuyruk boş. A son kuyrukta FCFS ile kalan 6 milisaniyeyi çalışır ve altmışta biter.",
+    "Ortalama dönüş 31,5, ortalama bekleme 16,5 ve ortalama tepki 4 milisaniyedir. Kısa B ve D üst kuyrukta hızla biter, uzun A aşağı süzülür."
+   ]
+  },
+  {
+   "slide": 34,
+   "text": "MLFQ uygulamada iki sorunla karşılaşır. Birincisi oyun oynamadır: dilim bitmeden hemen önce G/Ç yapan bir iş, bloke olan üstte kalır kuralı yüzünden CPU'yu tekeline alabilir. Çözüm, düzeydeki toplam kullanımı saymaktır. İkincisi açlık ve davranış değişimidir: çok sayıda etkileşimli iş uzun işleri aç bırakır. Çözüm periyodik öncelik yükseltmedir. Tarihçeden bir örnek: 1962'deki CTSS sisteminde, terminalde Enter'a basılınca süreç en üst sınıfa taşınıyordu ve kullanıcılar bunu fark edip işlerini hızlandırmak için Enter'a bastı. Bugün Solaris, FreeBSD, Windows ve macOS bu fikri kullanır. Linux ise 2.6.23'ten beri adil paylaşım kullanır."
+  },
+  {
+   "slide": 35,
+   "text": "Garantili çizelgelemede n kullanıcı varsa her birine CPU'nun n'de biri söz verilir. Her biri için aldığı CPU'nun hak ettiği CPU'ya oranı hesaplanır ve en düşük oranlı çalışır. Oranı 0,5 olan öne geçer, 2 olan bekler. Adil paylaşımda pay süreçlere değil kullanıcılara ya da gruplara verilir, çok süreç açan kullanıcı daha fazla CPU alamaz. Şemada süreç başına Round Robin'de dört süreci olan kullanıcı yüzde 80 alıyor, kullanıcı başına paylaşımda her kullanıcı yüzde 50 alıyor. Bugün Linux cgroup grupları, systemd ve Kubernetes CPU istekleri bu fikre dayanır."
+  },
+  {
+   "slide": 36,
+   "text": "Piyango çizelgelemede her sürece bilet verilir. Her dilimde rastgele bir bilet çekilir ve sahibi çalışır. Uzun vadede pay, bilet sayısının toplam bilete oranıdır. Şemadaki örnekte A 100, B 50, C 250 bilete sahip, toplam 400. Çekiliş 300 çıktığı için C kazanıyor. Olasılıklar A için yüzde 25, B için yüzde 12,5, C için yüzde 62,5'tir. Gerçeklemesi basittir: bir rastgele sayı ve listede birikimli toplam yeter. Yeni süreç bilet alır almaz şansa sahiptir. Bilet devri ile sunucuyu bekleyen istemci biletlerini sunucuya verebilir. Olasılıksal olduğu için kısa vadede adaletsiz olabilir. Deterministik eşdeğeri stride çizelgelemedir."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "Piyango kararını veren döngüyü izleyelim. Bilet listesi: A 30, B 10, C 60, toplam 100. Çekilen sayı 47. Sayaç birikimli toplamı tutar ve başta sıfırdır.",
+    "Sayaç A'nın biletiyle 30 olur. Otuz, 47'den büyük değil, çekilen bilet A'nın aralığında değildir, sonraki düğüme geçilir.",
+    "Sayaç B'nin biletiyle 40 olur. Kırk da 47'den büyük değil, sonraki düğüme geçilir.",
+    "Sayaç C'nin biletiyle 100 olur. Yüz, 47'den büyük, C kazanır ve döngü kırılır.",
+    "Sonraki dilimde yeni çekiliş 35 çıkar. Sayaç sıfırdan başlar ve liste yine baştan taranır.",
+    "Sayaç 30 olur ve 35'ten büyük değildir, sonraki düğüme geçilir.",
+    "Sayaç 40 olur ve 35'ten büyüktür. B kazanır ve döngü kırılır.",
+    "Üçüncü dilimde çekiliş 12 çıkar. Sayaç yine sıfırdan başlar.",
+    "Sayaç 30 olur ve 12'den büyüktür. A kazanır.",
+    "Çekilişler sırasıyla C, B ve A'yı seçti. Üç dilimde her biri bir kez çalıştı, bu, kısa vadede payın biletlerle orantılı olmadığını gösterir. Pay ancak uzun vadede 30'a 10'a 60 oranına yaklaşır. Liste bilete göre azalan sıralanırsa tarama kısalır."
+   ]
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "Stride çizelgeleme, piyangonun deterministik hâlidir. Adım, büyük bir sayının bilete bölümüdür, burada 10.000 bölü bilet. A'nın adımı 100, B'nin 200, C'nin 40'tır. Her dilimde en küçük pass değerli süreç çalışır ve pass değerine adımı eklenir, eşitlikte A, B, C sırası uygulanır. Birinci dilimde üçünün pass değeri sıfırdır, A çalışır ve pass değeri 100 olur.",
+    "İkinci dilimde pass değerleri A 100, B sıfır, C sıfır. En küçük B çalışır ve pass değeri 200 olur.",
+    "Üçüncü dilimde A 100, B 200, C sıfır. C çalışır ve pass değeri 40 olur.",
+    "Dördüncü dilimde C yine en küçük, 40. C çalışır ve pass değeri 80 olur.",
+    "Beşinci dilimde C 80 ile yine en küçük. C çalışır ve pass değeri 120 olur.",
+    "Altıncı dilimde A 100, C 120, B 200. A çalışır ve pass değeri 200 olur.",
+    "Yedinci dilimde A 200, B 200, C 120. C çalışır ve pass değeri 160 olur.",
+    "Sekizinci dilimde C 160 ile en küçük. C çalışır ve pass değeri 200 olur.",
+    "Sekiz dilimde A iki, B bir, C beş kez çalıştı. Bu, 100'e 50'ye 250 oranının tam karşılığı olan 2'ye 1'e 5 oranıdır. Piyangoda bu oran ancak uzun vadede tutar. Stride'ın dezavantajı küresel durumdur: yeni sürecin pass değeri sıfır olursa CPU'yu tekeline alır, bu yüzden mevcut en küçük pass ile başlatılır. Linux CFS'in sanal çalışma süresi fikri buna çok yakındır."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "Çekirdek, süreçleri değil çekirdek iş parçacıklarını çizelgeler. Kullanıcı iş parçacıklarını ise bir kütüphane yönetir. PCS, yani süreç içi yarışma kapsamında, kütüphane kullanıcı iş parçacıklarını kendi sürecinin hafif süreçleri üzerinde yarıştırır. SCS, yani sistem kapsamında, çekirdek sistemdeki tüm iş parçacıkları arasında seçim yapar. Bire bir modelli Linux, Windows ve macOS yalnızca SCS kullanır. Güncel PCS örnekleri Java 21 sanal iş parçacıkları ve Go goroutine'leridir. Sağdaki kod, p thread attr get scope ile kapsamın okunmasını ve p thread attr set scope ile sistem kapsamının seçilmesini gösteriyor, Linux ve macOS yalnızca sistem kapsamını destekler."
+  },
+  {
+   "slide": 40,
+   "text": "Çok işlemcili çizelgelemede iki temel yaklaşım var. Asimetrik çoklu işlemede tek bir ana işlemci tüm çizelgeleme ve G/Ç işini yapar, basittir ama darboğazdır. Simetrik çoklu işlemede her işlemci kendi kendini çizelger ve genel amaçlı modern sistemlerin çoğu böyledir. Şemada iki kuyruk düzeni var. Ortak kuyrukta yük kendiliğinden dengelenir, ama kilit çekişmesi ve zayıf önbellek afinitesi sorunları vardır. Çekirdek başına kuyrukta iş önce bir çekirdeğe atanır, sonra onun kuyruğundan çalışır, kilit çekişmesi azdır ve önbellek sıcak kalır. Linux, Windows ve FreeBSD bunu kullanır. Bedeli, kuyrukların dengesizleşebilmesi ve bu yüzden yük dengelemenin gerekmesidir."
+  },
+  {
+   "slide": 41,
+   "text": "Çok çekirdekli işlemcilerde bellek beklemesi önemli bir sorundur. Önbellek ıskalarında çekirdek zamanın yüzde 50'ye varan kısmını veri beklerken geçirebilir. Çözüm olarak SMT, yani Intel Hyper-Threading ya da AMD SMT kullanılır: bir çekirdekte iki donanım iş parçacığı bulunur ve biri beklerken diğeri yürür. Şemada iki iş parçacığının hesaplama ve bellek bekleme aralıkları birbirini dolduruyor. İşletim sistemi her donanım iş parçacığını ayrı bir mantıksal CPU olarak görür. Bu iki düzeyli çizelgelemedir: işletim sistemi hangi yazılım iş parçacığının hangi mantıksal CPU'da çalışacağını, çekirdek donanımı ise hangi donanım iş parçacığının o an yürüyeceğini seçer. Kardeş mantıksal CPU'lar yürütme birimlerini paylaşır, boş fiziksel çekirdek varken iki yoğun işi aynı çekirdeğe koymak kötü bir karardır."
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "Yük dengelemeyi dört CPU üzerinde görelim. Başlangıçta CPU 0'ın kuyruğunda 5 iş var, CPU 3 boşta. Çekirdek başına kuyruklarda dengesizlik kendiliğinden düzelmez.",
+    "İtme göçünde periyodik bir dengeleyici yükleri karşılaştırır ve aşırı yüklü CPU 0'dan CPU 3'e iki iş iter.",
+    "Bu sırada CPU 2'deki tek iş bitti ve CPU 2 boşta kaldı.",
+    "Çekme göçünde boşta kalan CPU 2, en yüklü kuyruktan bir iş çalar. Linux her iki yöntemi de kullanır.",
+    "Denge sağlandı, ama taşınan işin önbelleği yeni CPU'da soğuktur. Linux önce SMT kardeşleri ve ortak önbellek içinde, NUMA düğümleri arasında ise daha seyrek dengeler. Sunum sayfasındaki çok çekirdekli çizelgeleme ve yük dengeleme simülatöründe afinite ve dengelemenin etkisini deneyebilirsiniz."
+   ]
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "Yük dengeleme kodunu izleyelim. Dört CPU'nun kuyruk uzunlukları 3, 0, 5 ve 2. CPU 1'in kuyruğu boşaldı ve çekme dengelemesi onun için çağrılıyor. Başlangıçta en yüklü CPU olarak kendisi, yani 1 seçilir.",
+    "Birinci tur, CPU 0: kuyruğunda 3 iş var ve bu, o ana kadarki en yüklüden fazla. En yüklü CPU 0 olur.",
+    "CPU 1: iş sayısı 0, daha yüklü değil.",
+    "CPU 2: iş sayısı 5, önceki en yüklüden fazla. En yüklü CPU 2 olur.",
+    "CPU 3: iş sayısı 2, daha yüklü değil.",
+    "Taşınacak iş sayısı farkın yarısıdır: 5 eksi 0 bölü 2, yani 2. Farkın yarısı taşınırsa iki kuyruk eşitlenmeye yaklaşır.",
+    "İlk göç: CPU 2'nin kuyruğunun sonundaki H, CPU 1'e geçer. Kuyruk sonundakiler en uzun süre beklemiş olanlar değil, en son gelenlerdir, önbellekleri en soğuk olanlardır.",
+    "İkinci göç: G de CPU 1'e geçer. Kuyruk uzunlukları 3, 2, 3 ve 2 olur. Göç eden işler yeni CPU'da önbelleği ve TLB'yi soğuk bulur, bu, afinitenin bedelidir."
+   ]
+  },
+  {
+   "slide": 44,
+   "text": "İşlemci afinitesi, iş parçacığını önbelleği ve TLB'si sıcak olan CPU'da tutmaktır. Yumuşak afinitede çizelgeleyici dener ama garanti etmez. Katı afinitede izin verilen CPU kümesi belirtilir, Linux'ta sched set affinity çağrısı ve taskset komutu bunu yapar. NUMA sistemlerinde iş parçacığını belleğinin bulunduğu düğümde çalıştırmak gerekir, çünkü yerel erişim hızlı, uzak erişim yavaştır. Yük dengeleme ile afinite çelişir: göç dengeyi sağlar ama önbelleği ve yerelliği bozar. Heterojen çok işlemcilerde, yani ARM big LITTLE, Intel P ve E çekirdekleri ve Apple M serisinde, Linux enerji farkında çizelgeleme ile işi performans hedefini karşılayan en az enerji harcayan çekirdeğe koyar."
+  },
+  {
+   "slide": 45,
+   "text": "Gerçek zamanlı sistemler iki türdür. Katı gerçek zamanda son tarih kaçırılırsa sistem başarısız sayılır, ABS fren, hava yastığı ve uçuş denetimi örnektir. Yumuşak gerçek zamanda kritik görev önceliklidir ama garanti yoktur, kaçırma kaliteyi düşürür. Video akışı ve ses çalma buna örnektir. Şemada bir olay oluştuktan sonra kesme gecikmesi, kesme işleyicisi, çakışmalar ve dağıtım geçer, toplamı olay gecikmesidir. Çakışmalar, çekirdekte çalışan işin kesilmesi ve düşük öncelikli sürecin tuttuğu kaynağın bırakılmasıdır. Bu yüzden kesmeli, öncelik tabanlı çekirdek gerekir, katı garanti için ayrıca kabul denetimi uygulanır. Algoritmalar statik, örneğin RM, ya da dinamik, örneğin EDF olabilir."
+  },
+  {
+   "slide": 46,
+   "text": "Periyodik görevin her periyotta bir iş süresi, bir son tarihi ve bir periyodu vardır. Kullanım, iş süresinin periyoda bölümüdür. Hız monoton çizelgelemede, RM'de, statik öncelik periyodun tersidir: kısa periyot yüksek öncelik alır. Statik öncelikli algoritmalar içinde optimaldir. Liu ve Layland sınırına göre toplam kullanım, n çarpı iki üzeri bir bölü n eksi bir değerini aşmazsa RM tüm son tarihleri karşılar. Bir görevde sınır 1, iki görevde yaklaşık 0,828, üç görevde yaklaşık 0,780 ve görev sayısı sonsuza giderken doğal logaritma 2, yani yaklaşık 0,693'tür. Bu yeterli koşuldur, gerekli değil. Örnekte P1 periyodu 50 ve süresi 20, P2 periyodu 100 ve süresi 35. Kullanım 0,40 artı 0,35, yani 0,75 ve sınırın altında olduğu için RM ile çizelgelenebilir."
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "RM ve EDF'yi aynı küme üzerinde karşılaştıralım. P1'in periyodu 50, süresi 25, P2'nin periyodu 80, süresi 35. Kullanım 0,5 artı 0,4375, yani yaklaşık 0,94, bu 0,828'den büyük, yani RM için garanti yok. RM'de kısa periyotlu P1 önce çalışır, sıfırdan 25'e, P2 25'ten 50'ye çalışır.",
+    "Ellide P1'in yeni işi gelir ve statik önceliği yüksek olduğu için P2'yi keser. P2, 75 ile 80 arasında 5 milisaniye daha çalışır ama süre biter. P2 sekseninci milisaniyedeki son tarihini 5 milisaniye eksikle kaçırır.",
+    "EDF'de önceliği son tarih belirler. Ellide P1'in son tarihi 100, P2'ninki 80, P2 devam eder ve 60'ta biter.",
+    "Seksende P2'nin yeni işinin son tarihi 160, P1'inki 100, P1 85'e kadar sürer. Yüzde P1'in yeni işi yine öne geçer. Tüm son tarihler karşılanır.",
+    "EDF'de koşul toplam kullanımın en çok 1 olmasıdır, kesmeli, bağımsız ve son tarihi periyoduna eşit görevler için. Burada 0,94 küçük eşit 1 ve 400 milisaniyelik hiperperiyot boyunca hiç kaçırma yok. Bedeli, dinamik öncelik ve aşırı yükte öngörülemez kayıplardır. Linux'taki SCHED underscore DEADLINE bu fikri kullanır. Gerçek zamanlı çizelgeleme simülatörünü sunum sayfasında deneyebilirsiniz."
+   ]
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "Liu ve Layland testinin kodunu izleyelim. Görevler: T1 periyot 20 süre 5, T2 periyot 50 süre 10, T3 periyot 100 süre 30. Toplam kullanım sıfırdan başlar.",
+    "T1 için 5 bölü 20, yani 0,25 eklenir. Kullanım 0,25 olur.",
+    "T2 için 10 bölü 50, yani 0,2 eklenir. Kullanım 0,45 olur.",
+    "T3 için 30 bölü 100, yani 0,3 eklenir. Kullanım 0,75 olur.",
+    "Üç görev için sınır 0,7798'dir. Kullanım 0,75 sınırın altında olduğu için fonksiyon 1 döndürür: RM tüm son tarihleri karşılar.",
+    "İkinci çağrıda RM ve EDF örneğindeki küme var: P1 periyot 50 süre 25, P2 periyot 80 süre 35.",
+    "P1 için 25 bölü 50, yani 0,5 eklenir.",
+    "P2 için 35 bölü 80, yani 0,4375 eklenir. Kullanım 0,9375 olur.",
+    "İki görev için sınır 0,8284'tür. Kullanım sınırı aşıyor ama 1'den küçük, test 0 döndürür, yani karar veremez. Bu kümede RM gerçekten son tarih kaçırır, EDF karşılar. Test yeterli koşuldur: 1 dönerse RM kesin yeter, 0 dönerse karar için çizelge çizilmelidir."
+   ]
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "EDF çizelgeleyicisinin kodunu izleyelim. Üç periyodik iş var: A periyot 3, süre 1, B periyot 4, süre 1, C periyot 6, süre 2. Toplam kullanım 0,917 ve 1'den küçük. Ortak periyot 12 milisaniye, her milisaniyede bir karar verilir.",
+    "Sıfırda A, B ve C yeni periyoda başlar. Son tarihler A için 3, B için 4, C için 6. En yakın son tarih A'nın olduğu için A çalışır.",
+    "Birde hazır olanlar B ve C. Son tarihler 4 ve 6, B çalışır.",
+    "İkide C çalıştı, üçte A yeni periyoda başladı. Her milisaniyede son tarihi en yakın hazır iş seçilir.",
+    "Dörtte B yeni periyoda başladı. Hazır olanlar B ve C, son tarihler 8 ve 6, bu yüzden C çalışır.",
+    "Beşte yalnızca B hazır, son tarihi 8 ve B çalışır.",
+    "Altıda A ve C yeni periyoda başladı. Yedide C çalışır.",
+    "Sekizde B yeni periyoda başladı. B ve C'nin son tarihleri eşit, 12, B çalışır.",
+    "Dokuzda A yeni periyoda başladı. A ve C'nin son tarihleri de 12, A çalışır.",
+    "Onda C çalışır, on birde hazır iş kalmaz. On iki milisaniyede on bir milisaniye iş yapıldı, bir milisaniye boşluk, yani 1 eksi 0,917. Hiçbir iş son tarihini kaçırmadı."
+   ]
+  },
+  {
+   "slide": 50,
+   "text": "POSIX gerçek zamanlı çizelgeleme, p thread öznitelik nesnesi üzerinden ayarlanır. Önce kalıtım kapatılmalıdır, çünkü açık bırakılırsa politika yok sayılır. Ardından politika seçilir ve öncelik 1 ile 99 arasında verilir. Tabloda dört politika var. SCHED FIFO sabit önceliklidir, dilim yoktur ve bloke olana ya da bırakana kadar çalışır. SCHED RR, FIFO artı eşit öncelikliler arasında dilimdir. SCHED OTHER varsayılandır ve Linux'ta EEVDF kullanır. SCHED DEADLINE, Linux'ta çalışma, son tarih ve periyot ile EDF uygular. Bu uzantı ayrıcalık ister, kabukta chrt komutuyla da çalıştırılabilir. Linux gerçek zamanlı işlere saniyenin en fazla 0,95 saniyesini verir."
+  },
+  {
+   "slide": 51,
+   "text": "Linux çizelgeleme sınıfları öncelik sırasıyla şöyledir. En üstte stop sınıfı vardır, CPU durdurma ve göç için kullanılır ve her şeyi keser. Sonra deadline sınıfı gelir, EDF ve bant genişliği korumasıyla çalışır. Sonra gerçek zamanlı sınıf gelir, SCHED FIFO ve SCHED RR, 100 öncelik düzeyli bir dizi kullanır. Sonra adil sınıf gelir, normal, batch ve idle politikaları CFS, Linux 6.6'dan itibaren EEVDF ile çalışır. Ardından sched ext sınıfı gelir, BPF ile yazılan çizelgeleyicilere izin verir. En altta boşta döngüsü vardır. Çekirdek öncelik ölçeğinde küçük sayı yüksek önceliktir: 0 ile 99 gerçek zamanlı, 100 ile 139 normal, nice eksi 20 ile 19 arası 100 ile 139'a karşılık gelir."
+  },
+  {
+   "slide": 52,
+   "text": "Completely Fair Scheduler, Linux 2.6.23'ten 6.5'e kadar kullanıldı. Sabit dilim yerine her görevin sanal çalışma süresi, vruntime, tutulur ve en küçük olan çalışır. Görevler bir ağaçta sıralıdır, en soldaki sonraki çalışacak görevdir. Sanal süre, çalışılan süre çarpı 1024 bölü ağırlık kadar artar. Ağırlık nice değerinden gelir: nice 0 için 1024, nice 5 için 335, nice eksi 5 için 3121. Her nice adımı yaklaşık 1,25 kat ağırlık farkıdır. Örnekte nice 0 olan A ve nice 5 olan B CPU'ya bağlıysa A yaklaşık yüzde 75, B yaklaşık yüzde 25 alır. B 10 milisaniye çalışınca sanal süresi yaklaşık 30,6 milisaniye artar. Uyuyan G/Ç'ye bağlı görevin sanal süresi az artar, uyanınca hemen öne geçer. Ağaca ekleme logaritmik, seçim ise sabit zamanlıdır."
+  },
+  {
+   "slide": 53,
+   "steps": [
+    "CFS'in sanal süre mantığını kodla izleyelim. Her tıkta 3 milisaniye çalışılır. A'nın nice değeri 0, ağırlığı 1024, B'nin nice değeri 5, ağırlığı 335. İkisi de CPU'ya bağlı ve sanal süreleri sıfırdır. Eşitlikte ağaçta önce eklenen A soldadır.",
+    "A'nın sanal süresi küçük ya da eşit olduğu için A çalışır. 3000 çarpı 1024 bölü 1024, yani 3000 eklenir.",
+    "Şimdi en solda B var, çünkü sıfır 3000'den küçük. B çalışır, 3000 çarpı 1024 bölü 335, yani 9170 eklenir. Düşük ağırlık, hızlı yaşlanma demektir.",
+    "A'nın sanal süresi 3000, B'ninki 9170, A çalışır ve 6000 olur.",
+    "A yine en solda, 6000, 9170'ten küçük. A çalışır ve 9000 olur.",
+    "A yine en solda, 9000, 9170'ten küçük. A çalışır ve 12000 olur.",
+    "Artık B en solda, çünkü 9170, 12000'den küçük. B çalışır ve sanal süresi 18340 olur.",
+    "A'nın sanal süresi 12000, B'ninkinden küçük. A çalışır ve 15000 olur.",
+    "A yine en solda, 15000, 18340'tan küçük. A çalışır ve 18000 olur.",
+    "A yine en solda, 18000, 18340'tan küçük. A çalışır ve 21000 olur.",
+    "Dokuz tıkta A yedi, B iki kez çalıştı. Uzun vadede pay, 1024'e 335 ağırlık oranına, yani yaklaşık yüzde 75'e yüzde 25'e yaklaşır. Sabit dilim yoktur, pay ağırlıktan çıkar. Bu, basitleştirilmiş bir tık işleyicisidir, gerçek CFS süreyi nanosaniye ile ölçer."
+   ]
+  },
+  {
+   "slide": 54,
+   "steps": [
+    "EEVDF, CFS'in yerini alan algoritmadır, Linux 6.6 ve sonrasında kullanılır. Görev, payından geride ya da tam payındaysa uygundur, yani gecikmesi sıfır ya da büyüktür. Sanal son tarih, sanal çalışma süresi artı dilim bölü ağırlıktır. Uygun görevler içinde sanal son tarihi en erken olan çalışır. Üç eşit ağırlıklı görev var: A dilimi 3, B dilimi 1, C dilimi 3. Sanal çalışma süreleri A için 12, B için 12, C için 15, ortalama V 13. C ortalamanın önünde olduğu için uygun değil. A ve B uygun, sanal son tarihler 15 ve 13, bu yüzden B çalışır.",
+    "B bir milisaniye çalıştı, sanal süresi 13, yeni sanal son tarihi 14 oldu. V 13,33. Uygun olanlar A ve B, en erken son tarih B'nin.",
+    "B 14'e ilerledi ve V 13,67 oldu. Artık yalnızca A uygun, B ve C ortalamanın önünde. A, 3 milisaniyelik dilimini çalışır.",
+    "A üç milisaniye çalıştı, sanal süresi 15, yeni sanal son tarihi 18 oldu. V 14,67 ve uygun olan yalnızca B, B çalışır.",
+    "V 15 oldu ve üç görev de uygun. Sanal son tarihler A için 18, B için 16, C için 18, B çalışır. Kısa dilim isteyen B daha sık ama kısa çalışır, uygunluk koşulu sayesinde uzun vadede payı yine eşittir. Gecikmeye duyarlı görev, sched set attr ile kısa dilim isteyebilir."
+   ]
+  },
+  {
+   "slide": 55,
+   "text": "Windows kesmeli ve öncelik tabanlı çizelgeleme kullanır. En yüksek öncelikli hazır iş parçacığı çalışır, bloke olana, dilimi bitene ya da daha yüksek öncelikli biri gelene kadar. 32 öncelik düzeyi vardır: 1 ile 15 değişken sınıf, 16 ile 31 gerçek zamanlı sınıf, 0 ise sayfa sıfırlama iş parçacığına ayrılmıştır. Her düzey için bir kuyruk bulunur, iş yoksa boşta iş parçacığı çalışır. Tablo, öncelik sınıfı ve göreli öncelik birleşiminden çıkan sayısal öncelikleri veriyor. Değişken sınıfta dinamik artırma vardır: G/Ç tamamlanınca, özellikle klavye ve fare için, ön plan penceresi ve grafik arayüz uyanmalarında öncelik geçici yükselir, her dilimde bir azalır ve 15'i aşmaz. Yaklaşık dört saniye aç kalan iş parçacığı bir dilimlik 15'e çıkarılır."
+  },
+  {
+   "slide": 56,
+   "text": "Çizelgeleme algoritmalarını değerlendirmek için dört yöntem vardır. Deterministik modellemede, önceden verilen bir iş yükü için her algoritmanın sonucu hesaplanır, bu bölümdeki Gantt şemaları böyledir. Kesin ve basittir ama yalnızca o girdi için geçerlidir. Kuyruk modelleri geliş ve hizmet dağılımlarından ortalamalar çıkarır. Little yasasına göre sistemdeki ortalama iş sayısı, geliş hızı çarpı sistemde kalma süresidir, saniyede 7 süreç gelir ve her biri ortalama 2 saniye kalırsa sistemde ortalama 14 süreç vardır. Simülasyon, sistemin programlanmış modelini rastgele üretilmiş ya da kaydedilmiş iz verisiyle çalıştırır, doğrudur ama saatler sürebilir. Gerçeklemede algoritma gerçek çekirdekte denenir, sched ext ile çizelgeleyiciler çekirdeği yeniden derlemeden yüklenip denenebilir. Bedeli, kullanıcı davranışının algoritmaya uyum sağlamasıdır."
+  },
+  {
+   "slide": 57,
+   "text": "Ortak kümede bütün algoritmaların sonuçları tabloda yan yana. Ortalama bekleme süreleri: FCFS 8,75, SJF 7,75, SRTF 6,5, kesmeli öncelik 10,75, Round Robin q 2 için 12,75 ve q 5 için 11. SRTF ortalama beklemede en iyisidir ama sürelerin bilinmesini ister. Round Robin q 2 tepkide en iyisidir, 2 milisaniye, ama en çok geçişi yapar. Öncelik algoritması bekleme süresini değil önemi optimize eder. Tek bir en iyi algoritma yoktur, seçim hedefe bağlıdır: tepki, verim, adalet ya da son tarih."
+  },
+  {
+   "slide": 58,
+   "text": "Bu slaytta üç alıştırma var. Birincisinde A, B ve C sıfırda gelir ve her biri 5 milisaniye CPU ister, SJF ile Round Robin q 1 için ortalama dönüş ve tepki süresi isteniyor. İkincisinde A sıfırda 100 milisaniye, B ve C onda 10 milisaniye ister, kesmesiz SJF ve SRTF için aynı ölçütler isteniyor. Üçüncüsünde eşit biletli iki iş, her biri L dilim ister, Round Robin ile adaletsizlik ölçütü U kaçtır ve piyangoda L büyüdükçe U nasıl değişir sorusu soruluyor. Cevaplar slaytta açılır bölümde var. Önce kendiniz çözmeyi deneyin, sonra cevapları kontrol edin."
+  },
+  {
+   "slide": 59,
+   "text": "Kontrol sorularının ilk bölümünde dört soru var. Kesmesiz çizelgeleyici hangi durum geçişlerinde karar verir? Süreleri 5, 2 ve 1 milisaniye olan üç süreç sıfırda geldiğinde FCFS ve SJF için ortalama bekleme nedir? Alfa 0,5 ve ilk tahmin 8 iken ölçülen patlamalar 4 ve 12 milisaniye ise sonraki tahmin kaçtır? Round Robin'de zaman dilimi çok büyük ya da çok küçük seçilirse ne olur, q 4 milisaniye, geçiş 1 milisaniye ise kayıp oranı nedir? Önce kendiniz yanıtlamaya çalışın, sonra slayttaki cevaplara bakın."
+  },
+  {
+   "slide": 60,
+   "text": "Kontrol sorularının ikinci bölümünde dört soru daha var. Ortak kümede SRTF, P1'i neden birinci milisaniyede keser? Çekirdek başına kuyruklarda CPU 1 boşaldığında, diğer CPU'larda 3, 5 ve 2 iş varsa çekme dengelemesi nereden kaç iş taşır ve bedeli nedir? Periyodu 40 ve süresi 10 olan P1 ile periyodu 60 ve süresi 30 olan P2, RM ile çizelgelenebilir mi? Son olarak CFS'te nice 0 ve nice 5 olan iki CPU'ya bağlı görev CPU'yu nasıl paylaşır ve EEVDF'de uygun görev ne demektir? Cevapları önce kendiniz bulmaya çalışın."
+  },
+  {
+   "slide": 61,
+   "text": "Kaynaklar. Silberschatz, Galvin ve Gagne, Operating System Concepts, 10. baskı, Bölüm 5. Tanenbaum ve Bos, Modern Operating Systems, Kesim 2.4. Arpaci-Dusseau ve Arpaci-Dusseau, Operating Systems: Three Easy Pieces, çizelgeleme bölümleri. Yosifovich ve arkadaşları, Windows Internals, Bölüm 4. Ayrıca Linux çekirdek belgeleri ve sched kılavuz sayfası. Makaleler: Stoica ve Abdel-Wahab'ın EEVDF çalışması, Liu ve Layland'ın gerçek zamanlı çizelgeleme makalesi, Waldspurger ve Weihl'in piyango çizelgeleme makalesi."
+  },
+  {
+   "slide": 62,
+   "text": "Bölüm 5, CPU çizelgeleme burada tamamlandı. Sonraki bölüm: Senkronizasyon."
+  }
+ ]
+}

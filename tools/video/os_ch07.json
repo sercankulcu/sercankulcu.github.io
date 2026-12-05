@@ -1,0 +1,440 @@
+{
+ "deck": "files/os/sunumlar/Bolum_07_Kilitlenme.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "İşletim Sistemleri dersi, Bölüm 7: Kilitlenme. Bu bölümde kilitlenmenin ne olduğunu, ortaya çıkması için gereken dört koşulu ve kaynak tahsis çizgesiyle bekleme çizgesini göreceğiz. Ardından tespit ve kurtarma, güvenli durumlar ve Bankacı algoritması, son olarak önleme yöntemleri, canlı kilit, açlık ve Java ile Linux çekirdeğindeki araçlar işlenecek."
+  },
+  {
+   "slide": 2,
+   "text": "Bu bölümün öğrenme çıktıları altı başlıkta toplanıyor. Önce kilitlenmeyi tanımlayacak ve kaynak türlerini ayıracaksınız. Sonra Coffman koşullarını bir örnek üzerinde göstereceksiniz. Çizgeler konusunda döngünün ne zaman kilitlenme anlamına geldiğini söyleyebileceksiniz. Tespit algoritmasını elle çalıştırıp kurtarma yöntemlerini karşılaştıracaksınız. Kaçınmada güvenli ve güvensiz durumu ayırt edip Bankacı algoritmasıyla bir isteğe karar vereceksiniz. Son olarak kilit sıralaması, iki aşamalı kilitleme, canlı kilit ve açlığı tanıyacak, Java programında kilitlenmeyi jstack ile bulacaksınız."
+  },
+  {
+   "slide": 3,
+   "text": "Bir süreç kümesindeki her süreç, yalnızca kümedeki başka bir sürecin üretebileceği bir olayı bekliyorsa bu küme kilitlenmiştir. Beklenen olay çoğunlukla bir kaynağın bırakılmasıdır. Hiçbir süreç çalışmadığı için hiçbiri kaynağı bırakamaz. Örneğin S1, K1'i tutup K2'yi bekler, S2 ise K2'yi tutup K1'i bekler. Gündelik hayatta kavşakta dört aracın birbirinin yolunu kesmesi ya da tek hatlı raylarda karşılaşan iki tren buna benzer. Kilitlenen süreçler bloke olduğu için işlemci harcamaz, ama tuttukları kaynaklar sonsuza kadar kullanılamaz. Sorun yalnızca işletim sistemine ait değildir. Veritabanı işlemleri, çok iş parçacıklı uygulamalar ve dağıtık sistemler de kilitlenir."
+  },
+  {
+   "slide": 4,
+   "text": "Kaynaklar ikiye ayrılır. Kesilebilir kaynak, sahibine zarar vermeden geri alınabilir. İşlemci çekirdeği ve ana bellek bunun örneğidir: bağlam kaydedilir ya da sayfa diske yazılır. Kesilemez kaynakta geri alma işlemi bozar. Yazılmakta olan bir disk, bir mutex ya da bir veritabanı kaydının kilidi böyledir. Kilitlenmeler esas olarak kesilemez kaynaklarla ilgilidir. Tabloda işlemci çekirdeği ve bellek sayfası çok sayıda örneği olan kesilebilir kaynaklar, mutex, semafor ve dosya kilidi ise tek örnekli kesilemez kaynaklar olarak görünüyor. Bir kaynak türünün birden çok örneği olabilir. İstek o türün herhangi bir örneğiyle karşılanabiliyorsa örnekler özdeştir."
+  },
+  {
+   "slide": 5,
+   "text": "Bir süreç kaynağı üç adımda kullanır. Önce kaynağı ister. Kaynak boşsa verilir, değilse süreç bloke olur ya da hata kodu alıp sonra yeniden dener. Sonra kaynağı kullanır. Son olarak kaynağı bırakır, kaynak serbest kalır ve bekleyenlerden biri uyandırılır. İşletim sistemi bir sistem tablosunda hangi kaynağın kime verildiğini ve kimin beklediğini tutar. Tabloda istek ve bırakma çiftleri var: open ile close, malloc ile free, mutex kilitleme ile açma, semaforda down ile up. Şekilde de aynı döngü görünüyor: iste, kullan, bırak. Kaynak meşgulse süreç bloke olur."
+  },
+  {
+   "slide": 6,
+   "text": "Her kaynak bir ikili semaforla korunuyor. Erişmeden önce down, iş bitince up çağrılır. Tek süreç ya da tek kaynak varken sorun çıkmaz. Üstteki kodda iki süreç de önce kaynak 1'i, sonra kaynak 2'yi alıyor. Bu kod kilitlenmez. Alttaki kodda süreç B kaynakları ters sırada alıyor ve kilitlenme mümkün hale geliyor. Önemli nokta şu: iki süreç kaynakları aynı sırada alıyorsa, bırakma sırası farklı olsa bile kod kilitlenmez. Kilitlenme, edinme sırası ters olduğunda ortaya çıkar. Bu örnek Tanenbaum kitabındaki Şekil 6-2b ile aynıdır."
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "Bu slayt, ters sırada kaynak alan iki sürecin nasıl kilitlendiğini adım adım gösterir. Sağdaki çizgeyi izleyin. İki ikili semafor, r1 ve r2, 1 değeriyle başlar: iki kaynak da boştur.",
+    "A, down ile r1'i alır. r1 sıfır olur ve çizgede r1'den A'ya bir kenar çizilir.",
+    "Çizelgeleyici B'ye geçer. B, down ile r2'yi alır. Artık A r1'i, B r2'yi tutuyor.",
+    "B, r1'i ister. r1 A'da olduğu için B bloke olur. Bu istek çizgede kesikli kenarla gösterilir.",
+    "A şimdi r2'yi ister. r2 B'de olduğu için A da bloke olur.",
+    "Çizgede A, r2, B, r1 ve tekrar A şeklinde bir döngü oluştu. up satırlarına hiçbir süreç ulaşamaz: kilitlenme budur. Bu her çalıştırmada olmaz. A iki down işlemini B başlamadan bitirirse sorun çıkmaz. Bu yüzden testte nadiren görülür, üretimde ortaya çıkar."
+   ]
+  },
+  {
+   "slide": 8,
+   "text": "Kilitlenme için dört koşul gerekir. Bunları Coffman 1971'de tanımladı. Birincisi karşılıklı dışlama: kaynak ya tam olarak bir sürece atanmıştır ya da boştur. İkincisi tut ve bekle: süreç bir kaynağı tutarken başkasının tuttuğu yeni bir kaynağı ister. Üçüncüsü kesme yok: verilmiş kaynak zorla geri alınamaz, yalnızca tutan süreç bırakır. Dördüncüsü döngüsel bekleme: T0, T1'in, T1, T2'nin ve en sonda Tn de T0'ın tuttuğu kaynağı bekler. Dört koşul birlikte gereklidir. Biri bile yoksa kilitlenme olmaz, önleme stratejisi buna dayanır. İlk üçü sistemin politikasıdır, dördüncüsü o anki durumdur. Her türden tek örnek varsa bu dört koşul aynı zamanda yeterlidir."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "Bu slayt dört koşulu kavşak örneğiyle bir arada gösterir. Kavşağın dört karesi dört kesilemez kaynak, araçlar süreçtir. Her adım bir koşulu işaretler. Birincisi karşılıklı dışlama: bir karede aynı anda yalnızca bir araç bulunabilir.",
+    "Tut ve bekle: her araç bulunduğu kareyi tutarken önündeki kareyi bekliyor. Bunlar turuncu oklarla gösteriliyor.",
+    "Kesme yok: arkada kuyruk olduğu için hiçbir araç geri çekilip kareyi boşaltamaz.",
+    "Döngüsel bekleme: A, B'yi, B, C'yi, C, D'yi, D de A'yı bekliyor. Dört koşul birlikte sağlandı ve trafik kilitlendi. Koşullardan birini kırmak çözümdür. Trafik polisi bir aracı geri çektirirse kesme, kavşak boşalmadan girmeme kuralı tut ve beklemeyi, trafik ışığı da sıralamayı sağlar."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "Kaynak tahsis çizgesinde iki tür düğüm vardır. Süreçler daire, kaynaklar kare olarak çizilir. Çok örnekli bir kaynakta karenin içine her örnek için bir nokta konur. Kaynaktan sürece giden kenar atama kenarıdır: kaynak o sürece verilmiştir. Süreçten kaynağa giden kenar istek kenarıdır: süreç kaynağı bekliyordur. Bu sunumda istek kenarları kesikli turuncu çizilir. İstek karşılanınca istek kenarı atama kenarına dönüşür, kaynak bırakılınca kenar silinir. Şekilde a durumunda A, R'yi tutuyor, b durumunda B, S'yi istiyor. c durumunda C, U, D, T ve tekrar C döngüsü kilitlenmeyi gösteriyor. Bu model Holt'a aittir ve Tanenbaum kitabında Şekil 6-3 olarak geçer."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "Bu slayt, üç sürecin kilitlenmeye nasıl girdiğini gösterir. A, B ve C birer kez üç kaynağı sırayla ister ve bırakır. İşletim sistemi istekleri geldiği sırada karşılarsa kilitlenme oluşabilir. Başlangıçta üç kaynak da boştur ve çizelgeleme sıralıdır.",
+    "A, R'yi ister ve alır.",
+    "B, S'yi ister ve alır.",
+    "C, T'yi ister ve alır.",
+    "A, S'yi ister. S, B'de olduğu için A bloke olur.",
+    "B, T'yi ister. T, C'de olduğu için B bloke olur.",
+    "C, R'yi ister. R, A'da olduğu için C de bloke olur. Döngü kapandı: kilitlenme. Gerçekte çizelgeleyici başka bir sıra da seçebilirdi. Kilitlenme sıralamaya bağlıdır."
+   ]
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "Aynı üç süreç için bu kez kilitlenme önleniyor. İşletim sistemi, bir isteği vermenin kilitlenmeye yol açacağını önceden bilseydi B'yi bekleterek tehlikeli sırayı engelleyebilirdi. Başlangıçta B'nin istekleri askıya alınır, yalnızca A ve C çalışır.",
+    "A, R'yi ister ve alır.",
+    "C, T'yi ister ve alır.",
+    "A, S'yi ister ve alır, çünkü S boştur.",
+    "C, R'yi ister. R, A'da olduğu için C bloke olur, ama çizgede döngü yok ve A ilerleyebilir.",
+    "A, R'yi bırakır. R, C'ye verilir ve C ilerler.",
+    "A, S'yi bırakıp biter. Artık B çalıştırılabilir. S'yi alır, T'yi de C bitince alır. Kilitlenme olmadı. Hangi isteğin ertelenmesi gerektiği sorusu, ileride göreceğimiz kaçınma konusunun özüdür."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "Şimdi kaynak türlerinin birden çok örneği olduğu duruma bakalım. R1'in bir, R2'nin iki, R3'ün bir, R4'ün üç örneği var. T1 bir R2 örneğini tutuyor ve R1'i bekliyor. T2, R1'i ve bir R2 örneğini tutuyor, R3'ü bekliyor. T3 ise R3'ü tutuyor. Atama kenarı karenin içindeki noktadan, yani örnekten çıkar. İstek kenarı ise karenin kendisine gider. Çizgede döngü yok, dolayısıyla kilitlenme de yok. T3 bitince R3'ü bırakır, sonra T2, ardından T1 ilerler. R4'ün üç örneği de boştadır. Bu şekil Silberschatz kitabının 10. baskısındaki Şekil 8.4'tür."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "Bu slayt, tek bir isteğin nasıl kilitlenme yarattığını gösterir. T3'ün tek bir istek kenarı iki döngü oluşturur. Önce önceki duruma bakalım: çizgede döngü yok.",
+    "T3, bir R2 örneği ister. İki örnek de dolu, biri T1'de biri T2'de. Bu yüzden T3 bloke olur.",
+    "Birinci döngü: T1, R1, T2, R3, T3, R2 ve tekrar T1.",
+    "İkinci döngü: T2, R3, T3, R2 ve tekrar T2. R2'nin iki örneğinin sahibi de döngüde olduğu için dışarıdan kurtarıcı yok. T1, T2 ve T3 kilitlendi. Bu şekil Silberschatz Şekil 8.5'tir."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "Bu slayt, çizgede döngü olduğu halde kilitlenme olmayan bir durumu gösterir. Kaynak türlerinin birden çok örneği varsa döngü gerekli ama yeterli değildir. Çizgede T1, R1'den bir örnek ister. R1'in iki örneği T2 ve T3'tedir. T3 de bir R2 örneği ister, R2'nin örnekleri T1 ve T4'tedir.",
+    "Çizgede T1, R1, T3, R2 ve tekrar T1 döngüsü var. Ama T2 ve T4 döngünün dışındadır ve hiçbir şey beklemiyor.",
+    "T4 işini bitirip R2 örneğini bırakır ve örnek T3'e verilir. Döngü kırıldı: kilitlenme yoktu. Bu yüzden çok örnekli durumda çizgede döngü aramak yetmez, matris tabanlı bir algoritma gerekir. Şekil Silberschatz Şekil 8.6'dır."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Döngü kuralı tabloda özetleniyor. Her kaynak türünde tek örnek varsa durum açıktır: döngü yoksa kilitlenme yok, döngü varsa kilitlenme var. Bazı türlerde birden çok örnek varsa, döngü yokken yine kilitlenme yoktur. Döngü varken ise kilitlenme olabilir, ama olmak zorunda değildir. Tek örnekte döngü aramak yeterlidir. Bunu derinlik öncelikli arama ile V artı E sürede yapabiliriz ve döngüdeki süreçler kilitlenmiştir. Çok örnekte döngü yalnızca bir uyarıdır. Kesin karar için tahsis ve istek matrisleriyle herkes bitebilir mi sorusu sorulur. Döngüsel bekleme koşulu, döngü içeren çizgenin karşılığıdır."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Bu slayt bekleme çizgesinin nasıl elde edildiğini gösterir. Başlangıçta tek örnekli kaynaklarla bir tahsis çizgesi var. P1, R1'i tutar ve R2'yi ister. P2, R2'yi tutar ve R3'ü ister. P3, R3'ü tutar ve R1'i ister. P4 ise R4'ü tutar ve R2'yi ister.",
+    "Her süreçten kaynağa, oradan başka sürece giden yol tek bir kenara daraltılır. Kırmızı kenarlar, bir sürecin diğerini beklediğini gösterir.",
+    "Kaynak düğümleri silinir. Geriye bekleme çizgesi kalır.",
+    "Çizgede P1, P2, P3 ve tekrar P1 döngüsü var. P4 döngüde değildir, ama P2'yi beklediği için o da sonsuza kadar bekler. Bekleme çizgesinde döngü varsa kilitlenme vardır. Algoritma çizgeyi periyodik tarar, maliyeti süreç sayısının karesi kadardır. Yalnızca her türden tek örnek olduğunda kullanılabilir. PostgreSQL ve MySQL InnoDB gibi veritabanları kilitlenmeyi böyle tespit eder."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "Kilitlenmelerle başa çıkmak için dört strateji vardır. Birincisi görmezden gelmektir, buna devekuşu algoritması denir. Kilitlenme nadirse ve önlemin maliyeti yüksekse sorun yok sayılır, gerekirse sistem yeniden başlatılır. İkincisi tespit edip kurtarmaktır. Bu tepkisel bir yöntemdir: kilitlenmeye izin verilir, periyodik olarak tespit edilir, sonra kesme, geri sarma ya da sonlandırma ile çözülür. Üçüncüsü dinamik kaçınmadır. Çalışma anında, sistemi güvensiz duruma sokacak istek ertelenir. Bankacı algoritması bunun örneğidir ve azami ihtiyaçların önceden bilinmesini ister. Dördüncüsü önlemedir. Tasarım anında dört koşuldan en az biri yapısal olarak imkânsız kılınır, örneğin kilit sıralamasıyla. Kurtarma ayrı bir teknik değil, tespitin ikinci yarısıdır."
+  },
+  {
+   "slide": 19,
+   "text": "Devekuşu algoritmasında strateji hiçbir şey yapmamaktır. Kilitlenme olursa kullanıcı ya da yönetici süreci sonlandırır ya da sistemi yeniden başlatır. Bu bir mühendislik dengesidir. Kilitlenme yılda bir kez oluyorsa, çökmeler ve donanım hataları ise çok daha sık görülüyorsa pahalı ve kısıtlayıcı önlemlere değmez. Linux, Windows ve macOS gibi genel amaçlı işletim sistemleri kullanıcı süreçlerinin kilitleri, dosya kilitleri ve boru beklemeleri için bunu uygular. Sorumluluk uygulama geliştiricisindedir. Ama işletim sistemi kendi içinde önlem alır: çekirdek kilit sıralaması kullanır ve lockdep ile denetler. Gerçek zamanlı ve güvenlik açısından kritik sistemlerde bu yaklaşım kabul edilemez. Devekuşu yaklaşımı tespit ile kaçınma arasında bir denge değildir, yalnızca maliyet ve olasılık karşılaştırmasıdır."
+  },
+  {
+   "slide": 20,
+   "text": "Önce her türden tek kaynak olan durumu ele alalım. A, R'yi tutuyor ve S'yi istiyor. B, T'yi istiyor. C, S'yi istiyor. D, U'yu tutuyor ve S ile T'yi istiyor. E, T'yi tutuyor ve V'yi istiyor. F, W'yi tutuyor ve S'yi istiyor. G, V'yi tutuyor ve U'yu istiyor. Soru, sistemin kilitlenip kilitlenmediği ve kilitlendiyse hangi süreçlerin kilitli olduğudur. Çizgede D, T, E, V, G, U ve tekrar D döngüsü var. D, E ve G kilitlidir. A, C ve F kilitli değildir, çünkü S boştadır, biri alır, bitirir ve bırakır. B ise döngüdeki T'yi beklediği için ilerleyemez. Şekil Tanenbaum kitabında Şekil 6-5'tir. Göz ile kolaydır, ama yüzlerce düğümlü çizgede sistematik bir algoritma gerekir."
+  },
+  {
+   "slide": 21,
+   "text": "Döngü arama algoritması, her N düğümü için aşağıdaki adımları N'den başlayarak uygular. Önce L listesi boşaltılır ve tüm kenarlar işaretsiz sayılır. Geçerli düğüm L'nin sonuna eklenir. Düğüm L'de iki kez geçiyorsa çizgede döngü vardır, döngü raporlanır ve algoritma durur. Geçerli düğümden çıkan işaretsiz kenar varsa rastgele biri seçilip işaretlenir ve gösterdiği düğüme geçilir. Yoksa ve başlangıç düğümündeysek, bu N'den erişilebilen döngü yoktur. Başlangıç düğümünde değilsek çıkmaz sokaktayız: düğüm L'den çıkarılır ve önceki düğüme dönülür. Bu aslında her düğümden başlayan derinlik öncelikli aramadır ve yığın görevini L listesi görür. Basit sürüm her düğümden yeniden başladığı için V çarpı V artı E maliyetlidir. Renkli derinlik öncelikli arama tek geçişte V artı E sürede çalışır. L'nin tekrar eden düğümden sonraki kısmı döngüdür."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "Bu slayt, aramanın Tanenbaum şeklindeki çizge üzerinde nasıl ilerlediğini gösterir. Başlangıç düğümleri soldan sağa, yukarıdan aşağı seçilir: R, A, B, C ve devamı. Turuncu düğümler o anki L listesindedir, kırmızı çerçeve geçerli düğümü gösterir. Kenar seçimi rastgele olabilir, burada önce S, sonra T seçiliyor. Önce R'den başlanır, L listesi yalnızca R. R'den tek çıkış A'ya gider.",
+    "R'den A'ya, A'dan S'ye gidilir. S'den çıkan kenar yoktur: çıkmaz sokak.",
+    "S, sonra A ve R listeden çıkarılır. R'ye dönüldü ve R'den başlayan döngü yok. Sonra A'dan başlanır, orada da yok.",
+    "B'den başlanır. B'den T'ye, T'den E'ye gidilir.",
+    "E'den V'ye, V'den G'ye, G'den U'ya gidilir. Hâlâ tekrar eden düğüm yok.",
+    "U'dan D'ye gidilir. D'den önce S denenir, S çıkmaz sokaktır ve listeden çıkar.",
+    "D'den T'ye gidilir. T listede ikinci kez göründüğü için döngü bulundu: T, E, V, G, U ve D. Algoritma durur."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Bu slayt aynı fikrin renkli derinlik öncelikli arama koduyla gösterimidir. Her düğüm üç renkten birinde olur: beyaz ziyaret edilmemiş, gri şu anki yolun üzerinde, siyah bitmiş demektir. Bekleme çizgesinde P1, P2'yi bekliyor. P2, P3 ve P4'ü bekliyor. P4, P5'i, P5 de P2'yi bekliyor. Başlangıçta hepsi beyaz ve arama P1'den başlar.",
+    "P1 griye boyanır, yani şu anki yolun üzerindedir.",
+    "P1, P2'yi bekliyor ve P2 beyaz olduğu için dongu fonksiyonu P2 için çağrılır. P2 gri olur.",
+    "P2, P3'ü bekliyor ve P3 beyaz. Fonksiyon P3 için çağrılır, P3 gri olur.",
+    "P3 kimseyi beklemiyor. Döngü boş biter, P3 siyah olur ve fonksiyon yanlış döndürür. Kontrol P2'ye geri döner.",
+    "P2'nin sıradaki komşusu P4 beyaz. Fonksiyon P4 için çağrılır ve P4 gri olur.",
+    "P4, P5'i bekliyor ve P5 beyaz. Fonksiyon P5 için çağrılır, P5 gri olur.",
+    "P5'in komşusu P2 gri. Yani P2 çağrı yığınında hâlâ açık. Böyle bir geri kenar döngü demektir: P2, P4, P5 ve tekrar P2.",
+    "Doğru değeri yığın boyunca yukarı taşınır. Döngüdeki P2, P4 ve P5 kilitlenmiştir. P1 döngüde değildir ama P2'yi beklediği için o da takılıdır."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "Her türden birden çok kaynak olduğunda tespit için matrisler kullanılır. E vektörü var olan kaynakları, A vektörü boştaki kaynakları gösterir. Tahsis matrisi C'nin i'inci satırı, i'inci sürecin şu an tuttuğu kaynaklardır. İstek matrisi R'nin i'inci satırı ise sürecin şu an istediği kaynaklardır. Burada n süreç ve m kaynak türü var. Bir değişmez vardır: her kaynak türü için, tahsis edilenlerin toplamı artı boştakiler, var olanlara eşittir. Vektörler karşılaştırılırken X, Y'den küçük ya da eşittir ifadesi, her bileşen için geçerli olmalıdır. Örneğin 1, 0, 1, 0 vektörü 2, 1, 0, 0 vektöründen küçük ya da eşit değildir, çünkü üçüncü bileşen büyük. Şekil Tanenbaum Şekil 6-6'dır. Silberschatz aynı yapıları Available, Allocation ve Request adlarıyla verir."
+  },
+  {
+   "slide": 25,
+   "text": "Tespit algoritması şöyle çalışır. A, boştaki kaynak vektörüdür ve tüm süreçler işaretsizdir. Sonra tekrarlanır: isteği şu anki A vektörüyle karşılanabilen işaretsiz bir süreç aranır. Böyle bir süreç bulunamazsa algoritma çıkar. Bulunursa süreç bitebilir, tuttuklarını geri verir. Yani A, A artı sürecin tahsis satırı olur ve süreç işaretlenir. Yeni A ile yeniden taranır. Fikir şudur: isteği boş kaynaklarla karşılanabilen süreç bitebilir ve bitince tuttuklarını bırakır. Bu iyimser bir varsayımdır, çünkü süreç ek kaynak istemeden bitecek sayılır. Yanılırsa sonraki çalıştırmada yakalanır. Sonda işaretsiz kalan süreçler kilitlenmiştir. Karmaşıklık m çarpı n kare kadardır."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "Bu slayt tespit algoritmasını bir örnek üzerinde çalıştırır. Dört kaynak türü var: teyp, çizici, tarayıcı ve CD. Var olanlar 4, 2, 3, 1. Boştakiler ise 2, 1, 0, 0. Tahsis matrisinde P1 bir tarayıcı, P2 iki teyp ile bir CD, P3 bir çizici ile iki tarayıcı tutuyor. İstek matrisi de solda görünüyor.",
+    "Önce P1'e bakılır. İsteği 2, 0, 0, 1. Boşta CD olmadığı için P1 şimdilik bitemez.",
+    "P2'nin isteği 1, 0, 1, 0. Boşta tarayıcı yok, P2 de bitemez.",
+    "P3'ün isteği 2, 1, 0, 0 ve boştakilerle karşılanıyor. P3 çalışıp bitebilir.",
+    "P3 biter ve tuttuğu 0, 1, 2, 0 geri gelir. Boştakiler 2, 2, 2, 0 olur.",
+    "Yeni tur başlar. P1 yine bekler, çünkü CD hâlâ yok.",
+    "P2'nin isteği 1, 0, 1, 0, boştakilerle karşılanır. P2 biter ve tuttuğu 2, 0, 0, 1 döner. Boştakiler 4, 2, 2, 1 olur.",
+    "P1'in isteği 2, 0, 0, 1, boştakilerle karşılanır. P1 biter ve boştakiler 4, 2, 3, 1 olur, yani var olanların tamamı.",
+    "Tüm süreçler işaretlendi: kilitlenme yok. Bulunan sıra P3, P2, P1 oldu. Sıra, algoritmanın satırları hangi sırayla taradığına bağlıdır, ama sonuç değişmez."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "Şimdi aynı durumda tek bir hücre değişiyor. P3, iki teyp ve bir çiziciye ek olarak bir CD de istiyor, yani isteği 2, 1, 0, 1 oluyor. Bu tek değişiklik sonucu tamamen değiştirir.",
+    "P1'in CD isteği boştakilerle karşılanamıyor. Boşta CD yok.",
+    "P2'nin tarayıcı isteği de karşılanamıyor, boşta tarayıcı yok.",
+    "P3 de bitemez, çünkü tek CD P2'dedir. Hiçbir satır karşılanamadığı için üç süreç de kilitlenmiştir. İlk turda hiçbir satır karşılanamazsa algoritma hemen biter. Çok örnekli kaynakta çizge yerine bu tarama kullanılır."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "Tespit algoritmasının ne zaman çalıştırılacağı bir tasarım kararıdır. Her istekte çalıştırılabilir. Bu durumda kilitlenme, suçlu istekle birlikte anında bulunur, ama işlemci maliyeti yüksektir. Periyodik çalıştırılabilir, örneğin her k dakikada bir. Bu ucuzdur, ama kilitlenme bir süre fark edilmeden kalır ve döngüye başka süreçler de takılabilir. Belirtiye göre de çalıştırılabilir: işlemci kullanımı bir eşiğin altına düştüğünde ya da bir kilit beklemesi uzadığında. Sıklık, kilitlenmenin ne kadar olası olduğuna ve kaç sürecin etkileneceğine bağlıdır. Örneğin PostgreSQL, bir kilidi deadlock_timeout süresi kadar, varsayılan olarak bir saniye bekleyen işlem için bekleme çizgesini tarar. Döngü bulursa bir işlemi iptal eder. Tespitin yükü çalıştırma sıklığıyla orantılıdır. Kurtarmanın maliyeti, yani kaybolan iş de hesaba katılmalıdır."
+  },
+  {
+   "slide": 29,
+   "text": "Kilitlenme tespit edildikten sonra üç yöntemle kurtarılır. Kaynak kesmede kaynak sahibinden geçici olarak alınıp başka sürece verilir. Bu kaynağın doğasına bağlıdır, çoğu zaman elle yapılır ya da imkânsızdır. Geri sarmada süreçler periyodik olarak denetim noktası kaydeder. Kurban, kaynağı almadan önceki noktaya döndürülür ve sonraki iş kaybolur. Veritabanlarında işlem iptali budur. Sonlandırma en kaba yöntemdir. Döngüdeki tüm süreçler öldürülür ya da döngü kırılana kadar teker teker öldürülür. Her öldürmeden sonra tespit yeniden çalışır. Kurban en düşük maliyete göre seçilir. Öncelik, ne kadar çalıştığı, tuttuğu kaynak sayısı, etkileşimli ya da toplu olması ve yeniden başlatılabilir olması dikkate alınır. Aynı süreç sürekli kurban seçilirse açlık olur, bu yüzden geri sarma sayısı maliyete eklenir. Hiçbir kurtarma kesintisiz değildir: her biri kayıp iş ya da yeniden çalıştırma maliyeti getirir."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "Bu slayt kurtarmayı adım adım gösterir. Tespit algoritması, P1, R2, P2, R3, P3, R1 ve tekrar P1 döngüsünü buldu. P4 de R2'yi beklediği için takılıdır.",
+    "Kurban olarak en az iş kaybettirecek süreç, yani P3 seçilir. P3 sonlandırılır ya da denetim noktasına geri sarılır. Tuttuğu R3 serbest kalır.",
+    "R3, bekleyen P2'ye verilir. P2 çalışır ve işini bitirip R2 ile R3'ü bırakır.",
+    "R2 sıradaki bekleyene, yani P1'e verilir. P1 bitince sıra P4'e gelir. P3 baştan ya da denetim noktasından yeniden çalıştırılır. Teker teker sonlandırmada her kurbandan sonra tespit algoritması yeniden çalışır ve döngü kırılınca durulur."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "Bu slayt kaçınmayı kaynak yörüngeleriyle açıklar. A süreci üçüncü komuta kadar yazıcıyı, ikinci ile dördüncü komut arasında çiziciyi kullanır. B süreci beşinci ile yedinci komut arasında çiziciyi, altıncı ile sekizinci arasında yazıcıyı kullanır. Taralı bölgelere karşılıklı dışlama nedeniyle girilemez. Yatay eksen A'nın, dikey eksen B'nin yürüttüğü komutlardır. Tek işlemci olduğu için yörünge yalnızca sağa, A çalışırken, ya da yukarı, B çalışırken, ilerler.",
+    "Yörünge p noktasından q'ya giderken A çalışır, q'dan r'ye giderken B çalışır. r'den s'ye A yazıcıyı alır. s'den t'ye B ilerler ve beşinci komutta çiziciyi isteyecektir.",
+    "Kırmızı kutuya girilirse A yazıcıyı, B çiziciyi tutar ve ikisi de taralı bölgeye girmek zorunda kalır. Kilitlenme kaçınılmaz olur. Bu bölge güvensizdir.",
+    "t noktasında işletim sistemi B'nin çizici isteğini erteler. A dördüncü komuta kadar çalışıp ikisini de bırakır. Sonra B devam eder ve kilitlenme olmaz. Şekil Tanenbaum Şekil 6-8'dir ve Dijkstra'nın iki süreçli gösterimidir."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "Kaçınmada temel kavram güvenli durumdur. Durum, var olan, boştaki ve tahsis edilen kaynaklar ile süreçlerin azami ihtiyaçları ile belirlenir. Güvenli durum şudur: her süreç anında azami isteğini yapsa bile, tüm süreçleri bir sırayla sonuna kadar çalıştırabilecek bir güvenli dizi vardır. Bu dizide her sürecin kalan ihtiyacı, boştakiler ile kendinden önceki süreçlerin tuttuklarının toplamını aşmaz. Güvensiz durum kilitlenmiş demek değildir. Güvensiz durumda henüz kilitlenme yoktur ve süreçler azami isteğini yapmazsa her şey yolunda gidebilir. Ama sistem artık bitişi garanti edemez. Kaçınma algoritması sistemi her zaman güvenli durumda tutar. Şekilde güvenli, güvensiz ve kilitlenme bölgeleri iç içe gösteriliyor."
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "Bu slayt güvenli durumu tek kaynak türü ve on örnekle gösterir. Has sütunu şu an tutulanı, Max sütunu bitene kadar gerekecek en çok kaynağı verir. Kalan ihtiyaç Max eksi Has değeridir. Başlangıçta A üç, B iki, C iki tane tutuyor, boşta üç var. Yedisi dağıtılmış durumda. Güvenli bir dizi arayalım.",
+    "B'nin kalan ihtiyacı 2 ve boştaki 3 yetiyor. B'ye 2 verilir ve B azamisine ulaşır.",
+    "B biter ve 4 örneğini bırakır. Boştaki sayısı 5 olur.",
+    "C'nin kalan ihtiyacı 5 ve boştaki 5 yetiyor. C'ye 5 verilir.",
+    "C biter ve boştaki 7 olur. A'nın kalan 6 ihtiyacı karşılanır. B, C, A güvenli dizisi var, yani durum güvenlidir."
+   ]
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "Şimdi tek bir kararın durumu nasıl bozduğuna bakalım. Başlangıç aynı ve güvenli. Sonra A bir örnek daha ister ve işletim sistemi bunu verir. Fark yalnızca bu tek karardır.",
+    "A artık 4 örnek tutuyor, boşta 2 var. Güvenli dizi var mı?",
+    "Yalnızca B bitebilir, çünkü ihtiyacı 2 ve boşta 2 var. B'ye 2 verilir.",
+    "B biter ve boştaki 4 olur. Ama A'nın 5, C'nin 5 ihtiyacı var ve hiçbiri garanti edilemez. Yani önceki durum güvensizdi ve A'nın isteği ertelenmeliydi. Güvensiz durum henüz kilitlenme değildir, A ek isteğini yapmadan bir kaynağı bırakırsa sorun çıkmayabilir. Ama işletim sistemi en kötü durumu varsayar."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "Bankacı algoritması Dijkstra'nın 1965'te önerdiği yöntemdir. Her istekte şu soru sorulur: bu isteği verirsem durum güvenli kalır mı? Evet ise verilir, hayır ise ertelenir. Güvenlik testinde kalan ihtiyacı boştakilerle karşılanabilen bir müşteri bulunur, bitmiş sayılır ve kredisi kasaya eklenir. Bu tekrarlanır. İlk durumda kasada 10 birim var ve dört müşterinin kredi limitleri toplamı 22. Herkes aynı anda azamisini istemez, yani durum yine de güvenlidir.",
+    "Boşta 2 birim var. C'nin ihtiyacı 2 ve karşılanır, C biter ve boşta 4 olur. Sonra D biter, boşta 8 olur, sonra A ve B. Güvenli dizi C, D, A, B.",
+    "Önceki durumdayken B bir birim daha isterse boşta 1 kalır ve en küçük ihtiyaç 2'dir. Hiçbir süreç bitemez: durum güvensizdir ve istek reddedilip B bekletilmelidir. Bankacı kilitlenmeyi sonradan çözmez. Bütün istekler algoritmadan geçiyorsa ve azami ihtiyaçlar doğru bildirilmişse sistemi hiç kilitlenmeye sokmaz."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "Birden çok kaynak türü için Bankacı algoritması dört yapı kullanır. Available, her türden boş örnek sayısıdır. Max, her sürecin önceden bildirdiği azami istektir. Allocation, şu an tutulandır. Need ise Max eksi Allocation, yani kalan ihtiyaçtır. Güvenlik algoritması Work değerini Available olarak başlatır ve tüm Finish değerlerini yanlış yapar. Finish değeri yanlış olan ve Need satırı Work değerine küçük ya da eşit olan bir süreç bulunursa Work, Work artı o sürecin Allocation satırı olur ve süreç bitmiş sayılır. Sonunda tüm Finish değerleri doğruysa durum güvenlidir. İstek algoritmasında süreç bir istek yapar. İstek Need değerini aşıyorsa hata verilir, çünkü azami bildirim aşılmıştır. İstek Available değerini aşıyorsa süreç bekler. Aksi halde istek varmış gibi yapılır: Available azalır, Allocation artar, Need azalır. Sonuç güvenliyse istek verilir, değilse geri alınır ve süreç bekler. Güvenlik testi m çarpı n kare maliyetlidir ve her istekte çalışır."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "Bu slayt güvenlik algoritmasını Silberschatz kitabındaki örnekle çalıştırır. Beş iş parçacığı ve üç kaynak türü var. A türünden 10, B türünden 5, C türünden 7 örnek bulunuyor. Boştakiler 3, 3, 2. Allocation ve Need matrisleri solda görünüyor. Need, Max eksi Allocation olarak hesaplandı.",
+    "Önce T0'a bakılır. Need değeri 7, 4, 3 ve boştakiler 3, 3, 2. Yetmediği için T0 geçilir.",
+    "T1'in Need değeri 1, 2, 2 ve karşılanıyor. T1 biter, 2, 0, 0 geri gelir. Work 5, 3, 2 olur.",
+    "T2'nin Need değeri 6, 0, 0. Work 5, 3, 2 olduğu için A türü yetmez, T2 geçilir.",
+    "T3'ün Need değeri 0, 1, 1 ve karşılanıyor. T3 biter, 2, 1, 1 geri gelir. Work 7, 4, 3 olur.",
+    "T4'ün Need değeri 4, 3, 1 ve karşılanıyor. T4 biter, 0, 0, 2 geri gelir. Work 7, 4, 5 olur.",
+    "İkinci turda T0'ın Need değeri 7, 4, 3 ve Work 7, 4, 5 ile karşılanıyor. T0 biter. Work 7, 5, 5 olur.",
+    "T2'nin Need değeri 6, 0, 0 ve karşılanıyor. T2 biter ve Work 10, 5, 7 olur, yani tüm kaynaklar geri döner.",
+    "Tüm Finish değerleri doğru: durum güvenlidir. Güvenli dizi T1, T3, T4, T0, T2 olarak bulundu. T1, T3, T4, T2, T0 gibi başka güvenli diziler de vardır."
+   ]
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "Bu slayt bir isteğin kabul edilmesini gösterir. T1, 1, 0, 2 ister. Üç kontrol yapılır: Need kontrolü, Available kontrolü ve güvenlik testi. Güvenlik testi varmış gibi durumda yapılır, durum güvensiz çıksaydı değişiklikler geri alınırdı. İlk kontrol: istek T1'in bildirdiği azami ihtiyacı aşmıyor, 1, 0, 2 değeri 1, 2, 2 değerinden küçük.",
+    "İkinci kontrol: istek boştakilerden, yani 3, 3, 2 değerinden küçük. Ama bu tek başına yetmez.",
+    "İstek verilmiş gibi yeni durum hesaplanır. Boştakiler 2, 3, 0, T1'in tahsisi 3, 0, 2 ve Need değeri 0, 2, 0 olur.",
+    "Güvenlik algoritması yeni durumda T1, T3, T4, T0, T2 dizisini bulur. Durum güvenli olduğu için istek verilir."
+   ]
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "Bu slayt iki ayrı reddi gösterir. İlki kaynak yokluğundan, ikincisi durumun güvensiz olmasından kaynaklanır. Bu, kaçınmanın bedelidir: kaynaklar bazen boştayken istek ertelenir ve kullanım oranı düşer. T1'in isteği verildikten sonra T4, 3, 3, 0 ister. İstek Need değerini aşmıyor, ama A türünden yalnızca 2 boş. T4 bekler.",
+    "T0, 0, 2, 0 ister. Need kontrolü geçer ve boştakilerle karşılanır, kaynak fiilen boştadır.",
+    "Varmış gibi yapılırsa Available 2, 1, 0 olur. T1'in ihtiyacı B için, T3'ün ihtiyacı C için yetmez. Başka satırlar da uymuyor.",
+    "Hiçbir süreç bitirilemiyor, durum güvensiz. Değişiklikler geri alınır ve T0 bekletilir, kaynak boşta olduğu halde."
+   ]
+  },
+  {
+   "slide": 40,
+   "steps": [
+    "Bu slayt Bankacı istek algoritmasını kod üzerinde izler. Durum güvenli ve boştakiler 3, 3, 2. T3, 0, 1, 1 ister. T3'ün Need değeri de 0, 1, 1 olduğu için istek azami bildirimi aşmıyor.",
+    "İstek boştakilerden küçük, kaynaklar şu an var. Yine de hemen verilmez.",
+    "Varmış gibi yapılır. Available 3, 2, 1, T3'ün Allocation değeri 2, 2, 2 ve Need değeri 0, 0, 0 olur.",
+    "Güvenlik testi başlar. Work 3, 2, 1. T0, T1 ve T2 bu Work değeriyle bitemez.",
+    "T3'ün Need değeri 0, 0, 0 ve karşılanır. T3 biter ve Work 5, 4, 3 olur.",
+    "T4'ün Need değeri 4, 3, 1, Work 5, 4, 3 ile karşılanır. T4 biter ve Work 5, 4, 5 olur.",
+    "İkinci tur. T0 için A yetmez. T1'in Need değeri 1, 2, 2 karşılanır, T1 biter ve Work 7, 4, 5 olur.",
+    "T2'nin Need değeri 6, 0, 0 karşılanır, T2 biter ve Work 10, 4, 7 olur.",
+    "Üçüncü tur. T0'ın Need değeri 7, 4, 3 karşılanır, T0 biter ve Work 10, 5, 7 olur.",
+    "Tüm Finish değerleri doğru. Güvenli dizi T3, T4, T1, T2, T0. İstek verilir ve durum kalıcı olur. Durum aynı, yalnızca istek farklıdır."
+   ]
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "Bu slayt ikinci bir çok kaynaklı örnek verir. Beş süreç ve dört kaynak türü var: teyp, çizici, yazıcı ve CD. Atanmış ve hâlâ gereken matrisleri görünüyor. Var olanlar 6, 3, 4, 2. Atanmış toplam 5, 3, 2, 2. Boştakiler, var olanlardan atanmış toplam çıkarılarak 1, 0, 2, 0 bulunur.",
+    "Güvenli dizi D, E, A, B, C. D'nin ihtiyacı 0, 0, 1, 0 boştakilerle karşılanır ve D biter. Boştakiler 2, 1, 2, 1 olur. E, A, B ve C de sırayla biter. Durum güvenlidir.",
+    "B bir yazıcı ister. Verilirse boştakiler 1, 0, 1, 0 olur. D yine bitebilir ve dizi korunur. İstek verilir.",
+    "Ardından E son yazıcıyı isterse boştakiler 1, 0, 0, 0 olur ve hiçbir satır karşılanamaz. Durum güvensiz olacağı için istek ertelenir. Satırlarda boştakilerden küçük ya da eşit olanı arama adımı burada güvenlik testidir. Aynı mantık tespitte istek matrisiyle, kaçınmada kalan ihtiyaç matrisiyle kullanılır."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "Bankacı algoritması bazı varsayımlara dayanır. Her süreç azami ihtiyacını önceden bildirir. Süreç sayısı sabittir ve kaynak sayısı değişmez, yani aygıt bozulmaz. Süreçler kaynakları sonlu sürede bırakır. Genel amaçlı işletim sistemlerinde bu varsayımlar tutmaz, bu yüzden algoritma neredeyse hiç kullanılmaz. Benzer kabul denetimi fikri gerçek zamanlı çizelgelemede, bulut kotalarında ve bağlantı havuzu limitlerinde görülür. Kaçınma, her istekte m çarpı n kare maliyetli test ve gereksiz ertelemeler nedeniyle genellikle tespit ve kurtarmadan daha pahalıdır. Avantajı kurtarma gerektirmemesidir. Algoritma arka planda sürekli çalışmaz. Test yalnızca bir istek geldiğinde ve bir kaynak bırakıldığında bekleyenler için yapılır. Slaytta Kilitlenme ve Bankacı Algoritması Simülatörü bağlantısı var. Bu simülatörde güvenli dizi ve istek kontrolünü adım adım deneyebilirsiniz."
+  },
+  {
+   "slide": 43,
+   "text": "Önleme, dört koşuldan birini yapısal olarak ortadan kaldırmaktır. Tabloda her koşul için saldırı yolu ve bedeli var. Karşılıklı dışlamada kaynak paylaşılabilir hale getirilir: biriktirme, salt okunur paylaşım ya da kilitsiz yapılar. Bedeli, çoğu kaynağın doğası gereği paylaşılamamasıdır. Tut ve beklemede tüm kaynaklar başta tek seferde istenir ya da yeni istekten önce eldekiler bırakılır. Bedeli düşük kullanım ve açlıktır. Kesme yokta bekleyecek sürecin kaynakları geri alınır, zaman aşımlı kilit denemesi kullanılır ya da kaynak sanallaştırılır. Bu yalnızca durumu kaydedilebilen kaynaklarda olur ve canlı kilit riski taşır. Döngüsel beklemede kaynaklara toplam sıra verilir ve yalnızca artan sırada istenir. Bu programcı disiplini ister. Karşılıklı dışlamayı kaldırmak, her seferinde yalnızca bir sürecin istek yapabilmesi demek değildir. Kesme yok koşulunu kaldırmak da kaynakların geri alınabilmesidir."
+  },
+  {
+   "slide": 44,
+   "text": "Karşılıklı dışlamaya saldırının en bilinen örneği biriktirmedir. Süreçler çıktıyı diske yazar ve yazıcıyı yalnızca tek bir arka plan süreci sırayla kullanır. Böylece yazıcı için çekişme kalkar. Şekilde üç süreç spool dizinine yazıyor, yazıcıyı yalnızca daemon tutuyor. Salt okunur dosyalar ve kod sayfaları aynı anda paylaşılabilir, okur kilitleri birbirini dışlamaz. Kilitsiz yapılar karşılaştır ve değiştir komutuyla ilerler. Kilit olmadığı için kilitlenme de olmaz, ama açlık hâlâ mümkündür. Bir sınır vardır: biriktirme diski de bir kaynaktır. Disk yarım kalmış çıktılarla dolarsa yine kilitlenme olabilir. Genel ilke şudur: bir kaynağı gerçekten gerekmedikçe atama ve onu isteyecek süreç sayısını en aza indir."
+  },
+  {
+   "slide": 45,
+   "text": "Tut ve beklemeye saldırının iki protokolü vardır. Birinci protokolde süreç ihtiyaç duyacağı tüm kaynakları çalışmaya başlamadan önce tek istekte alır: hepsi ya da hiçbiri. İkinci protokolde süreç yalnızca elinde hiçbir kaynak yokken istek yapabilir. Yenisini istemeden önce tuttuklarını bırakır. Örnek olarak bir DVD'yi diske kopyalayıp sıralayan ve yazıcıya basan süreci düşünün. Birinci protokolde yazıcı en baştan sona kadar boşa tutulur. Sorunlar şunlardır: kaynak kullanımı düşer, çok kaynak isteyen süreç için açlık olur ve ihtiyaçlar çoğu zaman önceden bilinmez. Pratikte mutex deneme çağrısı ile hepsi ya da hiçbiri edinimi yapılır. Veritabanlarında tüm kilitleri baştan alan muhafazakâr iki aşamalı kilitleme kullanılır. Bu konu Silberschatz kitabının 8.5.2 bölümündedir."
+  },
+  {
+   "slide": 46,
+   "text": "Kesme yok koşuluna saldırının bir yolu geri alma protokolüdür. Kaynak tutan bir süreç hemen karşılanamayan bir istek yaparsa tuttuğu tüm kaynaklar örtük olarak bırakılır. Süreç hepsini birlikte alabildiğinde yeniden başlar. Bu yalnızca durumu kaydedilip geri yüklenebilen kaynaklara uygundur: işlemci yazmaçları, bellek ve veritabanı işlemi. Mutex için çözüm zaman aşımlı denemedir. İkinci kilidi alamayan iş parçacığı elindekini kendisi bırakır ve rastgele bir süre sonra yeniden dener. Slayttaki Java kodunda her iki kilit için elli milisaniyelik tryLock kullanılıyor. İkincisi alınamazsa birinci de bırakılır ve yanlış değeri döner. Çağıran taraf rastgele bir süre uyuyup yeniden dener. Bu kod JDK 21 ile çalıştırıldı: iki iş parçacığı bin ters yönlü transfer yaptı ve sonuç doğru çıktı. Rastgele bekleme önemlidir. İki iş parçacığı aynı ritimde dener ve bırakırsa canlı kilit oluşur."
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "Bu slayt tryLock ile geri almayı adım adım gösterir. T1, x'ten y'ye, T2 ise y'den x'e bir aktaracak. Kilitleri ters sırada isterler. Başlangıçta zaman sıfır ve iki kilit de boştur. İki hesapta da bakiye bin.",
+    "T1, x kilidini hemen alır.",
+    "T2, y kilidini alır. Düz lock olsaydı sıradaki adımda kilitlenme kesinleşirdi.",
+    "İkisi de ikinci kilidi en fazla elli milisaniye bekler. Döngüsel bekleme oluştu, ama süreli.",
+    "T1'in elli milisaniyesi doldu. tryLock yanlış döndü ve fonksiyon da yanlış döndürür.",
+    "finally bloğunda T1, tuttuğu x kilidini kendisi bırakır. Kesme yok koşulu gönüllü olarak kırılmış olur.",
+    "T2 hâlâ kendi elli milisaniyesinin içinde. x boşalınca onu alır. T1 ise uyuyor.",
+    "T2 aktarımı yapar: y bakiyesi 999, x bakiyesi bir sıfır sıfır bir olur.",
+    "T2 önce x'i, sonra y'yi bırakır ve doğru döndürür.",
+    "T1 rastgele uyuduktan sonra yeniden dener. İki kilidi de alır ve aktarımı yapar. Toplam yine 2000 olur."
+   ]
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "Döngüsel beklemeye saldırı için her kaynak türüne bir numara verilir. Tabloda görüntüleyici 1, yazıcı 2, çizici 3, teyp sürücüsü 4, Blu-ray sürücüsü 5 numarasını almış. Kural şudur: süreç yalnızca elindekilerden büyük numaralı kaynak isteyebilir. Yazıcı ve teyp gerekiyorsa önce 2 numara, sonra 4 numara istenir. Uygun bir sıralamayı bulmak en zor kısımdır.",
+    "A, i'yi tutup j'yi istiyorsa kurala göre i küçük olmalıdır, j büyük.",
+    "B, j'yi tutup i'yi isterse j küçük olmalı. Ama hem i küçük j'den hem j küçük i'den olamaz: çelişki. Yani bu kenar hiç oluşamaz. Genel olarak döngüdeki en büyük numaralı kaynağı tutan süreç daha küçük numaralı bir kaynağı isteyemez. Şekil Tanenbaum Şekil 6-13'tür."
+   ]
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "Bu slayt kilit sıralamasını Java kodunda gösterir. transfer fonksiyonu iki hesabı kilitler. Önce kimliği küçük olan hesabın kilidi alınır, sonra büyük olanın. T1, x'ten y'ye, T2 ise y'den x'e aktarıyor. Doğal sıra iki iş parçacığında terstir, ama kilitlerin kimlik sırası ortaktır. x'in kimliği 1, y'nin kimliği 2.",
+    "T1 için ilk kilit x'tir, çünkü 1, 2'den küçük. T1, x kilidini alır.",
+    "T2 için k hesabı y, ama ilk kilit yine x, çünkü kimliği 1. T2, x'i bekler. Elinde hiçbir kilit yok.",
+    "T1 y kilidini de alır, çünkü kimse tutmuyor, ve aktarımı yapar.",
+    "T1 kilitleri bırakır. T2 önce x'i, sonra y'yi alır. Döngü oluşamaz.",
+    "T2 de biter. JDK 21 ile her biri yüz bin ters yönlü aktarım çalıştırıldı, sonuç doğru ve kilitlenme olmadı. Linux çekirdeği de aynı türden iki kilidi adres sırasıyla alır. Kilit sırası belgelenir ve lockdep ile denetlenir."
+   ]
+  },
+  {
+   "slide": 50,
+   "text": "İki aşamalı kilitleme veritabanı işlemleri için bir protokoldür. Büyüme evresinde yalnızca kilit alınır, küçülme evresinde yalnızca bırakılır. İlk bırakıştan sonra yeni kilit alınamaz. Şekilde tutulan kilit sayısı önce artıyor, kilit noktasında tepe yapıyor, sonra azalıyor. Amacı serileştirilebilirliktir, yani işlemlerin sanki sırayla çalışmış gibi olmasıdır. Kilitlenmeyi önlemek amaç değildir. Düz iki aşamalı kilitleme kilitlenebilir: T1'a'yı, T2 b'yi kilitler, sonra çapraz isterler. Tanenbaum'un varyantında birinci evrede tüm kayıtları kilitlemeye çalışılır. Biri kilitliyse hepsi bırakılır ve baştan başlanır. Bu, tut ve beklemeyi kaldırır. Katı iki aşamalı kilitlemede kilitler işlem sonunda bırakılır. Kilitlenmeleri veritabanı yönetim sistemi bekleme çizgesiyle tespit eder ve bir işlemi geri sarar."
+  },
+  {
+   "slide": 51,
+   "steps": [
+    "Kilitlenme her zaman kaynaktan doğmaz. İletişim kilitlenmesinde kaynak yoktur, süreçler birbirinden ileti bekler. A, B'ye istek gönderip yanıt bekler. İstek kaybolursa A yanıtı, B isteği sonsuza kadar bekler. Kaynak sıralaması ya da kaçınma işe yaramaz. Çözüm zaman aşımı ve yeniden göndermedir. Yinelenen iletiler için protokolde sıra numarası gerekir. Ağ donanımında ise tamponlar gerçek kaynaktır. Slayttaki halka bir kaynak kilitlenmesidir. Dört yönlendirici halka biçiminde ve her birinin sınırlı tampon belleği var.",
+    "Yoğun trafikte tüm tamponlar, saat yönünde bir sonraki yönlendiriciye gidecek paketlerle dolar.",
+    "Kimse gönderemez. A, B'nin boş tamponunu bekler, B, C'nin, C, D'nin, D de A'nın: döngüsel bekleme. Çözüm zaman aşımıyla paket düşürme, sanal kanallar ve kredi tabanlı akış denetimidir. Bu konu Tanenbaum kitabında 6.7.2 bölümündedir."
+   ]
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "Canlı kilitte süreçler uyumaz, çalışır ama faydalı iş yapmaz. Koridorda karşılaşan iki kişi aynı anda aynı yana kayarsa kimse geçemez. Slayttaki kodda süreç A önce kaynak 1'i, sonra kaynak 2'yi alıyor. B ise ters sırada alıyor. Meşgul beklemeli enter region ters sırada çağrılırsa süreçler bloke olmadan sonsuza kadar döner. Önce A r1'i, B r2'yi alır. A r2'yi dener ve başarısız olur, B de r1'i dener ve başarısız olur.",
+    "Kibar davranırlar: ikisi de elindekini bırakır ve aynı süre sonra yeniden dener. Aynı şey tekrarlanır.",
+    "Süreçler bloke değil, işlemci harcıyor ve durumları sürekli değişiyor. Ama hiçbiri ilerlemiyor: canlı kilit.",
+    "Çözüm rastgele, giderek artan geri çekilme, öncelik ya da sıra numarası veya kilit sıralamasıdır. Rastgele geri çekilmeyle ritim bozulur ve biri iki kilidi de alır. Ethernet'in çarpışma sonrası geri çekilmesi aynı fikirdir."
+   ]
+  },
+  {
+   "slide": 53,
+   "text": "Açlıkta bir süreç, kaynak kullanılabilir olduğu halde ona hiç sıra gelmediği için süresiz bekler. Diğerleri ilerler, yani sistem kilitlenmemiştir. Açlık kaynak dağıtım politikasının sonucudur. Örneğin yazıcıyı her seferinde en küçük dosyaya vermek ortalama bekleme süresini azaltır, ama büyük dosyayı aç bırakabilir. Şekilde yeni küçük işler sürekli geliyor ve büyük iş bekliyor. Başka örnekler katı öncelikli çizelgeleme, okur öncelikli okur yazar kilidi ve kurtarmada hep aynı kurbanın seçilmesidir. Çözüm ilk gelen ilk hizmet alır ilkesi ya da bekledikçe önceliği artıran yaşlandırmadır. Tabloda üç durum karşılaştırılıyor. Kilitlenmede süreçler bloke, canlı kilitte çalışıyor, açlıkta hazır ya da bloke. Kilitlenmede döngüdeki herkes, açlıkta bir ya da birkaç süreç etkilenir."
+  },
+  {
+   "slide": 54,
+   "text": "En yaygın eş zamanlılık hatası kilitlenme değildir. MySQL, Apache, Mozilla ve OpenOffice'te incelenen 105 hatanın 74'ü kilitlenme dışıdır ve neredeyse hepsi iki kalıba uyar. Bu çalışma Lu ve arkadaşlarına aittir ve 2008 tarihlidir. Birinci kalıp atomiklik ihlalidir: birlikte atomik olması gereken iki erişimin arasına başka bir iş parçacığı girer. Örnekte T1 oturum adı boş değilse yazdırıyor, ama T2 arada adı boşaltabilir. Çare, sınama ile kullanımı ve T2'nin yazmasını aynı mutex altına almaktır. İkinci kalıp sıra ihlalidir: bir işlemin diğerinden önce olacağı varsayılır ama bu sıra hiçbir şeyle zorlanmaz. Örnekte yeni iş parçacığı, ana iş parçacığı atamayı bitirmeden nesneyi okuyabilir. Çare hazır bayrağı ve koşul değişkenidir. Bir yanılgı da şudur: her erişim kilitliyse kod doğrudur. Erişimler tek tek kilitli olsa da aralarında kilit bırakılıyorsa atomiklik ihlali sürer. ThreadSanitizer gibi veri yarışı araçları bunu görmeyebilir."
+  },
+  {
+   "slide": 55,
+   "steps": [
+    "Bu slayt Java'da kilitlenmeyi gösterir. İki iş parçacığı iki monitörü, yani synchronized kilidini ters sırada alacak. Sağdaki çizgede T1, T2, a ve b görünüyor. Kodda her iş parçacığı kilidi aldıktan sonra on milisaniye uyuyarak zamanlama penceresini büyütüyor. Başlangıçta ikisi de çalışabilir durumda.",
+    "T1, a'nın monitörüne girer ve uyur.",
+    "Bu sırada T2, b'nin monitörüne girer.",
+    "T1 uyanır ve b'yi ister. b, T2'de olduğu için T1 BLOCKED durumuna geçer.",
+    "T2 de a'yı ister ve BLOCKED olur. Java monitörleri kesilemez, program asla bitmez. Uyku zamanlamayı çok olası kılar ama garanti etmez. CountDownLatch ile iki ilk kilit alınana dek bekletilen sürüm JDK 21'de her çalıştırmada kilitlendi."
+   ]
+  },
+  {
+   "slide": 56,
+   "steps": [
+    "Bu slayt, kapsüllemenin kilit sırasını nasıl gizlediğini gösterir. Eşzamanlı kullanım için sarılmış iki liste var, a ve b. Bir iş parçacığı a.addAll b, öteki b.addAll a çağırıyor. İçeride addAll, önce kendi kilidini alıp sonra diğer listenin toArray yöntemini çağırıyor, o da diğer listenin kilidini istiyor. Tabloda Vector ile synchronizedList karşılaştırılıyor. Düzeltme, kopyayı kilit dışında almaktır. T1, a.addAll b çağrısında sarmalayıcıda önce a'nın kilidini alır.",
+    "Aynı anda T2, b.addAll a çağrısında önce b'nin kilidini alır.",
+    "İçeride b.toArray ve a.toArray çağrılır ve her biri ötekinin kilidini ister. Döngü oluşur: kilitlenme. Tablo, iki iş parçacığı ve 200 bin tur ile 10 denemede kaç kez kilitlendiğini gösterir. Sonuç çalıştırmaya göre değişebilir. JDK 21'de Vector.addAll, argümanın toArray yöntemini kilitsiz çağırır. Kural şudur: kilit tutulurken yabancı yöntem çağrılmaz."
+   ]
+  },
+  {
+   "slide": 57,
+   "text": "Çalışan bir Java programında kilitlenmeyi jstack ile bulabiliriz. Süreç numarasıyla jstack çalıştırılır. Çıktı Found one Java-level deadlock satırıyla başlar. Hangi iş parçacığının hangi monitörü beklediği ve kimin tuttuğu yazılır. T1, T2'nin tuttuğu monitörü, T2 de T1'in tuttuğu monitörü bekliyor. Altında her iş parçacığının yığın bilgisi ve sonda Found 1 deadlock satırı var. Bu, JDK 21'deki gerçek çıktıdır, adresler kısaltılmıştır. Aynı rapor jcmd ile ya da JConsole ve VisualVM araçlarından alınabilir. Program içinden de ThreadMXBean sınıfının findDeadlockedThreads yöntemi ile kilitlenmiş iş parçacıkları bulunur. JVM, monitör ve ReentrantLock sahipliğinden bekleme çizgesi kurup döngü arar. Yalnızca tespit eder, kurtarmaz: süreci yeniden başlatmak gerekir."
+  },
+  {
+   "slide": 58,
+   "steps": [
+    "Bu slaytta kilitlenme araçları tabloda toplanıyor. Linux çekirdeğinde lockdep kilit sırası doğrulayıcısı ve asılı görev dedektörü var. C ve C plus plus için ThreadSanitizer kilit sırası tersliğini bulur, Valgrind de Helgrind aracını sunar. Java'da jstack, jcmd ve ThreadMXBean kullanılır. Go çalışma zamanı tüm goroutine'ler uyuyorsa ölümcül hata verir. Veritabanları bekleme çizgesi kurar ve kurban işlemi geri sarar. Şimdi lockdep'in nasıl çalıştığına bakalım. lockdep her kilidi bir sınıfa bağlar, yani aynı türdeki tüm örnekler tek sınıftır.",
+    "Bir görev A'yı tutarken B'yi alırsa A'dan B'ye bir kenar kaydedilir.",
+    "Başka bir yolda B tutulurken A alınırsa çizgede döngü oluşur. Kilitlenme hiç yaşanmadan olası döngüsel kilit bağımlılığı olarak rapor edilir. lockdep ve ThreadSanitizer potansiyel kilitlenmeyi, yani sıra ihlalini bulur. jstack ve Go çalışma zamanı ise gerçekleşmiş kilitlenmeyi raporlar."
+   ]
+  },
+  {
+   "slide": 59,
+   "text": "Bölümü bir tabloyla özetleyelim. Görmezden gelmede bilgi gerekmez, bedeli ara sıra yeniden başlatmadır ve genel amaçlı işletim sistemlerinde kullanılır. Tespit ve kurtarma kilitlenmeden sonra çalışır, şu anki tahsis ve istekleri ister, periyodik maliyetli ve kayıp iş getirir. Veritabanları ve JVM araçları bunu kullanır. Kaçınma her istekte çalışır, azami ihtiyaçları ister, ertelemeler ve istek başına m çarpı n kare maliyet getirir ve nadiren, özel sistemlerde kullanılır. Önleme tasarımda yapılır, kaynak sırası ister, esneklik ve kullanım kaybı getirir. Çekirdekte ve uygulama kodunda kullanılır. Dört koşul birlikte gereklidir ve tek örnekli kaynaklarda döngü kilitlenme demektir. Güvensiz durum kilitlenme değildir, ama bitiş garantisi yoktur. Pratikte en etkili yol kilit sıralaması, zaman aşımlı deneme ve lockdep, jstack, ThreadSanitizer gibi araçlarla denetimdir."
+  },
+  {
+   "slide": 60,
+   "text": "Bu alıştırmada her durumu sınıflandırmanız isteniyor: kilitlenme, canlı kilit, atomiklik ihlali ya da sıra ihlali. Çareyi de söylemelisiniz. Beş durum var. Birincisinde güvenli bir kuyrukta iki tüketici var ve boş mu diye sorup sonra öğeyi çıkarıyorlar. İkincisinde ana iş parçacığı işçiyi başlatıyor, sonra tamponu ayırıyor, işçi ise ilk satırda tampona yazıyor. Üçüncüsünde iki ters yönlü transfer var. Dördüncüsünde iki iş parçacığı kilit alıp ikinciyi deneyerek, olmazsa bırakıp aynı süre bekleyerek yeniden deniyor. Beşincisinde iki işlemci, dört iş parçacığı ve iki kilit var ve kilitleri bilen bir çizelgeleyicinin kilitlenmeyi nasıl önleyeceği soruluyor. Önce kendiniz çözmeyi deneyin, cevaplar slaytta açılır bölümde."
+  },
+  {
+   "slide": 61,
+   "text": "Bu slayt bölümü kontrol eden sorular içerir. Kilitlenmenin dört koşulunu yazın ve hangisinin politika değil durum olduğunu söyleyin. Çizgede döngü varken kilitlenme olmaması nasıl mümkündür, örnek verin. Tespit örneğinde P3'ün isteği 2, 1, 0, 1 olsaydı sonuç ne olurdu. Güvensiz durum ile kilitlenmiş durum arasındaki fark nedir. Silberschatz örneğinde T1'in isteğinden sonra T0 isterse ne olur ve neden. Bankacı algoritması genel amaçlı işletim sistemlerinde neden kullanılmaz. Kaynak numaralandırma döngüsel beklemeyi neden imkânsız kılar. Canlı kilit ile kilitlenme arasındaki fark nedir ve canlı kilit nasıl kırılır. Önce kendiniz yanıtlamayı deneyin, cevaplar slaytta açılır bölümde."
+  },
+  {
+   "slide": 62,
+   "text": "Bölümün kaynakları şunlardır. Silberschatz, Galvin ve Gagne'nin Operating System Concepts kitabı, 10. baskı, 8. bölüm. Tanenbaum ve Bos'un Modern Operating Systems kitabı, 6. bölüm. Arpaci-Dusseau ve Arpaci-Dusseau'nun OSTEP kitabında yaygın eşzamanlılık sorunları bölümü. Coffman, Elphick ve Shoshani'nin 1971 tarihli System Deadlocks makalesi. Dijkstra'nın Bankacı algoritmasını anlatan 1965 tarihli makalesi ve Holt'un 1972 tarihli kilitlenme özellikleri makalesi. Ayrıca Linux çekirdeğinin lockdep tasarım belgesi, Java SE 21'deki ThreadMXBean ve ReentrantLock sınıfları ile jstack kılavuzu ve PostgreSQL belgelerinde kilitlenmeler ve deadlock_timeout bölümü."
+  },
+  {
+   "slide": 63,
+   "text": "Bölüm 7, Kilitlenme, burada bitti. Sonraki bölüm: Bellek Yönetimi."
+  }
+ ]
+}

@@ -1,0 +1,371 @@
+{
+ "deck": "files/os/sunumlar/Bolum_04_Is_Parcaciklari.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "İşletim Sistemleri dersi, Bölüm 4: İş Parçacıkları. Bu bölümde iş parçacığı ile süreç arasındaki farkı, çok çekirdekli programlamayı, iş parçacığı modellerini, kütüphaneleri ve iş parçacıklarının getirdiği sorunları ele alacağız."
+  },
+  {
+   "slide": 2,
+   "text": "Bölümün öğrenme çıktıları altı başlıkta toplanıyor. Önce iş parçacığını süreçten ayırmayı ve hangi durumun paylaşıldığını, hangisinin iş parçacığına özel olduğunu söylemeyi öğreneceğiz. Sonra eş zamanlılık ile paralelliği ayırt edip Amdahl yasasıyla hızlanma sınırını hesaplayacağız. Ardından kullanıcı ve çekirdek düzeyi iş parçacıklarını, N'e bir, bire bir ve M'e N eşleme modellerini karşılaştıracağız. Programlama tarafında Pthreads ve Java ile iş parçacığı oluşturmayı, havuz, fork-join, OpenMP ve GCD gibi örtük yaklaşımları tanıyacağız. Sorunlar başlığında yarış durumu, yeniden girilemeyen kod, iş parçacığına yerel depolama, iptal, sinyaller ve fork davranışı var. Son olarak Linux'ta clone çağrısını ve Java 21 sanal iş parçacıklarını yorumlayacağız."
+  },
+  {
+   "slide": 3,
+   "text": "Süreç, yürütülmekte olan bir programdır ve adres alanı ile açık dosyalar gibi kaynakların sahibidir. İş parçacığı ise süreç içindeki bir yürütme akışıdır, CPU kullanımının ve çizelgelemenin temel birimidir. Bir süreçte bir ya da daha çok iş parçacığı bulunur ve hepsi aynı adres alanını paylaşır. Her iş parçacığının kendine ait program sayacı, yazmaç kümesi, yığını ve durumu vardır, bunlar iş parçacığı kontrol bloğunda, yani TCB'de tutulur. Tanenbaum'un ayrımıyla süreç kaynakları gruplar, iş parçacığı ise yürütülür. Şekilde çok sayıda TCB'nin tek bir süreç kontrol bloğuna bağlandığı görülüyor, Linux'ta ikisi de task struct yapısıdır. Eski adıyla hafif süreç denen iş parçacığını oluşturmak ve aralarında geçiş yapmak, adres alanı kopyalanmadığı için süreçlere göre ucuzdur."
+  },
+  {
+   "slide": 4,
+   "text": "Tarayıcı, geliştirme ortamı, oyun motoru, veritabanı ve web sunucusu gibi modern uygulamaların çoğu çok iş parçacıklıdır. Farklı görevler ayrı iş parçacıklarında yürür: ekranı güncelleme, veri getirme, ağ isteğine yanıt verme, yazım denetimi gibi. Bir görev disk ya da ağ beklerken diğerleri ilerlemeye devam eder. Süreç oluşturmak pahalıdır, iş parçacığı oluşturmak çok daha ucuzdur. Ayrıca her görevi sıralı kod gibi yazabildiğimiz için program basitleşir. İşletim sistemi çekirdeği de çok iş parçacıklıdır, Linux'ta kthreadd, kworker ve ksoftirqd bunun örnekleridir."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "Bu slayt tek ve çok iş parçacıklı süreci karşılaştırıyor. Önce tek iş parçacıklı süreç: bir yürütme akışı, bir program sayacı, bir yazmaç kümesi ve bir yığın var.",
+    "Şimdi üç iş parçacıklı süreç ekleniyor. Kod, veri ve dosyalar yalnızca bir kez bulunur, her akışın ise kendi yazmaçları ve yığını vardır.",
+    "Üst sıra paylaşılan kaynakları, alt sıra iş parçacığına özel olanları gösteriyor. Üç akış aynı kodu ve global veriyi görür, bir iş parçacığının global değişkene yazdığını diğerleri hemen görür."
+   ]
+  },
+  {
+   "slide": 6,
+   "text": "Süreç başına olanları tüm iş parçacıkları paylaşır: adres alanındaki kod, global değişkenler ve heap, açık dosyalar ve soketler, çocuk süreçler, bekleyen alarmlar, sinyal işleyiciler, kimlik ve hesap bilgisi. İş parçacığı başına özel olanlar ise program sayacı, yazmaçlar, yığın ve yığın işaretçisi, durum, iş parçacığı kimliği ile sinyal maskesi, ve iş parçacığına yerel depolama ile errno değişkenidir. Dikkat edilecek nokta şudur: yığın özeldir ama korunmaz. Hepsi aynı adres alanında olduğundan hatalı bir işaretçi başka bir iş parçacığının yığınını bozabilir. Paylaşılan veriye erişim ise senkronizasyon gerektirir."
+  },
+  {
+   "slide": 7,
+   "text": "Fonksiyon çağrıları ve yerel değişkenler her akış için ayrı tutulmalıdır, bu yüzden her iş parçacığının kendi yığını vardır. Şekilde ana iş parçacığının, T1'in ve T2'nin yığınları, aralarındaki koruma sayfalarıyla birlikte adres alanında görülüyor. Linux ve glibc'de yeni bir iş parçacığının yığını m map ile ayrılır, varsayılan boyut genellikle ulimit s değeri kadardır, çoğunlukla 8 mebibayt. Yığının ucundaki koruma sayfasına erişilemez, yığın taşarsa SIGSEGV üretilir ve komşu yığın sessizce bozulmaz. Boyut pthread attr setstacksize ile, Java'da ise Xss seçeneğiyle ayarlanır. Java sanal iş parçacıklarının yığın çerçeveleri heap'te tutulur, bu sayede milyonlarca sanal iş parçacığı mümkündür."
+  },
+  {
+   "slide": 8,
+   "text": "Üç iş parçacıklı bir kelime işlemci düşünelim. Etkileşim iş parçacığı tuş ve fare olaylarını hemen işler, arayüz donmaz. Biçimlendirme iş parçacığı, bir satır silinince yüzlerce sayfayı arka planda yeniden düzenler. Otomatik kaydetme iş parçacığı belgeyi belirli aralıklarla diske yazar ve girdi çıktı beklerken kullanıcıyı bekletmez. Üç ayrı süreç bu işi yapamaz, çünkü üçü de aynı belge üzerinde çalışmalıdır. Ortak adres alanı burada temel avantajdır."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "Bu slayt çok iş parçacıklı bir web sunucusunun çalışmasını gösteriyor. Bir istek geldi: dağıtıcı iş parçacığı isteği ağdan okur.",
+    "Dağıtıcı boştaki bir işçi iş parçacığını seçer, isteği ona devreder ve onu uyandırır.",
+    "İşçi 1 sayfayı önbellekte bulur ve yanıtı gönderir, bu durumda disk erişimi gerekmez.",
+    "Yeni istek işçi 2'ye gider. Sayfa önbellekte yoksa işçi 2 diskte bloke olur. Bu sırada dağıtıcı ve işçi 3 başka istekleri işlemeye devam eder."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "Sunucunun iki kod parçası var. Dağıtıcı iş parçacığı bir döngüde ağdan sıradaki isteği okur ve onu bir işçiye verir. İşçi iş parçacığı ise iş bekler, sayfayı önbellekte arar, önbellekte yoksa diskten okur ve sayfayı döndürür. İki kod da sıralı ve okunaklıdır, bloke eden read çağrısı yalnızca o işçiyi durdurur. Tek iş parçacıklı sunucuda önbellekte olmayan bir sayfa için tüm süreç bloke olur ve disk beklenirken CPU boşta kalır. Çok iş parçacıklı sunucuda iş bir işçiye aktarılır, sunucu ise yeni istekleri kabul etmeye devam eder."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "Bu slaytta dağıtıcı ve işçi kodunu iki isteğin örneğinde adım adım izliyoruz. Sunucu sürecinde üç iş parçacığı var: dağıtıcı ağı dinliyor, iki işçi ise iş beklerken bloke. Önbellekte yalnızca a nokta html var.",
+    "İstek 1 gelir: b nokta html. Dağıtıcı bu isteği okudu.",
+    "Dağıtıcı isteği boştaki işçiye, yani W1'e verir ve onu uyandırır. Sonra hemen ağa döner.",
+    "W1 sayfayı önbellekte arar ve bulamaz, buna ıska denir.",
+    "W1 diskten okumak için bloke olur. Yalnızca W1 durur, aynı süreçteki diğer iş parçacıkları çalışmaya devam eder.",
+    "Disk beklenirken dağıtıcı ikinci isteği alır: a nokta html.",
+    "W1 meşgul olduğundan istek 2 W2'ye verilir.",
+    "W2'a nokta html'i önbellekte bulur, bu yüzden diske gitmesi gerekmez.",
+    "W2 sayfayı döndürür. İstek 2, istek 1'den önce yanıtlanmış oldu.",
+    "Disk okuması bitti. W1 uyanır, sayfa önbelleğe de konur ve istemci 1'e gönderilir.",
+    "İki işçi de yeniden iş bekliyor. Tek iş parçacıklı sunucuda istek 2, disk okuması bitene kadar bekleyecekti. Burada ise her kod parçası yine sıralı ve okunaklı kaldı."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "Sunucu tasarlamanın üç yolu var. Çok iş parçacıklı süreçte paralellik vardır, bloke eden sistem çağrıları kullanılır ve sıralı kod yazmak kolaydır. Tek iş parçacıklı süreçte paralellik yoktur, kod kolaydır ama sunucu yavaştır. Sonlu durum makinesi, yani olay güdümlü model, bloke etmeyen çağrılar ve bildirim ya da kesme kullanır, girdi çıktı örtüşür ama programlamak zordur, çünkü her isteğin durumu elle saklanır. Bugün olay güdümlü model nginx, Node.js ve Redis gibi sistemlerde yaygındır. Linux'ta epoll ve io uring, BSD ve macOS'ta kqueue kullanılır. Çoğu sunucu iki yaklaşımı birleştirir: çekirdek başına bir olay döngüsü ve bloke eden işler için bir iş parçacığı havuzu. Karşılaştırma Tanenbaum ve Bos'un kitabındaki şekle dayanıyor."
+  },
+  {
+   "slide": 13,
+   "text": "Çok iş parçacığının dört faydası var. Duyarlılık: bir kısım bloke olsa ya da uzun bir işlem yapsa bile program yanıt vermeye devam eder, bu kullanıcı arayüzleri için önemlidir. Kaynak paylaşımı: iş parçacıkları sürecin belleğini ve dosyalarını kendiliğinden paylaşır, bu da paylaşımlı bellek ya da ileti geçirme kurmaktan kolaydır. Ekonomi: oluşturmak ve aralarında geçiş yapmak süreçlere göre ucuzdur, çünkü adres alanı kopyalanmaz ve sayfa tabloları değişmez. Ölçeklenebilirlik: çok iş parçacıklı tek bir süreç birden çok çekirdekte aynı anda çalışabilir. Sık aktarılan oluşturma 30 kat, bağlam değiştirme 5 kat hızlı rakamları eski bir Solaris ölçümüdür. Linux'ta süreç de iş parçacığı da clone ile oluşturulduğundan fark daha küçüktür, asıl kazanç bellek eşlemesinin kopyalanmaması ve TLB'nin korunmasıdır."
+  },
+  {
+   "slide": 14,
+   "text": "Aynı süreçteki iki iş parçacığı arasında geçişte yazmaçlar, program sayacı ve yığın işaretçisi kaydedilir, diğerinin yazmaçları yüklenir. Adres alanı aynı kaldığı için TLB ve önbellek sıcaktır, bu yüzden geçiş ucuzdur. İki süreç arasındaki geçişte buna ek olarak sayfa tablosu tabanı değiştirilir, x86'da CR3 yazmacı. PCID ya da ASID yoksa TLB girdileri geçersiz olur ve önbellekler soğuk kalır, yani ilk erişimler yavaştır. Kullanıcı düzeyi iş parçacıklarında geçiş çekirdeğe girmeden, bir kütüphane fonksiyonuyla yapılır ve daha da ucuzdur. Doğrudan maliyet mikrosaniyeler mertebesindedir, soğuk önbellek ve TLB ıskalarından oluşan dolaylı maliyet çoğu zaman daha büyüktür."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "Eş zamanlılık, birden çok görevin aynı zaman aralığında ilerlemesidir, tek çekirdekte iç içe geçerek bile olur. Paralellik ise görevlerin aynı anda yürütülmesidir ve en az iki çekirdek gerektirir. Önce tek çekirdek: her an yalnızca bir görev çalışır, ama hepsi zamanla ilerler. Bu eş zamanlıdır, paralel değildir.",
+    "İki çekirdekte T1 ile T3 bir çekirdekte, T2 ile T4 diğerinde aynı anda çalışır. Bu paralel yürütmedir.",
+    "Paralellik eş zamanlılığı gerektirir, ama tersi doğru değildir. Aynı program iki farklı donanımda farklı davranır."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Çok çekirdekli programlamanın altı zorluğu var. Görevleri belirleme: uygulamada birbirinden bağımsız, paralel yürüyebilecek etkinlikleri bulmak gerekir. Denge: görevler benzer büyüklükte olmalıdır, küçük bir görev için çekirdek ayırmak kazandırmaz. Veri bölme: görevlerin eriştiği veri de çekirdeklere bölünmelidir. Veri bağımlılığı: bir görev diğerinin sonucunu bekliyorsa erişim senkronize edilmelidir. Test ve hata ayıklama: yürütme sırası her çalıştırmada değişebilir, bu yüzden hatalar zor tekrarlanır. Bellek etkileri: aynı önbellek satırına yazan çekirdekler birbirini yavaşlatır, buna yanlış paylaşım denir. ThreadSanitizer, Helgrind ve Java Flight Recorder gibi araçlar yardımcı olur, ama hiçbir araç tüm yarışları yakalamaz. Tasarım aşamasında paylaşımı azaltmak en etkili yöntemdir."
+  },
+  {
+   "slide": 17,
+   "text": "Veri paralelliğinde aynı işlem verinin farklı parçalarına uygulanır. Örneğin N öğeli bir diziyi toplamak için her çekirdek N bölü 4 öğeyi toplar ve sonunda kısmi toplamlar birleştirilir. GPU'lar bu modelin uç örneğidir. Görev paralelliğinde ise iş bağımsız görevlere bölünür, görevler aynı ya da farklı veriyi kullanabilir. Şekilde dört çekirdek aynı veri üzerinde minimum, maksimum, ortalama ve standart sapmayı ayrı ayrı hesaplıyor. Gerçek uygulamalar çoğunlukla ikisini birlikte kullanır."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Amdahl yasasına göre hızlanma, 1 bölü S artı 1 eksi S bölü N değerinden büyük olamaz. Burada S paralelleştirilemeyen seri orandır, N çekirdek sayısıdır. N sonsuza giderken sınır 1 bölü S olur. Örnek olarak S 0,25 alalım. Tek çekirdekte süre yüzde 100, hızlanma 1 katıdır.",
+    "İki çekirdekte süre 0,25 artı 0,75 bölü 2, yani 0,625 olur. Hızlanma 1 bölü 0,625, yani 1,60 kat, 2 kat değil.",
+    "Dört çekirdekte süre 0,25 artı 0,75 bölü 4, yani 0,4375 olur. Hızlanma 2,29 kattır.",
+    "Çekirdek sayısı sonsuza giderken paralel kısım sıfıra yaklaşır ve seri yüzde 25 kalır. Bu durumda hızlanma en fazla 4 kat olur."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "Şekil, paralel oran yüzde 50, 75, 90 ve 95 olan programlar için çekirdek sayısına göre hızlanmayı gösteriyor, yatay eksen logaritmik ölçektir. Programın yüzde 95'i paralelse teorik hızlanma sınırı 1 bölü 0,05, yani 20 kattır. 1024 çekirdekte bile hızlanma yaklaşık 19,6 kat olur. Gerçekte senkronizasyon ve iletişim yükü nedeniyle hızlanma daha da düşüktür. Gustafson yasası ise problem boyutu çekirdekle birlikte büyürse ölçeklenmiş hızlanmanın S artı 1 eksi S çarpı N olduğunu söyler."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "Bu slayt, Amdahl hızlanmasını hesaplayan küçük bir C programını adım adım izliyor. Programın yüzde 10'u seri, yüzde 90'ı paralelleştirilebilir. Tek çekirdekte süre 1 birimdir.",
+    "N 1 iken h değeri 0,1 artı 0,9 bölü 1, yani 1 çıkar.",
+    "Sonuç yazılır ve çekirdek sayısı ikiye katlanır: N 2 olur.",
+    "N 2 için 0,1 artı 0,9 bölü 2 eşittir 0,55, hızlanma 1,82 kattır.",
+    "N 4 için 0,1 artı 0,9 bölü 4 eşittir 0,325, hızlanma 3,08 kattır.",
+    "N 8 için süre 0,2125, hızlanma 4,71 kattır. Çekirdek sayısı iki katına çıktı, hızlanma yaklaşık yüzde 53 arttı.",
+    "N 16 için süre 0,15625, hızlanma 6,40 kattır. Bu kez çekirdek iki katına çıktığında hızlanma yaklaşık yüzde 36 arttı.",
+    "N şimdi 32 oldu ve 16'dan büyük olduğu için döngü biter.",
+    "Son satır sınırı yazar: 1 bölü S, yani 10 kat. Çekirdek sayısı sonsuza giderken paralel kısım sıfıra iner, seri yüzde 10 kalır ve hızlanma 10 katı asla geçemez. 16 çekirdekte bile hızlanma 6,4 kattır."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "İş parçacıkları iki yerde yönetilebilir. Birincisinde, kullanıcı düzeyinde yönetimde, iş parçacıkları kullanıcı alanındaki bir kütüphanede, yani çalışma zamanı sisteminde yönetilir. Her sürecin kendi iş parçacığı tablosu vardır ve çekirdek her süreci tek akışlı sanır. İkincisinde, çekirdek tarafından yönetimde, çekirdek her iş parçacığını tanır, tabloyu kendisi tutar ve çizelgelemeyi kendisi yapar. Linux, Windows ve macOS bu şekilde çalışır."
+  },
+  {
+   "slide": 22,
+   "text": "Kullanıcı düzeyi iş parçacıklarının avantajları şunlardır. İş parçacığı desteği olmayan bir çekirdekte bile kütüphane olarak gerçekleştirilebilir. Her süreç kendi iş parçacığı tablosunu tutar: program sayacı, yazmaçlar, yığın işaretçisi ve durum. Geçiş çok hızlıdır: tuzak yoktur, çekirdeğe girilmez, bellek eşlemesi değişmez ve TLB boşaltılmaz. Her süreç kendine özgü bir çizelgeleme algoritması kullanabilir. Dezavantajları ise şöyle. Bloke eden bir sistem çağrısı, örneğin read, tüm süreci ve dolayısıyla tüm iş parçacıklarını durdurur. Çözümler zarif değildir: çağrıyı select ile önceden sınayan sarmalayıcılar ya da bloke etmeyen çağrılar kullanılır. Sayfa hatası da tüm süreci bloke eder. Saat kesmesi kütüphaneye gelmez, bir iş parçacığı gönüllü olarak yield çağırmazsa diğerleri hiç çalışmaz. Ayrıca tek süreç birden çok çekirdeği kullanamaz."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Bu slayt, kullanıcı düzeyinde bir thread yield fonksiyonunu izliyor. Üç iş parçacığı aynı süreçte. T0 çalışıyor, CPU'da program sayacı onaltılı 124. T1 kütüphanedeki bir kilidi bekliyor, T2 hazır. T0 gönüllü olarak thread yield çağırır.",
+    "T0'ın program sayacı ve yığın işaretçisi tabloya kaydedilir. Bu sıradan bir fonksiyon çağrısıdır: tuzak yok, çekirdeğe giriş yok.",
+    "T0'ın durumu hazır olarak işaretlenir.",
+    "Sıradaki iş parçacığına bakılır: cur değeri 1 olur.",
+    "T1 bekliyor durumunda olduğu için atlanır ve döngü sürer.",
+    "cur değeri 2 olur.",
+    "T2 hazır olduğundan arama biter.",
+    "T2 çalışıyor olarak işaretlenir ve yazmaçları yüklenir, program sayacı onaltılı 480 olur. Dönüş komutu artık T2'nin yığınından döner. Geçiş birkaç komutla bitti.",
+    "T2 biraz çalıştıktan sonra, program sayacı onaltılı 48C iken, o da thread yield çağırır. Durumu kaydedilir, cur değeri 0 olur ve T0 hazırdır.",
+    "T0 kaldığı yerden, onaltılı 124 adresinden sürer. T2 hiç bırakmasaydı T0 sonsuza dek bekleyecekti, çünkü kütüphaneye saat kesmesi gelmez."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "Bu slayt bloke eden bir çağrının iki modelde nasıl sonuç verdiğini karşılaştırıyor. Çoktan bire modelde üç kullanıcı iş parçacığı tek bir çekirdek iş parçacığı olan K1 üzerinde çalışır, çizelgelemeyi kütüphane yapar. Şu anda U1 çalışıyor.",
+    "U1 bloke eden read çağırır. Çekirdek yalnızca K1'i görür ve onu bloke eder, böylece tüm süreç durur, U2 ve U3 de bekler.",
+    "Bire bir modelde U1'in bloke olması yalnızca K1'i etkiler. U2 ve U3 iki çekirdekte paralel çalışmaya devam eder."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "Çekirdek düzeyi iş parçacıklarında çekirdek, kullanıcı düzeyindekiyle aynı bilgileri içeren bir iş parçacığı tablosu tutar. Oluşturma ve sonlandırma bir sistem çağrısıdır, bu yüzden kullanıcı düzeyine göre daha pahalıdır. Bir iş parçacığı bloke olursa çekirdek başka birini seçer, seçilenin aynı süreçten olması gerekmez. Sayfa hatası yalnızca hatayı yapan iş parçacığını bekletir. Bir sürecin iş parçacıkları farklı çekirdeklerde gerçekten paralel çalışır. Her iş parçacığı çekirdek belleğinde yer kaplar, yani iş parçacığı kontrol bloğu ve çekirdek yığını için, bu yüzden sayıları sınırsız değildir. Bugün Linux, Windows ve macOS bire bir modeli kullanır. Oluşturma maliyeti azaldığından on binlerce çekirdek iş parçacığı sorun olmaz. Linux'ta sınırlar proc sys kernel threads max, ulimit u ve cgroup pids max ile belirlenir. Gözlemlemek için ps e L f, top H ya da proc pid task dizini kullanılabilir."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "Bu slayt dört eşleme modelini sırayla gösteriyor. Önce çoktan bire: geçiş hızlıdır, ama bir bloke tüm süreci durdurur ve paralellik yoktur. Örnekleri Solaris green threads ve GNU Portable Threads, ikisi de tarihîdir.",
+    "Bire bir: gerçek paralellik ve bağımsız bloke olma sağlar, ama her iş parçacığı çekirdek kaynağı harcar. Linux, Windows ve macOS bu modeli kullanır.",
+    "Çoktan çoğa: çok sayıda kullanıcı iş parçacığı, daha az sayıda çekirdek iş parçacığına çoğullanır. Gerçeklemesi zordur.",
+    "İki düzeyli ya da hibrit model: çoktan çoğa modele ek olarak, bir kullanıcı iş parçacığı tek bir çekirdek iş parçacığına bağlanabilir."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "Tabloda üç modeli karşılaştırıyoruz. Geçiş maliyeti N'e bir modelde çok düşük, bire bir modelde orta, çünkü çekirdek devrede, M'e N modelde düşüktür. Bloke eden çağrıda N'e bir modelde tüm süreç durur, bire bir modelde yalnızca o iş parçacığı durur, M'e N modelde de yalnızca o iş parçacığı durur, ancak çalışma zamanı bloke olan çağrıyı fark edip başka bir çekirdek iş parçacığına geçebiliyorsa. Çok çekirdek N'e bir modelde kullanılamaz, diğer ikisinde kullanılır. İş parçacığı sayısı N'e bir ve M'e N modellerinde çok fazla olabilir, bire bir modelde çekirdek belleğiyle sınırlıdır. Gerçeklemesi N'e bir ve bire bir modelde kolay, M'e N modelde zordur, çünkü iki çizelgeleyici gerekir. İşletim sistemi düzeyinde M'e N terk edildi: Solaris 9 ve FreeBSD 7 bire bir modele geçti. Ancak M'e N dil çalışma zamanlarında geri döndü: Go goroutine'leri, Erlang süreçleri ve Java 21 sanal iş parçacıkları."
+  },
+  {
+   "slide": 28,
+   "text": "Güncel M'e N örneği sanal iş parçacıklarıdır. Şekilde milyonlarca olabilen sanal iş parçacıkları, JVM çizelgeleyicisi tarafından birkaç taşıyıcı iş parçacığına dağıtılıyor, taşıyıcılar ise işletim sisteminde bire bir çekirdek iş parçacıklarıdır. Girdi çıktı bekleyen sanal iş parçacıkları park edilir, bloke etmezler, taşıyıcılar başka sanal iş parçacıklarını çalıştırır. Java 21 ve sonrasında Thread nokta of virtual nokta start ile sanal iş parçacığı başlatılır, bloke eden girdi çıktı çağrısında JVM sanal iş parçacığını taşıyıcıdan indirir. Go'da G goroutine, M işletim sistemi iş parçacığı, P mantıksal işlemcidir ve sayısını GOMAXPROCS belirler, boştaki P iş çalar."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "Açılır iş parçacığı, ileti gelince oluşturulan iş parçacığıdır. İleti gelmeden önce süreçte bu iletiyi bekleyen bir iş parçacığı yoktur.",
+    "İleti gelince sistem onu işleyecek yeni bir iş parçacığı oluşturur, bu iş parçacığı yeni, boş bir yığınla hemen başlar. Alternatifte receive çağrısında bloke olmuş bir iş parçacığının durumu, yani yazmaçları ve yığını, her iletide geri yüklenmelidir. Açılır iş parçacığı yenidir ve geri yüklenecek geçmişi yoktur, bu yüzden gecikme düşüktür. Çekirdek içinde de, örneğin kesme işlemede kullanılabilir. Sağdaki kodda iş parçacığı p thread create ile oluşturulur ve p thread detach ile ayrılır, join çağrılmaz."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "Altı ortamın iş parçacığı kütüphanesi var. POSIX Pthreads Linux, macOS ve BSD'de bulunan C arayüzüdür, oluşturma, bekleme, mutex ve koşul değişkeni sağlar. Windows API'sinde CreateThread ve WaitForSingleObject vardır, çekirdek düzeyidir ve bire birdir. Java'da Thread, Runnable ve ExecutorService kullanılır, JVM işletim sistemi iş parçacıklarını, Java 21'den beri de sanal iş parçacıklarını kullanır. C11 standardında threads nokta h, C++11'de std thread, C++20'de ise otomatik join ve iptal desteği ekleyen std jthread vardır. Python'da threading modülü bulunur, GIL yüzünden işlemci işinde paralellik yoktur, ancak 3,13'te deneysel, 3,14'te desteklenen GIL'siz bir derleme gelmiştir. Go'da go f ile goroutine başlatılır, çalışma zamanı M'e N çalışır ve iletişim kanallarla olur. Eş zamansız iş parçacığında ebeveyn çocuğu başlatıp kendi işine devam eder, örneğin sunucu. Senkron modelde ebeveyn çocuklarının bitmesini join ile bekler ve sonuçlarını birleştirir, buna fork-join denir."
+  },
+  {
+   "slide": 31,
+   "text": "Pthreads, IEEE 1003.1c, yani POSIX.1c standardıdır, iş parçacığı oluşturma ve senkronizasyon arayüzünü tanımlar. Bir tanımlamadır, gerçekleme değildir: kütüphanenin nasıl davranacağını söyler ve kullanıcı ya da çekirdek düzeyinde gerçekleştirilebilir. Linux'ta glibc'nin NPTL gerçeklemesi bire birdir, macOS ve BSD'lerde de çekirdek iş parçacıkları üzerinde çalışır. Derlemek için gcc prog nokta c ile pthread seçeneği kullanılır. Tabloda ana çağrılar var. p thread create yeni iş parçacığı oluşturur ve verilen fonksiyonu çalıştırır. p thread exit çağıran iş parçacığını sonlandırır. p thread join belirli bir iş parçacığının bitmesini bekler. p thread detach ile kaynaklar iş parçacığı bitince kendiliğinden geri verilir ve join edilmez. p thread self kendi kimliğini döndürür. sched yield CPU'yu bırakır, p thread yield standart dışıdır ve glibc 2,34'te kullanımdan kaldırıldı. p thread attr init ve destroy, yığın boyutu ve ayrık durum gibi öznitelikleri ilklendirir ve kaldırır."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "Bu slayt Pthreads ile iş parçacığı oluşturup beklemeyi izliyor. Süreç tek iş parçacığıyla, yani main ile başlar. Paylaşılan global toplam değişkeni 0'dır.",
+    "p thread create yeni iş parçacığını oluşturur, runner fonksiyonu 5 argümanıyla çalışacaktır.",
+    "main, p thread join çağrısında bloke olur. runner'ın ne zaman başlayacağını çizelgeleyici belirler.",
+    "runner kendi yığınında yerel ust değişkenini oluşturur, değeri 5'tir.",
+    "Döngü, 1'den 5'e kadar sayıları paylaşılan toplam değişkenine ekler ve sonuç 15 olur.",
+    "runner p thread exit ile sonlanır, join döner ve main uyanır.",
+    "main sonucu yazdırır. Join sayesinde çıktı her çalıştırmada aynıdır: toplam eşittir 15. Kod Silberschatz'ın Şekil 4,11'inden uyarlanmıştır, include satırları gösterilmemiştir."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "Bu örnekte 1'den bir sıfır sıfır sıfır'e kadar olan sayıların toplamı dört iş parçacığına bölünür, her biri 250 sayı toplar. Bu bir veri paralelliği örneğidir. Her iş parçacığı yalnızca kendi kismi dizisindeki hücreye yazar, bu yüzden yarış yoktur. main hepsini join ile bekler ve kısmi toplamları birleştirir, sonuç her zaman 500500 çıkar. Argüman olarak döngü değişkeninin adresini geçirmek hatalı olurdu, çünkü döngü değişkeni değişmeye devam eder. Komşu hücreler aynı önbellek satırında bulunur, yoğun yazmada yanlış paylaşım olur. Yerel değişkende toplayıp sonda yazmak daha iyidir."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "Bu slayt, iş parçacığına argüman geçirmeyi ve ondan sonuç almayı izliyor. Argüman, main'in yığınındaki a yapısıdır. main iş parçacığını join edene kadar bu çerçeve yaşar, bu yüzden adresini vermek güvenlidir.",
+    "p thread create tek bir void işaretçi parametresi alır. Birden çok değer bir yapıya konur ve yapının adresi geçirilir.",
+    "İş parçacığı void işaretçiyi gerçek türüne çevirir. Sonuç yapısı heap'te ayrılır, çünkü iş parçacığının kendi yığını iş parçacığı bitince yok olacaktır.",
+    "Döngü 1'den 100'e kadar toplar. Heap'teki yapıda toplam 5050, adet 100 olur.",
+    "return s ile işaretçi, join'i bekleyene teslim edilir. İş parçacığının yerel değişkenleri artık geçersizdir, ama heap'teki nesne yaşar.",
+    "p thread join, dönüş değerini void işaretçi işaretçisi üzerinden ret değişkenine yazar. Tür dönüşümü main'de yapılır.",
+    "Sonuç yazdırılır: 100 sayı, toplam 5050. Sonra free çağrılır, nesnenin sahipliği join ile main'e geçmişti."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "Bu slayt yaygın bir hatayı gösteriyor. Hatalı sürümde sonuç, iş parçacığının yığınındaki yerel s değişkenidir ve onun adresi döndürülür. İş parçacığı hâlâ çalışıyor ve s, kendi yığın çerçevesinde duruyor.",
+    "Fonksiyon dönünce çerçeve silinir, iş parçacığı bitince yığınının tamamı geri verilir ya da başka bir iş parçacığına verilebilir. Adres hâlâ main'dedir, ama gösterdiği yer artık kimsenin değildir.",
+    "main bu adresi okursa sonuç tanımsızdır: çöp bir değer, SIGSEGV ya da en kötüsü bazen doğru görünen bir değer. Sağdaki heap sürümü doğrudur: malloc sonucu boş işaretçi için denetlenir ve sonuç join'den sonra free edilir. Argüman için de aynı kural geçerlidir: verilen adres, iş parçacığı onu kullandığı sürece yaşamalıdır. gcc bu durumda uyarır, uyarıyı hata sayın."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "Bu slayt Java'da Thread, start ve join kullanımını izliyor. new Thread yalnızca nesneyi oluşturur, durum NEW'dir.",
+    "start çağrısı yeni işletim sistemi iş parçacığını başlatır. Bunun yerine run çağırmak iş parçacığını başlatmazdı.",
+    "main yazmaya devam eder, t ile aynı anda çalışabilir.",
+    "join çağrısıyla main, t bitene kadar WAITING durumunda bekler.",
+    "t döngüyü bitirir: toplam 15 olur ve durumu TERMINATED'dır.",
+    "main sonucu yazdırır. Join, t'nin yazdıklarının main tarafından görülmesini de garanti eder, buna happens before ilişkisi denir. Program JDK 21 ile çalıştırıldı ve çıktı her seferinde aynıdır."
+   ]
+  },
+  {
+   "slide": 37,
+   "text": "Java 21 ile gelen sanal iş parçacıklarının bir örneği. Program, sanal iş parçacığı başına bir görev çalıştıran bir yürütücü oluşturur. On bin görevin her biri kendi sanal iş parçacığında bir saniye uyur. Yürütücü kapatılırken tüm görevlerin bitmesi beklenir ve sonra bitti yazılır. Ölçümümüzde JDK 21 ile tümü yaklaşık 2 saniyede bitti, birkaç taşıyıcı iş parçacığı yetti. On bin platform iş parçacığı ise on bin çekirdek iş parçacığı ve yığını demek olurdu. Sanal iş parçacıkları çok sayıda girdi çıktı bekleyen görev için uygundur, örneğin sunucularda. İşlemci yoğun işte kazanç yoktur. Klasik oluşturma da çalışır: Thread nokta of virtual nokta start ve Thread nokta of platform."
+  },
+  {
+   "slide": 38,
+   "text": "İş parçacığı sayısı yüzlere çıkınca iş parçacıklarını elle yönetmek zorlaşır. Çözüm örtük iş parçacığıdır: programcı görevleri, yani paralel çalışabilecek işleri belirtir, iş parçacıklarını derleyici ve çalışma zamanı kütüphaneleri oluşturur ve yönetir. Tabloda beş yaklaşım var. İş parçacığı havuzunda hazır iş parçacıkları kuyruktaki görevleri alır, Java ExecutorService ve Windows iş parçacığı havuzu örnektir. Fork-join'de görev bölünür, paralel çözülür ve sonuçlar birleştirilir, Java ForkJoinPool ve paralel akışlar örnektir. OpenMP, C, C++ ve Fortran'da derleyici yönergeleriyle paralel bölgeler tanımlar. Grand Central Dispatch macOS ve iOS'ta bloklar dağıtım kuyruklarına koyar. oneTBB, eski adıyla Intel TBB, parallel for ve iş çalma ile görev çizelgeleme sağlayan bir C++ şablon kütüphanesidir."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "Bu slayt üç iş parçacıklı bir havuzu gösteriyor. Havuz başlangıçta sabit sayıda iş parçacığı oluşturur, uygulama görevleri kuyruğa koyar. Şu an altı görev kuyrukta ve üç işçi boşta bekliyor.",
+    "Boştaki işçiler kuyruktan görev alır: G1, G2 ve G3 çalışmaya başlar. Yeni iş parçacığı oluşturma maliyeti yoktur.",
+    "İşçi 1, G1'i bitirince yok olmaz, hemen sıradaki G4'ü alır.",
+    "Kuyruk boşalınca işçiler bir sonraki göreve kadar bekler. Eş zamanlı iş parçacığı sayısı havuz boyutuyla sınırlıdır. Faydaları: daha hızlı hizmet, sistemi aşırı iş parçacığından koruma ve görevin nasıl çalıştırılacağını, örneğin gecikmeli ya da periyodik, görevden ayırma."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "Java ExecutorService örneğinde iki iş parçacıklı sabit bir havuz oluşturulur. Dört görev, yani 1, 2, 3 ve 4'ün kareleri, havuza verilir. submit çağrısı bir Future döndürür, get çağrısı sonuç hazır olana kadar bekler. Sonuçlar toplanır, çıktı toplam eşittir 30 olur, bu JDK 21 çıktısıdır. Sonra havuz kapatılır. Havuz boyutu işlemci yoğun işte yaklaşık çekirdek sayısı kadar, yani availableProcessors kadar seçilir, girdi çıktı yoğun işte daha fazla olabilir. Diğer fabrikalar newCachedThreadPool, newScheduledThreadPool ve newVirtualThreadPerTaskExecutor'dır."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "Bu slayt fork-join yaklaşımını sekiz sayının toplamı üzerinde gösteriyor. Büyük görev 3, 1, 4, 1, 5, 9, 2, 6 dizisinin toplamıdır. Eşikten büyükse görev bölünür.",
+    "Fork: iki alt görev oluşturulur. Bunlar havuzdaki farklı iş parçacıklarında çalışabilir.",
+    "Alt görevler yine bölünür. Eşiğe, yani 2 öğeye inen yapraklar doğrudan hesaplanır: 4, 5, 14 ve 8.",
+    "Join: ebeveyn çocuklarını bekler ve sonuçları birleştirir. 4 artı 5 eşittir 9, 14 artı 8 eşittir 22.",
+    "Kök sonuç 9 artı 22, yani 31 olur. Bu, senkron iş parçacığı kullanımının tipik örneğidir."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "Java'da fork-join için RecursiveTask sınıfı kullanılır. Compute yöntemi önce aralığın küçük olup olmadığına bakar, küçükse doğrudan toplar. Değilse aralığı ortadan ikiye böler, iki alt görev oluşturur. Sol görev fork ile eş zamansız başlatılır, sağ görev ise aynı iş parçacığında doğrudan hesaplanır. Sonra sol görevin sonucu join ile alınıp sağ sonuçla toplanır. Görev, ForkJoinPool nokta commonPool üzerinde invoke ile çalıştırılır. 1'den 100 bine kadar dizi için JDK 21 çıktısı toplam eşittir 5000050000'dir. Şekilde görüldüğü gibi her işçinin bir kuyruğu vardır, sahibi kendi ucundan, yani sondan alır. Boşta kalan işçi başkasının kuyruğunun başından görev çalar, buna iş çalma denir ve yük kendiliğinden dengelenir."
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "Bu slayt, fork-join ile toplamı tek işçili bir havuzda adım adım izliyor. Dizi 2, 7, 1, 8, 2, 8, 1, 8 ve eşik 2. Kök görev 8 öğeyi topluyor. 8 eksi 0 eşittir 8 ve eşikten büyük, bu yüzden doğrudan hesaplanmaz.",
+    "Görev ikiye bölünür. sol fork çağrısı 0 ile 4 arasındaki aralığı işçinin kuyruğuna koyar, hemen çalışmaz.",
+    "Sağ yarı aynı iş parçacığında, doğrudan compute ile çalışır.",
+    "Aralık 4 ile 8 de bölünür: 4 ile 6 arasındaki aralık kuyruğa girer.",
+    "6 ile 8 arasındaki aralık 2 öğelidir, eşikte olduğundan doğrudan toplanır: 1 artı 8 eşittir 9.",
+    "Şimdi sol join çağrılır. 4 ile 6 arasındaki aralık hâlâ kuyruğun ucundadır, kimse çalmamıştır. İşçi onu çıkarıp kendisi çalıştırır: 2 artı 8 eşittir 10.",
+    "4 ile 8 arasındaki aralığın sonucu 10 artı 9, yani 19 olur ve köke döner.",
+    "Kök sol join çağırır. 0 ile 4 arasındaki aralık kuyruktan çıkar ve çalışır, o da bölünür ve 0 ile 2 arasındaki aralık kuyruğa girer.",
+    "2 ile 4 arasındaki yaprak doğrudan hesaplanır: 1 artı 8 eşittir 9.",
+    "Join 0 ile 2 arasındaki yaprağı çalıştırır: 2 artı 7 eşittir 9. 0 ile 4 arasındaki aralık 9 artı 9, yani 18 olur.",
+    "Kök 18 artı 19 hesaplar ve toplam 37 çıkar. Havuzda boşta işçi olsaydı kuyruktaki görevleri çalabilirdi, sıra değişir, sonuç değişmez. Program JDK 21 ile çalıştırıldı ve çıktısı toplam eşittir 37'dir."
+   ]
+  },
+  {
+   "slide": 44,
+   "text": "OpenMP, C, C++ ve Fortran için derleyici yönergeleri ve kütüphanedir, paylaşımlı bellekli sistemler içindir. Pragma omp parallel bir paralel bölge açar, varsayılan olarak çekirdek sayısı kadar iş parçacığı oluşturulur, bu sayı OMP NUM THREADS ile ya da num threads ile ayarlanır. Örnekte her iş parçacığı kendi numarasını içeren bir merhaba satırı yazar, satırların sırası her çalıştırmada değişebilir. Parallel for ise döngü yinelemelerini iş parçacıklarına böler, reduction kısmi toplamları güvenle birleştirir. Örnekte iki diziyi toplayıp sonuçların toplamı alınıyor. Derlemek için gcc ile fopenmp seçeneği kullanılır."
+  },
+  {
+   "slide": 45,
+   "text": "Grand Central Dispatch, Apple'ın macOS ve iOS için çalışma zamanı kütüphanesidir ve C ile Objective-C dilinde bloklar denen bir eklentisi vardır. Bloklar dağıtım kuyruklarına konur, seri kuyruk blokları sırayla, eş zamanlı kuyruk paralel çalıştırır. QoS sınıfları önceliği belirler. Kuyruktan çıkan blok, havuzdaki boş bir iş parçacığına atanır, iş parçacığı yönetimi tamamen GCD'dedir. Kodda global bir kuyruk alınır ve dispatch async ile bir blok kuyruğa konur. oneTBB, Intel Threading Building Blocks'un açık kaynak devamıdır. parallel for gibi şablonlarla görevleri kendi çizelgeleyicisiyle, iş çalma kullanarak iş parçacıklarına dağıtır. Swift'te GCD'nin yerini büyük ölçüde async await almıştır."
+  },
+  {
+   "slide": 46,
+   "text": "Çok iş parçacıklı bir süreçte bir iş parçacığı fork çağırırsa ne olmalı? POSIX'te yalnızca fork'u çağıran iş parçacığı kopyalanır. Şekilde T2 fork çağırıyor ve çocuk süreçte yalnızca T2'nin kopyası var. Bu bir sorun yaratır: T1'in tuttuğu bir kilit çocukta sonsuza dek kilitli kalabilir. Bazı UNIX'ler iki fork sürümü sunmuştu: biri tüm iş parçacıklarını, diğeri yalnızca çağıranı kopyalıyordu. Fork'tan hemen sonra exec çağrılacaksa yalnızca çağıranın kopyalanması doğrudur, çünkü yeni program zaten tüm adres alanını değiştirir. Çocukta exec'e kadar yalnızca async signal safe fonksiyonlar güvenlidir, p thread atfork kilitleri düzenlemeye yarar. Çoğu zaman posix spawn daha iyi bir seçimdir."
+  },
+  {
+   "slide": 47,
+   "text": "Sinyal, sürece bir olayın olduğunu bildirir. Çok iş parçacıklı süreçte soru şudur: sinyal hangi iş parçacığına teslim edilmeli? Dört seçenek var. Sinyalin ilgili olduğu iş parçacığına, senkron sinyaller SIGSEGV ve SIGFPE böyledir. Süreçteki her iş parçacığına, bazı sonlandırma durumları böyledir. Sinyali engellemeyen herhangi birine, POSIX süreç sinyali SIGINT böyledir. Tüm sinyalleri alan özel bir iş parçacığına, bu bir sigwait döngüsüdür. Sinyal işleyicileri süreç geneli, sinyal maskesi ise iş parçacığına özeldir ve p thread sigmask ile ayarlanır. Belirli bir iş parçacığına sinyal p thread kill ile gönderilir. İyi uygulama, sinyalleri tüm iş parçacıklarında engellemek ve bir iş parçacığının sigwait ile beklemesidir. Kullanıcı düzeyi iş parçacıklarında çekirdek doğru iş parçacığını adresleyemez, çünkü yalnızca süreci tanır. Windows'ta sinyal yoktur, benzeri APC, yani asenkron yordam çağrısıdır."
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "İş parçacığı iptalinin iki türü var. Eş zamansız iptalde hedef hemen sonlandırılır, kilit tutarken ya da veriyi yarım güncellemişken ölebilir, bu yüzden tehlikelidir. Ertelenmiş iptal varsayılandır: hedef iptal isteğini belirli iptal noktalarında denetler ve düzenli biçimde sonlanır. İlk adımda main, p thread cancel çağırır. Ertelenmiş modda bu yalnızca bir istektir, T çalışmaya devam eder.",
+    "T bir iptal noktasına gelir: read, sleep, p thread cond wait ya da p thread testcancel gibi.",
+    "p thread cleanup push ile kaydedilen temizlik işleyicileri çalışır: kilitler açılır, bellek geri verilir.",
+    "T sonlanır ve p thread join, PTHREAD CANCELED döndürür. Java'daki karşılığı işbirlikçi interrupt çağrısıdır, Thread nokta stop ise JDK 20'den beri çalışmaz."
+   ]
+  },
+  {
+   "slide": 49,
+   "text": "Tek iş parçacıklı programlar için tasarlanmış global değişkenler, örneğin UNIX'in errno değişkeni, iş parçacıkları arasında çakışır. Şekilde iş parçacığı 1 access çağırır ve errno değeri EACCES olur. Bağlam değişir, iş parçacığı 2 open çağırır ve errno ENOENT olur. Sonra iş parçacığı 1 çalışmaya döner ve errno değerini okur: ENOENT. Yanlış değeri aldı, çünkü errno'nun tek kopyası vardır. Çözüm değişkeni yasaklamak ya da her iş parçacığına kendi kopyasını vermektir. Bugünkü C kütüphanelerinde errno iş parçacığına yereldir."
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "İş parçacığına yerel depolama, yani TLS, bu çakışmayı çözer. Önce düz bir global değişken: iki iş parçacığı aynı hata değişkenini okur ve yazar. Tek kopya vardır ve son yazan kazanır.",
+    "C11'in Thread local niteleyicisi her iş parçacığına ayrı bir kopya verir, T1'in yazdığını T2 görmez. T1'de hata ENOENT, T2'de EACCES olabilir. Ad aynıdır, kopya iş parçacığı başınadır. Yerel değişkenden farkı, fonksiyon çağrıları boyunca yaşamasıdır: global gibidir, ama iş parçacığına özeldir.",
+    "Java'daki ThreadLocal için çıktı, JDK 21'de A iki nokta 1, B iki nokta 2, main iki nokta 0 olarak alındı. main başlangıç değerini görür. C11'de Thread local, C23 ve C++'ta thread local, GCC'de çift alt çizgili thread kullanılır, Pthreads'te p thread key create ve p thread setspecific vardır. Örnek kullanımlar errno, işlem kimliği ve rastgele sayı üretecidir."
+   ]
+  },
+  {
+   "slide": 51,
+   "text": "Yeniden girilemeyen kütüphane yordamları iç durumlarını statik değişkenlerde saklar. Örneğin bir iş parçacığı iletiyi ortak ara belleğe koyar, bağlam değişir, başka bir iş parçacığı aynı belleğe yazar ve ilk ileti kaybolur. malloc serbest bellek listesini güncellerken listeyi geçici olarak tutarsız bırakır, araya giren iş parçacığı geçersiz bir işaretçi alabilir. Bugünkü malloc gerçeklemeleri iç kilit ve iş parçacığı başına arenalar kullanır. İş parçacığı güvenli kod, birden çok iş parçacığından aynı anda çağrılabilir, kilitle ya da durumsuz olarak. Yeniden girilir kod ise paylaşılan durum kullanmaz. Tabloda güvensiz yordamların güvenli sürümleri var: strtok için strtok r, localtime için localtime r, rand için rand r ya da yerel üreteç, asctime ve ctime için strftime, Java'da SimpleDateFormat için DateTimeFormatter. Şekilde iki iş parçacığı strtok kullanıyor ve tek kopya olan statik işaretçi yüzünden yanlış sonuç alıyor, strtok r ise durumu çağıranda tutar."
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "sayac artırma tek satırdır, ama makinede üç adımdan oluşur: oku, artır, yaz. Başlangıçta sayac 5, iki iş parçacığı birer kez artırıyor ve beklenen sonuç 7. İlk adımda T1 değeri yazmacına okur: R1 eşittir 5.",
+    "Araya T2 girer ya da diğer çekirdekte aynı anda çalışır ve o da 5 okur.",
+    "T2 artırıp yazar: sayac 6 olur.",
+    "T1 eski değerinden devam eder: 5 artı 1 eşittir 6 yazar. T2'nin artışı kayboldu, buna kayıp güncelleme denir.",
+    "Çözüm, oku artır yaz işlemini atomik yapmaktır: kilit ya da atomik işlem. Kritik bölge sırayla yürür ve sonuç 7 olur. C'de p thread mutex lock ya da atomic fetch add, Java'da synchronized ya da AtomicInteger kullanılır."
+   ]
+  },
+  {
+   "slide": 53,
+   "text": "Bu Java programı yarışı gözlemlemek için yazıldı. İki iş parçacığı, her biri bir milyon kez paylaşılan sayac değişkenini artırır, main ikisini de bekler ve sonucu yazar. Üç ayrı çalıştırmada JDK 21 ile 1456465, 1544210 ve 1910165 sonuçları alındı. Beklenen 2 milyondur, her çalıştırmada farklı ve daha küçük bir sonuç çıkar. Sonuç belirlenimci değildir: çizelgelemeye, çekirdek sayısına ve JIT derleyicisine bağlıdır. Bu yüzden çıktı adım adım izlenemez. Düzeltmeler synchronized blok, AtomicInteger ile incrementAndGet ya da LongAdder kullanmaktır. En iyisi her iş parçacığının yerel değişkende saymasıdır, sonda sonuçlar birleştirilir, yani fork-join fikri."
+  },
+  {
+   "slide": 54,
+   "text": "Linux süreç ile iş parçacığını ayırmaz: hepsi görevdir, yani task struct. Fork çağrısında task struct kopyalanır, bellek, dosyalar, dosya sistemi bilgisi ve sinyal işleyicileri de kopyalanır. clone çağrısında ise ne paylaşılacağını bayraklar belirler: CLONE VM, CLONE FILES gibi. Paylaşılan öğeler kopyalanmaz, iki görev aynı yapıya işaret eder. Hiç bayrak verilmezse clone fork gibi davranır. p thread create kabaca clone çağrısına CLONE VM, CLONE FS, CLONE FILES, CLONE SIGHAND ve CLONE THREAD bayraklarının verilmesidir. CLONE THREAD aynı iş parçacığı grubuna alır: getpid herkes için aynı değeri, yani TGID'yi döndürür, gettid ise farklı değer döndürür."
+  },
+  {
+   "slide": 55,
+   "text": "İş parçacıklarının avantajları şunlardır. Duyarlılık: biri bloke olunca diğeri kullanıcı girdi çıktısını işler. Kaynak paylaşımı: bellek, açık dosyalar ve soketler. Hız: oluşturma ve geçiş süreçlerden ucuzdur. Donanım paralelliği: tek süreç çok çekirdeği kullanır. Ayrıca bloke eden çağrılarla bile paralellik elde edilir, örneğin web sunucusunda, ve programlama modeli kolaydır. Dezavantajları: Senkronizasyon, yani paylaşılan veriye erişimin denetlenmesi gerekir, yarış ve kilitlenme riski vardır. Bağımlılık: aynı süreçteki iş parçacıkları bağımsız değildir, biri çökerse süreç çöker. Bellek koruması yoktur: bir iş parçacığı başkasının yığınının üzerine yazabilir. Hata ayıklama ve test zordur, çünkü hatalar zamanlamaya bağlıdır. Yalıtım gerekiyorsa, örneğin tarayıcı sekmeleri ve güvenlik sınırları için, süreç seçilir, sıkı veri paylaşımı ve düşük maliyet gerekiyorsa iş parçacığı seçilir. Chrome her ikisini birlikte kullanır."
+  },
+  {
+   "slide": 56,
+   "text": "Kontrol soruları iki slaytta. İlk dört soru şunlar. Yazmaç değerleri, heap, global değişkenler ve yığından hangileri bir sürecin iş parçacıkları arasında paylaşılır? Tek çekirdekli bir sistemde eş zamanlılık var mıdır, paralellik var mıdır? Programın yüzde 80'i paralelleştirilebiliyor, 8 çekirdekte hızlanma ve teorik üst sınır nedir? Çoktan bire modelde bir iş parçacığı read ile bloke olursa ne olur, neden çok çekirdekten yararlanamaz? Cevaplar slaytta açılır kutularda, önce kendiniz yanıtlamayı deneyin."
+  },
+  {
+   "slide": 57,
+   "text": "İkinci slayttaki dört soru şunlar. İki iş parçacığı başlangıçta 0 olan sayac değişkenini birer kez artırıyor, olası son değerler nelerdir? İş parçacığı havuzunun, yeni iş parçacığı oluşturmaya göre iki avantajını yazın. Ertelenmiş ve eş zamansız iptal arasındaki fark nedir, neden ertelenmiş tercih edilir? POSIX'te üç iş parçacıklı bir süreçte fork sonrası çocukta kaç iş parçacığı vardır? Cevapları önce kendiniz bulmaya çalışın, sonra açılır kutulardan kontrol edin."
+  },
+  {
+   "slide": 58,
+   "text": "Kaynaklar şunlardır. Silberschatz, Galvin ve Gagne, Operating System Concepts, 10. baskı, Bölüm 4. Tanenbaum ve Bos, Modern Operating Systems, Kesim 2,2. Arpaci-Dusseau ve Arpaci-Dusseau, Operating Systems: Three Easy Pieces. POSIX.1-2017 standardı, pthreads ve clone için Linux kılavuz sayfaları. Java 21 sanal iş parçacıkları için JEP 444 ve OpenMP 5,2 belirtimi."
+  },
+  {
+   "slide": 59,
+   "text": "Bölüm 4 burada bitti. Sonraki bölüm: CPU Çizelgeleme."
+  }
+ ]
+}

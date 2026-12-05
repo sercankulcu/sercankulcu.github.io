@@ -1,0 +1,473 @@
+{
+ "deck": "files/os/sunumlar/Bolum_08_Bellek_Yonetimi.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "İşletim Sistemleri dersi, sekizinci bölüm: Bellek Yönetimi. Bu bölümde bellek hiyerarşisini, adres bağlamayı, bitişik tahsisi, sayfalamayı, TLB'yi, çok düzeyli sayfa tablolarını ve kesimlemeyi göreceğiz."
+  },
+  {
+   "slide": 2,
+   "text": "Bölümün öğrenme çıktıları altı başlıkta toplanıyor. Önce bellek hiyerarşisini, önbellek satırlarını, ortalama erişim süresini, koruma ve yer değiştirme problemlerini açıklayacağız. Sonra mantıksal ve fiziksel adresi, MMU'nun taban ve limit denetimini, dinamik yüklemeyi, statik ve dinamik bağlamayı ve takası ele alacağız. Bitişik tahsiste uyan algoritmalarını uygulayıp parçalanmayı çözümleyeceğiz. Sayfalamada adresi sayfa numarası ve sayfa içi konum olarak bölüp TLB ile çeviri yapacak, etkin erişim süresini hesaplayacağız. Son olarak hiyerarşik, hash ve ters tabloları, x86 64 sayfalamayı, kesimlemeyi ve ARMv8 mimarisini karşılaştıracağız."
+  },
+  {
+   "slide": 3,
+   "text": "CPU'nun doğrudan erişebildiği depolama yalnızca yazmaçlar ve ana bellektir, diske ancak giriş çıkış işlemiyle ulaşılır. Bellek birimi yalnızca adres ve okuma ya da adres, veri ve yazma akışı görür. Yazmaç bir saat döngüsünde okunur, DRAM erişimi ise yüzlerce döngü sürer ve CPU bekler. Aradaki bu boşluğu önbellek kapatır. Programcı belleğin sınırsız, hızlı, kalıcı ve korumalı olmasını ister, gerçek çözüm bir hiyerarşidir. Bellek yöneticisi boş ve dolu alanı izler, süreçlere alan verir, geri alır ve süreçleri birbirinden korur. Şemada yukarıdan aşağı inildikçe bellek yavaşlar, büyür ve ucuzlar: yazmaçlar bir nanosaniyenin altında, L1 ve L2 birkaç nanosaniye, ana bellek yaklaşık yüz nanosaniye, SSD onlarca mikrosaniye, HDD ise milisaniyeler düzeyindedir."
+  },
+  {
+   "slide": 4,
+   "text": "Ana bellek türlerini tablo özetliyor. RAM okunur ve yazılır, hızlıdır, ancak uçucudur, DRAM yenileme ister, SRAM daha hızlı ve pahalıdır. ROM üretimde yazılır ve değiştirilemez. EEPROM ve flash elektrikle silinip yeniden yazılabilir ve kalıcıdır, fakat yazma yavaştır ve yazma ömrü sınırlıdır. CMOS ya da NVRAM saat ve önyükleme ayarları için pille ya da flash ile korunan küçük bir alandır. Bugünkü bilgisayarlarda BIOS ve UEFI kodu ROM'da değil flash bellekte durur, bu yüzden güncellenebilir."
+  },
+  {
+   "slide": 5,
+   "text": "Bellek, genelde 64 baytlık önbellek satırlarına bölünür: satır sıfır 0 ile 63, satır bir 64 ile 127 arasıdır. Bir a adresi için satır numarası, a'nın 64'e bölümünün tam kısmıdır, satır içi konum ise bölümden kalandır. CPU bir sözcük okurken donanım önce önbelleğe bakar. Bulursa isabet olur ve L1'de dört beş tur sürer, bulamazsa ıska olur ve alt düzeye ya da DRAM'e gidilir. Önbellek pahalı olduğu için küçüktür ve L1, L2, L3 düzeyleri hâlinde kurulur. İşe yarama nedeni yerelliktir: az önce kullanılan veri yine kullanılır, komşu adresler de birlikte kullanılır. Şekilde 200 numaralı adres satır üçe düşüyor ve satır içindeki konumu sekiz."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "Bu animasyon bir okumanın bellek hiyerarşisinde nasıl ilerlediğini gösteriyor. CPU, x değişkenini okumak istiyor ve önce en yakın, en hızlı düzeye bakılıyor. Toplam gecikme şimdilik sıfır.",
+    "L1'de veri yok, yani ıska oldu. Yaklaşık bir nanosaniye kaybedildi ve arama bir alt düzeyde sürüyor.",
+    "L2 ve L3'te de ıska var. Her düzey biraz daha büyük ama daha yavaş olduğundan toplam gecikme yaklaşık yirmi nanosaniyeye çıktı.",
+    "Veri DRAM'den geliyor ve bu yaklaşık seksen nanosaniye sürüyor. Yalnızca tek sözcük değil, 64 baytlık satırın tamamı L3'e, L2'ye ve L1'e yerleştiriliyor.",
+    "Aynı satırdaki bir veriye ikinci erişim artık L1 isabeti oluyor ve yaklaşık bir nanosaniye sürüyor. Önbellek, yerellik sayesinde işe yarıyor."
+   ]
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "Bu slayt, doğrudan eşlemeli bir önbelleği kod üzerinde izliyor. Altı adres sırayla okunacak: 0, 8, 64, 256, 0 ve 72. Önbellekte dört küme var ve hepsi boş. Her blok yalnızca tek bir kümeye gidebilir.",
+    "Birinci adres 0. Blok numarası 0 bölü 64, yani sıfır, küme numarası da sıfırın 4'e göre kalanı olan sıfır.",
+    "Küme sıfır boş olduğu için ıska olur ve blok sıfır yüklenir.",
+    "İkinci adres 8. Blok yine 8 bölü 64 ile sıfır, küme yine sıfır.",
+    "Kümedeki etiket blok numarasına eşit, yani isabet. Sekiz ile sıfır aynı 64 baytlık satırda, bu uzamsal yerelliktir.",
+    "Üçüncü adres 64. Blok bir, küme de bir.",
+    "Küme bir boş olduğundan ıska olur ve blok bir yüklenir.",
+    "Dördüncü adres 256. Blok dört, küme dörde göre kalan olarak yine sıfır.",
+    "Küme sıfırda blok sıfır duruyor, bu yüzden ıska olur. Blok dört, blok sıfırı dışarı atar, çünkü ikisi aynı kümeyi paylaşıyor.",
+    "Beşinci adres yine 0. Blok sıfır, küme sıfır.",
+    "Kümede şimdi blok dört var, dolayısıyla ıska olur ve blok sıfır geri gelip blok dördü dışarı atar. Buna çakışma ıskası denir.",
+    "Altıncı adres 72. Blok bir, küme bir.",
+    "Kümede blok bir var, isabet. Yetmiş iki ile altmış dört aynı satırda.",
+    "Döngü bitti: iki isabet, dört ıska, isabet oranı yaklaşık yüzde otuz üç. Sıfır ile 256 aynı kümeye düştüğü için birbirini kovdu. İki yollu küme ilişkili bir önbellek bunu önlerdi."
+   ]
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "Bu kod, dört düzeyli bir hiyerarşide ortalama bellek erişim süresini hesaplıyor. Erişim süreleri L1 için 1, L2 için 4, L3 için 20, DRAM için 80 nanosaniye. L1, L2 ve L3 için ıska oranları yüzde 10, yüzde 40 ve yüzde 50. Bir düzeyde ıska olursa istek bir alttakine iner. Hesap en alttan yukarı doğru yapılacak.",
+    "En alttaki DRAM her isteği karşılar. Oradan başlayınca t, 80 nanosaniye olur.",
+    "Döngü k değeri 2 ile başlıyor ve bir üst düzeye, yani L3'e çıkılıyor.",
+    "L3 her istekte 20 nanosaniye harcar, isteklerin yüzde 50'sinde alttaki düzeyin 80 nanosaniyesi eklenir. Böylece t, 60 nanosaniye olur.",
+    "k değeri 1 oldu ve L2'ye çıkılıyor.",
+    "L2 her istekte 4 nanosaniye harcar, isteklerin yüzde 40'ında alttaki düzeyin 60 nanosaniyesi eklenir. Sonuç 28 nanosaniye.",
+    "k değeri sıfır oldu ve L1'e çıkılıyor.",
+    "L1 her istekte 1 nanosaniye harcar, isteklerin yüzde 10'unda alttaki düzeyin 28 nanosaniyesi eklenir. Sonuç 3,8 nanosaniye.",
+    "k eksi bire düşünce döngü bitiyor.",
+    "Program ortalama 3,8 nanosaniye yazdırıyor. Erişimlerin yüzde 10'u L1'i ıskalasa bile ortalama, DRAM'in 80 nanosaniyesinden yaklaşık 21 kat hızlı. Hiyerarşiyi işe yarar kılan yüksek isabet oranıdır."
+   ]
+  },
+  {
+   "slide": 9,
+   "text": "Önbellek tasarımında dört soru sorulur. Ne zaman yerleştirilir? Genelde ıskada, donanım ayrıca sıradaki satırları önceden de getirebilir. Hangi satıra konur? Bunu eşleme belirler: doğrudan eşlemeli, k yollu küme ilişkili ya da tam ilişkili. Yer gerekince hangisi çıkar? Bunu değiştirme politikası belirler: LRU'ya yakın yaklaşımlar, rastgele ya da FIFO. Çıkan satır nereye gider? Değiştirilmişse, yani kirliyse, alt düzeye yazılır, buna write back denir. Ya da her yazma hemen aşağı iletilir, buna write through denir. Büyük önbellek daha çok isabet verir ama daha yavaş ve pahalıdır. Çok çekirdekli sistemlerde aynı satırın kopyaları güncel kalmalıdır. Aynı dört soru işletim sisteminin yönettiği sayfa önbelleğinde, sanal bellekte ve TLB'de de karşımıza çıkar."
+  },
+  {
+   "slide": 10,
+   "text": "İlk bilgisayarlarda her program fiziksel belleği doğrudan görürdü. Bir komut fiziksel bir sıfır sıfır sıfır adresini okuyorsa gerçekten o adresi okurdu. Bu düzende bellekte aynı anda iki program olamaz, çünkü ikisi de aynı fiziksel adreslere yazar ve biri diğerini ezer. Şekildeki üç düzenin ilkinde ve sonuncusunda, kullanıcı programındaki bir hata işletim sistemini çökertebilir. İkinci düzen bazı gömülü sistemlerde, üçüncüsü MS DOS'lu ilk kişisel bilgisayarlarda kullanıldı. Bugün de MMU'suz mikrodenetleyiciler böyle çalışır, çoğu en azından bir bellek koruma birimiyle bölgeleri korur."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "Burada yer değiştirme problemi gösteriliyor. A ve B, 16 kilobaytlık iki program ve ikisi de sıfır adresinden başlayacakları varsayılarak derlendi.",
+    "İşletim sistemi önce A'yı sıfır adresine, ardından B'yi hemen üstüne, 16384 adresine yüklüyor.",
+    "B'nin ilk komutu, jump 28, mutlak adres kullanıyor. Bu fiziksel 28'e, yani A'nın bir komutuna atlıyor ve program çöküyor.",
+    "Statik yer değiştirmede, IBM 360'ta olduğu gibi, yükleyici her adres sözcüğüne başlangıç adresini ekliyor. Jump komutu 16412 oluyor. Bu çözüm çalışır, fakat yüklemeyi yavaşlatır.",
+    "Ama move komutundaki 28 bir sabittir ve değişmemelidir. Yükleyicinin hangi sözcüğün adres olduğunu bilmesi için ek yer değiştirme bilgisi gerekir."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "Adres alanı, bir sürecin kullanabileceği adresler kümesidir ve her sürecin kendine ait, diğerlerinden bağımsız bir adres alanı vardır. Çözülmesi gereken iki problem var: koruma, yani başkasının alanına erişememe, ve yer değiştirme, yani programın her yere yüklenebilmesi. En basit donanım taban ve limit yazmaçlarıdır. Taban başlangıç fiziksel adresini, limit uzunluğu tutar ve program bitişik bir alana olduğu gibi yüklenir. Bu yazmaçlar yalnızca çekirdek modunda ayrıcalıklı komutlarla yüklenir, bağlam değişiminde yeni sürecin değerleri konur. CDC 6600 böyle çalışıyordu. Intel 8088'in kesim yazmaçları ise yalnızca tabandı, limit olmadığından koruma yoktu. Şekilde taban 300040, limit 120900 olan bir süreç görülüyor."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "Burada donanımın adres denetimi görülüyor. Taban 300040, limit 120900, geçerli adresler 300040 ile 420939 arasında. İlk adres 300040, yani tabanın kendisi. İki karşılaştırma da geçer ve erişim yapılır.",
+    "356000 adresi aralığın içinde, erişim yapılır. Bu denetim her erişimde paralel donanımla yapılır.",
+    "420939, taban artı limit eksi bir, yani son geçerli adres.",
+    "420940 ise taban artı limite eşit. İkinci karşılaştırma başarısız olur ve işletim sistemine tuzak oluşur. Çekirdek süreci genellikle sonlandırır, Unix'te bu SIGSEGV sinyalidir.",
+    "299999 tabandan küçük, bu yüzden ilk karşılaştırma başarısız olur. Böylece başka sürecin alanı korunur."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "Kaynak programda adresler semboliktir, örneğin count adlı bir değişken. Derleyici bunları göreli adrese, yani modül başından şu kadar bayt ileri, bağlayıcı ya da yükleyici de mutlak adrese bağlar. Bağlama üç zamanda yapılabilir. Derleme zamanında üretilen kod mutlaktır, MS DOS'taki COM dosyaları gibi, konum değişirse yeniden derlemek gerekir. Yükleme zamanında yeri değiştirilebilir kod üretilir ve yükleyici adresleri düzeltir, konum değişirse yeniden yüklemek gerekir. Yürütme zamanında program mantıksal adresler kullanır ve süreç çalışırken taşınabilir, bunun için MMU donanımı gerekir. Modern genel amaçlı sistemlerin hepsi yürütme zamanı bağlama kullanır."
+  },
+  {
+   "slide": 15,
+   "text": "Mantıksal ya da sanal adres, CPU'nun ürettiği adrestir. Fiziksel adres ise bellek biriminin gördüğü, adres yazmacına yüklenen adrestir. Derleme ve yükleme zamanı bağlamada ikisi aynıdır, yürütme zamanı bağlamada farklıdır. Çalışma anındaki dönüşümü MMU, yani bellek yönetim birimi donanımı yapar. Program fiziksel adresleri hiç görmez. Bugünkü işlemcilerde MMU, TLB'leri ve sayfa tablosu yürüyücüsüyle birlikte her çekirdeğin içindedir. Şekilde CPU'nun ürettiği sanal adres MMU'dan geçip fiziksel adres olarak veri yolu üzerinden belleğe gidiyor."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "Burada MMU'nun dinamik yer değiştirmesi görülüyor. Limit yazmacı 3000, taban yazmacı 14000. Mantıksal adres 346, limitten küçük, fiziksel adres 346 artı 14000, yani 14346. Program yalnızca 0 ile 2999 arasını görür.",
+    "2999, son geçerli mantıksal adres, karşılığı 16999.",
+    "3500 limite eşit ya da büyük, bu yüzden toplama yapılmadan tuzak oluşur. Karşılaştırma mantıksal adres üzerinden yapıldığı için taban değeri ne olursa olsun sonuç aynıdır.",
+    "Önceki örnekteki B programında taban ve limit 16384. Jump 28 komutu değişmeden kalır ve MMU 28 artı 16384 ile 16412 üretir. Statik yer değiştirmeye gerek kalmaz."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Bu kod dinamik yüklemeyi gösteriyor. Program dlopen, dlsym ve dlclose çağrılarıyla bir kütüphaneyi çalışırken yüklüyor. Başlangıçta adres alanında yalnızca main, libc, heap ve yığın var, libm yüklü değil.",
+    "dlopen çağrısında dinamik bağlayıcı olan ld.so dosyayı bulur ve m map ile adres alanına eşler. Yükleme şimdi, programın isteğiyle olur.",
+    "dlsym, sembol tablosunda sqrt işlevini arar ve o sürecin adres alanındaki adresini döndürür.",
+    "Fonksiyon işaretçisiyle çağrı yapılır ve çıktı 1,414 olur.",
+    "dlclose çağrısında referans sayısı sıfıra inince kütüphane adres alanından çıkarılır."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "Statik bağlamada bağlayıcı, derlemeden sonra kütüphane rutinlerini ikili dosyaya kopyalar. Dosyalar a ya da lib uzantılıdır ve her programda ayrı bir kopya bulunur. Güncelleme için yeniden bağlamak gerekir. Riskleri büyük dosya boyutu ve güvenlik yamasının gecikmesidir. Dinamik bağlamada ise dosyada yalnızca bir taslak kalır ve adres yürütme zamanında dinamik bağlayıcı ld.so tarafından çözülür. Dosyalar so, dll ya da dylib uzantılıdır. Kütüphanenin kod sayfaları bellekte bir kez durur ve süreçler arasında paylaşılır. Güncellemek için kütüphaneyi değiştirmek yeter. Risk ise sürüm uyuşmazlığıdır, buna DLL cehennemi denir. Şekilde iki süreç libc kodunun tek fiziksel kopyasını paylaşıyor."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "Tembel bağlamada derleyici printf'in adresini bilmez. Çağrı, küçük bir PLT taslağına gider, kitaplardaki taslak budur. Şemada ilk çağrı izleniyor.",
+    "PLT girdisi, GOT içindeki adrese dolaylı atlar. Başlangıçta bu GOT girdisi çözücüyü gösterir.",
+    "ld.so çözücüsü sembolü yüklü kütüphanelerde arar ve bulduğu adresi GOT'a yazar.",
+    "Çözücü printf'e atlar. Kod sayfaları değişmedi, yalnızca sürece özel GOT sayfası değişti, bu yüzden kod paylaşılabilir kalır.",
+    "İkinci ve sonraki çağrılar PLT, GOT ve printf yolunu izler, yani yalnızca bir dolaylı atlama gerekir. Güvenlik için birçok dağıtım, tüm sembolleri yüklemede çözüp GOT'u salt okunur yapar."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "Bu slayt iki kütüphane türünün nasıl oluşturulduğunu gösteriyor. Statik kütüphanede önce kaynak derlenip nesne dosyası üretilir, sonra ar komutu nesne dosyalarını bir arşivde toplar. Bağlayıcı yalnızca gereken nesneleri kopyalar. Paylaşımlı kütüphanede derleme fPIC seçeneğiyle yapılır, bu, konumdan bağımsız kod üretir. Mutlak adres yerine program sayacına göreli adresleme kullanılır, veriye de GOT üzerinden erişilir. Böylece aynı fiziksel sayfa her süreçte farklı bir sanal adrese eşlenebilir. Çalıştırırken kütüphanenin bulunması için LD LIBRARY PATH ayarlanır ya da kalıcı çözüm olarak rpath ya da ldconfig kullanılır. Modern dağıtımlar programların kendisini de konumdan bağımsız derler."
+  },
+  {
+   "slide": 21,
+   "text": "Standart takasta bir sürecin tamamı geçici olarak yedekleme deposuna, yani diske yazılır, sonra geri getirilir. Böylece toplam bellek ihtiyacı fiziksel belleği aşabilir ve çoklu programlama derecesi artar. Geri gelen süreç başka bir adrese yerleşebileceği için yürütme zamanı bağlama gerekir. Bedeli büyüktür: 100 megabaytlık bir süreç, saniyede 50 megabaytlık diskte 2 saniye dışarı, 2 saniye içeri olmak üzere 4 saniye sürer. Bekleyen giriş çıkışı olan süreç takas edilmez, çünkü DMA eski adrese yazardı, ya da giriş çıkış çekirdek tamponlarından yapılır."
+  },
+  {
+   "slide": 22,
+   "text": "Bugün bütün süreci taşımak kabul edilemez. Bir gibibaytlık süreç, saniyede 3 gigabayt hızındaki NVMe diskte gidiş dönüş yaklaşık 0,72 saniye sürer. Linux, Windows ve macOS bunun yerine sayfa takası yapar: yalnızca uzun süredir kullanılmayan soğuk sayfalar dışarı gider ve 4 kibibaytlık bir sayfa onlarca mikrosaniyede geri gelir. Diske gitmeden önce sıkıştırma da kullanılır, Linux'ta zswap ve zram, Windows'ta bellek sıkıştırma, macOS'ta sıkıştırıcı bu işi görür. Mobil sistemlerde flash ömrü ve enerji nedeniyle geleneksel takas yoktur ya da sınırlıdır, Android zram kullanır, iOS sıkıştırma ve uygulama sonlandırma uygular."
+  },
+  {
+   "slide": 23,
+   "text": "Bitişik tahsiste bellek iki bölgeye ayrılır: işletim sistemi ve kullanıcı süreçleri. Linux ve Windows çekirdeği yüksek adreslere koyar. Her süreç tek bir bitişik bölgede durur ve koruma taban ile limit yazmaçlarıyla sağlanır. Sabit bölümlemede, IBM OS 360 MFT sisteminde, bölüm sayısı çoklu programlama derecesine eşittir ve küçük bir süreç büyük bölüme girerse iç parçalanma olur. Değişken bölümlemede, MVT sisteminde, bölüm süreç kadardır ve boş bloklara delik denir. Süreçler büyüyebildiği için veri kesimi ve yığın için pay bırakılır. Takastan dönen süreç payıyla birlikte değil, kullandığı kadar getirilir. Şekilde A ve B süreçlerinin büyüme payları görülüyor."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "Burada değişken bölümlemenin adım adım işleyişi var. Bellek 1024 kilobayt ve yalnızca işletim sistemi 128 kilobaytı kaplıyor, 896 kilobaytlık tek bir delik var.",
+    "A süreci 320 kilobaytla geliyor ve ilk uygun boşluğa yerleşiyor. Geriye 576 kilobaytlık delik kalıyor.",
+    "B süreci 224 kilobaytla geliyor ve yine ilk uygun boşluğa giriyor. Delik 352 kilobayta iniyor.",
+    "C süreci 288 kilobaytla geliyor. Sonunda 64 kilobaytlık küçük bir delik kalıyor.",
+    "A sonlanıyor ve bıraktığı 320 kilobaytlık alan delik oluyor.",
+    "D süreci 256 kilobaytla geliyor ve A'nın deliğine giriyor, geriye 64 kilobaytlık küçük bir delik kalıyor.",
+    "B sonlanıyor. Alanı solundaki 64 kilobaytlık delikle birleşip 288 kilobaytlık delik oluyor. Bitişik delikler hemen birleştirilir.",
+    "E süreci 192 kilobaytla geliyor ve 288 kilobaytlık deliğe giriyor. Toplam boş alan 160 kilobayt ama iki parçaya dağılmış durumda, dış parçalanma büyüyor."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "Yerleştirme algoritmalarının hepsi, yeterince büyük bir delik bulma problemini çözer. İlk uyanda liste baştan taranır ve ilk yeterli delikte durulur, hızlıdır, ancak başta küçük delikler birikir. Sonraki uyanda arama son kalınan yerden sürer ve ilk uyandan biraz kötü çıkar. En iyi uyanda bütün liste taranır ve ihtiyaca en yakın delik seçilir, yavaştır ve işe yaramaz çok küçük delikler bırakır. En kötü uyanda kalan parça işe yarasın diye en büyük delik seçilir, fakat benzetimlerde iyi sonuç vermez. Hızlı uyanda sık istenen boyutlar için ayrı listeler tutulur, bulmak hızlıdır, birleştirmek pahalıdır. Bugünkü malloc gerçeklemeleri, jemalloc ve tcmalloc, boyut sınıfları kullanır. Benzetimlere göre ilk uyan ve en iyi uyan, en kötü uyandan iyidir, ilk uyan genellikle daha hızlıdır."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "Bu kod en iyi uyan algoritmasını izliyor. Delikler 120, 450, 230, 300 ve 180 kilobayt. İlk istek 210 kilobayt ve en değişkeni eksi bir, yani henüz aday yok.",
+    "Sıfırıncı delik 120, istekten küçük, sığmaz, atlanır.",
+    "Birinci delik 450, istekten büyük ve ilk aday olduğu için en değeri bir olur.",
+    "İkinci delik 230 da sığıyor ve 450'den küçük, yeni en iyi aday o, en değeri iki.",
+    "Üçüncü delik 300 sığıyor ama mevcut en iyi olan 230 daha küçük. Aday değişmiyor.",
+    "Dördüncü delik 180, istekten küçük, atlanır.",
+    "İkinci delikten 210 kilobayt ayrılıyor ve geriye 20 kilobaytlık küçük bir delik kalıyor. Fonksiyon iki döndürüyor. İlk uyan aynı istek için 450'lik deliği bölerdi.",
+    "İkinci istek 160 kilobayt. İkinci delik artık 20 kilobayt. Tarama yine baştan başlıyor ve bütün listeyi geziyor.",
+    "Sıfırıncı delik 120 sığmaz. Birinci delik 450 sığar ve ilk aday olur.",
+    "İkinci delik 20 sığmaz. Üçüncü delik 300 sığar ve 450'den küçük, yeni aday o.",
+    "Dördüncü delik 180 sığar ve 300'den küçük, yeni en iyi aday o.",
+    "Seçilen dördüncü delikten 160 kilobayt ayrılıyor ve geriye yine 20 kilobaytlık küçük bir delik kalıyor. Fonksiyon dört döndürüyor. En iyi uyan iki kez işe yaramaz 20 kilobaytlık delik bıraktı."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "Dört algoritmayı aynı örnekte karşılaştırıyoruz. Delikler sırasıyla 100, 500, 200, 300 ve 600 kilobayt. İstekler sırayla 212, 417, 112 ve 426 kilobayt.",
+    "İlk istek 212 kilobayt. İlk uyan ve sonraki uyan 500'lük deliğe koyar, kalan 288. En iyi uyan 300'lük deliğe koyar, kalan 88. En kötü uyan 600'lük deliğe koyar, kalan 388.",
+    "İkinci istek 417 kilobayt. İlk ve sonraki uyan 600'lük deliğe koyar, kalan 183. En iyi ve en kötü uyan 500'lük deliğe koyar, kalan 83.",
+    "Üçüncü istek 112 kilobayt. İlk uyan 288'lik artığa koyar. Sonraki uyan son kaldığı yerdeki 183'lük deliğe koyar. En iyi uyan 200'lük deliğe, en kötü uyan 388'lik deliğe koyar.",
+    "Dördüncü istek 426 kilobayt. Yalnızca en iyi uyan yerleştirebilir, çünkü 600'lük delik hâlâ bütün. Diğerlerinde toplam boş alan yeter ama tek parça hâlinde yoktur, bu dış parçalanmadır. Bellek Tahsisi Simülatörü ile bunu farklı isteklerle sunum sayfasında deneyebilirsiniz."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "Dış parçalanmada isteği karşılayacak kadar toplam boş bellek vardır, ama bitişik değildir. Bu, değişken bölümlemenin sorunudur. Knuth'un yüzde elli kuralına göre, ilk uyan ile N tane tahsisli blok varken yaklaşık yarım N blok parçalanmaya gider, bu da belleğin yaklaşık üçte birinin kullanılamaması demektir. İç parçalanmada verilen blok istenenden büyüktür ve fark bloğun içinde boşa gider. Bu sabit bölümlemede, sayfalamada ve buddy sisteminde görülür. Örneğin süreç 18462 bayt istemiş, 18464 baytlık blok verilmiş, iki bayt boşa gider, çünkü bu artığı izlemek delikten pahalıdır. Çözümler iki türlüdür: dış parçalanma için sıkıştırma, ya da sürecin adres alanının bitişik olmamasına izin vermek, yani sayfalama ve kesimleme."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "Burada sıkıştırma görülüyor. Başlangıçta dört süreç arasında 96, 64, 160 ve 32 kilobayt olmak üzere toplam 352 kilobayt boş alan var, ama en büyük delik yalnızca 160 kilobayt.",
+    "P2 aşağı kaydırılıyor: 384 kilobayt konumundan 288'e geliyor. Taşınan sürecin taban yazmacı güncelleniyor.",
+    "P3 de 640 konumundan 480'e kaydırılıyor.",
+    "P4, 928 konumundan 608'e kaydırılıyor. Artık tek bir 352 kilobaytlık delik var. Toplam 384 kilobayt kopyalandı."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "Boş belleği izlemenin iki yolu vardır. Biteşlemde her tahsis birimine bir bit düşer, sıfır boş, bir dolu demektir. Şekildeki 32 birimlik bellek için biteşlem dört bayttan oluşur. Bağlı listede her süreç ya da delik için bir düğüm vardır ve düğümde süreç ya da delik bilgisi, başlangıç ve uzunluk tutulur. Biteşlemin boyutu sabittir: birim dört bayt ise belleğin otuz üçte biri kadardır, 16 gibibaytlık bellekte 4 kibibaytlık birimle 512 kibibayt eder. Bağlı listenin boyutu süreç ve delik sayısıyla orantılıdır. Biteşlemde k ardışık sıfır aramak yavaştır. Bağlı listede delik listesi gezilir ve adrese göre sıralı tutulursa birleştirme kolaylaşır."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "Bu kod biteşlemde k ardışık boş birim arıyor. Bellek 10 birim, dolu birimler bir. Burada üç ardışık sıfır aranıyor.",
+    "Sıfırıncı bit bir, yani dolu. Koşu uzunluğu sıfır kalıyor.",
+    "Birinci bit de bir, yine dolu.",
+    "İkinci bit sıfır ve önceki koşu yok, yeni koşu başlıyor. Başlangıç ikiye, uzunluk bire eşit.",
+    "Üçüncü bit de sıfır, koşu uzuyor, uzunluk iki oldu ama henüz üçe ulaşmadı.",
+    "Dördüncü bit bir, iki birimlik koşu yetmeden bozuldu ve uzunluk sıfırlandı. İkinci ve üçüncü birimler arasındaki delik bu süreç için küçük.",
+    "Beşinci bit sıfır ve önceki koşu yok, yeni koşu başlıyor, başlangıç beş, uzunluk bir.",
+    "Altıncı bit sıfır, koşu uzuyor, uzunluk iki.",
+    "Yedinci bit sıfır, uzunluk üç oldu ve istenen k değerine ulaştı. Koşu yeterli, başlangıç olan beş döndürülüyor.",
+    "Ayırıcı beş, altı ve yedinci bitleri bire çeviriyor. Arama dizinin başından doğrusal ilerlediği için büyük biteşlemde yavaştır."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "Burada bağlı listede serbest bırakma görülüyor. Dört durum var. İlk durumda sonlanan X sürecinin iki komşusu da süreç. X'in düğümü delik düğümüne çevrilir ve liste uzunluğu değişmez.",
+    "İkinci durumda sağdaki komşu delik. X ile sağdaki delik birleşir ve bir düğüm silinir.",
+    "Üçüncü durumda soldaki komşu delik. Soldaki delik X kadar uzar ve X'in düğümü silinir.",
+    "Dördüncü durumda iki yanda da delik var. Üç düğüm tek deliğe iner ve iki düğüm silinir. Önceki düğümü bulmak için çift bağlı liste kullanmak kolaylık sağlar."
+   ]
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "Bu slayt malloc'un içini gösteriyor. Kütüphane heap'i m map ya da sbrk ile alır ve tamamını tek boş parça yapar. 4096 bayttan 16 baytlık başlık çıkınca 4080 bayt kalır. Boş listenin düğümü parçanın kendi içinde durur, ayrı bir veri yapısı için malloc çağrılamaz.",
+    "p1 için malloc 200 çağrılıyor. İlk uyan parça bölünür. Başlığa boy ve sihirli sayı yazılır. Başlıkla birlikte 216 bayt kullanılır ve geriye 3864 bayt kalır.",
+    "p2 için 100 bayt, p3 için 300 bayt isteniyor ve aynı bölme tekrarlanıyor. Boş parça 3432 bayta iniyor.",
+    "free p2 çağrıldığında boyut verilmez, boy başlıktan okunur, yani işaretçiden 16 bayt geriye gidilir. Parça boş listenin başına eklenir. Artık 150 baytlık bir istek 100 baytlık parçaya sığmaz, bu dış parçalanmadır.",
+    "free p1 çağrıldığında, adrese göre komşu olan iki boş parça birleştirilir ve liste kısalır. Birleşen parçanın boyu 316 bayt olur."
+   ]
+  },
+  {
+   "slide": 34,
+   "text": "Sayfalamada fiziksel bellek sabit boyutlu çerçevelere, mantıksal bellek aynı boyutta sayfalara bölünür. Sürecin fiziksel alanı bitişik olmak zorunda değildir, bu yüzden dış parçalanma olmaz, yalnızca son sayfada iç parçalanma olur. N sayfalık bir süreç için N boş çerçeve yeter ve işletim sistemi boş çerçeveleri izler. Sayfa tablosu, sayfa numarasını çerçeve numarasına eşler ve her sürecin kendi tablosu vardır. Yedekleme deposu da aynı boyutlu bloklara bölünür. Şekilde dört sayfalık bir süreç ve sayfa tablosu görülüyor: sayfa sıfır çerçeve bire, sayfa bir çerçeve dörde, sayfa iki çerçeve üçe, sayfa üç çerçeve yediye gidiyor."
+  },
+  {
+   "slide": 35,
+   "text": "Mantıksal adres iki parçaya bölünür: yüksek bitler sayfa numarası p, düşük n bit sayfa içi konum d olur. Adres alanı iki üssü m, sayfa boyutu iki üssü n ise sayfa numarası m eksi n bit tutar. Örneğin 32 bit adres ve 4 kibibaytlık sayfada, 4096 iki üssü on iki olduğundan konum 12 bit, sayfa numarası 20 bit olur, yani yaklaşık bir milyon sayfa vardır. Onaltılı 12345678 adresinde sayfa numarası onaltılı 12345, yani 74565, konum onaltılı 678, yani 1656'dır. On altı bitlik adreste 8196, iki kere 4096 artı 4 olduğundan sayfa iki, konum dörttür. 48 bitlik x86 64 adresinde sayfa numarası 36 bittir. Sayfa boyutu ikinin kuvveti olduğu için bölme ve kalan, bit kaydırma ve maskelemeye dönüşür, donanım bunu bedavaya yapar. Fiziksel adres, çerçeve çarpı sayfa boyutu artı konumdur."
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "Bu örnekte sayfa boyutu 4 bayt, fiziksel bellek 32 bayt, yani sekiz çerçeve. Mantıksal bellek 16 bayt ve a harfinden p harfine kadar. Sayfa tablosu şöyle: sayfa 0 çerçeve 5'e, sayfa 1 çerçeve 6'ya, sayfa 2 çerçeve 1'e, sayfa 3 çerçeve 2'ye gidiyor.",
+    "Mantıksal adres 0, yani a. Sayfa sıfır, konum sıfır. Sayfa sıfır çerçeve 5'te, 5 çarpı 4 artı 0 ile fiziksel adres 20.",
+    "Mantıksal adres 3, yani d. Sayfa sıfır, konum üç, fiziksel adres 5 çarpı 4 artı 3, yani 23.",
+    "Mantıksal adres 4, yani e. Sayfa bir, konum sıfır. Çerçeve 6 olduğundan fiziksel adres 24.",
+    "Mantıksal adres 13, yani n. Sayfa üç, konum bir. Çerçeve 2 olduğundan fiziksel adres 2 çarpı 4 artı 1, yani 9. Sürecin sırası fiziksel bellekte korunmaz, ama program yine de bellekte ardışık görür."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "Bu kod MMU'nun içindeki çeviriyi izliyor. Sanal adres 16 bit, sayfa 4 kibibayt, 64 kibibaytlık sanal alan 16 sayfa, 32 kibibaytlık fiziksel bellek 8 çerçeve eder. Beş okuma komutu var: 0, 8192, 20500, 8196 ve 32780. İlk adres 0 için sayfa sıfır çerçeve 2'ye gidiyor, fiziksel adres 8192. Üst dört bit sayfa numarası, alt on iki bit aynen kopyalanır.",
+    "8192, sayfa iki, konum sıfır. Sayfa iki çerçeve 6'da, fiziksel adres 24576.",
+    "20500, 5 çarpı 4096 artı 20. Sayfa beş çerçeve 3'e gidiyor, 12288 artı 20 ile fiziksel adres 12308.",
+    "8196, 2 çarpı 4096 artı 4. Çerçeve 6 olduğundan fiziksel adres 6 çarpı 4096 artı 4, yani 24580.",
+    "32780, 8 çarpı 4096 artı 12. Sayfa sekiz eşlenmemiş, mevcut biti sıfır olduğu için sayfa hatası olur ve işletim sistemi devreye girer."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "Sayfa boyutu iç parçalanmayı belirler. Örneğin sayfa 2048 bayt, süreç 72766 bayt ise 35 tam sayfa ve 1086 bayt gerekir, bu 36 çerçeve eder ve son sayfada 962 bayt iç parçalanma olur. En kötü durumda iç parçalanma bir sayfa eksi bir bayt, ortalamada yarım sayfadır. Küçük sayfa az israf eder ama büyük sayfa tablosu ve çok TLB ıskası getirir. Büyük sayfa ise disk giriş çıkışı için verimlidir ve az tablo girdisi gerektirir. Toplam ek yük, s çarpı e bölü p artı p bölü iki ile bulunur, burada s süreç boyutu, e girdi boyutudur. Türevi sıfıra eşitleyince p, ikinin s çarpı e çarpımının kareköküdür. s bir mebibayt, e sekiz bayt için p, 4096 çıkar. Bugün x86 64 4 kibibayt kullanır, ayrıca 2 mebibayt ve 1 gibibaytlık büyük sayfalar vardır. ARM64 4, 16 ya da 64 kibibayt, Apple Silicon 16 kibibayt kullanır."
+  },
+  {
+   "slide": 39,
+   "text": "Şekilde yeni bir süreç geliyor ve dört sayfası var. Önceden boş çerçeve listesi 14, 13, 18, 20 ve 15 idi. İşletim sistemi dört çerçeve ayırıp sayfa tablosunu dolduruyor: sayfa sıfır 14'e, sayfa bir 13'e, sayfa iki 18'e, sayfa üç 20'ye gidiyor. Listede yalnızca 15 kalıyor. İşletim sistemi bir çerçeve tablosu tutar: her fiziksel çerçeve için boş olup olmadığını, doluysa hangi sürecin hangi sayfasını taşıdığını kaydeder. Kullanıcı süreci bir adres verdiğinde, örneğin read için bir tampon, çekirdek bunu sürecin sayfa tablosuyla fiziksel adrese çevirir. Bağlam değişiminde dağıtıcı yeni sürecin sayfa tablosunu etkinleştirir, x86'da bu CR3 yazmacıdır. Bu da bağlam değişimi süresini uzatır."
+  },
+  {
+   "slide": 40,
+   "text": "Şekil, x86 64 sayfa tablosu girdisinin 64 bitlik düzenini gösteriyor. 51'den 12'ye kadar olan bitler çerçeve numarasını taşır. Alt bitler kontrol bitleridir. P biti mevcut ya da yok anlamına gelir, sıfırsa erişim sayfa hatası üretir ve bu biti işletim sistemi yazar. R W, U S ve NX bitleri koruma içindir: yazılabilir mi, kullanıcı modu erişebilir mi, çalıştırılabilir mi. A biti erişildi anlamındadır, okuma ya da yazmada donanım bir yapar ve sayfa yer değiştirmede kullanılır. D biti değiştirildi, yani kirli anlamındadır, yazmada bir olur ve kirli sayfa çıkarılırken diske yazılır. PCD, PWT ve PAT önbellek devre dışı ve yazma politikasını belirler. G biti genel anlamındadır: bağlam değişiminde TLB'den silinmez, çekirdek sayfaları için kullanılır. Disk adresi girdide tutulmaz, sayfa bellekte değilse girdinin kalan bitleri işletim sistemine aittir ve Linux takas girdisini buraya kodlar."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "Burada geçerli ve geçersiz bit görülüyor. Süreç 0 ile 10468 arasını kullanıyor. Sayfa 2 kibibayt, 14 bitlik adres alanı sekiz sayfa eder. Sayfa 0 ile 5 geçerli ve çerçeve 2, 3, 4, 7, 8, 9'a gidiyor, sayfa 6 ve 7 geçersiz.",
+    "3000 adresi, 1 çarpı 2048 artı 952, yani sayfa bir, konum 952. Sayfa geçerli, çerçeve 3'e gidiyor ve fiziksel adres 3 çarpı 2048 artı 952, yani 7096.",
+    "10468, sayfa beşin içinde ve sürecin son adresi. Fiziksel adres 18660.",
+    "12000 program dışında ama sayfa beşin içinde, yani 10240 ile 12287 arasında. Donanım bunu yakalamaz ve fiziksel adres 20192 olur. Bu, sayfa ayrıntı düzeyinin bedeli olan iç parçalanmadır.",
+    "12500 adresi sayfa altıya düşüyor ve bu sayfa geçersiz, koruma hatası olarak tuzak oluşur. İşletim sistemi bunun geçersiz bir erişim mi, yoksa henüz yüklenmemiş bir sayfa mı olduğunu ayırt eder."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "Koruma, sayfa ayrıntı düzeyinde ve her sayfa tablosu girdisinde ayrı tutulur. Okuma yazma biti: kod sayfaları salt okunur eşlenir ve koda yazma girişimi koruma hatası üretir. Kullanıcı denetçi biti: çekirdek sayfaları kullanıcı modunda erişilemez olur, aynı tabloda hem çekirdek hem süreç eşlemeleri durabilir. Çalıştırma yasağı biti: veri, yığın ve heap sayfalarında kod çalıştırılamaz, işletim sistemleri bir sayfanın ya yazılabilir ya çalıştırılabilir olmasını sağlar. SMEP ve SMAP, çekirdek modundayken kullanıcı sayfalarındaki kodu çalıştırmayı ve izinsiz veriye erişmeyi engeller. Koruma anahtarlarıyla, sistem çağrısı yapmadan sayfa grubunun izni değiştirilebilir. Geçerli ve geçersiz bit en kaba düzeydeki izindir: sayfa adres alanında hiç yoksa her erişim tuzaktır. İzinler her erişimde TLB girdisiyle birlikte denetlenir."
+  },
+  {
+   "slide": 43,
+   "text": "Yeniden girilebilir, yani kendini değiştirmeyen kod paylaşılabilir. Üç kullanıcı aynı editörü çalıştırırsa kod çerçeveleri bellekte bir kez bulunur ve yalnızca veri sayfaları ayrıdır. Şekilde üç sürecin sayfa tabloları aynı 3, 4 ve 6 numaralı çerçevelere işaret ediyor, veri sayfaları ise 1, 7 ve 2 numaralı farklı çerçevelerde. Paylaşımlı kütüphaneler, örneğin libc, bu şekilde paylaşılır. Sayfanın sahibi süreç bitince çerçeve hemen boşaltılamaz, bu yüzden referans sayısı tutulur. fork çağrısında ebeveyn ve çocuk bütün sayfaları yazınca kopyala yöntemiyle paylaşır: sayfalar salt okunur işaretlenir ve ilk yazmada kopya çıkarılır. Bellek eşlemeli dosyalar ve paylaşımlı bellekte ise iki süreç aynı çerçeveleri görür ve kopyalama olmadan iletişim kurar."
+  },
+  {
+   "slide": 44,
+   "text": "Sayfa tablosu yazmaçlarda tutulamayacak kadar büyüktür, bellekte durur ve başlangıcını PTBR yazmacı gösterir. x86'da bu CR3, ARM'de TTBR0 ve TTBR1'dir. Ama böyle olunca her erişim iki bellek erişimine dönüşür: bir kere tablo, bir kere veri. Çözüm TLB'dir. TLB, MMU içindeki küçük, hızlı ve ilişkisel, yani paralel aranan bir önbellektir, tipik olarak 64 girdili bir L1 ve bir ile üç bin girdili bir L2'den oluşur. Şekilde CPU sayfa numarası p ve konum d'yi üretiyor. TLB'de sayfa varsa isabet olur ve çerçeve numarası doğrudan alınır. Yoksa ıska olur, girdi bellekteki sayfa tablosundan okunup TLB'ye yüklenir. Girdiler ASID ya da PCID ile etiketlenirse bağlam değişiminde TLB'nin boşaltılması gerekmez."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "Burada TLB'nin isabet ve ıskaları izleniyor. Sekiz erişim var: onaltılı 0010, 2004, 0020, 5010, 9000, 2008, B004 ve 0030. Sayfalar 4 kibibayt. TLB dört girdili ve en az yakın zamanda kullanılanı çıkarıyor. Sayfa tablosu daha önceki örnekteki Tanenbaum tablosu: sayfa 0 çerçeve 2, sayfa 2 çerçeve 6, sayfa 5 çerçeve 3, sayfa 9 çerçeve 5, sayfa 11 çerçeve 7. TLB başlangıçta boş.",
+    "İlk erişim onaltılı 0010. Sayfa sıfır TLB'de yok, ıska olur. Sayfa tablosundan okunur ve TLB'ye yazılır. Fiziksel adres onaltılı 2010.",
+    "Onaltılı 2004. Sayfa iki yok, yine ıska. Fiziksel adres onaltılı 6004.",
+    "Onaltılı 0020. Sayfa sıfır TLB'de var, isabet. Sayfa tablosuna gidilmez. Fiziksel adres onaltılı 2020.",
+    "Onaltılı 5010. Sayfa beş yok, ıska. Fiziksel adres onaltılı 3010.",
+    "Onaltılı 9000. Sayfa dokuz yok, ıska. Fiziksel adres onaltılı 5000. TLB şimdi dolu.",
+    "Onaltılı 2008. Sayfa iki TLB'de, isabet. Fiziksel adres onaltılı 6008.",
+    "Onaltılı B004. Sayfa on bir yok, ıska. TLB dolu olduğu için en uzun süredir kullanılmayan sayfa sıfır çıkarılıyor. Fiziksel adres onaltılı 7004.",
+    "Onaltılı 0030. Sayfa sıfır artık TLB'de yok, ıska. Bu kez sayfa beş çıkarılıyor. Toplamda sekiz erişimde iki isabet oldu. Gerçek programlarda yerellik sayesinde isabet oranı yüzde 99'u aşar."
+   ]
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "Etkin erişim süresini hesaplayalım. TLB arama süresi epsilon, 20 nanosaniye, bellek erişimi t, 100 nanosaniye, isabet oranı alfa. İsabette bir bellek erişimi gerekir, ıskada iki: biri tablo, biri veri. Formül, iki t artı epsilon eksi t çarpı alfadır.",
+    "İsabette süre 20 artı 100, yani 120 nanosaniye. Iskada 20 artı 100 artı 100, yani 220 nanosaniye.",
+    "İsabet oranı yüzde 80 ise ortalama 120 çarpı 0,80 artı 220 çarpı 0,20, yani 140 nanosaniye. TLB olmasa 200 nanosaniye olurdu, iyi, ama bellekten hâlâ yüzde 40 yavaş.",
+    "İsabet oranı yüzde 98 ise 120 çarpı 0,98 artı 220 çarpı 0,02 ile 122 nanosaniye çıkar. Gerçek iş yüklerinde oran genellikle yüzde 99'un üzerindedir.",
+    "Dört düzeyli x86 64 tablosunda ıska 20 artı 4 çarpı 100 artı 100, yani 520 nanosaniye olur. Yüzde 98 isabette 128, yüzde 99 isabette 124 nanosaniye çıkar. Çok düzeyli tabloda ıska çok daha pahalıdır, bu yüzden donanım ara düzeyleri de önbelleğe alır ve TLB isabet oranı daha da önemli olur."
+   ]
+  },
+  {
+   "slide": 47,
+   "text": "TLB yönetiminin birkaç boyutu var. Donanım yönetimli TLB'de, yani x86 64, ARMv8 ve RISC V'de, ıskada MMU sayfa tablosunu kendisi yürür, işletim sistemi yalnızca tabloyu kurar. Yazılım yönetimli TLB'de, MIPS ve SPARC gibi eski RISC işlemcilerde, ıska işletim sistemine tuzak olur ve çekirdek girdiyi bulup TLB'ye yazar. Bu tüm RISC işlemciler için geçerli değildir. Yumuşak ıskada sayfa bellektedir ve yalnızca TLB'de yoktur, nanosaniyeler sürer. Sert ıskada sayfa diskte olduğundan giriş çıkış gerekir ve mikrosaniyelerden milisaniyelere kadar sürer. ASID ve PCID ile girdi süreç kimliğiyle etiketlenir ve bağlam değişiminde TLB temizlenmez. Global girdiler, çekirdek eşlemeleri gibi, G bitiyle işaretlenir ve tüm süreçlerde geçerli kalır. Çok çekirdekte bir eşleme değişince diğer çekirdeklerin TLB'leri kesmelerle geçersizlenir, buna TLB shootdown denir."
+  },
+  {
+   "slide": 48,
+   "text": "Tek düzeyli sayfa tablosu 32 bit adreste ve 4 kibibaytlık sayfada 2 üssü 20 girdi çarpı 4 bayt, yani 4 mebibayt tutar, üstelik her süreç için ve bitişik olmalıdır. 64 bitte tek düzey 2 üssü 52 girdi çarpı 8 bayt, yani 32 pebibayt ister. 48 bit kullanılsa bile 512 gibibayt eder. Çözüm tabloyu da sayfalamaktır. 32 bit x86'da sanal adres 10 bit üst tablo indisi, 10 bit ikinci düzey indisi ve 12 bit konuma bölünür. Bölünen şey sayfa tablosu girdisi değil, sanal adrestir. Yalnızca kullanılan bölgelerin ikinci düzey tablosu bulunur. Örneğin 4 mebibayt kod, 4 mebibayt veri ve 4 mebibayt yığın kullanan süreç için bir üst tablo ve üç ikinci düzey tablo yeter, bu 16 kibibayt eder, 4 mebibayt yerine. Üst tablonun geri kalan 1021 girdisi yok olarak işaretlenir."
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "Bu örnekte sanal adres onaltılı 00403004, yani 4206596. Bu adres 4 mebibayt ile 8 mebibayt arasında, veri bölgesinde. Adres, PT1 bir, PT2 üç ve konum dört olarak bölünüyor.",
+    "Üst 10 bit PT1 bir. Üst tablonun birinci girdisi, 4 ile 8 mebibayt bölgesinin ikinci düzey tablosunu gösterir. Her girdi 4 mebibaytı kapsar.",
+    "Sonraki 10 bit PT2 üç. O tablonun üçüncü girdisine bakılır. Mevcut biti sıfır olsaydı sayfa hatası olurdu.",
+    "Girdi çerçeve numarasını verir, örnekte onaltılı 1F3. Konum olan dört eklenir ve fiziksel adres onaltılı 1F3004 olur. Iskada iki tablo erişimi ve bir veri erişimi gerekir."
+   ]
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "Bu kod 32 bitlik iki düzeyli çeviriyi izliyor. Adres 10, 10 ve 12 bite bölünüyor. İlk sanal adres onaltılı 00801A3C. Üst tabloda yalnızca girdi iki geçerli, onun tablosunda girdi bir, çerçeve onaltılı 2F.",
+    "Üst 10 bit, adresin 22 bit sağa kaydırılmasıyla bulunur. Sonuç iki.",
+    "Orta 10 bit, adresin 12 bit kaydırılıp onaltılı 3FF ile maskelenmesiyle bulunur. Sonuç bir.",
+    "Alt 12 bit konumdur: onaltılı A3C. Çeviride hiç değişmez.",
+    "Üst tablonun ikinci girdisi geçerli. Bu girdi ikinci düzey tablonun çerçevesini verir. Birinci bellek erişimi bu.",
+    "İkinci düzey tablonun birinci girdisi geçerli ve çerçeve onaltılı 2F. İkinci bellek erişimi bu.",
+    "Çerçeve numarası 12 bit sola kaydırılır ve konumla birleşir, fiziksel adres onaltılı 0002FA3C olur. Üçüncü erişim veridir.",
+    "İkinci adres onaltılı 01403004. Üst indis beş, ikinci indis üç, konum dört.",
+    "Üst tablonun beşinci girdisi geçersiz. 20 ile 24 mebibayt bölgesi için ikinci düzey tablo hiç yok. MMU tuzak üretir ve bu tablo için bellek harcanmamıştır."
+   ]
+  },
+  {
+   "slide": 51,
+   "text": "x86 64 dört düzeyli sayfalamada 48 bitlik sanal adres, yani 256 tebibaytlık alan kullanır. Adres, dört tane 9 bitlik indis ve 12 bitlik konuma bölünür: PML4, PDPT, PD ve PT. Beş düzeyli LA57 kipinde bir PML5 düzeyi daha eklenir ve adres 57 bit olur. Her tablo 512 girdi çarpı 8 bayt, yani tam bir 4 kibibaytlık sayfadır, indis bu yüzden 9 bittir. Dört kere dokuz artı on iki, 48 eder. Üst 16 bit, 47 numaralı bitin kopyası olmalıdır, buna kanonik adres denir. Alt yarı kullanıcıya, üst yarı çekirdeğe ayrılır. Beş düzey Intel Ice Lake sunucularında ve AMD Zen 4 ve sonrasında vardır, Linux 4.14'ten beri destekler. 64 bitlik adresin tamamı kullanılmadığı için hiyerarşik tablo 64 bitte de çalışır, x86 64 ve ARMv8 bunu kullanır. Bir orta düzey girdisinde PS biti bir ise yürüyüş orada biter: PD düzeyinde 2 mebibayt, PDPT düzeyinde 1 gibibaytlık büyük sayfa elde edilir."
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "Dört düzeyli yürüyüşü bir örnekte izleyelim. Sanal adres onaltılı 00007FFE12345678, kullanıcı yığınına yakın bir adres. Dokuz, dokuz, dokuz, dokuz ve on iki bitlik bölünme şöyle: PML4 indisi 255, PDPT indisi 504, PD indisi 145, PT indisi 325, konum onaltılı 678.",
+    "CR3 yazmacı PML4 tablosunun çerçevesini verir. Girdi 255 okunur ve PDPT tablosunun çerçevesi bulunur.",
+    "PDPT tablosunun 504 numaralı girdisi sayfa dizini, yani PD çerçevesini verir. Burada PS biti bir olsaydı 1 gibibaytlık sayfa bulunmuş olurdu.",
+    "PD tablosunun 145 numaralı girdisi son düzey tabloyu gösterir. PS biti bir olsaydı 2 mebibaytlık sayfa olurdu.",
+    "PT tablosunun 325 numaralı girdisi çerçeve onaltılı 5A3F7'yi verir ve konum eklenince fiziksel adres onaltılı 5A3F7678 çıkar. TLB ıskasında dört tablo erişimi ve bir veri erişimi gerekir. Çerçeve değerleri örnektir."
+   ]
+  },
+  {
+   "slide": 53,
+   "text": "TLB'nin erişim alanı, girdi sayısı çarpı sayfa boyutudur. 1536 girdi 4 kibibaytlık sayfalarla 6 mebibayt, 2 mebibaytlık sayfalarla 3 gibibayt kapsar. Büyük çalışma kümeli programlar, yani veritabanları, sanal makineler ve yapay zekâ işleri, 4 kibibaytlık sayfalarla sürekli TLB ıskası yaşar. Bir gibibaytı 4 kibibaytlık sayfalarla eşlemek 262144 girdi, yani 2 mebibayt tablo ister, 2 mebibaytlık sayfalarla yalnızca 512 PD girdisi, yani 4 kibibayt yeter. Linux'ta hugetlbfs önceden ayrılan büyük sayfalar sağlar, şeffaf büyük sayfalarda çekirdek bunları kendiliğinden birleştirir ve yeni sürümlerde 16 ile 64 kibibayt ara boyutlar da vardır. Windows'ta large pages özelliği bulunur. Bedeli iç parçalanma ve 2 mebibaytlık bitişik fiziksel çerçeve bulma zorunluluğudur, buddy ve sıkıştırma burada geri döner. ARMv8'de contiguous biti, 16 komşu 4 kibibaytlık girdinin tek TLB girdisiyle tutulmasını sağlar."
+  },
+  {
+   "slide": 54,
+   "steps": [
+    "Hash sayfa tablosunda her kova, aynı hash değerine düşen sanal sayfa, çerçeve ve sonraki girdilerinin zinciridir. Örnekte sekiz kova var ve hash işlevi sayfa numarasının sekize göre kalanı. Sanal adres onaltılı 1A0AB, sayfa numarası 26, konum onaltılı AB.",
+    "Sayfa numarası 26 hash'leniyor. 26'nın sekize göre kalanı iki, kova iki.",
+    "Zincirin ilk girdisi sayfa 10. Eşleşmez, sonrakine geçilir.",
+    "Sayfa 26 eşleşiyor ve çerçeve üç. Fiziksel adres 3 çarpı 4096 artı onaltılı AB, yani onaltılı 30AB."
+   ]
+  },
+  {
+   "slide": 55,
+   "steps": [
+    "Ters sayfa tablosunda süreç başına değil, fiziksel çerçeve başına bir girdi vardır: o çerçevede hangi sürecin hangi sayfasının durduğu. Aranan mantıksal adres: süreç 2, sayfa 5, konum onaltılı 123.",
+    "Girdi sıfır, süreç 1 sayfa 0, aranan ikilisi 2 ve 5 olduğundan eşleşmez, sonrakine geçilir.",
+    "Girdi bir, süreç 2 sayfa 3, eşleşmez.",
+    "Girdi iki, süreç 1 sayfa 5, sayfa aynı ama süreç farklı, eşleşmez.",
+    "Girdi üç, süreç 3 sayfa 1, eşleşmez.",
+    "Girdi dört, süreç 2 sayfa 5, eşleşir. İndisin kendisi çerçeve numarasıdır: 4 çarpı 4096 artı onaltılı 123, yani onaltılı 4123. Doğrusal arama pahalı olduğundan gerçek sistemler hash tablosu ve TLB kullanır."
+   ]
+  },
+  {
+   "slide": 56,
+   "text": "Derleyici derleme sırasında birçok tablo kurar: kaynak metin, sembol tablosu, sabitler, ayrıştırma ağacı ve çağrı yığını. Hepsi büyüyüp küçülür. Tek boyutlu bir adres alanında bir tablo dolunca komşusu boş olsa bile onunla çarpışır. Kesimleme, birbirinden bağımsız ve değişken uzunluklu birden çok adres alanı sağlar. Adres, kesim numarası ve kesim içi konumdan oluşur. Bu, programcının bakışına uyar: ana program, işlevler, yığın, diziler ve sembol tablosu ayrı birimlerdir. Şekilde, tek boyutlu uzayda sembol tablosu büyüyüp kaynak metne çarpıyor, ayrı kesimlerde ise her kesim sıfırdan başlıyor ve ayrı büyüyor."
+  },
+  {
+   "slide": 57,
+   "steps": [
+    "Bu örnekte beş kesimli bir program var. Kesim tablosunun her girdisi bir kesimin taban ve limit değerini tutar: kesim 0 taban 1400, limit 1000, kesim 1 taban 6300, limit 400, kesim 2 taban 4300, limit 400, kesim 3 taban 3200, limit 1100, kesim 4 taban 4700, limit 1000. Tablonun yeri ve boyu STBR ve STLR yazmaçlarında tutulur.",
+    "Adres kesim 2, konum 53. 53, limit olan 400'den küçük, fiziksel adres 4300 artı 53, yani 4353.",
+    "Kesim 3, konum 852. 852, bir bir sıfır sıfır'den küçük, fiziksel adres 3200 artı 852, yani 4052.",
+    "Kesim 1, konum 399. 399, 400'den küçük, fiziksel adres 6300 artı 399, yani 6699.",
+    "Kesim 0, konum 1222. Kesimin boyu yalnızca bir sıfır sıfır sıfır bayt olduğundan tuzak oluşur. Denetim olmasaydı 2622 adresine, yani kesimin dışına erişilirdi."
+   ]
+  },
+  {
+   "slide": 58,
+   "steps": [
+    "Bu örnekte sanal adres 14 bit. Üst iki bit kesimi seçer, alt 12 bit konumdur. Kod kesimi 00, taban 24576, boy 3072, heap 01, taban 40960, boy 2048, yığın 11, taban 32768, boy 2048 ve aşağı doğru büyüyor. İlk adres 1000. Üst bitler 00, yani kod. 1000, 3072'den küçük, fiziksel adres 24576 artı 1000, yani 25576.",
+    "Adres 4500. Üst bitler 01, yani heap. Konum 4500 eksi 4096, yani 404. 404, 2048'den küçük, fiziksel adres 40960 artı 404, yani 41364. Sanal adrese taban eklemek, yani 45460, yanlış olurdu.",
+    "Adres 16000. Üst bitler 11, yani yığın. Yığın aşağı büyüdüğü için konumdan en büyük kesim boyu, 4096, çıkarılır: eksi 384. Mutlak değeri 2048'den küçük, geçerli. Fiziksel adres 32768 eksi 384, yani 32384.",
+    "Adres 7000. Üst bitler 01, yani heap, ama konum 2904 ve boy olan 2048'i aşıyor. Donanım tuzak üretir ve işletim sistemi süreci SIGSEGV ile sonlandırır."
+   ]
+  },
+  {
+   "slide": 59,
+   "text": "Kesimlemenin avantajları şunlardır. Büyüyen ve küçülen tablolar birbirini etkilemez. Kesimler ayrı derlenebilir, bir işlev değişince diğerlerinin adresi değişmez. Kütüphane bir kesime konup paylaşılabilir. Koruma kesim başınadır: kod çalıştırılabilir, sabitler okunur, veri okunur ve yazılır. Dezavantajları da var. Kesimler değişken uzunluklu olduğu için dış parçalanma olur ve şekilde görüldüğü gibi bellek dama tahtasına döner, çözüm sıkıştırmadır. Ayrıca kesimin bütünüyle bellekte olması gerekir, çözüm kesimleri sayfalamaktır. MULTICS ve Intel 386 bunu yapar."
+  },
+  {
+   "slide": 60,
+   "text": "Tabloda sayfalama ile kesimleme karşılaştırılıyor. Sayfalamada programcının tekniğin farkında olması gerekmez, kesimlemede gerekir. Sayfalamada tek, kesimlemede birçok doğrusal adres alanı vardır. İkisinde de toplam adres alanı fiziksel belleği aşabilir. Boyu değişen tablolar kesimlemede kolayca yerleşir, sayfalamada yerleşmez. Parçalanma sayfalamada iç, kesimlemede dıştır. Sayfalama, fiziksel bellekten büyük doğrusal adres alanı için icat edilmiştir. Kesimleme ise program ve veriyi bağımsız mantıksal uzaylara ayırmak, paylaşım ve koruma sağlamak için icat edilmiştir. Tanenbaum tabloda sayfalama için kod ve veri ayrımına ve paylaşıma hayır der, modern okuma yazma, çalıştırma bitleri ve paylaşımlı sayfalar aynı işi sayfa düzeyinde yapar."
+  },
+  {
+   "slide": 61,
+   "text": "x86'da mantıksal adres, seçici ve konumdan oluşur. Seçici GDT ya da LDT tablosundan bir tanımlayıcı seçer, tanımlayıcıdaki taban konuma eklenir ve doğrusal adres elde edilir, ardından sayfalama uygulanır. 8086 gerçek kipinde fiziksel adres, kesim çarpı 16 artı konumdur, 20 bit, yani 1 mebibaytlık alan vardır ve koruma yoktur. 80386 korumalı kipinde 16 bitlik seçici, 13 bit indis, tablo seçimi ve RPL içerir, 8 baytlık tanımlayıcıyı seçer, taban artı konum doğrusal adresi verir ve sonra iki düzeyli sayfalama gelir. Bu, MULTICS fikrinin donanımdaki karşılığıdır. Linux ve Windows 32 bitte bile tüm kesimlerin tabanını sıfır, limitini 4 gibibayt yaparak düz model kullandı, kesimleme fiilen kapalıdır ve koruma sayfalarla sağlanır. x86 64 uzun kipte CS, DS, ES ve SS tabanı donanımca sıfır sayılır ve limit denetlenmez. Yalnızca FS ve GS tabanı kullanılır: kullanıcı alanında iş parçacığı yerel depolaması, çekirdekte çekirdek başına veri için."
+  },
+  {
+   "slide": 62,
+   "text": "Tabloda ARMv8 A ve RISC V karşılaştırılıyor. ARMv8 A sayfa boyutu olarak 4, 16 ya da 64 kibibayt kullanır, Apple Silicon ve bazı yeni Android aygıtları 16 kibibayt kullanır. RISC V 4 kibibayt kullanır ve 2 mebibayt, 1 gibibayt gibi büyük sayfalar da vardır. ARMv8'de sanal adres 48 bittir ve 4 kibibaytla dört düzey vardır. RISC V'de Sv39 üç, Sv48 dört, Sv57 beş düzeydir. ARM'de TTBR0 alt yarıyı, yani kullanıcıyı, TTBR1 üst yarıyı, yani çekirdeği gösterir. RISC V'de satp yazmacı kipi, ASID'i ve kök çerçeveyi tutar. İkisinde de süreç etiketi ASID'dir. Koruma bitleri ve çalıştırma yasağı vardır. TLB için donanım yürüyüşü kullanılır. İki mimaride de kesimleme yoktur: düz sanal adres, çok düzeyli sayfa tablosu, TLB ve ASID. Fikirler x86 64 ile aynı, adlar farklıdır."
+  },
+  {
+   "slide": 63,
+   "text": "İşletim sistemi sayfalamaya dört anda katılır: süreç oluşturma sırasında tablo kurulur, bağlam değişiminde tablo etkinleştirilir ve TLB düzenlenir, sayfa hatası olduğunda ve süreç sonunda çerçeveler ile takas alanı bırakılır. Mekanizma çekirdekte kalır: makineye bağlı MMU işleyicisi ve makineden bağımsız sayfa hatası işleyicisi. İlke ise, yani hangi sayfanın ne zaman nereye konacağı, kullanıcı alanındaki dış sayfalayıcıda tutulabilir, Mach böyle yapar. Şekilde sayfa hatası çekirdeğe gelir, dış sayfalayıcı diskten sayfayı ister ve gelen sayfa eşlenir. Böylece esneklik ve modülerlik kazanılır, bedeli kullanıcı ve çekirdek sınırını birçok kez geçmektir. Bugünkü karşılığı Linux'un userfaultfd mekanizmasıdır, sanal makinelerin canlı göçünde kullanılır. Mikro çekirdeklerde, örneğin seL4 ve Fuchsia'da, kullanıcı alanı sayfalayıcıları vardır."
+  },
+  {
+   "slide": 64,
+   "text": "Özet tablosunda bölümdeki teknikleri karşılaştırıyoruz. Taban ve limit basit ve hızlıdır, ama dış parçalanma olur ve paylaşım zordur. Değişken bölümlemede iç parçalanma yoktur, fakat yüzde elli kuralı ve sıkıştırma sorun olur. Sayfalamada dış parçalanma yoktur, paylaşım ve koruma kolaydır, eksisi tablo boyutu ve çift erişimdir. TLB çeviri önbelleğidir ve etkin erişim süresini bellek süresine yaklaştırır, bedeli bağlam değişimi ve TLB geçersizlemedir. Hiyerarşik tablo seyrek adres uzayını ucuz kılar, ama ıskada çok erişim gerekir. Hash ve ters tablolar küçüktür, ancak arama ve paylaşım zordur. Kesimleme mantıksal bölme ve koruma sağlar, dış parçalanma getirir ve x86 64'te düz model kullanılır. Bugünkü genel amaçlı sistemler düz sanal adres alanı, çok düzeyli sayfalama, TLB ve büyük sayfaları kullanır, fiziksel çerçeveler için buddy, çekirdek nesneleri için slab yöneticisi, yani SLUB, kullanılır."
+  },
+  {
+   "slide": 65,
+   "text": "Alıştırmalar slaytında beş soru var. Birincisinde bir döngü dört komuta derleniyor, doğrusal sayfa tablosu var ve TLB yok. Toplam kaç bellek erişimi olduğunu, TLB olsaydı kaç olacağını bulmanız isteniyor. İkincisinde Kesimi Seçen Bitler slaytındaki kesim yazmaçlarıyla sanal 13000 ve 14500 adreslerinin nereye gittiği soruluyor. Üçüncüsünde 16 baytlık başlıklı ayırıcıda 4096 baytlık heap'ten üç kez malloc bir sıfır sıfır sıfır yapılıyor, boş parçanın boyu ve dördüncü malloc 1040'ın karşılanıp karşılanmayacağı soruluyor. Dördüncüsünde free çağrısına p artı 4 verilirse ne olacağı soruluyor. Cevaplar açılır kutuda, önce kendiniz çözmeyi deneyin."
+  },
+  {
+   "slide": 66,
+   "text": "Kontrol soruları sekiz tane. Taban ve limit verilmiş bir süreçte limitin hemen dışındaki adrese erişilirse ne olur? Verilen deliklere ve isteklere göre hangi yerleştirme algoritması hepsini yerleştirir? 32 bit adres ve 4 kibibaytlık sayfada onaltılı 12345678 için sayfa numarası ve konum nedir? Tanenbaum tablosunda sanal 20500 hangi fiziksel adrese çevrilir? Verilen epsilon, bellek süresi ve isabet oranı için etkin erişim süresi nedir? Hiyerarşik sayfa tablosu neden 64 bit sistemlerde de kullanılabilir ve x86 64 kaç düzey kullanır? x86 64 uzun kipte kesimlemeden geriye ne kalmıştır? Son olarak, dört kümeli ve 64 baytlık satırlı doğrudan eşlemeli boş önbellekte dört adrese erişilirse kaç isabet olur? Cevaplar slaytın altında, önce kendiniz denemenizi öneririm."
+  },
+  {
+   "slide": 67,
+   "text": "Kaynaklar. Silberschatz, Galvin ve Gagne, Operating System Concepts, onuncu baskı, dokuzuncu bölüm: Main Memory. Tanenbaum ve Bos, Modern Operating Systems, üçüncü bölüm: Memory Management. Arpaci Dusseau ve Arpaci Dusseau, Operating Systems: Three Easy Pieces, adres alanları, adres çevirisi, kesimleme, boş alan yönetimi, sayfalama, TLB'ler ve daha küçük tablolar bölümleri. Knuth, The Art of Computer Programming, birinci cilt, dinamik bellek tahsisi. Intel yazılım geliştirici kılavuzu, Arm mimari başvuru kılavuzu ve RISC V ayrıcalıklı belirtimi. Ayrıca Drepper'in paylaşımlı kütüphane yazma makalesi ve Linux çekirdek belgeleri."
+  },
+  {
+   "slide": 68,
+   "text": "Bölüm sona erdi. Sonraki bölüm: Sanal Bellek."
+  }
+ ]
+}

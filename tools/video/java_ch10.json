@@ -1,0 +1,481 @@
+{
+ "deck": "files/java/sunumlar/Bolum_10_Is_Parcaciklari.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Java ile Nesne Yönelimli Programlama dersi, Bölüm 10: İş Parçacıkları. Bu bölümde iş parçacığı kavramını, iş parçacıklarının oluşturulmasını ve yaşam döngüsünü, ortak veriye erişirken ortaya çıkan yarış durumunu, senkronizasyon araçlarını, kilitlenmeyi ve iş parçacığı havuzlarını inceleyeceğiz."
+  },
+  {
+   "slide": 2,
+   "text": "Bölümün öğrenme çıktıları altı başlıkta toplanıyor. Önce iş parçacığı ile süreç, eş zamanlılık ile paralellik arasındaki farkı açıklayacağız. Sonra Runnable arayüzünü uygulayarak ya da Thread sınıfını genişleterek iş parçacığı yazacak ve start metoduyla başlatacağız. Altı yaşam döngüsü durumunu ve aralarındaki geçişleri izleyeceğiz. Yarış durumunu tanıyıp synchronized, volatile, Lock ve atomik sınıflarla önleyeceğiz. Üretici ve tüketici problemini wait, notify ve Condition ile çözeceğiz. Son olarak hazır senkronizasyon nesnelerini, ThreadLocal sınıfını ve iş parçacığı havuzlarını kullanacağız."
+  },
+  {
+   "slide": 3,
+   "text": "İş parçacığı, bir Java programındaki temel yürütme birimidir. Komutları sırayla çalıştıran bağımsız bir akış olarak düşünebilirsiniz. Her iş parçacığı Thread sınıfının bir nesnesiyle temsil edilir. Her Java programı en az bir iş parçacığıyla başlar, bu da main metodunu çalıştıran ana iş parçacığıdır. Şekilde süreç içinde ortak bir heap ve her iş parçacığının kendi yığını ile program sayacı görünüyor. Bir benzetme yapalım. Kovandaki her arı kendi işini yapar, ama hepsi aynı kovanı ve aynı petekleri paylaşır. İki arı aynı göze aynı anda bal koymaya çalışırsa sorun çıkar. Bu bölümün konusu bu çarpışmaları düzenlemektir. İş parçacıklarını arayüz donmadan arka planda iş yapmak, çok çekirdekli işlemciyi kullanmak ve ağ ya da dosya beklerken başka işe devam etmek için kullanırız."
+  },
+  {
+   "slide": 4,
+   "text": "Eş zamanlılık ve paralellik farklı kavramlardır. Eş zamanlılıkta birden fazla görev aynı zaman aralığında ilerler. Bu tek çekirdekte bile olur. İşletim sistemi iş parçacıklarını çok kısa dilimlerle sırayla çalıştırır, biz de hepsi aynı anda çalışıyor sanırız. Şekilin üst kısmında A ve B görevleri tek çekirdekte sırayla dönüyor. Paralellikte ise görevler gerçekten aynı anda, farklı çekirdeklerde çalışır. Şekilin alt kısmında birinci çekirdek A'yı, ikinci çekirdek B'yi çalıştırıyor. Paralellik birden fazla çekirdek gerektirir ve hesaplamayı hızlandırır. Hangi iş parçacığının ne zaman ve hangi çekirdekte çalışacağına JVM ile işletim sisteminin çizelgeleyicisi karar verir. Programcı bu sırayı bilemez."
+  },
+  {
+   "slide": 5,
+   "text": "Çalışan bir Java programı bir süreçtir ve içinde birçok iş parçacığı çalışır. Tabloda ikisinin farkları var. Süreç kendi adres alanına sahiptir, iş parçacıkları ise sürecin heap'ini paylaşır. Her iş parçacığının yine de kendi yığını vardır. Süreç oluşturmak pahalıdır, iş parçacığı oluşturmak ucuzdur. Süreçler dosya, soket ya da boru ile haberleşir, iş parçacıkları ortak nesneler üzerinden. Süreçler birbirini bozamaz, iş parçacıkları ise ortak veriyi bozabilir. Nesneler heap'te durduğu için iki iş parçacığı aynı nesneye erişebilir. Yerel değişkenler her iş parçacığının kendi yığınında olduğundan paylaşılmaz."
+  },
+  {
+   "slide": 6,
+   "text": "Çekirdek sayısından çok iş parçacığı varsa işletim sistemi onları zaman dilimleriyle sırayla çalıştırır. Geçiş sırasında çalışan iş parçacığının durumu, yani program sayacı, yazmaçları ve yığın işaretçisi saklanır, sıradakinin durumu yüklenir. Buna bağlam değiştirme denir. Şekilde tek çekirdekte T1, T2 ve T3 sırayla çalışıyor. Her geçiş zaman alır, birkaç mikrosaniye sürer ve önbellekteki verinin bir kısmı geçersiz kalır. Binlerce iş parçacığı açmak programı yavaşlatabilir. Hesap ağırlıklı işlerde iş parçacığı sayısını çekirdek sayısına yakın tutmak iyi bir kuraldır. Çekirdek sayısını availableProcessors metoduyla öğrenebiliriz. Ağ ya da dosya gibi bekleme ağırlıklı işlerde daha fazlası yararlı olabilir, bunun için havuz kullanılır."
+  },
+  {
+   "slide": 7,
+   "text": "JVM, yani Java sanal makinesi, iş parçacıklarını bağımsız yürütme birimleri olarak yöneten sanal bir ortamdır. Şekilde sınıf yükleyici, bellek alanları, yürütme motoru ve yerel metot arayüzü görünüyor. Bellek alanlarının bir kısmı ortaktır. Sınıf alanı ve heap tek kopyadır ve bütün iş parçacıkları onu paylaşır. Her iş parçacığı oluşturulduğunda JVM ona ayrı bir yığın, ayrı bir PC yazmacı ve ayrı bir yerel metot yığını ayırır."
+  },
+  {
+   "slide": 8,
+   "text": "Her iş parçacığı, java.lang paketindeki Thread sınıfının bir nesnesidir. Bu pakette olduğu için import gerekmez. Thread sınıfı iş parçacığının yaşam döngüsünü yönetir ve gerekli metotları içerir. İş parçacığı oluşturmanın bir yolu Thread sınıfından türeyen bir alt sınıf yazmaktır. Bu sınıfta run metodu geçersiz kılınarak iş parçacığının ana mantığı tanımlanır, start metodu çağrılarak da iş parçacığı başlatılır. Tabloda sık kullanılan metotlar var. start yeni iş parçacığını başlatır. run yapılacak işi içerir. sleep çalışanı belirli süre uyutur. join, o iş parçacığının bitmesini bekler. yield yürütmeyi geçici olarak başkasına bırakır. interrupt kesme isteği gönderir. currentThread şu an çalışan iş parçacığını verir. getName, getState ve isAlive de bilgi okur."
+  },
+  {
+   "slide": 9,
+   "text": "İş parçacıklarının birkaç temel niteliği vardır. Runnable, run metodunu içeren nesnedir ve iş parçacığının ana mantığı burada tanımlanır. Name, yani isim, main ya da Thread-0 gibi adlardır ve günlük kayıtlarında teşhis için kullanılır. ID, yani kimlik, iş parçacığı oluşturulurken sistem tarafından otomatik atanan tekil numaradır. ThreadGroup, iş parçacığının ait olduğu gruptur. Daemon, yani arka plan iş parçacığı, diğerlerine hizmet eder ve JVM kapanırken bitmesi beklenmez. ContextClassLoader ise iş parçacığının sınıfları dinamik olarak yüklerken kullandığı sınıf yükleyicidir. Bu nitelikler Thread nesnesinin alanlarıdır, okumak ve yazmak için get ve set metotları bulunur."
+  },
+  {
+   "slide": 10,
+   "text": "İki nitelik daha var. Priority, yani öncelik, bir ile on arasında bir tam sayıdır ve varsayılan değeri beş olan NORM_PRIORITY'dir. State, yani durum, altı değerden biridir: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING ve TERMINATED. Interrupted bayrağı ise kesilme isteği gelip gelmediğini gösterir ve interrupt metoduyla işaretlenir. Ekrandaki kod main içindedir. currentThread, o satırı çalıştıran iş parçacığını verir, burada ana iş parçacığını. Çıktıda adın main, kimliğin 1, önceliğin 5, grubun main, daemon değerinin yanlış ve durumun RUNNABLE olduğunu görüyoruz. threadId metodu Java 19 ve sonrasındadır, öncesinde getId kullanılırdı."
+  },
+  {
+   "slide": 11,
+   "text": "JVM başlarken iki iş parçacığı grubu oluşturur. Main grubuna ana iş parçacığı ve bizim oluşturduklarımız varsayılan olarak girer. System grubunda ise JVM'in kendi daemon iş parçacıkları bulunur, örneğin Reference Handler, Finalizer, Signal Dispatcher ve Attach Listener. Kodda getAllStackTraces metoduyla bütün iş parçacıkları alınıyor ve her birinin grubu, adı ve daemon bilgisi yazdırılıyor. JDK 21'deki bir çalıştırmanın çıktısında main grubunda yalnızca main iş parçacığı, system grubunda ise Notification Thread, Signal Dispatcher, Reference Handler, Attach Listener ve Finalizer var. Common-Cleaner ayrı bir grupta. Bunların hepsi daemon iş parçacığıdır, main hariç."
+  },
+  {
+   "slide": 12,
+   "text": "JVM başlangıcında öne çıkan birkaç iş parçacığı var. Ana iş parçacığı JVM başladığında ilk çalışan iş parçacığıdır, main metodu burada çalışır. Çöp toplayıcı bellek yönetiminden sorumludur. Referansı kalmamış nesneleri bulup temizler. HotSpot'ta JVM'in iç iş parçacıklarıdır, bu yüzden listede görünmez. Signal Dispatcher işletim sisteminden gelen sinyalleri yönetir. Örneğin Ctrl artı C ile gelen kapatma isteğinde JVM'in güvenli kapanmasını başlatır. Finalizer, nesnelerin finalize metodunu çağırır. Bu metot Java 18'de silinmek üzere işaretlendi. Yerine try-with-resources kullanılır."
+  },
+  {
+   "slide": 13,
+   "text": "İş parçacıkları yaşam döngüleri boyunca farklı durumlarda bulunur ve getState metodu durumu Thread.State sabiti olarak verir. NEW, nesnenin oluşturulduğu ama henüz başlatılmadığı durumdur. RUNNABLE, iş parçacığının çalıştığı ya da işlemci sırası beklediği durumdur ve start metodundan sonra girilir. BLOCKED, synchronized blok ya da metoda girmek için monitör kilidini beklemektir, kilit başkasındayken olur. WAITING, süresiz beklemedir. Başka bir iş parçacığının uyandırması gerekir. wait, join ve park çağrılarıyla girilir. TIMED_WAITING süreli beklemedir ve sleep, süreli wait ya da süreli join ile girilir. TERMINATED ise run metodu bitince girilen durumdur. Java'da ayrı bir RUNNING durumu yoktur. Hem çalışan hem sıra bekleyen iş parçacığı RUNNABLE durumundadır."
+  },
+  {
+   "slide": 14,
+   "text": "Durum diyagramında okların yönüne bakalım. Tek yönlü akış, NEW durumundan start ile RUNNABLE durumuna, oradan run bitince TERMINATED durumuna gider. Biten bir iş parçacığı yeniden başlatılamaz. RUNNABLE durumundan üç bekleme durumuna geçilebilir ve her birinden yeniden RUNNABLE durumuna dönülür. BLOCKED durumuna synchronized kilidi beklenirken girilir, kilit alınınca dönülür. WAITING durumuna wait ya da join ile girilir, notify ya da bekleneni iş bitince dönülür. TIMED_WAITING durumuna sleep ya da süreli wait ile girilir, süre dolunca dönülür. Aradaki fark şudur: BLOCKED kilit için, WAITING bir olay için, TIMED_WAITING ise süre sınırlı beklemedir."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "Bu slayt, bir iş parçacığının geçtiği durumları kod üzerinde sırayla gösterir. Sağdaki kutular dört iş parçacığının durumunu verir. İlk olarak uyuyan nesnesi oluşturuldu ama başlatılmadı, durumu NEW.",
+    "Durum yazdırılır. Çıktıya bir numaralı satır olarak NEW yazılır.",
+    "start metodu çağrılır. Yeni iş parçacığı çalışmaya hazırdır ve durumu RUNNABLE olur.",
+    "İkisi de uykuya girer. main yüz milisaniye, uyuyan bin milisaniye uyur. İkisi de TIMED_WAITING durumundadır.",
+    "main uyandı ve RUNNABLE oldu. uyuyan hâlâ uyuyor, bu yüzden iki numaralı satıra TIMED_WAITING yazılır.",
+    "bekleyen iş parçacığı uyuyan üzerinde join çağırır. Süresiz bekleyeceği için durumu WAITING olur.",
+    "Yüz milisaniye sonra bekleyenin durumu yazdırılır. Üç numaralı satır WAITING.",
+    "main kilit nesnesinin monitörünü tutarken engellenen iş parçacığını başlatır. Engellenen aynı kilide girmek ister ama alamaz, durumu BLOCKED olur.",
+    "Kilit hâlâ main'dedir. Engellenenin durumu yazdırılır, dört numaralı satır BLOCKED.",
+    "Blok bitince kilit bırakılır, engellenen girip biter. main de bekleyeni bekler. uyuyan bir saniye dolunca biter, bekleyen de biter.",
+    "Son satırda uyuyanın durumu yazdırılır. run metodu bittiği için durumu TERMINATED. Bekleme süreleri sayesinde çıktı her çalıştırmada aynıdır."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Her iş parçacığı çalıştırdığı bir Runnable nesneye sahiptir. Runnable arayüzü yalnızca run metodunu içerir. Bu arayüzü uygulayan sınıf run metodunu tanımlar, yani iş parçacığının yapacağı işi yazar. Soldaki kutuda JDK'daki tanım var, run adında dönüş değeri olmayan tek bir metot. Ortada MyRunnable sınıfı bu arayüzü implements ile uyguluyor. Runnable tek soyut metotlu, yani işlevsel bir arayüz olduğu için Java 8 ve sonrasında lambda ifadesi de yazılabilir. Örnekte ekrana merhaba yazan kısa bir Runnable, lambda ile tek satırda tanımlanıyor."
+  },
+  {
+   "slide": 17,
+   "text": "Worker sınıfı Runnable arayüzünü uyguluyor. run metodu, çalışan iş parçacığının adını alıp ekrana yazıyor. main metodunda bir Worker nesnesi oluşturulur, Thread yapıcısına parametre olarak verilir ve start çağrılır. Hemen ardından main kendi mesajını yazar. run metodu doğrudan çağrılmaz. Çağrılırsa kod, çağıranın iş parçacığında çalışır. Gerçek bir çalıştırmada önce main devam ediyor, sonra Worker çalışıyor Thread-0 yazıldı. Satırların sırası çalıştırmadan çalıştırmaya değişebilir. start döner dönmez main devam eder, yeni iş parçacığının ne zaman çalışacağını çizelgeleyici belirler."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Bu slayt, start çağrıldığında iki yığının ve iki akışın nasıl oluştuğunu gösterir. main çalışıyor ve Worker nesnesi heap'te oluşturulur. Henüz tek iş parçacığı var.",
+    "Thread nesnesi oluştu, durumu NEW. Ama henüz ayrı bir yürütme akışı ve yığını yok.",
+    "start çağrılır. JVM yeni bir yığın açar ve orada run metodunu başlatır. start hemen döner.",
+    "Olası bir sıra şöyledir. main önce davranır ve main devam ediyor satırını yazdırır. Thread-0 sıra bekliyor.",
+    "main metodu bitti ama program bitmedi. JVM, daemon olmayan iş parçacıkları bitene kadar bekler.",
+    "Thread-0 kendi yığınında çalışır. ad değişkeni onun yerel değişkenidir ve değeri Thread-0.",
+    "Thread-0 Worker çalışıyor satırını yazdırır.",
+    "run metodu bitti ve Thread-0 TERMINATED oldu. Çalışan iş parçacığı kalmadı, JVM kapanır."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "İş parçacığı Thread sınıfı genişletilerek de oluşturulabilir. Runnable uygulamak yerine bir Thread alt sınıfı yazılır, Thread zaten Runnable arayüzünü uygular. Worker2 sınıfı Thread sınıfını extends ile genişletiyor ve run metodunu geçersiz kılıyor. Nesnenin kendisi bir Thread olduğu için doğrudan w.start ve getName çağrılabiliyor, getName metodu Thread sınıfından kalıtılmıştır. Çıktı önceki örneğe benzer: main devam ediyor ve Worker çalışıyor Thread-0 satırları. Sıra yine değişebilir."
+  },
+  {
+   "slide": 20,
+   "text": "Bu örnekte aynı Thread nesnesi için önce run, sonra start çağrılıyor. run çağrısı sıradan bir metot çağrısıdır. Kod main iş parçacığında çalışır, yeni yığın açılmaz ve main bitene kadar bekler. Çıktının ilk satırında run içinde main yazıyor. start çağrısında ise JVM yeni bir iş parçacığı ve yığın oluşturur, run orada çalışır ve start hemen döner. İkinci satırda run içinde Thread-0 yazıyor. Aynı nesne için start ikinci kez çağrılırsa IllegalThreadStateException fırlar, çünkü bir Thread nesnesi yalnızca bir kez başlatılabilir. Kural şudur: iş parçacığının işini run içine yazarız, iş parçacığını başlatmak için start çağırırız."
+  },
+  {
+   "slide": 21,
+   "text": "Java'da bir sınıf yalnızca tek bir sınıftan kalıtım alabilir. Çalıştırılabilir sınıf zaten başka bir sınıftan, örneğin Ata sınıfından türemişse Thread sınıfını da genişletemez, extends Ata, Thread yazmak derlenmez. Çözüm, sınıfın Runnable arayüzünü uygulaması ve içinde Thread tipinde bir alan tutmasıdır. Şekilde Worker sınıfı Ata sınıfını extends ile genişletiyor, Runnable arayüzünü implements ile uyguluyor ve bir Thread alanı taşıyor. Arayüz sayısında sınır olmadığı için Runnable genellikle tercih edilir."
+  },
+  {
+   "slide": 22,
+   "text": "Çözüm kodunda Ata sınıfı selamla adında bir metot içeriyor. Worker sınıfı hem Ata sınıfını genişletiyor hem Runnable arayüzünü uyguluyor. Thread alanı olarak tutuluyor. Kendi start metodumuz new Thread this ile kendini bir Thread nesnesine verip onu başlatıyor. this, Runnable tipinde olduğu için Thread yapıcısı bunu kabul eder. main metodunda önce Ata'dan kalıtılan selamla çağrılıyor, sonra kendi start metodumuz. Çıktıda önce Ata sınıfından merhaba, sonra run Thread-0 yazıyor. Böylece Worker hem Ata'nın metotlarını kalıtır hem de ayrı bir iş parçacığında çalışabilir."
+  },
+  {
+   "slide": 23,
+   "text": "İş parçacığı oluşturmanın üç yolunu aynı örnekte görüyoruz. Birincisi Runnable uygulayan Gorev sınıfıdır. İkincisi Thread sınıfını genişleten IsParcacigi sınıfıdır. Üçüncüsü Java 8 ve sonrasındaki lambda ifadesidir. Her iş parçacığı start ile başlatılıp hemen join ile bekleniyor, bu yüzden çıktı sırası sabittir: önce Runnable sınıfı, sonra Thread alt sınıfı, sonra lambda. Tabloda ne zaman hangisinin seçileceği var. Sınıf başka bir sınıftan türemişse ya da işi iş parçacığından ayrı tutmak istiyorsak Runnable uygulanır. Thread genişletmek kısa ve bağımsız örnekler içindir, ama kalıtım hakkı harcanır. Lambda kısa görevler için en pratik yoldur. static class ifadesi, başka bir sınıfın içinde tanımlanan sınıf demektir."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "Bu slayt iki iş parçacığının birlikte nasıl ilerlediğini, olası bir sırayla gösterir. Zaman çizelgesinde main, A ve B şeritleri var. main, A iş parçacığını başlatır. A artık RUNNABLE, ama ne zaman çalışacağı belli değil.",
+    "main, B iş parçacığını da başlatır.",
+    "main a.join çağırır ve A bitene kadar WAITING durumuna geçer. Artık A ve B çalışabilir.",
+    "Çizelgeleyici A'yı çalıştırır. A kendi yığınında gorev metodunu yürütür ve adım 1 yazdırır.",
+    "Bağlam değişimi oldu, şimdi B çalışıyor. B'nin i değişkeni ayrı bir yerel değişkendir. B de adım 1 yazdırır.",
+    "Tekrar A çalışır ve adım 2 yazdırır.",
+    "Tekrar B çalışır ve adım 2 yazdırır. Ardından ikisi de biter ve TERMINATED olur.",
+    "a.join döner. b.join ise B zaten bittiği için hemen döner. main, bitti satırını yazdırır. Bu olası sıralardan biridir. Kesin olan, main bitti satırının en sonda olmasıdır."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "İş parçacığı yönetiminde üç metot sık kullanılır. sleep, çalışan iş parçacığını belirli bir süre uyutur ve durumu TIMED_WAITING olur. Kilit tutuyorsa onu bırakmaz. join, çağıran iş parçacığının hedef iş parçacığı bitene kadar beklemesini sağlar. Süreli biçimi en çok o kadar milisaniye bekler. yield, yürütmeyi başka bir iş parçacığına bırakma ipucudur ve çizelgeleyici bunu yok sayabilir. Örnekte hesap iş parçacığı bir milyona kadar olan sayıları toplayıp sonuc alanına yazıyor. join olmadan main, hesap bitmeden sonuc değerini okur ve sıfır görebilir. join sonrasında hesap kesinlikle bitmiştir ve yazdığı değer görünür. Çıktıda önce sıfır, sonra beş yüz milyar beş yüz bin yazıyor. sleep ve join, InterruptedException fırlatabilir. Bunun yakalanması ya da throws ile bildirilmesi gerekir."
+  },
+  {
+   "slide": 26,
+   "text": "Daemon, yani arka plan iş parçacıkları, JVM'in kapanmasını engellemez. JVM, daemon olmayan bütün iş parçacıkları bitince kapanır. Örnekte saat iş parçacığı sonsuz döngüde her üç yüz milisaniyede bir tik yazıyor. setDaemon metodu doğru değeriyle çağrıldığı için main bittiğinde program sonlanır. main bir saniye uyuyup bitiyor ve çıktıda tik sıfırdan üçe kadar yazıldıktan sonra main bitti, JVM kapanıyor satırı görünüyor. setDaemon, start çağrılmadan önce çağrılmalıdır. Sonra çağrılırsa IllegalThreadStateException fırlar."
+  },
+  {
+   "slide": 27,
+   "text": "Bir iş parçacığı run metodu tamamlandığında durur. JVM ise System.exit çağrıldığında ya da daemon olmayan bütün iş parçacıkları bittiğinde kapanır. Bir iş parçacığını dışarıdan durdurmanın doğru yolu iş birliğidir. İş parçacığı periyodik olarak bir bayrağı kontrol eder. Bayrağın değişikliğini diğer iş parçacıkları görebilsin diye bayrak volatile tanımlanır. Bir alternatif, interrupt ile kesme isteği göndermektir. Thread.stop kullanılmaz. Kullanımdan kaldırılmış olan stop, iş parçacığını işinin ortasında öldürür. Tuttuğu kilitler bırakılır ve nesneler yarım güncellenmiş kalabilir. Java 20 ve sonrasında stop artık çalışmaz. Örnekte çağrı UnsupportedOperationException fırlatır ve çıktı, stop desteklenmiyor olur."
+  },
+  {
+   "slide": 28,
+   "text": "Bayrakla durdurmada Worker sınıfı volatile bir boolean bayrak tutar. finish metodu yalnızca bayrağı kaldırır. run metodundaki döngü bayrak kalkana kadar çalışıyor yazdırır ve yüz milisaniye uyur. main, işçiyi başlatıp üç yüz elli milisaniye uyuyor, sonra finish çağırıyor ve join ile bitmesini bekliyor. İş parçacığı döngünün başında bayrağın kalktığını görür ve run metodundan kendisi çıkar. main uyurken işçi sıfırıncı, yüzüncü, iki yüzüncü ve üç yüzüncü milisaniyelerde dört kez yazdı. Sonra bayrak görüldü, bitiyor satırı ve main işçi durdu satırı geliyor. Bayrak volatile olmasaydı işçi değişikliği hiç görmeyebilirdi."
+  },
+  {
+   "slide": 29,
+   "text": "Referansla durdurmada sınıf Runnable uygular ve çalışan Thread nesnesini volatile bir alanda tutar. start metodu yeni bir Thread oluşturup alana atar ve başlatır. run metodunda iş parçacığı kendi nesnesini currentThread ile alır. Döngü, alan hâlâ kendi iş parçacığını gösterdikçe sürer. finish metodu alanı boş yapar. Koşul bozulur ve run biter. main iki yüz milisaniye sonra finish çağırıyor ve çıktıda run bitti ile main bitti yazıyor. Bu sınıf Thread'i genişletmediği için currentThread çağrısında Thread ön eki şarttır."
+  },
+  {
+   "slide": 30,
+   "text": "Birden çok iş parçacığı olduğunda işlemleri doğru sırada yürütmek zorlaşır, çünkü üç şey sıra güvencesini bozar. Birincisi, her iş parçacığının çalışma hızı ve sıklığı değişkendir. İşletim sistemleri öncelikleri görmezden gelebilir, bu yüzden sıra için önceliğe güvenilmez. İkincisi, bayat değer sorunudur. Bir iş parçacığı bir değişkeni okuduktan sonra başkası değeri güncelleyebilir ve ilki güncel olmayan değerle çalışmaya devam eder. Şekilde T1 x değerini beş okuyor ve altı yazıyor, T2'nin yazdığı dokuz ise kayboluyor. Üçüncüsü yeniden sıralamadır. Derleyici, JIT ve işlemci optimizasyon için komutların sırasını değiştirebilir. Tek iş parçacığında bu fark edilmez, birden fazlasında beklenmeyen davranış doğurur. Paylaşılan ve değişen veriye birden fazla iş parçacığı erişiyorsa erişim senkronize edilmelidir. Aksi hâlde sonuç iş parçacıklarının çalışma sırasına bağlı olur ve buna yarış durumu denir."
+  },
+  {
+   "slide": 31,
+   "text": "Yarış durumunu somut bir örnekte görelim. İki iş parçacığı, paylaşılan sayac değişkenini yüz bin kez artırıyor. İki iş parçacığı olduğuna göre beklenen sonuç iki yüz bindir. Ama sayac artırma işlemi atomik değildir. Önce okunur, sonra bir eklenir, sonra yazılır. Üç farklı çalıştırmada sonuçlar yüz otuz sekiz bin bir, yüz otuz beş bin üç yüz elli iki ve yüz otuz altı bin yedi yüz yetmiş altı çıkıyor. Her çalıştırmada farklı ve iki yüz binden küçük bir sonuç var. Bazı artışlar kayboluyor."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "Bu slayt, sayac artırma işleminin neden kaybolabildiğini adım adım gösterir. Bellekte sayac sıfır, iki iş parçacığının yazmaçları boş. İkisi de sayac artıracak, doğru sonuç iki olmalı.",
+    "t1 sayac değerini okur ve yazmacına sıfır gelir.",
+    "Bağlam değişimi oldu. t2 de sayac değerini okur ve o da sıfır görür.",
+    "t1 kendi yazmacında bir ekler. Yazmacındaki değer bir olur.",
+    "t1 yazar. Bellekteki sayac artık bir.",
+    "t2 kendi eski değerine bir ekler. Onun yazmacındaki değer de bir olur.",
+    "t2 yazar ve sayac yine bir kalır. İki artış yapıldı ama sonuç bir. t1'in artışı kayboldu. Bu olası sıralardan yalnızca biridir. Araya girme olmazsa sonuç doğru çıkar. Hata bu yüzden rastgele görünür ve test etmesi zordur."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "Java'da senkronizasyon için birkaç seçenek var. join, bir iş parçacığının bitmesini beklemektir. synchronized, nesnenin monitör kilidiyle karşılıklı dışlama sağlar. Lock nesneleri, yani ReentrantLock ve ReadWriteLock, açık kilitleme sunar. Geri sayım mandalı, bariyer, semafor ve değiştirici gibi nesneler de var. volatile değişkenler okuma ve yazmanın bütün iş parçacıklarınca görünmesini sağlar. Atomik nesneler AtomicInteger gibi bölünemez işlemler sunar. Senkronizasyona benzeyen ama olmayan şeyler de var: öncelikler, uyutma, yol verme ve zamanlayıcılar. Bunlar sırayı garanti etmez. Biraz bekleyeyim, öbürü bitirmiş olur diye kod yazılmaz."
+  },
+  {
+   "slide": 34,
+   "text": "Her nesnenin kilitlenip açılabilen bir monitörü, yani iç kilidi vardır. Monitöre aynı anda yalnızca bir iş parçacığı sahip olabilir. t1 monitöre sahipken t2 de isterse t2 bekler ve durumu BLOCKED olur. Monitör bırakılınca bekleyenler rekabet eder ve yalnızca biri sahip olur. Monitör synchronized ile alınır. Blok bitince, istisna ile çıkılsa bile otomatik bırakılır. Böylece karşılıklı dışlama sağlanır ve veri bütünlüğü korunur. Söz diziminde synchronized yanında bir nesne yazılır, süslü parantez içindeki kod o nesnenin monitörü bizdeyken çalışır. Örnekte iki iş parçacığı, o nesnesinin monitörünü alarak ortak değişkeni elli bin kez artırıyor. Çıktı, her seferinde yüz bin."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "Bu slayt, monitörün iki iş parçacığı arasında nasıl el değiştirdiğini gösterir. Soldan sağa giriş kümesi, o nesnesi ve biten iş parçacıkları var. Kritik bölge, paylaşılan veriye erişen ve aynı anda yalnızca bir iş parçacığının çalıştırması gereken kod parçasıdır. t1 ve t2 aynı anda synchronized satırına gelir, monitör boştur.",
+    "t1 kazanır ve monitörü alır. t2 giriş kümesinde BLOCKED durumunda bekler.",
+    "t1 bloktan çıkar ve monitör otomatik bırakılır. Bekleyenler rekabet eder.",
+    "t2 monitörü alır ve kritik bölgeye girer.",
+    "t2 de çıkar. Artırma işlemi iki kez, birbirine karışmadan yapılmış oldu."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "Bir metodu synchronized tanımlamak, gövdesini bir synchronized bloğa almakla aynıdır. Örnek metotta kilit, this nesnesinin monitörüdür. static metotta nesne olmadığı için sınıfın C.class nesnesinin monitörü kullanılır. Bu yüzden bir static synchronized metot ile bir örnek synchronized metot birbirini engellemez, çünkü kilitleri farklıdır. Blok biçimi, yalnızca gerçekten gereken satırları kilitlemeye izin verir. Soldaki kodda metot biçimi, sağdaki kodda eşdeğeri olan blok biçimi görünüyor. Üç nokta yerine bir gövde yazıldığında iki biçim derlenir ve aynı davranır."
+  },
+  {
+   "slide": 37,
+   "text": "Yarış durumunu önlemek için Sayac sınıfının metotlarını synchronized yapıyoruz. arttir metodu değeri bir artırıyor, getDeger metodu değeri döndürüyor. İki iş parçacığı bu metodu yüz bin kez çağırıyor. Çıktı her çalıştırmada iki yüz bin. arttir artık synchronized olduğu için okuma, ekleme ve yazma adımları bölünmeden yapılır. Okuyan getDeger metodu da senkronize olmalıdır, yoksa güncel değeri görmesi garanti değildir. Bunun bir bedeli var. İş parçacıkları sırayla girdiği için program biraz yavaşlar. Bu yüzden yalnızca paylaşılan veri korunur."
+  },
+  {
+   "slide": 38,
+   "text": "Bu örnekte karşılıklı dışlama, bir öncelikli kuyruk sınıfı üzerinde gösteriliyor. OncelikliKuyruk, dizi tabanlı bir yapıdır. ekle metodu kuyruk doluysa HeapFullException fırlatır, değilse elemanı sona yazar. cikar metodu en küçük elemanı bulup döndürür ve yerine son elemanı koyar. toString metodu içeriği yazar. Üç metot da synchronized olduğu için aynı monitörü, yani this nesnesini kullanır. Örnek kullanımda boyutu üç olan kuyruğa beş, iki ve sekiz ekleniyor ve içerik yazdırılıyor. Sonra cikar çağrılınca en küçük olan iki çıkıyor ve kalan içerik beş ile sekiz oluyor. Bir eleman daha eklenince kuyruk doluyor. Dokuz eklenmek istendiğinde istisna fırlıyor ve Kuyruk dolu mesajı yazılıyor."
+  },
+  {
+   "slide": 39,
+   "text": "Performans için değerler önbellekte ya da yazmaçta tutulabilir. O zaman diğer iş parçacıkları güncel değere erişemez. volatile alanda her okuma, o alana yapılan son yazmayı görür. Yani bir volatile yazma, sonraki okumadan önce olur, bu ilişkiye happens-before denir. long ve double dışındaki değişkenlerin tek okuması ve yazması zaten atomiktir. volatile long ve double da atomik olur. Paylaşılan basit bir bayrak için synchronized ve kilit gerekmez. Ama yalnızca okuma ve yazma atomiktir. Oku, değiştir ve yaz biçimindeki bir işlem atomik değildir. Şekilde birinci çekirdekteki main, dur değerini doğru yazıyor, ikinci çekirdekteki iş parçacığı ise yazmacındaki eski kopyayı yanlış olarak görmeye devam ediyor."
+  },
+  {
+   "slide": 40,
+   "text": "Görünürlük sorununu bir örnekte görelim. dur alanı volatile değildir. Bir iş parçacığı dur doğru olana kadar bir sayacı artırıyor. main yarım saniye uyuyup dur alanını doğru yapıyor ve iş parçacığının hâlâ çalışıp çalışmadığına bakıyor. volatile olmadan çıktıda main dur doğru ve hâlâ çalışıyor mu sorusuna doğru yazıyor. İş parçacığı değişikliği hiç görmemiş. Alan volatile yapılınca iş parçacığı durdu satırı geliyor ve hâlâ çalışıyor mu sorusunun cevabı yanlış oluyor. Bunun nedeni, JIT derleyicisinin dur değerini bir kez okuyup döngüyü sonsuz döngü gibi çalıştırabilmesidir. Sonuç JVM'e göre değişebilir, doğruluk şansa bırakılmaz. setDaemon çağrısı, takılan iş parçacığı programın kapanmasını engellemesin diye kullanılıyor."
+  },
+  {
+   "slide": 41,
+   "text": "volatile alan görünürlüğü sağlar ama atomik değildir. Örnekte volatile bir sayaç, iki iş parçacığında yüz bin kez artırılıyor. Üç çalıştırmada beklenen iki yüz bin yerine yüz altmış üç bin, yüz altmış dört bin ve yüz doksan dokuz bin sonuçları çıkıyor. Görünürlük tamam, ama iki iş parçacığı yine aynı değeri okuyup aynı sonucu yazabiliyor. Çözüm synchronized ya da AtomicInteger kullanmaktır. İkinci örnekte alan hem final hem volatile tanımlanıyor ve derleyici illegal combination of modifiers hatası veriyor. final alan bir kez atanır, sonra değişmez. volatile alanın değeri ise değişebilir ve her okuma güncel değeri döndürür. İkisi senkronizasyon ihtiyacını farklı yoldan giderir, birlikte kullanılamaz."
+  },
+  {
+   "slide": 42,
+   "text": "Java Bellek Modeli, bir iş parçacığının yazdığı değeri ötekinin ne zaman göreceğini tanımlar. Programcı işlemci bariyerleriyle değil, önce olur ilişkileriyle, yani happens-before ile düşünür. A önce olur B ise, A'nın yazdıkları B'de kesinlikle görünür. Tabloda kurallar var. Bir kilidin bırakılması, aynı kilidin sonraki alınmasından önce olur. Bir volatile alana yazma, aynı alanın sonraki okunmasından önce olur. start çağrısından önceki her şey, o iş parçacığının içindeki işlemlerden önce olur. Bir iş parçacığının bütün işlemleri, join ile dönen iş parçacığından önce olur. BlockingQueue için put, aynı öğeyi alan take çağrısından önce olur. Future için işin kendisi, get çağrısından önce olur. Yanlış paylaşım diye bir olay da var. Farklı iş parçacıklarının bağımsız değişkenleri aynı önbellek satırında yer alıp sık güncellenirse çekirdekler satırı birbirinden sürekli çeker. Sonuç yanlış olmaz ama program yavaşlar. Bu bir doğruluk değil, başarım sorunudur."
+  },
+  {
+   "slide": 43,
+   "text": "Karmaşık senkronizasyon senaryolarında açık kilitleme kullanılır. java.util.concurrent.locks paketindeki Lock arayüzü, ReentrantLock ve ReadWriteLock gibi gelişmiş kilitler sunar. Bunlar denemeli, süreli ve kesilebilir kilit alma gibi esneklik ve performans iyileştirmeleri sağlar. Dikkatli kullanmak gerekir, çünkü kilidi programcı açar. Örnekte sayacı artıran metot lock ile kilidi alıyor, try bloğunda artırıyor ve finally bloğunda unlock ile kilidi bırakıyor. İki iş parçacığı bu metodu yüz bin kez çağırıyor ve çıktı iki yüz bin oluyor. Kullanmak için java.util.concurrent.locks paketini içe aktarmak gerekir."
+  },
+  {
+   "slide": 44,
+   "text": "Kilit her zaman finally bloğunda açılmalıdır. Doğru kalıpta lock, try bloğundan hemen önce çağrılır. unlock ise finally içindedir. Böylece kritik bölgede istisna olsa bile kilit her durumda bırakılır. Yanlış kullanımlardan biri finally olmadan yazmaktır. İşlem istisna fırlatırsa unlock satırına hiç gelinmez. Kilit kilitli kalır ve onu isteyen her iş parçacığı sonsuza dek bekler. synchronized kullanırken bu sorun yoktur, çünkü blok bitince kilit kendiliğinden bırakılır. Diğer yanlış kullanım, hiç alınmamış bir kilidi açmaktır. Bu durumda çalışma zamanında IllegalMonitorStateException hatası alınır."
+  },
+  {
+   "slide": 45,
+   "text": "tryLock metodu kilit için beklemeden ya da süreli deneme yapar. Parametresiz biçimde kilit boşsa alınır ve doğru döner. Doluysa beklemeden yanlış döner ve iş parçacığı başka bir şey yapabilir. Süreli biçimde en çok verilen süre kadar, örnekte üç saniye beklenir. Bu biçim InterruptedException fırlattığı için bildirilmelidir. Örnekte main kilidi tutarken bir iş parçacığı başlatıyor. İş parçacığı önce beklemeden deniyor ve alamıyor. main bir saniye sonra kilidi bırakıyor ve iş parçacığının süreli denemesi başarılı oluyor. Çıktıda sırayla bir numaralı alınamadı, main kilidi bırakıyor ve iki numaralı alındı satırları görünüyor."
+  },
+  {
+   "slide": 46,
+   "text": "ReentrantLock adı, yeniden girişe izin veren anlamına gelir. Kilidi tutan iş parçacığı aynı kilidi tekrar alabilir. Beklemez, yalnızca bir sayaç artar. Kilit, sayaç sıfıra inince bırakılır. Birden fazla ReentrantLock kullanarak iç içe kritik bölgelere erişilebilir. Yapıcıya doğru değeri verilerek adil kilit oluşturulur, yani kilit en uzun bekleyene verilir. synchronized da yeniden girişlidir. Synchronized bir metot aynı nesnenin başka bir synchronized metodunu çağırabilir. Örnekte iki kilit iç içe alınıyor, çıktıda iki kilit de alındı yazıyor ve ikinci kilidin adil olup olmadığı sorusuna doğru cevabı veriliyor."
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "Bu slayt, yeniden girişli kilidin tutma sayısını adım adım gösterir. Kutuda kilidin sahibi ve sayısı görünür. main dis metodunu çağırır, kilit boştur.",
+    "dis metodu kilidi alır. Sahibi main, tutma sayısı bir olur.",
+    "yaz metodu tutma sayısını yazdırır. Çıktıda dis ve bir görünür.",
+    "ic metodu aynı kilidi ister. Sahibi zaten main olduğu için beklemez, sayı iki olur.",
+    "yaz metodu bu kez iki yazdırır.",
+    "ic metodunun finally bloğunda unlock sayıyı bire indirir. Kilit hâlâ main'dedir.",
+    "dis metodunun finally bloğu çalışır. Sayı sıfır olur ve kilit gerçekten bırakılır.",
+    "main sayıyı yeniden yazdırır, sıfır görünür. Her lock çağrısı için bir unlock gerekir."
+   ]
+  },
+  {
+   "slide": 48,
+   "text": "ReadWriteLock arayüzü iki kilit sunar. Okuma kilidini birden fazla iş parçacığı aynı anda alabilir. Okurken birbirlerini engellemezler, yani okumalar paralel yürür. Yazma kilidini ise bir iş parçacığı tek başına alır. O yazarken diğerlerinin hem okuması hem yazması engellenir, böylece yazma güvenli ve atomik olur. Şekilde üç okuyucu paralel çalışıyor, yazıcı tek başına çalışıyor ve sonra okumalar yine paralel devam ediyor. Bu kilit, verinin sık okunup nadiren yazıldığı durumlarda, örneğin önbellek ya da ayar tablosunda performansı artırır."
+  },
+  {
+   "slide": 49,
+   "text": "AyarTablosu sınıfı, bir HashMap'i ReentrantReadWriteLock ile koruyor. oku metodu okuma kilidini alıyor, değeri tablodan okuyor ve finally bloğunda kilidi bırakıyor. yaz metodu yazma kilidini alıyor, değeri tabloya yazıyor ve kilidi bırakıyor. Kullanım örneğinde önce dil anahtarına tr değeri yazılıyor. Sonra iki okuyucu iş parçacığı bu değeri okuyup adlarıyla birlikte yazdırıyor. Çıktıda iki okuyucu da tr değerini görüyor. İki okuyucu okuma kilidini aynı anda tutabilir, bu yüzden yazdırma sıraları değişebilir. ReentrantReadWriteLock, ReadWriteLock arayüzünün gerçeklemesidir."
+  },
+  {
+   "slide": 50,
+   "text": "Kilitleme açık ya da dolaylı olabilir. Açık kilitlemede Lock arayüzü kullanılır ve geliştirici lock ile unlock çağırır. Dolaylı kilitlemede ise synchronized anahtar sözcüğü kullanılır. Kilit blok girişinde otomatik alınır, çıkışta bırakılır ve her nesnenin bir monitörü vardır. Beklemeden deneme sadece Lock ile mümkündür. tryLock engellemeden koşullu alma sağlar. synchronized ise kilit boşalana kadar bekler. Kesilebilir bekleme için lockInterruptibly vardır, synchronized'da yoktur. Adillik ve birden çok koşul da yalnızca Lock ile sağlanır. İkisi de yeniden girişlidir. Risk olarak, unlock unutulursa kilit sonsuza dek kalır. synchronized'da unutma riski yoktur. Gelişmiş kontrol gerektiğinde Lock, basit senaryolarda ve okunaklı kod için synchronized seçilir."
+  },
+  {
+   "slide": 51,
+   "text": "Kilitlenme, iki ya da daha fazla iş parçacığının birbirinin tuttuğu kilidi sonsuza dek beklemesidir. Kilitler farklı sırada alındığında oluşur. Örnekte calis metodu önce x nesnesinin kilidini alıyor, yüz milisaniye uyuyor, sonra y nesnesinin kilidini istiyor. T1 metodu a ve b sırasıyla, T2 ise b ve a sırasıyla çağırıyor. Şekilde T1'a'yı tutuyor ve b'yi bekliyor, T2 b'yi tutuyor ve a'yı bekliyor. Yarım saniye sonra iş parçacıklarının durumuna ve ThreadMXBean sınıfının findDeadlockedThreads metoduna bakılıyor. Çıktıda iki iş parçacığı da BLOCKED durumunda ve kilitlenmiş iş parçacığı sayısı iki. uyu metodu, sleep çağrısını try-catch ile saran yardımcı metottur."
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "Bu slayt, kilitlenmenin nasıl oluştuğunu adım adım gösterir. Yeşil kilidi tutan, kırmızı bekleyen iş parçacığıdır. İki kilit nesnesi var, a ve b. Henüz kimse kilit tutmuyor.",
+    "T1 başlar ve synchronized a ile a nesnesinin kilidini alır.",
+    "T2 ters sırayla çağrılmıştır. Önce b nesnesinin kilidini alır. Şimdilik sorun yok.",
+    "İkisi de yüz milisaniye uyur. sleep, tuttuğu kilidi bırakmaz.",
+    "T1 uyanır ve iç blok için b nesnesinin kilidini ister. b, T2'de olduğu için T1 BLOCKED olur.",
+    "T2 de a nesnesinin kilidini ister. a, T1'de olduğu için T2 de BLOCKED olur. Her biri ötekinin bıraktığını bekliyor, döngü oluştu.",
+    "Bitti satırına hiçbiri ulaşamaz ve program sonsuza dek bekler. findDeadlockedThreads iki iş parçacığı bildirir.",
+    "İki iş parçacığı da kilitleri aynı sırayla, önce a, sonra b, alsaydı T2'a'da beklerdi ve b'yi hiç tutmazdı. Döngü kurulamazdı."
+   ]
+  },
+  {
+   "slide": 53,
+   "text": "Kilitlenmeyi önlemenin en basit yolu kilitleri hep aynı sırayla almaktır. Örnekte tek değişiklik, ikinci iş parçacığının da a ve b sırasıyla çağrılmasıdır. Çıktıda T1 bitti, T2 bitti, ardından iki durum için TERMINATED ve kilitlenmiş sayısı sıfır görünüyor. Herkes önce a'yı, sonra b'yi aldığı için döngü oluşamaz. T2, a'yı bekler, T1 bitince alır ve o da biter. Başka yöntemler de var. Sabit kilit sırası, örneğin kimlik numarasına göre. Süreli tryLock, alamazsa elindekileri bırakıp sonra tekrar dener. Kritik bölgeyi kısa tutmak, yani kilit tutarken başka kilit istememek ve uzun işler yapmamak. Teşhis için jstack ya da findDeadlockedThreads kilitlenmeyi gösterir."
+  },
+  {
+   "slide": 54,
+   "text": "Kilitlenmenin yanında iki sorun daha var. Kilitlenmede herkes bloklu olur ve hiçbir şey değişmez. Canlı kilitte herkes çalışır ama ilerleme olmaz. Açlıkta ise biri sürekli sıra bekler. Canlı kilitte iş parçacıkları bloklu değildir. Birbirine sürekli yol vererek durum değiştirirler ama hiçbiri işini bitiremez. Örneğin iki iş parçacığı tryLock başarısız olunca elindekini bırakıp aynı anda yeniden dener ve hep çakışır. Açlıkta bir iş parçacığı kaynağa uzun süre ya da hiç erişemez. Kilidi hep başkaları kapar ya da uzun kritik bölgeler onu bekletir. Öncelik değerleri bunu çözmek için güvenilir değildir. Kodda adil bir kilit kullanılıyor. Adil kilit en uzun bekleyene sıra verir, biraz daha yavaştır. Süreli deneme başarısız olursa yeniden denemeden önce rastgele bir süre beklenir. Bu simetriyi bozar ve canlı kilidi önler. Kritik bölgeleri kısa tutmak da herkese sıra gelmesini sağlar."
+  },
+  {
+   "slide": 55,
+   "text": "Koşul senkronizasyonu, ortak bir kaynağa yalnızca belirli bir koşul sağlandığında güvenli erişmeyi sağlar. Örneğin tüketici, kuyruk boş değilken öğe almalıdır. Üretici de kuyruk dolu değilken eklemelidir. Kontrollü güncelleme için nesne kilidi gerekir. Ayrıca koşul sağlanana kadar beklemek de gerekir. Ama kilidi tutarken beklenemez. Koşulu değiştirecek iş parçacığı kilidi alamaz ve herkes takılır. Java üç destek sunar. Birincisi Object sınıfının wait ile notify ve notifyAll metotlarıdır. İkincisi Lock ile birlikte Condition arayüzüdür. Üçüncüsü senkronizasyon nesneleri ve hazır BlockingQueue yapısıdır. Yanlış yöntem meşgul beklemedir. Bir döngüde kuyruğun boş olup olmadığını sürekli sormak boşuna işlemci yakar. Kilit tutuluyorsa üretici hiç ekleyemez."
+  },
+  {
+   "slide": 56,
+   "text": "Her nesnenin bir bekleme kümesi vardır. Şekilde giriş kümesindeki iş parçacıkları kilidi bekleyen BLOCKED durumundakilerdir. Monitörün sahibi tek iş parçacığıdır. Bekleme kümesindekiler ise bir koşul bekleyen WAITING durumundakilerdir. Kilidi tutan iş parçacığı wait çağırır. Kümeye girer, kilidi bırakır ve bloke olur. notify birini, notifyAll hepsini uyandırır. Süreli wait ise süre dolunca da döner. Uyanan iş parçacığı kilidi yeniden almak için sıraya girer ve kilidi alınca kaldığı yerden devam eder. İki kural var. Birincisi, wait ve notify yalnızca synchronized içinde çağrılır. Yoksa IllegalMonitorStateException hatası alınır. İkincisi, koşul if ile değil while ile denetlenir. Uyanınca koşul yine bozulmuş olabilir ya da sahte uyanma olabilir."
+  },
+  {
+   "slide": 57,
+   "text": "Bu BlockingQueue sınıfı wait ve notifyAll ile yazılmıştır. Elemanlar dairesel bir dizide tutulur. bas, çıkarılacak elemanın konumunu, son, eklenecek konumu, buyukluk ise eleman sayısını gösterir. Konumlar, dizi uzunluğuna göre mod alınarak başa sarar. Yapıcı, boyut sıfır ya da negatifse istisna fırlatır. add metodu kuyruk doluysa wait ile bekler. Yer açılınca elemanı sona yazar, son konumunu ilerletir, büyüklüğü artırır ve notifyAll ile bekleyenleri uyandırır. remove metodu kuyruk boşsa bekler. Eleman gelince baştakini alır, gözü boş yapar, başı ilerletir, büyüklüğü azaltır ve yine notifyAll çağırır. Bekleme koşulları while ile denetlenir. Her değişiklikten sonra notifyAll bekleyenleri uyandırır."
+  },
+  {
+   "slide": 58,
+   "steps": [
+    "Bu slayt, kapasitesi iki olan kuyrukta üretici ve tüketicinin nasıl çalıştığını gösterir. Üretici add çağırıyor, yer var ve bir eklenir. son konumu bire ilerler.",
+    "Üretici iki ekler. son konumu iki mod iki, yani sıfıra sarar. Kuyruk dolu.",
+    "Üretici üç eklemek ister. Kuyruk dolu olduğu için wait çağırır. Bekleme kümesine girer ve kilidi bırakır.",
+    "Tüketici kilidi alabildi. remove ile bir değerini alır, gözü boş yapar ve bas bir olur.",
+    "notifyAll çağrılınca üretici uyanır ama kilit hâlâ tüketicidedir, bu yüzden kilidi bekler. remove bir değerini döndürür.",
+    "Üretici kilidi alır ve while koşulunu yeniden denetler. Kuyruk artık dolu değil, üç değeri sıfırıncı göze yazılır.",
+    "Tüketici iki değerini alır. bas başa sarar.",
+    "Tüketici üç değerini alır. Kuyruk boş.",
+    "Bir sonraki remove çağrısında kuyruk boş olduğu için tüketici bekler. Üretici dört değerini ekleyip notifyAll yapınca uyanacak. Bu olası sıralardan biridir, ama kuyruk hiçbir sırada taşmaz ya da boşken okunmaz."
+   ]
+  },
+  {
+   "slide": 59,
+   "text": "Şimdi aynı kuyruğu gerçek bir çalıştırmada görelim. Kapasitesi iki olan kuyruğa üretici bir ile dört arası sayıları ekliyor ve her eklemeden sonra üretildi yazıyor. Tüketici her çıkarmadan önce yüz milisaniye uyuyor ve her aldığı değer için tüketildi yazıyor. Sonunda main iki iş parçacığını bekleyip kalan eleman sayısını yazıyor, sonuç sıfır. Çıktıda üretildi üç satırı, tüketildi bir satırından önce göründü. Bunun nedeni, tüketicinin remove metodundan döndükten sonra yazdıramadan üreticinin çalışmasıdır. Satırların sırası çalıştırmadan çalıştırmaya değişebilir."
+  },
+  {
+   "slide": 60,
+   "text": "Condition arayüzü, bir iş parçacığının durum değişene kadar beklemesini, durum değişince kaldığı yerden devam etmesini sağlar. wait ve notify işlevselliğini Lock dünyasına taşır. ReentrantLock ile birlikte, newCondition çağrısıyla kullanılır. await kilidi bırakır ve iş parçacığını askıya alır. signal ve signalAll ise bekleyen bir ya da bütün iş parçacıklarını uyandırır. Bir kilide birden çok koşul bağlanabilir, böylece üreticiler ve tüketiciler ayrı kuyrukta bekler. Kodda BlockingQueue sınıfı bir kilit ve iki koşul tutuyor, doluDegil ve bosDegil. Alanlar ve yapıcı öncekiyle aynıdır. add ve remove metotları sonraki slaytta."
+  },
+  {
+   "slide": 61,
+   "text": "Condition ile yazılmış add metodu kilidi alır ve try bloğuna girer. Kuyruk doluysa doluDegil koşulunda await ile bekler. Yer varsa elemanı ekler, büyüklüğü artırır ve bosDegil koşulunu signal ile uyarır. finally bloğunda kilidi bırakır. remove metodu kuyruk boşsa bosDegil koşulunda bekler. Eleman varsa baştakini alır, büyüklüğü azaltır ve doluDegil koşulunu uyarır. Üretici bir ile dört arası sayıları ekleyip main dört kez çıkardığında çıktı bir, iki, üç, dört olur. Ekleyen yalnızca bosDegil koşulunu, çıkaran yalnızca doluDegil koşulunu uyarır. Gereksiz uyandırma olmadığı için signal yeterlidir."
+  },
+  {
+   "slide": 62,
+   "text": "Gerçek projelerde bu mekanizma hazır gelir. java.util.concurrent paketindeki ArrayBlockingQueue, kapasitesi iki olan bir kuyruk sağlar. Üretici put metoduyla ekler, kuyruk doluysa put bekler. main take metoduyla alır, kuyruk boşsa take bekler. Çıktıda bir, iki, üç, dört yazıyor. Tabloda üç yol karşılaştırılıyor. synchronized ile wait ve notify ya da notifyAll kullanılır. Lock ile Condition kullanıldığında await ve signal ya da signalAll kullanılır. ArrayBlockingQueue ise bekleme ve uyandırmayı put ve take içinde otomatik yapar. Gerçek projelerde ArrayBlockingQueue ve LinkedBlockingQueue gibi hazır gerçeklemeler tercih edilir. Kendi yazdığımız sınıf mekanizmayı anlamak içindir."
+  },
+  {
+   "slide": 63,
+   "text": "Senkronizasyon nesneleri, çoklu iş parçacıkları arasında düzeni sağlayan hazır araçlardır ve java.util.concurrent paketindedir. Her biri farklı bir senaryoya çözüm sunar. CountDownLatch, yani geri sayım mandalı, N olay olsun, sonra devam et demektir. Bekleyenler sayaç sıfırlanana kadar durur ve mandal tek kullanımlıktır. CyclicBarrier, yani döngüsel bariyer, hepimiz buluşma noktasına gelelim, sonra birlikte devam edelim demektir ve yeniden kullanılabilir. Exchanger, yani değiştirici, iki iş parçacığının bir noktada buluşup veri takası yapmasını sağlar. Semaphore, yani semafor, N tane izin verir. Aynı anda en çok N iş parçacığı kaynağa girebilir. Şekilde dört araç da küçük çizimlerle gösteriliyor."
+  },
+  {
+   "slide": 64,
+   "steps": [
+    "Bu slayt, CountDownLatch nesnesinin sayacının nasıl azaldığını gösterir. Sayaç kadar olayı bekleyen iş parçacıklarını senkronize eder. Başlangıç sayısı üç, main çalışıyor.",
+    "Üç iş parçacığı başlatılır. Ne zaman çalışacakları belli değil.",
+    "main await çağırır ve sayaç sıfır olana kadar bekler.",
+    "Birinci iş parçacığı yazar. countDown sayacı bir azaltır ve sayaç iki olur.",
+    "Bu çalıştırmada sıradaki üçüncü iş parçacığı oldu. Sayaç bir.",
+    "İkinci iş parçacığı da yazar. Sayaç sıfır olur, mandal açılır ve main uyanır.",
+    "Tüm olaylar tamamlandı satırı her zaman en sonda yazılır. Olay satırlarının sırası ise değişebilir. Mandal tek kullanımlıktır, sayaç asla artmaz."
+   ]
+  },
+  {
+   "slide": 65,
+   "text": "CyclicBarrier, bir grup iş parçacığını buluşma noktasında bekletir. Parti, beklenecek iş parçacığı sayısıdır, örnekte üç. Bariyer ayrıca bir eylem alır. Her iş parçacığı bekliyor yazar, sonra await çağırır. Parti dolana kadar bekler. Parti dolunca bariyer eylemi bir kez çalışır ve herkes devam eder. Çıktıda üç iş parçacığı bekliyor yazdıktan sonra parti tamamlandı satırı geliyor, ardından üç iş parçacığı devam ediyor yazıyor. Devam etme sırası değişebilir. Bir istisna, zaman aşımı ya da kesme bariyeri kırar ve bekleyenler BrokenBarrierException alır."
+  },
+  {
+   "slide": 66,
+   "text": "Exchanger, iki iş parçacığının veri alışverişi için kullanılır. Kilitten çok bir iletişim nesnesidir. takas metodu önce gönderilen veriyi yazıyor, verilen süre kadar uyuyor, sonra exchange çağırıyor. exchange, karşı taraf da exchange çağırana kadar bekler. İlk iş parçacığı Veri 1'i iki saniye sonra, ikincisi Veri 2'yi bir saniye sonra gönderiyor. Çıktıda önce iki gönderme satırı, sonra karşılıklı alma satırları var. Veri 2'nin sahibi bir saniye bekledi. Buluşunca her biri ötekinin verisini alır, yani Veri 1 sahibi Veri 2'yi, Veri 2 sahibi Veri 1'i alır."
+  },
+  {
+   "slide": 67,
+   "steps": [
+    "Bu slayt, Semaphore nesnesinin izinleri nasıl dağıttığını gösterir. Semafor eş zamanlı erişimi sınırlar. Burada aynı anda en çok üç iş parçacığı girebilir. Üç izin var ve beş iş parçacığı bekleyecek.",
+    "Beş iş parçacığı başlatılır. acquire izin yoksa bekler, release izni geri verir.",
+    "Birinci iş parçacığı izin alır ve girer. İki izin kaldı.",
+    "Üçüncü iş parçacığı girer. Bir izin kaldı.",
+    "İkinci iş parçacığı girer. İzin kalmadı.",
+    "Dördüncü ve beşinci iş parçacıkları acquire içinde bekler.",
+    "İki saniye sonra ikinci iş parçacığı çıkar ve iznini bırakır. Bir izin boşa çıktı.",
+    "Birinci iş parçacığı da çıkar. İki izin boşta.",
+    "Bekleyen dördüncü ve beşinci iş parçacıkları izinleri alıp girer.",
+    "Üçüncü, dördüncü ve beşinci iş parçacıkları da çıkar. Üç izin geri döndü."
+   ]
+  },
+  {
+   "slide": 68,
+   "text": "Atomik sınıflar, kilitsiz ama güvenli erişim sağlar. AtomicInteger, AtomicLong ve AtomicBoolean bunlara örnektir. Örnekte AtomicInteger sayaç, iki iş parçacığında yüz bin kez incrementAndGet ile artırılıyor. Bu metot atomik artırmadır ve işlem yarıda kesilemez. Sonuç her seferinde iki yüz bin. Atomik nesne, volatile alan artı atomik compareAndSet gibi düşünülebilir. compareAndSet beklenen ve yeni değer alır. Değer hâlâ beklenen değerse yeni değeri yazar ve doğru döner, değilse hiçbir şeye dokunmaz. Örnekte sayaç iki yüz bin iken iki yüz bini sıfırla değiştirmek başarılı oluyor ve doğru sıfır yazılıyor. Sayaç sıfır iken beklenen değer beş verilince başarısız oluyor ve yanlış sıfır yazılıyor."
+  },
+  {
+   "slide": 69,
+   "steps": [
+    "Bu slayt, compareAndSet ile kilitsiz artırmanın nasıl çalıştığını gösterir. İki iş parçacığı aynı sayac nesnesini artıracak. Başlangıç değeri beş.",
+    "T1 güncel değeri okur, eski değeri beş olur.",
+    "T1 devam etmeden T2 de okur. O da beş görür. Kilit yok, ikisi de çalışmaya devam eder.",
+    "İkisi de yerel olarak yeni değeri altı hesaplar. Sıradan bir artırma olsaydı ikisi de altı yazardı ve bir artış kaybolurdu.",
+    "T1 compareAndSet ile beşi altıyla değiştirmeyi dener. Değer hâlâ beş olduğu için altı yazılır ve doğru döner. Kontrol ve yazma tek atomik işlemdir.",
+    "T2 de aynı değişikliği dener. Ama değer artık altıdır, beklenen beş değildir. Hiçbir şey yazılmaz ve yanlış döner.",
+    "Döngü tekrar eder. T2 güncel değeri yeniden okur ve eski değeri altı olur.",
+    "T2 yeni değeri yedi hesaplar.",
+    "Bu kez compareAndSet başarılı olur ve sayac yedi olur. İki artış da sayıldı. Kimse kilit beklemedi, yalnızca T2 bir tur fazla döndü."
+   ]
+  },
+  {
+   "slide": 70,
+   "text": "Kesme, bir iş parçacığına durması için istek göndermektir. Örnekte isci iş parçacığı, kesilmediği sürece çalışıyor yazıp dört yüz milisaniye uyuyor. main bir saniye uyuyup interrupt çağırıyor, o sırada isci sleep içindedir. isci, sleep ya da wait içindeyse InterruptedException fırlar. Burada catch bloğu iş parçacığı iptal edildi yazıyor. Çıktıda üç kez çalışıyor satırı, sonra iptal mesajı ve main bitti görünüyor. Thread.interrupted metodu bayrağı okur ve temizler. isInterrupted ise yalnızca okur."
+  },
+  {
+   "slide": 71,
+   "steps": [
+    "Bu slayt, interrupt çağrısının nasıl işlediğini zaman çizelgesinde gösterir. isci ve main şeritleri var, ayrıca kesme bayrağı gösteriliyor. start ile isci çalışmaya başlar, kesme bayrağı yanlış.",
+    "Bayrak kapalı. isci döngüye girer, çalışıyor yazar ve dört yüz milisaniye uyur.",
+    "main de bin milisaniye uyur. İki iş parçacığı bağımsız ilerler.",
+    "isci uyanır. Thread.interrupted hâlâ yanlış, bir tur daha döner ve yine çalışıyor yazar.",
+    "Yaklaşık sekiz yüzüncü milisaniyede üçüncü tur çalışır, yazar ve yeniden uyur.",
+    "main bin milisaniye sonunda uyanır ve interrupt çağırır. isci'nin kesme bayrağı doğru olur.",
+    "isci sleep içinde olduğu için uyku hemen kesilir. InterruptedException fırlar ve bayrak yeniden yanlış olur. catch bloğu iptal edildi yazar.",
+    "main, join ile isci'nin bitmesini bekler. isci catch bloğundan sonra sonlanır.",
+    "Program düzenli biter. Kesme bir istektir. İş parçacığı bayrağı ya da istisnayı kendisi ele alıp çıkar."
+   ]
+  },
+  {
+   "slide": 72,
+   "text": "Askıya alma, bir iş parçacığını geçici olarak durdurup sonra devam ettirmektir. suspend ve resume yerine wait ve notifyAll kullanılır. Gorev sınıfında bir duraklatildi bayrağı var. duraklat metodu bayrağı doğru yapar. devamEt metodu bayrağı yanlış yapar ve bekleyeni notifyAll ile uyandırır. run metodu beş adım yazıyor, her adımdan önce synchronized içinde bayrak doğru olduğu sürece wait ile bekliyor. main yarım saniye sonra görevi duraklatıyor, bir saniye bekliyor, sonra devamEt çağırıyor. Çıktıda önce adım bir, iki ve üç, sonra main duraklatıldı ve main devam satırları, en son adım dört ve beş yazılıyor."
+  },
+  {
+   "slide": 73,
+   "text": "ThreadLocal, her iş parçacığının kendi ayrı kopyası olan bir değişkendir. Kopyalar birbirinden bağımsızdır. Örnekte statik bir ThreadLocal alanı var. Birinci iş parçacığı Değer 1'i, ikincisi Değer 2'yi set ediyor ve kendi değerini okuyup yazdırıyor. Her biri yalnızca kendi değerini görüyor. İki farklı çalıştırmada satırların sırası değişiyor ama değerler değişmiyor. main hiç set etmediği için son satırda boş değer görür. Her iş parçacığına ayrı başlangıç değeri vermek için ThreadLocal.withInitial kullanılır, bu Java 8 ve sonrasındadır. Bir başka yol initialValue metodunu geçersiz kılmaktır."
+  },
+  {
+   "slide": 74,
+   "text": "İş parçacığı havuzu, kullanılacak iş parçacıklarını önceden oluşturup yöneten yapıdır. Görevler havuza submit ile gönderilir. İş parçacığı oluşturmak pahalıdır. Havuz iş parçacıklarını yeniden kullanır ve sayılarını sınırlar. Şekilde görev kuyruğunda G1'den G4'e görevler bekliyor, iki iş parçacıklı havuzdaki iş parçacıkları da biten görevden sonra yenisini alıyor. ExecutorService arayüzü havuzdaki işleri kontrol eder. Executors.newFixedThreadPool n ile hazır bir havuz elde edilir. ThreadPoolExecutor ise havuzu oluşturup yöneten ve ayrıntılı ayarlanabilen sınıftır."
+  },
+  {
+   "slide": 75,
+   "text": "Örnekte iki iş parçacıklı sabit bir havuz oluşturuluyor ve havuza dört görev gönderiliyor. Her görev kendi numarasını ve çalıştığı iş parçacığının adını yazıyor. Sonra Callable adı verilen, değer döndüren bir görev gönderiliyor. Altı çarpı yedi hesaplanıyor ve Future nesnesinin get metoduyla sonuç bekleniyor. En sonda shutdown yeni görev kabul etmeyi bırakır, awaitTermination ise havuzun kapanmasını bekler. Çıktıda dört görev iki iş parçacığına dağılıyor, Callable sonucu kırk iki ve Havuz kapandı satırı yazılıyor. İkinci çalıştırmada üçüncü görev başka iş parçacığına düşebiliyor. Future.get sonucu bekler. shutdown unutulursa havuzun iş parçacıkları programı açık tutar. Java 21 ve sonrasında newVirtualThreadPerTaskExecutor, her göreve hafif bir sanal iş parçacığı verir."
+  },
+  {
+   "slide": 76,
+   "steps": [
+    "Bu slayt, havuz ve Future nesnelerinin zaman içinde nasıl çalıştığını gösterir. Sabit iki iş parçacıklı bir havuz var. İşçiler görev geldikçe çalışır, bitince yenisini alır.",
+    "submit görevi havuza verir ve hemen bir Future döndürür. f1 görevi birinci işçide başlar.",
+    "f2 görevi boştaki ikinci işçiye gider.",
+    "İki işçi de meşgul olduğu için f3 görevi kuyrukta bekler. Yeni iş parçacığı açılmaz.",
+    "Hiçbir görev bitmedi. isDone beklemeden yanıt verir, çıktı yanlış yanlış.",
+    "f1 get, sonuç hazır olana dek main iş parçacığını durdurur. Bu sırada yaklaşık yüzüncü milisaniyede f2 biter ve ikinci işçi kuyruktan f3 görevini alır.",
+    "Yaklaşık iki yüzüncü milisaniyede f3 de biter. main hâlâ f1 görevini bekliyor.",
+    "Yaklaşık üç yüzüncü milisaniyede f1 hazır olur. f2 ve f3 zaten bittiği için get çağrıları beklemeden döner. Toplam on artı yirmi artı otuz, altmış. Toplam süre beş yüz değil, yaklaşık üç yüz milisaniyedir.",
+    "Sonuç ve durumlar yazılır. Toplam altmış, bu kez isDone için doğru doğru.",
+    "shutdown yeni görev almayı bırakır, işçiler sonlanır. Unutulursa program kapanmaz."
+   ]
+  },
+  {
+   "slide": 77,
+   "text": "CompletableFuture, get ile beklemek yerine işlemleri zincirler. Her adım, önceki bitince arka planda çalışır. Örnekte altı üretiliyor, yedi ile çarpılıyor ve sekiz üreten başka bir görevle toplanıyor. Sonuç elli. ConcurrentHashMap ince taneli kilitleme ile güvenli bir eşlem sağlar. merge ve compute gibi metotları atomiktir. Örnekte paralel bir akış, kelimeleri sayıyor ve elma iki, armut bir çıkıyor. CopyOnWriteArrayList her yazmada kopyalar, çok okunan ve az yazılan listeler içindir. ForkJoinPool böl ve fethet görevleri için kullanılır. Boştaki işçi başkasının kuyruğundan iş çalar. Paralel akışlar bu havuzu kullanır. Paralel akış her zaman hızlı değildir. Küçük veri ve paylaşılan değişen durum akışı yavaşlatır ya da bozar. Karar ölçümle verilir."
+  },
+  {
+   "slide": 78,
+   "text": "Bir sınıf, birden çok iş parçacığından aynı anda kullanıldığında da doğru davranıyorsa iş parçacığı güvenlidir. Bunu sağlamanın dört yolu var. Değiştirilemez nesneler oluşturulduktan sonra değişmez. String, final alanlı sınıflar ve Java 16 ve sonrasındaki record bunlara örnektir ve senkronizasyonsuz paylaşılabilir. Paylaşmamak ikinci yoldur. Yerel değişkenler her iş parçacığının yığınındadır, ThreadLocal da ayrı kopya verir. Paylaşılmayan veri yarışmaz. Senkronizasyon üçüncü yoldur. Paylaşılan değişen veriye her erişim aynı kilitle korunur. Dördüncü yol hazır yapılardır. AtomicInteger, ConcurrentHashMap, CopyOnWriteArrayList ve BlockingQueue güvenlidir. ArrayList ve HashMap ise güvenli değildir."
+  },
+  {
+   "slide": 79,
+   "text": "Özet tablosu bölümün konularını tek bakışta topluyor. İş parçacığı, süreç içinde bağımsız bir yürütme akışıdır. Heap ortaktır, yığın ayrıdır. Başlatmak için start, beklemek için join kullanılır. Yaşam döngüsü NEW durumundan başlar, RUNNABLE ile bekleme durumları arasında geçişler olur ve TERMINATED ile biter. Durdurma iş birliğiyle yapılır, bayrak ya da interrupt ile. Yarış durumu, paylaşılan veride bölünebilir işlemlerden doğar. Çözüm synchronized ya da Lock. Görünürlük sorununu volatile çözer. Kilitlenme, kilitleri farklı sırada almaktan doğar. Çözüm sabit sıra ve tryLock. Koşul beklemede kilidi bırakarak beklenir ve değişince uyandırılır. Araçlar wait ve notify ile Condition. Koordinasyon için CountDownLatch, CyclicBarrier, Exchanger ve Semaphore var. Diğer araçlar AtomicInteger, ThreadLocal ve ExecutorService."
+  },
+  {
+   "slide": 80,
+   "text": "Bu bölümle ilgili üç sayfa var. Çalışma soruları sayfası iş parçacığı durumları, yarış durumu, senkronizasyon, kilitlenme ve iş parçacığı havuzları üzerine çözümlü sorular içerir. Terim sözlüğü, iş parçacığı, eş zamanlılık, kilitlenme, monitör, atomik işlem ve iş parçacığı havuzu gibi terimlerin Türkçe ve İngilizce karşılıklarını verir. İş Parçacığı Yarışı ise bir simülatördür. İki iş parçacığının sayac artırma adımlarını araya sokup kayıp güncelleme oluşturmayı, sonra bunu synchronized ve AtomicInteger ile önlemeyi deneyebilirsiniz. Simülatörü sunum sayfasında kendiniz deneyin."
+  },
+  {
+   "slide": 81,
+   "text": "Sık yapılan hataların ilk bölümünde yedi hata var. Birincisi, run metodunu doğrudan çağırmaktır. Yeni iş parçacığı oluşmaz, kod main içinde sırayla çalışır. Doğrusu start çağırmaktır. İkincisi, start metodunu iki kez çağırmaktır. IllegalThreadStateException alınır, her çalıştırma için yeni bir Thread gerekir. Üçüncüsü, sleep çağrısını tek başına yazmaktır. Derleyici InterruptedException bildirilmediği için hata verir. try ve catch ya da throws kullanılmalıdır. Dördüncüsü, lambda içinde döngü değişkenini kullanmaktır. Değişken final ya da fiilen final olmalıdır, çözüm bir kopya almaktır. Beşincisi, gövdesinde fırlatılmayan istisnayı yakalamaktır. Gövdede sleep ya da wait olmalı, ya da catch kaldırılmalıdır. Altıncısı, Thread sınıfını genişletmeyen sınıfta currentThread çağrısını ön eksiz yazmaktır. Doğrusu başına Thread yazmaktır. Yedincisi, join çağrısını unutmaktır. main sonuç hazır olmadan okur ve örneğin sıfır görür."
+  },
+  {
+   "slide": 82,
+   "text": "İkinci tabloda dokuz hata daha var. wait ve notify çağrılarını synchronized dışında yapmak IllegalMonitorStateException verir. Doğrusu aynı nesne üzerinde synchronized içinde çağırmaktır. Koşulu if ile beklemek, uyanınca koşulun yine bozuk olmasına yol açar. Doğrusu while kullanmaktır. unlock çağrısını finally dışında yazmak, istisna olunca kilidin hiç açılmamasına yol açar. Doğru kalıp lock, try ve finally içinde unlock şeklindedir. Almadığı kilidi açmak yine IllegalMonitorStateException verir. Her lock için bir unlock olmalıdır. volatile bir sayaçta artırma işlemi yapmak, artışların kaybolmasına yol açar. AtomicInteger ya da synchronized kullanılır. final volatile alan derlenmez, yalnızca biri kullanılır. stop ve suspend kullanmak, Java 20 ve sonrasında UnsupportedOperationException verir. Bayrak, interrupt ya da wait ve notify tercih edilir. InterruptedException'ı boş catch ile yutmak kesme isteğini kaybettirir. Döngüden çıkılmalı ya da kesme yeniden işaretlenmelidir. Son olarak kilitleri farklı sırada almak kilitlenmeye yol açar, herkes aynı sırayla almalıdır."
+  },
+  {
+   "slide": 83,
+   "text": "Örnek problemlerin ilkinde üç soru var. Birinci soruda bir iş parçacığı B yazıyor, main A ve C yazıyor. Çıktının ne olduğu ve her çalıştırmada aynı olup olmadığı soruluyor. İkinci soruda iş parçacığının durumu yazdırılıyor, sonra run çağrılıyor ve durum tekrar yazdırılıyor. Çıktıyı bulmanız isteniyor. Üçüncü soruda İki İş Parçacığı örneğinin olası çıktılarından hangilerinin geçerli olduğunu seçmeniz isteniyor. Önce kendiniz deneyin, cevaplar slaytın altında açılır kutuda."
+  },
+  {
+   "slide": 84,
+   "text": "İkinci problem grubunda üç soru daha var. Dördüncü soruda dört farklı durumda iş parçacığının durumunu söylemeniz isteniyor: sleep içinde, dolu bir synchronized bloğa girerken, wait sonrasında ve run bitince. Beşinci soruda bir banka hesabı sınıfının iş parçacığı güvenli olup olmadığına karar vermeniz isteniyor. Altıncı soruda iki iş parçacığı iç içe synchronized bloklarını ters sırayla alıyor ve ne olabileceğini söylemeniz isteniyor. Önce kendiniz düşünün, sonra cevaplara bakın."
+  },
+  {
+   "slide": 85,
+   "text": "Alıştırmaların ilk grubunda iki soru var. Birinci alıştırmada bir ile bin arasındaki sayıların toplamını iki iş parçacığıyla hesaplamanız isteniyor. Biri ilk yarıyı, öteki ikinci yarıyı toplayacak, main ikisini bekleyip toplamı yazacak. İkinci alıştırmada bir ile bin arasındaki çift sayıları dört iş parçacığıyla, her biri iki yüz elli sayıya bakarak, ortak bir sayaçta saymanız isteniyor. Sayaç doğru çıkmalı. Önce kendiniz çözmeyi deneyin, çözümler açılır kutuda."
+  },
+  {
+   "slide": 86,
+   "text": "Alıştırmaların ikinci grubunda iki soru daha var. Üçüncü alıştırmada bir ile beş arasındaki sayıların karelerini üç iş parçacıklı bir havuzda Callable görevleriyle hesaplayıp Future nesnelerinden toplamanız isteniyor. Dördüncü alıştırmada her saniye tik yazan bir iş parçacığı yazmanız ve main'in üç buçuk saniye sonra onu interrupt ile durdurması isteniyor. Önce kendiniz deneyin, çözümler açılır kutuda."
+  },
+  {
+   "slide": 87,
+   "text": "Kaynaklar şunlardır. Oracle'ın The Java Tutorials eğitimindeki Concurrency dersi. James Gosling ve arkadaşlarının The Java Language Specification kitabı, Java SE 21 sürümü, Threads and Locks bölümü. Oracle'ın Java SE 21 API belgeleri. Brian Goetz ve arkadaşlarının Java Concurrency'in Practice kitabı. Paul Deitel ve Harvey Deitel'in Java: How to Program kitabı. Cay Horstmann'ın Core Java kitabının birinci cildi. Kathy Sierra, Bert Bates ve Trisha Gee'nin Head First Java kitabı. Joshua Bloch'un Effective Java kitabı."
+  },
+  {
+   "slide": 88,
+   "text": "Bölüm 10, İş Parçacıkları burada bitti. Sonraki bölüm: Bölüm 11, Veri Tabanı Programlama."
+  }
+ ]
+}
