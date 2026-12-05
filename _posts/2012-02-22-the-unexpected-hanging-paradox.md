@@ -6,7 +6,6 @@ permalink: /posts/2012/02/the-unexpected-hanging-paradox/
 tags:
   - math
   - paradox
-  - self-improvement
 ---
 
 The Unexpected Hanging Paradox appears to prove that a judge's announcement cannot be fulfilled — and then the announcement is immediately fulfilled. The contradiction is not in the judge's statement. It is in the prisoner's reasoning about knowledge.

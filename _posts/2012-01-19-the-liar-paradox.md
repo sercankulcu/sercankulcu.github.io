@@ -6,7 +6,6 @@ permalink: /posts/2012/01/the-liar-paradox/
 tags:
   - math
   - paradox
-  - self-improvement
 ---
 
 Consider the sentence: "This statement is false." It is only four words, but it creates a problem that has troubled philosophers and logicians for more than two thousand years.

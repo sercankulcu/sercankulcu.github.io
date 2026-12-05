@@ -4,8 +4,9 @@ excerpt: "How a CPU runs code: the fetch-decode-execute cycle, registers, the ca
 date: 2018-09-04
 permalink: /posts/2018/09/how-computer-computes/
 tags:
-  - career
-  - self-improvement
+  - hardware
+  - computer-science
+  - education
 ---
 
 A computer looks complicated from the outside, but its basic operation can be described with a simple cycle repeated billions of times per second. Understanding that cycle helps explain why software behaves the way it does — why some operations are fast, others slow, and what actually happens when code runs.

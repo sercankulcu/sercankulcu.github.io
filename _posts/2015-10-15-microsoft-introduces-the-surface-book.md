@@ -4,8 +4,7 @@ excerpt: "The 2015 Surface Book was Microsoft's first laptop: its Dynamic Fulcru
 date: 2015-10-15
 permalink: /posts/2015/10/microsoft-introduces-the-surface-book/
 tags:
-  - artificial-intelligence
-  - software
+  - hardware
   - computing-history
 ---
 

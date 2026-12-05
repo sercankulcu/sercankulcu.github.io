@@ -4,7 +4,8 @@ excerpt: "Docker Engine 1.12 built Swarm orchestration in, using Raft and mutual
 date: 2016-06-20
 permalink: /posts/2016/06/docker-announces-built-in-swarm-mode/
 tags:
-  - artificial-intelligence
+  - docker
+  - distributed-systems
   - software
   - computing-history
 ---

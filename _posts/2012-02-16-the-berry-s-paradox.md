@@ -6,7 +6,6 @@ permalink: /posts/2012/02/the-berry-s-paradox/
 tags:
   - math
   - paradox
-  - self-improvement
 ---
 
 Berry's Paradox lives in the uncomfortable space between language and mathematics — the space where ordinary words meet formal definitions and produce results neither can handle alone.

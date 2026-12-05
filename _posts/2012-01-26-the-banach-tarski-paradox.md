@@ -6,7 +6,6 @@ permalink: /posts/2012/01/the-banach-tarski-paradox/
 tags:
   - math
   - paradox
-  - self-improvement
 ---
 
 The Banach-Tarski Paradox is a theorem in mathematics stating that a solid ball in three-dimensional space can be decomposed into a finite number of disjoint subsets, which can then be reassembled — using only rigid motions: rotations and translations — into two solid balls each identical in size to the original. One ball becomes two. No stretching, no scaling, no adding material.

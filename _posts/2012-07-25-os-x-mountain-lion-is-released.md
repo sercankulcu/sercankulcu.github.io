@@ -4,7 +4,6 @@ excerpt: "What OS X Mountain Lion brought to the Mac in 2012 for $19.99, from iO
 date: 2012-07-25
 permalink: /posts/2012/07/os-x-mountain-lion-is-released/
 tags:
-  - artificial-intelligence
   - software
   - computing-history
 ---

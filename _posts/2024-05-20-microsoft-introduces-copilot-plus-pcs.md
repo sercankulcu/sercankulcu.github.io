@@ -5,7 +5,7 @@ date: 2024-05-20
 permalink: /posts/2024/05/microsoft-introduces-copilot-plus-pcs/
 tags:
   - artificial-intelligence
-  - software
+  - hardware
   - computing-history
 ---
 

@@ -5,7 +5,7 @@ date: 2026-03-16
 permalink: /posts/2026/03/nvidia-unveils-vera-rubin-at-gtc/
 tags:
   - artificial-intelligence
-  - software
+  - hardware
   - computing-history
 ---
 

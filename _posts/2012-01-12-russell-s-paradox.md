@@ -6,7 +6,6 @@ permalink: /posts/2012/01/russell-s-paradox/
 tags:
   - math
   - paradox
-  - self-improvement
 ---
 
 Russell's Paradox is one of those problems that looks harmless until one sentence turns mathematics against itself. Bertrand Russell discovered it around 1901 while reading Gottlob Frege's *Grundgesetze der Arithmetik* — an attempt to derive all of arithmetic from pure logic. Russell noticed that Frege's axiom allowing unrestricted set formation contained a contradiction, and he wrote a letter to Frege in June 1902 explaining it.

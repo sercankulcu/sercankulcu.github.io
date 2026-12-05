@@ -4,8 +4,7 @@ excerpt: "The 2008 MacBook Air's specs, price and trade-offs, and how its thin d
 date: 2008-01-15
 permalink: /posts/2008/01/macbook-air-redefines-the-thin-laptop/
 tags:
-  - artificial-intelligence
-  - software
+  - hardware
   - computing-history
 ---
 

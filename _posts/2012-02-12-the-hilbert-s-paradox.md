@@ -6,7 +6,6 @@ permalink: /posts/2012/02/the-hilbert-s-paradox/
 tags:
   - math
   - paradox
-  - self-improvement
 ---
 
 Hilbert's Hotel is one of my favourite ways to think about infinity. David Hilbert described the idea in a 1924 lecture in Göttingen; it was not published formally but was later popularised by the physicist George Gamow in his 1947 book *One Two Three... Infinity*. It remains the clearest illustration I know of why infinity does not behave like a very large finite number.

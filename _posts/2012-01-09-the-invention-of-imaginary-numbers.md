@@ -5,7 +5,7 @@ date: 2012-01-09
 permalink: /posts/2012/01/the-invention-of-imaginary-numbers/
 tags:
   - math
-  - self-improvement
+  - history
 ---
 
 Mathematics began very close to the physical world. People counted objects, measured land, followed the movement of stars, and solved practical problems.

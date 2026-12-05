@@ -4,7 +4,7 @@ excerpt: "Libra's technical design: BFT consensus, the Move language, the reserv
 date: 2019-07-15
 permalink: /posts/2019/07/facebook-announces-more-details-of-libra-s-technical-design/
 tags:
-  - artificial-intelligence
+  - distributed-systems
   - software
   - computing-history
 ---

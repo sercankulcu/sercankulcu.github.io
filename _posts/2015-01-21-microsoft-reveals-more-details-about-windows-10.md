@@ -4,7 +4,6 @@ excerpt: "What Microsoft showed at its January 2015 Windows 10 event: the hybrid
 date: 2015-01-21
 permalink: /posts/2015/01/microsoft-reveals-more-details-about-windows-10/
 tags:
-  - artificial-intelligence
   - software
   - computing-history
 ---

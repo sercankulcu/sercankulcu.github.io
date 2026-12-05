@@ -4,8 +4,8 @@ excerpt: "The July 2023 LK-99 room-temperature superconductor claim: rapid DFT c
 date: 2023-08-15
 permalink: /posts/2023/08/lk-99-claims-trigger-intense-computational-analysis/
 tags:
-  - artificial-intelligence
-  - software
+  - physics
+  - science
   - computing-history
 ---
 

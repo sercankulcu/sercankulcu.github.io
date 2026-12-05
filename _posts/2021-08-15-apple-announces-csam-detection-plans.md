@@ -4,8 +4,9 @@ excerpt: "Apple's 2021 plan to detect known CSAM on devices, why privacy researc
 date: 2021-08-15
 permalink: /posts/2021/08/apple-announces-csam-detection-plans/
 tags:
+  - privacy
+  - security
   - artificial-intelligence
-  - software
   - computing-history
 ---
 

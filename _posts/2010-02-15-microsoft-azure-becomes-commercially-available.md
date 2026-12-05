@@ -4,7 +4,7 @@ excerpt: "Azure's 2010 commercial launch showed that cloud computing was reachin
 date: 2010-02-15
 permalink: /posts/2010/02/microsoft-azure-becomes-commercially-available/
 tags:
-  - artificial-intelligence
+  - cloud
   - software
   - computing-history
 ---

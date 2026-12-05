@@ -6,7 +6,6 @@ permalink: /posts/2012/02/the-zeno-s-paradox/
 tags:
   - math
   - paradox
-  - self-improvement
 ---
 
 Zeno of Elea, a Greek philosopher from the fifth century BCE, created several paradoxes about motion that troubled thinkers for two thousand years and ultimately demanded new mathematics to resolve.

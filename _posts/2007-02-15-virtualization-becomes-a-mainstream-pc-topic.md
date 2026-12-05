@@ -4,8 +4,8 @@ excerpt: "How Intel VT-x and AMD-V brought hardware virtualization to ordinary P
 date: 2007-02-15
 permalink: /posts/2007/02/virtualization-becomes-a-mainstream-pc-topic/
 tags:
-  - artificial-intelligence
   - software
+  - cloud
   - computing-history
 ---
 

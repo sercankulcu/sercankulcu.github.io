@@ -4,7 +4,8 @@ excerpt: "Node.js in 2010: the single-threaded event loop on libuv, the C10K pro
 date: 2010-08-20
 permalink: /posts/2010/07/node-js-gains-attention-as-server-side-javascript/
 tags:
-  - artificial-intelligence
+  - javascript
+  - web
   - software
   - computing-history
 ---

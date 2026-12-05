@@ -4,9 +4,8 @@ excerpt: "How imaginary numbers went from Cardano's 'fictitious' roots to Euler'
 date: 2012-01-07
 permalink: /posts/2012/01/imaginary-numbers/
 tags:
-  - career
   - math
-  - self-improvement
+  - history
 ---
 
 The name "imaginary number" sounds almost like a joke — how can a number be imaginary? The name reflects a history of suspicion. These numbers were useful before anyone was comfortable saying they were real.

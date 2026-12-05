@@ -4,7 +4,7 @@ excerpt: "Three real AI advances of 2021, AlphaFold 2, GPT-3 and transformers, s
 date: 2021-05-18
 permalink: /posts/2021/05/revolutionizing-the-artificial-intelligence-landscape/
 tags:
-  - self-improvement
+  - artificial-intelligence
   - career
 ---
 

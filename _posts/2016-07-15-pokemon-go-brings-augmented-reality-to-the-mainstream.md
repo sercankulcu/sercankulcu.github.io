@@ -4,7 +4,8 @@ excerpt: "Pokémon Go's 2016 launch put GPS-based augmented reality in millions 
 date: 2016-07-15
 permalink: /posts/2016/07/pokemon-go-brings-augmented-reality-to-the-mainstream/
 tags:
-  - artificial-intelligence
+  - mobile
+  - games
   - software
   - computing-history
 ---

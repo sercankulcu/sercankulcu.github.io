@@ -5,7 +5,8 @@ date: 2013-05-21
 permalink: /posts/2013/05/a-genius-and-visionary-nicola-tesla/
 tags:
   - physics
-  - self-improvement
+  - biography
+  - history
 ---
 
 Nikola Tesla is one of those historical figures whose real achievements are impressive enough without adding legends. He was born in 1856 in Smiljan, in what is now Croatia, and moved to the United States in 1884. His work in electrical engineering became especially important during the development of alternating-current power systems.

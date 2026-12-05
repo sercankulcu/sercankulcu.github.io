@@ -6,7 +6,6 @@ permalink: /posts/2012/01/the-barber-paradox/
 tags:
   - math
   - paradox
-  - self-improvement
 ---
 
 The Barber Paradox is a simple story that carries the same logical problem as Russell's Paradox. Imagine a village with one barber. The rule is this: The barber shaves all men in the village who do not shave themselves, and only those men. At first, the rule seems clear.

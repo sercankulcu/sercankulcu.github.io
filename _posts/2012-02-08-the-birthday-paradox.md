@@ -6,7 +6,6 @@ permalink: /posts/2012/02/the-birthday-paradox/
 tags:
   - math
   - paradox
-  - self-improvement
 ---
 
 The Birthday Paradox is not a real contradiction. It is a collision between probability and intuition — and the gap between them is large enough that the result consistently surprises people even after they have heard the explanation before.

@@ -4,8 +4,8 @@ excerpt: "Wi-Fi 6 (802.11ax) in 2019: OFDMA, BSS Coloring, Target Wake Time and 
 date: 2019-12-15
 permalink: /posts/2019/12/wi-fi-6-hardware-becomes-widely-available/
 tags:
-  - artificial-intelligence
-  - software
+  - hardware
+  - internet
   - computing-history
 ---
 
