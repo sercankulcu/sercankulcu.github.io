@@ -32,7 +32,7 @@ $$
 
 The second line uses the factorial to define the factorial, which at first looks like cheating. It is not, because the argument gets smaller each time: $$4!$$ asks for $$3!$$, which asks for $$2!$$, and so on down to $$0!$$, which is simply 1. The chain $$n,\ n-1,\ n-2,\ \ldots,\ 0$$ must end, because the natural numbers cannot decrease forever.
 
-Mathematicians call such a definition **well-founded**: every chain of "smaller" cases reaches the bottom in finitely many steps. A circular definition goes round and round at the same level. A recursive one goes down a staircase that has a floor. Remove the floor, by forgetting the base case, and the process never ends. In a real computer that shows up as a program that runs forever or crashes with a stack overflow, a mechanism the next essays look at in detail.
+Mathematicians call such a definition **well-founded**: every chain of "smaller" cases reaches the bottom in finitely many steps. A circular definition goes round and round at the same level. A recursive one goes down a staircase that has a floor. Remove the floor, by forgetting the base case, and the process never ends. In a real computer that shows up as a program that runs forever or crashes with a stack overflow, a mechanism a later essay looks at in detail.
 
 The Fibonacci numbers show that the recursive case may need more than one smaller instance:
 

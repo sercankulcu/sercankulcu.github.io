@@ -12,7 +12,7 @@ tags:
    - probability
 ---
 
-Reasoning often ends with a decision: which action to take, which risk to accept, which outcome matters more. **Decision theory** studies rational choice when the outcome of an action depends on facts we do not control. It draws on logic, probability, economics, psychology and artificial intelligence. The previous piece introduced expected value and the difference between risk and uncertainty; this one looks at how those ideas become rules for choosing, where the rules disagree, and how real people depart from all of them.
+Reasoning often ends with a decision: which action to take, which risk to accept, which outcome matters more. **Decision theory** studies rational choice when the outcome of an action depends on facts we do not control. It draws on logic, probability, economics, psychology and artificial intelligence. The piece on probability introduced expected value and the difference between risk and uncertainty; this one looks at how those ideas become rules for choosing, where the rules disagree, and how real people depart from all of them.
 
 ## The Shape of a Decision
 

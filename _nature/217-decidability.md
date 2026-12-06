@@ -55,7 +55,7 @@ $$
 
 always correctly answered whether program $$P$$ halts on input $$x$$. Build a new program that takes $$P$$, asks $$H$$ what $$P$$ does on its own code, and then does the opposite: loops forever if $$H$$ says it halts, halts if $$H$$ says it loops. Running this program on its own code produces a contradiction whichever answer $$H$$ gives, so $$H$$ cannot exist. The structure is the same as Cantor's diagonal argument and Gödel's self-referential sentence, which is why the three results are so often taught together.
 
-As the previous piece on recursively enumerable sets showed, the halting problem and first-order validity are still semi-decidable: a yes can always be confirmed eventually, while a no may never be. The same holds for theoremhood in any effectively axiomatized theory, since we can list all proofs and wait.
+As the earlier piece on recursively enumerable sets showed, the halting problem and first-order validity are still semi-decidable: a yes can always be confirmed eventually, while a no may never be. The same holds for theoremhood in any effectively axiomatized theory, since we can list all proofs and wait.
 
 There is one important situation in which the waiting must end. Suppose a consistent, effectively axiomatized theory is complete, so that for every sentence $$P$$ it proves either
 

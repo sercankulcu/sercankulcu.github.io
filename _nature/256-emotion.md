@@ -34,7 +34,7 @@ In the brain, emotion is a network phenomenon. The **amygdala** is strongly invo
 
 Expression and culture add further layers. Emotions influence facial expressions, and expressions communicate information to others, but the mapping between them is not one-to-one; people often smile when embarrassed or cry when relieved, and context changes how a face is read. Cultures shape display rules, the concepts available for naming emotions, and how expressions are interpreted. Biology and culture interact, and neither alone explains the full emotional repertoire.
 
-Moods differ from emotions. They usually last longer and are less tied to a specific trigger, and they change the background against which events are interpreted. Emotions also steer attention, since threats and reward cues capture limited processing resources, and they affect memory, strengthening recall of salient events while sometimes distorting detail, as the previous essay discussed.
+Moods differ from emotions. They usually last longer and are less tied to a specific trigger, and they change the background against which events are interpreted. Emotions also steer attention, since threats and reward cues capture limited processing resources, and they affect memory, strengthening recall of salient events while sometimes distorting detail, as the essay on memory discussed.
 
 ## Emotion inside decisions
 

@@ -106,7 +106,7 @@ The attraction is that an engineer can write down what an expert operator would 
 
 ## Vagueness and Many-Valued Logic
 
-The previous discussion of vagueness described the sorites paradox: removing one grain from a heap never seems to destroy it, yet enough removals leave no heap. Fuzzy logic answers by making the boundary a slope instead of a cliff. Each step reduces "heap" a little, and no single grain makes the difference between true and false.
+The earlier essay on vagueness described the sorites paradox: removing one grain from a heap never seems to destroy it, yet enough removals leave no heap. Fuzzy logic answers by making the boundary a slope instead of a cliff. Each step reduces "heap" a little, and no single grain makes the difference between true and false.
 
 Critics ask whether a degree such as
 

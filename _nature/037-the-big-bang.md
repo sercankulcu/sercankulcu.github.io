@@ -31,7 +31,7 @@ In an expanding universe, light is stretched on its way to us because the space 
 
 $$1 + z = \frac{a_{\text{now}}}{a_{\text{emit}}}$$
 
-where $$a_{\text{emit}}$$ is the scale factor when the light left the galaxy and $$a_{\text{now}}$$ is its value today. Light with a redshift of 1 left its source when cosmic distances were half of what they are now. For nearby galaxies this behaves almost like an ordinary Doppler shift, and recession speed is roughly proportional to distance. For very distant galaxies only the full relativistic description works. The next pieces in this series return to expansion in more detail; here it is enough to see that expansion is the first pillar of the model.
+where $$a_{\text{emit}}$$ is the scale factor when the light left the galaxy and $$a_{\text{now}}$$ is its value today. Light with a redshift of 1 left its source when cosmic distances were half of what they are now. For nearby galaxies this behaves almost like an ordinary Doppler shift, and recession speed is roughly proportional to distance. For very distant galaxies only the full relativistic description works. Later pieces in this series, especially the one on why the universe is expanding, return to expansion in more detail; here it is enough to see that expansion is the first pillar of the model.
 
 ## A Thermal History
 

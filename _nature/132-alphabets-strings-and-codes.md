@@ -57,7 +57,7 @@ $$
 \tfrac{1}{2}\cdot 1+\tfrac{1}{4}\cdot 2+\tfrac{1}{8}\cdot 3+\tfrac{1}{8}\cdot 3=1.75
 $$
 
-bits per symbol, an eighth shorter, with no loss of information. A third goal is reliability: codes can add structured redundancy so that errors are detected or even corrected. These techniques are the subject of the next essays on encoding and bits; the point here is that the choice of code is a design decision with real consequences.
+bits per symbol, an eighth shorter, with no loss of information. A third goal is reliability: codes can add structured redundancy so that errors are detected or even corrected. These techniques are the subject of the later essays on encoding and bits; the point here is that the choice of code is a design decision with real consequences.
 
 ## DNA as a String
 

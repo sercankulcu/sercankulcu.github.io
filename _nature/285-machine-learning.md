@@ -13,7 +13,7 @@ tags:
    - reinforcement-learning
 ---
 
-Traditional programming tells a machine exactly which procedure to follow. Machine learning changes the relationship. Instead of writing every rule, we provide data, an objective and some form of feedback, and the system finds useful patterns by itself. The expert systems of the previous pieces failed largely because rules had to be written by hand; machine learning is the field's answer to that bottleneck. It works best for patterns that people use effortlessly but cannot describe, such as recognising a face or understanding speech, where no one could write down the rules even if they tried.
+Traditional programming tells a machine exactly which procedure to follow. Machine learning changes the relationship. Instead of writing every rule, we provide data, an objective and some form of feedback, and the system finds useful patterns by itself. The expert systems of the earlier piece failed largely because rules had to be written by hand; machine learning is the field's answer to that bottleneck. It works best for patterns that people use effortlessly but cannot describe, such as recognising a face or understanding speech, where no one could write down the rules even if they tried.
 
 Tom Mitchell gave the most quoted definition in his 1997 textbook: a program learns from experience E with respect to some class of tasks T and performance measure P if its performance at tasks in T, as measured by P, improves with experience E. The value of this definition is its structure. It makes us say what the task is, how success is measured and what counts as experience, and it insists that learning means measurable improvement.
 
