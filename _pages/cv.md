@@ -14,19 +14,19 @@ I am an Assistant Professor of Computer Engineering with professional software e
 
 ## Professional Experience
 
-### <img src="/images/logo-giresun.jpg" alt="GRU" width="72" height="72"> 2023-Present: Assistant Professor, Giresun University
+### <img src="/images/logo-giresun-144.webp" alt="GRU" width="72" height="72" loading="lazy" decoding="async"> 2023-Present: Assistant Professor, Giresun University
 I teach Operating Systems, Data Structures and Algorithms, and Introduction to Programming with Java. I prepare and continuously improve lectures, practical exercises, laboratory activities, assignments, and examinations, combining theoretical instruction with hands-on programming practice. I assess student progress through coursework and examinations and provide constructive feedback to support their academic and technical development.
 
-### <img src="/images/logo-giresun.jpg" alt="GRU" width="72" height="72"> 2015-2023: Teaching Assistant, Giresun University
+### <img src="/images/logo-giresun-144.webp" alt="GRU" width="72" height="72" loading="lazy" decoding="async"> 2015-2023: Teaching Assistant, Giresun University
 I taught and developed course materials for Object-Oriented Programming with Java, Professional Mathematics, and Professional English. My responsibilities included conducting tutorials and laboratory sessions, preparing exercises and assessments, evaluating student performance, and providing guidance and feedback to strengthen students' understanding and academic progress.
 
-### <img src="/images/logo-sdt.jpg" alt="SDT" width="72" height="54"> 2011-2015: Leader Software Engineer, SDT Space and Defence Technologies
+### <img src="/images/logo-sdt-144.webp" alt="SDT" width="72" height="54" loading="lazy" decoding="async"> 2011-2015: Leader Software Engineer, SDT Space and Defence Technologies
 I contributed to the development of digital data recorder systems based on real-time Linux distributions. My work involved integrating software with multiple communication and avionics interfaces, including MIL-STD-1553B, ARINC 429, CAN, and Ethernet. I also customized and optimized Linux kernels to meet project-specific functional and performance requirements, supporting system integration, testing, troubleshooting, and performance analysis throughout the development process.
 
-### <img src="/images/logo-sdt.jpg" alt="SDT" width="72" height="54"> 2008-2011: Senior Software Engineer, SDT Space and Defence Technologies
+### <img src="/images/logo-sdt-144.webp" alt="SDT" width="72" height="54" loading="lazy" decoding="async"> 2008-2011: Senior Software Engineer, SDT Space and Defence Technologies
 I contributed to the development of embedded simulation software using VxWorks, C, and C++. My responsibilities included researching guidance and control systems to improve the accuracy and reliability of simulation models, particularly for missile-system applications. I applied mathematical modeling techniques to simulation, guidance, and control problems and designed software for resource-constrained embedded platforms.
 
-### <img src="/images/logo-sdt.jpg" alt="SDT" width="72" height="54"> 2005-2008: Software Engineer, SDT Space and Defence Technologies
+### <img src="/images/logo-sdt-144.webp" alt="SDT" width="72" height="54" loading="lazy" decoding="async"> 2005-2008: Software Engineer, SDT Space and Defence Technologies
 I worked with cross-functional teams to design and implement tactical environment simulation software tailored to customer requirements. I developed software for Linux-based systems and integrated distributed simulations using High-Level Architecture and Distributed Interactive Simulation protocols. I also established software testing procedures, contributed to verification and troubleshooting activities, and participated in every stage of the software development lifecycle, from requirements analysis and implementation to integration, testing, deployment, and maintenance.
 
 
