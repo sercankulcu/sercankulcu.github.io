@@ -14,7 +14,7 @@ tags:
 
 Most wooden pencils are assembled from pieces. A graphite core is laid in grooves cut into one wooden slat, a second slat is glued on top, and the sandwich is shaped into individual pencils. BIC Evolution takes a different route. It replaces the wooden casing with a synthetic-resin body formed around the writing core.
 
-BIC launched Evolution in 1993. The company describes the original product as a graphite and colouring pencil made with recycled materials, and has since presented the range as a synthetic-resin pencil. The difference is easy to miss, because the finished object still looks familiar: it is long and hexagonal, it sharpens, and it writes like any other pencil. Yet the body is not a pair of wooden slats, and that changes the whole manufacturing problem.
+BIC launched Evolution in 1993, the date its own company history gives; a BIC press release in 2012 marked "20 years" of the pencil, counting from the year before. The company describes the original product as a graphite and colouring pencil made with recycled materials, and has since presented the range as a synthetic-resin pencil. The difference is easy to miss, because the finished object still looks familiar: it is long and hexagonal, it sharpens, and it writes like any other pencil. Yet the body is not a pair of wooden slats, and that changes the whole manufacturing problem.
 
 ## Wood Without a Tree
 
@@ -50,4 +50,4 @@ The 1993 launch places Evolution in a particular moment. By then the wooden penc
 
 That ordinariness creates a small problem for collectors. A wooden pencil shows its age through lacquer, ferrules and imprints, but a synthetic body hides what it is made of, and in a drawer of everyday stationery an Evolution looks like any other school pencil. The box, where the construction and any recycled-content claims are explained, is often the only record of what makes it different, so it is worth keeping with the pencil.
 
-**Sources:** BIC, "20 Years of BIC Evolution" (press release, 6 November 2012); BIC group history timeline; Pencil Talk, "Conté Evolution Wood-Free Pencil" (7 March 2006); Arthur D. Little alumni history of the EPCON plastic pencil.
+**Sources:** BIC, "20 Years of BIC Evolution" (press release, 6 November 2012); BIC group history timeline; BIC, company history book ("1993: Launch of the Evolution pencil"); Pencil Talk, "Conté Evolution Wood-Free Pencil" (7 March 2006); Arthur D. Little alumni history of the EPCON plastic pencil.
