@@ -119,7 +119,7 @@ Koşullu ifadeler programın farklı eylemler arasında seçim yapmasını sağl
 
 Döngüler bir kod bloğunu koşul doğru kaldığı sürece ya da belirli sayıda tekrarlar. Bölümde for, while ve do-while döngüleri, break ve continue, sayaç ve biriktirici, sınır hataları ve döngü değişmezi, iç içe döngüler ile basamak sayısı, asal sayı, Fibonacci ve desen yazdırma gibi örnekler yer alır.
 
-- [🖼️ Sunum](/files/computer/sunumlar/Bolum_08_Donguler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/computer/pdf/Bolum_08_Donguler.pdf) · [📖 Ders notu](/files/computer/notlar/Bolum_08_Donguler_Ders_Notu.html) · [📝 Sorular](/files/computer/sunumlar/Bolum_08_Donguler_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/computer-programming-java/tree/main/Bolum08/src)
+- [🖼️ Sunum](/files/computer/sunumlar/Bolum_08_Donguler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/computer/pdf/Bolum_08_Donguler.pdf) · [📖 Ders notu](/files/computer/notlar/Bolum_08_Donguler_Ders_Notu.html) · [📝 Sorular](/files/computer/sunumlar/Bolum_08_Donguler_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/computer-programming-java/tree/main/Bolum08/src) · [▶️ Video](https://youtu.be/T5Kzjf16NUY)
 - 🕹️ **Simülatörler:** [Döngü İzleyici](/files/computer/sunumlar/Bolum_08_Loop-Tracer.html)
 
 ---
@@ -128,7 +128,7 @@ Döngüler bir kod bloğunu koşul doğru kaldığı sürece ya da belirli sayı
 
 Metotlar programı yeniden kullanılabilir işlemlere böler. Bölüm metot tanımını ve çağrısını, çağrı yığınını, değer ile parametre aktarımını, dönüş değerlerini, aşırı yüklemeyi, değişken sayıda argümanı, kapsamı ve iyi metot tasarımını küçük metot örnekleriyle anlatır.
 
-- [🖼️ Sunum](/files/computer/sunumlar/Bolum_09_Metotlar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/computer/pdf/Bolum_09_Metotlar.pdf) · [📖 Ders notu](/files/computer/notlar/Bolum_09_Metotlar_Ders_Notu.html) · [📝 Sorular](/files/computer/sunumlar/Bolum_09_Metotlar_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/computer-programming-java/tree/main/Bolum09/src)
+- [🖼️ Sunum](/files/computer/sunumlar/Bolum_09_Metotlar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/computer/pdf/Bolum_09_Metotlar.pdf) · [📖 Ders notu](/files/computer/notlar/Bolum_09_Metotlar_Ders_Notu.html) · [📝 Sorular](/files/computer/sunumlar/Bolum_09_Metotlar_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/computer-programming-java/tree/main/Bolum09/src) · [▶️ Video](https://youtu.be/hThq16VEgac)
 - 🕹️ **Simülatörler:** [Metot Çağrı Yığını](/files/computer/sunumlar/Bolum_09_Method-Call-Stack.html)
 
 ---
@@ -137,7 +137,7 @@ Metotlar programı yeniden kullanılabilir işlemlere böler. Bölüm metot tan�
 
 Dizi, aynı tipte sabit sayıda değeri saklar ve her öğeye indisle erişim sağlar. Bölümde dizi oluşturma ve gezinme, toplam, en büyük ve en küçük gibi temel işlemler, dizi kopyalama ve Arrays yardımcıları, arama ve sıralama algoritmalarının Java kodu, iki boyutlu diziler ve matris işlemleri ile sınır dışı erişim hataları ele alınır.
 
-- [🖼️ Sunum](/files/computer/sunumlar/Bolum_10_Diziler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/computer/pdf/Bolum_10_Diziler.pdf) · [📖 Ders notu](/files/computer/notlar/Bolum_10_Diziler_Ders_Notu.html) · [📝 Sorular](/files/computer/sunumlar/Bolum_10_Diziler_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/computer-programming-java/tree/main/Bolum10/src)
+- [🖼️ Sunum](/files/computer/sunumlar/Bolum_10_Diziler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/computer/pdf/Bolum_10_Diziler.pdf) · [📖 Ders notu](/files/computer/notlar/Bolum_10_Diziler_Ders_Notu.html) · [📝 Sorular](/files/computer/sunumlar/Bolum_10_Diziler_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/computer-programming-java/tree/main/Bolum10/src) · [▶️ Video](https://youtu.be/UfOga5I2gX8)
 - 🕹️ **Simülatörler:** [Dizi Laboratuvarı](/files/computer/sunumlar/Bolum_10_Array-Lab.html)
 
 ---
@@ -146,7 +146,7 @@ Dizi, aynı tipte sabit sayıda değeri saklar ve her öğeye indisle erişim sa
 
 Dizgiler karakter dizilerini temsil eder ve metin işlemede kullanılır. Bölüm String oluşturmayı, değiştirilemezliği, indislemeyi, sık kullanılan String metotlarını, içerik karşılaştırmasını ve Türkçe karakterlerdeki tuzakları, dizgi havuzunu, StringBuilder ile verimli birleştirmeyi ve biçimli çıktıyı uygulamalarla anlatır.
 
-- [🖼️ Sunum](/files/computer/sunumlar/Bolum_11_Dizgiler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/computer/pdf/Bolum_11_Dizgiler.pdf) · [📖 Ders notu](/files/computer/notlar/Bolum_11_Dizgiler_Ders_Notu.html) · [📝 Sorular](/files/computer/sunumlar/Bolum_11_Dizgiler_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/computer-programming-java/tree/main/Bolum11/src)
+- [🖼️ Sunum](/files/computer/sunumlar/Bolum_11_Dizgiler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/computer/pdf/Bolum_11_Dizgiler.pdf) · [📖 Ders notu](/files/computer/notlar/Bolum_11_Dizgiler_Ders_Notu.html) · [📝 Sorular](/files/computer/sunumlar/Bolum_11_Dizgiler_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/computer-programming-java/tree/main/Bolum11/src) · [▶️ Video](https://youtu.be/xoU2LzOxdB8)
 - 🕹️ **Simülatörler:** [Dizgi Laboratuvarı](/files/computer/sunumlar/Bolum_11_String-Lab.html)
 
 ---
@@ -155,7 +155,7 @@ Dizgiler karakter dizilerini temsil eder ve metin işlemede kullanılır. Bölü
 
 Özyinelemeli bir metot, problemi daha küçük bir girdiyle kendini çağırarak çözer. Bölüm taban durumunu ve özyinelemeli durumu, çağrı yığınının davranışını, özyinelemeli çalışmaların izlenmesini, faktöriyel, EBOB, Hanoi kuleleri ve ikili arama gibi örnekleri, özyineleme ile döngünün karşılaştırılmasını ve belleklemeyi ele alır.
 
-- [🖼️ Sunum](/files/computer/sunumlar/Bolum_12_Ozyineleme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/computer/pdf/Bolum_12_Ozyineleme.pdf) · [📖 Ders notu](/files/computer/notlar/Bolum_12_Ozyineleme_Ders_Notu.html) · [📝 Sorular](/files/computer/sunumlar/Bolum_12_Ozyineleme_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/computer-programming-java/tree/main/Bolum12/src)
+- [🖼️ Sunum](/files/computer/sunumlar/Bolum_12_Ozyineleme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/computer/pdf/Bolum_12_Ozyineleme.pdf) · [📖 Ders notu](/files/computer/notlar/Bolum_12_Ozyineleme_Ders_Notu.html) · [📝 Sorular](/files/computer/sunumlar/Bolum_12_Ozyineleme_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/computer-programming-java/tree/main/Bolum12/src) · [▶️ Video](https://youtu.be/yWqbikQGfD8)
 - 🕹️ **Simülatörler:** [Özyineleme Görselleştirici](/files/computer/sunumlar/Bolum_12_Recursion-Visualizer.html)
 
 </div>

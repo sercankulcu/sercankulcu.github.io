@@ -43,7 +43,7 @@ An algorithm is a finite and well-defined sequence of steps for solving a proble
 
 Algoritma, bir problemi sonlu sayıda ve iyi tanımlanmış adımla çözen yöntemdir. Bölümde algoritma kavramı ve bir algoritmanın taşıması gereken özellikler gündelik örneklerle tanıtılır; algoritmadan koda geçiş ve algoritma türleri ele alınır. Girdi boyutu, satır satır işlem sayımı ve büyüme tablosuyla sabit, doğrusal, karekök, kübik, faktöriyel ve üstel zaman alan örnekler üzerinden çalışma süresinin girdi boyutuyla nasıl büyüdüğü gösterilir ve Öklid algoritmasının neden hızlı olduğu açıklanır.
 
-- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_01_Giris.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_01_Giris.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_01_Giris_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_01_Giris_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum01/src)
+- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_01_Giris.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_01_Giris.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_01_Giris_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_01_Giris_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum01/src) · [▶️ Video](https://youtu.be/u4ricgDbbDA)
 - 🕹️ **Simülatörler:** [Algoritma Karmaşıklığı Analizi](/files/algorithms/sunumlar/Bolum_01_Algorithm_Complexity.html)
 
 ---
@@ -52,7 +52,7 @@ Algoritma, bir problemi sonlu sayıda ve iyi tanımlanmış adımla çözen yön
 
 Bölümde adım sayma, en iyi, en kötü ve ortalama durum, alan karmaşıklığı ile Büyük O, Omega ve Teta gösterimleri ele alınır. Döngülerin toplam formülleriyle çözümlenmesi, yineleme bağıntılarının açma yöntemi ve özyineleme ağacıyla kurulup Ana Teorem ile çözülmesi örnek fonksiyonlar üzerinde işlenir; amortize analize de kısaca değinilir.
 
-- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_02_Algoritma_Karmasikligi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_02_Algoritma_Karmasikligi.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_02_Algoritma_Karmasikligi_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_02_Algoritma_Karmasikligi_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum02/src)
+- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_02_Algoritma_Karmasikligi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_02_Algoritma_Karmasikligi.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_02_Algoritma_Karmasikligi_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_02_Algoritma_Karmasikligi_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum02/src) · [▶️ Video](https://youtu.be/riWqCaCvd28)
 
 ---
 
@@ -60,7 +60,7 @@ Bölümde adım sayma, en iyi, en kötü ve ortalama durum, alan karmaşıklığ
 
 Sıralama, verinin belirli bir düzene sokulmasıdır ve pek çok algoritmanın ön adımını oluşturur. Bölümde kabarcık, eklemeli, seçimli ve Shell sıralaması gibi temel yöntemler ile birleştirme sıralaması, hızlı sıralama ve heap sort adım adım izlenir ve Java kodlarıyla çözümlenir. Karşılaştırmaya dayalı sıralamanın Ω(n log n) alt sınırı gösterilir; saymalı, basamak ve kova sıralaması gibi doğrusal zamanlı yöntemlerle gerçek kütüphanelerde kullanılan Timsort tanıtılır. Algoritmalar kararlılık, ek bellek ve karmaşıklık bakımından karşılaştırılır.
 
-- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_03_Siralama_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_03_Siralama_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_03_Siralama_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_03_Siralama_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum03/src)
+- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_03_Siralama_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_03_Siralama_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_03_Siralama_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_03_Siralama_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum03/src) · [▶️ Video](https://youtu.be/lk6BuT6rs88)
 - 🕹️ **Simülatörler:** [Sıralama Algoritmaları](/files/algorithms/sunumlar/Bolum_03_Sorting.html) · [Sıralama Yarışı](/files/algorithms/sunumlar/Bolum_03_Sorting_Race.html)
 
 ---
@@ -69,7 +69,7 @@ Sıralama, verinin belirli bir düzene sokulmasıdır ve pek çok algoritmanın 
 
 Arama, bir veri kümesinde istenen öğenin yerini bulma problemidir. Bölümde bekçili sürümüyle birlikte doğrusal arama, sıralı dizide ikili arama ve bu yöntemin örtük bir ikili arama ağacı olarak yorumu, tekrarlı öğelerde ilk konumun bulunması anlatılır. Hash fonksiyonları, doğrusal yoklama ve zincirleme ile hash tablosunda arama ve yük faktörünün maliyete etkisi incelenir. Ara değer arama, atlayarak arama ve üstel arama da ele alınır; algoritmalar aynı dizideki yoklama sayılarıyla karşılaştırılır ve hangi durumda hangisinin uygun olduğu tartışılır.
 
-- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_04_Arama_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_04_Arama_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_04_Arama_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_04_Arama_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum04/src)
+- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_04_Arama_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_04_Arama_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_04_Arama_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_04_Arama_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum04/src) · [▶️ Video](https://youtu.be/7Q9HD6Pqfmg)
 
 ---
 
@@ -79,7 +79,7 @@ Arama, bir veri kümesinde istenen öğenin yerini bulma problemidir. Bölümde 
 
 Çizgeler, yol ağlarından sosyal ağlara kadar düğümler ve bağlantılarla ifade edilebilen her yapıyı modellemekte kullanılır. Bölüm, çizgenin bellekte komşuluk listesi ve matrisiyle gösterimi, derinlik öncelikli (DFS) ve genişlik öncelikli (BFS) gezinme ile başlar. Ardından Tarjan ve Kosaraju algoritmalarıyla güçlü bağlantılı bileşenler, Kahn algoritması ve DFS ile topolojik sıralama ve iki parçalılık testi işlenir.
 
-- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_05_Cizge_Gezinme_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_05_Cizge_Gezinme_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_05_Cizge_Gezinme_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_05_Cizge_Gezinme_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum05/src)
+- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_05_Cizge_Gezinme_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_05_Cizge_Gezinme_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_05_Cizge_Gezinme_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_05_Cizge_Gezinme_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum05/src) · [▶️ Video](https://youtu.be/bvgcyPasV98)
 - 🕹️ **Simülatörler:** [Çizge Gezinme Simülatörü](/files/algorithms/sunumlar/Bolum_05_Graph_Traversal.html)
 
 ---
