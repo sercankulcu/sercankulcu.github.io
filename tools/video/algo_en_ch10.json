@@ -1,0 +1,328 @@
+{
+ "deck": "files/algorithms/slides/Chapter_10_Advanced_String_Algorithms.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Algorithms course, Chapter 10: Advanced String Algorithms. In this chapter we look at lexicographic order and radix sort, regular expressions and finite state machines, Levenshtein distance and other similarity measures, and finally suffix arrays and the Burrows Wheeler transform."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. In sorting, you will compare strings in lexicographic order and run LSD and MSD radix sort step by step, and you will explain why the cost is order W times N plus R. In parsing, you will read and write regular expressions and design a finite state machine, a DFA, and run it on an input. In similarity, you will compute Levenshtein distance with a dynamic programming table, read the edit sequence back from it, and compare it with Hamming, LCS and common substring measures. In transforms, you will build a suffix array, use it for search, and compute and invert the Burrows Wheeler transform."
+  },
+  {
+   "slide": 3,
+   "text": "This chapter covers four families of algorithms that work on strings. The first is string sorting. Lexicographic order arranges strings as in a dictionary by comparing character codes, and radix sort groups strings without comparisons by treating each character as a digit. The second is parsing. Regular expressions describe a search pattern, and finite state machines read the input one character at a time and change state. The third is similarity. Levenshtein distance counts the minimum number of single character edits, and LCS is the longest common subsequence. The fourth is transformation: the suffix array, and the Burrows Wheeler transform, which is the first stage of bzip2."
+  },
+  {
+   "slide": 4,
+   "text": "Lexicographic order, or alphabetical order, arranges items by the positions of their characters in the alphabet or code table. We compare the first characters. If they are equal, we move on to the next ones. The first differing character decides. So apple comes before banana, because a comes before b. If one string runs out, the shorter one, the prefix, comes first: car comes before cart. The table shows more cases. Note that Zebra comes before apple, because uppercase Z has code 90 and lowercase a has code 97. The computer's alphabet is the character code, so every uppercase letter comes before every lowercase one, and Turkish letters come after z. For Turkish dictionary order, Java offers the Collator class."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "This slide traces a compare function on apple and apricot. Watch the index k move along both strings. We call compare with apple and apricot. A negative result means the first string comes first, as with String compareTo.",
+    "At most as many characters as the shorter string can be compared, so n is the minimum of 5 and 7, which is 5.",
+    "k is 0, which is less than n, so the loop starts with the first character.",
+    "We read x equal to a, code 97, and y equal to a, code 97.",
+    "The two characters are equal, so they decide nothing. We move on to the next character.",
+    "k is now 1, still less than n, so the loop continues with the second character.",
+    "We read x equal to p, code 112, and y equal to p, code 112.",
+    "Again the characters are equal, so we move on.",
+    "k is 2, still less than 5, so the loop continues with the third character.",
+    "Now x is p, code 112, and y is r, code 114.",
+    "p and r are different. This is the first differing character, at position 3.",
+    "The function returns 112 minus 114, which is minus 2. The result is negative, so apple comes before apricot. The remaining characters are never examined."
+   ]
+  },
+  {
+   "slide": 6,
+   "text": "Here are two more examples. The words EDUCATIVE and EDUCATED agree on their first six letters. At the seventh letter, E has code 69 and I has code 73, so EDUCATED comes first. Numbers sorted as strings behave differently from numbers sorted by value. They are compared character by character from the left, so 11 comes before 2, because the character 1 comes before the character 2. In the same way, 123, 45, 6 and 789 are already in lexicographic order. If you need numeric order, convert the strings to integers, or pad them on the left with zeros to equal length, so that 02 comes before 11."
+  },
+  {
+   "slide": 7,
+   "text": "This code sorts an array of strings with a simple exchange sort. For each position i, it compares a at index i with every later element and swaps when compareTo is positive. So each position receives the smallest of the remaining strings. One compareTo call reads at most W characters, where W is the length of the longest string. There are order N squared comparisons, so the total time is order N squared times W. With merge sort we need only order N log N comparisons, which gives order W times N log N. The table shows two inputs and their sorted outputs. Any comparison sort needs at least order N log N comparisons. Radix sort makes no comparisons, so this lower bound does not apply to it."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "This slide shows LSD radix sort on ten three letter words, from cab to ebb. Each pass is a stable counting sort on one character, from right to left. In pass 1 we distribute the words into buckets by their last character. Words in the same bucket, like cab and dab, keep their input order.",
+    "In pass 2 we sort by the middle character. In bucket a, the words cab, dab, bad, dad and fad keep the order from the previous pass, because b comes before d.",
+    "In pass 3 we sort by the first character. The array is now in lexicographic order: ace, add, bad, bed, bee, cab, dab, dad, ebb, fad."
+   ]
+  },
+  {
+   "slide": 9,
+   "text": "This is LSD radix sort in Java. The method lsd sort finds the longest length W and calls count sort once for each character position, from right to left. Count sort works in three parts. First it counts how many strings have each character at position d. Then it turns the counts into prefix sums, so each count marks where its bucket ends. Finally it places the strings into a helper array from back to front, so equal keys keep their order. This is what makes the sort stable. The helper method ch returns 0 for a string that is too short, so car comes before cart. One pass costs order N plus R, with alphabet size R equal to 256, and W passes give order W times N plus R."
+  },
+  {
+   "slide": 10,
+   "text": "MSD radix sort works from left to right. First it splits all strings into buckets by their first character, here B, C, M and W. Then it sorts each bucket recursively on the next character. It stops at a bucket with one element or at the end of a string, shown by the end marker. The green cells are the characters that must be read to fix each word's place, its distinguishing prefix. MSD examines only these characters. One character is enough for MIDNIGHT, but COMPARISON and COMPUTER need five. When strings share long prefixes, MSD also reads every character. A count array of size 256 is expensive for small buckets, so practical versions switch to insertion sort for small subarrays."
+  },
+  {
+   "slide": 11,
+   "text": "Let us compare the costs. LSD makes W passes, and each pass goes over N strings and R buckets, so the time is order W times N plus R. With a fixed alphabet of 256 characters this is order W times N: the longest string length times the number of items. The table compares four methods. Exchange sort with compareTo takes order N squared times W, uses constant extra memory, and is not stable. Merge sort takes order W times N log N and is stable. LSD radix sort takes order W times N plus R, with extra memory for N plus R. MSD is order N times W in the worst case. LSD is ideal for short keys of fixed length, such as license plates, postal codes and IP addresses. When lengths vary widely, prefer MSD or a comparison sort."
+  },
+  {
+   "slide": 12,
+   "text": "This slide is an interactive simulation of LSD radix sort on strings. On screen there is a data input box, and buttons to load data, step forward, play automatically and reset. Below them, an area shows the current array. The simulation sorts the strings one character position per pass, as we saw on the previous slides. The video shows only the starting screen. To try it with your own data, open the slides page."
+  },
+  {
+   "slide": 13,
+   "text": "A regular expression, or regex, is a string that describes a search pattern. We use it to find, validate, extract or replace every part of a text that matches the pattern. It automates text processing tasks such as log analysis, form validation, data cleaning and the lexical analysis in compilers. In theory, every regular expression has an equivalent finite state machine. This is Kleene's theorem. The table shows a few patterns. colou question mark r matches both color and colour. gr, then a or e in a group, then y, matches gray and grey but not groy. backslash d plus matches runs of digits, so it finds 20, 99 and 5. A pattern with word boundaries around cat matches only the word cat, not catalog. In Java, regular expressions are in the package java util regex, with the Pattern and Matcher classes. Inside a Java string the backslash is written twice."
+  },
+  {
+   "slide": 14,
+   "text": "This table lists the basic operators. The dot matches any single character except a newline. The star means zero or more of the item before it, the plus means one or more, and the question mark means zero or one. Square brackets match one character from a set, so c or k followed by ar matches car and kar, but not bar. The caret marks the start of the string and the dollar sign marks the end. Parentheses group a subexpression, so the group ab, repeated one or more times from start to end, matches ab and abab but not aba. The columns show whether the string contains a matching part, as Matcher find checks. Star, plus and question mark apply only to the item right before them: a character, a set or a group."
+  },
+  {
+   "slide": 15,
+   "text": "Here are more operators and special characters. Curly braces give a number of repeats, for example backslash d with 4 in braces means exactly four digits. The vertical bar separates alternatives, such as cat or dog. Backslash b is a word boundary. Backslash d is a digit, backslash w is a word character, which is a letter, digit or underscore, and backslash s is whitespace. The uppercase forms are the complements: a non digit, a non word character, and a non whitespace character. To match a special character itself, we escape it with a backslash, for example a backslash before a dot matches a real dot. Backslash w matches only one character, so for a whole word write backslash w plus. In Java, backslash w covers only ASCII letters by default. For Turkish text, use the letter property class or the Unicode character class flag."
+  },
+  {
+   "slide": 16,
+   "text": "A character class in square brackets matches one character from a set. The class abc matches a, b or c. A range like a to z matches any lowercase letter, A to Z any uppercase letter, and 0 to 9 any digit. Classes can be combined, for example letters and the underscore. A negated class starts with a caret inside the bracket. It matches any character not in the set, so a class that excludes digits, repeated, finds ab and cd in ab12cd. Remember that the caret means not only at the start of a bracket. Outside, it marks the start of the string. Inside a set, the dot, star and plus are not special. A hyphen denotes a range, so to match it literally, put it first or last. The range a to z is based on character codes, so Turkish letters are not in it."
+  },
+  {
+   "slide": 17,
+   "text": "Quantifiers set how many times an item repeats. a star means zero or more a's, a plus means one or more, and a question mark means zero or one. A number in braces gives an exact count, such as exactly three a's. Two numbers give a range, such as two to four, and a number with a comma gives a minimum, such as at least two. Parentheses group items and capture them. The group abc matches exactly abc, the group a or b or c matches one of them, and the group ab with a plus matches ab, abab and so on. In Java we read a captured group with m dot group 1. Quantifiers are greedy by default, so two to four a's takes the longest piece, four a's. A question mark after the quantifier makes it lazy, so it takes the shortest match, for example only the first tag in a line of HTML."
+  },
+  {
+   "slide": 18,
+   "text": "Lookahead and lookbehind test a position without consuming characters. a followed by a lookahead for b matches an a that comes before b. A negative lookahead matches an a not followed by b. A lookbehind for b matches an a that comes after b, and a negative lookbehind matches an a not preceded by b. The last column shows, for the text ab ac ba, which a's each pattern selects. Lookaround consumes no characters, so the match of a with a lookahead for b is just the a. The b is not part of the match. A useful example is password validation. Two lookaheads at the start check that the text contains at least one digit and at least one uppercase letter, and the rest requires at least 8 characters."
+  },
+  {
+   "slide": 19,
+   "text": "This slide shows three validation expressions. The email pattern has a user name of allowed characters, then the at sign, a domain, a literal dot, and an extension of at least two letters. So the first example address, with a dotted user name and a full domain, is valid. ali at tr is not, because it has no dot and extension, and a name with a space is not valid either. The phone pattern has an optional country code, a plus sign with one to three digits followed by a hyphen or space, and then exactly ten digits. The URL pattern accepts http or https, a first character that is not whitespace or certain symbols, and then non whitespace characters. So an ftp address is rejected. These expressions are practical approximations. They do not cover the full standards for email addresses and URIs."
+  },
+  {
+   "slide": 20,
+   "text": "This slide shows a parse tree for a URL, http colon slash slash didit dot csail dot mit dot edu, port 4949. A small grammar describes it. A url is http colon slash slash, then a host, a colon, a port and a slash. A host is a word followed by a dot and another host, or just a word. A word is one or more lowercase letters, and a port is one or more digits. The tree shows how the host splits into the words didit, csail, mit and edu. The grammar looks recursive, but it uses only tail recursion, so an equivalent regular expression exists. Nested structures such as balanced parentheses cannot be described by a regular expression. They need a context free grammar and a parser."
+  },
+  {
+   "slide": 21,
+   "text": "In Java we use the Pattern and Matcher classes. The code compiles the pattern Age, colon, then a group of digits, then a comma. It creates a matcher on the input string. If find returns true, group 1 holds the digits, 30, and the code converts them to an integer and prints the age. The table shows three patterns for the same input. The pattern for the name uses a lazy dot star, so it stops at the first comma and captures Ali Veli. The pattern for the age captures one or more digits, 30. The pattern for the email captures everything up to the end of the line. The same job can be done without regular expressions, using indexOf and substring between a start marker and an end marker. Note that find matches part of the text, while matches checks the whole text."
+  },
+  {
+   "slide": 22,
+   "text": "This slide is a regex tester that runs in the browser. On screen there is a pattern box, a case insensitive option, and a text box. There are also example buttons for digits, colour, email, lookahead and groups. Matches are highlighted in the text, and captured groups are listed. The tester uses the browser's JavaScript regex engine, whose syntax is largely the same as Java's. The video shows only the starting screen. To try your own patterns, open the slides page."
+  },
+  {
+   "slide": 23,
+   "text": "A finite state machine, or FSM, is a mathematical model that processes a string one character at a time. It has finitely many states, and its only memory is the current state. It is simple, yet it handles complex tasks such as lexical analysis, protocols and pattern search. Formally, a machine has five parts. The states Q are the distinct states the machine can be in. The alphabet sigma is the set of input symbols. The start state q zero is where processing begins. The transition function delta takes a state and a symbol and gives the new state. The accept states F are a subset of Q. If the machine is in an accept state when the string ends, the string is accepted. The small example has two states and accepts binary strings that end in 1. The accept state is drawn with a double ring."
+  },
+  {
+   "slide": 24,
+   "text": "There are three kinds of finite state machines. In a DFA, a deterministic finite automaton, every pair of state and symbol has exactly one transition. It is simple to run, in order n time. In an NFA, a nondeterministic finite automaton, a pair may have zero, one or several transitions, so the machine is in a set of states at once. An epsilon NFA also allows empty transitions that read no symbol. It can be built directly from a regular expression with Thompson's construction. The chain goes from regex to epsilon NFA, then to NFA with epsilon closure, then to DFA with the subset construction. All three kinds recognize the same languages, the regular languages, although a DFA can need 2 to the power n states in the worst case. Tools like grep, lex and compiler lexers use this chain."
+  },
+  {
+   "slide": 25,
+   "text": "Simulating a DFA is simple. We enter the start state. For each character, we update the state from the transition table. When the string ends, we check whether the final state is an accept state. The Java method accepts takes the table delta, an array of accept flags, and the string. It starts in state 0, makes one table lookup per character, and at the end returns whether the state is accepting. The table has one row per state and one column per symbol. Each character costs one table lookup, so a string of length n is processed in order n time, with no backtracking."
+  },
+  {
+   "slide": 26,
+   "text": "This machine recognizes the word nice. Each state stands for the prefix read so far: nothing, n, ni, nic, and nice. The states are Start, n found, i found, c found, and Success. If the expected character does not arrive, the machine moves to the Error state and stays there. This is called a trap state. For the input nice, the machine goes through states 1, 2, 3, 4 and 5, and accepts. For nine, it goes 1, 2, 3, and then to 6, Error, because the third character n is not c. Any character after Success also leads to Error, so nicer is rejected. Self loops that are not drawn are implied."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "This slide runs a DFA over the binary alphabet with six states, A to F, on the input 10011. The table below gives exactly one next state for each state and symbol. We start in state A.",
+    "The first symbol is 1. From A on 1, the machine moves to B.",
+    "The second symbol is 0. From B on 0, the machine stays in B.",
+    "The third symbol is also 0, so the machine stays in B.",
+    "The fourth symbol is 1. From B on 1, the machine moves to C.",
+    "The fifth symbol is 1. From C on 1, it moves to D. The input is finished and D is an accept state, so the string is accepted."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "This automaton searches for the pattern ACACAGA. The state q is the length of the longest prefix of the pattern that matches the end of the text read so far. All transitions that are not drawn go to state 0. Reaching state 7 means a match. The table shows the text GACACACAGA and the state after each character. The match is found at position 3. Look at the seventh character, C. The machine was in state 5 and expected G, so it goes back to state 4, not to 0. The end of ACACAC can continue as the prefix ACAC. This is the automaton form of the KMP prefix function. Building the automaton takes order m times the alphabet size, and the search takes order n."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "This slide traces the search for ACACAGA in the text GACACACAGA with a prebuilt automaton. The state q is the length of the longest pattern prefix that matches the end of the text. Only forward transitions are drawn. At the start q is 0.",
+    "The character at index 0 is G. It extends no prefix of the pattern, so q stays 0.",
+    "At index 1 we read A, the next pattern character. q goes from 0 to 1.",
+    "At index 2 we read C, the next pattern character. q goes from 1 to 2.",
+    "At index 3 we read A. q goes from 2 to 3.",
+    "At index 4 we read C. q goes from 3 to 4.",
+    "At index 5 we read A. q goes from 4 to 5.",
+    "At index 6 we read C, but the automaton expected G. q is not reset: ACACAC ends with the prefix ACAC, so q goes from 5 to 4. We never back up in the text.",
+    "At index 7 we read A, the next pattern character. q goes from 4 to 5.",
+    "At index 8 we read G, the expected character. q goes from 5 to 6.",
+    "At index 9 we read A, and q goes from 6 to 7, which equals m. The pattern is found, and the function returns 9 minus 7 plus 1, which is 3."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "This slide traces a function that finds numbers in text with three states: START, DIGIT and DECIMAL. The input is a dollar sign, 20.99, the word or, and 5 followed by a dot. We begin in START with an empty buffer.",
+    "The dollar sign is neither a digit nor a dot. The state stays START and nothing happens.",
+    "The character 2 is a digit and the state is START, so the machine moves to DIGIT. 2 goes into the buffer.",
+    "The character 0 is a digit. The state stays DIGIT and the buffer becomes 20.",
+    "A dot arrives, so the machine moves to DECIMAL. The dot is added to the buffer.",
+    "The character 9 is a digit. The state stays DECIMAL and the buffer becomes 20.9.",
+    "Another 9 arrives. The state stays DECIMAL and the buffer becomes 20.99.",
+    "A space is not part of a number. The number ends, 20.99 is printed, the buffer is cleared, and the state goes back to START.",
+    "The letter o is neither a digit nor a dot. The state stays START and nothing happens.",
+    "The letter r is not a digit or a dot either, so nothing happens.",
+    "The next space is also ignored. The state stays START.",
+    "The character 5 is a digit and the state is START, so the machine moves to DIGIT. The buffer becomes 5.",
+    "A dot arrives, so the machine moves to DECIMAL and adds the dot. The buffer now holds 5 and a dot.",
+    "The input is finished. The state is DECIMAL, not START, so the buffer is printed as 5 with a trailing dot. Including this dot in the number is a flaw of the machine."
+   ]
+  },
+  {
+   "slide": 31,
+   "text": "This slide is an interactive simulation of string parsing with a finite state machine. On screen there is an input box, and buttons to load the input, step forward, play automatically and reset. The simulation reads the input one character at a time and shows how the machine changes state. The video shows only the starting screen. To try it, open the slides page."
+  },
+  {
+   "slide": 32,
+   "text": "Levenshtein distance, introduced by Vladimir Levenshtein in 1965, measures how different two strings are. It is the minimum number of single character edits needed to turn one string into the other. It is used in autocorrect, spell checking, DNA sequence comparison and fuzzy search. It is a metric: the distance from a string to itself is 0, the distance is symmetric, and the triangle inequality holds. There are three edits. Insertion adds a character, deletion removes one, and substitution replaces one character with another. For example, kitten becomes sitten by replacing k with s, then sittin by replacing e with i, then sitting by inserting g. So the distance is 3. No shorter sequence exists, and dynamic programming proves it."
+  },
+  {
+   "slide": 33,
+   "text": "Here are more edit examples. HONDA becomes HYUNDAI by substituting O with Y, inserting U, and inserting I, so the distance is 3. In example a, rain becomes shine in 3 edits: substitute r with s, substitute a with h, and insert e. In example b, shine becomes rain in 3 edits: substitute s with r, substitute h with a, and delete e. In example c, shine becomes train in 4 edits: insert t, substitute s with r, substitute h with a, and delete e. A struck through orange letter is deleted. The distance is symmetric. Examples a and b are inverses of each other: insertions and deletions swap roles."
+  },
+  {
+   "slide": 34,
+   "text": "We compute Levenshtein distance with dynamic programming. D at i, j is the minimum cost of turning the first i characters of a into the first j characters of b. The first column holds i, for i deletions, and the first row holds j, for j insertions. If the characters a i and b j are equal, D at i, j equals the upper left value. Otherwise it is 1 plus the minimum of three neighbors: the cell above for a deletion, the cell to the left for an insertion, and the upper left cell for a substitution. Each subproblem is solved once and stored in a table with m plus 1 rows and n plus 1 columns. The answer is in the bottom right corner. A cell depends only on its upper, left and upper left neighbors, so we fill the table row by row. Time is order m times n. Memory is also order m times n, or only two rows if we need just the distance."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "This slide fills the edit distance table for CARS in the rows and PAIRS in the columns. We start with the first row, 0 to 5, for insertions, and the first column, 0 to 4, for deletions.",
+    "Row 1, for C, is filled. C and P differ, so D at 1, 1 is 1 plus the minimum of 0, 1 and 1, which is 1. This is a substitution.",
+    "Row 2, for A, is filled. A equals A, so D at 2, 2 copies the upper left value, 1, with no added cost.",
+    "Row 3, for R, is filled. R equals R, so D at 3, 4 equals D at 2, 3, which is 2. That cell was 1 plus the minimum of 1, 2 and 3, because A and I differ.",
+    "Row 4, for S, is filled. S equals S, so D at 4, 5 equals D at 3, 4, which is 2.",
+    "The result in the bottom right corner is 2. Reading back: substitute C with P, A is equal, insert I, and R and S are equal. So CARS becomes PARS, then PAIRS."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "This is the Levenshtein method in Java. It creates a table D with m plus 1 rows and n plus 1 columns. The first column is filled with i for deletions and the first row with j for insertions. Then two nested loops fill the rest. If character i minus 1 of a equals character j minus 1 of b, the cell copies the upper left value. Otherwise it is 1 plus the minimum of the replace, insert and delete neighbors. The method returns the bottom right value. Note that table index i corresponds to string index i minus 1, because row 0 is for the empty prefix. Some results: kitten and sitting give 3, ercan and sercan give 1, and apple and banana give 5."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "This slide traces the Levenshtein code on kar and ark, with kar on the rows and ark on the columns. Column 0 holds i deletions and row 0 holds j insertions, the cost of converting to or from the empty prefix.",
+    "k and a differ, so the cell is 1 plus the minimum of replace 0, insert 1 and delete 1, which gives 1.",
+    "k and r differ. 1 plus the minimum of replace 1, insert 1 and delete 2 gives 2.",
+    "The first character of kar and the third character of ark are both k, so this cell is free. D at 1, 3 takes the upper left value, 2.",
+    "In row 2, a matches the first character of ark. D at 2, 1 takes the upper left value, 1.",
+    "a and r differ. 1 plus the minimum of replace 1, insert 1 and delete 2 gives 2.",
+    "a and k differ. 1 plus the minimum of 2, 2 and 2 gives 3.",
+    "In row 3, r and a differ. 1 plus the minimum of replace 2, insert 3 and delete 1 gives 2.",
+    "r matches the second character of ark, so the cell is free. D at 3, 2 takes the upper left value, 1.",
+    "r and k differ. 1 plus the minimum of replace 2, insert 1 and delete 3 gives 2.",
+    "The answer, D at 3, 3, is 2. We delete the leading k of kar to get ar, then append k to get ark. The green path shows these two edits."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "This slide is an interactive simulation of Levenshtein distance. On screen there are two input boxes, for string A and string B, and buttons to build the matrix, step forward, play automatically and reset. Below them is the dynamic programming table. The legend shows the current cell, its deletion, insertion and substitution sources, and the cells already computed, in different colors. The video shows only the starting screen. To try it with your own strings, open the slides page."
+  },
+  {
+   "slide": 39,
+   "text": "This table compares similarity measures on AGGTAB and GXTXAYB. Hamming distance counts differing positions in strings of equal length, in order n time. Here it is undefined, because the lengths are 6 and 7. Levenshtein distance is 4. The longest common subsequence, LCS, keeps relative order but need not be contiguous. Here it is GTAB, of length 4. It uses a table like Levenshtein's: diagonal plus 1 on a match, otherwise the larger of up and left. The longest common substring must be contiguous, and here it has length 1. If only insertions and deletions are allowed, the distance is m plus n minus 2 times the LCS, which is 6 plus 7 minus 8, so 5. Substitutions bring it down to 4. A similarity ratio is 1 minus d divided by the longer length. For kitten and sitting, that is about 0.57."
+  },
+  {
+   "slide": 40,
+   "text": "A suffix array holds the starting indices of all suffixes of a string, in sorted order. Each suffix runs from some position to the end of the string. Every substring is a prefix of some suffix, so a suffix array is a compact representation of all substrings. The left table lists the suffixes of banana by start index. The right table lists them in sorted order: a, ana, anana, banana, na, nana. So the suffix array of banana is 5, 3, 1, 0, 4, 2. It needs only n integers, order n memory, while a suffix trie can need order n squared nodes. Suffix arrays are used in string search, genome analysis, the Burrows Wheeler transform and data compression."
+  },
+  {
+   "slide": 41,
+   "text": "There are several ways to build a suffix array. The brute force method generates all suffixes and sorts them with Arrays sort. Each comparison can take order n, so the time is order n squared log n. Manber and Myers, in 1990, used prefix doubling. They derive the order on 2k characters from the order on k characters without comparing letters, by radix sorting pairs of ranks. This takes order n log n. Larsson and Sadakane use the same doubling, but re-sort only the groups not yet separated. It is also order n log n. DC3 and SA-IS sort a subset of the suffixes recursively and merge in the rest, in order n time. So prefix doubling is not linear. Linear time construction came later, with these algorithms."
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "This slide shows the Manber Myers prefix doubling idea on banana. The order on 2k characters comes from the order on k characters. With k equal to 1, we sort the suffixes by their first character: a gets rank 0, b rank 1, and n rank 2. Equal ranks are not yet separated.",
+    "With k equal to 2, the key is a pair: the rank at i and the rank at i plus 1, or minus 1 if that is past the end. We compare no letters, only pairs of numbers. The new ranks go from 0 to 3.",
+    "With k equal to 4, the key is the rank at i and the rank at i plus 2. After sorting these pairs, all ranks are distinct, so the suffix array is 5, 3, 1, 0, 4, 2."
+   ]
+  },
+  {
+   "slide": 43,
+   "text": "Searching with a suffix array is fast. The suffixes are sorted, so those that start with a pattern P form a contiguous range in the array. We find both ends of the range with binary search. There are order log n steps, and each comparison costs order m, so the search takes order m log n. A suffix array uses far less memory than a suffix trie, just n integers. If we add the LCP array, which stores the longest common prefix of adjacent suffixes, we can find the longest repeated substring in order n. In the example, we search for an in banana. The middle entry, rank 2, is anana, which starts with an. The two boundary searches find ranks 1 and 2, so an occurs at positions 3 and 1."
+  },
+  {
+   "slide": 44,
+   "steps": [
+    "This slide traces suffix array search for the pattern an in banana, with the suffix array 5, 3, 1, 0, 4, 2. Suffixes starting with an form a contiguous range, and two binary searches find its ends. At first lo is 0 and hi is 6.",
+    "mid is 3. The suffix banana is not less than an, so hi becomes 3.",
+    "mid is 1. The suffix ana is not less than an, so hi becomes 1.",
+    "mid is 0. The suffix a is less than an, so lo becomes 1. Now lo equals hi and the first loop ends.",
+    "The first suffix not less than an is at rank 1, so first is 1. For the second search, hi is reset to the end of the array, 6.",
+    "mid is 3. banana does not start with an, so hi becomes 3.",
+    "mid is 2. anana starts with an, so lo becomes 3. Now lo equals hi.",
+    "The result is the range from rank 1 up to rank 3, so ranks 1 and 2, with suffix array values 3 and 1. The pattern an occurs in banana at positions 3 and 1. Five comparisons were enough, since each binary search takes at most 3."
+   ]
+  },
+  {
+   "slide": 45,
+   "text": "The Burrows Wheeler transform, or BWT, was published in 1994. It rearranges the input. It changes no characters, only their positions. It brings equal characters together, because characters that come before similar contexts end up next to each other. This improves the performance of compression algorithms. The transform is reversible, so the original data can be recovered. There are four steps. Generate all cyclic rotations of the input. Sort the rotations alphabetically. Form a new string from the last characters of the sorted rotations, called column L. Finally, store the row number of the original string, or append a unique dollar sign. The small example turns aba with a dollar sign into the last column a b dollar a. In bzip2, the BWT is followed by Move to Front, run length encoding, and Huffman coding."
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "This slide computes the Burrows Wheeler transform of BANANA. First we form all rotations by moving the first character to the end: BANANA, ANANAB, NANABA, ANABAN, NABANA and ABANAN.",
+    "Next we sort the rotations: ABANAN, ANABAN, ANANAB, BANANA, NABANA, NANABA. The original string is in row 3, counting from 0.",
+    "Finally we read the last characters, column L: N N B A A A. The output is this string with the row index 3. Equal letters are grouped: two Ns and three As."
+   ]
+  },
+  {
+   "slide": 47,
+   "text": "Here is another example, the string abraca. The matrix on the left shows its rotations, and the matrix on the right shows them sorted. The last column of the sorted matrix is L, c a r a a b. The original string abraca is in row 1 of the sorted matrix, counting from 0, and we store this index for the inverse transform. The first column, F, is just the letters of L in sorted order, so knowing L gives F. The direct method builds n rotations and sorts them, which takes order n squared log n time and order n squared memory. In practice, the BWT is derived from the suffix array in order n time. The version with a dollar sign differs from the cyclic version: cyclic BANANA gives NNBAAA, but BANANA with a dollar sign gives a different string."
+  },
+  {
+   "slide": 48,
+   "text": "To invert the BWT we use the LF mapping. The text is banana followed by a dollar sign, the smallest and unique character. Its BWT is a n n b dollar a a. The first column F is L sorted. The LF rule says that the k-th occurrence of a character in L is the same character as its k-th occurrence in F. In each row, the character in L comes right before the character in F in the text. We start at row 0, which begins with the dollar sign. We read the character in L and go to the row given by LF. The rows visited are 0, 1, 5, 2, 6, 3 and 4. The characters read are a, n, a, n, a, b. Reversed, they give banana. With the ranks precomputed, inversion takes order n time. Without a dollar sign, we store the original row index instead."
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "This slide traces the inverse BWT on L equal to a n n b dollar a a, the transform of banana with a dollar sign. The rank at i tells which occurrence of its character the entry L at i is, counting from 0. For example, L at 6 is the third a, so its rank is 2.",
+    "C of c is the number of characters smaller than c, which is also the row where c starts in column F. The dollar sign gets 0, a gets 1, b gets 4, and n gets 5.",
+    "We start at row 0. L at 0 is a, so s becomes a. The next row is C of a plus rank 0, which is 1 plus 0, so row 1.",
+    "L at 1 is n, prepended, so s is na. The next row is C of n plus 0, which is 5.",
+    "L at 5 is a, so s is ana. The next row is 1 plus 1, which is row 2.",
+    "L at 2 is n, so s is nana. The next row is 5 plus 1, which is row 6.",
+    "L at 6 is a, so s is anana. The next row is 1 plus 2, which is row 3.",
+    "L at 3 is b, so s is banana. The next row is 4 plus 0, which is row 4.",
+    "We visited rows 0, 1, 5, 2, 6, 3 and 4. The next row would end in the dollar sign, so the loop stops after n minus 1, which is 6 rounds. The result is banana."
+   ]
+  },
+  {
+   "slide": 50,
+   "text": "This slide is an interactive simulation of the Burrows Wheeler transform. On screen there is an input box, an option to add a dollar sign, and buttons to load the input, step forward, play automatically and reset. Three stages are listed: generate rotations, sort rotations, and read the last column. Below them is the rotation table. The video shows only the starting screen. To try it with your own input, open the slides page."
+  },
+  {
+   "slide": 51,
+   "text": "Let us summarize. In lexicographic order, the first differing character decides, a prefix comes first, and code order is not the Turkish alphabet. LSD radix sort is a stable counting sort from right to left, in order W times N plus R. MSD works from the left and recurses into buckets. Regular expressions use operators such as dot, star, plus, question mark, sets, anchors and groups, and lookarounds consume no characters. A finite state machine has five parts. A DFA makes one transition per character, so a scan is order n, and NFA, DFA and regular expressions are equivalent. Levenshtein distance uses 1 plus the minimum of delete, insert and replace, or the upper left value if equal, in order m times n. Suffix arrays are sorted suffix indices with search in order m log n. The BWT is the last column of sorted rotations plus a row index, inverted with LF mapping, and used in bzip2."
+  },
+  {
+   "slide": 52,
+   "text": "Here are common mistakes. First, mistaking code order for the alphabet. Zebra comes before apple in code order, so case and Turkish letters need a Collator or normalization. Second, sorting numbers as strings, where 10 comes before 9. Convert to integers or pad with zeros. Third, using an unstable sort in LSD passes. Every pass must be stable, or the order from earlier passes is lost. Fourth, forgetting to escape the dot, and using a greedy dot star that swallows the whole line. Use an escaped dot and the lazy form. Nested repeats can also cause exponential backtracking. Fifth, off by one errors in the DP table. The table has m plus 1 rows and n plus 1 columns, and the first row and column must be initialized. Finally, do not confuse subsequence with substring, and in the BWT, do not forget the row index or the dollar sign."
+  },
+  {
+   "slide": 53,
+   "text": "Here are some sample problems. Put four number strings in lexicographic order. Apply LSD radix sort to five short words and write the array after each pass. Decide which phone number strings a given pattern matches. Compute the Levenshtein distance between sunday and saturday. Compute the Hamming distance between karolin and kathrin, and decide whether the Levenshtein distance can be larger. Finally, find the BWT of kayak and its original row index. The answers are on the slide behind a button. Try the problems yourself first, then check your answers."
+  },
+  {
+   "slide": 54,
+   "text": "These exercises are for practice. Write MSD radix sort recursively. Write a regular expression that validates the Turkish mobile number format. Draw a DFA that accepts binary strings with an even number of 1s, and write its transition table. Compute Levenshtein distance with only two rows of memory. Fix the number parsing machine so that it does not print 5 with a trailing dot. Find the suffix array of mississippi. The slide has answers and hints behind a button. Work on each exercise yourself before you look at them."
+  },
+  {
+   "slide": 55,
+   "text": "The main references for this chapter are Algorithms by Sedgewick and Wayne, for string sorts and regular expressions, and Introduction to Algorithms by Cormen, Leiserson, Rivest and Stein, for string matching automata. For automata theory, see Hopcroft, Motwani and Ullman. The original papers are by Levenshtein on edit distance, Wagner and Fischer on the string to string correction problem, Manber and Myers on suffix arrays, and Burrows and Wheeler on block sorting compression. For regular expressions, see Mastering Regular Expressions by Friedl, and the Java Pattern documentation."
+  },
+  {
+   "slide": 56,
+   "text": "This is the end of Chapter 10: Advanced String Algorithms. The previous chapter was Chapter 9: String Matching and Compression. The next chapter is Chapter 11: Tries."
+  }
+ ]
+}

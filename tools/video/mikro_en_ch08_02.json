@@ -1,0 +1,370 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_08_02_Procedures.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to Chapter 8.2 of the Microprocessors course. The topic of this chapter is procedures. We look at how to define a procedure with PROC and ENDP, how the CALL and RET instructions work, the stack and the return address, ways of passing parameters, the stack frame and preserving registers. The chapter ends with example programs and common bugs."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do four things. First, define procedures with PROC and ENDP, and tell an assembler directive from a CPU instruction. Second, trace through the S P and I P registers how CALL pushes the return address and how RET pops it. Third, pass data to a procedure and get results back through registers, memory variables and the stack, using a B P frame. Fourth, write safe procedures: preserve registers with PUSH and POP, keep the stack balanced and avoid the typical bugs."
+  },
+  {
+   "slide": 3,
+   "text": "A procedure is a piece of code that performs one specific task. In high-level languages it is called a function or a subroutine. The program calls it with the CALL instruction. When the task is done, RET returns to the point right after the call. So the code is written once and called from many places. In the picture, the main program calls the show procedure twice, and each time control comes back after the CALL. This gives three benefits. Reuse means less duplicated code and less memory. Readability improves because the program is split into small, named tasks. Maintenance is easier because a bug is fixed in one place and each part is tested on its own."
+  },
+  {
+   "slide": 4,
+   "text": "A procedure starts with its name followed by PROC and ends with the same name followed by ENDP. The name must be the same at both ends, and it follows the rules for labels, so it cannot start with a digit. By default a procedure is NEAR. A procedure must contain at least one RET. Where the procedure goes also matters. In the example on the right, the procedure p1 is placed after the main program's RET. This way the CPU can never fall into it by accident while running the main code. If a procedure is written before the main code, jump over it with a JMP instruction."
+  },
+  {
+   "slide": 5,
+   "text": "The table shows which items are assembler directives and which are CPU instructions. PROC and ENDP are directives. They tell the assembler where the procedure starts and whether it is NEAR or FAR. They are not translated into machine code and take no memory. END is also a directive. It marks the end of the source file. CALL and RET are instructions that the CPU executes. A near CALL has the opcode hex E 8, and RET has the opcode hex C 3. RET also returns from a .COM program. The reason is that DOS pushes the value 0 when it starts a .COM program. The program's last RET loads it into I P. At offset 0 of the code segment, at the start of the P S P, there is an interrupt hex 20 instruction, which ends the program."
+  },
+  {
+   "slide": 6,
+   "text": "Large programs are split into procedures, and procedures into separate source files called modules. In the example, the show procedure is defined in tools dot asm. PUBLIC makes the name show visible to other modules. In main dot asm, EXTRN declares that show is defined in another module and that its type is NEAR. Each module is assembled separately into an object file. The linker joins the object files and fills in the addresses in the CALL instructions. Frequently used object files are collected in a library, and the linker pulls in only the procedures the program needs. In emu8086, shared code is usually added with INCLUDE. The file's text is inserted into the source and everything is assembled as one piece."
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "This slide shows the code on the left and the stack on the right. At the start, I P is hex 1 0 0 and S P is hex F F F E. The next instruction is CALL m1, which is 3 bytes long.",
+    "CALL first pushes the return address, which is the address of the next instruction, hex 1 0 3. S P goes down by 2 to hex F F F C.",
+    "Then I P becomes hex 1 0 3 plus 4, which is hex 1 0 7. This is the first instruction of the procedure.",
+    "MOV B X, 5 runs and I P becomes hex 1 0 A. The stack does not change.",
+    "RET loads the word at the top of the stack, hex 1 0 3, into I P. S P goes back to hex F F F E, and execution continues right after the CALL.",
+    "MOV A X, 2 runs and I P becomes hex 1 0 6. The RET here pops the value 0 and ends the program."
+   ]
+  },
+  {
+   "slide": 8,
+   "text": "The table lists the kinds of CALL and RET. A near CALL is 3 bytes long. It calls a procedure in the same segment and pushes only I P. This is the default. An indirect near CALL takes its target from a register or from memory, for example CALL B X or CALL through a table indexed by S I. A far CALL is 5 bytes long. It calls a procedure in another segment, so it pushes C S first and then I P. RET is a near return and RETF is a far return. RET n also removes n bytes of parameters from the stack when it returns. If a procedure is declared NEAR or FAR, the assembler encodes each RET inside it in the matching way. The picture shows that a near call uses 2 bytes of stack and a far call uses 4 bytes."
+  },
+  {
+   "slide": 9,
+   "text": "A FAR procedure lives in another code segment. To reach it, both C S and I P must change. CALL FAR pushes C S first and then I P, so it uses 4 bytes on the stack. RETF pops I P first and then C S. A near CALL pushes only I P, which is 2 bytes, and RET pops only I P. The procedure type and the return instruction must match. With PROC FAR, the assembler encodes the RET inside as RETF. A .COM program runs in a single segment, so near calls are enough. A .EXE program with several code segments needs far calls. The order on the stack matches the order in which RETF pops the values. I P was pushed last, so it is on top and is popped first."
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "In this trace, a near call is combined with a far return. A X is 5. The code imitates the two pushes of a CALL FAR with two separate instructions.",
+    "PUSH C S pushes the code segment, hex 7 0 0 in this run. S P becomes hex F F F C. This is the first half of a far call.",
+    "The near CALL pushes the return address hex 1 0 7 and jumps to hex 1 0 B. Now the stack has the far-call layout, with I P on top and C S below it.",
+    "Inside the procedure, SHL A X, 1 shifts A X left by one bit, so A X becomes 10, hex A.",
+    "RETF pops two words. I P becomes hex 1 0 7 and C S becomes hex 7 0 0. S P goes up by 4 to hex F F F E.",
+    "Execution continues at ADD A X, 1, and A X becomes 11. A real CALL FAR, which is 5 bytes long, does both pushes in one instruction."
+   ]
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "This trace shows indirect calls, where the target is chosen at run time. A X is 6. The table is an array of words that holds the addresses of two procedures, hex 1 1 4 and hex 1 1 6.",
+    "S I is set to 2. Each table entry is 2 bytes, so this selects the second entry.",
+    "CALL table S I reads its target from memory at table plus 2, which holds hex 1 1 6. The return address hex 1 0 A is pushed and I P becomes hex 1 1 6.",
+    "The twice procedure runs SHL A X, 1, so A X becomes 12.",
+    "RET sets I P to hex 1 0 A, and we are back in the main program.",
+    "B X is loaded with the offset of add one, which is hex 1 1 4.",
+    "CALL B X takes its target from a register. The return address hex 1 0 F is pushed and I P becomes hex 1 1 4.",
+    "The add one procedure increments A X, so A X becomes 13.",
+    "RET returns to hex 1 0 F. Which procedure to call was chosen at run time through S I or B X."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "A menu is a typical use of indirect calls. Each option is a procedure, and their addresses sit in order in the ops table: sum, diff and prod. The program reads a key with interrupt hex 21. Subtracting the character 1 turns the key into a table index, so key 1 gives 0, key 2 gives 1 and key 3 gives 2. Addresses are 2 bytes, so the index is doubled with SHL B X, 1, and CALL ops B X calls the chosen procedure. JA is an unsigned comparison. Key 0 gives 0 minus 1, which is hex F F. That is above 2, so it is rejected too. One check covers both ends of the range. Without this check, a bad key would call whatever bytes lie past the table."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "In this trace we run the simplest procedure example step by step. The program starts at hex 1 0 0. ORG, PROC, ENDP and END produce no bytes.",
+    "CALL m1 pushes hex 1 0 3. I P becomes hex 1 0 7 and S P becomes hex F F F C.",
+    "Inside the procedure, the B X register becomes 5.",
+    "RET pops hex 1 0 3, so I P is hex 1 0 3 and S P is back at hex F F F E.",
+    "In the main program, the A X register becomes 2.",
+    "The last RET pops 0, so I P becomes 0 and S P wraps around to 0. The interrupt hex 20 in the P S P ends the program. The result is A X equal to 2 and B X equal to 5."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "The example program takes only 11 bytes of memory. The picture shows each byte, its address and the instruction it belongs to. CALL m1 does not store its target as an absolute address. It stores a displacement from the next instruction. The target is hex 1 0 7 and the next instruction is at hex 1 0 3, so the displacement is 4. Because of this, the code still works when it is moved to another place in memory. 16-bit values are stored in little-endian order, which means the low byte comes first, 04, and then the high byte, 00. The procedure name m1 exists only for the assembler. The machine code keeps just the address hex 1 0 7."
+  },
+  {
+   "slide": 15,
+   "text": "Calling a procedure costs time. The table gives clock counts for the 8086. A near CALL takes 19 clocks, RET takes 8, PUSH of a register takes 11 and POP takes 8. Take a procedure that saves two registers. Its call overhead is 19 plus 8 for CALL and RET, plus 2 times 11 plus 8 for the pushes and pops. That is 65 clocks. On a 5 megahertz 8086 one clock is 200 nanoseconds, so 65 clocks take 13 microseconds. If the procedure is called one zero zero zero times, the overhead is 13 milliseconds. A macro has no such overhead, but it copies its body at every use. Short and very frequent jobs, such as printing one character, suit a macro. Long or rarely called jobs suit a procedure."
+  },
+  {
+   "slide": 16,
+   "text": "There are four ways to pass parameters to a procedure. The first is in registers. This is the easiest and fastest way, for example A L and B L as two parameters and the result in A X. But there are only a few registers. The second is in memory variables. The procedure reads and writes shared variables such as number 1 and result. This is easy, but it ties the procedure to those variables. The third is by address. The address of an array goes in S I, D I or B X, and long data is processed without copying, as in print me. The fourth is on the stack. Parameters are pushed with PUSH, read through B P and removed with RET n. This is the method compilers use. Whichever way you choose, write the inputs, the outputs and the clobbered registers in a comment at the top of the procedure."
+  },
+  {
+   "slide": 17,
+   "text": "In pass by value, the procedure gets a copy of the data, for example A X equal to 5. Even if the procedure changes the copy, the variable in memory stays the same. This is fast and safe for small data such as a single number. In pass by reference, the procedure gets the address of the data, for example S I holding the offset of a. Through the memory location S I points to, it reads the variable itself and can change it. This is used for arrays, strings and variables the procedure must update. LEA S I, a and MOV S I, OFFSET a give the same result, the address of a. MOV S I, a instead loads the value stored in a, not its address. This is a common mix-up when passing by reference."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "This trace shows a procedure that swaps two variables by reference. S I and D I carry the addresses of a and b, hex 1 1 3 and hex 1 1 5. The procedure gets locations, not values.",
+    "CALL swap pushes the return address hex 1 0 9, and S P becomes hex F F F C.",
+    "The swap procedure will use A X, so it saves A X first. S P becomes hex F F F A.",
+    "MOV A X from the location S I points to reads the value of a, hex 1 2 3 4.",
+    "XCHG trades A X with b, the location D I points to, in one instruction. Now b is hex 1 2 3 4 and A X is hex F F.",
+    "A X is written to the location S I points to, so a becomes hex F F. The swap is done in memory.",
+    "POP A X and RET give A X its old value 0 back, and S P is hex F F F E. The variables a and b stay swapped."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "In this example, the A L and B L registers hold the two parameters. The m2 procedure multiplies A L by B L and leaves the result in A X. CALL m2 calls the procedure, and RET returns to the caller. m2 is called twice. In the second call, A L carries the result of the first call, because MUL changes A X and so also A L. The table shows the two forms of MUL. With an 8-bit source, A L is multiplied and the result goes to A X. With a 16-bit source, A X is multiplied and the result goes to the D X and A X pair. MUL is unsigned. If the upper half of the result is not 0, the carry flag and the overflow flag are set to 1. The source cannot be an immediate value, so MUL 2 is invalid."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "In this trace, parameters are passed to m2 in registers. The first instruction loads 1 into A L. It is 2 bytes long.",
+    "The B L register becomes 2.",
+    "First call. The return address hex 1 0 7 is pushed and I P becomes hex 1 0 B.",
+    "MUL B L gives A X equal to 1 times 2, which is 2. A H is 0, so the carry flag and the overflow flag are 0.",
+    "RET sets I P to hex 1 0 7, where the second CALL is waiting.",
+    "Second call. This time the return address hex 1 0 A is pushed. It is the same procedure with a different return point.",
+    "A L is now 2, so MUL B L gives A X equal to 2 times 2, which is 4.",
+    "RET sets I P to hex 1 0 A.",
+    "The last RET returns to DOS. The result is A X equal to 4."
+   ]
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "In this trace, the digit procedure converts the character in A L to a number and reports success in the carry flag, as DOS services do. A L holds the character 7, which is hex 37.",
+    "CALL digit enters the procedure. Subtracting the character 0 gives hex 37 minus hex 30, which is 7.",
+    "CMP A L, 10 computes 7 minus 10. This needs a borrow, so the carry flag becomes 1. That means the value is between 0 and 9.",
+    "CMC flips the carry flag to 0, which means the character is a digit.",
+    "RET returns, and the caller can test the carry flag with JC or JNC. The value is saved in B L, so B L is 7.",
+    "Second call. A L holds the letter x, hex 78. Subtracting the character 0 gives hex 48, which is 72.",
+    "CMP A L, 10 compares 72 with 10. 72 is not below 10, so there is no borrow and the carry flag is 0.",
+    "CMC sets the carry flag to 1, which means not a digit. A L now holds garbage, hex 48, and must not be used.",
+    "RET returns, and the result is in the flag. The caller can branch to an error label with JC."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "A procedure can return several results. The divmod procedure divides A X by B L. The quotient comes back in A L and the remainder in A H. If the divisor is 0, the carry flag is set to 1, otherwise it is cleared. This shows three ways to return results. A register pair, such as quotient and remainder, or D X and A X for a 32-bit product. A flag plus a register, where the carry flag reports success and the register holds the value, so the caller tests JC first. And memory, where any number of results are written to a buffer at a given address. In the table, 100 divided by 7 gives quotient 14 and remainder 2. With a divisor of 0, A X stays unchanged. one zero zero zero divided by 2 gives 500, which does not fit in A L, so a divide error occurs. This procedure has two RETs. That is safe here because nothing was pushed."
+  },
+  {
+   "slide": 23,
+   "text": "If a procedure quietly changes a register the caller relies on, the caller breaks. A typical example is the loop counter C X. There are two remedies. The first is documentation. At the top of the procedure, write the inputs, the outputs and the registers or flags it clobbers. For m2, the inputs are A L and B L, the output is A X, and the carry and overflow flags are clobbered. The second is saving with PUSH and POP. The procedure pushes the registers it uses at the start and pops them at the end in reverse order. In the example, A X is pushed and then S I, and on the way out S I is popped first and then A X. The register that returns the result, such as A X, is not preserved. Otherwise the result would be lost."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "In this trace, the main loop prints 2 rows, so the counter C X is 2. The stars procedure also uses C X in its inner loop. The registers, the stack and the screen are shown on the right.",
+    "CALL stars pushes the return address hex 1 0 6, and S P becomes hex F F F C.",
+    "PUSH C X saves the caller's counter, 2, on the stack.",
+    "The inner counter C X is set to 3. A X becomes hex 0 E 2 3, so A H is hex 0 E, the teletype function, and A L is the hash character.",
+    "The inner loop runs interrupt hex 10 three times, and three hash characters appear. After LOOP, C X is 0.",
+    "POP C X brings back the caller's counter, so C X is 2 again.",
+    "RET returns to hex 1 0 6, and S P is hex F F F E.",
+    "The main LOOP decrements C X to 1, so the procedure is called again for the second row.",
+    "The second call works the same way. Three more hash characters are printed, and C X is restored to 1.",
+    "LOOP makes C X 0 and the loop ends, with 6 characters on screen. Without PUSH and POP, C X would be 0 on return, LOOP would make it hex F F F F, and the loop would run almost forever."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "Who saves a register can be arranged in two ways. If the callee saves, PUSH and POP are written once, inside the procedure, so the risk of forgetting is low. But registers are saved even when the caller does not use them. If the caller saves, the saving is done around the CALL at every call site. Only the registers really needed are saved, but the code must be written again at every call, so the risk of forgetting is high. Callee saving suits library procedures. Caller saving is used when the old value of an output register is needed. In the example, read num returns its result in C X, so the caller saves the loop counter around the call. The rule in practice is this: a procedure preserves the registers it uses, but not its output registers."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "In this trace, the find procedure searches an array of C X elements at S I for the value in A L, which is 7. It returns the result in the carry flag and B X. The array is 3, 9, 7, 1, 4.",
+    "CALL find pushes the return address hex 1 0 B.",
+    "The procedure will change C X and S I, so it saves both. S P becomes hex F F F 8. B X is set to 0 as the index.",
+    "The first element, 3, is not equal to 7. S I and B X move forward, and LOOP brings C X down to 4.",
+    "The second element, 9, is not equal to 7 either. B X becomes 2 and C X becomes 3.",
+    "The third element is 7. The zero flag becomes 1 and JE jumps to the found label. The loop ends early, but two saved values are still on the stack.",
+    "STC sets the carry flag to 1, which means found. If the value were not found, CLC and a jump to done would reach the same place.",
+    "Both paths meet at the done label. The POPs always run, and S I and C X get their old values back.",
+    "RET returns to the right address, hex 1 0 B, with the carry flag 1 and B X equal to 2. If JE had been replaced by a direct RET, the saved S I value on top would have been taken as the return address."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "In this trace, parameters are passed on the stack. The stack is on the right, with low addresses at the top. The caller puts the parameters on the stack, and the procedure reads them through B P.",
+    "The A X register becomes 7.",
+    "PUSH A X puts the first parameter on the stack. The word at hex F F F C is now 7.",
+    "The A X register becomes 3.",
+    "The second parameter, 3, is pushed to hex F F F A.",
+    "CALL writes the return address hex 1 0 B at hex F F F 8, and I P becomes hex 1 0 F.",
+    "The procedure first saves the old B P. The value 0 goes to hex F F F 6.",
+    "MOV B P, S P sets B P to hex F F F 6. B P is now a fixed frame pointer.",
+    "The word at B P plus 6, which is hex F F F C, is the first parameter. A X becomes 7.",
+    "The word at B P plus 4, which is hex F F F A, is the second parameter. Adding it gives A X equal to 10, hex A.",
+    "POP B P gives B P its old value back. S P is hex F F F 8, with the return address on top.",
+    "RET sets I P to hex 1 0 B, and S P becomes hex F F F A.",
+    "ADD S P, 4 discards both parameters, and S P is hex F F F E. The stack is balanced. The procedure could also end with RET 4 instead.",
+    "The program ends. In the frame, B P plus 0 is the old B P, B P plus 2 is the return address, and B P plus 4 is the last parameter pushed."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "A stack frame is the area of the stack that one procedure uses. In the picture, low addresses are at the top and high addresses at the bottom. The parameters are at the bottom. The first parameter, 7, is at B P plus 6, and the second, 3, is at B P plus 4. Above them, the return address is at B P plus 2, and the old B P is at the place B P points to. After the procedure sets up the frame with PUSH B P and MOV B P, S P, the instruction SUB S P, 4 reserves two local words. The local variables are at B P minus 2 and B P minus 4. So parameters sit at positive offsets from B P and locals at negative ones. On the way out, MOV S P, B P releases the local space in one instruction, POP B P restores the old frame, and RET 4 removes the two parameters."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "In this trace, the procedure keeps a local variable on the stack. The parameter x, with the value 9, is in A X. The procedure will keep x in a local variable and compute x times x plus x.",
+    "CALL writes the return address hex 1 0 6 at hex F F F C.",
+    "PUSH B P saves the caller's B P, which is 0.",
+    "MOV B P, S P sets B P to hex F F F A. This is the fixed point of the frame.",
+    "SUB S P, 2 reserves one word of local space. B P minus 2 is the address hex F F F 8.",
+    "A X is written to the local variable, so the local is 9. Memory accesses through B P use the S S segment by default.",
+    "MUL A X gives A X equal to 81, and D X is 0. A X changed, but x is still in the local variable.",
+    "The local variable is added: 81 plus 9 is 90, which is hex 5 A.",
+    "MOV S P, B P releases the local space in one instruction, and S P is hex F F F A.",
+    "POP B P and RET set B P back to 0 and S P to hex F F F E. We are back in the caller, and the result is A X equal to 90."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "This example prints a message with a procedure. LEA S I, msg loads the address of the string msg into S I. Here the parameter is the address of the string. CALL print me calls the procedure, and the RET after it returns to the operating system. The print me procedure prints a null-terminated string, a string that ends with a 0 byte, one character at a time. Inside the procedure you see b dot S I. This is emu8086 shorthand for BYTE PTR of the location S I points to. Comparing that location with 0 does not tell the assembler the operand size, so the size is stated explicitly. The string itself is defined at the end of the program as the text Hello World followed by a 0 byte."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "In this trace, print me prints the string one character at a time. S I points to the first character of the string, the letter H.",
+    "CALL print me pushes the return address, which is the address of the RET on line 4.",
+    "The byte S I points to is H, hex 48, which is not 0. The zero flag is 0, so JE does not jump.",
+    "A L becomes hex 48 and A H becomes hex 0 E. Interrupt hex 10 prints H on the screen.",
+    "S I becomes msg plus 1, and the code jumps back to next char.",
+    "On the next pass the letter e is printed. A L is hex 65 and S I is msg plus 2.",
+    "Three more passes print l, l and o. The screen now shows Hello. A L is hex 6 F and S I is msg plus 5.",
+    "Six more passes print a space and the word World. The space is a character too, hex 20. S I is msg plus 11.",
+    "On the next pass the exclamation mark is printed. A L is hex 21 and S I is msg plus 12.",
+    "The byte S I points to is 0. The zero flag becomes 1, and JE jumps to the stop label.",
+    "The procedure's RET pops the return address, and control goes back to line 4.",
+    "The main program's RET returns to DOS. The screen shows Hello World with an exclamation mark."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "In this trace, the parameters are in memory variables: number 1 is 5 and number 2 is 3.",
+    "CALL Add Numbers is at hex 1 0 0 and is 3 bytes long. The return address hex 1 0 3 is pushed.",
+    "A X is loaded with number 1, so A X is 5.",
+    "Number 2 is added, so A X is 8. The result is not zero and there is no carry.",
+    "The result is stored in the variable result. In memory it is the byte 08 followed by the byte 00.",
+    "RET sets I P to hex 1 0 3.",
+    "The last RET returns to DOS. DW with a question mark means the initial value is undefined. emu8086 puts 0 there."
+   ]
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "In this trace, the array sum is written as a reusable procedure. The first parameter, S I, is the address of the array.",
+    "The second parameter, C X, is the number of elements, 5.",
+    "CALL sum pushes the return address.",
+    "Inside the procedure, A L is set to 0.",
+    "The first element, 5, is added, so A L is 5. S I moves forward and C X becomes 4.",
+    "4 is added, so A L is 9 and C X is 3.",
+    "5 is added, so A L is 14 and C X is 2.",
+    "2 is added, so A L is 16 and C X is 1.",
+    "1 is added, so A L is 17. C X is now 0, so the loop ends.",
+    "RET returns to the caller with the result in A L.",
+    "The result is stored in m, so m is hex 11, which is 17.",
+    "The program ends. The same procedure can be called for another array just by changing S I and C X."
+   ]
+  },
+  {
+   "slide": 34,
+   "text": "When there are many parameters, a parameter block can be used. In the example, the calc procedure computes a times b plus c. The caller puts only the address of the block in B X. The procedure reads a at B X plus 0, b at B X plus 2 and c at B X plus 4. It writes the result into the block too, at B X plus 6. Here 12 times 7 plus 5 gives 89, which is hex 5 9. The procedure saves A X and D X, because a 16-bit MUL also writes D X. A single register carries any number of parameters, because the block is read at fixed offsets. The same procedure is called with another block just by changing B X. Document the block layout, that is what sits at which offset, in the header comment of the procedure."
+  },
+  {
+   "slide": 35,
+   "text": "A procedure should be tested not only with normal input but also with edge cases. The table shows five tests of the find procedure on the array 3, 9, 7, 1, 4. Searching for the first element, the last element and a value not in the array all give correct results. When the value is not found, B X has no meaning and only the carry flag counts. A one-element search for 9 correctly fails, because 9 is the second element and lies outside the range searched. The empty array test gives a wrong result. The cause is that LOOP decrements C X first and then tests for zero. With C X equal to 0, it becomes hex F F F F, and the search runs 65,536 times. The fix is to handle the empty array with JCXZ before the loop. Also check in every test that C X and S I are preserved."
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "This slide shows how the stack changes during nested calls. main is about to call A, and S P is hex F F F E.",
+    "CALL A pushes hex 1 0 3, and S P becomes hex F F F C.",
+    "CALL B from inside A pushes hex 1 1 5, and S P becomes hex F F F A. Now two return addresses are on the stack.",
+    "B's RET pops hex 1 1 5 from the top and returns to A. The stack works as last in, first out.",
+    "A's RET pops hex 1 0 3 and returns to main. The procedure called last is the first to return."
+   ]
+  },
+  {
+   "slide": 37,
+   "text": "The stack requirement of a program is the sum of the bytes accumulated along the deepest path in its call tree. Each near CALL adds a 2-byte return address, and each PUSH adds 2 bytes. In the picture, main calls A and C, and A calls B. A pushes A X and S I, B pushes C X, and C pushes three registers. The path main, A, B needs 2 plus 4 plus 2 plus 2, which is 10 bytes. The path main, C needs 2 plus 6, which is 8 bytes. So in a program that starts with S P equal to hex F F F E, S P goes no lower than hex F F F 4. A and C are never on the stack at the same time. Interrupts also use the stack, 6 bytes for the flags, C S and I P. An interrupt may arrive at the deepest moment, so leave a margin above the computed value."
+  },
+  {
+   "slide": 38,
+   "text": "Recursion means that a procedure calls itself, directly or through another procedure. Each call pushes a new return address and its own saved values, so the values of each level stay separate. A base case, which is a stopping condition, is essential. Without it, every call uses 2 more bytes and the stack overflows. In recursion, the problem shrinks at each step into a smaller copy of itself. For example, printing 472 means printing 47 and then printing the digit 2. The picture shows the calls show 472, show 47 and show 4. When the quotient becomes 0, no more calls are made. Typical examples of recursion are printing numbers, computing a factorial, and walking a tree or a directory."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "In this trace, the show procedure prints a number by calling itself. A X is 472, hex 1 D 8. CALL show pushes the return address hex 1 0 6.",
+    "472 is divided by 10. A X becomes 47 and D X becomes 2. The last digit, 2, is pushed.",
+    "A X is not 0, so show calls itself. The return address hex 1 1 6, the address of the done label, is pushed.",
+    "At the second level, 47 divided by 10 gives A X equal to 4. The digit 7 is pushed, and show calls itself again.",
+    "At the third level, 4 divided by 10 gives A X equal to 0. The digit 4 is pushed. This is the base case, so JZ jumps to done. S P is at its deepest point, hex F F F 2.",
+    "POP A X takes 4, and the digit 4 is printed. The digit pushed last comes out first.",
+    "RET goes to hex 1 1 6, the done line of the second level. POP A X takes 7, and 7 is printed. The screen shows 47.",
+    "At the first level, POP A X takes 2, and 2 is printed. The screen shows 472.",
+    "The last RET returns to hex 1 0 6, and S P is hex F F F E. Each level kept its digit on the stack, so no extra variable was needed."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "The same printing job can also be done with a loop. The table compares the two ways. Recursive code is short and close to the definition of the problem. A loop needs a counter and a separate print loop. On the stack, recursion uses 4 bytes per level, for the return address and the digit. The loop uses 2 bytes per digit. In time, recursion pays for a CALL and a RET at every level, 19 plus 8 clocks, while the loop has no call overhead. If the depth is unbounded, recursion can overflow the stack. For show, the number of levels equals the number of digits. 65,535 needs 5 levels, which is 20 bytes. The base case test must come before the CALL. For A X equal to 0, one digit is still printed, so the number 0 comes out as 0 with no extra code."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "This trace shows what happens when PUSH and POP are unbalanced. A X becomes hex 1 2 3 4.",
+    "CALL pushes the return address hex 1 0 6.",
+    "PUSH A X puts hex 1 2 3 4 on top of the return address. The procedure forgot to POP A X.",
+    "RET pops whatever is on top, so I P becomes hex 1 2 3 4. The CPU jumps to a random address, and the program crashes or behaves unpredictably."
+   ]
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "This trace shows a type mismatch, a near call with a far return. A X is 5. The farp procedure ends with RETF, but the call is near.",
+    "A near CALL pushes only I P, hex 1 0 6. There are 2 bytes on the stack.",
+    "SHL A X, 1 makes A X equal to 10, hex A.",
+    "RETF pops two words. I P becomes hex 1 0 6, and C S takes whatever it finds on the stack, here the 0 that DOS pushed for the .COM program. S P becomes 0.",
+    "The CPU jumps to offset hex 1 0 6 in segment 0. That is the interrupt vector table, not program code. The program crashes, and ADD A X, 1 never runs."
+   ]
+  },
+  {
+   "slide": 43,
+   "text": "Here are the common bugs with procedures. Forgetting RET: the CPU never sees ENDP, so whatever code or data follows the procedure is executed. Unbalanced PUSH and POP: RET loads the wrong value into I P. Every PUSH needs a POP, in reverse order. Falling into a procedure: a procedure placed in the middle of the main code and not jumped over runs without a CALL, and its RET ends the program. JMP instead of CALL: JMP pushes no return address, so the procedure's RET returns to some unrelated value on the stack. Name mismatch: if the names at PROC and ENDP differ, the assembler reports an error. Infinite recursion: without a stopping condition, every call uses 2 bytes until the stack overflows."
+  },
+  {
+   "slide": 44,
+   "text": "Here are some more procedure bugs. Early RET: a conditional RET after a PUSH takes the saved value as the return address. Route all paths to one exit label with the POPs. MOV instead of LEA: MOV S I, arr loads the first word of the array, not its address, so the procedure reads from an unrelated address. D X silently clobbered: a 16-bit MUL or DIV also writes D X. A procedure that does not document this wipes out the caller's D X. Type mismatch: a near CALL with RETF, or a CALL FAR with RET, leaves the stack off by 2 bytes, and the return goes to the wrong address. Clobbering the flag: in a procedure that returns its result in the carry flag, an instruction such as ADD or CMP after STC or CLC changes it. POP and RET leave the flags alone. Testing the base case too late: if a recursive procedure tests its stopping condition after the CALL, the calls never stop."
+  },
+  {
+   "slide": 45,
+   "text": "This slide is a lab where you can run the programs of this chapter step by step, at the level of 8086 instructions. The screen shows a list of programs, the code of the selected program, the registers and the stack. The list includes CALL m1, nested calls, multiplying with m2, swap by reference, passing parameters on the stack, a frame with a local variable, returning in a flag, an indirect CALL, recursive printing, and the near CALL with far RETF bug. At each step, watch how I P, S P and the return addresses on the stack change. Open the slides page and try the programs yourself."
+  },
+  {
+   "slide": 46,
+   "text": "Let us summarize the chapter. A procedure is a piece of code for one task. It is called with CALL and returns with RET. PROC and ENDP are directives and produce no machine code, while CALL and RET are CPU instructions. CALL pushes the address of the next instruction, so S P goes down by 2, and then loads the target into I P. RET loads the word at the top of the stack into I P, and S P goes up by 2. In a .COM program, the last RET goes to address 0, where interrupt hex 20 ends the program. Parameters are passed in registers, in memory variables, by address in S I, D I or B X, or on the stack. Stack parameters are read at B P plus 4, B P plus 6 and so on, and removed with RET n. A safe procedure preserves registers with PUSH and POP, keeps the stack balanced and documents its inputs and outputs."
+  },
+  {
+   "slide": 47,
+   "text": "The exercises slide has six questions. The first asks for the machine code of a CALL at hex 1 2 0 that calls a procedure at hex 1 0 0, and what is pushed. The second asks for the final A X in the m2 example if A L were loaded with 3 before the second call. The third asks for the value of S P after three CALLs in a row with no RET, starting from hex F F F E. The fourth asks why it is wrong to call a procedure that clobbers C X inside a LOOP, and asks for two fixes. The last two ask you to write an upper procedure that converts a lowercase letter in A L to uppercase, and to change print me so that it returns the number of characters printed in C X. Try to solve them yourself before you look at the hints."
+  },
+  {
+   "slide": 48,
+   "text": "The references for this chapter are the following. The emu8086 documentation, 8086 Assembler Tutorial for Beginners, part 8 on procedures. Intel, The 8086 Family User's Manual, from 1979, for CALL, RET and stack operations. Barry B. Brey, The Intel Microprocessors, eighth edition, section 6.3 on procedures. And Kip R. Irvine, Assembly Language for x86 Processors, seventh edition, chapter 5 on procedures."
+  },
+  {
+   "slide": 49,
+   "text": "This is the end of Chapter 8.2, Procedures. The next chapter is Chapter 9.1, Macros."
+  }
+ ]
+}

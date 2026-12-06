@@ -1,0 +1,283 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_11_Search_Trees.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is Data Structures and Algorithms with C, Chapter 11: Search Trees. In this chapter we define the binary search tree and write routines for insertion, search, depth and deletion. Then we look at balanced trees: AVL rotations, and a short look at red-black trees and B-trees."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do the following. Check the four properties of a binary search tree on a given tree. Write insert and search routines, both iteratively and recursively. Write a recursive depth routine with no extra parameter and no global variable. Delete a node with no child or one child, and compare four ways to delete a node with two children. Measure the cost of imbalance and apply the LL, RR, LR and RL rotations of an AVL tree. Finally, tell a binary search tree, an AVL tree, a red-black tree and a B-tree apart by where each one is used."
+  },
+  {
+   "slide": 3,
+   "text": "A binary search tree is defined by four properties. All keys are distinct, so every value is unique. Keys in a non-empty left subtree are smaller than the key at the root. Keys in a non-empty right subtree are larger than the key at the root. And the left and right subtrees are binary search trees too. Note that the rule holds for the whole subtree, not only for the children. A binary search tree is a special kind of binary tree, and it has one important result: an inorder traversal visits its keys in sorted order. Of the three trees on the right, the first is not a binary search tree, and the other two are."
+  },
+  {
+   "slide": 4,
+   "steps": [
+    "Here we check the three trees against the definition, one by one. In the first tree, 22 is right of 15, so it is larger than 15, which is fine. But 22 sits in the left subtree of 18 and is larger than 18, so the tree is not a binary search tree.",
+    "In the second tree, every key left of 95, that is 80, 50 and 2, is smaller than 95. The left child of 80 is 50, and the left child of 50 is 2. The order holds, so the tree is valid.",
+    "In the third tree, every key right of 35 is larger than 35. The left side of 40 holds 38 and 39, which are below 40 and above 35. This tree is valid too."
+   ]
+  },
+  {
+   "slide": 5,
+   "text": "In insertion, the tree decides where a new key goes, not the user. A request like put it to the right of 15 makes no sense. The definition alone fixes the place. The question on the slide asks: using the set 3, 5, 7, 9 and 11, draw binary search trees of depth 3, 4 and 5. Can you draw one of depth 2? The answer comes from a lemma. A tree of depth k has at most 2 to the power k minus 1 nodes. A tree of depth 2 holds at most 3 nodes, so 5 nodes do not fit. The slide shows trees of depth 3 with 9 at the root, depth 4 with 5 at the root, and depth 5 with 3 at the root."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "On this slide we insert the same nine keys into two trees in two different orders and compare the depths. First, 47 goes into the left tree and 26 into the right tree, each as the root. Both trees have depth 1.",
+    "Next, 55 goes into the left tree and 17 into the right one. We start at the root, go left if smaller, right if larger, and place the key at the first NULL. Both depths are 2.",
+    "In the left tree, 49 is larger than 47 and smaller than 55, so it goes left of 55. The depth is 3. In the right tree, 47 goes right of 26, and the depth stays 2.",
+    "In the left tree, 26 goes left of 47. In the right tree, 93 goes right of 47. Both trees now have depth 3.",
+    "In the left tree, 34 goes right of 26, and the depth stays 3. In the right tree, 84 goes left of 93, and the depth becomes 4.",
+    "In the left tree, 17 goes left of 26. In the right tree, 52 goes left of 84. The right tree grows along one branch and reaches depth 5.",
+    "In the left tree, 52 goes right of 49, and the depth becomes 4. In the right tree, 34 goes left of 47, and the depth stays 5.",
+    "In the left tree, 84 goes right of 55. In the right tree, 55 goes right of 52, and the depth grows to 6.",
+    "Finally 93 and 49 are inserted. The left tree has depth 4 and the right tree has depth 6, so the order changes the shape. But the inorder traversal is the same for both: the sorted keys from 17 to 93."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "If the keys arrive in sorted order, each new key goes always to the right or always to the left. The tree leans to one side, its depth becomes n, and it is no better than a linked list. If the depth is about log n, we call the tree balanced. Then insert, delete and search take order log n time. Self-balancing trees use algorithms that rebalance the tree as keys arrive. Red-black trees and AVL trees are the best known. Another idea is to move often-searched nodes toward the root. In the literature this is the splay tree of Sleator and Tarjan. If balance really matters, use an algorithm that builds a balanced tree. The code is a bit longer, but it is not hard."
+  },
+  {
+   "slide": 8,
+   "text": "Here are two questions to think about. First, can you recover the insertion order from the shape of the tree, and is the tree built from a given input unique? The same order always gives the same tree, because insertion is deterministic. The converse fails: the orders 2, 1, 3 and 2, 3, 1 build the same tree. Any order that puts each ancestor before its descendants works, and the preorder of the tree is always a valid insertion order. Second, can you recover the tree from one traversal? For a general binary tree one traversal is not enough. You need inorder together with preorder or postorder. In a binary search tree the inorder is just the sorted keys, so preorder alone or postorder alone is enough. Now we can build sample trees with insertion and really run the binary tree routines from the last chapter."
+  },
+  {
+   "slide": 9,
+   "text": "How does insertion work? We search for the new key from the root. At a node with a larger key we go left, and at a node with a smaller key we go right. If the key is already there, nothing is inserted, because duplicates break the definition. The new node replaces the first NULL the search pointer reaches, so it always goes under a node that is missing at least one child. But when the pointer reaches NULL, we have lost the node to attach to. So we keep a second pointer, q, that trails one step behind. The node structure has a left child pointer, an integer data field and a right child pointer. The get node routine calls malloc, checks the result for NULL, and sets both children to NULL."
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "On this slide we follow the insert routine line by line as it inserts 50 into the sample tree. At the start, p points to the root, 47, and the trailing pointer q is NULL.",
+    "Inside the loop, q is set to p, so both point to 47. The trailing pointer stays one step behind, and we will attach the new node to q.",
+    "50 is larger than 47, so the key belongs in the right subtree. p moves to the right child of 47, which is 55.",
+    "q is set to p again, so both now point to 55.",
+    "50 is smaller than 55, so the new node belongs in the left subtree. p moves to the left child of 55, which is 49.",
+    "q is set to p, and both point to 49.",
+    "50 is larger than 49, so p moves to the right child of 49, which is 52.",
+    "q is set to p, and both point to 52.",
+    "50 is smaller than 52, so p moves to the left child of 52. That child does not exist, so p becomes NULL.",
+    "Since p is NULL, the loop ends. q still points to 52, and the new node will take the empty child slot of 52.",
+    "A new node is allocated with get node, and r points to it. Its children are NULL, and its data field is set to 50.",
+    "The tree is not empty, and 50 is smaller than 52, so the left field of q is set to r. The new node is linked.",
+    "The routine returns true. Only one pointer changed, and the rest of the tree is untouched."
+   ]
+  },
+  {
+   "slide": 11,
+   "text": "Why does the routine take the address of the root pointer? If the tree is empty, the new node becomes the root, so the caller's root pointer must change. To change a pointer itself, we pass its address. This is call by reference, and we call the routine with the address of root. The cost is one comparison per level. In the best case that is order log n, and in the worst case order n. In C99 we also initialize q to NULL. The recursive version on the right works differently. If the tree is empty, it allocates a new node and returns it. Otherwise it inserts into the correct subtree and stores the returned pointer in that child field. It returns the root, so the caller writes root equals insert of root and x, and no address is needed."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "Now we search for 52 with the iterative search routine and count the comparisons. Comparison 1: 52 is larger than 47, so we go right. The whole left subtree is ruled out.",
+    "Comparison 2: 52 is smaller than 55, so we go left. The right subtree of 55 is never examined. That is where search gets its power.",
+    "Comparison 3: 52 is larger than 49, so we go right. The left subtree of 49 is ruled out.",
+    "Comparison 4: 52 equals 52, so the key is found, and the routine returns the address of the node. That makes 4 comparisons in all. For a missing key, the loop would reach NULL and return NULL."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "Here we follow the recursive version of search for the key 34, and we watch the call stack. In the first call, L points to 47. 34 is smaller than 47, so we return the result of a search in the left subtree, whatever it is.",
+    "In the second call, L points to 26. 34 is larger than 26, so this time we return a search in the right subtree. There are now two frames on the stack.",
+    "In the third call, L points to 34. The keys are equal, so the key is found, and this frame returns L, the address of node 34.",
+    "The call returned the address of node 34. The frame for 26 returns the same address and leaves the stack.",
+    "Finally, the first frame for 47 also returns the same address. Each level only passed the result of its subcall up unchanged."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "Does this code work? Look at the line that searches the left subtree. It is inside a return statement. Once that if is taken, the search in the right subtree on the next line never runs, and the call returns whatever the subcall returns. In a binary search tree that is exactly what we want. If x is smaller than the root, it cannot be on the right. So the code is correct and runs in order h time, where h is the height. But in a general, unordered binary tree, x may be in the right subtree, and this code misses it. For a general tree the fix must search both sides, and the cost becomes order n. When you write recursive code, remember that work placed after a return line may never run."
+  },
+  {
+   "slide": 15,
+   "text": "Here is a search routine that works on any binary tree. If the tree is empty, it returns NULL. If the root holds the key, it returns the root. Otherwise it first searches the left subtree and stores the result in T. If T is not NULL, it returns T. If T is NULL, it searches the right subtree. This routine does not use the ordering, so its worst case is order n. On a binary search tree it is needlessly slow, but on an unordered tree it is the only way. The solution to the find weight exam question, which we see later, uses this routine. You should be able to write these basic routines easily, by understanding them."
+  },
+  {
+   "slide": 16,
+   "text": "The question asks us to write depth iteratively. Typical iterative answers use global variables, and such answers get no credit in the exam, even if they work. The solution on the slide uses no globals. It walks the tree level by level and counts the levels. Node pointers are kept in an array that works as a queue, with front and rear indexes. In each round we record where the current level ends, add one to the level counter d, and put the existing children of every node in that level at the rear of the queue. When the queue is empty, d is the depth. The array size must be at least the number of nodes. The recursive solution is much shorter, and we see it soon."
+  },
+  {
+   "slide": 17,
+   "text": "Why no global variables? Big systems are built by integrating the work of many people. A routine written by one person is used by someone at the other end, maybe in another country. They do not know each other, and the user cannot call and ask what a hidden variable is for. So a routine must be self-contained. Input comes through parameters, output goes through the return value, and there is no hidden state. Local prototypes are fine. A routine may declare another routine's prototype locally and call it. The definition stays outside, because standard C has no nested functions. In the recursive solution, each call has its own local left and right variables, so no global counter is needed."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "On this slide we follow the recursive depth routine. Next to each node we see the left and right locals of that call. L points to A, so first we call depth on B for the left subtree.",
+    "L points to B. Again we first find the depth of the left subtree, so we call depth on D. The stack is growing.",
+    "L points to D, a leaf. Both children are NULL, so left is 0 and right is 0. The maximum plus 1 gives 1, which is returned, and the locals of this call are freed.",
+    "Back in B, left is 1, and right is 0 because the right child is NULL. The maximum plus 1 gives 2, which is returned.",
+    "Back in A, left becomes 2. Now we call depth on C for the right subtree.",
+    "L points to C. First we find the depth of its left subtree, so we call depth on E.",
+    "L points to E. First its left subtree, so we call depth on F. There are now four frames on the stack.",
+    "L points to F, a leaf. Left is 0 and right is 0, so the maximum plus 1 gives 1.",
+    "Back in E, left is 1 and right is 0, so 2 is returned.",
+    "Back in C, left is 2 and right is 0, so 3 is returned.",
+    "Finally, in A, left is 2 and right is 3. The maximum plus 1 gives 4, the depth of the tree. No global variable was used."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "Think about depth recursively. The depth of a tree is one more than the deeper of its left and right subtrees. When the problem is small enough, that is when the tree is empty, the depth is 0. This check must come first, because NULL may come in right at the start. Each node has its own two locals, the left and right depth. The time is order n, and the extra space is order h. The one-line version on the slide looks short, but it has a trap. The MAX macro evaluates its arguments twice. Here the arguments are recursive calls, so the calls run twice, and the time becomes exponential. So use a max function instead of the macro, as in the exam solution."
+  },
+  {
+   "slide": 20,
+   "text": "Students often ask about adding extra parameters. Can we write depth with an extra parameter a, and call it with zero the first time? This is a bad idea. You would have to tell every user of the routine never to forget to pass zero for a. Think of a sort routine that sorts when you pass 0 but fails when you pass 1. It makes no sense. Alan Perlis has a well-known remark that a procedure with 10 parameters has probably missed some. But some parameters are fine. A parameter that says whether to sort in ascending or descending order, or that gives the type of the data, is useful. A parameter should select behavior, not carry a hidden initial value."
+  },
+  {
+   "slide": 21,
+   "text": "When we delete from a binary search tree, the binary search tree property must be preserved. There are three cases. If the node has no children, it is a leaf, and we set the parent's pointer to NULL. If it has one child, the parent's pointer now points to that only child. If it has two children, there are several methods. We study them by deleting 60 from the sample tree. This tree was built by inserting 40, 20, 60, 10, 30, 50, 70, 42, 55, 65, 73, 52, 57, 66 and 56 in that order, and its depth is 6."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "Method 1 puts the largest key of the left subtree in place of the deleted node. We watch it in three steps. To find the largest key in the left subtree, we keep following right pointers: 50, 55, 57. The node with no right child, 57, is the largest.",
+    "57 has no right child, but it may have a left subtree. Here 57 has a left child, 56. This child must not be lost. It moves to the right link of the moved node's parent, so 55 now points to 56.",
+    "There are two ways. Moving the node itself needs 4 link changes. In the second way, node 60 is not freed. 57 is written into its data field, and only the right link of 55 is set to 56. That is 1 link, and the depth drops from 6 to 5."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Now we follow the delete routine line by line as it deletes 60, a node with two children. p is the root. link holds the address of the root pointer, so we can change the link that leads to the node we delete.",
+    "60 is larger than 40, so link becomes the address of the right field of 40, and p moves to 60.",
+    "We found 60, and it has two children, 50 and 70. So we look for the largest key in the left subtree.",
+    "b gets the address of the left field of 60. The node b points to is 50.",
+    "That node has a right child, so b moves to the address of the right field of 50. Now it leads to 55.",
+    "55 also has a right child, so b moves to the address of the right field of 55. Now it leads to 57.",
+    "57 has no right child, so the loop ends. The largest key in the left subtree is 57.",
+    "57 is written into the data field of 60. The node does not move. This is method 1, second way.",
+    "Now the old 57 node is the one to delete. p points to it, and link becomes the address of the right field of 55.",
+    "The place link points to gets the only child of the old 57 node, which is 56. So the right link of 55 now points to 56.",
+    "The old node is freed. The tree is still a binary search tree, and its depth dropped from 6 to 5."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "On this slide we compare four methods for deleting a node with two children, and their effect on depth. In method 1, the largest key of the left subtree, 57, moves up, and 56 goes right of 55. The depth drops to 5.",
+    "In method 2, the smallest key of the right subtree, 65, moves up. Its right child 66 hangs left of 70. The depth stays 6.",
+    "In method 3, the right child 70 takes the deleted node's place. Subtree 50 hangs left of the smallest node of subtree 70, which is 65. The depth grows to 7.",
+    "In method 4, the left child 50 takes the place, and subtree 70 hangs right of 57, the largest node of subtree 50. The depth is 7 again. So delete in a way that keeps the subtree as balanced as possible."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "The table shows the cost of imbalance. A balanced tree with n keys has depth equal to log base 2 of n plus 1, rounded up. A skewed tree has depth n. For one zero zero zero keys that is 10 against 1000. For 1 million keys it is 20 against 1 million, and for 2 million keys it is 21 against 2 million. Even for 10 to the power 9 keys, a balanced tree has depth only 30. A tree built from keys in random order has average depth order log n, and an average search takes about 1.39 log n comparisons. But the worst case, sorted or nearly sorted input, is common in practice and costs order n. The fix is trees that keep the depth at order log n with local rotations: AVL, red-black and B-trees."
+  },
+  {
+   "slide": 26,
+   "text": "The AVL tree was defined by Adelson-Velsky and Landis in 1962. At every node, the balance factor is the height of the left subtree minus the height of the right subtree, and it must be minus 1, 0 or plus 1. Then the height is at most about 1.44 log n, so search, insert and delete take order log n time. We insert as in an ordinary binary search tree, then update the balance factors on the path back to the root. We find the first ancestor with factor plus 2 or minus 2. Which grandchild subtree got the new node gives four cases: LL, RR, LR and RL. A single rotation fixes LL and RR, and a double rotation fixes LR and RL. Each node stores the height of its subtree, and an empty tree has height 0."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "On this slide we see the two cases of a single rotation. In the LL case, the new node went into the left subtree of y, the left child of z, and the factor of z is plus 2. We rotate z right. y moves up, and the right subtree of y, T3, becomes the left subtree of z. The key order is kept.",
+    "RR is the mirror case. The right-right side of z is heavy, so we rotate z left, and the left subtree of y, T2, becomes the right subtree of z. In both cases the subtree's height returns to its value before the insertion."
+   ]
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "On this slide we follow a double rotation in two stages. In the LR case, the new node is in the right subtree of y, the left child of z. A single right rotation does not help. So first we rotate y left, which gives the LL shape.",
+    "Then we rotate z right. The grandchild x rises above both of its ancestors and becomes the root. RL is the mirror case: first rotate the right child to the right, then rotate z to the left."
+   ]
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "On this slide we follow the rotate right routine on an LL example. We inserted 5. The factor of 30 is the height of 20, which is 3, minus the height of 40, which is 1. That gives plus 2, left-left heavy, so we rotate right at 30.",
+    "k1 is set to the left child of k2, which is 20. This node will be the new root.",
+    "The left field of k2 gets the right child of k1, which is 25. Since 25 is between 20 and 30, the order is kept. For now, two pointers point to 25.",
+    "The right field of k1 is set to k2, so 30 becomes the right child of 20. The links are done, and the drawing is redrawn.",
+    "Heights are updated bottom-up. First k2, node 30: its children have heights 1 and 1, so its height is 1 plus 1, which is 2.",
+    "Then k1, node 20: the heights of 10 and 30 are both 2, so its height is 3. The subtree has height 3, the same as before the insertion.",
+    "The new root k1 is returned, and the caller links the parent's pointer to it. Only 2 pointers changed, so a rotation takes constant time."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "On this slide we insert 3, 2, 1, 4, 5, 6, 7, 16 and 15 into an empty AVL tree. The small numbers next to the nodes are balance factors. 3 is inserted as the root, and no rotation is needed.",
+    "2 is inserted left of 3, and the factor of 3 is 1. All factors are between minus 1 and plus 1, so no rotation is needed.",
+    "1 is inserted, and node 3 is out of balance. This is the LL case, so we rotate right at 3. Now 2 is the root.",
+    "4 is inserted right of 3. All factors are within limits, so no rotation is needed.",
+    "5 is inserted, and node 3 is out of balance. This is the RR case, so we rotate left at 3. Now 4 is the right child of 2.",
+    "6 is inserted, and this time the root 2 is out of balance. RR again, so we rotate left at 2, and 4 becomes the root.",
+    "7 is inserted, and node 5 is out of balance. RR, so we rotate left at 5. Now 6 is the parent of 5 and 7.",
+    "16 is inserted right of 7. All factors are within limits, so no rotation is needed.",
+    "15 is inserted, and node 7 is out of balance. This is the RL case: rotate right at 16, then left at 7. In a plain binary search tree this sequence would reach depth 7, but the AVL tree has depth 4."
+   ]
+  },
+  {
+   "slide": 31,
+   "text": "AVL insertion is recursive binary search tree insertion plus rebalancing on the way back. If the tree is empty, we allocate a new node with height 1. Otherwise we insert into the correct subtree. If the key is already there, the tree is returned unchanged. On the way back, we update the node's height and compute its balance factor. If the factor is above 1 and the new key is smaller than the left child, it is LL, and we rotate right. If the factor is below minus 1 and the key is larger than the right child, it is RR, and we rotate left. In the other two cases, LR and RL, we first rotate the child, then the node. One single or double rotation is enough for an insertion. The new root is returned, so we do not need the address of the root. Deletion is similar but may need order log n rotations."
+  },
+  {
+   "slide": 32,
+   "text": "A quick look at two more balanced trees. In a red-black tree, every node is red or black. The root and the NULL leaves are black. The children of a red node are black. Every path from a node down to the NULLs has the same number of black nodes. As a result, the height is at most 2 times log of n plus 1, and an insert or delete needs at most 2 or 3 rotations plus recoloring. The C plus plus standard map, Java TreeMap and the Linux kernel use it. The B-tree, by Bayer and McCreight in 1972, is a balanced m-way search tree. All leaves are on the same level. A full node splits and pushes its middle key up to the parent, so the tree grows at the root. One node is one disk block, so there are very few disk accesses. Databases and file systems use it, often as a B plus tree. The figure shows a B-tree of order 3, a 2-3 tree."
+  },
+  {
+   "slide": 33,
+   "text": "This table compares the search trees. A plain binary search tree costs order n in the worst case and order log n on average. It has no balance condition and suits small, random data and teaching. An AVL tree costs order log n, and the heights of the two subtrees differ by at most 1. It suits search-heavy workloads. A red-black tree also costs order log n. Its condition is equal black height, and library maps use it. A B-tree or B plus tree costs order log base m of n disk accesses, keeps all leaves on one level, and is used in databases and file systems. A splay tree has no balance condition. The accessed node moves to the root, the cost is order log n amortized, and it suits frequently accessed items."
+  },
+  {
+   "slide": 34,
+   "text": "Here is an exam question. In a binary tree with no duplicate keys, the weight of the node holding x is the longest of the paths from it down to the leaves. If x is absent or the tree is empty, the weight is 0. Write a find weight routine without global variables. The sample solution is a composition of two well-defined routines. First, a general tree search finds the node holding x. It does not use the ordering: if it does not find x on the left, it searches the right. Then the depth of that node is computed. Since the depth of NULL is 0, the not found case needs no special code. The depth routine uses a max function, not the macro."
+  },
+  {
+   "slide": 35,
+   "text": "This exam question gives a badly designed find weight routine. It calls each subtree to compare the results, then calls the larger side again, and never uses the result. The tree has root 2, left child 10 and right child 20. Part one asks how many calls are made for x equal to 20 and for x equal to 30. The answer is 14 and 21. Each call on a leaf makes itself plus 4 NULL calls, which is 5 calls. For 30, the root gives 1 plus 4 times 5, which is 21. Part two asks for the worst case recurrence. If x is not in the tree, each call calls each subtree twice. On a skewed tree, T of n is 2 T of n minus 1 plus a constant, which gives order 2 to the power n. On a balanced tree, T of n is 4 T of n over 2 plus a constant, which gives order n squared. The right design is order n."
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "In this exam question, a SWAP line sits between the two recursive calls of proc. We redraw the tree each time SWAP changes it. At the start we have the binary search tree built from 44, 30, 15, 18, 86, 97, 65, 113, 74 and 129.",
+    "The first visible SWAP is at 15: its left and right children swap, so 18 moves to the left. Then the new right subtree, the former left, is processed.",
+    "Back at 30, SWAP moves subtree 15 to the right. Since the right subtree is processed next, subtree 15 will be processed a second time.",
+    "SWAP at 15 happens again, and 18 becomes the right child once more. Subtree 15 was swapped twice, so it is back in its old shape.",
+    "Back at 44, SWAP moves subtree 86 to the left and subtree 30 to the right. Now subtree 30 on the right is processed again.",
+    "SWAP at 30 happens again, and 15 returns to the left of 30. Subtree 86 stays on the left and is never processed.",
+    "In the final tree the root's two subtrees are swapped, but it is not a full mirror, because the subtrees moved to the right were processed twice. With SWAP before or after both calls, we would get the exact mirror."
+   ]
+  },
+  {
+   "slide": 37,
+   "text": "This slide is an interactive lab for the binary search tree. It runs the C code of the insert, search and delete routines step by step on a tree. In the lab you can watch the highlighted code line, where the pointers are in the tree, and the values of the variables. You can see how the trailing pointer follows one step behind during insertion, and how each comparison rules out a subtree during search. You can also insert keys in different orders and see how the depth changes. Open the lab on the slides page and try it yourself."
+  },
+  {
+   "slide": 38,
+   "text": "Here is a summary of the costs. Iterative search takes order log n on a balanced tree and order n on a skewed tree, with constant extra space. Recursive search has the same time but uses order h stack space. Insert and delete also take order log n on a balanced tree and order n on a skewed one, with constant extra space. Depth visits every node, so it always takes order n time and order h stack space. Search in a general binary tree is also order n. In an AVL tree, search, insert and delete take order log n even in the worst case, with order log n space for the recursion. A single rotation takes constant time."
+  },
+  {
+   "slide": 39,
+   "text": "Here are the common mistakes. One: failing to update the root pointer when inserting into an empty tree. The routine needs the address of the root pointer, not a copy of it. Two: walking down to NULL without a trailing pointer q, and losing the node to attach to. Three: not returning the result of the subcall in a recursive search. Four: forgetting the left child of the moved node in a two-child delete. In our example, 56 is lost. Five: using a global variable or a needless extra parameter for depth. Six: putting recursive calls inside the MAX macro and ending up with exponential time."
+  },
+  {
+   "slide": 40,
+   "text": "The exercises slide has six questions. Insert eight given keys into an empty binary search tree and write its preorder. Delete 30 from the same tree with methods 1 and 2 and compare the depths. Write iterative routines that return the smallest and the largest key. Write an order n routine that checks whether a binary tree is a binary search tree. Insert 10, 20, 30, 25 and 28 into an empty AVL tree and find which rotations happen. Write a routine that counts the keys smaller than x. The slide also gives hints and answers. Try to solve the questions yourself before you look at them."
+  },
+  {
+   "slide": 41,
+   "text": "Let us summarize the chapter. In a binary search tree the left subtree holds smaller keys, the right subtree holds larger keys, the keys are unique, and the inorder traversal is sorted. Insertion places the new node at the first NULL. The trailing pointer q and the address of the root pointer handle the empty tree. In search, each comparison rules out one subtree, so the cost is order h. Depth is the maximum of the left and right depths plus 1, written with no globals and no needless parameters. Deletion with zero or one child is easy. With two children, we copy in the data of the predecessor or successor and change one link. Sorted input gives order n cost, while AVL and red-black trees guarantee order log n."
+  },
+  {
+   "slide": 42,
+   "text": "The references for this chapter are the following. Horowitz, Sahni and Anderson-Freed, Fundamentals of Data Structures in C, sections 5.7 on binary search trees and 10.2 on AVL trees. Cormen and others, Introduction to Algorithms, chapters 12, 13 and 18 on binary search trees, red-black trees and B-trees. Mark Allen Weiss, Data Structures and Algorithm Analysis in C, section 4.4 on AVL trees. And Robert Sedgewick, Algorithms in C, chapters 12 and 13."
+  },
+  {
+   "slide": 43,
+   "text": "This is the end of Chapter 11, Search Trees. The next chapter is Chapter 12: Threaded Binary Trees."
+  }
+ ]
+}

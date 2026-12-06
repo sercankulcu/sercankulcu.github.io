@@ -1,0 +1,256 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_02_01_8086_Architecture.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to Chapter 2.1 of the Microprocessors course. The topic of this chapter is the 8086 architecture. We start with a general look at the 8086 and its system buses. Then we study the bus interface unit and the execution unit, the prefetch queue, the fetch, decode and execute cycle, and the register set. After that we move to segment registers, segmented memory and the physical address calculation."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do four things. First, explain the width of the 8086 data bus and address bus, how much memory it can address, and its place in the x86 family. Second, describe the roles of the bus interface unit and the execution unit, the prefetch queue and the idea of pipelining. Third, group the 14 registers and explain the roles of the segment registers and the instruction pointer. Fourth, compute a 20-bit physical address by hand, as the segment value times hex 10 plus the offset."
+  },
+  {
+   "slide": 3,
+   "text": "The 8086 is a 16-bit microprocessor that Intel introduced in 1978. It is the first member of the x86 family. Its registers, its arithmetic logic unit and its data bus are 16 bits wide, so it processes 16 bits of data at a time. The data bus moves 2 bytes at a time between the processor, memory and I/O devices. The address bus is 20 bits wide. 2 to the power 20 is 1,048,576 bytes, which is 1 megabyte of memory. The 8086 is a CISC design, with a complex instruction set. Instructions are 1 to 6 bytes long, and some instructions work directly on data in memory. The chip comes in a 40-pin package, runs at 5 to 10 megahertz, has about 29,000 transistors and uses a single 5 volt supply. Its sibling, the 8088, has an 8-bit external data bus, but the 8086 is 16 bits throughout."
+  },
+  {
+   "slide": 4,
+   "text": "This table places the 8086 in the x86 family. The 8086 came in 1978 with a 6-byte prefetch queue. The 8088 came in 1979. It is 16 bits inside but has an 8-bit external data bus and a 4-byte queue, and it was used in the IBM PC of 1981. The 80186 added integrated peripherals on the chip. The 80286 widened the address bus to 24 bits, reached 16 megabytes and introduced protected mode. The 80386 is the first 32-bit x86, with a 32-bit address bus and 4 gigabytes of memory. Every later x86 processor starts up in real mode and behaves like an 8086. The programs we write with emu8086 in this course also run in 8086 real mode."
+  },
+  {
+   "slide": 5,
+   "text": "Why does the 8086 use a 20-bit address? With a 16-bit address we can reach 2 to the power 16 bytes, which is 65,536 bytes or 64 kilobytes. With a 20-bit address we can reach 1 megabyte. But the 8086 registers are only 16 bits, so one register can reach at most 64 kilobytes. The solution is to combine two 16-bit values. The segment value is multiplied by 16 and the offset is added, which gives 20 bits. Do not confuse the two buses. The data bus width tells how much data moves at once, and the address bus width tells how much memory can be addressed. 20 bits are 5 hex digits, so addresses run from hex 0 0 0 0 0 to hex F F F F F."
+  },
+  {
+   "slide": 6,
+   "text": "A microprocessor does not work alone. The 8086 puts all the functions of a CPU on a single integrated circuit, but it has no RAM or ROM inside, only registers. Intermediate and final results are kept in registers. It reaches memory and I/O devices over the system bus. To run, it needs external memory, the 8284A clock generator, address latches and data bus transceivers. A microcontroller, such as the 8051 or an AVR, is different. It puts the CPU, program memory, RAM, timers and I/O ports on one chip, so it can work as a stand-alone system. It is used in embedded devices like washing machines, remote controls and sensor nodes. It has less computing power, but also lower cost and lower power use."
+  },
+  {
+   "slide": 7,
+   "text": "The processor, memory and I/O devices are connected by three buses. The address bus carries the memory location or I/O port number to read or write. On the 8086 it is 20 bits wide and one-way, from the CPU outward. For I/O only 16 of these lines are used, which gives 64 K ports. The data bus carries instruction and data bytes. It is 16 bits wide, moves one word of 2 bytes at a time, and works in both directions. The control bus carries read and write signals, interrupt requests and status information. Examples are the R D and W R lines, the M IO line that selects memory or I/O, A L E, the interrupt request line I N T R, and READY. The width of a bus is its number of parallel lines."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "In this code trace we watch memory and I/O accesses on the buses. The first two lines set the D S register to hex 1000, so the data segment base is hex 10000. Memory holds hex 5 A at hex 10200, and port hex 51 holds hex 3 C.",
+    "The B X register gets hex 0200. This instruction is only fetched. There is no bus cycle for data.",
+    "This is a memory read. The address bus carries hex 10200, the M IO line is 1 and the R D line is 0. Memory puts hex 5 A on the data bus, so the A L register becomes hex 5 A.",
+    "The OUT instruction is an I/O write. The address bus carries only the 16-bit port number, hex 0050. M IO is 0 and W R is 0, and hex 5 A from A L is on the data bus. Memory ignores this cycle.",
+    "The IN instruction is an I/O read from port hex 51. M IO is 0 and R D is 0. The device puts hex 3 C on the data bus, so A L becomes hex 3 C.",
+    "The last instruction is a memory write. The effective address is B X plus 1, hex 0201, so the physical address is hex 10201, and hex 3 C is written there. Memory and I/O share the same buses, and the M IO line tells them apart."
+   ]
+  },
+  {
+   "slide": 9,
+   "text": "Inside, the 8086 has two main units. The bus interface unit, or BIU, handles all communication with the outside world. It fetches instructions from memory, reads operands from memory, and writes results to memory or I/O. It forms the 20-bit physical address from the segment registers and the instruction pointer, and it fills the 6-byte prefetch queue. The execution unit, or EU, takes the next instruction byte from the queue, decodes it and executes it. It performs arithmetic and logic operations in the ALU and updates the general-purpose registers and flags. The EU is not connected to the external buses. When it needs an operand in memory, it asks the BIU. The two units work in parallel. While the EU executes one instruction, the BIU fetches the next bytes. This is the simple form of pipelining on the 8086."
+  },
+  {
+   "slide": 10,
+   "text": "This is the block diagram of the 8086. The left half is the execution unit. It holds the general registers A X, B X, C X and D X, the pointer and index registers S P, B P, S I and D I, the temporary registers, the ALU, the flags register and the EU control system. They are linked by the 16-bit ALU data bus. The right half is the bus interface unit. It holds the segment registers C S, D S, S S and E S, the instruction pointer, the address adder, the 6-byte instruction queue and the bus control logic, which drives the external buses. The bridge between the two halves is the 8-bit Q bus. The EU takes instruction bytes from the queue over this bus."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "On this slide we follow one instruction through the processor, step by step. The example is ADD A X, B X, which adds the B X register to the A X register.",
+    "First, the BIU computes the physical address of the instruction to fetch in the address adder. It multiplies C S by hex 10 and adds I P.",
+    "The 20-bit address goes onto the external address bus, and the bus control logic starts a memory read cycle.",
+    "The incoming instruction bytes enter the 6-byte first in, first out queue. I P advances by the number of bytes fetched.",
+    "When its turn comes, the EU takes the opcode over the Q bus, and the control system decodes the instruction.",
+    "Control signals move A X and B X over the ALU data bus into the temporary registers and then into the ALU. The addition takes place.",
+    "The result is written to A X, and the flags such as carry, zero, sign and overflow are updated. Meanwhile the BIU keeps fetching the next bytes."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "The bus interface unit connects the processor to external memory and I/O devices over the system bus. It forms the 20-bit physical address from a segment register and an offset in the address adder. It fetches instructions from memory and writes them into the queue. It reads the operands that the EU requests from memory or I/O, and it writes results. It also manages the 6-byte prefetch queue, which makes pipelining possible. Inside the BIU we find the four segment registers C S, D S, S S and E S, the instruction pointer I P, the address adder, the 6-byte instruction queue and the bus control logic."
+  },
+  {
+   "slide": 13,
+   "text": "The prefetch queue is a 6-byte first in, first out queue. Bytes are used in the order they were fetched. While the EU executes, the BIU prefetches the next instruction bytes. This is pipelining. Once 2 bytes are free in the queue, the BIU fetches the next word. A branch, such as JMP, CALL, RET, a conditional jump or an interrupt, flushes the queue, because the prefetched bytes are on the wrong path. 8086 instructions are 1 to 6 bytes long without prefixes, so the queue can hold the longest one in full. The gain is that the EU mostly takes instructions without waiting, and memory latency is hidden. The loss is that after a branch the EU waits until the queue refills. The 8088 has an 8-bit external bus, so it has a 4-byte queue and fetches once 1 byte is free."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "This slide shows pipelining on a timeline. F means fetch by the BIU, E means decode and execute by the EU, and each box takes 2 time units. Without a pipeline, fetch and execute take turns, and 3 instructions need 12 time units.",
+    "On the 8086, while the EU executes E1, the BIU fetches F2. Both units work at once. 3 instructions take 8 units, and each further one adds only 2, so throughput roughly doubles.",
+    "If E3 is a JMP, the prefetched F4 and F5 are invalid. The queue is emptied and refilled from the target address, and the EU waits for the new bytes."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "This slide shows how bytes from memory enter and leave the queue. At the start, or after a branch, the queue is empty and the EU waits. I P is hex 0100.",
+    "The BIU fetches word by word, and the queue fills with six bytes. The EU starts decoding MOV A X, hex 1234 as soon as the first byte arrives.",
+    "The EU took the 3-byte MOV instruction from the queue. I P is now hex 0103. The queue has 3 free slots, which is at least 2, so fetching can go on.",
+    "While the EU executes the MOV, the BIU fetches the next word, the bytes hex E B and hex 05. There is no waiting.",
+    "The EU took the two bytes of ADD A X, B X. The BIU fetched two N O P bytes, hex 9 0 and hex 9 0.",
+    "The EU took hex 41, which is INC C X. The BIU fetched two more N O P bytes, and the queue is full.",
+    "The EU executes the short jump, hex E B 05. I P becomes hex 0108 plus 5, which is hex 0 1 0 D. The N O P bytes in the queue are invalid, so the queue is flushed.",
+    "The BIU starts fetching again at hex 0 1 0 D. This is an odd address, so it fetches 1 byte first. The EU waits for that byte."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Two functions keep the processor busy. The prefetch function fetches instructions from memory and keeps them in a buffer, the queue. A counter holds the address of the next byte to fetch. On the 8086, I P and a counter inside the BIU do this. The EU takes instructions from the buffer instead of memory, so memory access time is hidden and more instructions execute per unit of time. The decode function turns machine code into control signals and micro-operations. It runs in parallel with prefetching. It decodes complex instructions such as conditional jumps, CALL and RET, and it steers register-to-register and memory-to-register transfers. On the 8086 these are not separate units. Prefetching happens in the BIU, and decoding happens in the control system of the EU, which uses a microcode ROM. Separate prefetch and decode units appear with the 80286."
+  },
+  {
+   "slide": 17,
+   "text": "The main parts of the execution unit are the general-purpose registers, the arithmetic logic unit, the pointer and index registers S P, B P, S I and D I, the instruction register and decoder, the flags register and the control system. In the diagram these parts are on the left side. The EU is not connected to the external buses. It takes instructions from the queue, and when it needs an operand from memory, it asks the bus interface unit. Data moves between the registers and the ALU over the 16-bit ALU data bus."
+  },
+  {
+   "slide": 18,
+   "text": "The arithmetic logic unit performs 8-bit and 16-bit arithmetic and logic operations. The arithmetic operations are add, subtract, multiply, divide, increment, decrement and compare. The logic operations are AND, OR, XOR, NOT, shifts and rotates. After each operation the ALU updates the flags according to the result. Look at the table. ADD A X, B X adds B X to A X, a 16-bit operation. SUB A L, 5 subtracts 5 from A L, an 8-bit operation. MUL B L multiplies A L by B L and puts the 16-bit product in A X. DIV C X divides the 32-bit value in D X and A X by C X. The quotient goes to A X and the remainder to D X. AND A L, hex 0 F clears the upper 4 bits of A L. XOR A X, A X sets A X to zero and sets the zero flag to 1."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "In this code trace we watch what the ALU does for each instruction and how the flags change. The first two lines load A X with hex zero zero one zero and B X with hex 0030. MOV does not use the ALU, so the flags do not change.",
+    "ADD does a 16-bit addition, and A X becomes hex 0040. There is no carry, so the carry flag is 0. The result is not zero, so the zero flag is 0.",
+    "SUB does an 8-bit subtraction. Only A L changes, from hex 40 to hex 3 B. No borrow is needed, so the carry flag stays 0.",
+    "B L gets 4, then MUL B L runs. The product of two 8-bit values is 16 bits. Hex 3 B times 4 is hex 0 0 E C, which goes to A X. A H is 0, so carry and overflow are 0, and sign and zero are undefined.",
+    "Now we set up the division. The dividend is the 32-bit pair D X and A X, so D X is set to 0. The divisor C X is 3.",
+    "DIV C X divides 236 by 3. The quotient is 78, which is hex 4 E, and goes to A X. The remainder 2 goes to D X. All flags are undefined after DIV.",
+    "AND A L, hex 0 F masks A L. The upper 4 bits are cleared, so hex 4 E becomes hex 0 E. AND sets the carry and overflow flags to 0.",
+    "XOR A X, A X compares each bit with itself, and every result bit is 0. A X becomes 0 and the zero flag becomes 1. This 2-byte instruction is a shorter way to clear a register than MOV A X, 0."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "Three parts work together to run an instruction. The instruction register holds the opcode of the instruction that the EU took from the queue while it is decoded. Programs cannot access this register. The instruction decoder decodes the opcode. It finds the operation, the operands and the addressing mode, and passes this information to the control circuitry. The control unit directs the flow of instructions and data inside the processor. It sequences the fetch, decode and execute cycle and coordinates the other parts. It updates the registers and flags, and at the end of each instruction it checks for interrupt requests on the I N T R and N M I lines. Error conditions, such as divide by zero, are handled by special interrupts. The control unit of the 8086 is microcoded. The 8086 has no power management. Those features came much later, for example with the 386 S L."
+  },
+  {
+   "slide": 21,
+   "text": "8086 instructions have variable length. An instruction has an opcode, and it may also have an addressing byte, a displacement and immediate data. Look at the table. INC C X is only an opcode, hex 41, so it is 1 byte. MOV A X, B X has an opcode and a ModR M byte, so it is 2 bytes. ADD A L, hex 7 C uses a short form for A L plus an 8-bit immediate, so it is also 2 bytes. MOV B X, hex 4050 has an opcode and a 16-bit immediate, so it is 3 bytes. A MOV that writes an immediate word to memory with a 16-bit displacement needs 6 bytes. Immediate values are stored little-endian, with the low byte first. For hex 4050, the byte 50 comes first, then 40. A register-to-register MOV is always 2 bytes."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "In this code trace we watch how many bytes each instruction takes and how I P moves. The program starts at hex 0100. INC C X is just the opcode hex 41, 1 byte, so I P becomes hex zero one zero one and C X becomes 1.",
+    "MOV B X, hex 4050 is 3 bytes. The opcode B B means a 16-bit constant into B X, and the constant follows little-endian, 50 first, then 40. I P becomes hex 0104.",
+    "MOV A X, B X is 2 bytes, the opcode 8 B and the ModR M byte C 3. The ModR M byte says both operands are registers, A X is the destination and B X the source. I P becomes hex 0106.",
+    "ADD A L, hex 7 C uses the short A L form and an 8-bit constant. A L becomes hex 50 plus hex 7 C, which is hex C C, so A X is hex 4 0 C C. I P becomes hex 0108.",
+    "This MOV is 6 bytes: opcode, ModR M, a 16-bit displacement and a 16-bit immediate. The effective address is hex 4050 plus hex 1234, which is hex 5284, and hex 5678 is written there. I P becomes hex 0 1 0 E.",
+    "RET is 1 byte. I P gets 0 from the stack, and the COM program returns to DOS. Six instructions took 15 bytes, with lengths from 1 to 6 bytes."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "The 8086 gives the programmer 14 registers of 16 bits. There are four general-purpose data registers: A X, the accumulator, B X, the base, C X, the counter, and D X, the data register. Each one splits into two 8-bit halves. For example, the A X register is made of A H and A L. There are four pointer and index registers: S P, the stack pointer, B P, the base pointer, S I, the source index, and D I, the destination index. There are four segment registers: C S for code, D S for data, S S for the stack and E S for extra data. They point to the bases of the four active segments in memory. Finally there are two special registers. I P points to the next instruction, and the flags register reflects the last result. Four plus four plus four plus two gives 14."
+  },
+  {
+   "slide": 24,
+   "text": "The 8086 is a 16-bit integer processor. It is scalar, not vector. For floating point it needs a separate coprocessor, the 8087. The chip comes in a 40-pin dual in-line package. The size of the on-chip registers sets how much data the processor handles at once. This is the word size, and on the 8086 it is 16 bits. The processor gives the programmer 14 registers of 16 bits. Registers are the fastest storage in the processor. A memory access needs a bus cycle of at least 4 clocks, but a register access does not. An 8-bit register holds values from 0 to 255, a 16-bit register from 0 to 65,535, and the 32-bit pair D X and A X from 0 to about 4.3 billion."
+  },
+  {
+   "slide": 25,
+   "text": "Segments live in memory, but segment registers live inside the processor. Each segment register holds the start address of a segment divided by 16. So the segment base is the register value times hex 10. C S is the code segment, and C S with I P gives the next instruction. D S is the data segment for variables. S S is the stack segment, used with S P and B P. E S is the extra segment, and string instructions use E S with D I as the destination. There are three rules. First, a segment register cannot be loaded with an immediate. MOV D S, hex 2000 is invalid. Load A X first, then move A X into D S. Second, C S cannot be changed with MOV. Far jumps, far calls, far returns, INT and IRET change it. Third, there is no direct MOV from one segment register to another."
+  },
+  {
+   "slide": 26,
+   "text": "The instruction pointer, I P, is a 16-bit register. It holds the offset of the next instruction in the code segment. It advances by each instruction's length as the bytes are fetched. Branch instructions such as JMP, conditional jumps, CALL, RET, LOOP and INT load I P with a new value. Programs cannot read or write I P directly, and there is no MOV into I P. The physical address of the next instruction is C S times hex 10 plus I P. In the example, C S is hex 4321 and I P is hex 1000. C S times hex 10 is hex 43210. Adding hex zero one zero zero zero gives hex 44210. The next instruction is at this physical address."
+  },
+  {
+   "slide": 27,
+   "text": "The 8086 addresses memory in segments. Every memory address is given as two 16-bit parts, a segment and an offset, for example hex 2000 and hex 0010. The segment register points to the start of the segment. The offset is the distance of the byte from the start of the segment, from 0 to hex F F F F. The pair that the program uses is the logical address. The actual 20-bit address placed on the address bus is the physical address. The address adder in the BIU combines the two parts. The physical address equals the segment times hex 10 plus the offset. In the diagram, segment hex 2000 gives the base hex 20000, and adding the offset hex zero zero one zero gives the physical address hex 20010."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "On this slide we build a 20-bit address from a segment register and an offset. Memory is 1 megabyte, from hex 0 0 0 0 0 to hex F F F F F.",
+    "The segment register holds the 16-bit value hex 1000.",
+    "The segment value is shifted left 4 bits, which means times hex 10. Hex one zero zero zero becomes hex 10000. A segment base is always a multiple of 16, called a paragraph boundary.",
+    "The offset is hex F 0 0 0. The largest offset is hex F F F F, so this segment spans 64 kilobytes, from hex one zero zero zero zero to hex 1 F F F F.",
+    "The adder adds hex one zero zero zero zero and hex F 0 0 0 and gets hex 1 F 0 0 0. This 20-bit value goes onto the address bus."
+   ]
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "On this slide we compute physical addresses digit by digit. In the first example, C S is hex 4321. Four hex digits make 16 bits.",
+    "Multiplying by hex 10 means appending a 0 on the right in hex. This is a shift left by 4 bits, and the result is hex 43210.",
+    "I P is hex 1000. It is written below, aligned to the right. The blank leftmost digit counts as 0.",
+    "We add the digits from the right and get hex 44210. No digit produces a carry.",
+    "In the second example, C S is hex F 0 0 0 and I P is hex F F F 0. This is the address of the first BIOS instruction after reset. The 8086 actually loads C S with hex F F F F and I P with 0 on reset, and both forms give the same byte.",
+    "Appending a 0 to C S gives hex F 0 0 0 0.",
+    "I P, hex F F F 0, is written below, aligned to the right.",
+    "The sum is hex F F F F 0. These are the last 16 bytes of the 1 megabyte. After reset the processor takes its first instruction from here."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "This slide holds an interactive physical address calculator. On the screen there is an input box for the segment and an input box for the offset, both in hex, and a button for random values. The calculator shows the physical address, and a memory map shows the segment base and the 64 kilobyte range of the segment. If the sum passes 1 megabyte, the 8086 truncates the address to 20 bits, so it wraps around. Try different values on the slides page, and compare the result with your own hand calculation."
+  },
+  {
+   "slide": 31,
+   "text": "The 20-bit address bus reaches 1 megabyte, but a segment is at most 64 kilobytes, because the offset is 16 bits. Only four segments are active at any time: C S, D S, S S and E S. So at most 256 kilobytes are directly reachable at once. To reach another area, we change a segment register. In the map, C S is hex 1000, D S is hex 2000, E S is hex 2800 and S S is hex 3000. The E S segment overlaps both D S and S S. Segments are not 16 fixed pieces. A segment can start at any 16-byte paragraph boundary, and segments may overlap or be separate. 1 megabyte divided by 64 kilobytes gives 16, but this is only arithmetic. There are 65,536 possible segment starts."
+  },
+  {
+   "slide": 32,
+   "text": "Why does the 8086 use segmentation? It has pros and cons. The pros are these. 16-bit registers can address 1 megabyte of memory. Code, data and stack are kept apart, so the program layout is clear. Programs are relocatable: a program can be loaded somewhere else in memory just by changing the segment registers. Instructions stay short, because most addresses are written as 16-bit offsets. The cons are these. A single array or structure cannot be larger than 64 kilobytes, otherwise you must switch segments. One physical address has many segment and offset forms, so comparing pointers is harder. There is no protection between segments, so a bad write can corrupt another segment. Finally, address arithmetic is a burden for the programmer."
+  },
+  {
+   "slide": 33,
+   "text": "The same physical address can be written with different segment and offset pairs. In the table, hex 1234 with offset 5, hex one zero zero zero with offset 2345, and hex 1200 with offset 0345 all give the physical address hex 12345. The fourth row, hex 0234 with offset F F F 5, gives hex 12335, not 12345. In the last row, hex F F F F with offset 10 gives a 21-bit sum, hex 100000. On the 8086 the address wraps to 20 bits and becomes 0. To normalize an address, we bring the offset into the range 0 to F. The segment is the first four digits of the physical address and the offset is the last digit. So hex 12345 becomes segment 1234 and offset 5. One physical address has at most 4096 different forms."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "In this code trace we watch the address wrap around at 1 megabyte. The first two lines set D S to 0, so the segment is at the very start of memory. A segment register cannot take a constant, so the value goes through A X.",
+    "Segment 0 with offset hex 0500 gives the physical address hex 0 0 5 0 0. The value hex 77 is written there.",
+    "D S is set to hex F F F F. This segment starts at hex F F F F 0, the last 16 bytes of the 1 megabyte.",
+    "MOV B L reads offset hex 0510. The sum, hex 100500, needs 21 bits, but the 8086 has only 20 address lines, so they carry hex 0 0 5 0 0. The same byte is read, and B L becomes hex 77.",
+    "RET ends the program. Offsets from hex 10 to hex F F F F in segment F F F F fall at the start of memory. On the 80286 and later, if the address line A20 is enabled, this address really reaches above 1 megabyte."
+   ]
+  },
+  {
+   "slide": 35,
+   "text": "Each type of access has a default segment. Instruction fetch uses C S with I P, and this cannot be overridden. Stack operations such as PUSH, POP, CALL and RET use S S with S P, and this cannot be overridden either. Addressing with B P uses S S by default, but it can be overridden, for example with D S. General data accesses through B X, S I, D I or a direct address use D S by default, and they can be overridden, for example with E S. String instructions take the source from D S with S I, which can be overridden, and the destination from E S with D I, which cannot. A segment override prefix changes the default segment. For example, MOV A L, E S colon B X reads the byte at E S times hex 10 plus B X. The prefix, hex 26, adds 1 byte to the instruction."
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "In this code trace we watch one offset reach three different bytes in three segments. First D S is set to hex 2000 through A X, because a segment register cannot take a constant. In a COM program S S equals C S, here hex 0700.",
+    "In the same way E S is set to hex 3000. Now there are three segment bases: hex 07000 for S S, hex 20000 for D S and hex 30000 for E S.",
+    "B X and B P hold the same offset, hex 0010. The segment used, not the offset, decides which byte is accessed.",
+    "Addressing through B X uses D S by default. Hex 2000 times hex 10 plus hex zero zero one zero is hex 20010, and hex 11 is written there.",
+    "Addressing through B P uses S S by default. Hex 0700 times hex 10 plus hex zero zero one zero is hex 07010, and hex 22 is written there. Same offset, different byte.",
+    "The E S prefix selects E S instead of D S and adds 1 byte, hex 26. The address is hex 30010, and hex 33 is written there.",
+    "MOV A L reads through B X with D S again, so A L becomes hex 11, not the hex 33 in the E S segment.",
+    "MOV A H reads through B P with S S, so A H becomes hex 22. A X is now hex 2211. Three accesses with one offset reached three physical addresses."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "In this code trace we access memory by segment and offset, and reach the same byte in two ways. First A X gets hex 2000, because a segment register cannot take an immediate.",
+    "D S gets hex 2000 from A X. The data segment is now hex 20000 to hex 2 F F F F.",
+    "B X gets the offset hex 0010.",
+    "The physical address is hex 2000 times hex 10 plus hex 0010, which is hex 20010. The value hex 41, the letter A, is written there.",
+    "A X gets hex 2001.",
+    "D S becomes hex 2001. The segment base moved 16 bytes, one paragraph, so the segment is now hex 20010 to hex 3 0 0 0 F.",
+    "B X gets hex 0000.",
+    "The physical address is hex 20010 plus 0, which is hex 20010 again, so A L gets hex 41. Segment 2000 with offset zero zero one zero and segment 2001 with offset zero zero zero zero are the same byte.",
+    "S I gets hex F F F F, the largest offset.",
+    "The physical address is hex 20010 plus hex F F F F, which is hex 3 0 0 0 F, the last byte of this segment. A H gets the value in that byte."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "Let us summarize the chapter. The 8086 has a 16-bit data bus and 16-bit registers, and a 20-bit address bus, which gives 1 megabyte of memory. It is a CISC processor with variable-length instructions. The BIU fetches instructions and forms addresses, and the EU decodes and executes them. The 6-byte first in, first out queue lets them work in parallel. There are 14 registers: A X, B X, C X and D X, then S P, B P, S I and D I, then C S, D S, S S and E S, and finally I P and the flags register. The segment registers point to the bases of the four active segments, and they cannot take an immediate. The physical address is the segment times hex 10 plus the offset. A segment is at most 64 kilobytes, starts on a paragraph boundary, and segments may overlap. Branches load I P with a new value and flush the prefetch queue."
+  },
+  {
+   "slide": 39,
+   "text": "The exercises have five questions. The first gives values for C S and I P and asks for the physical address of the next instruction. The second asks you to write a physical address in normalized segment and offset form, and to find the offset for a given D S value. The third asks why a MOV that loads an immediate into D S does not assemble, and what the correct form is. The fourth asks what happens to a full queue when the EU executes a JMP, and why. The fifth asks whether the 8086 can execute one instruction while it fetches another, and which units make this possible. Try to solve them yourself before you look at the hints and answers."
+  },
+  {
+   "slide": 40,
+   "text": "The references for this chapter are the Intel data sheet for the 8086 16-bit HMOS microprocessor, Intel's 8086 Family User's Manual from 1979, The Intel Microprocessors by Barry B. Brey, The x86 PC: Assembly Language, Design, and Interfacing by Mazidi, Mazidi and Causey, and the emu8086 documentation and instruction set reference."
+  },
+  {
+   "slide": 41,
+   "text": "This is the end of Chapter 2.1, 8086 Architecture. The previous chapter was Chapter 1.2, Number Systems. The next chapter is Chapter 2.2, 8086 Registers."
+  }
+ ]
+}

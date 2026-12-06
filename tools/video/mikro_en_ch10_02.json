@@ -1,0 +1,422 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_10_02_Device_Control.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Microprocessors course, Chapter 10.2: Device Control. In this chapter we use the IN and OUT instructions to talk to ports. We look at polling, at ways to wait, and at the 8255 peripheral interface. Then we program the virtual devices of emu8086: traffic lights, a stepper motor, an LED display, a thermometer, a printer, a robot and a test device."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes. You should know the forms and the limits of the IN and OUT instructions. You should be able to map each bit of a port to a lamp, a magnet or a status condition. You should write polling loops that wait for a device's ready bit. You should compute delays in microseconds for interrupt hex 15 with the A H register set to hex 86. You should program the seven emu8086 devices. Finally, you should explain how an embedded program is loaded from ROM into RAM and run."
+  },
+  {
+   "slide": 3,
+   "text": "Seven virtual devices are attached to emu8086, and each uses fixed port numbers. The traffic lights use port 4, with 12 lamp bits in a word. The stepper motor uses port 7: bits 0 to 2 drive the magnets and bit 7 is the ready bit. The robot uses ports 9, 10 and 11 for command, data and status. The test device uses ports 110 and 112. The thermometer and heater use ports 125 and 127. The printer is on port 130, and the LED display on port 199. You open the devices from the virtual devices menu, or a start directive at the top of the program makes the emulator start the device itself."
+  },
+  {
+   "slide": 4,
+   "text": "x86 processors can control a wide range of devices. The basic I/O port numbers vary from system to system, and suitable hardware such as an address decoder can change them. In an embedded system, the assembled bin file is burned into a Read-Only Memory chip, a ROM. At power-up the system reads the program from ROM, loads it into RAM and runs it. The running program talks to the devices through I/O ports with IN and OUT. Many modern devices, such as washing machines, printers and modems, work this way."
+  },
+  {
+   "slide": 5,
+   "text": "The IN instruction reads from a port, and the OUT instruction writes to a port. A byte goes through the A L register, and a word goes through the A X register. If the port number is written in the instruction as an immediate value, it must be between 0 and 255. For a larger port, we first put the number in the D X register. Then we can reach any port from 0 to 65,535. Data goes only through A L or A X, so writing B X to a port or reading a port into C L is invalid. All emu8086 ports in this chapter are below 255."
+  },
+  {
+   "slide": 6,
+   "text": "The 8086 has a separate I/O address space of 64 K. In port-mapped, or isolated, I/O we reach this space only with IN and OUT. The M I O pin marks an I/O cycle, so devices use no memory addresses. All of emu8086's virtual devices work this way. In memory-mapped I/O, device registers live at memory addresses, and any instruction such as MOV, ADD or CMP works on them. The PC text screen at B800 is an example. Polling means the CPU reads a status bit in a loop until the device is ready. It is simple, but the CPU can do nothing else while it waits. The alternative is an interrupt from the device."
+  },
+  {
+   "slide": 7,
+   "text": "The 8255 Programmable Peripheral Interface is a common I/O chip on real hardware. It has three 8-bit ports, A, B and C, and port C splits into two 4-bit halves. It also has a control register. Pins A1 and A0 select the register, and the chip select pin comes from the address decoder. With a base address of hex 310, port A is at hex 310, port B at hex 311, port C at hex 312 and the control register at hex 313. After reset all ports are inputs, so we write the control word first. These addresses are above 255, so we reach them through the D X register."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "On this slide we build the 8255 control word for mode 0, bit by bit. We want port A as output, port B as input, both halves of port C as output, all in mode 0.",
+    "D7 equal to 1 means this is a mode set word. D6 and D5 at 00, and D2 at 0, put both groups in mode 0, simple I/O without handshaking.",
+    "In the direction bits, 1 means input and 0 means output. D4 and D3 are 0, so A and upper C are outputs. D1 is 1, so B is an input, and D0 is 0, so lower C is an output. The result is hex 82.",
+    "If D7 is 0, the word is a bit set or reset command. Bits D3 to D1 give the bit number in port C, and D0 gives the new value. Hex 0F sets bit 7 of port C to 1."
+   ]
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "Now we trace the same setup in code. After reset all three ports are inputs, and the switches on port B read hex 96. D X gets hex 313 and A L gets hex 82.",
+    "OUT writes hex 82 to the control register. Now port A and port C are outputs, and port B is an input.",
+    "D X gets hex 311, the address of port B. This number is above 255, so the port must be given in D X.",
+    "IN reads the switches on port B, and the A L register becomes hex 96.",
+    "D X gets hex 310, the address of port A.",
+    "OUT writes hex 96 to port A. Port A is an output, so the LEDs copy the switches. Bits 7, 4, 2 and 1 are lit.",
+    "D X points to the control register again, and A L becomes hex 0F. D7 is 0, so this is not a mode word but a bit set or reset word.",
+    "Writing this word sets bit 7 of port C to 1. The port directions from hex 82 stay, and the other bits of port C are kept."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "This slide is an interactive control word builder for the 8255. On screen you see the eight bits of the control word, from D7 down to D0, and a box with its hex value. You can click a port's direction to flip it, or type a value straight into the box, for example 9B, 80 or 0F. Open the slides page and try different port directions to see which control word they give."
+  },
+  {
+   "slide": 11,
+   "text": "The traffic lights device is on port 4. The junction has four poles with three lamps each, so there are 12 lamps. They are bits 0 to 11 of the word written to port 4. A bit of 1 turns the lamp on, and 0 turns it off. Bits 12 to 15 are unused. On each pole, the first bit is red, the second is yellow and the third is green. The lower right pole uses bits 0, 1 and 2. The upper right pole uses bits 3, 4 and 5. The upper left pole uses bits 6, 7 and 8, and the lower left pole uses bits 9, 10 and 11. In the example word, bits 2 and 8 light green lamps, and bits 3 and 9 light red lamps."
+  },
+  {
+   "slide": 12,
+   "text": "The program keeps the junction states in a table in memory, one word per state. The word situation is hex 030C: lower right and upper left are green, and the other two poles are red. s1 and s4 are the yellow transitions. Red and yellow together mean get ready. s2 and s3 are both hex 0861: now upper right and lower left are green. Because s2 and s3 are identical, the side road stays green for two intervals, which is 10 seconds. The label sit end marks the end of the table. The constant all red, hex 0249, makes every direction red."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "On this slide we see each state of the table as lamps. First comes all red, hex 0249: all four poles show red.",
+    "situation is hex 030C. Lower right and upper left are green, upper right and lower left are red.",
+    "s1 is hex 069A, a yellow transition. The green poles turn yellow, and the red poles show red and yellow together.",
+    "s2 is hex 0861. Now upper right and lower left are green, and lower right and upper left are red.",
+    "s3 is also hex 0861, the same as s2. So the side road stays green for two intervals, 10 seconds.",
+    "s4 is hex 04D3, another yellow transition. Then the program goes back to situation, and the cycle repeats every 5 seconds."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "On this slide we compute the delay for the BIOS wait function. Interrupt hex 15 with A H equal to hex 86 waits for C X and D X microseconds. First, 5 seconds is 5 million microseconds.",
+    "We divide 5 million by 16 again and again and read the remainders from last to first: 4, C, 4, B, 4, 0. The result is hex 4C4B40.",
+    "The 32-bit value is split in two. The high word, hex 004C, goes into C X, and the low word, hex 4B40, goes into D X.",
+    "Another example is a 1-second delay. 1 million is hex F4240, so C X is hex 000F and D X is hex 4240."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "On this slide we build a delay from clock cycles. The loop takes 17 N minus 8 clocks in total. On a 4.77 megahertz 8086, 1 millisecond is 4,770 clocks.",
+    "Setting 17 N minus 8 equal to 4,770 gives N close to 281. With 281 in C X, the loop takes 4,769 clocks, about 0.9998 milliseconds.",
+    "At 5 megahertz, 1 millisecond is 5,000 clocks, so N is 295. The same 281 lasts only 0.954 milliseconds at 5 megahertz. The delay depends on the clock speed.",
+    "The longest delay comes with C X equal to 0: 65,536 passes, about 233.6 milliseconds. Longer delays need nested loops. emu8086 does not model timing, so there we use interrupt hex 15."
+   ]
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "Now we count clocks in a short delay loop. MOV puts 4 into the C X register and takes 4 clocks. One clock at 4.77 megahertz is about 0.21 microseconds.",
+    "The first LOOP makes C X equal to 3. It is not zero, so LOOP jumps back, which takes 17 clocks. The total is 21.",
+    "The second LOOP makes C X equal to 2, another 17 clocks. The total is 38.",
+    "The third LOOP makes C X equal to 1, 17 more clocks. The total is 55.",
+    "The fourth LOOP makes C X zero and falls through. This takes only 5 clocks. The total is 60, which is 17 times 4 minus 8.",
+    "60 clocks at 4.77 megahertz is about 12.6 microseconds. With N in C X the loop takes 17 N minus 8 clocks, and for 1 millisecond we found N equal to 281."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "On this slide we trace the traffic light program with its register values. The table is assumed at hex 0124, and sit end is hex 012E.",
+    "The A X register gets all red, the constant hex 0249.",
+    "OUT writes this value to port 4. Every direction is red.",
+    "The S I register becomes hex 0124, the start of the table, where situation is stored.",
+    "A X is loaded from the memory location S I points to: hex 030C.",
+    "OUT writes this word to port 4, and the lamps switch to the new state.",
+    "C X gets hex 004C, the high word of the delay.",
+    "D X gets hex 4B40, the low word of the delay.",
+    "A H becomes hex 86, which selects the BIOS wait function.",
+    "Interrupt hex 15 is called, and the program waits 5 seconds.",
+    "S I grows by 2 and becomes hex 0126. It now points to the next word.",
+    "CMP compares S I with sit end. S I is smaller, so the carry flag becomes 1.",
+    "JB sees the carry flag at 1 and jumps back to the label next.",
+    "The wait and the S I update repeat in the same way. With S I at hex 0126, port 4 gets s1, hex 069A.",
+    "With S I at hex 0128, port 4 gets s2, hex 0861.",
+    "With S I at hex 012A, port 4 gets s3. It is again hex 0861, so the lamps do not change.",
+    "With S I at hex 012C, port 4 gets s4, hex 04D3.",
+    "S I has reached hex 012E, the end of the table. CMP finds the two values equal, so the carry flag becomes 0.",
+    "JB does not jump, because the table has ended.",
+    "S I is set back to hex 0124, the start of the table.",
+    "JMP goes back to the label next. This loop never ends.",
+    "Port 4 gets situation, hex 030C, again. In embedded systems the main program is usually an endless loop like this."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "This slide is an interactive traffic bit editor. On screen you see the lamp bits of the word, from F down to 0, and buttons for the ready-made states: all red, situation, s1, s2 and s3, s4, and a button that clears the word to hex 0000. You can click a bit to turn its lamp on or off. Bits 12 to 15 are unused. Open the slides page, build your own lamp pattern and see which word it gives."
+  },
+  {
+   "slide": 19,
+   "text": "The stepper motor is on port 7. It can turn clockwise or counterclockwise. Bits 0, 1 and 2 of the byte written to port 7 switch the three electromagnets. A half step is 11.25 degrees, and a full step is 22.5 degrees. In half steps, two magnets are on, then one magnet, in turn. In full steps, the program sends one, two and two magnets and then an all off byte. When the motor is ready for a new command, it sets bit 7 of the byte read from the port. The program polls this bit before every byte."
+  },
+  {
+   "slide": 20,
+   "text": "The program has four data tables: clockwise half step, counterclockwise half step, clockwise full step and counterclockwise full step. Each table has 4 bytes, and the tables sit back to back in memory. So adding 4 to the B X register moves to the next table. After 32 rounds, which is hex 20, the program switches to the next table and goes through all four before it starts over. The bits of each byte are the magnets. For example, 110 means magnets 2 and 1 are on, and 000 means all are off. In the original source the underscores inside the numbers are only for readability."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "On this slide we see the bytes sent to the stepper motor one by one. The first byte of the clockwise half step table is 110: magnets 2 and 1 are on.",
+    "The second byte is 100: only magnet 2 is on. In half steps, two magnets and one magnet come in turn.",
+    "The third byte is 011: magnets 1 and 0 are on.",
+    "The fourth byte is 010: only magnet 1 is on. This is the end of the half step table.",
+    "Now the clockwise full step table. The first byte is 001: only magnet 0 is on.",
+    "The second byte is 011: magnets 1 and 0 are on.",
+    "The third byte is 110: magnets 2 and 1 are on.",
+    "The fourth byte is 000: no magnet is on. Before every byte, the program polls bit 7 until the motor is ready."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "The stepper motor program first jumps over the data tables. The constant steps before direction change is hex 20. Like EQU, it takes no memory. At the start, B X gets the address of the first table, and S I and C X are cleared. The wait loop reads port 7 and tests bit 7. If the bit is 0, the motor is busy and the port is read again. When the motor is ready, the byte at the address B X plus S I goes to the port. B X is the table start and S I is the index, from 0 to 3. After 4 bytes, S I goes back to 0 and C X grows by 1. When C X reaches hex 20, B X moves up by 4, and after the last table it wraps to the first one."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "On this slide we trace the first round of the stepper motor program. All registers start at zero. Port 7 will return hex 00, busy, first, and then hex 80, ready.",
+    "JMP jumps over the data tables.",
+    "The B X register becomes hex 0102, the address of the clockwise half step table.",
+    "S I is set to 0, which selects the first byte of the table.",
+    "C X is set to 0. It is the round counter.",
+    "IN reads port 7. A L is hex 00, so bit 7 is 0 and the motor is busy.",
+    "TEST checks A L against hex 80. The result is zero, so the zero flag becomes 1.",
+    "JZ sees the zero flag at 1 and jumps back to wait again.",
+    "The port is read again. This time A L is hex 80, so bit 7 is 1 and the motor is ready.",
+    "TEST gives a nonzero result, so the zero flag becomes 0.",
+    "JZ does not jump, and the program continues.",
+    "A L is loaded from the address B X plus S I, which is hex 0102. The byte is 110.",
+    "OUT writes this byte to port 7. The magnets become 110, and the motor turns a half step, 11.25 degrees.",
+    "S I becomes 1.",
+    "CMP compares S I with 4. S I is smaller, so the carry flag becomes 1.",
+    "JB jumps, because S I is less than 4, back to next step.",
+    "IN reads port 7. A L is hex 80, so the motor is ready.",
+    "TEST makes the zero flag 0.",
+    "JZ does not jump, and the program continues.",
+    "A L is loaded from hex 0103. The byte is 100.",
+    "OUT sends 100 to the magnets, and the motor turns another half step.",
+    "S I becomes 2.",
+    "CMP sets the carry flag to 1, because 2 is less than 4.",
+    "JB jumps back to next step.",
+    "The port is read, and the motor is ready again.",
+    "TEST makes the zero flag 0.",
+    "JZ does not jump, and the program continues.",
+    "A L is loaded from hex 0104. The byte is 011.",
+    "OUT sends 011 to the magnets, and the motor turns a half step.",
+    "S I becomes 3.",
+    "CMP sets the carry flag to 1 again.",
+    "JB jumps back to next step.",
+    "The port is read, and the motor is ready.",
+    "TEST makes the zero flag 0.",
+    "JZ does not jump, and the program continues.",
+    "A L is loaded from hex 0105, the last byte of the table. The byte is 010.",
+    "OUT sends 010 to the magnets, and the motor turns a half step.",
+    "S I becomes 4.",
+    "CMP compares S I with 4. They are equal, so the carry flag becomes 0.",
+    "JB does not jump, because all four bytes of the table have been sent.",
+    "S I is set back to 0, so the table will be read from the start.",
+    "C X becomes 1. One round of 4 steps is done.",
+    "CMP compares C X with hex 20. It is not yet 32 rounds, so the carry flag becomes 1.",
+    "JB jumps to next step and the same table continues. After 32 rounds, B X grows by 4 and moves to the next table."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "Now we look at real hardware: a unipolar stepper motor and the ULN2003 driver. A unipolar motor has two center-tapped windings. This gives four half-windings, A, B, A bar and B bar. The center taps go to the positive supply. The winding current is hundreds of milliamperes, far more than a port pin can drive. So a ULN2003 goes in between. It has 7 Darlington channels, up to 500 milliamperes each. An input of 1 pulls the output to ground, and current flows through that half-winding. When the current is cut, the back voltage is clamped by the chip's internal diodes. The motor runs open loop: there is no ready bit, and the delay between steps sets the speed. If the delay is too short, the motor misses steps."
+  },
+  {
+   "slide": 25,
+   "text": "A real motor can be driven with three sequences on port A. One-phase, or wave, drive turns on one half-winding at a time: hex 01, 02, 04 and 08. Two-phase full step drive uses hex 03, 06, 0C and 09. Two half-windings always carry current, so the torque is higher. Half step drive mixes the two sequences, so the step angle halves, for example from 1.8 to 0.9 degrees. If we play the sequence backwards, the motor turns the other way. In the sample code, a position variable is increased, AND keeps the index from 0 to 7, and the table byte is written to port A. emu8086's virtual motor is a simple model with 3 magnets, so its tables do not apply to a real 4-phase motor."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "On this slide we trace the code that drives the half step sequence. The position variable pos is 6. INC makes it 7, AND keeps the index from 0 to 7, and B X becomes 7.",
+    "A L gets element 7 of the half table, hex 09. This turns on windings B bar and A, so the field is at about 315 degrees. The byte is written to port A.",
+    "CALL runs the delay routine and RET comes back. The delay between steps sets the motor speed. JMP goes back to the start.",
+    "pos becomes 8, and after AND with 7, B X is 0. The sequence wraps around to the start.",
+    "Element 0 is hex 01, so only winding A is on. The field moves to 0 degrees, one half step.",
+    "The program waits and repeats.",
+    "pos becomes 9, so B X becomes 1.",
+    "Element 1 is hex 03, windings A and B, so the field is at 45 degrees. Each OUT moves the field one half step. Reading the table backwards reverses the motor."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "The LED display device is on port 199. The word written to this port is shown as a decimal number with 5 digits. The value is read as signed, in two's complement, so the range is minus 32,768 to 32,767. For example, minus 5678 is hex E9D2, and the display shows minus 5678. Port 199 is not above 255, so OUT 199 with the A X register is all we need. The make bin directive produces a plain binary file that does not depend on DOS."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "On this slide we trace the LED display program. The display starts at 00000.",
+    "The A X register gets decimal 1234, which is hex 04D2.",
+    "OUT writes A X to port 199, and the display shows 1234.",
+    "A X gets minus 5678. In two's complement this is hex E9D2.",
+    "OUT writes it to the port, and the display shows minus 5678, because the value is read as signed.",
+    "A X is set to 0. From now on it is a counter.",
+    "OUT writes A X, and the display shows 0.",
+    "INC makes A X equal to 1.",
+    "JMP goes back to the label x1. This is an endless loop, so the HLT below is never reached.",
+    "OUT writes A X, and the display shows 1.",
+    "A X becomes 2.",
+    "JMP goes back to x1 again.",
+    "The display shows 2.",
+    "A X becomes 3.",
+    "The loop goes on like this. After 32,767 the counter wraps to minus 32,768. With a step delay of 0 the numbers fly by, so add a wait with interrupt hex 15."
+   ]
+  },
+  {
+   "slide": 29,
+   "text": "On real hardware, numbers are often shown on a 7-segment display. It has seven segments, a to g, and a decimal point. They connect to the eight bits of port A of the 8255. On a common cathode display, the common pin goes to ground, and a bit of 1 lights a segment. On a common anode display, the common pin is at plus 5 volts, and a bit of 0 lights a segment. So its code is the inverse of the common cathode code, made with NOT. For example, the digit 3 is hex 4F on common cathode and hex B0 on common anode. Each segment needs a current-limiting resistor. emu8086's LED display decodes the number itself, but with a real display the program must produce the code."
+  },
+  {
+   "slide": 30,
+   "text": "A short way to turn a digit into a segment code is a code table and the XLAT instruction. B X points to the table start, the digit in A L is the index, and XLAT loads the code from the table into A L. For a common anode display we add NOT. For several digits we use multiplexing. The segment lines of all four digits share port A, and each digit's common pin goes to port C through its own transistor. Only one digit is lit at a time. With about 4 milliseconds per digit, a full pass takes 16 milliseconds, about 62 hertz, and the eye sees no flicker. Before switching digits we blank everything, or the old code shows faintly on the next digit. This is called ghosting."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "On this slide we trace multiplexed scanning that shows 2026 on four digits. B X points to the code table, and S I is 0. All four digits share their segment lines on port A.",
+    "For digit 1, port C first gets hex 00, so all digits are blank and there is no ghosting. A L gets the digit 2, and XLAT turns it into hex 5B.",
+    "Port A gets hex 5B and port C gets hex 01, so only digit 1 is lit. S I grows by 1, and the loop moves to the next digit.",
+    "For digit 2, all digits are blanked again. A L gets the digit 0, and XLAT gives hex 3F.",
+    "Port A gets hex 3F and port C gets hex 02, so only digit 2 is lit.",
+    "For digit 3, the digits are blanked. The digit 2 becomes hex 5B.",
+    "Port A gets hex 5B and port C gets hex 04, so only digit 3 is lit.",
+    "For digit 4, the digits are blanked. The digit 6 becomes hex 7D through XLAT.",
+    "Port A gets hex 7D and port C gets hex 08, so only digit 4 is lit. S I is now 4, and the loop ends.",
+    "Each of the four digits was lit once in turn. At about 4 milliseconds per digit, a full pass takes 16 milliseconds, and the eye sees all four at once."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "The thermometer device uses two ports. IN from port 125 reads the current air temperature in degrees Celsius, as a signed byte. OUT to port 127 controls the heater: A L equal to 1 turns it on, and 0 turns it off. With the heater on, the temperature slowly rises. With the heater off, it falls. Our goal is a thermostat that keeps the temperature between 60 and 80 degrees. The temperature can be negative, so the comparisons use signed jumps: JL, JLE and JG."
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "On this slide we trace the thermostat program. Port 125 will return 55, 70 and 85 degrees in turn. The heater starts off.",
+    "The A X register gets the value of C S, hex 0700.",
+    "D S also becomes hex 0700. An immediate value cannot go straight into a segment register, so we go through A X.",
+    "IN reads port 125. The temperature is 55 degrees.",
+    "CMP compares A L with 60. 55 minus 60 is negative, so the sign flag is 1 and the overflow flag is 0.",
+    "JL jumps when the sign flag and overflow flag differ. 55 is less than 60, so the program goes to low.",
+    "A L is set to 1.",
+    "OUT writes 1 to port 127, and the heater turns on.",
+    "JMP goes to the label ok.",
+    "JMP start goes back for a new reading.",
+    "The new reading is 70 degrees.",
+    "CMP with 60 gives a positive result, so the sign flag and the overflow flag are both 0.",
+    "The two flags are equal, so JL does not jump.",
+    "CMP compares A L with 80. The result is negative, so the sign flag is 1 and the zero flag is 0.",
+    "JLE jumps, because 70 is between 60 and 80. The program goes to ok and leaves the heater alone.",
+    "JMP start goes back for a new reading.",
+    "The new reading is 85 degrees.",
+    "CMP with 60 gives a positive result, so the sign flag and the overflow flag are 0.",
+    "JL does not jump.",
+    "CMP compares A L with 80. The result is positive, so the sign flag and the zero flag are both 0.",
+    "JLE does not jump, because the temperature is above 80.",
+    "JG jumps, because 85 is greater than 80. The program goes to high.",
+    "A L is set to 0.",
+    "OUT writes 0 to port 127, and the heater turns off.",
+    "JMP start goes back for a new reading. In this way the program keeps the temperature between 60 and 80 degrees."
+   ]
+  },
+  {
+   "slide": 34,
+   "text": "This slide is an interactive thermostat. On screen you see the temperature, which starts at 70 degrees, a slider to change it from minus 40 to 120 degrees, and a run time button. The simulator applies the thermostat rule we just traced, together with the heater. Open the slides page, set different starting temperatures, run the time and watch how the rule keeps the temperature in the target range."
+  },
+  {
+   "slide": 35,
+   "text": "The emu8086 printer sits on port 130, but the program does not write the port directly. It uses a DOS function instead. Interrupt hex 21 with A H equal to 5 sends the character in the D L register to the printer. Control characters drive the printer. Hex 0A, line feed, moves one line down. Hex 0D, carriage return, goes back to the line start. 9 is the horizontal tab, and 12 is form feed, which starts a new page. The vertical tab is 11. The example uses line feed and then carriage return. The usual order is carriage return first, but together they give the same result."
+  },
+  {
+   "slide": 36,
+   "text": "The printer program data starts at the label msg. The first line is the text Hello, Printer, followed by line feed and carriage return. The second line is fifteen stars. Then come 13 and 9, a carriage return and a horizontal tab, and then the text Have a nice printing day. The label msg end marks the address just past the last character. Its value is not printed, it is only a marker. The length is the difference of the two offsets, computed at assembly time: 59 bytes, hex 3B. The string msg2 ends with a dollar sign, because the DOS function 9 prints up to the dollar sign."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "On this slide we trace the print loop. The output panel shows the printer paper. Line feed moves down a line, carriage return goes to the line start, and tab moves to the next 8-column stop.",
+    "The D L register gets 12, the form feed character.",
+    "A H becomes 5, the DOS printer output function.",
+    "Interrupt hex 21 is called, and the printer starts a new page.",
+    "S I becomes hex 0102, the address of msg.",
+    "C X gets 59, the number of characters to print.",
+    "D L is loaded from the memory location S I points to: the capital letter H.",
+    "A H is set to 5 again.",
+    "The interrupt sends H to the printer.",
+    "S I becomes hex 0103.",
+    "LOOP lowers C X to 58, and the loop continues.",
+    "D L gets the next character, a small e.",
+    "A H is set to 5.",
+    "The interrupt sends e to the printer.",
+    "S I becomes hex 0104.",
+    "LOOP lowers C X to 57.",
+    "D L gets a small l.",
+    "A H is set to 5.",
+    "The interrupt prints l.",
+    "S I becomes hex 0105.",
+    "LOOP lowers C X to 56.",
+    "The loop goes on in the same way, and the second l is printed.",
+    "A few rounds later, Hello, Print is on the paper, and C X is 48.",
+    "The first line is done, and line feed moved to the next line. Now the stars are printed, and C X is 40.",
+    "More stars follow, and C X is 32.",
+    "After the stars, carriage return went back to the line start, and the tab jumped to column 8. The text now prints over the stars. C X is 24.",
+    "Have a nic is printed, and C X is 16.",
+    "The text has reached printi, and C X is 8.",
+    "D L gets the last character, the exclamation mark.",
+    "A H is set to 5.",
+    "The interrupt prints the exclamation mark. C X is still 1.",
+    "S I becomes hex 013D.",
+    "LOOP lowers C X to 0, and the loop ends. All 59 characters are printed."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "The robot moves around a grid world. It can detect walls and lamps, and it can switch lamps on and off. The robot uses three ports. Port 9 is the command port, written with OUT. Port 10 is the data port, read with IN. Port 11 is the status port, also read with IN. On screen you see the bits of the three ports, and symbols for a lit lamp, an unlit lamp and a wall. You edit the robot's world with the toolbox in the device window."
+  },
+  {
+   "slide": 39,
+   "text": "We send number commands to the robot on port 9. 0 does nothing, 1 moves forward, 2 turns left and 3 turns right. 4 examines what is ahead, 5 switches a lamp on and 6 switches a lamp off. After an examine, the value read from port 10 tells what is ahead. Hex F F, or 255, is a wall, 0 is empty, 7 is a lit lamp and 8 is an unlit lamp. On status port 11, three bits matter. Bit 0 means new data is in the data register. Bit 1 means the robot is busy with a command. Bit 2 means the last command had an error."
+  },
+  {
+   "slide": 40,
+   "text": "This program finds unlit lamps and switches them on. At the start of the main loop, it waits until the robot is ready and sends the examine command, 4. Then it waits for the data ready bit and reads port 10. If there is a wall ahead, the robot turns right. If there is an unlit lamp, the program sends the lamp on command. Otherwise the robot moves forward. Before every command, the program waits until the busy bit, bit 1, is zero. The wait routines are called with CALL, so the return address is on the stack. On the send path, A X is pushed before the wait call and popped after it, to keep the command."
+  },
+  {
+   "slide": 41,
+   "text": "Both wait routines poll status port 11. wait ready tests the busy bit, bit 1, and loops until it is zero. wait data tests the new data bit, bit 0, and loops until it is 1. There are three pitfalls. First, wait ready overwrites A L with IN. On the send path A L holds the command, so we push A X before the call and pop it after. Otherwise the status byte would be sent to the port. Second, a forward command into a wall sets the error bit, bit 2, so we should read and check the status. Third, polling has a cost. The CPU is fully tied up in the wait loop, so real systems prefer interrupts."
+  },
+  {
+   "slide": 42,
+   "text": "The simple I/O test device uses two ports. Port 110 carries a byte, and port 112 carries a word. Values typed into the device window become program input. Use the h suffix for hex values. What the program writes shows up in the window. The input ports are refreshed every 100 milliseconds. In the example, the program reads a byte from port 110, for example hex A7, adds 1 and writes hex A8 back. Then it reads a word from port 112, for example hex 1234, adds 1 and writes hex 1235. This device is ideal for trying out and debugging IN and OUT."
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "On this slide we trace byte and word I/O with the test device. The window holds hex F F for port 110 and hex 7FFF for port 112. IN reads hex F F into A L.",
+    "INC adds 1 to A L. Hex F F plus 1 wraps to hex 00 in 8 bits. The zero flag becomes 1, and INC leaves the carry flag unchanged.",
+    "OUT writes A L to port 110, and the window shows hex 00.",
+    "IN reads 16 bits from port 112. A X becomes hex 7FFF, which is 32,767.",
+    "ADD adds 1 and gives hex 8000. Two positive numbers gave a negative sum, so the overflow flag and the sign flag become 1. There is no unsigned carry, so the carry flag stays 0.",
+    "OUT writes A X to port 112, and the window shows hex 8000.",
+    "RET ends the program."
+   ]
+  },
+  {
+   "slide": 44,
+   "text": "This slide is the lab for the port devices. It holds eight ready programs: traffic lights, the LED display, 7-segment scanning, the thermometer and heater, the 8255 setup, the test device, the stepper motor and the printer. When you choose a program, its code opens next to a view of the device. You can step through the program or run it, and watch the registers and the port values. Open the slides page, run these programs, change the values and see how the devices respond."
+  },
+  {
+   "slide": 45,
+   "text": "Let us summarize. The traffic lights on port 4 use one bit per lamp, with a situation table and waits from interrupt hex 15. The stepper motor on port 7 uses bits 0 to 2 for the magnets and bit 7 for ready. The LED display on port 199 shows a word as a signed decimal number. The thermometer program reads the temperature, makes a signed compare and switches the heater. The printer is driven with interrupt hex 21, function 5, and control characters. The robot has command, data and status ports. The test device is for byte and word I/O experiments. On a real 8255, the control word sets the port directions. The common pattern is: read the status, test a bit, and if the device is ready, write or read the data, then loop."
+  },
+  {
+   "slide": 46,
+   "text": "Here are five exercises. First, find the port 4 value that lights only the yellow lamps in every direction. Second, compute C X and D X for a wait of 2.5 seconds. Third, find the hex value in A X that shows minus 1 on the LED display. Fourth, change the thermostat to a range of 20 to 25 degrees, and think about what would happen at minus 10 degrees with JB. Fifth, decide which lines of the stepper program must change to turn the motor only clockwise in full steps. Try them yourself before you look at the answers."
+  },
+  {
+   "slide": 47,
+   "text": "The exercises continue with four more questions. Write the shortest program that prints Hello on the printer and ejects the page. On an 8 megahertz 8086, find the N that gives about 1 millisecond with a MOV and LOOP delay. Find the 8255 control word in mode 0 that makes port A an input, port B an output and all of port C an input. Finally, find the common anode codes for the digit 5 and the letter H. Solve them first, then compare with the answers."
+  },
+  {
+   "slide": 48,
+   "text": "These are the references for this chapter. The emu8086 help pages on I/O ports and virtual devices, and its sample programs. Intel's The 8086 Family User's Manual. The Intel 8255A data sheet and the Texas Instruments ULN2003A data sheet. M. Bodur's book Mikroişlemcilere Giriş, in Turkish. Ralf Brown's Interrupt List. And B. B. Brey's The Intel Microprocessors."
+  },
+  {
+   "slide": 49,
+   "text": "This is the end of Chapter 10.2, Device Control. The next chapter is Chapter 11: Instruction Encoding and String Instructions."
+  }
+ ]
+}

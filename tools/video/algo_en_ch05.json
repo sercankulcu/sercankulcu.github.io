@@ -1,0 +1,340 @@
+{
+ "deck": "files/algorithms/slides/Chapter_05_Graph_Traversal.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Algorithms, Chapter 5: Graph Traversal. In this chapter we look at kinds of graphs and how to store them, depth-first search and breadth-first search, mazes and shortest paths, Tarjan's algorithm for strongly connected components, topological sort, and the running time of these traversals."
+  },
+  {
+   "slide": 2,
+   "text": "The learning outcomes of this chapter fall into four groups. First, graph basics. You should be able to tell apart directed, undirected, weighted, bipartite and complete graphs and trees, and store a graph as an adjacency list or an adjacency matrix. Second, DFS. You will write depth-first search recursively and with a stack, trace the visit order step by step, and explain backtracking. Third, BFS. You will write breadth-first search with a queue and apply levels, parents and unweighted shortest paths to a maze. Fourth, Tarjan and analysis. You will find strongly connected components with index and low-link values, and justify the order V plus E running time of every traversal."
+  },
+  {
+   "slide": 3,
+   "text": "Graphs are everywhere. The world is a network. Cities are linked by roads, people by relationships, and computers by cables. A graph G consists of a set of vertices V and a set of edges E that join them. Graph algorithms explore these networks and make sense of them. Examples are finding shortest paths, clustering, checking connectivity and computing flow. They are used in social networks, maps and navigation, network routing, compilers and games. In the example on the slide, the cities are vertices and the roads between them are edges. We write V for the number of vertices and E for the number of edges. Running times are stated in terms of these two numbers, for example order V plus E, or order V squared."
+  },
+  {
+   "slide": 4,
+   "text": "Graphs come in several kinds. In a directed graph, an edge can be traversed only in the direction of its arrow. In an undirected graph, edges can be traversed both ways. In a weighted graph, each edge carries a weight, such as a cost or a distance. In a bipartite graph, the vertices form two sets and edges only join vertices in different sets. A cyclic graph has a path that returns to its start, such as A, D, C, B and back to A. A tree is connected and has no cycles, so there is exactly one path between any two vertices. In a complete graph every pair of vertices is joined, giving n times n minus 1, over 2 edges. Finally, a non-simple graph has multiple edges or self-loops. A simple graph has neither."
+  },
+  {
+   "slide": 5,
+   "text": "Graph algorithms form four main families. The first is graph traversal. DFS goes deep from a vertex, while BFS sweeps the network level by level. The second is shortest paths. Dijkstra's algorithm finds the shortest paths from a source to every other vertex. The third is the minimum spanning tree. Kruskal's algorithm picks the edges that connect the network at minimum total cost. The fourth is network flow, the maximum flow that can be sent from a source to a sink in a network with capacities. DFS is like escaping a maze: follow one corridor to its end, then back up. BFS is like news spreading through a city: first to close friends, then to their friends. Dijkstra is like finding the fastest delivery route for a courier."
+  },
+  {
+   "slide": 6,
+   "text": "There are two common ways to store a graph. The example graph has 4 vertices and 4 edges. An adjacency list keeps, for each vertex, the list of its neighbors. An adjacency matrix is a V by V table with 1 where an edge exists and 0 where it does not. The list uses order V plus E memory, the matrix order V squared. Finding all neighbors of a vertex u takes time proportional to the degree of u with a list, and order V with a matrix. Checking whether u and v are joined by an edge takes constant time with a matrix, but time proportional to the degree of u with a list. A full DFS or BFS traversal is order V plus E with a list and order V squared with a matrix. The Java code in this chapter uses adjacency lists."
+  },
+  {
+   "slide": 7,
+   "text": "A graph traversal visits every reachable vertex exactly once, to explore the structure of the graph in a systematic way. There are two main strategies. They differ in which data structure supplies the next vertex. Depth-first search uses a stack, which is last in, first out. It starts at a vertex and goes as deep as it can. When the neighbors run out, it backtracks. Breadth-first search uses a queue, which is first in, first out. It visits the vertices at distance 1, then those at distance 2, and so on, level by level. In both strategies a visited array is essential. Unlike a tree, a graph can have cycles. Without marking vertices as visited, the algorithm would go around the same cycle forever."
+  },
+  {
+   "slide": 8,
+   "text": "Here is the idea of DFS. In a maze, follow a corridor until it reaches a dead end. Then back up to the last fork and try a corridor you have not taken yet. In the recursive version, the call stack remembers where to back up to. The iterative version uses an explicit stack. The visited vertices and the edges that first reached them form a DFS tree. The visit order depends on the order of the neighbors, so one graph can have several valid DFS orders. White means not yet discovered. Yellow means discovered and still in progress, so the vertex is on the stack. Dark means finished, with all neighbors examined. DFS answers questions about reachability, cycles, components, topological order and strongly connected components."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "We now follow DFS step by step and watch the visit order and the stack. At the start no vertex is visited and the stack is empty. Each vertex will get its visit number.",
+    "DFS visits the root, which gets number 1. It picks the first neighbor and goes deeper.",
+    "It descends to the first undiscovered neighbor of 1, which is 2. The stack grows.",
+    "From 2 it descends to its first undiscovered neighbor, 3. The stack now holds 1, 2 and 3.",
+    "From 3 it descends to 4. The stack is now four vertices deep.",
+    "4, 3 and 2 have no undiscovered neighbors left, so DFS backtracks. It visits the next child of 1, which is 5.",
+    "It descends to the first undiscovered neighbor of 5, which is 6. The stack grows.",
+    "From 6 it descends to 7. The stack holds 1, 5, 6 and 7.",
+    "7 and 6 have no undiscovered neighbors left, so DFS backtracks. It visits the next child of 5, which is 8.",
+    "8 and 5 are finished, so DFS backtracks to 1 and visits its next child, 9.",
+    "It descends to the first undiscovered neighbor of 9, which is 10. The stack grows again.",
+    "All vertices are visited and the stack is empty. The visit order is 1 to 10. Each branch was followed to its end before backtracking."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "This slide shows two versions of recursive DFS. In the standard pseudocode on the left, we label v as discovered. Then, for every edge from v to a vertex w, if w is not yet labeled as discovered, we call DFS on w. In the plain version on the right, the check is at the start of the call. If the node is not in the visited set, we add it, process it and call DFS on each neighbor. So the left version checks a neighbor before calling, and the right one checks at the start of the call. Both give the same order. The right one makes extra calls, but they return at once. To cover every vertex of a disconnected graph, we restart DFS from each unvisited vertex. Each restart finds one connected component."
+  },
+  {
+   "slide": 11,
+   "text": "The iterative version of DFS replaces recursion with an explicit stack. We create an empty stack and push the start vertex. While the stack is not empty, we pop a vertex. If it is not yet discovered, we mark it and push all of its neighbors. Using an explicit stack means there is no risk of a StackOverflowError on very deep graphs. Note that marking happens when a vertex is popped. So a vertex can enter the stack several times, and the stack size can grow to order E. Also, since the neighbors are pushed, the last one pushed comes out first. The neighbors are therefore explored in the reverse order of the recursive version. To get the same order, push the neighbors in reverse."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "We trace the recursive dfs method on a directed graph with vertices 0 to 7. The edges go from 0 to 1, 2 and 7, from 1 to 2, from 2 to 0, 3 and 4, from 3 to 5, from 4 to 6, and from 5 to 6. dfs of 0 marks 0 and prints it.",
+    "Neighbor 1 of 0 is unvisited, so dfs of 1 is called. It marks and prints 1, and a new frame is pushed.",
+    "Neighbor 2 of 1 is unvisited, so dfs of 2 is called. It marks and prints 2, and another frame is pushed.",
+    "Neighbor 0 of 2 is already visited, so it is skipped. This keeps DFS from going around the cycle.",
+    "Neighbor 3 of 2 is unvisited, so dfs of 3 is called. The output is now 0 1 2 3.",
+    "Neighbor 5 of 3 is unvisited, so dfs of 5 is called and 5 is printed.",
+    "Neighbor 6 of 5 is unvisited, so dfs of 6 is called. The call stack now holds six frames.",
+    "6, 5 and 3 are finished, with no neighbors left. Their calls return and control comes back to 2. This is backtracking.",
+    "Neighbor 4 of 2 is unvisited, so dfs of 4 is called and 4 is printed.",
+    "Neighbor 6 of 4 is already visited, so it is skipped.",
+    "4, 2 and 1 are finished. Their calls return and control comes back to 0.",
+    "The next neighbor of 0 is 2, which is already visited, so it is skipped.",
+    "The last neighbor of 0 is 7, which is unvisited. dfs of 7 is called and 7 is printed.",
+    "7 and 0 are finished, and dfs of 0 returns. The output is 0 1 2 3 5 6 4 7. The bold edges form the DFS tree."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "Now we trace the stack version, dfs stack, on the same graph. The start vertex 0 is pushed. No vertex is marked yet.",
+    "Pop 0, mark it and print it. Push its neighbors 1, 2 and 7. The last one pushed, 7, is on top.",
+    "Pop 7, mark it and print it. It has no neighbors, so nothing is pushed.",
+    "Pop 2, mark it and print it. Push 0, 3 and 4. Now 4 is on top.",
+    "Pop 4, mark it and print it. Push its neighbor 6, which is now on top.",
+    "Pop 6, mark it and print it. It has no neighbors, so nothing is pushed.",
+    "Pop 3, mark it and print it. Push its neighbor 5.",
+    "Pop 5, mark it and print it. Push 6 again, because marking happens only on pop.",
+    "Pop 6, but it is already visited, so nothing happens. A vertex can be pushed more than once.",
+    "Pop 0, which is also already visited. Again nothing happens.",
+    "Pop 1, mark it and print it. Push its neighbor 2.",
+    "Pop 2, but it is already visited, so nothing happens.",
+    "The stack is empty and the loop ends. The output is 0 7 2 4 6 3 5 1. This differs from the recursive order, 0 1 2 3 5 6 4 7, because the neighbors come out in reverse."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "Now the analysis of DFS. Each vertex is marked once, which is order V work. Each adjacency list is scanned once. The lists have total length E, or 2E in an undirected graph, which is order E work. So the total is order V plus E with adjacency lists. With a matrix it is order V squared, because each vertex scans a row of V entries. Extra memory is order V for the visited array, plus order V for the recursion stack, or order E when marking on pop. DFS is used for reachability and counting connected components. It detects cycles: an edge to a vertex that is still on the stack is a back edge. DFS also finds strongly connected components, bridges and articulation points, and solves mazes and puzzles. But DFS does not find shortest paths. For the fewest edges you need BFS."
+  },
+  {
+   "slide": 15,
+   "text": "The idea of BFS is like ripples from a stone dropped in water. First it reaches everything 1 edge away, then everything 2 edges away, and so on. It is also like news spreading from friends to their friends. The queue keeps the order, so the first vertex discovered is the first one processed. A vertex is marked when it is enqueued, so each vertex enters the queue at most once. In an unweighted graph, BFS finds the path with the fewest edges from the start to every vertex. The levels are defined like this. Level 0 holds only the start vertex s. Level 1 holds the neighbors of s. Level 2 holds the new neighbors of level 1, and so on. Every vertex in level k is at distance exactly k from s."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "We now follow BFS level by level and watch the queue. At the start all vertices are white, which means undiscovered. Yellow means discovered and waiting in the queue, and dark means processed.",
+    "The start vertex 1 is marked as discovered and enqueued.",
+    "Dequeue 1. Its undiscovered neighbors 2, 3, 4 and 5 are marked and enqueued. They form level 1.",
+    "Dequeue 2. Its undiscovered neighbors 6 and 7 are marked and enqueued. They are in level 2.",
+    "Dequeue 3. Its undiscovered neighbor 8 is marked and enqueued, also in level 2.",
+    "Dequeue 4. It has no undiscovered neighbors.",
+    "Dequeue 5. It has no undiscovered neighbors either.",
+    "Dequeue 6. It has no undiscovered neighbors.",
+    "Dequeue 7. It has no undiscovered neighbors.",
+    "Dequeue 8. It has no undiscovered neighbors, the queue is empty, and BFS ends.",
+    "The visit order is 1, 2, 3, 4, 5, 6, 7, 8. First come the vertices at distance 1, which are 2, 3, 4 and 5, then those at distance 2, which are 6, 7 and 8. BFS works level by level."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "Here is the pseudocode for BFS. We create an empty queue, label the root as explored, and enqueue it. While the queue is not empty, we dequeue a vertex v. For every edge from v to a vertex w, if w is not yet explored, we label it as explored, set the parent of w to v, and enqueue w. The plain version on the right says the same in everyday words. The parent links form the BFS tree. Following them from a target back to the root gives the shortest path. One detail is important. Mark a vertex when it is enqueued, not when it is dequeued. Otherwise the same vertex can enter the queue many times."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "We trace the bfs method on the same eight-vertex directed graph, starting from 0. Mark 0 and enqueue it. The queue holds only 0.",
+    "Dequeue 0 from the front and print it.",
+    "The neighbors of 0 are 1, 2 and 7. They are undiscovered, so they are marked and added to the back of the queue.",
+    "Dequeue 1 from the front and print it.",
+    "The neighbor of 1 is 2, which is already marked, so it is skipped.",
+    "Dequeue 2 from the front and print it.",
+    "The neighbors 3 and 4 of 2 are undiscovered, so they are marked and added to the back. Neighbor 0 is already marked and is skipped.",
+    "Dequeue 7 and print it.",
+    "Dequeue 3 and print it.",
+    "The neighbor 5 of 3 is undiscovered, so it is marked and added to the back of the queue.",
+    "Dequeue 4 and print it.",
+    "The neighbor 6 of 4 is undiscovered, so it is marked and added to the queue.",
+    "Dequeue 5 and print it.",
+    "The neighbor 6 of 5 is already marked, so it is skipped.",
+    "Dequeue 6 and print it. The queue is now empty.",
+    "The loop ends. The output is 0 1 2 7 3 4 5 6, level by level: first 0, then 1, 2 and 7, then 3 and 4, then 5 and 6. The bold edges form the BFS tree."
+   ]
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "Now we use BFS to solve a maze. The entry is at the top left and the exit at the bottom right. Walls are not vertices. Every open cell is a vertex, and adjacent open cells share an edge. The entry cell is enqueued with distance 0.",
+    "At each step the wave moves one cell in every direction. Cells at distance 1 and 2 are filled. Yellow cells are the current frontier.",
+    "There is a single corridor, so the wave moves down. The number in each cell is the fewest steps from the entry.",
+    "At distance 5 the path forks, and the wave spreads both right and down. BFS tries every path at once.",
+    "Both branches move forward together. One goes toward the upper room, the other goes down.",
+    "At distance 10 the wave has reached the upper corridor and, below, the bottom corridor.",
+    "The bottom corridor gets close to the exit, while the upper branch runs into dead ends.",
+    "The exit is reached in 14 steps. When BFS first reaches a cell, that distance is guaranteed to be the shortest.",
+    "Following the parent links back from the exit gives the shortest path, shown in green, with 15 cells and 14 steps. The other cells, at distances 15 to 17, were not needed for this path."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "This slide connects the BFS tree to shortest paths. The table uses the graph from BFS Step by Step with source 1. For example, vertex 8 has distance 2 and parent 3. To find the path to 8, we go from 8 to its parent 3, then to its parent 1. Reversed, the path is 1, 3, 8, with 2 edges. On discovery from v, a vertex gets distance of v plus 1 and parent v. Distances leave the queue in nondecreasing order, here 0, 1, 1, 1, 1, 2, 2, 2. So the first path that reaches a vertex is a shortest one. The path method walks back from t through the parent array, adding each vertex to the front of a list, and returns null if t is unreachable. This works only for unweighted graphs, or graphs where all weights are equal. Weighted graphs need Dijkstra."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "We trace bfs dist, which fills the dist and parent arrays. The graph is undirected and the source is 1, and the arrays are shown with indices 1 to 8. A distance of minus 1 means undiscovered, and every parent also starts at minus 1. The distance of 1 is 0, and only 1 is in the queue.",
+    "Dequeue 1 from the front. Now its neighbors 2, 3, 4 and 5 are examined in order.",
+    "All four neighbors are undiscovered. Their distance becomes the distance of 1 plus 1, which is 1, their parent becomes 1, and they are enqueued.",
+    "Dequeue 2. Neighbor 1 is already discovered, so it is skipped. 6 and 7 are discovered with distance 1 plus 1, which is 2, and parent 2.",
+    "Dequeue 3. Neighbor 1 is skipped. 8 is discovered with distance 2 and parent 3.",
+    "Dequeue 4, at distance 1. Its only neighbor, 1, is already discovered, so nothing new is enqueued.",
+    "Dequeue 5, at distance 1. Its only neighbor, 1, is already discovered, so nothing new is enqueued.",
+    "Dequeue 6, at distance 2. Its only neighbor, 2, is already discovered.",
+    "Dequeue 7, at distance 2. Its only neighbor, 2, is already discovered.",
+    "Dequeue 8, at distance 2. Its only neighbor, 3, is already discovered.",
+    "The queue is empty. The bold parent links form the BFS tree. For example, 8 has parent 3, and 3 has parent 1. So the shortest path is 1, 3, 8, and its length is the distance of 8, which is 2."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "This table compares DFS and BFS. DFS uses a stack or recursion, while BFS uses a queue. DFS follows one branch to its end and then backtracks. BFS moves level by level, in order of distance. Both take order V plus E time with a list and order V squared with a matrix. Both need order V extra memory: for DFS the longest path is on the stack, for BFS the widest level is in the queue. Only BFS finds shortest paths, and only in unweighted graphs. DFS produces a deep, narrow tree, while BFS produces a shallow, wide tree. DFS suits cycles, components, topological order and backtracking. BFS suits fewest steps, levels and the bipartiteness test. On the same eight-vertex directed graph with source 0, DFS gives 0 1 2 3 5 6 4 7, and BFS gives 0 1 2 7 3 4 5 6."
+  },
+  {
+   "slide": 23,
+   "text": "This slide is an interactive simulation of BFS and DFS. The video shows only its starting screen. At the top there is a box to choose the start vertex, buttons for BFS and DFS, and buttons to step, run to the end and reset. Below them is a drawing of the graph. Neighbors are visited in alphabetical order, and DFS follows the recursive order. Yellow vertices are in the queue or on the stack, an orange ring marks the current vertex, and dark vertices are done. Open the slides page to try both algorithms step by step yourself."
+  },
+  {
+   "slide": 24,
+   "text": "We now turn to strongly connected components. In a directed graph, two vertices u and v are mutually reachable if there is a path from u to v and a path from v to u. A strongly connected component, or SCC, is a maximal set of vertices in which every vertex can reach every other. Every vertex belongs to exactly one SCC. A vertex plus everything it reaches is not an SCC: 8 reaches every other vertex, but none of them reaches 8. In the example the SCCs are 1, 2 and 3, then 4 and 5, then 6 and 7, and finally 8 alone. Tarjan's algorithm from 1972 finds all SCCs with a single DFS. Shrinking each SCC to one vertex gives the component graph, which has no cycles. Uses include communities in social networks and dependent modules in compilers."
+  },
+  {
+   "slide": 25,
+   "text": "Tarjan's algorithm is based on DFS. A DFS starts from each unvisited vertex. During the DFS, each visited vertex gets an index, its discovery order. Vertices whose SCC is not yet known are kept on a stack. For each vertex we compute its low-link: the smallest index reachable from its DFS subtree, using at most one edge to a vertex still on the stack. After a tree edge to w returns, the low-link of v can drop to the low-link of w. An edge to a w on the stack can lower it to the index of w. An edge to a w in a finished SCC is ignored. When v finishes, if its low-link equals its index, v is the root of an SCC. Popping the stack down to v gives that SCC. If the low-link is smaller than the index, v belongs to an older vertex's SCC and is not a root."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "We follow Tarjan's algorithm on a directed graph with 8 vertices. Next to each vertex we write its index and low-link. White means unvisited, yellow means on the stack, and a color means its SCC is found.",
+    "The call on 1 sets its index and low-link to 1, and pushes 1.",
+    "The call on 2 sets its index and low-link to 2, and pushes 2.",
+    "The call on 3 sets its index and low-link to 3, and pushes 3.",
+    "Edge from 3 to 1. Vertex 1 is on the stack, so the low-link of 3 becomes the smaller of 3 and the index of 1, which is 1.",
+    "3 is finished. Its low-link 1 is smaller than its index 3, so it is not a root and stays on the stack. Back at 2, its low-link becomes the smaller of 2 and 1, which is 1.",
+    "2 is finished and is not a root either. Back at 1, its low-link stays 1. At 1, low-link equals index, so 1 is a root. Popping down to 1 gives the SCC 1, 2, 3.",
+    "The call on 4 sets its index and low-link to 4, and pushes 4.",
+    "The edges from 4 to 2 and from 4 to 3 are ignored, because those vertices are in a finished SCC. The call on 5 sets its index and low-link to 5, and pushes 5.",
+    "The call on 6 sets its index and low-link to 6, and pushes 6.",
+    "The edge from 6 to 3 is ignored, since 3 is in a finished SCC. The call on 7 sets its index and low-link to 7, and pushes 7.",
+    "Edge from 7 to 6. Vertex 6 is on the stack, so the low-link of 7 becomes the smaller of 7 and 6, which is 6.",
+    "7 is finished and is not a root. Back at 6, its low-link stays 6, which equals its index, so 6 is a root. Popping down to 6 gives the SCC 6, 7.",
+    "Back at 5, its low-link is still 5. Then the edge from 5 to 4: vertex 4 is on the stack, so the low-link of 5 becomes 4.",
+    "5 is finished and is not a root. Back at 4, its low-link stays 4, which equals its index, so 4 is a root. Popping down to 4 gives the SCC 4, 5.",
+    "The call on 8 sets its index and low-link to 8, and pushes 8.",
+    "The edges from 8 to 5 and from 8 to 7 are ignored, since those vertices are in finished SCCs. The self-loop from 8 to 8 leaves the low-link at 8.",
+    "At 8, low-link equals index, so 8 is a root. Popping down to 8 gives the SCC with only 8.",
+    "The stack is empty and there are 4 SCCs. Each one was found when its root finished. The roots are 1, 6, 4 and 8, and the SCCs appear in reverse topological order."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "This is the pseudocode of Tarjan's algorithm. The main procedure calls the SCC procedure on every vertex that has no index yet. The SCC procedure gives v its index and low-link from the counter, increases the counter, and pushes v. Then for each edge from v to w: if w has no index yet, it calls SCC on w and lowers the low-link of v to the low-link of w if that is smaller. Otherwise, if w is on the stack, it lowers the low-link of v to the index of w if that is smaller. At the end, if the low-link of v equals its index, it pops vertices until it pops v, and these form a new SCC. Starting the index at 0 instead of 1 gives the same SCCs. An on stack array answers in constant time whether a vertex is on the stack."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "We trace the scc method on a small graph with 5 vertices. The edges are 0 to 1, 1 to 2, 2 to 0, 2 to 3, 3 to 4 and 4 to 3. An index of 0 means unvisited. scc of 0 sets the index and low of 0 to 1 and pushes 0.",
+    "Edge from 0 to 1. Vertex 1 is unvisited, so a recursive call is made.",
+    "scc of 1 sets its index and low to 2 and pushes 1.",
+    "Edge from 1 to 2. Vertex 2 is unvisited, so a recursive call is made.",
+    "scc of 2 sets its index and low to 3 and pushes 2.",
+    "Edge from 2 to 0. Vertex 0 is on the stack, so this is a back edge. The low of 2 becomes the smaller of 3 and the index of 0, which is 1.",
+    "Edge from 2 to 3. Vertex 3 is unvisited, so a recursive call is made.",
+    "scc of 3 sets its index and low to 4 and pushes 3.",
+    "Edge from 3 to 4. Vertex 4 is unvisited, so a recursive call is made.",
+    "scc of 4 sets its index and low to 5 and pushes 4.",
+    "Edge from 4 to 3. Vertex 3 is on the stack, a back edge. The low of 4 becomes the smaller of 5 and 4, which is 4.",
+    "The low of 4 is 4, but its index is 5. They are not equal, so 4 is not a root and stays on the stack. The call returns.",
+    "scc of 4 has returned. The low of 3 becomes the smaller of 4 and the low of 4, which is 4.",
+    "The low of 3 equals its index, 4, so 3 is a root. 4 and 3 are popped and printed. The SCC is 3, 4.",
+    "scc of 3 has returned. The low of 2 is the smaller of 1 and 4, so it stays 1.",
+    "The low of 2 is 1, but its index is 3. 2 is not a root and stays on the stack. The call returns.",
+    "scc of 2 has returned. The low of 1 becomes the smaller of 2 and 1, which is 1.",
+    "The low of 1 is 1, but its index is 2. 1 is not a root and stays on the stack. The call returns.",
+    "scc of 1 has returned. The low of 0 is the smaller of 1 and 1, so it stays 1.",
+    "The low of 0 equals its index, 1, so 0 is a root. 2, 1 and 0 are popped and printed. The SCC is 0, 1, 2."
+   ]
+  },
+  {
+   "slide": 29,
+   "text": "Tarjan's algorithm runs in order V plus E time. Each vertex is visited, pushed and popped once, which is order V. Each edge is examined once, which is order E. The extra memory for the index, low-link and on stack arrays and the stack is order V. Kosaraju's algorithm finds the same result in another way. First, a DFS pushes the vertices in finishing order. Then we build the transpose of the graph, with every arrow reversed. Finally we run DFS on the transpose in the order the vertices are popped, and each DFS tree is one SCC. On the Tarjan Step by Step graph, Kosaraju finds the same four SCCs. Tarjan needs one DFS run. Kosaraju needs two, plus order V plus E memory for the transpose. Both take order V plus E time."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "We trace Kosaraju's algorithm with its two DFS passes. Pass 1 runs DFS on the original graph. dfs1 of 0 marks 0. The stack is empty, because a vertex is pushed only when it finishes.",
+    "Neighbor 1 is unvisited, so dfs1 of 1 marks 1.",
+    "Neighbor 2 is unvisited, so dfs1 of 2 marks 2.",
+    "Neighbor 3 is unvisited, so dfs1 of 3 marks 3. The first neighbor of 2, which is 0, was already visited and was skipped.",
+    "dfs1 of 4 is called. Its only neighbor, 3, is already visited, so 4 finishes and is pushed. The stack collects the finishing order.",
+    "dfs1 of 4 has returned. 3 has no other neighbor, so 3 finishes and is pushed.",
+    "2, 1 and 0 finish in turn and are pushed. 0 is on top. It finished last, so it lies in a source component.",
+    "Pass 2 begins. The visited marks are cleared and the arrows are reversed. Pop 0. On the transpose, dfs2 of 0 reaches 0, 2 and 1 and prints them. This is the SCC 0, 1, 2.",
+    "Pop 1, but it is already visited, since it was printed with the component of 0. Skip it. The same will happen to 2.",
+    "2 is visited too, so it is skipped.",
+    "Pop 3, which is unvisited. On the transpose, dfs2 of 3 reaches 3 and 4. The reversed edge from 3 to 2 leads to a visited vertex and is skipped. This is the SCC 3, 4.",
+    "Pop 4, which is visited, so it is skipped. The stack is empty, and two SCCs were found: 0, 1, 2 and 3, 4."
+   ]
+  },
+  {
+   "slide": 31,
+   "text": "A topological sort works on a directed acyclic graph, or DAG. It is an ordering in which u comes before v for every edge from u to v. Examples are course prerequisites and build order. Kahn's algorithm is based on BFS. It enqueues the vertices with in-degree 0. When a vertex is removed, its edges are deleted, and any vertex whose in-degree drops to 0 is enqueued. The DFS-based method lists the vertices in finishing order and then reverses the list. On the example graph, Kahn gives 0 1 7 2 3 4 5 6, and the reverse finishing order gives 0 7 1 2 4 3 5 6. Both are valid, because a topological order is not unique. If fewer than V vertices come out, the graph has a cycle. The time is order V plus E."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "We trace Kahn's algorithm on a directed acyclic graph. First we count each vertex's in-degree, the number of edges that enter it. The small numbers next to the vertices are the in-degree values.",
+    "Vertex 0 is the only one with in-degree 0. It has no prerequisites, so it is enqueued.",
+    "Dequeue and print 0. Its edges count as deleted, so the in-degrees of 1, 2 and 7 drop by 1. 1 and 7 reach zero and are enqueued.",
+    "Dequeue and print 1. The in-degree of 2 drops by 1 and reaches zero, so 2 is enqueued.",
+    "Dequeue and print 7. It has no outgoing edges, so no in-degree changes.",
+    "Dequeue and print 2. The in-degrees of 3 and 4 drop by 1 and reach zero, so both are enqueued.",
+    "Dequeue and print 3. The in-degree of 5 drops to zero, so 5 is enqueued.",
+    "Dequeue and print 4. The in-degree of 6 drops by 1, but it is still 1, so nothing is enqueued.",
+    "Dequeue and print 5. The in-degree of 6 drops to zero, so 6 is enqueued.",
+    "Dequeue and print 6. The queue is empty and all 8 vertices came out, so there is no cycle. The order is 0 1 7 2 3 4 5 6."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "This slide is an interactive simulation of three graph structure algorithms on small sample graphs. The video shows only the starting screen, a DAG with buttons for Topological Sort, SCC, Articulation Points and Reset. Each button loads its own sample graph. Topological Sort runs Kahn's algorithm, and a badge on each node shows its place in the order. SCC runs Kosaraju's algorithm, and each component gets its own color and a dashed frame. Articulation Points runs the DFS low-link method on an undirected graph. It highlights the articulation points and draws the DFS tree edges thick. A non-root node u is an articulation point if some DFS child v has a low value at least the discovery time of u. The DFS root is one if it has more than one DFS child. Try the simulation on the slides page."
+  },
+  {
+   "slide": 34,
+   "text": "Traversals have more uses. To count connected components, start a new DFS or BFS from each unvisited vertex. For the bipartiteness test, color the BFS levels with two colors. If two neighbors share a color, there is an odd cycle and the graph is not bipartite. For cycle detection in an undirected graph, look for a visited neighbor that is not the parent. In a directed graph, look for a back edge. Bridges and articulation points use Tarjan's low-link idea. If the low-link of w is greater than the discovery time of v, the edge between v and w is a bridge. Iterative deepening runs DFS with depth limits 0, 1, 2 and so on. It combines the small memory of DFS with the BFS guarantee of the shallowest solution. A random walk moves to a random neighbor at each step. PageRank is based on it."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "We trace the bipartiteness test with BFS. The undirected graph has the cycle 0, 1, 3, 2 and the triangle 3, 4, 5. A color of minus 1 means uncolored. The source 0 gets color 0, shown green, and is enqueued.",
+    "Dequeue 0, with color 0. Its uncolored neighbors 1 and 2 get the opposite color, 1, and are enqueued.",
+    "Dequeue 1, with color 1. Its uncolored neighbor 3 gets color 0 and is enqueued. Neighbor 0 already has the opposite color, so that edge joins the two sets, which is fine.",
+    "Dequeue 2, with color 1. Neighbors 0 and 3 already have the opposite color, so these edges are fine.",
+    "Dequeue 3, with color 0. Its uncolored neighbors 4 and 5 get color 1 and are enqueued. Neighbors 1 and 2 already have the opposite color.",
+    "Dequeue 4. Neighbor 3 has a different color, which is fine, but neighbor 5 has the same color, 1. Both ends of an edge fell into one set. There is an odd cycle, the triangle 3, 4, 5, so the method returns false."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "This slide is an interactive simulation that examines one undirected graph in three ways. The video shows only the starting screen. There is a graph menu with a sample graph, two squares with bridges, a tree, and a single cycle with a tail. There are buttons for Bipartiteness, Find Cycle, Find Bridges and Clear. Bipartiteness colors the nodes blue and red with BFS, and highlights the conflicting edge if the graph is not bipartite. Find Cycle highlights the first cycle DFS finds, when it meets a visited node that is not the parent. Find Bridges highlights every bridge, an edge whose removal disconnects the graph. A tree edge from u to v is a bridge exactly when the low value of v is greater than the discovery time of u. Open the slides page to try them yourself."
+  },
+  {
+   "slide": 37,
+   "text": "Let us summarize the chapter. An adjacency list uses order V plus E memory and a matrix order V squared. DFS uses a stack or recursion, goes deep and backtracks, and a visited array guards against cycles. Stack DFS marks on pop, a vertex may be pushed several times, and the order is the reverse of the neighbor order. BFS uses a queue, marks on enqueue and works level by level. In a maze each cell is a vertex. BFS tries all paths at once, and the first path to reach the exit is the shortest. An SCC is a maximal mutually reachable set, and the component graph is a DAG. In Tarjan, the index is the discovery order. When low-link equals index, the vertex is a root and its SCC is popped off the stack. Applications include topological order, components, bipartiteness, cycles and bridges."
+  },
+  {
+   "slide": 38,
+   "text": "Here are common mistakes. First, forgetting the visited array. On a cyclic graph DFS recurses forever and the BFS queue never empties. With marking, BFS works fine on cyclic graphs. Second, marking on dequeue in BFS. The same vertex is enqueued by many neighbors, and the queue grows to order E. Mark on enqueue instead. Third, expecting shortest paths from DFS. The first path DFS finds is not the shortest. Use BFS for unweighted graphs and Dijkstra for weighted ones. Fourth, the order of stack DFS. Pushing neighbors in order reverses the result. To get the recursive order, push them in reverse. Fifth, skipping the on stack check in Tarjan. Only a w on the stack can lower the low-link with its index. Otherwise roots are lost. Sixth, disconnected graphs. A traversal from one source sees only its component, so restart from every unvisited vertex."
+  },
+  {
+   "slide": 39,
+   "text": "These are worked problems. The first four use an undirected graph with edges A B, A C, B D, C D, C E, D F, E F and F G, with neighbors in alphabetical order. You are asked for the BFS visit order from A and the distance of each vertex, the recursive DFS order from A, the shortest path from A to G using the BFS parent array, and whether the graph is bipartite, with its two sets. The fifth problem gives a directed graph and asks for the SCCs in the order Tarjan finds them, starting at 0 with indices from 1. The last asks for Kahn's order on a small DAG. Try them yourself first, then open the answers on the slides page."
+  },
+  {
+   "slide": 40,
+   "text": "These are exercises. First, on the worked problems graph, find the stack DFS order from A with neighbors pushed alphabetically, and count the pushes. Second, with one zero zero zero vertices and 3000 edges, compare the work of BFS on an adjacency list and on a matrix. Third, give a small weighted graph where BFS misses the shortest path. Fourth, describe how to count the connected components of an undirected graph, and give the running time. Fifth, think about what would happen in Tarjan Step by Step if an edge to a vertex in a finished SCC also lowered the low-link with its index. Work on them first, then check the hidden answers on the slides page."
+  },
+  {
+   "slide": 41,
+   "text": "The references for this chapter are Introduction to Algorithms by Cormen, Leiserson, Rivest and Stein, fourth edition, and Algorithms by Sedgewick and Wayne, fourth edition. They also include Tarjan's 1972 paper, Depth-First Search and Linear Graph Algorithms, Kahn's 1962 paper, Topological Sorting of Large Networks, and Algorithm Design by Kleinberg and Tardos."
+  },
+  {
+   "slide": 42,
+   "text": "This is the end of Chapter 5, Graph Traversal. The next chapter is Chapter 6: Shortest Paths."
+  }
+ ]
+}

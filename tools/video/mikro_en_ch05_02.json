@@ -1,0 +1,519 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_05_02_Interrupt_Functions.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Microprocessors, Chapter 5.2: Interrupt Functions. In this chapter we see how BIOS and DOS services are called. We look at video output with interrupt hex 10, the attribute byte, keyboard input with interrupt hex 16, character and string input and output with interrupt hex 21, the date and time, mode hex 13 graphics, and the ways to end a program."
+  },
+  {
+   "slide": 2,
+   "text": "This chapter has four learning outcomes. First, you will call BIOS and DOS services with a function number in the A H register and the other parameters in registers. Second, you will print characters, colored characters and strings with interrupt hex 10 and interrupt hex 21, and move the cursor. Third, you will read keys with interrupt hex 16 and interrupt hex 21, check for a key without waiting, and read a whole line. Fourth, you will read and print the date and time, and end a program correctly with RET, interrupt hex 20, or service hex 4 C of interrupt hex 21."
+  },
+  {
+   "slide": 3,
+   "text": "An application program reaches the hardware through layers. At the bottom is the hardware: the video card, the keyboard controller, the disk and the clock. Above it is the BIOS, the Basic Input Output System. These are routines in ROM on the motherboard that drive the hardware directly. They work without an operating system and fill the interrupt vector table at boot. DOS sits on top of the BIOS. It provides file, string, clock and program management, and for its own work it usually calls the BIOS. Both layers are reached through software interrupts, so the caller does not need to know the address of a service. The same job can be done at different layers. A character can be printed through DOS, through the BIOS, or by writing straight into video memory at hex B 8 0 0. Higher layers are more portable. Lower layers are faster and more flexible."
+  },
+  {
+   "slide": 4,
+   "text": "Every service call follows the same pattern. First the service number goes into the A H register. A H has 8 bits, so one interrupt can offer at most 256 services. Other parameters go into registers such as A L, B X, C X and D X. Then the INT instruction is executed with the interrupt number. Results come back in registers, or in the zero flag and the carry flag. In the example, A H gets 2, D L gets the letter A, and interrupt hex 21 prints A. The table lists common interrupts: hex 10 for video, hex 16 for the keyboard, hex 1 A for the clock, hex 13 for the disk, and hex 20 and hex 21 for DOS. A service may change the registers it uses. Keep values you need later in another register or on the stack."
+  },
+  {
+   "slide": 5,
+   "text": "The screen and the keyboard work with ASCII codes. Some codes are control characters, not visible characters. Hex 07 is the bell, hex 08 is backspace, hex 0 A is line feed, hex 0 D is carriage return and the Enter key, and hex 1 B is the Escape key. The space is hex 20. The digits zero to 9 are hex 30 to hex 39, so subtracting hex 30 from the code gives the digit value. In upper case letters bit 5 is zero, and in lower case letters it is one, so the difference is hex 20. The dollar sign, hex 24, ends a string for DOS service 9. A new line needs two characters: carriage return and then line feed. Line feed alone moves the cursor down but not back to the start of the line. Turkish letters are not in 7 bit ASCII. How they show depends on the code page."
+  },
+  {
+   "slide": 6,
+   "text": "Interrupt hex 10 holds the BIOS video services. A H zero sets the video mode and clears the screen. A H 1 sets the cursor shape, A H 2 sets the cursor position, and A H 3 reads it. A H 6 scrolls a window up or clears it. A H 9 writes a character with an attribute, a given number of times, but the cursor does not move. A H hex 0 A writes the character only and keeps the existing attribute. A H hex 0 E is teletype output: the cursor moves, and carriage return, line feed, backspace and bell are obeyed. A H hex 13 writes a whole string. The string address is in E S and B P. This service exists in AT and later BIOS versions."
+  },
+  {
+   "slide": 7,
+   "text": "Service zero of interrupt hex 10 sets the video mode, with the mode number in A L. Mode 1 is 40 by 25 text with 16 colors. Mode 3 is 80 by 25 text with 16 colors, and its memory is at hex B 8 0 0. Mode 7 is 80 by 25 monochrome at hex B 0 0 0. Mode 4 is 320 by 200 with 4 colors. Mode hex 13 is 320 by 200 with 256 colors, and its memory is at hex A 0 0 0. In the code, A H gets zero and A L gets 3, which can also be done with one MOV into A X. The result is a clean 80 by 25 screen. Columns are numbered zero to 79 in D L, and rows zero to 24 in D H. The emu8086 screen is in 80 by 25 text mode by default, and graphics modes have limited support."
+  },
+  {
+   "slide": 8,
+   "text": "The cursor position uses the row in D H, from zero to 24, and the column in D L, from zero to 79. The top left corner is row zero, column zero. B H selects the display page. Mode 3 has 8 pages, and page zero is the default. One instruction can set both: moving hex 0 C 28 into D X makes D H 12 and D L 40, the middle of the screen. Service 3 reads the position back into D H and D L, and the cursor shape into C H and C L. In the example, the cursor goes to the middle, then the position is read, D L is increased by one, and service 2 sets it again, so the cursor moves to row 12, column 41. In video memory, the offset of a cell is row times 80 plus column, times 2. For row 1, column 4 this is 168, or hex A 8. The character is at the even address, the attribute at the odd one."
+  },
+  {
+   "slide": 9,
+   "text": "The attribute byte sets the colors of one screen cell. The low 4 bits are the foreground color: blue, green and red bits and a bright bit. The next 3 bits are the background color. The top bit, bit 7, is the blink bit. In the color table, zero is black, 1 blue, 2 green, 4 red, 7 light gray, hex E yellow and hex F white. The attribute equals background times 16 plus foreground. Hex 07 is the default, light gray on black. Hex 1 F is white on blue, and hex 4 E is yellow on red. The example, hex 1 E, is yellow on blue. If bit 7 is one, the character blinks, or, depending on the BIOS setting, the background becomes bright."
+  },
+  {
+   "slide": 10,
+   "text": "This slide is an attribute explorer. On screen there are choices for the foreground color and the background color, a blink option, and a box for the character. The chosen colors produce the attribute byte and the matching call to service 9 of interrupt hex 10. Open the slides page and try different color pairs to see which byte each one gives."
+  },
+  {
+   "slide": 11,
+   "text": "Two BIOS services are common for writing a character. Service 9 writes the character in A L with the attribute in B L, C X times. It gives color, but the cursor does not move. Control characters such as carriage return and line feed are printed as symbols, and the screen does not scroll. It suits colored boxes, frames, and one character repeated many times. Service hex 0 E is teletype output. In text mode it takes no color, so the cell keeps its color. The cursor moves and wraps to the next line, control characters are obeyed, and the screen scrolls up at the last line. It is used for plain text output. A common pattern for colored text is to write the character in color with service 9 and C X equal to 1, then move the cursor one place right with service 2. For a whole string, service hex 13 can be used."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "This trace runs mode setting, cursor positioning, and services 9 and hex 0 E in order. The first instruction loads A X with 3: A H zero means set mode, and A L 3 means 80 by 25 color text.",
+    "Interrupt hex 10 sets the mode, clears the screen, and moves the cursor to row zero, column zero.",
+    "A H gets 2, the service that sets the cursor position.",
+    "B H gets zero. This is the display page, which is normally zero.",
+    "D X gets hex 1 0 4, so D H is 1 for the row and D L is 4 for the column.",
+    "The interrupt moves the cursor to row 1, column 4. Nothing is on the screen yet.",
+    "A H gets 9. This service writes the character in A L at the cursor, C X times, with the attribute in B L.",
+    "A L gets the star character, code hex 2 A.",
+    "B L gets hex 4 E: background 4, red, and foreground E, yellow.",
+    "C X gets 3, the repeat count.",
+    "The interrupt writes three stars. But service 9 does not move the cursor, so it is still at row 1, column 4.",
+    "A H gets hex 0 E, which selects teletype output.",
+    "A L gets the letter A.",
+    "The interrupt writes A at the cursor, over the first star, and the cursor moves to column 5.",
+    "A L gets the letter B. A H is still hex 0 E.",
+    "B goes to column 5, so the screen shows A, B and one star. Teletype output takes no attribute in text mode, so the cells keep their yellow on red color.",
+    "The program ends with RET. Remember that service 9 does not move the cursor. After writing, move it separately with service 2."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "This slide is a demo that turns text into interrupt hex 10 code. On screen there is a text box. For each character of the text, the demo generates the pair of instructions that loads the character into A L and calls the interrupt, together with the ASCII code of the character. Try it on the slides page with your own text to see the code that teletype output needs."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "This trace writes a colored string with service hex 13. A X gets hex 1 3 0 1: A H hex 13 means write string, and A L 1 means every character gets the attribute in B L and the cursor moves after writing.",
+    "B X gets hex 1 E. B H is zero for the page, and B L hex 1 E is yellow on blue.",
+    "C X gets 7, the number of characters. This service needs no terminator such as the dollar sign.",
+    "D X gets hex 2 0 5, so D H is 2 and D L is 5. Writing starts at row 2, column 5.",
+    "The string address must be in E S and B P, not in D S and D X. In a COM program E S equals D S, and B P becomes hex 1 1 2.",
+    "The interrupt writes Welcome from row 2, column 5, and the cursor goes to column 12.",
+    "The program ends. With A L zero, the string would still be written but the cursor would stay put. With A L 2 or 3, the string is made of character and attribute pairs."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "Service 6 of interrupt hex 10 scrolls a window up. A L is the number of lines to scroll, and zero means clear the window. B H is the attribute for the blanked lines. C H and C L give the top left corner, and D H and D L give the bottom right corner. Service 7 does the same, scrolling down. The cursor stays put, so after clearing, move it to the top left corner with service 2. In the example, the whole screen is first cleared to white on blue. The bottom right corner is hex 1 8 4 F, which is row 24, column 79. Then a red box is cleared in the middle, from row 7, column 20 to row 16, column 59. Selecting mode 3 again also clears the screen, but it resets the colors to the default, hex 07."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "This trace clears first the whole screen and then a window. The first instruction sets A H to 6, scroll window up, and A L to zero, which means clear instead of scroll.",
+    "B H gets hex 1 F. The blanked cells will have a blue background and white text.",
+    "C X gets zero, so C H is row zero and C L is column zero: the top left corner.",
+    "D X gets hex 1 8 4 F. D H is hex 18, which is 24, and D L is hex 4 F, which is 79. This is the bottom right corner.",
+    "The interrupt clears the whole 80 by 25 screen to blue. The cursor stays put.",
+    "The second call starts. A X is again hex 6 0 0, and B H is hex 4 F, white on red.",
+    "C X gets hex 7 1 4, so the top left corner is row 7, column 20.",
+    "D X gets hex 1 0 3 B, so the bottom right corner is row 16, column 59. This is a box of 10 rows and 40 columns.",
+    "The interrupt clears only this window to red. The rest of the screen stays blue.",
+    "RET ends the program. The register values come from the interpreter, and the screen is drawn from the BIOS definition."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "Output can also bypass the BIOS. In mode 3 the screen is held in 4000 bytes of memory starting at hex B 8 0 0, offset zero. That is 80 times 25 times 2. Each cell is 2 bytes: the character at the even address and the attribute at the odd address. The video card shows whatever is written there at once, which is much faster than an interrupt call. A word is stored little endian, so writing hex 4 E 4 1 puts hex 41, the letter A, at the low address and hex 4 E as the attribute. The example writes a yellow on red A at row 1, column 4, and then fills the screen with dots using REP STOSW. Writing directly does not move the cursor, and it does not update the cursor position that the BIOS keeps. emu8086 supports this memory too."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "This trace writes directly into video memory. First E S gets hex B 8 0 0, the segment of the mode 3 text screen. A segment register cannot take an immediate value, so the value goes through A X.",
+    "D I gets the offset of row 1, column 4: 1 times 80 plus 4, times 2, which is 168, or hex A 8. The assembler computes this product.",
+    "A X gets hex 4 E 4 1. A L is hex 41, the letter A, and A H is hex 4 E, the yellow on red attribute.",
+    "A X is stored at the memory location E S and D I point to. Little endian order puts hex 41 at the even address and hex 4 E at the odd one. The A appears at once, and the cursor stays put.",
+    "D I is cleared to zero, the top left corner.",
+    "A X gets hex 7 2 E, a dot with the light gray attribute hex 07, and C X gets 3.",
+    "CLD clears the direction flag, so D I counts up.",
+    "REP STOSW stores A X at E S and D I, adds 2 to D I, and repeats C X times. The first 3 cells become dots, D I is 6 and C X is zero. For the whole screen, C X would be 2000.",
+    "RET ends the program."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "Loading hex 13 into A X and calling interrupt hex 10 selects the 320 by 200 graphics mode with 256 colors. Video memory is at segment hex A 0 0 0 and holds 64,000 bytes. Each pixel is one byte, a color number from the palette. The first 16 colors match the text colors, for example hex 0 E is yellow and hex 0 F is white. One row is 320 bytes, which is hex 1 4 0, so the offset of a pixel is y times 320 plus x. For x 100 and y 50, the offset is 16,100, or hex 3 E E 4. To write a pixel through the BIOS, use service hex 0 C with the color in A L, page zero in B H, x in C X and y in D X. Service hex 0 D, with the same C X and D X, reads the color of the pixel into A L."
+  },
+  {
+   "slide": 20,
+   "text": "This slide draws a diagonal line from the top left of the screen in two ways. The first way uses BIOS service hex 0 C with coordinates. C X and D X start at zero. Each pass writes a yellow pixel, then adds one to both coordinates, and the loop runs until D X reaches 200. The second way writes straight into memory at hex A 0 0 0. D I starts at zero and grows by hex 1 4 1 each pass. Adding 320 goes one row down in the same column, and adding 1 goes one column right, so the step is 321. For the anti diagonal from the top right, add 319 instead. At the end the program waits for a key and returns to text mode. Writing to memory directly is much faster than one interrupt call per pixel. emu8086 has limited graphics support, but in DOSBox the line shows fully."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "This trace draws the first four pixels of a diagonal into mode hex 13 memory. The first two instructions load E S with hex A 0 0 0, the video memory of the 320 by 200 screen, one byte per pixel.",
+    "D I is cleared. This is pixel x zero, y zero, and its offset, y times 320 plus x, is zero.",
+    "A L gets hex 0 E, yellow, and C X gets 4, so the loop will draw the first 4 pixels.",
+    "Yellow is stored at offset zero, pixel zero, zero. D I grows by hex 1 4 1, one row down and one column right, to hex 1 4 1. LOOP makes C X 3.",
+    "Pixel 1, 1 is painted. D I becomes hex 2 8 2, which is row 2, column 2, and C X becomes 2.",
+    "Pixel 2, 2 is painted. D I becomes hex 3 C 3, and C X becomes 1.",
+    "Pixel 3, 3 is painted. D I becomes hex 5 0 4 and C X becomes zero, so the loop ends.",
+    "RET ends the program. With 200 passes, the last pixel, 199, 199, would be at 199 times 321, which is hex F 9 8 7."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "This slide is a pixel address explorer for the 320 by 200 screen. On screen there is a drawing area and three buttons: one draws a diagonal by adding hex 1 4 1 to D I, one draws an anti diagonal by adding hex 1 3 F, and one clears the area. Clicking a point computes its offset, y times 320 plus x, and its physical address. Try it on the slides page to see how coordinates and addresses relate."
+  },
+  {
+   "slide": 23,
+   "text": "Interrupt hex 16 gives the BIOS keyboard services. Service zero waits for a key and reads it. On return A H holds the scan code and A L the ASCII code, and the key is removed from the buffer. Service 1 checks whether a key is ready, without waiting. If there is no key, the zero flag is one. If there is a key, the zero flag is zero and the key is in A X, but it stays in the buffer. Service 2 returns the shift states in the bits of A L: Shift, Ctrl, Alt and the lock keys. The scan code is the physical position of the key, so a small a and a capital A give the same scan code. Keys with no ASCII code, such as arrows and function keys, return A L zero, and the key is found from A H. Waiting for a key at the end of a program lets the user read the output before the screen closes."
+  },
+  {
+   "slide": 24,
+   "text": "This slide is a keyboard explorer. On screen there are three boxes: A H for the scan code, A L for the ASCII code, and A X. When you press a key, it shows what service zero of interrupt hex 16 would return for that key. Letters, digits, arrow keys, F1 to F10, Enter, Escape and Ctrl with a letter are recognized. The values follow the US keyboard layout of the IBM PC AT. Try different keys on the slides page."
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "This trace reads keys until Enter and echoes them in upper case. First A H is set to zero: wait for a key from the keyboard buffer and take it.",
+    "The user pressed a capital O with Shift. A L is hex 4 F, the ASCII code, and A H is hex 18, the scan code.",
+    "A L is compared with hex 0 D, the code of Enter. Hex 4 F is not equal to hex 0 D.",
+    "It is not Enter, so the program carries on.",
+    "A L is compared with the small letter a. Capital O, hex 4 F, is below a, hex 61, so the carry flag becomes one.",
+    "The character is not lower case, so the program jumps straight to the echo label.",
+    "A H gets hex 0 E for teletype output. A L holds the character to print.",
+    "The interrupt prints O on the screen.",
+    "The jump goes back to read the next key.",
+    "A H is zero again, and the program waits for a key.",
+    "The user pressed a small k. A L is hex 6 B and A H is hex 25.",
+    "Hex 6 B is not equal to hex 0 D, the code of Enter.",
+    "The program carries on.",
+    "The small k is not below the small a, so the carry flag is zero.",
+    "The character may be lower case, so the next comparison follows.",
+    "A L is compared with the small z. Hex 6 B minus hex 7 A needs a borrow, so the carry flag is one and the zero flag is zero. This means k is below z.",
+    "JA needs both the carry flag and the zero flag to be zero. The carry flag is one, so there is no jump. The character is lower case.",
+    "Subtracting hex 20 clears bit 5. Hex 6 B minus hex 20 is hex 4 B, the capital K.",
+    "A H gets hex 0 E. A L holds the capital K.",
+    "The interrupt prints K. The screen now shows O K.",
+    "The program goes back for the next key.",
+    "A H is zero, and the program waits for a new key.",
+    "The user pressed Enter. A L is hex 0 D and A H is hex 1 C.",
+    "A L equals hex 0 D, so the zero flag becomes one.",
+    "JE jumps to the done label.",
+    "The program ends at Enter. Service zero of interrupt hex 16 does not echo the key. The program did the echoing itself."
+   ]
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "This trace polls the keyboard with service 1, without waiting. First D X is cleared. This counter counts the work done while waiting.",
+    "Background work: D X goes up to 1.",
+    "A H gets 1. This service asks for the key status but does not wait.",
+    "There is no key in the buffer, so the zero flag is one.",
+    "The zero flag is one, so JZ goes back to the poll label. The program does not freeze.",
+    "Background work again: D X becomes 2.",
+    "A H 1 asks for the key status again.",
+    "Still no key, so the zero flag is one.",
+    "The program keeps polling.",
+    "Background work: D X becomes 3.",
+    "The key status is asked once more.",
+    "A key has arrived. The zero flag is zero, A L is hex 78, the small x, and A H is hex 2 D. The key stays in the buffer.",
+    "The zero flag is zero, so the program leaves the loop.",
+    "A H gets zero to take the key out of the buffer.",
+    "The interrupt reads the same key and removes it from the buffer. A L is again x and A H is hex 2 D.",
+    "The program ends. Games and animations use this pattern: they keep running and react when a key is pressed."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "Interrupt hex 21 gives the DOS services. Service 1 reads a character with echo and returns it in A L. Service 2 writes the character in D L. Services 7 and 8 read a character without echo, and service 8 also checks for Ctrl C. Service 9 writes a string that D S and D X point to and that ends with a dollar sign. Service hex 0 A reads a buffered line. Service hex 2 A gets the date, and hex 2 C gets the time. Services hex 2 B and hex 2 D set the date and the time. Service hex 4 C ends the program with the exit code in A L. DOS services honor redirection. If the program output goes to a file, what services 2 and 9 write goes to that file. Output of the BIOS video interrupt always reaches the screen."
+  },
+  {
+   "slide": 28,
+   "text": "There are two common ways to print one character. The BIOS way is service hex 0 E of interrupt hex 10, with the character in A L. It goes straight to the video BIOS, so no DOS is needed, and it works in boot code too. A color can be given in B L in graphics modes. The DOS way is service 2 of interrupt hex 21, with the character in D L. It is a DOS call, so output can be redirected to a file or a printer. On return A L equals D L, and the service checks for Ctrl Break. Both print one character and advance the cursor. The choice depends on where the program will run, and both can be mixed in one program."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "This trace reads a character, starts a new line, and writes the next letter. A H gets 1: wait for a character from the keyboard and echo it.",
+    "The user pressed k. A L is hex 6 B, and k appears on the screen.",
+    "Later DOS calls will change A L, so the character is saved in B L.",
+    "A H gets 2, the service that writes the character in D L.",
+    "D L gets hex 0 D, the carriage return.",
+    "The interrupt returns the cursor to the start of the line. There is no visible change.",
+    "D L gets hex 0 A, the line feed.",
+    "The interrupt moves the cursor down one line. A new line is carriage return plus line feed.",
+    "B L goes up by one: hex 6 B plus 1 is hex 6 C, the letter l.",
+    "D L gets the letter l from B L.",
+    "The interrupt prints l. After service 2, A L also holds the character written.",
+    "The program ends."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "This trace prints two strings with service 9. D X gets hex 1 0 D, the offset of the first string. The segment is D S.",
+    "A H gets 9: print a string that ends with a dollar sign.",
+    "The interrupt prints characters until the dollar sign. Carriage return and line feed end the line. On return A L is hex 24, the code of the dollar sign.",
+    "For the second string, D X gets hex 1 1 E.",
+    "The interrupt prints Good bye. A H has not changed, so there was no need to reload it, but reloading is still a good habit.",
+    "The program ends with two lines of output. Note that this service cannot print the dollar sign itself."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "This slide shows how the buffer fills during buffered line input with service hex 0 A. The program prepares the buffer first. Byte zero holds the maximum, here 10 characters with Enter included. D S and D X point to the buffer.",
+    "The user types A. The character goes to position 2 and is echoed on the screen. Backspace can correct mistakes.",
+    "The letters l and i are added at positions 3 and 4.",
+    "The user presses Enter. The carriage return, hex 0 D, is stored at the end of the text. DOS writes the count, 3, into byte 1. The carriage return is not counted.",
+    "The text starts at byte 2 of the buffer, and its length is in byte 1. It does not end with a dollar sign. To print it with service 9, put a dollar sign in place of the carriage return. DOS does the line editing, and the program waits until Enter."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This trace reads a name and says hello. D X gets hex 1 1 F, the address of the buffer.",
+    "A H gets hex 0 A: read a line up to Enter.",
+    "The user typed Ali and pressed Enter. DOS puts 3 in byte 1, the letters A, l, i in bytes 2 to 4, and the carriage return in byte 5. Enter prints only a carriage return, so the cursor is at the start of the line.",
+    "B L gets the number of characters read, 3. The carriage return is not counted.",
+    "B H is cleared, so B X is 3 and can be used in the address.",
+    "A dollar sign goes into byte B X plus 2, which is byte 5, in place of the carriage return. Now the text can be printed with service 9.",
+    "D X gets the address of the greeting string.",
+    "A H gets 9.",
+    "The interrupt prints carriage return, line feed and the word Hello on a new line.",
+    "D X gets hex 1 2 1, the address of byte 2 of the buffer. This is the start of the text entered.",
+    "The interrupt prints the name, so the screen shows Hello Ali.",
+    "The program ends. Byte zero of the buffer is 10, so at most 9 characters and the carriage return can be read. More keys are refused, and DOS beeps."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "Service hex 2 A of interrupt hex 21 returns the date. C X holds the year, D H the month, D L the day, and A L the day of the week, where zero is Sunday and 6 is Saturday. Service hex 2 C returns the time. C H holds the hour, C L the minute, D H the second, and D L the hundredths of a second. The example program prints the day name. The names are kept in a table, each 4 bytes long with its dollar sign. A L is multiplied by 4 to get the offset in the table, the offset is added to the table address, and service 9 prints the name. These values are binary, not BCD. For hour 14, C H is hex 0 E. To print them, use AAM or divide by 10. BIOS interrupt hex 1 A, service 2, returns the time in BCD instead."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "This trace picks the day name from a table. A H gets hex 2 A, the DOS date service.",
+    "The sample date is Wednesday, 7 January 2026. C X is hex 7 E A, which is 2026, D H is month 1, D L is day 7, and A L is 3.",
+    "A H is cleared, so A X is 3. B L gets 4, because each day name is 4 bytes with its dollar sign.",
+    "MUL B L makes A X equal to 3 times 4, which is 12. This is the offset in the table.",
+    "D X gets the address of the days table, hex 1 1 4.",
+    "A X is added to D X, so D X is hex 1 2 0, the start of the string Wed.",
+    "A H gets 9 and the interrupt prints from D S and D X up to the dollar sign. Wed appears on the screen.",
+    "The program ends. Loading the table address wiped the date in D X. Save it first if you need it."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "This trace prints the system time as hours and minutes. A H gets hex 2 C: read the system time.",
+    "The interrupt returns C H 14, hex 0 E, for the hour, C L 35, hex 23, for the minute, D H 7 seconds, and D L 42 hundredths.",
+    "A L gets the hour, hex 0 E.",
+    "The procedure that prints two digits is called. The return address goes on the stack, and S P becomes hex F F F C.",
+    "AAM splits 14 into digits: A H is 1 and A L is 4.",
+    "Adding hex 3 0 3 0 turns both digits into ASCII, so A X is hex 3 1 3 4.",
+    "A X is saved in B X, because DOS service 2 changes A L.",
+    "D L gets the tens digit.",
+    "A H gets 2.",
+    "The interrupt prints 1.",
+    "D L gets the ones digit.",
+    "The interrupt prints 4, so the screen shows 14.",
+    "The procedure returns, and S P is hex F F F E again.",
+    "D L gets the colon character.",
+    "A H gets 2.",
+    "The colon appears on the screen.",
+    "A L gets the minute, hex 23, which is 35. No call has touched C L.",
+    "The same procedure is called for the minutes.",
+    "AAM splits 35 into A H 3 and A L 5.",
+    "Both digits become ASCII, so A X is hex 3 3 3 5.",
+    "A X is saved in B X.",
+    "D L gets the tens digit.",
+    "A H gets 2.",
+    "The interrupt prints 3.",
+    "D L gets the ones digit.",
+    "The interrupt prints 5, so the screen shows 14, colon, 35.",
+    "The procedure returns.",
+    "RET makes S P zero, and the interrupt hex 20 instruction in the program segment prefix ends the program. The screen shows 14, colon, 35."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "Interrupt hex 1 A gives the tick counter and the real time clock. Service zero reads the ticks since midnight, service 2 reads the time, and service 4 reads the date, both in BCD. The carry flag set means an error. Here the minute, hex 35, is turned into ASCII. Hex 35 is zero zero one one zero one zero one in binary, and each group of 4 bits is one decimal digit.",
+    "The high digit is shifted right by 4 bits, which gives 3. On the 8086, a shift count above 1 must be in C L.",
+    "AND with hex 0 F masks out the low digit, which gives 5.",
+    "Adding hex 30 to each digit gives the ASCII digits 3 and 5. DOS service hex 2 C returns the same minute in binary, hex 23, which needs AAM instead. emu8086 supports only service zero of this interrupt. Service 2 works under DOS or DOSBox."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "This trace prints the time of the BIOS real time clock as hours, minutes and seconds. A H gets 2: read the real time clock.",
+    "The result is packed BCD: C H is hex 14 for hour 14, C L is hex 35 for minute 35, and D H is hex 07 for the second. D L is zero, so there is no daylight saving.",
+    "The carry flag is zero, so the read succeeded. If it were one, the clock would not be running and the program would end without printing.",
+    "C L is about to get the shift count, so the minute is copied to B L first.",
+    "C L gets 4, so the shift right will move 4 bits.",
+    "B H gets the hour, hex 14. The procedure expects its value in B H, and DOS service 2 does not touch B H.",
+    "The procedure is called for the hour. It skips the colon and goes straight to the BCD printing code.",
+    "D L gets B H, hex 14, which is zero zero zero one zero one zero zero in binary.",
+    "Shifting D L right by 4 bits gives 1, the high digit.",
+    "Adding hex 30 makes D L the ASCII code of the digit 1.",
+    "A H gets 2.",
+    "The interrupt prints 1. DOS copies D L into A L.",
+    "For the second digit, D L gets B H, hex 14, again.",
+    "AND with hex 0 F clears the high 4 bits, so D L is 4.",
+    "Adding hex 30 makes D L the ASCII code of the digit 4.",
+    "The interrupt prints 4, so the screen shows 14. A H is still 2, so no reload is needed.",
+    "The procedure returns.",
+    "B H gets the minute, hex 35, which was saved in B L.",
+    "This time the colon entry is called. It prints a colon first, then falls into the BCD printing code.",
+    "D L gets the colon character.",
+    "A H gets 2.",
+    "The colon appears on the screen. Execution then falls through into the BCD printing label with no jump.",
+    "Shifting hex 35 gives the high digit, 3.",
+    "The interrupt prints 3.",
+    "Hex 35 AND hex 0 F gives 5.",
+    "The interrupt prints 5, so the screen shows 14, colon, 35.",
+    "The procedure returns.",
+    "B H gets the second, hex 07. DOS service 2 left D H alone.",
+    "The colon entry is called again, for the seconds.",
+    "D L gets the colon character.",
+    "A colon appears on the screen after 35.",
+    "The high digit of hex 07 is zero.",
+    "The interrupt prints zero.",
+    "Hex 07 AND hex 0 F gives 7.",
+    "The interrupt prints 7, so the screen shows 14, colon, 35, colon, 07.",
+    "The procedure returns.",
+    "The program ends. DOS service hex 2 C would return the same time in binary, C H hex 0 E and C L hex 23. In BCD, each hex digit is directly one decimal digit."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "The BIOS keeps a data area at segment hex 40. At offset hex 10 is the equipment list, and at hex 13 the base memory size in kilobytes. The byte at hex 17 holds the keyboard flags: Shift, Ctrl, Alt and the lock keys. Offset hex 1 A is the buffer head, the next key to read, and hex 1 C is the buffer tail, the next free slot. When head equals tail, the buffer is empty. The keyboard buffer is 32 bytes, circular, and holds at most 15 keys. Hex 49 holds the current video mode, hex 4 A the number of columns, and hex 50 the cursor positions of the 8 pages. The double word at hex 6 C is the tick counter, which counts about 18.2 interrupts per second since midnight. The byte at hex 70 is the midnight flag. The physical address is hex 400 plus the offset. A program can read this area directly."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "This slide reads the BIOS data area to wait about one second, and to check Caps Lock and the keyboard buffer. First, the tick rate: the timer clock of 1,193,182 hertz divided by 65,536 gives about 18.2 interrupts per second. Each interrupt adds one to the tick counter.",
+    "One tick is about 54.9 milliseconds. 18 ticks are about 0.989 seconds, and 5 seconds are about 91 ticks. So delays have a resolution of about 55 milliseconds.",
+    "A day has 1,573,040 ticks. When the counter reaches this value, it resets to zero and the midnight flag is set.",
+    "The code reads only the low word and takes a difference with SUB. The result is right even if the low word wraps from hex F F F F to zero. Only the midnight reset spoils it. emu8086 does not update this whole area, so these examples work fully in DOSBox."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "There are three ways to end a program. The first is RET. In a COM program the top of the stack holds zero, so RET returns to offset zero of the program segment prefix, where an interrupt hex 20 instruction sits. This works only in a COM program with a balanced stack. The second is interrupt hex 20. C S must point to the program segment prefix, so it is used in COM programs. The third is loading hex 4 C 0 0 into A X and calling interrupt hex 21. It ends the program with the exit code in A L and closes open files. It works in COM and EXE programs and is the recommended way. Exit code zero means success, and a nonzero code means an error. A batch file tests it with IF ERRORLEVEL. If you forget the exit, the processor runs the data after the program as code, and the system may hang. The program segment prefix is the 256 byte area DOS places in front of every program. That is why COM code starts at hex 100."
+  },
+  {
+   "slide": 41,
+   "text": "emu8086 has two program templates. The COM template uses a single segment. The code starts with ORG hex 100, and C S, D S, E S and S S all hold the same value, so no segment setup is needed. Code, data and stack together can be at most 64 kilobytes. The file is pure machine code with no header, and execution starts at hex 100. It ends with RET or interrupt hex 20. The EXE template puts data, code and stack in separate segments. An EXE file has a header with relocation information, names its entry point with end start, and may be larger than 64 kilobytes. At startup DOS sets D S to the program segment prefix. So the program must first load the data segment value into D S through A X. Without this, D S and D X point to the wrong place and garbage is printed. The EXE program ends with service hex 4 C."
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "This trace shows why an EXE program must set D S. At startup D S and E S are hex 7 0 0, pointing at the program segment prefix. C S is the code segment and S S the stack segment. The first instruction loads A X with the data segment value, hex 7 2 0.",
+    "A X is copied into D S, so D S now points at the data segment. Without this line, D S and D X would point into the program segment prefix and print garbage.",
+    "D X gets the offset of the message. The message is at the start of the data segment, so the offset is zero.",
+    "A H gets 9.",
+    "The interrupt prints from D S and D X up to the dollar sign, and Welcome appears on the screen.",
+    "A X gets hex 4 C 0 0, and the interrupt returns to DOS with exit code zero. RET cannot be used in an EXE program, because there is no return address on top of the stack."
+   ]
+  },
+  {
+   "slide": 43,
+   "text": "This application program first does a small calculation and then prints the result in binary. A L gets 5 and B L gets 10. ADD makes B L 15, and SUB takes away 1, so B L is 14, which is hex 0 E. Then C X gets 8, and the loop runs 8 times. In each pass, D L first gets the character zero. TEST checks the most significant bit of B L, and if the bit is one, D L becomes the character 1. DOS service 2 prints the character, and B L is shifted left by one. After the loop the program prints the suffix b and waits for a key. The expected output is zero zero zero zero one one one zero followed by b."
+  },
+  {
+   "slide": 44,
+   "steps": [
+    "This slide shows how TEST and SHL read the bits one by one. TEST ANDs B L with a mask whose top bit is one, but it does not change B L. If the result is zero, bit 7 is zero, the zero flag is one, and JZ jumps.",
+    "SHL moves every bit one place left. Bit 7 goes out into the carry flag, and a zero enters bit zero. The next bit moves into the tested position, bit 7.",
+    "After 8 passes, the bits of B L have been printed from the most significant to the least significant: 00001110, and then b. Another way is to shift first and then use JC on the carry flag, but then the shift must come before printing."
+   ]
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "This trace runs the calculation part of the program. A L gets 5, which is zero zero zero zero zero one zero one in binary. MOV does not affect the flags.",
+    "B L gets 10, hex 0 A, which is zero zero zero zero one zero one zero in binary.",
+    "ADD makes B L hex 0 A plus hex 05, which is hex 0 F, or 15. There is no carry, so the carry flag is zero. The result has four one bits, so the parity flag is one.",
+    "SUB takes away 1, so B L is hex 0 E, or 14, which is zero zero zero zero one one one zero in binary. It has three one bits, so the parity flag is zero. There is no borrow, so the carry flag is zero.",
+    "C X gets 8. This is the LOOP counter, one pass for each bit."
+   ]
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "This trace prints the value 14 in B L in binary. Pass 1 starts: A H gets 2, the DOS write character service.",
+    "D L gets the default character zero, hex 30.",
+    "TEST checks bit 7. The bit is zero, so the zero flag is one and the carry flag is zero.",
+    "The zero flag is one, so JZ jumps to the zero label. D L stays the character zero.",
+    "The interrupt prints the zero in D L.",
+    "SHL shifts B L left, so B L is hex 1 C. The bit shifted out is zero, so the carry flag is zero.",
+    "LOOP makes C X 7. C X is not zero, so the program goes back to the print label.",
+    "Pass 2 in short: the bit is zero, a zero is printed, and B L is hex 38. C X becomes 6.",
+    "Pass 3: the bit is zero, a zero is printed, and B L is hex 70. C X becomes 5.",
+    "Pass 4: the bit is zero, a zero is printed, and B L is hex E 0. C X becomes 4.",
+    "Pass 5 starts. A H gets 2.",
+    "D L gets the default character zero.",
+    "TEST checks bit 7. This time the bit is one, so the zero flag is zero.",
+    "The zero flag is zero, so JZ does not jump, and the next instruction runs.",
+    "D L gets the character 1, hex 31.",
+    "The interrupt prints the 1 in D L.",
+    "SHL makes B L hex C 0. The bit shifted out is one, so the carry flag is one.",
+    "LOOP makes C X 3, and the program goes back to the print label.",
+    "Pass 6: the bit is one, a 1 is printed, and B L is hex 80. C X becomes 2.",
+    "Pass 7: the bit is one, a 1 is printed, and B L is zero. C X becomes 1.",
+    "Pass 8: the bit is zero, a zero is printed. C X becomes zero and the loop ends.",
+    "D L gets the letter b. A H is still 2.",
+    "The interrupt prints the suffix b.",
+    "A H gets zero, to wait for a key.",
+    "Interrupt hex 16 waits for a key, so the output can be read. For Enter, A H is hex 1 C, the scan code, and A L is hex 0 D.",
+    "RET ends the program. The screen shows zero zero zero zero one one one zero followed by b."
+   ]
+  },
+  {
+   "slide": 47,
+   "text": "The emu8086 screen window shows the output zero zero zero zero one one one zero followed by b. This example teaches a few points. The number is already binary inside the processor, and printing it means turning each bit into the character zero or 1. TEST stores no result, so B L is not changed. Only SHL changes B L, and it does so on purpose. LOOP decrements C X, so do not use C X for anything else inside the loop. DOS service 2 changes A L, making it equal to D L. If you keep a value in A L, save it first."
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "This trace runs a small menu program. D X gets the address of the menu text.",
+    "A H gets 9.",
+    "The interrupt prints the menu: 1 for Hello, q to leave.",
+    "A H gets 1: read one character with echo.",
+    "The user pressed 1. A L is hex 31, and the character shows on the screen.",
+    "A L is compared with the small q. Hex 31 is not equal to q, so the zero flag is zero.",
+    "It is not q, so there is no jump to quit.",
+    "A L is compared with the character 1. They are equal, so the zero flag is one.",
+    "They are equal, so JNE does not jump. Any other key would show the menu again.",
+    "D X gets the address of the greeting.",
+    "A H gets 9.",
+    "The interrupt prints Hello on a new line.",
+    "The jump goes back to the menu.",
+    "D X gets the address of the menu text again.",
+    "A H gets 9.",
+    "The menu is printed again.",
+    "A H gets 1, and the program waits for one character with echo.",
+    "The user pressed q. A L is hex 71.",
+    "A L equals q, so the zero flag is one.",
+    "JE jumps to the quit label.",
+    "A X gets hex 4 C 0 0. A H hex 4 C is the terminate service, and A L zero is the exit code.",
+    "The interrupt returns to DOS. Batch files read the exit code through ERRORLEVEL."
+   ]
+  },
+  {
+   "slide": 49,
+   "text": "This slide lists common mistakes. If you forget the dollar sign, service 9 prints memory until it finds one, and the screen fills with garbage. If D S is not set in an EXE program, D X is right but the segment is wrong. Services 2 and 9 change A L, so save a character you read in another register before printing. BIOS service 9 does not move the cursor, so the next output lands on top. The BIOS string service hex 13 expects the address in E S and B P, not in D S and D X. For the hex 0 A buffer, set the first byte, the capacity. The text starts at byte 2 and does not end with a dollar sign. A new line needs carriage return and line feed, not line feed alone. And if you forget RET or service hex 4 C, the data is executed as instructions."
+  },
+  {
+   "slide": 50,
+   "text": "This slide is a lab for the BIOS and DOS services. It lets you run 8086 code step by step and watch the registers and the screen. A list of ready examples holds the programs of this chapter: the cursor with services 9 and hex 0 E, writing a string with hex 13, clearing a window with service 6, the hex B 8 0 0 video memory, the mode hex 13 diagonal, reading and polling keys, DOS services 1, 2 and hex 0 A, the mini menu, the day name, the time, the real time clock, and waiting with the tick counter. Open the lab on the slides page, change the code, and see the effect of each instruction for yourself."
+  },
+  {
+   "slide": 51,
+   "text": "The summary table collects the calls of this chapter. To clear the screen, call service zero of interrupt hex 10 with A L 3. Service 2 places the cursor at row D H and column D L. Service 9 writes a colored character, service hex 0 E writes a plain character, and service hex 13 writes a colored string from E S and B P. Interrupt hex 16 service zero waits for a key, and service 1 polls without waiting. In DOS, services 1 and 2 read and write a character, service 9 writes a string, hex 0 A reads a line, and hex 2 A and hex 2 C give the date and the time. Interrupt hex 1 A service 2 reads the real time clock in BCD. In mode hex 13, a pixel is drawn with service hex 0 C or by writing to hex A 0 0 0 memory. A program ends with service hex 4 C, interrupt hex 20, or RET."
+  },
+  {
+   "slide": 52,
+   "text": "This slide has five exercises. The first asks you to print 8086 in white on blue at the center of the screen with service hex 13. The second reads two digits from the user and prints their sum as a single digit. The third prints the scan code of each key in hex until Escape is pressed. The fourth prints a line read with service hex 0 A backwards. The fifth prints the date as day, month and year, and asks how you would convert the year. Hints are on the slide, but try the exercises yourself first."
+  },
+  {
+   "slide": 53,
+   "text": "The exercises continue with four questions. First, how would you print the dollar sign with service 9? Second, what is the offset of the pixel at x 160, y 100 in mode hex 13? Third, if interrupt hex 1 A service 2 returns D H hex 59, what is printed, and what value does DOS service hex 2 C return for the same second? Fourth, how many ticks of the BIOS tick counter make about 5 seconds? Try to answer them before you look at the hints."
+  },
+  {
+   "slide": 54,
+   "text": "The main references for this chapter are Ralf Brown's Interrupt List, a detailed reference for these interrupts, and the IBM Personal Computer AT Technical Reference, BIOS section. Also used are Peter Abel's IBM PC Assembly Language and Programming, Barry Brey's The Intel Microprocessors, the emu8086 help on supported interrupt functions, and an introduction to 8086 programming in Turkish by Öztürk and Ergin."
+  },
+  {
+   "slide": 55,
+   "text": "This is the end of Chapter 5.2, Interrupt Functions. The next chapter is Chapter 6: Arithmetic, Logic and Shift Instructions."
+  }
+ ]
+}

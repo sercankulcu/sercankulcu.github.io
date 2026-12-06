@@ -1,0 +1,485 @@
+{
+ "deck": "files/java/slides/Chapter_08_Input_and_Output.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to Object-Oriented Programming with Java. This is Chapter 8, Input and Output. In this chapter we study streams, text and binary files, character encoding, the File and Scanner classes, readers and writers, buffering, copying files, random access, serialization, and finally the NIO library with buffers, channels and selectors."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you will explain what a stream is, describe System dot in, System dot out and System dot err, and read the keyboard with Scanner. Second, you will tell text files from binary files, know the ASCII, ISO 8859 9 and UTF-8 encodings, and work out how many bytes a number takes in a file. Third, you will read and write text files with File, Scanner, BufferedReader, PrintWriter and FileWriter, and close them with try-with-resources. Fourth, you will choose between byte streams and character streams, and between buffered and unbuffered streams. Fifth, you will copy files and jump to any position with RandomAccessFile. Finally, you will serialize objects and explain what NIO buffers, channels and selectors are for."
+  },
+  {
+   "slide": 3,
+   "text": "A stream carries data from a source to a destination in order, piece by piece. The data may be characters, numbers or raw bytes. In an input stream, data flows into the program, for example from the keyboard through System dot in. In an output stream, data flows out of the program, for example to the screen through System dot out. Think of a water pipe: water leaves the far end in the same order it went in, and the program does not care whether a tap or a tank is at the other end. The diagram shows this. The source can be the keyboard, a file, a network socket or an array in memory, and the program always uses the same read and write methods. This shared interface is the main strength of the Java input and output library."
+  },
+  {
+   "slide": 4,
+   "text": "Keyboard and screen data is transient. It is not stored and it is gone when the program ends. It is also a live flow: input arrives as the user types, and output appears as the program writes. Every Java program starts with three ready-made streams. Standard input is System dot in, an InputStream. Standard output is System dot out, and standard error is System dot err. Both are PrintStream objects. System dot err also writes to the screen, but on a separate channel. So when we redirect the normal output of a program to a file, error messages still appear on the screen."
+  },
+  {
+   "slide": 5,
+   "text": "Here is a first example that reads and writes. We create a Scanner on System dot in, so it reads the keyboard stream. Scanner lives in the java dot util package, so the import is required. The call next int blocks until the user types a number and presses Enter. In the sample run the user types 42. Then System dot out dot println writes Hello, World, and then the line You entered 42. The last line goes to System dot err, the error stream, and most IDEs show it in red. If the user types letters such as abc instead of a number, next int throws an InputMismatchException."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "This trace reads a name and an age from the keyboard. Watch the System dot in buffer and the output. First a Scanner named keyboard is attached to System dot in, and the buffer is empty.",
+    "The program prints the prompt Name with print, not println, so the user answers on the same line.",
+    "The user types Ayşe Yılmaz and presses Enter. next line takes the whole line, spaces included, and drops the newline character.",
+    "The second prompt, Age, is printed.",
+    "The user types 19. next int reads the digits and converts them to the int 19. The newline after 19 stays in the buffer.",
+    "Now age is an ordinary int, so next year is 19 plus 1, which is 20.",
+    "The greeting Hello Ayşe Yılmaz is written to the output stream.",
+    "String concatenation builds the line Next year you'll be 20, and it is printed.",
+    "Finally keyboard dot close closes the scanner and System dot in with it. After this, the program can no longer read the keyboard."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "A file stores data persistently on disk. It survives when the program exits and when the computer restarts, while variables in RAM do not. Every file is in the end a sequence of bytes, zeros and ones. What differs is how those bytes are interpreted. In a text file, bytes are turned into letters by a character encoding, so people can read them. In a binary file, bytes are numbers, pixels, audio samples or machine instructions, and only a program that knows the format can make sense of them. The hex editor view shows file dot txt. The offset is on the left, each byte in hex is in the middle, and the ASCII view is on the right. Hex 4D is 77, the letter M. The 15 characters of Merhaba, dünya take 16 bytes, because ü takes two bytes in UTF-8."
+  },
+  {
+   "slide": 8,
+   "text": "Working with a file follows a cycle. First we create the file, for example with create new file, although opening a file for writing also creates it. Then we open it by attaching a stream, such as a FileInputStream, a FileReader or a Scanner. Next we write data with write, print or println, or read data with read, read line or next line. We can repeat reading and writing. Finally we close the file with close or with try-with-resources. Closing flushes buffered data to disk and releases the operating system resource. An unclosed file causes two problems: data loss, because buffered bytes never reach the disk, and a resource leak, because the operating system limits how many files can be open at once."
+  },
+  {
+   "slide": 9,
+   "text": "Here is a first file program. A FileWriter writes the text Merhaba, dünya to file dot txt and is closed. Then a FileOutputStream writes the single number 127 to data dot dat. This is raw bytes, so write 127 stores the single byte hex 7F. Next a FileInputStream reads that byte back. The read method returns the byte as an int from 0 to 255, so the program prints Byte read 127. Finally a File object gives the length of file dot txt, which is 16 bytes, because ü takes two bytes. The lesson is that FileWriter writes text, while FileOutputStream writes raw bytes."
+  },
+  {
+   "slide": 10,
+   "text": "Text files contain printable characters: letters, digits, punctuation, spaces and line breaks. Any text editor, such as Notepad or VS Code, can open them. Source code, txt, csv and html files are examples. A character set, or encoding, is the table that says which number, and so which bytes, store each character. The writer and the reader must use the same encoding. ASCII uses 7 bits and has 128 characters: English letters, digits, punctuation and control characters. ISO 8859 1, or Latin 1, uses 8 bits for Western Europe. It has é, ü, ö and ç, but no ş, ğ or dotless ı. ISO 8859 9, or Latin 5, is the Turkish variant, where six Latin 1 letters are replaced by the Turkish letters. UTF-8 is the universal Unicode encoding. It covers every language with 1 to 4 bytes per character, and it is the default on the web and in Java 18 and later."
+  },
+  {
+   "slide": 11,
+   "text": "In a binary file, bytes are not stored as characters but in a format the program defines: numbers, pixels, audio samples or machine code. Such files are meaningful only to the right program, and people cannot read them directly. Examples are executables and Java class files, images such as png and jpg, music, video and data files. The advantage is that they are smaller and faster to process, because there is no conversion between numbers and text. The slide shows the first 32 bytes of a class file in a hex editor, and the same file opened in Notepad, which looks like nonsense. Every class file starts with the bytes CA FE BA BE. The JVM recognizes the file type by this magic number."
+  },
+  {
+   "slide": 12,
+   "text": "Extended ASCII uses 8 bits, one byte, so it can represent 2 to the power 8, that is 256 characters. Codes 0 to 127 are standard ASCII and are the same in every table. Codes 128 to 255 hold special characters, symbols and national letters. There is no single extended ASCII. The upper half depends on the code page. Turkish uses ISO 8859 9, also called Latin 5, and Windows 1254. The table shows that the same byte means different letters in different tables. For example, byte FE is ş in the Turkish table but þ in the Western European table. So if we open a file with the wrong code page, the word şimdi appears garbled as þimdi. The fix is Unicode and UTF-8, which cover every language."
+  },
+  {
+   "slide": 13,
+   "text": "How is the number 127 stored in a file? It depends on the data type, its purpose and the file format. As text, the number is first turned into characters, with one ASCII byte per digit. The code of the character 1 is 49, not 1. The character 2 is 50 and the character 7 is 55, so the text takes 3 bytes. As binary, the binary value zero one one one one one one one is written directly, using as many bytes as the type needs. As a byte it takes 1 byte, as a short 2 bytes, and as an int 4 bytes, with zeros in front. Binary storage is more efficient for numeric data."
+  },
+  {
+   "slide": 14,
+   "text": "This table compares the sizes. The number 127 takes 3 bytes in an ASCII or UTF-8 text file, and 6 bytes in a UTF-16 text file, because each character takes two bytes there. In binary it takes 1 byte as a byte, 2 as a short and 4 as an int. Text is human-readable, opens in any editor and is portable, so we use it for logs, settings and CSV tables. Binary stores numbers smaller and faster, but we must know the writer's format. We use it for images, audio and database files. Note that an int always takes 4 bytes, whether it is 7 or 2 billion. In text the size depends on the number of digits. In Java, DataOutputStream writes primitives in binary with methods such as write int, and DataInputStream reads them back in the same order. OutputStreamWriter turns characters into bytes with a given encoding."
+  },
+  {
+   "slide": 15,
+   "text": "This program checks those sizes in code. The method write text writes the string 127 through an OutputStreamWriter with a chosen character set. The method write binary uses a DataOutputStream and writes 127 as a byte, a short or an int, depending on the size argument. The main method writes the text in US ASCII and in UTF-16, and writes the three binary files. Then it prints the length of each file. The output confirms the table: 3 bytes for the ASCII text, 6 for UTF-16, and 1, 2 and 4 bytes for the byte, short and int files."
+  },
+  {
+   "slide": 16,
+   "text": "The java dot io dot File class represents a path on disk, either a file or a directory. It does not read or write the file contents. Streams do that. A File object queries the file system. It tells us whether the path exists, whether it is a file or a directory, whether it is readable, writable or executable, and what its size and last-modified time are. It can also create a file or a directory, delete one, and list the contents of a directory. Note that new File with the name sample dot txt creates nothing on disk. It only holds the path. The table lists the main methods, such as exists, is file, create new file, mkdirs, delete, list files, length and last modified, which gives milliseconds since 1970."
+  },
+  {
+   "slide": 17,
+   "text": "This program tries those methods. At first the file does not exist, so exists prints false. mkdir creates the directory sample and returns true, and create new file creates the empty file inside it. The file is a file, not a directory, and it is readable and writable. Its size is 0. Listing the directory gives 1 item. The last-modified time is greater than 0. Then delete removes the file, and exists prints false again. Finally the empty directory is deleted too. A forward slash works as a path separator on every system, and File dot separator is also available. A relative path is resolved against the working directory of the program."
+  },
+  {
+   "slide": 18,
+   "text": "Scanner can also read a file. Here we create a Scanner on a File object for sample dot txt. The loop asks has next line, is there a line, and then next line takes it and prints it. The output is three lines: Java, Input Output, and Streams. A missing file throws FileNotFoundException, a checked exception, so the catch block is required. If opening fails, scanner stays null, so the finally block checks for null before closing. Scanner can read files, the keyboard or a String. Because Scanner is AutoCloseable, try-with-resources makes the finally block and the null check unnecessary."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "This trace shows the order in which try-with-resources opens and closes resources. Watch the list of open resources. First, resource a is created and its constructor prints A opened.",
+    "The second resource, b, is opened and prints B opened. Resources are created from left to right.",
+    "The block body runs and prints block running. Both resources are open.",
+    "An IllegalStateException is thrown. Before control reaches catch, the resources are closed automatically.",
+    "Closing runs in reverse order. First close is called on b, the last one opened, and it prints B closed.",
+    "Then a dot close runs and prints A closed. The exception is still in flight and not yet caught.",
+    "Only after both resources are closed does the catch block catch the exception and print caught error. By now a and b are out of scope.",
+    "The finally block runs last. The order is: open A, open B, body, close B, close A, catch, finally."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "The java dot io package is a flexible toolkit for input and output, used for everything from files to network programming. It can receive and send data from sources such as files, the network and memory. It supports both byte-based binary input and output and character-based text input and output. Data in a file can be read in order, or by jumping to any position. The table gives the main parts. The File class handles file and directory paths. InputStream and OutputStream do basic byte input and output, and Reader and Writer handle text. The Closeable and AutoCloseable interfaces release a resource with close, and Flushable empties a buffer with flush. IOException is the superclass of input and output errors, and FileNotFoundException and EOFException report a missing file or an unexpected end of file."
+  },
+  {
+   "slide": 21,
+   "text": "Java has two families of streams. Byte streams are the InputStream and OutputStream classes. They handle data as 8-bit bytes and work with binary data such as images, audio, video and class files. Their read method returns a byte from 0 to 255. Character streams are the Reader and Writer classes. They handle data as 16-bit Unicode chars, are more efficient for text, and decode the encoding, so they support any language. The table compares them. For files we have FileInputStream and FileOutputStream on the byte side, and FileReader and FileWriter on the character side. Each family has buffered versions. Byte streams can copy any file, while character streams are for text files only. Two bridge classes connect the families. InputStreamReader turns a byte stream into a character stream, and OutputStreamWriter turns characters into bytes. This is where the encoding is applied."
+  },
+  {
+   "slide": 22,
+   "text": "This diagram shows the byte stream classes. On the input side, InputStream is the abstract base class. Its subclasses include FileInputStream, ByteArrayInputStream, PipedInputStream, SequenceInputStream, ObjectInputStream and FilterInputStream. BufferedInputStream and DataInputStream extend FilterInputStream. The output side mirrors this, with OutputStream at the top and PrintStream under FilterOutputStream. Italic boxes are abstract classes, and the hollow triangle arrows show inheritance. System dot out is a PrintStream. The filter subclasses wrap another stream to add a capability, such as buffering or reading primitive values."
+  },
+  {
+   "slide": 23,
+   "text": "This diagram shows the character stream classes. Reader is the abstract base for input. Its subclasses include InputStreamReader, BufferedReader, StringReader, CharArrayReader and PipedReader, and FileReader extends InputStreamReader. Writer is the base for output, with OutputStreamWriter, BufferedWriter, PrintWriter, StringWriter, CharArrayWriter and PipedWriter, and FileWriter extends OutputStreamWriter. So a FileReader is really an InputStreamReader. It decodes the bytes from a FileInputStream into characters with the chosen encoding. In the same way, FileWriter encodes characters into bytes."
+  },
+  {
+   "slide": 24,
+   "text": "Each stream class does one job well. We combine capabilities by wrapping streams inside one another. This is the Decorator pattern. In the read chain, a FileReader reads sample dot txt from disk and turns bytes into chars. A BufferedReader wraps it, adds an 8192 character buffer and gives us the read line method. In the write chain, a FileWriter turns chars into bytes for file2 dot txt, a BufferedWriter adds a buffer, and a PrintWriter on the outside gives print, println and printf. Think of a hose with a filter and then a spray nozzle on the end: the water, our data, passes through each part in turn. Closing the outermost stream also closes all the inner ones."
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "This trace reads sample dot txt line by line with a BufferedReader. Watch the read position in the file. First, a File object only holds the path. The file is not open yet.",
+    "FileReader opens the file and BufferedReader wraps it. The read position is at the start.",
+    "read line reads the first line, Java, and drops the newline. The result is not null, so we enter the loop.",
+    "The line Java is printed.",
+    "The next line is read, so line is now Input Output.",
+    "The line Input Output is printed.",
+    "The next line is read, so line is now Streams.",
+    "The line Streams is printed.",
+    "We are at the end of the file, so read line returns null and the loop ends.",
+    "The try block ends and the reader is closed automatically. No error happened, so the catch block does not run."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "PrintWriter makes writing text files easy with print, println and printf. It also writes other types, such as numbers, by converting them to text. In this example we open newFile dot txt with a PrintWriter. We write two lines, then a formatted line with printf that shows pi with two decimals, 3.14, and then the number 42. The file content appears on the right. PrintWriter creates the file if it is missing, and otherwise it truncates it. Do not forget to close it, because data may be left in the buffer. Here the finally block closes the writer if it is not null."
+  },
+  {
+   "slide": 27,
+   "text": "FileWriter writes character data to files. It is a character stream, a Writer. It has only the write methods for a String, a char array or a single char. So formatting is limited, and line breaks must be written explicitly with a newline character. It is a lower-level, flexible approach, and it is usually wrapped in a BufferedWriter or a PrintWriter. If we pass true as the second argument, FileWriter appends to the end of the file. With false, or with no flag, it truncates the file. The table compares the three classes. FileWriter and BufferedWriter need a number converted to a String first, while PrintWriter writes it directly with println. BufferedWriter adds an 8192 character buffer and a new line method. FileWriter and BufferedWriter report errors with IOException, but PrintWriter uses the check error method."
+  },
+  {
+   "slide": 28,
+   "text": "This example writes and then appends. The first try-with-resources block opens newFile dot txt with a FileWriter and writes two lines, each ending with a newline character. Then it prints File created and data written. The second block opens the same file with the append flag set to true and writes one more line, Appended line. Because of the flag, the earlier content is kept. So the file ends up with three lines: Hello, world, This is a FileWriter example, and Appended line."
+  },
+  {
+   "slide": 29,
+   "text": "Here we specify the character encoding. The program writes a Turkish sentence to turkish dot txt with a FileWriter that uses UTF-8. This constructor needs Java 11 or later. Then it reads the file twice. With UTF-8, the right reader prints the sentence correctly. With ISO 8859 1, the wrong reader prints garbled text, because each Turkish letter takes two bytes in UTF-8 and is read as two strange characters. Without an explicit encoding, Java uses the default: UTF-8 in Java 18 and later, and before that the operating system setting, such as Windows 1254. Portable code names the encoding explicitly. In Java 10 and earlier we do this through the InputStreamReader bridge. A character with no mapping becomes a question mark, hex 3F. For example ş is 3F in ASCII, but C5 9F in UTF-8."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "The basic read and write methods work with a byte or a byte array. A separate disk access per byte slows the program badly, because the disk is thousands of times slower than memory. The fix is to collect data in a memory buffer and access the disk in bulk, like carrying ten items home in one basket. Watch the diagram. Without a buffer, five write calls of one byte mean five slow disk accesses.",
+    "With a buffer, the write calls first put the bytes into a buffer in memory. There is no disk access yet.",
+    "When the buffer fills up, or when we call flush or close, the whole buffer is written to the disk at once, in a single disk access."
+   ]
+  },
+  {
+   "slide": 31,
+   "text": "Java has four buffered stream classes. BufferedInputStream wraps an InputStream and speeds up reading: on read, it pulls 8192 bytes from disk into a memory buffer at once. BufferedReader does the same for characters and adds read line. BufferedOutputStream wraps an OutputStream and collects written data in its buffer. BufferedWriter does the same for characters and adds new line. The small program shows the effect. It writes Record 1 to log dot txt with a BufferedWriter. Before flush, the file length is 0, because the data is still in memory. After flush, the length is 8. The flush method empties the buffer to disk immediately, and close flushes first. If a buffered writer is never closed, the last data is lost."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This trace follows a PrintWriter over a FileWriter. Watch the buffer in memory and the file size on disk. First, the FileWriter creates the empty file log dot txt. Writes go to the buffer first.",
+    "Nothing is written yet, so the program prints 0 bytes.",
+    "print puts the 7 characters entry1 and a separator into the buffer. The disk is untouched.",
+    "The file is still 0 bytes, because the data waits in memory.",
+    "The second entry joins the buffer. The file is still 0 bytes.",
+    "flush empties the buffer to disk, and 14 bytes are written.",
+    "The program now prints a file length of 14.",
+    "The third entry goes into the buffer.",
+    "close flushes the buffer first and then closes the file. The file now holds all three entries.",
+    "The file length is 21 bytes. Without close, the last entry could have been lost.",
+    "Now the program prints entry4 to the closed writer. PrintWriter never throws an exception, so the write fails silently. Only check error reveals the problem, and it returns true."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "This slide compares two ways to read file dot txt with buffering. On the left, a FileInputStream is wrapped in a BufferedInputStream. The loop reads one byte at a time until read returns minus 1, and prints each byte as a char. On the right, a FileReader is wrapped in a BufferedReader. The loop reads one line at a time until read line returns null, and prints each line. Both give the same output, Java I O and Buffer. In both cases, closing the outer stream also closes the inner one. The byte version works for any file, while the line version is the natural choice for text."
+  },
+  {
+   "slide": 34,
+   "text": "How much does buffering help? This program creates a 2 megabyte file and reads it byte by byte twice, and measures the time with System dot nano time. The first time it reads with a plain FileInputStream, and the second time through a BufferedInputStream. In the sample run, the unbuffered read takes about 3151 milliseconds, and the buffered read takes 94 milliseconds. The reason is that without a buffer, each of the 2 097 152 read calls is a system call. With a buffer, there is one system call per 8 kilobytes, 256 in all. That is tens of times faster. Times vary by machine, but the ratio stays similar."
+  },
+  {
+   "slide": 35,
+   "text": "FileInputStream extends InputStream and reads raw bytes straight from a file. It is low-level and meant for non-text data such as images and audio. The read method returns one byte from 0 to 255, or minus 1 at the end of the file. The version that takes a byte array reads up to the array length and returns how many bytes it read. FileInputStream is awkward for text, because multi-byte characters such as ü can be split. Character classes such as FileReader are a better fit there. In the example, file dot txt holds Hello, Java, 12 bytes, and we read it in chunks of 4. The output shows three chunks of 4 bytes. new String with the offset and the count converts only the part that was read."
+  },
+  {
+   "slide": 36,
+   "text": "ByteArrayInputStream extends InputStream and reads from a byte array in memory. No physical device is involved, so it is fast. It is read-only. Its counterpart for writing to memory is ByteArrayOutputStream. With large data, memory use can become a problem. In the example, the array holds 74, 97, 118 and 97, which spell Java. The loop reads each byte and prints the number and its character, such as 74 equals J. Then a ByteArrayOutputStream receives the same array plus an exclamation mark. to byte array returns the result, which is 5 bytes: Java with an exclamation mark."
+  },
+  {
+   "slide": 37,
+   "text": "StringBufferInputStream has been deprecated since Java 1.1, so we should avoid it. It does not convert characters to bytes correctly. It keeps only the low 8 bits of each character. The example reads the string ş and the euro sign with it, and gets only two numbers, 95 and 172. Here ş, which is character 351, becomes 95, an underscore. The correct way is to get the bytes in UTF-8 and read them with a ByteArrayInputStream. That gives five bytes: 197 and 159 for ş, and 226, 130 and 172 for the euro sign. A StringReader is another good choice."
+  },
+  {
+   "slide": 38,
+   "text": "PipedInputStream and PipedOutputStream are derived from InputStream and OutputStream. They let two threads pass data safely. One thread writes with a PipedOutputStream, and the other reads with a PipedInputStream. We connect the two ends by passing the input pipe to the output pipe constructor. Reads and writes are synchronized: the reader waits when the pipe is empty, and the writer waits when it is full. The diagram shows the pipe as a 1024 byte circular buffer. Data flows one way only, so two-way traffic needs two pipes. Using both ends in the same thread can cause a deadlock."
+  },
+  {
+   "slide": 39,
+   "text": "Here is a pipe example. We create a PipedInputStream and connect a PipedOutputStream to it. The reader thread reads bytes in a loop until read returns minus 1, prints each one as a char, and then closes its end. The writer thread writes the bytes of Hello, pipe and closes its end. The main method calls start on both threads, and then join on both. start starts a thread, and join waits for it to finish. The output is Hello, pipe. When the writer closes its stream, the reader's read returns minus 1 and the loop ends."
+  },
+  {
+   "slide": 40,
+   "text": "SequenceInputStream joins several input streams into one sequential stream. When the first stream ends, it moves on to the second. This merges data from different sources into one stream. If a stream fails, an IOException is thrown and the next stream is not read. In the example we open file1 dot txt and file2 dot txt with two FileInputStreams and join them in a SequenceInputStream. The loop reads bytes until minus 1 and prints them. The output is First file, followed by Second file. Closing the sequence stream also closes the inner streams."
+  },
+  {
+   "slide": 41,
+   "text": "The simplest way to copy a file is byte by byte. Every byte read from the source is written to the target, so this copies any kind of file, text, image or executable, intact. BufferedInputStream and BufferedOutputStream make it fast by reading and writing through a buffer in bulk. The diagram shows the chain: file dot txt, a FileInputStream, a BufferedInputStream, the variable b, a BufferedOutputStream, a FileOutputStream, and file2 dot txt. The read method returns one byte, or minus 1 at the end of the file, and write b writes that byte out. We keep the value in an int, so that minus 1 can be told apart from the byte value 255. The whole copy loop fits on a single line."
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "This trace copies a four byte file, Java, byte by byte. Watch the two buffers in memory and the target file on disk. First, the two File objects only hold paths.",
+    "FileOutputStream creates the target file, truncating it if it exists. It has 0 bytes.",
+    "Both streams are wrapped in buffered streams. The two buffers of 8192 bytes are empty.",
+    "The first read finds the input buffer empty, so all 4 bytes come from disk in one go. The first byte, 74, the letter J, is returned.",
+    "write puts the byte into the output buffer. file2 dot txt is still 0 bytes.",
+    "This time there is no disk access. The next byte, 97, the letter a, comes from the buffer.",
+    "The output buffer now holds 2 bytes.",
+    "Again the byte comes from the buffer: 118, the letter v.",
+    "The output buffer now holds 3 bytes.",
+    "The last byte, 97, the letter a, also comes from the buffer.",
+    "The output buffer now holds 4 bytes.",
+    "The input buffer is drained. A second disk read reports end of file, so read returns minus 1 and the loop ends.",
+    "close on the output stream flushes first. All 4 bytes go to disk in a single write, and then the file stream closes.",
+    "The input streams are closed too.",
+    "The program prints 4 bytes copied. In total there were 2 disk reads, the second only reporting end of file, and 1 write. Without buffers it would take 5 reads and 4 writes."
+   ]
+  },
+  {
+   "slide": 43,
+   "text": "Copying block by block is faster. We create a byte array of 16 kilobytes. Then read with the array as argument reads up to 16 kilobytes at once and returns the number of bytes read, or minus 1 at the end of the file. write with the array, 0 and size writes only the first size bytes of the array. The loop runs until read returns minus 1. In the sample, a file of 40000 bytes is copied. Reading in bulk improves performance. And because data is processed in 16 kilobyte chunks, memory use stays constant however large the file is."
+  },
+  {
+   "slide": 44,
+   "steps": [
+    "This trace copies a 39 byte file in blocks of 16. Watch the array and the value of size. First, a 16 byte array is created. Real programs use 8 to 16 kilobytes.",
+    "Both resources are opened together in the try. Both will close when the try ends.",
+    "read fills the whole array and returns 16.",
+    "write with offset 0 and count 16 writes exactly the 16 bytes that were read.",
+    "The program prints size equals 16.",
+    "The next 16 bytes overwrite the same array. size is again 16.",
+    "Again, the 16 bytes that were read are written.",
+    "The count, 16, is printed again.",
+    "Only 7 bytes are left. The first 7 elements of the array are refreshed, but the other 9 still hold stale data from the previous block.",
+    "write with count 7 writes only the 7 bytes read. If we wrote the whole array, the 9 stale bytes would go too, and the copy would be 48 bytes.",
+    "The program prints size equals 7.",
+    "At the end of the file, read returns minus 1. The loop condition is false and the loop ends.",
+    "The resources are closed. The copy matches the source: 16 plus 16 plus 7 is 39 bytes."
+   ]
+  },
+  {
+   "slide": 45,
+   "text": "We can also copy a text file line by line. A FileReader is wrapped in a BufferedReader for reading. For writing, a FileWriter is wrapped in a BufferedWriter and then in a PrintWriter. The loop reads a line with read line until it returns null, and writes it with println. At the end the program prints Copied, file2 dot txt. This method uses character streams, so it works for text files only. Note that read line drops the line terminator, and println adds the system's own terminator, which is different on Windows and Linux. So the copy may not be byte-identical to the original. Closing the PrintWriter closes the whole chain."
+  },
+  {
+   "slide": 46,
+   "text": "The source of a stream does not have to be a file. Here we download a web page. We build a URL with URI dot create and to URL, because the URL constructor that takes a String is deprecated since Java 20. Then url dot open stream returns an InputStream, which we wrap in a BufferedInputStream. The output goes to copy dot html through buffered streams. The copy loop is the same as before. This for loop reads a byte, writes it if it is not minus 1, and reads again. In the sample run the page has 14283 bytes, but the size depends on the page."
+  },
+  {
+   "slide": 47,
+   "text": "Java also has shortcuts for copying. Since Java 9, an InputStream has the transfer to method. It copies everything from the input stream to an output stream and returns the number of bytes, here 4. Since Java 7, the Files dot copy method copies one file to another using Path objects, and Files dot size gives the size of the copy. These library methods copy in blocks internally. If the target exists, Files dot copy throws FileAlreadyExistsException, unless we pass the option REPLACE EXISTING."
+  },
+  {
+   "slide": 48,
+   "text": "This table summarizes the ways to copy. Byte by byte works with one byte at a time. It is good for learning, but very slow without a buffer. Block by block uses 8 to 16 kilobyte arrays, and it is fast for any file. Line by line is for text only, when we want to process the lines. transfer to, from Java 9, is a one-line copy between two streams, and Files dot copy, from Java 7, is the shortest route from file to file. The bar chart shows the number of calls for one megabyte: about a million read calls byte by byte, 128 calls with an 8 kilobyte array, and one call with Files dot copy. Whatever the method, work with buffers, close your streams, preferably with try-with-resources, and handle IOException."
+  },
+  {
+   "slide": 49,
+   "text": "There are two kinds of file access. In sequential access, each read or write continues from the next position. Going back needs special support, such as mark and reset within a limited buffer, and we cannot jump around freely. Sequential access is used when the structure of the file is unknown, or when making a copy. All the streams we have seen are sequential. In random access, we can move to any position in the file and read or write there. This works when the size and position of records are known: record k starts at k times the record size. It is handy for reading one record, or for updating it in place. The picture compares a tape, read from start to end, with a vinyl record, where we can jump anywhere."
+  },
+  {
+   "slide": 50,
+   "text": "The RandomAccessFile class gives random access. Its constructor takes a file name and a mode: r for read only, and rw for read and write. seek moves the file pointer to a given position. get file pointer returns the offset of the pointer from the start, in bytes, and length returns the file length. read and write handle one byte. Methods such as read int, write int and read double read and write primitives in binary, and an int takes 4 bytes. close releases the system resources. The diagram shows a file of int records. To read record 2, we seek to 2 times 4, which is byte 8, and call read int. Unlike streams, one object both reads and writes, and it is not part of the InputStream and OutputStream hierarchy."
+  },
+  {
+   "slide": 51,
+   "text": "This code compares the two kinds of access on a file named data. First a FileInputStream reads the first byte sequentially, and the program prints First byte 1. Then a RandomAccessFile opens the same file in rw mode. seek 100 moves the pointer to position 100, which is the 101st byte, because positions start at 0. read int reads the 4 bytes there, which are 00 00 01 00 in hex, so it returns 256. The data file here is 124 bytes long."
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "This trace stores five grades as int records and accesses them directly. Watch the file contents and the pointer. First the file n dot dat is opened in rw mode, so it is created if missing. The pointer is at 0.",
+    "There are five grades to write: 70, 85, 90, 45 and 60.",
+    "The first write int writes 70 as 4 bytes, and the pointer moves to 4.",
+    "The loop is done. 5 times 4 is 20 bytes, and the pointer is at the end, position 20.",
+    "length returns 20, and the program prints Length 20.",
+    "seek 2 times 4 moves the pointer to byte 8. The third record, index 2, starts there, and we jump straight to it without reading the others.",
+    "read int reads bytes 8 to 11, the grade 90, and the pointer moves to 12.",
+    "get file pointer returns 12, and the position is printed.",
+    "The fourth record also starts at byte 12, so the pointer is already there after the seek.",
+    "write int 50 replaces 45 in place. The rest of the file is untouched. A sequential stream cannot do this.",
+    "seek 0 moves the pointer back to the start, and total is set to 0.",
+    "The loop reads ints until the pointer reaches the length: 70 plus 85 plus 90 plus 50 plus 60 is 355.",
+    "The program prints Total 355, and then the file is closed."
+   ]
+  },
+  {
+   "slide": 53,
+   "text": "Serialization turns the state of an object, its field values, into a sequence of bytes, so that the object can be written to a file or sent over the network. The reverse is deserialization. A class must implement java dot io dot Serializable for its objects to be serializable. This is a marker interface with no methods. Declaring a version ID called serial version UID is recommended. Otherwise one is computed from the class structure, and old files become unreadable once the class changes. Static fields, which belong to the class, and fields marked transient are not serialized. We can use transient to leave out fields such as passwords. Serialization is used for game saves, caches, and sending objects to another JVM. For long-term or cross-language storage, text formats such as JSON are usually preferred."
+  },
+  {
+   "slide": 54,
+   "steps": [
+    "This diagram shows the serialization flow. First, a Student object lives in memory on the heap, with name Ahmet and age 20.",
+    "The write object method of ObjectOutputStream turns the object into a byte array of 74 bytes and writes it to student dot ser. The file starts with the magic number AC ED.",
+    "The read object method of ObjectInputStream builds a new object from these bytes. It has the same values, but it is a different object."
+   ]
+  },
+  {
+   "slide": 55,
+   "text": "Here is a serializable class. Student implements Serializable, which is a marker interface with no methods. It declares serial version UID equal to 1. This is the version number of the class. If the writer and the reader use different versions, Java throws InvalidClassException. The class has a name, an age, a constructor and a to string method. All fields must be serializable too, otherwise Java throws NotSerializableException. Here a String and an int are fine. Note also that read object returns an Object, so a cast to Student is needed when reading back."
+  },
+  {
+   "slide": 56,
+   "text": "This code writes a Student object to a file and reads it back. In the first try-with-resources block, an ObjectOutputStream wraps a FileOutputStream for student dot ser. We create the student Ahmet, age 20, and call write object. The program prints Serialization succeeded, and the file size is 74 bytes. In the second block, an ObjectInputStream wraps a FileInputStream. We call read object and cast the result to Student. The program prints the student with name Ahmet and age 20. The catch block handles both IOException and ClassNotFoundException, which is thrown if the class of the stored object cannot be found."
+  },
+  {
+   "slide": 57,
+   "text": "The Account class shows transient and static fields. It has a static field count, a name, and a password marked transient. A transient field is skipped during serialization. When the object is read back, the field gets its default value, such as null, 0 or false. We use transient for fields that should not or cannot be stored, such as passwords, temporary caches, or open files and connections. Static fields belong to the class, not to the object, so they are never written to the file either."
+  },
+  {
+   "slide": 58,
+   "text": "This experiment tests those rules. We create an account for ayse with a password, and set the static count to 5. We write the account to k dot ser and close the stream. Then we change count to 99 and read the object back. The output shows three things. The password is null, because it was not written. count is 99, the last value in memory, because static fields are not stored in the file. And comparing the copy with the original using the equality operator gives false, because the copy is a new object."
+  },
+  {
+   "slide": 59,
+   "steps": [
+    "This trace follows the same experiment. Watch the class area, the heap and the file. First a new Account object k is created on the heap with name ayse and a password. The static count lives in the class area and is 0.",
+    "count is set to 5. It belongs to the class, not to the object, so there is only one copy.",
+    "The ObjectOutputStream opens and immediately writes a 4 byte stream header to k dot ser.",
+    "write object writes the class description and the fields, 63 bytes in all. The transient password and the static count are not written.",
+    "The stream is closed, and the file stays at 63 bytes.",
+    "The class's count becomes 99. The file has no count, so reading it back cannot change this value.",
+    "The ObjectInputStream opens and first checks the stream header.",
+    "read object builds a new object, copy, on the heap. The constructor is not called. name comes from the file, and password gets the default value, null.",
+    "to string prints the fields of the object read back: name ayse and password null.",
+    "count is the last value in memory, 99.",
+    "copy and k are two separate objects. Their contents are similar, but the references differ, so the comparison is false."
+   ]
+  },
+  {
+   "slide": 60,
+   "text": "Java NIO, which stands for New I O, is in the java dot nio package since Java 1.4. It is an API for advanced input and output, with buffers, channels, selectors and file system integration. It offers more performance and flexibility than the classic java dot io streams. A buffer is a memory area that holds data temporarily. A channel is a two-way connection that carries out input and output. A selector manages many channels from one thread, and watches for channels with pending input. A Path represents a file or directory path. NIO 2, in the java dot nio dot file package since Java 7, added the Path and Files classes for file operations."
+  },
+  {
+   "slide": 61,
+   "text": "How does a channel differ from a stream? In classic input and output, a stream connects the file and the program. It moves data byte by byte, in one direction, in order, and it always blocks while waiting. In NIO, a channel works together with a buffer. A channel can be two-way, it moves data in blocks the size of the buffer, and it can work in non-blocking mode. With classic streams, many connections need one thread per connection. With NIO, one thread and a selector can serve them all. So classic streams are fine for simple file and console work, while NIO suits servers with many connections and very large files."
+  },
+  {
+   "slide": 62,
+   "text": "An NIO buffer is a fixed-size memory area that holds data temporarily. It is an array plus some bookkeeping about positions. There is one class per primitive type, such as ByteBuffer, CharBuffer, IntBuffer and DoubleBuffer. We create one with ByteBuffer dot allocate, for example with 1024 bytes, or we wrap an existing array with ByteBuffer dot wrap. A buffer has four properties. Capacity is the maximum number of elements, and it never changes. Position is the index of the next read or write. Limit is the first index that may not be read or written. Mark is a position saved by the mark method, and reset returns to it. In the picture, position is 3, limit is 7 and capacity is 10, so remaining is limit minus position, 4. These values always keep this order: mark is at most position, position is at most limit, and limit is at most capacity."
+  },
+  {
+   "slide": 63,
+   "text": "This example uses a ByteBuffer. We allocate a buffer of 1 kilobyte and put the bytes of the text Hello from NIO into it. Printing the buffer shows position 14, limit 1024 and capacity 1024, because put moved the position forward by 14. Then we call flip to switch to read mode. Now the limit is 14 and the position is 0. The loop runs while has remaining is true, that is, while the position is less than the limit. It reads each byte with get and prints it as a char, so the output is Hello from NIO."
+  },
+  {
+   "slide": 64,
+   "text": "Casting each byte of a buffer to a char works only for ASCII text. In this example we put the word Dünya into a buffer in UTF-8. It takes 6 bytes, because ü is two bytes, C3 and BC. When we cast the bytes one by one to char, the ü is mangled, and the first output line shows strange characters. Then we call rewind to go back to the start, and decode the buffer with the UTF-8 character set. This time the word Dünya is printed correctly. So text in a buffer should be decoded with a Charset decode method."
+  },
+  {
+   "slide": 65,
+   "steps": [
+    "This trace shows the main buffer operations on a ByteBuffer of capacity 8. Watch position and limit. First the buffer is empty. Position is 0, and limit equals the capacity, 8.",
+    "put writes the byte J at the position and advances the position by 1.",
+    "put writes A, and the position becomes 2.",
+    "put writes V, and the position becomes 3.",
+    "put writes A. Now 4 bytes are written, and the position is 4.",
+    "flip sets the limit to the old position, 4, and the position to 0. Only the 4 bytes written can be read.",
+    "get returns the byte at the position, J, and the position becomes 1.",
+    "The second get returns A, so c2 is A. Two unread bytes remain, V and A.",
+    "compact copies the unread V and A to the front of the buffer. The position becomes 2 and the limit 8. The old bytes at index 2 and 3 stay until they are overwritten.",
+    "An exclamation mark is written at position 2, over the old V. The position becomes 3.",
+    "flip switches to reading again. The limit is 3, covering V, A and the exclamation mark.",
+    "One byte, V, is read, and the position becomes 1.",
+    "rewind sets the position to 0 and leaves the limit unchanged, so the same data can be read again.",
+    "clear sets the position to 0 and the limit to 8. The data is not erased. It just counts as empty and will be overwritten.",
+    "Finally the program prints J A and the buffer. The to string method shows the position, limit and capacity of the buffer."
+   ]
+  },
+  {
+   "slide": 66,
+   "text": "This table summarizes the buffer operations. put writes data at the position, and get reads the data at the position. Both move the position forward by one. flip switches from writing to reading: the position becomes 0 and the limit becomes the old position. rewind lets us reread the same data from the start: the position becomes 0 and the limit does not change. clear prepares for writing again without erasing: position 0, limit equal to capacity. compact moves unread data to the front and continues writing after it. mark and reset save a position and return to it. Buffers are flexible and use memory efficiently, because one area is reused again and again. On the other hand they are tricky to use, since forgetting flip is a common bug, and they cannot be resized later."
+  },
+  {
+   "slide": 67,
+   "text": "This slide is an interactive ByteBuffer playground. On screen there is a row of buffer cells, an input box for a byte, and buttons for put, get, flip, rewind, compact, clear and new buffer. Green cells lie between the position and the limit. In write mode they show the free space, and in read mode they show the data to read. The slide suggests some experiments: put three times, flip, get twice, then compact. Or try get without flip and see what happens. Open the slides page to try it yourself."
+  },
+  {
+   "slide": 68,
+   "text": "A channel handles input and output. It exchanges data with a file, a socket or some other protocol. Data is always read or written through a buffer: the channel's read method fills a buffer, and its write method empties one. The diagram shows the program putting and getting data in a ByteBuffer, while a FileChannel writes and reads between the buffer and a file or socket. There are four main channel types. FileChannel reads and writes a file. SocketChannel carries data over a TCP socket. ServerSocketChannel accepts incoming TCP connections. DatagramChannel carries data over a UDP socket."
+  },
+  {
+   "slide": 69,
+   "text": "This program opens and closes two channels. FileChannel dot open takes a path and options, here the READ option, and opens a file channel for file dot txt. SocketChannel dot open creates a socket channel, and connect joins it to example dot com on port 80. The program prints Connected true. At the end both channels are closed. Channels must be closed just like streams, either with close or with try-with-resources."
+  },
+  {
+   "slide": 70,
+   "text": "Here we read a file with a FileChannel. Inside try-with-resources, we open file dot txt for reading and allocate a ByteBuffer of 1024 bytes. The channel's read method reads into the buffer and returns the number of bytes read, here 17. It would return minus 1 at the end of the file. Then we call flip to switch the buffer to read mode, and the loop prints each byte as a char. The output is NIO channel demo. Do not forget flip before reading the buffer."
+  },
+  {
+   "slide": 71,
+   "text": "Writing with a FileChannel is similar. We open out dot txt with the CREATE and WRITE options. CREATE means the file is created if it is missing. We turn the text Written via channel, with a newline, into UTF-8 bytes, and wrap the array in a ByteBuffer. The channel's write method writes the buffer and returns 20 bytes. ByteBuffer dot wrap uses the existing array as the buffer, with position 0 and limit equal to the array length. So no flip is needed here."
+  },
+  {
+   "slide": 72,
+   "text": "A network connection is a channel too. This code is the body of main. We open a SocketChannel and connect to example dot com on port 80. Then we put a simple HTTP request into a buffer as ASCII bytes. It asks for the main page, gives the Host header, which HTTP 1.1 requires, and asks the server to close the connection. We call flip and write the buffer to the socket. To read the response, we clear the buffer, read from the socket, and flip again. Then we decode the bytes as ASCII text and print the first line, which is HTTP 1.1 200 OK. It is the same put, flip and write pattern as with files."
+  },
+  {
+   "slide": 73,
+   "text": "NIO has pros and cons. On the plus side, it gives good performance because it transfers data in blocks. It is flexible, with buffers and two-way channels. It offers one approach for both files and the network. And a selector can serve many channels from one thread, processing only the active ones. On the minus side, NIO is more complex than classic input and output. We must manage the buffer state and handle failures such as partial reads and dropped connections. Selectors also take time to learn, because we must track the state of many channels correctly. A rule of thumb: to read one file line by line, BufferedReader or the Files class is enough. Channels are best for very large files and many network connections."
+  },
+  {
+   "slide": 74,
+   "text": "NIO 2 added the Path and Files classes. Path dot of builds a path, here data slash grades dot txt. Path is the modern replacement for File. Files dot create directories creates the parent folder, and Files dot write string writes three lines with names and grades in one call. The program prints that the file exists and that its size is 23 bytes. Files dot read all lines reads the whole file into a list of String, and the loop prints each line in upper case. Then Files dot write with the APPEND option adds the line Deniz 60, so the file now has 4 lines. The table lists the main methods: read all lines and read string read a whole file in UTF-8, write and write string write in one call, and exists, size, copy, move and delete handle the file system."
+  },
+  {
+   "slide": 75,
+   "text": "A selector watches many channels from a single thread. Selector dot open creates a new selector. A channel is put in non-blocking mode and registered with the selector, together with the events it waits for. These events are SelectionKey constants. OP READ means the channel can be read, OP WRITE means it can be written, OP CONNECT means a connection was established, and OP ACCEPT means a connection can be accepted. The select method blocks until at least one channel is ready. In the diagram, one thread calls select on a selector with four channels. Two of them are ready and two are waiting."
+  },
+  {
+   "slide": 76,
+   "text": "This is the skeleton of a server with a selector. We open a ServerSocketChannel and a selector. The server binds to port 8080, switches to non-blocking mode, and registers for OP ACCEPT. Then an endless loop calls select, which returns the number of ready channels. If some are ready, selected keys gives their keys. For each key, the server checks whether it is acceptable, to accept a new connection, or readable, to read data. After handling, the keys are cleared, because keys that are not removed come back in the next round. A real server registers each accepted client for OP READ and reads its data."
+  },
+  {
+   "slide": 77,
+   "text": "Let us summarize the chapter. A stream carries data in order from a source to a destination, and every program has System dot in, System dot out and System dot err. The number 127 takes 3 bytes as text and 4 bytes as an int, and we must read with the same encoding we wrote with. A File object is just a path and does not read contents. When reading text, read line gives null at the end, and FileWriter with true appends. For byte streams, read gives minus 1 at the end, so we keep the value in an int. Buffering batches disk access, and we must close our streams. When copying in blocks, we write only the bytes we read. With random access, record k is at k times the record size. In serialization, static and transient fields are not written. In NIO, we call flip after writing, and clear or compact before writing again."
+  },
+  {
+   "slide": 78,
+   "text": "Here are some common mistakes. First, ignoring a checked exception. Creating a FileReader can throw FileNotFoundException, so it must be inside try and catch, or the method must declare that it throws IOException. Second, forgetting the import. The compiler says it cannot find the symbol Scanner, so we need to import java dot util dot Scanner, and java dot io for the input and output classes. Third, a single backslash in a Windows path. The compiler sees escape sequences and reports an illegal escape character. Write double backslashes, or use forward slashes. Fourth, no null check in finally. If the file cannot be opened, scanner stays null, and calling close throws a NullPointerException. We need a null check, or better, try-with-resources."
+  },
+  {
+   "slide": 79,
+   "text": "Here are more common mistakes. Calling next line after next int reads an empty line, because next int leaves the newline in the buffer. Add an extra next line call in between. If we do not close a buffered writer, the data stays in the buffer and the file looks empty, so we call close or flush, or better, use try-with-resources. If we forget flip on a buffer, we read the empty cells after the data instead of the data. If a class passed to write object does not implement Serializable, we get a NotSerializableException. If we store the result of read in a byte, a byte of value 255 becomes minus 1 and is mistaken for the end of the file, so the right type is int. Finally, writing the whole array with write buf copies stale data in the last block. The right call passes 0 and the size."
+  },
+  {
+   "slide": 80,
+   "text": "Now some practice problems. In the first one, the code writes the numbers 12 and 345 to a file twice. First it writes them as text with a PrintWriter, with a space between them, and prints the file length. Then it writes them in binary as two ints with a DataOutputStream, and prints that file length. The question is: what does the code print? Think about how many bytes text and binary storage need, and try to answer before you reveal the solution."
+  },
+  {
+   "slide": 81,
+   "text": "The second practice problem uses FileWriter three times on the file a dot txt, which does not exist at first. The first writer writes ab. The second writer, opened without the append flag, writes cd. The third writer, opened with the flag true, writes ef. Then a BufferedReader reads the first line and prints it. What does the code print? Think about which writers truncate the file and which one appends. Try it first, then check the answer."
+  },
+  {
+   "slide": 82,
+   "text": "The third practice problem works with a ByteBuffer of capacity 10. The code puts the bytes 1, 2 and 3, calls flip, and reads one byte with get. Then it prints the position, the limit and the remaining count. Next it calls compact and prints the position and the limit. Finally it calls clear and prints the position, the limit and the byte at index 0. What appears on the three lines? Follow the position and the limit after each call, and try it before you look at the answer."
+  },
+  {
+   "slide": 83,
+   "text": "The fourth practice problem uses a RandomAccessFile. A loop writes four ints, 10, 20, 30 and 40, each taking 4 bytes. Then the code seeks to position 4 and reads an int into a. It seeks to the length minus 4 and reads an int into b. Finally it prints a, b and the file pointer. What does it print? Remember how record positions are computed, and work it out before you check the answer."
+  },
+  {
+   "slide": 84,
+   "text": "Now the exercises. The first one is a counter. Write a program that counts the lines, the words and the characters in the file text dot txt, without counting line breaks. The file has four lines, and one of them is blank. Think about how to read the file line by line, and how to count words on a line that may be empty. Try to write the program yourself before you look at the solution on the slide."
+  },
+  {
+   "slide": 85,
+   "text": "The second exercise is about squares. Read a number n from the keyboard. Write the numbers from 1 to n and their squares to the file squares dot txt. Then read the file back and compute the sum of the squares. The slide shows a sample run with n equal to 5. Try to write both parts, the writing and the reading, on your own first."
+  },
+  {
+   "slide": 86,
+   "text": "The third exercise is about storing an array. Serialize the int array 3, 1, 4, 1, 5 to the file arr dot ser. Then read it back and print its length and the sum of its elements. Arrays are serializable, so this works directly. Remember that read object returns an Object, so you need a cast. Try it yourself before you look at the solution."
+  },
+  {
+   "slide": 87,
+   "text": "The fourth exercise uses a grade file. Write five grades as ints with RandomAccessFile. Then find the grade at a given rank without reading the whole file. Which position should you seek to? There is also a question to think about. To read only the last record of a log file with ten thousand lines, is a sequential stream or random access better? And what changes if the lines have different lengths? Think about these questions before you look at the hints."
+  },
+  {
+   "slide": 88,
+   "text": "These are the references for this chapter. From Oracle, we used The Java Tutorials on basic input and output and on scanning and formatting, the Java SE 21 API documentation, and the Java Object Serialization Specification. We also used The Java Language Specification by James Gosling and others. The textbooks are Java How to Program by Paul and Harvey Deitel, Core Java Volume 2 by Cay Horstmann, Head First Java by Kathy Sierra and Bert Bates, and Think Java by Allen Downey and Chris Mayfield."
+  },
+  {
+   "slide": 89,
+   "text": "This is the end of Chapter 8, Input and Output. The previous chapter was Chapter 7, Testing and Debugging. The next chapter is Chapter 9, Graphics and User Interfaces. Thank you for watching."
+  }
+ ]
+}

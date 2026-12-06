@@ -1,0 +1,284 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_09_List_ADT_and_Generalized_Lists.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to Data Structures and Algorithms with C, Chapter 9: The List ADT and Generalized Lists. In this chapter we look at the list contract, array and linked implementations, and generalized lists. We write routines for copying, equality, traversal, depth, and inversion. At the end we build trees as lists and study sharing and reference counts."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, we define the list ADT by its operations, preconditions, and postconditions, and we keep the implementation separate from the interface. We compare array and linked implementations on access, insertion, and memory. Then we define generalized lists, which contain atoms and sublists, and we draw their memory layout. We write and trace recursive routines for copy, equality, traversal, depth, and inversion. We turn a tree into a one-line linear form and see the limits of this method. Finally, we explain the pitfalls of shared and recursive lists, and the ideas behind reference counting and garbage collection."
+  },
+  {
+   "slide": 3,
+   "text": "The list ADT says what a list does and hides how it does it. A linear list is a sequence of items, a 0 up to a n minus 1, where n can be zero, and each item comes before the next one. The interface has operations to create and destroy a list, get its length, get the item at position i, insert, delete, and find. Each operation has a precondition and a postcondition. For list insert, before the call i must be between 0 and n. After the call, x is at position i, the length is n plus 1, and the old items from position i onward have each moved one place to the right. The structure is an opaque type. It is defined only in the C file, so client code cannot tell whether it uses an array or links. This makes it easy to swap implementations."
+  },
+  {
+   "slide": 4,
+   "text": "The first implementation is sequential mapping, which means an array. The structure holds an integer array of fixed capacity and a field n that counts the items. The code on the slide is the delete routine. If the position is not valid, it returns false. Otherwise it writes the deleted value out through x, shifts every item after position i one place to the left, and decreases n by one. Access is fast: the address of element i is computed directly, so access takes constant time. Insertion and deletion are slow, because the items after position i must shift. In the worst case, at the front of the list, this costs order n. A fixed array can fill up. A dynamic array that doubles its size with realloc gives constant time insertion on average."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "On this slide we trace array insert step by step. The list holds 4, 7, and 2, so n is 3, and we want to insert 9 at position 1, counting from zero.",
+    "The first check passes: the array is not full, and i is between 0 and n. So we can insert.",
+    "The loop starts with k equal to 3. Since k is greater than i, we shift.",
+    "Element 3 of a gets the value of element 2. The value 2 has moved one place right.",
+    "k drops to 2. k is still greater than i, so we shift again.",
+    "Element 2 of a gets the value of element 1. The value 7 has moved one place right.",
+    "k is now 1. k is not greater than i, so the loop ends.",
+    "x, which is 9, is written into the freed slot at index 1.",
+    "n goes up to 4, and the list is 4, 9, 7, 2. The number of shifts is n minus i, so the worst case, at i equal to 0, is order n."
+   ]
+  },
+  {
+   "slide": 6,
+   "text": "The second implementation is the linked list. Each node holds a data value and a link to the next node. The list structure keeps a head pointer and the item count n. The insert routine uses a pointer to a pointer called p p. It holds the address of the link we want to change. At first it holds the address of the head, and at each step it moves to the address of the link field of the previous node. When we reach link i, malloc allocates a new node. If malloc fails, the routine returns false. The new node's link takes the value that p p points to, and then that link is set to point to the new node. Because of this, inserting at the head is no longer a special case. Walking to the position costs order i, and linking costs constant time. There is no shifting and no capacity limit. If we keep the n field, list length runs in constant time."
+  },
+  {
+   "slide": 7,
+   "text": "This table compares the two implementations. Accessing item i takes constant time in an array and order i in a linked list. Inserting or deleting at the front costs order n in an array because of shifting, but constant time in a linked list. Appending at the end is constant time in an array if there is room. In a linked list it is order n, or constant time with a tail pointer. Inserting at a known position is order n in an array, and constant time in a linked list if the predecessor is known. Unsorted search is order n in both. In a sorted array, binary search gives order log n. An array stores only data but may have unused capacity, while a linked list spends one pointer per node. Arrays are contiguous and work very well with the cache. The rule of thumb is this: for frequent access and binary search, use an array. For frequent insertion and deletion in the middle, or an unknown size, use a linked list."
+  },
+  {
+   "slide": 8,
+   "text": "In a linear list, every element is an atom. If each element may be either an atom or a sublist, the list is called a generalized list. A is the list's name and n is its length. The first element is the head of the list, and the remaining elements form its tail. The tail is always a list. Head and tail match the car and cdr operations of LISP, and LISP programs are themselves generalized lists. Look at the examples in the table. D is the empty list, with length 0. A has two elements: the atom a and the sublist b, c. B has three elements. The first two are the same list A, so this is a shared sublist, and the third is the empty list. C contains the atom a and C itself. This is a recursive list, and if we expand it, it goes on forever."
+  },
+  {
+   "slide": 9,
+   "text": "One use of generalized lists is the multivariate polynomial. The node structure has a tag with three kinds. A VAR node is a list header and holds the variable's name, with exponent 0. In a PTR node, the coefficient is a sublist. In a NO node, the coefficient is an integer. These three fields share a union, and each node also has an exponent and a link to the next node. The polynomial P of x, y, z is first grouped by z. The coefficient of each z term is a polynomial in y, and their coefficients are polynomials in x. The instructor adds a note: this is only one way to implement polynomials with generalized lists. There are others, but you must also be able to write the routines that convert to and from this form."
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "On this slide we see how a polynomial is laid out in memory, in two steps. The first example is 3 x squared y. The y list starts with a VAR node. The coefficient of y is a polynomial in x, so a PTR node points to a sublist. That sublist has a VAR x node and a NO node with coefficient 3 and exponent 2.",
+    "Now the full polynomial P in three variables. P is grouped by z, so the z squared and z terms are two PTR nodes. Each coefficient is a y list, and their coefficients are x lists. Lower levels are abbreviated to keep the drawing simple."
+   ]
+  },
+  {
+   "slide": 11,
+   "text": "This is the node structure we use in the rest of this chapter. Each node has three fields. If the tag is FALSE, the node is an atom and the data field holds a character. If the tag is TRUE, the node is a sublist and the d link field points to the head of that sublist. These two fields share a union. The third field, link, points to the next node on the same level. In the drawings, F marks an atom and T marks a sublist. The figure shows the lists A, B, and C. Both elements of B point to the same list A. This is sharing. The second element of C is C itself. This is recursion. The anonymous union is a C11 feature. In C99, give the union a name and access the fields through that name."
+  },
+  {
+   "slide": 12,
+   "text": "Why do we use generalized lists? First, they are compact. Hierarchical data such as a tree fits in the space of a one-line string, which is a kind of compression. You could store a bitmap of the tree or its memory image, but that takes far more space than text. The instructor reminds us that a computer engineer must be careful even when the data is small. Second, they express hierarchy naturally. Examples are file system directories, popup menus, nested XML and JSON, and LISP expressions. Third, we move the data into a structure we know well, and now every list routine is available. This is like moving a problem into a well understood space and solving it there."
+  },
+  {
+   "slide": 13,
+   "text": "Our first question is to copy a list that has no sharing and no recursion. If L is not NULL, the routine gets a new node with get node and copies the tag. If the node is an atom, it copies the data value. If it is a sublist, it copies the sublist recursively and stores the result in the d link field. Then it copies the rest of the list recursively and stores it in the link field. The helper get node calls malloc and checks for NULL. It stops the program when memory runs out. This routine is correct only for unshared lists. A shared sublist is copied separately everywhere it is referenced."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "On this slide we trace copy on the list a, followed by the sublist b, c. First, get node allocates a new node for a. Its fields are still garbage.",
+    "a is an atom, so the copy's tag is set to FALSE and its data to a.",
+    "Now copy is called again for the next node, through the link field of L.",
+    "A new node is allocated for the sublist node. The call stack now has two copy calls.",
+    "This node is a sublist. So first we ask for a copy of the sublist, which is another recursive call.",
+    "A new node is allocated for b. There are three calls on the stack.",
+    "b is an atom: the tag is FALSE and the data is b.",
+    "copy is called for the next node, through the link field.",
+    "A new node is allocated for c. The stack is now four calls deep.",
+    "c is an atom: the tag is FALSE and the data is c.",
+    "copy is called for the node after c.",
+    "In this call L is NULL. Nothing is allocated, and q is returned as NULL.",
+    "Back in the copy of c, its link is set to NULL. c is the last node.",
+    "Back in the copy of b, its link now points to the clone of c.",
+    "Back in the sublist node, its d link now points to the copy of the sublist, the clone of b.",
+    "Now copy is called for the node after the sublist node.",
+    "L is NULL again, so q is returned as NULL.",
+    "The link of the sublist node's copy is set to NULL. It is the last node on this level.",
+    "Back in the copy of a, its link now points to the clone of the sublist node.",
+    "The copy is done: the same structure, built from new nodes. Nodes are taken front to back, and their links are filled in back to front."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "Here is a test list for copying: L has two elements. The first is the sublist a, b. The second is a sublist that holds the sublist c, d and the atom e. The copy routine works correctly on this list. But it has limits. If we copy a shared list such as B, which holds A twice, then A is copied twice, and the sharing is lost in the copy. For a recursive list such as C, which contains itself, the calls never end. The stack overflows and the program crashes. The instructor stresses one point: nodes are taken front to back and filled in back to front. Recursion gives this order for free. Doing the same job with a queue or a loop is much harder."
+  },
+  {
+   "slide": 16,
+   "text": "Our second question asks whether two lists with no sharing and no recursion are equal. If both pointers are NULL together, the lists are equal. If both exist and their tags match, we compare the contents. For atoms we compare the data values. For sublists we compare the sublists recursively. If the result is true, we go on and compare the rest of the nodes through their link fields. In every other case the routine returns FALSE. On a recursive list such as C, the calls go on forever, so such lists cannot be compared this way. The instructor also notes that this is not masterful code, and better code can be written. We will see a better version soon."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "On this slide we trace the equal routine. T is the list a, then b, c. L is the list a, then b, d. The first nodes both exist and their tags match, so we compare the contents.",
+    "Both are atoms: a equals a, so x is TRUE.",
+    "x is true, so we compare the rest of the nodes through the link fields.",
+    "The second nodes both exist and both are sublists, so the tags match.",
+    "They are sublists, so we compare the sublists first.",
+    "The first nodes of the sublists are b and b, and their tags match.",
+    "b equals b, so x is TRUE.",
+    "x is true, so we move on to the rest of the nodes.",
+    "The next nodes are c and d. Both are atoms, so the tags match.",
+    "c does not equal d, so x becomes FALSE.",
+    "x is false, so the call returns FALSE. The rest of the nodes is never examined.",
+    "The return value is passed straight up to the call at b: FALSE.",
+    "The sublist comparison returned FALSE, so x is FALSE here.",
+    "x is false, so this call also returns FALSE.",
+    "FALSE is passed up to the outermost call. The result: the two lists are not equal."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "Here is a better version of the equality routine, called same. The first line checks whether the two pointers are the same. If both are NULL, or both point to the same shared sublist, it returns true without descending into it. Next, if only one of them is NULL, or the tags differ, it returns false. For a sublist it compares the sublists, and for an atom it compares the data. If they differ, it returns false. Otherwise it compares the rest of the list. What about shared lists? This routine also gives the right answer for shared lists that are not recursive. The shortcut avoids walking common sublists again. The instructor calls this finding the program's stress points. Running once is not enough. A proof shows when the code stays correct."
+  },
+  {
+   "slide": 19,
+   "text": "Our third question is to traverse the list and print its atoms. On the left is a common buggy version with two bugs. First, the recursive calls use the name print, but the routine is called print atoms, so it will not compile. Second, the braces are missing. The outer if covers only the inner if else, so the last call runs even when L is NULL. It then reads the link field of a NULL pointer, and the program crashes. The fixed version on the right puts both calls inside the braces of the if L block. If the node is an atom, it is printed. If it is a sublist, the routine descends into it. Then it moves to the next node on the same level."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "On this slide we trace print atoms on the list a, then the sublist holding b, then c. The first node is an atom, so a is printed.",
+    "We move to the next node on the same level, through the link field.",
+    "This node is a sublist, so we descend into it first, through d link.",
+    "b is an atom and is printed. The output is now a b.",
+    "We move to the node after b.",
+    "L is NULL, which is the end of this level. The call returns without doing anything.",
+    "Back at the sublist node, we move to the next node on the same level.",
+    "c is an atom and is printed. The output is a b c.",
+    "We move to the node after c.",
+    "L is NULL, so this level is done too, and the call returns.",
+    "All atoms are printed left to right regardless of depth: a b c. Each node is visited once, so the routine is order n."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "In this example a tree is stored as a generalized list. The root is A, and its children are B, C, and D. B has the children E and F, and E has the children K and L. C has one child, G. D has the children H, I, and J, and H has the child M. Each tree node is a sublist. The head of the sublist is the node's label, and the rest are its children. Nodes on the same level can be followed along one row. For this list, print atoms prints A B E K L F C G D H M I J. This is the preorder traversal of the tree."
+  },
+  {
+   "slide": 22,
+   "text": "Our fourth question is the depth of a list, computed recursively. The definition is this: the depth of the empty list is 0. Otherwise, the depth is 1 plus the largest depth among the sublists. Atoms add no depth. The routine walks the nodes on one level with a loop. When it finds a sublist, it computes that sublist's depth recursively and keeps the largest value in m. When the level ends, it returns m plus 1. Some examples: the list a, b has depth 1. The list a, followed by the sublist b, c, has depth 2. One more level of nesting gives depth 3. A list that holds only the empty list has depth 1. Each node is visited once, so the cost is order n, and the call stack grows at most as deep as the list."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "On this slide we trace depth on a list with three levels. In the level 1 call, p points to the head of the list and m is 0.",
+    "a is an atom, so it adds no depth.",
+    "p has moved to the next node, which is a sublist. Its depth is computed recursively.",
+    "In the level 2 call, p points to node b and m is 0.",
+    "b is an atom, so it adds no depth.",
+    "The next node is again a sublist, so a recursive call is made.",
+    "In the level 3 call, p points to node c and m is 0.",
+    "c is an atom, so it adds no depth.",
+    "p moves along its link and becomes NULL. This level is done.",
+    "The call returns m plus 1, which is 1: the deepest sublist, which is 0, plus this level.",
+    "Back at level 2, the sublist returned n equal to 1, so m becomes 1.",
+    "p becomes NULL, so level 2 is done.",
+    "The call returns m plus 1, which is 2.",
+    "Back at level 1, the sublist returned n equal to 2, so m becomes 2.",
+    "p becomes NULL, so level 1 is done too.",
+    "The call returns m plus 1, which is 3. The depth of the list is 3."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "The same question was also asked as an iterative routine. Here is a student solution, and it has errors. In the for line, current and p are declared together, so p becomes an int. The update part of the loop does not assign anything, so p never moves forward and the loop runs forever. There are also problems in the edge cases. On an empty sublist it dereferences NULL. It pops from an empty stack. And after leaving a sublist, it never moves on to the sibling of the T node. The instructor says that this is not how to write it. A loop that tracks current and max is what a first year student writes. And global variables are forbidden."
+  },
+  {
+   "slide": 25,
+   "text": "A correct iterative solution uses a local stack. The stack, its top index, the current depth d, and the maximum m are all declared inside the routine. For an empty list it returns 0. In the loop, if p is NULL, a level is done. If the stack is also empty, the routine returns m. Otherwise it pops the T node, moves on to its sibling, and decreases d by one. If p is not NULL, m is updated when d is larger. If the node is a non-empty sublist, it is pushed, the routine descends into the sublist, and d increases by one. Otherwise it moves to the next node. There are no globals, and the empty sublist and the empty list are handled separately. This version was checked by simulation and matches the recursive version on six sample lists."
+  },
+  {
+   "slide": 26,
+   "text": "This slide is about thinking recursively. The instructor says that if it were up to him, this course would have 15 credits instead of 3, just to build the foundations of recursive thinking. You should keep asking yourself: if I do this, what do I return? Use the debugger to see what is returned where. Code that works only on the given example and crashes on every other one is not enough. Code must work correctly on different inputs, including the edge cases. Try these edge case lists: the empty list, a list with one atom, a list holding only the empty list, an empty list nested twice, a long one-level list, and a deep single chain. The instructor also suggests getting two or three books for every course."
+  },
+  {
+   "slide": 27,
+   "text": "Our fifth question is to invert an unshared list on all levels. The list a, followed by the sublist b, c, must become the sublist c, b, followed by a. The routine uses the same three pointers, r, q, and p, as the routine that inverts a singly linked list. There are only two added lines: if the node is a sublist, invert it first. The routine takes the head as a pointer to a pointer, because the head changes. For a sublist we pass the address of the node's d link field. The inner call updates this field so that it points to the new head before it returns. A use of this routine is mirroring an image. The instructor notes that a brute force method would also invert the list, but by bulldozing everything in its path."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "On this slide we trace the invert routine. At the start, p points to the head of the list, node a, and q is NULL.",
+    "Four assignments run: r takes q, q takes p, p moves forward, and the link of q is set to r. The link of a is now reversed.",
+    "p now points to a sublist node. So that sublist is inverted first, using the address of its d link field.",
+    "In the inner call, p points to node b and q is NULL.",
+    "The four assignments run again. The link of b is reversed, and p now points to c.",
+    "Once more the four assignments run. The link of c now points to b, and p becomes NULL.",
+    "p is NULL, so this level is done.",
+    "The head of this level is set to q, which is c. The sublist is now c, b.",
+    "Back in the outer call, the d link of the sublist node already points to the new head.",
+    "The four assignments run. The link of the sublist node now points to a, and p becomes NULL.",
+    "p is NULL, so the outer level is done too.",
+    "The head of the list is set to q, the sublist node c, b. The result is the sublist c, b, followed by a."
+   ]
+  },
+  {
+   "slide": 29,
+   "text": "This slide is about the place of data structures. It tells a story from a job interview. Someone says they have taken data structures, and that it is just lists and trees. That is like saying brain surgery is just blood vessels. Data structures are the backbone of computer science. Knowing what a list or a tree is does not mean you have learned data structures. You must be able to write the routines that build them. The reading section stresses theory. Starting programming early helps you write code fast and find a job fast, but theory should not be neglected. You need a strong mathematical background in discrete math, statistics, and stochastic processes. The book Discrete Mathematics by Richard Johnsonbaugh is recommended. A department cannot give you everything, so consider taking courses from the mathematics and statistics departments early."
+  },
+  {
+   "slide": 30,
+   "text": "We can build a tree structure with a generalized list. The tree in the figure, with root A, its children B, C, and D, and their children, is written as a single line. In this notation, the names that follow a node inside parentheses are its children. For example, C followed by G means C is the parent of G. A followed by B, C, and D means A is the parent of all three. For this much data a one-line string is enough. You may use dots instead of commas, or braces instead of parentheses. The notation is up to you. The instructor says that if you can go from one form to the other and back, you are fine. Nobody can see the structure inside."
+  },
+  {
+   "slide": 31,
+   "text": "This method has a drawback: it cannot tell left from right. The three trees in the figure are different, because B is a left child in one and a right child in another. But all three have the same linear form. For a general tree, the order of the children is enough. In a binary tree, however, the difference between left and right children matters, and this notation loses it. The fix is to store left or right information with each node. Another way is to write a special symbol for an empty child, or leave its place empty, so we can tell which child is missing."
+  },
+  {
+   "slide": 32,
+   "text": "There are two assignments. Assignment 1 asks you to draw the memory layout and the tree structure of the list given in linear form on the slide. Assignment 2 asks you to write a routine that takes a tree structure and outputs its list notation. The slide also shows suggested solutions, a tree drawing and a routine called print tree. Try the assignments yourself first, then compare. In the suggested routine, the tree is stored as a list whose first element is the root label. The routine prints the root. If there are children, it opens a parenthesis, prints each subtree or leaf with commas between them, and closes the parenthesis. It was checked by simulation and produces the right text for both examples."
+  },
+  {
+   "slide": 33,
+   "text": "Freeing shared lists needs care, and the solution is reference counting. Every list starts with a header node. Its ref field holds the number of pointers that point to this list. The list free routine first decreases the count by one. If the count is still greater than 0, the list is still in use elsewhere, so the routine only sets this pointer to NULL and returns. If the count reaches 0, the header node is freed. Then the routine walks the nodes one by one. For a sublist node, it calls itself on the sublist, and then it frees the node. So a list is not freed until its count reaches 0, and its sublists follow the same rule. This method is described in Horowitz and Sahni, Section 4.9, as header nodes with reference counts."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "On this slide we follow reference counting on the list B, which holds A, A, and the empty list, in four steps. Each list starts with a header node. A is pointed to by the name A and by two elements of B, so its count is 3. B's count is 1.",
+    "list free is called on B. B's count goes from 1 to 0, so B's nodes are released one by one.",
+    "B's two T nodes call list free on A. A's count goes from 3 to 2, then to 1. A is still in use, so it is not freed.",
+    "Then list free is called on A. Its count goes from 1 to 0, and A is freed. The sharing was handled safely. The same idea works for copying: a shared sublist is not copied again, and its count is incremented instead."
+   ]
+  },
+  {
+   "slide": 35,
+   "text": "Reference counting has a limit: cycles. The list C points to itself, so its count never reaches 0. Even if the name C is deleted, the list stays in memory. This is a memory leak. The answer is garbage collection. The mark and sweep method has two phases. First, every node reachable from the root pointers, which are the variables, is marked. Second, memory is scanned and every unmarked node is swept, which means it is returned to the available space list. This has a cost: the program pauses while the collector runs, and the mark bit needs space. LISP and Java use variants of this idea. Python combines reference counts with a separate cycle collector. C has no automatic garbage collection, so copying, sharing, and freeing are the programmer's responsibility."
+  },
+  {
+   "slide": 36,
+   "text": "This lab slide is interactive. On screen you see the C code of the recursive depth routine, and buttons for three sample lists. The first is a, followed by the sublist b, c, then d. The second is a nested list with three levels. The third begins with an empty sublist, followed by a. When you choose a list, the code runs step by step, and you can follow the highlighted line, the variables, and the call stack. Pay attention to how the depth is computed for the list with the empty sublist. Open this slide on the slides page and try it yourself."
+  },
+  {
+   "slide": 37,
+   "text": "Here is an exam question. An int field called count has been added to each node. Write a recursive routine that stores, in the count of every node whose tag is TRUE, the number of nodes below it, and returns the total number of nodes. A sample solution is on the slide, but try to write it yourself first. The idea is to walk the nodes on one level with a loop. For a sublist node, the count is found recursively and added to the total. Each node also counts itself once. For the list a, followed by the sublist b, c, the T node's count is 2, and the routine returns 4, because the T node counts too."
+  },
+  {
+   "slide": 38,
+   "text": "The next exam question asks for a recursive routine that prints a generalized list in memory in its linear form. Try it yourself first. In the solution, the routine first prints an opening parenthesis. Then it walks the nodes on the same level. For a sublist it calls itself recursively, and for an atom it prints the data. If another node follows, it prints a comma. At the end it prints a closing parenthesis. An empty sublist is printed as an empty pair of parentheses too. So a list that contains an empty list is reproduced exactly. This was checked by simulation."
+  },
+  {
+   "slide": 39,
+   "text": "The third exam question asks you to draw the generalized list for the linear form given on the slide. The list starts with the atom d and contains many nested sublists, empty lists, and atoms. Consecutive elements on the same level must be traceable along one row. The solution drawing is on the slide, so draw it yourself first and then compare. Note two points. A list that holds only the empty list is a one-element list whose sublist is the empty list. The last element, the empty list, is a T node whose d link is NULL."
+  },
+  {
+   "slide": 40,
+   "text": "This table summarizes the complexity of the routines in this chapter. Here n is the total number of nodes. Copy, equal, same, and print atoms all take order n time. They also recurse through the link field, so their stack depth depends on the list depth and on the number of nodes on a level. Using a loop for link brings the extra memory down to order depth. The recursive depth routine and the iterative one take order n time and order depth extra memory. Invert is order n, works in place, and uses no malloc. Array insert and array delete are order n because of shifting, with constant extra memory. Linked list insert at position i is order i, with no shifting."
+  },
+  {
+   "slide": 41,
+   "text": "Let us look at common mistakes. First, treating a shared list as unshared: copying it, or freeing it twice. Second, calling copy or equality on a recursive list such as C, which leads to infinite recursion. Third, forgetting the braces on if statements and recursing on NULL too, as we saw in print atoms. Fourth, passing the list by value to a routine that changes its head. Inversion needs a pointer to the list pointer. Fifth, confusing the empty sublist with the empty list. For an empty sublist the T node exists, but its d link is NULL. Sixth, counting depth in a global variable. The routine breaks once it becomes part of another component."
+  },
+  {
+   "slide": 42,
+   "text": "This slide has five exercises. Write a routine that counts the atoms in a generalized list. Write a routine that reads the linear form as text and builds the list. Change copy so that it preserves sharing. Write contains, which tells whether an atom x occurs in the list. Rewrite the array-based list so that it doubles when full. The slide also gives short hints for each one, but try them yourself first. The instructor stresses that the routine that builds the list is a quiz question. Keep asking yourself how you would write the routine that builds the list, and the one that copies it."
+  },
+  {
+   "slide": 43,
+   "text": "Let us summarize the chapter. In the list ADT, the contract is fixed but the implementation can change. Arrays give fast access, and links give fast insertion and deletion. In a generalized list, a node is either an atom or a sublist, with a tag field, a data or d link field, and a link field. The recursive pattern is this: process an atom, recurse into a sublist, then continue along the link. The recursive versions of depth and inversion are short and correct, while the iterative ones need a local stack. A tree can be written in a one-line linear form, but for binary trees we must add left and right information. Sharing creates pitfalls in copying and freeing. Reference counting fails on cycles, so garbage collection is needed."
+  },
+  {
+   "slide": 44,
+   "text": "The references for this chapter are: Fundamentals of Data Structures in C by Horowitz, Sahni, and Anderson-Freed, second edition, Section 4.9, on generalized lists and reference counts. Introduction to Algorithms by Cormen and others, Chapter 10, on list implementations. And Discrete Mathematics by Richard Johnsonbaugh, recommended in the reading. For singly linked list routines and the list freeing exam question, see the Linked Lists chapter."
+  },
+  {
+   "slide": 45,
+   "text": "This is the end of Chapter 9: The List ADT and Generalized Lists. The next chapter is Chapter 10: Trees."
+  }
+ ]
+}

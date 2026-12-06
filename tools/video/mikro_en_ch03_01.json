@@ -1,0 +1,322 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_03_01_Programming_Languages.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Microprocessors, Chapter 3.1: Programming Languages. In this chapter we look at the levels of software and languages, machine language and a sample instruction format, and assembly languages on different platforms. Then we compare compiled and interpreted languages. At the end we see one program written in 14 languages and in 8086 assembly."
+  },
+  {
+   "slide": 2,
+   "text": "We start with the learning outcomes. First, you will be able to explain the difference between machine language, assembly language and high-level languages. You will encode and decode binary instructions for a given instruction format. You will explain how the assembler and the linker turn source code into an executable file, and you will read short programs that make system calls. You will explain why the same program is written differently for x86, 68000, ARM and PowerPC processors and for different operating systems. You will compare compilers, linkers, interpreters and JIT compilers. Finally, you will trace one algorithm in several languages and in 8086 assembly."
+  },
+  {
+   "slide": 3,
+   "text": "Software makes the hardware work correctly, in concert and as intended. The layer drawing shows this. At the bottom is the hardware: the CPU, memory and input and output units. Above it is the operating system. The operating system is the core software of the computer. It manages the hardware and controls how other software runs. Applications such as a browser, a compiler or a game reach the hardware through system calls and drivers. The user is at the top. Programming languages exist to build software, and there are many languages aimed at different fields. The evolution of programming languages mirrors the major advances in computer technology."
+  },
+  {
+   "slide": 4,
+   "text": "We can sort programming languages into levels. At the bottom is machine language: the zeros and ones the processor runs directly. Above it is assembly language, a symbolic notation for machine instructions. For example, the instruction that loads 5 into the A L register is written MOV A L, 5. At the top are high-level languages. They come in two kinds. Compiled languages such as C, Rust and Go are first translated to machine language and then run. Interpreted languages such as Python and Ruby are processed line by line at run time. The higher the level, the more abstraction, portability and readability we get, and the less direct control we have over the hardware."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "This slide shows one operation, x equals a plus b, at three levels. In C it is a single line. Where the variables live and which registers to use is left to the compiler.",
+    "In 8086 assembly the same job takes three instructions. a is loaded into the A X register, b is added to it, and the result is stored in x. Each line matches one machine instruction.",
+    "In machine language we must know the addresses of a, b and x. The instructions start with the bytes A1, 03 06 and A3. Addresses are stored low byte first, which is called little-endian, so hex 0200 is written as 00 02."
+   ]
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "Here we watch the three instructions being fetched and executed in memory. a is 21 and b is 39. The I P register is hex 0100. In the fetch phase the bytes A1 00 02 are read. A1 means load a word from memory into A X, and the address is hex 0200.",
+    "In the execute phase the bytes 15 and 00 at hex 0200 and 0201 are read. A X becomes hex 15, so a equals 21. I P moves on to hex 0103.",
+    "The next instruction is fetched: 03 06 02 02, four bytes. Opcode 03 adds a memory word to a register. The ModR M byte 06 means A X with a direct address, and the address is hex 0202.",
+    "b is read as hex 27, which is 39. A X becomes hex 15 plus hex 27, which is hex 3C, or 60 in decimal. I P moves to hex 0107.",
+    "The third instruction is fetched: A3 04 02. A3 means store A X to memory, and the target address is hex 0204.",
+    "A X is written to memory low byte first. Hex 3C goes to address hex 0204 and 00 goes to hex 0205. Now x equals 60.",
+    "The last byte, C3, is the RET instruction. The single C line x equals a plus b became 3 instructions and 10 bytes of machine code."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "Machine language is the lowest-level language. It is made of zeros and ones, and it is the only language the processor understands. It is fully dependent on the processor and the hardware. Machine code written for the 8086 does not run on ARM. ENIAC, built in 1945 and one of the first general-purpose electronic computers, was programmed directly in hardware with cables and switches. Today every processor family has its own machine language, its instruction set. It is not used directly, because it is impractical to read and write. The example at the bottom shows the difference. On the 8086 the bytes B0 05 mean load 5 into A L. On ARM the same job is encoded as a completely different 32-bit word."
+  },
+  {
+   "slide": 8,
+   "text": "To see how a machine language is built, we design a small one. Instructions are 8 bits long. The leftmost 4 bits are the opcode, the next 2 bits name the destination register, and the last 2 bits name the source register. There are 4 registers, R0 to R3, coded as 00, 01, 10 and 11. The table lists the opcodes. zero zero zero zero is HALT, which stops the program. zero zero zero one is ADD, zero zero one zero is SUB, zero zero one one is logical AND, and zero one zero zero is logical OR. Each instruction applies the operation to the destination and the source and writes the result into the destination. A 4-bit opcode can define at most 2 to the power 4, that is 16, operations. Here 5 are used. For example, zero zero zero one 10 11 is ADD R2, R3, which adds R3 to R2."
+  },
+  {
+   "slide": 9,
+   "text": "Now we decode a four-instruction program in this format. We split each instruction into the operation, destination and source fields. The first, zero zero zero one 00 01, is ADD R0, R1: R0 gets R0 plus R1. The second, zero zero one one 10 11, is AND R2, R3: R2 gets R2 AND R3. The third, zero one zero zero 01 10, is OR R1, R2: R1 gets R1 OR R2. The last, zero zero zero zero 00 00, is HALT and stops the program. In this format the first 2-bit field is the destination, so the result always goes to the first register named. In hex the program is 11, 3B, 46 and 00."
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "On this slide we run the sample program step by step and watch the registers. The starting values are R0 equals 5, R1 equals 3, R2 equals 12 and R3 equals 10. The program counter is 0, and the first instruction is about to be fetched.",
+    "ADD R0, R1: 5 plus 3 is 8, and the result goes into R0. The source register R1 does not change.",
+    "AND R2, R3: one one zero zero AND one zero one zero gives 1000, so R2 becomes 8. Only the bits that are 1 on both sides survive.",
+    "OR R1, R2: zero zero one one OR one zero zero zero gives 1011, so R1 becomes 11.",
+    "HALT stops the processor. The final values are R0 equals 8, R1 equals 11, R2 equals 8 and R3 equals 10."
+   ]
+  },
+  {
+   "slide": 11,
+   "text": "Machine language has pros and cons. The pros: no translation is needed, because the processor runs it directly. It gives full control over the hardware. If written well, it gives the smallest and fastest code. The cons are heavier. It is very hard to read, write and debug. Addresses are computed by hand. The drawing shows the problem. When a 2-byte instruction is inserted, the target instruction moves from hex 0105 to hex 0107, but the jump still goes to hex 0105. The code is not portable and must be rewritten for each processor. A single bit error changes the program completely. To fix these problems, assembly languages came first in the 1950s, and then high-level languages such as FORTRAN in 1957."
+  },
+  {
+   "slide": 12,
+   "text": "In assembly languages each machine instruction is written as a memorable mnemonic. We write MOV A L, 5 instead of the sixteen bits of the machine code. Each assembly language is tied to an architecture and its instruction set. Intel x86, Motorola 68000, ARM, PIC and AVR each have their own. Microcontroller assembly languages are common in embedded systems and electronics, and they let the programmer make the most of the hardware. The program that translates source code into machine language is called the assembler. Assembly is used in bootloaders, device drivers, interrupt routines and operating system kernels. We learn it to understand how the processor works, for debugging and for reverse engineering. It is also used for special instructions that compilers cannot generate, such as SIMD and crypto instructions, and for critical loops."
+  },
+  {
+   "slide": 13,
+   "text": "This slide shows the path from source code to a running program. The assembler, for example MASM, NASM, TASM or GAS, translates the source file prog dot asm into object code. The linker, for example LINK or ld, combines the object file with libraries and produces the executable file. The loader then places it in memory. The assembler's listing shows each line's address and machine code side by side. In the example, mov A H, hex 09 sits at address hex zero one zero zero as the bytes B4 09. The message string starts at hex 010C. emu8086 runs all these steps with one key and produces the COM or EXE file directly."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "Here we follow the assembler's two passes over a short program. Pass 1 only counts addresses. The org 100h directive sets the location counter to hex 0100, and a directive generates no bytes.",
+    "mov A H, hex 09 takes 2 bytes, so the location counter becomes hex 0102. The bytes themselves are not written yet.",
+    "offset msg is a forward reference. msg is not defined yet, but the instruction is known to be 3 bytes long, so the location counter becomes hex 0105.",
+    "The next three instructions take 2, 3 and 2 bytes. The location counter reaches hex 010C.",
+    "The label msg enters the symbol table with the current value, hex 010C. The string is 9 bytes, so the location counter ends at hex 0115.",
+    "Pass 2 starts over and now generates the bytes. mov A H, hex 09 becomes B4 09.",
+    "The address of msg now comes from the symbol table. It is hex 010C, so the instruction becomes BA 0C 01, with the address low byte first.",
+    "The remaining instructions are generated: CD 21, B8 00 4C, and CD 21 again.",
+    "Finally the ASCII codes of the string are written, from 57 65 6C to 24, the code of the dollar sign. The output is a 21-byte COM file. When it runs, it prints Welcome."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "Different assemblers use different syntax. MASM, TASM and NASM use Intel syntax. MASM is from Microsoft for Windows, TASM is from Borland for DOS, and NASM is open source and runs on many platforms. GAS, the GNU assembler used by gcc on Linux, uses AT and T syntax. emu8086, the tool of this course, uses Intel syntax similar to MASM. The main difference is the order of operands. In Intel syntax the destination comes first and the source second. In AT and T syntax the source comes first and the destination second. In AT and T, registers are written with a percent sign and constants with a dollar sign. The operand size is given by a suffix on the instruction. For example, the suffix l means 32 bits."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "On this slide we run a Welcome program for 32-bit Linux, written for NASM, and watch the registers. The data section holds the string and a newline character, code 10. The assembler computes len as 16.",
+    "The program starts at the start label. E A X gets 4, the number of the sys write system call.",
+    "E B X gets 1. This is the file descriptor to write to, standard output, which is the screen.",
+    "E C X gets the address of the string, not its contents.",
+    "E D X gets 16, the number of bytes to write.",
+    "Interrupt hex 80 calls the kernel, and the text appears on the screen. On return E A X holds the number of bytes written, 16.",
+    "E A X gets 1, the number of the sys exit call.",
+    "xor E B X with itself gives 0, because a number XORed with itself is zero. Exit code 0 means success. This is shorter than moving 0 into E B X.",
+    "The kernel ends the process with exit code 0. This call never returns."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "This slide shows how a system call works. The user program puts the service number and the parameters in registers. In the example E A X is 4, E B X is 1, E C X holds the string address and E D X is 16. Then interrupt hex 80 switches the processor from user mode to the privileged kernel mode. The kernel picks the service from a table using the number in E A X, writes to the screen through the driver, and returns with the result in E A X. The table shows other environments. 64-bit Linux uses the syscall instruction, with the service number in R A X. MS-DOS uses interrupt hex 21 with the service number in the A H register. The BIOS uses interrupt hex 10, where service hex 0E prints a character."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Now we trace the DOS version of the Welcome program in emu8086. org 100h means a COM program is loaded at offset hex 100 of its segment. The 256 bytes before it are the PSP, and all segment registers hold the same value.",
+    "The A H register gets hex 09. This is the DOS service that prints a string ending in a dollar sign.",
+    "lea D X, msg makes D X point to the string. The code is 12 bytes long, so msg is at hex 010C.",
+    "Interrupt hex 21 is called. DOS prints characters until it sees the dollar sign. The dollar sign itself is not printed.",
+    "A X gets hex 4C00. A H equals hex 4C means terminate the program, and A L equals 0 is the exit code.",
+    "The program ends and control returns to DOS. The data sits after the code, so the processor never mistakes it for instructions."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "On Windows the same job uses the Win32 API, and the result is a message box. There is no system call here. Operating system services are called as DLL functions. MessageBoxA comes from user32 dot dll, and ExitProcess comes from kernel32 dot dll. Parameters are pushed onto the stack from right to left, so the last parameter of the C call is pushed first. Under the stdcall convention, the called function cleans up the stack. Strings end with a zero byte, like C strings. Linking may need the decorated name of the function. The 16 at the end of that name is the number of parameter bytes."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "On this slide we watch the parameters of the Windows example go onto the stack. At the start E S P is hex 0012FF80, a sample value. The stack grows toward lower addresses.",
+    "push 0: E S P drops by 4. The last parameter, the message box type, is pushed first.",
+    "push msg: the address of the caption string is pushed, and E S P drops by 4 again.",
+    "push msg: the address of the text string is pushed.",
+    "push 0: the first parameter, the window handle, which is NULL, is pushed last and sits on top. Parameters go on from right to left.",
+    "call MessageBoxA pushes the return address and jumps to the function. A message box opens.",
+    "When the user clicks OK, the function returns with ret 16. Under stdcall the callee cleans the stack, so E S P is hex 0012FF80 again. E A X is 1, the code for OK.",
+    "push 0 and call ExitProcess: the process ends with exit code 0. This call never returns."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "Now we look at the same program on the Amiga, which uses the Motorola 68000 processor. The program first opens the dos library, gets the output handle with Output, writes the 16-byte string with Write, and then closes the library. The 68000 has 8 data registers, d0 to d7, and 8 address registers, a0 to a7. The operand order is the reverse of Intel: source first, then destination. The suffixes dot b, dot w and dot l give the size: byte, word and long word. Constants are written with a hash sign. Operating system services are called at negative offsets from the library base. For example, Write is 48 bytes below the base held in register a6."
+  },
+  {
+   "slide": 22,
+   "text": "This is the same program for ARM, on 32-bit Linux with GNU as. ARM is a RISC processor. It has 16 registers, r0 to r15, and every instruction is a fixed 32 bits long. The system call number goes in register r7, and the parameters go in r0, r1 and r2. The program enters the kernel with svc 0, which was formerly called swi. On ARM, memory is read and written only with the ldr and str instructions. The other instructions work on registers. GNU as defines the string with the ascii directive, not with db, and the assembler computes the length of 14 bytes."
+  },
+  {
+   "slide": 23,
+   "text": "Here is the same program for PowerPC on 32-bit Linux. PowerPC is also a RISC processor, with 32 general registers. GNU as writes these registers as plain numbers, so 3 means register r3. The service number goes in r0, and the parameters go in r3, r4 and r5. The trap into the kernel is the sc instruction. Since every instruction is 32 bits, a 32-bit address does not fit in one instruction. So the address is loaded in two 16-bit halves: lis loads the high half and addi adds the low half. The string is 18 bytes long."
+  },
+  {
+   "slide": 24,
+   "text": "The table compares one Welcome program in six environments. Linux on x86 enters the operating system with interrupt hex 80, DOS with interrupt hex 21, and Windows with a call to a DLL function. AmigaOS jumps to a library offset, ARM uses svc and PowerPC uses sc. The service number is in E A X, A H, r7 or r0, and on Windows and Amiga the function name or offset selects the service. The end of the string is also marked differently. DOS expects a dollar sign, Windows a zero byte, and the others need the length. So assembly code depends on both the processor and the operating system. Even the comment character changes with the syntax. The big win of high-level languages is that the compiler or interpreter takes over this dependence."
+  },
+  {
+   "slide": 25,
+   "text": "High-level languages are compiled or interpreted. In compiled languages the source code is translated to machine language ahead of time. Most errors are caught at compile time, and the code runs faster. The stages are compiling and linking, and the output is specific to one processor and operating system. In interpreted languages an interpreter processes the source code at run time. This allows fast development and experimentation, and the source runs wherever an interpreter exists. But errors may only appear when the line in question runs, and execution is usually slower. In the hybrid approach, Java and C sharp are first compiled to intermediate code. The virtual machine translates it to machine language while running. This is called JIT, just-in-time compilation. Python and JavaScript engines also use bytecode and JIT inside."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "On this slide we see the stages of compiling a C program with gcc. Stage 1 is the preprocessor. The include and define directives are expanded, and the result is the file oddeven dot i.",
+    "Stage 2 is the compiler. The C code is checked for syntax and types and translated to assembly. The result is oddeven dot s.",
+    "Stage 3 is the assembler. It translates the assembly into machine code and produces the object file oddeven dot o.",
+    "Stage 4 is the linker. It combines the object file with library code such as printf and scanf and builds the executable file.",
+    "Stage 5 is the loader. The operating system loads the program into memory and jumps to main. A single gcc command can run all these stages."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "Here we trace a C loop as the compiler turned it into 8086 code. In C, sum starts at 0 and i at 10, and while i is greater than 0, i is added to sum and i drops by 3. The compiler put sum in the B X register and i in the C X register.",
+    "cmp C X, 0 and jle test the condition. i is 10, which is greater than 0, so there is no jump and the body runs. The C condition was inverted into an exit jump.",
+    "In the body, sum becomes 10 and i becomes 7. jmp cond goes back to the test.",
+    "i is 7, still greater than 0, so there is no jump and the body runs.",
+    "sum becomes 17 and i becomes 4. The program goes back to the test.",
+    "i is 4, greater than 0, so the body runs again.",
+    "sum becomes 21 and i becomes 1. Back to the test.",
+    "i is 1, still greater than 0, so the body runs once more.",
+    "sum becomes 22 and i becomes minus 2. The result is negative, so the sign flag becomes 1.",
+    "Now i is minus 2 and the condition i greater than 0 is false. The sign flag differs from the overflow flag, so jle jumps to done and the loop exits.",
+    "The result is stored: sum equals 22. One C loop became a compare, a conditional jump and an unconditional jump."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "In compiled languages the compiler examines the whole source before it runs. Compiled code runs directly on the processor, so it is faster. Type and syntax errors are caught at compile time. C and C plus plus are used for systems programming, operating systems, embedded software and high-performance applications. Rust is for safe and fast systems programming, and its compiler checks memory safety. Fortran is used in scientific and numerical computing, and it was the first widely used high-level language, in 1957. Go is used for server and network software, with fast compilation and concurrency. Ada is used in safety-critical systems such as aviation, defense and railways. Java and C sharp are hybrids: they are compiled to intermediate code and run with a JIT on a virtual machine."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "Every sample program from here on does the same job: it reads a number, then prints whether each number from 1 to it is odd or even. We start with C. The program prints the prompt, Enter a number.",
+    "The user enters 3. scanf gets the address of the variable number, not its value.",
+    "The loop starts with i equal to 1. 1 is less than or equal to 3, so the condition is true.",
+    "1 mod 2 is 1, which is not 0, so the else branch runs and prints that 1 is odd.",
+    "i is incremented to 2. 2 is less than or equal to 3, so the condition is true.",
+    "2 mod 2 is 0, so the program prints that 2 is even.",
+    "i becomes 3. 3 is less than or equal to 3, so the condition is still true.",
+    "3 mod 2 is 1, so the program prints that 3 is odd.",
+    "i becomes 4. 4 is greater than 3, so the condition is false and the loop ends.",
+    "return 0 gives the operating system a success exit code."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "This is the C plus plus version. C plus plus was created by Bjarne Stroustrup in 1985. It is a superset of C and adds classes, templates and exceptions. For input and output it uses streams: std cout writes to the screen, and std cin reads from the keyboard. The loop and the odd or even test are the same as in C. The program is built with g plus plus. std endl adds a newline and flushes the buffer. When many lines are printed, a plain newline character is faster, because the buffer is not flushed on every line."
+  },
+  {
+   "slide": 31,
+   "text": "In the C sharp version the same logic sits inside the Main method of a class. C sharp was released by Microsoft in 2000 for the dot NET platform. The source is compiled to the IL intermediate language, and the CLR compiles it to machine code with a JIT at run time. The line that is read is turned into a number with int Parse. The output uses string interpolation: in a string that starts with a dollar sign, the value of i is placed directly into the text. The program runs with dotnet run. int Parse throws an exception on non-numeric input, so int TryParse is safer."
+  },
+  {
+   "slide": 32,
+   "text": "In the Java version the input is read with the Scanner class, and the results are printed with println. Java was released by Sun Microsystems in 1995. The javac compiler turns the source into platform-independent bytecode, stored in class files. The Java virtual machine runs this bytecode with a JIT. The well-known slogan is write once, run anywhere. The program is first compiled with javac Main dot java and then run with java Main. In Java everything lives in a class, and the file name must match the name of the public class."
+  },
+  {
+   "slide": 33,
+   "text": "In the Go version the number is read with Scan from the fmt package and printed with Printf. Go was created at Google in 2009. It compiles straight to machine code and produces one self-contained executable. It has a garbage collector and lightweight threads called goroutines. The program can be compiled and run with go run oddeven dot go. Go uses no parentheses around conditions and loop headers. The colon equals operator declares a variable and infers its type from the value."
+  },
+  {
+   "slide": 34,
+   "text": "In the Rust version a line is read, trimmed and parsed into a number. At each step a possible error is handled with expect. Rust appeared in 2015 with support from Mozilla. It gives memory safety without a garbage collector, because the compiler checks the ownership rules. Variables are immutable by default, so a variable that will change needs the mut keyword. The loop range from 1 to number includes the upper bound. The program is built with rustc or with cargo run."
+  },
+  {
+   "slide": 35,
+   "text": "This is the Fortran version. Fortran was developed at IBM in 1957 by a team led by John Backus. It was the first widely used high-level language, and its name comes from FORmula TRANslation. It is still common in scientific computing, such as weather forecasting and physics. The line implicit none means every variable must be declared explicitly. The loop is written with do, and the remainder comes from the mod function. The program is built with gfortran. The write statement uses free format, so numbers may print with leading spaces."
+  },
+  {
+   "slide": 36,
+   "text": "The Ada version uses two packages, one for text and one for integer input and output. Ada was designed in 1983 for the US Department of Defense. It has strong type checking and is used in aviation and defense software. The for loop runs from 1 to Number and is opened and closed with the word loop. The remainder comes from the mod operator. Get and Put for integers need the Integer Text IO package. Put Line adds a newline after the text. The program is built with gnatmake."
+  },
+  {
+   "slide": 37,
+   "text": "In interpreted languages the source code is interpreted at run time, and there is no separate compile step. This allows fast development and experimentation in an interactive shell, also called a REPL. Python is a general-purpose, high-level language, common in data science and AI. JavaScript is the language of web development. It runs in the browser and in Node J S. Ruby is known for ease of use and flexibility, and for the Ruby on Rails framework. The drawing shows the loop of the CPython interpreter. It reads the next statement, parses it into bytecode and runs it. Then it moves to the next statement."
+  },
+  {
+   "slide": 38,
+   "text": "The Python version is only a few lines. Python was created by Guido van Rossum in 1991. Blocks are marked by indentation, not by braces. In range, the upper bound is excluded, so we add 1 to number. input returns text, and int converts it to a number. Python is dynamically typed: the type of a variable is decided at run time. The program runs with python oddeven dot py. The job that takes 15 lines in C takes 6 lines here. This shows the expressiveness of high-level languages. The price is speed: CPython runs the same loop tens of times slower than C."
+  },
+  {
+   "slide": 39,
+   "text": "In the JavaScript version the number is requested with prompt, and the results are printed with console log. JavaScript was created by Brendan Eich in 1995. It is the language of browsers, and with Node J S it also runs on servers. Modern engines such as V8 compile the code to machine code with a JIT. prompt returns text, so we convert it with Number. The equality test uses three equals signs. This operator compares without type conversion."
+  },
+  {
+   "slide": 40,
+   "text": "In the Ruby version the line is read with gets. Ruby was created by Yukihiro Matsumoto in 1995. In Ruby everything is an object, so gets, chomp and to i form a chain of method calls. chomp drops the newline, and to i converts the text to an integer. The range from 1 to number includes the upper bound. For string interpolation Ruby uses a hash sign followed by the expression in braces. The program runs with ruby oddeven dot rb."
+  },
+  {
+   "slide": 41,
+   "text": "In the PHP version the prompt is printed with echo, and a line is read from the command line. PHP was created by Rasmus Lerdorf in 1995. It is a server-side web language and can be embedded in HTML. Variable names start with a dollar sign, and the dot operator joins strings. fgets with STDIN reads a line from standard input, trim drops the newline, and then the value is converted to an integer. The program runs with php oddeven dot php."
+  },
+  {
+   "slide": 42,
+   "text": "In the Perl version a line is read from standard input, and chomp drops the newline. Perl was created by Larry Wall in 1987. It is used for text processing and system administration, and it is known for its powerful regular expressions. In a double-quoted string, the variable i is replaced by its value. The lines use strict and use warnings at the top catch common mistakes. The program runs with perl oddeven dot pl."
+  },
+  {
+   "slide": 43,
+   "text": "In the MATLAB version the number is read with input, and the results are printed with fprintf. MATLAB was released by MathWorks in 1984. It is a matrix-based numerical computing environment, common in engineering, especially in signal processing and control. In the loop, 1 colon number builds the vector 1, 2, up to number. A semicolon at the end of a line stops the result from being printed. A free and compatible alternative is GNU Octave."
+  },
+  {
+   "slide": 44,
+   "text": "The table shows one program in fourteen languages side by side. Each row gives the language's model, the loop header, the way it finds the remainder, and the output command. C, C plus plus, Go, Rust, Fortran and Ada are compiled. C sharp is compiled to IL and Java to bytecode, and both run with a JIT. Python, Ruby, PHP and Perl are interpreted, while JavaScript and MATLAB are interpreted but also use a JIT. The loop headers look different, but all of them count from 1 to n. Most languages find the remainder with the percent operator. Fortran and MATLAB use the mod function, and Ada uses the mod operator. The syntax details change, but the algorithm is the same."
+  },
+  {
+   "slide": 45,
+   "text": "This table compares the compiled, interpreted and hybrid approaches criterion by criterion. A compiled language is translated once, before running. It has the highest speed, it ships machine code, and it must be recompiled for each platform. An interpreted language is translated on every run. It has the lowest speed, it ships source code, and it runs anywhere with an interpreter. The hybrid approach translates first to intermediate code and then to machine code at run time. It is fast after warm-up and runs anywhere with a virtual machine. Errors are found mostly at compile time in compiled languages and mostly at run time in interpreted ones. Note that compiled or interpreted is a property of the implementation, not the language. There are interpreters for C and compilers for Python, such as Cython and PyPy."
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "Here we trace how stack-based bytecode computes x equals a plus b, times c. The addition is in parentheses, so it comes first. The local variables are a equals 6, b equals 7 and c equals 3. iload a pushes 6 onto the stack.",
+    "iload b pushes 7. The stack now holds 6 and 7.",
+    "iadd pops the top two items, 6 and 7, and pushes their sum, 13. The instruction names no operands, because everything is on the stack.",
+    "iload c pushes 3. The stack now holds 13 and 3.",
+    "imul pops the top two items and pushes 13 times 3, which is 39.",
+    "istore x stores the top of the stack in x. x becomes 39 and the stack is empty.",
+    "This intermediate code is tied to no processor. A virtual machine such as the JVM or the CLR either interprets each instruction or JIT-compiles it into real machine code, such as x86 code."
+   ]
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "On this slide we trace the odd or even task in 8086 assembly for n equal to 3. The C X register serves as the counter i and starts at 1. n is hard-coded, not read from the keyboard.",
+    "cmp C X, 3 computes 1 minus 3 and discards the result. The zero flag is 0 and the carry flag is 1 because of the borrow. ja jumps only when both flags are 0, so it does not jump.",
+    "D L gets 1 plus hex 30, which is hex 31, the ASCII code of the digit 1. ADD updates the flags, and the carry flag becomes 0.",
+    "A H gets hex 02. This DOS service prints the character in D L, so 1 appears on the screen.",
+    "test C L, 1 checks the lowest bit. 1 AND 1 is 1, so the zero flag is 0 and jnz jumps to odd. The lowest bit is used instead of the remainder.",
+    "D X gets the address of the odd message, and service hex 09 prints up to the dollar sign. Hex 0D and hex 0A are carriage return and line feed.",
+    "inc C X makes C X equal to 2. INC does not change the carry flag. The program goes back to the top of the loop.",
+    "2 minus 3 sets the carry flag to 1, so the loop continues.",
+    "D L becomes hex 32, and the digit 2 is printed.",
+    "2 AND 1 is 0, so the zero flag is 1 and jnz does not jump. The number is even.",
+    "D X gets the address of the even message, and jmp print goes to the shared print code.",
+    "The even message is printed.",
+    "C X becomes 3.",
+    "3 minus 3 is 0, so the zero flag is 1 and the carry flag is 0. Because the zero flag is 1, ja does not jump. 3 is not greater than 3.",
+    "The digit 3 is printed. 3 AND 1 is 1, so the zero flag is 0 and the number is odd.",
+    "The odd message is printed.",
+    "C X becomes 4.",
+    "4 minus 3 is 1, so both flags are 0, and ja jumps to done, because 4 is greater than 3.",
+    "ret returns the COM program to DOS. The for loop and the if statement of C became pairs of a compare and a conditional jump."
+   ]
+  },
+  {
+   "slide": 48,
+   "text": "To summarize the chapter. Software runs the hardware. The operating system is the core software, and programming languages are used to build software. Machine language is the only language the processor understands. It consists of binary instructions made of opcode and operand fields, and it depends fully on the hardware. Assembly language writes machine instructions as mnemonics, and the assembler and linker turn it into an executable. Assembly code depends on both the processor and the operating system. Compiled languages are translated to machine code ahead of time. They are fast but platform-specific. Interpreted languages are processed at run time. They give fast development and portable source, but slower execution. Java and C sharp sit in between, with intermediate code and a JIT. A high-level for loop or if statement is implemented in assembly as a compare and a conditional jump."
+  },
+  {
+   "slide": 49,
+   "text": "The exercises slide has seven questions. You are asked to encode two instructions of the sample machine language in binary and hex, and to decode a given instruction and find its result. You are asked how many opcodes fit in this design, and how the format must change for 8 registers. Other questions ask what happens if the DOS string lacks the final dollar sign, and what the Linux example prints if the length is hard-coded as 15. For the Windows example, you explain why parameters are pushed in reverse and find E S P right after the call. The last question asks why Java cannot be labeled simply compiled or interpreted. Try to answer them yourself before you look at the hints."
+  },
+  {
+   "slide": 50,
+   "text": "The references for this chapter are Modern Operating Systems by Tanenbaum and Bos, The Intel Microprocessors by Brey, and Assembly Language for x86 Processors by Irvine. We also used the NASM documentation, the GNU Binutils as manual, Ralf Brown's Interrupt List for the DOS services, the Microsoft Win32 API documentation, and the emu8086 documentation with the 8086 instruction set reference."
+  },
+  {
+   "slide": 51,
+   "text": "This is the end of Chapter 3.1: Programming Languages. The next chapter is Chapter 3.2: Assembly Language."
+  }
+ ]
+}

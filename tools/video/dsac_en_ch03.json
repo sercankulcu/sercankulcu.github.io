@@ -1,0 +1,277 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_03_Recursion_Binary_Search_and_Backtracking.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is Data Structures and Algorithms with C, Chapter 3: Recursion, Binary Search and Backtracking. In this chapter we look at stack frames, tail recursion, binary search, the Towers of Hanoi, permutations, the satisfiability problem, the n-queens problem and the knight's tour."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do the following. Express a problem as a base case plus a smaller subproblem, and compare recursion with iteration. Draw the stack frame of each call, with its parameters, local variables and return address. Write binary search both iteratively and recursively, and show that it runs in order log n time. Set up and solve the recurrence for the Towers of Hanoi, and see why generating permutations takes order n times n factorial time. Tell brute force apart from backtracking, using satisfiability, n-queens and subset generation. Finally, explain why Warnsdorff's rule is much faster than backtracking on the knight's tour."
+  },
+  {
+   "slide": 3,
+   "text": "When the logic that solves the whole problem also applies to its subproblems, we can use a recursive algorithm. In direct recursion, a function calls itself, as the factorial function does. In indirect recursion, a function A calls a function B, and B calls A again. Every recursive definition has two parts. The base case is the smallest instance, and it is solved without recursion. Without a base case the calls never end and the stack overflows. The recursive step reduces the problem to a smaller instance, and every call must move closer to the base case. The instructor's note says that asking whether a recursive solution uses too much memory comes too early. First we learn to write the code, then we learn to compute its complexity."
+  },
+  {
+   "slide": 4,
+   "text": "A function call uses the system stack. Before control passes to the function, some bookkeeping is done: the return address is saved and the parameters are stored. This communication and control structure is called a stack frame. At first the frame holds two values, the return address and a pointer to the previous frame. In the figure the stack grows upward. At the bottom is the frame of main. Above it is the frame of a binsearch call, which holds the parameters list, search num, left and right, the local variable middle, and the return address back to main. Every recursive call adds a new frame, so at recursion depth d the extra space is order d."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "On this slide we trace a call to fact of 3 line by line and watch the call stack grow and shrink. At first only main is on the stack, and main is about to call fact of 3.",
+    "A new frame for fact of 3 is pushed, with n equal to 3. Since 3 is greater than 1, this is not the base case.",
+    "The function must compute 3 times fact of 2. The multiplication waits, because fact of 2 must be called first.",
+    "A new frame for fact of 2 is pushed, with n equal to 2. It is still greater than 1, so this is not the base case.",
+    "Now 2 times fact of 1 must be computed. Again the multiplication waits and fact of 1 is called first.",
+    "In fact of 1, n is 1, so we reach the base case and return 1. The stack is now at its deepest, with four frames.",
+    "Fact of 2 continues where it stopped. 2 times 1 gives 2, and its frame is popped.",
+    "Fact of 3 also continues where it stopped. 3 times 2 gives 6, and this frame is popped too.",
+    "Main prints 6. Note that the variable n is a separate copy in every frame, so the calls do not change each other's n."
+   ]
+  },
+  {
+   "slide": 6,
+   "text": "Here the same factorial is written in two ways: on the left with recursion, on the right with a while loop. The table compares them. The recursive version is close to the mathematical definition and easy to read. The iterative version needs state variables. The recursive version uses stack space in proportion to its depth, while the loop uses constant extra space. Recursion also pays the cost of a new frame at every step. The risks differ too: deep recursion can overflow the stack, and a wrong loop can run forever. Recursion is natural for trees, divide and conquer and backtracking. Loops are natural for linear scans and counters. Any recursive algorithm can be turned into a loop by simulating the call stack with an explicit stack, and the reverse is also true. The choice trades clarity against space and speed."
+  },
+  {
+   "slide": 7,
+   "text": "If the recursive call is the last thing a function does, so that nothing is left to do after it returns, we call it tail recursion. The earlier fact function is not tail recursive. After the call returns, a multiplication by n still waits, so the frame must be kept. The version on this slide, fact tail, takes an extra accumulator parameter called acc. It carries the partial result, so nothing is left to do on return. The first call passes 1 for acc. In the figure, starting from 4, acc becomes 4, then 12, then 24, and 24 is returned directly. A compiler can turn a tail call into a jump, which uses constant stack space. The C standard does not guarantee this, but gcc and clang usually do it when optimization is on."
+  },
+  {
+   "slide": 8,
+   "text": "Binary search looks for a value in a sorted array. It returns the index of the value if it is found, and minus 1 otherwise. At each step it looks at the middle element and discards half of the range. On the screen is the test array we use in the examples. At indexes 0 to 9 it holds 4, 13, 18, 19, 24, 27, 33, 36, 39 and 40. A macro named COMPARE compares two values. It gives minus 1 if the first is smaller, 1 if it is larger, and 0 if they are equal. Notice that the function returns the index i, not the element itself. This way the error value minus 1 cannot be confused with an array element that happens to be minus 1."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "On this slide we use iterative binary search to look for 18. Watch the left, right and middle markers above the array. At first the range is the whole array, with left 0 and right 9.",
+    "Since 0 is not greater than 9, round 1 starts. Middle is 0 plus 9 divided by 2, which is 4, and the element at index 4 is 24.",
+    "24 is greater than 18, so COMPARE gives 1. We discard the right half and right becomes 3.",
+    "Since 0 is not greater than 3, round 2 starts. Middle is 0 plus 3 divided by 2, which is 1, and the element at index 1 is 13.",
+    "13 is less than 18, so COMPARE gives minus 1. We discard the left half and left becomes 2.",
+    "Since 2 is not greater than 3, round 3 starts. Middle is 2 plus 3 divided by 2, which is 2, and the element at index 2 is 18.",
+    "COMPARE gives 0, so the function returns 2. The value was found in 3 rounds."
+   ]
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "Now we search for 25, which is not in the array, and see how the function ends with minus 1. At first the range is the whole array, with left 0 and right 9.",
+    "Round 1. Middle is 4, and the element at index 4 is 24.",
+    "24 is less than 25, so COMPARE gives minus 1. We discard the left half and left becomes 5.",
+    "Since 5 is not greater than 9, round 2 starts. Middle is 5 plus 9 divided by 2, which is 7, and the element at index 7 is 36.",
+    "36 is greater than 25, so COMPARE gives 1. We discard the right half and right becomes 6.",
+    "Round 3. Middle is 5 plus 6 divided by 2, which is 5, and the element at index 5 is 27.",
+    "27 is greater than 25, so we discard the right half and right becomes 4. Now left is 5 and right is 4, so the range is empty.",
+    "Because left is greater than right, the loop ends and the function returns minus 1. The search failed after 3 rounds."
+   ]
+  },
+  {
+   "slide": 11,
+   "text": "We can also write binary search recursively. Instead of looping, the function calls itself on a smaller range. To keep the code short, x stands for search num, l and r for left and right, and m for middle. There are two base cases. Either the value is found and m is returned, or l is greater than r, which means the range is empty and minus 1 is returned. If the middle element is smaller, the search continues in the right half. If it is larger, it continues in the left half. Both recursive calls are tail calls, because they return the result unchanged. A common mistake is to write while instead of if in this version. Every branch exits with return, so the loop runs only once and the result is correct, but the code is misleading. It should be if."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "On this slide we search for 18 again, this time with recursive binary search. Watch each frame and its l, r and m values. In the first frame l is 0, r is 9 and m is 4, and the element at index 4 is 24.",
+    "24 is greater than 18, so this is case 1. Binsearch is called on the range 0 to 3.",
+    "A new frame is pushed with l 0 and r 3, so m is 1. The element at index 1 is 13.",
+    "13 is less than 18, so this is case minus 1. Binsearch is called on the range 2 to 3.",
+    "Another frame is pushed with l 2 and r 3, so m is 2. The element at index 2 is 18. There are now three binsearch frames on the stack.",
+    "The element at index 2 equals 18, which is case 0, so this call returns 2.",
+    "The returned 2 is passed up unchanged, and the frame of the case minus 1 call is popped.",
+    "The first frame also passes 2 up unchanged, and the frame of the case 1 call is popped.",
+    "The value 2 reaches main. The recursion depth was 3, so this version uses order log n stack space."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "Now we look at the complexity of binary search. Each round at least halves the range: n, then n over 2, then n over 4, down to 1. This gives the recurrence T of n equals T of n over 2 plus a constant, whose solution is order log n. At most the floor of log base 2 of n, plus 1, rounds are needed. The iterative version uses constant extra space. The recursive version keeps one frame per level, so it needs order log n space. The precondition is that the array is sorted and each element can be reached by index in constant time. That is why binary search is useless on a linked list. The table shows the difference. For one million elements, at most 20 rounds are needed, and for one billion, at most 30. Linear search may need as many steps as there are elements. In our sample array n is 10, so at most 4 rounds are needed, and 3 were enough for 18."
+  },
+  {
+   "slide": 14,
+   "text": "We now turn to the Towers of Hanoi. The source tower holds n disks, and each disk is larger than the one above it. The goal is to move all the disks to the target tower, using the auxiliary tower. There are two rules. Move only one disk at a time, and never place a disk on top of a smaller disk. The recursive solution comes from one observation. To move the largest disk to the target, there must be a moment when the n minus 1 disks above it sit on the auxiliary tower. So we move n minus 1 disks from source to auxiliary, then the largest disk from source to target, then n minus 1 disks from auxiliary to target. The number of moves h of n is twice h of n minus 1, plus 1. In theory any recursion can become a loop with an explicit stack, but for such problems recursion is the only natural way to express the solution."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "On this slide we trace Hanoi with three disks. The towers are A, B and C, and the call stack and output are on the right. With n equal to 3, we first move the top 2 disks from A to B, using C.",
+    "The call with n equal to 2 first moves the top disk from A to C, using B.",
+    "With n equal to 1 we reach the base case. Disk 1 moves from A to C.",
+    "Back in the call with n equal to 2, the largest disk of this call, disk 2, moves from A to B. Next, 1 disk will move from C to B.",
+    "With n equal to 1, the base case again. Disk 1 moves from C to B, so B now holds two disks.",
+    "Back in the first call, the largest disk 3 moves from A to C. Next, the 2 disks on B must move to C.",
+    "A new call with n equal to 2 first moves the top disk from B to A, using C.",
+    "With n equal to 1, the base case. Disk 1 moves from B to A.",
+    "Back again, disk 2 moves from B to C. Then 1 disk will move from A to C.",
+    "With n equal to 1, the base case. Disk 1 moves from A to C, and all three disks are now on the target tower.",
+    "Done. There were 7 moves, which is 2 to the power 3, minus 1, and 7 calls. The stack was at most 3 frames deep."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "This homework slide shows the call tree of hanoi with the towers named 1, 2 and 3. Each box is the frame of one call and shows n, from, via and to. The left child of a node is the first recursive call, and the right child is the second. At any moment the stack holds the path from the root to the node that is running. At the bottom the order of the moves is given. A node's move is printed after its left subtree is finished, so the moves come out in inorder traversal. Draw the tree yourself and compare it with this order."
+  },
+  {
+   "slide": 17,
+   "text": "Now we solve the Hanoi recurrence. h of 1 is 1, and h of n is twice h of n minus 1, plus 1. As we expand it, the coefficients grow as powers of 2: 4 times h of n minus 2, plus 2 plus 1, then 8 times h of n minus 3, plus 4 plus 2 plus 1. In the end we get 2 to the power n minus 1 times h of 1, plus a sum of powers of 2. This equals 2 to the power n, minus 1. The table shows 7 moves for 3 disks, 1,023 for 10 disks and about one million for 20 disks. For 64 disks the number of moves is about 1.8 times 10 to the power 19. At one move per second, that takes about 585 billion years. The algorithm uses order 2 to the n time and order n stack. Nothing does better, because this many moves are both necessary and sufficient."
+  },
+  {
+   "slide": 18,
+   "text": "In the permutation problem we want to print every arrangement of a set of n elements, and there are n factorial of them. For example, the set a, b, c has six arrangements: abc, acb, bac, bca, cab and cba. The recursive idea is this. The permutations of a, b, c, d are a followed by the permutations of b, c, d, then b followed by the permutations of a, c, d, and the same for c and for d. The implementation uses swapping. Each element in turn is brought to position i with a swap. The remaining positions are permuted recursively. Then a second swap restores the array. This undo step is backtracking, which we study later in this chapter."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "On this slide we trace perm as it generates the arrangements of abc. Watch the i and j markers on the array and the output. With i 0 and j 0, a is swapped with itself, the array stays abc, and perm is called with i equal to 1.",
+    "With i 1 and j 1, b is swapped with itself, the array stays abc, and perm is called with i equal to 2.",
+    "Now i equals n, so an arrangement is complete and abc is printed.",
+    "With i 1 and j 2, the elements at positions 1 and 2 are swapped, giving acb, and perm is called with i equal to 2.",
+    "i equals n, so acb is printed.",
+    "Swap back: positions 1 and 2 are swapped again, and the array is restored to abc.",
+    "With i 0 and j 1, positions 0 and 1 are swapped, giving bac, and perm is called with i equal to 1.",
+    "With i 1 and j 1, the swap does nothing, the array stays bac, and perm is called with i equal to 2.",
+    "i equals n, so bac is printed.",
+    "With i 1 and j 2, positions 1 and 2 are swapped, giving bca, and perm is called with i equal to 2.",
+    "i equals n, so bca is printed. Four arrangements are now in the output."
+   ]
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "This is the rest of the trace. We see the last two arrangements and how the swaps back repair the array. First, positions 1 and 2 are swapped back, and the array is restored to bac.",
+    "Another swap back: positions 0 and 1 are swapped, and the array is restored to abc.",
+    "With i 0 and j 2, positions 0 and 2 are swapped, giving cba, and perm is called with i equal to 1.",
+    "With i 1 and j 1, the swap does nothing, the array stays cba, and perm is called with i equal to 2.",
+    "i equals n, so cba is printed.",
+    "With i 1 and j 2, positions 1 and 2 are swapped, giving cab, and perm is called with i equal to 2.",
+    "i equals n, so cab is printed. All six arrangements have now been produced.",
+    "Swap back: positions 1 and 2 are swapped, and the array is restored to cba.",
+    "The last swap back exchanges positions 0 and 2, and the array returns to its starting value, abc."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "This is the recursion tree of permutation generation. The root has no fixed prefix, and each level fixes one more position. The first level has branches starting with a, b and c, the second level has two-letter prefixes, and the leaves are the six arrangements in output order. The number of calls is 1 plus n plus n times n minus 1, and so on up to n factorial. There are n factorial leaves. Each leaf prints n characters, so the total time is order n times n factorial. The common shorthand, order n factorial, misses this factor of n. Why do we swap back? Sibling branches must see the same starting array, and the second swap repairs it."
+  },
+  {
+   "slide": 22,
+   "text": "Brute force generates every candidate and tests each one. It relies on raw computing power, but there may be 2 to the n or n factorial candidates. Backtracking builds the solution step by step. As soon as a partial solution breaks a rule, that branch is pruned, the last choice is undone, and the next choice is tried. The general pattern on the screen works like this. If the solution is complete, print it and return. Otherwise, for each candidate choice that satisfies the rules, make the choice, call backtrack recursively, and undo the choice when the call returns. The instructor's note gives some advice: when solving problems with data structures, never be fully sure of your choice. There may be a better method that we have not found yet."
+  },
+  {
+   "slide": 23,
+   "text": "Now we look at the satisfiability problem, or SAT. Variables such as x1 and x2 are Boolean and take the values true or false. A formula is built with the operators and, or, and not. The question is whether some assignment makes the formula true. The formula on the screen is the or of three terms: x1 and not x2, then not x1 and x3, and finally not x3. Its tree is drawn on the left. With 3 variables there are 2 to the power 3, which is 8, possible assignments. With n variables there are 2 to the n cases, so brute force takes order 2 to the n time. Even if the work is split over m processors, it is still exponential. SAT is NP-complete, and no polynomial-time algorithm is known. 2-SAT can be solved in polynomial time, while 3-SAT is NP-complete. Such classifications are studied in a course on the theory of computation."
+  },
+  {
+   "slide": 24,
+   "text": "To evaluate the formula tree, a structure is defined. Each node has a left child pointer, a right child pointer, a data field that holds the node type, and a value field for the computed result. The type is an enum with five names: L NOT, L AND, L OR, L TRUE and L FALSE. The function post order eval visits the tree in postorder. It evaluates both children first, then the node itself. A not node takes the opposite of its right child's value, because a not node keeps its single operand in the right child. And and or nodes combine the values of the two children. For each assignment, the variable values are stored in the leaves as L TRUE or L FALSE. The names have a prefix on purpose. Plain names like not, and, or, true and false clash with macros in the standard C headers and with keywords in C23."
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "On this slide we try all 8 assignments by brute force. Next to each tree node you see its value for the current assignment. The first assignment is zero zero zero. The term not x3 is true, so the root is true and the assignment is printed.",
+    "Assignment zero zero one. The term not x1 and x3 is true, so the root is true and it is printed.",
+    "Assignment zero one zero. The term not x3 is true, so the root is true and it is printed.",
+    "Assignment zero one one. The term not x1 and x3 is true, so the root is true and it is printed.",
+    "Assignment one zero zero. The term not x3 is true, so the root is true and it is printed.",
+    "Assignment one zero one. The term x1 and not x2 is true, so the root is true and it is printed.",
+    "Assignment one one zero. The term not x3 is true, so the root is true and it is printed.",
+    "Assignment one one one. No term is true, so the root is false and nothing is printed.",
+    "7 of the 8 assignments satisfy the formula. Only the one where x1, x2 and x3 are all 1 does not. A version that returns at the first solution would stop at zero zero zero."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "SAT has several variants. In CIRCUIT-SAT we ask whether some input assignment makes the output of a given logic circuit equal to 1. Formula SAT uses a propositional formula built with and, or, and not, as in our example. In 3-CNF-SAT the formula is an and of clauses, where each clause is an or of three literals. An important idea here is precomputing. The formula tree is built only once, and each assignment changes only the leaves. A data structure prepared once for work that is done many times improves efficiency a lot. The instructor also suggests studying fast algorithms such as Knuth, Morris and Pratt's string matching algorithm, and the topics of greedy algorithms, branch and bound and precomputing in algorithm analysis books. The slide ends with a quote attributed to Thomas Edison about finding ten thousand ways that do not work."
+  },
+  {
+   "slide": 27,
+   "text": "In the n-queens problem we place n queens on an n by n chessboard so that no queen attacks another. No two queens may share a row, a column or a diagonal. Since there is one queen per row, a solution is an array q, where q at index r is the column of the queen in row r. Brute force has n to the power n candidates, which is about 16.8 million for n equal to 8. Backtracking goes row by row, and if no column fits in a row, it returns to the previous row. The function is safe checks each queen in the earlier rows. It asks two things: is the queen in the same column, and is the absolute difference of the columns equal to the difference of the rows. The second test means the two queens are on the same diagonal. There are 2 solutions for n equal to 4 and 92 for n equal to 8."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "On this slide we trace the place function for four queens. Queens are marked Q and conflicting squares are crossed. In row 0, column 0 is safe, so q at index 0 becomes 0 and we go to the next row.",
+    "In row 1, columns 0 and 1 conflict. Column 2 is safe, so q at index 1 becomes 2 and we go to the next row.",
+    "In row 2, all four columns conflict, so no queen fits. The function returns 0 and the row above tries its next column.",
+    "In row 1, column 3 is safe, so q at index 1 becomes 3 and we go to the next row.",
+    "In row 2, column 0 conflicts and column 1 is safe, so q at index 2 becomes 1.",
+    "In row 3, all columns conflict. No queen fits, so the function returns 0 and we backtrack.",
+    "Back in row 2, the remaining columns 2 and 3 also conflict. This row returns 0 as well.",
+    "In row 1 there are no columns left to try. It returns 0 and we go back to row 0.",
+    "In row 0, the next column, 1, is safe. q at index 0 becomes 1 and we go to the next row.",
+    "In row 1, columns 0, 1 and 2 conflict. Column 3 is safe, so q at index 1 becomes 3.",
+    "In row 2, column 0 is safe, so q at index 2 becomes 0.",
+    "In row 3, columns 0 and 1 conflict. Column 2 is safe, so q at index 3 becomes 2.",
+    "Now r equals n, so four queens are placed. The solution is q equal to 1, 3, 0, 2. We made 8 placements, while brute force has 256 candidates."
+   ]
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "On this slide we generate the subsets of a, b, c by backtracking. For each element we decide to take it or skip it, and the decisions are kept in the pick array. At the first leaf all three elements are taken, and abc is printed.",
+    "The last decision is undone. We take a and b and skip c, so ab is printed.",
+    "We take a, skip b and take c, so ac is printed.",
+    "We take only a, so a is printed. The four subsets that contain a are done.",
+    "Now a is skipped. We take b and c, so bc is printed.",
+    "We take only b, so b is printed.",
+    "We take only c, so c is printed.",
+    "All three elements are skipped, and the empty set is printed. For three elements, 2 to the power 3, which is 8, subsets were generated."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "In the knight's tour problem, the knight must visit every square of the board, each exactly once. The knight moves in an L shape: two squares across and one up or down, or two squares up or down and one across. The table lists the row and column changes of the eight possible moves. With backtracking, we try a move, and at a dead end we undo the last move and try the next one. This always finds a solution, but it is essentially brute force and very slow on an 8 by 8 board. A heuristic uses a smart choice instead. It finds good solutions quickly, but without a guarantee. Remember that backtracking is not rewinding the story from the end. It builds the partial solution forward and undoes only the last choice at a dead end."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "On this slide we follow Warnsdorff's rule on a 5 by 5 board. The knight moves to the square with the fewest onward moves, but not zero. Onward moves are the free squares reachable directly from that square. From square 1 there are two candidates, both with 5 onward moves, so we choose row 1, column 2.",
+    "From square 2 the candidates have 1, 3, 3, 3 and 3 onward moves. The smallest is 1, so we choose row 0, column 4.",
+    "From square 3 there is one candidate, with 5 onward moves. We choose row 2, column 3.",
+    "From square 4 the candidates have 1, 3, 2, 3 and 3 onward moves. The smallest is 1, so we choose the corner at row 4, column 4.",
+    "From square 5 there is one candidate, with 5 onward moves. We choose row 3, column 2.",
+    "Now we are at square 9. Two candidates both have 2 onward moves. The tie is broken by the order in the move table, so we choose row 1, column 4.",
+    "At square 16 the candidates have 1 and 4 onward moves. We choose the one with 1, at row 4, column 2.",
+    "At square 24 only one candidate is left, the last free square. We choose row 2, column 2.",
+    "All 25 squares were visited without backtracking once. The rule looks at only 8 neighbors per step, so the total work is order n squared."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "This lab slide runs the C code of iterative binary search step by step. On the screen are the code of the binsearch function and the sample array. Three ready examples can be chosen: searching for 18, searching for 25, which is absent, and searching for the last element, 40. At each step the lab shows the running line and the values of left, right and middle. The video shows only the starting screen. Open the slides page, run the examples yourself, and watch how the range shrinks in each round."
+  },
+  {
+   "slide": 33,
+   "text": "This second lab slide runs the backtracking code for n-queens step by step. On the screen is the code of the place function, which uses the is safe check. There are three ready examples: four queens, five queens, and three queens, which has no solution. The video shows only the starting screen. Open the slides page and run the examples yourself. With three queens, watch how every branch is pruned."
+  },
+  {
+   "slide": 34,
+   "text": "This table collects the complexity of the algorithms in this chapter. Recursive factorial takes order n time and order n stack, and the tail version can bring the stack down to constant space. Binary search takes order log n time. The iterative version uses constant extra space, and the recursive version uses order log n. Hanoi takes order 2 to the n time, permutations take order n times n factorial, and subset generation takes order n times 2 to the n. All three use order n stack. Brute force SAT takes order 2 to the n times the size of the formula tree. For n-queens with backtracking the upper bound is order n factorial, but pruning makes the real work much smaller. The knight's tour with Warnsdorff's rule needs order n squared time and space, while backtracking is exponential."
+  },
+  {
+   "slide": 35,
+   "text": "Here are some common mistakes. First, forgetting the base case, or writing a step that never reaches it, which leads to stack overflow. Second, not returning the result of the recursive call, for example calling binsearch and throwing away its value. Third, using binary search on an unsorted array or on a linked list. Fourth, returning the value found instead of its index, which can be confused with minus 1. Fifth, forgetting to undo a choice in backtracking, such as the second swap in perm or setting pick at index i back to 0. Sixth, running an exponential algorithm on a large n because the machine is fast."
+  },
+  {
+   "slide": 36,
+   "text": "The exercises have six questions. You are asked to write a recursive function that finds the largest element of an array and to give its stack depth. You are asked how many rounds binsearch takes at most on a one zero zero zero-element array, and what happens if the key is absent. Then, how many times hanoi with 4 disks calls printf and calls itself. Then, the first 6 lines printed by perm for abcd, the assignments that satisfy a small two-variable formula, and the first solution of 5-queens. The slide has a button that shows the answers and hints. Try the questions yourself first, then check."
+  },
+  {
+   "slide": 37,
+   "text": "Let us summarize the chapter. Recursion needs a base case and a shrinking step. Each call is a stack frame, and tail recursion can become a loop. Binary search halves the range of a sorted array and runs in order log n time. It returns the index, and minus 1 means not found. For Hanoi, h of n is 2 to the power n, minus 1, and the call tree is the history of the stack. Permutations use swap, recurse and swap back, and print n factorial lines in order n times n factorial time. Backtracking builds a partial solution, and prunes and undoes when a rule breaks, as in n-queens and subset generation. SAT was solved by brute force here. Warnsdorff's heuristic picks the square with the fewest onward moves. Never stop looking for a better solution."
+  },
+  {
+   "slide": 38,
+   "text": "The references are: Horowitz, Sahni and Anderson-Freed, Fundamentals of Data Structures in C, second edition, the section on recursive algorithms. Cormen and others, Introduction to Algorithms, third edition, the chapters on recurrences and on NP-completeness and SAT. And Sedgewick, Algorithms in C, the chapter on recursion."
+  },
+  {
+   "slide": 39,
+   "text": "This is the end of Chapter 3: Recursion, Binary Search and Backtracking. The next chapter is Chapter 4: Linked Lists."
+  }
+ ]
+}

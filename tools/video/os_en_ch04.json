@@ -1,0 +1,371 @@
+{
+ "deck": "files/os/slides/Chapter_04_Threads.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Operating Systems course. This is Chapter 4: Threads. We look at what a thread is, which state threads share and which they keep private, and how a multithreaded server works. Then we cover concurrency and parallelism, Amdahl's law, user and kernel threads, the mapping models, Pthreads and Java, thread pools and fork-join, and common problems such as race conditions, thread-local storage, cancellation and signals."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you should be able to tell a thread from a process and say which state is shared and which is private to a thread. Second, you should tell concurrency from parallelism and compute the limit on speedup with Amdahl's law. Third, you should compare user-level and kernel-level threads and the many to one, one to one and many to many models. Fourth, you should create and join threads with Pthreads and Java, and recognize implicit approaches such as pools, fork-join, OpenMP and Grand Central Dispatch. Fifth, you should explain race conditions, non-reentrant code, thread-local storage, cancellation, signals and the behavior of fork. Finally, you should describe real systems such as Linux clone, Java 21 virtual threads and Go."
+  },
+  {
+   "slide": 3,
+   "text": "A process is a program in execution. It owns resources such as the address space and open files. A thread is a flow of execution inside a process. It is the basic unit of CPU use and scheduling. A process contains one or more threads, and all of them share the same address space. Each thread has its own program counter, register set, stack and state. These are kept in its T C B, the thread control block. Many T C Bs belong to one P C B, the process control block. Tanenbaum puts it simply: a process groups resources, and a thread executes. The old name for a thread is lightweight process. Creating and switching threads is cheap, because the address space is not copied."
+  },
+  {
+   "slide": 4,
+   "text": "Why do we want several threads in one program? Most modern applications are multithreaded: browsers, development environments, game engines, databases and web servers. Different tasks run in separate threads, for example updating the display, fetching data, answering network requests and spell checking. While one task waits for the disk or the network, the others keep making progress. Creating a process is expensive, and creating a thread is much cheaper. Each flow can also be written like simple sequential code, which makes the program easier to follow. The operating system kernel is multithreaded too. On Linux you can see kernel threads such as k thread d, k worker and k soft I R Q d."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "This slide compares a single-threaded process with a multithreaded one. On the left, a single-threaded process has one flow of execution, one program counter, one register set and one stack.",
+    "Now a multithreaded process with three threads appears. Code, data and files exist only once, but each flow has its own registers and its own stack.",
+    "The top row in orange is shared by all threads. When one thread writes a global variable, the other threads see the new value at once."
+   ]
+  },
+  {
+   "slide": 6,
+   "text": "This slide lists what is shared and what is private. Items kept per process and shared by all threads are the address space with code, global variables and heap, open files and sockets, child processes, pending alarms, signal handlers, and identity and accounting information. Items private to each thread are the program counter, the registers, the stack and stack pointer, the thread state such as running, ready or waiting, the thread ID and signal mask, and thread-local storage, including errno. Note that the stack is private but not protected. All stacks live in one address space, so a bad pointer in one thread can corrupt another thread's stack. Access to shared data needs synchronization."
+  },
+  {
+   "slide": 7,
+   "text": "The figure shows one address space with several stacks. Function calls and local variables must be kept separately for each flow, so every thread has its own stack. On Linux with glibc, a new thread's stack is allocated with mmap. The default size is usually the u limit dash s value, often 8 mebibytes. At the end of each stack there is a guard page that cannot be accessed. If a stack overflows, the program gets a SIGSEGV signal instead of silently corrupting its neighbor. The stack size can be set with p thread attr set stack size in C, or with the X s s option in Java. Java virtual threads keep their stack frames on the heap, which allows millions of them."
+  },
+  {
+   "slide": 8,
+   "text": "As an example, consider a word processor with three threads. The interaction thread handles key and mouse events at once, so the user interface never freezes. The formatting thread reflows hundreds of pages in the background when a line is deleted. The autosave thread writes the document to disk from time to time, and the user never waits for that disk access. Three separate processes could not do this job, because all three must work on the same document in memory. The shared address space is the key advantage here."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "This figure shows a multithreaded web server with a dispatcher, three workers and a page cache. First, a request arrives, and the dispatcher thread reads it from the network.",
+    "The dispatcher picks an idle worker thread, hands it the request and wakes it up.",
+    "Worker 1 finds the page in the cache and sends the reply. No disk access is needed.",
+    "A new request goes to worker 2. The page is not in the cache, so worker 2 blocks on the disk. Meanwhile the dispatcher and worker 3 keep handling other requests."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "Here is the code of the two kinds of threads. The dispatcher runs a loop forever: it gets the next request from the network and hands the work to a worker. The worker also runs a loop: it waits for work, looks for the page in the cache, reads the page from disk if it is not in the cache, and returns the page. Both pieces of code are sequential and easy to read. A blocking read stops only that worker. In a single-threaded server, a page that is not cached blocks the whole process, and the CPU sits idle while the disk works. In a multithreaded server, the work is handed to a worker and the server keeps accepting new requests."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "We now trace the server code step by step. The process has three threads: the dispatcher listens on the network, and workers W1 and W2 are blocked in wait for work. Only a dot html is in the cache.",
+    "Request 1 arrives. It asks for b dot html, and the buffer now holds that name.",
+    "Hand off work gives the request to the idle worker W1 and wakes it up. The dispatcher goes straight back to the network.",
+    "W1 looks for b dot html in the cache. It is not there, so this is a cache miss.",
+    "W1 blocks to read the page from disk. Only W1 stops. The other threads in the same process keep running.",
+    "While the disk works, the dispatcher takes request 2, which asks for a dot html.",
+    "W1 is busy, so request 2 goes to worker W2, which becomes ready.",
+    "W2 finds a dot html in the cache. There is no need to go to the disk.",
+    "W2 returns the page to client 2. Request 2 is answered before request 1, even though it arrived later.",
+    "The disk read is done. W1 wakes up, puts b dot html into the cache as well and sends it to client 1.",
+    "Both workers are waiting for work again. In a single-threaded server, request 2 would have waited for the disk read. Here each piece of code is still sequential and readable."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "There are three ways to build a server. A multithreaded process gives overlap, uses blocking system calls and keeps the code sequential and easy. A single-threaded process gives no overlap. It is easy to write but slow. A finite-state machine, also called the event-driven model, overlaps input and output by using nonblocking calls with notifications. It is hard to program, because the state of each request must be saved by hand. Today the event-driven model is common in systems such as nginx, Node dot js and Redis, using epoll and io uring on Linux and kqueue on BSD and macOS. Most servers combine both ideas: one event loop per core plus a thread pool for blocking work. This comparison comes from Tanenbaum and Bos."
+  },
+  {
+   "slide": 13,
+   "text": "Multithreading has four main benefits. Responsiveness: the program keeps responding even if part of it blocks or runs a long operation, which matters most for user interfaces. Resource sharing: threads share the memory and files of the process automatically, which is easier than setting up shared memory or message passing. Economy: creating and switching threads is cheaper than for processes, because no address space is copied and the page tables do not change. Scalability: one multithreaded process can run on several cores at once, while a single-threaded process uses only one core. The often quoted figures, 30 times faster to create and 5 times faster to switch, come from an old Solaris measurement. On Linux both are created with clone, so the gap is smaller. The real gain is not copying the memory map and keeping the T L B."
+  },
+  {
+   "slide": 14,
+   "text": "This slide compares the cost of two kinds of context switch. In a switch between threads of the same process, the kernel saves the registers, program counter and stack pointer, and loads the other thread's values. The address space stays the same, so the T L B and caches stay warm. In a switch between processes, the kernel also changes the page table base, the C R 3 register on x86. The T L B entries become invalid unless P C I D or A S I D tags are used, and the caches are cold, so the first accesses are slow. With user-level threads the switch is just a library function call and never enters the kernel, so it is cheaper still. The direct cost is on the order of microseconds, but the indirect cost of cold caches and T L B misses is often larger."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "This slide separates concurrency from parallelism. Concurrency means several tasks make progress over the same time interval. Parallelism means they run at the same instant. First, four tasks share a single core in turns: concurrent but not parallel.",
+    "Now two cores are used. T1 and T3 run on core 1, while T2 and T4 run on core 2 at the same time. This is parallel execution.",
+    "The two timelines are shown together. Parallelism requires concurrency, but the converse is not true. The same program behaves differently on the two machines."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Programming for multicore systems brings several challenges. Identifying tasks: we must find activities in the application that are independent and can run in parallel. Balance: tasks should be of similar size, because giving a whole core to a tiny task gains nothing. Data splitting: the data the tasks use must also be divided among the cores. Data dependency: if one task needs another's result, access must be synchronized. Testing and debugging: the execution order can change on every run, so bugs are hard to reproduce. Memory effects: cores that write to the same cache line slow each other down, which is called false sharing. Tools such as ThreadSanitizer, Helgrind and Java Flight Recorder help, but no tool catches every race. Reducing sharing at design time is the most effective approach."
+  },
+  {
+   "slide": 17,
+   "text": "There are two kinds of parallelism. In data parallelism, the same operation runs on different parts of the data. To sum an array of N elements on four cores, each core sums one quarter of the elements, and the partial sums are combined at the end. GPUs are the extreme case of this model. In task parallelism, the work is split into different operations. In the figure, the four cores compute the minimum, the maximum, the mean and the standard deviation of the same data. The tasks may use the same data or different data. Real applications usually combine the two."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Amdahl's law says the speedup is at most 1 divided by S plus the parallel part over N, where S is the serial fraction and N the number of cores. Our example has S equal to 0.25. On one core the time is 100 percent and the speedup is 1.",
+    "With 2 cores, the time is 0.25 plus 0.75 over 2, which is 0.625. The speedup is 1 over 0.625, which is 1.60, not 2.",
+    "With 4 cores, the time is 0.25 plus 0.75 over 4, which is 0.4375. The speedup is about 2.29.",
+    "As N grows without limit, the parallel part shrinks toward zero, but the serial 25 percent remains. So the speedup can never exceed 4."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "This chart shows speedup against the number of cores on a log scale, for four parallel fractions. With 50 percent parallel code the limit is 2. With 75 percent it is 4, with 90 percent it is 10, and with 95 percent it is 20. If 95 percent of a program is parallel, the theoretical limit is 1 over 0.05, which is 20. Even on 1024 cores the speedup is only about 19.6. In practice, synchronization and communication overhead push the speedup even lower. Gustafson's law looks at it from another side: if the problem size grows with the number of cores, the scaled speedup is S plus 1 minus S times N."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "This trace runs a small C program that prints the Amdahl speedup for N equal to 1, 2, 4, 8 and 16. The serial fraction S is 0.1, so 90 percent can be parallelized. N starts at 1.",
+    "For N equal to 1, the time is 0.1 plus 0.9 over 1, which is 1. So sp, the speedup, is 1.",
+    "The result 1.00 is printed and the core count doubles. Now N is 2.",
+    "For N equal to 2, the time is 0.1 plus 0.9 over 2, which is 0.55. The speedup is 1.82.",
+    "For N equal to 4, the time is 0.1 plus 0.9 over 4, which is 0.325. The speedup is 3.08.",
+    "For N equal to 8, the time is 0.2125 and the speedup is 4.71. The cores doubled, but the speedup rose by only 53 percent.",
+    "For N equal to 16, the time is 0.15625 and the speedup is 6.40. The cores doubled again, and the speedup rose by only 36 percent.",
+    "N is now 32, which is greater than 16, so the loop ends.",
+    "The program prints the limit, 1 over S, which is 10. The serial 10 percent always remains, so the speedup can never exceed 10. Even 16 cores give only 6.4."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "Threads can be managed in two places. In the first figure, threads are managed at user level. Each process has a run-time system with its own thread table, and the kernel only keeps a process table. The library manages the threads, and the kernel thinks each process has a single flow. In the second figure, threads are managed by the kernel. The kernel keeps both the process table and the thread table, knows every thread and schedules each one itself. This is how Linux, Windows and macOS work."
+  },
+  {
+   "slide": 22,
+   "text": "User-level threads have clear advantages. They can be built as a library even on a kernel without thread support. Each process keeps its own thread table with the program counter, registers, stack pointer and state. Switching is very fast: there is no trap and no kernel entry, the memory map does not change and the T L B is not flushed. Each process can also use its own scheduling algorithm. The disadvantages are serious. A blocking system call such as read stops the whole process and so all its threads. The workarounds are clumsy, such as wrapper functions that first test the call with select, or nonblocking calls. A page fault also blocks the whole process. Clock interrupts do not reach the library, so if a thread never yields, the others never run. And one process cannot use more than one core."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This trace shows thread yield in a user-level library. There are three threads in one process. T0 is running with the program counter at hex 124. T1 waits for a lock in the library, and T2 is ready. T0 now calls thread yield on its own.",
+    "T0's program counter and stack pointer are saved in the thread table. This is an ordinary function call: no trap and no kernel entry.",
+    "T0's state is set to ready.",
+    "The search for the next thread begins, and cur becomes 1.",
+    "T1 is waiting, so it is skipped, and the loop continues.",
+    "cur becomes 2.",
+    "T2 is ready, so the search ends here.",
+    "T2 is marked running and its registers are loaded, so the program counter is now hex 480. The return now continues on T2's stack. The whole switch took only a few instructions.",
+    "After running for a while, with the program counter at hex 48C, T2 also calls thread yield. Its state is saved, cur becomes 0, and T0 is ready.",
+    "T0 resumes where it left off, at hex 124. If T2 had never yielded, T0 would have waited forever, because clock interrupts do not reach the library."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "This slide shows what a blocking call does in two models. First, the many to one model: three user threads run on one kernel thread, K1, and the library does the scheduling. U1 is running.",
+    "U1 makes a blocking read call. The kernel sees only K1 and blocks it, so U2 and U3 must wait too. The whole process stops.",
+    "Now the one to one model: each user thread has its own kernel thread. When U1 blocks, only K1 waits, and U2 and U3 run in parallel on two cores."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "With kernel-level threads, the kernel keeps a thread table with the same information as at user level, such as registers and state. Creating and ending threads are system calls, so they cost more than at user level. If a thread blocks, the kernel picks another thread, and it need not be from the same process. A page fault makes only the faulting thread wait. The threads of a process run truly in parallel on different cores. Each thread uses kernel memory for its T C B and kernel stack, so their number is not unlimited. Today Linux with N P T L, Windows and macOS all use the one to one model, and tens of thousands of kernel threads are no problem. On Linux the limits are set in threads max, u limit dash u and the cgroup pids max. You can see threads with the ps command using dash e L f, or with top dash H."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "This slide shows the mapping models between user threads and kernel threads. First, many to one: switching is fast, but one blocking call stops the whole process and there is no parallelism. Examples are Solaris green threads and GNU Portable Threads, both historical.",
+    "One to one: each user thread has its own kernel thread. This gives true parallelism and independent blocking, but every thread costs kernel resources. Linux, Windows and macOS use it.",
+    "Many to many: many user threads are multiplexed onto fewer kernel threads. It is hard to implement.",
+    "Two-level, or hybrid: it works like many to many, but a user thread can also be bound to a single kernel thread."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "This table compares the three models. Switch cost is very low for many to one, medium for one to one because the kernel is involved, and low for many to many. A blocking call stops the whole process in many to one, but only that thread in the other two, if the run-time notices the call and moves to another kernel thread. Many to one cannot use multiple cores, while the others can. The number of threads is very large in many to one and many to many, but limited by kernel memory in one to one. Many to many is hard to implement, because it needs two schedulers. It was abandoned at the operating system level: Solaris 9 and FreeBSD 7 moved to one to one. But it is back in language run-times: Go goroutines, Erlang processes and Java 21 virtual threads."
+  },
+  {
+   "slide": 28,
+   "text": "Virtual threads are a modern form of many to many. The figure shows nine virtual threads on top of four carrier threads, and the carriers run on four cores in the usual one to one way. The JVM scheduler, based on ForkJoinPool, maps virtual threads to carriers. Virtual threads V3, V6 and V8 are parked while they wait for input or output. They are not blocked, so their carriers run other virtual threads. In Java 21 and later, Thread dot of Virtual dot start creates one. On a blocking call the JVM unmounts the virtual thread from its carrier. Go uses a similar design with three parts: G for goroutine, M for operating system thread and P for logical processor, set by GOMAXPROCS. An idle P steals work from others."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "This slide shows pop-up threads in a server process. Before the message arrives, no thread in the process is waiting for it.",
+    "When the message arrives, the system creates a new thread to handle it. The alternative is a thread blocked in receive, whose registers and stack must be restored for every message. A pop-up thread is new, with no history to restore, so latency is low. The code creates the thread with p thread create and detaches it, so nobody joins it. The idea is also used inside the kernel for interrupt handling."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "Several thread libraries are in common use. POSIX Pthreads is a C interface on Linux, macOS and BSD for creating, joining, mutexes and condition variables. The Windows API offers Create Thread and Wait For Single Object, with kernel threads in the one to one model. Java has Thread, Runnable and ExecutorService, and since Java 21 also virtual threads. C11 has the threads header, and C plus plus has std thread and, since C plus plus 20, std jthread. Python has the threading module, but the GIL prevents parallelism for CPU work. A free-threaded build without the GIL was experimental in 3.13 and is supported in 3.14. Go starts goroutines with the go keyword and uses channels. In asynchronous threading, the parent starts a child and carries on. In synchronous threading, the parent joins its children and combines their results, which is fork-join."
+  },
+  {
+   "slide": 31,
+   "text": "POSIX Pthreads is defined by the IEEE 1003.1c standard. It is an interface for creating and synchronizing threads. It is a specification, not an implementation: it says how the library behaves, and it can be implemented at user level or kernel level. On Linux, glibc uses N P T L with the one to one model, and macOS and the BSDs also use kernel threads. Compile with gcc and the dash pthread option. The main calls are p thread create, which starts a new thread running a function, p thread exit, which ends the calling thread, p thread join, which waits for a given thread, p thread detach, which frees resources automatically at the end, and p thread self, which returns the caller's ID. sched yield gives up the CPU. Attribute objects set things such as stack size."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "We now trace a Pthreads program that sums the numbers from 1 to 5 in a second thread. The process starts with one thread, main, and the global sum is 0.",
+    "p thread create makes a new thread, which will run the runner function with the argument 5. Its ID is stored in tid.",
+    "main blocks in p thread join. The scheduler decides when runner starts.",
+    "runner converts the text 5 to a number and stores it in the local variable upper, on its own stack.",
+    "The loop adds 1 to 5 and updates the shared sum. Now sum is 15.",
+    "runner ends with p thread exit. The join returns and main wakes up.",
+    "main prints sum equals 15. Because of join, the output is the same on every run. The code is adapted from Silberschatz."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "This program uses four threads to sum the numbers from 1 to 1000. Each thread gets its index k as the argument and adds up 250 numbers, so this is data parallelism. Each thread writes only its own cell of the partial array, so there is no race. main waits for all threads with join and adds the partial sums, and the result is always 500500. Note that passing the address of k as the argument would be a bug, because the loop variable keeps changing. Also, neighboring cells share a cache line, so heavy writing to them causes false sharing. It is better to sum in a local variable and write the result once at the end."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "This trace shows how to pass arguments to a thread and get a result back. The argument is the structure a, with lo equal to 1 and hi equal to 100, on main's stack. That frame lives until main joins the thread, so passing its address is safe.",
+    "A thread function takes a single void pointer. So several values go into a structure, and its address is passed with p thread create.",
+    "Thread T casts the void pointer back to its real type. The result structure is allocated on the heap with malloc, because T's own stack will vanish when T ends.",
+    "The loop sums 1 to 100. In the structure on the heap, total is 5050 and count is 100.",
+    "The function returns s, and the pointer goes to whoever joins. T's local variables are now invalid, but the object on the heap lives on.",
+    "p thread join writes the return value into ret through a pointer to a void pointer. The cast to the result type is done in main.",
+    "main prints 100 numbers, total 5050, and then frees s. Through join, ownership of the object has passed to main."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "This slide shows a common bug: returning a result that lives on the thread's stack. In the wrong version, the result is the local variable s on T's stack, and its address is returned.",
+    "When the function returns, its frame is gone. When the thread ends, its whole stack is released or may be given to another thread. main still holds the address, but the memory belongs to no one.",
+    "If main reads this address, the behavior is undefined: a garbage value, a SIGSEGV crash, or worst of all a value that sometimes looks right. The heap version is correct: malloc is checked for NULL, and the result is freed after join. The same rule applies to arguments, and gcc warns about returning a local address."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "This Java program sums 1 to 5 in a second thread. Creating a new Thread with a lambda only creates the object. Its state is NEW.",
+    "start begins a new operating system thread, and t becomes RUNNABLE. Calling run directly would not create a thread.",
+    "main keeps going and prints main waiting. It may run at the same time as t.",
+    "main calls join, and it is WAITING until t finishes.",
+    "t finishes the loop. total is 15, and t is TERMINATED.",
+    "main prints total equals 15. Join also guarantees that main sees what t wrote, which is the happens-before rule. With JDK 21 the output is the same every time."
+   ]
+  },
+  {
+   "slide": 37,
+   "text": "This program shows Java 21 virtual threads. It creates an executor that starts one virtual thread per task and submits 10,000 tasks. Each task sleeps for 1 second in its own virtual thread. Closing the executor waits for all tasks, and then the program prints done. In our measurement with JDK 21, all tasks finished in about 2 seconds, because a few carrier threads were enough. With 10,000 platform threads we would need 10,000 kernel threads and their stacks. Virtual threads fit well when many tasks wait on input and output, as in servers. They bring no gain for CPU-heavy work. You can also create them in the classic way with Thread dot of Virtual, or platform threads with Thread dot of Platform."
+  },
+  {
+   "slide": 38,
+   "text": "With hundreds of threads, getting the program right by hand becomes hard. In implicit threading, the programmer only identifies tasks, which are pieces of work that can run in parallel. Compilers and run-time libraries create and manage the threads. A thread pool, such as Java ExecutorService or the Windows thread pool, keeps ready threads that take tasks from a queue. Fork-join, as in Java ForkJoinPool and parallel streams, splits a task, solves the parts in parallel and combines the results. OpenMP, for C, C plus plus and Fortran, marks parallel regions with compiler directives. Grand Central Dispatch on macOS and iOS places blocks on dispatch queues. oneTBB, formerly Intel TBB, is a C plus plus template library with parallel for, task scheduling and work stealing."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "This slide shows how a thread pool works. The pool creates a fixed number of threads up front, here three, and the application puts tasks G1 to G6 in a queue.",
+    "Idle workers take tasks G1, G2 and G3 from the queue. There is no cost for creating threads.",
+    "When worker 1 finishes G1, it does not end. It takes the next task, G4, at once.",
+    "When the queue is empty, the workers wait for the next task. The number of threads running at once is bounded by the pool size. Pools give faster service, protect against too many threads, and separate how a task runs from the task itself."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "Here Java's ExecutorService runs four tasks on a fixed pool of two threads. The tasks compute the squares of 1, 2, 3 and 4. Each call to submit returns a Future, and calling get on it waits until the result is ready. The program adds the results and prints total equals 30, then shuts down the pool. For CPU-bound work, the pool size should be about the number of cores, which available Processors returns. For work that waits on input and output, a larger pool is better. Other factory methods are new Cached Thread Pool, new Scheduled Thread Pool and new Virtual Thread Per Task Executor."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "This slide shows the fork-join idea on a sum of 8 numbers. The big task sums all 8. If a task is larger than a threshold, it is split.",
+    "Fork creates two subtasks, one for each half of four numbers. They may run on different threads in the pool.",
+    "The subtasks are split again. Leaves with 2 elements are at the threshold and are computed directly: 4, 5, 14 and 8.",
+    "Join: each parent waits for its children and combines their results. 4 plus 5 is 9, and 14 plus 8 is 22.",
+    "At the root, 9 plus 22 gives 31. This is a typical case of synchronous threading."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "In Java, fork-join is written with a Recursive Task. The compute method checks the size of its range. If the range is small, it sums the elements directly. Otherwise it splits the range at the middle into a left task and a right task. It calls fork on the left task to start it asynchronously, computes the right task itself, and then joins the left task and adds the two sums. The whole job is started with the common pool's invoke method. For the array 1 to 100,000, the output with JDK 21 is 5000050000. Each worker has a double-ended queue, or deque, of tasks. The owner takes tasks from its own end, and an idle worker steals from the other end. This is work stealing, and the load balances itself."
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "We now trace the fork-join sum on the array 2, 7, 1, 8, 2, 8, 1, 8 with a limit of 2 and a single worker. The root task covers indexes 0 to 8. 8 minus 0 is 8, which is above the limit, so it is not computed directly.",
+    "The task is split in two with mid equal to 4. Left fork puts the range 0 to 4 on the worker's deque. It does not run yet.",
+    "The right half, 4 to 8, runs on the same thread by a direct call to compute.",
+    "The range 4 to 8 is split too, and the range 4 to 6 goes on the deque.",
+    "The range 6 to 8 has 2 elements, which is at the limit. It is summed directly: 1 plus 8 is 9.",
+    "Left join is called. The range 4 to 6 is still at the end of the deque, and nobody stole it. The worker pops it and runs it itself: 2 plus 8 is 10.",
+    "The range 4 to 8 gives 10 plus 9, which is 19. This is returned to the root.",
+    "The root calls left join. The range 0 to 4 is popped and run. It is split as well, and the range 0 to 2 goes on the deque.",
+    "The range 2 to 4 is a leaf: 1 plus 8 is 9.",
+    "Join runs the leaf 0 to 2: 2 plus 7 is 9. So the range 0 to 4 gives 9 plus 9, which is 18.",
+    "At the root, 18 plus 19 is 37. If the pool had an idle worker, it could steal tasks such as 0 to 4 from the deque. The order would change, but the result would not."
+   ]
+  },
+  {
+   "slide": 44,
+   "text": "OpenMP is a set of compiler directives and a library for C, C plus plus and Fortran, for shared-memory systems. The pragma omp parallel directive marks a parallel region. By default it uses as many threads as there are cores, and the number can be set with the OMP NUM THREADS variable or the num threads clause. In the example, every thread prints hello with its thread number. The parallel for directive splits the loop iterations among threads. Here each thread adds parts of arrays a and b into c, and the reduction clause combines the partial sums into s safely. Compile with gcc and the dash f openmp option. The order of the hello lines can change on every run."
+  },
+  {
+   "slide": 45,
+   "text": "Grand Central Dispatch, or GCD, is Apple's run-time library and language extension for macOS and iOS. Its unit of work is a block, a small piece of code written with a caret. Blocks are placed on dispatch queues. A serial queue, such as the main queue, runs them in order, and a concurrent queue runs them in parallel. Quality of service classes set the priority. When a block is removed from a queue, it is given to an idle thread in a pool, and GCD manages the threads entirely. In the example, a block is sent asynchronously to a global queue. oneTBB, the open-source successor of Intel Threading Building Blocks, offers parallel for, and its scheduler spreads tasks over threads with work stealing. In Swift, async and await have largely replaced GCD."
+  },
+  {
+   "slide": 46,
+   "text": "What happens when a thread calls fork? In the figure, the parent process has three threads, and T2 calls fork. In the child, only a copy of T2 exists. If T1 held a lock at that moment, that lock may stay locked forever in the child. Some UNIX systems offered two versions of fork, one copying all threads and one copying only the caller. POSIX copies only the calling thread. This is right if exec is called right after fork, because the new program replaces the whole address space anyway. Until exec, the child should use only async-signal-safe functions. p thread at fork helps put locks in order, and posix spawn is often the better choice."
+  },
+  {
+   "slide": 47,
+   "text": "A signal tells a process that an event has occurred. In a multithreaded process, the question is which thread should receive it. There are four options. A synchronous signal such as SIGSEGV or SIGFPE goes to the thread that caused it. Some termination cases go to every thread. A process signal such as SIGINT goes to any thread that does not block it. Or a dedicated thread can receive all signals in a sigwait loop. Signal handlers are shared by the whole process, but the signal mask is per thread and is set with p thread sig mask. p thread kill sends a signal to a specific thread. Good practice is to block signals in all threads and let one thread wait with sigwait. With user-level threads, the kernel knows only the process. Windows has no signals, and the closest thing is the asynchronous procedure call."
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "This slide compares two kinds of thread cancellation. Asynchronous cancellation ends the target at once, possibly while it holds a lock. Deferred cancellation, the default, lets the target end in order at cancellation points. First, main calls p thread cancel on T. In deferred mode this is only a request, and T keeps running.",
+    "T reaches a cancellation point, such as read, sleep, p thread cond wait or p thread test cancel.",
+    "The cleanup handlers registered with p thread cleanup push run. Locks are released and memory is freed.",
+    "T ends, and p thread join returns the value PTHREAD CANCELED. In Java the counterpart is the cooperative interrupt method. Thread stop has not worked since JDK 20."
+   ]
+  },
+  {
+   "slide": 49,
+   "text": "Global variables designed for single-threaded programs cause conflicts between threads. The classic example is errno in UNIX. In the figure, thread 1 calls access on a file, and errno is set to EACCES. Then a context switch happens. Thread 2 calls open, which fails and sets errno to ENOENT. When thread 1 runs again and reads errno, it sees ENOENT, which is the wrong error. There is only one copy of the variable. The fix is to forbid such variables, or to give each thread its own copy. In today's C libraries, errno is thread-local."
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "This slide explains thread-local storage. First, a plain global int named err: both threads read and write the same variable, and the last writer wins.",
+    "With underscore Thread local int err in C11, each thread gets its own copy. T1 has ENOENT and T2 has EACCES, and T2 does not see what T1 wrote.",
+    "The same idea in Java uses ThreadLocal. With JDK 21 the output is A 1, B 2 and main 0, so main sees the initial value. Unlike a local variable, thread-local data lives across function calls. It is like a global, but private to the thread. Typical uses are errno, a transaction ID and a random number generator."
+   ]
+  },
+  {
+   "slide": 51,
+   "text": "Non-reentrant library routines keep their internal state in static variables. For example, one thread puts a message in a shared buffer, a context switch occurs, and another thread writes to the same buffer, so the first message is lost. While malloc updates its free list, the list is briefly inconsistent, and a thread cutting in may get an invalid pointer. Modern malloc uses internal locks and per-thread arenas. Thread-safe code can be called from several threads at once, using locks or no state. Reentrant code uses no shared state. The table gives safe versions: strtok r for strtok, localtime r for localtime, rand r or a local generator for rand, strftime for asctime and ctime, and DateTimeFormatter for SimpleDateFormat in Java. In the figure, two threads share strtok's hidden pointer, and T1 gets y from T2's string."
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "Counter plus plus looks like one line, but the machine runs three steps: load, add and store. The counter starts at 5, and two threads each increment it once, so we expect 7. First, T1 loads the value into its register: R1 is 5.",
+    "T2 cuts in, or runs at the same time on the other core, and also reads 5 into R2.",
+    "T2 adds 1 and stores the result. Now counter is 6.",
+    "T1 continues from its old value. It stores 5 plus 1, which is 6. T2's increment is lost. This is called a lost update.",
+    "The fix: load, add and store must be atomic. With a lock, the critical section runs one thread at a time, and the result is 7. In C use a mutex or atomic fetch add, and in Java use synchronized or AtomicInteger."
+   ]
+  },
+  {
+   "slide": 53,
+   "text": "This Java program makes the race visible. Two threads each increment a shared counter one million times, and main joins both and prints the counter. We expect 2,000,000, but three runs with JDK 21 gave about 1.46 million, 1.54 million and 1.91 million. Every run gives a different and smaller result. The result is nondeterministic: it depends on scheduling, the number of cores and the JIT compiler. That is why this output cannot be traced step by step. Fixes are a synchronized block, AtomicInteger with increment And Get, or LongAdder. Best of all, each thread counts in a local variable, and the counts are combined at the end. This is the fork-join idea."
+  },
+  {
+   "slide": 54,
+   "text": "Linux does not separate processes from threads. Both are tasks, described by a task struct. The clone system call decides with flags what the new task shares with its parent. With fork, the memory, files, file system information and signal handlers are all copied. With clone and sharing flags, both tasks point to the same structures. With no flags, clone behaves like fork. p thread create is roughly clone with the flags for shared memory, file system, files, signal handlers and thread group. The CLONE THREAD flag puts the new task in the same thread group, so get pid returns the same value for all threads, while get tid differs."
+  },
+  {
+   "slide": 55,
+   "text": "To sum up, threads have these advantages. Responsiveness: when one thread blocks, another handles the user. Resource sharing: memory, open files and sockets. Speed: creation and switching are cheaper than for processes. Hardware parallelism: one process can use many cores. And there is parallelism even with blocking calls, as in the web server, with an easy programming model. The disadvantages are these. Shared data needs synchronization, with the risk of races and deadlock. Threads of one process are not independent: if one crashes, the process crashes. There is no memory protection between threads. Debugging and testing are hard, because bugs depend on timing. Choose processes when isolation is needed, such as browser tabs, and threads for tight data sharing at low cost. Chrome uses both."
+  },
+  {
+   "slide": 56,
+   "text": "Here are the first review questions. Which of register values, heap, global variables and stack are shared among the threads of a process? Is there concurrency on a single-core system, and is there parallelism? If 80 percent of a program can be parallelized, what is the speedup on 8 cores, and what is the theoretical upper limit? In the many to one model, what happens if a thread blocks in read, and why can the process not benefit from multiple cores? Try to answer each question yourself before you look at the answers on the slide."
+  },
+  {
+   "slide": 57,
+   "text": "Here are the remaining review questions. Two threads each increment a counter, which starts at 0, once. What final values are possible? Give two advantages of a thread pool over creating new threads. What is the difference between deferred and asynchronous cancellation, and why is deferred preferred? In POSIX, how many threads does the child have after a three-threaded process calls fork? Think about each question first, then check the answers on the slide."
+  },
+  {
+   "slide": 58,
+   "text": "The main references for this chapter are Operating System Concepts by Silberschatz, Galvin and Gagne, chapter 4, and Modern Operating Systems by Tanenbaum and Bos, section 2.2 on threads. We also used Operating Systems: Three Easy Pieces by Remzi and Andrea Arpaci-Dusseau, the POSIX standard with the pthreads and clone manual pages on Linux, the Java proposal on virtual threads, and the OpenMP specification."
+  },
+  {
+   "slide": 59,
+   "text": "This is the end of Chapter 4: Threads. We came here from Chapter 3: Processes. The next chapter is Chapter 5: CPU Scheduling. Thank you for watching."
+  }
+ ]
+}

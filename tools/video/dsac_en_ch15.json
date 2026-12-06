@@ -1,0 +1,353 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_15_Graphs.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Data Structures and Algorithms with C, Chapter 15: Graphs. We start with the Königsberg bridge problem. Then we look at graph definitions, the matrix and list representations, the adjacency multilist, depth-first and breadth-first search, and connected components."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. You will define a graph as a set of vertices and a set of edges, and use the ideas of directed and undirected graphs, adjacency, subgraphs, paths, degree and connectivity. You will justify that the sum of the degrees equals two times the number of edges, and that a connected graph needs at least n minus 1 edges. You will build adjacency matrices, adjacency lists, sequential arrays, orthogonal lists and adjacency multilists in C. You will code and trace depth-first and breadth-first search and show that both run in order n plus e. You will use them to find connected components, cycles and bipartite graphs. Finally, you will choose a representation from the operations the problem needs: data structure first, then code."
+  },
+  {
+   "slide": 3,
+   "steps": [
+    "This slide shows the problem that started graph theory. On the Pregel river, two islands and two banks are joined by 7 bridges. Can we cross every bridge exactly once and return to the start?",
+    "In 1736 Euler made each land mass a vertex and each bridge an edge. What matters is not the shape of the map but which parts are connected.",
+    "Such a walk exists only if every vertex has even degree, because each time we enter a vertex we must also leave it. Here the degrees are 5, 3, 3 and 3, all odd, so no such walk exists."
+   ]
+  },
+  {
+   "slide": 4,
+   "text": "A graph G consists of two finite sets: a nonempty set V of vertices, also called nodes, and a possibly empty set E of edges, also called arcs. In an undirected graph, the edge from v0 to v1 is the same as the edge from v1 to v0. In a directed graph, or digraph, they are two different edges. A directed edge has a tail and a head: the arrow leaves the tail and points into the head. On the screen, G1 is the complete graph on four vertices. G2 is a tree with no cycles. G3 is a directed graph with three vertices, and the edges from 0 to 1 and from 1 to 0 are both listed. G4 has two components. E is a subset of the Cartesian product of V with itself, and it need not contain every pair."
+  },
+  {
+   "slide": 5,
+   "text": "Graphs have a very wide range of uses. In engineering they help analyze electrical circuits, plan projects with activity networks, and identify chemical compounds. Shortest paths, routing and many problems on computer networks are graph problems. Trees are graphs too, and topological sorting and finite automata are built on graphs. In transport networks we ask for the maximum flow, for example how much oil or water we can move from a source to a sink. A minimum spanning tree connects villages with the least cable. Connectivity questions are also common: is the graph connected, how many components does it have, is a network broken?"
+  },
+  {
+   "slide": 6,
+   "text": "If there is an edge between v0 and v1 in an undirected graph, then v0 and v1 are adjacent, and the edge is incident on both of them. A graph G prime is a subgraph of G if its vertex set is a subset of the vertices of G and its edge set is a subset of the edges of G. A single vertex is also a subgraph. On the screen we see some of the possible subgraphs of G1, and some subgraphs of the directed graph G3. Note that when a subgraph keeps an edge, it must also keep both endpoints of that edge."
+  },
+  {
+   "slide": 7,
+   "text": "A path is a sequence of vertices where each pair of consecutive vertices is joined by an edge. If there is a path from v0 to v1, the two vertices are connected. If every distinct pair of vertices is joined by a path, the graph itself is connected. The degree of a vertex is the number of edges incident on it. In G2, vertex 0 has degree 2 and vertex 4 has degree 1. In G1, vertex 1 has degree 3. In a digraph, the degree is the in-degree plus the out-degree. In G3, vertex 0 has degree 1 plus 1, which is 2, vertex 1 has degree 3, and vertex 2 has degree 1. A degree is always stated for a particular vertex."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "This slide shows Theorem 1: the sum of the degrees is two times the number of edges. We add the edges of G1 one by one. The first edge joins 0 and 1, both degrees become 1, and the sum is 2.",
+    "The second edge is added. Each endpoint's degree rises by 1, so the sum rises by 2 and becomes 4, which equals 2 times 2.",
+    "The third edge is added. Vertex 0 now has degree 3, and the degree sum is 6, two times 3 edges.",
+    "The fourth edge is added. The degree sum becomes 8, again two times the number of edges.",
+    "The fifth edge is added. The sum is now 10, because each edge adds 1 to each of its two endpoints.",
+    "The sixth edge is added. Every vertex has degree 3, the sum is 12, and there are 6 edges. The proof also holds for graphs with multiple edges."
+   ]
+  },
+  {
+   "slide": 9,
+   "text": "We have seen the concepts. Now we turn to the main question of this chapter: how do we represent a graph in memory? We will study five representations. The first is the adjacency matrix. The second is adjacency lists, together with the inverse lists. The third is the sequential array representation. The fourth is orthogonal lists for directed graphs. The fifth is adjacency multilists. We will also add a weighted representation that stores a cost on each edge. Our aim is not to teach discrete mathematics, but to turn a graph into a structure a program can use. For each representation we ask: how much memory does it need, how fast can we test an edge, and how fast can we find all neighbors of a vertex?"
+  },
+  {
+   "slide": 10,
+   "text": "For a graph with n vertices, the adjacency matrix is an n by n matrix. The entry in row i and column j is 1 if there is an edge from i to j, and 0 otherwise. For an undirected graph the matrix is symmetric, so we may store only the lower or upper triangle, but memory is still order n squared. In G1 every cell off the diagonal is 1. In the directed graph G3 the matrix is not symmetric. To find the degree of a vertex we count the 1s in its row, in order n. In a digraph the row gives the out-degree and the column gives the in-degree. In G3, vertex 2 has out-degree 0 and in-degree 1. To count the edges we count all the 1s and divide by 2, which is order n squared."
+  },
+  {
+   "slide": 11,
+   "text": "This slide shows the matrix of G4, which has two components, and checks its symmetry. The cells with a red frame are often written wrongly. A common mistake is to write row 1 as 1 0 1 0 and so on, or to get the end of row 7 wrong. The matrix of an undirected graph must be symmetric, and these rows break the symmetry. The correct row 1 has 1s only for neighbors 0 and 3, and the correct row 7 has a single 1 for neighbor 6. We can also find the number of components from the matrix, but each depth-first search scans neighbors in order n, so the total work is order n squared."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "This slide traces the degree function on the matrix of G3. It is called with n equal to 3 and v equal to 1, so we want the degree of vertex 1.",
+    "The two counters, out and in, are set to zero.",
+    "We read row 1, column 0. The value is 1, so out becomes 1.",
+    "Row 1, column 1 is 0. The out counter stays at 1.",
+    "Row 1, column 2 is 1. The out counter becomes 2, and the row is finished.",
+    "Now we scan column 1. In row 0 the value is 1, so in becomes 1.",
+    "In row 1 the value is 0, so in stays at 1.",
+    "In row 2 the value is also 0, so in is still 1.",
+    "The function returns 2 plus 1, which is 3. Both loops run n times, so the work is order n."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "In adjacency lists we replace each row of the matrix with a linked list. graph at index i points to the list of the neighbors of vertex i. Each list node is a structure with two fields: vertex, the number of the neighbor, and link, a pointer to the next neighbor in the list. Do not forget the semicolon and the type name at the end of the structure definition. On the screen we see G1 stored with adjacency lists, where every vertex has three neighbors. The drawback is that an undirected graph uses two nodes for each edge. To count the edges we count all the nodes and divide by 2, which takes order n plus e. In an undirected graph, the degree of vertex i is the number of nodes in list i, so it takes order of that degree."
+  },
+  {
+   "slide": 14,
+   "text": "This slide shows the lists of the undirected graph G4 and of the directed graph G3. In an undirected graph, if the lists are sorted, we can count in each list only the nodes whose number is below the head's number and skip the rest. Then each edge is counted once, but the work is still order n plus e. In a directed graph, the edge from 0 to 1 is different from the edge from 1 to 0, so every edge must be counted. The out-degree is easy to read from the lists. The in-degree, however, requires scanning every list. The fix is to also keep the inverse, or transpose, lists of incoming edges. They can be built in a single pass over the lists."
+  },
+  {
+   "slide": 15,
+   "text": "G5 is a sparse graph with 11 vertices and only 2 edges: one between 1 and 4 and one between 7 and 8. In the lists, graph at index 1 points to 4, graph at index 4 points to 1, and 7 and 8 point to each other. The other 7 heads are NULL. In total we need 11 heads and 4 nodes. The matrix needs 11 times 11, which is 121 cells, and it wastes 117 of them. The graph has 9 components. As a rule, consider lists for sparse graphs and a matrix for dense graphs. But always decide by the operations that will be performed on the graph."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "This slide traces the add edge function as it builds the lists of a graph with three vertices. For the edge between 0 and 1, we first call add edge with 0 and 1. Memory for a new node is allocated with malloc, and we check for NULL.",
+    "The new node gets vertex 1 and a NULL link, and graph at index 0 now points to it. The node went to the front of the list.",
+    "An undirected edge is stored twice. Now we call add edge with 1 and 0, and memory for a new node is allocated.",
+    "The node gets vertex 0 and goes to the front of the list of vertex 1.",
+    "Next comes the edge between 0 and 2. First, a new node is allocated for the list of vertex 0.",
+    "The node gets vertex 2, its link points to the old first node, which holds 1, and graph at index 0 now points to the new node.",
+    "For the other direction of the same edge we add to the list of vertex 2. Memory is allocated.",
+    "The node with vertex 0 goes to the front of the empty list of vertex 2.",
+    "The last edge joins 1 and 2. First, memory is allocated for the list of vertex 1.",
+    "The node with vertex 2 goes to the front of the list of vertex 1, and its link points to the old first node, which holds 0.",
+    "Now we add 1 to the list of vertex 2, and memory for a new node is allocated.",
+    "The node with vertex 1 goes to the front of the list of vertex 2. Each insert took constant time, and each list is in the reverse of arrival order."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "Edges come into the program one by one, and they must be added to the structure. A person can look at a drawing and draw the lists, but a program cannot. The algorithm has to do the work. If we insert at the front, each edge is placed in constant time, and the list ends up in the reverse of arrival order. The total build time is order n plus e. If we insert at the end, the order is kept, but each time we must walk to the NULL at the end, which costs order of the degree. Another option is to keep a last pointer for each list. If we keep each list sorted by vertex number, edge counting and traversal order become predictable, and each insertion costs order of the degree. At the end of the program, every list must be walked and its nodes released with free."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "This slide traces the transpose function, which builds the inverse lists of G3. First, all the heads of the rev array are set to NULL.",
+    "We read the edge from 0 to 1. Vertex 0 is added to the list rev at index 1, which stands for the edge from 1 to 0.",
+    "We read the edge from 1 to 0. Vertex 1 is added to the list rev at index 0.",
+    "We read the edge from 1 to 2. Vertex 1 is added to the list rev at index 2.",
+    "The list of vertex 2 is empty. No edges leave vertex 2.",
+    "Each node was looked at once, so the transpose was built in order n plus e. Now the in-degree can also be found in order of the degree."
+   ]
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "This slide shows the sequential representation of the undirected graph G4 in a single array. The first 9 cells hold starting indices, and then 14 neighbor entries follow. Each edge is still stored twice, but there are no pointers.",
+    "Example 1: the neighbors of 0 start at index 9, the value in cell 0, and stop before index 11, the value in cell 1. Cells 9 and 10 hold neighbors 1 and 2.",
+    "Example 2: the neighbors of 1 start at index 11 and stop before index 13. Cells 11 and 12 hold neighbors 0 and 3.",
+    "Example 3: the neighbors of 7 start at index 22 and stop before 23. Only cell 22 is used, so 6 is the single neighbor. This structure suits graphs that rarely change, not many insertions and deletions."
+   ]
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "This slide traces the print adj function on the array of G4. We print the neighbors of vertex 5.",
+    "k starts at the value in cell 5, which is 18. 18 is less than the value in cell 6, which is 20, so the 4 in cell 18 is printed.",
+    "k is now 19, still less than 20. The 6 in cell 19 is printed.",
+    "k is now 20, equal to the limit, so the loop ends. The number of neighbors is the difference of the two starting indices, which is the degree, so the work is order of the degree."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "If a digraph often needs both out-degree and in-degree, we must keep the lists and their inverse together, which means 2e nodes. The orthogonal representation stores each edge in a single node and puts that node on two lists at the same time. A node has four fields: tail, head, column link and row link. The row link, used for the tail, points to the next edge that leaves the same vertex. The column link, used for the head, points to the next edge that comes into the same vertex. On the screen, G3 has row heads and column heads, and the same nodes are drawn twice. Dark cells are NULL links. This structure resembles the linked sparse matrix. The lesson is: never trust the first solution that comes to mind. Ask whether another data structure would be more efficient."
+  },
+  {
+   "slide": 22,
+   "text": "In an adjacency multilist, the basic unit is the edge. There is one node for each edge, but that node is on the lists of both its endpoints. The edge structure has a marked field, two fields vertex1 and vertex2 for the endpoints, and two pointers, list1 and list2. list1 points to the next edge on the list of vertex1, and list2 points to the next edge on the list of vertex2. The marked field stops a processed edge from being handled again. To carry data on a vertex, we can add a field such as char data. The table shows the six edges of G1 as nodes N0 to N5. The heads are: graph at index 0 and graph at index 1 point to N0, graph at index 2 points to N1, and graph at index 3 points to N2. A vertex with no edges has a NULL head."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This slide traces the loop that prints the neighbors of vertex 2 in the multilist. p starts at graph at index 2, which is N1, the first edge of vertex 2.",
+    "N1 is the edge between 0 and 2. Vertex 2 is in the vertex2 field, so the other end, 0, is printed.",
+    "Since 2 was vertex2, we follow the list2 link. p moves to N3.",
+    "N3 is the edge between 1 and 2. Again 2 is vertex2, so the other end, 1, is printed.",
+    "We follow list2 again, and p moves to N5.",
+    "N5 is the edge between 2 and 3. This time 2 is vertex1, so the other end, 3, is printed.",
+    "Since 2 was vertex1, we follow the list1 link. This link is NULL.",
+    "p is NULL, so the loop ends. The neighbors of 2 are 0, 1 and 3, and each edge was stored only once."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "The traversal rule in a multilist is simple: if v is vertex1, follow list1, and if v is vertex2, follow list2. Stop at NULL. To add an edge, we could walk the list to the end and append, but inserting at the front saves the walk and takes constant time. The function ml add edge allocates a new edge node with malloc and checks for NULL. It sets marked to 0, stores the two endpoints, links list1 to the old head of u and list2 to the old head of v, and then makes both heads point to the new node. An undirected graph needs one head array, and a digraph also keeps a tail array. The gain is that we use only e nodes instead of 2e. If each edge must be placed in constant time, insert it at the front of the list."
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "This exercise gives a digraph with four vertices and five edges. You are asked for its adjacency matrix, its adjacency lists with their inverse, and its orthogonal lists. Try it yourself first.",
+    "In the matrix, the row is the tail and the column is the head. Row sums give the out-degrees, 2, 1, 1 and 1. Column sums give the in-degrees, 1, 1, 2 and 1.",
+    "The adjacency lists hold the outgoing edges, and their transpose holds the incoming edges. Together they use 2e, which is 10 nodes.",
+    "The orthogonal representation uses only e, which is 5 nodes. Each node is on the out-list of its tail and on the in-list of its head."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "This table compares the representations. The adjacency matrix needs order n squared memory. It tests an edge in constant time, but finding the neighbors of a vertex takes order n. Adjacency lists need memory for n heads plus 2e nodes. An edge test and a neighbor scan take order of the degree, and inserting at the front takes constant time. The sequential array is compact, but insertion and deletion are expensive because entries must be shifted. Orthogonal lists and multilists use order n plus e memory, and inserting at the front is constant time. The takeaway is that the first solution that comes to mind may not be a good one. Before writing any code, think about how the data will be stored. The right structure can lower the order of an algorithm."
+  },
+  {
+   "slide": 27,
+   "text": "In many problems an edge also carries a value, called its weight. The weight can be a distance, a cost or a time. On the screen, a graph with four vertices has weights written on its edges. In the cost matrix we store the weight instead of 1, and infinity when there is no edge. C has no integer infinity, so we choose a large constant. Using INT MAX is dangerous, because shortest-path algorithms add a weight to a distance, and the sum overflows. So we define a safe large constant. In the lists, we add a weight field to each node. Minimum spanning tree and shortest-path algorithms use this representation."
+  },
+  {
+   "slide": 28,
+   "text": "The basic operation on a graph is traversal. Given an undirected graph and a vertex v, we want to visit every vertex reachable from v. Here, to visit means to print the vertex's data. Depth-first search, or DFS, resembles the preorder traversal of a tree. Breadth-first search, or BFS, resembles the level-order traversal of a tree. Both use a graph stored as adjacency lists, and the lists are sorted. We will use the sample graph with eight vertices on the screen, and its lists, in the traces that follow. For example, the neighbors of 0 are 1 and 2, and the neighbors of 7 are 3, 4, 5 and 6."
+  },
+  {
+   "slide": 29,
+   "text": "In DFS we first visit v. Then we pick an unvisited vertex w from the list of v and continue the search from w. A stack is needed to remember our place in each list. When a vertex has nowhere left to go, we pop a vertex from the stack and continue. A recursive routine makes this scheme easy, because the stack is the call stack. The dfs function marks the vertex as visited, prints it, and then, for each neighbor on its list that is not yet visited, calls itself. The global array visited must start out FALSE for every vertex. The program includes the stdbool header and defines the constants TRUE and FALSE."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "This slide traces dfs from vertex 0 on the sample graph. Watch the visited array and the call stack. dfs of 0 is called, and 0 is marked and printed.",
+    "The first neighbor of 0 is 1, which is unvisited, so dfs of 1 is called. Vertex 1 is marked and printed.",
+    "The first neighbor of 1 is 0. visited at index 0 is TRUE, so it is skipped.",
+    "The next neighbor is 3, which is unvisited, so dfs of 3 is called. Vertex 3 is marked and printed.",
+    "The first neighbor of 3 is 1. It is already visited, so it is skipped.",
+    "The next neighbor is 7, which is unvisited, so dfs of 7 is called. Vertex 7 is marked and printed.",
+    "The first neighbor of 7 is 3. It is visited, so it is skipped.",
+    "The next neighbor of 7 is 4, which is unvisited, so dfs of 4 is called. Vertex 4 is marked and printed.",
+    "The first neighbor of 4 is 1. It is visited, so it is skipped.",
+    "The other neighbor of 4 is 7, also visited and skipped. dfs of 4 is finished.",
+    "We continue where 7 left off. Neighbor 5 is unvisited, so dfs of 5 is called, and 5 is marked and printed.",
+    "The first neighbor of 5 is 2, which is unvisited, so dfs of 2 is called. Vertex 2 is marked and printed.",
+    "The first neighbor of 2 is 0. It is visited, so it is skipped.",
+    "The next neighbor of 2 is 5, also visited and skipped. The call stack now holds seven dfs calls."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "This slide continues the trace of dfs from 0. The last neighbor of 2 is 6, which is unvisited, so dfs of 6 is called. Vertex 6 is marked and printed.",
+    "The first neighbor of 6 is 2. It is visited, so it is skipped.",
+    "The other neighbor of 6 is 7, also visited and skipped.",
+    "dfs of 6 and dfs of 2 are done. We resume where 5 left off. Neighbor 7 is visited, so it is skipped.",
+    "dfs of 5 is done. We resume where 7 left off. Its last neighbor, 6, is visited and skipped.",
+    "dfs of 7 and dfs of 3 are done. We resume where 1 left off. Neighbor 4 is visited and skipped.",
+    "dfs of 1 is done. We resume where 0 left off. Neighbor 2 is visited and skipped.",
+    "dfs of 0 is done. The visit order is 0, 1, 3, 7, 4, 5, 2, 6. The orange edges form a tree."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "The result of DFS depends on two things. The first is the start vertex. From 0 the order is 0, 1, 3, 7, 4, 5, 2, 6. From 6 it is 6, 2, 0, 1, 3, 7, 4, 5, and from 4 it is 4, 1, 0, 2, 5, 7, 3, 6. The vertices are the same, but the order is different. The second is the order of the lists. If the list of 0 were 2 then 1, the order would be 0, 2, 5, 7, 3, 1, 4, 6. So whether the lists were built by inserting at the front or at the end, or kept sorted, changes the traversal. dfs is called at most once per vertex, and each list is scanned once, so the work is order n plus e. With a matrix it would be order n squared. The traversal produces the depth-first spanning tree. Adding one more edge to it creates a cycle."
+  },
+  {
+   "slide": 33,
+   "text": "In BFS we start at v and mark it. Then we visit all the vertices on the list of v. After that, we visit the unvisited neighbors of the first vertex on that list, then those of the second, and so on. To keep this order, each visited vertex goes into a queue, which is first in, first out. When a list is finished, we take the next vertex from the queue and scan its list. The search ends when the queue is empty. Just as depth-first search needs a stack, breadth-first search needs a queue. In the code, a vertex is printed, added to the queue and marked as soon as it is found, so the same vertex never enters the queue twice."
+  },
+  {
+   "slide": 34,
+   "text": "BFS uses a dynamic queue. Each queue node holds a vertex number and a link to the next node. The addq function allocates a new node with malloc and checks for NULL. If the queue is not empty, the link of the rear node is set to the new node. If it is empty, the front pointer is set to the new node. Then the rear pointer moves to the new node. The deleteq function takes the value of the front node, moves the front pointer to the next node, frees the old node, and returns the value. A prototype that takes only the front pointer is not enough. When the queue becomes empty, the rear pointer must also become NULL, so deleteq also gets the address of the rear pointer."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "This slide traces bfs from vertex 0 on the sample graph. Watch the visited array and the queue. Vertex 0 is printed, marked and added to the queue.",
+    "The queue is not empty, so the front item 0 is removed. Now the list of 0 is scanned.",
+    "Neighbor 1 is unvisited. It is printed, added to the rear of the queue, and marked.",
+    "Neighbor 2 is also unvisited. It is printed, added to the queue and marked. The queue holds 1 and 2.",
+    "The front item 1 is removed. Now the list of 1 is scanned.",
+    "Neighbor 0 was already marked. Neighbor 3 is unvisited, so it is printed, added to the queue and marked.",
+    "Neighbor 4 is unvisited, so it is printed, added and marked. The queue holds 2, 3 and 4.",
+    "The front item 2 is removed. Now the list of 2 is scanned.",
+    "Neighbor 0 is marked. Neighbor 5 is unvisited, so it is printed, added to the queue and marked.",
+    "Neighbor 6 is unvisited, so it is printed, added and marked. The queue holds 3, 4, 5 and 6.",
+    "The front item 3 is removed. Now the list of 3 is scanned.",
+    "Neighbor 1 is marked. Neighbor 7 is unvisited, so it is printed, added and marked. All vertices are now marked."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "This slide continues the trace of bfs from 0. The front item 4 is removed. Its neighbors 1 and 7 are marked, so nothing is added to the queue.",
+    "The front item 5 is removed. Its neighbors 2 and 7 are marked.",
+    "The front item 6 is removed. Its neighbors 2 and 7 are marked.",
+    "The front item 7 is removed, and the queue becomes empty. All neighbors of 7 are marked.",
+    "The queue is empty, so the search ends. The order is 0 to 7, level by level. The orange edges form the breadth-first spanning tree."
+   ]
+  },
+  {
+   "slide": 37,
+   "text": "In BFS each vertex enters the queue once, so the while loop runs n times. The lists hold 2e nodes in all, because the degrees add up to 2e. The total work is order n plus e. With a matrix it would be order n squared. BFS visits vertices in order of the number of edges from the start, so it gives the shortest-path tree of an unweighted graph. The ideas of depth-first and breadth-first search also appear in artificial intelligence, when a search space is traversed as a tree, for example in minimax, B star search, and branch and bound. In game problems, listing all possible moves means expanding breadth-first. DFS uses a stack or recursion and goes deep, which suits components and cycles. BFS uses a queue and goes layer by layer, which finds the path with the fewest edges."
+  },
+  {
+   "slide": 38,
+   "text": "Is an undirected graph connected, and how many components does it have? The connected function loops over all vertices. When it finds an unmarked vertex, a new component starts. It calls dfs from that vertex and then prints a new line. Each call of DFS or BFS marks one whole component. If we increment a counter on each new line, we also get the number of components. For the first graph on the screen, with ten vertices, the output has three lines: 0, 1, 3, 2, then 4, 5, 6, then 7, 8, 9. The second graph, with eleven vertices, has four components. Its second line is 1, 2, 4, 3, and vertex 5 belongs to the next component."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "This slide traces the connected function on the graph with ten vertices. When i is 0, the vertex is unmarked, so a new component starts. dfs of 0 visits 0, 1, 3 and 2.",
+    "dfs returned, so we go to a new line. The component count is 1.",
+    "When i is 1, the vertex was already marked by the previous DFS. The if is skipped, in constant time.",
+    "When i is 2, the vertex is also marked, so it is skipped.",
+    "When i is 3, the vertex is marked, so it is skipped.",
+    "When i is 4, the vertex is unmarked, so a new component starts. dfs of 4 visits 4, 5 and 6, and the count becomes 2.",
+    "dfs returned, so we go to a new line.",
+    "When i is 5, the vertex is marked, so it is skipped.",
+    "When i is 6, the vertex is marked, so it is skipped.",
+    "When i is 7, the vertex is unmarked, so a new component starts. dfs of 7 visits 7, 8 and 9, and the count becomes 3.",
+    "dfs returned, so we go to a new line.",
+    "When i is 8, the vertex is marked, so it is skipped.",
+    "When i is 9, the vertex is marked, so it is skipped.",
+    "i becomes 10 and the loop ends with 3 components. In total, every vertex and every list was processed once."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "In the connected function, the outer for loop runs n times, and the inner dfs is order n plus e. Is the complexity their product, order n squared or more? No. Simply multiplying the two costs is wrong here. With a single component, the first iteration runs dfs in order n plus e, and every entry of visited becomes TRUE. For the other values of i the if is skipped, so each iteration takes constant time. With several components, the components are disjoint, so each vertex and each edge is still processed once. The total work is order n plus e. If the graph were stored as a matrix, each dfs call would search for neighbors in order n, so finding components would be order n squared."
+  },
+  {
+   "slide": 41,
+   "text": "The theorem says that a graph needs at least n minus 1 edges to be connected. This condition goes only one way. n minus 1 edges are necessary but not sufficient: a graph with n minus 1 edges may or may not be connected. With fewer edges it is certainly not connected. The upper limit is the complete graph, where all vertices are adjacent to each other. Then the number of edges is n minus 1, plus n minus 2, and so on down to 1, which is n times n minus 1, divided by 2. So the number of edges can be quadratic in n. On the screen, the complete graph on five vertices has 10 edges, and next to it a connected tree has 4 edges. In a connected simple graph, the number of edges lies between these two limits."
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "This slide traces the has cycle function on an undirected graph. The function takes each vertex together with its parent, the vertex we came from. The first call has v equal to 0 and parent minus 1, and 0 is marked.",
+    "Neighbor 1 of vertex 0 is unmarked. has cycle is called with v equal to 1 and parent 0, and 1 is marked.",
+    "Neighbor 0 of vertex 1 is marked, but it is the parent of 1. It is the edge we came in on, so it is not a cycle.",
+    "Neighbor 2 of vertex 1 is unmarked. The function is called with v equal to 2 and parent 1, and 2 is marked.",
+    "Neighbor 1 of vertex 2 is marked, but it is the parent. This is not a cycle.",
+    "Neighbor 3 of vertex 2 is unmarked. The function is called with v equal to 3 and parent 2, and 3 is marked.",
+    "Neighbor 1 of vertex 3 is marked, and it is not the parent, which is 2. The back edge between 3 and 1 means there is a cycle, and TRUE is passed up through the calls."
+   ]
+  },
+  {
+   "slide": 43,
+   "text": "In an undirected graph, during DFS, a visited neighbor that is not the parent gives a back edge, and a back edge means a cycle. This check runs in order n plus e. In a directed graph the rule is different. An edge to a vertex that is currently on the call stack, shown in gray, is a cycle. For this we use three colors: white, gray and black. A topological sort routine also catches cycles. Cycle detection matters. With prerequisite tasks in a project, a cycle means the project never finishes. In a minimum spanning tree, a cycle means an extra edge. If the same DFS is written with a matrix, the work becomes order n squared."
+  },
+  {
+   "slide": 44,
+   "steps": [
+    "This slide shows the bipartite graph test. A graph is bipartite if its vertices can be split into two sets so that every edge joins different sets, like students and courses. We color with BFS, giving each neighbor the opposite color. First, in the 6-cycle, vertex 0 gets color 0.",
+    "Vertex 1, a neighbor of 0, gets the opposite color, color 1.",
+    "Vertex 5, the other neighbor of 0, also gets color 1.",
+    "Vertex 2, a neighbor of 1, gets color 0.",
+    "Vertex 4, a neighbor of 5, also gets color 0.",
+    "Finally, vertex 3 gets color 1. No edge joins two vertices of the same color, so the 6-cycle is bipartite.",
+    "Now we try the triangle. Vertex 0 gets color 0.",
+    "Vertex 1 gets the opposite color, color 1.",
+    "Vertex 2 is also a neighbor of 0, so it also gets color 1.",
+    "Vertices 1 and 2 are adjacent and have the same color, so the triangle is not bipartite. A graph is bipartite exactly when it has no odd-length cycle. The test costs the same as BFS, order n plus e."
+   ]
+  },
+  {
+   "slide": 45,
+   "text": "This slide is an interactive lab for DFS and BFS. On the screen we see the C code of the dfs and bfs functions, next to the graph, the visited array, and the call stack or the queue. There are four ready scenarios: DFS on the sample graph with eight vertices, BFS on the same graph, and DFS and BFS on G4, which has two components. The code runs step by step, and at each step the highlighted line and the variable values can be followed. The video shows only the starting screen. Open the slides page, run the scenarios yourself, and compare the output with the traces on the earlier slides."
+  },
+  {
+   "slide": 46,
+   "text": "This table summarizes the costs in this chapter. Memory is order n squared for the matrix and order n plus e for lists, where undirected lists hold 2e nodes. The degree in an undirected graph takes order n with the matrix and order of the degree with lists. In a digraph, the in-degree needs the inverse lists. Counting edges is order n squared with the matrix and order n plus e with lists, using Theorem 1: the degree sum divided by 2. DFS and BFS, connected components, cycle detection and the bipartite test are all order n squared with a matrix and order n plus e with lists. For components, the cost is not a product. Building the transpose lists takes order n plus e in a single pass. Here n is the number of vertices, e the number of edges, and d the degree of a vertex."
+  },
+  {
+   "slide": 47,
+   "text": "Let us look at common mistakes. First, assuming that in a digraph the edge from v to u exists because the edge from u to v does, and taking the matrix to be symmetric. Second, in BFS, marking a vertex when it leaves the queue instead of when it enters. Then the same vertex is queued several times. Third, forgetting to reset the global visited array to FALSE before each traversal. Fourth, multiplying the outer for loop by the cost of DFS and calling components order n times n plus e. Fifth, not checking the result of malloc when building lists, and not freeing the lists at the end of the program. Sixth, appending each edge at the end and walking the list from the start each time, which misses the constant-time insert at the front."
+  },
+  {
+   "slide": 48,
+   "text": "These exercises review the chapter. Try them yourself first. The first asks whether a simple undirected graph with degree sequence 3, 3, 2, 2, 1 exists, and if so, how many edges it has. The second asks which indices hold the neighbors of vertex 5 in the sequential array of G4. The third asks you to run DFS and BFS on the sample graph with eight vertices, starting at 7. The fourth asks what happens if the marking line in the BFS code is moved after deleteq. The fifth asks for a routine that counts the components of a graph given as a matrix, and its complexity. The sixth asks which structure would report the in-degree of a digraph in constant time, and how to update it. Hints are on the slide, but look at them only after you write your own answers."
+  },
+  {
+   "slide": 49,
+   "text": "Let us summarize the chapter. For concepts, we defined a graph by its vertex and edge sets, and saw directed and undirected graphs, adjacency, subgraphs, paths and degree. The degree sum is two times the number of edges, and connectivity needs at least n minus 1 edges. For representations, the matrix uses order n squared memory and lists use order n plus e. We also saw the sequential array, orthogonal lists for digraphs, and the multilist, with one node per edge. For traversals, DFS uses recursion or a stack, and BFS uses a queue. Both are order n plus e with lists and order n squared with a matrix. For applications, we found connected components in order n plus e, detected cycles, and tested for bipartite graphs. These are the groundwork for spanning trees. As a method, think about the problem first, then about how the data is stored, and do not trust the first solution."
+  },
+  {
+   "slide": 50,
+   "text": "The references for this chapter are: Fundamentals of Data Structures in C by Horowitz, Sahni and Anderson-Freed, Chapter 6 on graphs. Introduction to Algorithms by Cormen and others, Chapter 20 on elementary graph algorithms. And Algorithms in C, Part 5: Graph Algorithms, by Sedgewick."
+  },
+  {
+   "slide": 51,
+   "text": "This is the end of Chapter 15: Graphs. The next chapter is Chapter 16: Sets and Union-Find."
+  }
+ ]
+}

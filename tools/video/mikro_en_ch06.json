@@ -1,0 +1,473 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_06_Arithmetic_Logic_and_Shift_Instructions.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is the Microprocessors course, Chapter 6: Arithmetic, Logic and Shift Instructions. We start with the FLAGS register and how each flag is computed. Then we look at addition, subtraction, comparison, logic, multiplication, division, single operand instructions, and shifts and rotates. The chapter ends with three examples: array addition, BCD adjustment and temperature conversion."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do four things. First, compute the carry, zero, sign, overflow, parity and auxiliary carry flags from the result of an operation, and explain how the carry flag differs from the overflow flag. Second, use the addition, subtraction, comparison, logic, multiply, divide, single operand, shift and rotate instructions with valid operands, and trace how shifts change the carry flag. Third, know the implicit registers of MUL, IMUL, DIV and IDIV, which are A L, A X and the D X and A X pair, and know the divide error. Fourth, trace the array addition, BCD adjustment and temperature conversion programs step by step."
+  },
+  {
+   "slide": 3,
+   "text": "The results of arithmetic and logic instructions change the status flags of the CPU. The flags live in the 16 bit FLAGS register. Each bit is one flag, and it is either 0 or 1. The 8086 uses 9 of these 16 bits. Six are status flags, and they describe the result of the last operation. Three are control flags, and they steer how the CPU behaves. In the figure, the dashed bits are unused on the 8086. Conditional jumps such as JZ, JC and JO make their decisions by reading these flags."
+  },
+  {
+   "slide": 4,
+   "text": "The table lists the flags in bit order. The carry flag at bit 0 shows unsigned overflow: a carry on addition or a borrow on subtraction. For example, 255 plus 1 gives A L equal to 0 with the carry flag set. The parity flag at bit 2 is 1 when the low byte of the result has an even number of 1 bits. The auxiliary carry flag at bit 4 is 1 when there is a carry or borrow from bit 3 into bit 4, and only the BCD adjust instructions use it. The zero flag at bit 6 is 1 when the result is zero, and the sign flag at bit 7 is a copy of the most significant bit. Trap, interrupt and direction are control flags. The overflow flag at bit 11 shows signed overflow: 100 plus 50 gives hex 96, which reads as minus 106."
+  },
+  {
+   "slide": 5,
+   "text": "The CPU only adds bits. Whether the numbers are signed or unsigned is the programmer's choice. The carry flag tells whether the result is right as an unsigned number, and the overflow flag tells whether it is right as a signed number. In the first row, hex F F plus 1 gives 256 unsigned, which does not fit, so the carry flag is 1. As signed numbers it is minus 1 plus 1, which is 0, so there is no overflow. In the second row, 100 plus 50 is right as unsigned but does not fit in a signed byte, so the overflow flag is 1. The rule: if two numbers with the same sign give a result with the other sign, the overflow flag is 1. Adding two numbers with different signs never sets it."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "In this trace we watch the bits of the A L register and the six status flags. The first MOV loads hex 9 C into A L: 156 unsigned, minus 100 signed. MOV does not change the flags.",
+    "ADD adds hex 70, which is 112. 156 plus 112 is 268, more than 255, so A L becomes hex 0 C and the carry flag is 1. Signed, minus 100 plus 112 is 12, which is correct, so the overflow flag is 0.",
+    "MOV loads hex 50, which is 80, into A L. The flags still show the result of the last ADD.",
+    "80 plus 80 is 160, correct as unsigned, so the carry flag is 0. But two positive numbers gave a negative result, hex A 0 or minus 96, so the overflow and sign flags are 1.",
+    "A L is added to itself. Unsigned 320 does not fit, so the carry flag is 1. Signed minus 192 does not fit either, so the overflow flag is 1. A L is hex 40 and both views are wrong.",
+    "A L is loaded with hex F F. The carry flag still shows 1 from the previous addition.",
+    "INC A L turns hex F F into 0, so the zero flag and the auxiliary carry flag become 1. INC does not touch the carry flag, so its 1 is left over from the earlier ADD.",
+    "CMC complements the carry flag, so it becomes 0. The other flags do not change."
+   ]
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "On this slide we compute the flags of one addition bit by bit. MOV loads hex 64, which is 100, into A L, and ADD adds hex 32, which is 50. The bits are added from right to left.",
+    "The result is hex 96. As an unsigned number it is 150, which is right. As a signed number it reads as minus 106, which is wrong.",
+    "The carry flag asks whether a carry came out of the leftmost bit. No carry came out, because 150 is not more than 255, so the carry flag is 0.",
+    "The carry into bit 7 is 1 and the carry out of bit 7 is 0. They differ, so the overflow flag is 1: two positive numbers gave a negative sum.",
+    "The sign flag is a copy of bit 7 of the result, so it is 1. The result is not zero, so the zero flag is 0.",
+    "The result has four 1 bits, an even number, so the parity flag is 1. The low nibbles are 4 and 2, their sum is 6 with no carry, so the auxiliary carry flag is 0."
+   ]
+  },
+  {
+   "slide": 8,
+   "text": "This slide holds an interactive flag calculator. On screen there is a list of instructions: ADD, SUB, CMP, AND, OR, XOR, TEST, INC, DEC, NEG and NOT. Next to it you choose a size of 8 bits or 16 bits, and there are two input boxes for the destination and the source. Values may be written in decimal, in hex or in binary. The calculator shows the result and the six status flags. Try the examples of this chapter with it on the slides page, and compare its flags with the ones you compute by hand."
+  },
+  {
+   "slide": 9,
+   "text": "The instructions in this chapter fall into three groups by operand form. Group 1 has two operand instructions: ADD, SUB, CMP, AND, TEST, OR and XOR. They take a destination and a source, and the result goes into the destination. Group 2 has the multiply and divide instructions: MUL, IMUL, DIV and IDIV. They take one operand, and the other operand is implicit: the A L, A X or D X register. Group 3 has single operand instructions: INC, DEC, NOT and NEG. Here the operand is both source and destination. Note that increment and decrement belong to group 3."
+  },
+  {
+   "slide": 10,
+   "text": "The table says what each instruction does. In group 1, ADD adds two values and SUB subtracts the source from the destination, and both write the result to the destination. CMP also subtracts, but it does not store the result. It only sets the flags. AND, OR and XOR do bitwise and, or, and exclusive or. TEST works like AND but does not store the result. In group 2, MUL multiplies unsigned numbers and IMUL signed ones. DIV divides unsigned and IDIV signed numbers, and both give a quotient and a remainder. In group 3, INC adds 1, DEC subtracts 1, NOT inverts every bit, and NEG changes the sign by taking the two's complement."
+  },
+  {
+   "slide": 11,
+   "text": "Group 1 instructions accept five operand forms: register and memory, memory and register, register and register, memory and immediate, and register and immediate. A register can be any general register, such as A X, B L or S I. Memory can be the location B X points to, an address like B X plus S I plus 7, or a variable. An immediate is a constant such as 5, minus 24, hex 3 F, or a binary number. Four forms are invalid. Both operands cannot be in memory. The sizes must match, so A L cannot be added to B X. The destination cannot be an immediate. And a segment register such as D S cannot be used with these instructions."
+  },
+  {
+   "slide": 12,
+   "text": "After a two operand instruction the result is always stored in the first operand, the destination. CMP and TEST store no result and only change the flags. ADD and SUB add the second operand to the first or subtract it from the first. CMP subtracts the second operand from the first and throws the result away. AND, OR and XOR work on matching bits of the two operands, and TEST is like AND but only sets the flags. The table at the bottom shows that ADD, SUB and CMP set all six status flags from the result. The logic instructions always clear the carry flag and the overflow flag, and they leave the auxiliary carry flag undefined."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "In this trace we watch how ADD, SUB and CMP set the flags. A L is loaded with hex F 0, which is 240. MOV does not change the flags, and they are all 0 at the start.",
+    "Hex 20 is added. hex F 0 plus hex 20 is hex 110, and A L keeps only hex 10. The carry out sets the carry flag to 1. Signed, minus 16 plus 32 is 16, which is correct, so the overflow flag is 0.",
+    "B L is loaded with 7. The flags still show the result of the ADD.",
+    "7 minus 9 is minus 2, which is hex F E. A borrow occurred, so the carry flag is 1, and the top bit is 1, so the sign flag is 1. The low nibble also borrows, so the auxiliary carry flag is 1.",
+    "CMP A L with hex 10 computes hex 10 minus hex 10, which is 0, so the zero flag is 1. A L does not change. This is how we test for equality.",
+    "CMP B L with 0 gives hex F E: the zero flag is 0, the sign flag is 1 and the carry flag is 0. Unsigned, hex F E is greater than 0, but signed, minus 2 is less than 0.",
+    "2 is added to B L. hex F E plus 2 is hex 100, so B L becomes 0, and the carry and zero flags are 1. Signed, minus 2 plus 2 is 0, which is correct, so the overflow flag is 0."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "In this trace we add two 32 bit numbers with ADC. The first number goes into the D X and A X pair. First the low word, hex F F F F, goes into A X.",
+    "Then the high word, 1, goes into D X. Together D X and A X hold hex 1 F F F F, which is 131071.",
+    "The second number goes into the C X and B X pair: hex 2 0 0 0 1, which is 131073.",
+    "ADD adds the low words. hex F F F F plus 1 does not fit, so A X becomes 0 and the carry flag is 1. This carry belongs to the high word.",
+    "ADC adds the high words plus the carry flag: 1 plus 2 plus 1 is 4. D X is 4, A X is 0, and the result is 262144, which is correct."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "In this trace we do the same with subtraction, using SBB. The first number is 262144: the high word 4 is in D X and the low word 0 is in A X.",
+    "The number to subtract is 65537: 1 in C X and 1 in B X.",
+    "SUB subtracts the low words: 0 minus 1. The low word is too small, so a borrow occurs. A X becomes hex F F F F and the carry flag is 1.",
+    "SBB subtracts the high words and also the carry flag: 4 minus 1 minus 1 is 2. The result is 196607. Instructions between SUB and SBB must not change the carry flag."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Here are the truth tables of the logic operations. AND gives 1 only if both bits are 1. OR gives 1 if at least one bit is 1. XOR, exclusive or, gives 1 if the two bits differ. NOT has one operand and inverts the bit. These rules apply to each of the 8 or 16 bits separately. So AND A L with B L is really 8 independent AND operations, one for each bit position. No carry or borrow moves between bits, unlike in addition."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "On this slide we see masking, which means changing chosen bits with a mask. AND clears bits: bit 5 is 0 in the mask hex D F, so it is cleared and the other bits are kept. Lowercase a becomes uppercase A.",
+    "OR sets bits: bit 5 is 1 in the mask hex 20, so it becomes 1. Uppercase A becomes lowercase a.",
+    "XOR flips bits: bit 5 is 1 in the mask, so it changes, and the letter switches case.",
+    "TEST tests bits: B L holds the character 7, hex 37, and it is tested with the mask 1. The result is 1, not zero, so the zero flag is 0. Bit 0 is 1 and the number is odd. B L does not change."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "This table lists common idioms. XOR A X with itself makes A X zero, sets the zero flag and clears the carry flag. It takes 2 bytes, shorter than MOV A X with 0, which takes 3. AND A L with hex 0 F turns an ASCII digit into a number, and OR A L with hex 30 turns a number into an ASCII digit. AND with hex D F clears bit 5 and makes a letter uppercase. OR with hex 20 sets bit 5 and makes it lowercase. TEST A L with 1 checks for an odd number, and TEST A L with hex 80 checks the sign bit, both without changing A L. Finally, OR A X with itself leaves A X unchanged but sets the zero and sign flags, so we learn whether A X is zero or negative."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "In this trace we watch the logic instructions change A L, B L and the flags. A L is loaded with the letter a, hex 61.",
+    "AND with hex D F gives hex 41, the letter A. It has two 1 bits, so the parity flag is 1. The carry and overflow flags are 0.",
+    "OR with hex 20 gives hex 61 again, the letter a. It has three 1 bits, so the parity flag is 0.",
+    "XOR with hex 20 flips bit 5, and A L is hex 41, the letter A, again.",
+    "B L is loaded with the character 7, hex 37, an ASCII digit.",
+    "AND with hex 0 F gives 7. B L now holds the number 7.",
+    "TEST B L with 1 gives 1, which is not zero, so the zero flag is 0 and the number is odd. B L does not change.",
+    "XOR B L with itself gives 0. The zero flag is 1, and the parity flag is 1 because zero 1 bits counts as even."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "The multiply instructions take one operand. With a byte operand, the operand is multiplied by A L and the 16 bit result goes into A X. With a word operand, it is multiplied by A X and the 32 bit result goes into the D X and A X pair, with the high half in D X. MUL multiplies unsigned numbers and IMUL signed numbers. Both use the same result registers. The operand can be a register or a memory location, for example MUL B L, or IMUL with the word that S I points to. The 8086 has no immediate operand here, so MUL 5 is invalid."
+  },
+  {
+   "slide": 21,
+   "text": "In the divide instructions the dividend is implicit. With a byte operand, A X is divided, the quotient goes into A L and the remainder into A H. With a word operand, the 32 bit number in the D X and A X pair is divided, the quotient goes into A X and the remainder into D X. DIV divides unsigned numbers and IDIV signed numbers. For the flags, MUL and IMUL set only the carry and overflow flags in a useful way: if the result needs the upper half, both are 1. The other flags are undefined. After DIV and IDIV all flags are undefined. If the divisor is 0, or the quotient does not fit in A L or A X, the CPU raises interrupt 0, the divide error. IDIV truncates the quotient toward zero, and the remainder has the sign of the dividend."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "On this slide we see the result registers and flags of multiply and divide step by step. A L is loaded with 200 and B L with 3. 200 is hex C 8, which is minus 56 as a signed byte.",
+    "MUL B L gives 200 times 3, which is 600, or hex 258, in A X. The result does not fit in A L, so the carry and overflow flags are 1.",
+    "With the same bits, IMUL B L gives minus 56 times 3, which is minus 168, or hex F F 58. This is a different result. Minus 168 does not fit in a byte, so both flags are 1.",
+    "With A L equal to minus 2 and B L equal to 5, IMUL B L gives minus 10, hex F F F 6. A H is only the sign extension of A L, so the result fits in A L and both flags are 0.",
+    "DIV B L divides A X, which is 23, by 5. The quotient 4 goes into A L and the remainder 3 into A H.",
+    "IDIV B L divides minus 23 by 5. The quotient in A L is minus 4 and the remainder in A H is minus 3. Check: minus 4 times 5 plus minus 3 is minus 23.",
+    "A X is 4096 and B L is 2. DIV B L gives the quotient 2048, which does not fit in A L, so the CPU raises the divide error. A word division was needed.",
+    "D X and A X are all ones and B X is 1. The divisor is not zero, but the quotient does not fit in A X, so the divide error happens again. Rule: if D X is not less than the divisor, the quotient cannot fit."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "Division needs a dividend twice as wide as the operand: A X for byte division, and the D X and A X pair for word division. Before unsigned division, clear the upper half, for example with MOV A H, 0 or XOR D X with itself. Before signed division, sign extend: CBW extends A L into A X, and CWD extends A X into the D X and A X pair. In the figure, hex F 9, which is minus 7, has bit 7 copied into every bit of A H, so A X is still minus 7 in 16 bits. Forgetting D X is a classic bug. An old value left in D X makes the dividend larger and can cause a divide error. The example code divides one zero zero zero by 7 as unsigned numbers, then minus one zero zero zero by 7 as signed numbers."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "In this trace we watch D X, A X and B X, and the dividend that D X and A X hold together. A X is loaded with 2000. In word division the dividend is D X and A X, so D X matters too.",
+    "XOR D X with itself clears D X. For unsigned division the dividend is now exactly 2000.",
+    "The divisor B X is loaded with 9.",
+    "DIV B X divides 2000 by 9. The quotient 222 goes into A X and the remainder 2 into D X. The flags are undefined.",
+    "A X is loaded with minus 2000. D X still holds the old remainder 2, so D X and A X now form a wrong dividend.",
+    "CWD copies the sign bit of A X, which is 1, so D X becomes hex F F F F. The dividend is minus 2000 in 32 bits.",
+    "IDIV B X divides minus 2000 by 9. A X is minus 222 and D X is minus 2. The remainder has the sign of the dividend.",
+    "A X is loaded with 2000 again, but D X was not cleared. D X still holds hex F F F E, so the dividend is about 4.29 billion.",
+    "DIV B X cannot fit the quotient in 16 bits, because D X is greater than the divisor. The CPU raises interrupt 0 and the program stops. The fix is to clear D X before dividing."
+   ]
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "In this trace we see a signed byte sum overflow and how CBW fixes it. A L and B L are both loaded with minus 92, which is hex A 4.",
+    "The two bytes are added and A L becomes hex 48, which is plus 72. Two negative numbers gave a positive sum, so the overflow flag is 1. The carry flag is also 1, but it does not matter in the signed view.",
+    "The overflow flag is 1, so JO jumps to the widen label. The true result, minus 184, is outside the range minus 128 to 127.",
+    "A L is loaded with minus 92 again and CBW runs. The top bit is 1, so A H becomes hex F F and A X is minus 92 in 16 bits.",
+    "The first number is saved in D X. The second number is moved from B L into A L and extended with CBW too.",
+    "The 16 bit addition gives A X equal to minus 184, which is correct. The result fits in 16 bits, so the overflow flag is 0."
+   ]
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "In this trace we add a signed byte array into a 16 bit sum. S I points to the start of the array, C X counts 4 elements, and B X, which holds the sum, is cleared.",
+    "A L reads the first element, plus 100. Its top bit is 0, so CBW sets A H to 0.",
+    "A X is added to B X, and the sum is 100.",
+    "A L reads minus 30, hex E 2. Its top bit is 1, so CBW sets A H to hex F F.",
+    "A X is added to B X, and the sum is 70.",
+    "A L reads plus 90. Its top bit is 0, so CBW sets A H to 0.",
+    "The sum is 160. If we had added bytes, 70 plus 90 would be more than 127, A L would read minus 96, and the overflow flag would be 1.",
+    "A L reads minus 7. Its top bit is 1, so CBW sets A H to hex F F.",
+    "A X is added to B X, and the sum is 153.",
+    "The loop ends and 153 is written to memory as the total. With MOV A H, 0 instead of CBW, minus 30 would be added as 226 and the sum would be wrong."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "In this trace we add a signed word array into a 32 bit total. S I points to the array, C X counts 3 words, and the 32 bit total in memory starts at 0.",
+    "A X reads 30000. It is positive, so CWD sets D X to 0.",
+    "ADD adds A X to the low word of the total. The low word becomes 30000 and the carry flag is 0.",
+    "ADC adds D X and the carry to the high word. Both are 0, so the high word stays 0.",
+    "A X reads 25000, and CWD sets D X to 0.",
+    "The low word becomes 55000, hex D 6 D 8. As a signed 16 bit number it looks negative, but that is no problem because the total is kept in 32 bits.",
+    "The high word stays 0, and the total is 55000.",
+    "A X reads minus 4000. Its top bit is 1, so CWD sets D X to hex F F F F, and D X and A X hold minus 4000 in 32 bits.",
+    "The low words add up to more than 16 bits. The low word becomes hex C 7 38 and the carry flag is 1.",
+    "The high word is hex F F F F plus 0 plus the carry, which wraps around to 0. The total is 51000, which is correct."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "This slide holds an interactive multiply and divide calculator. On screen you choose an instruction, MUL, IMUL, DIV or IDIV, and a size, byte or word. There are two input boxes: one for the implicit register, A L or A X, and one for the operand. The calculator shows which registers receive the result. For division the dividend is A X for bytes and the D X and A X pair for words. On the slides page, try some values yourself, including values that cause a divide error."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "The 8086 multiplies at most 16 bits by 16 bits. On this slide we multiply two 32 bit numbers with four partial products. First A and B are split into 16 bit halves: A1 and A0, B1 and B0.",
+    "A0 times B0 is not shifted. It goes into the two lowest words of the result, z1 and z0.",
+    "A1 times B0 and A0 times B1 are both shifted 16 bits left. They go into the columns z2 and z1.",
+    "A1 times B1 is shifted 32 bits left. It goes into the top columns, z3 and z2.",
+    "Now the columns are added. Column z1 gives a carry of 2, and column z2 also gives a carry of 2. Each ADD gives at most one carry, so the code needs a chain of ADC instructions.",
+    "The four columns give the 64 bit result, hex 8 F B C 28 35 57 D 1 B 6 40. A check in decimal gives the same value."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "In this trace we run the 32 bit multiply program and watch the four result words, z0 to z3. A X gets A0, and MUL multiplies it by B0. D X is not zero, so MUL sets the carry flag to 1.",
+    "The first partial product is written to z0 and z1.",
+    "A X gets A1, and MUL multiplies it by B0. This product is shifted 16 bits, so it is added into z1 and z2.",
+    "A X is added to z1. The sum overflows, z1 becomes hex 5 F 81 and the carry flag is 1.",
+    "ADC adds D X and the carry to z2, which gives hex 9 A 0 C. z2 was 0 before, so no new carry arises.",
+    "A0 is multiplied by B1. This product is also added into z1 and z2.",
+    "A X is added to z1. z1 becomes hex 57 D 1 and the carry flag is 1.",
+    "ADC adds D X and the carry to z2, which gives hex 69 21. The carry flag is 1 again, and this carry must go into z3.",
+    "ADC with 0 adds only the carry to z3, so z3 becomes 1.",
+    "A1 is multiplied by B1. This product is shifted 32 bits, so it is added into z2 and z3.",
+    "A X is added to z2. z2 becomes hex 28 35 and the carry flag is 1.",
+    "ADC adds D X and the carry to z3, which becomes hex 8 F B C. The 64 bit result is complete and matches the previous slide."
+   ]
+  },
+  {
+   "slide": 31,
+   "text": "The operand of a single operand instruction can be a register or a memory location, but not an immediate. INC and DEC affect only the zero, sign, overflow, parity and auxiliary carry flags. They leave the carry flag alone. NOT affects no flags at all. It inverts every bit of the operand, which gives the one's complement. NEG affects all six status flags. It negates the operand by taking the two's complement: invert every bit, then add 1. So 5 becomes minus 5, and minus 2 becomes 2. NEG sets the carry flag to 1 if the operand is not zero. Because INC and DEC keep the carry flag, a loop can step its counter while doing multi byte addition with ADC."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "On this slide we see bit by bit how NEG computes the two's complement. x is 5, which is zero zero zero zero zero one zero one in binary.",
+    "NOT inverts every bit and gives one one one one 1010, hex F A, which is minus 6. This is the one's complement.",
+    "Adding 1 gives hex F B, which is minus 5. NEG does both steps in one instruction, and since x is not zero, the carry flag is 1.",
+    "If x is hex F E, which is minus 2, NOT gives 1, and adding 1 gives 2. The negative of a negative is positive.",
+    "A special case is x equal to hex 80, minus 128. NOT gives hex 7 F, and adding 1 gives hex 80 again. Plus 128 does not fit in a byte, so the overflow flag is 1.",
+    "If x is 0, the result is 0. This is the only case where NEG leaves the carry flag at 0, and the zero flag is 1."
+   ]
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "In this trace we watch INC, DEC, NOT and NEG change A L, B L and the flags. A L is loaded with hex F F: 255 unsigned, minus 1 signed.",
+    "INC gives hex F F plus 1, which is 0, so the zero flag is 1. ADD would have set the carry flag, but INC leaves it alone, so it stays 0.",
+    "DEC gives 0 minus 1, which is hex F F, so the sign flag is 1. There was a borrow, but the carry flag still does not change.",
+    "B L is loaded with hex 7 F, plus 127, the largest positive byte.",
+    "INC gives hex 80, which is minus 128. This is a signed overflow, so the overflow and sign flags are 1.",
+    "NOT turns hex 80 into hex 7 F. The flags do not change at all, so the sign flag still shows 1.",
+    "NEG gives minus 127, hex 81. The operand is not zero, so the carry flag is 1. The sign flag is 1 and the overflow flag is 0."
+   ]
+  },
+  {
+   "slide": 34,
+   "text": "The shift instructions move bits in one direction. SHL, which is the same instruction as SAL, shifts left: a 0 enters from the right, and the bit shifted out goes to the carry flag. Each step multiplies by 2. SHR is the logical shift right: a 0 enters from the left, and it divides an unsigned number by 2. SAR is the arithmetic shift right: the sign bit is kept, and it divides a signed number by 2, rounding toward minus infinity. On the 8086 the shift count can only be 1 or the C L register. An immediate count above 1 is valid from the 80186 on. The overflow flag is defined only when the count is 1. SAR and IDIV round differently: minus 7 shifted right once gives minus 4, while IDIV by 2 gives minus 3."
+  },
+  {
+   "slide": 35,
+   "text": "In a rotate no bit is lost. ROL rotates left: bit 7 goes to both bit 0 and the carry flag. ROR rotates right: bit 0 goes to both bit 7 and the carry flag. RCL and RCR rotate through the carry flag. For a byte they form a 9 bit ring: the bit that leaves goes into the carry flag, and the old carry enters from the other end. In a rotate only the carry flag changes, plus the overflow flag when the count is 1. The sign, zero and parity flags are not affected. RCL and RCR are used for multi word shifts. For example, SHL A X by 1 followed by RCL D X by 1 multiplies the D X and A X pair by 2."
+  },
+  {
+   "slide": 36,
+   "text": "This slide holds an interactive shift and rotate explorer. On screen there is an input box for A L, and buttons for SHL, SHR, SAR, ROL, ROR, RCL and RCR, plus a button that flips the carry flag. Each button applies its instruction to A L with a count of 1. On the slides page, press SHL several times to see the number double at each step, and try SAR to see how the sign bit is kept."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "In this trace we multiply 13 by 5 without MUL, using shifts and additions. We watch B L, D L, C X, the carry flag and the result. The multiplicand B L is loaded with 13, hex 0 D.",
+    "The multiplier D L is loaded with 5, which is zero one zero one in binary. As in long multiplication on paper, we examine its bits one by one.",
+    "C X is loaded with 4, so the loop makes 4 passes for a 4 bit multiplier.",
+    "SHR shifts D L right by 1. The bit shifted out is 1, so the carry flag is 1.",
+    "The carry flag is 1, so JNC does not jump, and B L will be added.",
+    "B L is added to the result, which becomes 13, that is 13 times 1.",
+    "SHL shifts the multiplicand left by 1, so B L becomes 26.",
+    "LOOP decrements C X to 3 and goes back to the top.",
+    "D L is shifted right. The bit shifted out is 0, so the carry flag is 0.",
+    "The carry flag is 0, so JNC jumps to the skip label and nothing is added.",
+    "B L is shifted left and becomes 52.",
+    "LOOP decrements C X to 2.",
+    "D L is shifted right. The bit shifted out is 1, so the carry flag is 1.",
+    "The carry flag is 1, so B L will be added.",
+    "52 is added to the result, which becomes 65, hex 41. Now 13 times 4 has been added too.",
+    "B L is shifted left and becomes 104.",
+    "LOOP decrements C X to 1.",
+    "D L is shifted right. The bit shifted out is 0, so the carry flag is 0.",
+    "The carry flag is 0, so the addition is skipped.",
+    "B L is shifted left and becomes hex D 0.",
+    "LOOP decrements C X to 0, and the loop ends.",
+    "The result is 13 times 5, which is 65, hex 41. This is how CPUs without a MUL instruction multiply."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "Shifting is much faster than multiplying or dividing. On the 8086, MUL takes 70 to 133 clock cycles and DIV takes 80 to 162, while SHL on a register by 1 takes only 2. Multiplying or dividing by a power of 2 becomes a shift, and multiplying by other constants becomes shifts plus additions. In the first example, A X is multiplied by 3: A X is saved in B X, shifted left once, and B X is added. If A X is 25, we get 50 plus 25, which is 75. For unsigned division by 8, the remainder is the low 3 bits, taken with AND, and the quotient is a shift right by 3. Signed division uses SAR. For a negative dividend SAR rounds toward minus infinity while IDIV rounds toward zero: for minus 7 divided by 4, SAR gives minus 2 and IDIV gives minus 1."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "In this trace we multiply 37 by 10 with shifts and an addition, then divide the result by 16. We watch the bits of A X and B X. A X is loaded with 37, hex 25.",
+    "SHL A X by 1 moves the bits one place left, and a 0 enters from the right. A X is 74. This takes 2 clocks, while MUL takes more than 70.",
+    "A X, which is 37 times 2, is saved in B X.",
+    "A X is shifted left again and becomes 148, which is 37 times 4.",
+    "One more shift gives 296, which is 37 times 8.",
+    "ADD adds B X to A X: 296 plus 74 is 370, which is 37 times 10.",
+    "A X is copied to B X for the division.",
+    "AND B X with hex 0 F keeps the low 4 bits. They give the remainder of 370 divided by 16, which is 2.",
+    "C L is loaded with 4. On the 8086 a shift count above 1 must be in C L.",
+    "SHR A X by C L shifts 4 bits right, which divides by 16. A X is 23. Check: 23 times 16 plus 2 is 370.",
+    "RET ends the program."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "This example program adds two byte arrays element by element and writes the sums into a third array: element i of vec3 is element i of vec1 plus element i of vec2. The JMP start instruction jumps over the data definitions. Without it, the CPU would take the data bytes for instructions. S I, B X and D I are pointers to the three arrays, and LEA loads each array's address. In the loop, A L reads the memory byte S I points to, the byte B X points to is added, and the sum is stored in the memory location D I points to. Then all three pointers go up by 1. LOOP decrements C X and jumps back while C X is not zero, so the loop makes 4 passes. The expected result in vec3 is 4, 7, 11 and 7."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "In this trace we run the array addition program and watch the three arrays and the pointers S I, B X and D I. JMP start skips the data bytes and goes to the first instruction at hex 10 E.",
+    "S I gets the address of vec1, hex 102.",
+    "B X gets the address of vec2, hex 106, and D I gets the address of vec3, hex 10 A.",
+    "C X is loaded with 4, so the loop makes 4 passes.",
+    "Pass 1: A L reads the memory byte S I points to, which is 1.",
+    "The byte B X points to is added: 1 plus 3 is 4.",
+    "A L is stored in the memory location D I points to. The first element of vec3 is 4.",
+    "All three pointers move forward one byte. These are byte arrays, so we add 1. For word arrays we would add 2.",
+    "LOOP decrements C X to 3. C X is not zero, so execution goes back to the sum label.",
+    "Pass 2: A L reads the second element of vec1, which is 2.",
+    "The second element of vec2 is added: 2 plus 5 is 7.",
+    "The sum is stored, and the second element of vec3 is 7.",
+    "All three pointers move forward one byte again.",
+    "LOOP decrements C X to 2 and goes back to the sum label.",
+    "Pass 3 is shown in summary: 5 plus 6 is 11, stored in the third element of vec3. C X becomes 1 and the loop goes on.",
+    "Pass 4 in summary: 6 plus 1 is 7, stored in the last element. C X becomes 0 and the loop ends.",
+    "RET ends the program. vec3 holds 4, 7, 11 and 7."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "This table shows the program as it looks in the emu8086 memory window. Code and data share one segment. At address hex 100 is the two byte JMP instruction. It adds hex 0 C to the address of the next instruction, hex 102, and jumps to hex 10 E. Between them sit the bytes of the three arrays, and vec3 shows its values after the run. The assembler encoded each LEA as a shorter MOV that loads a constant. In the instruction that loads 4 into C X, the bytes of the number are stored in little endian order, low byte first. The second byte of the LOOP instruction is hex F 5, which is minus 11. It is a backward jump to the sum label."
+  },
+  {
+   "slide": 43,
+   "text": "BCD means binary coded decimal. Each decimal digit is kept in its own 4 bit group, with a value from 0 to 9. Unpacked BCD keeps one digit per byte, and packed BCD keeps two digits per byte. The table shows the number 14 in four forms. In binary it is hex 0 E. In unpacked BCD it takes two bytes, 1 in A H and 4 in A L. In packed BCD it is one byte, hex 14. In ASCII it is the characters hex 31 and hex 34. The CPU always adds in binary, so special instructions adjust the result to BCD."
+  },
+  {
+   "slide": 44,
+   "text": "The table lists the BCD adjust instructions. AAA comes after an unpacked addition. It adjusts A L to BCD and carries into A H. AAS comes after an unpacked subtraction. It adjusts A L and borrows from A H. AAM comes after an unpacked multiplication: it divides A L by 10, puts the quotient in A H and the remainder in A L. AAD comes before an unpacked division: it multiplies A H by 10, adds it to A L, and clears A H. DAA and DAS come after packed addition and subtraction, and they adjust the two digits in A L. These instructions work only on A L and A H, so BCD arithmetic is done byte by byte. For example, packed 83 minus 38 gives hex 4 B in binary, and DAS corrects it to 45."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "In this trace we add 9 and 5 as unpacked BCD and print the result. We watch A X, B L, the flags and the screen output. A H is loaded with the first digit, 9.",
+    "A L is loaded with the second digit, 5. A X is hex 9 0 5.",
+    "A H is added to A L, and A L becomes hex 0 E, which is 14. This is correct in binary but not valid BCD, because E is more than 9. There is no nibble carry, so the auxiliary carry flag is 0.",
+    "A H is cleared, so the tens digit is 0.",
+    "AAA sees that the low nibble of A L is more than 9. It adds 6 to A L, adds 1 to A H, and sets the auxiliary carry and carry flags. The high nibble of A L is cleared, so A H is 1 and A L is 4, which reads as 14.",
+    "OR A X with hex 30 30 adds hex 30 to each digit. A H holds the character 1 and A L holds the character 4.",
+    "The character 4 is saved in B L, and the character 1 is moved into A L.",
+    "A H is loaded with hex 0 E, the teletype function that prints one character.",
+    "Interrupt hex 10 prints the character 1.",
+    "A L gets the character 4 back from B L.",
+    "Interrupt hex 10 prints the character 4. The screen shows 14.",
+    "RET ends the program."
+   ]
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "In this trace we compute 5 minus 8, adjust it with AAS, and print the result. A L is loaded with 5. emu8086 starts the program with A X equal to 0.",
+    "B L is loaded with 8.",
+    "5 minus 8 is minus 3, which is hex F D. There is a borrow, so the carry flag is 1, and the low nibble borrows too, so the auxiliary carry flag is 1.",
+    "AAS sees that the auxiliary carry flag is 1. It subtracts 6 from A L and 1 from A H, so A H becomes hex F F. The high nibble of A L is cleared, and A L is 7.",
+    "OR with hex 30 turns A L into the character 7.",
+    "A H is loaded with hex 0 E.",
+    "Interrupt hex 10 prints the character 7.",
+    "A H is cleared and interrupt hex 16 waits for a key press.",
+    "The result is 7 with a borrow of 1, as in 15 minus 8. The true difference is minus 3. The carry flag says the result is negative, and 7 is the ten's complement of 3."
+   ]
+  },
+  {
+   "slide": 47,
+   "text": "AAM is used after a multiplication. In the example, 7 is multiplied by 8 and A X is 56. AAM divides A L by 10, puts the quotient in A H and the remainder in A L. A H is 5 and A L is 6, so we get two separate digits. AAD is used before a division. A X holds the unpacked digits 5 and 4. AAD multiplies A H by 10, adds it to A L, and clears A H, so A X is binary 54. Then a normal DIV by 6 gives the quotient 9. For packed BCD we use DAA: hex 38 plus hex 45 gives hex 7 D, and DAA corrects it to 83, because 38 plus 45 is 83."
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "In this trace we follow AAM, AAD and DAA in order. We watch A H, A L, B L and the two nibbles of A L. First A L is loaded with 6 and B L with 9.",
+    "MUL B L gives 6 times 9, which is 54, so A X is hex 36. This is a binary result. To print it, we must split it into digits.",
+    "AAM divides A L by 10. The quotient 5 goes into A H and the remainder 4 into A L. A X is now unpacked 54.",
+    "A X is loaded with unpacked BCD 72: A H is 7 and A L is 2.",
+    "AAD computes 7 times 10 plus 2. A L becomes 72 and A H is cleared. The number is now binary, ready for division.",
+    "B L is loaded with 8 and DIV B L divides 72 by 8. A L is 9 and the remainder in A H is 0. Without AAD, hex 702, which is 1794, would have been divided.",
+    "A L is loaded with hex 19. This is packed BCD 19, two digits in one byte.",
+    "Hex 28 is added, and the binary sum is hex 41. 9 plus 8 is 17, which overflows the low nibble, so the auxiliary carry flag is 1. As BCD, 41 is wrong.",
+    "DAA sees the auxiliary carry flag and adds 6 to A L, which gives hex 47. The result reads 47, and 19 plus 28 is indeed 47."
+   ]
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "In this trace we follow a program that converts Celsius to Fahrenheit. The formula is f equals c times 9, divided by 5, plus 32. C L is loaded with 15 degrees Celsius.",
+    "A L is loaded with 9.",
+    "IMUL C L gives 9 times 15, which is 135, in A X. 135 does not fit in a signed byte, so the carry and overflow flags are 1, but the full result is in A X.",
+    "C L is loaded with the divisor, 5.",
+    "IDIV C L divides 135 by 5. The quotient 27 is in A L and the remainder in A H is 0. The flags are undefined.",
+    "ADD adds 32 to 27, which gives 59. So 15 degrees Celsius is 59 degrees Fahrenheit.",
+    "RET ends the program. In emu8086 the final state is A X equal to hex 3 B and C X equal to 5. We multiply first and divide second, because in integer division 9 divided by 5 would be 1."
+   ]
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "In this trace we follow the opposite conversion, from Fahrenheit to Celsius. The formula is c equals f minus 32, times 5, divided by 9. C L is loaded with 59 degrees Fahrenheit.",
+    "SUB subtracts 32 from C L, which gives 27.",
+    "A L is loaded with 5.",
+    "IMUL gives 5 times 27, which is 135, in A X. It did not fit in A L, so the carry and overflow flags are 1.",
+    "C L is loaded with the divisor, 9.",
+    "IDIV divides 135 by 9, which gives 15 in A L, with remainder 0 in A H. So 59 degrees Fahrenheit is 15 degrees Celsius.",
+    "RET ends the program."
+   ]
+  },
+  {
+   "slide": 51,
+   "text": "These programs use IMUL and IDIV because temperatures can be negative. For minus 10 degrees Celsius, IMUL gives minus 90, IDIV gives minus 18, and adding 32 gives 14 degrees Fahrenheit, which is correct. With MUL and DIV, minus 10 would be taken as 246 and the result would mean nothing. Integer division drops the fraction. For 1 degree Celsius the program gives 33, while the true value is 33.8. The remainder in A H can be checked for rounding. Because the result is a signed byte in A L, the Celsius to Fahrenheit conversion is valid only from minus 71 to 53 degrees. At 54 degrees an overflow occurs, and at 72 degrees the quotient does not fit and a divide error occurs. For the reverse conversion, f minus 32 must fit in a byte, so f must be from minus 96 to 127. For a wider range, use word operations."
+  },
+  {
+   "slide": 52,
+   "text": "This slide holds the chapter lab, an 8086 emulator that runs in the browser. On screen there is a list of ready examples, the program code, the registers, the flags and memory. The examples are the programs we traced in this chapter: carry and overflow flags, ADD, SUB and CMP, 32 bit addition with ADC, the logic instructions, the single operand instructions, shift and add multiplication, the sum with CWD and ADC, AAM, AAD and DAA, and Celsius to Fahrenheit conversion. You can run a program step by step, step back, or edit the code. On the slides page, run these examples yourself and watch how the flags change after each instruction."
+  },
+  {
+   "slide": 53,
+   "text": "This table sums up which instruction affects which flag. ADD, SUB, CMP, ADC, SBB and NEG set all six status flags from the result. INC and DEC do the same but leave the carry flag unchanged. AND, OR, XOR and TEST clear the carry and overflow flags and leave the auxiliary carry flag undefined. NOT changes no flags. MUL and IMUL set only the carry and overflow flags in a useful way, and after DIV and IDIV all flags are undefined. Shifts set the carry, zero, sign and parity flags. Rotates change only the carry flag. For both, the overflow flag is defined only for a count of 1. AAA and AAS set the carry and auxiliary carry flags. MOV, LEA and LOOP do not touch the flags."
+  },
+  {
+   "slide": 54,
+   "text": "Let us sum up the chapter. The carry flag shows unsigned overflow and the overflow flag shows signed overflow. The zero flag says the result is zero, the sign flag copies the top bit, the parity flag says the low byte has an even number of 1 bits, and the auxiliary carry flag shows a nibble carry. In group 1 the result goes into the first operand, CMP and TEST set only the flags, and logic instructions clear the carry and overflow flags. Group 2 uses A L, A X and D X implicitly. In group 3, INC and DEC keep the carry flag, NOT changes no flags, and NEG takes the two's complement. The shift count is 1 or C L. SHL multiplies by 2, SHR divides unsigned numbers by 2, and SAR divides signed numbers by 2. Rotates lose no bits. For BCD, AAA and AAS come after addition and subtraction, AAM after multiplication, and AAD before division. Remember to prepare A H or D X before dividing, and use IMUL and IDIV for signed data."
+  },
+  {
+   "slide": 55,
+   "text": "This slide has six exercises. The first asks for A L and the flags after adding hex C 0 to hex C 0. The second asks which flags tell unsigned and signed less than after CMP. The third asks for D X, A X and the carry flag after MUL B X with both registers full of ones. The fourth asks what happens on a division by zero. The fifth asks you to change the array addition program for word arrays. The sixth asks you to count the 1 bits in a byte with a loop and compare the count with the parity flag. Hints and answers are on the slide, but try to solve the exercises yourself first."
+  },
+  {
+   "slide": 56,
+   "text": "The second exercise slide has five questions. The first asks what happens on a word division when D X is not zero. The second asks for A L and the overflow flag after a byte addition that overflows, and how to get the correct sum in 16 bits. The third asks you to do a 32 bit subtraction with SUB and SBB. The fourth asks which words of the result the four partial products add into in a 32 by 32 bit multiplication. The fifth asks for D X and A X after SHL and RCL. Solve them yourself before you look at the answers."
+  },
+  {
+   "slide": 57,
+   "text": "The references for this chapter are: Intel, The 8086 Family User's Manual. Barry Brey, The Intel Microprocessors. The emu8086 help pages on 8086 instructions and on arithmetic and logic instructions. Kip Irvine, Assembly Language for x86 Processors. Andrew Tanenbaum, Modern Operating Systems. And two books in Turkish: Bodur, Mikroişlemcilere Giriş, and Öztürk and Ergin, Intel 8086 ile Mikroişlemci Programlamaya Giriş."
+  },
+  {
+   "slide": 58,
+   "text": "This is the end of Chapter 6. We covered the flags, the arithmetic and logic instructions, multiplication and division, shifts and rotates, and BCD arithmetic. Next: Chapter 7, Flow Control."
+  }
+ ]
+}

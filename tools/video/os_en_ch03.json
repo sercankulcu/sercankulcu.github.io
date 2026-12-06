@@ -1,0 +1,356 @@
+{
+ "deck": "files/os/slides/Chapter_03_Processes.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Operating Systems, Chapter 3: Processes. In this chapter we study the process concept, the memory layout of a process, and how processes are created and terminated. We look at process states and the process control block. Then we cover scheduling queues, the context switch, interprocess communication with shared memory, message passing, pipes and sockets, and finally multitasking on mobile systems."
+  },
+  {
+   "slide": 2,
+   "text": "This chapter has six learning outcomes. First, we explain the difference between a program and a process, and the memory layout of a process. Second, we describe process states, the transitions between them, and the contents of the P C B. Third, we trace small programs that use fork, exec, wait, exit and pipe. Fourth, we explain the ready and wait queues and the cost of a context switch. Fifth, we compare shared memory, message passing, pipes and sockets. Finally, we explain why and how iOS and Android restrict background processes."
+  },
+  {
+   "slide": 3,
+   "text": "A process is an instance of a program in execution. A program is passive. It is just an executable file on disk. A process is active. It has a program counter, registers, memory and open files. A program becomes a process when it is loaded into memory. One program can give rise to several processes. For example, if we open vim in two terminals, we get two processes. In the figure, one a dot out file gives processes 4021 and 4022. Each has its own address space, state and resources, although the text section can be shared. A single-threaded process executes its instructions one after another, while a multithreaded process can run in parallel on many cores."
+  },
+  {
+   "slide": 4,
+   "text": "This figure shows how a process is laid out in memory. At the bottom, near address 0, is the text section with the machine code. It is read-only and can be shared. Above it are the initialized global and static variables, the data section. Then comes B S S, for uninitialized globals, which are set to zero. The heap holds memory allocated at run time with malloc or new, and it grows up. The stack holds local variables, parameters and return addresses, and it grows down from high addresses. Kernel space is mapped into every process but cannot be accessed in user mode. The program counter is not in memory. It is a register in the processor. In real systems, A S L R shifts these addresses randomly on every run."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "This slide shows where each variable of a small C program lives in memory. First, the text section holds the compiled instructions of main, malloc and free. It is read-only and shared by processes of the same program.",
+    "The data section holds the initialized global counter, with value 5. This value is stored in the executable file.",
+    "The B S S section holds the uninitialized global array table with one zero zero zero elements and the static variable count. The loader fills them with zeros, so they take no space in the file.",
+    "The stack holds the call frame of main: the parameters argc and argv, the local variable with value 3, the pointer p itself, and the return address.",
+    "The heap holds the 16 bytes that malloc allocated. The pointer p lives on the stack, but the area it points to is on the heap. Free returns this memory."
+   ]
+  },
+  {
+   "slide": 6,
+   "text": "On a single core, only one process executes at any instant. The scheduler switches rapidly among processes, and this creates pseudoparallelism. The figure shows three views. In the first, there is one program counter that moves among processes A, B, C and D. In the second, we think of four independent processes, each with its own logical program counter. In the third, over time, only one runs at a time. Switches happen with time slices of a few milliseconds. Linux EEVDF uses a base slice of about 3 milliseconds. To the user, all processes seem to run at once. This is good for the user but hard to manage, because we cannot predict when a process will be interrupted. So programs should make no timing assumptions."
+  },
+  {
+   "slide": 7,
+   "text": "Concurrency and parallelism are different ideas. Concurrency means several tasks make progress over the same time interval. On one core this happens by interleaving, as in the top row of the figure: A, B, C, A, B, C. Parallelism means several tasks execute at the same instant. This needs multiple cores or processors, as in the lower rows, where core 0 and core 1 run tasks at the same time. As of 2026, even phones have 6 to 10 cores. Still, the number of running processes, often hundreds, is far larger than the number of cores. So multiprogramming and switching exist on every system."
+  },
+  {
+   "slide": 8,
+   "text": "The Chrome web browser is a good example of a multiprocess design. The browser process manages the user interface, tabs, disk and permissions. It is the one privileged process. Renderer processes handle HTML, CSS and JavaScript. With site isolation, there is one renderer process per site. Drawing, networking and extensions run in separate GPU, network and utility processes. These processes talk to each other through an IPC system called Mojo. Renderers run in a sandbox, so if one tab crashes, the browser and the other tabs keep running. Old plug-in support was removed: NPAPI in 2015 and Flash at the end of 2020."
+  },
+  {
+   "slide": 9,
+   "text": "Several events create processes: system initialization, which starts init or systemd and background services called daemons. A running process making a process-creation system call. A user starting a command or application. And starting a batch job. Technically, the same thing happens every time: an existing process executes a system call that creates a new process. On UNIX and Linux, this is fork followed by exec. There is also posix spawn, and clone on Linux. On Windows, CreateProcess creates the process and loads the program in one call. A parent process creates child processes, and the children create their own children. This forms a process tree. Each process has a unique P I D."
+  },
+  {
+   "slide": 10,
+   "text": "This figure shows a typical process tree on Linux. At boot, Linux runs systemd, or another init program, as P I D 1. P I D 2 is kthreadd, the parent of kernel threads such as kworker. Under systemd we see services such as journald, sshd and gdm. An sshd session starts a bash shell, and from that shell the user runs vim and the ps command. On the graphical side, gdm starts gnome-shell, which starts firefox. The P I D values here are only examples. We can see a real tree with the pstree command or with ps using the forest option."
+  },
+  {
+   "slide": 11,
+   "text": "Parent and child relate in four ways. Resource sharing: the child may share all, some or none of the parent's resources. In UNIX, the child inherits the open file descriptors. Execution: parent and child can run concurrently, or the parent can wait for the child to finish with wait. Address space: with UNIX fork, the child gets a copy of the parent's address space. It does not share it. The child can then load a new program with exec. Identifiers: getpid returns the process's own P I D, and getppid returns its parent's. After fork, the two address spaces are separate. For efficiency, the physical pages are shared only until one of them is written. This is called copy-on-write."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "Fork is one call with two returns. The code checks the return value: negative means error, zero means child, and a positive value means parent. At the start, the parent's page table points to physical pages A, B and C.",
+    "Fork runs. The kernel copies the P C B and the page table, but not the pages. The pages are mapped read-only into both processes. The parent gets the child's P I D, and the child gets 0. On error, no child is created and the parent gets minus 1.",
+    "The child writes to page C. This causes a page fault, and the kernel copies only that page, giving a new page C prime. This is copy-on-write, or C O W."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "We now trace a program that uses fork and wait. Watch the two processes and their variables. At first there is one process, the parent with P I D 1234, and x is 10.",
+    "Fork creates child 1235. In the parent, pid is 1235. In the child, pid is 0. There are now two separate copies of x. If fork failed, it would return minus 1, and the program would print an error and exit.",
+    "In the parent, pid is greater than 0, so both if statements are skipped. Wait puts the parent in the waiting state until the child finishes.",
+    "In the child, pid equals 0 is true, so the child enters its branch. If the child had run first, the result would be the same.",
+    "The child changes its own copy: x becomes 15. The parent's x stays 10.",
+    "The child prints: child, x equals 15.",
+    "The child returns 0, which is the same as exit 0. It is briefly a zombie, and the kernel wakes the parent.",
+    "Wait returns 1235, and the child's entry is removed from the process table. The child has been reaped.",
+    "The parent prints: parent, x equals 10. Its own x is still 10.",
+    "The parent terminates too. Because of wait, the output order is the same on every run."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "Without wait, the output order is undefined. In this code, after fork, the child prints child and the parent prints parent. The figure shows two possible schedules on one core. In schedule 1, the parent prints first, then the child. In schedule 2, the child prints first, then the parent. The scheduler decides which process runs first after fork. On multiple cores, both may even run at the same time. If the correctness of a program depends on this order, we must use wait or another form of synchronization."
+  },
+  {
+   "slide": 15,
+   "text": "The exec family replaces the program that a process runs. The figure shows process 1235 before and after a call to execlp with ls. Before exec, it runs the a dot out code. After exec, the text is the ls code, data and B S S are new, the heap is new and empty, and the new stack holds argv. The whole address space is reloaded. What is kept: the P I D, the parent P I D, the open file descriptors, the working directory and credentials. The table shows the variants. Names with l take a list of arguments, names with v take an array. Names with p search the PATH. Names with e pass the environment explicitly. They all end up in the execve system call. A successful exec never returns. If it returns, there was an error."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "This slide shows what the kernel does during exec, in six steps. Step 1: open the file and check the permission and the format, an ELF header or a hash-bang line. If the file is missing or not executable, exec returns minus 1 and the old program continues.",
+    "Step 2: release the old address space. The code, data, heap and stack mappings are removed, and other threads in the process are terminated. From here on there is no program to return to.",
+    "Step 3: close the file descriptors marked close-on-exec and reset signal handlers. Caught signals go back to the default action, because the handler code is gone. Ignored signals stay ignored.",
+    "Step 4: map the code and data sections from the file. Nothing is copied. The first use of a page causes a page fault, and that page is read from disk. This is lazy loading.",
+    "Step 5: allocate zeroed memory for B S S, heap and stack. The argv and envp strings, the pointer arrays to them, and argc are placed at the top of the stack.",
+    "Step 6: set the program counter to the entry point and return to user mode. The start routine sets up the C runtime and calls main. The P I D never changed. On Linux the whole exec family ends up in execve."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "We now trace fork, exec and waitpid together. Watch how the child becomes a different program. Fork runs, and two processes run the same a dot out image. If pid were negative, the program would print an error and exit.",
+    "The parent skips the child branch and blocks in waitpid for process 1235.",
+    "The child calls execlp. The ls program is found on the PATH, and the address space is replaced by the ls binary. The P I D is still 1235.",
+    "The child is now the ls program. The lines after execlp never run, because exec succeeded. Ls writes the listing to the stdout it inherited.",
+    "Ls ends with exit 0. Waitpid returns the child's P I D, so there is no error, and st holds the encoded exit status.",
+    "The child exited normally, so WIFEXITED is true. WEXITSTATUS of st is 0, and the parent prints: done, 0."
+   ]
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "This slide shows the shell loop: fork, exec, wait. The bash shell, P I D 2105, shows a prompt and reads the ls command.",
+    "Fork creates a copy of the shell with P I D 2300. The parent starts waiting with waitpid.",
+    "The child calls execvp with ls. Its image is replaced by the ls program.",
+    "Ls runs and writes to the terminal through the stdout it inherited.",
+    "Ls exits. The kernel notifies the parent with the SIGCHLD signal, and waitpid reaps the child.",
+    "The shell shows a new prompt. If the command ends with an ampersand, the shell does not wait. The command runs as a background job."
+   ]
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "Why are fork and exec separate calls? This example redirects output to a file. Watch the child's file descriptor table. After fork, the child has a copy of the parent's table, and entries 0, 1 and 2 point to the terminal.",
+    "The parent waits in waitpid. The next steps change only the child's table.",
+    "The child calls close on descriptor 1. Entry 1 in the child's table is now free. The parent's stdout is still the terminal.",
+    "The child opens count dot txt. Open always returns the lowest free number, which is 1. So the child's stdout is now the file.",
+    "Exec replaces the code and data but keeps the descriptor table. The wc program writes to descriptor 1 without knowing that it is the file.",
+    "Wc finishes and waitpid returns. The parent writes to the terminal, so only done appears on screen. The file holds 42, notes dot txt. This is how the shell redirects output. Between fork and exec, the child sets up its environment. On Windows, CreateProcess takes these settings as parameters."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "A process can terminate for four reasons. Normal exit is voluntary, for example return 0 or exit 0 when a compiler finishes its job. Error exit is also voluntary, for example exit 1 when a file is not found. A fatal error is involuntary, such as an invalid memory access, which gives SIGSEGV, or division by zero, which gives SIGFPE. Finally, another process can kill it, with kill and SIGTERM, or TerminateProcess on Windows. The exit function flushes buffers, runs the atexit handlers, then makes the underscore exit system call. Abort makes the process send itself SIGABRT. The kernel reclaims memory, open files and other resources, but keeps the exit status until the parent calls wait. Some systems terminate the children too, called cascading termination. In UNIX, the children live on."
+  },
+  {
+   "slide": 21,
+   "text": "Fatal errors come from the hardware. The OS catches the hardware exception and sends the process the matching signal. An invalid or unauthorized memory access gives SIGSEGV. Integer division by zero gives SIGFPE. An illegal instruction gives SIGILL. An alignment or bus error gives SIGBUS. Writing to a closed pipe gives SIGPIPE. If the process does not handle the signal, it terminates. Its memory is cleared and its resources are released. A core dump can be saved, and we can inspect the cause with coredumpctl or gdb. The figure shows the path: a write through a NULL pointer causes a page fault, the kernel finds an invalid address and sends SIGSEGV. A memory leak is not fatal by itself, but if memory runs out, the Linux O O M killer may end a process with SIGKILL."
+  },
+  {
+   "slide": 22,
+   "text": "We can also terminate a process with a signal. SIGTERM, number 15, asks the process to finish politely. The process can catch it and clean up. It is the default for the kill command. SIGKILL, number 9, forces termination. It cannot be caught or ignored, and there is no cleanup. SIGINT, number 2, comes from Control C in the terminal. SIGTSTP comes from Control Z and suspends the process, and the fg and bg commands resume it. SIGSTOP and SIGCONT stop and continue a process. The numbers are for Linux on x86 and ARM, so portable code uses the names. In the example, we find the writer process with ps and grep, then send SIGTERM with kill, SIGKILL with kill minus 9, or use pkill and killall by name. Send SIGTERM first, and SIGKILL only if there is no response. Sending a signal requires the same user or root."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This slide shows two scenarios: zombie processes and orphan processes. In scenario 1, the parent, P I D 100, and the child, P I D 101, are both running.",
+    "The child finished with exit, but the parent has not called wait yet. The child is now a zombie. Its memory is freed, but its P I D and exit status stay in the process table. Ps shows it with Z or defunct.",
+    "The parent calls wait and collects the exit status 0. The kernel removes the entry. This is called reaping, and no zombie remains.",
+    "In scenario 2, the parent, process 100, terminates before the child. The child, process 101, is still running. It is now an orphan process.",
+    "The kernel gives the orphan a new parent: init or systemd, P I D 1, or a chosen subreaper process. Now getppid returns 1.",
+    "When the orphan finishes, its new parent reaps it with wait, so zombies do not pile up. A zombie uses no resources but holds a P I D. A long-running server that never calls wait can collect thousands of zombies and run out of P I Ds. The fix is wait, waitpid, or a SIGCHLD handler."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "The five-state model describes the life of a process. New means the process is being created. Ready means it is waiting for the CPU. Running means its instructions are executing. Waiting, or blocked, means it is waiting for an event. Terminated means it has finished execution. The arrows show the transitions. New goes to Ready when the process is admitted. Ready goes to Running on scheduler dispatch. Running goes back to Ready on an interrupt, when the time slice expires. Running goes to Waiting on an I O or event wait, and Waiting goes to Ready when the I O or event completes. Running goes to Terminated on exit. Only one process can be running on a core at any instant. Many can be ready or waiting."
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "We now follow one process through the state diagram. Watch the highlighted state. The user starts a program. The P C B is being created and memory is allocated, so the state is New.",
+    "The kernel admits the process and puts it in the ready queue. The state is Ready.",
+    "The scheduler picks this process and its context is loaded. The state is Running.",
+    "The process asks to read from disk. It gives up the CPU until the data arrives. The state is Waiting.",
+    "A disk interrupt says the data is ready. The process does not run at once. It returns to the ready queue, so the state is Ready.",
+    "The scheduler picks it again, and it is Running.",
+    "A timer interrupt arrives because the time slice expired. This is preemptive scheduling, and the process goes back to Ready.",
+    "It is picked once more and is Running again.",
+    "The process calls exit and moves to Terminated. It stays a zombie until the parent calls wait. Note that there is no direct move from Waiting to Running. A process whose event completes always enters the ready queue first."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "On Linux, the ps command shows the state in the STAT column. R means running or ready to run, so it covers both Running and Ready in our model. S is interruptible sleep, waiting for an event. D is uninterruptible sleep, usually for disk I O. Both S and D match Waiting. T means stopped, for example by SIGSTOP or a debugger. Z is a zombie, a terminated process that has not been reaped. I is an idle kernel thread. In the example output, systemd, sshd and bash are in state S, ps is in state R, and a writer process is a zombie, marked defunct. Extra letters give more detail: s marks a session leader, and plus marks the foreground group. Linux does not separate ready from running. Both are R."
+  },
+  {
+   "slide": 27,
+   "text": "The kernel keeps a process control block, or P C B, for each process. Everything the kernel must know about the process is stored here. The figure lists the main fields: process state, process I D, program counter, registers, scheduling information, memory-management information, the list of open files, and accounting information such as CPU time. All the P C Bs together form the process table. When a process leaves the CPU, its program counter and registers are saved in the P C B. When it returns, they are loaded from there. This information is called the context. P C Bs live in kernel memory, so user processes cannot access them directly."
+  },
+  {
+   "slide": 28,
+   "text": "Following Tanenbaum, the P C B fields fall into three groups. Process management includes registers, the program counter, the program status word, the stack pointer, the state, priority, scheduling parameters, the P I D, the parent, the process group, signals, and time information. Memory management includes pointers to the text, data and stack segments. Today this is a page-table pointer and a list of memory regions. File management includes the root and working directories, file descriptors, and the user and group I Ds. The program status word holds status flags, the user or kernel mode, and interrupt enables. A process group is a set of processes managed together. A shell pipeline forms one group, and Control C goes to all of them. The next alarm is the time of a SIGALRM requested with alarm."
+  },
+  {
+   "slide": 29,
+   "text": "On Linux, the P C B is a structure called task struct, defined in the sched header. It holds the pid, the state field, the priority, and a sched entity with the scheduler information for CFS and EEVDF. It also has a pointer to the parent, a list of children, a pointer to the open files, and a pointer to the address space, called mm. There are hundreds more fields. All tasks are on a doubly linked list, as the figure shows. A variable called current points to the task running on that core. The state and time slice fields of older kernels have moved into the state field and the sched entity in current kernels."
+  },
+  {
+   "slide": 30,
+   "text": "The scheduler picks which ready process gets the CPU next. The goal is to keep the CPU busy and to respond quickly to users. The ready queue holds processes in memory that are waiting to execute. In the figure, P C Bs 7, 2 and 9 are in the ready queue, and P C B 5 is running on the CPU. Wait queues hold processes waiting for a specific event, such as I O completion or a child terminating. There is a separate queue for each kind of event. Here P C Bs 3 and 14 wait for disk I O, and P C B 6 waits for the network or keyboard. These queues are kept as linked lists of P C Bs. Linux gives each core its own run queue, and CFS and EEVDF keep it in a red-black tree."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "This queueing diagram shows the journey of a process. Watch the highlighted path. A new process is added to the tail of the ready queue and waits its turn.",
+    "The scheduler dispatches it, and the process runs on the CPU.",
+    "It makes an I O request. It moves to the I O wait queue and returns to the ready queue when the I O completes.",
+    "Its time slice expires. A timer interrupt takes it off the CPU, and it goes straight back to the ready queue.",
+    "It creates a child and calls wait. It waits until the child finishes.",
+    "It waits for an interrupt or event, for example a sleep call or a network packet.",
+    "Its work is done, and it leaves the system with exit. Its P C B is removed when the parent calls wait."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "Processes fall into two kinds. A CPU-bound process has long computation bursts and does I O rarely. Examples are compiling, video encoding and scientific computing. An I O-bound process has short CPU bursts and waits often. Examples are editors, web servers and database clients. The figure shows the long bursts of the first kind and the short bursts of the second. Because CPUs improve much faster than disks, processes are becoming more and more I O-bound. An I O-bound process that becomes ready should get the CPU at once, so a fast context switch matters. A good mix of both kinds keeps the system busy."
+  },
+  {
+   "slide": 33,
+   "text": "We can build a simple model of multiprogramming. Suppose a process spends a fraction p of its time waiting for I O. With n independent processes in memory, the probability that all of them wait at the same time is p to the power n. So CPU utilization is 1 minus p to the power n. The graph shows utilization against the number of processes for 20, 50 and 80 percent I O wait. For example, with p equal to 0.8, one process gives 20 percent, four processes give 59 percent, and ten processes give 89 percent. This is a rough model, because it assumes the processes are independent."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "We now compute CPU utilization with a short loop. Watch the bar chart and the variable pn. Each process spends 80 percent of its time waiting for I O, so p is 0.8. The CPU is idle only when all processes wait at once.",
+    "With n equal to 1, there is a single process. The probability that the CPU is idle is 0.8.",
+    "Utilization is 1 minus 0.8, which is 20 percent. On a system with one program, the CPU is idle four fifths of the time.",
+    "With n equal to 2, the probability that all wait at once is 0.8 squared, which is 0.64.",
+    "Utilization is 36 percent.",
+    "With n equal to 3, the probability is 0.8 to the power 3, which is 0.512.",
+    "Utilization is 48.8 percent, printed as 49 percent.",
+    "With n equal to 4, the probability is 0.8 to the power 4, which is 0.4096.",
+    "Utilization is 59.04 percent.",
+    "With n equal to 5, the probability is 0.8 to the power 5, which is 0.32768.",
+    "Utilization is 67.23 percent. Each new process adds less than the one before. This last one added 8 points."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "This timeline shows a context switch between two processes. At first, P zero is running, shown by the thick line, and P one waits in the ready queue.",
+    "An interrupt or system call arrives. The CPU enters kernel mode, and P zero's program counter and registers are saved in P C B zero.",
+    "The scheduler picks P one. Its context is loaded from P C B one, and the address space changes too.",
+    "P one is running. P zero is idle, either ready or waiting.",
+    "Another interrupt arrives, and P one's state is saved in P C B one.",
+    "P zero's state is reloaded from P C B zero, and P zero continues where it stopped. No user work is done in the gray parts between. This is overhead."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "We now trace a simple context switch function. Watch the CPU registers and the two P C Bs. P zero is running, with pc 104, sp 896 and r1 equal to 8. P one's last state is in P C B one. A timer interrupt arrives, and the kernel decides to switch to P one.",
+    "Save: P zero's pc and sp are written to P C B zero. If they were lost, P zero could not return to where it was.",
+    "The general register r1 is saved too, with value 8. P zero is now ready, marked R.",
+    "Load: P one's pc, 340, and sp, 500, go into the CPU. From now on the CPU uses P one's code and stack.",
+    "r1 is loaded with 2, and P one is running, marked X. No user work was done during the switch. A context switch is pure overhead.",
+    "P one runs a few instructions. pc goes from 340 to 352, r1 becomes 5, and sp becomes 492. P C B one is now out of date. The current values exist only in the CPU.",
+    "Another interrupt arrives, and the kernel decides to return to P zero.",
+    "P one's pc, 352, and sp, 492, are saved in P C B one.",
+    "r1, with value 5, is saved as well. P one is ready.",
+    "The values in P C B zero are restored: pc is 104 and sp is 896.",
+    "r1 becomes 8 again. P zero continues exactly where it was interrupted, at pc 104, without noticing. Real CPUs have dozens of registers, and the address space changes too."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "Limited direct execution means the program runs directly on the CPU, privileged work happens in the kernel, and the OS takes the CPU back by force. At boot, in kernel mode, the OS sets up the trap table and starts the timer. Both are privileged instructions.",
+    "Process A runs directly on the CPU in user mode. There is no interpreter in between, so it runs at full speed. For privileged work, it must trap with a system call.",
+    "Even if A is in an infinite loop, the timer interrupt comes. The hardware saves A's registers on the kernel stack, enters kernel mode and jumps to the OS handler. Now the OS is in control.",
+    "A's time slice is over, so the OS decides to switch to B. The switch routine writes A's context to A's P C B, loads B's context and moves to B's kernel stack.",
+    "Return from trap loads B's registers as if B were returning from where it was interrupted, and enters user mode. Now B runs. Without the timer interrupt, as in cooperative multitasking on Windows 3, an infinite loop would hang the machine."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "When the CPU switches to another process, it must save the state of the old process and load the state of the new one. This time is pure overhead. The system does no useful work meanwhile. The more complex the P C B and the OS, the longer a context switch takes. The direct cost is saving and loading registers and running kernel code. On current Linux this is typically a few microseconds. The indirect cost comes from caches and the T L B going cold. The new process has more cache misses at first, and this often costs more than the direct part. Hardware can help with multiple register sets and with address-space tags in the T L B, called A S I D or P C I D, which avoid flushing it."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "This slide lists what happens at the lowest level of the OS when an I O interrupt arrives, following Tanenbaum. Step 1: the hardware pushes the program counter, the program status word and other values on the stack. The interrupt is accepted between instructions, and the CPU enters kernel mode.",
+    "Step 2: the hardware loads a new program counter from the interrupt vector. The vector is a table with the handler address for each kind of interrupt.",
+    "Step 3: an assembly routine saves the registers, in the current process's P C B or on the kernel stack.",
+    "Step 4: an assembly routine sets up a new stack. The interrupt handler runs on the kernel stack.",
+    "Step 5: the interrupt service routine, written in C, runs. It usually reads or buffers the input and makes the waiting process ready.",
+    "Step 6: the scheduler picks the next process. If the woken process has higher priority, it may be chosen instead of the interrupted one.",
+    "Step 7: the C routine returns to the assembly code. What remains is to load the context of the chosen process.",
+    "Step 8: the assembly routine starts the new process. The registers and memory map are loaded, and control returns to user mode."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "Processes can be independent, which means others do not affect them, or cooperating, which means they share data. Reasons to cooperate are information sharing, speedup by splitting the work, modularity, and security and isolation, as in Chrome. Cooperating processes need an interprocess communication mechanism, or IPC. There are three basic questions. How does one process pass information to another? How do we keep processes out of each other's way, for example, how do we prevent two bookings for the same seat? And how do we ensure the right order when there are dependencies, so that nothing is consumed before it is produced? There are two basic models: shared memory and message passing. The last two questions need synchronization. Uncontrolled access to shared data causes a race condition. The same questions apply to threads."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "This slide compares the two IPC models. On the left is shared memory, and on the right is message passing. With shared memory, the kernel creates a region and maps it into the address spaces of both processes. System calls are needed only during setup.",
+    "Process A writes directly into the shared region. The kernel is not involved, so this is very fast.",
+    "Process B reads the same data. But the processes must handle synchronization themselves. They must agree on who writes when.",
+    "With message passing, process A calls send with message m3. The kernel copies the message into its own queue.",
+    "Process B takes the next message, m0, with receive. Each message costs a system call and a copy, but the kernel provides synchronization, and this model also works over a network."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "This code shows POSIX shared memory. The producer calls shm open to create a named object called os03. On Linux it appears in the dev shm directory. Ftruncate sets its size to 4096 bytes, and mmap maps it into the address space. Then the producer copies the string hello into it with an ordinary memory write. The consumer, another process, opens the same name read-only, maps it, and prints the string. At the end, shm unlink removes the object. As the figure shows, the two processes see the region at different virtual addresses, but it is the same physical memory. After setup, it is ordinary memory access. If the consumer reads before the producer writes, it sees nothing, so real code needs synchronization such as a semaphore. The older System V interface uses shmget and shmat."
+  },
+  {
+   "slide": 43,
+   "text": "Message passing has two basic operations: send a message and receive a message. First, a communication link must be set up. The table lists the design choices. The physical link can be shared memory, a hardware bus or a network. Naming can be direct, using the process name, or indirect, using a mailbox or port. Operations can be blocking, also called synchronous, where the sender waits until the message is received and the receiver waits until one arrives. Or they can be nonblocking, also called asynchronous, and return at once. Buffering can have zero capacity, where the sender waits, bounded capacity, where it waits if the queue is full, or unbounded capacity, where it never waits. Blocking send with blocking receive is called a rendezvous, and it solves the producer-consumer problem by itself. Examples are POSIX message queues, Mach ports and Windows ALPC."
+  },
+  {
+   "slide": 44,
+   "text": "Communication can be direct or indirect. In direct communication, a process names the other process: send to P, or receive from Q. The link is set up automatically and belongs to exactly one pair of processes. There is one link between each pair, and it is usually bidirectional. In indirect communication, messages go through a mailbox, also called a port or queue. A process sends to mailbox A and receives from mailbox A. Each mailbox has a unique I D, and processes that share a mailbox can communicate. As the figure shows, a link may involve many processes, such as P, Q and R, and a pair of processes may have many links. Links can be one-way or two-way."
+  },
+  {
+   "slide": 45,
+   "text": "A pipe is a FIFO buffer in the kernel. In the figure, the parent writes to the write end and the child reads from the read end, so data flows one way. Each process closes the end it does not use. When we design pipes, we ask several questions. Is the pipe one-way or two-way? If two-way, is it half duplex or full duplex? Must the processes be parent and child? Can it be used over a network? The table compares two kinds. An ordinary, or anonymous, pipe can be used only by its creator and its children. It is one-way and ends when the processes close it. It does not work over a network. A named pipe, or FIFO, can be used by any process that knows the file name. It is created with mkfifo and stays in the file system. On UNIX it is half duplex and local only. On Windows it is full duplex and works over a network."
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "We now trace a program that uses pipe and fork. Watch the pipe buffer and the open descriptors. Pipe creates an empty buffer in the kernel. The read end, fd at index 0, is 3, and the write end, fd at index 1, is 4. Descriptors 0 to 2 are stdin, stdout and stderr.",
+    "Fork runs. The child inherits the descriptors, so both ends are now open in both processes.",
+    "The child closes the write end, which it will not use.",
+    "The pipe is empty, so read blocks the child.",
+    "The parent closes the read end.",
+    "The parent writes 7 bytes, the word welcome. Writes up to PIPE BUF bytes are not split, so they are atomic. The waiting reader wakes up.",
+    "The parent closes the write end, so the reader can later see end of file, and then waits with wait.",
+    "Read returns 7. The data is copied from the pipe buffer into the child's buf array.",
+    "A terminating null character is added, and the child prints: child got welcome.",
+    "The child closes the read end and exits. The parent returns from wait and finishes. Since only the child prints, the output is the same on every run."
+   ]
+  },
+  {
+   "slide": 47,
+   "text": "This slide shows how the shell runs the pipeline ls, pipe, wc minus l. Bash creates a pipe and then calls fork twice. In the first child, dup2 makes the write end of the pipe the new stdout, and then the child runs ls. In the second child, dup2 makes the read end the new stdin, and then the child runs wc. The parent closes both ends and waits for both children. Both children must also close the ends they do not use. Otherwise wc never sees end of file. The pipe has a 64 kibibyte buffer. Dup2 makes the new descriptor a copy of the old one. The programs work with stdin and stdout, so they never notice the pipe. Error checks are left out for brevity."
+  },
+  {
+   "slide": 48,
+   "text": "A socket is an endpoint for communication. It is identified by an IP address and a port, for example 161.25.19.8, port 80. Communication takes place between a pair of sockets. In the figure, a client at 146.86.5.20 uses a temporary port, 1625, and connects to a web server on the well-known port 80. The port identifies the service on the machine. Ports below 1024 are reserved for well-known services, such as SSH on 22, HTTP on 80 and HTTPS on 443. Binding them as a server requires privilege. The address 127.0.0.1 is the loopback address, for processes on the same machine. TCP gives a connection-oriented, ordered, reliable byte stream. UDP sends connectionless datagrams. On the same machine, UNIX domain sockets are faster. Docker, systemd and X and Wayland use them."
+  },
+  {
+   "slide": 49,
+   "text": "Mobile systems limit multitasking because memory and battery are scarce. Early versions of iOS, in 2007, allowed only one user app at a time. iOS 4, in 2010, brought limited multitasking. Only permitted work runs in the background, such as audio playback, location, voice over IP, and tasks from the background task scheduler. Everything else is suspended. Android allows background processes. Long work can continue in a service component even while the user interface is suspended. Since Android 8 there are background limits, so long work uses a foreground service with a notification, or WorkManager. The figure shows Android's process ranking: foreground, visible, service, and cached. Older documents called the lowest groups background and empty. When memory runs low, the low memory killer daemon kills processes from the bottom up."
+  },
+  {
+   "slide": 50,
+   "text": "Let us summarize the chapter. A process is a program in execution. It has text, data, heap and stack, a CPU context, and resources, and the kernel tracks it with a P C B. In its life cycle, a process goes from New to Ready, between Ready and Running, to Waiting and back to Ready, and finally to Terminated. The parent collects the exit status with wait. In the UNIX interface, fork copies the process using copy-on-write, exec replaces the image, wait waits and reaps, and exit ends the process. The scheduling machinery uses ready and wait queues, and a context switch is pure overhead. For IPC, shared memory is fast but needs synchronization, while message passing, pipes and sockets go through the kernel. On mobile systems, because of scarce memory and battery, background processes are suspended and killed if needed."
+  },
+  {
+   "slide": 51,
+   "text": "Here are some review questions. How many processes does a program with two fork calls end up with, and how many with a loop that calls fork three times? What is the output of a print, a fork and another print when stdout goes to a file, and why? Can a process go directly from Waiting to Running? What is the difference between a zombie and an orphan, and which causes more trouble? If exec succeeds, when does the line after it run? What is the CPU utilization for p equal to 0.5 and n equal to 3? And in the pipe example, what happens if the parent does not close the write end and the child reads until end of file? Try to answer these yourself before you open the answers."
+  },
+  {
+   "slide": 52,
+   "text": "References. Silberschatz, Galvin and Gagne, Operating System Concepts, tenth edition, chapter 3 on processes. Tanenbaum and Bos, Modern Operating Systems, chapter 2 on processes and threads. Remzi and Andrea Arpaci-Dusseau, Operating Systems: Three Easy Pieces, the chapters on processes and the process API. The Linux manual pages for fork, execve, wait, pipe, signal and shared memory. Also the Chromium Projects documents on multi-process architecture and site isolation, and the Android Developers guide on processes and app lifecycle."
+  },
+  {
+   "slide": 53,
+   "text": "This is the end of Chapter 3: Processes. The next chapter is Chapter 4: Threads."
+  }
+ ]
+}

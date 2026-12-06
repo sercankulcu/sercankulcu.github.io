@@ -1,0 +1,473 @@
+{
+ "deck": "files/os/slides/Chapter_08_Memory_Management.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Operating Systems course. This is Chapter 8, Memory Management. We start with the memory hierarchy and caches, then base and limit registers, address binding and the MMU. We look at dynamic loading and linking, swapping, contiguous allocation and fragmentation. Then we study paging, the T L B, different page table structures, huge pages, and segmentation on x86 and ARM."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you will explain the memory hierarchy, cache lines, average access time, and the problems of protection and relocation. Second, you will explain binding times, logical and physical addresses, and the base and limit check in the MMU. Third, you will discuss dynamic loading, static and dynamic linking, shared libraries, and swapping. Fourth, you will apply the fit algorithms and analyze fragmentation. Fifth, you will split an address into a page number and an offset, translate it with a page table and a T L B, and compute the effective access time. Finally, you will compare page table structures used in real systems."
+  },
+  {
+   "slide": 3,
+   "text": "The CPU can access only registers and main memory directly. The disk is reached only through I O. The memory unit sees just a stream of addresses with read or write requests, and it does not know where an address came from. A register is read in one clock cycle, but a DRAM access takes hundreds of cycles, so the CPU stalls. A cache bridges this gap. Programmers want memory that is unlimited, fast, nonvolatile and protected. The real answer is a hierarchy: registers, three levels of cache, main memory, SSD, and hard disk or tape. Going down, memory becomes slower, larger and cheaper. Caches are managed by hardware, main memory by the operating system. The memory manager tracks free and used space, allocates it, reclaims it, and protects processes from each other."
+  },
+  {
+   "slide": 4,
+   "text": "This table shows the kinds of main memory. RAM is fast, readable and writable, and volatile. DRAM needs refreshing and is used for main memory. SRAM is faster and more expensive and is used for caches. ROM is written at manufacture and cannot be changed. It is used in simple devices. EEPROM and flash memory can be erased and rewritten electrically, but writes are slow and the number of writes is limited. Firmware, SSDs, USB sticks and phones use flash. CMOS or NVRAM is a small area kept alive by a battery, used for the clock and boot settings. In today's computers the BIOS or UEFI code lives in flash, not ROM, which is why it can be updated."
+  },
+  {
+   "slide": 5,
+   "text": "Memory is divided into cache lines, typically 64 bytes each. Line 0 holds addresses 0 to 63, line 1 holds 64 to 127, and so on. For an address a, the line number is a divided by 64, rounded down, and the offset is a mod 64. In the example, address 200 is in line 3 with offset 8. The low 6 bits give the offset. When the CPU reads a word, hardware checks the cache first. A hit in L1 costs about 4 or 5 cycles. A miss goes to a lower level or to DRAM and costs hundreds of cycles. Caches are expensive, so they are small and built in levels. They work because of temporal locality, where recently used data is used again, and spatial locality, where nearby addresses are used together."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "This animation follows one read through the hierarchy. The CPU wants to read variable x, and the closest, fastest level, L1, is checked first.",
+    "The data is not in L1, so this is a miss. About 1 nanosecond is lost, and the search continues one level down.",
+    "It also misses in L2 and L3. Each level is a little larger but slower, and the total is now about 20 nanoseconds.",
+    "The data finally comes from DRAM after about 80 more nanoseconds. Not just one word but the whole 64 byte line is placed in L3, L2 and L1.",
+    "A second access to data in the same line is now an L1 hit and takes about 1 nanosecond. Caches work thanks to locality."
+   ]
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "This code trace simulates a direct mapped cache with 4 sets and 64 byte lines. The access sequence is 0, 8, 64, 256, 0 and 72. The cache starts empty, and each block can go to only one set.",
+    "The first address is 0. The block number is 0 divided by 64, which is 0, and the set is 0 mod 4, which is 0.",
+    "Set 0 is empty, so this is a miss. Block 0 is loaded into set 0, and misses becomes 1.",
+    "The next address is 8. Its block is 8 divided by 64, which is 0, and its set is also 0.",
+    "Set 0 already holds block 0, so this is a hit. Address 8 is in the same 64 byte line as address 0. This is spatial locality.",
+    "The next address is 64. Its block is 1, and its set is 1 mod 4, which is 1.",
+    "Set 1 is empty, so this is a miss. Block 1 is loaded, and misses becomes 2.",
+    "The next address is 256. Its block is 256 divided by 64, which is 4, and its set is 4 mod 4, which is 0.",
+    "Set 0 holds block 0, so this is a miss. Block 4 evicts block 0, because both map to set 0. Misses becomes 3.",
+    "Address 0 comes again. Its block is 0 and its set is 0.",
+    "Set 0 now holds block 4, so this is a miss again. Block 0 evicts block 4. This is called a conflict miss.",
+    "The last address is 72. Its block is 72 divided by 64, which is 1, and its set is 1.",
+    "Set 1 holds block 1, so this is a hit. Address 72 is in the same line as 64.",
+    "The loop ends with 2 hits and 4 misses, a hit ratio of 33 percent. Addresses 0 and 256 keep evicting each other. A 2 way set associative cache would avoid this."
+   ]
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "This code computes the average memory access time. There are four levels with access times of 1, 4, 20 and 80 nanoseconds, and each cache level has a miss rate. On a miss, the request goes to the next level down.",
+    "DRAM, the bottom level, satisfies every request. So the calculation starts there with t equal to 80 nanoseconds.",
+    "The loop starts with k equal to 2, so we move up one level to L3.",
+    "L3 spends 20 nanoseconds on every request. For 50 percent of requests, the 80 nanoseconds of DRAM is added. So t is 20 plus 0.5 times 80, which is 60 nanoseconds.",
+    "Now k is 1, so we move up to L2.",
+    "L2 spends 4 nanoseconds on every request. For 40 percent of requests, the 60 nanoseconds below is added. So t is 4 plus 24, which is 28 nanoseconds.",
+    "Now k is 0, so we move up to L1.",
+    "L1 spends 1 nanosecond on every request. For 10 percent of requests, the 28 nanoseconds below is added. So t is 1 plus 2.8, which is 3.8 nanoseconds.",
+    "Now k is minus 1, so the loop ends.",
+    "The program prints an average of 3.8 nanoseconds. This is about 21 times faster than DRAM alone. A high hit ratio is what makes the hierarchy work."
+   ]
+  },
+  {
+   "slide": 9,
+   "text": "Every cache design must answer four questions. First, when is data placed in the cache? Usually on a miss, and hardware also prefetches the following lines. Second, which line can it go to? The mapping can be direct mapped, k way set associative, or fully associative. Third, which line leaves when space is needed? The replacement policy can be an approximation of least recently used, random, or first in first out. Fourth, where does an evicted line go? With write back, a modified or dirty line is written to the level below. With write through, every write goes down at once. Designers also balance size, replacement complexity, and coherence between cores. The same four questions come up in the caches the operating system manages: the page cache, virtual memory, and the T L B."
+  },
+  {
+   "slide": 10,
+   "text": "On early computers, every program saw physical memory directly. An instruction that reads address one zero zero zero reads physical address 1000. So two programs cannot be in memory at the same time, because both would write to the same physical addresses. The figure shows three layouts. In a, the operating system is in RAM at the bottom. In b, it is in ROM at the top. In c, device drivers are in ROM at the top and the operating system is in RAM at the bottom. In a and c, a bug in a user program can crash the operating system. Layout b was used in some embedded systems, and c in early PCs with MS DOS. Microcontrollers without an MMU still work this way, though most protect regions with a memory protection unit."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "This slide shows the relocation problem. Programs A and B are each 16 kilobytes, and both were compiled assuming they start at address 0.",
+    "The operating system loads A at address 0, then B right above it, at address 16384.",
+    "B's first instruction is jump 28. It uses an absolute address, so it jumps to physical address 28, which is inside A, and the program crashes.",
+    "One fix is static relocation, used on the IBM 360. The loader adds the start address to every address in B, so the jump becomes jump 16412. Loading becomes slower.",
+    "But the 28 in the move instruction is a constant and must not change. To know which words are addresses, the loader needs extra relocation information."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "An address space is the set of addresses a process can use. Every process has its own address space, independent of the others. We have two problems to solve: protection, so that no process can access another's space, and relocation, so that a program can be loaded anywhere. The simplest hardware uses two registers. The base register holds the starting physical address, and the limit register holds the length. In the figure, the active process has base 300040 and limit 120900. These registers can be loaded only in kernel mode, and on a context switch the new process's values are installed. The CDC 6600 worked this way. The Intel 8088 had only base registers, so it had no protection."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "This slide shows how hardware checks each address against base and limit. The base is 300040 and the limit is 120900. Address 300040 equals the base, so it is the first valid address and both comparisons pass.",
+    "Address 356000 is inside the range, so the access proceeds. This check happens on every access, in parallel hardware.",
+    "Address 420939 is base plus limit minus 1. It is the last valid address.",
+    "Address 420940 equals base plus limit, so the second comparison fails and the hardware traps. The kernel usually terminates the process, with the signal SIGSEGV on Unix.",
+    "Address 299999 is below the base, so the first comparison fails. The other process's space is protected. In kernel mode there is no check, because the operating system must reach all of memory."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "A program passes through several stages: source code, an object file from the compiler, an executable from the linker, and a process in memory created by the loader. Addresses can be bound at three times. At compile time, the compiler generates absolute code, as in MS DOS COM files. If the location changes, the program must be recompiled. At load time, the code is relocatable and the loader fixes up the addresses. If the location changes, the program must be reloaded. At execution time, the program uses logical addresses and can even move while running, but this needs hardware support, the MMU. In source code, addresses are symbolic names. The compiler binds them to relocatable addresses, and the linker or loader binds them to absolute addresses. All modern general purpose systems use execution time binding."
+  },
+  {
+   "slide": 15,
+   "text": "A logical address, also called a virtual address, is the address the CPU generates. A physical address is the one the memory unit sees, loaded into the memory address register. With compile time and load time binding, the two are the same. With execution time binding, they differ. The set of addresses a program generates is its logical address space, and the matching physical addresses form its physical address space. The mapping at run time is done by hardware called the MMU, the memory management unit. The program never sees physical addresses. In the figure, the CPU sends a virtual address to the MMU, and the MMU sends a physical address on the bus to memory. In today's processors, the MMU sits inside every core."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "This slide shows dynamic relocation with an MMU. The limit is 3000 and the base is 14000. Logical address 346 is less than 3000, so the physical address is 346 plus 14000, which is 14346.",
+    "Logical address 2999 is the last valid address. It maps to physical address 16999.",
+    "Logical address 3500 is not less than the limit, so the hardware traps without adding. The comparison uses the logical address, so it is the same whatever the base is.",
+    "Now take program B from the earlier example, with base and limit both 16384. The jump 28 instruction stays unchanged, and the MMU produces 28 plus 16384, which is 16412. No static relocation is needed."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "This program loads the math library while it runs. At the start, the address space holds only main, libc, the heap and the stack. The math library is not loaded.",
+    "The call to dlopen asks the dynamic linker to find the library file and map it into the address space with mmap. Loading happens now, at the program's request.",
+    "The call to dlsym looks up the square root function in the symbol table and returns its address in this process.",
+    "The program calls the function through the pointer, and the output is 1.414.",
+    "The call to dlclose decreases the reference count. When it reaches 0, the library is removed from the address space. With dynamic loading, unused code is never loaded, and no special hardware is needed."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "This table compares static and dynamic linking. With static linking, the linker copies the library routines into the binary after compilation. The files are archives such as dot a or dot lib. Every program has its own copy in memory, and a library update needs a relink. The files are large, and security patches are delayed. With dynamic linking, only a small stub remains in the file, and the dynamic linker resolves the address at load time or run time. The files are dot so, dot dll or dot dylib. The code pages are in memory only once and shared, as the figure shows for libc in two processes. Replacing the library is enough for an update, but version mismatches can cause problems, sometimes called DLL hell."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "This slide shows lazy binding on ELF systems. The compiler does not know the address of printf, so the call goes to a small stub in the procedure linkage table, or P L T.",
+    "The P L T jumps indirectly through an address in the global offset table, or G O T. At first, this entry points to the resolver.",
+    "The resolver in the dynamic linker looks up the symbol in the loaded libraries and writes the address it finds into the G O T.",
+    "The resolver then jumps to printf. The code pages did not change, only the G O T page of this process, so the code stays shareable.",
+    "Later calls go from the P L T through the G O T straight to printf, with just one indirect jump. For security, many distributions resolve all symbols at load time and make the G O T read only."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "This slide shows how to build both kinds of library with gcc. For a static library, we compile the source to an object file, and the ar command archives it into a library file. Then we link with the static option. The linker copies only the objects it needs, and the static C library is also required. For a shared library, we compile with the f PIC option to get position independent code, which uses PC relative addressing and reaches data through the G O T. So one physical page can be mapped at a different virtual address in each process. Then we build the shared library and link the program. At run time, the loader must find the library, through LD LIBRARY PATH or a permanent setting such as rpath. The ldd command lists the libraries a program uses."
+  },
+  {
+   "slide": 21,
+   "text": "In standard swapping, an entire process is written to a backing store, usually a disk, and later brought back. This lets the total memory demand exceed physical memory, so the degree of multiprogramming rises. In the figure, process P1 is swapped out and P2 is swapped in. A returning process may land at a different address, so execution time binding is required. The cost is high. Silberschatz gives the example of a 100 megabyte process and a disk that transfers 50 megabytes per second. Swapping out takes 2 seconds and swapping in takes 2 more, so 4 seconds in total. A process with pending I O is not swapped, because DMA would write to the old address, unless its I O goes through kernel buffers."
+  },
+  {
+   "slide": 22,
+   "text": "Moving a whole process is not acceptable today. Even with a fast NVMe disk, a 1 gigabyte process needs about 0.72 seconds for a round trip. So Linux, Windows and macOS swap pages instead. Only pages that have not been used for a long time, called cold pages, go out, and a 4 kilobyte page comes back in tens of microseconds. The figure shows single pages of several processes moving between main memory and swap space. Many systems also compress pages before writing them to disk, for example zswap and zram on Linux, memory compression on Windows, and the compressor on macOS. On mobile devices, traditional swapping is absent or limited because of flash wear and energy. Android uses zram and a low memory killer, and iOS uses compression and terminates apps."
+  },
+  {
+   "slide": 23,
+   "text": "Memory is split into two regions: one for the operating system and one for user processes. Linux and Windows put the kernel in high memory. In contiguous allocation, each process sits in a single contiguous region, protected by base and limit. With fixed partitions, as in IBM OS 360 MFT, the number of partitions equals the degree of multiprogramming. A small process in a large partition wastes space, which is internal fragmentation. With variable partitions, each partition is exactly as large as its process. Free blocks are called holes. Processes also grow, so the figure leaves room for the data segment and the stack to grow toward each other. A process returning from swap is brought in at the size it uses, not with its spare room."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "This animation shows variable partitions in 1024 kilobytes of memory. At first only the operating system is in memory, using 128 kilobytes, and there is one hole of 896 kilobytes.",
+    "Process A, 320 kilobytes, arrives and goes into the first hole that fits.",
+    "Process B, 224 kilobytes, arrives and goes into the first hole that fits. 352 kilobytes remain free.",
+    "Process C, 288 kilobytes, arrives and is placed the same way. Only a 64 kilobyte hole is left at the top.",
+    "Process A terminates. Its area, from 128 to 448, becomes a 320 kilobyte hole.",
+    "Process D, 256 kilobytes, goes into A's hole and leaves a small 64 kilobyte hole.",
+    "Process B terminates. Its space merges with the 64 kilobyte hole on its left into a 288 kilobyte hole. Adjacent holes are combined at once.",
+    "Process E, 192 kilobytes, goes into the 288 kilobyte hole. Now 160 kilobytes are free in total, but in two pieces. External fragmentation is growing."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "When a process arrives, the operating system must choose a hole. First fit scans from the start of the list and stops at the first hole that is big enough. It is fast, but small holes pile up near the front. Next fit resumes the search where it last stopped, and it does slightly worse than first fit. Best fit scans the whole list and picks the hole closest in size to the request. It is slow and leaves tiny, useless holes. Worst fit picks the largest hole so that the leftover is still useful, but it does poorly in simulations. Quick fit keeps separate lists for common sizes. Finding is fast, but merging is expensive. Simulations show that first fit and best fit beat worst fit in both time and storage use, and first fit is generally faster."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "This code trace runs the best fit function. The hole list is 120, 450, 230, 300 and 180 kilobytes. The first request is 210 kilobytes, and best starts at minus 1, meaning no candidate yet.",
+    "Hole 0 is 120 kilobytes, which is less than 210. It does not fit, so we skip it.",
+    "Hole 1 is 450, which is at least 210, and it is the first candidate. So best becomes 1.",
+    "Hole 2 is 230, which fits and is smaller than 450. So it is the new best, and best becomes 2.",
+    "Hole 3 is 300. It fits, but the current best, 230, is smaller, so nothing changes.",
+    "Hole 4 is 180, which is less than 210. It does not fit, so we skip it.",
+    "The 210 kilobytes are carved from hole 2, leaving a small 20 kilobyte hole. The function returns 2. First fit would have split the 450 hole instead.",
+    "The second request is 160 kilobytes, and hole 2 is now only 20. The scan starts over and walks the whole list.",
+    "Hole 0 does not fit. Hole 1, 450, is at least 160 and is the first candidate, so best becomes 1.",
+    "Hole 2, now 20, does not fit. Hole 3, 300, fits and is smaller than 450, so best becomes 3.",
+    "Hole 4, 180, fits and is smaller than 300, so best becomes 4.",
+    "The 160 kilobytes are carved from hole 4, leaving another 20 kilobyte hole. The function returns 4. Best fit has now left two useless 20 kilobyte holes."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "This example compares the four placement algorithms. The holes, in order, are 100, 500, 200, 300 and 600 kilobytes. The requests, in order, are 212, 417, 112 and 426 kilobytes.",
+    "For 212 kilobytes, first fit and next fit use the 500 hole. Best fit uses the 300 hole and leaves 88. Worst fit uses the 600 hole.",
+    "For 417 kilobytes, first fit and next fit use the 600 hole and leave 183. Best fit and worst fit use the 500 hole and leave 83.",
+    "For 112 kilobytes, first fit uses the 288 leftover. Next fit uses the 183 hole where it last stopped and leaves 71. Best fit uses the 200 hole, and worst fit uses the 388 leftover.",
+    "For 426 kilobytes, only best fit can place it, because its 600 hole is still whole. In the others there is enough free space in total, but not in one piece. This is external fragmentation."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "External fragmentation means there is enough total free memory for a request, but it is not contiguous. In the figure, 110 kilobytes are free, but the largest piece is 40 kilobytes, so a 60 kilobyte request fails. This is a problem of variable partitions. Knuth's 50 percent rule says that with first fit and N allocated blocks, about half N blocks are lost to fragmentation. So one third of memory can be unusable. Internal fragmentation means the block given is larger than the request, and the difference is wasted inside the block. In the example, a process asks for 18462 bytes and gets 18464, so 2 bytes are wasted. It appears with fixed partitions, paging, and the buddy system. The solutions are compaction, or letting a process's address space be noncontiguous, as in paging and segmentation."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "This animation shows compaction. At first there are 352 kilobytes free among four processes, but the largest hole is only 160 kilobytes.",
+    "Process P2 slides down from address 384 to 288. The moved process's base register is updated.",
+    "Process P3 moves from 640 down to 480.",
+    "Process P4 moves from 928 down to 608. Now there is a single 352 kilobyte hole, and 384 kilobytes were copied in total. Compaction needs execution time binding and is expensive, because processes stop while memory is copied."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "The operating system can track free memory in two ways. The figure shows 32 units of memory with five processes and three holes. A bitmap uses one bit per allocation unit, 0 for free and 1 for used. Its size is fixed. For example, 16 gigabytes of memory with 4 kilobyte units needs a 512 kilobyte bitmap. The problem is search: finding k consecutive free bits is slow. A linked list keeps one node per process or hole, with a letter P or H, a start, and a length. Its size depends on the number of processes and holes. To allocate, we walk the hole list. If the list is sorted by address, merging neighbors is easy."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "This code searches a bitmap for k free units in a row. Memory has 10 units, and used units are 1. We look for three consecutive zeros for a process of 3 units.",
+    "Bit 0 is 1, a used unit, so len stays 0.",
+    "Bit 1 is also 1, so len stays 0.",
+    "Bit 2 is 0 and no run is in progress. A new run starts, with start equal to 2 and len equal to 1.",
+    "Bit 3 is 0, so the run grows and len becomes 2. This is not yet 3.",
+    "Bit 4 is 1, so the two unit run breaks and len goes back to 0. The hole at units 2 and 3 is too small for this process.",
+    "Bit 5 is 0 with no run in progress. A new run starts at 5, and len is 1.",
+    "Bit 6 is 0, so len becomes 2, still not 3.",
+    "Bit 7 is 0, so len becomes 3, which equals k. The run is long enough, and the start, 5, is returned.",
+    "The allocator now sets bits 5, 6 and 7 to 1. The search moves linearly from the start of the array, which is why it is slow for a large bitmap."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This slide shows the four cases when process X terminates in a linked list. If both neighbors are processes, X's node simply becomes a hole, and the list length stays the same.",
+    "If there is a hole on the right, X and that hole merge, and one node is deleted.",
+    "If there is a hole on the left, the left hole grows by X's size, and X's node is deleted.",
+    "If there are holes on both sides, the three nodes collapse into one hole, and two nodes are deleted. A doubly linked list makes it easy to find the previous node."
+   ]
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "This slide looks inside malloc. The heap is 4096 bytes, and each chunk has a 16 byte header. At first there is one free chunk of 4080 bytes. The free list node lives inside the chunk, because the allocator cannot call malloc for its own data.",
+    "A request for 200 bytes splits the free chunk with first fit. It uses 216 bytes with the header, so 3864 bytes stay free. The header stores the size and a magic number.",
+    "Requests for 100 and 300 bytes split the chunk in the same way. 3432 bytes stay free.",
+    "Freeing p2 takes no size, because the size is read from the header 16 bytes before the pointer. The chunk goes to the head of the free list. Now a 150 byte request will not fit the 100 byte chunk, which is external fragmentation.",
+    "Freeing p1 coalesces it with its free neighbor, giving one chunk of 316 bytes. Chunks that are adjacent by address are merged, and the list gets shorter."
+   ]
+  },
+  {
+   "slide": 34,
+   "text": "Paging solves external fragmentation. Physical memory is divided into fixed size blocks called frames, and logical memory into blocks of the same size called pages. A process's pages do not need to be contiguous in physical memory. So there is no external fragmentation, only some internal fragmentation in the last page. A process of N pages needs N free frames, and the operating system keeps track of free frames. The page table maps each page number to a frame number, and each process has its own table. In the figure, page 0 goes to frame 1, page 1 to frame 4, page 2 to frame 3, and page 3 to frame 7. The backing store is also divided into blocks of the same size."
+  },
+  {
+   "slide": 35,
+   "text": "A logical address is split into two parts: the page number p in the high bits and the page offset d in the low bits. If the address has m bits and the page size is 2 to the power n, the offset has n bits and the page number has m minus n bits. With 32 bit addresses and 4 kilobyte pages, d has 12 bits and p has 20 bits, so there are about one million pages. For the address hex 1 2 3 4 5 6 7 8, the page number is hex 1 2 3 4 5 and the offset is hex 6 7 8. In Tanenbaum's 16 bit example, address 8196 is page 2, offset 4. Because page sizes are powers of 2, the division and remainder are just a shift and a mask. The physical address is the frame number times the page size, plus d."
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "This example from Silberschatz uses 4 byte pages and 32 bytes of physical memory, which is 8 frames. Logical memory holds the letters a to p. The page table maps page 0 to frame 5, page 1 to frame 6, page 2 to frame 1, and page 3 to frame 2.",
+    "Logical address 0, the letter a, is page 0, offset 0. Page 0 is in frame 5, so the physical address is 5 times 4 plus 0, which is 20.",
+    "Logical address 3, the letter d, is page 0, offset 3. The physical address is 5 times 4 plus 3, which is 23.",
+    "Logical address 4, the letter e, is page 1, offset 0. Page 1 is in frame 6, so the physical address is 24.",
+    "Logical address 13, the letter n, is page 3, offset 1. Page 3 is in frame 2, so the physical address is 2 times 4 plus 1, which is 9. The order is not kept in physical memory, but the program sees its memory as contiguous."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "This trace follows the MMU with 16 bit virtual addresses and 4 kilobyte pages. The upper 4 bits are the page number, and the lower 12 bits are the offset. Address 0 is page 0, which maps to frame 2, so the physical address is 8192.",
+    "Address 8192 is page 2, offset 0. Page 2 maps to frame 6, so the physical address is 24576.",
+    "Address 20500 is page 5, offset 20. Page 5 maps to frame 3, so the physical address is 12288 plus 20, which is 12308.",
+    "Address 8196 is page 2, offset 4. It maps to 6 times 4096 plus 4, which is 24580. This is Tanenbaum's example.",
+    "Address 32780 is page 8, offset 12. Page 8 is not mapped, because its present bit is 0. This causes a page fault, and the operating system takes over."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "Page size affects internal fragmentation. With 2048 byte pages, a process of 72766 bytes needs 35 full pages plus 1086 bytes. So it gets 36 frames, and 962 bytes are wasted in the last page. In the worst case, almost a whole page is wasted. On average, half a page is wasted. Small pages waste little but need large page tables and cause many T L B misses. Large pages make disk I O more efficient and need fewer table entries. The overhead can be written as a sum of the page table cost and half a page. Minimizing it gives the square root of 2 times the process size times the entry size. For a 1 megabyte process and 8 byte entries, this is 4096 bytes, as the curve shows. Today x86-64 uses 4 kilobyte pages, plus 2 megabyte and 1 gigabyte huge pages."
+  },
+  {
+   "slide": 39,
+   "text": "The operating system keeps a list of free frames. In the figure, before allocation the free frame list holds frames 14, 13, 18, 20 and 15. A new process with 4 pages arrives. Page 0 goes to frame 14, page 1 to frame 13, page 2 to frame 18, and page 3 to frame 20. Only frame 15 remains free. The operating system also keeps a frame table. For each physical frame, it records whether the frame is free and, if not, which page of which process it holds. When a user process passes an address to the kernel, such as a read buffer, the kernel translates it through the process's page table. On a context switch, the new process's page table is activated, so context switch time increases."
+  },
+  {
+   "slide": 40,
+   "text": "This figure shows a 64 bit page table entry on x86-64. Bits 12 to 51 hold the frame number. The other bits control the page. The present bit says whether the page is in memory. If it is 0, an access causes a page fault. The read write, user supervisor, and no execute bits give protection. The accessed bit is set by hardware on a read or write and is used by page replacement. The dirty bit is set on a write, and a dirty page is written to disk when it is evicted. Other bits control caching for memory mapped I O. The global bit keeps kernel pages in the T L B on a context switch. The disk address is not kept in the entry. When the page is not in memory, the operating system uses the remaining bits, for example for the swap entry on Linux."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "This slide shows the valid invalid bit. Addresses have 14 bits and pages are 2 kilobytes, so there are 8 pages. The process uses addresses 0 to 10468, so pages 0 to 5 are valid and pages 6 and 7 are invalid.",
+    "Address 3000 is page 1, offset 952. Page 1 is valid and in frame 3, so the physical address is 3 times 2048 plus 952, which is 7096.",
+    "Address 10468 is inside page 5, which is in frame 9. The physical address is 18660. This is the process's last address.",
+    "Address 12000 is outside the program but still inside page 5. The hardware does not catch it, and the access goes to 20192. This is the price of page granularity.",
+    "Address 12500 is in page 6, which is invalid, so the hardware traps. The operating system then decides whether this is an illegal access or a page that is not yet loaded."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "Page table entries carry several protection bits. The read write bit lets code pages be mapped read only, so an attempt to write to code causes a protection fault. The user supervisor bit makes kernel pages inaccessible in user mode, so the same table can hold both kernel and process mappings. The no execute bit stops code from running in data, stack or heap pages. Operating systems enforce a rule that a page is either writable or executable, but not both. SMEP and SMAP stop the kernel from running code in user pages or touching user data without permission. Protection keys change the permissions of a group of pages without a system call. The valid bit is the coarsest control. Protection works at page granularity and is checked with the T L B entry on every access."
+  },
+  {
+   "slide": 43,
+   "text": "Paging makes sharing easy. Reentrant code, which never modifies itself, can be shared. In the figure, three processes run the same editor. Their page tables map the three editor pages to the same frames, 3, 4 and 6, so the code is in memory only once. Only the data pages differ. Shared libraries such as libc are shared the same way. When one process ends, the shared frame cannot be freed at once, so a reference count is kept. After fork, the parent and child share all pages with copy on write. The pages are marked read only and copied on the first write. Memory mapped files and shared memory let two processes see the same frames and communicate without copying."
+  },
+  {
+   "slide": 44,
+   "text": "Where is the page table kept? It is too large for registers, so it lives in memory, and a register called the page table base register points to its start. On x86 this is CR3. But then every memory access becomes two accesses: one for the table and one for the data. The solution is the T L B, the translation lookaside buffer. It is a small, fast, associative cache inside the MMU, searched in parallel. Typically it has 64 first level entries and one to three thousand second level entries. In the figure, the page number is looked up in the T L B. On a hit, the frame number comes out at once. On a miss, the page table in memory is read, and the entry is loaded into the T L B. If entries are tagged with an address space identifier, the T L B need not be flushed on a context switch."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "This slide traces a 4 entry T L B with least recently used replacement. The page table is Tanenbaum's table from the MMU example, and the T L B starts empty.",
+    "The first access is to page 0. It is not in the T L B, so this is a miss. The entry 0 to 2 is read from the page table and written to the T L B.",
+    "The next access is to page 2. It is a miss, so the entry 2 to 6 is added.",
+    "The next access is to page 0 again. It is in the T L B, so this is a hit, and no page table access is needed.",
+    "The next access is to page 5. It is a miss, so the entry 5 to 3 is added.",
+    "The next access is to page 9. It is a miss, so the entry 9 to 5 is added. The T L B is now full.",
+    "The next access is to page 2. It is in the T L B, so this is a hit.",
+    "The next access is to page 11. It is a miss, and the T L B is full, so the least recently used page, page 0, is evicted.",
+    "The last access is to page 0. It was just evicted, so this is a miss, and page 5 is evicted. In total there are 2 hits in 8 accesses. In real programs, locality pushes the hit ratio above 99 percent."
+   ]
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "This slide computes the effective access time. The T L B lookup takes 20 nanoseconds, a memory access takes 100 nanoseconds, and alpha is the hit ratio. A hit needs one memory access, and a miss needs two, one for the table and one for the data.",
+    "A hit takes 20 plus 100, which is 120 nanoseconds. A miss takes 20 plus 100 plus 100, which is 220 nanoseconds.",
+    "With an 80 percent hit ratio, the average is 120 times 0.8 plus 220 times 0.2, which is 140 nanoseconds. This is better than 200 without a T L B, but still 40 percent slower than memory.",
+    "With a 98 percent hit ratio, the average is 122 nanoseconds. In real workloads the ratio is usually above 99 percent.",
+    "With a four level table on x86-64, a miss costs 20 plus 4 times 100 plus 100, which is 520 nanoseconds. Then 98 percent gives 128 nanoseconds and 99 percent gives 124. So hardware also caches the upper levels, and the hit ratio matters even more."
+   ]
+  },
+  {
+   "slide": 47,
+   "text": "This table covers T L B management. On x86-64, ARMv8 and RISC-V, the T L B is managed by hardware. On a miss, the MMU walks the page table itself, and the operating system only builds the table. In older RISC processors such as MIPS, SPARC and Alpha, a miss traps to the operating system, and the kernel finds the entry and writes it to the T L B. A soft miss means the page is in memory but not in the T L B. A hard miss means the page is on disk and needs I O. Entries can be tagged with a process identifier, as the figure shows for the same virtual page in two processes, so the T L B is not flushed on a context switch. Kernel entries are marked global. On multicore systems, when a mapping changes, other cores' T L Bs must be invalidated. This is called a T L B shootdown."
+  },
+  {
+   "slide": 48,
+   "text": "A single level page table can be very large. With 32 bit addresses and 4 kilobyte pages, it has about one million entries of 4 bytes each, which is 4 megabytes for every process, and it must be contiguous. With 64 bit addresses, a single level table would be impossibly large. The solution is to page the page table itself. On 32 bit x86, the virtual address is split into 10 bits for the outer table, called the page directory, 10 bits for the second level, and a 12 bit offset. Only the regions in use get a second level table. In the figure, a process uses 4 megabytes each for code, data and stack. It needs only one outer table and three second level tables, 16 kilobytes in total instead of 4 megabytes."
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "This example translates a virtual address with a two level table. The address is hex 0 0 4 0 3 0 0 4, which is between 4 and 8 megabytes, in the data region.",
+    "The top 10 bits give PT1 equal to 1. Entry 1 of the outer table points to the second level table for the region from 4 to 8 megabytes. Each outer entry covers 4 megabytes.",
+    "The next 10 bits give PT2 equal to 3, so we look at entry 3 of that table. If its present bit were 0, this would be a page fault.",
+    "The entry gives frame number hex 1 F 3. The offset 4 is added, so the physical address is hex 1 F 3 0 0 4. On a T L B miss, this needs two table accesses and one data access."
+   ]
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "This code translates an address with a two level table. The virtual address is hex 0 0 8 0 1 A 3 C, just above 8 megabytes. Only entry 2 of the outer table is valid, and in its table, entry 1 maps to frame hex 2 F.",
+    "Shifting the address right by 22 bits gives the top 10 bits, so p1 is 2.",
+    "Shifting right by 12 bits and keeping the low 10 bits gives the middle part, so p2 is 1.",
+    "The low 12 bits give the offset, hex A 3 C. The offset never changes during translation.",
+    "Outer table entry 2 is valid, with present bit 1. It gives the frame of the second level table. This is the first memory access.",
+    "Entry 1 of the second level table gives frame hex 2 F, with present bit 1. This is the second memory access.",
+    "The frame number is shifted left by 12 bits and combined with the offset. The physical address is hex 2 F A 3 C. The third access reads the data.",
+    "Now a second address, hex 0 1 4 0 3 0 0 4. Here p1 is 5, p2 is 3, and the offset is 4.",
+    "Outer table entry 5 is invalid, so there is no second level table at all for the region from 20 to 24 megabytes. The MMU traps with a page fault, and no memory was spent on a table."
+   ]
+  },
+  {
+   "slide": 51,
+   "text": "On x86-64 with four levels, a 48 bit virtual address is split into four 9 bit indexes and a 12 bit offset. The levels are called PML4, PDPT, PD and PT. Each table has 512 entries of 8 bytes, which is exactly one 4 kilobyte page. Four times 9 plus 12 gives 48 bits, which is 256 terabytes. The top 16 bits must copy bit 47. This is called a canonical address. The lower half is for user space and the upper half for the kernel. Newer Intel and AMD processors support five levels, which give 57 bit addresses, and Linux supports them. So hierarchical tables work on 64 bit systems too, because not all address bits are used. If the page size bit is set in an intermediate entry, the walk stops there, giving a 2 megabyte or 1 gigabyte huge page."
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "This slide shows a four level walk for an address near the user stack. Split into 9, 9, 9, 9 and 12 bits, it gives PML4 index 255, PDPT index 504, PD index 145, PT index 325, and offset hex 6 7 8.",
+    "The CR3 register gives the frame of the PML4 table. Entry 255 is read, and it gives the frame of the PDPT table.",
+    "Entry 504 of the PDPT gives the frame of the page directory. If the page size bit were set here, a 1 gigabyte page would have been found.",
+    "Entry 145 of the page directory gives the frame of the last level table. If the page size bit were set here, this would be a 2 megabyte page.",
+    "Entry 325 of the last table gives the frame, and the offset is added to form the physical address. A T L B miss costs four memory accesses plus the data access. The frame values are only examples."
+   ]
+  },
+  {
+   "slide": 53,
+   "text": "The T L B reach is the number of entries times the page size. With 1536 entries and 4 kilobyte pages, the T L B covers only 6 megabytes. With 2 megabyte pages, it covers 3 gigabytes. Programs with large working sets, such as databases, virtual machines and AI workloads, suffer constant T L B misses with small pages. Mapping 1 gigabyte with 4 kilobyte pages needs 262144 entries, a 2 megabyte table, but with 2 megabyte pages only 512 entries. Linux offers hugetlbfs with preallocated huge pages, transparent huge pages that the kernel creates automatically, and newer intermediate sizes. Windows calls them large pages. The cost is internal fragmentation and the need to find 2 megabytes of contiguous physical frames. ARMv8 also has a contiguous bit that lets 16 adjacent entries share one T L B entry."
+  },
+  {
+   "slide": 54,
+   "steps": [
+    "This slide shows a hashed page table with 8 buckets, using the hash function p mod 8. Each bucket is a chain of entries that hash to the same value, and each entry holds a virtual page, a frame and a next pointer. The virtual address gives page 26 and offset hex A B.",
+    "Page number 26 is hashed. 26 mod 8 is 2, so we go to bucket 2.",
+    "The first entry in the chain is page 10. It does not match, so we move to the next entry.",
+    "The next entry is page 26, which matches and gives frame 3. The physical address is 3 times 4096 plus hex A B, which is hex 3 0 A B. Hashed tables are used for address spaces larger than 32 bits."
+   ]
+  },
+  {
+   "slide": 55,
+   "steps": [
+    "This slide shows an inverted page table. It has one entry per physical frame, not one table per process. Each entry says which page of which process is in that frame. We look for process 2, page 5.",
+    "Entry 0 holds process 1, page 0. It does not match, so we go on.",
+    "Entry 1 holds process 2, page 3. It does not match.",
+    "Entry 2 holds process 1, page 5. It does not match.",
+    "Entry 3 holds process 3, page 1. It does not match.",
+    "Entry 4 holds process 2, page 5, which matches. The index itself is the frame number, so the physical address is 4 times 4096 plus hex 1 2 3. A linear search is expensive, so real systems use a hash table and a T L B."
+   ]
+  },
+  {
+   "slide": 56,
+   "text": "Why do we need segmentation? A compiler builds many tables while it works: the source text, the symbol table, constants, the parse tree, and the call stack. All of them grow and shrink. In a single one dimensional address space, when one table fills up, it collides with its neighbor, even if the neighbor still has free space. In the figure, the symbol table grows and hits the source text. Segmentation gives several independent address spaces of variable length, called segments. An address is a pair: a segment number and an offset. Each segment starts at 0 and grows on its own. This matches the programmer's view, where the main program, functions, stack, arrays and symbol table are separate units."
+  },
+  {
+   "slide": 57,
+   "steps": [
+    "This is Silberschatz's example with five segments. Each entry of the segment table holds a segment's base, its physical start, and its limit, its length.",
+    "For segment 2, offset 53, the offset is less than the limit of 400. So the physical address is 4300 plus 53, which is 4353.",
+    "For segment 3, offset 852, the offset is less than 1100. So the physical address is 3200 plus 852, which is 4052.",
+    "For segment 1, offset 399, the offset is just less than 400. So the physical address is 6300 plus 399, which is 6699.",
+    "For segment 0, offset 1222, the segment is only one zero zero zero bytes long, so the hardware traps. Without this check, an address outside the segment would be accessed."
+   ]
+  },
+  {
+   "slide": 58,
+   "steps": [
+    "This example uses a 14 bit virtual address. The top two bits select the segment, and the other 12 bits give the offset. Address one zero zero zero has top bits 0 0, so it is in the code segment. Since one zero zero zero is less than 3072, the physical address is 24576 plus 1000, which is 25576.",
+    "Address 4500 has top bits 0 1, so it is in the heap. The offset is 4500 minus 4096, which is 404. The physical address is 40960 plus 404, which is 41364, not the address plus the base.",
+    "Address 16000 has top bits 1 1, so it is in the stack, which grows down. The maximum segment size, 4096, is subtracted from the offset, giving minus 384. The physical address is 32768 minus 384, which is 32384.",
+    "Address 7000 is in the heap with offset 2904. This is larger than the heap size of 2048, so the hardware traps, and the operating system kills the process."
+   ]
+  },
+  {
+   "slide": 59,
+   "text": "Segmentation has several advantages. Tables that grow and shrink do not affect each other. Segments can be compiled separately, so changing one function does not change the addresses of the others. A library can be placed in a segment and shared. Each segment can have its own protection: code can be executable, constants read only, and data readable and writable. There are also disadvantages. Because segments have variable length, memory suffers from external fragmentation, also called checkerboarding, and needs compaction. The figure shows segments being replaced by smaller ones, leaving holes between them, and finally compaction. Also, a whole segment must be in memory. The fix is to page the segments, as MULTICS and the Intel 386 did."
+  },
+  {
+   "slide": 60,
+   "text": "This table compares paging and segmentation, adapted from Tanenbaum. With paging, the programmer does not need to know about the technique, and there is one linear address space. With segmentation, the programmer is aware of it, and there are many address spaces. Both allow the total address space to exceed physical memory. Both can separate and protect code and data, though paging does it with page bits. Tables whose size changes fit easily only with segmentation. Sharing is natural with segmentation, and with paging it is done with shared pages. Paging has internal fragmentation in the last page, and segmentation has external fragmentation. Paging was invented to give a large linear space beyond physical memory. Segmentation was invented to split programs and data into independent logical spaces."
+  },
+  {
+   "slide": 61,
+   "text": "The x86 architecture combines segmentation and paging. In 8086 real mode, the physical address is the segment times 16 plus the offset, giving 20 bits and 1 megabyte, with no protection. In 80386 protected mode, a 16 bit selector picks an 8 byte descriptor from the global or local descriptor table. The descriptor's base plus the offset gives a linear address, which then goes through two level paging, as the figure shows. This is the hardware version of the MULTICS idea. But even on 32 bits, Linux and Windows used a flat model. Every segment had base 0 and a limit of 4 gigabytes, so segmentation was effectively off, and protection came from pages. In x86-64 long mode, most segment bases are treated as 0. Only the F S and G S bases are used, for thread local storage in user space and per CPU data in the kernel."
+  },
+  {
+   "slide": 62,
+   "text": "This table compares ARMv8 and RISC-V. ARMv8 supports page sizes of 4, 16 or 64 kilobytes. Apple Silicon and some newer Android devices use 16 kilobytes. RISC-V uses 4 kilobyte pages with several huge page sizes. ARMv8 uses 48 bit virtual addresses with four levels, and up to 52 bits with extensions. RISC-V offers Sv39, Sv48 and Sv57, with three, four or five levels. The figure shows Sv39: three 9 bit indexes and a 12 bit offset. ARMv8 has two table base registers, one for the user half and one for the kernel half. RISC-V uses one register, satp, which holds the mode, the address space identifier, and the root table's frame. Both tag T L B entries with address space identifiers and have no execute bits. Neither has segmentation. They use the same ideas as x86-64 with different names."
+  },
+  {
+   "slide": 63,
+   "text": "Paging involves the operating system at four points: when a process is created and its table is set up, on a context switch when the table is activated, on page faults, and when a process exits and its frames and swap space are released. Mach separated policy from mechanism. The mechanism stays in the kernel: a machine dependent MMU handler and a machine independent page fault handler. The policy, which page to use, when and where, lives in an external pager in user space. The figure shows the six steps: a page fault, a request for the needed page, a disk request, the page arriving, the page passed back, and the mapping. This gives flexibility and modularity, but the cost is crossing the user kernel boundary many times. Today, Linux userfaultfd and microkernels such as seL4 and Fuchsia use this idea."
+  },
+  {
+   "slide": 64,
+   "text": "This table summarizes the chapter. Base and limit gives one contiguous region per process. It is simple and fast, but suffers from external fragmentation and makes sharing hard. Variable partitions choose holes with first fit or best fit. They avoid internal fragmentation but face the 50 percent rule and need compaction. Paging maps fixed size pages to frames. It removes external fragmentation and supports sharing and protection, but the table is large and each access needs two memory accesses. The T L B caches translations, so the effective access time is close to the memory time. Hierarchical tables make sparse address spaces cheap. Hashed and inverted tables are small but make lookup and sharing harder. Segmentation gives logical division and protection. Today's systems use a flat address space, multilevel paging, a T L B and huge pages."
+  },
+  {
+   "slide": 65,
+   "text": "This slide has four exercises. The first asks how many memory accesses a simple loop that clears an array of one zero zero zero integers makes, first with a linear page table and no T L B, then with a T L B. The second asks where two virtual addresses go with the segment registers from the segment bits slide. The third asks about an allocator with 16 byte headers: after three requests of one zero zero zero bytes from a 4096 byte heap, what is the free chunk's size, and can a fourth request of 1040 bytes be satisfied? The fourth asks what happens if free is called with p plus 4. The answers are on the slide. Pause the video and try to solve them yourself first."
+  },
+  {
+   "slide": 66,
+   "text": "Here are some review questions. What happens on an access to address 420940 with the base and limit from the protection example? Which placement algorithm places all four requests in the hole example? What are the page number and offset for a given 32 bit address with 4 kilobyte pages? What physical address does virtual 20500 translate to in Tanenbaum's table? What is the effective access time with a 90 percent hit ratio? Why can hierarchical page tables be used on 64 bit systems, and how many levels does x86-64 use? What is left of segmentation in x86-64 long mode? And how many hits does a small direct mapped cache get for a short access sequence? Try to answer them before you look at the answers on the slide."
+  },
+  {
+   "slide": 67,
+   "text": "The main references for this chapter are Operating System Concepts by Silberschatz, Galvin and Gagne, and Modern Operating Systems by Tanenbaum and Bos. We also used Operating Systems: Three Easy Pieces by Remzi and Andrea Arpaci-Dusseau, and Knuth's The Art of Computer Programming for the 50 percent rule. Other sources are the Intel, Arm and RISC-V architecture manuals, Ulrich Drepper's paper on writing shared libraries, and the Linux kernel documentation."
+  },
+  {
+   "slide": 68,
+   "text": "This is the end of Chapter 8, Memory Management. The previous chapter was Chapter 7, Deadlocks. The next chapter is Chapter 9, Virtual Memory. Thank you for watching."
+  }
+ ]
+}

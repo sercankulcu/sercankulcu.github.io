@@ -1,0 +1,229 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_12_Threaded_Binary_Trees.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is Chapter 12 of Data Structures and Algorithms with C: Threaded Binary Trees. In this chapter we count the NULL pointers in a binary tree, learn the rules for turning them into threads, add a header node, find the inorder successor, traverse without a stack, insert to the right and to the left, and look at Morris traversal. The topic follows section 5.5 of the book by Horowitz, Sahni and Anderson-Freed."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes. First, we will prove that a binary tree with n nodes has n plus 1 NULL pointers. Second, we will build threads: a NULL left pointer goes to the inorder predecessor, and a NULL right pointer goes to the inorder successor. Third, we will define the structure with left thread and right thread flags and a header node. Fourth, we will traverse in inorder and in preorder with constant extra space. Fifth, we will merge the two cases of insert right into one routine and derive insert left. Finally, we will talk about good code: a clear definition, a meaningful comment, and the right place for the NULL check."
+  },
+  {
+   "slide": 3,
+   "text": "Why do we need threads? Each node has two pointer fields, so a tree with n nodes has 2n pointers. Every node except the root is pointed to by its parent, so only n minus 1 pointers are used. The rest are NULL: 2n minus the n minus 1 used pointers, which leaves n plus 1 pointers. So more than half of the pointers are wasted. The figure shows three trees. The short dashed lines are NULL pointers. The two trees with 4 nodes have 5 NULL pointers, and the tree with 10 nodes has 11. In every example the count is n plus 1. The slide also has a short quote from Alan Perlis."
+  },
+  {
+   "slide": 4,
+   "text": "The idea comes from A. J. Perlis and C. Thornton. They showed that the NULL pointers can point to other nodes of the tree, and they called these pointers threads. The gain is that an inorder traversal needs no stack and no recursion. From each node we go straight to its successor. The price is one bit per pointer, which says whether the pointer is a real child or a thread. Compare the extra space: recursive traversal uses a call stack of order h, and iterative traversal uses a stack of order h, where h is the height. A threaded tree needs only constant extra space."
+  },
+  {
+   "slide": 5,
+   "text": "Here are the two rules for building a threaded binary tree. If the left child of a node p is NULL, we make it point to the node visited just before p in inorder. That node is the inorder predecessor of p. If the right child of p is NULL, we make it point to the node visited just after p. That node is the inorder successor of p. In the figure, the inorder sequence is H D I B E A F C G. The dashed red arrows are the threads. They weave this inorder sequence into the tree itself."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "We now add the threads one at a time. The tree is an ordinary binary tree with 9 nodes and 10 NULL pointers, shown dashed. Its inorder sequence is H D I B E A F C G.",
+    "H is first in inorder, so its NULL left pointer has no predecessor to point to. It stays dangling until we add the header node.",
+    "The right pointer of H is NULL, so it becomes a thread to the inorder successor of H, which is D.",
+    "The left pointer of I is NULL, so it becomes a thread to the inorder predecessor of I, which is D.",
+    "The right pointer of I is NULL, so it points to the inorder successor of I, which is B.",
+    "The left pointer of E is NULL, so it points to the inorder predecessor of E, which is B.",
+    "The right pointer of E is NULL, so it points to the inorder successor of E, which is A, the root.",
+    "The left pointer of F is NULL, so it points to the inorder predecessor of F, which is A.",
+    "The right pointer of F is NULL, so it points to the inorder successor of F, which is C.",
+    "The left pointer of G is NULL, so it points to the inorder predecessor of G, which is C.",
+    "G is last in inorder, so its NULL right pointer has no successor. Like the left thread of H, it dangles until the header node is added."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "How does the program know that an arrow is a thread and not a real child? The compiler has no red pointers, so we store two extra pieces of information. The structure threaded tree has five fields: a left thread flag, the left child pointer, the data, the right child pointer, and a right thread flag. A flag is TRUE when the pointer next to it is a thread. TRUE and FALSE come from an enum. Note that a struct definition ends with a semicolon after the closing brace, on line 8. Forgetting it is a common mistake. Does this use more space? Yes, but time matters more here, and the two flags need only 2 bits."
+  },
+  {
+   "slide": 8,
+   "text": "We saw two dangling threads: the left thread of H and the right thread of G have nothing to point to. To solve this, we add a head node. The root of the actual tree is reached through the left child of the head. The two dangling threads now point to the head. The right pointer of the head always points to the head itself, and its right thread is FALSE. In an empty tree, the left pointer of the head also points to the head, and its left thread is TRUE. It becomes FALSE once a node is inserted. The table on the right shows this empty threaded tree."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "This slide shows the header node in an empty tree and in a full tree. First the empty tree: only the head exists. Its left pointer points to itself as a thread, with flag TRUE, and its right pointer points to itself with flag FALSE.",
+    "Now a non-empty tree. The left pointer of the head points to the root A. The left thread of H and the right thread of G are tied to the head. The letters T and F next to each node are its thread flags."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "We build the threaded tree for inorder traversal. It could not be built for preorder in the same way. The table shows the three orders for our tree. Inorder is H D I B E A F C G. Preorder is A B D H I E C F G. Postorder is H I D E B F G C A. The threads follow inorder predecessors and successors. Preorder and postorder traversals can also be done with these threads, but in a more roundabout way."
+  },
+  {
+   "slide": 11,
+   "text": "Now we find the inorder successor of a node p. There are two cases. If the right thread of p is TRUE, the right child of p is a thread, and it already points to the successor. If the right thread is FALSE, p has a real right subtree. We go to the right child and then follow left child links until we reach a node whose left thread is TRUE. That leftmost node of the right subtree is the successor. The function insucc does exactly this. It takes the right child, and only if the right pointer is not a thread, it walks left to the leftmost node. Then it returns that node."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "We now run insucc step by step for three nodes: the head, A and I. First, insucc of the head. p is set to the right child of the head, which is the head itself.",
+    "The right thread of the head is FALSE, so the head has a real right subtree. The successor is the leftmost node of that subtree.",
+    "The left thread of the head is FALSE, so we go left. p becomes A.",
+    "The left thread of A is FALSE, so we go left again. p becomes B.",
+    "The left thread of B is FALSE, so we go left. p becomes D.",
+    "The left thread of D is FALSE, so we go left. p becomes H.",
+    "The left thread of H is TRUE, so we cannot go further left. H is the leftmost node.",
+    "The function returns H, the inorder successor of the head. The successor of the head is always the first node visited in inorder.",
+    "Next, insucc of A. p is set to the right child of A, which is C.",
+    "The right thread of A is FALSE, so A has a real right subtree. The successor is its leftmost node.",
+    "The left thread of C is FALSE, so we go left. p becomes F.",
+    "The left thread of F is TRUE, so we cannot go further left. F is the leftmost node.",
+    "The function returns F, the inorder successor of A.",
+    "Last, insucc of I. p is set to the right child of I, which is B.",
+    "The right pointer of I is a thread, its flag is TRUE. So B is the successor directly, and the loop is skipped.",
+    "The function returns B, the inorder successor of I."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "Now we run the threaded inorder traversal, tinorder, on the same tree. We start with p equal to L, the head. There is no stack and no recursion, one pointer is enough.",
+    "p becomes the successor of the head, which is H, the leftmost node of the right subtree. H is printed.",
+    "p becomes the successor of H, which is D, reached directly through the thread. D is printed.",
+    "p becomes the successor of D, which is I, the leftmost node of the right subtree of D. I is printed.",
+    "p becomes the successor of I, which is B, reached directly through the thread. B is printed.",
+    "p becomes the successor of B, which is E, the leftmost node of the right subtree. E is printed.",
+    "p becomes the successor of E, which is A, reached directly through the thread. A is printed.",
+    "p becomes the successor of A, which is F, the leftmost node of the right subtree. F is printed.",
+    "p becomes the successor of F, which is C, reached directly through the thread. C is printed.",
+    "p becomes the successor of C, which is G, the leftmost node of the right subtree. G is printed.",
+    "The successor of G, reached through its thread, is the head. p equals L again, so the loop breaks. The output is H D I B E A F C G."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "What does threaded traversal cost? Each thread and each real left or right link is followed at most once, so the time is order n. The extra space is constant: just the pointer p. A recursive traversal needs a call stack of order h, and an iterative one needs a stack of order h. Also, from any node we can move to its successor without restarting the traversal. Perlis and Thornton noted that a tree threaded for inorder can also be traversed iteratively in preorder and postorder. Preorder is easy to write, postorder is harder. The slide also gives an editor tip: to strip line numbers from a code listing, hold ALT, select the column and press DEL."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "This slide traverses the same tree in preorder, using the same threads and the routine presucc. If a node has a left child, that child is its preorder successor. So the successor of the head is A, its left child.",
+    "The successor of A is B, its left child. The output is now A B.",
+    "The successor of B is D, its left child.",
+    "The successor of D is H, its left child. The output is A B D H.",
+    "H has no left child. We climb the right threads from H to D, and then step to the first real right child, which is I.",
+    "I has no left child. We climb the right threads through B and step to its real right child, E.",
+    "E has no left child. We climb the right threads through A and step to its real right child, C.",
+    "The successor of C is F, its left child. The output is A B D H I E C F.",
+    "F has no left child. We climb the right threads to C and step to its real right child, G.",
+    "From G, following the right threads leads to the head, so the traversal ends. The output is A B D H I E C F G. Postorder needs parent information and is harder."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Morris traversal uses temporary threads. It works on an ordinary tree, so no flag fields are needed. The idea: if the current node L has no left child, we print it and move right. Otherwise we find its inorder predecessor, the rightmost node of the left subtree. If the right pointer of the predecessor is NULL, we add a temporary thread from it to L and move left. If the right pointer already points to L, we have come back, so we remove the thread, set it to NULL, print L and move right. J. M. Morris published this in 1979. Because the tree changes during the traversal, it is not safe for concurrent readers."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "We run Morris traversal on the tree with root A, left child B with children D and E, and right child C. We start at A with no stack. At each node with a left subtree, a temporary thread goes into the empty right pointer of its predecessor.",
+    "The predecessor of A is E. Its right pointer is empty, so we add a thread from E to A and go left to B.",
+    "The predecessor of B is D. Its right pointer is empty, so we add a thread from D to B and go left to D.",
+    "D has no left child. We print D and go right, which follows the temporary thread back to B.",
+    "We are back at B through the thread from D. We remove that thread, print B, and go right to E. The output is D B.",
+    "E has no left child. We print E and follow its temporary thread to A. The output is D B E.",
+    "We are back at A through the thread from E. We remove the thread, print A, and go right to C.",
+    "C has no left child. We print C and go right, which is NULL. The output is D B E A C.",
+    "Done. The output is D B E A C and the tree is restored to its original form. The extra space is constant and the time is order n."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "Now we insert a node into a threaded tree. Insertion is a bit tricky. Inserting to the right and to the left are different, so we write two routines, insert right and insert left. Inserting to the right has two cases: the parent has no right subtree, or it has one. In a binary search tree, insertion was a single assignment at an empty child slot. Here the threads must also point to the right places. For case 1 the code needs six assignments. The right pointer of the parent, a thread, moves to the child, the child gets a left thread to the parent, and the parent gets a real link to the child."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "We follow case 1 step by step: the parent B has no right subtree, and we insert D as its right child. First, the right child of the child gets the right child of the parent. So the thread to the successor of the parent moves to the child.",
+    "The right thread of the child is set to TRUE. The parent had no right subtree, so the child cannot have one either. This pointer is a red arrow.",
+    "The left child of the child is set to the parent. The inorder predecessor of the child is the parent.",
+    "The left thread of the child is set to TRUE. This pointer is a thread too.",
+    "The right child of the parent is set to the child. Now there is a real, black link from parent to child.",
+    "The right thread of the parent is set to FALSE. Its right pointer is now a real child, not a thread. Insertion is done in six assignments."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "Now case 2: the parent has a right subtree. In the example, D is the right child of B. We want X to become the right child of B, with the D subtree hanging below X. The D subtree must not be lost, and the threads must still point to the right places. The predecessor of X becomes B. E, the leftmost node of the D subtree, used to have B as its predecessor. Now E is the successor of X. So the child must become the predecessor of the old successor of the parent. In case 2 the right thread of the child is FALSE, and the left thread of E must be fixed. If we copy the right thread flag from the parent and add this fix, one routine handles both cases."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "We now run the single routine insert right with parent B and child X, in case 2. First, the right child of X gets the right child of B. So the old right subtree of B, rooted at D, goes to the right of X.",
+    "The right thread of X gets the right thread of B, which is FALSE. The subtree of the parent now belongs to the child, so the link stays black.",
+    "The left child of X is set to the parent. The predecessor of X is B.",
+    "The left thread of X is set to TRUE, so this is a red arrow.",
+    "The right child of B is set to X. Now there is a real link from B to X.",
+    "The right thread of B is set to FALSE. It was already FALSE. This line is needed for case 1 and is harmless here. But we should not conclude too soon that the code works.",
+    "The right thread of X is FALSE, so X has a right subtree. The left thread of the successor of X still points to B and must be fixed.",
+    "p is set to insucc of X, which is E, the leftmost node of the D subtree. The old predecessor of E was B.",
+    "The left child of E is set to X. Now the left thread of E points to X. The child has become the predecessor of the old successor of the parent."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "Let us read insert right line by line. Lines 1 and 2 give a clear definition: a clear name, clear parameters and a clear return value. In lines 5 and 6, the right pointer and right thread of the child come from the parent. A thread, TRUE, is kept in case 1, and a real link, FALSE, in case 2. In lines 7 and 8, the inorder predecessor of the child is the parent, so its left pointer goes to the parent with left thread TRUE. Line 10 writes FALSE into the right thread of the parent. It is needed in case 1 and harmless in case 2. In lines 11 to 13, if the right thread of the child is FALSE, the left thread of the successor is redirected to the child. In case 1 this is just one test. Remember that C is case-sensitive: Right child with a capital R does not compile."
+  },
+  {
+   "slide": 23,
+   "text": "Where should the NULL check go? Insert right is not used on its own. It is called inside another routine, so it does not need a NULL check. The check belongs in the routine that calls it. But if someone uses insert right on its own, we must check the inputs too. For example, when we insert into a threaded search tree, we first find out whether to go right or left. Then we call insert right or insert left instead of a single assignment, and the parent is never NULL. If a routine does not check its inputs, its comment must say so: parent and child must not be NULL. A general library routine adds defensive checks, such as an assert or an error return."
+  },
+  {
+   "slide": 24,
+   "text": "What should a comment say? The slide shows the same if statement with two comments. The bad comment asks whether the right thread is FALSE. It only repeats the code. The good comment asks whether the parent had a subtree. It states the intent. A comment should say what the code means to do. Then a reader can say that the intent is right but the code is wrong, and debugging becomes easier. The next reader should not think, I already know that. Comments should say things that the code does not say."
+  },
+  {
+   "slide": 25,
+   "text": "Should we write one routine or many? If we write a separate routine for each case, we get four routines: no child insert right, has child insert right, no child insert left and has child insert left. If we can merge cases into one routine without adding complexity, that is good. But we should not nest many if statements just to put every case into one routine. In that case it is better to keep separate routines. First analyze the different cases, usually three to five. Then decide the name, the return value and the parameters. Define the common work in a common way. Here that is copying the thread flag from the parent. The result is code that is simple, readable and easy to maintain."
+  },
+  {
+   "slide": 26,
+   "text": "Here is a question for you. Write insert left, which inserts the node pointed to by child as the left child of parent in the threaded tree. Hint: swap left and right, and swap predecessor and successor. The old predecessor of the parent becomes the predecessor of the child, and its right thread is redirected to the child. To find the inorder predecessor, take the rightmost node of the left subtree if there is one, otherwise follow the left thread. Try to write it yourself before you look at the next slide."
+  },
+  {
+   "slide": 27,
+   "text": "This is the solution. The function inpred is the mirror of insucc. It takes the left child, and if that is not a thread, it walks right until it reaches a node whose right thread is TRUE. Insert left mirrors insert right. The left child and left thread of the child come from the parent. The right child of the child is the parent, with right thread TRUE, because the successor of the child is the parent. Then the parent gets a real left link to the child, with left thread FALSE. If the left thread of the child is FALSE, the parent had a left subtree. Then we find the predecessor of the child with inpred and point its right thread to the child."
+  },
+  {
+   "slide": 28,
+   "text": "Stay alert when coding. A small mistake can break the tree at any moment, so always ask: am I doing this right? Do not decide that the code works right after one line. There is still an if block to run. The slide compares the pros and the price. A threaded tree gives stackless traversal in constant space. The successor or predecessor of any node is found in order h, and during a traversal the cost is constant on average. NULL fields are not wasted. The price is two flags per node. Insert and delete are trickier, and every routine must keep the threads correct."
+  },
+  {
+   "slide": 29,
+   "text": "This lab slide runs the C code of the threaded inorder traversal step by step. On screen we see the code of tinorder and insucc next to a threaded tree. When you step through the code, you can follow which node the pointer p is on, the values of the variables, and the output. The video shows only the starting screen. To try the steps yourself, use the lab on the slides page."
+  },
+  {
+   "slide": 30,
+   "text": "Here is the complexity summary. Insucc takes order h time in the worst case and constant time if the right pointer is a thread, with constant extra space. Tinorder takes order n time and constant extra space, with no stack and no recursion. Threaded preorder traversal also takes order n time and constant space, using the same threads. Insert right and insert left take order h time, because of the successor or predecessor search, and constant space. Morris traversal, without flags, takes order n time and constant space, using temporary threads. For comparison, recursive inorder takes order n time but needs order h space for the call stack."
+  },
+  {
+   "slide": 31,
+   "text": "Here are common mistakes. First, taking the left child or right child as a real child without checking the thread flag. This can cause an infinite loop. Second, forgetting the header node, so the left thread of H and the right thread of G dangle. Third, not updating the left thread of the successor in case 2 of inserting right. Fourth, hard-coding the right thread of the child as TRUE, which breaks case 2. Fifth, searching for the root in an empty tree and forgetting that the left thread of the head is TRUE. Sixth, letter case: Right child with a capital R is not the same as right child, because C is case-sensitive."
+  },
+  {
+   "slide": 32,
+   "text": "Here are the exercises. Draw the threads of a small tree and count them. Write inpred, which finds the inorder predecessor. Write a routine that traverses a threaded tree in reverse inorder. Decide whether insert left with the head can insert the first node into an empty tree. Explain why postorder traversal is hard with threads, and what extra information makes it easy. Finally, write insertion into a threaded binary search tree using insert right and insert left. The slide also gives hints and answers. Try the exercises yourself first, and then check the hints."
+  },
+  {
+   "slide": 33,
+   "text": "Let us summarize the chapter. A tree with n nodes has 2n pointers, but only n minus 1 are used, and the remaining n plus 1 become threads. A NULL left pointer points to the predecessor and a NULL right pointer to the successor. Flags tell threads from real links, and the head collects the dangling threads. The successor is found directly if the right thread is TRUE, otherwise it is the leftmost node of the right subtree. Traversal needs no stack, takes order n time and constant space, and preorder works too. In insert right, the thread flag is copied from the parent, and in case 2 the child becomes the predecessor of the successor. Good code has a clear definition, meaningful comments, the right place for the NULL check, and one routine."
+  },
+  {
+   "slide": 34,
+   "text": "The references for this chapter are the following. Horowitz, Sahni and Anderson-Freed, Fundamentals of Data Structures in C, section 5.5 on threaded binary trees. The 1960 paper by A. J. Perlis and C. Thornton on symbol manipulation by threaded lists. The 1979 paper by J. M. Morris on traversing binary trees simply and cheaply. And Knuth, The Art of Computer Programming, volume 1, section 2.3.1. The slide also links to Chapter 11, Search Trees, to the course page, and to Chapter 13, Priority Queues and Heaps."
+  },
+  {
+   "slide": 35,
+   "text": "This is the end of Chapter 12, Threaded Binary Trees. The next chapter is Chapter 13: Priority Queues and Heaps. Thank you for watching."
+  }
+ ]
+}

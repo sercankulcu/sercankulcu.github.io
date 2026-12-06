@@ -1,0 +1,322 @@
+{
+ "deck": "files/agt/slides/Chapter_13_Learning_and_Adaptation.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Algorithmic Game Theory, Chapter 13: Learning and Adaptation. In this chapter we look at best-response dynamics, fictitious play, regret and the Hedge algorithm, correlated equilibrium, epsilon-greedy and U C B, reinforcement learning, replicator dynamics, and the Tit-for-Tat strategy."
+  },
+  {
+   "slide": 2,
+   "text": "We start the chapter with a small game: the multi-armed bandit. Each arm pays 1 point with a hidden probability. When you pull an arm, you see only the outcome of that arm, and the goal is to get the largest total reward. There are three arms on the screen. Arm 1 has been pulled 3 times with 2 successes, so its average is 0.67. Arm 2 has been pulled 4 times with 1 success, an average of 0.25. Arm 3 has been pulled only once, with no success. The question is this: would you stick with Arm 1, which has the best average so far, or would you try Arm 3 again? Out of a hundred pulls, how many would you spend on trying arms, that is, on exploration? You can play the game yourself on the slides page. We come back to this question later in the chapter."
+  },
+  {
+   "slide": 3,
+   "text": "The learning outcomes of this chapter fall into four groups. First, dynamics: run best-response dynamics and fictitious play step by step, and explain when they converge to equilibrium. Second, regret: compute external regret, and explain why multiplicative weights, also called Hedge, has no regret. Third, exploration and exploitation: trace and compare epsilon-greedy and U C B on the multi-armed bandit problem. Fourth, evolution and repetition: explain replicator dynamics, and the success of Tit-for-Tat in the repeated Prisoner's Dilemma."
+  },
+  {
+   "slide": 4,
+   "text": "Why do we study learning and adaptation? The diagram shows a loop. A player chooses an action, observes the outcome, and then updates a rule, such as weights, averages, or Q values. Learning means improving a strategy from past experience. Adaptation means updating the strategy as opponents and the environment change. There are two reasons for this view. First, equilibria can be hard to compute. Finding a Nash equilibrium in two-player games is PPAD-complete, a class with no known fast algorithm for large games. So how do players find an equilibrium? Second, players may not know the game. The payoff matrix is unknown, and they only play and see the outcome. The question is whether simple, local update rules lead to equilibrium, or at least to good performance. Chess and poker programs learn through self-play, bidding algorithms in ad auctions adapt every day, and navigation apps reroute with traffic."
+  },
+  {
+   "slide": 5,
+   "text": "This table gives an overview of the learning models in this chapter. Each row says what the player observes and how it updates. In best-response dynamics, the player sees the opponent's last action and plays a best response to it. In fictitious play, it sees the opponent's whole history and responds to the frequencies. In regret minimization with Hedge, it sees the payoff of every action and boosts good actions multiplicatively. In the multi-armed bandit, it sees only the reward of the chosen action and uses a mean estimate plus exploration. In reinforcement learning with Q-learning, it sees the reward and the new state, and updates the Q values. In replicator dynamics, successful strategies spread through a population. From top to bottom, the player stops watching the opponent and watches its own reward. In the last row, the view shifts from the individual to the population."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "This slide shows best-response dynamics step by step in a game with three actions per player. The row player has A, B and C, the column player has X, Y and Z. We start at the profile B, Z, and players take turns playing a best response to the opponent's current action.",
+    "The row player looks for a best response to Z. Its payoffs are 1, 0 and 3, so it picks C. The profile becomes C, Z.",
+    "The column player now responds to C. Its payoffs are 4 for X, 0 for Y and 2 for Z, so it picks X. The profile becomes C, X.",
+    "The row player responds to X. Its payoffs are 4, 2 and 1, so it picks A. The profile becomes A, X.",
+    "Against A, the column player already picks X, since 3 is larger than 2 and 1, and the row player does not leave A. The dynamics stop at the Nash equilibrium A, X. Starting from C, Y would lead to the equilibrium B, Y, so where you end up depends on where you start."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "When does best-response dynamics converge? On the left is Matching Pennies. The matcher wants the two coins to match, and the mismatcher wants them to differ. Here the profile moves from heads heads to heads tails, then tails tails, then tails heads, and back to heads heads. It is an endless cycle. In potential games the dynamics converge. Every improving deviation increases a common potential function, and this cannot go on forever in a finite game. This result is due to Monderer and Shapley, 1996, and congestion games are an example. In games with no pure equilibrium, the dynamics cycle. In Matching Pennies every step makes one player happy and the other unhappy. The remedy is to remember the past: respond to the whole history, not just the last action. This idea is called fictitious play."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "This slide traces fictitious play in Matching Pennies for ten rounds in a table. The matcher copies the majority of the opponent's past moves, and the mismatcher plays the opposite of the majority. Round 1 is arbitrary: with no history, both play heads, and both heads rates are 1.00.",
+    "Round 2. The matcher sees 1 heads and 0 tails in the opponent's history, so it plays heads. The mismatcher sees the same counts and plays tails. Its heads rate drops to 0.50.",
+    "Round 3. The matcher sees 1 heads and 1 tails. Ties go to heads, so it plays heads. The mismatcher sees 2 heads and 0 tails and plays tails. Its heads rate is 0.33.",
+    "Round 4. The matcher sees 1 heads and 2 tails, so the majority is tails and it plays tails. The mismatcher sees 3 heads and plays tails. The heads rates are 0.75 and 0.25.",
+    "Round 5. The matcher sees 1 heads and 3 tails and plays tails. The mismatcher sees 3 heads and 1 tails and again plays tails. The rates are 0.60 and 0.20.",
+    "Round 6. The matcher sees 1 heads and 4 tails and plays tails. The mismatcher sees 3 heads and 2 tails and plays tails. The rates are 0.50 and 0.17.",
+    "Round 7. The matcher sees 1 heads and 5 tails and plays tails. The mismatcher sees 3 heads and 3 tails, a tie, so it plays heads. The rates are 0.43 and 0.29.",
+    "Round 8. The matcher sees 2 heads and 5 tails and plays tails. The mismatcher sees 3 heads and 4 tails and plays heads. Both rates are 0.38.",
+    "Round 9. The matcher sees 3 heads and 5 tails and plays tails. The mismatcher also sees 3 heads and 5 tails and plays heads. The rates are 0.33 and 0.44.",
+    "Round 10. The matcher sees 4 heads and 5 tails and plays tails. The mismatcher sees 3 heads and 6 tails and plays heads. The rates are 0.30 and 0.50. The actions cycle, but the rates move toward one half."
+   ]
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "This slide traces the same game as code. The function fictitious is called for 6 rounds. On screen we see the payoff matrix, the two players' history counters, and the highlighted code lines. All counters start at zero, and with no history both players play heads in round 1.",
+    "Round 1: heads against heads is played, and the matcher wins. Both counters now show 1 heads and 0 tails.",
+    "Now the next round's actions are computed. The mismatcher mostly played heads, so the matcher picks heads. The matcher mostly played heads, so the mismatcher picks tails.",
+    "Round 2: heads against tails, and the mismatcher wins. The matcher's counter is 2 heads, 0 tails. The mismatcher's counter is 1 heads, 1 tails.",
+    "For the next round, the mismatcher's counters are tied, and ties go to heads, so the matcher plays heads. The matcher mostly played heads, so the mismatcher plays tails.",
+    "Round 3: heads against tails again, and the mismatcher wins. The matcher has 3 heads and 0 tails. The mismatcher has 1 heads and 2 tails.",
+    "Next round: the mismatcher mostly played tails, so the matcher picks tails. The matcher mostly played heads, so the mismatcher picks tails.",
+    "Round 4: tails against tails, and the matcher wins. The matcher has 3 heads and 1 tails, the mismatcher 1 heads and 3 tails. The heads rates are 0.75 and 0.25.",
+    "The next round's actions do not change. The matcher picks tails, and the mismatcher picks tails.",
+    "Round 5: tails against tails again, and the matcher wins. The counters are 3 heads and 2 tails, and 1 heads and 4 tails. The heads rates are 0.60 and 0.20.",
+    "The same reasoning holds for the next round. The matcher's majority is still heads and the mismatcher's majority is tails, so both play tails.",
+    "Round 6: tails against tails, and the matcher wins. The matcher has 3 heads and 3 tails, the mismatcher 1 heads and 5 tails. The heads rates are 0.50 and 0.17.",
+    "The function returns both pairs of counters. The actions cycle, and as the cycles get longer, the frequencies approach one half. After 6 rounds the rates are 0.50 and 0.17, and after 400 rounds they are 0.472 and 0.492."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "This chart shows the long-run behavior of fictitious play. The horizontal axis is the round, and the vertical axis is the frequency of heads. The curves of the matcher and the mismatcher run to round 400, and a dashed line marks the Nash value 0.5. The actions change in longer and longer cycles, but the frequencies approach the mixed equilibrium of one half each. After 400 rounds they are 0.472 and 0.492. Convergence is guaranteed in two-player zero-sum games, as Robinson showed in 1951. It is also guaranteed in 2 by 2 games and in potential games. But Shapley showed in 1964 that in a certain 3 by 3 game the frequencies keep cycling and never converge."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "This slide defines regret and shows why follow the leader fails. Regret is the total you would have earned by always playing the best single action in hindsight, minus the total you actually earned. If regret divided by the number of rounds goes to zero, the algorithm has no regret. In round 1 both totals are zero, the leader is A, and the algorithm earns 0.5.",
+    "Round 2. The totals are 0.5 and 0, so the leader is A. But this round A pays 0 and B pays 1. The algorithm earns 0, and its total stays at 0.5.",
+    "Round 3. The totals are 0.5 and 1.0, so the leader is now B. This time B pays 0 and A pays 1. The algorithm's total is still 0.5.",
+    "Round 4. The totals are 1.5 and 1.0, so the leader is A. A pays 0 this round. The total stays at 0.5.",
+    "Round 5. The totals are 1.5 and 2.0, so B is chosen, and B pays 0 again. The total is still 0.5.",
+    "Round 6. The leader A is chosen and pays 0. Over six rounds the algorithm earns only 0.5, while the best fixed action B would have earned 3. The regret is 3 minus 0.5, which is 2.5, about half the number of rounds."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "Multiplicative weights, also called Hedge, fixes this weakness with randomness. Each action starts with weight 1. Each round, an action is played with probability equal to its weight divided by the total weight. Then the player sees every action's payoff and multiplies each weight by e to the power eta times the payoff. An action with payoff 1 has its weight multiplied by e to the eta, and exactly doubled if eta is the natural log of 2. The theorem says that with payoffs between 0 and 1 and n actions, the regret is at most the natural log of n divided by eta, plus eta times T. With a good choice of eta, the regret is at most 2 times the square root of T times log n, so regret per round goes to zero. Randomness is essential: follow the leader is deterministic, so an adversary can exploit it. Eta is the learning rate. A large eta reacts fast but is sensitive to noise, a small eta is slow but stable. If everyone plays a no-regret algorithm, the time average approaches a coarse correlated equilibrium, and the minimax solution in zero-sum games."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "This slide traces Hedge in code. There are three experts, or actions, A, B and C, and the learning rate eta is 0.5. All weights start at 1, and the total payoff is zero.",
+    "Round 1. The total weight is 3.00, so each expert has probability 0.33.",
+    "The payoffs are revealed: 1 for A, 0 for B and 0.5 for C. The expected payoff is 0.50, so the total is 0.50.",
+    "Each weight is multiplied by e to the power 0.5 times its payoff. The new weights are 1.65, 1.00 and 1.28. Experts that did well gain weight.",
+    "Round 2. The total weight is 3.93, and the probabilities are 0.42, 0.25 and 0.33.",
+    "The payoffs are again 1, 0 and 0.5. The expected payoff is 0.58, so the total becomes 1.08.",
+    "After the update, the weights are 2.72, 1.00 and 1.65.",
+    "Round 3. The total weight is 5.37, and the probabilities are 0.51, 0.19 and 0.31.",
+    "This round the payoffs change: 0 for A, 1 for B and 0.5 for C. The expected payoff is 0.34, and the total is 1.42.",
+    "The weights become 2.72, 1.65 and 2.12. The weight of B starts to grow.",
+    "Round 4. The total weight is 6.48, and the probabilities are 0.42, 0.25 and 0.33.",
+    "The payoffs are 0, 1 and 0.5. The expected payoff is 0.42, and the total is 1.84.",
+    "After the update, all three weights are 2.72, so the probabilities are equal again.",
+    "Round 5. The total weight is 8.15, and each probability is 0.33.",
+    "The payoffs are again 0, 1 and 0.5. The expected payoff is 0.50, and the total becomes 2.34.",
+    "The weights are now 2.72, 4.48 and 3.49. B has the largest weight.",
+    "The function returns 2.34. The best fixed expert, B, would have earned 3 in five rounds. The regret is 3 minus 2.34, which is 0.66. Follow the leader can do worse over the same rounds."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "This slide asks what happens if the opponent learns too. In Rock Paper Scissors a win pays 1, a tie one half and a loss 0. Player 1 learns with Hedge, with a fixed eta of 0.1. First the opponent always plays Rock 0.5, Paper 0.3 and Scissors 0.2. Then Hedge goes to the best response. The expected payoffs are 0.45 for Rock, 0.65 for Paper and 0.40 for Scissors, and Hedge's probability of Paper is 0.82 at round 100 and 0.997 at round 300.",
+    "Now the opponent also learns with Hedge, so the target moves. Both players update at the same time. Player 1 starts at 0.5, 0.3 and 0.2, and player 2 starts uniform.",
+    "The table shows the probability of Rock at rounds 100, 200, 800 and one zero zero zero: 0.19, 0.46, 0.14 and 0.19. The strategy in the last round keeps cycling. But the time average is 0.35, 0.31, 0.33 and 0.34, so it approaches the equilibrium of one third for each move."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "In this chart both players use Hedge with eta 0.1 in Matching Pennies. The matcher starts with weights 0.8 and 0.2, so its probability of heads is 0.8. The mismatcher starts at one half each. A win pays 1 and a loss 0, and each round both players update at the same time using the expected payoffs of their actions. The chart shows the matcher's probability of heads over 600 rounds with two curves: the last iterate and the time average. The probability in each round, the last iterate, never settles at equilibrium. It swings widely around it. The time average, however, approaches the minimax strategy of one half, and it is 0.498 after 600 rounds. This observation is the basis of the learning proof of the minimax theorem."
+  },
+  {
+   "slide": 16,
+   "text": "Which equilibrium does no-regret learning reach? The diagram shows nested sets. No-regret dynamics like Hedge lead to coarse correlated equilibrium. No-internal-regret dynamics lead to correlated equilibrium. A mixed Nash equilibrium always exists, but computing it is PPAD-complete. A pure Nash equilibrium may not exist. Think of a mediator that tells everyone what to play, like a traffic light. In a correlated equilibrium, following your recommendation is best even after you see it. Algorithms that minimize a stronger kind of regret, called internal regret, have time averages that approach this set. A coarse correlated equilibrium is weaker: committing in advance to always play one action, before seeing the recommendation, does not pay. Both kinds are easy to compute. A traffic light at a crossing implements a correlated equilibrium of the game of Chicken, and no-regret learning finds such equilibria without a central planner."
+  },
+  {
+   "slide": 17,
+   "text": "Now the multi-armed bandit in general. A K-armed slot machine has arms, and arm i pays a random reward with an unknown mean mu i. Each round one arm is pulled, and only its reward is seen. Unlike Hedge, this is partial feedback. Regret is T times the best arm's mean, minus the sum of the means of the arms actually pulled. The central problem is the exploration and exploitation dilemma. Exploration gathers information about other arms. Exploitation uses the arm that looks best so far. Pure exploitation gets stuck on the wrong arm, and pure exploration wastes reward. The chart shows U C B 1 on three arms with means 0.3, 0.5 and 0.7 after 40 rounds. A rarely tried arm has a wide interval, so it gets tried again. Applications include ad and news recommendation, A B testing, clinical trials, and price experiments."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "This slide traces epsilon-greedy in code, with epsilon 0.2. Each round it pulls a random arm with probability epsilon, which is exploration, and otherwise the arm with the largest estimate Q, which is exploitation. The code numbers arms from 0, so arms 0, 1 and 2 are Arms 1, 2 and 3. All estimates and counts start at zero.",
+    "Round 1. The random number is 0.452, which is not below 0.2, so the algorithm exploits. All estimates are equal, and ties go to the first index, so arm 0 is chosen.",
+    "The reward is 0. Arm 0 has been pulled once, and its estimate stays at 0.",
+    "Round 2. The random number is 0.924, so it exploits again. The estimates are still equal, and arm 0 is chosen.",
+    "The reward is 0 again. Arm 0 now has 2 pulls.",
+    "Round 3. The random number is 0.508, so it exploits, and again picks arm 0.",
+    "The reward is 0. Arm 0 has 3 pulls, all failures. The algorithm is stuck on this arm.",
+    "Round 4. The random number is 0.185, which is below 0.2, so the algorithm explores. The random arm is arm 2.",
+    "The reward is 1. The estimate of arm 2 becomes 1.00.",
+    "Round 5. The random number is 0.614, so it exploits. Arm 2 now has the largest estimate and is chosen.",
+    "The reward is 1. Arm 2 has 2 pulls, and its estimate is 1.00.",
+    "Round 6. The random number is 0.447, so it exploits arm 2.",
+    "The reward is 1. Arm 2 now has 3 pulls.",
+    "Round 7. The random number is 0.539, and it exploits arm 2 again.",
+    "The reward is 0. Arm 2 has 4 pulls, and its incremental mean drops to 0.75.",
+    "Round 8. The random number is 0.634, so it exploits arm 2.",
+    "The reward is 1. Arm 2 has 5 pulls, and its estimate is 0.80.",
+    "The function returns the counts 3, 0 and 5. In the first 3 rounds it was stuck on arm 0, because all rewards were 0 and ties go to the first arm. A single exploration step found the best arm, arm 2."
+   ]
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "This slide traces U C B 1, the upper confidence bound algorithm. The score of each arm is its estimate Q plus a bonus: the square root of 2 times the natural log of t, divided by the arm's pull count N. Here t is the current round. Rarely pulled arms get a large bonus. Estimates and counts start at zero.",
+    "Round 1. An untried arm has an infinite bonus, so the first untried arm, arm 0, is chosen. Each arm is pulled once at the start.",
+    "The reward is 1. Arm 0 has estimate 1.00 and one pull.",
+    "Round 2. Arm 1 is still untried, so its bonus is infinite, and it is chosen.",
+    "The reward is 0. Arm 1 has estimate 0 and one pull.",
+    "Round 3. Arm 2 is untried, so it is chosen.",
+    "The reward is 1. Arm 2 has estimate 1.00.",
+    "Round 4. Each arm has one pull, so all bonuses are equal at 1.67. The scores are 2.67, 1.67 and 2.67. Arms 0 and 2 tie, and the first, arm 0, is chosen.",
+    "The reward is 0. Arm 0 now has estimate 0.50 and 2 pulls.",
+    "Round 5. The bonuses are 1.27, 1.79 and 1.79. The scores are 1.77, 1.79 and 2.79, so arm 2 has the largest score.",
+    "The reward is 1. Arm 2 has 2 pulls.",
+    "Round 6. The bonuses are 1.34, 1.89 and 1.34. The scores are 1.84, 1.89 and 2.34, so arm 2 is chosen again.",
+    "The reward is 1. Arm 2 has 3 pulls.",
+    "Round 7. The bonuses are 1.39, 1.97 and 1.14. The scores are 1.89, 1.97 and 2.14, and arm 2 is chosen.",
+    "The reward is 1. Arm 2 has 4 pulls.",
+    "Round 8. The bonuses are 1.44, 2.04 and 1.02. The scores are 1.94, 2.04 and 2.02, so this time arm 1 wins. Its estimate is 0, but it has only one pull, so its bonus is still large.",
+    "The reward is 0. Arm 1 now has 2 pulls.",
+    "The function returns the counts 2, 2 and 4. A rarely tried arm keeps a large bonus, so arm 1 was tried again in round 8. Exploration comes for free, without a separate random choice."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "This chart compares the average cumulative regret of three methods over 5000 rounds and 100 runs. The arm means are 0.3, 0.5 and 0.7. Pure exploitation gets stuck on arm 0 every time. Its regret is 0.4 times T, which grows linearly and reaches 2000, off the chart. Epsilon-greedy with epsilon 0.1 ends at 118, and U C B 1 ends at 84. Epsilon-greedy keeps exploring 10 percent of the time, so its regret also grows linearly. The regret of U C B 1 is above epsilon-greedy from about round 270 to round 2370, and stays below after that, because U C B 1 has logarithmic regret, which grows very slowly. This result is from Auer and colleagues, 2002. Epsilon is a tuning parameter: 0.2 in the short trace so that exploration shows up, 0.1 in this comparison, and 0.15 in the bandit game. A smaller epsilon means less exploration and later correction."
+  },
+  {
+   "slide": 21,
+   "text": "Now we return to the bandit game from the start of the chapter. Theory's answer is that exploration has a cost. With arm means 0.3, 0.5 and 0.7 and 100 rounds, the table lists reward and regret. Always playing at random gives a reward of 50 and a regret of 20. Sticking with the 0.5 arm also gives 50 and 20. Epsilon-greedy with epsilon 0.15 gives 67 and 3, and always pulling the best arm gives 70 and 0. Epsilon-greedy explores 15 percent of rounds forever, while U C B 1 explores rarely tried arms and has logarithmic regret. For the opening question, one failed pull of Arm 3 says little. At round 9, U C B 1 picks Arm 3, with a score of about 2.10, against about 1.88 for Arm 1. In a study with a four-armed bandit, human choices fit a softmax rule on value differences better than an uncertainty bonus, as Daw and colleagues reported in 2006. Finally, one run is misleading, because rewards are random, so we compare averages over many runs."
+  },
+  {
+   "slide": 22,
+   "text": "A bandit is a problem with one state. In reinforcement learning, an action decides not only the reward but also the next state, for example the position on a board. Q-learning, from Watkins in 1989, updates the value of a state and action pair from an observed transition. The new Q value is the old Q value plus alpha times the difference between a target and the old value. The target is the reward plus gamma times the largest Q value in the next state. Alpha is the learning rate, how much we trust new information. Gamma is the discount factor for future reward. In the numerical example, Q is 2, the reward is 1, gamma is 0.9, the best next Q is 4, and alpha is 0.5. The target is 1 plus 3.6, which is 4.6. The difference from 2 is 2.6, half of that is 1.3, so the new Q is 3.3. With several agents, the others are learning too, so from each agent's view the rules keep changing. The environment is non-stationary, and single-agent convergence guarantees no longer hold. Self-play, as in AlphaZero, is one way out."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This slide traces Q-learning in a corridor with four states: s0, s1, s2 and the goal s3. Reaching the goal gives reward 1 and ends the episode. Each state has a left and a right action. Alpha is 0.5, gamma is 0.9, and there are 3 episodes starting at s0. All Q values start at 0.",
+    "Episode 1. From s0 we move right to s1 with reward 0. The best Q value in s1 is 0, so the target is 0, and Q of s0 right stays at 0.",
+    "From s1 we move right to s2 with reward 0. The target is again 0, and the value stays at 0.",
+    "From s2 we move right into the goal with reward 1. At the goal the future value counts as 0, so the target is 1. Q of s2 right becomes 0 plus 0.5 times 1, which is 0.5.",
+    "Episode 2. From s0 right to s1 with reward 0. The best Q value in s1 is still 0, so Q of s0 right stays at 0.",
+    "From s1 right to s2 with reward 0. Now the best Q value in s2 is 0.5, so the target is 0.9 times 0.5, which is 0.45. Q of s1 right becomes 0.225.",
+    "From s2 right to the goal with reward 1. Q of s2 right moves halfway from 0.5 to 1 and becomes 0.75.",
+    "Episode 3. From s0 right to s1. The best Q in s1 is 0.225, so the target is about 0.203. Q of s0 right becomes about 0.101.",
+    "This time the agent moves left from s1 back to s0, with reward 0. The best Q in s0 is 0.101, so the target is about 0.091. Q of s1 left becomes 0.046.",
+    "From s0 right to s1 again. The best Q in s1 is 0.225, and Q of s0 right rises from 0.101 to 0.152.",
+    "From s1 right to s2. The best Q in s2 is 0.75, so the target is 0.675. Q of s1 right rises from 0.225 to 0.450.",
+    "From s2 right to the goal with reward 1. Q of s2 right rises from 0.75 to 0.875.",
+    "The function returns the Q table. The reward has spread back from the goal: 0.875 for s2, 0.450 for s1 and 0.152 for s0, all for moving right. In every state, right has a larger value than left, so the greedy policy is to always go right."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "Beyond Q-learning there are other methods and milestones. Thompson sampling, from 1933, keeps a distribution over each arm's possible mean, draws a sample from each distribution every round, and pulls the arm with the largest sample. Win-Stay, Lose-Shift, from Nowak and Sigmund in 1993, repeats the move after a payoff of 3 or 5, and switches after 0 or 1. In the Prisoner's Dilemma it returns to cooperation two rounds after a single error. Other methods are EXP3, a Hedge that sees only the pulled arm's reward, SARSA and DQN, which use a neural network instead of a Q table, and CFR, a regret-based method for poker. The table lists milestones. In 1992 TD-Gammon learned backgammon by self-play. From 2017 to 2019 Libratus and Pluribus used CFR in poker. In 2018 AlphaZero learned chess and Go by self-play. Games are a good laboratory for reinforcement learning: the rules are clear, the reward is clear, and a game can be repeated millions of times."
+  },
+  {
+   "slide": 25,
+   "text": "Now we turn to evolutionary dynamics. In a large population, individuals are matched at random. Each plays a single strategy and passes it on to its offspring. There is no rationality, only selection. The average payoff of a strategy is its fitness, and the population has its own average payoff. Strategies that earn above the average spread. The discrete form is enough for this course: the new share equals the old share times the strategy's fitness divided by the average fitness. A baseline of 3 is added to every payoff to keep fitness positive. An evolutionarily stable strategy, or E S S, is one that a small group of mutants cannot invade, as defined by Maynard Smith and Price in 1973. The example is Hawk Dove, with a resource worth 4 and a fighting cost of 6. Two hawks fight, and each gets minus 1. A hawk against a dove gets 4, and the dove gets 0. Two doves share, and each gets 2."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "This slide runs the discrete replicator dynamics for Hawk Dove in a table. For each generation we see the hawk share, the fitness of hawks and of doves, the population average, and the new share. In generation 0 the hawk share is 0.100. Hawk fitness is 6.50, dove fitness 4.80, and the average 4.97. Hawks earn above average, so they grow, and the new share is 0.131.",
+    "Generation 1. The share is 0.131, hawk fitness 6.35, dove fitness 4.74, average 4.95. Hawks are still above average, and the new share is 0.168.",
+    "Generation 2. The share is 0.168, the fitness values are 6.16 and 4.66, and the average is 4.92. The new share is 0.210.",
+    "Generation 3. The share is 0.210, the fitness values are 5.95 and 4.58, and the average is 4.87. The new share is 0.257.",
+    "Generation 4. The share is 0.257, the fitness values are 5.72 and 4.49, and the average is 4.80. The new share is 0.306.",
+    "Generation 5. The share is 0.306, the fitness values are 5.47 and 4.39, and the average is 4.72. The new share is 0.354.",
+    "Generation 6. The share is 0.354, the fitness values are 5.23 and 4.29, and the average is 4.62. The new share is 0.401.",
+    "Generation 7. The share is 0.401, the fitness values are 5.00 and 4.20, and the average is 4.52. The new share is 0.443. Hawks keep growing, but their advantage gets smaller each generation."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "This chart shows how the hawk share changes over the generations from three interior starting points: 0.05, 0.40 and 0.95. All three go to the same point, the evolutionarily stable strategy at 2 over 3. This value is the resource value divided by the cost, 4 over 6. The rest point is where hawk and dove fitness are equal: 7 minus 5 x equals 5 minus 2 x, which gives x equal to 2 over 3. This is the same as the game's symmetric mixed Nash equilibrium. In Rock Paper Scissors, the replicator dynamics cycle around the equilibrium. In the Stag Hunt, they reach one of the two pure equilibria, depending on where they start."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "This slide covers the repeated Prisoner's Dilemma and when grim trigger keeps cooperation going. The points are: temptation 5, mutual cooperation 3, mutual betrayal 1, and sucker 0. In a one-shot game, or with a known finite number of rounds, backward induction says betray every round. If play continues with probability delta, called the shadow of the future, grim trigger can sustain cooperation. Complying gives 3 every round, a total of 3 divided by 1 minus delta.",
+    "Deviating gives 5 now, then mutual betrayal and 1 per round forever. The total is 5 plus delta divided by 1 minus delta.",
+    "Complying must be at least as good as deviating. Multiplying both sides by 1 minus delta gives 3 at least 5 times 1 minus delta, plus delta. So delta must be at least 5 minus 3 over 5 minus 1, which is one half.",
+    "With delta 0.9, complying is worth 30 and deviating 14, so players cooperate. With delta 0.3, complying is worth about 4.29 and deviating about 5.43, so betrayal wins.",
+    "The punishment is credible, because mutual betrayal is an equilibrium of the single-round game. The folk theorem says that for large delta, any average payoffs above what betraying guarantees can be sustained in equilibrium."
+   ]
+  },
+  {
+   "slide": 29,
+   "text": "This is an interactive slide about grim trigger: for which delta does cooperation last? The formulas at the top say that complying is worth 3 divided by 1 minus delta, and deviating is worth the temptation plus delta divided by 1 minus delta. Complying is better exactly when delta is at least a threshold, which equals the temptation minus 3, divided by the temptation minus 1. On screen there are two sliders, one for delta and one for the temptation, and a chart of the two values as functions of delta, with the threshold marked. The more the future is worth, the stronger the threat of grim trigger. As the temptation rises, the threshold needed for cooperation rises too. You can move the sliders yourself on the slides page."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "This slide shows several 10-round matches. C means staying silent, that is, cooperating, and D means betraying. Tit-for-Tat cooperates in round 1, then repeats the opponent's last move. In the first match, Tit-for-Tat meets Always Cooperate. It answers cooperation with cooperation, and each player gets 30 points.",
+    "In the second match, Tit-for-Tat meets Always Betray. Tit-for-Tat is exploited in round 1, then always betrays. The score is 9 to 14. Tit-for-Tat can never win a match, at best it ties.",
+    "In the third match, Tit-for-Tat meets Suspicious Tit-for-Tat, which opens with betrayal. The two strategies echo each other, and the moves alternate between C and D. Each gets 25 points.",
+    "In the fourth match, Grim Trigger meets Suspicious Tit-for-Tat. Grim never forgives a single betrayal, so from round 2 on both players betray. Each gets 13 points.",
+    "In the last match, Always Betray meets Always Cooperate. It fully exploits the unconditional cooperator, and the score is 50 to 0."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "This slide traces the match function in code: Tit-for-Tat against Suspicious Tit-for-Tat for 6 rounds. At the start both histories are empty and both scores are 0.",
+    "Round 0 in the code. With empty histories, Tit-for-Tat opens with C, and Suspicious Tit-for-Tat opens with D.",
+    "The payoff table gives 0 and 5 for C against D. The scores are 0 and 5.",
+    "Next round. Both copy the opponent's last move, so Tit-for-Tat plays D and Suspicious Tit-for-Tat plays C.",
+    "D against C pays 5 and 0. The scores are now 5 and 5.",
+    "Next round. Both copy again: Tit-for-Tat plays C, and Suspicious Tit-for-Tat plays D.",
+    "The payoffs are 0 and 5. The scores are 5 and 10.",
+    "Next round. Tit-for-Tat plays D, and Suspicious Tit-for-Tat plays C.",
+    "The payoffs are 5 and 0. The scores are 10 and 10.",
+    "Next round. Tit-for-Tat plays C, and Suspicious Tit-for-Tat plays D.",
+    "The payoffs are 0 and 5. The scores are 10 and 15.",
+    "Last round. Tit-for-Tat plays D, and Suspicious Tit-for-Tat plays C.",
+    "The payoffs are 5 and 0. The scores are 15 and 15.",
+    "The function returns 15 and 15. A single opening betrayal starts an endless echo of C and D. The players get 2.5 points per round on average, while mutual cooperation would give 3."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This slide fills in a mini Axelrod tournament step by step. Five strategies each play 10 rounds against everyone, including their twin. Each cell is the points the row strategy scores against the column opponent. The first row is Always Cooperate: 30, 0, 30, 30 and 27, a total of 117. It scores most against Always Cooperate.",
+    "The second row is Always Betray: 50, 10, 14, 14 and 10, a total of 98. It scores most, 50, by exploiting Always Cooperate.",
+    "The third row is Tit-for-Tat: 30, 9, 30, 30 and 25, a total of 124.",
+    "The fourth row is Grim Trigger: 30, 9, 30, 30 and 13, a total of 112.",
+    "The fifth row is Suspicious Tit-for-Tat: 32, 10, 25, 13 and 10, a total of 90.",
+    "The ranking is Tit-for-Tat with 124, Always Cooperate with 117, Grim Trigger with 112, Always Betray with 98, and Suspicious Tit-for-Tat with 90. Tit-for-Tat comes first without winning a single match, and Always Betray is second to last."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "In 1980 Robert Axelrod ran two computer tournaments, with 14 and 62 programs. Both were won by Anatol Rapoport's four-line Tit-for-Tat. Axelrod drew four lessons. Be nice: never be the first to betray. Be retaliatory: punish betrayal. Be forgiving: cooperate again when the other side does. Be clear: be easy for others to read. With noise, that is, mistaken moves, two Tit-for-Tat players can retaliate against each other forever. Generous Tit-for-Tat sometimes forgives and does better. Success also depends on the pool of opponents, and in an evolutionary tournament based on replicator dynamics, the winners multiply. The example at the bottom shows two Tit-for-Tat players, where player A makes one error in round 4. This starts an endless echo of C and D, and the score over 10 rounds is 29 to 24, instead of 30 to 30 without the error."
+  },
+  {
+   "slide": 34,
+   "text": "Here are three questions for discussion. Does learning always lead to the optimum? No. Some dynamics cycle, as in Matching Pennies and Shapley's example. The environment and opponents change, and a wrong model leads to bad convergence. The reliable target is usually no regret. Do people learn like algorithms? There are similarities, such as trial and error and learning from the past. There are also differences: people act on risk perception, emotions and social norms, while algorithms follow a defined reward. The third question is about the ethical risks of adaptive systems: data bias, recommendations that manipulate users such as clickbait, privacy, and algorithmic price coordination, where learning pricing bots reach tacit collusion."
+  },
+  {
+   "slide": 35,
+   "text": "The summary table lists the methods of this chapter. Best-response dynamics responds to the last action. It reaches equilibrium in potential games and otherwise may cycle. Fictitious play responds to past frequencies, and the frequencies reach equilibrium in zero-sum games. Hedge updates weights multiplicatively. Its regret is of order square root of T log n, and its time average goes to a coarse correlated equilibrium. Epsilon-greedy and U C B balance exploration and exploitation, and U C B has logarithmic regret. Q-learning updates values from observed transitions, and reward spreads back from the goal. Replicator dynamics lets successful strategies spread, and in Hawk Dove the hawk share goes to the resource value divided by the cost. In the repeated Prisoner's Dilemma, the shadow of the future keeps cooperation going if delta is at least one half, and Tit-for-Tat is strong."
+  },
+  {
+   "slide": 36,
+   "text": "This slide has six sample problems. The first is about Hedge with eta equal to the natural log of 2, two actions, and payoffs 1 and 0 in the first two rounds: what is the probability of the first action in round 3? The second asks which arm U C B 1 picks at round 10, given each arm's estimate and pull count. The third asks whether the hawk share grows in the next generation of Hawk Dove when it is 0.5. The fourth asks for the smallest delta at which grim trigger sustains cooperation, with temptation 5 and then with temptation 7. The fifth asks how fictitious play differs from best-response dynamics, and which one approaches equilibrium in Matching Pennies. The sixth asks for a Q value after one Q-learning update. Try to solve them yourself first. The answers are behind a button on the slides page."
+  },
+  {
+   "slide": 37,
+   "text": "To try these ideas yourself, the slide points to Nashpy, a Python library. It can run fictitious play and replicator dynamics on any payoff matrix. You can find the link on the slides page."
+  },
+  {
+   "slide": 38,
+   "text": "The references. Fudenberg and Levine, The Theory of Learning in Games. Cesa-Bianchi and Lugosi, Prediction, Learning, and Games. Lattimore and Szepesvari, Bandit Algorithms. Auer, Cesa-Bianchi and Fischer on the finite-time analysis of the multi-armed bandit, 2002. Watkins and Dayan on Q-learning, and Blum and Mansour on external and internal regret. Axelrod, The Evolution of Cooperation. Hofbauer and Sigmund, Evolutionary Games and Population Dynamics. Roughgarden, Twenty Lectures on Algorithmic Game Theory. The Algorithmic Game Theory book edited by Nisan, Roughgarden, Tardos and Vazirani. Karlin and Peres, Game Theory, Alive, and Easley and Kleinberg, Networks, Crowds, and Markets. The tool used is Nashpy."
+  },
+  {
+   "slide": 39,
+   "text": "References, second page. Robinson, 1951, on an iterative method for solving a game, Miyasawa, 1961, and Shapley, 1964. Monderer and Shapley on potential games, 1996. Foster and Vohra on calibrated learning and correlated equilibrium, 1997, and Hart and Mas-Colell on a simple adaptive procedure that leads to correlated equilibrium, 2000. Maynard Smith and Price on the logic of animal conflict, 1973. Thompson, 1933. Auer, Cesa-Bianchi, Freund and Schapire on the nonstochastic bandit problem, 2002. Daw and colleagues on exploratory decisions in humans, 2006. Watkins' thesis, 1989, and Mnih and colleagues on deep reinforcement learning, 2015. Zinkevich and colleagues on regret minimization in games with incomplete information, 2007. Nowak and Sigmund on win-stay, lose-shift, 1993."
+  },
+  {
+   "slide": 40,
+   "text": "This is the end of Chapter 13, Learning and Adaptation. The next chapter is Chapter 14: Future Directions."
+  }
+ ]
+}

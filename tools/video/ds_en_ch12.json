@@ -1,0 +1,543 @@
+{
+ "deck": "files/data_structures/slides/Chapter_12_Maps_and_Hash_Tables.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Data Structures course. This is Chapter 12, Maps and Hash Tables. In this chapter we look at the map abstract data type, direct addressing, hash functions and collisions. Then we study two ways to handle collisions, separate chaining and open addressing, and we finish with the load factor and resizing."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you should be able to explain the map model, which associates keys with values, and how a hash table works. Second, you should be able to resolve collisions with chaining and with open addressing. Third, you should relate the load factor, resizing, and the spread of keys over the table. Finally, you should follow the contract between equals and hash code in Java, and compare the average and worst case costs of hash table operations."
+  },
+  {
+   "slide": 3,
+   "text": "A map stores data as key value pairs. Each key identifies its entry uniquely, and the value is associated with that key. We reach a value through its key, for example: what is Ayşe Demir's phone number? The figure shows names going through a hash function into numbered cells that hold phone numbers. When a map is implemented with a hash table, its operations take constant time on average. Keep one distinction in mind. A map is an abstract data type, so it says what to do. A hash table is the most common data structure that implements it, so it says how."
+  },
+  {
+   "slide": 4,
+   "text": "This table lists the core operations of the map ADT, with their names in java dot util dot Map. Put adds a key value pair. Get returns the value for a key, or null if the key is absent. Remove deletes the entry with a key and returns its value. If we call put with a key that is already present, the old value is replaced and returned, so put also works as an update. Other methods are size, is empty, contains key, key set and values. In the code, we put 105 with Murat and 21 with Leyla. Then put 21 with Ali updates the value from Leyla to Ali. Get 21 returns Ali, remove 105 returns Murat, and get 88 returns null because there is no such key."
+  },
+  {
+   "slide": 5,
+   "text": "Can we search an array in constant time? Not by comparing elements. Linear search takes order n, and binary search on a sorted array takes order log n. But if we already know the position of the element, its index, access takes only one step. In the code, the sorted array holds 1, 3, 5, 7 and 9, and reading the element at index 2 gives 5 in constant time. This leads to the main idea of the chapter. If we can turn a key directly into an array index, we reach the right cell in one step, with no comparisons."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "This slide shows the simplest case, where the key itself is the index. Each key k from the key space goes into cell k of the array, and unused cells stay empty.",
+    "To search for 3, we look straight at cell 3. It is occupied, so the key is found in constant time.",
+    "To search for 0, we look at cell 0. It is empty, so the key is not found, and this answer also takes constant time."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "This idea is called direct addressing. We reserve one cell for every possible key, and then search, insert and delete all take constant time. But it has two limits. First, a large key space wastes a huge amount of memory. Nine digit student IDs need 10 to the power 9 cells, about 4 gigabytes as an int array, for a department of only a few hundred students. Second, keys that are not integers, such as the names Ali and Beyza, cannot serve as indices at all. The fix is a function that squeezes the large key space into a small array. This function is called a hash function."
+  },
+  {
+   "slide": 8,
+   "text": "Hashing is a technique for storing and retrieving entries. It quickly finds a location, called a bucket, for each entry. Once we know the location, inserting, removing and updating in an array are easy. The hash function does the work. It turns a key into an integer index in the range 0 to N minus 1. In the example, the hash code of the string Ali is 65918. In a table with 13 buckets, 65918 mod 13 is 8, so Ali goes to bucket 8."
+  },
+  {
+   "slide": 9,
+   "text": "At the heart of a hash table is its hash function. It takes a key and produces the position of the entry in the table. A good hash function has four properties. It is deterministic: the same key must always give the same index, or the entry can never be found again. It is fast: it runs in constant time if we treat key length as constant. It is uniform: it spreads keys evenly over the buckets, which keeps collisions down. And it uses the whole key: a function that looks only at the first letter sends Ali, Ayşe and Ahmet to the same bucket. With a bad function, every entry hashes to the same slot, and the table becomes a linked list with order n search. The capacity N also matters. Too large wastes memory, and too small causes more collisions."
+  },
+  {
+   "slide": 10,
+   "text": "A hash function usually has two parts. The hash code turns any key, a string, an integer or an object, into an int, which may be negative. Then compression maps that int into the range 0 to N minus 1. The division method computes k mod N. Choosing a prime N keeps regular patterns in the keys, such as multiples of 10, from piling into the same buckets. The MAD method, multiply add and divide, multiplies k by a, adds b, takes the result mod a prime p larger than N, and then takes mod N. Here a and b are random, and a is not zero. The table shows the keys 10, 20, 30, 40 and 50. With N equal to 10, all of them go to bucket 0. With the prime N equal to 11, each one goes to a different bucket."
+  },
+  {
+   "slide": 11,
+   "text": "Java has a contract between equals and hash code. If a equals b is true, then a and b must have the same hash code. Otherwise equal keys land in different buckets. The reverse is not required: two objects with the same hash code are not necessarily equal, so inside a bucket the table still compares keys with equals. If you override equals, override hash code too, using the same fields. Also be careful with mutable keys. If the fields behind equals and hash code change after insertion, the entry is looked for in the wrong bucket. In the code, a record called Student is used as a key. A record gets equals and hash code for free, from Java 16 on. To summarize, hash code picks the bucket, and equals decides whether two keys are really the same."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "This slide shows a common mistake: a Point class that overrides equals but not hash code. First, put stores point 1, 2 with value A. Since Point does not override hash code, the object identity hash is used, and the entry goes to, say, bucket 3.",
+    "Now get is called with a new point 1, 2. It is equal to the first point, but it is a different object, so its identity hash almost always differs. We look in, say, bucket 6, find it empty and return null. Equals is never even called.",
+    "The fix is to override hash code too, for example by returning Objects dot hash of x and y. Then equal points land in the same bucket, where equals finds the match and get returns A."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "This slide shows some sample hash functions. The modulus hash uses Math dot floor mod, which gives a safe index from 0 to array size minus 1, even for negative keys. The CRC32 function uses the CRC32 class from java dot util dot zip to compute a checksum of the bytes of a string. DJB2 is a classic string hash. It starts with 5381 and, for each character, multiplies the running value by 33 and combines it with the character. The classic version adds the character, while this one uses XOR. The result can be negative, so it must be compressed before use as an index. Finally, Java's own String hash code multiplies by 31 at each position. For the string abc, it gives 97 times 31 squared, plus 98 times 31, plus 99, which is 96354."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "This trace computes the hash code of the string Ali, the same way as String hash code. The hash method is called, and each character is processed by its Unicode code: A is 65, l is 108 and i is 105.",
+    "We start with h equal to 0.",
+    "i is 0, and 0 is less than 3, so the loop continues. The character at index 0 is A, with code 65.",
+    "h becomes 31 times 0 plus 65, which is 65. Because the running total is multiplied by 31, the position of each character matters too.",
+    "i is 1, and 1 is less than 3, so the loop continues. The character at index 1 is l, with code 108.",
+    "h becomes 31 times 65 plus 108, which is 2123.",
+    "i is 2, and 2 is less than 3, so the loop continues. The character at index 2 is i, with code 105.",
+    "h becomes 31 times 2123 plus 105, which is 65918.",
+    "i is 3, and 3 is less than 3 is false, so the loop ends.",
+    "The method returns 65918. This equals 65 times 31 squared, plus 108 times 31, plus 105.",
+    "Back in main, code is 65918. For long strings the product overflows the int range, and the result can be negative.",
+    "Compression: floor mod of 65918 and 13 is 8, so the key goes to bucket 8 in a table with 13 buckets."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "This trace inserts five keys into a table with the modulus hash. We start with an empty table of 10 cells, and every cell is null.",
+    "The first key is k equal to 5.",
+    "modulus hash of 5 and 10 gives 5 mod 10, which is 5.",
+    "The key 5 is stored in cell 5.",
+    "The next key is k equal to 1.",
+    "1 mod 10 is 1.",
+    "The key 1 is stored in cell 1.",
+    "The next key is k equal to 10.",
+    "10 mod 10 is 0, because the remainder is zero.",
+    "The key 10 is stored in cell 0.",
+    "The next key is k equal to 26.",
+    "26 mod 10 is 6.",
+    "The key 26 is stored in cell 6.",
+    "The last key is k equal to 99.",
+    "99 mod 10 is 9.",
+    "The key 99 is stored in cell 9. Five keys went into five different cells, so there are no collisions. A key of 15, though, would collide with 5."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "A collision happens when different keys produce the same index. For example, with mod 10, both 5 and 105 give index 5. Two entries cannot share a cell directly. In the figure, the table already holds Ali at 5, Tuna at 1, Leyla at 10, Ceren at 26 and Sena at 99. Now Murat with key 105 also maps to cell 5, which is a collision. Because the key space is larger than the table, collisions cannot be avoided, so we need a strategy. There are two main strategies. In separate chaining, each bucket holds a linked list of the entries that hash to it. In open addressing, an entry that hits an occupied slot looks for another empty slot in the array."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "This slide builds a table with separate chaining, using k mod 10. The key 5 gives bucket 5, which is empty, so the node 5 with Ali is linked in.",
+    "The key 1 gives bucket 1, which is empty, so the node 1 with Tuna is linked in.",
+    "The key 10 gives bucket 0, which is empty, so the node 10 with Leyla is linked in.",
+    "The key 26 gives bucket 6, which is empty, so the node 26 with Ceren is linked in.",
+    "The key 99 gives bucket 9, which is empty, so the node 99 with Sena is linked in.",
+    "The key 105 gives bucket 5, which already holds 5 with Ali. This is a collision. The new node for Murat goes at the head of the chain, in front of Ali."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "This slide names the parts of a hash table with chaining. The buckets field is an array of hash nodes. A bucket is one cell of this array. The number of buckets, here 10, is the array length, also called the capacity. Size is the number of stored pairs, here 6. A chain is the list of nodes in the same bucket, such as Murat and Ali in bucket 5. The head is the first node of a chain, and the bucket cell points to it."
+  },
+  {
+   "slide": 19,
+   "text": "Now we implement a hash table in Java. The Hash Table class has an array of hash nodes called buckets. Each cell holds the first node of a chain. It also keeps the number of buckets and the size. The constructor takes a capacity, creates the bucket array and sets size to 0. The inner Hash Node class has a key, a value and a next reference, so it is a singly linked list node. For example, new Hash Table with capacity 10 creates 10 buckets, all null, with size 0."
+  },
+  {
+   "slide": 20,
+   "text": "The get bucket index method turns a key into a bucket number. It takes the hash code of the key, which for an Integer is just the number, and then applies Math dot floor mod with the array length. The table compares the plain remainder operator with floor mod. For 105, 21 and 41 both give the same results: bucket 5, bucket 1, and bucket 1 again, so 41 collides with 21. For minus 7, the remainder operator gives minus 7, which would cause an array index out of bounds exception. Floor mod gives 3. In Java, the result of the remainder operator takes the sign of the dividend, and hash codes of strings are often negative. Math dot abs of h, then mod N, is not safe either, because the absolute value of the smallest int is still negative."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "This trace runs get bucket index for the keys 41 and minus 7. It also shows what floor mod does inside. First, get bucket index is called with 41, and the table has 10 buckets.",
+    "Integer hash code is just the number, so h is 41.",
+    "floor mod is called with 41 and 10.",
+    "In Java, 41 mod 10 gives r equal to 1.",
+    "r is 1, which is not negative, so no correction is needed.",
+    "floor mod returns 1.",
+    "The bucket index is 1. The key 21 also lands in bucket 1, so these two keys collide.",
+    "Now get bucket index is called with minus 7, again with 10 buckets.",
+    "The hash code is the number itself, so h is minus 7.",
+    "floor mod is called with minus 7 and 10.",
+    "In Java, minus 7 mod 10 gives minus 7, because the result takes the sign of the dividend. As an index, minus 7 would be out of bounds.",
+    "r is negative, so we add 10 and get r equal to 3, which is now in the range 0 to 9.",
+    "floor mod returns 3.",
+    "The bucket index is 3. With the plain remainder operator we would use index minus 7 and get an exception."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "This is the put method, which inserts a key value pair. It works in three stages. First, it finds the bucket with get bucket index, in constant time. Second, it scans the chain of that bucket. If it finds a node with an equal key, it only replaces the value and returns, so the size stays the same. Third, if the key is not in the chain, it increases size, creates a new node, sets its next field to the current head of the bucket, and stores the new node in the bucket. So the new node is inserted at the head of the chain, which takes constant time."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This trace follows put for the keys 21 and 41. The table already holds 105 with Murat in bucket 5. First, put 21 with Leyla: 21 mod 10 is 1, so only bucket 1 is examined.",
+    "Bucket 1 is empty, so head is null.",
+    "head is null, so the loop ends. The key 21 is not in the table, and we need a new node.",
+    "This is a new pair, so size becomes 2.",
+    "A new node with 21 and Leyla is created. Its next field is still null, and it is not in the table yet.",
+    "The next field of the new node is set to the old content of bucket 1, which is null because the bucket was empty.",
+    "Bucket 1 now points to the new node, so it is the head of the chain. We do not walk to the end, so this is constant time.",
+    "Now put 41 with Sena: 41 mod 10 is also 1, so again only bucket 1 is examined.",
+    "head points to the first node of the chain, the node 21.",
+    "head is not null, so we enter the loop to examine this node.",
+    "21 is not equal to 41, so there is no match, and we move on.",
+    "head moves to the next node, which is null, the end of the chain.",
+    "head is null, so the loop ends. The key 41 is not in the table, and we need a new node.",
+    "This is a new pair, so size becomes 3.",
+    "A new node with 41 and Sena is created. It is not in the table yet.",
+    "The next field of the new node points to the old head, node 21, so the existing chain is kept.",
+    "Bucket 1 now points to node 41, which is the new head, followed by node 21. Again this takes constant time."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "This trace shows put with a key that is already present, so it becomes an update. We call put 21 with Ali. 21 mod 10 is 1, so only bucket 1 is examined.",
+    "head points to the first node of the chain, node 41.",
+    "head is not null, so we enter the loop to examine this node.",
+    "41 is not equal to 21, so there is no match, and we move on.",
+    "head moves to the next node, node 21.",
+    "head is not null, so we enter the loop again.",
+    "21 equals 21, so the key is already in the table.",
+    "The value is updated from Leyla to Ali. No new node is added.",
+    "The method returns, and size stays 3, because the number of pairs did not change."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "The get method looks up a value by its key. It finds the bucket with get bucket index and walks the chain. If a node has an equal key, it returns the value of that node. If it reaches the end of the chain, it returns null, which means there is no such key. Only one bucket is ever examined. The cost is order 1 plus the chain length, and the average chain length is n divided by N. The table gives three examples. Get 105 looks in bucket 5, examines one node and returns Murat. Get 21 looks in bucket 1, examines 41 and then 21, and returns Ali. Get 88 looks in bucket 8, which is empty, and returns null."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "This trace runs get for the keys 105, 21 and 88, and counts the comparisons. First, get 105: 105 mod 10 is 5, and no other bucket is examined.",
+    "head points to the first node of bucket 5.",
+    "head is not null, so we enter the loop body.",
+    "105 equals 105, so the keys match. That is one comparison.",
+    "The method returns Murat. One comparison was enough.",
+    "Next, get 21: 21 mod 10 is 1, and no other bucket is examined.",
+    "head points to the first node of bucket 1, node 41.",
+    "head is not null, so we enter the loop body.",
+    "41 is not equal to 21. This is another key that landed in the same bucket, a collision.",
+    "head moves to the next node, node 21.",
+    "head is not null, so we enter the loop body again.",
+    "21 equals 21, so the keys match. That is the second comparison.",
+    "The method returns Ali. Two comparisons were enough.",
+    "Last, get 88: 88 mod 10 is 8, and no other bucket is examined.",
+    "Bucket 8 is empty, so head is null.",
+    "head is null, so the loop body never runs.",
+    "The method returns null, because 88 is not in the table. An empty bucket answers in one step."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "The remove method deletes a key from the table. It finds the bucket and walks the chain with two references, head and prev. The prev reference is needed because to unlink a node from a singly linked list, we must change the node before it. If the loop reaches the end without finding the key, the method returns null. Otherwise it decreases size. Then there are two cases. If the node is the head of the chain, the bucket is set to the next node. If the node is in the middle or at the end, the next field of prev is set to the node after it. Finally the method returns the removed value. The cost is the same as for lookup, order 1 plus the chain length."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "This trace removes 21, which is in the middle of a chain, after node 41. First, 21 mod 10 is 1, so we work in bucket 1.",
+    "head points to the first node, node 41.",
+    "prev starts as null. To unlink a node from a singly linked list, we need the node before it.",
+    "41 is not equal to 21, so the loop condition holds and we enter the loop body.",
+    "prev is set to head, so prev now points to node 41.",
+    "head moves to the next node, node 21.",
+    "21 equals 21, so the loop ends. We have found the node to remove.",
+    "head is not null, so the key is present and we remove it.",
+    "size decreases to 2.",
+    "prev is not null, so the node is in the middle or at the end of the chain. We bypass it through prev.",
+    "The next field of prev is set to the next field of head, which is null. Node 41 now skips node 21, which is unlinked from the chain.",
+    "The method returns Ali. The garbage collector reclaims the unlinked node."
+   ]
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "This trace covers two more cases: removing 105, which is the head of a chain, and removing 88, which is absent. First, 105 mod 10 is 5, so we work in bucket 5.",
+    "head points to the first node, node 105.",
+    "prev starts as null.",
+    "105 equals 105, so the loop ends at once. We have found the node to remove.",
+    "head is not null, so the key is present and we remove it.",
+    "size decreases to 1.",
+    "prev is null, so the node to remove is the head of the chain. We take the else branch.",
+    "Bucket 5 is set to the next field of head, which is null. The bucket no longer points to 105.",
+    "The method returns Murat, and the garbage collector reclaims the unlinked node.",
+    "Now remove 88: 88 mod 10 is 8.",
+    "Bucket 8 is empty, so head is null.",
+    "prev is set to null as before.",
+    "head is null, so the loop ends immediately.",
+    "The method returns null, because 88 is absent. size does not change."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "In open addressing, all pairs live in the array itself, with at most one pair per slot, so n can be at most N. On a collision, a probe sequence searches for an empty slot. The slot for try number i is the home slot plus f of i, all mod N, for i equal to 0, 1, 2 and so on. The table compares three methods, with home slot 5 and N equal to 13. Linear probing uses f of i equal to i, so it tries 5, 6, 7, 8 and so on. Its weakness is primary clustering. Quadratic probing uses i squared, so it tries 5, 6, 9, then 14 which wraps to 1, then 21 which wraps to 8. It suffers from secondary clustering and may not try every slot. Double hashing uses i times a second hash value d, so it tries 5, 5 plus d, 5 plus 2 d. It needs d to be nonzero and coprime to N. Compared with chaining, open addressing needs no extra nodes, and its memory is contiguous and cache friendly. But the load factor must stay low, and deletion needs special care."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "This trace inserts keys with linear probing into a table of 13 slots. The order is 18, 41, 22, 44, 59, 32, 31 and 73. The first three go to slots 5, 2 and 9 on the first try. Next comes 44.",
+    "Next key 44: 44 mod 13 is 5, so its home slot is 5.",
+    "i is 0, so j is 5. Slot 5 is occupied by 18, so we try the next i.",
+    "i is 1, so j is 6. Slot 6 is empty.",
+    "44 is stored in slot 6, and the loop stops after 2 probes.",
+    "Next key 59: 59 mod 13 is 7, so its home slot is 7.",
+    "i is 0, so j is 7. Slot 7 is empty.",
+    "59 is stored in slot 7, after 1 probe.",
+    "Next key 32: 32 mod 13 is 6, so its home slot is 6.",
+    "i is 0, so j is 6. Slot 6 is occupied by 44, so we try the next i.",
+    "i is 1, so j is 7. Slot 7 is occupied by 59, so we try the next i.",
+    "i is 2, so j is 8. Slot 8 is empty.",
+    "32 is stored in slot 8, after 3 probes."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This slide continues linear probing with the keys 31 and 73. Next key 31: 31 mod 13 is 5, so its home slot is 5.",
+    "i is 0, so j is 5. Slot 5 is occupied by 18, so we try the next i.",
+    "i is 1, so j is 6. Slot 6 is occupied by 44.",
+    "i is 2, so j is 7. Slot 7 is occupied by 59.",
+    "i is 3, so j is 8. Slot 8 is occupied by 32.",
+    "i is 4, so j is 9. Slot 9 is occupied by 22.",
+    "i is 5, so j is 10. Slot 10 is empty.",
+    "31 is stored in slot 10, after 6 probes.",
+    "Next key 73: 73 mod 13 is 8, so its home slot is 8.",
+    "i is 0, so j is 8. Slot 8 is occupied by 32, so we try the next i.",
+    "i is 1, so j is 9. Slot 9 is occupied by 22.",
+    "i is 2, so j is 10. Slot 10 is occupied by 31.",
+    "i is 3, so j is 11. Slot 11 is empty.",
+    "73 is stored in slot 11, after 4 probes. Slots 5 to 11 now form one big block of occupied slots. This is primary clustering."
+   ]
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "This trace inserts the same keys with quadratic probing, where try i adds i squared to the home slot. The first three keys go to slots 5, 2 and 9 on the first try. Next comes 44.",
+    "Next key 44: 44 mod 13 is 5, so its home slot is 5.",
+    "i is 0, so j is 5 plus 0, which is 5. Slot 5 is occupied by 18, so we try the next i.",
+    "i is 1, so j is 5 plus 1, which is 6. Slot 6 is empty.",
+    "44 is stored in slot 6, after 2 probes.",
+    "Next key 59: 59 mod 13 is 7, so its home slot is 7.",
+    "i is 0, so j is 7. Slot 7 is empty.",
+    "59 is stored in slot 7, after 1 probe.",
+    "Next key 32: 32 mod 13 is 6, so its home slot is 6.",
+    "i is 0, so j is 6. Slot 6 is occupied by 44, so we try the next i.",
+    "i is 1, so j is 6 plus 1, which is 7. Slot 7 is occupied by 59.",
+    "i is 2, so j is 6 plus 4, which is 10. Slot 10 is empty.",
+    "32 is stored in slot 10, after 3 probes."
+   ]
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "This slide continues quadratic probing with 31 and 73. Next key 31: 31 mod 13 is 5, so its home slot is 5.",
+    "i is 0, so j is 5. Slot 5 is occupied by 18, so we try the next i.",
+    "i is 1, so j is 5 plus 1, which is 6. Slot 6 is occupied by 44.",
+    "i is 2, so j is 5 plus 4, which is 9. Slot 9 is occupied by 22.",
+    "i is 3, so j is 5 plus 9, which is 14, and 14 mod 13 is 1. Slot 1 is empty.",
+    "31 is stored in slot 1, after 4 probes. The jumps grow, so the probe leaves the cluster quickly.",
+    "Next key 73: 73 mod 13 is 8, so its home slot is 8.",
+    "i is 0, so j is 8. Slot 8 is empty.",
+    "73 is stored in slot 8, after only 1 probe."
+   ]
+  },
+  {
+   "slide": 35,
+   "text": "Double hashing uses a second hash function to choose the step size. Here the slot for try i is the home slot plus i times h2 of k, all mod 13, and h2 of k is 7 minus k mod 7. So the step is between 1 and 7, and never 0. The table lists the same eight keys. Most of them find their home slot empty. For 44, the home slot 5 is occupied, and h2 is 7 minus 2, which is 5, so it moves to slot 10. For 31, the home slot 5 is occupied, and h2 is 7 minus 3, which is 4. Slot 9 is also occupied, so it moves to 5 plus 8, which is 13, and 13 mod 13 is 0. Keys with the same home slot advance by different steps, so clustering drops."
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "This trace inserts the keys with double hashing, using a step d for each key. The first three keys go to slots 5, 2 and 9 on the first try. Next comes 44.",
+    "For 44, the home slot is 44 mod 13, which is 5, and the step d is 7 minus 2, which is 5.",
+    "i is 0, so j is 5. Slot 5 is occupied by 18, so we try the next i.",
+    "i is 1, so j is 5 plus 5, which is 10. Slot 10 is empty.",
+    "44 is stored in slot 10, after 2 probes.",
+    "For 59, the home slot is 7, and the step d is 7 minus 3, which is 4.",
+    "i is 0, so j is 7. Slot 7 is empty.",
+    "59 is stored in slot 7, after 1 probe.",
+    "For 32, the home slot is 6, and the step d is 7 minus 4, which is 3.",
+    "i is 0, so j is 6. Slot 6 is empty.",
+    "32 is stored in slot 6, after 1 probe.",
+    "For 31, the home slot is 5, and the step d is 7 minus 3, which is 4.",
+    "i is 0, so j is 5. Slot 5 is occupied by 18, so we try the next i.",
+    "i is 1, so j is 5 plus 4, which is 9. Slot 9 is occupied by 22.",
+    "i is 2, so j is 5 plus 8, which is 13, and 13 mod 13 is 0. Slot 0 is empty.",
+    "31 is stored in slot 0, after 3 probes.",
+    "For 73, the home slot is 8, and the step d is 7 minus 3, which is 4.",
+    "i is 0, so j is 8. Slot 8 is empty.",
+    "73 is stored in slot 8, after 1 probe."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "This slide shows how to delete under open addressing. We start from the table built with linear probing, and we want to delete 44.",
+    "For remove 44, the home slot is 5. It holds 18, which is not 44, so we move to slot 6 and find 44. What happens if we simply set this slot to null?",
+    "That is wrong. Slot 6 becomes empty. Now get 32 starts at its home slot 6, finds an empty slot and reports that 32 is absent. But 32 is sitting in slot 8.",
+    "The right way is to mark the slot with a special deleted marker, called DEFUNCT, or a tombstone.",
+    "Now get 32 starts at slot 6, sees the deleted marker and keeps searching. Slot 7 holds 59, which is not 32. Slot 8 holds 32, so it is found.",
+    "Next, put 57 starts at home slot 5. Slots 5 to 11 are occupied or deleted, and slot 12 is empty, so 57 is absent. It goes into the first available slot, slot 6. A search treats a deleted slot as occupied, and an insert may reuse it as empty."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "The find slot method is the step that search and insert share. It starts at the home slot, floor mod of k and N, and keeps a variable avail, which starts at minus 1. At each probe, if the slot is null or DEFUNCT, it remembers the first such slot in avail. If the slot is truly null, the search stops. If the slot holds a pair with key k, the method returns that slot index. If the key is absent, the method returns minus avail minus 1, a negative number that also encodes where to insert. Get calls find slot, and if the result is zero or more, it returns the value in that slot, otherwise null. Put updates the value if the result is zero or more. Otherwise it stores the new pair in slot minus j minus 1. For other probes, we change only the index formula: i times i for quadratic probing, or i times h2 for double hashing. Linear probing never lets the table fill up, because the table grows when needed, so avail is always found. Quadratic probing guarantees this only for a prime N and a load factor below one half."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "This trace runs find slot for 32 on the table where 44 was deleted. The home slot is 32 mod 13, which is 6, and there is no available slot yet, so avail is minus 1.",
+    "i is 0, so j is 6. Slot 6 holds the DEFUNCT marker.",
+    "This is the first empty or deleted slot, so avail becomes 6. An insert would go here.",
+    "But deleted is not the same as empty, so we keep searching. 32 may lie further on.",
+    "i is 1, so j is 7. Slot 7 is occupied by 59, which is not 32, so we go to the next slot.",
+    "i is 2, so j is 8. Slot 8 is occupied, and its key is 32, which matches.",
+    "The method returns 8. A result of zero or more means found, so get returns the value in slot 8. The deleted marker did not break the probe sequence."
+   ]
+  },
+  {
+   "slide": 40,
+   "steps": [
+    "This trace runs find slot for 57 and then inserts it. The home slot is 57 mod 13, which is 5, and avail starts at minus 1.",
+    "i is 0, so j is 5. Slot 5 is occupied by 18, which is not 57, so we go to the next slot.",
+    "i is 1, so j is 6. Slot 6 holds the DEFUNCT marker.",
+    "This is the first empty or deleted slot, so avail becomes 6.",
+    "Deleted is not empty, so we keep searching. 57 may lie further on.",
+    "i is 2, so j is 7. Slot 7 holds 59, which is not 57.",
+    "i is 3, so j is 8. Slot 8 holds 32, which is not 57.",
+    "i is 4, so j is 9. Slot 9 holds 22, which is not 57.",
+    "i is 5, so j is 10. Slot 10 holds 31, which is not 57.",
+    "i is 6, so j is 11. Slot 11 holds 73, which is not 57.",
+    "i is 7, so j is 12. Slot 12 is empty.",
+    "avail is already 6, so it stays. We keep the first available slot.",
+    "This slot is truly empty, so 57 cannot lie beyond it, and the loop breaks.",
+    "57 is absent, so the method returns minus 6 minus 1, which is minus 7. A negative result means absent and also encodes where to insert.",
+    "Put sees that j is minus 7, which is negative, so it stores 57 in slot minus j minus 1, which is slot 6. The deleted slot is reused."
+   ]
+  },
+  {
+   "slide": 41,
+   "text": "This slide is an interactive simulator for open addressing. The table has 11 slots, and the home slot of a key is k mod 11. You can choose the probing method: linear, quadratic, or double hashing with the step 7 minus k mod 7. You can type a key and use the insert, search and delete buttons. The fill sample button fills the table with ready keys, and the reset button clears it. A dashed outline marks an occupied slot that was probed, orange marks the result slot, and a cross marks a deleted slot. The video shows only the starting screen, so try the simulator yourself on the slides page."
+  },
+  {
+   "slide": 42,
+   "text": "The load factor, lambda, is n divided by N, where n is the number of pairs and N is the number of buckets. With chaining, lambda is the average chain length. It may be greater than 1, but then operations slow down. With open addressing, lambda can be at most 1, and the number of probes grows very fast as lambda gets close to 1. In practice, the threshold is about 0.75 for chaining, as in Java's HashMap, and 0.5 or less for open addressing. Once the threshold is crossed, the table roughly doubles. The chart shows the expected number of probes for linear probing, from Knuth. At a load factor of 0.75, a successful search needs about 2.5 probes, and an unsuccessful search about 8.5. Near a load factor of 0.9, an unsuccessful search needs about 50. With chaining, the expected cost is order 1 plus lambda. If we keep lambda constant by growing the table with n, insert, search and delete are constant time on average."
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "This slide shows resizing and rehashing. The keys 12, 7, 20 and 33 are inserted into a table with 5 buckets. The load factor is 4 over 5, which is 0.80, above the 0.75 threshold, so it is time to resize.",
+    "A new array with 11 buckets is allocated, the first prime above twice 5. Every key is rehashed, because the indices change and the old positions mean nothing. 20 goes to 9, 7 to 7, 12 to 1 and 33 to 0.",
+    "Now the load factor is 4 over 11, about 0.36, and there are no collisions. One resize costs order n, but because the capacity roughly doubles each time, the cost per insertion is amortized constant time."
+   ]
+  },
+  {
+   "slide": 44,
+   "steps": [
+    "This trace follows the resize method of the chained table. It is called because the load factor 4 over 5, which is 0.8, is above 0.75. The variable old keeps the old array.",
+    "newN is 2 times 5 plus 1, which is 11. That is about twice as large and odd, and in this case also prime.",
+    "buckets now points to a new array of 11 empty buckets.",
+    "size is set to 0, because put will count every pair again.",
+    "Old bucket 0: head is node 20.",
+    "put 20: before it was 20 mod 5, which is 0. Now 20 mod 11 is 9, so it goes to new bucket 9.",
+    "head becomes null, so this chain is done.",
+    "Old bucket 1 is empty, so head is null and the while loop is skipped.",
+    "Old bucket 2: head is node 7.",
+    "put 7: before it was 7 mod 5, which is 2. Now 7 mod 11 is 7, so it goes to new bucket 7.",
+    "head moves to the next node in the same old chain, node 12.",
+    "put 12: before it was 12 mod 5, which is 2. Now 12 mod 11 is 1, so it goes to new bucket 1.",
+    "head becomes null, so this chain is done.",
+    "Old bucket 3: head is node 33.",
+    "put 33: before it was 33 mod 5, which is 3. Now 33 mod 11 is 0, so it goes to new bucket 0.",
+    "head becomes null, so this chain is done.",
+    "Old bucket 4 is empty, so head is null and the while loop is skipped.",
+    "Resizing is done. The keys 7 and 12 are now in different buckets, and the load factor is 4 over 11, about 0.36. Every pair was moved, so this takes order n."
+   ]
+  },
+  {
+   "slide": 45,
+   "text": "This table compares map implementations. With an unsorted array or list, get, put and remove all take order n. Put is order n because the whole list must be scanned to check whether the key is already present. With a sorted array and binary search, get takes order log n, but put and remove take order n, because elements must shift. A hash table takes constant time for all three on average, but order n in the worst case. The worst case happens when every key lands in the same bucket, so we get one long chain or cluster. The space is order n plus N, for the bucket array and the pairs, and chaining adds one reference per node. Also, a hash table keeps no order. Finding the smallest key or iterating in order costs order n. For ordered access, use search trees."
+  },
+  {
+   "slide": 46,
+   "text": "Now we look inside Java's HashMap. It uses separate chaining, and the number of buckets is always a power of 2, 16 by default. So instead of mod, it can use a fast bitwise and with n minus 1. This mask sees only the low bits of the hash, so HashMap first mixes the bits. It takes h, shifts it right by 16 places, and combines the two with XOR. This folds the high bits into the index too. In the figure, the keys 17, 33 and 49 share the same low 4 bits, so they form a list in bucket 1. When the entry count passes 0.75 times n, for example 12 entries in a table of 16, the array doubles to 32 and the nodes are redistributed. From Java 8 on, a chain longer than 8 nodes becomes a red black tree, if the table has at least 64 buckets. Otherwise the table grows instead. With trees, the worst case becomes order log n."
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "This trace computes the HashMap index in two parts: mix, then mask. The table has 16 buckets. The three keys share their low 16 bits and differ only in the high bits, and the mask with 15 sees only the last 4 bits.",
+    "For key 1, Integer hash code is the value itself, so h is 1. Without mixing, the bucket would be h and 15, which is 1.",
+    "h shifted right by 16 is 0, so the high half adds nothing. The XOR gives m equal to 1, and the low 4 bits are 0001.",
+    "m and 15 is 1, so key 1 goes to bucket 1, and the program prints it.",
+    "For key 65537, h is 65537, which is hex 10001. Without mixing, the bucket would again be 1.",
+    "h shifted right by 16 is 1. The XOR clears the lowest bit, so m is 65536, and the low 4 bits are 0000.",
+    "m and 15 is 0, so key 65537 goes to bucket 0, and the program prints it.",
+    "For key 131073, h is 131073, which is hex 20001. Without mixing, the bucket would also be 1.",
+    "h shifted right by 16 is 2. The XOR gives m equal to 131075, and the low 4 bits are 0011.",
+    "m and 15 is 3, so key 131073 goes to bucket 3, and the program prints it.",
+    "Without mixing, all three keys would collide in bucket 1. With mixing, they spread to buckets 1, 0 and 3. The cost is only one shift and one XOR."
+   ]
+  },
+  {
+   "slide": 48,
+   "text": "Hash tables are used in many places. Dictionaries map a word to its meaning, and a spell checker asks whether a string is a word. Databases give fast access by key through hash indexes and hash joins. In memory caches, such as Redis and memcached, map a URL or a query to a precomputed result. Browser history maps a visited address to the time of the last visit, to answer whether a page was opened before. Cookie management maps a cookie name to its value, and a session ID to user data. Compilers keep a symbol table that maps a variable name to its type and address. In Java, we use HashMap and HashSet for these tasks."
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "This trace solves the two sum problem with a map. The array is 8, 3, 11, 5 and 7, and the target is 12. We want two indices whose values add up to 12. Trying every pair takes order n squared. Here a map called seen remembers each value seen so far, with its index.",
+    "i is 0, and a at index 0 is 8, so the partner we need is 12 minus 8, which is 4. contains key 4 is false, because no 4 has been seen yet.",
+    "We put 8 with index 0 into seen, so later elements can find 8 as a partner.",
+    "i is 1, and a at index 1 is 3, so we need 9. contains key 9 is false.",
+    "We put 3 with index 1 into seen.",
+    "i is 2, and a at index 2 is 11, so we need 1. contains key 1 is false.",
+    "We put 11 with index 2 into seen.",
+    "i is 3, and a at index 3 is 5, so we need 7. contains key 7 is false.",
+    "We put 5 with index 3 into seen.",
+    "i is 4, and a at index 4 is 7, so we need 5. contains key 5 is true, found in constant time on average. a at index 3 plus a at index 4 is 5 plus 7, which is 12, so the method returns the indices 3 and 4.",
+    "The method makes one pass, with a constant time lookup and insert on average at each step. So the total time is order n, and it uses order n extra memory."
+   ]
+  },
+  {
+   "slide": 50,
+   "text": "Now we work through an example. The problem is to spread student IDs evenly over an array of one zero zero zero elements. The solution is to design a hash function that uses the structure of the ID, so collisions are cut down. The ID has nine digits in a fixed format, for example 210707003. The first two digits, a and b, give the enrollment year, from 20 to 24. Digit c gives the department, 6 or 7. The last two digits, d and e, give the sequence number, from 00 to 99. The other digits are fixed. The goal is to map this format to an array index from 0 to 999."
+  },
+  {
+   "slide": 51,
+   "text": "Here is the hash function. We take the year minus 20 and multiply it by 100. We take the department digit minus 6 and multiply it by 500. Then we add the sequence number, and take the result mod 1000. The year part, from 0 to 4, selects a block of 100. The department part, 0 or 1, shifts the index by 500. The sequence number, from 0 to 99, is added directly. The table shows three examples. For 210706003, we get 100 plus 0 plus 3, which is 103. For 240707050, we get 400 plus 500 plus 50, which is 950. For 230707042, we get 842. There are 5 years, 2 departments and 100 sequence numbers, so one zero zero zero possible IDs map to one zero zero zero different indices, with no collisions at all. This is a perfect hash. It is possible only because we know the structure of the keys."
+  },
+  {
+   "slide": 52,
+   "text": "The calculate hash method implements this function in Java. It reads the year with substring from 0 to 2, the department with substring from 5 to 6, and the sequence number with substring from 7 to 9, and turns each part into an int. Note that the end index of substring is excluded. So substring 5 to 6 gives only character 5, and substring 7 to 9 gives characters 7 and 8. Then it computes the year block and the department shift, and returns their sum with the sequence number, mod 1000. For example, for 240707050, the parts are 24, 7 and 50, and the result is 400 plus 500 plus 50, which is 950. Input that breaks the format, such as a year outside 20 to 24 or a department other than 6 or 7, can collide or even give a negative index. Real code must check its input."
+  },
+  {
+   "slide": 53,
+   "steps": [
+    "This trace runs calculate hash on two IDs. First, calculate hash is called with 240707050. The characters have indices 0 to 8.",
+    "substring from 0 to 2 is 24, with the end excluded, so ab is 24, the enrollment year.",
+    "substring from 5 to 6 is 7, so c is 7, the department.",
+    "substring from 7 to 9 is 50, so de is 50, the sequence number.",
+    "year is 24 minus 20, times 100, which is 400. Each year gets a block of 100.",
+    "dept is 7 minus 6, times 500, which is 500. Department 7 shifts the index by 500.",
+    "The method returns 400 plus 500 plus 50, mod 1000, which is 950.",
+    "Next, calculate hash is called with 210706003.",
+    "substring from 0 to 2 is 21, so ab is 21.",
+    "substring from 5 to 6 is 6, so c is 6.",
+    "substring from 7 to 9 is 03, so de is 3.",
+    "year is 21 minus 20, times 100, which is 100.",
+    "dept is 6 minus 6, times 500, which is 0. Department 6 is not shifted.",
+    "The method returns 100 plus 0 plus 3, mod 1000, which is 103."
+   ]
+  },
+  {
+   "slide": 54,
+   "text": "Let us summarize the chapter. The map ADT associates a unique key with a value. Its main operations are put, get and remove, and a put with an existing key is an update. A hash function has two parts, a hash code and compression, usually mod N with a prime N. It should be deterministic, fast and uniform. In separate chaining, each bucket is a linked list. We insert at the head, the cost is order 1 plus lambda, and lambda may be greater than 1. Open addressing uses linear probing, with primary clustering, quadratic probing, with secondary clustering, or double hashing. Deletion uses a deleted marker. The load factor lambda is n over N. Past a threshold of about 0.5 to 0.75, the table roughly doubles and every key is rehashed. Finally, equal keys must have equal hash codes. Operations are constant time on average and order n in the worst case, and resizing is amortized constant time."
+  },
+  {
+   "slide": 55,
+   "text": "Here are some common mistakes. Using Math dot abs of h, then mod N, fails because the absolute value of the smallest int is still negative, which gives an index out of bounds error. Use Math dot floor mod instead. Overriding only equals sends equal keys to different buckets, and get returns null, so override both methods. Mutable keys are also a problem: if the hashed fields of a key change after insertion, the entry is stranded in the wrong bucket and cannot be found. Comparing Integer objects with the double equals operator gives false for boxed values outside minus 128 to 127, because they are separate objects, so use equals. Deleting with null under open addressing breaks probe sequences, so use a deleted marker. Finally, do not expect order. HashMap does not iterate in insertion order. Use LinkedHashMap or TreeMap for that."
+  },
+  {
+   "slide": 56,
+   "text": "This slide gives sample problems. The first asks for the final table when 10, 17, 24, 3 and 5 are inserted with linear probing into a table of 7 slots with k mod 7. The second asks the same with quadratic probing. Others ask for the load factor of a chained table with 10 buckets and 25 pairs, why a deleted slot cannot simply be set to null, the hash of the student ID 230706015, and which buckets the keys 0, 12, 24 and 36 land in with 12 and with 11 buckets. The answers are on the slide behind a button. Try to solve the problems yourself before you look."
+  },
+  {
+   "slide": 57,
+   "text": "These are the exercises for this chapter. You are asked to place keys with double hashing in a table of 11 slots, and to find the new buckets of four keys when a chained table grows from 5 to 11 buckets. Another exercise asks for the average number of probes of an unsuccessful search under linear probing with a load factor of 0.8. You are also asked to count word frequencies with a HashMap, to explain what happens if hash code returns 42 for every object, and to compute HashMap indices with and without bit mixing. Answers and hints are on the slide, but try each exercise on your own first."
+  },
+  {
+   "slide": 58,
+   "text": "For further reading, we recommend Data Structures and Algorithms in Java by Goodrich, Tamassia and Goldwasser, sixth edition, and Introduction to Algorithms by Cormen, Leiserson, Rivest and Stein, fourth edition. The Java SE 17 API documentation from Oracle for Map, HashMap and HashSet is also a useful reference."
+  },
+  {
+   "slide": 59,
+   "text": "This is the end of Chapter 12, Maps and Hash Tables. The next deck is Chapter 13: Sets and Disjoint Sets. The slide also links to study questions, simulators for the hash table, the map and open addressing, and a glossary."
+  }
+ ]
+}

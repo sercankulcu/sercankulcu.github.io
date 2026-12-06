@@ -1,0 +1,261 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_09_02_The_emu8086_inc_Library.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Microprocessors course, Chapter 9.2: The emu8086.inc Library. In this chapter we look at the INCLUDE directive, the screen macros, the ready-made procedures, reading and printing numbers, how the PTHIS procedure uses the stack, and some example programs that use the library."
+  },
+  {
+   "slide": 2,
+   "text": "This chapter has four learning outcomes. First, you should be able to explain how a library file is pulled into the source with INCLUDE, and where the assembler looks for it. Second, you should be able to show what macros such as PUTC, GOTOXY, PRINT and PRINTN expand to. Third, you should be able to use the ready-made procedures for number input and output and for string printing, with the DEFINE macros and the CALL instruction. Fourth, you should be able to write programs that read numbers, compute with them and lay out the screen with these macros and procedures."
+  },
+  {
+   "slide": 3,
+   "text": "Many programs need the same routines, so the library gives them to us ready-made. Routines defined in another file are brought in with the INCLUDE directive. To use anything in emu8086.inc, we write include emu8086.inc at the top of the source file. The assembler first looks for the file in the folder of the source file. If it is not there, it looks in the Inc folder of the emu8086 installation. The text of the file then replaces the include line. INCLUDE is a directive. It generates no machine code. It only inserts text at assembly time."
+  },
+  {
+   "slide": 4,
+   "text": "What does the source look like after INCLUDE? The assembler replaces the include line with the text of the library file and then assembles everything as one source. The file holds macro definitions such as PUTC and GOTOXY, and procedure templates such as DEFINE SCAN NUM. A macro definition is only a template, so an unused macro adds no bytes at all. Code appears only where a macro is used. For example, PUTC with the letter A expands into 8 bytes of instructions. Procedures are wrapped in DEFINE macros too, so a procedure without its DEFINE line never enters the program. Including the whole library therefore costs nothing. At run time memory holds only the expanded instructions and the procedures we defined."
+  },
+  {
+   "slide": 5,
+   "text": "The library has two kinds of items. Macros are used directly. PUTC prints one character, GOTOXY positions the cursor, PRINT prints a string, and PRINTN prints a string and then a newline. CURSOROFF hides the cursor and CURSORON shows it again. Procedures are first defined with a DEFINE macro and then called with CALL. PRINT STRING prints the string at D S and S I. PTHIS prints the string that comes right after the CALL. GET STRING reads a string from the keyboard and CLEAR SCREEN clears the screen. SCAN NUM reads a number into the C X register. PRINT NUM prints the A X register as signed, and PRINT NUM UNS prints it as unsigned. Macros are copied to every place they are used, while procedures are defined once and called."
+  },
+  {
+   "slide": 6,
+   "text": "The screen macros are built on the BIOS video interrupt, interrupt hex 10. PUTC prints one ASCII character at the cursor, using service hex 0 E in the A H register. GOTOXY moves the cursor to a given column and row, using service hex 0 2. PRINT prints a string one character at a time with service hex 0 E. PRINTN does the same and then adds carriage return and line feed, the codes 13 and 10, to start a new line. CURSOROFF and CURSORON hide and show the text cursor with service hex 0 1. Macro arguments can be constants, registers or variables. For example, PUTC 65, PUTC with the letter B, and PUTC A L all work."
+  },
+  {
+   "slide": 7,
+   "text": "This slide shows what two macros expand to. PUTC with the letter A first pushes the A X register to save it. Then it moves the character into A L, puts the teletype service hex 0 E into A H, calls interrupt hex 10, and pops A X back. That is 5 instructions and 8 bytes, and the calling code is not affected. GOTOXY 10, 5 saves A X, B X and D X. It loads hex 0 2 into A H, the row 5 into D H, the column 10 into D L and page 0 into B H, calls interrupt hex 10 and restores the registers. Note the argument order: column first, then row. The top left corner is column 0, row 0, and the bottom right is column 79, row 24."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "In this trace we watch how PRINT, GOTOXY and PUTC change the 80 by 25 text screen. The include line inserts the macro definitions at assembly time and generates no code.",
+    "ORG hex 100 says that a COM program starts at address hex 100. The cursor is still at column 0, row 0.",
+    "PRINT writes Hello World. The 12 characters fill columns 0 to 11, and the cursor stops at column 12.",
+    "GOTOXY 10, 5 moves the cursor to column 10, row 5. Nothing is printed, only the cursor position changes.",
+    "PUTC 65 runs. 65 is hex 41, the ASCII code of the letter A. A is printed and the cursor moves to column 11.",
+    "PUTC with the character B shows that a character literal works too. B appears next to A and the cursor moves to column 12.",
+    "RET returns to DOS. END only tells the assembler that the source ends here, it produces no instruction."
+   ]
+  },
+  {
+   "slide": 9,
+   "text": "The difference between PRINT and PRINTN is the newline. PRINT a followed by PRINT b gives ab on one line. PRINTN a followed by PRINT b puts b on the next line. Carriage return, code 13, moves the cursor to the start of the line. Line feed, code 10, moves it down one line. A newline needs both. CURSOROFF and CURSORON use service hex 0 1 of interrupt hex 10, which sets the cursor shape. The C H register gives the start scan line and C L the end scan line. Setting bit 5 of C H hides the cursor, and CURSORON restores the normal shape. This is useful for hiding the blinking cursor on game or menu screens."
+  },
+  {
+   "slide": 10,
+   "text": "PUTC can also send control characters. Hex 0 7, BEL, gives a short beep from the speaker, and the cursor does not move. Hex 0 8, backspace, moves the cursor one step left but does not erase the character. It has no effect in column 0. Hex 0 A, line feed, moves the cursor down one row and keeps the column. On the last row the screen scrolls up one line. Hex 0 D, carriage return, moves the cursor back to column 0 of the same row, and the text stays. The pair 13 and 10 that PRINTN adds combines both moves. To erase a character on screen we use three PUTC calls: 8 to step left, a space to overwrite the character, and 8 again to step back."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "In this trace we send carriage return and line feed separately and watch the cursor. A H is loaded with hex 0 E only once. The interrupt prints a and the cursor moves to column 1, row 0.",
+    "The letter b is printed. The screen shows ab, and the cursor is at column 2, row 0.",
+    "Only a line feed, code 10, is sent. The cursor drops one row but stays in column 2.",
+    "The letter c lands in column 2 of the next row. The text steps to the right like a staircase, and the cursor is at column 3.",
+    "Only a carriage return, code 13, is sent. The cursor goes back to the start of the same row. The c is not erased.",
+    "The letter d goes into column 0. The screen shows ab, and below it d and c. A proper newline needs both 13 and 10."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "After writing column 79, service hex 0 E moves the cursor to the start of the next row by itself. So PRINT continues a long string without a break. If the cursor has to move down from the last row, row 24, the whole screen scrolls up one row. The top row disappears and a blank row appears at the bottom. For example, GOTOXY 75, 24 and then PRINT Welcome. The letters W e l c o fill columns 75 to 79, and for m e the screen scrolls. In the end Welco is on row 23, me is at the start of row 24, and the cursor is at column 2, row 24. GOTOXY and PUTC do no bounds checking, so keep the column between 0 and 79 and the row between 0 and 24."
+  },
+  {
+   "slide": 13,
+   "text": "This slide is an interactive demo of the 80 by 25 text screen. When you click a cell, it shows the GOTOXY macro that moves the cursor there, the BIOS registers the macro sets, and the matching video memory address. There is also an input box for a PUTC character and a clear button. The video shows only the starting screen. Open the slides page and click different cells to see how the column and row go into the D L and D H registers."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "In this trace we print a number as two decimal digits with AAM and PUTC. Watch the registers, the stack and the screen. At the start A L holds 58, which is hex 3 A.",
+    "AAM divides A L by 10. A H becomes 5, the tens digit, and A L becomes 8, the ones digit. Only A L is divided, so the number must be 0 to 99.",
+    "ADD A X, hex 3 0 3 0 adds hex 30 to both bytes at once. A H becomes the character 5 and A L the character 8.",
+    "The expansion of PUTC A H begins. First A X, hex 3 5 3 8, is pushed, and S P becomes hex F F F C.",
+    "A H is copied into A L and A H is set to hex 0 E. The ones digit is gone from the register. The interrupt prints 5.",
+    "POP A X brings back hex 3 5 3 8 from the stack. The character 8 is in A L again.",
+    "PUTC A L expands the same way and prints 8, so the screen shows 58. Because PUTC preserves A X, both digits print without copying them to another register."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "Using a library procedure takes two parts. In the code we call the procedure by name, written in lower case, for example CALL print num. And each procedure must be defined once, before the END directive, with its own DEFINE macro. A DEFINE macro expands the code of the procedure right where it appears. Definitions usually go between RET and END. Every DEFINE macro starts with a JMP over the body, so execution never falls into the procedure by accident. PRINT NUM calls PRINT NUM UNS internally, so both must be defined."
+  },
+  {
+   "slide": 16,
+   "text": "This table lists the input and output registers of each procedure. PRINT STRING takes the string address in D S and S I, and the string must end in 0. PTHIS expects the string right after the CALL and advances the return address itself. GET STRING takes the buffer in D S and D I and its size in D X, and reads at most D X minus 1 characters. CLEAR SCREEN moves the cursor to column 0, row 0. SCAN NUM returns a signed number in C X, so the old value of C X is lost. PRINT NUM prints A X as signed and PRINT NUM UNS prints it as unsigned, from 0 to 65,535. The procedures save the other registers they use and restore them. A program that keeps a loop counter in C X must push it before calling SCAN NUM and pop it after."
+  },
+  {
+   "slide": 17,
+   "text": "There are two string procedures. PRINT STRING prints a null-terminated string at the cursor. It takes the string address from D S and S I, so we first load S I with LEA and then call the procedure. It is defined by DEFINE PRINT STRING. PTHIS also prints a null-terminated string, but it takes the address from the stack. The string is placed right after the CALL pthis line, and execution continues after the string. It is defined by DEFINE PTHIS. The PRINT macro copies its code at every use, while PRINT STRING and PTHIS print any number of strings with a single copy of the code."
+  },
+  {
+   "slide": 18,
+   "text": "This table compares four ways to print a string. With the PRINT macro the string sits inside the code, the macro adds the final 0, and it suits a constant message printed once. With PRINT STRING the string is in the data area, the address goes in D S and S I, and it suits strings printed in several places or built at run time. With PTHIS the string follows the CALL, the address is the return address on the stack, and it suits many short constant messages. Interrupt hex 21 with service hex 0 9 uses a string that ends in a dollar sign, with the address in D S and D X. The terminator itself cannot be printed. The buffer GET STRING fills ends in 0, so print it with PRINT STRING. With service hex 0 9, memory is dumped to the screen until a dollar sign turns up."
+  },
+  {
+   "slide": 19,
+   "text": "GET STRING reads a null-terminated string from the user. The string is stored in the buffer at D S and D I. D X holds the buffer size. A 0 is appended, so at most D X minus 1 characters are read. The Enter key ends the input. It is defined by DEFINE GET STRING. CLEAR SCREEN clears the screen and moves the cursor to the top left corner. It is defined by DEFINE CLEAR SCREEN. In the example code, D I gets the buffer address and D X gets 20. The program reads a string, clears the screen, points S I at the same buffer and prints it with PRINT STRING."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "In this trace we follow a simplified GET STRING read loop. The library version also handles backspace. D I points to the buffer, D X is 4 bytes, and the user will type Ece.",
+    "D X is compared with 1. 4 is greater than 1, so there is room for a character and the final 0. JBE is not taken.",
+    "Interrupt hex 21, service hex 0 1, reads E and echoes it. It is not Enter, code 13, so JE is not taken.",
+    "E is stored in the memory location D I points to. D I advances and the room left, D X, becomes 3.",
+    "On the second pass c is read and stored at buf plus 1. D X becomes 2.",
+    "On the third pass e goes to buf plus 2. D X is now 1.",
+    "D X is 1, so there is room only for the final 0, and JBE jumps to done. Further keys are not read, so at most 3 characters are taken.",
+    "A 0 terminator is written where D I points. The buffer holds E, c, e and 0, ready for PRINT STRING."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "The library version of GET STRING has a few more details. It reads keys without echo, using interrupt hex 16 with service 0, and echoes only the characters it stores. So rejected keys leave no trace on screen. When the buffer is full, further letters are ignored and the procedure waits for Enter or backspace. Unlike the simplified trace, it does not stop by itself. On backspace, if the buffer holds a character, D I steps back and 8, a space and 8 are printed. On an empty buffer the key is ignored. Enter is not stored. A 0 goes in its place and the procedure returns. If D X is 1 or less, nothing is read at all. After GET STRING the cursor stays right after the input, so add PUTC 13 and PUTC 10 to move down."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "In this trace we follow a read loop that handles backspace. The buffer is 6 bytes and D I points to its first byte. The user will press A, b, backspace, c and Enter.",
+    "Interrupt hex 16 reads A, so A L is hex 41. The key is read without echo, so the screen is still empty. It is neither Enter nor backspace, so we go to store.",
+    "A is stored in the buffer and D I advances. Then the character is echoed, and A appears on screen.",
+    "The same path runs for b. The buffer holds A and b, D I is buf plus 2, and the screen shows Ab.",
+    "Backspace arrives and A L is hex 0 8. Comparing A L with 8 sets the zero flag to 1, so JNE store is not taken.",
+    "D I is not at the start of the buffer, so there is a character to erase. DEC D I frees the byte of b. It stays in memory but is no longer part of the string.",
+    "On screen we send three characters. 8 moves the cursor left, a space overwrites b, and the second 8 moves left again. Only A remains.",
+    "The letter c goes into the old byte of b. The buffer holds A and c, and the screen shows Ac.",
+    "Enter makes JE jump to done, and a 0 is written where D I points. The buffer holds A, c and 0, so the erased letter is gone."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "The library has three number procedures. SCAN NUM reads a signed number with several digits from the keyboard. The input ends with Enter and the result goes to the C X register. It is defined by DEFINE SCAN NUM. PRINT NUM prints the signed number in A X in decimal. It needs both DEFINE PRINT NUM and DEFINE PRINT NUM UNS. PRINT NUM UNS prints the number in A X as unsigned. The signed 16 bit range is minus 32,768 to 32,767. The unsigned range is 0 to 65,535. The same bits can be read in two ways. For example, hex F F E 7 is minus 25 as a signed number and 65,511 as an unsigned number."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "In this trace we follow the core of SCAN NUM with the input 307. Digits are read left to right, and each time the result is multiplied by 10 and the digit is added. C X starts at 0.",
+    "Interrupt hex 21, service hex 0 1, reads the key 3. A L becomes hex 33 and the character is echoed.",
+    "The key is not Enter. SUB A L, the character 0, gives hex 33 minus hex 30, which is the digit 3.",
+    "CBW makes A X equal to 3. XCHG swaps the registers, so A X holds the old result 0 and C X holds the digit 3.",
+    "MUL B X computes 0 times 10, which is 0. ADD C X, A X gives C X equal to 3.",
+    "The key 0 is read, so the digit is 0. After XCHG, A X is 3 and C X is 0.",
+    "3 times 10 is 30, hex 1 E. Adding the digit 0 gives C X equal to 30.",
+    "The key 7 is read. CBW puts the digit 7 into A X, and the result 30 is still in C X.",
+    "XCHG makes A X 30 and C X 7. 30 times 10 is 300, plus 7 gives C X equal to 307, which is hex 0 1 3 3.",
+    "Enter arrives and A L is hex 0 D, which is 13. The comparison sets the zero flag to 1, and JE done is taken.",
+    "As in the library SCAN NUM, the result is in C X: hex 0 1 3 3, which is 307."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "The library SCAN NUM does a few more checks. The minus key sets a sign flag, and on Enter, if the flag is set, NEG C X is applied. A key that is not a digit is erased from the screen and ignored. Backspace drops the last digit by dividing C X by 10. If the number would not fit in 16 bits, the last digit is rejected. Enter is echoed too, so the cursor returns to the line start but does not move down. That is why the PTHIS string in the example program starts with 13 and 10. The table shows some inputs. 307 and minus 25 are read correctly. 12a3 skips the letter and gives 123. 40000 is printed by PRINT NUM as minus 25536. Digits accumulate as an unsigned value and the sign is applied last, so inputs outside the signed range silently give a wrong result."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "In this trace we follow equivalent code that prints the number in A X. The library version divides by 10,000, one zero zero zero and so on. A X is 1205, hex 0 4 B 5, and the divisor B X is 10.",
+    "DIV B X divides D X and A X together by 10. A X becomes 120 and the remainder D X is 5. The last digit is pushed and C X becomes 1.",
+    "A X is not 0, so the loop runs again. 120 divided by 10 is 12, the remainder 0 is pushed, and C X becomes 2.",
+    "12 divided by 10 is 1, and the remainder 2 is pushed. C X becomes 3.",
+    "1 divided by 10 is 0, and the remainder 1 is pushed. C X is 4, so the number has four digits.",
+    "OR A X, A X finds that A X is 0, so the zero flag is 1 and JNZ is not taken. The most significant digit, 1, is on top of the stack.",
+    "POP A X gets 1. Adding the character 0 gives hex 31, and the interrupt prints 1. LOOP decreases C X to 3.",
+    "The next digit, 2, is popped and printed. C X becomes 2.",
+    "The digit 0 is printed. C X becomes 1.",
+    "The last digit, 5, is printed. C X becomes 0 and the loop ends. S P is back at hex F F F E, and the screen shows 1205."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "The library uses a different method, a shrinking divisor. The divisor starts at 10,000 and is divided by 10 on each pass. Printing stops when it reaches 0. On each pass the quotient, from 0 to 9, is one digit. It is printed after adding hex 30, and the remainder becomes the number for the next pass. A flag in C X skips leading zeros. Once the first digit is printed the flag is cleared, so inner zeros are printed. A separate branch prints 0 directly when A X is 0. The table shows the number 3007. Dividing by 10,000 gives no digit yet. Dividing by one zero zero zero gives 3, then 100 and 10 give two zeros, and 1 gives 7. Digits are printed left to right as they are computed, so no stack is needed."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "In this trace we see how PRINT NUM prints the minus sign. A X is minus 25, which is hex F F E 7 in two's complement. The code is equivalent to the library PRINT NUM.",
+    "CALL print num pushes the return address hex 0 1 0 6, and S P becomes hex F F F C.",
+    "PUSH A X saves the value of the caller. OR A X, A X does not change the value but sets the flags. The top bit is 1, so the sign flag is 1.",
+    "JNS is not taken because the number is negative. NEG A X computes 0 minus hex F F E 7, which is 25, the absolute value.",
+    "The PUTC expansion pushes A X, prints the minus sign, and restores A X, which is still 25.",
+    "CALL print num uns prints the digits of 25. The screen shows minus 25. The procedure saves the registers it uses.",
+    "POP A X makes A X hex F F E 7 again. The number is still in A X after printing.",
+    "After both RET instructions, S P is back at hex F F F E. The library PRINT NUM also prints 0 directly when A X is 0."
+   ]
+  },
+  {
+   "slide": 29,
+   "text": "This slide compares two ways to extract digits. The stack method divides by 10, pushes each remainder and pops them in reverse. It needs one division per digit and 2 bytes of stack per digit, and leading zeros never appear. The shrinking divisor method needs up to five divisions, plus one each to shrink the divisor. It uses the stack only for saved registers, and it skips leading zeros with a flag. For a fixed width output, such as 00042, the stack method needs extra code, while the divisor method just drops the flag. For other bases, the stack method changes the divisor to 2, 8 or 16, and the divisor method needs a new divisor sequence. Both print 1, 2, 0, 5 for 1205."
+  },
+  {
+   "slide": 30,
+   "text": "This slide is an interactive demo of PRINT NUM and PRINT NUM UNS. You enter a value for the A X register, in decimal, as a negative number, or in hex with an h at the end. The demo then shows what each procedure prints. There are ready buttons for minus 25, 32767, hex 8000 and hex F F F F. The video shows only the starting screen. Open the slides page and try these values and your own to see the difference between signed and unsigned printing."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "In this trace we follow a program that reads a number and prints it, and we watch the call stack. LEA S I, msg1 loads S I with the offset of the msg1 string.",
+    "CALL print string pushes the return address, and S P becomes hex F F F C. The procedure prints the string at D S and S I up to the 0.",
+    "CALL scan num runs. The user types minus 25 and presses Enter, and the keys are echoed.",
+    "On return, C X is hex F F E 7, which is minus 25 in two's complement. S P is back at hex F F F E.",
+    "MOV A X, C X copies the number, because PRINT NUM expects it in the A X register.",
+    "CALL pthis runs. The return address it pushes is really the address of the string on the next line.",
+    "PTHIS prints the string: 13 and 10 for a newline, then You have entered. Then it moves the return address past the 0.",
+    "Execution returns after the string. CALL print num prints hex F F E 7 in A X as the signed number minus 25.",
+    "RET pops 0 into I P and S P becomes 0, so we return to DOS. The lines after it are data and procedure definitions, never executed in this flow."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This slide shows how PTHIS uses the return address on the stack. In memory, the string bytes follow CALL pthis directly, and the string ends in 0.",
+    "CALL pushes the address of the next instruction. This is really the address of hex 0 D, the first byte of the string. S P becomes hex F F F C.",
+    "PTHIS reads that address from the stack and prints bytes from there up to the 0.",
+    "The address on the stack is replaced by the address just past the 0 byte. It now points to CALL print num.",
+    "RET makes the CPU skip the string and continue at CALL print num, so the data is never executed. The PRINT macro also embeds data in the code, but jumps over it with JMP."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "This example reads two numbers and prints their sum. The first SCAN NUM puts the number in C X. The second SCAN NUM also returns in C X, so the first number is saved in B X. Enter only returns the cursor to the line start, so PUTC 13 and PUTC 10 move the next input down a line. Then B X is copied to A X, C X is added, and we get the signed sum. JO catches signed overflow, and in that case a question mark is printed. For 120 and minus 45 the screen shows 75. For minus 7 and minus 8 it shows minus 15. For 30,000 and 5000 the sum 35,000 is above 32,767, the top of the signed 16 bit range, so a question mark appears."
+  },
+  {
+   "slide": 34,
+   "text": "This example clears the screen and draws a framed title. CLEAR SCREEN clears the screen. GOTOXY moves the cursor to column 10, row 2, and our own procedure h line is called. It prints a plus sign, ten dashes and another plus sign. On row 3, PRINT writes the HEADER text between two bars, and on row 4 the line is drawn again. At the end the cursor goes to column 0, row 6. Our own procedure works alongside the library macros, and it is defined after RET. The PUTC with a dash inside the loop is expanded once and runs 10 times, so the code is not copied 10 times. PUTC uses only A X and restores it, so the loop counter in C X is safe."
+  },
+  {
+   "slide": 35,
+   "text": "Now some common mistakes. If we write CALL scan num without DEFINE SCAN NUM, the assembler reports an undefined label. About where DEFINE goes: every DEFINE macro starts with a JMP over the body, so even at the top of the program the CPU skips it. This only wastes one JMP, and the usual place is still between RET and END. Another mistake is a missing 0 terminator. PRINT STRING and PTHIS print until they see a 0, so without one, random memory bytes spill onto the screen. Finally, do not assume registers survive. Procedures return results in specific registers, such as C X for SCAN NUM. Do not assume any other register is preserved unless the documentation says so."
+  },
+  {
+   "slide": 36,
+   "text": "Here are some mistakes with numbers and the screen. SCAN NUM returns in C X. If we forget MOV A X, C X before PRINT NUM, the old value of A X is printed. Printing an unsigned value as signed is also wrong. A X equal to 40,000 shows up as minus 25536 with PRINT NUM, so values that can go above 32,767 need PRINT NUM UNS. After SCAN NUM the cursor is at the start of the input line, so the next output overwrites the number unless we print carriage return and line feed in between. GOTOXY 5, 10 moves the cursor to column 5, row 10, not the other way round. GOTOXY A L, A H fails because the macro loads hex 0 2 into A H first, so the row becomes 2. Finally, if D X is larger than the real buffer, GET STRING overwrites the variables after the buffer."
+  },
+  {
+   "slide": 37,
+   "text": "The lab slide gives an 8086 environment where you can run the programs of this chapter yourself. The list includes screen output with macros, carriage return and line feed separately, reading and printing a number, adding two numbers, GET STRING with CLEAR SCREEN and PRINT STRING, reading with backspace, the PRINT NUM UNS logic, and the framed title. Programs that need keyboard input come with ready input. The video shows only the starting screen. Open the slides page, pick a program and run it step by step, watching the macro expansions, the registers and the screen."
+  },
+  {
+   "slide": 38,
+   "text": "To summarize. INCLUDE brings in the library, and the file is searched first in the source folder, then in the Inc folder. The macros PUTC, GOTOXY, PRINT, PRINTN, CURSOROFF and CURSORON are built on interrupt hex 10 and expand wherever they are used. GOTOXY takes the column first, then the row. Procedures are defined with a DEFINE macro before END and called with CALL. Their inputs and outputs use S I, D I, D X, C X and A X. SCAN NUM returns a signed number in C X. PRINT NUM prints A X as signed and PRINT NUM UNS as unsigned. For PTHIS the string sits right after the CALL, and the procedure moves the return address past it. PRINT embeds the string in the code, PRINT STRING and PTHIS print null-terminated strings with one copy of the code, and GET STRING ends its buffer with 0."
+  },
+  {
+   "slide": 39,
+   "text": "The exercises have six questions. You are asked to print the word CENTER in the middle of the screen with macros, at column 35, row 12, and to read two numbers and print their sum. You also compare how many copies of the strings and the loop code a program holds when PRINT is used 10 times, against PRINT STRING. Another question asks what PRINT NUM and PRINT NUM UNS print when A X is hex 8000. You are also asked what happens if DEFINE PTHIS is placed right below ORG hex 100, and to greet the user by name after reading it with GET STRING. The slide has hints and answers, but try the questions yourself first."
+  },
+  {
+   "slide": 40,
+   "text": "The references for this chapter are the emu8086 help pages on the emu8086.inc library and on macros, and the emu8086.inc file in the Inc folder of the emu8086 installation, which holds the source code of the macros and procedures. They also include B. B. Brey, The Intel Microprocessors, 8th edition, for procedures and macros, and A. S. Tanenbaum, Modern Operating Systems, 3rd edition."
+  },
+  {
+   "slide": 41,
+   "text": "This is the end of Chapter 9.2, The emu8086.inc Library. We used the macros and procedures of the library to print to the screen and to read strings and numbers from the keyboard. The next chapter is Chapter 10.1: 8086 Pins."
+  }
+ ]
+}

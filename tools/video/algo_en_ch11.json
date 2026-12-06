@@ -1,0 +1,334 @@
+{
+ "deck": "files/algorithms/slides/Chapter_11_Tries.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Algorithms course, Chapter 11: Tries. In this chapter we study the prefix tree, its node structure, insertion, search and prefix queries, autocomplete, deletion, time and memory costs, and finally compressed and suffix tries."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, structure: you should be able to explain how a trie is built from a root, nodes, edges and end-of-word marks, and draw the trie of a set of words. Second, operations: you should implement insert, search, prefix query, autocomplete and delete in Java and trace them step by step. Third, analysis: you should justify the order L time and the order N times M memory of these operations, and compare tries with hash tables and binary search trees. Fourth, variants: you should explain which problem compressed tries, suffix tries and Aho-Corasick each solve."
+  },
+  {
+   "slide": 3,
+   "text": "A trie, also called a prefix tree, is a tree-like data structure that stores strings for fast lookup. The root is empty, and each step down from the root represents one character. Words are stored as paths from the root, so common prefixes are stored only once. In the figure, the words and and ant share the path a, n. Tries are used for autocomplete, spell checking and IP routing. The name comes from the word retrieval and was given by Edward Fredkin in 1960. A double circle marks a node where a word ends."
+  },
+  {
+   "slide": 4,
+   "text": "Why do we need a trie? Suppose we want every word in a dictionary that starts with a n. With an array or a list, we compare against every word, which costs order n times L for n words, and this slows down as the dictionary grows. A hash table finds a whole word in order L time on average, but it cannot answer prefix queries, because the hashes of an and and are unrelated. In a trie we follow branch a, then branch n, only 2 steps, and every word below that node starts with an. Search time in a trie depends on the length L of the key, not on the number of stored words."
+  },
+  {
+   "slide": 5,
+   "text": "A trie has four basic components. The root is an empty node. It represents no character, and every search begins there. Each node stands for a prefix: the path from the root to the node spells it, and the node holds links to its children. Edges are the links between nodes, and each edge carries one character. Finally, the end-of-word mark, called is end, tells us that a word ends at this node. In the figure the colored node represents the prefix an. It is not a word, because it is not marked, but it is a prefix of and and ant."
+  },
+  {
+   "slide": 6,
+   "text": "Here is a trie built from seven words: ab, aba, abc, ad, ba, bad and bag. These seven words have 18 characters in total, but the trie needs only 9 nodes plus the root, because shared prefixes are stored once. Notice the word ab. It is a word by itself, and it is also a prefix of aba and abc. The shape of the tree alone cannot tell us this. That is why the is end mark is essential."
+  },
+  {
+   "slide": 7,
+   "text": "A trie can also serve as a map from keys to values. Here the keys are A, i, in, inn, tea, ted, ten and to, each with a number. Instead of a boolean is end mark, the node where a key ends stores its value. For example, the node for tea stores 3 and the node for ten stores 12. The nodes t and t e carry no value, because they are only prefixes. Note that the uppercase A needs a wider alphabet than a 26-letter array, for example a HashMap of children."
+  },
+  {
+   "slide": 8,
+   "text": "Now we look at the Java class for a trie node. Each node has an array of 26 child references, one for each letter from a to z, and a boolean field is end. The constructor sets is end to false and creates the array, so all 26 children are null at first. The character itself is not stored in the node. It is implied by the index at which the node sits in its parent's array. The is end field answers one question: is the path from the root to here a word? The figure shows the root's children array after inserting and, ant, dad and do. Only 2 of the 26 cells are used, at index 0 for a and index 3 for d. The rest are null."
+  },
+  {
+   "slide": 9,
+   "text": "How do we turn a character into an array index? In Java a char is a number. The letter a has code 97, d has 100, n has 110, and z has 122. If we subtract the code of a from a lowercase letter, we get a number from 0 to 25. So a maps to 0, d maps to 3, and z maps to 25. Accessing a child by array index is constant time. For the word and, we use children at index 0, then 13, then 3. Be careful with other characters. Uppercase A minus a gives minus 32, and the Turkish letter c with cedilla gives 134. Both cause an ArrayIndexOutOfBoundsException. For uppercase or Turkish letters, normalize the input or use a HashMap."
+  },
+  {
+   "slide": 10,
+   "text": "The insert method adds a word to the trie. We start at the root. For each character of the word, we compute its index and look at the matching child. If the child is null, we create a new node. Otherwise the prefix is shared, and we reuse the existing node. Then we move to that child. When the characters run out, we set is end to true on the last node. The time is order L, where L is the length of the word, and at most L new nodes are created. Inserting the same word twice leaves the structure unchanged."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "We now insert the words and, ant, dad and do one by one and watch the trie grow. At first the trie is just the root. All 26 children are null and is end is false.",
+    "We insert and. The first character is a. Children at index 0 is null, so we create a new node and move to it.",
+    "The next character is n. Children at index 13 is null, so we create a new node and move to it.",
+    "The next character is d. Children at index 3 is null, so we create a new node and move to it.",
+    "The characters are used up, so we set is end to true on the last node, shown as a double circle. The word and is inserted along index 0, 13 and 3.",
+    "Now we insert ant. The first character is a. Children at index 0 is already set, so we move to the existing a node. This is a shared prefix.",
+    "The character n: children at index 13 is set, so we move to the existing a n node. Again the prefix is shared.",
+    "The character t: children at index 19 is null, so we create a new node and move to it.",
+    "The characters are used up, so we mark the last node. The word ant is inserted, and only 1 new node was needed because the prefix an is shared.",
+    "Now we insert dad. The character d: the root's children at index 3 is null, so we create a new node and move to it.",
+    "The character a: children at index 0 is null, so we create a new node and move to it.",
+    "The last character d: children at index 3 is null, so we create a new node and move to it.",
+    "The characters are used up, so we set is end to true on the last node. The word dad is inserted.",
+    "Now we insert do. The character d: the root's children at index 3 is set, so we move to the existing d node, a shared prefix.",
+    "The character o: children at index 14 is null, so we create a new node and move to it.",
+    "We mark the last node, and do is inserted. The final trie holds 4 words with 11 characters, using 8 nodes besides the root."
+   ]
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "Now we trace the insert code for the word ant, line by line. The trie holds only and. The variable node starts at the root.",
+    "The loop takes the first character a. Its index is a minus a, which is 0.",
+    "The condition checks children at index 0. It is not null, so no new node is needed.",
+    "The variable node moves down and is now the a node.",
+    "The next character is n, and its index is n minus a, which is 13.",
+    "Children at index 13 of the a node is not null, so again no new node is needed.",
+    "The variable node moves down and is now the a n node.",
+    "The next character is t, and its index is t minus a, which is 19.",
+    "Children at index 19 is null, so the condition is true.",
+    "A new TrieNode is created and linked at index 19. Its is end field is false.",
+    "The variable node moves down to the new node, which stands for ant.",
+    "The loop is done, so we set is end to true on this node. The word ant is inserted, and only 1 node was created."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "The search method checks whether a whole word is in the trie. We start at the root. For each character, we follow the matching branch. If the branch is missing, that is, the child is null, the word is not in the trie and we return false. When we reach the end of the word, we return the is end mark of the last node. If it is true, the word is found. If it is false, the string is not a word, it is only a prefix of a stored word. The time is order L. Even with a million words in the trie, dad is found in at most 3 steps."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "We trace search for the word dad in the trie with and, ant, dad and do. The variable node starts at the root.",
+    "The first character is d, so the index is 3.",
+    "Children at index 3 is not null. The branch exists, so we continue.",
+    "The variable node moves to the d node.",
+    "The next character is a, so the index is 0.",
+    "Children at index 0 of the d node is not null, so we continue.",
+    "The variable node moves to the d a node.",
+    "The last character is d, so the index is 3.",
+    "Children at index 3 is not null, so we continue.",
+    "The variable node moves to the node for dad.",
+    "The word has ended. The is end field of this node is true, so search returns true and the word is found."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "A search can end in three ways. First, search for dad returns true: all characters are found and the last node is marked. Second, search for d a returns false: the path exists, but the d a node has is end set to false, so d a is only a prefix. Third, search for dog returns false: at the node do, the child for g, at index 6, is null. There is no branch, so the search exits early. In the figures, a dashed red circle marks a node that was searched for but is not in the trie."
+  },
+  {
+   "slide": 16,
+   "text": "A prefix query asks whether any stored word starts with a given prefix. The method is called starts with. Its code is the same as search, except for the last line. Search returns the is end mark, but starts with simply returns true, because the path existing is enough. The table compares the two on the trie with and, ant, dad and do. For dad, both return true. For d a and for an, search returns false but starts with returns true. For dog, both return false. The time is order P, where P is the prefix length."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "We trace starts with for two prefixes, d a and dog. A ringed node marks a word end. First we call starts with d a, and node is set to the root.",
+    "The character is d with index 3. Children at index 3 is set, so node moves down to the d node.",
+    "The character is a with index 0. Children at index 0 is set, so node moves down to the d a node.",
+    "The prefix is used up and the path never broke, so the result is true. The d a node is unmarked, so search would return false here. A prefix query ignores the end mark.",
+    "Now the second call, starts with dog. The variable node is reset to the root.",
+    "The character is d with index 3. The child is set, so node moves down to the d node.",
+    "The character is o with index 14. The child is set, so node moves down to the do node.",
+    "The character is g with index 6. Children at index 6 of the do node is null, so the result is false. The word do exists, but no word starts with dog."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "With a small change, a trie can count how many words start with a prefix. Each node gets an int field called count. In insert, we first return if the word is already present. Then we increase the count of the root and of every node on the word's path, because one more word passes through them. To answer count prefix, we walk down the prefix. If a child is missing, we return 0. Otherwise we return the count of the last node. In the figure, the green numbers are the counts, with 4 at the root. Count prefix for an gives 2, for d a gives 1, and for x gives 0. The cost is one int per node. Without it, the query would have to walk the whole subtree, which costs order P plus S times M."
+  },
+  {
+   "slide": 19,
+   "text": "A wildcard search lets a dot stand for any single letter. The method is recursive. It takes a node, the pattern, and a position j. If the node is null, it returns false. If j reaches the end of the pattern, it returns the node's is end mark. A normal letter narrows the search to one path. A dot tries every non-null branch, which is backtracking, and the first match passes true upward. On the trie with and, ant, dad and do, the pattern d dot d matches dad, dot n dot matches and, and dot o matches do. The pattern b dot dot fails because there is no b branch, and four dots fail because there is no 4-letter word. The worst case grows as 26 to the power k for k wildcards, but empty branches return at once. A hash table could answer this only by scanning every word."
+  },
+  {
+   "slide": 20,
+   "text": "A trie also helps with spell checking. The question is: which dictionary words are within edit distance at most 1 of the string dod? Edits are insert, delete and replace. Instead of computing the distance to each word separately, we traverse the trie depth first. Each node computes one row of the dynamic programming table from its parent's row. So the row of a common prefix is computed only once. The d row serves both dad and do. We also prune: if the smallest value in a row is larger than k, no word below can be within k. The row for an has minimum 2, so and and ant are never visited. The last cell of a row is the distance between the node's word and dod. The suggestions are dad, by replacing o with a, and do, by deleting the final d. As k grows, pruning weakens and the number of visited nodes rises quickly."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "We trace autocomplete for the prefix t e on a trie of keys such as tea, ted, ten and to. First, find node walks t, then e, from the root to the t e node, just like a prefix query.",
+    "Starting at the t e node, collect traverses its subtree depth first.",
+    "The t e node is not a word, its is end is false, so nothing is added to the list.",
+    "The loop reaches i equal to 0. Children at index 0, the letter a, is set, so path becomes tea.",
+    "We make a recursive call, collect for tea.",
+    "The tea node is marked, so tea is added to the result. It has no children, so the loop passes over 26 empty indices.",
+    "The call returns, and we drop the last letter, so path is t e again. This is backtracking.",
+    "At i equal to 3, children at index 3, the letter d, is set, so path becomes ted.",
+    "We make a recursive call, collect for ted.",
+    "The ted node is marked, so ted is added. The result is now tea and ted.",
+    "The call returns, and we drop the last letter. Path is t e again.",
+    "At i equal to 13, children at index 13, the letter n, is set, so path becomes ten.",
+    "We make a recursive call, collect for ten.",
+    "The ten node is marked, so ten is added. The result is now tea, ted and ten.",
+    "The call returns, and we drop the last letter. Path is t e again.",
+    "The loop is done, and complete returns tea, ted and ten. Because children are visited in index order, a before d before n, the results come out in alphabetical order."
+   ]
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "We trace the method longest common prefix on a trie with kar, kart and karton. We walk down from the root through nodes that have one child and are not marked.",
+    "The root is unmarked. We count its children: only k is set, so count is 1 and only is 10.",
+    "We append k and move to the k node. This node also has a single child, a, so only is 0.",
+    "We append a and move to the k a node. Its single child is r, so only is 17.",
+    "We append r and move to the kar node. Kar is a word, so the loop ends. Even with one child, the word kar cannot share a longer prefix.",
+    "The method returns kar. If the trie held only kart and karton, the walk would continue to kart and stop at its end mark, giving kart."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "This slide is an interactive simulation, and the video shows only its starting screen. On screen there is a word box and buttons for insert, search, prefix or complete, delete, sample and reset. The words you enter are drawn as a trie. A double circle marks a word end, orange shows the last visited node, and a dashed red circle shows a missing branch. Only lowercase letters from a to z are allowed, with at most 10 letters per word and 14 words. Pressing Enter inserts the word. Please open the slides page and try it yourself."
+  },
+  {
+   "slide": 24,
+   "text": "Deletion has three cases. In case 1, the word is a prefix of another word. The last node has children, so we only set is end to false, and no node is removed. In case 2, the word has a tail of its own. Working back from the end, we remove nodes that are childless and unmarked, and we stop at the shared prefix. In case 3, the word is not in the trie. A branch is missing or the last node is unmarked, so nothing changes. Here is a question: if the trie holds apple and app, how does it change when app is deleted? Think about it before you open the answer."
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "We watch two deletions on a trie with app, apple and apt. It has 6 nodes besides the root, and both scenarios start from this trie.",
+    "First we delete app. We follow a, p, p, and the app node is marked, so the word exists.",
+    "We set is end to false. The node has a child, l, so it is not removed. This is case 1, and apple is still found.",
+    "Now, starting again from the original trie, we delete apple. We follow a, p, p, l, e, and apple is found.",
+    "The e node loses its mark. It has no children, so its parent removes it by setting children at index 4 to null.",
+    "The l node is now childless and unmarked, so it is removed too.",
+    "The app node is marked because it is another word, so deletion stops here. The result is app and apt, with 4 nodes besides the root. This is case 2."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "Here is the recursive delete code. It returns true when the parent may remove the node d. We call it as delete with the root, the word, and position 0, and we ignore the root's return value. First the method goes down to the end of the word. At the end, if the node is not marked, the word is not there and it returns false. Otherwise it clears the mark and returns whether the node has no children. On the way back up, if the child can be removed, the parent sets that child to null and returns true only if it is itself unmarked and empty. So the decisions are made bottom up. A node is removed only if it has no children and is not marked. The is empty check scans 26 children, so the time is order L times M with an array, or order L if we keep a child count. In the counting version, we first check that the word exists with search, then decrease count at each node on the way down."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "We trace delete for dad on the trie with and, ant, dad and do. At the root, the first character is d, so i is 3 and c is the root's d child. Removal decisions come on the way back, so first we go down.",
+    "In the call for the d node, the character a gives i equal to 0, and c is the d a node. The recursion goes one level deeper.",
+    "In the call for the d a node, the character d gives i equal to 3, and c is the dad node.",
+    "Now j is 3, which equals the word length, so this is the end of the word. Dad is marked, so we set is end to false.",
+    "Is empty for the dad node is true, because it has no children. The call returns true, so the parent may remove it.",
+    "Back in the call for d a, the result was true, so children at index 3 is set to null. The dad node is cut off.",
+    "The d a node is unmarked and now has no children, so this call returns true. It can be removed too.",
+    "Back in the call for the d node, children at index 0 is set to null. The d a node is cut off.",
+    "The d node is unmarked, but it still has the child o for the word do. Is empty is false, so the call returns false and deletion stops here.",
+    "At the root, the call returned false, so the root removes nothing. Its return value is ignored. The remaining words are and, ant and do."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "This table summarizes the costs. Insert is order L, with one step per character and at most L new nodes. Search is order L, and it ends earlier if a branch is missing. Starts with is order P, where P is the prefix length. Complete is order P plus S times M, where S is the number of nodes in the subtree of the prefix node. Delete is order L times M, because is empty scans 26 cells, or order L with a child count. Memory is order N times M, where N is the number of nodes and M is the alphabet size, 26. N is at most the total length of all words plus 1. Note that these running times do not depend on the number of stored words. There is no log n factor as in a binary search tree."
+  },
+  {
+   "slide": 29,
+   "text": "Let us compute the memory of the trie with and, ant, dad and do. The words have 3 plus 3 plus 3 plus 2, which is 11 characters. The trie has 9 nodes: the root and 8 others. Each node has 26 child references, so there are 9 times 26, which is 234 references. Only 8 of them are used, one for each edge. The other 226 are null, which is about 97 percent. Shared prefixes shrink 11 characters to 8 nodes, but the 26-element arrays fill most of the memory with null. With a bigger alphabet, such as Unicode with more than 65,536 characters, this gets much worse."
+  },
+  {
+   "slide": 30,
+   "text": "Let us list the pros and cons of tries. On the plus side, prefix-based search is fast, which is ideal for autocomplete. A word lookup takes order L time, where L is the word length. Overlapping prefixes are stored once, so memory is shared. A traversal gives the words in lexicographic order, and there are no hash collisions. On the minus side, memory use is high, especially with large alphabets. The space complexity is order N times M. There is no gain for sets with few common prefixes, such as random keys. Finally, a trie consists of many small objects, which is not cache friendly."
+  },
+  {
+   "slide": 31,
+   "text": "There are several ways to store the children of a node. A TrieNode array of 26 gives constant-time access but uses M references per node. It is simple and fast but wasteful for sparse nodes. A HashMap from Character to TrieNode gives constant time on average and uses memory only for existing children. It works with any alphabet, including Turkish and Unicode, but it has no ordering. A TreeMap or a sorted list gives order log M access and keeps alphabetical traversal. A ternary search trie uses 3 references per node: less, equal and greater. The trie's logic stays the same. Only the array access becomes a call such as children dot get. Choose by alphabet size, memory, and the need for ordered output."
+  },
+  {
+   "slide": 32,
+   "text": "How does a trie compare with a hash table and a balanced binary search tree? For exact word lookup, the trie takes order L, the hash table order L on average, and the tree order L times log n. Prefix queries take order P in a trie, are not supported by a hash table, and take order P times log n in a tree. Listing the words in sorted order is a depth-first traversal in a trie, needs sorting with a hash table, and is an inorder traversal in a tree. In the worst case, the hash table can degrade to order n times L because of collisions. Memory is high for the trie and low for the other two. A hash table also reads all L characters to compute the hash, so for exact lookup the two are of the same order. The trie's real strength is prefix and ordered queries."
+  },
+  {
+   "slide": 33,
+   "text": "A trie can sort strings. The input order is dog, ant, do, and, dad. We insert them all into a trie. Then we traverse the trie in preorder from the root, visiting children from a to z, and we output a word at each marked node. The output is and, ant, dad, do, dog. A node is output before its children, so a prefix comes before its extensions, do before dog. With N total characters and a fixed alphabet, insertion is order N and traversal is order N times M. We do not need the order n log n comparisons of a comparison sort, each of which can cost order L. The same idea is behind burst sort and string versions of M S D radix sort. In the figure, the green numbers show the output order."
+  },
+  {
+   "slide": 34,
+   "text": "Tries have many applications. In autocomplete, used in search boxes and code editors, we go down to the typed prefix's node and suggest the words in its subtree, the most frequent first. In spell checking, the dictionary lives in a trie, and for an unknown word we look for nearby words through small edits. In IP routing, a binary trie with the alphabet 0 and 1 finds the longest prefix match. In word games such as Boggle, we abandon a path as soon as it is not a prefix, and T9 suggests words from a key sequence. The figure shows routes 0 star to A, 0 1 star to B, and 0 1 1 star to C. For an address starting 0 1 1 0, we go down 0, 1, 1 from the root, and there is no 0 branch next. The last route seen on the way is C, so the packet goes to C."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "We trace longest match on a binary trie whose alphabet is 0 and 1. Some nodes carry a route, A to E. For the address 0 1 1 0, d is the root and best is null.",
+    "At k equal to 0, the root has no route. The bit is 0, so d moves to the node 0.",
+    "At k equal to 1, the node 0 has route A, so best becomes A. The bit is 1, so d moves to the node 0 1.",
+    "At k equal to 2, the node 0 1 has route B, so best becomes B. The longer prefix wins. Then d moves to 0 1 1.",
+    "At k equal to 3, the node 0 1 1 has route C, so best becomes C. There is no 0 branch, so d is null and the method returns C.",
+    "Now a new address, 1 0 0 1. At k equal to 0 the root has no route, and d moves to the node 1.",
+    "At k equal to 1, the node 1 has route D, so best becomes D. There is no 0 branch, so the method returns D. Without a more specific route, the general one applies.",
+    "Next, the address 1 1 0 1. We go down 1, then 1 1, then 1 1 0. The node 1 1 is an internal node with no route, so best stays D.",
+    "At k equal to 3, the node 1 1 0 has route E, so best becomes E. There is no 1 branch, so the method returns E. The number of steps is bounded by the address length."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "A binary trie can also find the pair of numbers with the largest XOR. The question is: which pair in 3, 10, 5, 25, 2 and 8 gives the largest value of a XOR b? Brute force tries about n squared pairs. Instead, we insert the numbers into a 5-bit binary trie, starting from the most significant bit. For each number x, we go down from the root, and at every bit we take the opposite branch if it exists, so that bit of the result becomes 1. A 1 in a higher bit is worth more than all lower bits together, so this greedy choice is correct. For x equal to 5, we reach 25, and 5 XOR 25 is 28. For n equal to 100,000 and 30 bits, all pairs need about 5 billion operations, while the trie needs about 6 million steps."
+  },
+  {
+   "slide": 37,
+   "text": "A ternary search trie stores one character per node and three links: left for smaller characters, middle for equal, which moves to the next character, and right for larger characters. The left and right links of a node form a small binary search tree over what would be sibling children in a normal trie. Word ends are marked in the node with a ring. The insertion order shapes the tree, and the first word inserted becomes the spine. For the words kar, kal, at, ve and kas, a trie with 26-element arrays needs 10 nodes and 260 links, while the ternary search trie needs 9 nodes and 27 links. A search for L characters takes L middle steps plus a binary search among siblings, about order L plus log n on average. With a large alphabet, it keeps memory and speed in balance, as Bentley and Sedgewick showed in 1997."
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "We trace search in the ternary search trie with kar, kal, at, ve and kas. For search kas, d is the root, which holds k, and i is 0.",
+    "The character k equals the node's character and it is not the last one, so we follow the middle link and i becomes 1. Now d holds a.",
+    "The character a is equal, so we follow the middle link again and i becomes 2. Now d holds r.",
+    "The character s is larger than r, so we follow the right link. The index i does not change, because we are still searching among siblings. Now d holds s.",
+    "The character s is equal and i is 2, the last index, so we return the end mark of this node, which is true. We visited 4 nodes for 3 characters.",
+    "Now search al. The character a is smaller than k, so we follow the left link and d holds a, the branch of the word at.",
+    "The character a is equal and not the last one, so we follow the middle link. Now i is 1 and d holds t.",
+    "The character l is smaller than t, so we follow the left link, which is null. The search returns false."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "A compressed trie, also called a radix trie or Patricia trie, saves nodes. The standard trie for and, ant, dad and do has 8 nodes, but the compressed trie has only 6. Chains of nodes that have a single child and no mark are merged into one edge, and that edge now carries a substring, such as an or a d. Every internal node then has at least 2 children or an end-of-word mark, so the number of nodes is order n, where n is the number of words. Patricia, introduced by Morrison in 1968, is the binary-alphabet version of this idea, and it is used in IP routing tables."
+  },
+  {
+   "slide": 40,
+   "text": "A suffix trie stores every suffix of a text. For the text abab, we insert abab, bab, ab and b. A string P is a substring of the text exactly when P is a prefix of some suffix, which means P is a path from the root. So the query is simply starts with P, and it takes order m time, where m is the length of P, independent of the text length. For example, b a is present, but b b is not. The price is memory: up to order n squared nodes for a text of length n. A suffix tree is a compressed suffix trie. It has order n nodes and can be built in order n time by Ukkonen's algorithm."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "We trace the code that builds the suffix trie of abab. Its 4 suffixes, abab, bab, ab and b, are inserted in turn. At first the trie is just the root.",
+    "With s equal to 0 we start inserting the suffix abab from the root. At j equal to 0 the a branch is missing, so a new node is created and d moves to it.",
+    "At j equal to 1 the b branch is missing, so a new node is created and d moves to a b.",
+    "At j equal to 2 the a branch is missing, so a new node is created and d moves to a b a.",
+    "At j equal to 3 the b branch is missing, so a new node is created and d moves to abab.",
+    "The suffix abab is done, so we mark the last node with a ring.",
+    "With s equal to 1 we start inserting bab from the root. At j equal to 1 the b branch is missing, so a new node is created and d moves to it.",
+    "At j equal to 2 the a branch is missing, so a new node is created and d moves to b a.",
+    "At j equal to 3 the b branch is missing, so a new node is created and d moves to bab.",
+    "The suffix bab is done, so we mark the last node.",
+    "With s equal to 2, the path a b already exists from abab. We go down without creating nodes and mark the a b node.",
+    "With s equal to 3, the path b exists too, so only the mark is added. Shared prefixes are stored once, and the trie has 8 nodes including the root.",
+    "The suffix trie is ready. The string b a is a path from the root, so it is a substring. There is no path b b, so it is not a substring. A query takes order m time."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "This slide is an interactive simulation, and the video shows only its starting screen. It brings together three structures: a trie, a suffix array and a suffix trie. There are two tabs, Trie and Suffix. In the Trie tab you enter words and use the button to build the trie and search a prefix. In the Suffix tab you enter a text and press the button to build the suffix structures. Below, a table shows the suffix array with the columns rank, S A, suffix and L C P, and you can click a row to study that suffix. Please open the slides page and try it yourself."
+  },
+  {
+   "slide": 43,
+   "text": "The Aho-Corasick algorithm searches for many patterns in a single pass over the text. The patterns he, she, his and hers are put into a trie, and the text is read once from left to right. Each node has a failure link, drawn dashed. It points to the longest proper suffix of the node's string that is also in the trie. For example, she links to he, s h links to h, and hers links to s. When a branch is missing, we fall back along the failure link. This is the multi-pattern version of the prefix table in K M P. Output sets merge along the failure chain, so the she node also reports he. For the text ushers, at index 3 we reach she and report she and he, and at index 5 we reach hers. The time is order n plus m plus z, where n is the text length, m is the total pattern length, and z is the number of matches. Aho and Corasick published it in 1975. It is used in virus signature scanning and banned-word filters."
+  },
+  {
+   "slide": 44,
+   "text": "Which trie should we use for which question? A standard trie stores a set of words and is good at exact word, prefix and autocomplete queries in order L. A trie with prefix counts answers how many words have a given prefix in order P. A compressed trie merges single-child chains and saves memory for long shared prefixes. A ternary search trie uses 3 links per node and suits large alphabets. A binary trie stores bit strings, such as IP addresses or integers, for longest prefix match and maximum XOR. A suffix trie or suffix array answers whether P is a substring of a text. Aho-Corasick finds many patterns in one pass. The idea is the same throughout: read the key one character or bit at a time and share prefixes. Choose first by the type of question, then by alphabet size and memory."
+  },
+  {
+   "slide": 45,
+   "text": "Let us summarize the chapter. A trie has an empty root, each edge carries one character, a word is a path from the root, and common prefixes are shared. A node holds an array of 26 children and a boolean is end, and the index of a character is the character minus a. Insert creates a node if it is missing, otherwise moves on, and marks the end, in order L. Search returns false if a branch is missing, and returns is end at the end, also in order L. A prefix query follows the same path without checking the mark, in order P, and complete runs a depth-first search from the prefix node. Delete clears the mark and removes childless, unmarked nodes bottom up. Memory is order N times M, and a HashMap, a ternary search trie or a compressed trie helps with sparse nodes. Variants include radix and Patricia tries, suffix tries, suffix trees and suffix arrays."
+  },
+  {
+   "slide": 46,
+   "text": "Here are common mistakes with tries. First, forgetting is end: if we check only that the path exists, every prefix counts as a word, and d a seems to be found. Second, confusing search with starts with: a prefix query ignores the mark, but an exact search must check it. Third, characters outside the alphabet: uppercase A minus a is minus 32, and a Turkish letter can give 254, both out of the array bounds. Lowercase the input or use a HashMap. Fourth, deleting a shared node: removing the whole path also destroys other words that share the prefix. Remove only childless, unmarked nodes. Fifth, stating complexity in terms of n: trie operations are order L, independent of the number of words. Sixth, underestimating memory: millions of nodes with 26 references each take hundreds of megabytes."
+  },
+  {
+   "slide": 47,
+   "text": "These sample problems use the words car, cart, care, cat and dog, inserted in this order into a trie with 26-element arrays. You are asked to draw the trie and count its nodes including the root. You should say what search and starts with return for c a, and write the result of complete for car in order. Then find how many nodes are removed by deleting car, and separately by deleting cart. Count the null child references, and count the nodes of the compressed trie for the same words. Try to solve them yourself before you open the answers."
+  },
+  {
+   "slide": 48,
+   "text": "These exercises ask you to write code and do some counting. Write a method that counts the words in a trie, and a count prefix method that runs in order P. Write a method that finds the longest common prefix of all words in the trie. Write a trie that uses a HashMap of children so that it works with Turkish letters. Count the nodes of the trie for A, to, tea, ted, ten, i, in and inn, including the root. Finally, search the suffix trie of abab for bab and for b b, and count the steps of each search. Try them first, then check the hints on the slide."
+  },
+  {
+   "slide": 49,
+   "text": "These are the references for this chapter. Sedgewick and Wayne, Algorithms, fourth edition, 2011, where tries are covered in section 5.2. Cormen, Leiserson, Rivest and Stein, Introduction to Algorithms, fourth edition, 2022. Fredkin's paper Trie Memory, from 1960. Morrison's paper on Patricia, from 1968. Manber and Myers' paper on suffix arrays, from 1993. And Gusfield's book Algorithms on Strings, Trees, and Sequences, from 1997."
+  },
+  {
+   "slide": 50,
+   "text": "This is the end of Chapter 11: Tries. The previous chapter was Chapter 10: Advanced String Algorithms. The next course is Advanced Algorithms. Thank you for watching."
+  }
+ ]
+}

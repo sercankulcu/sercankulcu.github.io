@@ -51,7 +51,31 @@ COURSES = {
     # bolum kimligi "01_01", "06" gibi
     'mikro': dict(prefix='mikro_ch', dir='files/microprocessors/sunumlar', dest='mikro', name='Mikroişlemciler',
                   page='/teaching/microprocessors/', tags='#Mikroişlemciler #8086 #Assembly', special={}),
+    # Ingilizce surumler: Turkce anlatimin sunumundaki hreflang "en" sayfasi; ses en-US-AndrewNeural.
+    # Bolum kimlikleri Turkce surumle ayni ("ds_en:03", "agt_en:02m", "mikro_en:01_01").
 }
+for _k, _name, _tags in [
+        ('ds', 'Data Structures', '#DataStructures #Java #Algorithms'),
+        ('agt', 'Algorithmic Game Theory', '#GameTheory #AlgorithmicGameTheory #MechanismDesign'),
+        ('os', 'Operating Systems', '#OperatingSystems #Linux #ComputerEngineering'),
+        ('algo', 'Algorithms', '#Algorithms #Java #ComputerEngineering'),
+        ('comp', 'Computer Fundamentals and Introduction to Programming', '#Computers #Programming #Java'),
+        ('java', 'Object-Oriented Programming with Java', '#Java #ObjectOrientedProgramming #Programming'),
+        ('ileri', 'Advanced Algorithms', '#AdvancedAlgorithms #Algorithms #ComputerEngineering'),
+        ('dsac', 'Data Structures and Algorithms with C', '#DataStructures #C #Algorithms'),
+        ('mikro', 'Microprocessors', '#Microprocessors #8086 #Assembly')]:
+    _tr = COURSES[_k]
+    COURSES[_k + '_en'] = dict(prefix=_k + '_en_ch', dir=_tr['dir'].replace('/sunumlar', '/slides'), dest=_k + '_en',
+                               lang='en', tr=_k, name=_name, page=_tr['page'] + '?lang=en', tags=_tags, special={})
+EN = lambda: C.get('lang') == 'en'
+
+
+def note_of(deck):
+    """Sunumun ders notu yolu (Turkce notlar/..._Ders_Notu, Ingilizce notes/..._Lecture_Notes)."""
+    d = deck.replace('\\', '/')
+    if '/slides/' in d:
+        return d.replace('/slides/', '/notes/').replace('.html', '_Lecture_Notes.html')
+    return d.replace('/sunumlar/', '/notlar/').replace('.html', '_Ders_Notu.html')
 C = COURSES['ds']
 DEST = os.path.join(os.path.expanduser('~'), 'Downloads', C['dest'])
 
@@ -63,13 +87,18 @@ def use(course):
 
 
 def deck_path(nn):
+    if C.get('tr'):
+        # Turkce anlatimin sunumu -> on bilgideki hreflang en
+        tr = json.load(open(os.path.join(HERE, '%s%s.json' % (COURSES[C['tr']]['prefix'], nn)), encoding='utf-8'))['deck']
+        fm = open(os.path.join(REPO, tr), encoding='utf-8').read().split('---', 2)[1]
+        return os.path.join(REPO, re.search(r'^\s+en:\s*/(\S+)', fm, re.M).group(1))
     if nn in C['special']:
         return os.path.join(REPO, C['dir'], C['special'][nn])
     # ana sunum: ders notu olan (oyun ve simulator sayfalari degil)
-    c = [f for f in glob.glob(os.path.join(REPO, C['dir'], 'Bolum_%s_*.html' % nn))
-         if 'Simulatoru' not in f and 'Calisma_Sorulari' not in f
-         and (C['dest'] == 'ds' or os.path.exists(f.replace('/sunumlar', '/notlar').replace('\\sunumlar', '\\notlar')
-                                                   .replace('.html', '_Ders_Notu.html')))]
+    pat = ('Chapter_%s_*.html' if EN() else 'Bolum_%s_*.html') % nn
+    c = [f for f in glob.glob(os.path.join(REPO, C['dir'], pat))
+         if 'Simulatoru' not in f and 'Calisma_Sorulari' not in f and 'Study_Questions' not in f
+         and (C['dest'] == 'ds' or os.path.exists(note_of(f)))]
     assert len(c) == 1, c
     return c[0]
 
@@ -91,13 +120,14 @@ def merge(nn):
         segs = json.load(open(saved, encoding='utf-8'))['segments']
     # bit dizileri (01000001) ses motorunda sayi gibi okunur: rakam rakam yaz
     # "a köşeli dört" gibi dizi erisimi okunuslari: "a dizisinin dört numaralı öğesi"
-    spell = lambda mo: ' '.join('sıfır' if c == '0' else 'bir' for c in mo.group(0))
+    zero, one = ('zero', 'one') if EN() else ('sıfır', 'bir')
+    spell = lambda mo: ' '.join(zero if c == '0' else one for c in mo.group(0))
 
     def no_author(t):
         # ilk slaytta yazar/universite cumlesi okunmaz ("Sunum Sercan Külcü tarafından hazırlandı", "Ben Sercan Külcü",
         # "Giresun Üniversitesi"); slaytta yazili kalir. Sunumun icindeki ornek "Giresun"lara dokunulmaz.
         return ' '.join(c for c in re.split(r'(?<=[.!?])\s+', t)
-                        if not re.search(r'Sercan K[üÜ]lc[üÜ]|Giresun Üniversitesi', c, re.I))
+                        if not re.search(r'Sercan K[üÜ]lc[üÜ]|Giresun Üniversitesi|Giresun University', c, re.I))
     if segs:
         if 'text' in segs[0]:
             segs[0]['text'] = no_author(segs[0]['text'])
@@ -106,6 +136,8 @@ def merge(nn):
 
     def norm(t):
         t = re.sub(r'(?<![\d,.])[01]{4,}(?![\d,.])', spell, t)
+        if EN():
+            return t
         # "1 den", "3 ten" gibi kesme isaretsiz ekler
         # (de/da/te/ta yok: "4 de yazdırılmaz" gibi baglaclarla karisir)
         t = re.sub(r"(\d) (e|a|ye|ya|den|dan|ten|tan|in|ın|un|ün|nin|nın|i|ı|u|ü|e kadar)\b(?! d[ae]\b)", r"\1'\2", t)
@@ -139,7 +171,7 @@ def merge(nn):
             if hit:
                 errs.append('slayt %d: sembol %s' % (s['slide'], hit))
     deck = os.path.relpath(deck_path(nn), REPO).replace(os.sep, '/')
-    cfg = {'deck': deck, 'voice': 'tr-TR-AhmetNeural', 'avatar': False, 'segments': segs}
+    cfg = {'deck': deck, 'voice': 'en-US-AndrewNeural' if EN() else 'tr-TR-AhmetNeural', 'avatar': False, 'segments': segs}
     path = os.path.join(HERE, '%s%s.json' % (C['prefix'], nn))
     json.dump(cfg, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     words = sum(len(t.split()) for s in segs for t in ([s['text']] if 'text' in s else s['steps']))
@@ -173,20 +205,26 @@ def youtube(nn, cfg, out, base, course=None, page=None, tags=None, dest=None):
             continue
         keep.append((start, html.unescape(titles[slide - 1])))
     deck_url = SITE + '/' + cfg['deck']
-    note = cfg['deck'].replace('/sunumlar/', '/notlar/').replace('.html', '_Ders_Notu.html')
-    quiz = cfg['deck'].replace('.html', '_Calisma_Sorulari.html')
-    lines = ['BAŞLIK', course + ' · ' + html.unescape(title), '', 'AÇIKLAMA',
+    note = note_of(cfg['deck'])
+    quiz = cfg['deck'].replace('.html', '_Study_Questions.html' if EN() else '_Calisma_Sorulari.html')
+    L = (dict(title='TITLE', desc='DESCRIPTION', deck='Slides: ', note='Lecture notes: ', quiz='Study questions: ',
+              page='Course page: ', how='The narration was written from the lecture notes and read by a synthetic voice.',
+              ch='Chapters', le=' less than or equal to ', ge=' greater than or equal to ', lt=' less than ',
+              gt=' greater than ')
+         if EN() else
+         dict(title='BAŞLIK', desc='AÇIKLAMA', deck='Sunum: ', note='Ders notu: ', quiz='Çalışma soruları: ',
+              page='Ders sayfası: ', how='Anlatım, ders notlarından hazırlanan metnin sentez sesle okunmasıyla üretilmiştir.',
+              ch='Bölümler', le=' küçük eşit ', ge=' büyük eşit ', lt=' küçük ', gt=' büyük '))
+    lines = [L['title'], course + ' · ' + html.unescape(title), '', L['desc'],
              html.unescape(excerpt), '',
-             'Sunum: ' + deck_url]
+             L['deck'] + deck_url]
     if os.path.exists(os.path.join(REPO, note)):
-        lines.append('Ders notu: ' + SITE + '/' + note)
+        lines.append(L['note'] + SITE + '/' + note)
     if os.path.exists(os.path.join(REPO, quiz)):
-        lines.append('Çalışma soruları: ' + SITE + '/' + quiz)
-    lines += ['Ders sayfası: ' + SITE + page, '',
-              'Anlatım, ders notlarından hazırlanan metnin sentez sesle okunmasıyla üretilmiştir.', '',
-              'Bölümler']
+        lines.append(L['quiz'] + SITE + '/' + quiz)
+    lines += [L['page'] + SITE + page, '', L['how'], '', L['ch']]
     # YouTube aciklamasinda < ve > kabul edilmez
-    yt = lambda n: n.replace('<=', ' küçük eşit ').replace('>=', ' büyük eşit ').replace('<', ' küçük ').replace('>', ' büyük ').replace('  ', ' ')
+    yt = lambda n: n.replace('<=', L['le']).replace('>=', L['ge']).replace('<', L['lt']).replace('>', L['gt']).replace('  ', ' ')
     lines += ['%s %s' % (hms(s), yt(n)) for s, n in keep]
     lines += ['', tags]
     open(os.path.join(dest, base + '.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')

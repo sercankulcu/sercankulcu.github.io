@@ -1,0 +1,525 @@
+{
+ "deck": "files/os/slides/Chapter_11_Input_Output.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is Chapter 11 of the Operating Systems course: Input and Output. We start with I O hardware, buses and device registers. Then we compare polling, interrupts and D M A. After that we study the layers of I O software, buffering, blocking and asynchronous I O, and clocks. The chapter ends with disks and disk scheduling, S S Ds and NVMe, and RAID with stable storage."
+  },
+  {
+   "slide": 2,
+   "text": "These are the learning outcomes. On the hardware side, you should be able to explain controllers, device registers, the main buses, and the difference between port mapped and memory mapped I O. You should compare polling, interrupt driven I O and D M A, and state the role of M S I X and the I O M M U. You should trace a read call through the software layers. You should tell blocking, nonblocking and asynchronous I O apart, and know how epoll differs from io uring. For disks, you should compute access time and the total head movement of six scheduling algorithms. Finally, you should explain how S S Ds manage flash, and how RAID levels recover data with XOR parity."
+  },
+  {
+   "slide": 3,
+   "text": "Here is an overview of a modern computer. The processor holds the cores, the memory controller and the P C I Express root complex. Fast devices such as the graphics card and NVMe S S Ds connect directly to the processor. Slower devices, such as SATA disks, USB ports, the network card, Wi-Fi and audio, connect through the chipset. The operating system issues commands to these devices, reads their status, catches their interrupts and handles their errors. It also gives applications a uniform, layered, device independent interface. This is a large job. In fact, about 60 to 70 percent of the Linux source code is device drivers."
+  },
+  {
+   "slide": 4,
+   "text": "A bus is a set of wires that carries data, address and control signals between components. Old PCs used shared parallel buses such as ISA and PCI. Today we use point to point serial links: P C I Express, USB and SATA. A P C I Express lane is full duplex, and a link bundles 1, 4, 8 or 16 lanes. The table lists typical rates. A P C I Express 4.0 lane carries about 2 gigabytes per second in each direction, and version 5.0 doubles that. SATA III gives about 600 megabytes per second with only one command queue. The old northbridge is gone. The memory controller moved into the CPU, fast devices attach to the CPU, and slow ones attach to the chipset."
+  },
+  {
+   "slide": 5,
+   "text": "This chart shows device data rates on a log scale, where each gridline is a factor of 1000. A keyboard produces about 10 bytes per second. A gigabit network card gives 125 megabytes per second, and a hard disk about 250. NVMe S S Ds reach 7 to 14 gigabytes per second, and a P C I Express 5.0 link with 16 lanes reaches 63. The keyboard and the fastest link differ by a factor of about 6 billion. The same operating system must handle a few keystrokes per second and millions of NVMe requests per second."
+  },
+  {
+   "slide": 6,
+   "text": "Devices fall into classes. Block devices, such as disks, S S Ds and SD cards, store fixed size blocks of 512 bytes or 4 kibibytes. Each block has an address and can be read or written on its own, so seeking is possible. Character devices, such as keyboards, mice, serial ports and printers, deliver a stream of bytes with no addresses and no seek. Network devices are packet based and are used through the socket API, not through a file in the dev directory. Clocks, timers and graphics cards do not fit neatly into any class. The ls command output shows a b for a block device and a c for a character device."
+  },
+  {
+   "slide": 7,
+   "text": "An I O unit has two parts: the mechanical or device part, and an electronic controller. The operating system talks to the controller, not to the device. A disk controller receives a serial bit stream. It starts with a preamble with a sync pattern and the sector number, then the data, then an error correcting code. The controller assembles the block, corrects errors with the E C C, keeps the block in its own buffer, and then copies it to memory. At boot and on hot plug, the operating system enumerates the buses, reads each device ID and loads the matching driver. This is called plug and play. Standard interfaces such as SATA and NVMe let one driver run devices from many vendors."
+  },
+  {
+   "slide": 8,
+   "text": "A controller usually has four registers. The status register shows whether the device is busy, ready, or has an error. The command register tells the device what to do. The data out register carries bytes from the CPU to the device, and the data in register carries bytes back. Writing a register means issuing a command, and reading one means learning the status. Some devices also have large data buffers, such as a frame buffer or the rings of a network card. The register layout is specific to each device, and only its driver knows it. The bit names on this slide are only an illustration."
+  },
+  {
+   "slide": 9,
+   "text": "How does the CPU reach these registers? In the first design, I O ports live in a separate address space, and the CPU uses special IN and OUT instructions. The table shows classic x86 ports, for example the keyboard controller at hex 60 and the first serial port at hex 3 F 8. In the second design, memory mapped I O, a device register is an ordinary memory address, and the address decoder routes the access to the device. An ordinary load instruction reads it. The third design is a hybrid, as in old PCs with a VGA card. ARM and RISC-V use only memory mapped I O, and P C I Express devices expose their registers this way through base address registers."
+  },
+  {
+   "slide": 10,
+   "text": "Memory mapped I O has clear advantages. No special instructions are needed, so a driver can be written entirely in C with a volatile pointer. Protection comes from the page table: if the register page is not mapped into user space, user programs cannot reach it. Every memory instruction also works on device registers. There are also problems. If a status register is cached, the CPU sees an old value, so these pages must be marked uncacheable. If memory sits on its own fast bus, I O devices never see the address, so a bridge must route by address range. Finally, the compiler may reorder accesses, so volatile and memory barriers are required."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "This slide traces the polling handshake between the driver and the controller. Watch the four controller bits. First, the driver reads the status register again and again, because BUSY is 1 and the controller has not finished the previous job.",
+    "BUSY drops to 0, so the waiting loop exits. This wait can last from a few cycles to milliseconds, depending on the device.",
+    "The driver sets the WRITE bit in the command register. This tells the controller that the job is a write.",
+    "The byte to send, the letter A with code hex 41, goes into the data out register.",
+    "The driver sets CMDRDY to 1, which means command ready. This bit tells the controller it may start.",
+    "The controller sees CMDRDY and sets BUSY to 1, telling the host that it is now working.",
+    "The controller reads the command register, sees WRITE, takes the byte from data out and sends it to the device.",
+    "The job is done. CMDRDY, ERR and BUSY are cleared, and ERR equal to 0 means success. The loop starts again for the next byte."
+   ]
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "This slide shows programmed I O with a printer. Watch the counter i and the printer output. First, the user string ABCD is copied into a kernel buffer, so user memory is not used directly.",
+    "i is 0. The printer status is BUSY, so the loop spins until it becomes READY.",
+    "The letter A is written to the data register. The printer prints it and becomes busy again.",
+    "i is 1. The printer is busy, so the CPU keeps polling the status register.",
+    "The letter B is written to the data register, and the printer becomes busy again.",
+    "i is 2. The CPU polls again while the printer works.",
+    "The letter C is written to the data register, and the printer becomes busy again.",
+    "i is 3. The CPU polls once more.",
+    "The letter D is written. Now all four characters are printed.",
+    "The loop ends and control returns to the process. The CPU was tied to this job the whole time, so a 4 character job ran at printer speed."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "This slide shows how an interrupt travels from a device to the CPU. Each device is wired to the interrupt controller, which shares the CPU interrupt input and sets priorities.",
+    "Step one: the disk controller finishes its work and signals on its interrupt line, its I R Q.",
+    "Step two: if no other interrupt is in progress, or this one has higher priority, the controller interrupts the CPU. Otherwise the request waits until the CPU acknowledges.",
+    "Step three: the CPU accepts the interrupt, and the controller puts the vector number on the bus. The CPU uses it as an index into the interrupt vector table.",
+    "Modern P C I Express devices use M S I or M S I X instead of wires. The device writes the vector to a special memory address, and the local APIC turns this write into an interrupt."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "On x86 the interrupt vector table is called the I D T and has 256 entries. Each entry maps a vector number to a handler address. Vectors 0 to 31 are reserved for processor exceptions, such as divide error, invalid opcode, general protection fault and page fault, which is vector 14. Device interrupts use vectors 32 and up. Maskable interrupts can be delayed inside a critical section, but a non maskable interrupt cannot. It reports hardware errors and watchdog events. A fault, such as a page fault, runs the same instruction again after the handler. A trap, such as a system call, continues at the next instruction. With M S I X, a device can have up to 2048 vectors, so NVMe drives and network cards use one vector per queue and send each interrupt to that queue's core."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "This slide follows the handling of one interrupt. Watch the kernel stack and the mode. Process A is running and process B waits for a disk read. A disk interrupt arrives, and the CPU first finishes its current instruction.",
+    "The hardware pushes the program counter, the flags register and the stack pointer onto the kernel stack. It switches to kernel mode and masks interrupts.",
+    "The vector number selects the handler in the I D T. The entry code, written in assembly, saves the remaining registers, so the handler can run.",
+    "The interrupt service routine reads the device status, takes the data and sends an end of interrupt acknowledgment. Long work is left to the bottom half.",
+    "Process B, which was waiting for this data, moves from the blocked state to the ready queue.",
+    "The scheduler picks the next process, here B. B's page table is loaded into the M M U, and its registers are restored.",
+    "The return from interrupt instruction restores the saved counter and flags. The CPU returns to user mode with interrupts enabled, and B continues where it stopped."
+   ]
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "This slide compares precise and imprecise interrupts. In a precise interrupt, the program counter is saved in a known place. Every instruction before it has finished, none after it has started, and the state of the current one is known.",
+    "In an imprecise interrupt, a pipelined or out of order CPU has many instructions half done. To restart, the hardware must roll back, or the operating system must save and decode a lot of internal state. Modern x86, ARM and RISC-V processors give precise interrupts, at the cost of chip area and complexity."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "This slide repeats the printer example with interrupts. Watch the process state and the counters i and count. First, the string ABC is copied into a kernel buffer and printer interrupts are enabled.",
+    "When the printer is ready, only the first character, A, is written.",
+    "i becomes 1 and count becomes 2. The scheduler is called, the process blocks, and the CPU runs another process.",
+    "Interrupt 1 arrives because A is printed. count is not 0, so the handler writes B. Now i is 2 and count is 1.",
+    "The handler acknowledges the interrupt and the interrupted process resumes. The CPU did not spin while the printer worked.",
+    "Interrupt 2 arrives because B is printed. The handler writes C. Now i is 3 and count is 0.",
+    "Interrupt 3 arrives. count is 0, so all characters are printed, and the user process moves to the ready queue. Three characters cost three interrupts."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "Interrupt handling is split into two parts. The top half is the real interrupt routine. It is kept short, acknowledges the device, buffers the data and schedules the bottom half. The bottom half does the deferred work. In Linux this can be a softirq, a tasklet, a workqueue or a threaded interrupt. In Windows the same idea is the D P C. Interrupt coalescing lets network cards and NVMe report several completions in one interrupt. Under heavy network traffic, Linux NAPI turns off the interrupt and polls the queue, then goes back to interrupts when traffic drops. Pure polling makes sense only when events are very frequent and latency is critical. A faulty device that interrupts without stopping can lock up the system, so the kernel can disable that line."
+  },
+  {
+   "slide": 19,
+   "text": "Moving data byte by byte wastes CPU time. A D M A controller, which stands for direct memory access, moves whole blocks without the CPU. The CPU only sets up the transfer and handles the interrupt at the end. The D M A controller has a memory address register, a byte count register and a control register for the port, the direction and the transfer unit. A controller with many channels can run several transfers at once. A single D M A controller on the motherboard is the historical 8237 design. Today most devices, such as NVMe drives, network cards and graphics cards, have their own D M A engine. They act as bus masters and write to memory directly over P C I Express."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "This slide follows one D M A transfer. Watch the address and count registers. In step one, the CPU programs the D M A controller with address hex 7 A 000, count 4096 and the direction, tells the disk to read the sector, and then does other work.",
+    "The disk controller reads the sector into its own buffer and checks it with E C C. Because of this buffer, no data is lost while the bus is busy.",
+    "In step two, the D M A controller takes the bus, puts the memory address on it and sends a read request to the disk controller.",
+    "In step three, the disk controller writes the word directly to memory. The CPU is not involved.",
+    "In step four, the disk controller sends an acknowledgment. The D M A controller increases the address and decreases the count, now 4092. Steps two to four repeat until the count reaches 0.",
+    "In step five, the count is 0, so the D M A controller interrupts the CPU. When the operating system looks, the data is already in memory."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "Two features make D M A more flexible and safer. With scatter gather, the device receives a list of address and length pairs. In one operation it reads from or writes to pages that are not contiguous in physical memory, so no extra copy is needed. The readv call, network packets and NVMe commands all use this. The I O M M U translates the addresses a device uses into physical addresses through its own page table. This gives protection: in the figure, a rogue device tries an address that is not in the table, and the access is blocked. The I O M M U also lets a device be assigned to a virtual machine, and lets 32 bit devices reach high memory."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "This slide shows the printer example with D M A. Watch the D M A count and the interrupt flag. First, the data is copied into a kernel buffer.",
+    "The D M A controller is programmed with the buffer address, a count of 3 and the printer port as target.",
+    "The process blocks and the CPU does other work. D M A feeds the characters to the printer without the CPU.",
+    "All three characters are transferred, and the CPU saw no interrupt along the way.",
+    "D M A raises a single interrupt, and the handler acknowledges it.",
+    "The user process is woken and the handler returns. There is one interrupt per buffer, not one per character."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This slide computes the CPU cost of the three methods. The printer prints one zero zero zero characters per second, and we print 4096 characters. An interrupt costs 2 microseconds and D M A setup costs 5. With polling, the CPU waits 1 millisecond for each character, so it is busy for 4.096 seconds.",
+    "With interrupt driven I O, we pay 4096 interrupts times 2 microseconds, which is 8.19 milliseconds, or 0.2 percent of the job time.",
+    "With D M A, we pay 5 microseconds of setup plus one interrupt of 2 microseconds, about 7 microseconds in total, about 1170 times less than with interrupts.",
+    "The chart compares the three costs on a log scale. Polling and D M A are about six orders of magnitude apart. With short transfers, slow D M A or an idle CPU, the advantage of D M A disappears."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "I O software has several goals. Device independence means a program does not care which device it uses. Sorting input from a file, an S S D or a USB stick works the same way. Uniform naming means names do not depend on the device type, and mounting builds a single tree. Errors should be handled as close to the hardware as possible: the controller corrects with E C C and the driver retries. Most hardware transfers are asynchronous, but a blocking interface makes programming much easier. Buffering is needed because data often must be stored before we know where it goes. Finally, a disk can be shared by many users, but a printer is dedicated to one user at a time, which can lead to deadlock."
+  },
+  {
+   "slide": 25,
+   "text": "I O software is organized in layers. At the top is the user process, with calls such as read and printf. Below it, the system call layer and the V F S map a file descriptor to a file and check permissions. The page cache does buffering and caching. The file system and block layer turn a file offset into a disk block address and schedule requests. The device driver builds the command and writes the registers. The interrupt handler processes the completion and wakes the process. At the bottom is the hardware. Each layer has a clear job and an interface to the layer above. Tanenbaum counts four layers. In Linux, the device independent part splits into the V F S, the page cache, the file system and the block layer."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "This slide follows a read call down through the layers and back. Watch the highlighted layer. First, the process calls read for 4096 bytes, and the C library wrapper enters the kernel with the syscall instruction.",
+    "The V F S maps the descriptor to the open file, and the file to its i-node. Permissions were already checked at open time.",
+    "The page cache is checked, and the page is not there, so this is a miss. A cache page is allocated and a read is started.",
+    "The file system maps file offset 0 to disk block 2048. The block layer builds a request and hands it to a hardware queue.",
+    "The NVMe driver writes the read command into the submission queue and rings the doorbell register. The process blocks.",
+    "The S S D copies the data into the cache page with D M A, posts a completion entry and raises an M S I X interrupt.",
+    "The interrupt handler processes the completion. The page is marked up to date, and the waiting process becomes ready.",
+    "When the process runs again, the V F S copies the data from the cache into the user buffer, and read returns 4096.",
+    "If the same data is read again, it is a page cache hit. The device is not touched, and the call takes only microseconds."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "A device driver holds all the device specific code. Only the driver knows the registers, the commands and the quirks of its device. Its jobs are to check the parameters, turn the request into device commands, start the device if needed, write the registers, wait for the interrupt, check for errors and return the result. A driver must be reentrant, because a new request or interrupt can arrive while it runs. With hot plug, a device can even disappear while in use. A buggy driver inside the kernel can crash the whole system. For this reason, some systems run drivers in user space, for example MINIX 3, FUSE, DPDK and Windows user mode drivers. In Linux, drivers can also be loaded as modules with the modprobe command."
+  },
+  {
+   "slide": 28,
+   "text": "The device independent layer gives all drivers a uniform interface. Every driver class offers the same functions, such as open, release, read and ioctl, and the kernel calls them through a table of function pointers. The code on the slide shows such a table for an NVMe driver. Without this interface, the operating system would need different code for each kind of device. This layer also handles naming. A device file has a major number, which selects the driver, and a minor number, which selects the unit. Protection comes from the permissions on the device file. A device independent block size, buffering, error reporting, and allocating dedicated devices also belong to this layer."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "This slide compares buffering schemes for data coming from a device such as a modem. Without a buffer, every character raises an interrupt and wakes the process. This causes many context switches and is inefficient.",
+    "With a buffer in user space, the interrupt handler writes characters straight into the process buffer. But if that page is swapped out, there is a problem, so it must be pinned in memory, and many pinned pages use up memory.",
+    "With a kernel buffer, characters collect in the kernel and are copied to the user in one step when the buffer fills. But where does data go that arrives during the copy?",
+    "Double buffering solves this. One buffer fills while the other is copied, and then they switch roles. The general form is the circular buffer.",
+    "A network packet may be copied five times on its way from sender to receiver. Each copy costs memory bandwidth and time, which is why zero copy techniques exist."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "This slide shows a circular buffer with 8 slots. Watch the head and tail. At the start, head and tail are both 0 and point to the same slot, so the buffer is empty.",
+    "The interrupt handler writes 3 incoming bytes at the tail, and the tail moves to 3. The consumer has not read anything yet.",
+    "The process reads 2 bytes and the head moves to 2. The slots that were read can now be reused.",
+    "The producer writes 5 more bytes. At the end of the array the tail wraps around modulo 8, so the tail is now 0.",
+    "After one more byte, the tail is 1, and tail plus 1 modulo 8 equals the head. The buffer is full. One slot is always left empty so that full and empty can be told apart."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "This slide traces the code of a circular buffer with 5 slots. It can hold at most 4 bytes. At the start, head and tail are 0, so the buffer is empty. The interrupt handler calls put, the process calls get, and each changes only its own index.",
+    "put of a: the letter a goes to slot 0, and the tail becomes 1.",
+    "put of b: b goes to slot 1, and the tail becomes 2.",
+    "put of c: c goes to slot 2, and the tail becomes 3.",
+    "get: head is not equal to tail, so the buffer is not empty. The letter a is read from slot 0, and the head becomes 1. Slot 0 can be reused.",
+    "put of d: d goes to slot 3, and the tail becomes 4.",
+    "put of e: e goes to slot 4. The tail reaches the end and wraps around to 0.",
+    "put of f: tail plus 1 modulo 5 is 1, which equals the head, so the buffer is full. The byte is rejected and put returns minus 1.",
+    "get: the buffer is not empty. The letter b is read from slot 1, and the head becomes 2. Slot 1 can be reused."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "A cache is not the same as a buffer. A buffer may hold the only copy of some data for a short time. A cache holds a fast copy of data that also lives somewhere else. The Linux page cache does both jobs, and free memory is used for it. Spooling serves dedicated devices such as printers. Users put files into a spool directory, and a single daemon prints them one by one, so no process holds the printer. For errors, a programming mistake such as a bad file descriptor returns an error code. A real I O error makes the driver retry, and if it continues, the call returns E I O and the kernel logs it. I O instructions are privileged, so users do I O only through system calls. Library routines such as printf format and buffer the data before calling write."
+  },
+  {
+   "slide": 33,
+   "text": "There are three ways to wait for I O. With blocking I O, read returns only when data arrives, and the process sleeps until then. With nonblocking I O, the call returns at once, either with the data that is ready or with the error EAGAIN, and the process can do other work and try again. With asynchronous I O, the process sends a request and keeps running, and the result is reported later. The table lists the interfaces. Select and poll report readiness, but they scan the whole list of descriptors on every call, which costs order n. Epoll on Linux and kqueue on BSD keep the interest list in the kernel and return only the ready descriptors. Io uring and Windows I O completion ports report completion, which is true asynchronous I O, disks included."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "This slide traces an event loop built on epoll. Watch the interest list and the ready list. First, an epoll instance is created. It is a kernel object that holds both lists.",
+    "Three sockets, 5, 6 and 7, are added to the interest list in nonblocking mode. This happens only once. Unlike select, they are not passed again in every round.",
+    "Epoll wait blocks the process while no socket is ready. The CPU does not spin.",
+    "A packet arrives on socket 7. The network card interrupt goes to the network stack, socket 7 joins the ready list, and the process wakes with n equal to 1.",
+    "Only the ready socket is handled, and 512 bytes are read. The cost grows with the number of ready sockets, not the total number.",
+    "The next read returns EAGAIN, so there is no data left. The loop goes back to epoll wait."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "This slide shows io uring, added to Linux in 2019. Watch the two rings. The application and the kernel share two rings in memory, a submission ring and a completion ring, so requests and results are never copied.",
+    "The application writes three submission entries: two reads and a write. Each entry holds an operation code, a file descriptor, a buffer and an offset.",
+    "One io uring enter call submits all three requests. In SQPOLL mode a kernel thread polls the ring, so no system call is needed at all.",
+    "As the devices finish, the kernel posts completion entries to the completion ring. The result field holds the number of bytes transferred, or a negative error code.",
+    "The application reads the completion entries straight from memory and moves the head forward. Submitting and collecting in batches means very few context switches."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "A hardware clock has a crystal oscillator, a counter and a holding register. Each pulse decreases the counter by 1. When it reaches 0, the clock raises an interrupt. In one shot mode it stops there. In square wave mode the counter is reloaded from the holding register and the interrupts repeat. For example, the old 8254 timer runs at about 1.19 megahertz. For an interrupt every millisecond, the counter is set to 1193. Modern x86 machines use the time stamp counter, the HPET and the local APIC timer. A battery backed real time clock keeps the date while the computer is off. Clock software keeps the time of day, ends quantums, accounts CPU usage and runs alarms and watchdogs. The time should be kept in a 64 bit counter, because a 32 bit time value overflows in January 2038."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "This slide compares ways to drive clock software. With a periodic tick, the timer interrupts every 1 over HZ seconds, for example every 4 milliseconds when HZ is 250. The handler updates time, charges the quantum and fires expired timers, but it also wakes an idle CPU 6 times for nothing.",
+    "In a tickless kernel, when the CPU is idle, the tick stops and the timer is set once for the next event, here 30 milliseconds ahead. With nohz full, the tick also stops while a single process runs on a core.",
+    "Tanenbaum's timer list keeps pending signals at 4203, 4207, 4213, 4215 and 4216, while the current time is 4200. The list stores only the differences, 3, 4, 6, 2 and 1. When the head counter reaches 0, its event fires."
+   ]
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "This slide traces code for the timer delta list. Watch the pointer and the deltas. The deltas are 3, 4, 6, 2 and 1 for events at 4203 to 4216. A new timer X must fire 10 ticks from now, at 4210, so we call add with X and 10.",
+    "A has delta 3, which is not greater than t, so X goes after A. t becomes 7, and the pointer moves to the next node.",
+    "B has delta 4, which is not greater than 7, so X goes after B. t becomes 3, and the pointer moves on.",
+    "C has delta 6, which is greater than 3, so X must go before C. The loop ends.",
+    "X is inserted with delta 3, and C's delta becomes 6 minus 3, which is 3. C still fires at 4213, and only one node was updated.",
+    "A tick arrives. Only the head delta drops, from 3 to 2.",
+    "Another tick. The head delta drops to 1.",
+    "At time 4203 the head delta reaches 0, so A runs and leaves the list. Each tick only decreases the head counter, so the work is constant time, however long the list is."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "A terminal uses a line discipline. In canonical mode it edits the line, handles backspace and delivers the text when Enter is pressed. In raw mode every key is delivered at once, as editors need. Terminal emulators and ssh use pseudoterminals. The keyboard sends scan codes for each press and release, and the driver maps them to characters with a keymap. USB input devices are polled by the host 125 to one zero zero zero times per second. For power management, ACPI defines system states: working, suspend to RAM, hibernate to disk, and off. The CPU has C-states for idle sleep depth and P-states for frequency and voltage. Devices also have power states. The operating system puts devices to sleep and wakes them in the right order, and it chooses which devices may wake the system."
+  },
+  {
+   "slide": 40,
+   "text": "A magnetic disk has platters that spin at 5400 to 7200 revolutions per minute, and up to 15000 in servers. There is one head per surface. Each surface holds circular tracks, divided into sectors. Tracks at the same radius on all surfaces form a cylinder. With zoned recording, the outer zones hold more sectors per track than the inner ones. The operating system does not see cylinders, heads and sectors. It sees a flat list of logical block addresses, from 0 to N minus 1. The controller inside the disk maps these addresses to the real geometry, spare sectors and cache. The old cylinder, head and sector scheme was limited to about 8.4 gigabytes."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "This slide computes the access time of a disk. Access time is seek time plus rotational latency plus transfer time. The disk spins at 7200 revolutions per minute, has an average seek of 8 milliseconds and a media rate of 200 megabytes per second, and we read a 4 kibibyte block.",
+    "One revolution takes 60000 divided by 7200, which is 8.33 milliseconds. On average the sector is half a turn away, so the rotational latency is 4.17 milliseconds.",
+    "The transfer takes 4096 bytes divided by 200 megabytes per second, which is 0.02 milliseconds. The total is 8 plus 4.17 plus 0.02, which is 12.19 milliseconds. Almost all of it is mechanical delay.",
+    "Random 4 kibibyte reads give about 82 operations per second, or only 0.34 megabytes per second. Sequential 1 mebibyte reads take 17.41 milliseconds each, which gives 60 megabytes per second. The access pattern changes the speed by a factor of 180.",
+    "The bar shows the three parts. Seek and rotation dominate, and transfer is only 0.2 percent. For comparison, an NVMe S S D does a random 4 kibibyte read in about 50 to 100 microseconds."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "Low level formatting is done at the factory. It creates the tracks and sectors, each with a preamble, the data and an E C C, plus spare sectors. So the formatted capacity is less than the raw capacity. High level formatting writes an empty file system to a partition. When the head moves to the next track, it needs some time. Cylinder skew shifts sector 0 on each track so that the head does not miss it. In Tanenbaum's example, a disk at one zero zero zero zero revolutions per minute takes 6 milliseconds per turn. With 300 sectors per track, each sector takes 20 microseconds. If a track switch takes 800 microseconds, the skew is 800 divided by 20, which is 40 sectors. Interleaving was once used for slow controllers, but today the controller buffers the whole track."
+  },
+  {
+   "slide": 43,
+   "text": "Optical disks are covered briefly. CDs hold about 700 megabytes, DVDs 4.7 to 17 gigabytes, and Blu-ray discs 25 to 128 gigabytes. Each generation uses a shorter laser wavelength, so pits are smaller and tracks are closer. An optical disk has a single spiral track, while a magnetic disk has concentric tracks. A change between pit and land is read as a 1 bit. On pressed discs the pits are molded into plastic. On recordable discs the laser heats a dye layer to change how it reflects light. A CD uses a modulation code and CIRC for error correction, and in mode 1 each sector carries 2048 bytes of user data. Today optical media are used mainly for archiving and distribution."
+  },
+  {
+   "slide": 44,
+   "text": "Disk arm scheduling tries to reduce arm movement, which is seek time, and to raise throughput. We measure the total head movement in cylinders. The table lists the algorithms. F C F S serves requests in arrival order. It is fair, but the arm wanders a lot. S S T F picks the request closest to the head, but requests at the edges can starve. SCAN, the elevator, sweeps to the end in one direction and then reverses. C-SCAN sweeps in one direction only and jumps back to the start. LOOK and C-LOOK turn at the last request instead of the edge, and these are the forms used in practice. Today the disk itself also reorders requests with N C Q. Our examples use the queue from Silberschatz: the head at 53, and requests 98, 183, 37, 122, 14, 124, 65 and 67, on cylinders 0 to 199."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "This slide applies F C F S, first come first served, to our queue. Red marks waiting requests and green marks served ones. The head starts at 53.",
+    "53 to 98 is 45 cylinders. The total is 45.",
+    "98 to 183 is 85 cylinders. The total is 130.",
+    "183 to 37 is 146 cylinders. The total is 276.",
+    "37 to 122 is 85 cylinders. The total is 361.",
+    "122 to 14 is 108 cylinders. The total is 469.",
+    "14 to 124 is 110 cylinders. The total is 579.",
+    "124 to 65 is 59 cylinders. The total is 638.",
+    "65 to 67 is 2 cylinders. The total is 640 cylinders. F C F S is fair and has no starvation, but long swings like 122 to 14 to 124 are costly."
+   ]
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "This slide applies S S T F, shortest seek time first, to the same queue. At each step the closest request is served. The head starts at 53.",
+    "The closest request is 65. 53 to 65 is 12 cylinders. The total is 12.",
+    "65 to 67 is 2 cylinders. The total is 14.",
+    "Now 37 is closer than 98. 67 to 37 is 30 cylinders. The total is 44.",
+    "37 to 14 is 23 cylinders. The total is 67.",
+    "The low requests are done, so the arm goes up. 14 to 98 is 84 cylinders. The total is 151.",
+    "98 to 122 is 24 cylinders. The total is 175.",
+    "122 to 124 is 2 cylinders. The total is 177.",
+    "124 to 183 is 59 cylinders. The total is 236, which is 37 percent of F C F S. But S S T F is greedy and not optimal, and requests at the edges can starve."
+   ]
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "This slide traces S S T F code on a new queue. The head is at 50, and the queue in arrival order is 82, 170, 43, 140, 24, 16 and 190. In each round the inner loop checks every waiting request.",
+    "Round 0: the head is at 50. The nearest request is 43, at distance 7. The runner up is 24, at distance 26. The total is 7.",
+    "Round 1: the head is at 43. The nearest is 24, at distance 19. The total is 26.",
+    "Round 2: the head is at 24. The nearest is 16, at distance 8. The total is 34.",
+    "Round 3: the head is at 16. The nearest is 82, at distance 66. The total is 100. The low requests are done, so the arm travels a long way back.",
+    "Round 4: the head is at 82. The nearest is 140, at distance 58. The total is 158.",
+    "Round 5: the head is at 140. The nearest is 170, at distance 30. The total is 188.",
+    "Round 6: the head is at 170. The last request is 190, at distance 20. The total is 208.",
+    "The function returns 208 cylinders. F C F S would need 642 on this queue. The greedy choice takes the shortest move each time, but requests at the edges may wait."
+   ]
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "This slide applies SCAN, the elevator algorithm. The head sweeps toward 0 to the end, then reverses. The head starts at 53.",
+    "53 to 37 is 16 cylinders. The total is 16.",
+    "37 to 14 is 23 cylinders. The total is 39.",
+    "14 to 0 is 14 cylinders. There is no request there, but the arm goes to the edge. The total is 53.",
+    "The arm reverses. 0 to 65 is 65 cylinders. The total is 118.",
+    "65 to 67 is 2 cylinders. The total is 120.",
+    "67 to 98 is 31 cylinders. The total is 151.",
+    "98 to 122 is 24 cylinders. The total is 175.",
+    "122 to 124 is 2 cylinders. The total is 177.",
+    "124 to 183 is 59 cylinders. The total is 236. SCAN prevents starvation, but the trip from 14 to the edge and back wastes 28 cylinders."
+   ]
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "This slide applies C-SCAN, circular SCAN. It serves requests only while moving up, and at the end it returns to the start without serving. The head starts at 53.",
+    "53 to 65 is 12 cylinders. The total is 12.",
+    "65 to 67 is 2 cylinders. The total is 14.",
+    "67 to 98 is 31 cylinders. The total is 45.",
+    "98 to 122 is 24 cylinders. The total is 69.",
+    "122 to 124 is 2 cylinders. The total is 71.",
+    "124 to 183 is 59 cylinders. The total is 130.",
+    "183 to 199 is 16 cylinders. There is no request, but the arm goes to the edge. The total is 146.",
+    "The arm jumps back from 199 to 0, which is 199 cylinders, and serves nothing. We count it here, so the total is 345.",
+    "0 to 14 is 14 cylinders. The total is 359.",
+    "14 to 37 is 23 cylinders. The total is 382, or 183 without the return jump. Waiting times are more even than with SCAN."
+   ]
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "This slide shows LOOK and C-LOOK. LOOK moving down works like SCAN, but it does not go to the edge. It reverses at the last request in that direction.",
+    "53 to 37 to 14. The low requests are done, so there is no trip to 0. The total is 39.",
+    "The direction reverses, and the arm serves 65 up to 183. The total is 208, which is 28 less than SCAN. In practice, the elevator is usually this LOOK form.",
+    "Now C-LOOK moving up. The arm goes from 53 through 65 up to 183, the last request going up. The total is 130.",
+    "From 183 the arm jumps to the lowest waiting request, 14. This is 169 cylinders, and it skips 199 and 0. The total is 299.",
+    "14 to 37 makes the total 322, or 153 without the jump. A one way sweep makes waiting times more even."
+   ]
+  },
+  {
+   "slide": 51,
+   "steps": [
+    "This slide traces LOOK code. The queue is sorted: 16, 24, 43, 82, 140, 170 and 190. The head is at 50 and moves up first.",
+    "The first loop finds i, the index of the first request above 50. That is index 3, with value 82. The requests 16, 24 and 43 are served on the way back.",
+    "j is 3: the arm moves to 82, adding 32. The total is 32.",
+    "j is 4: the arm moves to 140, adding 58. The total is 90.",
+    "j is 5: the arm moves to 170, adding 30. The total is 120.",
+    "j is 6: the arm moves to 190, adding 20. The total is 140. This is the last request going up, so the arm turns back without going to 199.",
+    "The direction reverses. j is 2: the arm moves from 190 to 43, adding 147. The total is 287. This is the longest move.",
+    "j is 1: the arm moves to 24, adding 19. The total is 306.",
+    "j is 0: the arm moves to 16, adding 8. The total is 314.",
+    "The function returns 314. S S T F gets 208 on this queue. If the head had been moving down, LOOK would also give 208. The direction decides the result, but no request starves."
+   ]
+  },
+  {
+   "slide": 52,
+   "text": "The chart compares the totals on our queue. F C F S needs 640 cylinders. S S T F and SCAN need 236. C-SCAN needs 382, or 183 without the jump. LOOK needs 208, and C-LOOK 322, or 153 without the jump. The table repeats Tanenbaum's example, with the head at 11 and requests 1, 36, 16, 34, 9 and 12. F C F S moves 111 cylinders. S S T F moves 61. The elevator, moving up, moves 60. Note that the direction matters. On our queue, SCAN starting upward would give 331. Also, Tanenbaum's elevator does not go to the edge, so it is really LOOK."
+  },
+  {
+   "slide": 53,
+   "steps": [
+    "This slide shows why rotation also matters. The head is on track 10, and two requests wait: A on track 11 and B on track 30. S S T F looks only at track distance, so A seems much closer. But the real time is seek plus rotation.",
+    "S S T F picks A. During the 1 millisecond seek, the disk turns 43.2 degrees, so the sector that was 30 degrees away has just passed the head. It must wait almost a full turn, for a total of 9.03 milliseconds.",
+    "S P T F, shortest positioning time first, picks B. During the 3 millisecond seek the disk turns 129.6 degrees, leaving 20.4 degrees. The total is 3.47 milliseconds, so the far track finishes 2.6 times sooner. The operating system does not know sector angles, so the disk does this itself."
+   ]
+  },
+  {
+   "slide": 54,
+   "steps": [
+    "This slide covers the disk controller cache and bad sectors. The controller keeps a track cache in its own memory, and write caching needs flush commands for durability. In the figure, sector 7 on a track is bad and there are two spares. The controller keeps a list of such sectors.",
+    "Method 1: the bad sector is remapped to a spare. This is simple, but a sequential read through sector 7 may cost an extra revolution.",
+    "Method 2: the sectors are shifted by one and the bad one is skipped. The whole track must be rewritten, but the order is kept. The operating system can also keep its own bad block list."
+   ]
+  },
+  {
+   "slide": 55,
+   "text": "An S S D stores data in NAND flash. The controller runs the flash translation layer, error correction and a memory cache. It works on 4 to 8 channels with many dies, so it can do many operations in parallel. A page of about 16 kibibytes is the unit of reading and writing, and a block of many pages is the unit of erasing. The table shows cell types. S L C stores 1 bit per cell and lasts the longest. T L C stores 3 bits and is used in most S S Ds. Q L C stores 4 bits but survives fewer erase cycles. An S S D has no moving parts, so there is no seek and no rotational latency, and random access is about as fast as sequential access. But data cannot be updated in place. A page must be erased before it is written again, and each cell survives a limited number of erases."
+  },
+  {
+   "slide": 56,
+   "steps": [
+    "This slide shows how the flash translation layer manages pages. Watch the mapping table and the two blocks. First, logical blocks 0, 1 and 2 are written into free pages of block B0, and the table records where they are.",
+    "Logical block 1 is rewritten. The old page cannot be overwritten, so the new data goes to a free page and the old page becomes invalid. This is an out of place update.",
+    "A file is deleted, and the file system sends TRIM for logical block 2. Now the S S D knows this page is no longer needed. Without TRIM, garbage collection would copy it for nothing.",
+    "Block B0 has no free pages left, so the new logical block 3 goes to block B1. Half of B0 is now invalid.",
+    "Garbage collection copies the two valid pages of B0 into B1 and erases B0. These two extra page writes are called write amplification.",
+    "Wear leveling keeps the erase counts even. The flash translation layer also moves data that rarely changes, so all blocks age at the same rate. Spare area makes garbage collection easier."
+   ]
+  },
+  {
+   "slide": 57,
+   "text": "NVMe is a protocol designed for flash on P C I Express. M.2 is only a form factor, and an M.2 card can also be SATA. The old SATA interface, AHCI, has one queue with 32 commands, protected by a lock. NVMe allows up to about 65 thousand queues, each with up to about 65 thousand commands. In the figure, each CPU core has its own submission queue and completion queue, so cores submit without locks. Latency is about 10 to 100 microseconds. Drives on P C I Express 5.0 reach about 14 gigabytes per second and more than 2 million operations per second. NVMe over Fabrics runs the same protocol over a network."
+  },
+  {
+   "slide": 58,
+   "text": "Linux handles fast devices with the multiqueue block layer, blk-mq. Each CPU has a software queue, an optional scheduler sits in the middle, and requests go to the hardware submission queues. This avoids contention on a single lock at millions of operations per second. The table lists the schedulers. None does no sorting and is the default for NVMe. Mq-deadline sorts by block address and adds deadlines for reads and writes. It is the usual default for SATA disks. BFQ gives each process a fair share and helps interactive use on slow devices. Kyber throttles requests to meet latency targets. The commands show how to read and change the scheduler through the sys file system. An S S D has no seeks, so the scheduler's job is fairness and latency, not ordering."
+  },
+  {
+   "slide": 59,
+   "text": "RAID, introduced by Patterson, Gibson and Katz in 1988, presents many disks to the operating system as one disk. Striping gives parallelism, and mirroring and parity give redundancy. Today the name means redundant array of independent disks. RAID can be done by a hardware card or in software, for example with mdadm or ZFS. RAID is not a backup: a deleted file is deleted on every disk. The table compares levels for four 4 terabyte disks. RAID 0 gives 16 terabytes but survives no failure. RAID 1 as a 4 way mirror gives 4 terabytes and survives 3 failures. RAID 10 gives 8 terabytes. RAID 5 gives 12 terabytes and survives one failure, but a small random write needs 4 I O operations. RAID 6 gives 8 terabytes, survives two failures and needs 6 operations per small write."
+  },
+  {
+   "slide": 60,
+   "steps": [
+    "This slide shows the RAID levels one by one. RAID 0 puts consecutive stripes on different disks, so large requests get n times the bandwidth. But if one disk fails, everything is lost.",
+    "RAID 1 writes every block twice. A read can come from either disk, which spreads the load. Half the capacity is used for redundancy.",
+    "RAID 10 mirrors first and then stripes over the mirrored pairs. It is common for databases because writes and rebuilds are fast.",
+    "RAID 2 uses words with a Hamming code, and RAID 3 uses bytes with a single parity disk. The disks must spin in sync, and neither level is used today.",
+    "RAID 4 uses block stripes and a dedicated parity disk. Every small write updates the parity disk, so it becomes the bottleneck.",
+    "RAID 5 spreads the parity blocks across all disks, which removes the bottleneck. It has the capacity of n minus 1 disks and survives one disk failure.",
+    "RAID 6 adds a second parity, P and Q, and survives two disk failures. It is preferred for large disks, where a rebuild takes hours."
+   ]
+  },
+  {
+   "slide": 61,
+   "steps": [
+    "This slide shows how XOR parity works in a RAID stripe. We use 8 bit blocks. Disks 0, 1 and 2 hold the data blocks D0, D1 and D2, and the parity block on disk 3 is not computed yet.",
+    "The parity P is the bitwise XOR of D0, D1 and D2, which is zero zero zero zero 1001. In each bit position, the number of ones becomes even.",
+    "Disk 1 fails. Since x XOR x is 0, the lost block equals the XOR of all the other blocks.",
+    "D0 XOR D2 XOR P gives zero one zero one 1100, which is exactly the original D1. During a rebuild, every stripe is computed this way and written to a new disk.",
+    "Now a small write changes D1 to zero zero zero zero 1111. We read the old D1 and the old P, compute the new parity zero one zero one 1010, and write the new D1 and the new P. That is 4 I O operations, a read modify write."
+   ]
+  },
+  {
+   "slide": 62,
+   "steps": [
+    "This slide traces code for a RAID 5 small write and a rebuild. Watch the disk I O counter. In the stripe, P is the XOR of D0, D1 and D2, which is zero zero zero one 1110. We want to overwrite D1 with zero zero one one 0011.",
+    "The old D1, zero one one zero 1001, is read. That is I O number 1. The other data disks are not read, because only one block changes.",
+    "The old parity, zero zero zero one 1110, is read. That is I O number 2.",
+    "The new parity is the old parity XOR the old D1 XOR the new value. XOR with the old D1 removes it from the parity, and XOR with the new value adds it. The result is zero one zero zero 0100.",
+    "The new D1 is written. That is I O number 3.",
+    "The new parity is written. That is I O number 4: two reads and two writes. A crash between these two writes leaves the stripe inconsistent, which is called the write hole.",
+    "Now disk 2 fails and D2 cannot be read. The rebuild function computes it as the XOR of all the other disks, starting with x equal to 0.",
+    "d is 0: x XOR D0 gives one zero one one 0010.",
+    "d is 1: x XOR D1 gives one zero zero zero 0001.",
+    "d is 2 is skipped because it is the failed disk. d is 3: x XOR P gives one one zero zero 0101.",
+    "x is one one zero zero 0101, which is exactly the lost D2. Each stripe is rebuilt with 3 reads, and the array is unprotected until the rebuild ends."
+   ]
+  },
+  {
+   "slide": 63,
+   "text": "This slide compares RAID performance with numbers. One disk does a random 4 kibibyte read in 12.19 milliseconds, so it gives about 82 operations per second. A sequential 10 mebibyte chunk gives about 162 megabytes per second. The array has 4 disks. RAID 0 multiplies everything by 4, so it gives about 328 random writes per second. A two way mirror has half the capacity, and random writes drop to about 164, because each write goes to both disks. RAID 4 is the weakest for small writes. Every write needs one read and one write on the parity disk, so the array gives only about 41 writes per second, half the speed of one disk. RAID 5 spreads the same 4 operations over all disks and gives about 82, and this grows with the number of disks."
+  },
+  {
+   "slide": 64,
+   "steps": [
+    "This slide shows stable storage with two disks. A write must either complete correctly or leave the old data in place. A stable write writes disk 1, reads it back and checks it, then does the same on disk 2. In case a, the crash happens before disk 1 is written. Both copies are old, so nothing needs to be done.",
+    "In case b, the crash happens while disk 1 is being written, so disk 1 has an E C C error. Recovery copies the old value from disk 2 to disk 1.",
+    "In case c, disk 1 has the new value, but the crash happens before disk 2 is written. Recovery copies disk 1 to disk 2, so the new value is completed.",
+    "In case d, the crash happens while disk 2 is being written, so disk 2 is bad. Recovery copies the new value from disk 1.",
+    "In case e, both copies are new, so the write is complete. In every case, the result is either entirely old or entirely new."
+   ]
+  },
+  {
+   "slide": 65,
+   "text": "Let us summarize the chapter. The CPU reaches devices through controller registers, using ports or memory mapped I O. Data transfer moved from polling to interrupts to D M A, and today M S I X and the I O M M U support them. I O software is layered: user level, device independent, drivers and interrupt handlers. Interfaces can be blocking, nonblocking or asynchronous, as with epoll and io uring. Buffers handle speed and size differences. Hard disk time is seek plus rotation plus transfer, so scheduling matters. S S Ds have no seeks but need the flash translation layer, garbage collection and TRIM. RAID and stable storage give reliability. In short, I O design separates slow and varied devices from the fast CPU, hides their differences behind a uniform interface, and chooses the order of work carefully."
+  },
+  {
+   "slide": 66,
+   "text": "These review questions cover the whole chapter. They ask about port mapped and memory mapped register access, the CPU cost of interrupt driven printing, cycle stealing, and disk access time. Two questions ask for the total head movement of several scheduling algorithms. Others ask you to recover a lost RAID 5 block with XOR, to compare RAID 5 and RAID 4 write performance, to explain TRIM and the Linux scheduler for NVMe, and to state how epoll differs from io uring. Try to answer each question yourself first, and then check your work against the answers on the slide."
+  },
+  {
+   "slide": 67,
+   "text": "The main references for this chapter are Operating System Concepts by Silberschatz, Galvin and Gagne, and Modern Operating Systems by Tanenbaum and Bos. We also used Operating Systems: Three Easy Pieces by Remzi and Andrea Arpaci-Dusseau, and the original RAID paper by Patterson, Gibson and Katz from 1988. Other sources are the NVMe, P C I Express and USB4 specifications, the Linux kernel documentation on blk-mq and tickless operation, Jens Axboe's paper on io uring, and the book Linux Device Drivers."
+  },
+  {
+   "slide": 68,
+   "text": "This is the end of Chapter 11, Input and Output. The previous chapter was Chapter 10: File Systems. The next chapter is Chapter 12: Multiprocessor Systems. Thank you for watching."
+  }
+ ]
+}

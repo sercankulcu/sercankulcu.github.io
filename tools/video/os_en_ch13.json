@@ -1,0 +1,361 @@
+{
+ "deck": "files/os/slides/Chapter_13_Security.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Operating Systems course. This is Chapter 13, Security. We start with security goals, threats and attackers. Then we cover encryption, hashes, signatures and TLS, protection domains, the access matrix, and formal models such as Bell-LaPadula and Biba. After that we look at authentication, software exploits, malware, sandboxes, secure boot and side channels."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes for this chapter. First, you should be able to tell confidentiality, integrity and availability apart, and know the main attack types and attacker profiles. Second, you should explain symmetric and asymmetric encryption, hash functions, digital signatures, certificates and the TLS handshake. Third, you should read the access matrix as access control lists and as capabilities, and apply least privilege. Fourth, you should apply the Bell-LaPadula and Biba rules and explain why covert channels cannot be closed. Fifth, you should compare password hashing, multi-factor authentication and passkeys. Finally, you should recognize memory-safety bugs and malware, and know the defenses against them."
+  },
+  {
+   "slide": 3,
+   "text": "Security has three main goals, often called the CIA triad. Confidentiality keeps data secret: no unauthorized reads. A violation is disclosure, such as espionage or a data leak. Integrity keeps data unaltered: no unauthorized changes. A violation is tampering, such as forged records or ransomware encrypting files. Availability keeps the system usable: the service stays up. A violation is denial of service. The assets we protect are data, services and hardware. Two more goals are often added: authenticity, and accountability, which means actions can be traced through audit logs."
+  },
+  {
+   "slide": 4,
+   "text": "This table lists the main breach categories. A breach of confidentiality is unauthorized reading, like a leaked credit-card database. A breach of integrity is unauthorized change, like tampered grades. A breach of availability destroys data or service, as ransomware does. Theft of service is unauthorized use of resources, such as crypto mining on a hijacked server. Denial of service prevents legitimate use. Masquerading means pretending to be someone else, and privilege escalation means gaining more rights than granted. Keep the terms apart: a threat is possible harm, a vulnerability is a weakness, an attack is an attempt to use it, and an exploit is the code or method that does it."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "This slide shows four network attacks between Alice, Bob and an attacker. First, normal traffic: Alice sends a password and a payment request to Bob. If the channel is not encrypted and not authenticated, every attack below is possible.",
+    "Eavesdropping is a passive attack: the attacker simply copies and reads the traffic. This breaks confidentiality. The fix is encryption, for example TLS.",
+    "In a replay attack, the attacker sends the same valid message again, such as pay one zero zero zero lira. Even an encrypted, signed message can be resent. The fix is a nonce, a timestamp or a sequence number.",
+    "In a man in the middle attack, the attacker poses as Bob to Alice and as Alice to Bob, and can read and change messages. The fix is to verify the peer's identity with a certificate.",
+    "In session hijacking, the attacker steals the session cookie issued after login and joins the session. The fix is HTTPS only, Secure and HttpOnly cookies, and short session lifetimes."
+   ]
+  },
+  {
+   "slide": 6,
+   "text": "Who attacks systems? A curious insider has little technical skill and peeks at other people's email or files. A malicious employee abuses their authority for data theft, sabotage or logic bombs, and is the hardest group to detect. Cybercriminals want profit through ransomware, identity theft and botnets, and they are the most common threat today. State-sponsored groups carry out espionage and sabotage with zero-day exploits and supply-chain attacks. But accidents lose more data than attacks do: fire and flood, disk failures and software bugs, and human errors like formatting the wrong disk. The answer is the 3-2-1 backup rule: three copies, on two different media, with one copy offsite and preferably immutable. This also helps against ransomware."
+  },
+  {
+   "slide": 7,
+   "text": "Defense in depth means using several layers of protection, so that one failure does not expose everything. The layers go from policy, training and physical security, through the network with firewalls and segmentation, the endpoint with patching and disk encryption, the operating system with access control and sandboxing, and the application with input validation, down to the data itself. The firewall in the picture lets only permitted connections pass. Good practice includes patching quickly, because most attacks use known vulnerabilities, strong authentication, least privilege, logging and monitoring, regular penetration testing and user training against phishing. Zero trust adds one more idea: the inside of the network is not trusted either."
+  },
+  {
+   "slide": 8,
+   "text": "The trusted computing base, or T C B, is the set of hardware and software that security depends on: the kernel, drivers, authentication and hardware like the M M U and the T P M. At its heart is the reference monitor, which checks every access from user processes. A reference monitor must meet three conditions. It is invoked on every access, so it cannot be bypassed. It is tamper-proof. And it is small enough to verify. The bigger the T C B, the more likely it contains a bug. This is why there is interest in microkernels and formally verified kernels such as seL4."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "This slide explains symmetric encryption and then a simple substitution cipher. In symmetric encryption, the same key K encrypts plaintext P into ciphertext C and decrypts it back. Kerckhoffs's principle says the algorithm may be public, and security must rest only on the secret key.",
+    "A monoalphabetic substitution maps each letter to a fixed letter, as in this table. The key is the 26-letter permutation, so there are 26 factorial, about 4 times 10 to the 26, possible keys. We encrypt the word MERHABA.",
+    "M maps to D: the letter under M in the table is D.",
+    "E maps to T.",
+    "R maps to K.",
+    "H maps to I.",
+    "A maps to Q, and B maps to W. The result is MERHABA, which means hello, becomes D T K I Q W Q. Both A's became Q, so letter frequencies survive.",
+    "The key space is huge, but frequency analysis breaks this cipher with a few lines of text, because letters like E, T and A are common. Modern ciphers such as AES 256 GCM and ChaCha20 Poly1305 give encryption and integrity together."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "In public-key cryptography, each person has a key pair. Bob gives his public key to anyone, and keeps his private key secret. Alice encrypts with Bob's public key, and only Bob's private key can decrypt the result. The table compares the two kinds. Symmetric encryption uses one shared key, is very fast, and is used for bulk data, as with AES and ChaCha20. Asymmetric encryption uses a key pair, is 100 to one zero zero zero times slower, and is used for key exchange and signatures, as with RSA, X25519 and Ed25519. It rests on one-way trapdoor functions: multiplying two large primes is easy, but factoring the product is hard. The quantum-resistant ML-KEM was standardized in 2024."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "This slide shows how a digital signature works. The sender wants to deliver document D unchanged and prove it came from them. Secrecy is not required here.",
+    "First, a hash function such as SHA-256 turns the document into a fixed 256-bit digest. It is one-way and collision-resistant, and changing one input bit changes about half of the digest bits. MD5 and SHA-1 are broken.",
+    "The digest is signed with the sender's private key, using a scheme such as RSA-PSS, ECDSA or Ed25519. Only the holder of that private key can do this.",
+    "The document, the signature and a certificate carrying the sender's public key are sent together.",
+    "The receiver computes the digest again and checks the signature with the sender's public key. If they match, the document is intact and came from Alice, which also gives non-repudiation.",
+    "If even one byte changes in transit, the digest no longer matches and verification fails. The attacker cannot make a new valid signature without the private key. Note that a hash alone, without a signature, proves nothing."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "How do we know a public key really belongs to its owner? Certificates answer this question. An X.509 certificate holds a public key, an identity such as a domain name, a validity period and the signature of a certificate authority, or CA. The root CA signs an intermediate CA, and the intermediate CA signs the server's certificate. The root is self-signed and stored in the trust store of the operating system or browser. The browser checks the signatures along the chain, checks that the root is trusted, that the domain name matches, that the certificate has not expired or been revoked. A forged certificate cannot be chained to a trusted root, so the browser shows a warning. Let's Encrypt gives free certificates that last 90 days."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "This slide shows a simplified TLS 1.3 handshake between a client and a server. Messages in green are sent encrypted. First, the client sends ClientHello with the algorithms it supports and an ephemeral Diffie-Hellman public value.",
+    "The server picks one cipher suite and sends ServerHello with its own Diffie-Hellman public value. Everything so far is sent in the clear.",
+    "Each side combines the other's public value with its own secret and computes the same shared secret. The secret itself never crosses the network. Session keys are derived from it.",
+    "Now encrypted, the server sends its certificate and signs the handshake transcript with its private key. A man in the middle cannot produce this signature.",
+    "The client verifies the certificate chain and the signature, and its Finished message confirms the handshake was not changed. The whole handshake takes just one round trip.",
+    "Application data now flows under fast symmetric, authenticated encryption. Because the keys are ephemeral, we get forward secrecy: even if the private key is stolen later, old traffic cannot be decrypted."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "This code trace shows Diffie-Hellman key exchange with small numbers: p is 23 and g is 5. Alice picks the secret a equal to 6 and computes A, 5 to the power 6 mod 23, with the mod pow function. It uses square and multiply, and r starts at 1.",
+    "The exponent 6 is even, so its lowest bit is 0 and r stays 1. The base is squared: 5 times 5 mod 23 is 2, and e becomes 3.",
+    "Now e is 3, which is odd, so r becomes 1 times 2, which is 2. The base is squared to 4, and e becomes 1.",
+    "e is 1, which is odd, so r becomes 2 times 4, which is 8. The base becomes 16 and e becomes 0, so the loop ends. An exponent with n bits takes only n rounds.",
+    "The function returns 8, so A equals 8. This value is public and is sent to Bob. Alice's secret 6 never leaves her.",
+    "Bob runs the same function with his secret b equal to 15. 5 to the power 15 mod 23 is 19, so B equals 19, and it travels to Alice.",
+    "Alice raises Bob's public value to her secret: 19 to the power 6 mod 23 is 2. Her shared secret is 2.",
+    "Bob computes 8 to the power 15 mod 23, which is also 2. Both found 5 to the power a times b mod p. An eavesdropper sees only p, g, A and B, and finding a is the hard discrete logarithm problem."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "Now we move to protection. A protection domain is a set of object and rights pairs. In the picture, domain 1 can read File1 and read and write File2. Domain 2 has rights on File3, File4, File5 and Printer1. Domain 3 has rights on File6, Plotter2 and Printer1. Printer1 appears in both domain 2 and domain 3, so objects can be shared between domains. At any moment a process runs in one domain. In UNIX and Linux, a domain is the user ID together with the set of group IDs. Kernel mode and user mode are also separate domains. A process switches domain when it runs a setuid program or enters the kernel through a system call."
+  },
+  {
+   "slide": 16,
+   "text": "The protection matrix puts all domains and objects in one table. Each row is a domain, each column is an object, and each cell holds the rights. Domains can be objects too: the Enter right in row D1, column D2 means a process in D1 may switch to D2. In real systems the matrix is very sparse, with thousands of users and millions of files, so it is never stored whole. We store either the columns, as access control lists, or the rows, as capabilities. Every state of the matrix should be checked against the security policy. If a forbidden right appears after some commands, the system is in an unauthorized state. Harrison, Ruzzo and Ullman showed in 1976 that the question of whether a right can leak is undecidable in general."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "This slide shows that one matrix can be stored in two forms. Here is the protection matrix of three domains and eight objects. 15 of the 24 cells are empty, so the matrix is sparse.",
+    "An access control list, or ACL, is a column of the matrix, stored with the object. Printer1's ACL says domain 2 may write and domain 3 may write.",
+    "Each object's nonempty entries become its ACL. On every access, the kernel looks up the process's identity in the object's ACL.",
+    "A capability list, or C-list, is a row of the matrix, belonging to the domain. Domain 2's capabilities are read on File3, all rights on File4, read and write on File5, and write on Printer1.",
+    "To access an object, the process presents its capability, so no ACL scan is needed. In short, ACLs make it easy to see who can access an object and to revoke access. Capabilities make delegation and fast checks easy, but revoking every copy is hard."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "Here are access control lists in practice. The ls command shows the nine classic permission bits for owner, group and others. In this example the owner Ali can read and write, the group can read, and others have no access. These bits are fast but coarse. With the setfacl command we give the user ayse read and write rights, and the getfacl command shows the full list. The mask entry limits the maximum rights of named users and groups. The advantage of ACLs is that they are easy to understand and easy to revoke per object. The disadvantage is that they are hard to manage at scale and need a list scan on each access. Windows NTFS uses ordered allow and deny entries with inheritance from folders."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "This code trace checks access with an ACL. Rights are bits: read is 4, write is 2, execute is 1. File A's ACL has three entries: G1 can read, G2 can write, and the admin can do everything. G3 and G4 are not listed.",
+    "We call access for group G2 asking for write. The entry at index 0 belongs to G1, so the group does not match and the scan continues.",
+    "G2 is found at index 1, and h is 2. Since 2 AND 2 equals 2, access is allowed.",
+    "Now G1 asks for write. The first entry matches and h is read, which is 4. 4 AND 2 is 0, not 2, so access is denied. The decision is made at the first matching entry.",
+    "Now G4 asks for read. G4 is in no entry, so the loop scans the whole list. This is the cost of every access when ACLs are long.",
+    "The loop ends with no match and the function returns 0. This is a fail-safe default: anything not explicitly allowed is forbidden.",
+    "Finally the admin asks for read and execute together, which is 5. The match is at index 2 with h equal to 7. 7 AND 5 is 5, so access is allowed. Access is granted only if all requested rights are present."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "With capability lists, the C-list is kept in the kernel, and the user process sees only an index, as with read on capability 2. The process cannot change the list directly. There are four basic operations. Copy capability creates a new capability for the same object, which is delegation. Copy object creates a new object and a capability for it. Remove capability deletes the entry but keeps the object. Destroy object deletes both for good. Capabilities must be unforgeable. They can be kept in the kernel, protected by tagged hardware such as CHERI, or protected with cryptography, as in Amoeba, where a one-way function with a server secret guards each capability. UNIX file descriptors are an everyday example: after open, permissions are not checked again."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "This code trace follows the passwd program, which is setuid root, to show least privilege. Ali, with user ID 1000, runs passwd. The file is owned by root and its setuid bit is set.",
+    "During execve, the effective user ID becomes the file owner, so euid becomes 0. The real user ID is still Ali, 1000.",
+    "The getuid call returns the real ID, 1000. So the program knows on whose behalf it runs, and it changes only that user's line.",
+    "The program opens the shadow password file. The kernel checks access against the effective ID, which is 0, so the file opens and gets descriptor 3.",
+    "As soon as the job is done, setresuid sets the real, effective and saved IDs all to 1000. This is least privilege, and there is no way back to root.",
+    "Later, opening the shadow file again fails with permission denied. Even if a bug in the rest of the program is exploited, the attacker is no longer root. Setuid root programs are a classic target of privilege escalation."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "On Linux, root is allowed everything, which is dangerous. Linux capabilities split root's power into about 41 separate rights. For example, CAP NET BIND SERVICE allows binding ports below 1024, CAP SYS TIME allows setting the clock, and CAP KILL allows signaling other processes. CAP SYS ADMIN is very broad and is called the new root. With the setcap command we can give a web server only the right to bind port 80, and no other root rights. This follows least privilege, from Saltzer and Schroeder in 1975: every component should run with the smallest set of rights it needs. Other principles are fail-safe defaults, complete mediation, open design, separation of privilege and psychological acceptability. OpenSSH uses privilege separation in practice."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This slide shows the Bell-LaPadula model. There are four military levels: Top Secret, Secret, Confidential and Unclassified. Every process and object has a level. Our process runs with Secret clearance. The goal is that information must not leak downward.",
+    "The simple security property says a process at level k may read only objects at level k or lower. So the Secret process can read a Confidential document. Reading down is allowed.",
+    "No read up: a process cleared for Secret cannot read a Top Secret document.",
+    "The star property says a process at level k may write only at level k or higher. Writing up does not break secrecy. It is usually a blind append.",
+    "No write down: otherwise Secret information could leak by being copied into a Confidential file.",
+    "The payoff: even a Trojan horse running inside the Secret process cannot move information down. The rule is enforced by the system, not by the user's good intentions. This is mandatory access control."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "This slide shows the Biba model, which mirrors Bell-LaPadula for integrity. Levels express trust: High for the system, Medium for the user, Low for the Internet. Our process runs at Medium. The goal is that untrusted data must not contaminate upward.",
+    "The star integrity property says a process at level k may write only at level k or lower. Writing down to Low is allowed.",
+    "No write up: a user process cannot modify system files.",
+    "The simple integrity property says a process may read only from level k or higher. Reading trusted system data is fine.",
+    "No read down: a process that read untrusted data from the Internet and acted on it would be contaminated.",
+    "A real example is Windows Mandatory Integrity Control. A browser process runs at Low integrity, so it cannot write to the user's Medium level documents."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "This table compares the two models. Bell-LaPadula, from 1973, protects confidentiality. It allows reading down and writing up, and it prevents information from leaking down. It is used in SELinux MLS and military systems. Biba, from 1977, protects integrity. It allows reading up and writing down, and it prevents tainted data from spreading up. It is used in Windows integrity control and some FreeBSD and Linux policies. The rules point in opposite directions. If we use both together, a process can talk almost only to its own level. Watch the naming: in Bell-LaPadula the simple property forbids reading up, while in Biba the simple property forbids reading down. Neither model stops covert channels, because the rules cover only explicit reads and writes."
+  },
+  {
+   "slide": 26,
+   "text": "A covert channel is an information path that the designer never meant for communication, and it bypasses the security policy. In the picture, a confined server holds secret data. The overt channel to the collaborator is blocked, but a covert channel still works. There are three kinds. A storage channel uses shared state, such as whether a file exists or is locked. A timing channel uses the timing of events, such as heavy CPU use for 1 and idling for 0. A resource channel uses shared resources, such as page-fault rate. Lampson described this confinement problem in 1973: closing all such channels is practically impossible, but their bandwidth can be reduced. Steganography hides data in the low bits of image pixels, and the image looks unchanged."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "This slide shows a covert channel using file locks. The server and the collaborator agree in advance: in each clock interval, file F locked means 1 and unlocked means 0. No read or write takes place, and F's contents never change.",
+    "At t1 the server locks F. The collaborator tries to lock it and fails, so it receives 1.",
+    "The first four bits arrive the same way: 1, 0, 1, 1.",
+    "After eight intervals one full byte has arrived: 1 0 1 1 0 0 1 0, which is hex B2. At 100 intervals per second this is about 100 bits per second, so a password or key leaks in seconds.",
+    "Countermeasures are to hide the lock state from others, add noise and delay, and partition resources by level. The bandwidth drops, but it never reaches zero."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "Authentication factors fall into categories. Something you know is a password or PIN: cheap, but it can be stolen, guessed and reused. Something you have is a phone, smart card or security key: it can be stolen, but not copied remotely. Something you are is a fingerprint or face: easy to use, but it cannot be changed, so once leaked it is lost for good. Where you are and how you act, such as location or typing rhythm, is usually an extra risk signal. Multi-factor authentication, or MFA, needs at least two factors from different categories. A password plus a security question is not MFA, because both are knowledge. MFA is the single most effective defense against stolen passwords. Security questions are weak today, because answers can often be found on social media."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "This slide shows how passwords should be stored. Passwords are never stored in clear text. In the table, two of the three users picked the same password, which people often do.",
+    "A plain hash without salt is not enough. The same password gives the same hash, so the attacker spots repeats and cracks them all at once with a rainbow table.",
+    "A salt is a random, nonsecret value for each user, added to the password. Now the same password becomes a different input, and precomputed tables are useless.",
+    "We store the salt and a slow, memory-hard hash such as Argon2id, scrypt or bcrypt. One check takes milliseconds, but billions of guesses take years. A constant-time comparison prevents timing leaks. Plain SHA-256 or MD5 are unfit, because they are fast."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "Time-based one-time passwords, or TOTP, are a common second factor. The server and the authenticator app share the same secret key K. Each side computes an HMAC of K and the current time divided into 30-second steps, and turns it into a short code, renewed every 30 seconds. The key itself never travels over the network, and a code is valid only for a short time. The slide compares MFA methods. SMS codes are common but weak, because they can be hijacked by SIM swapping. TOTP apps follow RFC 6238 and work offline, but they can be phished: a user may type the code into a fake site. Push approval is easy, but open to MFA fatigue attacks. Number matching helps against this."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "This code trace generates a TOTP code. The phone and the server know the same 20-byte secret K and the same time. We use the RFC 6238 test key at time t equal to 59 seconds.",
+    "Time is cut into 30-second steps: T equals 59 divided by 30, which is 1. Every moment within a step gives the same code.",
+    "T goes through HMAC-SHA1 with the key K, giving a 20-byte digest h. Changing T by one gives a completely different digest. The last byte is hex A B.",
+    "Dynamic truncation: the low 4 bits of the last byte pick the offset. Hex A B AND hex 0 F gives 11, so the offset o is 11.",
+    "The four bytes at index 11 to 14 form a 32-bit number. Clearing the top bit avoids sign problems, and v is 1094287082.",
+    "We take v mod one million and keep the last 6 digits: the code is 287082. The phone shows this code, and the server does the same computation and compares.",
+    "30 seconds later, at t equal to 75, T is 2. The digest and offset change, and the code becomes 359152. A stolen old code goes stale quickly. Servers usually accept one step before and after to allow for clock drift."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "FIDO2, WebAuthn and passkeys replace passwords with a key pair for each site. During login, the server sends a random challenge. The security key or device signs it with the private key, and the server verifies the signature with the stored public key. With a device-bound key, the private key never leaves the device, such as a T P M, a Secure Enclave or a security key. A synced passkey travels through the cloud with end-to-end encryption. The server stores only the public key, which is useless if leaked. There is no shared secret and no password to reuse. The signature includes the site's origin, so a response given to a fake site is invalid on the real one. This makes passkeys phishing-resistant."
+  },
+  {
+   "slide": 33,
+   "text": "Biometric authentication has its own measures. The false acceptance rate is how often a stranger is accepted, which is a security risk. The false rejection rate is how often the real user is rejected, which is a usability problem. A liveness test defends against photos, masks and fake fingerprints. And biometrics cannot be revoked: a leaked fingerprint cannot be changed, but a password can. So biometrics are good as an identity, but bad as a secret, because faces and fingerprints are not secret. The proper use is local, on the device, to unlock secure hardware, as Face ID unlocks the Secure Enclave. The raw template must never leave the device. Biometrics alone are not suitable for remote authentication."
+  },
+  {
+   "slide": 34,
+   "text": "How do attackers get in? The table lists common routes. Phishing harvests passwords with a fake login page, and FIDO2 and user training help. Credential stuffing tries leaked passwords on other sites, so we need unique passwords and MFA. Brute force guesses weak passwords, and slow hashes, rate limits and lockout stop it. Unpatched vulnerabilities need fast patching. Social engineering fools the help desk, and default credentials like admin admin need hardening. An attack is usually a chain: initial access by phishing, then privilege escalation through a local exploit, then lateral movement to other machines, and finally persistence with a back door. Defenses must be layered too, so that one broken link does not hand over the whole system."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "This slide shows a stack buffer overflow. Function A copies user input into an 8-byte buffer with strcpy. Each function call opens a frame on the stack with local variables, the saved frame pointer and the return address.",
+    "As long as the input fits, all is well. strcpy writes at most eight bytes into the buffer, including the terminating zero byte.",
+    "Overflow: strcpy does not check the length, so extra bytes spill into the neighboring cells. Most dangerously, they overwrite the return address.",
+    "When the function returns, the CPU jumps to the corrupted address. If the attacker can choose it, they hijack the flow of execution. This is why untrusted input is never copied without a bounds check."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "Several defenses work against buffer overflows. A stack canary is a random value placed before the return address. If it is corrupted, the program is stopped before it returns. D E P, also called N X, marks data pages as non-executable, so code injected onto the stack cannot run. A S L R places the stack, heap and libraries at random addresses, so the attacker cannot know the target address. Control-flow integrity lets indirect jumps reach only valid targets. A shadow stack keeps a hardware-protected copy of the return address. The most fundamental fix is a memory-safe language like Rust, Go, Java or C sharp. Attackers answer N X with return-oriented programming and return to libc, chaining existing code pieces. So no single defense is enough, and they are combined."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "This code trace shows how a stack canary stops an overflow. The function copy in was called, so the return address and the caller's frame pointer are on the stack. The input is 16 characters, but buf holds only 8 bytes.",
+    "Code added by the compiler places a canary between buf and the saved frame pointer. Its value is chosen at random at process start, and its first byte is zero, so string functions cannot read or write it as text.",
+    "strcpy does not know the length and copies up to the zero byte in the source. The first 8 bytes, all A, fill buf.",
+    "The next 8 bytes, all B, land outside buf on top of the canary. The canary is now hex 42 repeated eight times.",
+    "The terminating zero byte corrupts the first byte of the saved frame pointer. A longer input would reach the return address next, but the only way there is through the canary.",
+    "Before returning, the function compares the canary on the stack with the value saved at process start. They differ.",
+    "The stack check fail function prints stack smashing detected and kills the process with SIGABRT. The corrupted return address is never used. The attack becomes a crash: availability is lost, but no attacker code runs."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "This table lists other memory and injection bugs. A format string bug passes user input directly to printf, which can read or write memory. The fix is to use a fixed format string. Integer overflow makes a length wrap around, causing a small allocation, so we need checked arithmetic. Use after free accesses freed memory, and double free frees the same block twice and corrupts the heap. Ownership in Rust and smart pointers help. An out-of-bounds read can leak memory, as in Heartbleed. Command and SQL injection mix input into code or queries, and parameterized queries fix this. The common root cause is data mixed with code or control, and untrusted input used without checks. Memory-safe languages and fuzzing catch many bugs early."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "This slide shows a time of check to time of use race, called TOCTOU, in a setuid root helper. First the program checks with the access call whether Ali may write the file slash tmp slash f. It is an ordinary file, so the answer is yes.",
+    "There is a small time window between the check and the use. Suppose the program loses the CPU right here.",
+    "The attacker deletes the file and puts a symbolic link to the password file in its place. The file name is the same, but the target is different.",
+    "Now open follows the new link and opens the password file with root rights, and write corrupts it. The time of check is not the time of use.",
+    "The fix is to never resolve the name twice. Open the file once with the no follow flag, then check the same descriptor with fstat. Or use openat and drop privileges first."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "Insider attacks come from people who already have access. Part a of the figure shows normal login code: if the user name and password are correct, access is granted. Part b shows the same code with a back door: the user name zzz always gets in. A logic bomb is malicious code triggered by a condition, such as a date or the programmer being fired. A back door is a hidden entry that bypasses authentication, and it can also be slipped into the supply chain. Login spoofing shows a fake login screen to collect passwords. Against this, Windows uses a secure attention key: Control Alt Delete always brings up the real login screen. Against back doors we use code review, two-person approval and reproducible builds."
+  },
+  {
+   "slide": 41,
+   "text": "This table lists the main types of malware. A virus attaches itself to another program and infects when the user runs it. A worm spreads by itself over the network and needs no user. A Trojan horse hides inside a useful-looking program and opens back doors or steals data. Ransomware encrypts files and demands a ransom. A rootkit is installed after gaining privileges and hides itself and other malware. Spyware collects data and sends it out. A bot is a worm plus a back door, and a botnet carries out DDoS attacks, spam or mining on remote command. The lines between these types are blurry. Modern malware usually combines several of them, for example a bot that spreads like a worm and hides with a rootkit."
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "This slide shows where a parasitic virus places itself in a program. First, a clean executable: the real program code from start to end.",
+    "A prepending virus puts its code at the start, and the entry point is redirected to it. The virus runs first, then jumps to the real program.",
+    "An appending virus goes at the end, with a jump to it placed at the start. This is the most common form.",
+    "A cavity virus scatters itself over unused gaps inside the program. The file size does not change, which makes it harder to detect. Other kinds include boot sector, macro and memory-resident viruses, and modern malware often runs only in memory."
+   ]
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "This slide follows a ransomware attack stage by stage. Initial access usually comes from a phishing attachment, an exposed service or stolen remote desktop credentials.",
+    "The malware runs and moves laterally to reach as many machines as it can.",
+    "To block recovery, it deletes shadow copies and backups. This is why we need offline or immutable backups.",
+    "Files are locked with strong symmetric encryption such as AES, and the key goes to the attacker's server.",
+    "The ransom note appears. Paying does not guarantee the key and encourages new attacks. The real defenses are 3-2-1 backups, patching, MFA, network segmentation and endpoint detection."
+   ]
+  },
+  {
+   "slide": 44,
+   "text": "A rootkit hides its presence. It conceals files, processes and network connections from the operating system. Rootkits can sit at different depths. At the application level, a rootkit changes the output of tools like the ls and ps commands. At the library level, it hooks C library functions. At the kernel level, it changes the system call table. A hypervisor rootkit moves the whole operating system into a virtual machine. A firmware rootkit lives in UEFI or peripherals and survives a reinstall. The deeper it sits, the stealthier and harder to remove it is, but also harder to install. Defenses at the kernel level and below are signed drivers, secure boot, measured boot with the T P M, and scanning from outside the running system."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "This slide shows how antivirus scanners work and how viruses try to evade them. The clean program is the reference.",
+    "Signature scanning looks for byte sequences of known viruses. Here the signature catches the virus. It is fast, but it catches only what is already known.",
+    "If the virus compresses the program, the signature is hidden. The scanner has to unpack the file and scan inside.",
+    "An encrypted virus encrypts its body, and only a small decryptor is in the clear. The scanner looks for the decryptor's signature.",
+    "A polymorphic virus changes even its decryptor in every copy, so signatures fail. Then we need heuristic and behavioral analysis, integrity checking of file hashes, or running the program in a sandbox and watching it."
+   ]
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "This slide shows code signing, which is a digital signature applied to programs. First, the publisher computes the program's hash.",
+    "The hash is signed with the publisher's private key, and the signature ships with the program.",
+    "The user receives the program and the signature. The publisher's certificate carries its public key.",
+    "The operating system computes the hash again and verifies the signature with the public key. If they match, the program is unchanged and comes from that publisher.",
+    "The program is trusted. App stores, driver signing, package signatures in apt and dnf, and signed code only policies all rest on this idea."
+   ]
+  },
+  {
+   "slide": 47,
+   "text": "Sandboxing means running untrusted code in a restricted environment to limit the damage it can do. The classic picture is a jail: a jailer checks every system call of the prisoner program and blocks unauthorized ones. Today, browser tabs, mobile apps and server daemons all run sandboxed. A modern Linux sandbox combines several building blocks. seccomp BPF lists the allowed system calls. Namespaces give separate views of process IDs, the network and files. Control groups limit CPU and memory. Unneeded capabilities are dropped. And a mandatory access control profile from SELinux or AppArmor adds a final layer."
+  },
+  {
+   "slide": 48,
+   "text": "Containers run on one shared kernel. Each container has its own application and libraries, and the kernel separates them with namespaces, control groups and seccomp. The table compares containers with virtual machines. Containers are isolated with kernel features, while virtual machines are isolated with hardware support and a hypervisor. Containers have low overhead and start in seconds. Virtual machines have higher overhead, because each one runs a separate kernel. The attack surface differs too. In a container, a kernel bug can let an attacker escape to the host. A virtual machine gives a stronger boundary."
+  },
+  {
+   "slide": 49,
+   "text": "Discretionary access control, or DAC, means the owner grants permissions, as with rwx bits and ACLs. Users can change permissions on their own files, and so can malware running as that user. Mandatory access control, or MAC, means the system or administrator sets the policy, and a process cannot loosen its own restrictions. SELinux puts a label on every subject and object and uses fine-grained type enforcement rules. It is powerful but complex. AppArmor uses path-based profiles for each application, which are easier to write. In the picture, a web server tries to open the shadow file. Both DAC and MAC must say yes. If DAC denies, MAC is never asked. So even an exploited web server reaches only the files its profile names. Android runs fully in SELinux enforcing mode."
+  },
+  {
+   "slide": 50,
+   "text": "Secure boot builds a chain of trust. It starts from a hardware root of trust and immutable UEFI firmware. Each stage verifies the signature of the next before running it: the firmware checks the bootloader, the bootloader checks the kernel, and the kernel checks the operating system. Unsigned or modified code is not run. The Trusted Platform Module, or T P M, stores hashes of the boot components in special registers. With measured boot, the disk encryption key is released only if the system is in the expected state. A remote party can also check this state, which is called remote attestation. Rootkits and bootkits try to break this chain."
+  },
+  {
+   "slide": 51,
+   "text": "A side channel leaks data not directly, but through an indirect physical effect such as time, power use, cache state or even sound. Meltdown and Spectre, found in 2018, abuse speculative execution in CPUs. The CPU runs some instructions ahead of time and later cancels them. The architectural result is rolled back, but the footprint in the cache remains. An attacker process measures cache timing and extracts secret data from the kernel or another process, bit by bit. This breaks isolation between processes. Mitigations include kernel page-table isolation, microcode updates and compiler barriers. Most of them cost some performance."
+  },
+  {
+   "slide": 52,
+   "text": "Here is a summary of the chapter. The goals of security are confidentiality, integrity and availability, and today we add zero trust. Cryptography combines symmetric and asymmetric encryption, hashes and signatures, as in TLS 1.3. Access control uses the matrix stored as ACLs or capabilities, with least privilege and mandatory access control. Bell-LaPadula protects confidentiality and Biba protects integrity. Authentication relies on salted slow hashes, MFA and passkeys. In memory safety, an overflow corrupts the return address, and canaries, N X, A S L R, control-flow integrity and Rust defend against it. Sandboxes and containers limit damage. In hardware, secure boot and the T P M build a chain of trust, while side channels remain a risk."
+  },
+  {
+   "slide": 53,
+   "text": "These review questions cover the whole chapter. They ask you to explain the CIA triad with examples, compare ACLs and capabilities for revocation and delegation, and write the Bell-LaPadula and Biba rules. Other questions ask why passwords need salted slow hashes, why passkeys resist phishing, how a stack overflow hijacks the return address and which defenses stop it, and how a TOCTOU race works. The last ones cover covert channels, the secure boot chain and the difference between containers and virtual machines. Short answers are on the slide. Try to answer each question yourself first, then check."
+  },
+  {
+   "slide": 54,
+   "text": "These are the main references for this chapter. The textbooks are Modern Operating Systems by Tanenbaum and Bos, Operating System Concepts by Silberschatz, Galvin and Gagne, Operating Systems: Three Easy Pieces by the Arpaci-Dusseaus, and Security Engineering by Ross Anderson. Classic papers include Saltzer and Schroeder on protection, Bell and LaPadula, Biba, and Lampson on the confinement problem. The standards are the RFCs for TLS 1.3, TOTP and Argon2, FIDO2 WebAuthn, and NIST FIPS 203. Finally, Aleph One's paper on smashing the stack, and the Spectre and Meltdown papers."
+  },
+  {
+   "slide": 55,
+   "text": "This is the end of Chapter 13, Security. The next chapter is Chapter 14, Operating-System Design. Thank you for watching."
+  }
+ ]
+}

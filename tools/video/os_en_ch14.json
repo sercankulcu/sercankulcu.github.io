@@ -1,0 +1,352 @@
+{
+ "deck": "files/os/slides/Chapter_14_Operating_System_Design.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Operating Systems, Chapter 14: Operating-System Design. In this chapter we ask why designing an operating system is hard, which principles guide good design, which techniques help performance, how kernel code is tested and debugged, and which trends shape operating systems today."
+  },
+  {
+   "slide": 2,
+   "text": "This chapter has six groups of learning outcomes. First, we explain what makes operating system design hard and the four basic goals of an operating system. Second, we discuss interface design: simplicity, completeness and efficiency, and the execution and data paradigms. Third, we weigh system structures by the trade-off between isolation and performance. Fourth, we apply design principles such as separating mechanism and policy, orthogonality, naming and binding time. Fifth, we look at useful techniques and performance methods like indirection, caching and hints. Finally, we cover project management, kernel testing and debugging tools, and current trends such as Rust and eBPF."
+  },
+  {
+   "slide": 3,
+   "text": "Tanenbaum lists eight factors that make operating system design hard. The first is sheer size: Linux has about 40 million lines, and no one understands all of it. Second, concurrency: devices, interrupts and threads act at the same time, which leads to races and deadlocks. Third, some users are hostile and want to break the system or steal data, so every input is suspect. Fourth, users must be kept apart, yet still be able to share information with whom they choose. Fifth, an operating system lives 20 to 30 years. Sixth, it must be general, running on phones and on supercomputers. Seventh, it must be portable across processors such as x86-64, ARM64 and RISC-V. Eighth, old programs must keep running. Items five and eight together mean long-term maintenance."
+  },
+  {
+   "slide": 4,
+   "steps": [
+    "This slide builds up the four goals of an operating system, from the applications at the top down to the hardware. The first goal is to define abstractions such as processes, address spaces, files and sockets, which hide the hardware. Finding the right abstraction is the hardest part of design.",
+    "The second goal is to provide primitive operations on those abstractions, that is, system calls. For files these are open, read, write and close.",
+    "The third goal is isolation. Each process runs in its own address space, so if one crashes, the others are unaffected. Still, controlled sharing such as file permissions and shared memory must be possible.",
+    "The fourth goal is to manage the hardware: interrupts, timers, the M M U and device controllers. Most of the low-level work happens in this bottom layer."
+   ]
+  },
+  {
+   "slide": 5,
+   "text": "Three principles guide interface design. The first is simplicity. Saint-Exupéry said that perfection is reached when there is nothing left to take away. A few well-chosen concepts are easy to learn, implement and verify. The second is completeness: the interface must let users do everything they need, but with few mechanisms. The MINIX 3 kernel, for example, offers only a few communication primitives: send, receive, sendrec and notify. The third is efficiency. If a call cannot be implemented efficiently, it is probably not worth having, and programmers should be able to guess its cost: lseek is cheap, read may be expensive. A rule of thumb is that each system call should do one thing well. Convenience functions such as printf and fopen live in the library, where they can change easily. Kernel calls are few and general, because removing them later breaks compatibility."
+  },
+  {
+   "slide": 6,
+   "text": "Small is beautiful: a few general calls are better than many special ones. The chart uses a log scale to compare the number of system calls. The seL4 microkernel has about 12, UNIX version 7 from 1979 had about 50, Linux on x86-64 has about 460, and Windows NT with win32k has about 1700. Fewer calls mean a smaller attack surface and less work to verify. The seL4 kernel is about 10,000 lines and is formally verified, which is impossible for a kernel of millions of lines. Linux adds a few calls every year, such as the io uring and landlock calls and mseal. On Windows the documented interface is the Win32 API, and the kernel calls below it change from release to release."
+  },
+  {
+   "slide": 7,
+   "text": "There are four main user-interface paradigms. The command line uses shells, text commands and pipes, and it is still essential for automation and remote administration. The WIMP or graphical interface uses windows, icons, menus and a pointer, and mouse buttons should mean the same thing in every application. Touch and mobile interfaces use gestures, full-screen apps and a notification center. Voice, chat and agents give a new natural-language entry point into operating system services. The user interface is often not part of the kernel, but the paradigm shapes the whole design. A graphical interface needs an event-driven execution model, a fast window system and a consistent framework. The diagram shows the path from a touch through the kernel and the window system to the application. The budget is about 16 milliseconds at 60 hertz, so a long handler freezes the whole interface. What matters most is consistency."
+  },
+  {
+   "slide": 8,
+   "text": "There are two execution paradigms. In algorithmic code, on the left, the program sets the flow. It initializes, does some work, calls read and write when it needs operating system services, and then exits. Compilers, sorting programs and batch jobs work this way. In event-driven code, on the right, the program initializes and then sits in a loop. It gets the next message and uses a switch to handle it by type. Here external events such as keys, clicks, network packets and timers set the flow. Graphical interfaces, servers and microkernel servers work this way. The choice also shapes the system calls. The algorithmic model wants a blocking read. The event-driven model wants a call that says give me the next event, such as get message, epoll wait or io uring enter."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "We now step through an event loop, watching the event queue and the three handlers on key, on click and on timer. The program starts, and init sets up the window and resources. The queue is empty.",
+    "The user clicks, presses a key, and a timer fires. The window system collects these events and appends them to the queue: CLICK, KEY, TIMER.",
+    "Get message returns the CLICK at the head of the queue, so m dot type is CLICK. The switch routes it to on click.",
+    "The handler finishes quickly and the loop goes around. The next event is KEY, so on key runs. Only TIMER is left in the queue.",
+    "The TIMER event goes to on timer, which might blink the cursor. A long-running handler would freeze the whole interface, so long jobs belong in a separate thread.",
+    "The queue is now empty, so get message blocks. The process sleeps and uses no CPU time until a new event wakes it.",
+    "The user closes the window, and a QUIT event arrives in the queue.",
+    "For QUIT, get message returns 0, the loop ends and the program exits. nginx, Node.js and microkernel servers use the same pattern."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "A data paradigm decides how resources look to programs. UNIX says that everything is a file. One interface of open, read, write and close, with one kind of descriptor, works for a regular file, a disk device, a pipe, kernel information in the proc file system, and a socket. Plan 9 goes further and makes the network and windows into file systems too. Windows says that everything is an object, reached through a HANDLE that the object manager provides: devices, events, mutexes, processes and threads. A common data paradigm lets the same tools, such as the cat and dd commands and redirection, work on every resource. For example, cat can print the load average from the proc file system. The price is that some devices do not fit the file model, and their special needs pile up behind escape hatches such as ioctl."
+  },
+  {
+   "slide": 11,
+   "text": "The system-call interface should separate the few, general kernel calls from the many convenience functions. The diagram shows the exec family in the glibc library: execl, execlp, execle, execv, execvp and execvpe. All of them end in a single system call, execve, which takes a path, the argument list and the environment. Adding a new convenience never changes the kernel. UNIX also keeps components independent: it splits process creation into fork and execve, so that redirection or a change of directory can happen in between. On Windows, CreateProcess takes 10 parameters in one call, which is powerful but complex. The modern trend includes posix spawn, which avoids the cost of fork, and batched interfaces like io uring, which send many requests in one crossing."
+  },
+  {
+   "slide": 12,
+   "text": "This table lists the main structural options. Calling everything directly in one address space, as Linux and FreeBSD do, gives speed, but one driver bug can bring down the system. Layers, as in THE and MULTICS, allow layer-by-layer testing, but the layer order must be chosen and every crossing costs time. Putting services in separate address spaces, as MINIX 3, QNX, seL4 and Zircon do, lets a crashed server be restarted and keeps the kernel small, but every request needs messages, context switches and copies. Separating protection from management, as in exokernels and unikernels, allows application-specific abstractions. Loading code at run time, as SPIN and eBPF do, needs a verifier or a safe language. Hybrid designs such as Windows NT and macOS give up part of the isolation for speed. The basic trade-off is isolation versus performance, and the options can be combined."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "This slide shows the seven-layer design that Tanenbaum proposes, and we follow one read call through it. Layer 1 hides hardware differences, and each upper layer uses only the abstractions of the layer below.",
+    "The application calls read, and the trap arrives at layer 7, the system-call handler. Here the parameters are checked: is the file descriptor valid, and is the buffer in user space?",
+    "At layer 6 the file system, here ext4, maps the file offset to a disk block, block 4711. If the block is not cached, it is requested from the layers below.",
+    "At layer 5, virtual memory allocates a page frame in the page cache for the data and checks the mapping of the user buffer.",
+    "At layer 4, the NVMe driver writes the read command into the device's queue.",
+    "At layer 3, the calling thread blocks until the input and output complete, and the scheduler runs another thread.",
+    "When the device finishes, it raises an interrupt. Layer 2 handles it and makes the sleeping thread ready, and the result travels back up. Virtual memory sits above the drivers because it writes pages to disk."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "An extensible system keeps the core functions in the kernel and adds new components at run time as needs change. Third parties can add features, so compatibility and security are the main issues. A classic loadable module, added with the insmod command, is unchecked and has full privileges, so one bug crashes the kernel. SPIN, in 1995, confined extensions with a safe language, Modula-3. Today Linux has eBPF. The diagram shows the path: C source is compiled by clang into BPF bytecode and loaded with the bpf system call. The verifier in the kernel checks that loops are bounded and memory access is safe, and rejects the program otherwise. Then a JIT compiler turns it into native code, and it attaches to tracing points, the XDP network path, security hooks, or, since Linux 6.12, the scheduler through sched ext."
+  },
+  {
+   "slide": 15,
+   "text": "Kernel threads are created and managed by the kernel, using kthread create. They have no user address space and run only in kernel memory, which all processes share. They are scheduled like ordinary threads and can block and sleep, so long jobs that cannot run inside an interrupt handler are deferred to them. Their context switches are cheap because the page table does not change. Examples on the slide are kworker for deferred work, ksoftirqd for soft interrupts, kswapd for page reclaim and jbd2 for journal writes. In the output of the ps command they appear inside square brackets. User processes cannot create kernel threads. System calls can only hand work to threads the kernel already runs, such as the io uring worker pool."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "This slide separates the scheduling mechanism in the kernel from the policy in user space. The kernel only offers a mechanism: run the highest-priority ready thread. Right now T3, the backup with priority 8, is chosen.",
+    "The database process knows its own threads best. It decides that queries matter and the backup can wait, and it sends this policy down with sched setattr calls: T2 gets priority 9 and T3 gets priority 2.",
+    "No kernel code changed, but now T2, the query thread, is chosen. The same mechanism with a different policy gives different behavior.",
+    "Another application applies another policy, putting the UI thread first with priority 9. In Linux 6.12, sched ext goes further: the whole scheduling policy can be loaded as an eBPF program."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "Orthogonality means that separate concepts can be combined independently, so changing one does not affect another. The Linux clone call shows this. Separate flags choose what is shared: the address space, the root and working directory, the open files, the signal handlers and the thread group. With nothing shared, clone behaves like fork and creates a process. With everything shared, it behaves like pthread create and creates a thread. Combinations in between are possible too. So processes and threads are two ends of the same mechanism, and containers are built with the clone new flags as well. In Windows, a process is a resource container and a thread is the unit of scheduling, and the two concepts are separate. C has an example too: the static keyword, which sets lifetime, is chosen independently of the type."
+  },
+  {
+   "slide": 18,
+   "text": "Good naming uses two levels. An external name is for people, and an internal name is for the system. In the diagram, the path slash usr slash ast slash mbox is looked up in a directory, which maps the name mbox to i-node 60. The i-node holds the owner, permissions, size and block list. The table gives more examples. DNS maps a host name to an IP address, and ARP maps that to a MAC address. A per-process file table maps file descriptor 3 to a file structure in the kernel. A page table maps a virtual address to a physical frame. The Windows object manager maps a device name to a kernel object. Names are strings that people can remember, while inside the system uses fast, unique numbers. The mapping in between lets an object move without changing its name."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "We now resolve the path slash usr slash ast slash mbox step by step, counting disk reads. The kernel receives the open call and splits the path into components. If nothing is cached, each component needs disk reads.",
+    "The root directory's i-node, i-node 1, is read, then the root directory's data in block 1. A linear search finds usr at i-node 6. That is 2 reads.",
+    "The i-node 6 of usr is read, then the usr directory in block 132. The entry ast points to i-node 26. Now 4 reads.",
+    "The i-node 26 of ast is read, then its directory block 406. The entry mbox points to i-node 60. Now 6 reads.",
+    "Finally the file's own i-node, 60, is read, the seventh read. Just finding the file took 7 disk accesses, which is why caching is essential."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "Binding time asks at what moment a name is bound to a real object. The scale on the slide runs from early to late. When writing code, an absolute address can be fixed. At compile time a fixed load address is chosen. At link time static libraries are bound. At load time relocation and address randomization happen. At run time we have virtual memory, dlopen and DNS. Early binding is simple and fast, but less flexible: the program runs only at one address and must be recompiled when a library changes. Late binding makes the link at the last possible moment. It is more complex and adds indirection and run-time cost, but it is more flexible: pages can load anywhere, and the program stays unchanged when a library is updated. Operating systems generally choose late binding. Virtual memory, for example, resolves a page's physical location on every access, with help from the T L B."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "This code searches a static process table for a given pid, and we watch the pointer p move along the table. The table has six entries, some of them free with pid 0. We look for pid 42, and found is set to 0.",
+    "The pointer p starts at the head of the table. Entry 0 has pid 1, which does not match 42.",
+    "The p plus plus step advances to the next structure, not the next byte. Entry 1 has pid 314, which is not 42.",
+    "Entry 2 is free, but free entries are scanned one by one too. This is the price of linear search.",
+    "Entry 3 has pid 42, a match. Found becomes 1 and break leaves the loop. In the worst case the whole table is scanned, which is order n, but for a small fixed table this simple code is enough."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "There are two ways to implement a layered system. In top-down implementation, the system-call handlers are written first and the lower layers are left as stubs. The interface becomes firm early, but realistic testing is hard until the whole system exists. In bottom-up implementation, we first write the layer that hides the hardware, then interrupts, the timer, threads and so on, up to the system-call handler. Each layer is tested as soon as it is finished. Tanenbaum recommends bottom-up for implementation, while the design itself should be thought out top-down."
+  },
+  {
+   "slide": 23,
+   "text": "Communication can be synchronous or asynchronous. In synchronous, or blocking, communication the sender sends a request and stays blocked until the reply comes. This is easy to program, because the flow reads in order, but a thread waits for each request. Microkernels such as L4 and seL4 usually use synchronous IPC, which needs no buffering and is very fast. In asynchronous, or nonblocking, communication the sender submits a request and goes on with other work. Completion is reported later by a signal, a callback or a completion queue. One thread can then drive thousands of requests, but races, error handling and buffering become harder. Linux io uring uses a submission ring and a completion ring, and requests can even be submitted without a system call."
+  },
+  {
+   "slide": 24,
+   "text": "Hiding the hardware is key to portability. The first code example uses conditional compilation by CPU type: the init function contains separate blocks for x86-64, ARM64 and RISC-V, and the configuration file decides which block is compiled. The second example chooses the Register type by word length: int for 32 bits, long for 64 bits, and today the portable choice is uintptr t. The main idea is to collect hardware-dependent code in a few files. Windows uses the Hardware Abstraction Layer, or HAL, and Linux uses the arch directories for x86, arm64 and riscv. Porting to a new processor then means rewriting only that part. Conditional compilation should be used sparingly, because ifdef lines scattered everywhere make code hard to read. This code updates Tanenbaum's older Pentium and UltraSPARC example."
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "This slide shows indirection with a keyboard: a physical key, a scan code, a keymap table and the character sent to the application. The user presses the key to the right of U. The keyboard reports the key's position, not a character.",
+    "The keyboard sends scan code hex 17. USB keyboards send a HID usage code, which the driver maps to a common code. With the US keymap, it becomes the letter i.",
+    "Only the table is swapped, to Turkish Q, and the same key now produces the dotless i. Neither the hardware nor the application changed.",
+    "With the Turkish F keymap, the same key gives the letter n. One extra step of indirection buys flexibility, and the cost is a table lookup."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "Reusability means using the same code in different places. A single bitmap module can track free disk blocks, memory frames and process IDs. In Linux, the shared list header, red-black trees and xarray are reused everywhere. Reentrancy means that a piece of code can run twice at the same time. An interrupt may call a function while it is already running, or another core may run the same code. The rule is: no shared static variables, and locks where needed. The C library function strtok is a classic bad example. It keeps a static pointer called last, which holds shared state, so it breaks when two threads or an interrupt handler use it at the same time. The reentrant version, strtok r, keeps that state in a pointer the caller supplies."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "We trace a small version of strtok, called my strtok, and watch the static pointer rest. The main program is splitting the comma-separated names in a, ali comma veli. The function's state lives in one static pointer, rest, which records where the next call resumes.",
+    "In the first call, rest is set to a. It moves to the comma, writes a zero byte over it, and rest now points to the start of veli. The call returns ali.",
+    "At exactly this moment an interrupt arrives. The handler starts splitting its own string, b, which holds x semicolon y, with the same function.",
+    "The handler's call with s equal to b overwrites the static rest, which now points inside b, at y. The handler gets x, and main's place is lost.",
+    "Main passes NULL to resume, but rest points into b. It returns y instead of the expected veli. This bug appears rarely and depends on timing.",
+    "The root cause is that the state between calls lives in a shared static variable. The reentrant strtok r keeps it in a pointer the caller supplies, so every caller has its own rest."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "Two more techniques. First, brute force. The simple solution that looks slow is often enough: a linear search of a 50-entry table can be faster and less buggy than a hash table. Use a complex algorithm only when measurements demand it, when n is large or the code is on a hot path. For sorting, insertion sort suits small arrays, and merge sort or heapsort suit large ones. Second, check for errors first. In the bad version, the code takes a lock and allocates memory, and only then checks the parameters, so on an error it must free the memory and release the lock before returning. In the good version, the parameters are checked first, and the code returns an error at once, before it takes any resources. This removes the undo code on the error path and avoids bugs such as a forgotten unlock."
+  },
+  {
+   "slide": 29,
+   "text": "Why are systems slow? Every release adds features and cannot remove old ones. There are also compatibility layers, security measures, and indirection added for generality. The patches for Spectre and Meltdown, for example, raised the cost of system calls. What should we optimize? Only the parts that measurements show to be bottlenecks. Good enough is good enough: doubling code complexity for a 5 percent gain is rarely worth it. First make it correct, then make it fast. Knuth said that premature optimization is the root of all evil. Tools such as perf, bpftrace and flame graphs help us measure. The chart shows why: f takes 70 units and g takes 30. Making f twice as fast gives a total of 65, a speedup of 1.54. Making g twice as fast gives 85, only 1.18. So we speed up the part that takes most of the time."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "We now count the set bits in a byte with a loop, watching the bits and the counter. The sample byte is hex B7, which is 183, or one zero one one zero one one one in binary. The counter starts at zero.",
+    "With i equal to 0, shifting by 0 and masking with 1 gives 1, so the counter goes up to 1.",
+    "With i equal to 1, the bit is 1 again and count becomes 2. Each bit costs a shift, a mask, a compare and a branch.",
+    "Bit 2 is also 1, so count becomes 3.",
+    "Bit 3 is zero. The branch is not taken and the counter stays at 3.",
+    "Bits 4 and 5 are both 1, so count rises to 5.",
+    "Bit 6 is zero, so count stays at 5.",
+    "The last bit, bit 7, is 1, and count becomes 6. The loop ran 8 times.",
+    "The result is 6. The loop uses almost no memory, but about 8 iterations of a few instructions per byte. To go faster, we must spend space to save time."
+   ]
+  },
+  {
+   "slide": 31,
+   "text": "Here are faster ways to count bits. Method b is a macro that adds the eight masked bits in one expression. It uses no extra memory and has no loop or branch, but needs about 24 instructions. Method c uses a table of 256 entries that stores the bit count of every byte value, so counting is a single memory read. The table on the slide compares the methods. The loop needs almost no memory and 8 iterations. The macro needs almost no memory and about 24 instructions. The 256-entry table needs 256 bytes and one read. A 16-entry table for half bytes, called nibbles, needs 16 bytes, two reads and an add. Modern processors also have a POPCNT instruction, reached through builtin popcount, which does the job in one instruction. The table entry for hex B7, which is 183, is 6."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This code builds a 16-entry nibble table and uses it to count bits, and we watch the table fill. A 16-byte table holds one count for each 4-bit value. Entry 0 is 0, since 0 has no bits set.",
+    "For i from 1 to 3, the bit count of i is its last bit plus the count of i shifted right by one, which is already filled in. For example, entry 3 is 1 plus entry 1, which is 2.",
+    "For i from 4 to 7 the same rule applies. Entry 7 is 1 plus entry 3, which is 3.",
+    "For i from 8 to 15 the table is completed. Entry 15 is 1 plus entry 7, which is 4.",
+    "Now we count bits in hex B7. The byte splits into two halves: the low half is 7, which is 0111, and the high half is B, which is 1011. There is no loop and no branch.",
+    "Entry 7 plus entry B gives 3 plus 3, which is 6. That is two memory reads and an add, while the loop needed 8 iterations for the same byte.",
+    "For hex 5C, entry C plus entry 5 gives 2 plus 2, which is 4. With 16 bytes of memory and 2 reads, this method sits between the 256-entry table and the loop."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "A color palette is another space-time trade-off. In picture a, each pixel stores its full red, green and blue value, which takes 3 bytes. In picture b, each pixel stores only an 8-bit index, one byte. The index points into the palette in picture c, a table of 256 colors with 3 bytes each. For an image of 1024 by 768 pixels, the full-color version takes 2,359,296 bytes, about 2.25 mebibytes. The indexed version takes 786,432 bytes plus a 768-byte palette, 787,200 bytes in all, about one third. Space drops about threefold. The price is a table lookup whenever a pixel is displayed, and a limit of 256 colors. GIF and PNG-8 use this method, and GIF also compresses with LZW."
+  },
+  {
+   "slide": 34,
+   "text": "Caching is a basic performance technique. The table on the slide caches paths and their i-node numbers. Without a cache, finding slash usr slash ast slash mbox takes 6 disk reads: the root i-node and directory, the usr i-node and directory, and the ast i-node and directory, plus one more for the file's own i-node. If the full path is cached, it takes one memory lookup and no disk access at all. If only the usr ast prefix is cached, the search continues from there, and a partial hit is still a gain. Linux uses the directory-entry cache, called the dcache, the i-node cache and the page cache. That is why free memory often looks used. The price of caching is consistency: if a file is deleted or renamed, its entry must be invalidated. The general rule is: if the same result is computed again and again, store it."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "This resolve function uses a path cache, and we watch the cache table and the disk-read counter. The cache holds five paths. We look up slash usr slash bal slash thesis dot tex, and the full path is not cached.",
+    "The code drops the last component and tries again. The prefix usr bal is cached, with i-node 45. We do not need to start from the root, so two components come for free.",
+    "The one remaining component comes from disk. The i-node 45 and its directory block are read, and thesis dot tex maps to i-node 131. That is 2 reads, and the result is added to the cache.",
+    "When the same path is opened again, the full path is in the cache. Neither loop runs, and there are 0 disk reads.",
+    "Now we look up slash etc slash passwd. Neither the full path nor etc is cached, so k drops to 0 and resolution starts at the root i-node, number 1.",
+    "The root i-node and the root directory block are read, and etc maps to i-node 9. The etc entry enters the cache, after 2 reads.",
+    "The etc i-node and its directory block are read, and passwd maps to i-node 212. On an uncached path each component costs 2 reads, 4 in all. In Linux this cache is the dcache."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "A hint is a stored value that may be wrong. The diagram shows the flow. We read the hint, for example, the file is on server B, and we verify it with a cheap check. If it is correct, we take the fast path and go straight to server B. If it is wrong, we take the slow path, ask the directory service, and update the hint. This is how a hint differs from a cache. A cached value must always be correct. A hint may be wrong, so no invalidation is needed, but a cheap check before use is a must. Examples include a guess about which server holds a file in a distributed file system, redirect caches on the web, branch prediction in the processor, and an access hint that an application gives the kernel with madvise and the sequential flag."
+  },
+  {
+   "slide": 37,
+   "text": "Locality is another source of speed. Temporal locality means that what was used recently will be used again, and it is the basis of caching. Spatial locality means that what is nearby will be used too, which is why systems read ahead and use huge pages. The idea is to put data that is used together side by side. The left diagram shows the ext4 disk layout in block groups, where an i-node and its data blocks sit in the same group, so seeks are short. Older FFS used cylinder groups in the same way. The right diagram shows CPU affinity: a thread that stays on the same core keeps that core's cache warm. On NUMA machines, memory should be allocated from the thread's own node."
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "This slide shows how the futex optimizes the common case, with a lock word in user space and a wait queue in the kernel. Most locks are taken without contention. If that is the common case, it is the case to make fast. The lock is free, with value 0.",
+    "Thread A uses an atomic compare-and-swap to change 0 to 1. It takes the lock without entering the kernel, in a few nanoseconds.",
+    "Now the rare case: thread B also wants the lock, and its compare-and-swap fails. B sets the value to 2, meaning waiters exist, and sleeps in the kernel with a futex wait call. Only here is the slow path taken.",
+    "When A releases the lock, the old value was 2, so A calls futex wake. Had it been 1, A would not enter the kernel at all. B wakes up and takes the lock."
+   ]
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "This slide explains Brooks's law by counting communication paths as a team grows. The man-month is a misleading unit, because it assumes work can be divided among people. Two people have just 1 communication path.",
+    "Four people have 6 paths. Every newcomer must coordinate with everyone, so meetings, documents and interface agreements multiply.",
+    "Six people have 15 paths. Training someone added to a late project also takes the existing team's time.",
+    "Eight people have 28 paths, since the count is n times n minus 1, divided by 2. Brooks's law says that adding people to a late software project makes it later. From OS 360, Brooks found that coding is only one sixth of the job."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "This slide covers team structure, experience and the idea of no silver bullet. The diagram shows how Linux development is organized: patches from thousands of contributors flow upward through subsystem maintainers, such as networking, memory and file systems, to Linus Torvalds. About 4 to 5 thousand developers take part each year. For team structure, Mills and Brooks proposed the surgical team, where a chief programmer designs and codes and the others support, so that conceptual integrity stays with a few people. Experience matters a lot: good programmers are many times more productive than average. Brooks also advised to plan to throw one away, and to beware the second-system effect. In 1986 Brooks wrote that there is no silver bullet: tools reduce only accidental complexity, and essential complexity remains. AI-assisted coding does not remove design responsibility either."
+  },
+  {
+   "slide": 41,
+   "text": "Testing operating system code is hard for several reasons. The kernel runs in privileged mode, and there is no higher layer to catch an error. One bad pointer brings down the whole system, test harness included. Concurrency creates countless interleavings, so a bug may appear only under rare timing. Some bugs, called heisenbugs, do not repeat on every run, and even adding a printk can change the timing and hide them. There are thousands of drivers, several architectures and tens of thousands of configuration options, so not every combination can be tried. Leaks and counter overflows may appear only after days of running. The table lists the kinds of tests: unit tests with KUnit, integration tests with kselftest, system tests with LTP, regression tests with KernelCI, and stress tests with stress-ng and rcutorture. A failed test may cost the machine itself, so tests run in virtual machines with timeouts and automatic reboots."
+  },
+  {
+   "slide": 42,
+   "text": "The kernel test pyramid has three levels. At the bottom is KUnit. Its tests are built with the kernel and call internal functions directly. They run in seconds under UML or QEMU, and their output uses the KTAP format. In the middle is kselftest, kept under the tools testing selftests directory. It tests a running kernel from user space, through system calls and interfaces such as cgroup, bpf and networking. At the top is LTP, the Linux Test Project, with thousands of tests for system-call behavior, POSIX conformance, file systems and stress. Distributions run it before releases. Going up the pyramid, realism and cost rise. Going down, speed and the number of tests rise. KernelCI runs all three continuously on many trees, architectures and configurations, in QEMU and on real boards, and it bisects regressions automatically. The 0-day bot and syzbot do similar work."
+  },
+  {
+   "slide": 43,
+   "text": "Dynamic checkers find bugs while the kernel runs. KASAN catches use-after-free, buffer overflows and double frees. The compiler puts a check before every memory access, and shadow memory, one byte for every 8 bytes, records which bytes are valid. KCSAN catches data races, where two cores access the same address without a lock and at least one writes. It sets a watchpoint on random accesses and waits briefly to see if another core touches the address. UBSAN catches undefined behavior such as signed overflow and division by zero. Lockdep catches lock-order violations. It keeps a graph of which lock classes were taken before which, and warns about a cycle before a deadlock happens. Kmemleak finds memory leaks by scanning memory like a garbage collector. These tools are costly: KASAN slows the kernel several times and uses about one eighth of memory for shadow. So they are enabled in development, test and CI kernels, while production can use the low-overhead KFENCE."
+  },
+  {
+   "slide": 44,
+   "steps": [
+    "We trace the KASAN shadow-memory check, watching the memory bytes and their shadow bytes. The call kmalloc 13 returns a 16-byte slot. The first shadow byte is 0, so all 8 bytes are valid. The second is 5, since 13 minus 8 bytes are valid, and the third is hex fc, a redzone.",
+    "For p at index 3, the shadow byte for the first region is read, and it is 0. The check ends with one comparison on the fast path.",
+    "For p at index 12, the shadow byte is 5, and the offset inside the region is 12 modulo 8, which is 4. Is 4 at least 5? No, so this is the last valid byte, and the access is allowed.",
+    "For p at index 13, the offset is 5, and 5 is at least 5, so KASAN reports an out-of-bounds access. In a real kernel this byte might belong to another object, and the bug would stay silent without KASAN.",
+    "After kfree, the object's shadow bytes are marked hex fb, meaning freed. The slot stays in quarantine for a while, so it is not reused at once and the bug is not hidden.",
+    "For p at index 0, the shadow value is minus 5. The comparison is signed, so any offset is at least a negative shadow value and the check always reports. KASAN reports a use-after-free, with the allocation and free stack traces."
+   ]
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "We trace how lockdep builds its lock-order graph, with three lock classes A, B and C. Lockdep tracks lock classes, not instances, and records which lock was taken while another was held. The graph starts empty.",
+    "Task T1 takes A. No other lock is held, so the loop does not run, and A goes onto the held list.",
+    "T1 takes B while holding A. There is no path from B to A, so no warning. The edge from A to B is added, and then both locks are released.",
+    "Later, T2 takes C while holding B, adding the edge from B to C. The graph now has the order A, then B, then C.",
+    "At another time, T3 first takes C. It is a single lock, so there is no problem.",
+    "T3 now wants A while holding C. There is already a path from A to C through B, so the new edge from C to A closes a cycle, and lockdep warns about a possible deadlock.",
+    "The three tasks never ran at the same time, and no real deadlock happened. But if they ever run together, each would wait for the next one's lock. Lockdep shows this in a single run, before it happens."
+   ]
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "This slide shows the syzkaller fuzzing loop: corpus, generator, a QEMU virtual machine, coverage, and crash reports. Syzkaller knows system-call signatures from syzlang descriptions, such as which argument is a file descriptor, a flag or a pointer. The corpus starts empty or with seed programs.",
+    "The generator picks a program from the corpus and mutates it, or makes a new one, for example openat, then ioctl, then mmap, then close. Arguments match their types, so calls are not rejected at once with EINVAL.",
+    "The program runs in QEMU virtual machines with a test kernel that has KASAN, KCSAN and lockdep turned on. If a virtual machine crashes, the host is unaffected, and syz-manager restarts it.",
+    "KCOV records the basic blocks the kernel executed, here 37 new ones. This coverage feedback turns random trials into a guided search.",
+    "A program that reaches a new code path joins the corpus and seeds later mutations. The loop never stops, running hundreds of programs per second in each virtual machine.",
+    "On a crash or a KASAN report, syzkaller reproduces and minimizes the program, often producing a C reproducer. Syzbot then reports the bug to developers automatically."
+   ]
+  },
+  {
+   "slide": 47,
+   "text": "This table lists observation and tracing tools. Printk writes messages with log levels from 0, emergency, to 7, debug, into a ring buffer. The dmesg command reads that buffer, and a restriction setting can limit it to privileged users so kernel addresses do not leak. Dynamic debug turns pr debug lines on at run time without recompiling. Ftrace is the in-kernel tracer, with function, function-graph and tracepoint tracing. Perf uses hardware counters and sampling to find hot spots, cache misses and scheduler latency. eBPF and bpftrace attach small verified programs to kprobes and tracepoints, which is safe even in production. The one-liner on the slide prints which process opens which file. Kdump and the crash tool save a memory dump after a panic for later analysis. Observe first, then guess. Heavy printk can change timing and hide a race, so low-overhead tracers such as ftrace and eBPF are preferred."
+  },
+  {
+   "slide": 48,
+   "text": "The kernel can be debugged with QEMU and gdb. In the first terminal, QEMU boots the kernel image with a gdb server on port 1234 and halts the CPU at the start. Address randomization is turned off so that addresses match the symbols. In the second terminal, gdb loads vmlinux, the uncompressed kernel with symbols, connects to the target, sets a hardware breakpoint at start kernel, continues, and prints a backtrace. On real hardware, kgdb gives the same session over a serial line. The slide also shows an oops message: a NULL pointer dereference in a driver's read function. The RIP line gives the function, the offset and the size, and a script can turn this into a source line. The taint letter O means an out-of-tree module is loaded. Read the call trace from the bottom up: read, then the VFS, then the driver. On Windows, WinDbg and Driver Verifier play a similar role."
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "This slide uses git bisect to find the commit that introduced a bug, and we watch the range of candidate commits shrink. We mark v6.11 as good and v6.12 as bad. The first bad commit is among these 1000, and git checks out the middle one, number 500.",
+    "Commit 500 is built and tested, and the bug is there, so we type git bisect bad. The bug began at 500 or earlier, and the right half is eliminated. 500 candidates are left.",
+    "Commit 250 has no bug, so we mark it good. The first bad commit lies between 251 and 500.",
+    "Commit 375 is good too. Each answer halves the candidates: 1000, 500, 250, then 125.",
+    "Commit 437 is bad, so the range is 376 to 437, with 62 candidates. Instead of going on by hand, we can leave the testing to a script.",
+    "Git bisect run does the remaining steps itself and finds commit 412 as the first bad commit. It took 10 tests in all, since 2 to the power 10 is 1024, which covers 1000.",
+    "Git bisect reset returns to the starting branch. Even with a million commits, only 20 tests would be needed, because the search is order log n."
+   ]
+  },
+  {
+   "slide": 50,
+   "text": "This table lists the main trends in operating systems. With virtualization and the cloud, the guest kernel works with the hypervisor through virtio, and in a multitenant cloud the isolation boundary moves to the hypervisor. Containers are light but give weak isolation, while micro-VMs such as Firecracker give virtual machine isolation and boot in milliseconds. Multicore chips need scalable locks, RCU, NUMA awareness and support for mixed cores. Large address spaces bring 64-bit addressing and 5-level page tables. Seamless data access joins the network, cloud storage and local disks, with NVMe and CXL memory. Battery-powered systems use frequency scaling, race-to-idle and energy-aware scheduling. Small embedded devices use real-time kernels like Zephyr and FreeRTOS. Finally, safe languages and a programmable kernel bring Rust in Linux since 6.1, eBPF, sched ext and unikernels. Networking and multimedia are now part of every system, so they appear inside these rows."
+  },
+  {
+   "slide": 51,
+   "text": "The bar chart compares virtual address spaces. With 32 bits we can address 4 gibibytes. With 48 bits and 4-level page tables, 256 tebibytes. With 57 bits and 5-level page tables, 128 pebibytes. Each extra bit doubles the size. Multicore chips now have 128 to 192 cores per socket in servers, and phones mix big and little cores. One big kernel lock does not scale, so kernels need fine-grained locks, RCU and per-core data structures. Large address spaces make it possible to map every file into memory with mmap, or to build single-address-space systems. The price is deeper page-table walks and more pressure on the T L B."
+  },
+  {
+   "slide": 52,
+   "text": "Three trends change how kernels are built. First, kernels in Rust. Rust support entered mainline Linux with version 6.1 in December 2022, followed by the first Rust drivers. The goal is to prevent memory bugs such as use-after-free and overflows at compile time. The Windows kernel has Rust components too. Second, eBPF extends the kernel with small verified programs without recompiling, for tracing, networking with XDP, security, and scheduling with sched ext. Third, unikernels. The diagram compares a traditional stack, with an application, libraries, a general-purpose operating system and a hypervisor, to a unikernel. A unikernel links the application with only the operating system libraries it needs, in one address space. The result is an image of about a megabyte that boots in milliseconds. It is the cloud version of the exokernel's library operating system idea, as in MirageOS and Unikraft, and suits single-application microservices."
+  },
+  {
+   "slide": 53,
+   "text": "To summarize the chapter: operating system design is hard because of size, concurrency, hostile users, long life and compatibility. Its goals are abstractions, primitives, isolation and hardware management. A good interface is simple, complete and efficient, with few, general system calls. System structure is a trade-off between isolation and performance. Key principles are separating mechanism and policy, orthogonality, two-level names and late binding. Useful techniques include hiding the hardware, indirection, reentrancy and checking errors first. For performance, we measure first, then use space-time trade-offs, caching, hints, locality and a fast common case. In projects, Brooks's law and small, strong teams matter. For testing we have KUnit, kselftest, LTP, KASAN, KCSAN, lockdep, syzkaller, tracing tools, QEMU with gdb, and git bisect. Trends include the cloud, multicore, energy, Rust, eBPF and unikernels."
+  },
+  {
+   "slide": 54,
+   "text": "This exercise is about testing and debugging. The first question asks which tools you would use, and in what order, to catch an occasional use-after-free in a driver, and why syzkaller is run with a KASAN-enabled kernel. The second gives 12,000 commits between v6.11 and v6.12 with a performance regression, and asks for the largest number of tests git bisect needs and the exit codes the test script should use. The third asks why a race disappears when you add a printk, and which tools you would use next. The answers are on the slide, but try the questions yourself first, then compare."
+  },
+  {
+   "slide": 55,
+   "text": "These review questions cover the whole chapter. They ask you to explain the factors that make design hard, to discuss simplicity, completeness and efficiency with system-call examples, and to compare the algorithmic and event-driven paradigms. Other questions ask why virtual memory sits above the drivers in the layered design, what happens when a driver crashes in a microkernel, and how sched ext separates mechanism from policy. You also count disk accesses for a path without caching, compare the bit-counting methods, explain why the futex optimizes the common case, and count the communication paths in a 10-person team. Short answers are on the slide. Try to answer each question yourself before you read them."
+  },
+  {
+   "slide": 56,
+   "text": "The main references for this chapter are Modern Operating Systems by Tanenbaum and Bos, whose chapter on operating system design this lecture follows. Lampson's Hints for Computer System Design, from 1983, and its 2020 update. Brooks's The Mythical Man-Month, including the essay No Silver Bullet. Principles of Computer System Design by Saltzer and Kaashoek. The exokernel paper by Engler, Kaashoek and O'Toole. The seL4 verification paper by Klein and others, and the MINIX 3 reliability studies by Herder and others. Finally, the Linux kernel documentation on Rust, BPF and sched ext, and the futex paper by Franke and others."
+  },
+  {
+   "slide": 57,
+   "text": "This is the end of Chapter 14, Operating-System Design. The previous chapter was Chapter 13, Security. In the next chapter, Chapter 15, we study Linux."
+  }
+ ]
+}

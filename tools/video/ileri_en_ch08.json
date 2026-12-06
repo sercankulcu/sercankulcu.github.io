@@ -1,0 +1,384 @@
+{
+ "deck": "files/advanced_algorithms/slides/Chapter_08_Online_Algorithms.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to chapter 8 of Advanced Algorithms. The topic of this chapter is online algorithms. We cover the online and offline problem models, competitive analysis, the ski rental problem, paging with FIFO, LRU and OPT, list update, data stream algorithms, reservoir sampling and incremental learning."
+  },
+  {
+   "slide": 2,
+   "text": "This chapter has four groups of learning outcomes. First, the model: you should tell the online and offline problem models apart and explain what an irrevocable decision is. Second, competitive analysis: you should define the competitive ratio and prove the ratio 2 minus 1 over B for the ski rental problem. Third, paging and lists: you should count page faults step by step under FIFO, LRU and OPT, and explain why LRU is k competitive and move to front is 2 competitive. Fourth, data streams: you should implement a moving average, a running median and reservoir sampling in Java, and analyze the time and memory per element."
+  },
+  {
+   "slide": 3,
+   "text": "Sometimes we must make decisions without all the information. Online algorithms are built for this situation. The information arrives piece by piece, and the algorithm tries to make the best decision with what it knows so far. The key point is that a decision is irrevocable. Information that arrives later does not change past decisions. Chess is a good example. A player moves without knowing the opponent's next move, and once a move is made, it cannot be taken back."
+  },
+  {
+   "slide": 4,
+   "text": "We can compare an online algorithm to walking through a maze. You cannot see the whole maze, only the path ahead. At each step you pick the best path with limited information. This approach allows fast decisions when information does not arrive all at once. The slide gives three examples. Which road should we take in a traffic jam? What is the next move in a chess game? How should traffic lights adjust to the current traffic? In each case we decide now, without knowing the future."
+  },
+  {
+   "slide": 5,
+   "text": "In both models the input is a request sequence, sigma 1, sigma 2, up to sigma n. The difference is when the algorithm sees it. In the offline model the whole input is known in advance, and the decision is made after seeing all of it. Sorting, Dijkstra and knapsack with dynamic programming are examples. In the online model the input arrives piece by piece. When sigma t arrives, sigma t plus 1 is still unknown, and the decision must be made at once. Cache management, ski rental and stock trading work this way. In the offline case OPT can be computed. In the online case OPT is known only in hindsight. We measure offline algorithms by time and space complexity, and online algorithms by the competitive ratio, ALG over OPT. Note that online here does not mean the internet. It means the input is revealed over time. Insertion sort can run online, but selection sort cannot."
+  },
+  {
+   "slide": 6,
+   "text": "The figure shows the online algorithm model. Data arrives continuously. The algorithm processes each piece as it arrives and produces output immediately. Between them there is a buffer, but this memory cannot hold the whole input. So the past survives only as a summary, such as a sum, a heap or a sample. The goal is little work per element, usually constant time or order log n, and little memory."
+  },
+  {
+   "slide": 7,
+   "text": "Online algorithms appear in many areas. In the stock market we buy or sell at the current price, and future prices are unknown. In caching, the CPU, the operating system or a web server decides which page stays in memory. In routing we look for shortest paths in a network whose links keep changing. Resource allocation shares bandwidth and CPU time dynamically, and scheduling assigns jobs to machines as they arrive. Ad and recommendation systems choose what to show when a user arrives. In machine learning the model is updated with every new example. In security, fraud and DDoS attacks are detected on the stream. Autonomous vehicles make real-time decisions as sensor data arrives. The common ground is a dynamic environment, real-time decisions and incomplete knowledge of the future."
+  },
+  {
+   "slide": 8,
+   "text": "First the advantages. Online algorithms work in dynamic environments and do not need to wait for the input to end. They make real-time decisions with low latency. They can process very large, even infinite, streams with little memory. And the competitive ratio gives a worst-case guarantee. Now the disadvantages. Wrong decisions in early steps can affect later ones, just as one wrong move in chess can lose the game. There is no guarantee of finding the best global solution. Online algorithms are sensitive to the early input, and they are harder to design and analyze."
+  },
+  {
+   "slide": 9,
+   "text": "There are five main design approaches. A greedy algorithm handles each arrival in the way that looks best right now, for example by sending each request to the nearest idle server. A summarizing algorithm keeps a small summary instead of the whole past, such as a sum, two heaps or a sample. The moving average and the running median are examples. An adaptive algorithm learns from mistakes and changes its behavior over time, like LRU, move to front and incremental learning. A deterministic algorithm always makes the same decision on the same input, so a malicious input sequence, an adversary, can easily trap it. A randomized algorithm adds chance to its decisions, so the adversary cannot predict them. Reservoir sampling and randomized marking belong here."
+  },
+  {
+   "slide": 10,
+   "text": "In competitive analysis we compare the online algorithm ALG with the best offline algorithm OPT, which knows everything in advance, on every input. ALG is c competitive if, for every request sequence sigma, the cost of ALG is at most c times the cost of OPT plus a constant alpha. Alpha does not depend on sigma. If alpha is 0, ALG is strictly competitive. The smallest such c is the competitive ratio. The closer the ratio is to 1, the less the missing knowledge of the future hurts. The view is pessimistic: we look at the worst input, with no averaging and no probabilistic assumptions. Here we minimize cost, so c is at least 1. For profit problems the ratio is defined as OPT over ALG."
+  },
+  {
+   "slide": 11,
+   "text": "To find a lower bound on the competitive ratio, we imagine an adversary playing against the algorithm. The adversary generates the input and also runs OPT. Against a deterministic algorithm, the adversary knows the code, and at each step it issues the request that hurts ALG the most. For randomized algorithms there are two kinds of adversary. An oblivious adversary cannot see the coin flips, so it fixes the sequence in advance, and we measure the expected cost of ALG. An adaptive adversary sees the random choices before picking the next request, so randomness helps less. The proof pattern is this: to show that no deterministic algorithm can beat c, we build for every ALG a sequence where ALG over OPT is at least c."
+  },
+  {
+   "slide": 12,
+   "text": "Now the ski rental problem. Skis can be rented for 1 lira per day or bought for B lira. The number of ski days, d, is unknown. Each morning you learn only whether you ski today. So each day you decide: rent again, or buy? OPT knows d, so its cost is the minimum of d and B. Consider three strategies. If you always rent, the cost is d while OPT pays B, so the ratio grows without bound as d grows. If you buy on day 1 and ski only one day, you pay B while OPT pays 1, so the ratio is B. The break-even strategy rents for B minus 1 days and buys on day B. Its ratio is 2 minus 1 over B. In the graph B is 10, and the worst ratio is at d equal to 10: 19 over 10. The same shape appears when we choose between an hourly cloud server and a yearly plan, or decide whether to keep a TCP connection open."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "This graph compares the cost of the strategies by number of days, with B equal to 10. First the OPT line: if d is below 10 it always rents and pays d, otherwise it buys on day 1 and pays 10.",
+    "The always rent line is added. Its cost is d. As d grows, this line rises without bound while OPT stays at 10, so the strategy is not competitive.",
+    "Buy on day 1 always costs 10. But if d is 1, OPT pays only 1, so the ratio is 10, which is B. This is also bad.",
+    "The break-even strategy rents for 9 days and buys on day 10. While d is below 10 it matches OPT. For d of 10 or more it pays 9 plus 10, which is 19.",
+    "The worst case is d equal to 10. ALG pays 19 and OPT pays 10, so the ratio is 1.9, which is 2 minus 1 over B. No value of d is worse."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "Now we trace the code of the break-even strategy. Buying costs B equal to 4 lira and renting 1 lira per day. The season will last 6 days, but the algorithm does not know this.",
+    "Day 1: 1 is less than B, so we rent. The cost is 1.",
+    "Day 2: 2 is less than B, so we rent again. The cost is 2.",
+    "Day 3: 3 is still less than 4, so we rent. The cost is 3.",
+    "Day 4 equals B. We have paid B minus 1, which is 3 lira, in rent. Now we buy, and the cost becomes 3 plus 4, which is 7.",
+    "The break statement ends the loop. The skis are ours now, so days 5 and 6 are free.",
+    "ALG pays 7. OPT pays the minimum of 6 and 4, which is 4, by buying on day 1. The ratio is 7 over 4, which is 1.75, or 2 minus 1 over B. Whatever d is, the ratio never exceeds this."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "Can any deterministic strategy do better? Every deterministic strategy is described by one number, k, the day it buys. The adversary ends the season right after the purchase, so d equals k. Then ALG pays k minus 1 days of rent plus B, and OPT pays the minimum of k and B. If k is less than B, the ratio is at least 2B minus 1, over B. If k is B or more, we get the same bound. So the best choice is k equal to B, with ratio 2 minus 1 over B. The table shows this for B equal to 10. With k equal to 1 the ratio is 10, with k equal to 5 it is 2.8, with k equal to 10 it is 1.9, and with k equal to 20 it is 2.9. The smallest worst ratio is at k equal to B. If k is chosen at random, the expected ratio drops to e over e minus 1, about 1.58. This result is due to Karlin and colleagues, 1994."
+  },
+  {
+   "slide": 16,
+   "text": "This slide is an interactive ski rental simulation. On screen there are three input boxes: the buying price B, the buying day k and the actual number of days d. At the start B is 10, k is 10 and d is 12. The strategy is to rent for k minus 1 days and, if you are still skiing on day k, to buy. The worst ratio appears when the adversary picks d equal to k. Try different values yourself on the slides page."
+  },
+  {
+   "slide": 17,
+   "text": "Now we move to the paging problem. Fast memory, the cache, holds k pages. Slow memory is unbounded. In the figure k is 3, the cache holds pages 7, 0 and 1, and the CPU requests page 4. If the requested page is in the cache, it is a hit, with cost 0. Otherwise it is a page fault, with cost 1, and the page is loaded from slow memory. If the cache is full, which page should we evict? Future requests are unknown, so this is a typical online problem. The goal is to minimize the total number of page faults."
+  },
+  {
+   "slide": 18,
+   "text": "The table lists page eviction policies. FIFO evicts the page loaded earliest, like a queue. LRU evicts the least recently used page. FWF, flush when full, evicts all pages when a fault happens with a full cache. These three are online and have competitive ratio k. LFU evicts the least frequently used page, and LIFO evicts the page loaded most recently. These two have an unbounded ratio. OPT, also called MIN, evicts the page whose next use is farthest in the future. Belady described it in 1966. OPT needs to know the future, so it cannot be implemented, but it serves as a benchmark. It provably makes the fewest page faults."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "In FIFO the cache behaves like a queue: first in, first out. We follow the request sequence with k equal to 3. Request 1: page 7 is missing, a page fault. It goes into empty frame F1. Total faults: 1.",
+    "Request 2: page 0 is missing, a page fault. It goes into empty frame F2. Total faults: 2.",
+    "Request 3: page 1 is missing, a page fault. It goes into empty frame F3. Total faults: 3, and the cache is now full.",
+    "Request 4: page 2 is missing. Page 7, loaded earliest, is evicted. Total faults: 4.",
+    "Request 5: page 0 is in the cache, a hit. In FIFO a hit does not change the order. Total faults: 4.",
+    "Request 6: page 3 is missing. Page 0, now the earliest loaded, is evicted. Total faults: 5.",
+    "Request 7: page 0 was just evicted, so it is missing again. Page 1, loaded earliest, is evicted. Total faults: 6.",
+    "Request 8: page 4 is missing. Page 2, loaded earliest, is evicted. Total faults: 7.",
+    "Request 9: page 2 is missing. Page 3, loaded earliest, is evicted. Total faults: 8.",
+    "Request 10: page 3 is missing. Page 0, loaded earliest, is evicted. Total faults: 9.",
+    "Request 11: page 0 is missing again. Page 4, loaded earliest, is evicted. Total faults: 10.",
+    "Request 12: page 3 is in the cache, a hit. The order does not change. Total faults: 10.",
+    "Request 13: page 2 is in the cache, a hit. FIFO made 10 page faults on this sequence."
+   ]
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "LRU tracks the last use time of each page and evicts the oldest. We follow the same sequence with k equal to 3. Request 1: page 7 is missing and goes into frame F1. Total faults: 1.",
+    "Request 2: page 0 is missing and goes into frame F2. Total faults: 2.",
+    "Request 3: page 1 is missing and goes into frame F3. Total faults: 3.",
+    "Request 4: page 2 is missing. Page 7, the least recently used, is evicted. Total faults: 4.",
+    "Request 5: page 0 is in the cache, a hit. Unlike FIFO, page 0 now becomes the most recently used page. Total faults: 4.",
+    "Request 6: page 3 is missing. The least recently used page is now 1, so 1 is evicted. Total faults: 5.",
+    "Request 7: page 0 is in the cache, a hit. FIFO had a fault here. Total faults: 5.",
+    "Request 8: page 4 is missing. Page 2, the least recently used, is evicted. Total faults: 6.",
+    "Request 9: page 2 is missing. Page 3, the least recently used, is evicted. Total faults: 7.",
+    "Request 10: page 3 is missing. Page 0, the least recently used, is evicted. Total faults: 8.",
+    "Request 11: page 0 is missing. Page 4, the least recently used, is evicted. Total faults: 9.",
+    "Request 12: page 3 is in the cache, a hit. Page 3 becomes the most recently used. Total faults: 9.",
+    "Request 13: page 2 is in the cache, a hit. LRU made 9 page faults, one fewer than FIFO."
+   ]
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "OPT knows the future and evicts the page whose next use is farthest away. We follow the same sequence with k equal to 3. Request 1: page 7 is missing and goes into frame F1. Total faults: 1.",
+    "Request 2: page 0 is missing and goes into frame F2. Total faults: 2.",
+    "Request 3: page 1 is missing and goes into frame F3. Total faults: 3.",
+    "Request 4: page 2 is missing. Page 7 is never requested again, so it is evicted. Total faults: 4.",
+    "Request 5: page 0 is in the cache, a hit. Total faults: 4.",
+    "Request 6: page 3 is missing. Page 1 is never requested again, so it is evicted. Total faults: 5.",
+    "Request 7: page 0 is in the cache, a hit. Total faults: 5.",
+    "Request 8: page 4 is missing. Among 2, 0 and 3, page 0 has the farthest next use, at request 11, so it is evicted. Total faults: 6.",
+    "Request 9: page 2 is in the cache, a hit. Total faults: 6.",
+    "Request 10: page 3 is in the cache, a hit. Total faults: 6.",
+    "Request 11: page 0 is missing. Page 4 is never requested again, so it is evicted. Total faults: 7.",
+    "Request 12: page 3 is in the cache, a hit. Total faults: 7.",
+    "Request 13: page 2 is in the cache, a hit. OPT made only 7 page faults on this sequence."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "Now we put the three policies side by side. FIFO made 10 faults and 3 hits, a ratio of 1.43 to OPT. LRU made 9 faults and 4 hits, a ratio of 1.29. OPT made 7 faults and 6 hits. FIFO needs only the load order, LRU needs the last use time, and OPT needs all future requests. The first 3 faults cannot be avoided. They are called compulsory or cold misses, and every policy pays them. LRU does well on sequences with locality of reference: a page used recently is likely to be used again soon. Here page 0 is requested often, so FIFO evicts it for no good reason. Real systems use cheap approximations of LRU, such as the clock algorithm, also called second chance."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Now we trace the LRU code on six requests with k equal to 3. The cache is empty and faults is 0. The head of the list is the least recently used page, and the tail is the most recently used.",
+    "Page 1 is not in the list. The remove call returns false, so we go to the else branch.",
+    "Faults becomes 1. The cache has room, its size is 0, so nothing is evicted.",
+    "Page 1 is added at the tail.",
+    "Page 2 is not in the list. Remove returns false, and we go to the else branch.",
+    "Faults becomes 2. The size is 1, there is room, so nothing is evicted.",
+    "Page 2 is added at the tail. The list is now 1, 2.",
+    "Page 3 is not in the list. Remove returns false.",
+    "Faults becomes 3. The size is 2, so there is still room.",
+    "Page 3 is added at the tail. The list is 1, 2, 3, and the cache is full.",
+    "Page 1 is in the list. Remove returns true and takes it out of the list. This is a hit.",
+    "Page 1 is added at the tail and becomes the most recently used. The list is 2, 3, 1.",
+    "Page 4 is not in the list. Remove returns false, and we go to the else branch.",
+    "Faults becomes 4. The cache is full, so the head, page 2, the least recently used, is evicted.",
+    "Page 4 is added at the tail. The list is 3, 1, 4.",
+    "Page 2 is not in the list. Remove returns false.",
+    "Faults becomes 5. The cache is full, so the head, page 3, is evicted.",
+    "Page 2 is added at the tail. The list is 1, 4, 2.",
+    "The sequence is done: 5 page faults and 1 hit in 6 requests. Since remove scans the list, each request costs order k. With a hash map and a doubly linked list, it becomes constant time."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "To run an LRU cache in constant time per request, we combine two structures. A hash table finds a page and its place in the list. A doubly linked list keeps the pages in order of use. Java's LinkedHashMap class is exactly this combination. In the constructor, the third argument, access order, is set to true. Then every get or put moves the entry to the end of the list. The method remove eldest entry returns true once the size exceeds k, so the head, the least recently used entry, is removed. Find, move and remove all take constant time, and memory is order k. For FIFO, we build the same class with false, which means insertion order. Then accesses do not change the order."
+  },
+  {
+   "slide": 25,
+   "text": "Now a lower bound for deterministic paging. Only k plus 1 distinct pages are needed. At every step the adversary requests the one page that is not in ALG's cache, so ALG faults on every request. When OPT faults, it evicts the page used farthest in the future. That page is not requested for at least k minus 1 requests, so OPT faults at most once every k requests. Hence the ratio ALG over OPT approaches k. This result is due to Sleator and Tarjan, 1985. The tables show an example with k equal to 3, against LRU, on the repeated sequence 1, 2, 3, 4. LRU makes 12 faults and OPT makes 6. If we leave out the first 3 compulsory faults, it is 9 to 3, a ratio of k."
+  },
+  {
+   "slide": 26,
+   "text": "Now the upper bound: LRU and FIFO are k competitive. We split the sequence into phases. Each phase is a maximal block with k distinct pages, and the next new distinct page starts a new phase. LRU faults at most k times per phase. A page requested in a phase is not evicted before the phase ends, because a less recently used page always exists. So each distinct page faults at most once. OPT faults at least once per two consecutive phases. From the second request of one phase to the first request of the next, k plus 1 distinct pages are requested, and they do not fit in k frames. With m phases, LRU makes at most k times m faults and OPT at least m minus 1. So LRU is at most k times OPT plus k. The example has 4 phases: LRU makes 9 and OPT makes 7. On real sequences, locality keeps LRU much closer to OPT."
+  },
+  {
+   "slide": 27,
+   "text": "We expect a larger cache to cause fewer faults, but with FIFO this is not always true. The sequence is 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5. In the left table, FIFO with 3 frames makes 9 faults. In the right table, FIFO with 4 frames makes 10 faults. The cache grew, and so did the faults. This is Belady's anomaly. LRU on the same sequence makes 10 faults with 3 frames and 8 with 4. LRU and OPT are stack algorithms: the pages in k frames are always a subset of the pages in k plus 1 frames. So these policies show no anomaly."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "We trace the FIFO code on Belady's sequence with k equal to 3. The queue keeps the load order, and the set answers the question, is the page cached, quickly. Faults is 0.",
+    "Page 1 is missing, fault 1. It is a compulsory fault. There is room, so 1 joins the queue.",
+    "Page 2 is missing, fault 2. Another compulsory fault, and 2 joins the queue.",
+    "Page 3 is missing, fault 3. The queue is now 1, 2, 3, and the cache is full.",
+    "Page 4 is missing, fault 4. The cache is full, so page 1, loaded earliest, leaves, and 4 joins the back of the queue.",
+    "Page 1 has just left, so it is missing, fault 5. Page 2 leaves, and 1 joins the back.",
+    "Page 2 is missing, fault 6. Page 3 leaves, and 2 joins the back.",
+    "Page 5 is missing, fault 7. Page 4 leaves, and the queue becomes 1, 2, 5.",
+    "Page 1 is cached, a hit. In FIFO a hit does not change the queue order. The continue statement moves on to the next request.",
+    "Page 2 is cached, also a hit. Faults stays at 7.",
+    "Page 3 is missing, fault 8. Page 1, loaded earliest, leaves, and 3 joins the back.",
+    "Page 4 is missing, fault 9. Page 2 leaves, and the queue becomes 5, 3, 4.",
+    "Page 5 is cached, a hit. Faults stays at 9.",
+    "The function returns 9. The same code with k equal to 4 gives 10 faults. More frames gave more faults. This is Belady's anomaly."
+   ]
+  },
+  {
+   "slide": 29,
+   "text": "Randomness also helps in paging. The marking algorithm works like this. At the start of a phase, all pages are unmarked. The requested page is marked, whether it is a hit or a fault. On a fault, a random unmarked page is evicted. When all pages are marked, a new phase begins. Fiat and colleagues showed in 1991 that the expected ratio is 2 times H k against an oblivious adversary. H k is the harmonic sum 1 plus one half plus one third and so on up to 1 over k, which is about the natural log of k. For k equal to 8, H 8 is about 2.72, so the ratio is about 5.4, compared with 8 for a deterministic algorithm. No randomized algorithm can beat H k. LRU is also a marking algorithm: it picks the oldest unmarked page. The figure shows the example sequence split into four phases. Randomness defeats the adversary, because it cannot know which page was evicted."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "We trace the marking algorithm on the same request sequence with k equal to 3. Page 7 is missing, fault 1. It is added to the cache and marked.",
+    "Page 0 is missing, fault 2. It is a compulsory fault. There is room, so it is added and marked.",
+    "Page 1 is missing, fault 3. It is added and marked. Now all three pages in the cache are marked.",
+    "Page 2 is missing, fault 4. All pages were marked, so a new phase starts and the marks are cleared. Page 7 is evicted at random from the unmarked candidates 0, 1 and 7.",
+    "Page 0 is in the cache, a hit. It is only marked.",
+    "Page 3 is missing, fault 5. The only unmarked candidate is 1, so 1 is evicted.",
+    "Page 0 is in the cache, a hit. It stays marked.",
+    "Page 4 is missing, fault 6. All pages were marked, so a new phase starts. Page 3 is evicted at random from the candidates 0, 2 and 3.",
+    "Page 2 is in the cache, a hit. It is marked.",
+    "Page 3 is missing, fault 7. The only unmarked candidate, 0, is evicted.",
+    "Page 0 is missing, fault 8. All pages were marked again, so phase 4 starts. Page 2 is evicted at random from the candidates 2, 3 and 4.",
+    "Page 3 is in the cache, a hit. It is marked.",
+    "Page 2 is missing, fault 9. The only unmarked candidate, 4, is evicted.",
+    "The function returns 9. With these random draws, marking made 9 faults. LRU made 9, FIFO 10 and OPT 7. Another seed may give a different result."
+   ]
+  },
+  {
+   "slide": 31,
+   "text": "This slide is an interactive paging simulation. On screen there is an input box for the request sequence, a choice of k from 2 to 5, and three tables for FIFO, LRU and OPT. There is also a button that loads the Belady example. Requests are digits from 0 to 9 separated by spaces, with at most 16 requests. In the tables, an orange cell marks a newly loaded page and a green cell marks a hit. Enter your own sequences on the slides page and compare the fault counts of the three policies."
+  },
+  {
+   "slide": 32,
+   "text": "In the list update problem we have a linked list of n elements. The list is scanned from the head, so accessing the element at position i costs i. After an access, the accessed element may be moved toward the front for free. Requests arrive online, so we do not know which elements will be popular. There are three strategies. Move to front, MTF for short, moves the accessed element to the front of the list. Transpose swaps the accessed element with the one before it. Frequency count keeps the elements in decreasing order of access count. In the figure, D is at position 4, so accessing it costs 4. After MTF, D is at the front, and the next access to D costs 1. These ideas are used in self-organizing lists, in the chains of hash table buckets, and in data compression with the MTF transform in bzip2."
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "We follow move to front on the list A, B, C, D, E with the requests E, D, E, A, D, E. Request E: it is at position 5, so the cost is 5. E moves to the front. Total: 5.",
+    "Request D: it is now at position 5, so the cost is 5. D moves to the front. Total: 10.",
+    "Request E: it is at position 2, so the cost is 2. E moves to the front. Total: 12.",
+    "Request A: it is at position 3, so the cost is 3. A moves to the front. Total: 15.",
+    "Request D: it is at position 3, so the cost is 3. D moves to the front. Total: 18.",
+    "Request E: it is at position 3, so the cost is 3. Total: 21. On the same sequence, a list that never moves pays 24, and transpose pays 26."
+   ]
+  },
+  {
+   "slide": 34,
+   "text": "Sleator and Tarjan showed in 1985 that move to front is 2 competitive. For every request sequence, the cost of MTF is at most 2 times the cost of OPT minus m, where m is the number of requests. The paid swaps of OPT count toward its cost. The proof uses a potential function: the number of inversions between the MTF list and the OPT list. On every access, the actual cost of MTF plus the change in potential is at most 2 times the cost of OPT minus 1. This is amortized analysis. Transpose is not competitive. If we request the last two elements one after the other, each access swaps them, but they stay at positions n and n minus 1. So each request costs about n, while MTF pays 2 per request after the first two. Frequency count is not competitive either. The counter keeps the old order for a long time, and the cost can be a factor of n worse."
+  },
+  {
+   "slide": 35,
+   "text": "In the data stream model, elements arrive one at a time, and the stream may be very long or even infinite. Each element is seen once, in a single pass, and the past cannot be stored in full. Still, an answer must be ready at any moment, for example the average, the median or a sample so far. The table lists the stream problems in this chapter. The moving average keeps a queue and a sum, with constant time per element and order k memory. The running median keeps a max heap and a min heap, with order log n time per element. Reservoir sampling keeps a sample of k elements in constant time per element. Pattern matching in a stream keeps the last m characters and a rolling hash. The running mean stores only the count and the mean."
+  },
+  {
+   "slide": 36,
+   "text": "The moving average is the average of the last k elements of a stream. It is used to smooth sensor data or to compute a 50-day moving average of a stock. The naive method sums k elements each time, which takes order k. The better method is a sliding window. We keep the sum. When a new element enters we add it, and when the oldest leaves we subtract it. Each update takes constant time. The average is the sum divided by the number of elements in the window. In the code, the method next first checks whether the window is full. If it is, it takes the oldest value from the queue and subtracts it from the sum. Then it adds the new value to the queue and to the sum, and returns the average."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "We trace the moving average code with k equal to 3 on the stream 4, 8, 6, 2, 10. The new value is 4. The window holds 0 elements, fewer than 3, so nothing is removed.",
+    "4 joins the queue and is added to the sum. The sum is 4.",
+    "The average is 4 divided by 1, which is 4.",
+    "The new value is 8. The window holds 1 element, fewer than 3, so nothing is removed.",
+    "8 joins the queue and is added to the sum. The sum is 12.",
+    "The average is 12 divided by 2, which is 6.",
+    "The new value is 6. The window holds 2 elements, so nothing is removed.",
+    "6 joins the queue and is added to the sum. The sum is 18, and the window is now full.",
+    "The average is 18 divided by 3, which is 6.",
+    "The new value is 2. The window size equals k, so the oldest element must go.",
+    "The oldest element, 4, leaves the queue and is subtracted from the sum. The sum is 14.",
+    "2 joins the queue and is added to the sum. The sum is 16.",
+    "The average is 16 divided by 3, about 5.33.",
+    "The new value is 10. The window is full again, so the oldest must go.",
+    "The oldest element, 8, leaves the queue and is subtracted. The sum is 8.",
+    "10 joins the queue and is added to the sum. The sum is 18.",
+    "The average is 18 divided by 3, which is 6. Each step did only one removal and one addition."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "In the running median problem, we want the median so far after each new element. Sorting every time takes order n log n. Inserting into a sorted array takes order n. A better way uses two heaps. The smaller half is kept in a max heap called left, and the larger half in a min heap called right. Two invariants hold. Every element of left is less than or equal to every element of right. And the size of left equals the size of right, or is one more. In the figure, left holds 5, 3 and 1, right holds 8 and 15, and the median is 5. The median is read from the heap tops in constant time, and insertion takes order log n. With an odd count, the median is the top of left. With an even count, it is the average of the two tops. In Java, a max heap is a priority queue with a reversed comparator."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "We trace the running median code on the stream 5, 15, 1, 3, 8, 7. x is 5. Left is empty, so 5 goes into the left heap.",
+    "The sizes are 1 and 0. They are balanced, so nothing moves.",
+    "The count is odd, so the median is the top of left, 5.",
+    "x is 15. 15 is greater than 5, so it goes into the right heap.",
+    "The sizes are 1 and 1. They are balanced.",
+    "The count is even, so the median is the average of 5 and 15, which is 10.",
+    "x is 1. 1 is not greater than 5, so it goes into the left heap.",
+    "The sizes are 2 and 1. Left has one more, which is allowed.",
+    "The count is odd, so the median is the top of left, 5.",
+    "x is 3. 3 is not greater than 5, so it goes into the left heap. Left now holds 5, 3 and 1.",
+    "Now the heaps are out of balance: left has 3 elements and right has 1. The top of left, 5, moves to the right heap.",
+    "The count is even, so the median is the average of 3 and 5, which is 4.",
+    "x is 8. 8 is greater than the top of left, 3, so it goes into the right heap. Right holds 5, 8 and 15.",
+    "Out of balance again: left has 2 elements and right has 3. The top of right, 5, moves to the left heap.",
+    "The count is odd, so the median is the top of left, 5.",
+    "x is 7. 7 is greater than 5, so it goes into the right heap.",
+    "The sizes are 3 and 3. They are balanced.",
+    "The count is even, so the median is the average of 5 and 7, which is 6."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "Reservoir sampling keeps a sample of k elements from a stream of unknown length, so that every element is equally likely to be chosen. Algorithm R, by Vitter in 1985, works like this. Put the first k elements into the reservoir. Then, for the element at index i, counting from 0, pick a random j between 0 and i, inclusive. If j is less than k, write the new element into slot j of the reservoir. So element i enters with probability k over i plus 1. Here is the proof that, after n elements, each one is in the reservoir with probability k over n. At each later step t, the element survives with probability t over t plus 1. When we multiply these fractions, the terms cancel, and the result is k over n. The figure shows k equal to 2 and n equal to 5, where the probability is 2 over 5. The same holds for the first k elements. Memory is order k, and the work per element is constant time."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "We trace the reservoir sampling code with k equal to 3 on a stream of six values, 10 to 60. The first three elements, 10, 20 and 30, go straight into the reservoir.",
+    "i is 3, with value 40. A random j between 0 and 3 is picked. In this trace j is 1.",
+    "j is 1, which is less than 3, so slot 1 becomes 40 and 20 leaves. 40 entered with probability 3 over 4.",
+    "i is 4, with value 50. A random j between 0 and 4 is picked. In this trace j is 4.",
+    "j is 4, which is not less than 3, so 50 does not enter. The reservoir is unchanged.",
+    "i is 5, with value 60. A random j between 0 and 5 is picked. In this trace j is 0.",
+    "j is 0, which is less than 3, so slot 0 becomes 60 and 10 leaves. 60 entered with probability 3 over 6.",
+    "The stream is done. The sample is 60, 40 and 30. Other values of j give other results, but each element is chosen with probability 3 over 6, which is one half."
+   ]
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "This slide traces pattern matching in a stream with a rolling hash. The pattern is AB, its length m is 2, and the base B is 101. The pattern hash is 65 times 101 plus 66, which is 6631. For each new character, the hash is updated in constant time: subtract the leaving character, multiply by the base, and add the entering one.",
+    "t is 0, the character is C, with code 67. The window is not full yet, and h is 67.",
+    "t is 1. The window is now full and holds C A. h is 6832, which is not equal to the pattern hash, so there is no match.",
+    "t is 2. C leaves and B enters. h becomes 6631, equal to the pattern hash, and the characters agree. A match is found at position 1.",
+    "t is 3. A leaves and D enters. h is 6734, not equal, so no match.",
+    "t is 4. B leaves and A enters. h is 6933, so no match.",
+    "t is 5. D leaves and B enters. h is 6631 again, and the characters agree, so a match is found at position 4. Equal hashes are not enough, because collisions are possible, so the characters are compared too."
+   ]
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "This diagram shows incremental learning over time. At first the model is trained on the original data set, which gives model 1.",
+    "New data 1 arrives. Instead of retraining on all the data, the model is updated with the new data only.",
+    "Model 2 captures the information in both the old and the new data. The old data is not processed again.",
+    "New data 2 arrives, and the same update is repeated.",
+    "Model 3 carries the information of all three data sets. The model is always up to date, and each update costs only as much as the new data."
+   ]
+  },
+  {
+   "slide": 44,
+   "text": "The simplest incremental update is the running mean. The new mean is the old mean plus the difference between the new element and the old mean, divided by n. There is no need to store the past. For the stream 4, 8, 6, the mean is 4, then 6, and it stays 6. In online gradient descent, the weights move against the gradient of the loss, scaled by the learning rate eta, after each example. Each example is used once. Incremental learning also has challenges. In catastrophic forgetting, old knowledge is lost while the model adapts to new data. In concept drift, the data distribution changes over time, and old data can mislead. Order effects mean the model is shaped by the order in which data arrives. With noise, a single outlier can corrupt the model. A small learning rate and a sliding window help."
+  },
+  {
+   "slide": 45,
+   "text": "This table brings the results of the chapter together. For ski rental, renting for B minus 1 days and then buying gives 2 minus 1 over B, the best deterministic ratio. A randomized strategy reaches e over e minus 1. For paging, LRU, FIFO and FWF are k competitive, which is the best deterministic ratio. LFU and LIFO are not competitive. The randomized marking algorithm reaches 2 times H k, and the lower bound is H k. For list update, move to front is 2 competitive, while transpose and frequency count are not competitive. These top five rows show competitive ratios. The lower rows show time per element. The moving average takes constant time, the running median order log n, and reservoir sampling constant time, with each element chosen with probability k over n."
+  },
+  {
+   "slide": 46,
+   "text": "Let us summarize the chapter. In the online model the input arrives piece by piece, and decisions are immediate and irrevocable. The competitive ratio is a worst-case measure, studied with the adversary model. In ski rental, OPT pays the minimum of d and B. Break-even achieves 2 minus 1 over B, and no deterministic strategy does better. In paging, FIFO and LRU are k competitive, OPT evicts the page needed farthest in the future, and FIFO shows Belady's anomaly. In list update the cost is the position, and move to front is 2 competitive, proved with a potential function based on inversions. Data streams need a single pass and little memory, using a sliding window, two heaps, a reservoir or a rolling hash. In incremental learning the model is updated with new data, and the main challenges are forgetting and concept drift."
+  },
+  {
+   "slide": 47,
+   "text": "Here are some common mistakes. First, thinking that online means the internet. An online algorithm works in a model where the input is revealed over time. It has nothing to do with network connections. Second, confusing the competitive ratio with the average case. The ratio refers to the worst input, and usually works well is not a competitive ratio. Third, mixing up FIFO and LRU. In FIFO a hit does not change the order, while in LRU a hit makes the page the most recent. Fourth, forgetting compulsory faults. The first k distinct pages fault under every policy, so even OPT cannot reach 0 faults. Fifth, using the wrong range in the reservoir. j must be random between 0 and i, with i included. Writing next int of i breaks the probabilities. Sixth, forgetting to rebalance the median heaps. When the size difference exceeds 1, a top must move to the other heap."
+  },
+  {
+   "slide": 48,
+   "text": "This slide has five sample problems. The first asks how many page faults OPT makes on Belady's sequence with k equal to 3. The second sets B to 20 in ski rental and asks for the ratio of break-even and the worst-case ratio of the strategy that buys on day 5. The third asks for the total move to front cost of the requests D, C, D, A on the list A, B, C, D. The fourth asks for the running medians of the stream 2, 9, 4, 7. The fifth is about reservoir sampling with k equal to 2: the probability that element 9 enters, and that it is in the final reservoir. Try to solve them yourself before you look at the answers."
+  },
+  {
+   "slide": 49,
+   "text": "The exercises have six tasks. Implement FIFO paging in constant time with a queue and a hash set. Implement OPT, Belady's algorithm, in Java and find its time complexity. Find the ratio of the ski rental strategy that buys on day B over 2. Explain why adding a remove operation to the running median is hard. Show that with k equal to 1, each element of a three-element stream is chosen with probability one third. Finally, find the maximum of the last k elements in amortized constant time. Try them yourself first, and then look at the hints."
+  },
+  {
+   "slide": 50,
+   "text": "The references for this chapter are the following. Borodin and El-Yaniv, Online Computation and Competitive Analysis, from 1998. Sleator and Tarjan, Amortized Efficiency of List Update and Paging Rules, from 1985. Belady, A Study of Replacement Algorithms for a Virtual-Storage Computer, from 1966. Fiat, Karp, Luby, McGeoch, Sleator and Young, Competitive Paging Algorithms, from 1991. Vitter, Random Sampling with a Reservoir, from 1985. And Cormen, Leiserson, Rivest and Stein, Introduction to Algorithms, fourth edition, chapter 27 on online algorithms."
+  },
+  {
+   "slide": 51,
+   "text": "This is the end of chapter 8, Online Algorithms. The next chapter is Chapter 9: Parallel Algorithms."
+  }
+ ]
+}

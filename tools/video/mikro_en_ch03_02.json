@@ -1,0 +1,147 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_03_02_Assembly_Language.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Microprocessors, Chapter 3.2: Assembly Language. In this chapter we look at assembly language, the format of a source line, instructions and directives, operand types and implicit operands, instruction timing, the I P register and the flags. At the end we write a first program in emu8086 and step through it."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you will relate assembly language to machine language and to high-level languages. You will read a source line as label, mnemonic, operands and comment, and tell an instruction from a directive. You will recognize register, immediate and memory operands, and the implicit operands of instructions. You will compare register and memory forms of an instruction in clock cycles. You will follow how I P advances and which instructions change the flags. Finally, you will write a simple COM program in emu8086 and single-step through it."
+  },
+  {
+   "slide": 3,
+   "text": "Assembly is a low-level language. Each instruction corresponds to exactly one machine instruction. Instead of raw numbers it uses readable short names called mnemonics, such as MOV, ADD and JMP. To write assembly, we need to know the machine: the registers, the memory and the system bus. This makes it the best way to understand how a computer is organized and how a program really runs. Every processor family has its own assembly language, and this course uses the Intel 8086 with emu8086. On the right we see one line in three views. MOV A X, 5 becomes the machine code bytes hex B8, 05 and 00. The 16-bit value 5 is stored low byte first, so 05 comes before 00."
+  },
+  {
+   "slide": 4,
+   "text": "An assembly source file is plain text. The assembler translates it one to one into machine code. It turns mnemonics and labels into machine code and variable names into addresses. MASM, TASM and NASM are well-known assemblers. The loader then places the result in memory. For EXE files a linker sits in between and turns object files into an EXE file. emu8086 combines an editor, an assembler and an 8086 emulator, and it shows registers, memory and flags step by step. The COM format is simple: a single segment of at most 64 kilobytes, starting at ORG hex 100. An EXE file may use several segments. The examples in this course use emu8086 syntax, and most of them also assemble with MASM or TASM."
+  },
+  {
+   "slide": 5,
+   "text": "A program written in assembly has pros and cons. On the plus side, it is smaller, because there is no unnecessary code, and it is faster, because it does only what it has to. It can do things that high-level languages cannot, such as port input and output, interrupt handling and direct access to the flags. It is essential for boot loaders, device drivers and embedded systems. On the minus side, it is not portable: 8086 code does not run on an ARM processor. It is tedious to write, read and debug, and it is unproductive for large projects. Modern compilers usually generate code that is fast enough. So in practice a mixed approach is common. The program is written in a high-level language, and only small, time-critical parts are written in assembly."
+  },
+  {
+   "slide": 6,
+   "text": "A source line has four fields: an optional label, the mnemonic, the operands and an optional comment. In the example line, start is the label, MOV is the mnemonic, A X is the destination, 5 is the source, and the text after the semicolon is the comment. The table shows that INC A X has no label and no comment, and RET has no operands at all. With two operands the order is destination first, then source. So MOV A X, B X copies the value of B X into A X. The assembler is case-insensitive: mov ax, bx in lower case is the same as in upper case. Everything from the semicolon to the end of the line is a comment and produces no machine code."
+  },
+  {
+   "slide": 7,
+   "text": "Not every line in a source file is an instruction. An instruction is an operation the processor carries out at run time, and each one becomes a machine instruction. MOV A X, 5 produces the three bytes B8, 05, 00. A directive is information for the assembler. It says where code goes, how much space to reserve and what names stand for. ORG hex 100 puts nothing in memory. It only sets the location counter to hex 100. num DB 0 reserves one byte of data. k EQU 5 makes the name k stand for 5, and END marks the end of the source. A macro is a named text pattern that is replaced by several lines at assembly time. A call to PUTC adds the code of the instructions in its body."
+  },
+  {
+   "slide": 8,
+   "text": "Labels and names give names to addresses. A code label ends with a colon and stands for the address of an instruction, its offset within the code segment. The label itself generates no code. In LOOP again, the name again stands for an address. A variable name has no colon, and the assembler records its name, its type, such as DB or DW, and its address. A name starts with a letter or an underscore, never a digit. Letters, digits and underscores may follow. Instruction, register and directive names like MOV, A X, DB and END are reserved. Case does not matter, so again and AGAIN are the same label, and defining both gives a duplicate definition error. In the table, underscore count and sum2 are valid. 2sum starts with a digit, cx is a register name, and last dash val is invalid because the minus sign is an operator."
+  },
+  {
+   "slide": 9,
+   "text": "The 8086 has three operand types. A register operand comes from inside the processor, and it is the fastest kind. An immediate operand is part of the instruction bytes, and it can only be a source. A memory operand, such as the memory location B X points to, is read from memory in a bus cycle. Some instructions also use implicit operands that are not written. MUL B L takes A L as the multiplicand and puts the product in A X. DIV B L takes the dividend from A X, puts the quotient in A L and the remainder in A H. LOOP uses C X as its counter, CBW extends A L into A X, PUSH uses the top of the stack, and XLAT uses A L and B X. An implicit operand is not written, yet it changes. MUL B L also overwrites A H. A program that needs to keep a register's value must know these implicit operands."
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "In this trace we watch the hidden, implicit operands of MUL, SHR and LOOP. The first two instructions load 12 into A L and 10 into B L. A H starts at 0.",
+    "MUL B L names only B L. The multiplicand is implicitly A L and the product goes implicitly to A X, so A X is 120, hex 78. The product fits in 8 bits, so the carry flag is 0.",
+    "C L gets 2 and A X is shifted right by two bits. A shift count above 1 must be in C L. 120 divided by 4 is 30, hex 1E.",
+    "C X gets 3, the implicit counter of LOOP. C L is part of C X, so the old count 2 is gone.",
+    "Pass 1: A X plus 1 is 31. LOOP decrements C X to 2, which is not zero, so it jumps back to again.",
+    "Pass 2: A X becomes 32. C X drops to 1, still not zero, so the loop goes on.",
+    "Pass 3: A X becomes 33. C X drops to 0, and the loop ends.",
+    "We reach RET. The program never decrements C X directly, yet LOOP changed it three times. A X holds 33, which is hex 21."
+   ]
+  },
+  {
+   "slide": 11,
+   "text": "Should a value live in a register or in memory? Registers are inside the CPU, so no bus cycle is needed to use them. But there are very few of them. The 8086 has 14 registers of 16 bits: 8 general-purpose registers, 4 segment registers, I P and the flags register. They are ideal for intermediate results and counters. Memory is outside the CPU, and each access takes at least one bus cycle, which is 4 clock cycles on the 8086. In return it is large, up to 1 megabyte, and it holds the program code, variables, arrays and the stack. Good assembly code keeps frequently used values in registers and goes to memory only when it must. For example, keeping a loop counter in C X instead of memory speeds up the loop."
+  },
+  {
+   "slide": 12,
+   "text": "The table lists 8086 clock counts for some instructions. MOV A X, B X takes 2 clocks, and MOV with an immediate takes 4. A memory operand adds the effective address calculation time: 6 clocks for a direct address, 5 for B X, and 7 for B X plus S I. So loading C X from the memory location B X points to takes 8 plus 5, or 13 clocks. Instructions that write memory take longer. INC count reads and then writes, which is two bus cycles and 21 clocks in total. In a loop that runs one zero zero zero times, a counter in C X costs 2000 clocks, but a counter in memory costs 21,000. At 5 megahertz that is 4.2 milliseconds instead of 0.4. These are best-case times from the Intel data sheet, but the ratio holds: a memory-operand instruction is several times slower than its register form."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "In this trace we see how many bytes each instruction takes and how I P advances by that length. The program is loaded at offset hex 100, and I P points to the first instruction.",
+    "MOV A X, 5 is three bytes: hex B8, 05 and 00. After it is fetched, I P is hex 103, and after it runs, A X is 5.",
+    "MOV B X, 2 is three more bytes. I P moves to hex 106, and B X becomes 2.",
+    "INC A X is a single byte, hex 40. I P becomes hex 107, and A X becomes 6.",
+    "ADD A X, B X is two bytes. I P becomes hex 109, and A X becomes 8.",
+    "RET pops 0 off the stack, so I P becomes 0 and S P becomes 0. The interrupt hex 20 at the start of the P S P ends the program."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "In this trace we check which instructions change the flags. STC sets the carry flag to 1. It changes only that one flag, directly.",
+    "MOV A L, hex F F changes A L, but none of the flags change. MOV does not affect the flags.",
+    "INC A L adds 1 to hex F F and gives 0. The zero, auxiliary carry and parity flags become 1. The carry flag is still 1, because INC and DEC never touch the carry flag.",
+    "MOV C X, 0 writes a zero, but the zero flag is not recomputed. It keeps the value from the previous instruction.",
+    "DEC A L subtracts 1 from 0 and gives hex F F. The sign flag becomes 1 and the zero flag 0. The carry flag is still 1, since DEC does not record the borrow there.",
+    "ADD A L, 1 adds 1 to hex F F, which gives hex 100, so A L is 0. ADD rewrites every status flag, and this time the carry flag of 1 is ADD's own carry.",
+    "CLC clears the carry flag to 0. The other flags stay as they were.",
+    "NOT A L makes A L hex F F, yet the zero flag is still 1. NOT changes no flags, so to test the result, follow it with TEST or CMP."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "This slide shows the simplest COM program template. ORG hex 100 says the program is loaded at offset hex 100 of its segment, because the first 256 bytes, the P S P, belong to DOS. Instructions execute from top to bottom, in order. Here A X gets 5, B X gets 3, they are added, and the low byte of the result is copied into C L. RET returns to the operating system. Variables go at the end, after RET, so the CPU never executes them as instructions. A COM program starts with C S, D S, E S and S S all equal, I P at hex 100 and S P at hex F F F E. In emu8086, new and then COM template opens this template. Emulate loads the program into the emulator, and single step shows how the registers change after each instruction."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "In this trace we see how the COM program sits in memory and runs. It is loaded in segment hex 700. I P is hex 100, S P is hex F F F E, and the top of the stack holds 0.",
+    "MOV A X, 5 is three bytes. A X becomes 5, and I P moves to hex 103.",
+    "MOV B X, 3 is also three bytes. B X becomes 3, and I P becomes hex 106.",
+    "ADD A X, B X is two bytes. A X becomes 8, and I P becomes hex 108.",
+    "MOV C L, A L is two bytes. C L becomes 8, and I P becomes hex 10A.",
+    "RET pops 0, so I P and S P become 0. The interrupt hex 20 at the start of the P S P ends the program. The variable num at hex 10B is never executed."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "Here is the same program in memory, byte by byte. MOV A X, 5 is hex B8, 05, 00. The first byte is B8 plus the register number, and A X is register 0. Then comes the immediate value, low byte first. MOV B X, 3 uses the same pattern with B X, register 3, so it starts with hex BB. ADD A X, B X is two bytes, and the second byte, hex C3, encodes the two registers. MOV C L, A L is also two bytes, and RET is one byte. Last comes the data byte 0 of num. The COM file is exactly these 12 bytes. There is no header, and DOS copies them into memory starting at hex 100. ORG produces no bytes. One instruction can have several encodings. And nothing in memory tells code from data: if I P had reached the data, it would have been decoded as an instruction."
+  },
+  {
+   "slide": 18,
+   "text": "The drawing shows the main parts of the emu8086 emulator window. At the top are the buttons load, reload, step back, single step and run. On the left are the registers, shown as high and low bytes. In the middle is memory, and on the right is the disassembly. Single step executes one instruction, and changed registers and memory show up at once. Step back undoes the last step, so you can trace a bug back to its cause. The highlighted line in the disassembly is the next instruction, not the one just executed. The disassembly shows constants in hex with five digits. Extra windows show the screen output, variables, the stack and the flags. The memory column shows physical addresses, so segment hex 700, offset hex 100, is physical address hex 07100."
+  },
+  {
+   "slide": 19,
+   "text": "Assembly source has a few syntax rules. Numbers can be written in several bases. No suffix or the letter d means decimal, h means hex, b means binary and o means octal. The four forms on the slide all have the value 25. A hex number that starts with a letter needs a leading 0. Written as F F h, the assembler takes it for a name, so we write 0 F F h. A character in quotes becomes its ASCII code, so the letter A is hex 41, and MOV C L with A or with hex 41 gives the same machine code. Minus 1 is stored in two's complement, as hex F F in 8 bits and hex F F F F in 16 bits. The assembler ignores case. Anything after a semicolon is a comment, and a good comment says why, not what."
+  },
+  {
+   "slide": 20,
+   "text": "This table shows common mistakes and their fixes. MOV A L, B X is wrong because the sizes differ, 8 bits and 16 bits. A segment register cannot take an immediate value, so we load the value into A X first and then copy it into D S. Only B X, S I, D I and B P can address memory, so the memory location A X points to cannot be used. F F h without a leading 0 is taken for a name. I P cannot be written with MOV, so we use JMP instead. And 300 is larger than 255, so it does not fit in A L, and we use A X instead. All these rules come from the operand restrictions of MOV."
+  },
+  {
+   "slide": 21,
+   "text": "Here are more syntax errors. C S cannot be changed with MOV. Only JMP, CALL, RET and INT change it, so we use a far jump. There is no MOV from one segment register to another, so the value goes through A X. One instruction cannot have two memory operands, so we first move the value into a register. INC on the memory location B X points to has an unknown size, so we write BYTE PTR to make it a byte. B X and B P are both base registers and cannot be used together. The destination cannot be an immediate value, so we write ADD A X, 5. PUSH with an immediate and a shift by a constant 2 are valid only from the 80186 on. On the 8086 the shift count is 1 or C L. emu8086 accepts these forms, but the code will not run on a real 8086."
+  },
+  {
+   "slide": 22,
+   "text": "Errors come in two kinds. An assembly error, or syntax error, is found by the assembler. It reports the line number, and no program is produced. A size mismatch, an undefined label or a constant that is too large are examples. A logic error is different. The program assembles and runs, but the result is wrong, and the assembler cannot tell. Examples are forgetting RET so that data is executed as code, using JA for signed numbers, using ADD instead of ADC so the carry is lost, and not loading D S in an EXE program. Logic errors are found by single-stepping. After each instruction, compare the expected register and flag values with the emulator's values. The first instruction where they differ is where the bug is."
+  },
+  {
+   "slide": 23,
+   "text": "This lab slide holds an interactive 8086 emulator that runs instructions step by step. A list of ready examples contains the programs from this chapter, such as the COM program, implicit operands and how I P advances. The screen shows the program code, the registers, the flags, memory and the stack, with buttons to step, go back, play, run and reset, and an edit button to change the code. The video shows only the starting screen. Open the slides page, run the programs yourself step by step, and watch how the registers change after each instruction."
+  },
+  {
+   "slide": 24,
+   "text": "Let us summarize. Assembly is a low-level language that maps one to one onto machine code. It gives small, fast code and direct hardware access, but it is not portable. A line has a label, a mnemonic, destination and source operands and a comment. Directives such as ORG, DB and EQU produce no machine code. Registers are the fastest operands, immediates can only be sources, and memory operands need a bus cycle. MUL, LOOP and CBW use implicit operands. A COM program starts at hex 100 with ORG hex 100, and data goes after RET. C S and I P point to the next instruction, and I P advances by the length of each instruction. MOV, NOT and XCHG leave the flags alone, INC and DEC do not touch the carry flag, and ADD rewrites them all."
+  },
+  {
+   "slide": 25,
+   "text": "The exercises slide has six questions. They ask about A X, A L and B X after clearing A H, and about A X after MUL B L and what happens to the old value in A H. One question compares the clocks and time saved by a counter in C X instead of memory. Others ask for the flags after an addition, the value of I P after four instructions, and how to fix two wrong lines. The answers are on the slide, but try to solve the questions yourself first, then compare."
+  },
+  {
+   "slide": 26,
+   "text": "The references for this chapter are the emu8086 documentation and its assembler tutorial for beginners, the Intel 8086 data sheet, The Intel Microprocessors by Barry B. Brey, and The 80x86 IBM PC and Compatible Computers by Muhammad Ali Mazidi and Janice G. Mazidi."
+  },
+  {
+   "slide": 27,
+   "text": "This is the end of Chapter 3.2: Assembly Language. The next chapter is Chapter 4.1: Memory Access."
+  }
+ ]
+}

@@ -1,0 +1,381 @@
+{
+ "deck": "files/os/slides/Chapter_02_Operating_System_Structures.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Operating Systems, Chapter 2: Operating-System Structures. In this chapter we look at the services an operating system provides, the basic concepts of process, address space and file, dual mode and system calls, the POSIX and Win32 interfaces, the main kernel structures, virtual machines, and finally linking and booting."
+  },
+  {
+   "slide": 2,
+   "text": "This chapter has four learning outcomes. First, you should be able to explain the services an operating system provides, and the concepts of process, address space, file, mounting and pipe. Second, you should be able to trace, step by step, the switch from user mode to kernel mode, how parameters are passed, and the basic POSIX calls. Third, you should be able to compare monolithic, layered, microkernel, modular, hybrid and exokernel structures, with their strengths and weaknesses. Fourth, you should be able to describe virtual machines and containers, the linker and the loader, and the steps of booting."
+  },
+  {
+   "slide": 3,
+   "text": "An operating system is made of many components: process management, memory management, file management, I/O, networking and more. The strategy that decides where these components run, in kernel mode or in user mode, and how they communicate, by function calls or by messages, is called the structure of the operating system. Structure directly affects how we manage complexity, make changes, debug the system and port it to new hardware. There is a trade-off between performance, reliability and isolation, and flexibility and maintenance. There is no single right structure. Each one offers a particular trade-off and suits particular uses, such as desktops, servers, embedded systems or safety-critical systems."
+  },
+  {
+   "slide": 4,
+   "text": "This figure shows where the operating-system services sit. At the top are users and other system programs. They reach the operating system through its interfaces: a graphical interface, a touch interface, the command line, and system calls. The operating system offers services such as program execution, I/O operations, file systems, communication, resource allocation, accounting, error detection, and protection and security. At the bottom is the hardware. User interfaces and programs reach all these services through system calls. The figure is adapted from Silberschatz."
+  },
+  {
+   "slide": 5,
+   "text": "The services fall into two groups. The first group helps users and programs. It includes the user interface, program execution, I/O operations, the file system, communication and error detection. Note that a program reaches a device through the operating system, not directly. The second group keeps the system efficient and secure. Resource allocation shares the CPU, memory and storage among many processes. Accounting records who used how much of what. Protection stops processes from harming each other or the kernel, and security covers authentication, authorization and defense against outside attacks. Most users do not see the operating system through system calls. They see it through system programs such as L S, C P and P S, package managers, compilers and file managers."
+  },
+  {
+   "slide": 6,
+   "text": "A process is a program in execution. The program is a passive file on disk, and the process is its active instance. Each process has an address space with code, data and stack, registers such as the program counter and the stack pointer, open files, alarms, related processes and other resources. The operating system keeps this information in the process table. The figure shows a table with the P I D, the state and the program name of each process. For each process there is a process control block, or P C B, holding the state, priority, registers, memory map, open files and signals. Thanks to the P C B, a suspended process can resume where it left off. Processes can also talk to each other through interprocess communication, or IPC."
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "A process can create child processes with fork, and the children can create their own children, so the result is a tree. At first only process A exists. On Linux the root of the whole tree is systemd, or init, with P I D 1.",
+    "Process A calls fork twice, and processes B and C appear. B and C are the children of A, and A is their parent.",
+    "Process B creates three children of its own: D, E and F. On Linux, the P S tree command with the p option shows this tree."
+   ]
+  },
+  {
+   "slide": 8,
+   "text": "The address space of a process is the set of addresses it can use, from 0 up to some maximum. On x86 64 Linux, user space is 128 tebibytes. Many processes are in memory at once, and the operating system protects them from each other and from the kernel. The figure shows the segments from low to high addresses. The text segment holds the machine code. It is read-only and can be shared by processes running the same program and by all threads. The data and BSS segments hold global and static variables. The heap holds memory allocated at run time, for example with malloc or new. The stack holds parameters, local variables and return addresses, and each thread has its own stack. Virtual memory allows address spaces larger than physical memory."
+  },
+  {
+   "slide": 9,
+   "text": "A file is a named unit that stores data persistently, such as text, images, video or programs. The operating system hides disk blocks and device details and offers a clean abstraction. Files live in a directory tree. A path name can be absolute, starting from the root, like slash home slash ali slash notes dot t x t, or relative to the working directory. When a file is opened, it gets a small integer called the file descriptor. Descriptors 0, 1 and 2 are standard input, standard output and standard error. Devices also look like files. There are block devices, such as disks, and character devices, such as terminals and serial ports."
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "This slide shows how a file system is mounted. On the left is the root file system, and on the right a USB stick. Before mounting, the file system on the USB stick is a separate tree, and no path name reaches it.",
+    "The mount command attaches the root of the new file system to a mount point in the existing tree. Here the mount point is the empty directory slash mnt.",
+    "Once mounted, the files on the USB stick are part of one hierarchy, for example slash mnt slash a slash x. Windows usually uses drive letters, such as C and D, instead."
+   ]
+  },
+  {
+   "slide": 11,
+   "text": "This slide lists the commands for mounting. The l s b l k command lists disks and partitions. The mount command attaches the partition s d b 1 to the slash mnt directory. With the r o option it is mounted read-only, which is the safe choice for recovery and forensics. With the remount option it can be mounted again as read-write. The find mnt command shows mount information, and the u mount command unmounts the file system. File systems that should be mounted automatically at boot are listed in the file slash etc slash F S tab, or in systemd mount units. On the desktop, a USB stick that is plugged in is mounted automatically under slash run slash media by the U disks 2 service."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "A pipe is a one-way byte channel, buffered in the kernel, that connects two processes. They use it like a file, with read and write. An anonymous pipe, made with the pipe call, connects a parent and a child. A named pipe, or FIFO, made with m k fifo, has a name in the file system and can connect unrelated processes. We follow the command L S dash l piped into grep notes. First the shell calls pipe, and the kernel opens a buffer with two ends: f d 0 for reading and f d 1 for writing.",
+    "The shell forks twice. With dup 2, the standard output of L S goes to the write end, and the standard input of grep comes from the read end.",
+    "L S writes its listing into the pipe. Grep reads it and prints only the lines that contain the word notes.",
+    "Flow control is done by the kernel. The writer blocks when the buffer is full, and the reader blocks when it is empty. When L S finishes and the write end closes, grep sees end of file."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "If every process in a set waits for a resource held by another process in the same set, none of them can proceed. This is called deadlock. It is like cars entering an intersection from four directions and waiting for each other. The figure has two parts. On the left is a potential deadlock: the requests have not been made yet. On the right is an actual deadlock: there is a cycle from P1 to R2, from R2 to P2, from P2 to R1, and back to P1. An arrow from a box to a process means the resource is held by that process. An arrow from a process to a box means the process requests that resource. A dashed arrow means it will request it later."
+  },
+  {
+   "slide": 14,
+   "text": "The operating system protects itself and the processes using the hardware split between user mode and kernel mode. I/O, setting the timer, disabling interrupts and changing page tables are possible only in kernel mode. If a privileged instruction is attempted in user mode, the hardware traps and the operating system kills the process. The kernel can be entered only through system calls, interrupts and exceptions. The x86 processors have rings 0 to 3, but Linux and Windows use only ring 0 and ring 3. ARM has exception levels E L 0 to E L 3, with E L 2 reserved for virtualization. Mode separation alone is not enough. A timer is needed to take the CPU back, and a memory management unit is needed to keep the memories of processes apart."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "The goal of the timer is to stop a process from looping forever and never giving up the CPU. The operating system loads a value into a counter with a privileged instruction. The counter decreases on every tick, and at zero an interrupt fires. Here, before running A, the operating system loads 3 into the counter.",
+    "Each clock tick decreases the counter by one, so now it is 2.",
+    "The counter is now 1, and process A is still running on the CPU.",
+    "The counter reaches 0 and a timer interrupt fires. The CPU switches to kernel mode and the interrupt handler runs, so the operating system is in control again.",
+    "A has used up its time slice, so the scheduler picks B and reloads the counter with 3. This is preemptive scheduling. A is killed only if it exceeds a CPU time limit. The Linux tick rate is 100 to one zero zero zero hertz, and tickless mode saves energy when idle."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "A system call is the defined interface that programs use to reach operating-system services, such as files, memory, processes, time and networking. The application requests the call, and the kernel executes it in kernel mode. Programmers usually do not make system calls directly. They use an API, such as POSIX through G lib C or musl, the Windows API, or the Java API. The API gives portability and convenience. The set of calls differs between systems. Linux on x86 64 has about 370 system calls, but the core ideas are shared. Tools such as S trace on Linux, D truss on macOS and Process Monitor on Windows show the calls a program makes."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "This slide follows one open call from the application down to the kernel. The application calls the open wrapper in lib C. The wrapper puts the call number in a register and executes the trap instruction, so the CPU enters kernel mode.",
+    "The system-call interface in the kernel uses this number as an index into the system-call table. On x86 64 Linux, open is number 2.",
+    "The pointer in the table leads to the kernel implementation of open. The path is resolved, permissions are checked, and an open-file entry is created.",
+    "The result returns to the user: file descriptor 3, the lowest free descriptor, because 0, 1 and 2 are already taken. Note that current G lib C actually implements open with the openat call, number 257."
+   ]
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "This code is a simplified system-call table with three functions and one entry function that checks the call number. First we trace a write call. The lib C wrapper puts the call number in the R A X register and executes syscall. The hardware enters kernel mode and jumps to the single entry point. The number is 1, which is write on Linux x86 64.",
+    "The entry function first checks the number. 1 is at least 0 and less than 3, so the number is valid.",
+    "Entry 1 of the table is a function pointer. Sys write is called and returns 3, the number of bytes written.",
+    "Now a new call arrives: open for the file notes dot t x t. The call number is 2.",
+    "The check runs again. 2 is at least 0 and less than 3, so the number is valid.",
+    "Entry 2 of the table is sys open. It is called and returns 3, the new file descriptor.",
+    "A third call asks directly for system call number 99.",
+    "99 is not less than 3, so it is outside the table. Without this check, the kernel would jump to a random address. The call is rejected with minus ENOSYS, which is minus 38.",
+    "Lib C turns the negative value into errno set to ENOSYS and returns minus 1 to the program. The kernel never uses a value from user space without validating it."
+   ]
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "This slide lists the system calls made by a program that copies one file to another. The first step asks for the input file name. Even this takes two calls: write to print a prompt on the screen, and read to get the name from the keyboard.",
+    "The same two calls are repeated to get the output file name.",
+    "The input file is opened with open. If open fails, for example because the file does not exist or there is no permission, it returns minus 1, and the program prints an error and exits.",
+    "The output file is created with open and the O create flag. With the O exclusive flag as well, the call fails if the file already exists.",
+    "Now comes the real work: a loop that reads from the input and writes to the output, until read returns 0, which means end of file.",
+    "Every open file is closed with close.",
+    "The program prints a message on the screen with write to tell the user that the copy is done.",
+    "Finally the process ends with exit. Even a simple program like this makes dozens of system calls. You can count them by running C P under S trace with the c option."
+   ]
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "This code copies a file with read and write. The source file is 10,000 bytes long. Open returns the lowest free descriptor. 0, 1 and 2 are taken, so in becomes 3, and the file offset is 0.",
+    "An empty destination file is created with creat, and out becomes 4.",
+    "Read enters the kernel and asks for at most 4096 bytes. It returns n equal to 4096, and the kernel advances the file offset to 4096.",
+    "The n bytes in the buffer are written to the destination. We write n bytes, as many as were read, not a fixed 4096.",
+    "Total becomes 4096. Each loop iteration costs two system calls: one read and one write.",
+    "Read is called again. N is 4096 again, and the offset moves to 8192.",
+    "Another 4096 bytes are written, and total becomes 8192.",
+    "Only 10,000 minus 8192, which is 1808 bytes, are left. Read returns fewer bytes than requested, so n is 1808. This is not an error.",
+    "The 1808 bytes are written, and total becomes 10,000.",
+    "The offset is now at end of file, so read returns 0. The loop condition is false and the loop ends.",
+    "Both descriptors are closed, so 3 and 4 can be reused.",
+    "The program prints one zero zero zero zero bytes. That is 12 system calls in all, because print F also makes a write call. With a 1-byte buffer, reading and writing alone would take about 20,000 calls."
+   ]
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "This slide shows the 11 steps of a read call with a file descriptor, a buffer and a byte count. The user program and the library are in user space, and the dispatcher and handler are in kernel space. In steps 1 to 3 the parameters are pushed on the stack: n bytes, the buffer address, and the descriptor. This is the old 32-bit x86 convention from Tanenbaum's example. On x86 64, the first six parameters go in registers.",
+    "Step 4: the library function read is called like an ordinary function, and the return address goes on the stack.",
+    "Step 5: the library puts the call number in the register the kernel expects. On Linux x86 64, R A X is set to 0 for read.",
+    "Step 6: the trap instruction runs. On x86 64 this is the syscall instruction. The CPU enters kernel mode and jumps to a fixed kernel address.",
+    "Step 7: the kernel looks at the call number and dispatches to the right handler through the system-call table.",
+    "Step 8: the handler copies up to n bytes from the file into the buffer. If no data is ready, the process blocks and the CPU goes to another process.",
+    "Step 9: when the work is done, control returns to user mode, at the instruction after the trap. The result, the number of bytes read, is in a register.",
+    "Step 10: the library function read returns to the user program.",
+    "Step 11: the program removes the parameters from the stack by increasing the stack pointer, and continues with the next instruction."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "There are three ways to pass parameters to a system call. Registers are the fastest way, and Linux passes up to six parameters like this. The second way puts the parameters in a block or table in memory and passes the address of the block in a register. The figure shows this: the program loads address X into a register, and system call 13 uses the table at X. The third way is the stack: the program pushes the parameters and the operating system pops them. The table shows the Linux x86 64 convention. R A X holds the call number, and the result on return. R D I, R S I and R D X hold the first three parameters, and R 10, R 8 and R 9 the next three. On ARM64, register x8 holds the number and x0 to x5 the parameters. On error the kernel returns a value between minus 1 and minus 4095. Lib C stores it in errno and returns minus 1 to the caller."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This program writes a message to the screen with write. First, msg points to the string Hello, Türkiye, which is stored in the read-only data segment.",
+    "Strlen gives 17 bytes. Hello, comma and space are 7 bytes. Türkiye is 8 bytes, because the letter ü takes 2 bytes in U T F 8. The exclamation mark and the newline add 2. A fixed value of 15 would cut the output.",
+    "The lib C wrapper sets R A X to 1 for write, R D I to 1 for standard output, R S I to the address of msg, and R D X to 17. Then it executes syscall.",
+    "In kernel mode, sys write passes the 17 bytes to the terminal behind descriptor 1, and the text appears on the screen.",
+    "Back in user mode, n is 17, the number of bytes written. It could also be smaller. This is called a partial write.",
+    "N is not minus 1, so there is no error. On error, write would return minus 1 and set errno.",
+    "Main returns 0, and lib C ends the process with exit group 0."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "This program reads from the keyboard with read. First, a buffer of 100 bytes is allocated on the stack. Its contents are uninitialized.",
+    "Descriptor 0 is standard input, the keyboard. No line has been typed yet, so the process blocks and the scheduler runs another process.",
+    "The user types hello and presses Enter. The terminal driver echoes the characters on the screen and buffers the line.",
+    "Once the line is complete, 6 bytes are copied into the buffer, the process wakes up, and read returns 6. No null character is added at the end.",
+    "N is 6, so there is no error, and the call to perror is skipped.",
+    "Write outputs exactly 6 bytes. The buffer is not a C string, so printing it with print F and the s format would be wrong.",
+    "The program exits with status 0."
+   ]
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "This slide shows the difference between a library function and a system call. The program calls print F. This is not a system call. It is a library function that runs in user mode.",
+    "Lib C formats the text and puts it in the standard output buffer. On a terminal this buffer is line-buffered. When output goes to a file or a pipe, it is fully buffered.",
+    "Because a newline arrived, lib C makes the system call write with 8 bytes, and the kernel passes the bytes to the terminal.",
+    "Write returns 8, and print F returns to its caller. S trace shows only write, not print F. The main headers are stdio, stdlib, string, math and time, and the POSIX header unistd. Implementations include G lib C, musl, and U C R T on Windows. Functions like strlen live entirely in the library, while functions like write wrap a system call."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "System calls fall into six types. Process control creates, terminates, loads and waits for processes, and sends signals, with calls such as fork, exec V E, exit, wait P I D and kill. File management creates, deletes, opens, closes, reads and writes files and their attributes, with open, read, write, close and stat. Device management requests, releases, reads, writes and controls devices, with I O control, read, write and M map. Information maintenance gets the time, the date, and system and process information, with get P I D, U name and clock get time. Communications covers connections, messages and shared memory, with pipe, socket, send message and shared memory open. Protection gets and sets permissions and user identity, with C H mod, C H own, U mask and set U I D. Windows has equivalents such as CreateProcess, ReadFile and DeviceIoControl. This grouping follows Silberschatz."
+  },
+  {
+   "slide": 27,
+   "text": "There are four basic POSIX calls for process management. Fork creates a child process that is a copy of the parent. Wait P I D waits for a child to terminate and writes its exit status into a variable. Exec V E replaces the memory image of the process with a new program, and it does not return if it succeeds. Exit terminates the process and passes the status to the parent. The figure shows the parent calling fork. The child starts as a copy, then calls exec V E to run a new program with the same P I D. Meanwhile the parent is blocked in wait P I D. When the child calls exit, the parent's wait P I D returns with the status. On error these calls return minus 1 and set errno. On Windows, a single CreateProcess call does the work of fork and exec V E together."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "This code is the main loop of a simple shell, running as process 812. The shell prints a prompt and waits for the user.",
+    "The user types L S. The command and its parameters are read and parsed. The command is slash bin slash L S.",
+    "Fork makes a copy of the shell. In the parent, fork returns 1045, the child's P I D, which is not 0. In the child, fork returns 0.",
+    "The parent calls wait P I D with minus 1, which means it waits for any child to finish. It blocks.",
+    "The child replaces itself with the L S program through exec V E. The P I D stays 1045. L S prints its output. Real shells search the PATH for the command.",
+    "L S finishes with exit 0. The parent's wait P I D returns, and status holds the exit status 0.",
+    "The loop starts over, and a new prompt is printed."
+   ]
+  },
+  {
+   "slide": 29,
+   "text": "These are the POSIX calls for file management. Open opens a file for reading, writing or both, and can create it if needed. It returns a file descriptor. Close closes an open file. Read reads up to n bytes from the file into a buffer, and write writes data from a buffer to the file. Both return the number of bytes. L seek moves the file position pointer. The starting point can be the beginning of the file, the current position, or the end of the file. Stat gets status information about a file, such as its size, permissions and times. The figure shows the file position, which starts at 0 and advances with each read and write. Current Linux also offers openat, p read, p write and stat x."
+  },
+  {
+   "slide": 30,
+   "text": "This table lists the calls for directory management and some others. Make dir creates a new directory, and remove dir removes an empty one. Link creates a new directory entry that points to the same file as an existing name, and unlink removes a directory entry. Mount attaches a file system, and u mount detaches it. Change dir changes the working directory. C H mod changes the protection bits of a file. Kill sends a signal to a process, and not only to kill it. Time returns the number of seconds since 1 January 1970 at midnight U T C, the Unix epoch. A 32-bit time value overflows on 19 January 2038. This is the year 2038 problem. Current systems use a 64-bit time value."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "In UNIX, a directory is a table of pairs: an i-node number and a name. The real information about the file lives in the i-node. At the start, the name memo in the directory usr jim refers to i-node 70, and the link count is 1.",
+    "Link adds a new entry called note in the directory usr ast, referring to the same i-node, 70. No data is copied, and the link count becomes 2.",
+    "Unlink on usr jim memo removes only that entry. The file lives on under the name note. When the count reaches 0 and no process holds the file open, its blocks are freed."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This code shows how the link count works together with an open file. A directory is just pairs of i-node numbers and names. Memo refers to i-node 70. The link count is 1, and the file size is 85 bytes.",
+    "Open resolves the path and opens i-node 70. The descriptor is 3, and the open count of the i-node becomes 1.",
+    "Link adds a new entry called note in usr ast, referring to the same i-node. No data is copied, and links becomes 2.",
+    "Unlink removes only the directory entry memo. The file lives on as note, and links becomes 1.",
+    "The last name, note, is removed too, so links becomes 0. The file has no path any more. But descriptor 3 still holds it open, so the i-node and data blocks are not deleted.",
+    "Read goes straight to the i-node through the descriptor. No name is needed. N is 85.",
+    "The last descriptor is closed, so links is 0 and the open count is 0. Only now does the kernel free the i-node and the data blocks. Temporary files are often deleted while still open in this way."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "This table shows the Win32 API equivalents of UNIX calls. Fork maps to CreateProcess, wait P I D to WaitForSingleObject, and exit to ExitProcess. Exec V E has no separate equivalent, because CreateProcess does that work too. Open maps to CreateFile, close to CloseHandle, read to ReadFile, write to WriteFile, and L seek to SetFilePointerEx. For directories there are CreateDirectory, RemoveDirectory, CreateHardLink and DeleteFile. Mount and u mount map to SetVolumeMountPoint and DeleteVolumeMountPoint. C H mod has no direct equivalent, because Windows uses access control lists, and kill corresponds to TerminateProcess. The Win32 API has thousands of functions. The actual kernel transition is done by the N T functions in N T D L L dot D L L. Their numbers change between versions and are not documented, so programs use the API."
+  },
+  {
+   "slide": 34,
+   "text": "This slide gives an overview of operating-system structures. They are ordered from those that run a lot in kernel mode to those that run very little there. On the left is the simple structure of MS-DOS. Then come monolithic kernels such as UNIX and Linux, modular kernels such as Linux with loadable modules and Solaris, and hybrid kernels such as Windows NT and macOS. Further right are microkernels such as MINIX 3, QNX and S E L 4, and at the far end the exokernel, Aegis and ExOS. The layered approach is not a placement but an organizing principle: components are split into hierarchical layers. Virtual machines are a separate axis: the hardware itself is virtualized, and several operating systems run on top of it."
+  },
+  {
+   "slide": 35,
+   "text": "MS-DOS is an example of a simple structure. The figure shows the application program, the resident system program, the MS-DOS device drivers and the ROM BIOS device drivers. An application can skip layers and reach lower ones directly. MS-DOS has no clear structure. It was written to be small and simple, for limited hardware. Interfaces and levels of functionality are not well separated, and applications can reach BIOS routines and the hardware directly. The Intel 8088 had no dual mode, so there was no hardware protection, and one faulty program could crash the whole system. There are no clear boundaries between modules and no data hiding. Silberschatz treats this as a simple structure, separate from monolithic kernels."
+  },
+  {
+   "slide": 36,
+   "text": "In a monolithic system, the whole operating system is linked as a single program that runs in kernel mode. Any procedure can call any other directly. The figure shows three levels. The main program looks at the call number and invokes the requested service procedure. The service procedures carry out the system calls. The utility procedures do work shared by several services, for example fetching data from user memory. Everything is in one binary, in one address space, in kernel mode. Most monolithic kernels today also accept drivers and file systems as loadable modules at run time."
+  },
+  {
+   "slide": 37,
+   "text": "Traditional UNIX and Linux use a monolithic kernel. The figure shows users, shells, commands and system libraries at the top, then the system-call interface, then the kernel, and the hardware controllers at the bottom. The kernel contains signals, terminal handling, the file system, swapping, block I/O, disk drivers, CPU scheduling, page replacement and virtual memory. The strengths are clear. Direct function calls are used, with no IPC and no mode switches, so the kernel is fast. The design and implementation are relatively simple and integrated. There are also weaknesses. One driver bug can crash the whole kernel. The code base is huge. Linux passed 40 million lines in 2025, so debugging and maintenance are hard."
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "In the layered approach the operating system is divided into layers. The bottom layer is closest to the hardware and the top layer is closest to the user. Each layer uses only the services of the layers below it. Layer 0 handles processor allocation and multiprogramming. It switches between processes on interrupts and timer expiry, so the layers above need not think about the single CPU.",
+    "Layer 1 manages memory and the drum. It allocates memory to processes and moves pages between the drum, the disk of that time, and memory.",
+    "Layer 2 handles communication between each process and the operator console.",
+    "Layer 3 manages I/O devices. The layers above work with abstract devices.",
+    "Layer 4 holds the user programs. They need not deal with memory, console or I/O details.",
+    "Layer 5 is the system operator. Dijkstra's THE system of 1968 had these six layers. The advantages are that debugging and verification proceed layer by layer, and abstraction and data hiding come easily. The disadvantages are that layers are hard to define, because dependencies often run both ways, and each layer crossing adds overhead. The idea lives on today in network stacks."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "In a microkernel, everything that is not essential is moved out of the kernel. Only IPC, which means message passing, basic scheduling, address-space management and interrupt handling remain. Drivers, file systems and the network stack run as server processes in user mode, and new services can be added in user space without changing the kernel. Examples are Mach, MINIX 3, QNX Neutrino in cars, the L4 family, the formally verified S E L 4, and Zircon, the kernel of Google Fuchsia. MacOS, by contrast, uses X N U, a hybrid derived from Mach. The principle is mechanism in the kernel and policy outside. There are clear advantages. A crashed driver does not bring the system down and can be restarted. The small kernel is easy to test, verify and port, and the attack surface is small. The cost is that messages and mode switches add overhead, although L4 designs greatly reduced it."
+  },
+  {
+   "slide": 40,
+   "steps": [
+    "This slide follows a file read on a microkernel. The application, the file system and the device driver are all in user mode. The application sends a read message to the file-system server, and the message passes through the kernel's IPC mechanism.",
+    "The kernel delivers the message to the file-system server in user mode.",
+    "The file system works out which block to read and sends a message, again through the kernel, to the disk driver.",
+    "The driver reaches the hardware through I/O that the kernel permits, and the replies come back the same way. In a monolithic kernel, this whole job is a single chain of function calls."
+   ]
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "This code shows a file read on a microkernel with send and receive. The file-system server, F S, and the disk driver are each a user-mode process, and both wait for work in receive. The client writes its request into a message: type read, file 7, offset 0. So far there are no messages.",
+    "The client calls send, which traps into the kernel. The kernel copies the message into the buffer of F S and wakes it up. The client blocks in receive, waiting for the reply. Messages: 1.",
+    "The receive call of F S returns, and the sender is recorded in the source field of the message. F S finds that offset 0 of file 7 is in block 120.",
+    "F S cannot touch the disk directly either. It sends a second message with block 120 to the disk driver and waits for the reply. Messages: 2.",
+    "The driver reads the block through I/O that the kernel permits, and returns the data to F S in a third message. F S prepares the reply.",
+    "The fourth message carries the reply to the client, and the client becomes ready.",
+    "F S goes back to the top of its loop and waits for new work in receive.",
+    "The client's receive returns, and the data is in the result field. One read took 4 messages, each with a switch between user mode and kernel mode. A monolithic kernel would finish the same job with function calls inside one system call."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "MINIX 3 is an example of a microkernel system. The figure shows user processes at the top, such as the shell, make and the compiler. Below them are server processes: the file system, the process manager, the reincarnation server and the network server. Below those are driver processes for the disk, the terminal, the network card and the printer. All of these run in user mode. Only the microkernel runs in kernel mode. It handles interrupts, processes, scheduling and IPC, and it has two kernel tasks, the clock and the system task. The reincarnation server monitors the health of the drivers and restarts a crashed driver without the user noticing, so the system heals itself. Privileges are split. Drivers reach I/O ports only through kernel calls, and only as far as allowed, so a faulty driver cannot corrupt memory."
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "On a microkernel, processes fall into two classes: clients that request services, and servers that provide them. The figure shows a client and a process server, a terminal server, a file server and a memory server, all in user mode. They communicate only by messages through the microkernel.",
+    "The second figure spreads the same model over four machines connected by a network. A client need not know whether a message is handled locally or on another machine, so the model extends naturally to distributed systems, like today's web and microservice architectures. Message passing is not secure by itself. Security depends on the kernel checking which process may send messages to which server."
+   ]
+  },
+  {
+   "slide": 44,
+   "text": "In 1992 there was a famous debate between Andrew Tanenbaum and Linus Torvalds. Tanenbaum defended the microkernel. In his post titled LINUX is obsolete, he called the monolithic design an outdated approach from the 1970s. He argued that a microkernel is more modular, flexible and portable, that damage from a bug in one component stays contained, and that the overhead of message passing becomes negligible as hardware gets faster. Torvalds defended the monolithic kernel. He argued that it is simpler to design and implement, that direct function calls are faster, and that in practice, code that works is what counts. The open-source development model also let Linux evolve quickly. Both sides proved partly right. Linux stayed monolithic but gained flexibility through loadable modules, user-space drivers such as FUSE and V F I O, and E B P F. Microkernels spread in safety-critical and embedded systems, such as QNX and S E L 4."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "In a modular structure, the kernel holds only core components, and other services are loaded at boot or at run time as modules. Examples are Linux loadable kernel modules, FreeBSD and Solaris. It is like layering, with defined interfaces, but more flexible, because any module can call any other. It is also like a microkernel, but no messages are needed, because modules run in kernel mode. At boot, the kernel and the required modules from init RAM F S are loaded. The L S mod command lists the loaded modules.",
+    "A USB stick is plugged in. A U dev event loads the driver, with its dependencies, through the command mod probe U S B storage. The V FAT module is loaded when the stick is mounted.",
+    "The module registers itself with the kernel and works through direct function calls. This is fast, but there is no isolation, so a faulty module can crash the kernel.",
+    "When the use count of a module is 0, mod probe with the r option, or R M mod, unloads it. Modules must match the kernel version."
+   ]
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "This slide shows two hybrid kernels. The first is Windows NT. In user mode are applications, environment subsystems such as Win32, and system services, with N T D L L dot D L L providing the system-call stubs. In kernel mode are the executive, with the I/O, memory, process and object managers, the security reference monitor and the cache, and also the graphics driver win 32 K, the device drivers, the kernel for scheduling and interrupts, and the hardware abstraction layer. Windows NT keeps microkernel ideas, such as subsystems and an object and message based design, but for performance it moved the executive, graphics and drivers into kernel mode.",
+    "The second example is X N U, the kernel of macOS and iOS. The Mach microkernel and the BSD layer share one kernel address space. Mach provides IPC, scheduling and virtual memory. BSD provides POSIX, networking, file systems and security. I O Kit is an object-oriented driver framework, and new drivers are moving out of the kernel into DriverKit in user space. The result combines microkernel modularity with monolithic speed."
+   ]
+  },
+  {
+   "slide": 47,
+   "text": "The exokernel is a research architecture proposed by Engler and Kaashoek at MIT in 1995. Its kernel is Aegis and its library operating system is ExOS. It is not a commercial operating system. The figure shows a web server, a database and a POSIX application, each with its own library operating system. The exokernel below them does only secure multiplexing and protection. It tracks which disk block, memory page or CPU time slice belongs to whom. A virtual machine gets a copy of the whole machine, but an exokernel hands out a share of a resource and checks ownership. The exokernel separates management from protection. Abstractions such as files and virtual memory come from the library operating systems at application level. This gives high performance through application-specific memory management and caching, but applications are complex to build. The idea lives on in unikernels and in kernel-bypass I/O such as DPDK and SPDK."
+  },
+  {
+   "slide": 48,
+   "text": "This table compares the structures. The simple structure puts everything in the kernel without restrictions. It is small and simple but has no protection, as in MS-DOS. The monolithic structure has all services in the kernel. It is fast but has no fault isolation, as in UNIX and Linux. The layered structure uses hierarchical layers. It is easy to verify, but it adds overhead and the layers are hard to define, as in THE and MULTICS. A microkernel keeps only IPC, scheduling and memory in the kernel. It is reliable but has message overhead, as in MINIX 3, QNX and S E L 4. The modular structure has a kernel with modules. It is flexible and fast, but every module has full privilege, as in Linux and FreeBSD. The hybrid structure combines a microkernel with selected services. It is balanced but complex, as in Windows and macOS. The exokernel does only protection. It gives application-specific speed but is hard to develop for. Real systems are not pure. Linux is monolithic and modular, Windows and macOS are hybrid, and nearly all are layered to some degree."
+  },
+  {
+   "slide": 49,
+   "text": "A hypervisor, also called a virtual machine manager, creates virtual machines on one physical machine. Each one looks like an independent computer. Each guest operating system believes it has its own CPU, memory, disk and I/O devices, and different operating systems can run at the same time on the same hardware. The figure shows a nonvirtual machine on the left, where one kernel accesses the hardware directly. On the right, three virtual machines, each with its own kernel and processes, run on the hypervisor. The idea goes back to IBM VM 370 in 1972. Today it is the basis of cloud computing, with server consolidation, isolation, snapshots and live migration. A type 1 hypervisor runs on the hardware, and a type 2 hypervisor runs on a host operating system. A container carries no kernel of its own. It isolates processes that share one kernel."
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "This slide shows two multiprocessor designs. The first is symmetric multiprocessing, or SMP. Each CPU has its own registers and cache and shares main memory over a bus. Every CPU can do any work, including running the operating system. So kernel data structures must be protected by locks. The big kernel lock of Linux was removed entirely in 2011.",
+    "The second is a multicore chip. The cores are on the same chip and share nearby L2 and L3 caches, so they communicate faster and with less energy. Performance and efficiency cores, common in 2026, give the scheduler new work."
+   ]
+  },
+  {
+   "slide": 51,
+   "steps": [
+    "This slide follows the path from source code to a running process. The compiler turns main dot c into a relocatable object file. Addresses are not final yet, and external symbols such as print F are not resolved.",
+    "The linker combines the object files and static libraries, resolves symbols, fixes up addresses and produces an executable program.",
+    "The shell calls exec V E. The loader in the kernel reads the file header, maps the segments into the address space, and starts the dynamic linker.",
+    "Shared libraries such as lib C are linked at run time and shared among processes. File formats are specific to each operating system: ELF on Linux, P E on Windows, and Mach O on macOS. So programs cannot move directly between operating systems."
+   ]
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "Booting covers everything from loading the kernel into memory to starting the first user process. The old BIOS ran the code in the first sector of the disk, the M B R. U E F I loads a file, not a sector. On Linux, system D analyze shows the time of each stage. At power-on, the CPU resets and starts running firmware in flash memory from a fixed address set by the hardware.",
+    "U E F I tests memory and devices with the power-on self-test. Then, following the boot order stored in N V RAM, it loads the bootloader from the EFI system partition on a G P T disk. With Secure Boot on, the signature is verified.",
+    "The bootloader, such as GRUB 2 or system D boot, shows a menu. It puts the chosen kernel and the initial RAM disk, init RAM F S, in memory and jumps to the kernel.",
+    "The kernel starts memory management, the scheduler and the drivers. Scripts in init RAM F S load the modules that are needed.",
+    "The real root file system is mounted, for example after unlocking an encrypted disk, and init RAM F S is discarded.",
+    "The kernel starts P I D 1, system D, which brings up services, the network and the login screen. From then on, every process descends from P I D 1. On Windows the chain is winload, then N T O S kernel, then S M S S, then winlogon."
+   ]
+  },
+  {
+   "slide": 53,
+   "text": "Here are six review questions. Why can a user-mode program not execute I/O instructions directly, and what happens if it tries? What is the difference between print F and write, and which one is a system call? Why is fork called once but returns twice, and what does it return in the parent and in the child? What happens if a driver crashes on a microkernel, and on a monolithic kernel? Do loadable modules make Linux a microkernel? And what is the first user process the kernel starts at boot, and why does it matter? Try to answer the questions yourself first, then compare with the answers on the slide."
+  },
+  {
+   "slide": 54,
+   "text": "These are the references for this chapter. Silberschatz, Galvin and Gagne, Operating System Concepts, tenth edition, chapters 2 and 18. Tanenbaum and Bos, Modern Operating Systems, fourth edition, sections 1.5 to 1.7 and chapter 7. Arpaci-Dusseau and Arpaci-Dusseau, Operating Systems: Three Easy Pieces. The Linux manual pages for syscalls, syscall, fork, pipe and mount. And the 1995 paper by Engler, Kaashoek and O'Toole on the exokernel, an operating system architecture for application-level resource management."
+  },
+  {
+   "slide": 55,
+   "text": "This is the end of Chapter 2, Operating-System Structures. The next chapter is Chapter 3: Processes."
+  }
+ ]
+}

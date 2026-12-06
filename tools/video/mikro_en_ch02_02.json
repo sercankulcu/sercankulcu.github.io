@@ -1,0 +1,205 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_02_02_8086_Registers.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Microprocessors, Chapter 2.2: 8086 Registers. In this chapter we look at the register set of the 8086. First we cover the A X, B X, C X and D X registers, then S P, B P, S I and D I, and then the segment registers and the instruction pointer. After that we study the FLAGS register, its status and control flags, and the instructions that change the flags."
+  },
+  {
+   "slide": 2,
+   "text": "These are the learning outcomes of the chapter. First, you should be able to list the 14 registers of the 8086 by group and explain how they are used as 8-bit and 16-bit registers. Second, you should know the implicit roles of A X, B X, C X, D X, S P, B P, S I and D I in instructions. Third, you should be able to explain which results set the carry, zero, sign, overflow, parity and auxiliary carry flags, and how the direction, interrupt and trap flags control the processor. Finally, you should know which accesses use the register pairs C S and I P, S S and S P, S S and B P, D S and S I, and E S and D I."
+  },
+  {
+   "slide": 3,
+   "text": "A register is a small and very fast storage cell inside the processor. The registers of the 8086 are 16 bits wide, and four of them can also be split into two 8-bit halves. A memory access takes several clock cycles over the external bus, but a register access costs almost nothing. Registers hold temporary data, addresses, counters and results. Most instructions need at least one operand in a register, because the 8086 has no memory to memory MOV or ADD. In total the 8086 has 14 registers: four general-purpose data registers, four pointer and index registers, four segment registers, the instruction pointer I P, and the FLAGS register."
+  },
+  {
+   "slide": 4,
+   "text": "This diagram shows the whole register set. The data registers are A X, the accumulator, B X, the base, C X, the counter, and D X, the data register. Each one has a high half and a low half, such as A H and A L. The pointer and index registers are S P, the stack pointer, B P, the base pointer, S I, the source index, and D I, the destination index. The segment registers are C S for code, D S for data, S S for stack and E S for extra. Finally there are the instruction pointer and the FLAGS register. All of them are 16 bits. Only A X, B X, C X and D X split into halves. In this course the eight registers from A X to D I count as the general-purpose registers."
+  },
+  {
+   "slide": 5,
+   "text": "The general-purpose registers hold temporary data. Most instructions accept any of them, but some instructions use a particular register implicitly. The table lists these roles. A X, the accumulator, is used by MUL, DIV, IN, OUT and the string load and store instructions. B X, the base, is used for memory addressing and by XLAT. C X, the counter, is used by LOOP and REP, and C L holds the shift count. D X holds the high half of a multiply or divide result, and also a port address. S P is used by PUSH, POP, CALL and RET. B P is used for the stack frame. S I is the string source with D S, and D I is the string destination with E S."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "This trace shows how A X works as one 16-bit register and as two 8-bit halves. The first MOV puts hex 1234 in A X, so A H is hex 12 and A L is hex 34.",
+    "MOV A L, hex F F writes only the low half. A H keeps hex 12, so A X becomes hex 12 F F.",
+    "Now we add 1 to A L. Hex F F plus 1 is hex 100, which does not fit in 8 bits. A L becomes 0, the carry flag and the zero flag are 1, and the carry does not reach A H. A X is hex 1200.",
+    "A X is set back to hex 12 F F.",
+    "This time the add is 16-bit. Hex 12 F F plus 1 is hex 1300, so the carry moves into A H and the carry flag is 0."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "A X is the accumulator. It is 16 bits wide and splits into two 8-bit parts, A H, the high part, and A L, the low part. 8-bit instructions can use A H and A L separately. A X is used mostly in arithmetic and logic instructions. Some instructions use A X or A L implicitly, for example MUL, DIV, IN and OUT, CBW, DAA, and the string instructions LODSB and STOSB. With A X, many instructions are encoded one byte shorter, such as ADD A X with a 16-bit constant. In the example, A X gets 5, and adding A X to itself gives hex A, which is 10. Adding a register to itself is the same as multiplying it by 2. The program then ends with the DOS exit call, interrupt hex 21 with hex 4 C in A H."
+  },
+  {
+   "slide": 8,
+   "text": "B X is the base register. It is 16 bits and splits into B H and B L. B X is the only data register that can hold an offset in indirect memory addressing, as in the memory location B X points to, B X plus S I, or B X plus 4. It often holds the base address of an array or a table. Addressing through A X, C X or D X does not exist on the 8086. The diagram shows memory in the data segment. MOV B L with the address hex 500 in brackets does not put the number hex 500 in B L. It reads the byte at offset hex 500 in the data segment, which is hex 25. To load the number itself, we drop the brackets and write MOV B X, hex 500."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "This trace uses B X as a pointer into memory. First B X gets the number hex 500, so it can now serve as an address.",
+    "MOV A L from the memory location B X points to reads the byte at hex 500, so A L becomes hex 25.",
+    "The same kind of access also works with a constant address. D L gets the byte at hex 501, which is hex 17.",
+    "ADD A L, D L adds the two bytes. Hex 25 plus hex 17 is hex 3 C, so A L becomes hex 3 C.",
+    "A L is written to B X plus 2, which is address hex 502. Memory changed, but B X did not."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "C X is the counter register. It is 16 bits and splits into C H and C L. It is used for loops with LOOP, for repeats with REP, and for counting. The LOOP instruction first subtracts 1 from C X, and then jumps to the label if C X is not zero. LOOP does not affect the flags. In shift and rotate instructions, a count greater than 1 goes in C L, as in shift A X left by C L. The JCXZ instruction jumps if C X is zero, which guards against an empty loop. In the example, C X gets 5, so the loop body runs five times. Be careful: if we enter the loop with C X equal to zero, the first LOOP sets C X to hex F F F F, and the loop runs 65536 times."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "This trace adds 5, 4, 3, 2 and 1 with a LOOP. The first instruction sets C X to 5, so the loop will run 5 times.",
+    "The sum starts at zero in A X.",
+    "The loop body adds C X to A X. 0 plus 5 is 5.",
+    "LOOP decrements C X from 5 to 4. It is not zero, so the program jumps back to AGAIN.",
+    "A X plus C X: 5 plus 4 is 9.",
+    "LOOP decrements C X from 4 to 3. Not zero, so we jump back.",
+    "A X plus C X: 9 plus 3 is 12.",
+    "LOOP decrements C X from 3 to 2. Not zero, so we jump back.",
+    "A X plus C X: 12 plus 2 is 14.",
+    "LOOP decrements C X from 2 to 1. Not zero, so we jump back.",
+    "A X plus C X: 14 plus 1 is 15.",
+    "LOOP decrements C X from 1 to 0. Now there is no jump, and the loop exits.",
+    "The result is copied to D X. 5 plus 4 plus 3 plus 2 plus 1 is 15, which is hex F."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "D X is the data register. It is 16 bits and splits into D H and D L. A 16-bit multiply gives a 32-bit result: D X holds the high word and A X holds the low word. We write this pair as D X colon A X. In a 16-bit divide, the dividend is D X colon A X, the quotient goes to A X and the remainder goes to D X. I O port numbers above 255 must be given in D X, as in OUT D X, A L. In DOS calls with interrupt hex 21, D X often holds the address of a string. For example, MUL B X multiplies A X by B X and puts the product in D X colon A X. The 8-bit MUL B L gives A X equal to A L times B L and leaves D X alone."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "This trace shows D X in a multiply and as a port address. First A X gets hex 1234.",
+    "B X gets hex 100, which is 256.",
+    "MUL B X multiplies them. The product is hex 123400, so D X gets hex 12 and A X gets hex 3400. The high half is not zero, so the carry and overflow flags are 1.",
+    "A X gets hex F F. The old high word is still in D X.",
+    "B L gets 2. B H is unchanged, so B X is hex 102.",
+    "MUL B L is an 8-bit multiply. Hex F F times 2 is hex 1 F E, which goes to A X. D X is unchanged, and since A H is not zero, the carry and overflow flags are 1.",
+    "Now D X is used as a port number. It gets hex 3 F 8, the COM1 serial port.",
+    "OUT sends hex F E from A L to port hex 3 F 8. Port numbers above 255 require D X."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "S P is the stack pointer. This 16-bit register holds the offset of the top item on the stack. The address is always relative to the stack segment, so the physical address is formed from S S and S P. The stack is last in, first out: PUSH adds an item and POP removes one. On the 8086, stack items are always 16 bits. The stack grows downward in memory. PUSH first subtracts 2 from S P and then writes. POP first reads and then adds 2 to S P. The diagram shows two pushed words and S P moving down. The common statement that S P is hex F F F E on an empty stack holds for COM programs, because DOS and emu8086 set it that way. It is not a general rule."
+  },
+  {
+   "slide": 15,
+   "text": "B P is the base pointer. This 16-bit register marks a fixed position on the stack. Memory accesses through B P use the stack segment by default, so B P plus 4 means offset B P plus 4 in the S S segment. B P is used to access the stack parameters and local variables of a procedure. S P keeps changing with PUSH and POP, but B P stays fixed during the procedure, so the positions of the parameters are known. In the example procedure, B P is pushed, then S P is copied into B P as the frame base. The first parameter is read from B P plus 4. At the end B P is popped and RET 2 returns. PUSH B P followed by MOV B P, S P is the classic procedure prologue."
+  },
+  {
+   "slide": 16,
+   "text": "S I and D I are the index registers. S I, the source index, is a 16-bit offset in the data segment. It points to the data to be read. In string instructions such as MOVSB, CMPSB and LODSB, the source is D S colon S I. For example, MOV S I, hex 2000 points S I at a memory location. D I, the destination index, is also 16 bits. In string instructions it is an offset in the extra segment, E S, and it points to where data will be written. MOVSW, STOSB and SCASB use E S colon D I as the destination. Outside string instructions, S I and D I are plain index registers that use the D S segment. After each string step, S I and D I move up or down by 1 for bytes or 2 for words, depending on the direction flag."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "This trace copies the string ABC with S I and D I. CLD clears the direction flag, so S I and D I will increase on each step.",
+    "S I gets hex 200, the start of the string ABC that we want to copy.",
+    "D I gets hex 300, the start of the destination area.",
+    "C X gets 3, so REP repeats MOVSB at most 3 times.",
+    "Pass 1 copies A. S I becomes hex 201, D I becomes hex 301, and C X becomes 2.",
+    "Pass 2 copies B. S I becomes hex 202, D I becomes hex 302, and C X becomes 1.",
+    "Pass 3 copies C. C X becomes 0, so REP ends."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "The segment registers C S, D S, S S and E S hold the start of the code, data, stack and extra segments. Each segment is 64 kilobytes. The instruction pointer, I P, holds the offset within C S of the next instruction to execute. I P cannot be written with MOV. Only JMP, CALL, RET and interrupts change it. A segment register cannot take an immediate value, so we first load the value into a register and then write, for example, MOV D S, A X. The table shows the register pairs: C S and I P for the next instruction, S S and S P for the top of the stack, S S and B P for the stack frame, and D S with B X, S I or D I for data. The physical address is the segment times 16 plus the offset. With D S equal to hex 2000 and B X equal to hex 500, the address is hex 20500."
+  },
+  {
+   "slide": 19,
+   "text": "The FLAGS register is also called the status register. 9 of its 16 bits are used. It describes the result of the last arithmetic or logic instruction, and it decides whether conditional jumps such as JZ, JC and JG are taken. The diagram shows the bit positions. There are 6 status flags: carry, parity, auxiliary carry, zero, sign and overflow. The hardware sets or clears them according to the result. There are 3 control flags: direction, interrupt and trap. They change how the processor runs, and the programmer sets them with instructions such as CLD, STD, CLI and STI."
+  },
+  {
+   "slide": 20,
+   "text": "The sign flag tells whether the result is negative or positive. It is a copy of the most significant bit of the result. If this bit is 1, the number read as signed is negative, and the sign flag is 1. If the bit is 0, the number is positive or zero, and the sign flag is 0. The most significant bit is bit 7 for 8-bit results and bit 15 for 16-bit results. In the table, results from 0 to hex 7 F give a sign flag of 0, and results from hex 80 to hex F F give 1. For example, hex 35 gives 0 and hex C 2 gives 1. Note that the processor does not know whether a number is signed or unsigned. Reading the result as a signed two's complement number is the programmer's job."
+  },
+  {
+   "slide": 21,
+   "text": "The zero flag tells whether the result is zero. If the result is 0, the zero flag is 1, otherwise it is 0. So the flag and the result look inverted. CMP A X, B X sets the zero flag on equality, and then JE or JZ jumps. For example, SUB A L, A L gives zero in A L and sets the zero flag. The parity flag is 1 if the number of ones in the low 8 bits of the result is even, and 0 if it is odd. Even in a 16-bit operation, only the low byte counts. Hex 3 has two ones, so the parity flag is 1. Hex 7 has three ones, so the parity flag is 0. The parity flag was once used for error checking in serial communication."
+  },
+  {
+   "slide": 22,
+   "text": "The auxiliary carry flag is 1 if a carry in addition, or a borrow in subtraction, passes from bit 3 to bit 4. Otherwise it is 0. In other words, it shows a carry out of the low nibble, the low 4 bits. This flag is used in BCD arithmetic, where each decimal digit from 0 to 9 is stored in 4 bits. The instructions DAA, DAS, AAA and AAS use it. In the example, 8 plus 9 gives hex 11, and a carry passes from bit 3 to bit 4, so the auxiliary carry flag is 1. DAA then corrects the result to hex 17, which is BCD 17. There is no conditional jump on this flag and no instruction that sets or clears it directly. Still, LAHF and PUSHF can read it, and SAHF and POPF can write it."
+  },
+  {
+   "slide": 23,
+   "text": "The carry flag is 1 if the result of an n-bit operation does not fit in n bits, that is, if a carry leaves the most significant bit. Otherwise it is 0. A borrow in subtraction, when a smaller number minus a larger one is computed, also sets it. The carry flag signals overflow for unsigned numbers. In shifts and rotates, the bit shifted out goes to the carry flag. The programmer can change it with STC, which sets it, CLC, which clears it, and CMC, which complements it. In multi-byte addition, ADC carries it into the next byte. The table shows examples: hex F F plus 1 and hex 80 plus hex 80 both give 0 with a carry. Hex 70 plus hex 10 gives hex 80 with no carry. 5 minus 7 borrows, so the carry flag is 1, while 7 minus 5 does not."
+  },
+  {
+   "slide": 24,
+   "text": "The overflow flag is 1 if the result, read as a signed number, does not fit in the operand size. The signed range is minus 128 to 127 for 8 bits, and minus 32768 to 32767 for 16 bits. For addition the rule is simple: overflow happens when two positive numbers give a negative result, or two negative numbers give a positive result. Adding numbers of opposite sign never overflows. In hardware, the overflow flag is 1 when the carry into the most significant bit differs from the carry out of it. The table compares both views. Hex 7 F plus 1 is fine unsigned, but signed it overflows, so only the overflow flag is set. Hex F F plus 1 is minus 1 plus 1 in signed form, so only the carry flag is set. Hex 80 plus hex 80 sets both. The carry flag signals unsigned overflow, the overflow flag signed overflow, and the two are independent."
+  },
+  {
+   "slide": 25,
+   "text": "The direction flag sets the direction in which string instructions step through memory. When it is 0, they go from low to high addresses and S I and D I increase on each step. When it is 1, they go from high to low addresses and S I and D I decrease. The step is 1 for byte instructions and 2 for word instructions. CLD clears the direction flag and STD sets it. Direction matters when we copy overlapping areas. If the destination lies ahead of the source, we must copy from the end, using STD. The diagram shows both directions over addresses 100 to 104."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "This trace moves the string KLMN one place to the right, so the source and the destination overlap. First S I gets hex 111, the address of the last source byte, N.",
+    "D I gets hex 112, the last destination byte, one place to the right.",
+    "C X gets 4, the number of bytes to copy.",
+    "STD sets the direction flag to 1, so string instructions will decrement S I and D I on each step.",
+    "The first MOVSB copies N from hex 111 to hex 112. S I and D I go down by 1, and C X is 3.",
+    "The second MOVSB copies M from hex 110 to hex 111. S I and D I go down by 1, and C X is 2.",
+    "The third MOVSB copies L from hex 10 F to hex 110. C X is 1.",
+    "The fourth MOVSB copies K from hex 10 E to hex 10 F. C X is 0. The result is K K L M N, so the array shifted correctly.",
+    "CLD restores the direction flag to 0. A forward copy would have carried K into every byte and given five Ks. When the destination lies ahead of the source, copy backward."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "The interrupt flag controls external hardware interrupts that arrive on the INTR input. When it is 1, maskable interrupt requests from peripherals are serviced. When it is 0, these requests are ignored, or masked. STI sets the flag and CLI clears it. The non-maskable interrupt and software interrupts with INT are not affected by this flag. The trap flag is used for on-chip debugging. When it is 1, the processor is in single-step mode: after each instruction an internal interrupt 1 occurs and the single-step interrupt service routine runs. This lets us examine a program one instruction at a time, as in DEBUG or the single step mode of emu8086. When it is 0, execution is normal. There is no direct instruction for the trap flag. We use PUSHF, change bit 8, and then POPF."
+  },
+  {
+   "slide": 28,
+   "text": "This table summarizes the instructions that change flags. CLC clears the carry flag, STC sets it, and CMC complements it. CLD and STD clear and set the direction flag, and CLI and STI clear and set the interrupt flag. LAHF copies the low flag byte into A H, and SAHF writes A H into the low flag byte. PUSHF pushes the FLAGS register onto the stack, and POPF pops it back. The second table shows how instruction groups affect flags. ADD, ADC, SUB, SBB, CMP and NEG update all six status flags. INC and DEC update all of them except the carry flag. AND, OR, XOR and TEST clear the carry and overflow flags, update parity, zero and sign, and leave auxiliary carry undefined. MOV, PUSH, POP, XCHG, LEA, LOOP and JMP do not affect the flags."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "This trace reads and writes flags with LAHF, SAHF and CMC. The diagram shows the low flag byte: sign, zero, auxiliary carry, parity and carry. First A L gets hex F F.",
+    "Hex F F plus 1 gives 0 in A L. The carry, zero and auxiliary carry flags are 1, and parity is 1 because zero has no ones, an even count.",
+    "LAHF copies the low flag byte to A H, so A H becomes hex 57. Bit 1 is always 1.",
+    "CMC flips the carry flag from 1 to 0. The other flags stay the same.",
+    "CLC clears the carry flag. It was already 0.",
+    "STC sets the carry flag to 1. This is how we set up the carry before a multi-byte ADC or SBB.",
+    "A H gets hex C 1. Bits 7, 6 and 0 are 1, which match the sign, zero and carry flags.",
+    "SAHF writes A H into the low flag byte. Sign, zero and carry become 1, and auxiliary carry and parity become 0. Overflow, direction, interrupt and trap are not affected."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "This slide holds an interactive 8086 lab. From the preset example list we can choose the programs we traced in this chapter: A X with A H and A L, looping with C X, D X and A X with MUL, backward copy with STD, LAHF, SAHF and CMC, indirect access with B X, and REP MOVSB. The screen shows the program code, the registers, the flags, memory, the stack and an output area. The buttons Step, Back, Play, Run and Reset run the program one instruction at a time or to the end, and Edit lets you change the code. Open the slides page, run the programs yourself step by step, and watch how the registers and flags change after each instruction."
+  },
+  {
+   "slide": 31,
+   "text": "Let us summarize the chapter. A X, B X, C X and D X are data registers that split into halves. S P and B P serve the stack, S I and D I serve strings and indexing, C S, D S, S S and E S hold the segments, and I P holds the next instruction. Many registers have implicit roles: MUL and DIV use A X and D X, LOOP and REP use C X, B X addresses use D S, B P addresses use S S, strings use D S with S I and E S with D I, and ports use D X. The carry flag shows unsigned overflow and the overflow flag signed overflow. The zero flag marks a zero result, the sign flag copies the top bit, the parity flag gives the parity of the low byte, and the auxiliary carry flag shows a nibble carry. Direction, interrupt and trap are control flags. Finally, a segment register cannot take a constant."
+  },
+  {
+   "slide": 32,
+   "text": "Here are five exercises. The first asks for A X after MOV A L, 0 and INC A H, starting from hex 3 A 7 F. The second asks for A L and the carry, zero, sign, overflow and parity flags after adding hex 64 to hex 9 C. The third adds hex 50 to hex 50 and asks why the carry and overflow flags differ. The fourth asks for S P after three pushes and one pop, starting from hex 100. The fifth asks how many times a LOOP runs when C X starts at 0. The answers are on the slide. Try each exercise yourself first, then check your results."
+  },
+  {
+   "slide": 33,
+   "text": "These are the references for this chapter. Intel, The 8086 Family User's Manual, from 1979. Barry B. Brey, The Intel Microprocessors, eighth edition. Muhammad Ali Mazidi and Janice G. Mazidi, The x86 PC: Assembly Language, Design, and Interfacing, fifth edition. The emu8086 documentation, its sections on the 8086 instructions and addressing modes. And Mehmet Bodur's introduction to microprocessors, a book in Turkish."
+  },
+  {
+   "slide": 34,
+   "text": "This is the end of Chapter 2.2, 8086 Registers. The next chapter is Chapter 3.1: Programming Languages."
+  }
+ ]
+}

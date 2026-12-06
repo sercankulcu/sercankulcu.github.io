@@ -1,0 +1,335 @@
+{
+ "deck": "files/java/slides/Chapter_11_Database_Programming.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to Object-Oriented Programming with Java. This is Chapter 11, Database Programming. We look at persistent storage, the relational model, SQLite and the main SQL commands. Then we combine tables with JOIN and GROUP BY, and we use JDBC to insert, read, update and delete records. We finish with PreparedStatement and transactions."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you should be able to explain why we need databases, how they differ from plain files, and what the relational model is: tables, rows, columns and primary keys. Second, you should write the basic SQL commands: CREATE TABLE, INSERT, SELECT, UPDATE and DELETE. You should narrow queries with WHERE, ORDER BY and LIMIT, combine tables with JOIN, and group rows with GROUP BY. Third, you should connect from Java to SQLite with Connection, Statement and ResultSet, and close these resources with try-with-resources. Finally, you should prevent SQL injection with PreparedStatement, and run several statements as one transaction with commit and rollback."
+  },
+  {
+   "slide": 3,
+   "text": "Why do databases matter? The variables and objects of a program live in RAM, so they are lost when the program exits. Persistent storage keeps data on disk for the long term, after the program has stopped. Student grades, bank accounts and game scores must all persist. A database is an organized collection of data that is easy to query. The software that manages it is called a database management system, or D B M S. The figure shows the idea: we save data to a file such as school dot db with INSERT and UPDATE, and when the program starts again we read it back with SELECT. You can think of a database as a library's cataloged archive. You find a book without walking past every shelf."
+  },
+  {
+   "slide": 4,
+   "text": "Are plain files enough? For a settings file, a log or a short list, yes. But as data grows and gets complex, we need a database. The table compares the two. To search a flat file, we read it from start to end, while a database uses an index and a one-line SQL query. To update a file we often rewrite the whole file, while a database changes only the affected row. If two programs write a file at once, the data can be corrupted. A database uses locking and transactions. With files, checking the format is up to the programmer, but a database has data types and constraints such as NOT NULL, UNIQUE and CHECK. And after a crash, a half-done write can corrupt a file, while a database rolls back a half-done transaction."
+  },
+  {
+   "slide": 5,
+   "text": "Here are the key features of a database. First, fast data access: indexes find a record among millions of rows almost at once. Second, field-level security: rights can be given per table or even per column, so for example only accounting sees the salary column. This is true for server systems such as PostgreSQL and MySQL. SQLite has no users or rights, and access depends on file permissions. Third, portable and standard APIs: SQL is a standard, and in Java, JDBC reaches different databases through one interface. Fourth, independence from file layout. The program does not know how the data is stored. It says what it wants in SQL, and the D B M S decides how to get it. On top of these, databases offer integrity constraints and transactions."
+  },
+  {
+   "slide": 6,
+   "text": "A relational database stores data in tables. The figure shows a users table with three columns: id, name and email. A column is one attribute of the data. It has a name and a data type, for example name is of type TEXT. A row holds all the information about one entity, here one user, such as Ahmet Yılmaz. The primary key identifies each row uniquely, so no two rows share the same id. There is a useful analogy with Java. A table is like a class, a column is like a field, and a row is like an object."
+  },
+  {
+   "slide": 7,
+   "text": "There are several kinds of databases. Relational databases use tables and SQL. Oracle, SQL Server, MySQL and PostgreSQL are examples, and they make up about 77 percent of usage. NoSQL and search systems use models without tables, such as documents, key-value stores and search indexes. MongoDB and Elasticsearch are examples, with about 23 percent. There are also embedded relational databases such as SQLite, which runs inside the program and is common where little data is shared. In this chapter the examples use SQLite, because it is the easiest to set up. The SQL and JDBC code is almost the same for other relational databases."
+  },
+  {
+   "slide": 8,
+   "text": "What is SQLite? It is an embedded relational database. It runs as a library inside the program. It is serverless: there is no separate program, installation or administrator. It is self-contained: all tables are stored in a single disk file, for example sample dot db. It is cross-platform, so the same file opens on Windows, Linux, macOS and Android. It is easy to install, open source and free, and it is the most widely used embedded database in the world. It is common in mobile apps, embedded systems, small applications and desktop programs such as browsers and e-mail clients. It is not a good fit for large systems where many users write at the same time over a network."
+  },
+  {
+   "slide": 9,
+   "text": "This slide compares server-based and embedded databases. With a server-based database such as MySQL or Oracle, the Java program and the database server are two separate processes. They talk over the network, for example on port 3306, and you need a user name and password. With SQLite there is only one process. The Java program uses the SQLite library, which reads and writes one file directly. For setup, a server needs installation and user accounts, while SQLite needs only one jar in the project. A server manages many data files, while SQLite uses a single dot db file. A server supports many writers at once, while SQLite allows one writer at a time."
+  },
+  {
+   "slide": 10,
+   "text": "To use SQLite from Java we need the SQLite JDBC driver, a jar file from the xerial project on GitHub. A second useful tool is DB Browser for SQLite. It opens a dot db file, shows the tables visually and runs SQL. To add the driver in Eclipse, put the jar in a lib folder in the project. Then right-click the project, choose Build Path, then Configure Build Path. On the Libraries tab, select Classpath, click Add JARs, pick the jar, and click Apply and Close. From the command line, we compile with javac as usual, and run with java and the class path option that includes the jar. On Linux and macOS the class path separator is a colon instead of a semicolon. Compiling needs no driver, because the java dot sql package comes with the JDK."
+  },
+  {
+   "slide": 11,
+   "text": "SQL, the Structured Query Language, is the common language of relational databases. The table lists the most common commands. CREATE TABLE creates a new table. INSERT INTO adds a new record, SELECT queries the table, UPDATE changes existing records, and DELETE removes records. These four match the letters of CRUD: create, read, update and delete. SQL keywords are not case-sensitive, but we write them in capitals to make them easy to read. Text values go in single quotes, as in the name Ali. A star in SELECT means all columns. WHERE picks the rows that a command applies to."
+  },
+  {
+   "slide": 12,
+   "text": "Here we create a members table. IF NOT EXISTS means there is no error if the table already exists. The id column is INTEGER PRIMARY KEY, so it is unique. If we give no value, SQLite assigns the largest id plus 1. The name column is TEXT NOT NULL, so it is required. The email column is UNIQUE, so it cannot repeat. The age column has a CHECK that age is at least 0. A command that breaks a constraint is rejected with a message such as NOT NULL constraint failed. The table on the right shows the SQLite types and their Java counterparts. INTEGER maps to int or long, read with get int. REAL maps to double, TEXT to String, and BLOB to a byte array. NULL means no value."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "We now run SQL commands one by one and watch the users table change. First, CREATE TABLE makes a table with three columns, id, name and email, and no rows yet.",
+    "INSERT adds Ahmet Yılmaz with his email. We gave no id, so SQLite assigned 1. One row was affected.",
+    "A second INSERT adds Ayşe Demir. She gets id 2, which is the largest id plus 1.",
+    "UPDATE sets the name to Mehmet Akdeniz where id is 1. Only the first row is picked, and only the name changes. The email stays the same.",
+    "DELETE removes the row where id is 1. One row is affected.",
+    "Finally, SELECT star reads the table. A query does not change the table. The result is one row: id 2, Ayşe Demir, with her email."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "SELECT can filter, sort and limit. We use a scores table with five players: ada 72, can 95, ece 58, efe 95 and naz 81. The first query keeps scores below 90 and sorts them from largest to smallest, giving naz, ada and ece. The second query sorts by score descending, then by player name for ties, and takes the first 3 rows: can 95, efe 95 and naz 81. The third query uses LIKE with e percent, which means names starting with e, giving ece and efe. The last query counts the rows with a score of at least 60 and computes the average and the maximum: 4 rows, average 85.75, and maximum 95. WHERE filters rows, ORDER BY sorts, and LIMIT takes the first rows."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "We trace how a SELECT query runs from Java. The query is a single string, and the scores table has 5 rows.",
+    "execute query sends the query to the database. The database starts with FROM, which gives every row of the table, 5 rows in total.",
+    "WHERE score greater than 70 is checked. ece has 58, fails the condition and is dropped, so 4 rows remain.",
+    "ORDER BY player descending sorts the names in reverse alphabetical order: naz, efe, can, ada. Note that it sorts by name, not by score.",
+    "LIMIT 2 keeps the first two rows of the sorted list. naz 81 and efe 95 form the result set.",
+    "Now the Java loop starts. The cursor begins before the first row, and next moves it to row 1 and returns true.",
+    "The columns are read by name, player and score, and naz 81 is printed.",
+    "next is called again and the cursor moves to row 2.",
+    "efe 95 is printed.",
+    "There are no more rows, so next returns false and the loop ends. When the try block ends, the result set and the statement are closed."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Normalization is about avoiding repetition. In the single order log table, Ali's phone number is written in every order he makes. This wastes space and risks inconsistency. There are three problems. Update anomaly: when the phone changes, every row must be fixed, and if we miss one, Ali has two different phones. Insert anomaly: a customer with no orders yet cannot be recorded. Delete anomaly: deleting Ece's only order also loses Ece's details. Normalization splits the data so that each fact is kept in one place. Here we get a customers table and an orders table, linked by the customer id column. First normal form also says one value per cell. A list of two phone numbers in one cell should move to separate rows or a separate table."
+  },
+  {
+   "slide": 17,
+   "text": "A foreign key is a column that points to the primary key of another table. Here the students table has a dept id column that references the id of the depts table. One department can have many students, so this is a one-to-many relationship. Ada and Cem are in CS, Bora is in EE, and Deniz has no department, so her dept id is NULL. Adding a student to a missing department, such as dept id 9, or deleting a department that still has students, is rejected with FOREIGN KEY constraint failed. But SQLite does not check this by default. Every connection must run PRAGMA foreign keys equals ON. Otherwise dept id 9 is silently accepted. A many-to-many relationship, such as students and courses, needs a third linking table, for example enrollments. In Java terms, a foreign key is like a Dept reference inside a Student object."
+  },
+  {
+   "slide": 18,
+   "text": "JOIN combines tables. It matches the rows of two tables by the ON condition and produces one result table. Here we match each student's dept id with the id of a department. The letters s and d are table aliases. Both tables have a name column, so we write s dot name and d dot name. A bare name gives the error ambiguous column name. AS renames a result column, and Java then reads it by that name, for example dept. A plain JOIN, also called INNER JOIN, keeps only rows that have a match, so Deniz, whose department is NULL, is missing. A LEFT JOIN keeps every row of the left table, and when there is no match, the right side is NULL, which is null in Java. If we forget ON, every row pairs with every row, giving 4 times 3, which is 12 rows."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "We trace a JOIN query step by step. The query refers to the two tables by aliases: s for students and d for depts. The result has no rows yet.",
+    "execute query runs the query. Ada's dept id is 1, and id 1 is found in depts, so the row Ada, CS is added.",
+    "Bora's dept id is 2, which matches EE, so Bora, EE is added.",
+    "Cem's dept id is 1, so the same CS row is used a second time.",
+    "Deniz's dept id is NULL. NULL equals no id, so this row does not make it into the result.",
+    "Now the Java loop runs. next moves to the first row, and the columns are read by the names given with AS. Ada dash CS is printed.",
+    "The second row, Bora dash EE, is printed.",
+    "The third row, Cem dash CS, is printed.",
+    "There are no more rows, so next returns false and the loop ends. With a LEFT JOIN, a fourth row, Deniz dash null, would appear."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "GROUP BY collects rows with the same value into one group. Aggregate functions such as COUNT, SUM, AVG, MIN and MAX are then computed per group. In the orders table, grouping by customer gives Ali with 3 orders and a total of 200, Can with 1 order and 200, and Ece with 2 orders and 120. WHERE filters rows before grouping, and HAVING filters groups after grouping. So putting SUM in WHERE is an error: misuse of aggregate. The logical order is FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, and then LIMIT. If we first keep only amounts of at least 50, Ali has 2 orders and 170. With HAVING SUM of amount at least 150, only Ali and Can remain. With a LEFT JOIN, we can count students per department: CS 2, EE 1 and ME 0. COUNT of s dot id skips NULL values, while COUNT star would give ME a count of 1."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "We trace a GROUP BY query step by step. The orders table has 6 rows, and the query is a single string.",
+    "FROM and GROUP BY customer split the rows into three groups by customer name: Ali, Can and Ece.",
+    "For each group, COUNT and SUM are computed. Ali has 120 plus 50 plus 30, which is 200. Can has 200. Ece has 80 plus 40, which is 120.",
+    "HAVING keeps groups whose sum is at least 150. Ece's total is 120, so her group is dropped.",
+    "ORDER BY total descending, then customer. Ali and Can tie at 200, so the second key, the name, puts Ali first.",
+    "The Java loop starts. next moves to the first row, and the aliases num and total are read as column names. Ali, 3 orders, 200 TL is printed.",
+    "The second row is printed: Can, 1 orders, 200 TL.",
+    "next returns false and the loop ends. The result has one row per group. Individual orders do not appear."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "NULL means the value is unknown or missing. It is not 0 and not empty text. Any comparison with NULL gives an unknown result, so WHERE dept id equals NULL selects no rows. We must use IS NULL or IS NOT NULL. Even WHERE dept id is not 1 does not select Deniz, because we do not know that NULL differs from 1. NULL plus 1 is NULL. COALESCE puts a value such as 0 in place of NULL. COUNT star counts rows, while COUNT of dept id counts only non-NULL values, so we get 4 and 3. In Java, get int returns 0 for a NULL value. To tell 0 from NULL, we call was null right after reading the column. So Cem prints 1, and Deniz prints 0 with the note NULL. Was null looks at the last column read, so calling it after get string for the name would give the wrong answer. Get string and get object return null for NULL."
+  },
+  {
+   "slide": 23,
+   "text": "An index makes searches faster. It is an extra structure, a B-tree, that keeps the values of a column sorted, like the index at the back of a book. Without an index, a search checks every row, here 4 comparisons to find Cem. With the index, the search goes straight to the right row. Primary keys and UNIQUE columns get an index automatically. There is a cost: every INSERT, UPDATE and DELETE must update the index too, and the index takes disk space. So we put indexes on columns that are searched often and used in WHERE, JOIN and ORDER BY. In SQLite, EXPLAIN QUERY PLAN shows how a query will run. Without the index it says SCAN students. With the index it says SEARCH using the index. A LIKE pattern that starts with a wildcard still needs a full scan."
+  },
+  {
+   "slide": 24,
+   "text": "JDBC stands for Java Database Connectivity. It is Java's standard API for connecting to databases. It lives in the java dot sql package and comes with the JDK. The program uses only the JDBC interfaces, and each database vendor supplies a driver that implements them. The figure shows the layers: our Java program talks to the JDBC API, with Connection, Statement and ResultSet. DriverManager picks the right driver, for example the SQLite driver for a dot db file or the MySQL driver for a MySQL server. Switching databases usually changes only the driver jar and the connection URL. This is polymorphism at work. Connection is an interface, and in SQLite the real object belongs to a class inside the SQLite driver."
+  },
+  {
+   "slide": 25,
+   "text": "This table lists the core JDBC types. DriverManager finds the right driver and opens a connection with get connection. Connection is an open session with the database. It creates statements and also has commit, rollback and close. Statement runs a fixed SQL string with execute, execute update or execute query. PreparedStatement holds precompiled SQL with question mark placeholders, filled with methods such as set int and set string. ResultSet holds the rows of a query result, together with a cursor. We move with next and read columns with get int or get string. SQLException is a database error, and it is a checked exception. All of these are in java dot sql, so we import that package. Connection, Statement and ResultSet are resources that must be closed."
+  },
+  {
+   "slide": 26,
+   "text": "A connection URL tells JDBC which database to use. Its format is jdbc, then a subprotocol, then the database file or address. jdbc sqlite sample dot db means the file sample dot db in the working directory. It is created empty if it is missing. We can also give a full path to a file. jdbc sqlite colon memory gives a temporary database in memory, which is gone when the connection closes. It is useful for experiments. A MySQL URL names the host, the port and the database name, and also needs a user name and password. DriverManager picks the driver from the subprotocol. Since JDBC 4.0 in Java 6, the driver is loaded automatically from the jar on the class path, so the old Class dot for name line is no longer needed. If the driver is missing, we get No suitable driver found."
+  },
+  {
+   "slide": 27,
+   "text": "A JDBC program has five steps. First, connect with get connection. Second, create a statement. Third, execute the query. Fourth, process the result with a while loop over r s dot next. Fifth, close everything. We open the resources in the parentheses of a try-with-resources statement. When the block ends, even after an error, they close in reverse order: first the result set, then the statement, and finally the connection. Unclosed connections can leave the database file locked and leak memory. Note also that get int with 1 reads the first column, because column numbers start at 1, not 0."
+  },
+  {
+   "slide": 28,
+   "text": "Here is the simplest program: connecting to SQLite. The URL is jdbc sqlite sample dot db. We call DriverManager dot get connection inside a try-with-resources, and if we get a connection, we print Connected. If something goes wrong, we catch SQLException and print its message. The output is Connected. Get connection creates the file if it does not exist, so we get an empty database. If it cannot connect, it does not return null. It throws SQLException, so the null check is only an extra safeguard. SQLException is a checked exception, so we must catch it or declare it with throws."
+  },
+  {
+   "slide": 29,
+   "text": "Next we create a table. The SQL string is CREATE TABLE IF NOT EXISTS users, with an integer primary key id, a name and an email. We open both a connection and a statement in one try. Several resources are separated inside the try parentheses. Then stmt dot execute runs the SQL, and we print Table created. Execute can run any SQL. It returns true if the SQL produced a result set, and false for CREATE. Thanks to IF NOT EXISTS, running the program again is not an error. Without it, the second run fails with table users already exists."
+  },
+  {
+   "slide": 30,
+   "text": "Now we insert data. The SQL is INSERT INTO users, with the name Ahmet Yılmaz and his email. Text values go in single quotes. We run it with execute update, which returns the number of rows affected as an int. The output is Data inserted, 1 row. We gave no id, so SQLite assigned 1. Each time we run the program, it adds a new row, with id 2, then 3, and so on."
+  },
+  {
+   "slide": 31,
+   "text": "To read data, we run SELECT star FROM users with execute query, which returns a ResultSet. We open the result set in the same try as the connection and the statement. In a while loop, r s dot next moves the cursor to the next row. It returns true if there is a row, and false when there are no more rows. Inside the loop, get int with id and get string with name and email read the columns of the current row by name. The output is one line: ID 1, Name Ahmet Yılmaz, and the email address."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "We trace reading with a ResultSet step by step. The connection opens and the query runs. The result set holds two rows, and the cursor waits before the first row.",
+    "r s dot next moves the cursor to row 1 and returns true, so we enter the loop.",
+    "The columns are read from the current row: id is 1 and name is Ahmet Yılmaz.",
+    "The row is printed: 1 dash Ahmet Yılmaz.",
+    "next moves the cursor to row 2 and returns true again.",
+    "This time the values of row 2 are read: id is 2 and name is Ayşe Demir.",
+    "The second row is printed: 2 dash Ayşe Demir.",
+    "There are no more rows. next returns false and the loop ends.",
+    "The line after the loop runs and prints Done reading.",
+    "The try block ends. The result set, the statement and the connection are closed automatically, in that order."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "To update data, the SQL is UPDATE users SET name to Mehmet Akdeniz WHERE id is 1. We run it with execute update, which returns 1, so the output is Data updated, 1 row. If we read the table before, the name is Ahmet Yılmaz, and after, it is Mehmet Akdeniz. SET changes only the listed column, so the email stays the same. WHERE id is 1 picks the row to update. Be careful: if we forget WHERE, every row in the table is updated."
+  },
+  {
+   "slide": 34,
+   "text": "To delete data, the SQL is DELETE FROM users WHERE id is 1. Again we use execute update. If we run the program twice, the first run prints Data deleted, 1 row, and the second run prints Data deleted, 0 row. On the second run there is no row left to delete. There is no error, and execute update just returns 0. So it is better to choose the message based on the returned count, and this is Exercise 1. Note that DELETE FROM users without WHERE deletes every row, but the table itself remains."
+  },
+  {
+   "slide": 35,
+   "text": "JDBC has three execute methods. Execute returns a boolean and is used for statements like CREATE TABLE and DROP. Execute update returns an int, the row count, and is used for INSERT, UPDATE and DELETE. Execute query returns a ResultSet and is used for SELECT. Using the wrong method fails. For example, running an INSERT with execute query gives the error query does not return ResultSet. On the right we see the programs run in order: connect, create the table, insert, read, update, read again, delete and read again. After the delete, reading prints nothing, and a second delete reports 0 rows."
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "We trace what execute update returns. The supplies table is empty. The insert statement is prepared once, and in the loop only the values change.",
+    "On the first pass, i is 0. The first placeholder gets stapler and the second gets 40.",
+    "execute update returns 1, and SQLite assigns id 1 to the stapler.",
+    "i is 1. The same prepared statement runs again with scissors and 0, and one row is inserted.",
+    "i is 2. The third item, tape with 15, is inserted. When i reaches 3, the loop ends.",
+    "The UPDATE adds 10 to every item with stock less than 20. It picks scissors with 0 and tape with 15. The return value is the number of rows affected, so u is 2.",
+    "The DELETE looks for items with more than 100 in stock. There are none, so there is no error, and d is 0.",
+    "The program prints 2 updated, 0 deleted. From these counts a program can give accurate messages such as record not found."
+   ]
+  },
+  {
+   "slide": 37,
+   "text": "SQL injection is a serious security problem. Here the user typed a strange name: x, a quote, OR, and then the text 1 equals 1 in quotes. In the dangerous version, this input is pasted directly into the SQL text. The printed SQL now ends with OR 1 equals 1, which is always true, so every row comes back. With 3 people in the table, the concatenation version returns 3 rows. On a login screen, this means logging in without a password. In the safe version, we use a PreparedStatement with a question mark and set string. The input is sent only as a value. It can never become part of the SQL, and the query returns 0 rows."
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "We trace SQL injection step by step. Instead of a name, the user typed text with a quote and an OR. The people table has 3 people.",
+    "After concatenation, the user's quote closes the name value, and the OR condition after it becomes part of the SQL.",
+    "The database checks the condition on each row. For Ali, the name is not x, which is false, but the right side of OR is always true, so the row is selected.",
+    "Ayşe and Can are selected too. The condition filters out nothing.",
+    "The loop runs 3 times, so n is 3. On a login screen, this would mean logging in without a password.",
+    "The result is printed: Concatenation, 3 rows.",
+    "Now the safe way. The SQL is compiled first, and the question mark is only a slot for a value. The structure of the statement can no longer change.",
+    "The whole input is bound as one text value. The quotes in it are just ordinary characters.",
+    "No one's name equals this 12-character text, so the query returns no rows and n is 0.",
+    "The same input gives two different results. Always pass user-supplied values to SQL with a question mark placeholder."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "Here is a PreparedStatement with placeholders. The add method inserts a person with a name, a surname and an age. The SQL has three question marks in the VALUES part. We call prepare statement, then fill each question mark with a set method. Set string with index 1 gives the name, set string with index 2 gives the surname, and set int with index 3 gives the age. Then we call execute update with no arguments. The index starts at 1. Why use this? It is safe, because it prevents SQL injection. There is no quoting trouble, so a name like O'Brien is stored without a problem. And the same statement can be reused with different values."
+  },
+  {
+   "slide": 40,
+   "text": "These are the update and delete methods of the people program. The update method sets the surname and age where the name matches. The question marks are numbered by their order in the SQL, so in update, the surname is placeholder 1, the age is placeholder 2, and the name is placeholder 3. The delete method removes the person with the given name, using one placeholder. Each method takes the Connection as a parameter. The connection is opened once and used for many jobs. The methods declare throws SQLException, so errors pass to the caller. Since main also declares throws, an error stops the program with a stack trace."
+  },
+  {
+   "slide": 41,
+   "text": "The list method prints the people table. It runs SELECT id, name, surname and age FROM people. This query has no variable values, so a plain Statement is enough. In a while loop, each row is printed with its id, name, surname and age. After the loop, the method prints three dashes as a separator. The first call to list prints 1 Ahmet Akdeniz 35 and 2 Ayşe Demir 40, followed by the dashes. Each call to list reads the table as it is at that moment."
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "We trace the whole people program, with main on the left and the table on the right. First, people dot db is created if it is missing, and the connection and the statement are opened.",
+    "The people table is created. It is empty for now.",
+    "add is called with Ahmet, Yılmaz and 30. The placeholders are filled and the row is inserted with id 1.",
+    "The second person, Ayşe Demir, age 40, is added with id 2.",
+    "update is called for Ahmet. WHERE name matches Ahmet, so his surname becomes Akdeniz and his age becomes 35.",
+    "list prints every row: Ahmet Akdeniz 35 and Ayşe Demir 40, then the dashes.",
+    "delete is called with Ahmet, and his row is deleted.",
+    "list runs again. Only Ayşe is left in the table.",
+    "main ends and the connection closes. The data stays in the file people dot db."
+   ]
+  },
+  {
+   "slide": 43,
+   "text": "When the database chooses a new row's id, the program can learn it with get generated keys. For example, to add the line items of a new order, we need the order's id. We pass Statement dot RETURN GENERATED KEYS to prepare statement. After execute update, get generated keys returns a ResultSet whose single column is the new key. The table had 4 students, so Ece got id 5, and the output is New id 5. Sometimes the number of a deleted record must never be reused, for example invoice or order numbers. Then we use AUTOINCREMENT. The small table shows the difference. Insert rows 1, 2 and 3, then delete row 3. With a plain integer primary key, the next row gets 3 again. With AUTOINCREMENT, it gets 4. MySQL uses the keyword AUTO INCREMENT with an underscore."
+  },
+  {
+   "slide": 44,
+   "text": "In an object-oriented program, each row becomes an object. The Student class has a final id and a final name, a constructor, and a to string method. The DAO pattern, short for Data Access Object, puts all the SQL for one table in one class. The StudentDao has methods such as add, which returns the new id, find, which returns a Student or null, in dept, which returns a list of Student, and delete, which returns whether a row was deleted. The rest of the program, such as main and the user interface, works only with Student objects and never sees SQL. If the database changes, only the DAO changes. The DAO gets its connection through its constructor. ORM libraries such as JPA and Hibernate do this mapping from rows to objects automatically."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "We trace how rows become objects. main calls the in dept method with dept equal to 1. The connection is already open in main.",
+    "An empty list of Student is created, and the query is prepared with a question mark for the department.",
+    "The question mark is set to 1 and the query runs. Department 1 has two students, Ada and Cem. The cursor is before the first row.",
+    "For the first row, id 1 and name Ada are read, and a new Student for Ada is added to the list.",
+    "The second row gives a second object, Student number 3, Cem.",
+    "next returns false. The try blocks end, so the result set and the prepared statement close. The connection is closed later by main, which opened it.",
+    "The method returns a list of Student with 2 items, and its frame leaves the stack. It returns objects, not rows.",
+    "main prints each object with its to string method: number 1 Ada and number 3 Cem. main knows nothing about SQL."
+   ]
+  },
+  {
+   "slide": 46,
+   "text": "The same JDBC code also works with another database, MySQL. Only a few things change. The URL now names a MySQL server on localhost, port 3306, and the database testdb. Get connection also takes a user name and a password. And we need a different driver jar, the MySQL connector. The rest, with Statement, ResultSet and the while loop, is the same. MySQL is a server, so it must be installed and running first, and the testdb database must be created. The current driver class is com dot mysql dot c j dot jdbc dot Driver, and the old name is deprecated. Real projects never write the password in the code. They read it from a configuration file or an environment variable."
+  },
+  {
+   "slide": 47,
+   "text": "Think of a money transfer: add 300 TL to Ece's account and take 300 TL from Ali's account. If one of the two updates happens and the other does not, money is created from nothing or lost. A transaction is one or more SQL statements run as a single unit of work: all or nothing. By default, JDBC uses auto-commit, so every statement becomes permanent at once. To use a transaction, we call set auto commit with false, run the statements, and then call commit to make them permanent, or rollback to undo them. Transactions have four properties, called ACID. Atomicity: the transaction is applied entirely or not at all. Consistency: after the transaction, all constraints hold, for example a balance is never negative. Isolation: concurrent transactions do not see each other's half-done state. Durability: committed data survives even a power cut."
+  },
+  {
+   "slide": 48,
+   "text": "Here is the transfer example. The program uses an in-memory database. It creates an accounts table where the balance has a CHECK that it is at least 0. Ali starts with one zero zero zero TL and Ece with 500 TL. Then main calls transfer twice. First Ali sends 300 TL to Ece, and then he tries to send 5000 TL, which he cannot afford. Finally, print all lists the balances. The output is 300 TL transferred, then Rolled back 5000 TL, then Ali 700 and Ece 800. The CHECK constraint makes a statement that drives a balance negative throw SQLException. In the second transfer, 5000 TL had already been deposited to Ece, and rollback undid that too. Print all is a SELECT loop, like the list method."
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "We trace commit and rollback step by step. In the first call, auto-commit is turned off. From now on, changes are tentative until commit.",
+    "300 TL is deposited to Ece, so her balance goes from 500 to 800.",
+    "300 TL is withdrawn from Ali, so his balance goes from one zero zero zero to 700. The constraint holds.",
+    "commit makes both changes permanent together, and the program prints 300 TL transferred.",
+    "The finally block turns auto-commit back on, and the method ends.",
+    "In the second call, 5000 TL is deposited to Ece, tentatively. Her balance goes from 800 to 5800.",
+    "Now 5000 TL should be taken from Ali. 700 minus 5000 would be below 0, so the CHECK fails and SQLException is thrown.",
+    "The catch block calls rollback. The tentative deposit is undone too, so Ece is back at 800. No money was lost or created."
+   ]
+  },
+  {
+   "slide": 50,
+   "text": "Batching speeds up many inserts. We turn off auto-commit and prepare one INSERT statement. In a loop from 1 to 1000, we set the value and call add batch, which adds the filled-in statement to a queue. Then execute batch sends the whole queue and returns an int array with each statement's row count. Finally we commit. The output is one zero zero zero statements, the first affected 1 row. With auto-commit on, every INSERT is its own transaction and is written to disk separately. In one test, one zero zero zero rows took about 2.6 seconds one by one, and about 0.01 seconds batched in one transaction. The time depends on the machine. Because it is one transaction, if one statement fails, rollback undoes the whole queue. For very large loads, send the queue in pieces, for example every 500 rows, so memory does not grow too much."
+  },
+  {
+   "slide": 51,
+   "text": "Let us summarize the chapter. A database keeps persistent, organized data that we can query, managed by a D B M S, with tables, rows, columns and primary keys. SQLite is serverless and embedded, and stores everything in one file. Its driver jar must be on the class path. In SQL we used CREATE TABLE, INSERT, SELECT, UPDATE and DELETE, with WHERE, ORDER BY and LIMIT. For relations we used foreign keys, JOIN with ON, GROUP BY with HAVING, and IS NULL. In JDBC, DriverManager gives a Connection, which gives a Statement or PreparedStatement, which gives a ResultSet. Execute update returns an int, and execute query returns a ResultSet that we read with a while loop. User input always goes through question marks, never into the SQL text. Transactions use commit and rollback. And try-with-resources closes the resources in reverse order."
+  },
+  {
+   "slide": 52,
+   "text": "Here are common mistakes. If the driver jar is not on the class path, we get No suitable driver found. If we neither catch SQLException nor declare it, the code does not compile. Querying a table before creating it gives no such table. Writing text without quotes makes the database think it is a column name. Concatenating a name with an apostrophe, such as O'Brien, causes a syntax error. Running an INSERT with execute query gives query does not return ResultSet. Column indexes start at 1, so get string with 0 is out of bounds. And the most dangerous one: UPDATE or DELETE without WHERE gives no error, but it changes or deletes every row."
+  },
+  {
+   "slide": 53,
+   "text": "More common mistakes, about relations, grouping and JDBC. Comparing with equals NULL gives no error but returns 0 rows, so use IS NULL. Joining without ON pairs every row with every row, 4 times 3, which is 12 rows. If both tables have a name column and we do not give the table name, we get ambiguous column name. An aggregate such as SUM in WHERE is an error, because group conditions go in HAVING. In SQLite, if we forget to turn on foreign key checks, a wrong dept id is silently accepted. Was null must be called right after the related get int. Selecting a column that is not grouped gives the amount of some row in SQLite, and many databases reject it. Finally, thousands of inserts with auto-commit on are very slow. Use a transaction with add batch and commit."
+  },
+  {
+   "slide": 54,
+   "text": "Here are two practice problems. In Problem 1, we create a users table, insert Ali and Can, delete the row with id 2, insert Ece, and change the name in row 1 to Efe. Which rows does the final SELECT return? Think about which id Ece gets. In Problem 2, the people program is run a second time with the same people dot db file. What are the first and last blocks of output? Remember that the file persists between runs. Try to answer both before you open the answers."
+  },
+  {
+   "slide": 55,
+   "text": "Two more practice problems. Problem 3 is a login check that builds the SQL by concatenating the name and the password. The table has 3 people. The user types ahmet as the name and a password that contains a quote and OR 1 equals 1. What SQL results, how many rows come back, and does the login succeed? Problem 4 asks about the transfer method. If we removed the lines that turn off auto-commit, commit and roll back, so each statement is permanent on its own, what would Ali's and Ece's balances be at the end? Work them out before you look at the answers."
+  },
+  {
+   "slide": 56,
+   "text": "Here are the exercises. First, change the delete program so that it prints Record not found when execute update returns 0. Second, create a students table with midterm and final grades, insert three students in a loop with a PreparedStatement, and list those whose weighted average is 50 or more, highest first. Third, write a menu program with add, update, delete and list, using Scanner and switch, and print User not found when the id does not exist. Fourth, save a game's scores in a table and list the top 10. Hints are on the slide, but try each exercise yourself first."
+  },
+  {
+   "slide": 57,
+   "text": "These are the references for this chapter. The Oracle Java Tutorials have a section on JDBC database access, covering connections, SQL statements, prepared statements and transactions. The Java SE 21 API documentation describes the java dot sql package. The SQLite documentation explains SQL as SQLite understands it, its data types, and when to use SQLite. The Xerial project provides the SQLite JDBC driver. Two books are also listed: Java How to Program by Paul and Harvey Deitel, and Core Java, Volume Two, by Cay Horstmann. Finally, the OWASP SQL Injection Prevention Cheat Sheet explains how to defend against SQL injection."
+  },
+  {
+   "slide": 58,
+   "text": "This is the end of Chapter 11, Database Programming. It is also the end of the course. Thank you for following along."
+  }
+ ]
+}

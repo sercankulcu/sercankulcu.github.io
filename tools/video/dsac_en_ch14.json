@@ -1,0 +1,320 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_14_Hash_Tables.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is Chapter 14 of Data Structures and Algorithms with C: Hash Tables. We start with direct addressing and then look at hash functions, collisions, linear and quadratic probing, double hashing, chaining, the load factor and tombstones."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do the following. Define the hash table, which computes a position from the key and searches in constant time on average. Compute the division, multiplication, folding and string hashes, and list what makes a hash function good. Apply linear probing, quadratic probing, double hashing and chaining step by step. Write insert, search and delete in C, with malloc, free and the empty cases. Show why open addressing needs a deleted marker, called a tombstone. And explain how the load factor affects cost, and the amortized cost of resizing."
+  },
+  {
+   "slide": 3,
+   "text": "Why do we need hashing? The table compares the structures we have seen so far. An unsorted array appends at the end in constant time, but search and delete are order n. A sorted array searches in order log n with binary search, but insert and delete are order n because elements must be shifted. A balanced search tree does all three in order log n and also gives sorted traversal. A hash table does all three in constant time on average. It does not compare keys. It computes the position from the key. The price is that there is no sorted traversal, no minimum or maximum, and no range queries, and the worst case is order n."
+  },
+  {
+   "slide": 4,
+   "text": "We begin with the simplest case, a direct-address table. The key universe is 0 to 9, and the keys in use are 2, 3, 5 and 8. Each record sits at the index equal to its key. Ali is in slot 2, Can in slot 3, Ece in slot 5 and Naz in slot 8. Search, insert and delete look directly at that index, so they take constant time. The search function returns the address of the record if its used field is set, and NULL otherwise. The problem is that the table must be as large as the key universe. For 9-digit keys such as student numbers, the universe has 10 to the power 9 keys. The table does not fit in memory, and most of it stays empty. The solution is a hash function that maps keys to a small range, from 0 to m minus 1."
+  },
+  {
+   "slide": 5,
+   "text": "The figure shows four keys going through the hash function into buckets. Let us define some terms. A bucket, or slot, is a position in the table, from 0 to m minus 1. The home address is h of k, the first place probed for the key. A collision happens when two different keys have the same home address. In the figure, Ali and Ece both land in bucket 3. Keys with the same home address are called synonyms. The load factor alpha is n divided by m, which tells us how full the table is. Since m is smaller than the key universe, the pigeonhole principle says collisions cannot be avoided. Two questions remain. How do we choose a good hash function, and how do we resolve collisions?"
+  },
+  {
+   "slide": 6,
+   "text": "A hash table implements the dictionary abstract data type. A dictionary maps keys to values, and each key appears at most once. Three operations are defined. Insert updates the value if the key is already there. Search returns a pointer to the item, or NULL if the key is absent. Delete returns false if the key is absent. Dictionaries are used in compiler symbol tables, which is Horowitz's motivating example, and also in caches, duplicate detection and set implementations. The C standard library has no ready-made hash table. POSIX has only a limited function called h search. So a C programmer must know how to write one."
+  },
+  {
+   "slide": 7,
+   "text": "A good hash function has four properties. First, it is fast. The cost should be proportional to the key length, with only a few arithmetic operations. Second, it spreads keys evenly over the m buckets. In analysis this is called the simple uniform hashing assumption. Third, it uses all the bits of the key. A function that looks only at the last digits puts patterned data into the same few buckets. Fourth, it is deterministic. The same key must always go to the same bucket. Randomness may enter only when the function is chosen."
+  },
+  {
+   "slide": 8,
+   "text": "The most common method is the division method. The hash is the remainder of k divided by m. With m equal to 10, the keys 10, 20, 30, 40, 50 and 60 all land in bucket 0, because only the last digit is used. 17 and 27 also collide in bucket 7. With m equal to 11, the same keys spread over different buckets. A good rule from CLRS is to choose m as a prime that is not close to a power of 2. If m is 2 to the power p, the hash is just the lowest p bits of k, so avoid it. One warning for C. The remainder operator can give a negative result for a negative number. Keep the key unsigned, or add m to the remainder and take the remainder again."
+  },
+  {
+   "slide": 9,
+   "text": "In the multiplication method we choose a constant A between 0 and 1. We multiply k by A, keep the fractional part, multiply it by m and take the whole part. Here the choice of m is not critical, so m can be a power of 2. Knuth suggests A close to the square root of 5 minus 1, divided by 2, which is about 0.618. In the CLRS example, k is 123456 and m is 16384, and the result is 67. In the integer version, A is stored as a constant scaled by 2 to the power 32. When k is multiplied by this constant, the part above 32 bits is lost. This is the same as taking the fractional part. The top p bits of the remaining 32 bits are the hash. The code needs the header file s t d int dot h."
+  },
+  {
+   "slide": 10,
+   "text": "In the folding method, the key is split into parts and the parts are added. In Horowitz's example, a 14-digit key is split into three-digit parts: 123, 203, 241, 112 and 20. In shift folding the parts are added as they are, and the sum is 699. In folding at the boundaries, every other part is reversed, like folding paper. So 203 becomes 302, and 112 becomes 211. The sum is then 897. In the mid-square method, we compute the square of k and take the middle r bits, with m equal to 2 to the power r. The middle bits depend on all the bits of k, so they spread well. If the result is larger than the table size, we also take it mod m."
+  },
+  {
+   "slide": 11,
+   "text": "Keys are often strings. Adding up the character codes is a bad idea, because anagrams such as abc and cba give the same sum and land in the same bucket. A better choice is the polynomial hash. Each character is multiplied by a power of 31 that depends on its position, and the results are added. With Horner's rule, this needs only one multiplication per character. So the position of each character enters the hash. The function str hash on the left takes the value mod m at each step to keep it small. The function djb2 on the right is Bernstein's hash. It starts at 5381, multiplies by 33 and adds the character code, and leaves the mod to the end. In C, unsigned overflow is well defined. It works like arithmetic mod 2 to the power w."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "On this slide we trace str hash for the string kedi with m equal to 11. The character codes are 107 for k, 101 for e, 100 for d and 105 for i. The function is called.",
+    "h starts at 0.",
+    "The current character is k, which is not the end of the string, so the loop continues.",
+    "h becomes 0 times 31 plus 107, which is 107. 107 mod 11 is 8, so h is now 8.",
+    "The pointer moves forward. The current character is e, not the end, so the loop continues.",
+    "h becomes 8 times 31 plus 101, which is 349. 349 mod 11 is again 8.",
+    "The current character is d, so the loop continues.",
+    "h becomes 8 times 31 plus 100, which is 348. 348 mod 11 is 7, so h is now 7.",
+    "The current character is i, so the loop continues.",
+    "h becomes 7 times 31 plus 105, which is 322. 322 mod 11 is 3.",
+    "The pointer reaches the null character at the end of the string, so the loop stops.",
+    "The function returns 3. The home address of kedi is 3. The full polynomial is 3287903, and it also gives 3 mod 11, so taking the mod at each step does not change the result. The cost is linear in the string length."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "There are two basic remedies for collisions. First, note that collisions come earlier than we expect. By the birthday paradox, in a class of 23 people the chance that two share a birthday is about 50.7 percent. So with only 23 keys in 365 slots, a collision is already likely. The first remedy is open addressing. All items live inside the table. If the home address is full, we follow a probe sequence to find another empty slot. In the figure, the home address of 11 is slot 0, which is full, so we try slots 1, 2 and 3. Here the load factor is at most 1. The second remedy is chaining. Each bucket heads a linked list, and synonyms go into the same list. Here the load factor can be greater than 1, and insertion takes constant time."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "In linear probing, if a slot is full we try the next one. The table has 11 empty slots. We insert 22, 1, 13, 11, 24 and 33 in order. Their home addresses are 0, 1, 2, 0, 2 and 0.",
+    "The home address of 22 is 0 and the slot is empty, so 22 goes into slot 0 with one probe.",
+    "The home address of 1 is 1, so it goes into slot 1 with one probe.",
+    "The home address of 13 is 2, so it goes into slot 2 with one probe.",
+    "The home address of 11 is 0, but slot 0 holds 22. We try the next slot.",
+    "Slot 1 holds 1, so it is also full. We try the next slot.",
+    "Slot 2 holds 13, also full. The probing continues.",
+    "Slot 3 is empty. 11 follows the probe sequence 0, 1, 2, 3 and goes into slot 3 after 4 probes.",
+    "The home address of 24 is 2, but slot 2 holds 13. We try the next slot.",
+    "Slot 3 holds 11, so it is full too. We try the next slot.",
+    "Slot 4 is empty. 24 goes there after 3 probes, with the sequence 2, 3, 4.",
+    "The home address of 33 is 0, and slot 0 holds 22. We try the next slot.",
+    "Slot 1 holds 1, full.",
+    "Slot 2 holds 13, full.",
+    "Slot 3 holds 11, still full.",
+    "Slot 4 holds 24, also full.",
+    "Slot 5 is empty, so 33 goes there after 6 probes. The full slots form one block, and every key that lands in it makes it bigger. This is called primary clustering."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "Now we write open addressing in C. The table size M is 11. Each slot is a structure with a key and a state. The state has three values. EMPTY means the slot was never used. USED means it holds a key. DELETED is a tombstone, which means an item was deleted here. The table is a global array, so it starts zeroed. Since EMPTY equals 0, every slot is empty at the start. Insertion starts at the home address and writes into the first slot that is not USED. It makes at most m probes. Insertion may reuse a DELETED slot, but it must first check with search that the key is not already in the table."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "On this slide we trace the insert function with key 33. The table holds 22, 1, 13, 11 and 24 in slots 0 to 4, one full block. n is 5, and alpha is 5 over 11.",
+    "The home address is computed. 33 mod 11 is 0, so i is 0.",
+    "The loop starts with d equal to 0, which is less than 11. The first probe is slot 0.",
+    "Slot 0 is USED and holds 22. i moves to 1, taken mod 11.",
+    "d is now 1. The second probe is slot 1.",
+    "Slot 1 is USED and holds 1. i moves to 2.",
+    "d is 2. The third probe is slot 2.",
+    "Slot 2 is USED and holds 13. i moves to 3.",
+    "d is 3. The fourth probe is slot 3.",
+    "Slot 3 is USED and holds 11. i moves to 4.",
+    "d is 4. The fifth probe is slot 4.",
+    "Slot 4 is USED and holds 24. i moves to 5.",
+    "d is 5. The sixth probe is slot 5.",
+    "Slot 5 is EMPTY, so the condition is true and the key will be written here.",
+    "The key field of slot 5 gets 33 and the state becomes USED. n is now 6.",
+    "The function returns 5. It took 6 probes. Because of primary clustering, 33 landed 5 slots away from its home address."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "On this slide we trace the search function twice, first for 24, which is in the table, then for 44, which is not. First, search is called with 24.",
+    "The home address is 24 mod 11, which is 2.",
+    "Slot 2 is USED but holds another key, 13. i moves to 3.",
+    "Slot 3 holds 11, another key. i moves to 4.",
+    "Slot 4 is USED and holds 24. The function returns 4. The key was found in 3 probes.",
+    "Now search is called with 44, which is not in the table.",
+    "The home address is 44 mod 11, which is 0.",
+    "Slot 0 holds 22, not the key we want. i moves to 1.",
+    "Slot 1 holds 1, another key. i moves to 2.",
+    "Slot 2 holds 13. i moves to 3.",
+    "Slot 3 holds 11. i moves to 4.",
+    "Slot 4 holds 24. i moves to 5.",
+    "Slot 5 holds 33, also not the key. i moves to 6.",
+    "Slot 6 is EMPTY. If 44 had been inserted, it would be here at the latest. So search returns minus 1, meaning absent. This unsuccessful search took 7 probes."
+   ]
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "In quadratic probing, the probes jump 1, 4, 9, 16 and so on away from the home address. We insert the same six keys into an empty table of 11 slots.",
+    "22 goes into its home address, slot 0, with one probe.",
+    "1 goes into its home address, slot 1, with one probe.",
+    "13 goes into its home address, slot 2, with one probe.",
+    "The home address of 11 is 0, but slot 0 holds 22. The next probe is 1 step from the home address.",
+    "Slot 1 holds 1, so it is full. The next probe is 4 steps from the home address.",
+    "Slot 4 is empty, so 11 goes there after 3 probes. The probe sequence was 0, 1, 4.",
+    "The home address of 24 is 2, and slot 2 holds 13. The next probe is slot 3.",
+    "Slot 3 is empty, so 24 goes there after 2 probes.",
+    "The home address of 33 is 0, and slot 0 holds 22. The next probe is slot 1.",
+    "Slot 1 is full. The next probe is 0 plus 4, slot 4.",
+    "Slot 4 holds 11, so it is full. The next probe is 0 plus 9, slot 9.",
+    "Slot 9 is empty, so 33 goes there after 4 probes. Primary clustering goes away, but keys with the same home address still follow the same sequence. This is secondary clustering. If m is prime and alpha is at most one half, an empty slot is always found."
+   ]
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "In double hashing, a second hash function sets the step size. Here h1 is k mod 11 and h2 is 1 plus k mod 10. So the step is 2 for 11, 5 for 24 and 4 for 33.",
+    "22 goes into its home address, slot 0, with one probe.",
+    "1 goes into its home address, slot 1, with one probe.",
+    "13 goes into its home address, slot 2, with one probe.",
+    "The home address of 11 is 0, which is full. The step size is 2, so the next probe is slot 2.",
+    "Slot 2 holds 13, so it is full. We move 2 more slots, to slot 4.",
+    "Slot 4 is empty, so 11 goes there after 3 probes. The probe sequence was 0, 2, 4.",
+    "The home address of 24 is 2, which holds 13. The step size is 5, so the next probe is slot 7.",
+    "Slot 7 is empty, so 24 goes there after 2 probes.",
+    "The home address of 33 is 0, which is full. The step size is 4, so the next probe is slot 4.",
+    "Slot 4 holds 11, so it is full. We move 4 more slots, to slot 8.",
+    "Slot 8 is empty, so 33 goes there after 3 probes. h2 must never be 0 and must be coprime to m, which is automatic if m is prime. The probe sequence depends on the key, so clustering is minimal."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "Here we compare where 33 lands in the same table with the three methods. With linear probing, the sequence was 0 through 5, and it took 6 probes. With quadratic probing, the sequence was 0, 1, 4, 9, and it took 4 probes. With double hashing, the sequence was 0, 4, 8, and it took 3 probes. Linear probing causes primary clustering, which means blocks. Quadratic probing still has secondary clustering among keys with the same home address. Double hashing has minimal clustering. Linear and quadratic probing give only m different probe sequences, while double hashing gives about m squared. Still, linear probing is cache-friendly and very fast while alpha is small. As alpha grows, clustering makes its cost climb quickly."
+  },
+  {
+   "slide": 21,
+   "text": "In separate chaining, each bucket keeps a linked list. Here the number of buckets, MZ, is 5. Each node is a structure with a key and a next pointer. The bucket array is global, so all its pointers start as NULL. The insert function first computes the bucket. Then it calls malloc to get memory for a new node. If malloc returns NULL, there is no memory and the function returns false. The next field of the new node points to the old head of the list, and the bucket is set to point to the new node. The order in the list does not matter, so inserting at the head takes constant time. If duplicates are not allowed, we search first. Search scans only the list of its own bucket, which is 1 plus alpha over 2 nodes on average. Deletion only removes a node from a list, so no tombstone is needed."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "On this slide we trace chain insert with the keys 12, 7 and 22. All three land in bucket 2. Bucket 0 already holds 10 and bucket 4 holds 4. First, 12 is inserted.",
+    "The bucket index is 12 mod 5, which is 2.",
+    "malloc allocates memory for a new node. The pointer is not NULL, so we continue.",
+    "The key field gets 12, and the next field gets the old head of bucket 2, which is NULL.",
+    "Bucket 2 now points to the new node. 12 is at the head of the list. This took constant time.",
+    "Now 7 is inserted.",
+    "7 mod 5 is also 2, so it goes to the same bucket.",
+    "malloc allocates a new node. The pointer is not NULL, so we continue.",
+    "The key field gets 7, and the next field points to the old head, the node of 12.",
+    "Bucket 2 now points to the new node. The list is 7, then 12, with 7 at the head.",
+    "Finally, 22 is inserted.",
+    "22 mod 5 is also 2.",
+    "malloc allocates a new node. The pointer is not NULL.",
+    "The key field gets 22, and the next field points to the old head, the node of 7.",
+    "Bucket 2 now points to the new node, and the list is 22, 7, 12. Each insertion took constant time, no matter how long the list was."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "On this slide we trace chain search, first for 12, which is in the table, then for 17, which is not. The bucket of 12 is 12 mod 5, which is 2.",
+    "p is set to the head of bucket 2, the node of 22.",
+    "The key of the node p points to is 22, not 12. We move on.",
+    "p takes the next field of its node, so it now points to the node of 7.",
+    "The key is 7, not 12. We move on.",
+    "p moves to the node of 12.",
+    "The key equals 12. The loop condition is false, so the loop stops.",
+    "The function returns p. The key was found after visiting 3 nodes.",
+    "Now we search for 17. 17 mod 5 is also 2.",
+    "p again points to the head of the list, the node of 22.",
+    "22 is not 17. We move on.",
+    "p moves to the node of 7.",
+    "7 is not 17. We move on.",
+    "p moves to the node of 12.",
+    "12 is not 17. We move on.",
+    "The next field of the last node is NULL, so p is now NULL.",
+    "p is NULL, so we reached the end of the list and leave the loop.",
+    "The function returns NULL. 17 is not in the table. The whole chain of 3 nodes was scanned."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "On this slide we trace chain erase with key 7. The key 7 is in the middle of the chain in bucket 2, between 22 and 12.",
+    "The bucket index is 7 mod 5, which is 2.",
+    "p points to the head of the list, and prev starts as NULL.",
+    "The key of the node p points to is 22, not 7, so we enter the loop.",
+    "prev now points to the node of 22, and p points to the node of 7.",
+    "The key of p is now 7, so the loop ends.",
+    "p is not NULL, so the key was found.",
+    "prev is not NULL, so the next field of prev gets the next field of p. Now 22 points straight to 12, and 7 is out of the chain.",
+    "free releases the memory of the node. After this, p must not be used, because it is a dangling pointer.",
+    "The function returns true. If the head node had been deleted, prev would still be NULL, and the bucket pointer itself would be updated."
+   ]
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "This slide shows the deletion trap in open addressing. We will delete 13 from the linear probing table. The home address of 24 is 2, and since slots 2 and 3 were full, 24 went to slot 4.",
+    "Suppose we delete 13 by making slot 2 EMPTY.",
+    "Now search for 24 sees an empty slot at the home address and reports that 24 is absent. This is wrong, because 24 is still in the table, in slot 4.",
+    "The right way is to mark the slot as DELETED, with a tombstone, instead of EMPTY.",
+    "Search does not treat a tombstone as empty, so it goes on to slots 3 and 4 and finds 24. Insertion, however, may reuse a tombstone. With many deletions, tombstones pile up and searches get longer, so we rehash from time to time. Chaining does not have this problem."
+   ]
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "On this slide we trace erase with key 13, and then search with key 24. erase first has to find the slot of 13, so it calls search.",
+    "Inside search, the home address is 13 mod 11, which is 2.",
+    "Slot 2 is USED and holds 13. Search returns 2 after one probe.",
+    "Back in erase, search returned 2. This is not negative, so there is an item to delete.",
+    "The state of slot 2 becomes DELETED. This is the tombstone.",
+    "erase returns true.",
+    "Now we search for 24. The home address is 24 mod 11, which is 2.",
+    "Slot 2 holds a tombstone. It does not count as EMPTY, so the search goes on and i becomes 3.",
+    "Slot 3 holds 11, another key. i moves to 4.",
+    "Slot 4 is USED and holds 24. Search returns 4 after 3 probes. Thanks to the tombstone, the search did not stop too early."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "The load factor alpha is n divided by m, and it sets the expected number of probes. The table gives the cost of successful and unsuccessful searches. With chaining, a successful search needs about 1 plus alpha over 2 nodes, and an unsuccessful search 1 plus alpha. Even at alpha 0.9 both stay below 2. For linear probing we use Knuth's formulas, and the cost grows fast as alpha gets close to 1. At alpha 0.9, an unsuccessful search needs 50.5 probes on average. For open addressing under uniform hashing, an unsuccessful search needs 1 over 1 minus alpha probes, which is 10 at alpha 0.9. If alpha is held constant, every operation is constant time on average. In practice, alpha is kept at 0.5 to 0.7 for open addressing and about 1 for chaining. Past the threshold, the table grows."
+  },
+  {
+   "slide": 28,
+   "text": "When the table grows, we rehash. The table is a structure with a dynamic array of slots, the size m, and the number of used slots n. After each insertion, if 2 times n is greater than m, which means alpha is above one half, we resize the table to the next prime after 2 times m. Copying the items as they are is not enough. The hash function k mod m depends on m, so items land in different slots in the new table. Every item must be inserted again. If the size doubles each time, n insertions copy at most 2n items in total. So the amortized cost per insertion is constant. Rehashing also clears out the tombstones."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "On this slide we trace the resize function. The old table has 5 slots and 3 items, so alpha is 0.6, which is above one half. The table grows to 11 slots, a prime close to 2 times m.",
+    "The address and size of the old array are saved, because the items will be read from there.",
+    "calloc returns an array of 11 zeroed slots. Since 0 means EMPTY, every slot is empty.",
+    "The memory was allocated, so the table is linked to the new array. m becomes 11 and n becomes 0.",
+    "The old array is scanned from the start. Old slot 0 is EMPTY, so it is skipped.",
+    "Old slot 1 is also EMPTY and is skipped.",
+    "Old slot 2 holds 7. It is rehashed. 7 mod 11 is 7, so it goes into slot 7 of the new table. Its old home address was 7 mod 5, which is 2.",
+    "Old slot 3 holds 12. 12 mod 11 is 1, so it goes into slot 1. Its old home address was also 2.",
+    "Old slot 4 holds 3. 3 mod 11 is 3, so it goes into slot 3.",
+    "The old array is released with free. The new alpha is 3 over 11, about 0.27.",
+    "The function returns true. Every item was inserted again. The cost of a resize is order n plus m."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "This slide is an interactive lab for open addressing. On screen there is a table with linear probing, the C code of insert, search and erase, and controls to run them. When you enter a key and run an operation, the code runs line by line, and the highlighted line and the probed slot are shown at each step. There are also ready scenarios. One inserts 22, 1, 13, 11, 24 and 33 and then searches. One deletes 13 and then searches for 24. One shows primary clustering. Open the lab on the slides page and try it yourself."
+  },
+  {
+   "slide": 31,
+   "text": "Which method should we choose? With chaining, alpha can be greater than 1. The table never fills up, it only slows down. Deletion is simple and needs no tombstones. Chaining is also more robust against a poor hash function. On the other hand, each node costs an extra pointer and a malloc call, and the scattered memory is not cache-friendly. Open addressing has no extra pointers. Its memory is contiguous and cache-friendly. But alpha cannot exceed 1, and the cost explodes as alpha gets close to 1. Deletion needs tombstones, and a good probing method such as double hashing is needed against clustering. As a rule of thumb, if the item count is unpredictable and deletions are frequent, use chaining. If memory and speed are critical, deletions are rare and alpha can be kept low, use open addressing."
+  },
+  {
+   "slide": 32,
+   "text": "Here is the complexity summary. When alpha is held constant, search, insert and delete take constant time on average. In the worst case all three are order n, which happens when every key lands in the same bucket. Inserting at the head of a chain is always constant time. A resize costs order n plus m, but the amortized cost per insertion is constant. A hash table keeps no order. For sorted traversal we must sort the items separately, which costs order m plus n log n, and the minimum or maximum can only be found by scanning the whole table. The worst case can be triggered on purpose by malicious input. This is called hash flooding. The defense is to choose the hash function at run time from a random family. This is universal hashing, covered in CLRS section 11.3.3."
+  },
+  {
+   "slide": 33,
+   "text": "Let us look at common mistakes. First, a negative key makes the remainder negative, and the program writes outside the array. Second, choosing m as 10 or a power of 2, so only the last digits or bits matter. Third, marking a deleted slot EMPTY in open addressing, so searches stop halfway. Fourth, looping forever on a full table. The number of probes must be limited to m. Fifth, not checking the result of malloc, or using a node after free. Sixth, copying items to their old indices when resizing, without rehashing them."
+  },
+  {
+   "slide": 34,
+   "text": "The exercises slide has six questions. The first asks what a table of 7 slots with linear probing looks like after inserting 10, 17, 24 and 3. The second places the same keys with chaining and asks for the length of the longest chain. The third asks for the quadratic probe sequence in a table of 11 slots. The fourth asks how many probes an unsuccessful search expects with linear probing at alpha 0.9. The fifth compares the additive hash and the polynomial hash of the strings ab and ba. The last asks why insert must call search before writing into a DELETED slot. The answers are hidden on the slide. Try to solve them yourself first."
+  },
+  {
+   "slide": 35,
+   "text": "Let us summarize the chapter. The idea of a hash table is to compute the position from the key, so search, insert and delete take constant time on average. As hash functions we saw the division method with a prime m, the multiplication method with A about 0.618, folding, and the polynomial string hash. In open addressing we studied linear probing, quadratic probing and double hashing, their clustering, and tombstones. In chaining, each bucket is a linked list, inserting at the head takes constant time and deletion is easy. The load factor should be kept small, and the table is resized past the threshold. Hash tables also have limits. They keep no order information, the worst case is order n, and universal hashing gives protection."
+  },
+  {
+   "slide": 36,
+   "text": "These are the references for this chapter. Fundamentals of Data Structures in C by Horowitz, Sahni and Anderson-Freed, Chapter 8 on hashing. Introduction to Algorithms by Cormen and others, Chapter 11 on hash tables. Algorithms in C by Sedgewick, Chapter 14 on hashing. And The Art of Computer Programming by Knuth, Volume 3, Section 6.4."
+  },
+  {
+   "slide": 37,
+   "text": "This is the end of Chapter 14, Hash Tables. The next chapter is Chapter 15, Graphs."
+  }
+ ]
+}

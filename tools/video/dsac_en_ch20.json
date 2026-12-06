@@ -1,0 +1,343 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_20_Advanced_Sorting_Algorithms.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is Chapter 20 of Data Structures and Algorithms with C: Advanced Sorting Algorithms. In this chapter we study quicksort, its average case, a non-recursive version, the median-of-3 improvement and the qsort function of the C library. After that we look at merge sort, heap sort and radix sort."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of the chapter. First, we explain the partition invariant of quicksort and trace the partition function and the recursion step by step. Then we derive the best case of n lg n, the worst case of n squared and the average case of about 1.39 n lg n from recurrences. Next we improve quicksort: a non-recursive version with a stack of order log n, median-of-3, and insertion sort for small pieces. We also use qsort in C. For merge sort, we trace merge, the stack frames and the linked, index-based version, which needs order n extra memory. For heap sort, we build a heap bottom-up in order n time and sort in place in order n log n. Finally, we implement LSD radix sort with linked-list buckets and interpret its cost."
+  },
+  {
+   "slide": 3,
+   "text": "Quicksort was developed by Tony Hoare in 1962. It uses divide and conquer: the problem is split recursively into subproblems until they are small enough to solve directly. On average its time is proportional to n lg n, and in the worst case it is n squared. It needs only a small auxiliary stack. Quicksort is not stable, which means equal keys may change their relative order. Still, it is one of the fastest general-purpose algorithms known, and the standard C library has qsort. The code is very short. If the range is empty or has one element, the function returns. Otherwise partition puts the pivot in its place, and the left and right parts are sorted separately. This code is taken from Sedgewick's book. Sedgewick was a PhD student of Knuth and worked a lot on quicksort."
+  },
+  {
+   "slide": 4,
+   "text": "The heart of quicksort is the partition function. The pivot, also called the partitioning element, is v, the last element of the range. The index i scans from the left and stops at the first element that is greater than or equal to v. No bounds test is needed here, because at worst the pivot itself stops the scan. The index j scans from the right and stops at an element that is less than or equal to v. In this loop the test j equal to L keeps the scan inside the array. When both scans stop, the two elements are on the wrong sides, so they are swapped. When i and j meet or cross, the loop ends. Finally the pivot is swapped into position i. Now every element on the left is less than or equal to v, and every element on the right is greater than or equal to v."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "On this slide we trace partition on an array of ten elements. The pivot v is the last element, 48. The index i starts at minus 1 and j starts at 9.",
+    "Element 0 is 37, which is less than 48, so i keeps going.",
+    "Element 1 is 15, also less than 48, so i moves on.",
+    "Element 2 is 24, less than the pivot, so the scan continues.",
+    "Element 3 is 33, still less than 48, so i keeps going.",
+    "Element 4 is 49, which is greater than or equal to 48. The scan stops at i equal to 4, because this element belongs on the right.",
+    "Now j scans from the right. Element 8 is 72, greater than 48, so j moves left.",
+    "Element 7 is 77, also greater than 48, so j moves left again.",
+    "Element 6 is 51, greater than the pivot, so j moves one more step left.",
+    "Element 5 is 11, which is less than or equal to 48. The scan stops at j equal to 5.",
+    "i is 4 and j is 5, so i is still less than j. Both elements are on the wrong sides, so 49 and 11 are swapped.",
+    "i moves on and stops at element 5, which is 49, because 49 is greater than or equal to the pivot.",
+    "j moves left and stops at element 4, which is 11, because 11 is less than or equal to 48.",
+    "Now i is 5 and j is 4. The indices have crossed, so the loop ends.",
+    "Finally the pivot is swapped with element 5, and the function returns 5. In the sorted array, 48 would sit exactly at this position."
+   ]
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "On this slide we follow the call stack of quicksort1 on the same array. The first call partitions the whole range: pivot 48 goes to position 5. The left part, 0 to 4, and the right part, 6 to 9, are sorted separately.",
+    "The call for the range 0 to 4 runs partition. Pivot 11 goes to position 0, and the range 1 to 4 remains on the right.",
+    "The range 0 to minus 1 is empty, so this call returns at once.",
+    "For the range 1 to 4, pivot 37 goes to position 4. The left part is 1 to 3.",
+    "For the range 1 to 3, pivot 33 goes to position 3.",
+    "For the range 1 to 2, pivot 24 goes to position 2. There are now six quicksort1 calls on the stack.",
+    "The range 1 to 1 has one element. It is already in place, so the call returns.",
+    "The range 3 to 2 is empty, so the call returns.",
+    "The range 4 to 3 is also empty, and one more frame leaves the stack.",
+    "The range 5 to 4 is empty. The whole left half is now sorted.",
+    "Now the right half, the range 6 to 9, is processed. Pivot 49 goes to position 6.",
+    "The range 6 to 5 is empty, so the call returns.",
+    "For the range 7 to 9, pivot 51 goes to position 7.",
+    "The range 7 to 6 is empty, so the call returns.",
+    "For the range 8 to 9, pivot 77 goes to position 9.",
+    "The range 8 to 8 has one element, 72, which is already in place.",
+    "The range 10 to 9 is empty. The last call returns, and the array is fully sorted."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "Why is quicksort quick? Bubble sort and selection sort also put one element in its right place at each step. But the next subproblem still has n minus 1 elements. Quicksort places the pivot and also splits the problem into two smaller pieces. In the trace of quicksort1 on ten elements there were 17 calls, and every non-trivial call put a pivot in its final place. These are the green cells in the trace. The earlier algorithms also find the right position of one element, but they cannot help the next step by shrinking the problem. We will write three or four versions of quicksort, so it is important to understand this basic one well. Small pieces of code should be written again and again, in different ways."
+  },
+  {
+   "slide": 8,
+   "text": "This is a short reading. Students often ask how quicksort was tested in the 1960s, and where the word algorithm comes from. An algorithm is a method that someone who knows nothing about it can follow step by step and get the right result. There were computers in the 1960s, but our course is independent of computers. Publishing a paper on an algorithm is enough. The word goes back to Al-Khwarizmi, who lived from 780 to 850. He was a mathematician and astronomer at the House of Wisdom in Baghdad. His book gave systematic solutions of linear and quadratic equations. The word algebra comes from the method al-jabr in this book, and the word algorithm comes from Algoritmi, the Latin form of his name. His works also introduced the decimal positional number system to the West."
+  },
+  {
+   "slide": 9,
+   "text": "The worst case for quicksort is a sorted array. The pivot, the last element, is always the largest and stays where it is. So the next call is only one element smaller. The total work is n plus n minus 1 plus and so on down to 1, which is n times n plus 1 over 2. This is order n squared. The best case is when the pivot splits the array exactly in half. At each step i and j advance n steps in total, and two subproblems of size n over 2 remain. The recurrence is C of n equals 2 C of n over 2 plus n, and unrolling it gives n lg n. We saw earlier that the optimal bound for sorting is n lg n minus 1.44 n. So even in the best case the leading coefficient is still 1, with an excess of 1.44 n."
+  },
+  {
+   "slide": 10,
+   "text": "This table counts the comparisons inside partition with a Python simulation, on sorted and on random input. On sorted input the number of comparisons is about n squared over 2, and the recursion depth is n minus 1. For one zero zero zero elements there are 501,498 comparisons and the depth is 999. In C, such a depth can cause a stack overflow for large n. On random input the number of comparisons is of order n lg n. For one zero zero zero elements there are 12,831 comparisons, and the depth is only 25. So on random input the depth stays at a few times lg n."
+  },
+  {
+   "slide": 11,
+   "text": "Now we analyze the average case. We assume that the split point k, between 1 and n, is equally likely. This is not an opinion. If we run partition on all n factorial orderings, each split point appears with the same frequency. In the recurrence, the term n plus 1 is the number of comparisons with the pivot in partition. A split at k leaves two subarrays with k minus 1 and n minus k elements. Their costs are summed over all values of k and divided by n. The two sums contain the same terms, so they can be written as two times one sum. Multiplying both sides by n gives equation 1. Average-case analysis is like tossing a coin many times and counting heads: mathematics tells us where the results concentrate."
+  },
+  {
+   "slide": 12,
+   "text": "To remove the sum, we use a subtraction trick. We replace n by n minus 1 in equation 1 and get equation 2. Subtracting equation 2 from equation 1 removes the sum. We get: n times C of n equals n plus 1 times C of n minus 1, plus 2 n. Dividing both sides by n times n plus 1 gives a simple form: C of n over n plus 1 equals the previous term plus 2 over n plus 1. Now we can unroll it by iteration, and it leads to a harmonic sum. The result is that C of n is about 2 n ln n, which is about 1.39 n lg n. The table compares the exact value of the recurrence with this approximation. The ratio slowly approaches 1 as n grows."
+  },
+  {
+   "slide": 13,
+   "text": "The non-recursive version, quicksort2, uses our own stack instead of the system stack. The macro push2 pushes R first and then L, so L is popped first. The loop runs until the stack is empty. In each round a range is popped. If it is empty, it is skipped. Otherwise partition splits it. The important point is the order of the pushes. The larger part is pushed first and the smaller part last. The last one pushed is popped first, so the smaller part is always processed next. This keeps the stack depth at order log n. The memory recurrence is T of n equals T of n over 2 plus 2, which gives 2 lg n, as in binary search. That is why a small stack of 64 entries is enough."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "On this slide we trace the explicit stack of quicksort2 on an array of seven elements. The first problem is pushed: first R, which is 6, then L, which is 0.",
+    "The range 0 to 6 is popped. Partition puts pivot 3 at position 2. The right part, 3 to 6, is not smaller, so it is pushed first, then the left part, 0 to 1. The smaller part is on top.",
+    "The range 0 to 1 is popped. Pivot 2 goes to position 1. The left part, 0 to 0, is larger and is pushed first, then the empty right part, 2 to 1.",
+    "The range 2 to 1 is popped. It is empty, so the loop continues.",
+    "The range 0 to 0 is popped. It has one element, so the loop continues.",
+    "The range 3 to 6 is popped. Pivot 7 goes to position 6. The larger left part, 3 to 5, is pushed first, then the empty right part, 7 to 6.",
+    "The range 7 to 6 is popped. It is empty, so it is skipped.",
+    "The range 3 to 5 is popped. Pivot 5 goes to position 4. The two one-element parts, 5 to 5 and 3 to 3, are pushed.",
+    "The range 3 to 3 is popped. It has one element, so the loop continues.",
+    "The range 5 to 5 is popped. It has one element, and the stack is now empty.",
+    "The stack is empty, so the function is done. The array is 1 to 7 in order. At most three pairs of L and R waited on the stack."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "The improved quicksort, quicksort3, combines two ideas. The first is a threshold M. Pieces with R minus L at most M are left unsorted. The second is median-of-3. The middle element is swapped into position R minus 1. Then three compare-and-swap steps put a at L, a at R minus 1 and a at R in order. Their median, now at R minus 1, becomes the pivot, and partition runs on L plus 1 to R minus 1. The sort function first calls quicksort3 and then runs insertion sort over the whole array to finish the small pieces. Note the order of the arguments in the swap tests. If they are given in the wrong order, the larger value goes to a at L and the partition breaks. The standard C library function qsort is probably built like this."
+  },
+  {
+   "slide": 16,
+   "text": "Why do median-of-3 and a small-piece threshold help? Quicksort does worst and insertion sort does best on sorted data. Median-of-3 takes the median of a at L, the middle element and a at R as the pivot, so the n squared case on sorted input disappears. Also, since a at L is at most the pivot and a at R is at least the pivot, these end elements act as natural sentinels and stop the scans. With the threshold M, pieces with R minus L at most M are left alone. One final insertion pass in sort fixes them all in nearly linear time. This is about 10 percent faster for M between 5 and 25. There is a limit: specially crafted bad inputs can still cause n squared. The cure for that is introsort."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "On this slide we trace the median-of-3 setup of quicksort3 on nine elements. In this trace M is 3. R minus L is 8, which is greater than M, so the piece is large and will be partitioned.",
+    "The middle element, a at 4, is swapped with a at R minus 1, which is a at 7. The candidate pivot 9 is now at position 7.",
+    "a at 7 is 9, which is not less than a at 0, which is 8. So there is no swap.",
+    "a at 8 is 4, which is less than a at 0, which is 8. So these two are swapped.",
+    "a at 8 is now 8, which is less than a at 7, which is 9. So they are swapped. The three values are now in order.",
+    "a at L is 4, the pivot is 8 and a at R is 9. Partition runs on positions 1 to 7, and the pivot stays at position 7. Everything on the left is at most 8.",
+    "The left part, 0 to 6, comes first. It is larger than M, so median-of-3 repeats there. The remaining small pieces return unsorted, and the right piece, 8 to 8, also returns. The insertion pass in sort finishes the job."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "This is another reading, about mandatory internships. In the old days you wrote a program, took it to the lab and had it punched onto cards. You got one, at most two compile turns a day. Internships were probably introduced out of that necessity. Today you can compile fifty or a hundred times a day. Yet interns are often used for small errands. In this view, the goal of the university is not to supply the market but to educate scientists."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "On this slide we trace how qsort is called with a comparison function. The array is ready. Its size is 20 bytes and one int is 4 bytes, so n is 5.",
+    "qsort gets the address of the array, the number of elements, the element size and the address of the comparison function. qsort does not know the element type. It works with void pointers.",
+    "A sample call: ascending compares 37 and 15 and returns 1. A positive result means the first element goes after the second.",
+    "Comparing 15 and 24 returns minus 1. A negative result means the first element goes before.",
+    "Comparing 24 and 24 returns 0, which means equal. The relative order of equal elements is not guaranteed. The standard also does not say which pairs qsort compares.",
+    "qsort has returned, and the array is in ascending order: 15, 24, 33, 37, 49.",
+    "The loop prints the elements. With i equal to 0, it prints 15.",
+    "With i equal to 1, it prints 24.",
+    "With i equal to 2, it prints 33.",
+    "With i equal to 3, it prints 37.",
+    "With i equal to 4, it prints the last element, 49, and the output is complete."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "qsort can also sort records, that is, structures. In the example, each student structure has a name field and a grade field. The comparator by name uses strcmp to compare two names in alphabetical order. The comparator by grade descending compares the grades in the reverse direction. A comparator must return a negative value, zero or a positive value, and it must be consistent: if a is less than b and b is less than c, then a must be less than c. A common trap is to return x minus y. It is short, but it overflows for values like INT MIN and 1. Returning the difference of the two tests, x greater than y and x less than y, is safe. Finally, qsort need not be stable. If the order of equal keys matters, add a secondary key."
+  },
+  {
+   "slide": 21,
+   "text": "In practice, sorting algorithms are often combined. The first example is quicksort with insertion sort. On small pieces the cost of recursion dominates, so pieces below M are finished by insertion sort, as in quicksort3 and sort. The second example is introsort, proposed by Musser in 1997. It starts with quicksort. If the recursion depth goes above about 2 lg n, it switches to heap sort on that piece, so the worst case becomes order n log n. Small pieces go to insertion sort. Introsort is common in implementations of std sort in C plus plus. The third example is Timsort, by Peters in 2002. It combines merge sort and insertion sort. It finds runs that are already sorted in the data and merges them. Timsort is stable, and it is used in Python's sort and in Java's Arrays sort for object arrays. The common idea is good behavior at scale, a low constant on small inputs, and insurance against the worst case."
+  },
+  {
+   "slide": 22,
+   "text": "Merge sort was proposed by John von Neumann in 1945, and it also uses divide and conquer. A list of 0 or 1 elements is already sorted. Otherwise, split the list into two halves as equal as possible, sort each half with merge sort recursively, and merge the two sorted sublists into one sorted list. It rests on two ideas. Sorting a small list takes fewer steps. And building a sorted list from two sorted lists is cheaper than from two unsorted ones. The merge function here copies the left half into the auxiliary array b as it is, and the right half in reverse order. Then it merges from both ends toward the middle. The array b has the same size as a and is passed as a parameter."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "On this slide we trace merge on the range 0 to 6, with m equal to 2. The first loop copies the left half, 3, 5 and 7, into b as it is. The loop ends with i equal to L, which is 0.",
+    "The second loop copies the right half into b positions 3 to 6 in reverse order. Now b increases from both ends toward the middle. The loop ends with j equal to R, which is 6.",
+    "b at j is 4, which is not less than b at i, which is 3. So a at 0 gets 3, and i goes up.",
+    "b at j is 4, which is less than b at i, which is 5. So a at 1 gets 4, and j goes down.",
+    "b at j is 5 and b at i is 5. They are equal, so the left one is taken. a at 2 gets 5, and i goes up.",
+    "b at j is 5, which is less than b at i, which is 7. So a at 3 gets 5, and j goes down.",
+    "b at j is 6, which is less than 7. So a at 4 gets 6, and j goes down again.",
+    "b at j is 10, which is not less than b at i, which is 7. So a at 5 gets 7, and i goes up.",
+    "Now i and j both point to 10. It is not less than itself, so a at 6 gets 10 from b at i, and i goes up.",
+    "The merge is done: a is 3, 4, 5, 5, 6, 7, 10. At the end i is 4 and j is 3. The indices met in the middle, so no bounds test was needed."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "On this slide we follow the nine merge calls that mergesort makes on ten elements. The left half is sorted completely first, so the first merge happens only in the deepest call, for the range 0 to 1.",
+    "Merge number 1 joins a at 0 and a at 1. The first two positions become 67 and 89.",
+    "Merge number 2 joins these two with 59. The range 0 to 2 is now 59, 67, 89.",
+    "Merge number 3 joins 62 and 23 at positions 3 and 4. They become 23 and 62.",
+    "Merge number 4 joins the two sorted parts. The left half is now 23, 59, 62, 67, 89.",
+    "Merge number 5 starts the right half. 93 and 24 become 24 and 93.",
+    "Merge number 6 adds 20. The range 5 to 7 is now 20, 24, 93.",
+    "Merge number 7 joins 28 and 60, which are already in order, so nothing changes.",
+    "Merge number 8 sorts the right half: 20, 24, 28, 60, 93.",
+    "Merge number 9, the last one, joins the two halves. The array is sorted from 20 to 93."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "This tree shows the stack frames from the previous trace. Each box shows L, R and the middle point m. Orange boxes are frames that call merge, and the label next to them tells which merge it is, from number 1 to number 9. The leaves are ranges with a single element, and they return without merging. The algorithm first goes deep on the left side and merges on the way back. That is why the first merge is on the leftmost range, 0 to 1, and the last merge is at the root, for the range 0 to 9."
+  },
+  {
+   "slide": 26,
+   "text": "Here is a question. What happens if we swap the two mergesort lines in the function? Try to build the table yourself before you look at the answer. In this case the right halves are sorted first. The table shows the result. The first merge is on the range 8 to 9, and the right half is sorted by the fourth merge. Only after that is the left half processed. The final array is the same, but the intermediate tables are different."
+  },
+  {
+   "slide": 27,
+   "text": "Now we look at the cost of merge sort. In the recurrence, the cost is the cost of the two halves plus n for the merge. When n is a power of 2, the solution is order n log n. For example, 16 elements are split into 8 and 8, and 17 elements into 9 and 8. The number of calls follows T of n equals 2 T of n over 2 plus 1, which gives 2 n minus 1. For ten elements there are 19 calls, and 9 of them merge. The time does not depend on the input order: the best, average and worst cases are all n lg n. The drawback is order n extra memory. If no extra memory is allowed, heap sort is preferred. Because it merges sorted runs in sequence, merge sort is the basis of external sorting on disk. The classic merge is stable, but the reverse-copy merge here is not."
+  },
+  {
+   "slide": 28,
+   "text": "Copying large records, for example alphabetic data, is slow. The fix is to build a linked list inside the array with a link field. Then only indices change. Each element has a key and a link, which is the index of the next item, with 0 meaning the end. The data is in positions 1 to n, and element 0 is a temporary head during merge. At the start every link is 0. Here mergesort returns the head index of the sorted sublist, and merge links two sorted lists through their link fields and returns the new head index. Common mistakes are returning a value from a void function, writing i1 instead of i2 in the else branch, and returning last instead of the link of element 0. In C the order in which arguments are evaluated is unspecified, so the two calls are written on separate lines."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "On this slide we trace the last merge, number 9, of linked merge sort. The first list starts at index 4: 38, 71, 77, 119, 122. The second starts at index 10: 13, 22, 41, 43, 115. last is 0, the temporary head.",
+    "38 is greater than 13, so the link of element 0 becomes 10. last becomes 10, and i2 moves to 7.",
+    "38 is greater than 22, so the link of element 10 becomes 7. last becomes 7, and i2 moves to 6.",
+    "38 is at most 41, so the link of element 7 becomes 4. last becomes 4, and i1 moves to 1.",
+    "71 is greater than 41, so the link of element 4 becomes 6. last becomes 6, and i2 moves to 9.",
+    "71 is greater than 43, so the link of element 6 becomes 9. last becomes 9, and i2 moves to 8.",
+    "71 is at most 115, so the link of element 9 becomes 1. last becomes 1, and i1 moves to 2.",
+    "77 is at most 115, so the link of element 1 becomes 2. last becomes 2, and i1 moves to 5.",
+    "119 is greater than 115, so the link of element 2 becomes 8. last becomes 8, and i2 becomes 0.",
+    "i2 is 0, so the second list is done. The link of element 8 becomes i1, which is 5. The head, 10, is returned, and the list runs from 13 to 122 in order."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "This table shows how the link fields change during the nine merges of linked merge sort. The first row gives the keys at positions 1 to 10. Each following row is one merge call. At the end of the row are the head index that merge returns and the range L to R. Bold values are the links changed by that merge. Notice that the records themselves never move. Only the links are updated. In the last row the head index is 10. Following the links gives the sorted list 13, 22, 38, 41, 43, 71, 77, 115, 119, 122."
+  },
+  {
+   "slide": 31,
+   "text": "This is an exam question. An adapted linked merge sort sorts the element array at positions 1 to 9 by key. In this version the two recursive mergesort calls are written directly as arguments of merge. You are asked two things. First, draw the stack frames of the recursive calls, and where merge is called, write its return value. Second, fill in the execution table with merge numbers, return values and the link fields at each step. Three keys on the exam sheet were unknown, so here we use 42, 7 and 55. Also note that the printed version has a typo in the else branch: it should use i2. Try the question yourself before you look at the solution."
+  },
+  {
+   "slide": 32,
+   "text": "The solution assumes that the arguments are evaluated from left to right, so the right half is processed first. The calls start with the range 1 to 9 and go down to 6 to 9, 8 to 9 and 9 to 9. The table shows the eight merge calls. For each one it gives the changed link fields, the return value and the values of L, R and m. In the last row the head index is 4. Following the links gives the sorted list minus 5, 7, 11, 18, 27, 30, 42, 55, 83. The table was produced by simulation, so you can compare your own solution with it."
+  },
+  {
+   "slide": 33,
+   "text": "Now we turn to heap sort. Like merge sort it runs in order n log n, but it uses no extra memory. It sorts in place. The array is indexed from 1 to n, and index 0 is unused. We view it as a complete binary tree: the children of element i are elements 2 i and 2 i plus 1. The function heapify takes a root whose left and right subtrees are already max heaps, and finds the right place for the root value. The larger child moves up while it is greater than the value, and we go down one level each time. Leaves are already heaps, so we skip them. We call heapify for nodes n over 2 down to 1, from the back, and get a max heap. Then the largest element at the root moves to the end, and the heap is fixed for the remaining elements."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "On this slide we trace the sorting phase of heap sort. The input from Horowitz's example was turned bottom-up into this max heap by heapify. The largest element, 77, is at the root.",
+    "With i equal to 9, the root 77 is swapped with the last element, 5. Now 77 is in its final place, but 5 at the root breaks the heap.",
+    "heapify moves 5 down along the larger children to position 8. The new root is 61, the largest remaining.",
+    "With i equal to 8, 61 is swapped with element 9, which is 1. Now 61 joins the sorted part.",
+    "heapify moves 1 down to position 7. The new root is 59.",
+    "With i equal to 7, 59 goes to the end and 5 comes to the root.",
+    "heapify moves 5 down to position 5. The root is now 48.",
+    "With i equal to 6, 48 goes to the end and 1 comes to the root.",
+    "heapify moves 1 down to position 6. The new root is 26.",
+    "With i equal to 5, 26 goes to the end and 1 comes to the root again.",
+    "heapify moves 1 down to position 4. The root is now 19.",
+    "With i equal to 4, 19 joins the sorted part and 5 comes to the root.",
+    "heapify moves 5 down to position 2. The new root is 15.",
+    "With i equal to 3, 15 goes to the end and 1 comes to the root.",
+    "heapify moves 1 down to position 3. The root is now 11.",
+    "With i equal to 2, 11 goes to the end and 1 is at the root again.",
+    "heapify moves 1 down to position 2. The new root is 5.",
+    "With i equal to 1, 5 goes to position 2. The single element left at the root, 1, is already a heap.",
+    "In the last heapify call, j is 2, which is greater than 1, so the loop never runs and 1 stays in place. The array is sorted from 1 to 77."
+   ]
+  },
+  {
+   "slide": 35,
+   "text": "Now the time complexity of heap sort. A rough analysis says heapify makes at most lg n moves and is called n over 2 times, so building the heap costs n lg n. A careful analysis gives a better result. The tree has about lg n levels. The lower levels have many nodes, but they move only a little. The upper levels have few nodes, and they move a lot. The total number of moves is 2 to the power k, minus k, minus 1, which is at most 2 n. So building the heap is order n. This sum comes from differentiating the geometric series. The table checks the formula for several values of k. In the sorting phase, heapify is called n minus 1 times, which costs order n log n. So the total is order n log n, also in the worst case. The extra memory is constant, and heap sort is not stable."
+  },
+  {
+   "slide": 36,
+   "text": "When should we use heap sort? For fewer than about 50,000 items it is a good choice, with about 2 n lg n comparisons. For larger data there is bottom-up heapsort, which makes fewer comparisons. The idea is this: the value that comes to the root is from the end of the array, so it is small and almost always sinks to a leaf. So the hole at the root first sinks along the larger children to a leaf without comparing with this value. Then the value is placed by moving up. This needs mostly one comparison per level instead of two. More generally, if we know some properties of the data, we can choose the algorithm to match them, as with counting sort."
+  },
+  {
+   "slide": 37,
+   "text": "Radix sort comes from sorting by several keys. For example, we can sort people by surname, and those with the same surname by first name. Here the surname is the most significant key. LSD radix sort first sorts by the least significant digit, then by more significant digits in turn, and finally by the most significant digit. For this to work, each pass must be stable, so that the order from the previous pass is kept for equal digits. Radix sort never compares the numbers with each other, so it is a non-comparison sort. In the example the numbers are between 0 and 999. Each node structure holds three digits and a pointer to the next node. Digit 0 is hundreds, digit 1 is tens and digit 2 is units."
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "On this slide we trace the units pass of radix sort, with i equal to 2. The list has ten numbers, and at the start of the pass the ten buckets are emptied.",
+    "179 has units digit 9, so it is appended to the tail of bucket 9. Appending at the tail keeps the arrival order, so the pass is stable.",
+    "208 has units digit 8, so it goes to bucket 8.",
+    "306 has units digit 6, so it goes to bucket 6.",
+    "93 has units digit 3, so it goes to bucket 3.",
+    "859 has units digit 9, so it is appended after 179 in bucket 9.",
+    "984 goes to bucket 4.",
+    "55 goes to bucket 5.",
+    "9 goes to bucket 9, after 859.",
+    "271 goes to bucket 1.",
+    "33 goes to bucket 3, after 93. The list is finished, and p is now NULL.",
+    "In the gather step the buckets are visited from 9 down to 0, and each one is linked to the front of the list. So the smallest bucket ends up first, and the list starts with 271, 93, 33, 984."
+   ]
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "On this slide we trace the remaining two passes. The tens pass, with i equal to 1, begins, and the ten buckets are emptied again.",
+    "Each item goes to the tail of the bucket for its tens digit. For example, 306, 208 and 9 are in bucket 0 in this order.",
+    "After the gather step the list is 306, 208, 9, 33, 55, 859, 271, 179, 984, 93. Items with the same tens digit stay in order of their units digit.",
+    "The last pass, for the hundreds digit, begins, and the buckets are emptied.",
+    "Each item goes to the bucket for its hundreds digit. Bucket 0 holds 9, 33, 55 and 93.",
+    "After the gather step the list is 9, 33, 55, 93, 179, 208, 271, 306, 859, 984.",
+    "After three passes the list is sorted, and the function returns the head pointer."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "The running time of radix sort is the number of digits times the radix plus n. In each pass the buckets are emptied, n items are scattered, and the buckets are gathered. In the example this is 3 times 10 plus n. It looks linear, but like counting sort it is a special case, because the number of digits and the radix are taken as constants. The data must be nonnegative integers in a small range. With a larger range it still sorts, but the cost grows fast. The extra memory is only the head and tail pointers of the buckets, two times the radix, because the list is relinked in place. Sorting only integers is a drawback. The table shows the list after each of the three passes."
+  },
+  {
+   "slide": 41,
+   "text": "This is an exam question on a modified radix sort. A student thought the function should handle the most significant digit first and made two changes. The outer loop now starts from digit 0, the hundreds digit, and the gather loop now visits the buckets from 0 up to 9. You are asked to run the modified function on the given list of ten numbers, write the list after each pass and interpret the result. The solution table is on the slide, but try the question yourself first. When you interpret the result, think about the two changes separately. Which digit now acts as the most significant one? And in which direction does the order turn when the buckets are linked to the front of the list?"
+  },
+  {
+   "slide": 42,
+   "text": "This slide is an interactive lab for advanced sorts. It runs the C code of quicksort, merge sort and heap sort step by step. You can choose from ready examples: quicksort on ten numbers, merge sort on eight numbers, heap sort on Horowitz's ten numbers, and quicksort on sorted input, which shows the worst case. While the code runs, you can follow the highlighted line, the variables and the array together. The video shows only the starting screen. Open the slides page to run each algorithm yourself."
+  },
+  {
+   "slide": 43,
+   "text": "This table summarizes the sorting algorithms we have seen. Selection, insertion and bubble sort are order n squared on average and use constant extra memory. Shell sort with Knuth's gaps is n to the power 3 over 2 in the worst case. Quicksort is 1.39 n lg n on average and n squared in the worst case. It needs a stack of order log n if the smaller piece is processed first, and it is not stable. Merge sort is n lg n in every case, needs order n extra memory and is stable with the classic merge. Heap sort is n lg n in every case, works in place, but is not stable. Counting sort is n plus k, and radix sort with d digits is d times n plus r. Both are stable. The lower bound for comparison sorting is about n lg n minus 1.44 n."
+  },
+  {
+   "slide": 44,
+   "text": "Which algorithm should we choose, and when? For general-purpose sorting in memory, use quicksort with median-of-3 and insertion sort on small pieces, or the library qsort. If you need a worst-case guarantee, choose heap sort, which works in place, or introsort. If you need stability, or the data is in a linked list or on disk, merge sort is the right choice. It merges sorted runs and is the basis of external sorting. For large records, sort indices or links instead of the records themselves, as in linked merge sort. For fixed-length integer keys, use radix sort. For values in a small range, use counting sort."
+  },
+  {
+   "slide": 45,
+   "text": "Here are some common mistakes. First, forgetting the test j equal to L in the j loop of partition. If the pivot is the smallest element, the scan runs off the start of the array. Second, always taking the last element as the pivot on sorted input. The depth becomes n and the stack overflows. The cure is median-of-3 or a random pivot. Third, pushing the pieces in any order in the non-recursive version. Then the stack can grow to order n. Fourth, calling malloc for the array b on every merge sort call, which is slow, or never allocating it at all. Fifth, mixing 1-based heap indices with a 0-based array in heapify. The children 2 i and 2 i plus 1 are right only when the array starts at index 1. Sixth, returning x minus y in a qsort comparator, which can overflow, or writing an inconsistent comparator."
+  },
+  {
+   "slide": 46,
+   "text": "The exercises slide has six questions. You write the array and the return value of partition for a small array of five numbers. You find how many partition calls quicksort makes on a sorted array of 8 elements, and the recursion depth. You count the merge calls and the comparisons of merge sort for 16 elements. You build a heap from five numbers, and you write the order of a list after the units pass of radix sort. The last question asks why heap sort is not stable, with a small example. The answers are hidden on the slide. Solve the questions yourself first, then compare."
+  },
+  {
+   "slide": 47,
+   "text": "Let us summarize the chapter. Quicksort places the pivot and splits the problem. It is n lg n in the best case, 1.39 n lg n on average and n squared in the worst case. Processing the smaller piece first keeps the stack at lg n, and median-of-3 and insertion sort on small pieces make it faster. qsort and introsort use these ideas. Merge sort is n lg n in every case and needs order n extra memory. Its linked version never copies large records. Heap sort builds the heap in order n and sorts in order n log n, in place, but it is not stable. Radix sort uses stable buckets from the least significant digit to the most significant one, for nonnegative integers in a small range. Recurrences, iteration, the subtraction trick and differentiating a series all met in this chapter."
+  },
+  {
+   "slide": 48,
+   "text": "The references for this chapter are: Algorithms in C by Robert Sedgewick, Fundamentals of Data Structures in C by Horowitz, Sahni and Anderson-Freed, Introduction to Algorithms by Cormen and others, the paper Introspective Sorting and Selection Algorithms by David Musser from 1997, and the C standard for the definition of qsort."
+  },
+  {
+   "slide": 49,
+   "text": "This is the end of Chapter 20, Advanced Sorting Algorithms, and the end of the course. With quicksort, merge sort, heap sort and radix sort, we have completed the topic of sorting. You can review the chapter by running the code step by step on the slides page."
+  }
+ ]
+}

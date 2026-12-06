@@ -1,0 +1,244 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_08_01_The_Stack.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Microprocessors, Chapter 8.1: The Stack. In this chapter we look at the stack and its last in, first out order, how the S S and S P registers address it, the PUSH and POP instructions, byte order on the stack, saving and swapping registers, the PUSHF and POPF instructions, and stack safety."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do the following. Explain how the 8086 stack is addressed through S S and S P, and why it grows downward. Know the valid operand types for PUSH and POP, and trace how S P changes with each instruction. Use the stack in the right order to save, restore and swap register values. Save the flags register with PUSHF and restore it with POPF. Recognize and avoid unbalanced PUSH and POP, stack overflow and wrong-order bugs. And finally, read the register and stack windows in emu8086 while you single-step a program."
+  },
+  {
+   "slide": 3,
+   "text": "The stack is a memory area set aside for temporary data. The CALL instruction pushes the return address of a procedure, and RET pops it and jumps back to that address. INT does something similar when it calls an interrupt. It saves the flags register, the code segment C S and the offset I P on the stack, and IRET returns from the interrupt. PUSH stores a 16-bit value on the stack, and POP takes a 16-bit value off it. The programmer, the CPU, the operating system and the BIOS routines all use the stack. The 8086 always reads and writes the stack one word, or 2 bytes, at a time, so PUSH A L is invalid. The stack grows from high addresses toward low ones, that is, downward."
+  },
+  {
+   "slide": 4,
+   "steps": [
+    "On this slide we push five numbers onto the stack and then pop them, and we watch the order in which they come out. The stack starts empty.",
+    "PUSH 1. The value 1 goes on top of the stack.",
+    "PUSH 2. The value 2 goes on top, above 1.",
+    "PUSH 3. The value 3 is now on top.",
+    "PUSH 4. The value 4 is now on top.",
+    "PUSH 5. The last value pushed, 5, is now on top of the stack.",
+    "The first POP takes off the top value, 5. The output so far is 5.",
+    "The next POP takes off 4. The output is now 5, 4.",
+    "The next POP takes off 3. The output is 5, 4, 3.",
+    "POP takes off 2. Only 1, the first value pushed, is left on the stack.",
+    "The last POP takes off 1 and the stack is empty again. The values came back as 5, 4, 3, 2, 1, the reverse of the push order. So to restore registers, we pop them in the reverse of the push order."
+   ]
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "On this slide we compute the physical address of the top of the stack. The stack uses the stack segment register S S and the stack pointer S P, and S S and S P always point to the word pushed last. Here S S is hex 0700, the value emu8086 gives all segment registers of a COM program.",
+    "The segment is multiplied by 16. In hex this means adding a zero at the right, so we get hex 07000.",
+    "The stack pointer S P, hex F F F E, is added as the offset. In a COM program the loader sets S P to this value.",
+    "The sum is hex 16 F F E. The top of the stack is at this 20-bit physical address. Note that B P also uses S S by default, which makes it useful for reaching data on the stack."
+   ]
+  },
+  {
+   "slide": 6,
+   "text": "In a COM program, code, data and stack share the same 64 kilobyte segment. All four segment registers hold the same value, hex 0700. The first 256 bytes of the segment are the P S P. The program is loaded upward starting at hex 0100, and the stack starts at hex F F F E and grows downward. The free space between them serves both. Each PUSH decrements S P by 2, and each POP increments it by 2. If a program pushes too many values, the stack can move down and overwrite code or data. This is called a stack overflow."
+  },
+  {
+   "slide": 7,
+   "text": "The PUSH instruction accepts four kinds of operand. First, general registers such as A X, B X, B P or S P. Second, segment registers such as D S. Third, memory operands, for example the memory location B X points to, or a 16-bit variable. Fourth, an immediate value such as hex 3 F. However, PUSH with an immediate value does not exist on the 8086 and 8088. It came with the 80186. emu8086 accepts it, but for a real 8086 you first move the value into A X and then push A X. Only 16-bit operands are allowed, so PUSH A L or a byte variable is an error. The flags have their own instruction, PUSHF. One more detail: on the 8086, PUSH S P pushes the value of S P after the decrement, while the 80286 and later push the value before it."
+  },
+  {
+   "slide": 8,
+   "text": "The POP instruction can write to a general register, a segment register or a 16-bit memory location. The one exception is C S. If C S changed alone while I P stayed the same, execution would jump to an arbitrary place. So C S only changes together with I P, through a far return, IRET, or a far jump or call. POP with an immediate value has no meaning, because the popped value must be stored somewhere. PUSH and POP do not change the flags. Only POPF loads the whole flags register from the stack. A common idiom is PUSH C S followed by POP D S. There is no direct MOV between segment registers, so this copies C S into D S through the stack."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "On this slide we follow the two stages of PUSH and POP on a stack diagram, with low addresses at the top. At the start S P is hex F F F E and the A X register holds hex 1234. In a COM program, address F F F E holds the zero word placed there by DOS.",
+    "PUSH A X, stage one. S P is decremented by 2 and becomes hex F F F C. The new top cell is not written yet.",
+    "Stage two. The source value is written to the address S S and S P point to, so hex 1234 is stored at F F F C.",
+    "POP B X, stage one. The value at the top of the stack is copied to the destination, so B X becomes hex 1234.",
+    "Stage two. S P is incremented by 2 and is hex F F F E again. The value 1234 at F F F C is not erased, it is just outside the stack now. PUSH decrements then writes, and POP reads then increments, so S P always points to the topmost occupied cell."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "The 8086 stores a word in memory with the low byte first. This is called little-endian order. After PUSH A X with A X equal to hex 1234, address F F F C holds hex 34, the low byte from A L, and address F F F D holds hex 12, the high byte from A H. The figure shows the same data as a word on the left and as single bytes on the right. Above them is the zero word placed by DOS. In emu8086 the stack window shows words and the memory window shows bytes. Both present the same data in different forms. Keep S P even at all times, because on the 8086 a word access at an odd address costs an extra bus cycle."
+  },
+  {
+   "slide": 11,
+   "text": "This table shows what each stack instruction changes. PUSH and PUSHF decrement S P by 2 and write to the top of the stack. POP and POPF increment S P by 2. POP reads the value but does not erase it. A near CALL pushes the return address and sends I P to the target, and a near RET pops that address back into I P. INT n decrements S P by 6, saves the flags, C S and I P, loads C S and I P from the interrupt vector, and clears the interrupt flag and the trap flag. IRET restores all three values. Only POPF and IRET load all the flags. So the result of a comparison, which lives in the flags, survives PUSH and POP safely. To save the flags themselves, use PUSHF and POPF."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "On this slide we single-step a short program and watch the registers and the stack. When emu8086 loads a COM program, all segment registers are hex 0700, I P is hex zero one zero zero and S P is hex F F F E.",
+    "MOV A X, 42 runs. Here 42 is a decimal number, so A X becomes hex 2 A, not hex 42.",
+    "PUSH A X. S P goes down by 2 to hex F F F C, and hex 2 A is written to that cell.",
+    "POP B X. B X gets hex 2 A from the top of the stack, and S P is back to hex F F F E. The value was copied from A X to B X through the stack.",
+    "RET pops the zero word left by DOS, so I P becomes zero. At that address in the P S P, interrupt hex 20 ends the program."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "In this program the values 1, 2 and 3 are pushed in order and then popped into the B X register. At the start S P is hex F F F E.",
+    "MOV puts 1 into the A X register.",
+    "PUSH A X. S P becomes hex F F F C and the value 1 is stored there.",
+    "A X becomes 2. The old value of A X, 1, is safe on the stack.",
+    "The second PUSH. S P becomes hex F F F A and the value 2 is stored there.",
+    "A X becomes 3.",
+    "The third PUSH. S P goes down to hex F F F 8, and there are now three values on the stack.",
+    "The first POP B X gets 3, last in, first out. S P is hex F F F A.",
+    "The second POP B X gets 2. S P is hex F F F C.",
+    "The last POP B X gets 1, and S P is back to hex F F F E. The stack is in its initial state again."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "In this example the goal is to borrow the A X register for another job and then restore its old value. S P starts at hex F F F E.",
+    "A X is set to hex 1234.",
+    "PUSH A X saves the value on the stack. Address F F F C now holds hex 1234.",
+    "A X is used for another job, and its value changes to hex 5678.",
+    "POP A X gives A X its old value back, hex 1234. S P is hex F F F E again.",
+    "RET returns to address zero and the program ends. Procedures follow the same pattern: they push the registers they use on entry and pop them on exit."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "In this program we swap two registers using the stack. After loading, emu8086 puts the program size in the C X register, hex B, which is 11 bytes. S P is hex F F F E.",
+    "A X is set to hex 1212.",
+    "B X is set to hex 3434.",
+    "PUSH A X stores hex 1212 at F F F C, and S P becomes hex F F F C.",
+    "PUSH B X stores hex 3434 at F F F A, and S P becomes hex F F F A.",
+    "POP A X takes the top value, hex 3434, into A X.",
+    "POP B X takes the next value, hex 1212, into B X. The two registers have swapped values.",
+    "RET ends the program. If we had popped in mirror order, B X first, the values would stay where they were. The swap works only because of last in, first out order."
+   ]
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "In this example three registers are pushed and then popped in a different order. The program was loaded as a BIN file, so C S and S S are hex 0100, I P is zero and S P is hex F F F E. The stack starts empty.",
+    "A X is set to 2.",
+    "B X is set to 4.",
+    "C X is set to 8.",
+    "PUSH A X. S P becomes hex F F F C, and 2 is stored there.",
+    "PUSH B X. S P becomes hex F F F A, and 4 is stored there.",
+    "PUSH C X. S P becomes hex F F F 8, and 8 is stored there.",
+    "POP A X takes the top value, so A X is now 8.",
+    "POP B X takes the middle value, 4. B X has not changed.",
+    "POP C X takes the bottom value, 2, and S P is back to hex F F F E. As a result, A X and C X have swapped values."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "In this program the stack is used to print the string A B C in reverse order. The string msg is at address hex 0117.",
+    "The S I register gets hex 0117, the address of the string.",
+    "The loop counter C X is set to 3.",
+    "A L gets the byte at the memory location S I points to, the letter A, hex 41.",
+    "PUSH A X puts the letter A on the stack. A H is zero, so the word hex 0041 is stored.",
+    "S I is incremented to hex 0118 and points to the next character.",
+    "LOOP decrements C X to 2. C X is not zero, so it jumps back.",
+    "A L gets the letter B, hex 42.",
+    "PUSH A X puts B on the stack as hex 0042. S P is now hex F F F A.",
+    "S I becomes hex 0119.",
+    "LOOP decrements C X to 1 and jumps back.",
+    "A L gets the letter C, hex 43.",
+    "PUSH A X puts C on the stack as hex 0043. S P is hex F F F 8, and three characters are on the stack.",
+    "S I becomes hex 011 A.",
+    "LOOP decrements C X to zero, so the first loop ends.",
+    "C X is set to 3 again for the second loop.",
+    "POP D X takes the top word, hex 0043, so D L holds the letter C. Last in, first out.",
+    "A H is set to 2, the DOS function that prints one character.",
+    "Interrupt hex 21 prints C. A L now also holds hex 43.",
+    "LOOP decrements C X to 2 and jumps back.",
+    "POP D X gets hex 0042, so D L holds the letter B.",
+    "A H is set to 2 again to select character output.",
+    "Interrupt hex 21 prints B. The screen now shows C B.",
+    "LOOP decrements C X to 1 and jumps back.",
+    "POP D X gets hex 0041, so D L holds the letter A. S P is back to hex F F F E.",
+    "A H is set to 2.",
+    "Interrupt hex 21 prints A. The screen shows C B A.",
+    "LOOP decrements C X to zero, so the second loop ends.",
+    "The screen shows C B A. The stack has reversed the string, and RET ends the program."
+   ]
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "This slide asks you to predict the values of A X, B X, C X and S P after a short program runs. S P starts at hex F F F E. Try to work it out yourself before we go on.",
+    "After the three PUSHes, the stack holds hex 3333, 2222 and one one one one from top to bottom, and S P is hex F F F 8.",
+    "POP A X gives A X hex 3333, and POP C X gives C X hex 2222. S P is hex F F F C.",
+    "PUSH A X puts 3333 back on the stack, and POP B X takes it into B X. Then the second POP B X gives B X hex 1111.",
+    "The result: A X is hex 3333, B X is hex 1111, C X is hex 2222 and S P is hex F F F E. There were 4 PUSHes and 4 POPs, so the stack is balanced."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "Here we compare three ways to swap two registers. With the stack, we use two PUSHes and two POPs. This takes 4 bytes and 4 memory accesses, but it works for any register pair, segment registers included. With a temporary register, three MOV instructions take 6 bytes and need no memory access, but the C X register is overwritten. With XCHG A X, B X, the swap takes only 1 byte, hex 93. This is the shortest and fastest way, but it cannot be used with segment registers. The real value of the stack is not swapping but saving: keeping registers safe during a procedure or interrupt, holding intermediate results, and copying segment registers, for example with PUSH D S and POP E S."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "In this program the flags left by an addition are saved with PUSHF and restored with POPF. At the start the carry flag and the zero flag are clear, and the interrupt flag is 1.",
+    "A X is set to hex F F F F.",
+    "ADD A X, 1. The result does not fit in 16 bits, so A X becomes zero, and the carry flag and the zero flag are both set to 1.",
+    "PUSHF pushes the whole flags word, hex F 2 5 7. It holds the carry, parity, auxiliary carry, zero and interrupt flags, plus the bits that are always 1 on the 8086.",
+    "B X is set to 5.",
+    "ADD B X, 3 gives 8. The carry flag and the zero flag are now zero, so the earlier result flags are lost.",
+    "POPF loads the saved word back into the flags register. The carry flag and the zero flag are 1 again.",
+    "The program ends. Interrupt routines do not need to save the flags themselves, because INT does it automatically. In ordinary code, PUSHF and POPF are needed to keep a result."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "PUSH and POP hold temporary data while a program runs. To keep the stack intact, a program must have equal numbers of PUSHes and POPs on every path and in every branch. If they are unbalanced, the stack is corrupted and the program may not return to the operating system. RET expects a return address on top of the stack. In a COM program, DOS pushes the word zero at start-up, so RET goes to offset zero in the P S P, where interrupt hex 20 ends the program. With an extra PUSH, RET takes the last pushed data instead of the return address and jumps to a random address. With an extra POP, the return address goes into a register, and RET returns to the wrong place. With the wrong order, values get mixed up, as in a swap, and the program silently misbehaves."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "On this slide we follow a bug: a PUSH that is never popped. The program is expected to return to DOS with RET at the end.",
+    "A X is set to hex 1234.",
+    "PUSH A X stores the value on the stack, but there is no POP. S P stays at hex F F F C.",
+    "RET takes the top word as the return address, so I P becomes hex 1234. The CPU runs random bytes at that address, and the program crashes or hangs. To fix it, add POP A X before RET, and count the PUSHes and POPs of every branch separately."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "Stack overflow happens with runaway recursion, or with a PUSH without a POP inside a loop. As S P falls, the stack moves down and overwrites code and data, which share the same segment in a COM program. The 8086 does not check for this. There is no error message, only corrupted memory. Stack underflow means popping a value that was never pushed. A POP with S P at hex F F F E makes S P zero, because the 16-bit value wraps around, and the next PUSH writes to F F F E. The value read is garbage, or the zero word placed by DOS. The rule is to size the stack for the deepest call chain plus the most PUSHes. EXE programs reserve a separate stack segment that is large enough, with a directive such as dot STACK hex 100."
+  },
+  {
+   "slide": 24,
+   "text": "Here are six good practices for using the stack. First, mirror order: registers pushed as A X, B X, C X are popped as C X, B X, A X, so the code reads like a mirror image. Second, a single exit: use one exit label instead of several RET instructions, so the POPs are written only once. Third, leave S P alone: change it directly only to drop parameters by adding to S P, or to reserve local space by subtracting from it. Fourth, use a B P frame: S P is not a base register on the 8086, so you cannot address the stack through it. Copy S P into B P instead. Fifth, routines that change D S or E S should push and pop them too. Sixth, check in emu8086: the stack button opens the stack window, and before RET you can check that S P is back to its entry value."
+  },
+  {
+   "slide": 25,
+   "text": "To trace the stack in emu8086, first compile the program and press emulate to load it. The register panel shows the initial C S, I P, S S and S P, which for a COM program are hex 0700, hex 0100, hex 0700 and hex F F F E. Each press of single step runs one instruction, and the registers that changed are highlighted. Step back undoes the last step. The stack button at the bottom opens a window with the words around S S and S P, and the line S P points to is marked. The memory list in the middle shows bytes in hex, decimal and ASCII, and here you can see the little-endian order. After loading, C X holds the program size in bytes, for example 11 bytes in the swap example. This is a convention from DOS DEBUG, and programs should not rely on it."
+  },
+  {
+   "slide": 26,
+   "text": "This slide is an 8086 lab where you can run the programs of this chapter. You can choose one of seven programs: PUSH A X and POP B X, LIFO order, swap with the stack, reversing a string, PUSHF and POPF, the unbalanced PUSH bug, and the bug of popping from an empty stack. The lab shows the program code together with the registers, the flags, the stack and memory, and it runs the code one instruction at a time. Open the slides page and run the programs yourself, and watch how S P and the stack change at each step."
+  },
+  {
+   "slide": 27,
+   "text": "Let us summarize. The top of the stack is at S S and S P, and the physical address is S S times 16 plus S P. The stack grows downward: PUSH subtracts 2 from S P and POP adds 2, and the unit is always a word. PUSH and POP take registers, segment registers and memory operands. There is no POP C S, and PUSH with an immediate value exists only on the 80186 and later, or in emu8086. Values come back in reverse order, so we use mirror order to save registers and the same order to swap them. PUSHF and POPF save and restore the flags register, while PUSH and POP leave the flags alone. Finally, PUSHes and POPs must be equal in number. In a COM program the final RET pops the zero word placed by DOS."
+  },
+  {
+   "slide": 28,
+   "text": "There are five exercises. The first asks for the physical addresses of the bytes that PUSH A X writes, with S S at hex 2000 and S P at hex 0100. The second asks for A X, B X and C X after a sequence of PUSH and POP instructions. The third asks you to copy D S into E S using only PUSH and POP. The fourth asks for the value of S P, and what ends up in C X, after PUSH A X, PUSH B X, PUSHF and POP C X. The fifth asks for a PUSH and POP sequence that keeps A X and the flags safe across an operation. The answers are on the slide, but try to solve the exercises yourself first."
+  },
+  {
+   "slide": 29,
+   "text": "The references for this chapter are the Intel 8086 Family User's Manual from 1979, Barry Brey's The Intel Microprocessors, Kip Irvine's Assembly Language for x86 Processors, and the stack part of the 8086 assembler tutorial in the emu8086 help."
+  },
+  {
+   "slide": 30,
+   "text": "This is the end of Chapter 8.1, The Stack. The next chapter is Chapter 8.2: Procedures."
+  }
+ ]
+}

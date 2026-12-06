@@ -1,0 +1,390 @@
+{
+ "deck": "files/algorithms/slides/Chapter_09_String_Matching_and_Compression.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Algorithms, Chapter 9: String Matching and Compression. In this chapter we study four ways to find a pattern in a text: brute force, KMP with its LPS table, Boyer-Moore, and Rabin-Karp. We compare them, and then we look at two lossless compression methods, RLE and LZW."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you should be able to define text, pattern, shift, prefix and suffix, and state the string matching problem formally. Second, you should be able to run brute force, KMP, Boyer-Moore and Rabin-Karp step by step on an example and write them in Java. Third, you should be able to explain what the LPS table, the bad-character table and the rolling hash save, and compare the best, average and worst cases. Finally, you should be able to compress text with RLE and LZW, decompress the result, and compute the compression ratio."
+  },
+  {
+   "slide": 3,
+   "text": "Text is everywhere: email, chat messages, social media posts and news articles. Our computers handle huge amounts of text every day, so we need good ways to organize and analyze it. String algorithms search, replace and compare text. In this chapter we focus on two core problems. String matching means finding a pattern inside a text. String compression means storing text in less space. These ideas are used in the find command of editors, in the grep tool, in search engines, in virus signature scanning, in plagiarism detection, in gene search in DNA, and in file formats such as ZIP, GIF and PNG."
+  },
+  {
+   "slide": 4,
+   "text": "Let us fix the notation. The alphabet is the set of characters in use, for example the letters a to z, or the four DNA letters A, C, G and T. The text T has length n and the pattern P has length m, and usually m is at most n. We say P occurs in T with shift s when the m characters of T starting at position s are equal to P. Valid shifts run from 0 to n minus m. A prefix of P is its first k characters, and a suffix is its last k characters. A proper prefix or suffix is not the whole string. For ababd, the prefixes are a, ab, aba and abab, and the suffixes are d, bd, abd and babd. In the picture, the pattern ababd occurs in the text at shift 5. The string matching problem asks for all shifts, or the first shift, where P occurs."
+  },
+  {
+   "slide": 5,
+   "text": "This map shows the methods of the chapter. Brute force checks every position of the text and makes the most comparisons. Knuth-Morris-Pratt, or KMP, builds a table called LPS first, and then scans the text without ever moving back. Boyer-Moore compares from right to left, and its bad-character and good-suffix rules allow long jumps, which works very well for long patterns. Rabin-Karp compares hash values, and when the window slides, the hash is updated in constant time. For compression, run-length encoding stores each run of equal values as one value plus a count. LZW, or Lempel-Ziv-Welch, puts repeated patterns into a dictionary that grows as it works, and replaces them with short codes. GIF images use it."
+  },
+  {
+   "slide": 6,
+   "text": "Brute force is the simplest way to search for a pattern, which is why it is also called naive. For each shift s from 0 to n minus m, we place the pattern under the text. We compare characters from left to right and stop at the first mismatch. If all m characters match, we report s. Otherwise we slide the pattern one position to the right. It needs no preprocessing and no extra memory. In the worst case it makes n minus m plus 1 times m comparisons, which is order n times m. In the best case the first character fails at every shift, giving order n. In the picture, the text is six A characters and the pattern is A A B. Each of the 4 shifts costs 3 comparisons, so we make 12 in total."
+  },
+  {
+   "slide": 7,
+   "text": "Here we search for the word SIMPLE in the text THIS IS A SIMPLE EXAMPLE. Each row of the picture is one shift. Green cells are matches and red cells are mismatches. At most shifts the first character already fails, so the pattern moves on quickly. SIMPLE is found at the eleventh shift, where s is 10. In total the algorithm makes 18 comparisons. The text has 24 characters and the pattern has 6."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "We trace the brute force code while it searches for LO in HELLO WORLD. Watch the shift i, the counter j and the number of comparisons. Here n is 11 and m is 2, so the pattern will be tried at shifts 0 to 9.",
+    "At shift 0, t at index 0 is H, but p at index 0 is L. This is a mismatch, so we slide the pattern one place to the right.",
+    "At shift 1, t at index 1 is E, which is not L. Another mismatch, and the pattern slides again.",
+    "At shift 2, t at index 2 is L and it matches the first pattern character L, so j grows to 1.",
+    "Now t at index 3 is L, but p at index 1 is O. This is a mismatch after 4 comparisons, so the pattern slides one place.",
+    "At shift 3, t at index 3 is L and matches the first character L, so j becomes 1.",
+    "Next, t at index 4 is O and matches p at index 1, which is also O. Now j becomes 2.",
+    "Now j equals m, so the pattern is found at shift 3. The search used 6 comparisons in total."
+   ]
+  },
+  {
+   "slide": 9,
+   "text": "This table compares the cases of brute force. In the best case, the first pattern character matches nothing in the text, for example pattern xyz in a text of only a characters. Then each shift costs one comparison, n minus m plus 1 in total, which is order n. On random text over a large alphabet, a mismatch usually comes within the first one or two characters, so the average is also order n. In the worst case, the text is all a and the pattern is aaab. Every shift needs m comparisons, which gives order n times m. For example, with n equal to 10 and m equal to 4, we get 7 shifts times 4, or 28 comparisons. The real flaw is that the algorithm throws away what it learned from the matched characters and rereads them. KMP uses this information."
+  },
+  {
+   "slide": 10,
+   "text": "The Knuth-Morris-Pratt algorithm, or KMP, also finds occurrences of a pattern in a text. James Morris and Vaughan Pratt developed it, and Donald Knuth found it independently. They published it together in 1977. The key idea is this: on a mismatch, we use what we already know about the part of the pattern that has matched, and the text pointer never moves back. This knowledge is computed in advance from the pattern and stored in the LPS table, also called the prefix function pi. Preprocessing takes order m time, the search takes order n time, so the total is order n plus m, even in the worst case. The extra memory is order m."
+  },
+  {
+   "slide": 11,
+   "text": "KMP works in three parts. First, in preprocessing, we record for each position of the pattern the length of the longest proper prefix that is also a suffix. This is the LPS table. Second, we scan the text once from left to right. On a mismatch, the pattern pointer q falls back to lps at index q minus 1, and the text pointer i stays where it is. Third, when q reaches m, the whole pattern has matched, and we report position i minus m plus 1. In the picture, the pattern ABABC fails at q equal to 4, so q becomes lps at index 3, which is 2. The prefix AB is not checked again. This is correct because no shift between the old and the new alignment can possibly match."
+  },
+  {
+   "slide": 12,
+   "text": "The value lps at index q is the length of the longest proper prefix of the first q plus 1 characters of the pattern that is also a suffix of them. The first entry is always 0, because a single character has no proper prefix. Take the pattern ababd. For a, the value is 0. For ab, a and b differ, so the value is 0. For aba, the single a is both a prefix and a suffix, so the value is 1. For abab, ab is both prefix and suffix, so the value is 2. For ababd, no prefix ends in d, so the value is 0. The table is 0, 0, 1, 2, 0."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "We trace the code that builds the LPS table for the pattern ACABACACD. Watch q, the current position, and k, the length of the prefix matched so far. The first entry is always 0, and k starts at 0.",
+    "At q equal to 1, p at index 0 is A and p at index 1 is C. They differ, so k stays 0 and lps at index 1 is 0.",
+    "At q equal to 2, both p at index 0 and p at index 2 are A. They match, so k becomes 1 and lps at index 2 is 1.",
+    "At q equal to 3, p at index 1 is C and p at index 3 is B. They differ, so k falls back to lps at index 0, which is 0.",
+    "Now p at index 0 is A, which is still not B. So k stays 0 and lps at index 3 is 0.",
+    "At q equal to 4, p at index 0 and p at index 4 are both A, so k becomes 1 and lps at index 4 is 1.",
+    "At q equal to 5, p at index 1 and p at index 5 are both C, so k becomes 2. AC is both a prefix and a suffix.",
+    "At q equal to 6, p at index 2 and p at index 6 are both A, so k becomes 3. Now ACA is both a prefix and a suffix.",
+    "At q equal to 7, p at index 3 is B but p at index 7 is C. They differ, so k falls back to lps at index 2, which is 1.",
+    "Now p at index 1 is C and matches p at index 7, so k becomes 2 and lps at index 7 is 2.",
+    "At q equal to 8, p at index 2 is A but p at index 8 is D. They differ, so k falls back to lps at index 1, which is 0.",
+    "Now p at index 0 is A, which is not D. So k stays 0 and lps at index 8 is 0.",
+    "The table is complete: 0, 0, 1, 0, 1, 2, 3, 2, 0. The work per position is constant on average, so building the table takes order m time."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "A KMP search moves between three phases. In phase 1, we advance the text pointer i until a text character matches the first symbol of the pattern. In phase 2, while symbols match, both pointers advance together. When we reach the end of the pattern, we return the text position minus the pattern position. In phase 3, on a mismatch, only the pattern pointer q falls back using the LPS table. After the fall back, if q is greater than 0 we return to phase 2, and if q is 0 we return to phase 1. The diagram shows these moves as arrows between the three boxes."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "We search for ABCDABD with KMP. Its LPS table is 0, 0, 0, 0, 1, 2, 0. Green is a match, red is a mismatch, and blue marks characters known from the table. At shift 0, ABC matches, but t at index 3 is A, not D. So q becomes lps at index 2, which is 0, and the pattern slides 3.",
+    "At shift 3, ABCDAB matches, but t at index 9 is A, not D. Now q becomes lps at index 5, which is 2. We know AB already matches, so the pattern slides 4.",
+    "At shift 7, AB is not compared again. But t at index 9 is A, not C, so q becomes lps at index 1, which is 0.",
+    "At shift 9, ABCDAB matches, but t at index 15 is C, not D. Again q becomes 2 and the pattern slides 4.",
+    "At shift 13, AB is known, and CDABD also matches. The pattern is found at position 13, and the text pointer never moved back. KMP used 24 comparisons here, while brute force needs 37 on the same text."
+   ]
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "We trace the KMP search code for the pattern ababd in the text ababcababcabababd. Watch the text pointer i and the matched length q. Here n is 17, m is 5, the LPS table is 0, 0, 1, 2, 0, and q starts at 0.",
+    "At i equal to 0, the text and pattern both have a, so q becomes 1.",
+    "At i equal to 1, both have b, so q becomes 2.",
+    "At i equal to 2, both have a, so q becomes 3.",
+    "At i equal to 3, both have b, so q becomes 4.",
+    "At i equal to 4, the pattern has d but the text has c. This is a mismatch, so q becomes lps at index 3, which is 2. The text pointer stays put.",
+    "Now p at index 2 is a, which is still not c. So q becomes lps at index 1, which is 0, and i still stays put.",
+    "With q equal to 0, p at index 0 is a, which is not c. So q stays 0 and i moves on.",
+    "At i equal to 5, both have a, so q becomes 1.",
+    "At i equal to 6, both have b, so q becomes 2.",
+    "At i equal to 7, both have a, so q becomes 3.",
+    "At i equal to 8, both have b, so q becomes 4.",
+    "At i equal to 9, the pattern has d but the text has c. So q falls back to 2, and i stays put.",
+    "Now a is not c either, so q falls back to 0.",
+    "With q equal to 0, a is still not c. So q stays 0 and i moves on.",
+    "At i equal to 10, both have a, so q becomes 1.",
+    "At i equal to 11, both have b, so q becomes 2.",
+    "At i equal to 12, both have a, so q becomes 3.",
+    "At i equal to 13, both have b, so q becomes 4.",
+    "At i equal to 14, the pattern has d but the text has a. So q falls back to lps at index 3, which is 2, and i stays put.",
+    "Now p at index 2 is a and t at index 14 is a. They match, so q becomes 3 without rereading ab.",
+    "At i equal to 15, both have b, so q becomes 4.",
+    "At i equal to 16, both have d, so q becomes 5.",
+    "Now q equals m, so the search returns i minus m plus 1, which is 12. The text was scanned only once."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "Why is KMP order n plus m? The outer loop increases i n times, and i never decreases. In each step, q grows by at most 1, so the total increase of q is at most n. Each fall back in the while loop decreases q by at least 1, and q can never go below zero. So the total number of fall backs is at most the total increase, which is at most n. The search makes at most 2n comparisons, which is order n. The same argument gives order m for building the LPS table. On the plus side, KMP is linear even in the worst case, and it never backs up in the text, so it suits streaming data. On the minus side, it is usually slower than Boyer-Moore in practice, and with a small alphabet such as DNA there is little to skip."
+  },
+  {
+   "slide": 18,
+   "text": "This slide is an interactive simulation of the KMP prefix function and the Z algorithm. On screen there is a string input box, a list of example strings such as ababcababd and abacabadabacaba, and a Build Arrays button. If you join the pattern and the text with a dollar sign between them, you can also find where the pattern occurs in the text. Below, the prefix function pi and the Z array are shown as columns, and you can click a column to see its details. Try the simulation yourself on the slides page."
+  },
+  {
+   "slide": 19,
+   "text": "The Boyer-Moore algorithm was developed by Robert Boyer and J Strother Moore in 1977. The pattern still slides from left to right, but the characters are compared from right to left. On a mismatch, the algorithm shifts by the larger of two rules: the bad-character rule and the good-suffix rule. Many text characters are skipped without ever being read. This makes it very fast for long patterns over large alphabets such as natural language. The grep tool and editor search belong to this family. In the best case it needs order n over m time, because the first comparison fails and we skip m positions. On average it is sublinear. In the worst case it is order n times m with the bad-character rule alone, and order n plus m with the good-suffix rule and Galil's rule."
+  },
+  {
+   "slide": 20,
+   "text": "Boyer-Moore first builds shift tables from the pattern. The bad-character table stores the last occurrence of each character in the pattern, and the good-suffix table stores a shift for each suffix. Then we place the pattern under the text and compare starting from its last character, moving left. If all characters match, we report the position. The bad-character rule shifts by the rightmost position of the mismatched text character in the pattern. The good-suffix rule shifts by where the matched suffix occurs elsewhere in the pattern. We take the larger of the two shifts, and both are safe. In the picture, the pattern ABDE meets C twice, which is not in the pattern, so it jumps 4 each time. Only 6 comparisons are needed on a 12 character text."
+  },
+  {
+   "slide": 21,
+   "text": "Suppose p at index j does not match the text character at position s plus j. That text character c is called the bad character. If c occurs in the pattern to the left of j, we shift so that the rightmost c in the pattern lines up under it. If c does not occur in the pattern at all, its last value is minus 1, and we shift the pattern completely past c, by j plus 1. The formula is: s grows by the larger of 1 and j minus last of c. If c last occurs to the right of j, this difference is zero or negative, which is why we take at least 1. The picture shows the last-occurrence table for abacab: a is 4, b is 5, c is 3, and every other character is minus 1. The Java method fills a 256 entry array with minus 1, then records the last index of each pattern character."
+  },
+  {
+   "slide": 22,
+   "text": "The good-suffix rule uses the part of the pattern that matched before the mismatch. We call this suffix u, the good suffix. In case 1, if u occurs elsewhere in the pattern, preceded by a different character, we shift so that this occurrence lines up under u in the text. In case 2, we align the longest prefix of the pattern that equals a suffix of u. In case 3, if neither exists, we shift the pattern by m. The table is built in order m time, with an idea similar to the LPS table, but for suffixes. In the example, AB matched, then t at index 2 is A but p at index 2 is B. The bad-character rule gives only 1, because the last A is at index 3, right of j. But AB also occurs at index 1 to 2, preceded by C, so the good-suffix rule shifts 2."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "We search for HELLO in the text LO LOELLO O HELLO, using the bad-character rule only. The last-occurrence table is H 0, E 1, L 3, O 4, and minus 1 for others. In alignment 1, two characters match, then a space meets L. The space is not in the pattern, so we shift 3.",
+    "In alignment 2, at shift 3, t at index 7 is L, but p at index 4 is O. The last L is at 3, so 4 minus 3 gives a shift of 1.",
+    "In alignment 3, at shift 4, four characters match, then t at index 4 is O, not H. The last O is at 4, right of j, so we shift only 1.",
+    "In alignment 4, at shift 5, t at index 9 is a space, not O. The space is not in the pattern, so 4 plus 1 gives a shift of 5.",
+    "In alignment 5, at shift 10, t at index 14 is L, not O. The last L is at 3, so we shift 1.",
+    "In alignment 6, at shift 11, t at index 15 is L, not O. Again we shift 1.",
+    "In alignment 7, at shift 12, all five characters match from right to left. HELLO is found at 12, after 7 alignments and 17 comparisons."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "Horspool simplified Boyer-Moore in 1980. Wherever the mismatch happens, he shifts by the text character under the last position of the window. The shift of a character c is m minus 1 minus its rightmost position in the pattern, leaving out the last pattern character. If c does not occur there, the shift is m. For HELLO, H gives 4, E gives 3, L gives 1, and O gives 5, because O occurs only at the end. Any other character also gives 5. With this table, the same example needs only 5 alignments instead of 7. The table shows them: at shifts 0 and 5 the last window character is O or a space, so we jump 5. At shifts 10 and 11 the last character is L, so we move 1. At shift 12 everything matches."
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "We trace the Horspool code for HELLO in LO LOELLO O HELLO. Watch the shift table and the window start s. Here n is 17 and m is 5. All 256 cells of the shift table start at 5, so a character not in the pattern makes the pattern jump past it.",
+    "Now we scan the pattern without its last character. H gets 4 and E gets 3. L first gets 2, then 1, because the rightmost occurrence wins. O occurs only at the end, so it stays 5.",
+    "At shift 0, two characters match from the right, then t at index 2, a space, does not match L. This is a mismatch.",
+    "The shift uses the last character of the window, not the mismatched one. That is t at index 4, which is O, so the shift is 5 and s becomes 5.",
+    "At shift 5, t at index 9 is a space, which is not O. This is a mismatch.",
+    "The last window character is the space, which is not in the pattern. So the shift is 5 and the pattern jumps past it to s equal to 10.",
+    "At shift 10, t at index 14 is L, which is not O. This is a mismatch.",
+    "The last window character is L, so the shift is 1 and s becomes 11.",
+    "At shift 11, t at index 15 is L, which is not O. Another mismatch.",
+    "Again the last window character is L, so the shift is 1 and s becomes 12.",
+    "All five characters match from right to left, and j becomes minus 1. The method returns 12, after 5 alignments and 11 comparisons."
+   ]
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "We search for abacab using its last-occurrence table: a is 4, b is 5, c is 3, and others are minus 1. The number above a cell counts comparisons. In alignment 1, t at index 5 is a, not b. Then 5 minus 4 gives a shift of 1.",
+    "In alignment 2, at shift 1, t at index 4 is a, but p at index 3 is c. The last a is at 4, right of j equal to 3, so we shift 1.",
+    "In alignment 3, at shift 2, t at index 7 is a, not b. Then 5 minus 4 gives a shift of 1.",
+    "In alignment 4, at shift 3, t at index 8 is d, which is not in the pattern. So we shift by j plus 1, which is 6.",
+    "In alignment 5, at shift 9, t at index 14 is a, not b. We shift 1.",
+    "In alignment 6, at shift 10, all six comparisons match, so we have a match at 10. We want all occurrences, so we shift 1 and continue.",
+    "In alignment 7, at shift 11, t at index 16 is a, not b. We shift 1.",
+    "In alignment 8, at shift 12, t at index 17 is a, not b. We shift 1.",
+    "In alignment 9, at shift 13, t at index 16 is a, but p at index 3 is c. The last a is right of j, so we shift 1.",
+    "In alignment 10, at shift 14, t at index 18 is b, but p at index 4 is a. The last b is at 5, so we shift 1. In total we used 10 alignments and 20 comparisons, and the d gave a jump of 6."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "We trace the Boyer-Moore code for the pattern abe in the text merhaba naber. Watch the shift s and the index j. Here n is 13 and m is 3. The last-occurrence table is a 0, b 1, e 2, and minus 1 for others, and s starts at 0.",
+    "The pattern has e, but t at index 2 is r. The letter r is not in the pattern, so s grows by 2 plus 1, which is 3.",
+    "Now e meets t at index 5, which is b. The last b is at 1, so s grows by 2 minus 1, which is 1. Now s is 4.",
+    "Next, e meets t at index 6, which is a. The last a is at 0, so s grows by 2 and becomes 6.",
+    "Next, e meets t at index 8, which is n. The letter n is not in the pattern, so s grows by 3 and becomes 9.",
+    "At shift 9, p at index 2 and t at index 11 are both e. They match, so j decreases.",
+    "Next, p at index 1 and t at index 10 are both b. They match, so j decreases again.",
+    "Next, p at index 0 and t at index 9 are both a. They match, and j becomes minus 1.",
+    "Since j is below zero, the pattern is found at shift 9, inside the word naber."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "In the best case, the text characters do not occur in the pattern. Each alignment then costs one comparison and skips m positions, so we need about n over m comparisons. In the worst case with only the bad-character rule, take a text of all a and the pattern b followed by a characters. Each alignment needs m comparisons and shifts only 1, so the time is order n times m. With a large alphabet and frequent mismatches, longer patterns give longer shifts. With a small alphabet, such as DNA or binary data, the bad-character rule is weak, and the good-suffix rule matters more. In the example on the right, the pattern has length 14. Its last-occurrence table is a 11, b 12, c 13, and the pattern is found at position 12."
+  },
+  {
+   "slide": 29,
+   "text": "The Rabin-Karp algorithm was developed by Michael Rabin and Richard Karp in 1987. Instead of comparing characters one by one, it compares the hash of the pattern with the hash of each length m window of the text. It uses a rolling hash. When the window slides one step to the right, the new hash is computed from the old one in constant time. Equal hashes do not guarantee a match. A spurious hit is possible, so we always verify character by character. In the best case, hashes rarely collide and the time is order n plus m. In practice the average is also order n plus m. In the worst case, every window is a spurious hit, and each check costs order m, so the time is order n times m."
+  },
+  {
+   "slide": 30,
+   "text": "Rabin-Karp works in five steps. We compute the hash of the pattern and of the first text window. Windows whose hash matches are candidates. We verify a candidate by comparing it with the pattern character by character. If there is no match, we slide the window one step right and update the hash. We repeat this across the whole text. The hash is a polynomial with base B and a prime modulus Q. Each character is multiplied by a power of B, the first one by B to the power m minus 1, the last one by 1, and we take the sum modulo Q. When we slide, we subtract the outgoing character times B to the power m minus 1, multiply the rest by B to shift it one digit left, add the incoming character, and take the result modulo Q."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "We start with a toy hash: the sum of the letter values. We search for TS in VUATS. The values are U 1, T 2, S 3, A 4 and V 5, so the pattern hash is 5. The first window VU has 5 plus 1, which is 6. The hashes differ, so no characters are compared.",
+    "The window UA has 1 plus 4, which is 5, equal to the pattern hash. But UA is not TS, so this is a spurious hit and the check is wasted.",
+    "The window AT has 4 plus 2, which is 6, so we skip it. The new hash is the old one minus the outgoing U plus the incoming T, which takes constant time.",
+    "The window TS has 2 plus 3, which is 5. The hashes are equal and the characters agree too, so we have a match at shift 3. The sum hash is weak because it ignores order, so ST would also give 5. That is why a polynomial hash with a large prime is used."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "We trace the Rabin-Karp code for the pattern cad in abracadabra. Watch the pattern hash ph and the window hash th. Here n is 11, m is 3, B is 256 and Q is 101. The weight h is 256 squared mod 101, which is 88.",
+    "The pattern hash of cad is 11. For the first window abr, the hash is 4.",
+    "The window abr has hash 4, which is not 11, so no characters are checked. We slide: a goes out, a comes in, and the new hash is 30.",
+    "The window bra has hash 30, not 11. We slide: b goes out, c comes in, and the new hash is 17.",
+    "The window rac has hash 17, not 11. We slide: r goes out, a comes in, and the new hash is 41.",
+    "The window aca has hash 41, not 11. We slide: a goes out, d comes in, and the new hash is 11.",
+    "At shift 4 the window hash is 11, equal to the pattern hash. The match at method compares the characters, cad equals cad, and the method returns 4."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "This picture shows the sliding window over the text abcdefabc for a pattern of length 3. There are n minus m plus 1 windows, here 7, and each hash is computed from the previous one in constant time. So the hashing cost is order m for the first window plus constant time for each of the other n minus m windows. With a large prime Q, a spurious hit has a probability of about 1 over Q, so the expected time is order n plus m. With a bad Q or a hostile input, every window can be a candidate, and the time becomes order n times m. A strength of Rabin-Karp is that it can search for many patterns of the same length in one pass, by putting their hashes in a set. This is used in plagiarism detection and document similarity. It also extends to two dimensional search, such as finding a block inside an image."
+  },
+  {
+   "slide": 34,
+   "text": "This table compares the four matching algorithms. Brute force tries every position, needs no preprocessing and constant extra memory, and its worst case is order n times m. Its average of order n holds only for random text over a large alphabet. KMP uses the LPS table and never backs up in the text. It needs order m preprocessing and memory, and it is order n plus m even in the worst case. Boyer-Moore compares right to left with its two rules. It is sublinear on average, and its worst case is order n times m with the bad-character rule alone. Rabin-Karp compares rolling hashes, with order n plus m on average and order n times m in the worst case. As a guide: when you need a guarantee, as with streaming data, choose KMP. For long patterns in natural language, Boyer-Moore or Horspool is fastest. For many patterns at once, choose Rabin-Karp."
+  },
+  {
+   "slide": 35,
+   "text": "Now we turn to compression. The goal is to store or send text or data using fewer bits. In lossless compression, decompression gives back the original data exactly. RLE and LZW are lossless, and they are used for text, programs, and PNG and GIF images. In lossy compression, detail that people do not notice is thrown away, as in JPEG and MP3. This is not suitable for text. The compression ratio is the compressed size divided by the original size, and smaller is better. RLE stores consecutive repeats of the same value as one value and a count. LZW turns repeated patterns into short codes in a dictionary that grows as it works."
+  },
+  {
+   "slide": 36,
+   "text": "Run-length encoding replaces each sequence of repeated characters, called a run, with a count and character pair. We scan the text from left to right, count consecutive repeats, and write the count with the character. The text is scanned once, so the time is order n. RLE is simple and effective, but when there is little repetition it does not help and can even hurt: ABCD becomes 1A1B1C1D, twice the size. It is used in fax machines for black and white lines, in BMP, PCX and TIFF images, and in simple icons. In the example, the 15 character text AAAAABBBCCCCDDD becomes 5A3B4C3D, which has 8 characters. The ratio is 8 over 15, about 0.53."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "We trace the RLE compress method on AAAAABBBCCCCDDD. Watch the index i, the current character c, the count, and the output. Here n is 15 and the result is empty.",
+    "A new run starts: c is A and the count is 1, at i equal to 0.",
+    "The inner while loop ran 4 times. The count is 5 and i is 4, so we append 5A to the result.",
+    "A new run starts: c is B and the count is 1, at i equal to 5.",
+    "The while loop ran 2 times. The count is 3 and i is 7, so we append 3B.",
+    "A new run starts: c is C and the count is 1, at i equal to 8.",
+    "The while loop ran 3 times. The count is 4 and i is 11, so we append 4C.",
+    "A new run starts: c is D and the count is 1, at i equal to 12.",
+    "The while loop ran 2 times. The count is 3 and i is 14, so we append 3D.",
+    "The loop ends. The result is 5A3B4C3D, which has 8 characters instead of 15."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "This slide shows RLE at the byte level. The text of 46 bytes contains a run of 10 a, a run of 6 b, then a stretch where e and c alternate, a run of 15 d, and three single characters at the end. Plain RLE writes every run as 2 bytes, a count and a character. The alternating part then costs 2 bytes per character, and the result is 36 bytes. RLE with a flag byte writes only long runs as a triple: the flag 255, the count and the character. All other characters are written as they are. This gives only 24 bytes. If the value 255 itself appears in the data, it must be escaped."
+  },
+  {
+   "slide": 39,
+   "text": "RLE also works well on black and white images. Each row of this small image is scanned from left to right. W means white, B means black, and the number after it is the run length. The first row, for example, is one white, one black, three white, one black and one white. The 42 pixels become 18 runs, and each row is encoded separately. With only two colors, we do not even need to write the color: the runs simply alternate between white and black. Fax machines use this idea. RLE is very effective for images with large flat areas, such as drawings and scanned text, but it does not help with photographs."
+  },
+  {
+   "slide": 40,
+   "text": "Here RLE is applied to a color image with three colors: blue, black and yellow. Each pixel is stored as three bytes for red, green and blue. The raw image has 64 pixels times 3, which is 192 bytes. With RLE, each run takes one count byte and three color bytes, and there are 33 runs, so the result is 132 bytes. Read the table row by row, from left to right, then the next row. If the same color continues at the end of an image row, the run carries over to the next row, as in the run of 3 blue pixels."
+  },
+  {
+   "slide": 41,
+   "text": "LZW, or Lempel-Ziv-Welch, is a dictionary based lossless method. Terry Welch refined it in 1984 from the LZ78 method of Lempel and Ziv, published in 1978. It finds repeated strings and replaces them with short codes, which are indices into a dictionary. The dictionary is dynamic: it grows during compression and is never sent. The decompressor rebuilds the same dictionary by itself. LZW is used in GIF, TIFF, PDF and the Unix compress tool. As the dictionary grows, the codes need more bits and more memory, so in practice it is limited, for example to 4096 codes or 12 bits in GIF, and reset when full. In the example, the text ABABCABABCA starts with A 0, B 1 and C 2. The output is 0 1 3 2 3 5 0, which is 7 codes instead of 11 symbols."
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "We trace the LZW compress method on ABABCABABCA. Watch the current string w, the new character c, the dictionary on the right, and the output. The dictionary starts with A 0, B 1 and C 2, and w is empty.",
+    "The string A is in the dictionary with code 0, so w becomes A, and we look for a longer match.",
+    "AB is not in the dictionary. We output the code of A, which is 0, add AB as code 3, and set w to B.",
+    "BA is not in the dictionary. We output the code of B, which is 1, add BA as code 4, and set w to A.",
+    "AB is now in the dictionary with code 3, so w becomes AB, and we look for a longer match.",
+    "ABC is not in the dictionary. We output 3 for AB, add ABC as code 5, and set w to C.",
+    "CA is not in the dictionary. We output 2 for C, add CA as code 6, and set w to A.",
+    "AB is in the dictionary, so w becomes AB again.",
+    "ABA is not in the dictionary. We output 3 for AB, add ABA as code 7, and set w to A.",
+    "AB is in the dictionary, so w becomes AB.",
+    "ABC is also in the dictionary with code 5, so w becomes ABC, a longer match.",
+    "ABCA is not in the dictionary. We output 5 for ABC, add ABCA as code 8, and set w to A.",
+    "The loop is done, so we output the code of the leftover w, which is A, code 0. The full output is 0 1 3 2 3 5 0."
+   ]
+  },
+  {
+   "slide": 43,
+   "text": "The decompressor knows only the initial dictionary. It builds the rest by itself, in the same order as the compressor. For each new code k, it writes the string e stored at k. Then it adds w followed by the first character of e to the dictionary, and sets w to e. The decompressor is always one step behind the compressor. So a code k may not be defined yet, when k is exactly the next code. In that case, e must be w followed by the first character of w. The table decodes 0 1 3 2 3 5 0. Code 0 gives A. Code 1 gives B and adds AB as 3. Code 3 gives AB and adds BA as 4. The process continues up to code 8, ABCA. Joining the pieces gives back ABABCABABCA."
+  },
+  {
+   "slide": 44,
+   "text": "Here LZW compresses a DNA sequence, ATGATCATGAG, with 11 symbols. The dictionary starts with A 0, T 1, G 2 and C 3. The output is 0 1 2 4 3 4 6 2, which is 8 codes. Each row of the table shows the new string added to the dictionary and the code written at that moment. First AT is added as 4, TG as 5, and GA as 6. The second time AT appears, it is written as the single code 4. In the same way, GA is later written as code 6. After the loop, the final w is G, and its code 2 is written."
+  },
+  {
+   "slide": 45,
+   "text": "In practice the initial dictionary holds all 256 single byte values. The first 128 are ASCII, so a is 97, b is 98 and c is 99. New strings get codes from 256 up. The 13 character text aabaacababacb gives 9 codes: 97, 97, 98, 256, 99, 257, 261, 99, 98. Look at code 261, which stands for aba. The compressor adds it while writing ab as 257, and then uses it right away in the next code. So when the decompressor reads 261, its dictionary only goes up to 260. This is the special case. The string is w followed by the first character of w, that is ab plus a, which gives aba."
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "We trace the LZW decode method on the 9 codes. Watch the code k, the strings w and e, the output, and the dictionary from 256 up. The first code, 97, is always a single character, so w is a and the output is a. No entry from 256 up exists yet.",
+    "The code 97 is ASCII, so we write a. We add w plus the first character of e, which is aa, as entry 256.",
+    "The code 98 is ASCII, so we write b. We add ab as entry 257.",
+    "The code 256 is in the dictionary as aa, so we write aa. We add b plus a, which is ba, as entry 258.",
+    "The code 99 is ASCII, so we write c. We add aa plus c, which is aac, as entry 259.",
+    "The code 257 is in the dictionary as ab, so we write ab. We add c plus a, which is ca, as entry 260.",
+    "The code 261 is not yet in the dictionary, which ends at 260. This is the special case: e is ab plus a, which is aba, and 261 is added as aba. The compressor used this code right after adding it.",
+    "The code 99 is ASCII, so we write c. We add aba plus c, which is abac, as entry 262.",
+    "The code 98 is ASCII, so we write b. We add c plus b, which is cb, as entry 263.",
+    "The 9 codes have turned back into the 13 character text aabaacababacb. The entries 256 to 263 match those of the compressor."
+   ]
+  },
+  {
+   "slide": 47,
+   "text": "LZ78 is the ancestor of LZW. It starts with an empty dictionary. Its output is a list of pairs: the index of the longest dictionary match, or 0 if there is none, and the character that follows it. For the text aabaacabcabcb, the pairs are 0 a, 1 b, 1 a, 0 c, 2 c and 5 b. The table on the right shows each pair and the dictionary entry it adds, from 1 equal to a up to 6 equal to abcb. Welch changed one thing in LZW: the dictionary starts with every single character, so the output contains only codes and no characters need to be written. The related LZ77 family, which uses a sliding window, is the basis of gzip, ZIP with DEFLATE, and PNG."
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "We trace the LZ78 code on aabaacabcabcb. Watch w, the longest piece found in the dictionary so far, the dictionary, and the output pairs. Unlike LZW, the dictionary starts empty, and w is empty too.",
+    "The first character a is not in the dictionary and w is empty. So we output 0 and a, and add a as entry 1.",
+    "The next a is in the dictionary, so w becomes a. There is no output yet, and we try a longer piece.",
+    "ab is not in the dictionary. We output the index of a, which is 1, with b, add ab as entry 2, and reset w.",
+    "The next a is in the dictionary, so w becomes a.",
+    "aa is not in the dictionary. We output 1 and a, add aa as entry 3, and reset w.",
+    "The character c is not in the dictionary and w is empty. We output 0 and c, and add c as entry 4.",
+    "The next a is in the dictionary, so w becomes a.",
+    "ab is in the dictionary too, so w becomes ab, and we try a longer piece.",
+    "abc is not in the dictionary. We output the index of ab, which is 2, with c, add abc as entry 5, and reset w.",
+    "The next a is in the dictionary, so w becomes a.",
+    "ab is in the dictionary, so w becomes ab.",
+    "abc is in the dictionary as well, so w becomes abc.",
+    "abcb is not in the dictionary. We output 5 and b, add abcb as entry 6, and reset w. The text ends after 6 pairs."
+   ]
+  },
+  {
+   "slide": 49,
+   "text": "This table compares RLE and LZW. RLE captures consecutive repeats of one symbol. LZW captures repeated strings, even when they are not next to each other. RLE needs no extra structure, while LZW needs a dictionary, such as a hash table or a trie. Both run in order n time. For LZW this holds when dictionary access is constant time on average, with a trie or a dictionary keyed by code and character, not by joining strings. In the worst case, RLE doubles the size when nothing repeats, and LZW gains little on short or random data while its codes grow wider. RLE is used in fax, BMP, PCX and simple graphics, and LZW in GIF, TIFF, PDF and Unix compress. Both are lossless. No lossless method can shrink every input, which follows from the pigeonhole principle."
+  },
+  {
+   "slide": 50,
+   "text": "This slide is an interactive simulation of string compression algorithms. On screen there is an input box, a choice between RLE and LZW, and the buttons Prepare, Next Step, Auto Play and Reset. The simulation compresses the text you enter step by step with the chosen algorithm. The video shows only the starting screen. Try it with your own text on the slides page."
+  },
+  {
+   "slide": 51,
+   "text": "Let us summarize. Brute force tries every shift from left to right with no preprocessing, and its worst case is order n times m. KMP stores in lps the longest proper prefix that is also a suffix. On a mismatch, q becomes lps at index q minus 1, and i never backs up, so it runs in order n plus m. Boyer-Moore compares right to left and uses the bad-character and good-suffix shifts. Its best case is order n over m, and it is the fastest in practice. Rabin-Karp uses a polynomial rolling hash with a constant time update, verifies on equal hashes, and runs in expected order n plus m. RLE turns each run into a count and a symbol in order n time. It expands data without repeats, and a flag byte improves it. LZW extends w while w plus c is in the dictionary, and otherwise writes the code of w and adds w plus c. The decompressor rebuilds the dictionary, with the special case w plus the first character of w."
+  },
+  {
+   "slide": 52,
+   "text": "Here are common mistakes. In brute force, the loop must run while i is at most n minus m. Stopping before n minus m skips the last shift. In KMP, the whole pattern does not count as its own prefix, so the table for aaaa is 0, 1, 2, 3, not 1, 2, 3, 4. On a mismatch, use lps at index q minus 1, not lps at index q. In Boyer-Moore, j minus last of c can be negative. If you forget the maximum with 1, the pattern moves back or loops forever. In Rabin-Karp, equal hashes do not mean a match, so always verify. Also, the Java remainder operator can return a negative value, so add Q when the hash is below zero. In RLE, a count can have several digits, as in 12A, so read all the digits. In LZW, do not forget to output the leftover w after the loop, and handle the not yet defined code when decompressing."
+  },
+  {
+   "slide": 53,
+   "text": "Here are some sample problems. Find the LPS table of the pattern aabaaab. Count the brute force comparisons for a text of eight a characters and the pattern aab. Find the first Boyer-Moore shift for a short DNA text, using the bad-character rule only. Use the rolling formula with base 10 and Q equal to 13 to get the hash of 141 from the hash of 314. Encode WWWWBBBWWWWWWB with RLE and compute the ratio. Compress ABABABA with LZW. Try to solve them yourself first, then open the answers on the slide to check your work."
+  },
+  {
+   "slide": 54,
+   "text": "These exercises ask you to write and extend code. Change the KMP search so that it returns all occurrences in a list. Find the last-occurrence table of the pattern abcbcabbabcabc and the first shift in the given text. Design a Rabin-Karp method that searches for k patterns of the same length in one pass. Write an RLE decoder that handles counts with several digits. Decompress the codes 0 1 3 2 3 5 0 with LZW. Finally, give a text and pattern that produce the worst case of brute force, and count the comparisons. Work on them first, then compare with the hints on the slide."
+  },
+  {
+   "slide": 55,
+   "text": "The main sources for this chapter are Introduction to Algorithms by Cormen, Leiserson, Rivest and Stein, chapter 32, Algorithms by Sedgewick and Wayne, sections 5.3 and 5.5, and Data Structures and Algorithms in Java by Goodrich, Tamassia and Goldwasser. The original papers are Fast Pattern Matching in Strings by Knuth, Morris and Pratt from 1977, A Fast String Searching Algorithm by Boyer and Moore from 1977, Efficient Randomized Pattern-Matching Algorithms by Karp and Rabin from 1987, and A Technique for High-Performance Data Compression by Welch from 1984."
+  },
+  {
+   "slide": 56,
+   "text": "This is the end of Chapter 9, String Matching and Compression. The next chapter is Chapter 10: Advanced String Algorithms."
+  }
+ ]
+}

@@ -1,0 +1,312 @@
+{
+ "deck": "files/java/slides/Chapter_04_02_Encapsulation.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to Object-Oriented Programming with Java, Chapter 4.2: Encapsulation. In this chapter we cover information hiding, preconditions and postconditions, access modifiers, getters and setters, interface and implementation, immutable classes, and packages and imports."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do the following. Explain encapsulation: how a class bundles data with the methods that use it, hides its internal details, and separates what from how. Write method contracts, with a precondition and a postcondition in a comment, and check them in code. Choose the right access level: public, private, protected or package access. Write getters and setters for private fields, with validation and the this dot field idiom. Separate interface from implementation, and meet the keywords interface and implements. Finally, use packages and imports to group classes, compile and run them, and resolve class name clashes."
+  },
+  {
+   "slide": 3,
+   "text": "Encapsulation means bundling an object's data, its fields, and the methods that work on that data into one unit, the class. The data is hidden with private, so outside code can only call the methods the class offers. Think of a medicine capsule. You never see the powder inside, you just swallow the capsule. In the same way, a class guards its own data. In the diagram, a DigitalClock object holds hour 9, minute 5 and second 30 as private data. Another class can call get second, set second and show, but writing s dot second equals 75 directly is a compile error. So an invalid value like second 75 cannot get in. Encapsulation is one of the four pillars of object-oriented programming, together with inheritance, polymorphism and abstraction."
+  },
+  {
+   "slide": 4,
+   "text": "Information hiding is also called abstraction. A good design separates what is done from how it is done. A method should be usable without knowing its internals. Knowing what it does should be enough. Think of a car. We see and use the steering wheel, the gas pedal and the brake pedal. This is the interface. Under the hood are the steering gear, the engine and fuel injection, the gearbox and the brake hydraulics. This is the implementation, and the driver does not need to know it. The same idea applies in code. We use System dot out dot println all the time without knowing how printing to the screen works."
+  },
+  {
+   "slide": 5,
+   "text": "Here is information hiding in code. The DataService class has a private conn field and a public add data method. The method creates a DbConnection, connects, adds the data and closes the connection. In main, we only write service dot add data with the name Ayşe. Main states what it wants. How it is done, opening the connection, writing the data and closing it, is hidden inside DataService. The output shows Connection opened, Added: Ayşe, and Connection closed. The conn field is private, so no outside code can see or change it. Here DbConnection only prints to the screen, but even with a real database driver, Main would not change."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "Now we trace what happens behind this single call, step by step. First, new DataService creates an object on the heap, and service points to it. The conn field is still null.",
+    "Main calls service dot add data with Ayşe. This call is all Main does. A new frame opens, and the data parameter becomes Ayşe.",
+    "The hidden work begins. A second object, a DbConnection, is created, and the private conn field now points to it. Main never sees this object.",
+    "connect is called on the connection, so there are three frames on the stack. Connection opened is printed, and Main knows nothing of it.",
+    "The data goes to the add data method of the connection object. It has the same name but belongs to a different class. Added: Ayşe is printed.",
+    "The connection is closed and Connection closed is printed. All three steps hide behind a single call.",
+    "add data returns and main resumes. The user wrote one line and never saw the details. This is information hiding."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "A precondition is a condition that is assumed to be true before a method is called. Making sure it holds is the caller's responsibility. In the first example, the comment above add data says the data must not be null. A postcondition is the state that is guaranteed to be true after the method finishes, as long as the precondition held. Making sure it holds is the method's responsibility. In the second example, the comment says the method returns true if the data was added. Together they form the method's contract. It says: give me non-empty data, and I will add it and return true. The user knows only the contract, not the body of the method."
+  },
+  {
+   "slide": 8,
+   "text": "This slide shows a complete contract. The comment that starts with slash and two stars is a Javadoc comment. It explains how to use the method. It says the precondition is that data is not null or empty, and the postcondition is that the method returns true and count grows by 1. In the body, if data is null or empty, the method returns false and adds nothing, because the precondition is broken. Otherwise count goes up by 1 and the method returns true, so the postcondition is met. In main we call add data with Ali, with an empty string and with null, then print the count. The output is true, false, false, and finally 1."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "We now trace the contract step by step. The object was just created, and count is 0. The contract says data must be neither null nor empty.",
+    "The first call passes Ayşe. data equals null is false, and data is empty is also false. The whole condition is false, so the if block is skipped.",
+    "The precondition is met. count goes up to 1 and the method returns true, so the postcondition holds. true is printed.",
+    "The second call passes null. data equals null is true, so the or operator short-circuits. is Empty is never called on null, so no NullPointerException is thrown.",
+    "The precondition is broken. Without touching the object, the method returns false, and false is printed. count stays 1.",
+    "The third call passes an empty string. It is not null but it is empty, so the right side is true. Again false is returned and count is unchanged.",
+    "The fourth call passes Can. This is valid data, so count becomes 2 and true is printed.",
+    "get count returns 2. Of the four calls, only the two that honored the contract added a record. The object's state was never broken."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "What should a method do when its precondition is broken? There are three approaches. First, it can ignore the call silently, like set second with 75 doing nothing. The caller notices nothing, and the bug may go unnoticed. Second, it can return a status, like add data with null returning false. The caller notices only if it checks the return value. Third, it can throw an exception, such as IllegalArgumentException. If nobody catches it, the program stops, so the error is not lost. In the example, set second throws for values outside 0 to 59. The call with 30 works, the call with 75 throws, and the catch block prints the error message. Then 30 is printed, because the object's state did not change. For bad arguments to public methods, Java's usual choice is IllegalArgumentException. Whatever you choose, document it as part of the contract."
+  },
+  {
+   "slide": 11,
+   "text": "We can write the contract with Javadoc tags. Here the withdraw method has three tags. The param tag describes each parameter and its precondition: the amount must be greater than 0 and not more than the balance. The return tag describes the return value, which is the postcondition: the new balance. The throws tag says what happens when the contract is broken: an IllegalArgumentException. The javadoc command can turn these comments into HTML documentation, and the Java library's online documentation is built the same way. Write what the method does and how to use it. Leave out how it does it, because that is the hidden implementation and it may change. These comments are for the user, who never sees the body. A class's interface is its method signatures plus these comments."
+  },
+  {
+   "slide": 12,
+   "text": "The assert statement checks invariants. The Counter class has a private value with the invariant that value stays between 0 and 9. But increment has a bug: after 9 it gives 10. The assert line says value must be between 0 and 9, and gives a message. In main we call increment ten times. With the plain java command, the program prints done, because assertions are off by default and the bug slips by silently. With the dash e a option, which enables assertions, the program throws an AssertionError with value equals 10. Use assert to check class invariants and postconditions during development. Do not use assert to check the arguments of public methods, because when assertions are off nothing is checked. Use exceptions for arguments, and assert for internal consistency."
+  },
+  {
+   "slide": 13,
+   "text": "An access modifier is a keyword that sets who can access a class, a field or a method. With public, other classes can access the member directly. With private, the member is accessible only from within its own class, and the compiler blocks outside access. Classes are usually public, fields are usually private, and fields are read and changed through public methods. In the example, the Student class is public, its name and grade fields are private, and get grade is a public method. Another class can call get grade, but writing o dot grade is an error. The rule is: fields hidden, behavior public."
+  },
+  {
+   "slide": 14,
+   "text": "Java has four access levels. Public members can be reached from everywhere. Protected members can be reached from the same class, the same package, and subclasses in other packages. With no modifier, package access applies, also called package-private or default. Only classes in the same package can reach the member. Private members can be reached only from the same class. As a rule, prefer the most restrictive level. Start with private, and open up only when it is truly needed. Note that a top-level class can only be public or package-private."
+  },
+  {
+   "slide": 15,
+   "text": "Here the Test class tries to write 75 directly into the second field of a DigitalClock. The compiler reports an error: second has private access in DigitalClock. This is a compile error, so the program never runs. If the field were public, this line would be silently accepted and the clock would fall into an invalid state. The fix is to let the class's own method make the change. We call s dot set second with 75. The program runs, and the method rejects the invalid value."
+  },
+  {
+   "slide": 16,
+   "text": "Access control works per class, not per object. The Ratio class has private fields num and den. Its times method reads the private fields of another Ratio object, called other. This is allowed, because the code is inside the Ratio class. In main, 2 over 3 times 3 over 4 gives 6 over 12. This is why methods that work on two objects, such as times, equals and compare to, need no getters. In another class, the same access does not compile: num has private access in Ratio. The boundary of encapsulation is the class's source code. The inside is one author's responsibility. It is the outside users who are kept out."
+  },
+  {
+   "slide": 17,
+   "text": "The DigitalClock class has three private fields: hour, minute and second, each starting at 0. The get second method is a getter, also called an accessor. It returns the value of the field. The set second method is a setter, also called a mutator. It first checks the new value, and assigns it only if it is between 0 and 59. The UML diagram shows the same class. In UML, a minus sign means private and a plus sign means public."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Now we watch the setter protect the field, step by step. The object is created, its second field starts at 0, and s points to the object.",
+    "set second is called with 45, so the parameter second is 45. this is the object the method was called on. 45 is at least 0 and less than 60, so the condition is true.",
+    "In this dot second equals second, the left side is the object's field and the right side is the parameter. The field becomes 45.",
+    "set second is called with 75. 75 is not less than 60, so the condition is false and the assignment is skipped. The invalid value cannot get in.",
+    "get second returns the value of the field, 45. The field is still valid.",
+    "45 is printed. The object's state stayed valid from start to finish, and that is the point of encapsulation."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "When a parameter has the same name as a field, the name inside the method means the parameter. We say the parameter shadows the field. The keyword this is the very object the method was called on, so this dot second always means the field. The correct setter on the left uses this dot second equals second. The wrong version on the right is in a Box class. Its setter writes width equals width. This assigns the parameter to itself, and the field never changes. If we call set width with 5 and then get width, the output is 0. The compiler reports nothing, and the bug only shows up at run time. That is why the this dot habit matters in setters."
+  },
+  {
+   "slide": 20,
+   "text": "This slide shows all the accessor methods of DigitalClock. There are three private fields: hour from 0 to 23, minute and second from 0 to 59. Each has a getter and a setter, and each setter checks its own range. The show method prints the time with two digits for each part. In main we set the hour to 9, the minute to 5 and the second to 30, and show prints 09:05:30. Then we try hour 24 and minute minus 3. Both are rejected, so the second show prints the same time again. For naming, a field called minute gets get minute and set minute. For a boolean field, the accessor starts with is, as in is active."
+  },
+  {
+   "slide": 21,
+   "text": "Why not simply make the field public? With a public field, any code can write any value. For example, s dot second equals minus 5 is accepted. The rule, 0 to 59, is left to every user, and one slip breaks the object. Also, if the field's name or type changes, every class that uses it must change. With a private field and a method, the rule is checked in one place, inside the class. Read-only fields are possible: we write only a getter. And the internals may change while the method signatures stay the same. Since Java 16, for immutable classes that only carry data, you can write a record, such as record Point with int x and int y. Its fields automatically become private final, and its accessors are named x and y."
+  },
+  {
+   "slide": 22,
+   "text": "This slide is an interactive demo of setter protection. The video shows only its starting screen. On screen you can pick a field, hour, minute or second, and enter a value. There are buttons to set the value through the setter, to write it as if the field were public, and to reset. At the start, hour is 9, minute is 5 and second is 30, so the clock shows 09:05:30. The setter path works like s dot set second with 75 and rejects invalid values. The public path writes directly, like s dot second equals 75, and can put the object into an invalid state. The valid ranges are 0 to 23 for the hour, and 0 to 59 for minutes and seconds. Try it yourself on the slides page."
+  },
+  {
+   "slide": 23,
+   "text": "Now we look at a bank account example. The BankAccount class has three private fields: the account number, the balance, and the account type, which is Checking or Savings. The constructor sets up the object with its initial values, using the this dot balance equals balance idiom. There are getters for all three fields, but no setters. Nobody can change the account number or the balance directly. Since set balance does not exist, the balance changes only through transactions, which we see next."
+  },
+  {
+   "slide": 24,
+   "text": "This slide shows the deposit and withdraw methods. Deposit adds the amount to the balance only if the amount is greater than 0, and prints the new balance. Otherwise it prints Invalid deposit amount. Withdraw subtracts the amount only if it is greater than 0 and not more than the balance. If the amount is more than the balance, it prints Insufficient balance. Otherwise it prints Invalid withdrawal amount. So each operation first checks its precondition. If the condition fails, the balance stays the same and only a message is printed. Through these methods the balance can never go negative. This is the class's invariant."
+  },
+  {
+   "slide": 25,
+   "text": "The add interest method adds interest only to savings accounts, and only with a positive rate. The interest is the balance times the rate divided by 100, and it is added to the balance. If the account is not a savings account, the method prints Interest applies only to savings accounts. If the rate is not positive, it prints Invalid interest rate. Note that strings are compared with equals, not with the double equals operator. Also note that interest is a local variable. It exists only while the method runs and is not part of the object."
+  },
+  {
+   "slide": 26,
+   "text": "The transfer method moves money to another account. If the amount is greater than 0 and not more than the balance, it first subtracts the amount from its own balance, then calls deposit on the target account, and prints a message. Otherwise it prints Insufficient balance or invalid amount. So transfer calls a method on another object of the same class: the target's deposit. Writing directly to the target's balance field would also work, because private is per class. But calling a method keeps the rules in one place. In the diagram, transferring 300 changes acc1 from 2000 to 1700 and acc2 from 1500 to 1800."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "We now trace two accounts and one transfer. The constructor runs, and the first object is built on the heap with account number 123456, balance 2000.0 and type Savings.",
+    "A second, independent object is built with account number 789012, balance 1500.0 and type Checking. Each object has its own balance field.",
+    "acc1 dot deposit is called with 500.0, so this is acc1. The amount is greater than 0, so the balance becomes 2500.0.",
+    "This time acc2 dot withdraw is called with 200.0, so this is acc2. 200 is not more than 1500, so its balance becomes 1300.0. acc1 is unaffected.",
+    "acc1 dot add interest is called with rate 5.0. It is a savings account, so the interest is 2500.0 times 5 divided by 100, which is 125.0. The balance becomes 2625.0.",
+    "acc1 dot transfer is called with acc2 and 300.0. The condition is true, so it first deducts from its own balance: 2625.0 minus 300.0 is 2325.0.",
+    "transfer calls target dot deposit, so there are three frames on the stack. Now this is acc2, and its balance becomes 1600.0.",
+    "deposit returns. transfer resumes where it left off and prints its own message with the new balance, 2325.0.",
+    "The getters read the final balances, 2325.0 and 1600.0. Total money is conserved: 2325 plus 1600 is 3925, the same as 2625 plus 1300."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "Setters and transaction methods protect the balance, but the constructor in our example assigns its input without checking it. So new BankAccount with a balance of minus 500 creates an account with a negative balance. If we write savings in lowercase, the account never earns interest, and no one notices. The class invariant must hold from the moment the object is born, so the constructor must check preconditions too. In the new constructor, a negative balance throws an IllegalArgumentException, and so does an account type that is neither Savings nor Checking. If the constructor throws, the new expression gives no reference, so the invalid object never reaches the user. The constructor is the only door into the object. If the rules are enforced there once, the other methods can trust that every object is valid."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "We now trace validation in a constructor, with a Temperature class whose kelvin value cannot be negative. The first object is built with 300. 300 is valid, so kelvin is assigned and a points to the new object.",
+    "b is explicitly set to null, so it can still be read after the catch block. b points to no object yet.",
+    "Inside the try block, new allocates a second object, with kelvin at its default 0.0, and calls the constructor. The parameter is minus 5.0.",
+    "The precondition is broken. throw stops the constructor here, so the assignment line never runs. Nothing refers to this half-built object.",
+    "Control passes to the catch block, which prints Rejected: Kelvin cannot be negative. The assignment to b was cut short, so b is still null. The half-built object is left for the garbage collector.",
+    "The last line prints 300.0 and null. The invalid Temperature was never born, so the program can only use valid objects. The invariant, kelvin at least 0, holds for every object."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "A class definition has two parts: the interface and the implementation. The interface states what the class does and how to use it. It is made of the names, parameters, return types and comments of the public methods. The implementation holds the class's internal mechanics and private fields, which matter only inside the class. The implementation may change while the interface stays the same. We can also name three parts. The specification is the constructor and method signatures. The representation is the private fields that hold the data. The implementation is the bodies of the constructor and methods. Users know only the specification, so their code survives changes to the representation and the implementation. A coffee machine is a good picture. The user sees a control panel with start, stop and water amount. Inside are the pump, the heater, the valves and the brew group."
+  },
+  {
+   "slide": 31,
+   "text": "In Java, an interface is a contract that says what a class will do. Its methods have only signatures, no bodies. The Car interface here has two methods, drive and stop. It answers the question what is done. Whoever uses the car knows only the drive and stop methods. The UML diagram shows the Car interface and a SportsCar class that implements it. SportsCar has a private brand and a private speed, a constructor that takes the brand, and its own drive and stop methods."
+  },
+  {
+   "slide": 32,
+   "text": "The SportsCar class implements the Car interface with the implements keyword. This is the how part. The brand and speed fields are private, and the constructor sets the brand. The drive method sets the speed to 100 and prints that the car is moving. The stop method sets the speed to 0 and prints that the car stopped. In main we create a SportsCar named Rüzgar and call drive and stop. The output is Rüzgar is moving: 100 kilometers per hour, then Rüzgar stopped. With implements Car, the class must write every method of the interface. An interface and a class in the same package cannot share a name, so the class is named SportsCar, not Car. Main declares the variable as type Car, so it depends only on the interface."
+  },
+  {
+   "slide": 33,
+   "text": "Now we change the implementation. The old DigitalClock keeps minute and second in two separate fields. The new version keeps a single field, total seconds since midnight. Its get minute divides total seconds by 60 and takes the remainder by 60. Its get second takes the remainder of total seconds divided by 60. The setters check the same ranges as before, then add the difference between the new value and the current one to total seconds. The public methods have the same signatures in both versions. Client code does not change. After set minute 12, set second 45 and set second 75, both versions give 12 minutes and 45 seconds."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "We now trace the same interface with a new implementation. The new version keeps one field, total seconds, which is 0. The old version keeps two fields for comparison. From outside, both read 0 minutes and 0 seconds.",
+    "set minute is called with 12. The difference is 12 minutes, so 12 times 60, which is 720 seconds, are added. The old version simply writes minute equals 12.",
+    "set second is called with 45. The value is in the range 0 to 59, so the condition is true.",
+    "First, get second gives 720 modulo 60, which is 0. The difference 45 is added, so total seconds becomes 765. From outside it reads 12 minutes and 45 seconds.",
+    "set second is called with 75. 75 is invalid, so both versions reject it. The rule, 0 to 59, stayed inside the class.",
+    "set second is called with 9. The difference can be negative: 9 minus 45 is minus 36, so the total becomes 729. The minute is still 12.",
+    "729 divided by 60, modulo 60, gives minute 12, and 729 modulo 60 gives second 9. The output is 12 colon 9, as in the old version. The internal representation changed, yet main did not change at all."
+   ]
+  },
+  {
+   "slide": 35,
+   "text": "Here are some guidelines for class design. All fields in a class should be private. Provide only as many public accessor methods as needed. You do not need a setter for every field. Add comments that say how to use each method: what it does, and its preconditions and postconditions. Helper methods used only inside the class should be private. In the example, the Student class has a private helper, is valid, which checks that a value is between 0 and 100. The public set grade method uses it. If another class calls is valid, the compiler reports that is valid has private access in Student."
+  },
+  {
+   "slide": 36,
+   "text": "Writing a getter and a setter for every field is not encapsulation. If the rules are still enforced outside the class, the data has only moved one step away. On the left, the client asks. It checks the balance with get balance, then calls set balance with the balance minus 300. Elsewhere it caps a grade at 100 by hand. The rule repeats at every call site, and one slip breaks the object. And once set balance exists, anyone can set the balance to anything. On the right, the client tells. It calls withdraw with 300, and the rule lives in BankAccount. It calls add bonus with 5, and Student keeps the cap of 100. Instead of asking the object for its data and deciding for it, you tell it what you want. The object that holds the data makes the decision. Write a setter only when a field can truly change freely. A good test question is: who has the data needed to make this decision? If it is the object itself, the decision belongs in its method."
+  },
+  {
+   "slide": 37,
+   "text": "Encapsulation has four benefits. Abstraction: it simplifies the relation between an object and its user, since the user knows only the methods. Protection: it protects the object from unwanted and faulty access. Modifiability: the class's internals can change without changing the interface, and client code is unaffected. Valid state: the object's state always obeys the rules of the class invariant. For example, points have only non-negative coordinates, seconds and minutes stay between 0 and 59, and hours are never negative. We saw all of this in this chapter. set second with 75 is rejected, withdraw never takes the balance below zero, and the internals of BankAccount may change while code that calls deposit stays the same."
+  },
+  {
+   "slide": 38,
+   "text": "The diagram shows users such as a bank, a report and a test. They use only the interface, the public methods deposit, withdraw and get balance, and this part is stable. Behind it is the implementation, the private balance field and helper methods, and this part can change. Interfaces change much less often than implementations, and this keeps the code stable. When an implementation changes, any code that depends on it directly must change too. Hiding the implementation reduces how much other classes depend on it. Changes stay inside the class. This is called loose coupling."
+  },
+  {
+   "slide": 39,
+   "text": "Even a private field can leak. The ReportCard class has a private final array of grades. The constructor stores the array it receives, and the getter returns the inner array. In main, we create an array with 70, 80 and 90 and pass it to a ReportCard. Then we set arr at index 0 to 0, and through the getter we set index 1 to minus 100. The average is printed as about minus 3.33. The field is private final and has no setter, yet the grades changed from outside, and even an invalid grade got in. The reason is that an array is an object. The constructor and the getter shared only the reference, so the same array is reachable from three places. final only stops the reference from pointing to another array. It does not protect the array's contents."
+  },
+  {
+   "slide": 40,
+   "steps": [
+    "We now trace the leaking reference step by step. An array is an object on the heap holding 70, 80 and 90. The variable arr holds only its reference.",
+    "The constructor copies the reference from its parameter into the field. Now the private field of ReportCard and the arr variable in main point to the same array.",
+    "arr at index 0 is set to 0. This goes through none of the ReportCard methods, yet the grade that ReportCard sees has changed.",
+    "get grades returns the inner array itself, and minus 100 is written at index 1 through it. An invalid grade got into the object without passing any check.",
+    "The average is 0 minus 100 plus 90, divided by 3, about minus 3.33. private alone was not enough, because the reference to the inner object leaked out."
+   ]
+  },
+  {
+   "slide": 41,
+   "text": "The fix is defensive copying. The constructor stores a clone of the array it receives, and the getter returns a clone of the inner array. With the same main, the output is now 80.0, the correct average. A defensive copy means a mutable object is copied when it enters the class and when it leaves. The only reference to the inner array stays in the class's own field. The constructor's copy guards against the caller changing its array later. The getter's copy guards against changes to the returned array. For lists, use new ArrayList with the list, or the read-only view from Collections dot unmodifiable list. String, Integer and other immutable objects are not copied, because sharing them is harmless. Copying has a cost. For large data, a read-only view, or an immutable type from the start, is cheaper."
+  },
+  {
+   "slide": 42,
+   "text": "This slide shows how to design an immutable class. The Money class is final, so it has no subclasses. Its fields, cents and unit, are private final and assigned once in the constructor. Instead of a setter, the plus method returns a new Money object with the sum. If the units differ, it throws an exception. The rules are these. There are no setters, and the state is set only in the constructor. Fields are private final. The class is final, so no mutable subclass can be written. Methods that seem to modify the object return a new object. Mutable fields get defensive copies. The payoff is that the invariant is checked only in the constructor, and after that it can never break. The object can be shared without copying, can be a HashMap key, and is thread-safe. String and record are ready-made examples of these rules."
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "We now trace the immutable Money class. The first object is built with 1250 cents and unit TL, which is 12.50 TL. Its fields are final, so from now on no method can change them.",
+    "a dot plus is called with a new Money of 100 cents. plus leaves a unchanged. It builds and returns a new object, number 3, holding the sum, 1350 cents.",
+    "The returned value was not assigned to a variable, so object number 3 is lost. This is the most common mistake with immutable objects. a is still 12.50 TL.",
+    "This time the result is assigned to b: 1250 plus 375 gives 1625 cents. Object number 4, built as the argument, is no longer used either.",
+    "The program prints 12.50 TL and 16.25 TL. a kept its initial value. The String methods to upper case and concat work the same way."
+   ]
+  },
+  {
+   "slide": 44,
+   "text": "A package is a group of classes collected in one folder. The folder's name is the package's name. Each public class is defined in its own file, named after the class. The first line of the file declares its package, with the package keyword and the package name. The compiler and the JVM look for packages starting from the class path roots. The default class path is the current directory. For nested folders, we use a dot instead of a slash, so school slash admin becomes school dot admin. Package names are lowercase. Java's own packages include java dot lang, java dot util and java dot io. In the example project, the source folder has a bank package with Account and Helper, and an app package with Main. The compiled class files go into an out folder with the same structure. A class's full name includes its package, such as bank dot Account and app dot Main."
+  },
+  {
+   "slide": 45,
+   "text": "Here is a package example. The Account class is in the bank package. Its balance is private, and it has a deposit method and a get balance method. The Main class is in the app package. It imports bank dot Account, creates an account, deposits 250 and prints the balance. On the command line inside the project folder, javac with the dash d out option compiles both files. The class files are written under out, in their package folders. Then java with the dash c p out option runs the program. Dash c p sets the class path, and we give the class's full name, app dot Main. The output is Balance: 250.0."
+  },
+  {
+   "slide": 46,
+   "text": "To use a class from another package by its short name, we write import, the package name, a dot and the class name. To import a whole package we use a star, as in import java dot util dot star. This does not include subpackages. Without import, you can also write the full name, such as java dot util dot Random. Classes in java dot lang, such as String, Math and System, and classes in the same package are visible automatically. The order in a file is: first package, then the imports, then the class. Import static lets you use a static member without the class name. In the example, Scanner is used by its short name through an import. Random is written with its full name and no import. sqrt comes from an import static, and Math dot max comes from java dot lang. With input 49, the output is 7.0, 49 and 30."
+  },
+  {
+   "slide": 47,
+   "text": "Classes and members without a modifier have package access. They are visible only within their own package. Here the Helper class in the bank package is not public. It has a static method that computes 20 percent VAT. The Main2 class in the app package tries to import bank dot Helper, and the compiler reports that Helper is not public in bank and cannot be accessed from outside the package. Helper is the internal business of the bank package. Account can use it, but the app package cannot. So a package is also a level of encapsulation. Its classes are closed to the outside, and only its public classes form the package's interface."
+  },
+  {
+   "slide": 48,
+   "text": "To avoid name clashes, organizations start package names with their reversed domain name. For giresun dot edu dot tr, the package becomes tr dot edu dot giresun dot bank. Dotted names map to folders, so this package lives in the folder tr, edu, giresun, bank. A subpackage is a separate package. The package bank dot report cannot see the package-private members of bank. Similar names give no access rights. In the example, the Report class in the report subpackage tries to use the package-private Helper, and the compiler reports that Helper is not public. Also, importing a package with a star does not import its subpackages. Import java dot util dot star does not bring in the classes of java dot util dot function. If the package name and the folder path do not match exactly, the compiler cannot find the class. That is why IDEs create folders from the package name."
+  },
+  {
+   "slide": 49,
+   "text": "Classes in two different packages may share a name. Java dot util dot Date and java dot sql dot Date are an example. In the first program, both packages are imported with a star, and the compiler reports that the reference to Date is ambiguous. To resolve this, we use the package name. We bring one class in with an import, and write the other with its full name. In the second program, Date means java dot util dot Date, and the SQL date is written as java dot sql dot Date. The program prints 0 for the first date's time, and then the date 2024-09-16."
+  },
+  {
+   "slide": 50,
+   "text": "The summary table lists the concepts of this chapter. Encapsulation bundles data and methods into one unit and hides internal details, with private fields and public methods. Information hiding separates what from how, so users know only the method signature. A precondition is the state assumed before a call, and a postcondition is the state guaranteed after it. We write them in a Javadoc comment and check them with an if statement. Access modifiers set who can access a member: public, protected, package access and private. A getter reads a field, and a setter validates and changes it, using this dot field equals field. The interface is the class's outside and the implementation is its inner mechanism, as in the Car interface and the SportsCar class. A package is a group of classes in a folder, and import gives short names for classes in other packages. When two packages have a class with the same name, we use the full name."
+  },
+  {
+   "slide": 51,
+   "text": "Here is the first group of common mistakes. Accessing a private field from outside gives the error second has private access in DigitalClock. Call set second instead. Forgetting this in a setter, as in width equals width, compiles, but the field never changes, and get width returns 0. Write this dot width equals width. Declaring a getter as void gives an error about an unexpected return value. A void method cannot return a value, so the return type must be int. Finally, a setter without validation is no better than a public field. The setter must enforce the validity rule."
+  },
+  {
+   "slide": 52,
+   "text": "Here is the second group of common mistakes. Forgetting an import gives cannot find symbol, for example for Scanner. Add import java dot util dot Scanner at the top of the file. If a public class does not match its file name, the compiler says the class should be declared in a file with its name, such as Account dot java. Using a package-private class from outside gives the error that Helper is not public in bank. Either make the class public, or use it only from the same package. Not implementing an interface method gives an error saying SportsCar does not override the abstract method stop in Car. A class that implements an interface must write every method of that interface."
+  },
+  {
+   "slide": 53,
+   "text": "Here is the third group of common mistakes. Returning an inner array or list from a getter exposes a mutable object, so return a copy or a read-only view. A final field is not immutable: for a final array, the reference is fixed, not the elements. Calling a method on an immutable object without assigning the result changes nothing, so write a equals a dot plus p. Not validating in the constructor lets invalid objects be built, even if the setters check. Checking arguments with assert does nothing when assertions are off, so public methods should throw IllegalArgumentException. Importing a package with a star does not import its subpackages. Writing a setter for every field moves the rules into client code, so design the behavior first, such as withdraw and add bonus. Finally, silently ignoring an invalid value hides the bug. Either document it in the contract or throw an exception."
+  },
+  {
+   "slide": 54,
+   "text": "This slide has two worked problems using the DigitalClock class from the accessor methods slide, where the hour is 0 to 23 and minutes and seconds are 0 to 59. The code on the left tries to set the hour to 25, the minute to 30, the second to minus 1 and then 59, and then shows the time. The code on the right makes two variables refer to the same clock, changes the minute through each, then binds the second variable to a new clock. What does each piece of code print, and how many DigitalClock objects are created? Try to find the answers yourself first, then use the show answers button on the slides page."
+  },
+  {
+   "slide": 55,
+   "text": "This slide shows a Test class with five lines in main, marked A to E. They call set second, read the private second field directly, print get second, try to assign a value to a method call, and pass a string to set second. Which of these lines cause a compile error, and why? Think about each line first, then check the answers on the slides page."
+  },
+  {
+   "slide": 56,
+   "text": "This problem uses the BankAccount class. A checking account starts with 1000. The code tries to withdraw 5000, deposit minus 50, and add interest. Then it withdraws 250. A savings account is created with 100, and the code tries two transfers to it, first one zero zero zero and then 750. Finally it prints both balances. What does this code print, and which balances appear on the last line? Work through each call yourself before you open the answer on the slides page."
+  },
+  {
+   "slide": 57,
+   "text": "This slide has four questions. First, with the ReportCard class that does not copy, both the outside array and the array from the getter are changed. What is printed, and what changes with the defensive-copying version? Second, several plus calls are made on a Money object, but only some results are assigned. What is printed? Third, a program calls increment ten times on a Counter. What happens when it runs without and with the dash e a option, and which run reveals the bug? Fourth, does reading the num field of a new Ratio compile in another class? Try them yourself first, then check the answers on the slides page."
+  },
+  {
+   "slide": 58,
+   "text": "Here are three exercises. First, write a Student class with a private name and grade. Accept grades only from 0 to 100, and write is passing, which returns true if the grade is at least 50. Second, write a Point class that accepts only non-negative coordinates, with a distance method that returns the distance to the origin. Third, write a Thermometer class that stores a Celsius value and rejects anything below minus 273.15. Its get Fahrenheit method should compute the value without a separate field. Try them yourself before you look at the hints on the slides page."
+  },
+  {
+   "slide": 59,
+   "text": "Here are three more exercises. First, write a Counter class with only increment, reset and get value methods, and explain why it has no setter. Second, move the Student class into a school package, use it from app dot Main, and write the commands to compile and run it. Third, add a transaction count field with only a getter to BankAccount. It grows by 1 on each successful deposit or withdrawal. What are the values of the two accounts at the end of the bank trace example? Try them yourself first, then compare with the hints on the slides page."
+  },
+  {
+   "slide": 60,
+   "text": "These are the references for this chapter. Oracle's The Java Tutorials, with the sections on access control, the this keyword, packages and interfaces. The Java Language Specification, Java SE 21 Edition, by James Gosling and others. Java: How to Program, Early Objects, by Paul and Harvey Deitel. Head First Java by Kathy Sierra and Bert Bates. Core Java, Volume I, by Cay Horstmann. Effective Java by Joshua Bloch. And Think Java by Allen Downey and Chris Mayfield."
+  },
+  {
+   "slide": 61,
+   "text": "This is the end of Chapter 4.2: Encapsulation. The next chapter is Chapter 4.3: Inheritance."
+  }
+ ]
+}

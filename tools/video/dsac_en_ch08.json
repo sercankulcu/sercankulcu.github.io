@@ -1,0 +1,279 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_08_Stack_and_Queue_Applications.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is chapter 8 of Data Structures and Algorithms with C: Stack and Queue Applications. In this chapter we look at backtracking in a maze, operator precedence, the infix, postfix and prefix notations, postfix evaluation, and bracket matching."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes. By the end of this chapter you should be able to search a maze with a stack and trace how the search backs out of dead ends. You should be able to design and analyze the worst-case input for an algorithm. You should be able to convert among infix, prefix and postfix, both by hand and with a stack. You should be able to run the eval routine step by step with its operand stack, and write the infix to postfix routine with the in-stack and incoming precedence tables. Finally, you should be able to use stacks for bracket matching, undo and redo, and non-recursive traversal."
+  },
+  {
+   "slide": 3,
+   "text": "Our first application is the maze. The maze is an m by p matrix. A 0 is an open path and a 1 is a wall. The entrance S is at row 1, column 1, and the exit E is at row 6, column 6. We want a path from the entrance to the exit. We can move horizontally, vertically and diagonally, so there are 8 directions. To avoid checking at every step whether we are leaving the matrix, the matrix is surrounded by a border of 1s. Visited cells are marked in a second matrix called mark, so no cell is entered twice. At a dead end we go back to the most recent fork. The last fork we saw is the first one we return to: last in, first out. That is a stack."
+  },
+  {
+   "slide": 4,
+   "text": "The eight directions are stored in a table called move. Each entry has a vertical and a horizontal offset. Direction 0 is north, with a vertical offset of minus 1 and a horizontal offset of 0. Directions 1 to 7 go clockwise: northeast, east, southeast, south, southwest, west and northwest. The picture shows the eight neighbors of the cell at row i, column j. To find the new position, we add the vertical offset to the row and the horizontal offset to the column. With this eight-entry look-up table we do not need eight separate if statements. The direction simply becomes a loop variable."
+  },
+  {
+   "slide": 5,
+   "text": "These are the definitions for the maze. The offsets structure holds the vertical and horizontal parts of one move, and the move array holds all eight. The element structure is the record we push on the stack: the cell, given by its row and column, and the direction to try next if we come back to it. The stack is an array of elements, and top starts at minus 1. The mark matrix records visited cells. Because it is global, it starts as all zeros. The maze is an 8 by 8 matrix with a border of 1s, so the real interior is 6 by 6. The stack never holds more entries than there are open cells, which is 13 here."
+  },
+  {
+   "slide": 6,
+   "text": "This is the path routine. It pushes the start cell, row 1, column 1, with direction 1, and marks it as visited. Then, while the stack is not empty and the exit is not found, it pops a position and reads its row, column and direction. The inner loop tries the directions one by one. It computes the next row and next column with the move table. If that cell is the exit, found becomes true. If the cell is open and not marked, the routine marks it, pushes the current cell with the next direction to try, and moves to the new cell, starting again at direction 0. Otherwise it tries the next direction. When all eight directions fail, the inner loop ends and the outer loop pops, which means we back up. If a path is found, the stack and the exit are printed. If not, the routine prints that the maze has no path."
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "Now we run the path routine on our maze. Watch the stack of row, column and direction records. At the start, the stack holds row 1, column 1, with direction 1.",
+    "The first pop takes out row 1, column 1, and starts at direction 1. Direction 0 is a wall anyway. The stack is now empty.",
+    "From row 1, column 1, direction 4, south, is open. We move to row 2, column 1, and push row 1, column 1 with direction 5.",
+    "From row 2, column 1, direction 3, southeast, is open. We move to row 3, column 2, and push row 2, column 1 with direction 4.",
+    "From row 3, column 2, direction 1, northeast, is open. We move to row 2, column 3, and push row 3, column 2 with direction 2.",
+    "From row 2, column 3, direction 0, north, is open. We move to row 1, column 3, and push row 2, column 3 with direction 1.",
+    "From row 1, column 3, direction 2, east, is open. We move to row 1, column 4, and push row 1, column 3 with direction 3.",
+    "From row 1, column 4, direction 2, east, is open again. We move to row 1, column 5, and push row 1, column 4 with direction 3.",
+    "Row 1, column 5 is a dead end. We pop and return to row 1, column 4, and keep trying from direction 3, southeast. The dead cell is crossed out.",
+    "Row 1, column 4 has no more open directions. We pop again and return to row 1, column 3, trying from direction 3.",
+    "Again nothing is open. We pop row 2, column 3, and keep trying from direction 1, northeast.",
+    "This cell is also finished. We pop row 3, column 2, and keep trying from direction 2, east. Only two records are left on the stack.",
+    "From row 3, column 2, direction 5, southwest, is open. We move to row 4, column 1, and push row 3, column 2 with direction 6.",
+    "From row 4, column 1, direction 3, southeast, is open. We move to row 5, column 2, and push row 4, column 1 with direction 4.",
+    "From row 5, column 2, direction 2, east, is open. We move to row 5, column 3, and push row 5, column 2 with direction 3.",
+    "From row 5, column 3, direction 1, northeast, is open. We move to row 4, column 4, and push row 5, column 3 with direction 2.",
+    "From row 4, column 4, direction 3, southeast, is open. We move to row 5, column 5, and push row 4, column 4 with direction 4.",
+    "From row 5, column 5, direction 3, southeast, is the exit, so found becomes true. The path is the seven stack records, then row 5, column 5, then the exit: nine cells."
+   ]
+  },
+  {
+   "slide": 8,
+   "text": "Now we assess the program. The eight-entry look-up table made the code shorter and easier to write. The program does a brute-force search of the maze with a stack. For a worst-case analysis we need a worst-case input, and here the order in which the directions are scanned decides it. In input 1, the first path tried is long but correct, so there are only pushes and no pops. In input 2, the first path tried is long and wrong. It is followed to the end, and then the stack is emptied one record at a time. The solution is reached only after every cell off the correct path has been visited. This is the worst-case input. To analyze the worst case, it is not enough to give an upper bound. We should also show an input that reaches it."
+  },
+  {
+   "slide": 9,
+   "text": "Let us look at the complexity. Each open cell is pushed at most once, thanks to the mark matrix, and at most 8 directions are tried for each cell. So for an m by p maze the time is order m times p. The stack grows at most to the number of open cells, and the mark matrix has the same size, so memory is also order m times p. A search with a stack is a depth-first search, or DFS. The path it finds need not be the shortest. In our maze it went into a dead end near the top and came back, and the path it found has 9 cells. A search with a queue is a breadth-first search, or BFS. It expands cells in order of their distance from the start, so it guarantees a shortest path. Here it finds the same 9-cell path, but in general the DFS path can be longer."
+  },
+  {
+   "slide": 10,
+   "text": "Our second topic is evaluating expressions. Compilers use stacks to evaluate arithmetic and logical expressions. Take x equals a divided by b, minus c, plus d times e, minus a times c. The order of the operations depends on precedence. With the values on the slide, the result is 1. If we add parentheses, the order changes again. When we read from left to right, we cannot apply an operator right away, because a higher-precedence operator may follow it. The solution has two phases. First we convert the expression to postfix, according to precedence. Then we evaluate the postfix expression in a single pass. Both phases use a stack."
+  },
+  {
+   "slide": 11,
+   "text": "This table summarizes operator precedence in C. At the top are parentheses, array brackets and the structure member operators. Next come the unary operators, which group from right to left. Then multiplication, division and remainder, then addition and subtraction, then the comparison operators, then equality, then logical and, and at the bottom logical or. Precedence comes first. When two operators have the same precedence, associativity decides. For example, a minus b minus c means a minus b, then minus c. Parentheses override everything. So our expression groups as a divided by b, minus c, plus d times e, and finally minus a times c. The algorithms in this chapter handle only plus, minus, times, divide, remainder and parentheses."
+  },
+  {
+   "slide": 12,
+   "text": "There are three ways to write an expression. In infix, the operator sits between its operands, as in a plus b. Here we must take care of both parentheses and precedence. In prefix, also called Polish notation, the operator comes first: plus a b. In postfix, or reverse Polish notation, the operator comes last: a b plus. Prefix and postfix need no parentheses, and we can evaluate them without thinking about precedence. The table shows four examples. For instance, 2 plus 3 times 4 in infix becomes plus 2 times 3 4 in prefix, and 2 3 4 times plus in postfix."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "This slide converts an expression to postfix by hand. We start with a divided by b, minus c, plus d times e, minus a times c.",
+    "Step 1: we fully parenthesize the expression by precedence and associativity, so every operator gets its own pair of parentheses.",
+    "Step 2: we move each operator to the right parenthesis that closes its pair. For example, the division moves to just after b.",
+    "Step 3: we erase the parentheses and get the postfix form: a b divide, c minus, d e times, plus, a c times, minus. For prefix, we move operators to the left parenthesis instead. Note that the operands never change order, only the operators move."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "Now we turn the postfix expression 4 2 divide 2 minus and so on back into infix, using a stack. The first token is 4, an operand, so we push it.",
+    "The token 2 is an operand. We push it, and top becomes 1.",
+    "The token is a division. We pop two items, 4 and 2, and push back the string 4 divided by 2 in parentheses.",
+    "The next 2 is an operand, so we push it.",
+    "A minus arrives. We pop the two items and push back their combination: 4 divided by 2, minus 2, in parentheses.",
+    "The token 3 is an operand. We push it, and top becomes 1.",
+    "Another 3 is pushed, and top becomes 2.",
+    "A times arrives. We pop the two 3s and push back 3 times 3 in parentheses. Cell 1 is not empty now, it holds this product.",
+    "A plus arrives. We pop the two items and push back their sum in parentheses. Only one item is on the stack.",
+    "The token 4 is pushed into cell 1.",
+    "The token 2 is pushed, and top becomes 2.",
+    "A times arrives. We pop 4 and 2 and push back 4 times 2 in parentheses.",
+    "The last minus pops both items and pushes their difference. The result is the fully parenthesized infix expression. The left operand of the final minus is the long sum, and the right operand is 4 times 2."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "Before evaluation, we need a way to split the expression into tokens. First a typedef enum names the token types: left parenthesis, right parenthesis, plus, minus, times, divide, mod, end of string, and operand. The get token routine reads the next character, increases the position counter, and returns the type of the character with a switch. The expression is read one character at a time, and each character is a token. We assume operands are single digits. To turn a digit character into a number, we subtract the character zero. The ASCII code of the character 2 is 50 and that of zero is 48, so the difference is 2. The null character at the end gives the end of string token. Labeling the token types with an enum makes the code easier to read."
+  },
+  {
+   "slide": 16,
+   "text": "This is the eval routine for postfix evaluation, in its global version. It gets the tokens one by one until the end of the string. An operand is pushed on the stack as a number. An operator pops two operands, applies itself, and pushes the result. The first item popped is op 2, the right operand. So 6 2 minus means 6 minus 2, not 2 minus 6. When the loop ends, exactly one item must remain on the stack, and that item is the result. If more or fewer items remain, the expression is malformed. A helper called apply chooses among the five operators with a switch. For the remainder it casts both operands to int, because the remainder operator does not work on floats."
+  },
+  {
+   "slide": 17,
+   "text": "This slide is about writing the routine as a component. In the first version, the expression and the stack are global. Then we cannot evaluate two expressions at once, and we cannot reuse the routine in another program as it is. In the second version, the expression is a parameter and the stack is a local array inside eval. In main, we can evaluate two different expressions one after the other. The same routine works anywhere, on any expression, with no side effects. The code traces in this chapter use this version. The principle is simple: write functions as components that others in a team can use, without outside dependencies such as global variables and defines."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Now we trace eval on the expression 2 3 times 5 4 times plus 9 minus. Watch the operand stack and top. At the start the stack is empty and top is minus 1.",
+    "The character 2 is an operand. We push 2, and top becomes 0.",
+    "The character 3 is an operand. We push 3, and top becomes 1.",
+    "A times arrives. We pop op 2 equal to 3, then op 1 equal to 2, and push 2 times 3, which is 6.",
+    "The character 5 is an operand, so we push 5.",
+    "The character 4 is an operand, so we push 4. Now the stack holds 6, 5 and 4.",
+    "A times arrives. op 2 is 4 and op 1 is 5, so we push 5 times 4, which is 20.",
+    "A plus arrives. op 2 is 20 and op 1 is 6, so we push 26.",
+    "The character 9 is an operand, so we push 9.",
+    "A minus arrives. op 2 is 9 and op 1 is 26, so we push 26 minus 9, which is 17.",
+    "We reach the null character. The loop ends and the one item on the stack, 17, is returned. Each token is handled once, so the time is order n."
+   ]
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "Here is another trace, with the expression 4 2 divide 2 minus 3 3 times plus 4 2 times minus. The stack is empty and top is minus 1.",
+    "The character 4 is an operand. We push 4.",
+    "The character 2 is an operand. We push 2, and top becomes 1.",
+    "A divide arrives. op 2 is 2 and op 1 is 4, so we push 4 divided by 2, which is 2.",
+    "The next 2 is an operand, so we push it.",
+    "A minus arrives. op 2 is 2 and op 1 is 2, so we push 2 minus 2, which is 0.",
+    "The character 3 is an operand. We push 3.",
+    "Another 3 is pushed, and top becomes 2.",
+    "A times arrives. Both operands are 3, so we push 9.",
+    "A plus arrives. op 2 is 9 and op 1 is 0, so we push 9.",
+    "The character 4 is an operand. We push 4.",
+    "The character 2 is an operand. We push 2, and top becomes 2.",
+    "A times arrives. op 2 is 2 and op 1 is 4, so we push 8.",
+    "A minus arrives. op 2 is 8 and op 1 is 9, so we push 9 minus 8, which is 1.",
+    "We reach the null character, and the one item on the stack, 1, is returned. This matches the value we found by hand earlier. The time is order n."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "Now we turn infix into postfix. An operand is written straight to the output. When an operator arrives, we pop operators from the stack to the output while the operator on the stack has precedence greater than or equal to the incoming one. Then we push the incoming operator. Popping on ties gives left associativity. A left parenthesis is always pushed. A right parenthesis pops operators to the output until the left parenthesis is seen, and then the left parenthesis is discarded. At the end, everything left on the stack goes to the output. The table gives two precedences: in-stack and incoming. Times, divide and remainder have 13, and plus and minus have 12. The left parenthesis has 20 when it arrives, so it goes in without popping anything, but 0 on the stack, so any operator can sit on top of it. A hash mark at the bottom of the stack has minus 1 and stops the popping loop."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "We trace the postfix routine on a times, open parenthesis, b plus c, close parenthesis, minus d. Watch the operator stack and the output. A hash mark with precedence minus 1 sits at the bottom, but it is not drawn.",
+    "The token a is an operand, so it goes straight to the output.",
+    "A times arrives. The hash mark has minus 1, which is less than 13, so we push the times.",
+    "A left parenthesis arrives. The times on the stack has 13, which is less than 20, so we push the left parenthesis.",
+    "The token b is an operand. The output is now a b.",
+    "A plus arrives. The left parenthesis on the stack has 0, which is less than 12, so we push the plus.",
+    "The token c is an operand. The output is now a b c.",
+    "A right parenthesis arrives. We pop until the left parenthesis, so the plus goes to the output and the left parenthesis is discarded.",
+    "A minus arrives. The times on the stack has 13, which is at least 12, so the times goes to the output. Then we push the minus.",
+    "The token d is an operand and goes to the output.",
+    "The input ends, and the remaining minus goes to the output. The result is a b c plus times d minus. Each token is pushed and popped at most once, so the time is order n."
+   ]
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "This trace is almost the same, but the last operator is a times: a times, b plus c in parentheses, times d. The hash mark sits at the bottom of the stack.",
+    "The token a goes straight to the output.",
+    "A times arrives. Minus 1 is less than 13, so we push the times.",
+    "A left parenthesis arrives with precedence 20, which beats 13, so we push it.",
+    "The token b goes to the output.",
+    "A plus arrives. The left parenthesis on the stack has 0, so we push the plus.",
+    "The token c goes to the output. The output is a b c.",
+    "A right parenthesis arrives. The plus goes to the output and the left parenthesis is discarded.",
+    "A second times arrives. The times on the stack has 13, equal to the incoming 13. On a tie we pop, so the first times goes to the output, and then we push the new one.",
+    "The token d goes to the output.",
+    "At the end the remaining times goes to the output. The result is a b c plus times d times. Popping on equal precedence keeps left associativity."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "This table traces a plus b times c. The token a goes to the output. The plus is pushed. The token b goes to the output. When the times arrives, the plus is on top. The in-stack precedence of plus is 12, which is less than the incoming precedence of times, 13. So the times goes on top of the plus. Then c goes to the output. At the end of the string the stack is emptied: the times comes out first, then the plus, and the result is a b c times plus. The higher-precedence operator is applied first. Students often ask if the last operand gets lost. It does not. Operands go to the output immediately, and the stack is emptied at the end, so the last operand is printed too."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "This slide shows one way to convert infix to prefix: reverse, convert to postfix, and reverse again. We start with a plus b in parentheses, times c, minus d divided by a.",
+    "First we reverse the expression. Now the parentheses face the wrong way, so we swap the left and right parentheses.",
+    "With the parentheses fixed, we convert this to postfix. But we do not pop on equal precedence, only on strictly greater, because reversing the expression also reverses associativity.",
+    "This is the postfix result: a d divide, c b a plus times, minus.",
+    "We reverse it again and get the prefix form: minus times plus a b c divide d a. This is the same as row 3 of the earlier table. A direct method scans the expression from right to left. Both ways take order n time."
+   ]
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "Now we evaluate a prefix expression: minus plus times 2 3 times 5 4 9. In infix this is 2 times 3 plus 5 times 4 minus 9. We scan it from right to left.",
+    "The character 9 is an operand. We push 9.",
+    "The character 4 is an operand. We push 4.",
+    "The character 5 is an operand. We push 5, and top becomes 2.",
+    "A times arrives. Here the first item popped is op 1, the left operand, which is 5. op 2 is 4, so we push 5 times 4, which is 20.",
+    "The character 3 is an operand. We push 3.",
+    "The character 2 is an operand. We push 2, and top becomes 3.",
+    "A times arrives. op 1 is 2 and op 2 is 3, so we push 6.",
+    "A plus arrives. op 1 is 6 and op 2 is 20, so we push 26.",
+    "A minus arrives. op 1 is 26 and op 2 is 9, so we push 26 minus 9, which is 17.",
+    "The result is 17, the same as in the postfix example. Remember the difference: in postfix the first pop is the right operand, but in prefix it is the left one."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "This slide is an exercise. The diagram links the three notations, infix, postfix and prefix, and evaluation. A check mark shows a conversion we did in this chapter, and a question mark shows one that is left for you to design. You are asked to write the remaining conversion and evaluation algorithms. These are postfix to infix in C, postfix to prefix and back, infix to prefix directly by scanning from right to left, prefix to infix, and evaluating infix directly with two stacks, one for operands and one for operators. Try to design them yourself before you look at any solution."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "Next we check whether brackets are balanced. The input is a brace, a times, a parenthesized b plus c, minus, d in square brackets, and a closing brace. Watch the stack of open brackets.",
+    "An opening brace arrives, so we push it.",
+    "The character a is not a bracket, so we skip it.",
+    "The times sign is not a bracket, so we skip it.",
+    "An opening parenthesis arrives, so we push it. Now top is 1.",
+    "The character b is skipped.",
+    "The plus sign is skipped.",
+    "The character c is skipped.",
+    "A closing parenthesis arrives. It matches the opening parenthesis on top, so we pop.",
+    "The minus sign is skipped.",
+    "An opening square bracket arrives, so we push it.",
+    "The character d is skipped.",
+    "A closing square bracket arrives. It matches the square bracket on top, so we pop.",
+    "A closing brace arrives. It matches the brace on top, so we pop, and the stack is empty.",
+    "We reach the end of the input and the stack is empty, so the routine returns true. The brackets are balanced."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "Bracket matching can fail in three ways. In the first input, a square bracket closes while a parenthesis is on top. This is a mismatch. In the second input, a second closing parenthesis arrives when the stack is already empty. This is an extra closer. In the third input, an opening parenthesis is still on the stack at the end. This is an unclosed opener. For a single kind of bracket, a counter is enough. With several kinds, we need to know which bracket was opened most recently, and for that we need a stack. Compilers, HTML and XML validators, and the bracket highlighting in editors all use this algorithm. The time is order n, and the memory is order n in the worst case, when all characters are openers."
+  },
+  {
+   "slide": 29,
+   "text": "Stacks and queues have many more applications. Undo and redo use two stacks. Each action goes on the undo stack, and each undone action goes on the redo stack. A browser's back and forward buttons work the same way. Inorder tree traversal can be written as a loop with an explicit stack of node addresses, in order n time with a stack of size order h, the tree height. The next greater element for every item can be found in one pass with a decreasing stack. A double-ended queue finds the maximum of every sliding window in order n time. If we use a queue in the maze, the first path found is a shortest one. Problems like the towers of Hanoi, n queens and sudoku use backtracking, either recursive or with an explicit stack."
+  },
+  {
+   "slide": 30,
+   "text": "This lab slide has an interactive tool that runs the C code for postfix evaluation step by step. The video shows only the starting screen, with the eval code and the sample expressions from this chapter. In the tool you can run the code line by line and see how the stack and the variables change at each step. Open the slides page, try it yourself, and compare the results with the code traces in this chapter."
+  },
+  {
+   "slide": 31,
+   "text": "The second lab slide runs the C code that converts an infix expression to postfix, step by step. The video shows only the starting screen, with the postfix code and several sample expressions. In the tool you can follow how the operator stack and the output change as each token is read, and which precedence comparison is made. Open the slides page and try it yourself with different expressions."
+  },
+  {
+   "slide": 32,
+   "text": "This table summarizes the complexity of the algorithms in this chapter. Finding a maze path with a stack, and finding a shortest maze path with a queue, both take order m times p time and memory, where m by p is the size of the maze. Postfix and prefix evaluation, infix to postfix or prefix conversion, and bracket matching all use a stack and take order n time and order n extra memory, where n is the length of the expression. Non-recursive inorder traversal takes order n time and order h extra memory, where h is the tree height. Level-order traversal uses a queue and takes order n time and memory."
+  },
+  {
+   "slide": 33,
+   "text": "Here are some common mistakes. First, swapping op 1 and op 2 in postfix evaluation, so that 6 2 minus gives minus 4. Second, using the postfix order in prefix evaluation. In prefix, the first item popped is the left operand. Third, not popping on equal precedence in infix to postfix conversion, so a minus b minus c is converted wrongly. Fourth, when a right parenthesis arrives, leaving the left parenthesis on the stack or writing it to the output. Fifth, forgetting the mark matrix in the maze, so the search loops forever. Sixth, running off the array because the maze has no border of 1s."
+  },
+  {
+   "slide": 34,
+   "text": "Here are the exercises. Convert a divided by b minus c, plus d times e minus a, times c, to postfix and prefix. Evaluate the postfix expression on the slide. Write a C routine that converts postfix to infix. Change the path routine so that it marks the path it finds in the maze. Find the shortest path through the maze with a queue. Write non-recursive preorder and postorder traversals. The slide also gives short hints and answers. Try each exercise yourself first, and then check your work against the hints."
+  },
+  {
+   "slide": 35,
+   "text": "Let us summarize the chapter. In backtracking, every fork in the maze goes on the stack, and at a dead end we pop back to the last fork. The worst case is a long, wrong first path, because the whole wrong region gets explored. Infix needs precedence, but postfix and prefix are evaluated without parentheses or precedence. In postfix evaluation we push operands, and on an operator we pop op 2, then op 1, and push the result, in order n time. In infix to postfix conversion we pop while the in-stack precedence is greater than or equal to the incoming precedence. The left parenthesis is high when it arrives and low on the stack. The general principle is this: when the last opened is the first closed, use a stack. When things are handled in order, use a queue."
+  },
+  {
+   "slide": 36,
+   "text": "The main reference is Fundamentals of Data Structures in C, second edition, by Horowitz, Sahni and Anderson-Freed, with its sections on mazes and on the evaluation of expressions. The second is Algorithms in C by Sedgewick, with its sections on postfix and its chapter on recursion and stacks. The previous chapter is Chapter 7, Queues, and the next is Chapter 9, The List ADT and Generalized Lists."
+  },
+  {
+   "slide": 37,
+   "text": "This is the end of chapter 8, Stack and Queue Applications. The next chapter is Chapter 9: The List ADT and Generalized Lists."
+  }
+ ]
+}

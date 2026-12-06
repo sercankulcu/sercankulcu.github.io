@@ -1,0 +1,292 @@
+{
+ "deck": "files/advanced_algorithms/slides/Chapter_06_Approximation_Algorithms.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Advanced Algorithms course. This is Chapter 6, Approximation Algorithms. In this chapter we study the approximation ratio, the traveling salesman problem with nearest neighbor, the MST-based method and 2-opt local search, then job scheduling, vertex cover, knapsack, and finally power iteration."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you should be able to explain what an approximation algorithm is, what the approximation ratio means, and how such an algorithm differs from a heuristic. Second, you should apply nearest neighbor, the MST-based 2-approximation and 2-opt local search to the traveling salesman problem step by step. Third, you should write and trace machine scheduling with list scheduling and LPT, and the vertex cover 2-approximation in Java, and prove their ratios. Finally, you should compute how power iteration converges to the largest eigenvalue and its eigenvector."
+  },
+  {
+   "slide": 3,
+   "text": "Why do we need approximation algorithms? For some problems, finding the exact optimal solution is very hard in practice. The traveling salesman problem, vertex cover, machine scheduling and knapsack are all NP-hard. If P is not equal to NP, they have no polynomial-time exact algorithms. So instead of looking for the perfect solution, an approximation algorithm produces a solution that is as close as possible to the optimum. It runs in polynomial time, so hard problems can be handled in reasonable time. Often we can prove that the solution is within a fixed ratio of the optimum. This approach is preferred when time and memory are limited. The trade-off is simple: we give up a little optimality and gain speed together with a guarantee on quality."
+  },
+  {
+   "slide": 4,
+   "text": "An analogy helps here. Suppose a 37 kilogram weight is on one pan of a balance scale. Putting exactly the same weight on the other pan can be hard. Instead, we use the small weights we have to get as close as possible. If we only have 20, 10, 5 and 1 kilogram, each usable once, the best we can do is 36 kilograms. The gap is 1 kilogram, about 2.7 percent. An approximation algorithm works the same way. It does not search for the exact balance, which is the optimum. It settles for a balance that is found quickly and whose error is bounded."
+  },
+  {
+   "slide": 5,
+   "text": "Let C be the cost of the solution the algorithm finds, and C star the cost of the optimal solution. If, for every input, the larger of C over C star and C star over C is at most rho of n, the algorithm is a rho of n approximation algorithm. Rho is always at least 1, and rho equal to 1 means optimal. For minimization, C is at most rho times C star, so a 2-approximation for vertex cover picks at most twice the optimal number of vertices. For maximization, C is at least C star divided by rho, so a 2-approximation for knapsack gives at least half the optimal value. The ratio is a worst-case guarantee, and real solutions are often much closer."
+  },
+  {
+   "slide": 6,
+   "text": "This table compares the approaches. An exact algorithm is optimal, but takes exponential time on NP-hard problems. Brute-force TSP checks n minus 1 factorial over 2 tours. An approximation algorithm runs in polynomial time and has a proven ratio rho, such as 2 for vertex cover. A PTAS reaches the ratio 1 plus epsilon for every fixed epsilon, in time polynomial in n but possibly exponential in 1 over epsilon. Euclidean TSP has one. An FPTAS is polynomial in both n and 1 over epsilon, as for knapsack. A heuristic, like 2-opt or nearest neighbor, has no guarantee but usually works well. A metaheuristic, like genetic algorithms or ant colony, is a general search framework, also without a guarantee. Randomized algorithms, such as randomized rounding, guarantee a ratio in expectation."
+  },
+  {
+   "slide": 7,
+   "text": "Where are approximation algorithms used? In the traveling salesman problem we choose the shortest route that visits every customer and returns. This appears in logistics, parcel delivery and drilling holes in circuit boards. In knapsack we choose the items that fit and give the most value, as in budget, cargo and portfolio planning. In job scheduling we run several jobs or processes on machines or processors as efficiently as possible. In vertex cover we place the fewest monitoring points in a network. And numerical methods converge step by step to an eigenvalue of a huge matrix, as in Google's PageRank."
+  },
+  {
+   "slide": 8,
+   "text": "There are several kinds of approximation techniques. Simplification solves an easier version of the problem, for example by relaxing integrality in an LP relaxation, or by using a minimum spanning tree as a lower bound for TSP. A greedy method takes the option that looks best at each step, as in nearest neighbor, LPT, or ratio-sorted knapsack. Local search improves the current solution with small changes and stops when no better neighbor remains, as in 2-opt. The primal-dual method grows primal and dual LP solutions together and is common for covering problems. Randomized methods use rounding or sampling and guarantee the expected ratio. Metaheuristics include simulated annealing, genetic algorithms and ant colony optimization."
+  },
+  {
+   "slide": 9,
+   "text": "We start with the traveling salesman problem, or TSP. A salesman wants to visit each city exactly once with the shortest total distance and return to the starting city. A solution is the order of the cities, which is a permutation. The problem is NP-hard. Do not confuse it with the shortest path between two vertices, which Dijkstra solves in polynomial time. The input is n cities and the distance d i j between cities i and j. In symmetric TSP, d i j equals d j i. In graph terms, we look for the lightest Hamiltonian cycle in a complete graph. The table shows the distance matrix of 5 cities, which we will use in our example."
+  },
+  {
+   "slide": 10,
+   "text": "How can we solve TSP? An exact solution checks every possible route by brute force, or uses dynamic programming. The Held-Karp algorithm takes order n squared times 2 to the n. Approximate solutions include nearest neighbor, the MST-based 2-approximation, Christofides, and genetic algorithms. Optimization tools include 2-opt local search, simulated annealing and ant colony optimization. The table shows why brute force fails. With the start city fixed and both directions counted once, there are n minus 1 factorial over 2 distinct tours. For 5 cities that is 12 tours, for 10 cities 181,440, and for 25 cities about 3.1 times 10 to the 23. Even at a billion tours per second, 25 cities would take about 10 million years."
+  },
+  {
+   "slide": 11,
+   "text": "The nearest neighbor heuristic is the simplest approach. Pick a start city and mark it visited. From the current city, go to the nearest unvisited city. This is a greedy choice. Repeat until every city is visited, then return to the start city to close the tour. The method is very simple and runs in order n squared time. It usually gives a tour about 25 percent above the optimum, and it is a good initial tour for local search. But it has no constant approximation ratio. Even for metric TSP the ratio can grow like log n. Also, the final edge back to the start can be very long."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "We now trace the nearest neighbor code on the 5-city matrix. Watch the current city, the tour and the total. We start at city 0, mark it visited, the tour is just 0 and the total is 0.",
+    "We scan row 0 for unvisited cities. The distances are 10, 15, 20 and 25, so the nearest city is 1, at distance 10.",
+    "City 1 is added to the tour, the total becomes 10, and the current city is now 1.",
+    "We scan row 1. The unvisited distances are 35 to city 2, 25 to city 3 and 30 to city 4. The smallest is city 3, at 25.",
+    "City 3 is added, the total grows by 25 to 35, and the current city is 3.",
+    "We scan row 3. City 2 is at 30 and city 4 is at 40, so the nearest is city 2.",
+    "City 2 is added, the total becomes 65, and the current city is 2.",
+    "From city 2, only city 4 is left, at distance 35.",
+    "City 4 is added, the total becomes 100, and the current city is 4.",
+    "Every city is visited, so we return to the start. The distance from 4 to 0 is 25, and the total becomes 125.",
+    "The final tour is 0, 1, 3, 2, 4, and back to 0, with length 125. A brute-force check shows this is optimal for this example."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "Here we compare with brute force. With 5 cities there are 4 factorial over 2, which is 12 distinct tours. The table lists all of them. Six tours have length 125 and six have length 140. So the optimum is 125, and nearest neighbor also found 125. This was a lucky case for this example. Note one more thing. This matrix violates the triangle inequality. The distance from 1 to 2 is 35, which is more than 10 plus 15, the path through city 0. So this example is not metric."
+  },
+  {
+   "slide": 14,
+   "text": "In metric TSP, the triangle inequality holds: going directly is never longer than going through another city. This matters for approximation limits. For general TSP, if P is not equal to NP, no polynomial-time algorithm has any constant ratio, because such an algorithm would solve the Hamiltonian cycle problem. For metric TSP, the MST-based method gives ratio 2 in order n squared time, using a tree, a preorder walk and shortcuts. Christofides, from 1976, gives ratio 1.5 by adding a minimum perfect matching on the odd-degree vertices and an Euler tour. For points in the plane, Euclidean TSP has a PTAS with ratio 1 plus epsilon, by Arora and Mitchell. Nearest neighbor has no constant ratio, even in the metric case."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "This slide shows the MST-based 2-approximation for metric TSP. Our example has 7 cities in the plane with Euclidean distances, so the triangle inequality holds.",
+    "Step one: we build a minimum spanning tree with Prim's algorithm. Its total weight is 228.8. Deleting one edge of any tour leaves a spanning tree, so the tree weight is at most the optimum.",
+    "Step two: we walk the tree depth-first from A, using each edge twice, once down and once back. This walk has length 2 times the tree weight, which is 457.6.",
+    "Step three: we skip cities we have already seen. These are shortcuts, and the preorder tour is A, D, B, C, E, F, G, back to A. By the triangle inequality, shortcuts never make the path longer. The tour length is 287.7.",
+    "The result: the tour is at most 2 times the tree weight, which is at most 2 times the optimum. Here the tour is 287.7 and the optimum, found by checking 360 tours, is 282.5. The ratio is 1.02, well below 2."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Now we move to local search with the 2-opt move. On the left, the edges a to b and c to d cross each other. On the right, they are replaced by a to c and b to d, and the path between them is reversed. So a 2-opt move removes two edges of the tour and reconnects the ends crosswise. The subpath from b to c is reversed. We make the move if the gain delta is negative. Delta is the length of the two new edges minus the length of the two old edges. In the Euclidean plane every crossing can be removed this way. When no improving move remains, the tour is a 2-opt local optimum. This is not necessarily the global optimum."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Here we watch 2-opt improve a tour of 28 cities. The starting tour is random, with length 1269.8, and many edges cross each other.",
+    "After improving move 1, two edges are removed, shown dashed, and two new edges are added, shown bold. Delta is minus 36.9, and the length drops to 1232.9.",
+    "After move 2, delta is minus 8.9, and the length is now 1224.0.",
+    "After move 4, delta is minus 27.6, and the length drops to 1187.3.",
+    "After move 8, delta is minus 32.6, and the length is 1111.7.",
+    "After move 14, delta is minus 14.9, and the tour length is 1005.2.",
+    "After move 22, delta is minus 37.0, and the length drops to 852.8.",
+    "After move 32, delta is minus 11.8, and the length is 595.9. Most crossings are gone now.",
+    "Move 48 is the last one. No 2-opt move can shorten the tour any more, so we are at a local optimum with length 430.8. That is 34 percent of the start, and no crossing edges remain."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "This is the 2-opt local search in Java. The method takes the tour and the distance matrix. A while loop runs as long as some move improved the tour. Inside, two loops try every pair of positions i and j. For each pair we take the four cities a, b, c and e and compute delta. If delta is negative, the tour gets shorter, so we reverse the part from i plus 1 to j and set improved to true. One pass checks order n squared moves, each in constant time, and a reversal costs order n. The number of passes can be exponential in the worst case, but it is small in practice. Starting from a nearest neighbor tour needs fewer moves. Generalizations are 3-opt and Lin-Kernighan."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "We now trace the 2-opt code on 4 points. Watch i, j, delta and the tour. The initial tour is 0, 1, 2, 3, with length 18, and the edges 0 to 1 and 2 to 3 cross.",
+    "Pass 1 starts, and improved is set to false. If no move is made in this pass, the loop will end.",
+    "With i equal to 0 and j equal to 2, we would replace edges 0 to 1 and 2 to 3 with 0 to 2 and 1 to 3. Delta is 3 plus 3 minus 5 minus 5, which is minus 4, so the tour gets shorter.",
+    "The path in between is reversed, and the tour becomes 0, 2, 1, 3, with length 14. Improved is now true.",
+    "With i equal to 0 and j equal to 3, the two edges are adjacent, so delta is 0. No move is made.",
+    "With i equal to 1 and j equal to 3, delta is 5 plus 5 minus 4 minus 4, which is 2. This is positive, so no move.",
+    "A move was made in the previous pass, so pass 2 starts from the beginning with improved set to false.",
+    "With i equal to 0 and j equal to 2, delta is 5 plus 5 minus 3 minus 3, which is 4. No move.",
+    "With i equal to 0 and j equal to 3, the edges are adjacent again and delta is 0. No move.",
+    "With i equal to 1 and j equal to 3, delta is 2 again. No move.",
+    "No shortening was found in the whole pass, so the loop ends. The tour 0, 2, 1, 3 with length 14 is a 2-opt local optimum, and for these 4 points it is also the optimum."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "Local search that accepts only improving moves can get stuck in a local optimum. Metaheuristics try to escape. Simulated annealing also accepts a worsening move, with probability e to the minus delta over T. The temperature T is lowered slowly. In the picture, plain local search stays in the left valley, but simulated annealing can climb over the hill while T is high. As T drops, it becomes pickier. A genetic algorithm improves a population of tours over generations by selection, crossover and mutation. In ant colony optimization, ants leave more pheromone on the edges of short tours, and later ants prefer those edges. None of them guarantees an approximation ratio, and the result depends on the start and the parameters."
+  },
+  {
+   "slide": 21,
+   "text": "Next is job scheduling: planning jobs on machines or processors as efficiently as possible. In machine scheduling we have n jobs and m identical machines. Job j takes time p j. We minimize the time the last job finishes, called C max or the makespan. This is NP-hard for two or more machines. In job sequencing with deadlines, each job takes 1 unit and has a profit and a deadline. We maximize the total profit of jobs finished on time. In the example, jobs 4, 3 and 1 fit and give a profit of 90, while job 2 does not fit. The first problem has greedy approximation algorithms, list scheduling and LPT. The second is solved optimally by a greedy algorithm."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "This slide shows list scheduling on three identical machines. Jobs J1 with time 2, J2 with time 8 and J3 with time 6 are ready at time 0, and J4 with time 3 arrives at time 3. The next job always goes to the machine that becomes free first.",
+    "J1, with time 2, goes to M1 and runs from 0 to 2. All machines are free, so the first one is chosen.",
+    "J2, with time 8, goes to M2 and runs from 0 to 8, because M1 is busy until time 2.",
+    "J3, with time 6, goes to M3 and runs from 0 to 6. M1 is busy until 2 and M2 until 8.",
+    "At time 2, M1 is free but no job is waiting. The machine stays idle until time 3, shown by the hatched area.",
+    "J4, with time 3, goes to M1 and runs from 3 to 6. M2 is busy until 8 and M3 until 6.",
+    "All jobs are assigned and C max is 8, on M2. The longest job is 8, so the optimum is at least 8, and this schedule is optimal. In general, list scheduling only guarantees the ratio 2 minus 1 over m."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "Why is list scheduling a 2 minus 1 over m approximation? We use two lower bounds. The optimum is at least the total work divided by m, and at least the longest job. Let job j be the last to finish, starting at time s j. Before s j all machines were busy. So s j is at most the total work minus p j, divided by m. Then C max equals s j plus p j, which is at most the optimum plus 1 minus 1 over m times the optimum. The bound is tight. With 2 machines and jobs 1, 1, 2 in that order, list scheduling gives 3, but the optimum is 2. The ratio is 3 over 2, which is 2 minus 1 over 2."
+  },
+  {
+   "slide": 24,
+   "text": "The LPT rule, longest processing time first, sorts the jobs by decreasing time and then applies list scheduling. Our jobs are 2, 3, 4, 6, 2, 2 on 3 machines. In the given order, C max is 8. In LPT order, 6, 4, 3, 2, 2, 2, C max is 7. The total work is 19, so the optimum is at least 19 over 3 rounded up, which is 7. So LPT is optimal here. Graham showed in 1969 that LPT is within 4 over 3 minus 1 over 3m of the optimum. The time is order n log n. A tight example with 3 machines is the jobs 5, 5, 4, 4, 3, 3, 3. LPT gives 11, while the optimum is 9."
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "We now trace the LPT code. Watch the load of each machine. The jobs are 2, 3, 4, 6, 2, 2 on 3 machines. List scheduling in this order gives C max equal to 8.",
+    "LPT first sorts the jobs in decreasing order: 6, 4, 3, 2, 2, 2.",
+    "All three machines start with load 0. Each job goes to the least loaded machine at that moment.",
+    "Job 6 goes to machine 0, which has load 0. On ties, the first machine is kept. The loads are 6, 0, 0.",
+    "Job 4 goes to machine 1, with load 0. The loads are 6, 4, 0.",
+    "Job 3 goes to machine 2, with load 0. The loads are 6, 4, 3.",
+    "Job 2 goes to machine 2, which has the smallest load, 3. The loads are 6, 4, 5.",
+    "The next job 2 goes to machine 1, with load 4. The loads are 6, 6, 5.",
+    "The last job 2 goes to machine 2, with load 5. The loads are 6, 6, 7.",
+    "The method returns the makespan 7. Since the lower bound is 7, this schedule is optimal."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "Now we study vertex cover. This is a covering problem. We choose the fewest vertices so that every edge of the graph is covered. An edge is covered if at least one of its endpoints is chosen. The goal is a set C of vertices that covers all edges with as few vertices as possible. The decision version asks whether there is a cover of k vertices, and it is NP-complete. On the left, we see a valid cover of size 6, where every edge is watched by a guard. On the right is a minimum cover of the same graph, with only 3 vertices."
+  },
+  {
+   "slide": 27,
+   "text": "Here is a small example with four vertices, A, B, C and D. The edges are A B, A C, B C, B D and C D. The set A, B, C is a vertex cover, because every edge has at least one endpoint in the set. But it is not the smallest. The set B, C also covers all five edges. A single vertex is not enough. For example, B does not cover the edge A C. So the optimum is 2."
+  },
+  {
+   "slide": 28,
+   "text": "How do we solve vertex cover? An exact solution checks every possible vertex set. There are 2 to the n subsets, and each check takes order m time. Approximate solutions include greedy algorithms that pick the highest-degree vertex, and the edge-picking 2-approximation. Optimization tools include linear programming with LP relaxation and rounding, and branch and bound. The graph on the slide has 12 vertices. Its minimum cover is A, B, H, I and J, which is 5 vertices. We will use this graph in the code trace."
+  },
+  {
+   "slide": 29,
+   "text": "A naive idea is to start with an empty cover, pick an uncovered edge, add one of its endpoints, and repeat until every edge is covered. Adding only one endpoint gives no guarantee. Look at the star graph in the picture. If we choose the leaf end of every edge, we pick 5 vertices, but the optimum is just the center m. On a star with n leaves, the ratio is n. The correct 2-approximation picks an uncovered edge u v and adds both u and v. Then every edge touching u or v is covered. We repeat until no uncovered edges remain."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "We now trace the vertex cover 2-approximation on the 12-vertex graph. Watch the current edge and the cover. The cover is empty, and the edges are visited in order, from A B to J L.",
+    "For edge A B, neither endpoint is in the cover, so we add both A and B. The picked edges form a matching.",
+    "Edge A C: A is already in the cover, so the edge is covered and we skip it.",
+    "Edge A D: A is already in the cover, so we skip it.",
+    "Edge A E: A is in the cover, skip.",
+    "Edge A F: A is in the cover, skip.",
+    "Edge B C: B is already in the cover, so we skip it.",
+    "For edge G H, neither endpoint is in the cover, so we add G and H. The cover is now A, B, G, H.",
+    "Edge G I: G is in the cover, skip.",
+    "Edge H I: H is in the cover, skip.",
+    "Edge H K: H is in the cover, skip.",
+    "For edge I J, neither endpoint is in the cover, so we add I and J. The cover has 6 vertices now.",
+    "Edge J K: J is in the cover, skip.",
+    "Edge J L: J is in the cover, skip.",
+    "The result is A, B, G, H, I, J, which is 6 vertices. The optimum is 5, so the ratio is 6 over 5, or 1.2, which is below 2."
+   ]
+  },
+  {
+   "slide": 31,
+   "text": "Why is the result at most twice the optimum? Let M be the set of edges the algorithm picks. Both endpoints of each picked edge are added, so no two edges in M share an endpoint. M is a matching. Any cover must contain a different vertex for each edge of M, so the optimum is at least the size of M. The algorithm picks exactly 2 times the size of M vertices, so the cover is at most 2 times the optimum. The time is order V plus E. Picking the highest-degree vertex seems natural, but its ratio can grow like log n. LP rounding is another 2-approximation. No constant ratio clearly better than 2 is known, and under the Unique Games Conjecture, 2 minus epsilon is impossible."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This slide shows why vertex cover is NP-complete, by a reduction from 3-SAT. The formula has 2 variables and 3 clauses. Each variable gives one edge at the top, and each clause gives a triangle. Each literal in a clause is joined to the variable vertex with the same name. The target size k is 2 plus 2 times 3, which is 8.",
+    "We take the assignment x 1 equal to false, so we pick the vertex not x 1 from its variable edge. The covered edges fade.",
+    "We take x 2 equal to true, so we pick the vertex x 2. Each variable edge is now covered by exactly one vertex, which uses 2 vertices.",
+    "In clause C 1, the true literal x 2 already has its link edge covered, so it is left out. The other two vertices, x 1 and x 1, are added.",
+    "In clause C 2, the true literal not x 1 is left out, and the two vertices not x 2 are added.",
+    "In clause C 3, the true literal not x 1 is left out, and the two x 2 vertices are added. Now 8 vertices cover all 20 edges. The formula is satisfiable exactly when a cover of size k exists."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "For the knapsack problem, a simple greedy rule sorts the items by value over weight in decreasing order and takes each item that fits. This takes order n log n time. With capacity 10, the table takes item 6 with weight 7 and then item 2 with weight 3. The total value is 25, which is also the dynamic programming optimum. For fractional knapsack this rule is optimal, but for the 0 1 version there is no guarantee. With items of value 2 and weight 1, and value W and weight W, greedy gets 2 while the optimum is W. The improved rule takes the better of the greedy value and the most valuable single item that fits. This is a 2-approximation. An FPTAS does even better."
+  },
+  {
+   "slide": 34,
+   "text": "Now we study power iteration. It is an iterative method that approximates a matrix's dominant eigenvalue, the largest in absolute value, lambda 1, and a matching eigenvector v 1. Computing all eigenvalues exactly takes order n cubed time. Power iteration gives only an estimate of the dominant one. Each step is one matrix-vector product, order n squared, or less for a sparse matrix. This makes it effective on very large matrices. In the picture, the matrix doubles the first component and keeps the second. Starting from 1, 1, the normalized vector turns step by step toward v 1, which is 1, 0. The error halves at each step. Google's PageRank is the most famous application."
+  },
+  {
+   "slide": 35,
+   "text": "Here are the steps. Choose a random nonzero start vector x 0. Multiply it by the matrix A to get y, then normalize y to length 1 to get the next x. Repeat until the change is small. The vector converges to v 1, and the eigenvalue estimate is the Rayleigh quotient, x transpose times A times x. Why does it work? After k steps, each eigenvector component of x 0 is scaled by its eigenvalue to the power k. Since lambda 2 over lambda 1 is smaller than 1 in absolute value, the other components die out geometrically. A ratio close to 1 means slow convergence. We need x 0 not orthogonal to v 1, and lambda 1 strictly larger than lambda 2 in absolute value."
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "This slide shows power iteration step by step on a 2 by 2 matrix. Watch the vector and the error plot. The eigenvalues are about 3.618 and 1.382. We start from x 0 equal to 1, 0, with error 0.974.",
+    "At k equal to 1, A times x is 2, 1. After normalizing, x is 0.894, 0.447. The eigenvalue estimate is 3.000 and the error is 0.5465.",
+    "At k equal to 2, x becomes 0.707, 0.707. The estimate is 3.500 and the error is 0.2313.",
+    "At k equal to 3, x is 0.600, 0.800. The estimate is 3.600 and the error is 0.0899.",
+    "At k equal to 4, the estimate is 3.61538 and the error is 0.034. Each step shrinks the error by about lambda 2 over lambda 1, which is 0.38.",
+    "At k equal to 5, the estimate is 3.61765 and the error is 0.013.",
+    "At k equal to 6, the estimate is 3.61798 and the error is 0.005.",
+    "At k equal to 7, the estimate reaches 3.61803 and the error is 0.0019.",
+    "At k equal to 8, the estimate stays 3.61803 and the error is 0.00073.",
+    "At k equal to 9, x is almost equal to v 1, and the error is about 0.00028. On a log scale the error plot is a straight line. This is linear, or geometric, convergence."
+   ]
+  },
+  {
+   "slide": 37,
+   "text": "This is power iteration in Java. The start vector x is filled with ones, which is nonzero and not orthogonal to v 1. In each step, we compute y as A times x with two nested loops. Then we compute the norm of y, the square root of the sum of squares. If the norm is zero, we stop. Otherwise we divide y by the norm to get the new x, of length 1. The table shows a 3 by 3 example starting from 1, 1, 1. After about four steps, the vector stops changing at 0.6539, 0.6539, 0.3805, and the norm of A times x settles at 0.9008. This is lambda 1. The ratio lambda 2 over lambda 1 is about 0.33, so convergence is fast."
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "We now trace the power iteration code on the 3 by 3 matrix. Watch the vectors x and y. The start vector is 1, 1, 1. Any nonzero vector not orthogonal to v 1 will do.",
+    "At k equal to 0, y at index 0 is row 0 of A times x: 0.511 plus 0.32 plus 0.12, which is 0.9510.",
+    "Y at index 1 is row 1 times x: 0.211 plus 0.62 plus 0.12, which is also 0.9510.",
+    "Y at index 2 is row 2 times x: 0.311 plus 0.12 plus 0.16, which is 0.5910.",
+    "The norm of y is the square root of the sum of the squares of its components, which is 1.4690.",
+    "We divide y by the norm, and x becomes 0.6474, 0.6474, 0.4023. This vector has length 1, so the numbers neither blow up nor vanish.",
+    "At k equal to 1, y equals A times x, which is 0.5862, 0.5862, 0.3434. The ratios of the components barely changed.",
+    "The norm is 0.8974, and the new x is 0.6533, 0.6533, 0.3827. The direction changed very little.",
+    "At k equal to 2, y is 0.5888, 0.5888, 0.3428. Again the ratios barely changed.",
+    "The norm is 0.9005, and x becomes 0.6539, 0.6539, 0.3807. The norm is approaching lambda 1, which is 0.9008.",
+    "After 3 iterations, x is 0.6539, 0.6539, 0.3807, close to v 1. In the next iteration the last component becomes 0.3805, and after that the four digits no longer change."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "Power iteration has clear strengths. It is very simple and uses only matrix-vector products. It works on sparse, huge matrices with billions of rows. Its extra memory is order n, and the matrix is not modified. It also has limits. It finds only the dominant eigenvalue. It is very slow if lambda 2 is close to lambda 1 in absolute value, and it may not converge if they are equal. In theory, it fails if x 0 is orthogonal to v 1. In PageRank, the dominant eigenvector of the web link matrix gives the importance of the pages. Variants include inverse iteration for the smallest eigenvalue, shifted iteration, and the Lanczos and Arnoldi methods. Power iteration also finds the first principal component in PCA."
+  },
+  {
+   "slide": 40,
+   "text": "This table summarizes the chapter. For general TSP, nearest neighbor is a heuristic with no guarantee, in order n squared time. For metric TSP, the MST-based method has ratio 2, and Christofides has ratio 1.5. 2-opt local search has no guarantee and costs order n squared per pass. For machine scheduling, list scheduling has ratio 2 minus 1 over m, and LPT has ratio 4 over 3 minus 1 over 3m. For vertex cover, picking an edge and adding both endpoints gives ratio 2 in order V plus E time. For 0 1 knapsack, the improved greedy rule gives ratio 2, and an FPTAS gives 1 plus epsilon. For the dominant eigenvalue, power iteration reduces the error by the factor lambda 2 over lambda 1 at each step."
+  },
+  {
+   "slide": 41,
+   "text": "First common mistake: taking a heuristic for an approximation algorithm. Nearest neighbor and 2-opt give good results, but they have no ratio guarantee. An approximation algorithm needs a proven ratio. Second, writing the ratio backwards. For minimization, C is at most rho times C star. For maximization, C is at least C star over rho. Rho is always at least 1. Third, adding only one endpoint in vertex cover. This can be n times worse on a star graph, so the 2-approximation adds both endpoints. Fourth, forgetting the triangle inequality. Shortcuts keep the path from growing only for metric TSP. Fifth, treating metaheuristics as exact, so run them several times and keep the best. Last, skipping normalization in power iteration, which makes the numbers overflow or shrink to zero."
+  },
+  {
+   "slide": 42,
+   "text": "Here are some sample problems. The first asks for the ratio when a minimization algorithm finds 30 and the optimum is 20. Others ask for the nearest neighbor tour from city 2 on the 5-city example, the vertex cover 2-approximation on a path of 6 vertices, list scheduling and LPT on 2 machines, the acceptance probability in simulated annealing, and the result of greedy knapsack on a small input. The answers are on the slide behind a button. Try to solve each problem yourself first, then check your answers."
+  },
+  {
+   "slide": 43,
+   "text": "These exercises are for practice. They ask you to compute a 2-opt gain for four points, to build a job list where list scheduling reaches the ratio 5 over 3 on 3 machines, and to count the vertices the 2-approximation picks on the complete graph K 5. Others ask how many power iteration steps are needed for a given accuracy, how many simulated annealing steps it takes for the temperature to drop below 1, and to write the 2-approximation in Java so that it also returns the matching. Hints are on the slide. Try the exercises on your own before you look at them."
+  },
+  {
+   "slide": 44,
+   "text": "The main references for this chapter are Introduction to Algorithms by Cormen, Leiserson, Rivest and Stein, Chapter 35. Also Approximation Algorithms by Vazirani, and The Design of Approximation Algorithms by Williamson and Shmoys. For scheduling, see Graham's 1969 paper on multiprocessing timing anomalies. For TSP, see Christofides' 1976 report. The 3-SAT to vertex cover reduction is in Sipser's Introduction to the Theory of Computation. For power iteration, see Matrix Computations by Golub and Van Loan."
+  },
+  {
+   "slide": 45,
+   "text": "This is the end of Chapter 6, Approximation Algorithms. The previous chapter was Chapter 5, Branch and Bound. In the next chapter, Chapter 7, we study Randomized Algorithms. Thank you for watching."
+  }
+ ]
+}

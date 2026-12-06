@@ -1,0 +1,230 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_11_Instruction_Encoding_and_String_Instructions.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is Chapter 11 of the Microprocessors course: Instruction Encoding and String Instructions. In this chapter we sort the 8086 instructions into classes, see how an instruction becomes machine code, and study the Mod R M byte and the encoding forms of MOV. Then we look at XLAT, LEA, LDS and LES, the string instructions with their REP prefixes, the encoding of JMP, the processor control instructions, and the flag effects of each instruction."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do four things. First, sort the roughly 100 instructions of the 8086 into six functional classes and say what each class is for. Second, work out the machine code of an instruction from its opcode, its D and W bits, and its Mod R M byte. Third, use the string instructions MOVS, CMPS, SCAS, LODS and STOS with REP prefixes, and follow how the direction flag and the S I, D I and C X registers change. Fourth, know XLAT, LEA, LDS, LES and the processor control instructions, and read from the flag table which flags an instruction changes."
+  },
+  {
+   "slide": 3,
+   "text": "The 8086 instruction set falls into six functional classes. Data transfer instructions copy data between registers, memory, the stack and I/O ports. MOV, PUSH, POP, XCHG, IN and OUT belong here. Arithmetic instructions do the four operations, BCD adjustment and sign extension. Logic, shift and rotate instructions work on single bits. String instructions scan and copy memory blocks through the S I and D I registers. Control transfer instructions cover branches, loops, procedure calls and interrupts. Finally, processor control instructions set and clear flags and control the state of the processor."
+  },
+  {
+   "slide": 4,
+   "text": "An 8086 instruction is 1 to 6 bytes long. The first byte holds a 6 bit opcode followed by the D and W bits. D is the direction bit. When D is 1, the REG field is the destination. When D is 0, the REG field is the source. W is the word bit. When W is 0, the operation works on bytes, and when W is 1, it works on 16 bit words. The second byte is the Mod R M byte. MOD says whether the operand is a register or memory, R M picks the addressing form, and REG names the other register. After that come 0, 1 or 2 displacement bytes and 0, 1 or 2 immediate bytes. Segment, REP and LOCK prefixes can go in front. Common instructions also have short special forms. For example, INC A X is a single byte, hex 40."
+  },
+  {
+   "slide": 5,
+   "text": "The REG field has 3 bits and selects a register. When W is 0, the codes 000 to 011 select the A L, C L, D L and B L registers, and the next four select A H, C H, D H and B H. When W is 1, the same codes select A X, C X, D X, B X, S P, B P, S I and D I. Segment registers have their own 2 bit codes. The MOD field has 2 bits. 00 means memory with no displacement, 01 means memory plus an 8 bit sign extended displacement, and 10 means memory plus a 16 bit displacement. 11 means the operand is a register, so R M also holds a register code. For example, MOV A X, B X is encoded as hex 8B C3. D is 1, so the destination is A X in the REG field. The same instruction can also be encoded as hex 89 D8, with D equal to 0."
+  },
+  {
+   "slide": 6,
+   "text": "When MOD is not 11, the R M field tells how to compute the effective address. There are eight cases: B X plus S I, B X plus D I, B P plus S I, B P plus D I, S I alone, D I alone, B P alone and B X alone. With MOD 01 an 8 bit displacement is added, and with MOD 10 a 16 bit displacement. Addresses that use B P take S S as the default segment. The others use D S. Only B X, B P, S I and D I can be address registers, so addressing through A X or C X is not allowed. There is one exception. MOD 00 with R M 110 is reserved for a direct 16 bit address. So for the memory location B P points to, the assembler emits B P plus a zero displacement. A segment prefix overrides the default segment. For example, the E S prefix is hex 26."
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "On this slide we encode, step by step, a MOV that copies the byte at B X plus S I plus hex 12 into the C L register. The form is opcode, Mod R M byte and displacement.",
+    "The opcode of the MOV family that moves between a register and memory is 100010. It fills the first 6 bits of byte 1.",
+    "The register is the destination, so D is 1. It is a byte operation, so W is 0. Byte 1 becomes one zero zero zero 1010, which is hex 8A.",
+    "MOD is 01 because an 8 bit displacement follows. REG is 001 for C L, and R M is 000 for B X plus S I. Byte 2 is hex 48.",
+    "Finally hex 12 is appended as the 8 bit displacement. The machine code is hex 8A 48 12, three bytes. With a 16 bit displacement, MOD would be 10 and the instruction 4 bytes."
+   ]
+  },
+  {
+   "slide": 8,
+   "text": "This table shows sample instructions with their machine code and length. NOP is one byte, hex 90, and it is really XCHG A X with itself. INC A X and PUSH B X are also one byte, because the register code is inside the opcode. MOV A L with an immediate byte and INT hex 21 take two bytes. MOV A X with a 16 bit value takes three bytes, and the immediate value is stored low byte first. This order is called little endian. The longest form is 6 bytes: a MOV that writes an immediate word to a direct address, with both a 16 bit address and 16 bit data. The prefixes appear here too: hex 26 is the E S segment prefix, F3 is REP, F2 is REPNE and F0 is LOCK. To see machine code in emu8086, open the listing file after assembling."
+  },
+  {
+   "slide": 9,
+   "text": "MOV has several encoding forms. Register to register or memory uses opcode hex 88 or 89, and the reverse direction uses 8A or 8B. Both are followed by a Mod R M byte. To write an immediate value to memory, MOV uses C6 or C7. To load an immediate value into a register, it uses a short form with the register code inside the opcode, B0 plus r or B8 plus r. A L and A X also have special forms that take a direct 16 bit address and need no Mod R M byte. Moves to and from segment registers have their own opcodes, 8C and 8E. So one instruction can have more than one encoding. Loading A L from a direct address can be 3 bytes in the short form or 4 bytes in the general form. The assembler picks the short one."
+  },
+  {
+   "slide": 10,
+   "text": "The segment register codes are E S 00, C S 01, S S 10 and D S 11. They go into the REG field of the Mod R M byte with a 0 in front. For MOV D S, A X, MOD is 11, REG is 011 for D S, and R M is 000 for A X. So the second byte is hex D8 and the whole instruction is 8E D8. Some forms do not exist at all. You cannot move an immediate value directly into a segment register, and you cannot move from memory to memory. MOV is not used to change C S. C S changes only through JMP, CALL, RET and INT."
+  },
+  {
+   "slide": 11,
+   "text": "MOD 00 with R M 110 does not mean the memory location B P points to. It means a 2 byte direct address follows. For example, MOV to address hex one zero zero zero from B L is encoded as 88 1E 00 10, which is 4 bytes. For A L there is a 3 byte short form with opcode A2, but B L has no short form. When the code really needs the location B P points to, the assembler uses MOD 01 with an 8 bit displacement of zero, and the segment is S S. A decoder that wrongly read 1E as addressing through B P would think the instruction is only 2 bytes. Then the address bytes would be read as a new instruction, every later instruction boundary would shift, and memory could be corrupted."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "On this slide we decode the same 11 bytes from two different starting offsets. The CPU cannot tell code from data. Whatever byte C S and I P point to, it takes as an opcode.",
+    "We start at offset 0. Hex B4 is MOV A H with an immediate byte. It takes one more byte, so A H gets 2.",
+    "The next byte, B2, is MOV D L with an immediate byte. D L gets hex 41, the code of the letter A.",
+    "Hex CD is the INT instruction with interrupt hex 21. A H is 2, so DOS prints the letter A from D L.",
+    "Hex B8 is MOV A X with a 16 bit immediate. The next two bytes are read little endian, so A X becomes hex 4C00.",
+    "The last two bytes are interrupt hex 21 again. A H is hex 4C, so the program exits. Decoding from offset 0 gives the code the programmer wrote.",
+    "Now we shift I P by one byte and start at offset 1. Byte 02 is an ADD, and the Mod R M byte B2 selects B P plus S I with a 16 bit displacement. This 4 byte instruction swallows the letter A and the INT opcode.",
+    "The next byte, hex 21, is an AND. With Mod R M byte B8 it works on the word at B X plus S I plus hex 4C00 and the D I register. This instruction writes to memory.",
+    "The final CD 21 lands in the same place in both decodings, so the decoding has resynchronized. But A X was never loaded with hex 4C00, so the interrupt runs with whatever A H holds. The meaning comes from where I P starts, not from the bytes."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "Data transfer instructions copy data from one place to another. MOV copies the source into the destination. PUSH lowers S P by 2 and writes the value to the stack, and POP reads the value and raises S P by 2. XCHG swaps two operands, and one of them must be a register. IN and OUT move data between A L or A X and an I/O port. XLAT does a table lookup. LEA loads the effective address of a memory operand into a register. LDS and LES load a far pointer. LAHF and SAHF move the low byte of the flags to and from A H, and PUSHF and POPF push and pop the flags. These instructions do not affect the flags. The exceptions are SAHF and POPF, which write the flags directly."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "In this trace we use XLAT to print one byte as two hex digits. The first instruction loads the offset of the lookup table into B X, so B X is hex 011D.",
+    "The byte to print goes into A L. A L is hex 3C, which is zero zero one one one one zero zero in binary.",
+    "C L gets 4. On the 8086, a shift count larger than 1 must be in the C L register.",
+    "A L is shifted right by 4 bits and becomes zero zero zero zero 0011. A L is now 3, the high nibble of the byte.",
+    "XLAT loads the byte at B X plus A L in the D S segment into A L. Element 3 of the table is the character 3, so A L becomes hex 33.",
+    "The character is copied into D L, because the DOS print character service expects it in D L.",
+    "A H gets 2, which selects the DOS print character service.",
+    "Interrupt hex 21 runs and DOS prints 3. A L also takes the value of D L.",
+    "The same byte is loaded again, so A L is hex 3C once more.",
+    "AND with hex 0F masks off the high nibble. A L becomes hex 0C, which is 12.",
+    "XLAT reads element 12 of the table, the letter C. A L becomes hex 43.",
+    "D L becomes hex 43. A H is still 2, so there is no need to load it again.",
+    "The interrupt runs and C is printed. The output is now 3C.",
+    "The program ends with RET. XLAT translates through a table of up to 256 bytes in a single instruction."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "LEA loads the address of a memory operand into a register. For a simple variable, LEA S I, msg gives the same result as MOV S I with offset msg. The difference is that LEA also handles addresses computed at run time, such as B X plus D I plus 4. LEA does not touch memory or the flags, so it can also work as an adder: LEA A X with B X plus S I puts the sum of B X and S I into A X. LDS S I loads the first word of a far pointer into S I and the second word into D S. LES does the same with E S. A far pointer is stored in memory offset first and segment second. The example uses the video memory at B800 colon 0000. Remember the exam favorite: LEA gives the address, MOV gives the contents."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "In this trace we run LEA, MOV and LES side by side to see the difference between an address and its contents. LEA gives the address of vals, so B X is hex 0114. Memory is not read.",
+    "D I gets 2.",
+    "LEA A X computes only the effective address B X plus D I plus 2. That is hex 0114 plus 2 plus 2, so A X is hex 0118. Memory is untouched and no flags change.",
+    "MOV with the same address reads the contents there. A X becomes hex 3333, the third word of vals.",
+    "LES loads the far pointer from memory, offset first and segment second. D I becomes 0 and E S becomes hex B800.",
+    "A L gets hex 41, the code of the letter A. The high byte does not change, so A X is hex 3341.",
+    "STOSB writes A L to the location E S and D I point to, physical address hex B8000. An A appears in the top left corner of the screen. The direction flag is 0, so D I becomes 1.",
+    "RET ends the program."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "This table sums up the arithmetic, logic and shift instructions. ADC adds the carry flag too, while INC leaves the carry flag alone. SBB also subtracts the borrow, NEG subtracts the operand from zero, and CMP subtracts without storing the result. MUL and IMUL multiply unsigned and signed numbers, and DIV and IDIV divide and give a quotient and a remainder. They use A L or A X implicitly. The BCD adjust instructions correct a binary result to decimal. CBW and CWD extend the sign. The logic instructions clear, set and invert bits, and TEST does not store its result. A shift count is 1 or C L, and the bit shifted out goes to the carry flag. The CPU does not know if a number is signed, so it sets flags for both readings. The carry flag shows unsigned overflow and the overflow flag shows signed overflow."
+  },
+  {
+   "slide": 18,
+   "text": "String instructions work on blocks of memory. MOVS copies from the location D S and S I point to into the location E S and D I point to. CMPS compares those two locations, and SCAS compares A L or A X with the value at E S and D I. These two set the flags like CMP. LODS loads the value at D S and S I into A L or A X, and STOS stores A L or A X at E S and D I. The source is D S and S I, and a segment prefix can change it. The destination is always E S and D I. CLD clears the direction flag, so addresses increase. STD sets it, so they decrease. The step is 1 for the byte form and 2 for the word form. In EXE programs E S must be set up separately. In COM programs D S, E S and C S are the same."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "On this slide we follow how a REP prefix repeats a string instruction, in four steps. REP repeats while C X is not zero. REPE and REPNE also check the zero flag. Step 1: if C X is 0, stop, so the instruction may never run.",
+    "Step 2: execute the string instruction once and update S I and D I.",
+    "Step 3: decrease C X by one. This does not change the flags.",
+    "Step 4: for REPE or REPNE, test the zero flag condition. If it fails, stop, otherwise go back to step 1. The sample code copies a 100 byte block and fills the screen with blanks."
+   ]
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "In this trace we copy a 4 byte string with MOVSB and LOOP. CLD clears the direction flag, so the copy goes forward.",
+    "S I gets the address of the source string, hex 010E.",
+    "D I points to the destination area, hex 0112, which holds four dots for now.",
+    "The byte count goes into C X, so C X is 4.",
+    "MOVSB copies one byte, and the destination starts with A. S I becomes hex 010F and D I becomes hex 0113. The flags do not change.",
+    "LOOP decreases C X to 3 and jumps back, because C X is not zero.",
+    "The second MOVSB copies B. S I becomes hex zero one one zero and D I becomes hex 0114.",
+    "C X becomes 2 and the loop goes on.",
+    "The third MOVSB copies C. S I becomes hex zero one one one and D I becomes hex 0115.",
+    "C X becomes 1 and the loop runs once more.",
+    "The fourth MOVSB copies D. S I becomes hex 0112 and D I becomes hex 0116.",
+    "C X becomes 0, so LOOP does not jump.",
+    "The destination now holds A B C D. Loading 4 into C X and writing REP MOVSB does the same job in one instruction."
+   ]
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "In this trace we use LODSB and STOSB to turn a string into uppercase in place. CLD clears the direction flag, so the string instructions will increment S I and D I.",
+    "S I points to the source, msg, at hex 0110.",
+    "The destination is the same string, so D I is also hex 0110. In a COM program E S equals D S, so both point to the same place.",
+    "C X gets 5, because there are 5 characters to process.",
+    "LODSB loads the byte at D S and S I into A L. A L is hex 6D, the small letter m, and S I becomes hex 0111.",
+    "AND with hex D F clears bit 5. A L becomes hex 4D, the capital M.",
+    "STOSB writes A L to the location E S and D I point to, so the string now starts with a capital M. D I becomes hex 0111.",
+    "LOOP decreases C X to 4 and jumps back.",
+    "LODSB reads the second character. A L is hex 69, the small letter i, and S I becomes hex 0112.",
+    "Bit 5 is cleared, and A L becomes hex 49, the capital I.",
+    "STOSB writes the capital I in place, and D I becomes hex 0112.",
+    "C X becomes 3.",
+    "The third character is read. A L is hex 63, the small letter c, and S I becomes hex 0113.",
+    "Bit 5 is cleared, and A L becomes hex 43, the capital C.",
+    "The capital C is written, and D I becomes hex 0113. The first three letters are now uppercase.",
+    "C X becomes 2.",
+    "The fourth character is read. A L is hex 72, the small letter r, and S I becomes hex 0114.",
+    "Bit 5 is cleared, and A L becomes hex 52, the capital R.",
+    "The capital R is written, and D I becomes hex 0114.",
+    "C X becomes 1.",
+    "The last character is read. A L is hex 6F, the small letter o, and S I becomes hex 0115.",
+    "Bit 5 is cleared, and A L becomes hex 4F, the capital O.",
+    "The capital O is written, and D I becomes hex 0115.",
+    "C X becomes 0, so the loop ends.",
+    "The string now reads MICRO in capital letters. A LODS and STOS pair is the standard pattern for changing an array in place."
+   ]
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "In this trace we use REPNE SCASB to find the letter h in the word pushing. CLD makes the scan go forward.",
+    "D I becomes hex 0113. The string to scan must be at E S and D I.",
+    "C X gets 7, so there will be at most 7 comparisons.",
+    "The character to find goes into A L: the letter h, hex 68.",
+    "REPNE SCASB compares A L with p, u, s and h in turn. On the fourth comparison the zero flag becomes 1 and the scan stops. Each pass adds one to D I and takes one from C X, so D I is hex 0117 and C X is 3.",
+    "The zero flag is 1, which means the character was found, so JNE does not jump.",
+    "D I points one byte past the match, so we step back. D I becomes hex 0116.",
+    "We subtract the start address of the string, and D I becomes 3. So the letter h is at index 3, counting from 0.",
+    "If the character had not been found, the scan would end with C X equal to 0 and the zero flag 0, and JNE would jump to not found."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "JMP comes in five kinds. A short jump is hex EB with an 8 bit displacement and can reach from minus 128 to plus 127 bytes. A near jump is E9 with a 16 bit displacement and reaches anywhere in the same segment. A far jump, EA, carries new I P and C S values and can go to any segment. Indirect jumps read the target from a register or memory, and they are used to build jump tables for switch case code. Short and near jumps are relative. The target is the address of the next instruction plus the displacement, so the code can be moved in memory. In the example, EB 10 at hex 0120 jumps to 0132, because the next instruction is at 0122. EB FE jumps to itself and makes an endless loop, because FE is minus 2 and the instruction is 2 bytes long."
+  },
+  {
+   "slide": 24,
+   "text": "Processor control instructions manage the flags and the state of the processor. CLC and STC clear and set the carry flag, and CMC inverts it. CLD and STD set the direction flag for strings, and CLI and STI set the interrupt flag. HLT stops the processor until an interrupt or a reset. WAIT and ESC are for working with the 8087 coprocessor. LOCK is a prefix that locks the bus during the next instruction. NOP does nothing, and its code is hex 90. Some typical uses: a procedure returns failure with STC, and the caller checks it with JC. CLI and STI protect a critical section, such as changing S S and S P, from interrupts, but NMI cannot be masked. In a multiprocessor system, LOCK with XCHG builds an atomic semaphore."
+  },
+  {
+   "slide": 25,
+   "text": "This table shows how the arithmetic and logic instructions affect the overflow, sign, zero, auxiliary carry, parity and carry flags. A star means the flag is set by the result, 0 means cleared, a dash means unchanged, and a question mark means undefined, so do not rely on it. Addition, subtraction, CMP, NEG and the comparing string instructions change all six flags. INC and DEC leave the carry flag alone. After multiplication only the overflow and carry flags are meaningful, and after division none of the flags can be trusted. The logic instructions clear the overflow and carry flags. For shifts, the overflow flag is defined only when the count is 1. Rotates change only the overflow and carry flags. The direction, interrupt and trap flags are not affected by these instructions."
+  },
+  {
+   "slide": 26,
+   "text": "Most other instructions do not change the flags. MOV, XCHG, LEA, LDS, LES, XLAT, PUSH, POP, IN, OUT, LAHF, PUSHF, CBW, CWD and NOT are examples. MOVS, LODS, STOS and the REP prefix also leave the flags alone. Jumps, loops, CALL and RET only read the flags. SAHF loads five flags from A H, and POPF and IRET load all flags from the stack. INT pushes the old flags and then clears the interrupt and trap flags. CLC, STC and CMC change only the carry flag, CLD and STD only the direction flag, and CLI and STI only the interrupt flag. A classic mistake is to put a flag changing instruction such as INC or ADD between CMP and the conditional jump. Only flag neutral instructions such as MOV, PUSH or LEA may go in between."
+  },
+  {
+   "slide": 27,
+   "text": "This lab slide holds an 8086 simulator where you can run the programs of this chapter step by step. The ready examples are printing hex with XLAT, LEA and LES, copying with MOVSB, uppercase with LODSB and STOSB, searching with REPNE SCASB, and REP MOVSB pass by pass. The screen shows the code, the registers, the flags and memory. Open this slide on the slides page and try the examples yourself."
+  },
+  {
+   "slide": 28,
+   "text": "Let us sum up. An instruction is 1 to 6 bytes: an opcode with the D and W bits, a Mod R M byte, a displacement and immediate data, with prefixes in front. MOD 11 means a register, and the other MOD values mean memory. MOD 00 with R M 110 is a direct address, so the location B P points to is encoded with a zero displacement. XLAT loads the byte at B X plus A L in the D S segment into A L. LEA gives the address and MOV gives the contents, and LDS and LES load a far pointer. None of these change the flags. String instructions work from D S and S I to E S and D I, and the direction flag sets the direction. REP, REPE and REPNE repeat up to C X times, and with C X equal to 0 the instruction never runs. Short and near jumps are relative, while far and indirect jumps use absolute addresses. Moves, string moves and jumps leave the flags alone, so never put a flag changing instruction between CMP and a conditional jump."
+  },
+  {
+   "slide": 29,
+   "text": "This slide has seven exercises. You encode a MOV from the given opcode and bits, find the physical address XLAT reads from, and find E S and D I after an LES. You also say how many bytes REP MOVSB copies when C X is 0, find C X, S I, D I and the zero flag after a REPE CMPSB, and work out the machine code of a backward short jump. In the last one, you count the spaces in a string with REPNE SCASB. Hints and answers are on the slide, but try to solve them yourself first."
+  },
+  {
+   "slide": 30,
+   "text": "The second exercise slide has two questions. In the first, you find which instruction the four bytes 8A 1E 34 12 encode, and what the same bytes decode to when you start one byte later. In the second, you encode a move from D X into the E S register, and a load of A L from the direct address hex 0020. Try them yourself before you look at the answers."
+  },
+  {
+   "slide": 31,
+   "text": "The references for this chapter are: Intel, The 8086 Family User's Manual, from 1979, especially its chapters on the instruction set and on instruction encoding. Barry B. Brey, The Intel Microprocessors. Kip R. Irvine, Assembly Language for x86 Processors. Öztürk and Ergin, an introduction to microprocessor programming with the Intel 8086, written in Turkish. And the emu8086 help pages on 8086 instructions and the assembler tutorial."
+  },
+  {
+   "slide": 32,
+   "text": "This is the end of Chapter 11, Instruction Encoding and String Instructions. The previous chapter was Chapter 10.2, Device Control. Thank you for watching."
+  }
+ ]
+}

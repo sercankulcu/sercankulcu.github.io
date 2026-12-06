@@ -1,0 +1,231 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_05_Polynomials_and_Sparse_Matrices.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to Chapter 5 of Data Structures and Algorithms with C. The topic of this chapter is polynomials and sparse matrices. We start with the polynomial abstract data type, the array of terms, and addition with padd. Then we multiply polynomials stored as linked lists. After that we store sparse matrices as triples, study transpose and fast transpose, build sparse matrix multiplication, and meet the CSR representation."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes for this chapter. First, you should be able to compare a coefficient array and an array of terms for polynomials, in both space and time. Second, you should add two sorted term arrays with padd in order n plus m, and analyze it. Third, you should multiply polynomials stored as linked lists and combine terms with equal exponents. Fourth, you should store a matrix as row, column and value triples and say when this pays off. Fifth, you should trace transpose and fast transpose, and compare order columns times terms with order columns plus terms. Finally, you should build sparse matrix multiplication with the help of a transpose, and get to know CSR."
+  },
+  {
+   "slide": 3,
+   "text": "We can see a polynomial as a set of exponent and coefficient pairs. Each term has a coefficient and an exponent. The degree is the largest exponent with a nonzero coefficient. The table lists the operations of the abstract data type. Zero and Is Zero build and test the zero polynomial. Coef returns the coefficient for a given exponent, or 0 if there is no such term. Lead Exp gives the largest exponent. Attach and Remove add and remove a term. Single Mult multiplies a polynomial by one term. Add and Mult give the sum and the product. In addition, coefficients of equal exponents are added. In multiplication, every term meets every term of the other polynomial: exponents add and coefficients multiply."
+  },
+  {
+   "slide": 4,
+   "text": "The first method keeps every coefficient. The structure has a degree field and a float array called coef with max degree plus one cells. Element i of coef is the coefficient of x to the power i. Since the degree is stored, it is not recomputed each time, and reading a coefficient or adding two polynomials is very simple. The problem is that terms with coefficient 0 are stored too. In the picture, the polynomial 5 x to the power 100 needs 101 floats, and only one of them is useful. The first 100 cells hold zeros. For a sparse polynomial this is a big waste of memory."
+  },
+  {
+   "slide": 5,
+   "text": "The second method keeps only the nonzero terms. Each term is a structure with a coefficient and an exponent. All polynomials live in one shared array called P, and the variable avail marks the first free slot. Terms are kept in decreasing exponent order, and each polynomial is a range of P, given by a start index and a finish index. In the picture, A equals 3 x to the 20 plus 2 x to the 5 plus 4, in cells 0 to 2. B equals x to the 5 plus 10 x cubed plus 3 x squared plus 1, in cells 3 to 6. Avail points to cell 7. Keeping the terms sorted lets us use merge logic to build more efficient algorithms."
+  },
+  {
+   "slide": 6,
+   "text": "The function padd adds two polynomials by merging them with two pointers. At each step it compares the exponents of the two current terms. If they are equal, the coefficients are added. If the sum is not zero, it is appended to the result, and both pointers advance. If A's exponent is larger, B has no term with that exponent, because B's remaining terms are all smaller. So A's term is appended and only A advances. If B's exponent is larger, the case is symmetric. When one polynomial runs out, the rest of the other is copied as it is. The helper attach writes a term at avail and first checks for overflow. Its coefficient parameter must be float. With an int parameter, a coefficient like 2.5 would be cut to 2."
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "On this slide we trace padd step by step. A equals 4 x cubed plus 2 x squared plus 5, in P cells 0 to 2. B equals 3 x cubed minus 2 x squared plus x, in cells 3 to 5. The result D starts at avail, which is 6.",
+    "The first exponents are compared: 3 and 3. COMPARE returns 0, so the exponents are equal.",
+    "The coefficients are added: c equals 4 plus 3, which is 7.",
+    "Since c is not zero, attach is called and P at index 6 becomes 7 x cubed. Avail moves to 7.",
+    "Both pointers advance: s a becomes 1 and s b becomes 4.",
+    "Now 2 and 2 are compared. The exponents are equal again.",
+    "The coefficients are added: 2 plus minus 2 gives c equal to 0.",
+    "Since c is 0, the term is not appended. The x squared terms cancel each other.",
+    "Both pointers advance again: s a becomes 2 and s b becomes 5.",
+    "Now A's exponent is 0 and B's exponent is 1. COMPARE returns minus 1, so B's exponent is larger.",
+    "B's term x is appended to D, and only s b advances, to 6. Avail moves to 8.",
+    "Now s b is 6 and B's finish index is 5, so B is done. We leave the loop.",
+    "The term 5 left in A is copied as it is. Avail moves to 9.",
+    "The finish index is set to avail minus 1, which is 8. The result D is in P cells 6 to 8: 7 x cubed plus x plus 5."
+   ]
+  },
+  {
+   "slide": 8,
+   "text": "Now we look at the complexity of padd. Let A have n terms and B have m terms. In every round of the loop at least one pointer advances, so there are at most n plus m rounds. The copy loops for the leftover terms add at most n plus m in total. So padd runs in order n plus m. In the best case all exponents are shared and n equals m. Every round is the equal case, both pointers move, and the work is order n. Without sorting, every term would need a search and an insert with shifting in the result, which is about order n squared. The shared P array also has a price. Results are always appended at avail, and the space of dead polynomials is never reclaimed. When P fills up, we need compaction, or a linked list."
+  },
+  {
+   "slide": 9,
+   "text": "This slide gives Homework 2. You are asked to write a routine called pmult that multiplies two polynomials in the P array representation, and to analyze its performance. You are also asked how you would add n polynomials and how you would multiply n polynomials, and to design a data structure for each. The slide includes solution notes as well. Think about the questions yourself first, and then compare your ideas with these notes."
+  },
+  {
+   "slide": 10,
+   "text": "We can also store a polynomial as a linked list. Each node is a structure with a coefficient, an exponent, and a link pointer to the next node. The list holds only the nonzero terms, in decreasing exponent order. The picture shows a equals 3 x to the 14 plus 2 x to the 8 plus 1, as three nodes. The link of the last node is NULL. With this representation we do not need to know the number of terms in advance. There is no shared array, no avail, and no compaction. Inserting or deleting in the middle takes constant time by changing pointers, once the place is found. Addition is still a merge with two pointers, in order n plus m. Result nodes come from malloc and must be freed when we are done."
+  },
+  {
+   "slide": 11,
+   "text": "Here are two helper functions. New term allocates a node with malloc and stops the program if memory runs out. It fills in the exponent and the coefficient. If a previous node is given, the new node is linked after it. First the new node's link is set to the old next node of prev, and then prev's link is set to the new node. If there is no previous node, the new node's link is NULL and it stands alone. Delete next term removes the node after prev. It first keeps the address of that node in a variable called victim. Then prev's link skips over the victim, and the victim is freed. In this way no leftover node stays in memory."
+  },
+  {
+   "slide": 12,
+   "text": "To multiply two polynomials given as lists, every term of A is multiplied by every term of B. Exponents add and coefficients multiply. The result list must stay sorted. For readability, this work is moved into a helper called place term. Starting from node r, it skips the terms with larger exponents. If no term with the same exponent exists, it links in a new node. If one exists, it updates its coefficient, and if the coefficient becomes 0, it deletes the term. The variable start shortens the search. The products of p's next term cannot come before the product of the previous term with the first term of B, so the search starts there and not at the head of the list."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "On this slide we trace poly mult for x plus 1 times x minus 1. The expected result is x squared minus 1. At first the result list is empty and r start is NULL.",
+    "The outer loop begins: p points to x, the first term of A. r gets the value of start. There is no list yet, so both are NULL.",
+    "q points to x, the first term of B. The exponent is 1 plus 1, which is 2, and the coefficient is 1 times 1, which is 1.",
+    "The list is empty, so the first node x squared is created. r start, r and start all point to it.",
+    "q was the first term of B, so start is set to r, the x squared node. The next term of p will begin its search here.",
+    "q now points to minus 1. The exponent is 1 plus 0, which is 1, and the coefficient is 1 times minus 1, which is minus 1.",
+    "place term finds no term with exponent 1 after r, so a new node minus x is linked after r.",
+    "The outer loop moves on: p now points to 1. r gets start, so the search begins at the x squared node, not at the head.",
+    "q points to x again. The exponent is 0 plus 1, which is 1, and the coefficient is 1.",
+    "place term finds the term with exponent 1. Its coefficient becomes minus 1 plus 1, which is 0, so delete next term removes it.",
+    "q was the first term of B, so start is set to r again, the x squared node.",
+    "q points to minus 1. The exponent is 0 plus 0, which is 0, and the coefficient is minus 1.",
+    "place term finds no term with exponent 0 after r, so a new node minus 1 is linked after r.",
+    "The loops are done and r start is returned. The result is x squared minus 1. There were n times m, so 4, products, and minus x and plus x added up to 0 and were deleted."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "This slide compares other ways to multiply, where A has n terms and B has m terms. Method 1 multiplies everything, appends each product at the end, and then sorts and combines. Method 2 scans from the head each time and inserts in place. Both are order n squared m squared. Method 3 builds a list for the product with each term of A and merges it into the result at each step. This is order n squared m. Method 4 is method 3 with the smaller polynomial in the outer loop. Method 5 builds a separate list for each term of A and merges them all in pairs at the end, in order m times n times log n. Method 6 puts the smaller polynomial outside. The last row uses an array indexed by exponent. For sparse polynomials, the advice is: never do this."
+  },
+  {
+   "slide": 15,
+   "text": "A sparse matrix is a matrix in which most entries are zero. In the 6 by 6 matrix on the screen, only 8 of the 36 cells are nonzero. A precise definition is hard, but storing such a matrix in a 2D array wastes memory on many zeros. The solution is to store each nonzero entry as a triple of row, column and value. A structure called term has the fields row, col and value, and the terms are kept in an array M. Element 0 of M is the header. It holds the number of rows, the number of columns, and the number of nonzero entries. The triples are sorted by row, and then by column."
+  },
+  {
+   "slide": 16,
+   "text": "Here is the triple table for the example matrix. The header holds 6, 6 and 8, and then the eight terms follow in row order. For memory, the table uses 3 times t plus 1 integers instead of rows times columns, where t is the number of terms. The two costs break even when t is about one third of rows times columns, that is, when a third of the matrix is nonzero. If the matrix is denser than that, this structure is not used. In this example we need 27 integers instead of 36. The operations of the sparse matrix abstract data type are Create, Transpose, Add and Multiply. Other representations also exist, such as linked lists and CSR."
+  },
+  {
+   "slide": 17,
+   "text": "A transpose moves the entry at row i, column j to row j, column i. We write the rows as columns. In the triples, simply swapping the row and col fields is not enough, because the result breaks the row order. Swapping and then sorting, or inserting each entry by shifting, is expensive. The solution is this: the rows of the transpose are the columns of M. So we scan M column by column and emit the terms in the right order. There is also a small detail. If the inner loop of transpose starts at j equal to 0, it also scans the header. The result is still correct, because the header's column count never equals a column index, but it is wasted work. The loop should start at j equal to 1."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "On this slide we trace transpose on a 3 by 4 matrix M with 4 terms. First the header is written: T is 4 by 3, with rows and columns swapped, and it still has 4 terms.",
+    "We scan for column 0. Term 1 of M has column 0, a match. T at index 1 gets 0, 0, 7, and cur becomes 2.",
+    "Term 2 has column 3, which is not 0, so it is skipped.",
+    "Term 3 has column 1, not 0, so it is skipped.",
+    "Term 4 has column 0, a match. T at index 2 gets 0, 2, 2, and cur becomes 3.",
+    "Now we scan for column 1. Term 1 has column 0, not 1, so it is skipped.",
+    "Term 2 has column 3, so it is skipped.",
+    "Term 3 has column 1, a match. T at index 3 gets 1, 1, 4, and cur becomes 4.",
+    "Term 4 has column 0, so it is skipped. Column 1 is finished.",
+    "Now we scan for column 2. Term 1 has column 0, so it is skipped.",
+    "Term 2 has column 3, so it is skipped.",
+    "Term 3 has column 1, so it is skipped.",
+    "Term 4 has column 0, so it is skipped. Column 2 has no terms, but all terms were still scanned.",
+    "Finally we scan for column 3. Term 1 has column 0, so it is skipped.",
+    "Term 2 has column 3, a match. T at index 4 gets 3, 0, 3, and cur becomes 5.",
+    "Term 3 has column 1, so it is skipped.",
+    "Term 4 has column 0, so it is skipped.",
+    "Done. T is sorted by row for free, because the rows of M were sorted. We made 4 columns times 4 terms, so 16 comparisons."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "Now the complexity of transpose. The outer loop runs once for each column, and the inner loop once for each term, so the work is order columns times terms. For a dense matrix, the number of terms is rows times columns, and the work becomes order columns squared times rows. This is worse than the order rows times columns transpose of a 2D array. We saved space but lost time, so the method is worthwhile only when the number of terms is much smaller than rows times columns. The problem is that we scan the same array M again for every column. If we knew in advance where each term goes in T, we could scan M once and put each term straight into place. For example, if row 0 of the transpose has 2 entries and row 1 has 3, then row 0 starts at T index 1, row 1 at index 3, and row 2 at index 6."
+  },
+  {
+   "slide": 20,
+   "text": "fast transpose uses this idea in two phases: count first, then place. After the header is written, the function returns at once if the matrix is empty. The array row terms is set to zero, and M is scanned once to count how many terms each column has. Then the array start pos is built. The terms of column 0 start at T index 1. Each later column starts at the previous start plus the number of terms in the previous column. In the last loop, M is scanned once more. Each term is written to the slot that start pos gives for its column, and that start pos value is increased by one. For the 6 by 6 example, row terms is 2, 1, 2, 2, 0, 1, and start pos is 1, 3, 4, 6, 8, 8."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "On this slide we trace phase 1 of fast transpose: counting and finding the start positions. First the header is copied: T is 4 by 3 with 4 terms. The term count is greater than 0, so we go on.",
+    "row terms is set to zero. It holds one counter for each row of T, which means each column of M.",
+    "Term 1 of M is in column 0, so row terms at index 0 becomes 1.",
+    "Term 2 is in column 3, so row terms at index 3 becomes 1.",
+    "Term 3 is in column 1, so row terms at index 1 becomes 1.",
+    "Term 4 is in column 0 again, so row terms at index 0 becomes 2. The counters are now 2, 1, 0, 1.",
+    "The terms of column 0 start at T index 1, so start pos at index 0 is set to 1.",
+    "Column 1 starts at 1 plus the 2 terms of column 0, which is 3.",
+    "Column 2 starts at 3 plus 1, which is 4.",
+    "Column 3 starts at 4 plus 0, which is also 4. Column 2 is empty, so column 3 starts at 4 too."
+   ]
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "On this slide we trace phase 2, which puts the terms in place. start pos is ready with 1, 3, 4, 4. M is scanned once from start to end, and each term goes straight to its place.",
+    "Term 1 of M is 0, 0, 7, in column 0. j reads 1 from start pos at index 0, and that cell is then increased to 2. The old value is read first, then increased.",
+    "T at index 1 gets 0, 0, 7, with row and column swapped.",
+    "Term 2 is 0, 3, 3, in column 3. j reads 4, and start pos at index 3 becomes 5.",
+    "T at index 4 gets 3, 0, 3.",
+    "Term 3 is 1, 1, 4, in column 1. j reads 3, and start pos at index 1 becomes 4.",
+    "T at index 3 gets 1, 1, 4.",
+    "Term 4 is 2, 0, 2, in column 0. j reads 2, and start pos at index 0 becomes 3.",
+    "T at index 2 gets 0, 2, 2.",
+    "Done. The result is the same as with transpose. We made only two linear scans, so the work is order columns plus terms."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "The loops of fast transpose run columns, terms, columns and terms times, plus some constants. That gives 2 times terms plus 2 times columns plus 3 steps, which is order columns plus terms. For a dense matrix this is order rows times columns, the same order as transposing a 2D array. The price is two auxiliary arrays, which take order columns space. The function can also be written with a single array. We turn row terms into start positions in place. For each column we save its term count, write the current position into the cell, and then move the position forward by the count. The placing loop then uses and increases the same array. This is exactly counting sort, with the column number as the key."
+  },
+  {
+   "slide": 24,
+   "text": "Let A be an m by n matrix and B an n by p matrix. Their product D is an m by p matrix. The entry of D at row i, column j is the sum of the products of row i of A with column j of B, entry by entry. The product of two sparse matrices need not be sparse. In the example on the screen, two sparse matrices give a product that is completely full. In the triples, row i of A is contiguous, but column j of B is scattered. So we first take the transpose of B with fast transpose. The columns of B become consecutive rows of the transpose. Then each row of A is multiplied by each row of the transpose by merging on the col field. Note that it is the second matrix, B, that is transposed, not the first."
+  },
+  {
+   "slide": 25,
+   "text": "Multiplication uses three helpers. Row end finds where the row of the term at position s ends in the array. Dot computes the dot product of one row of A and one row of the transpose. It is a two pointer merge like padd. The pointer with the smaller column value advances. When the columns are equal, the two values are multiplied and added to the sum, and both pointers advance. So only terms with the same k are multiplied. Store does nothing if the sum is zero, because a zero sum is not stored. Otherwise it increases the term count, stops with an error if the count reaches max terms, and writes the new term with its row, column and value into the result."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "On this slide we trace smult. A is 2 by 3 and B is 3 by 2. The transpose of B, called b t, was computed beforehand. D will be 2 by 2 and starts with 0 terms.",
+    "The outer loop takes row 0 of A: terms 1 and 2 of a.",
+    "The inner loop takes column 0 of B, which is terms 1 and 2 of b t.",
+    "Dot computes 1 times 4 plus 2 times 6, which is 16. d at index 1 gets 0, 0, 16.",
+    "Now column 1 of B, which is only term 3 of b t.",
+    "There is no common column, so dot returns 0. A zero sum is not stored.",
+    "The outer loop moves to row 1 of A: only term 3 of a.",
+    "The inner loop starts again with column 0 of B, terms 1 and 2 of b t.",
+    "Again there is no common column. Dot returns 0 and nothing is stored.",
+    "Now column 1 of B, term 3 of b t.",
+    "Dot computes 3 times 5, which is 15. d at index 2 gets 1, 1, 15.",
+    "Finally the header is written: D is 2 by 2 with 2 terms. The result has 16 and 15 on the diagonal and zeros elsewhere."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "We now compute the complexity of sparse multiplication part by part. The transpose of B costs order columns of B plus terms of B. For each row of A, the transpose is walked from end to end. This gives rows of A times terms of B. For each pair of a row and a column, the terms of A's row are walked too. This gives columns of B times terms of A. So the total is order columns of B times terms of A, plus rows of A times terms of B. Classic multiplication is order rows of A times columns of A times columns of B. For dense matrices the sparse version reaches the same order, with a larger constant. The method is worth it when both matrices have far fewer terms than cells. The result D is not guaranteed to be sparse, so max terms may be exceeded."
+  },
+  {
+   "slide": 28,
+   "text": "Compressed Sparse Row, or CSR, uses three arrays. The val array holds the nonzero values in row order, and col ind holds their column numbers. row ptr shows where each row starts in val. Row i runs from row ptr at index i up to row ptr at index i plus 1, minus one. The same 6 by 6 matrix takes 8 plus 8 plus 7, so 23 integers. As triples it took 27. The empty row 3 shows up as two equal consecutive row ptr values. The code on the screen computes the product of the matrix with a vector x, row by row, in order rows plus terms. CSR is one of the most common formats in scientific computing. The column version is called CSC. row ptr is the same idea as start pos in fast transpose: prefix sums."
+  },
+  {
+   "slide": 29,
+   "text": "In a triple array, insertion and deletion need shifting, and there is a max terms limit. In the linked representation, each nonzero entry is a node. Entries in the same row and entries in the same column are joined by circular lists, and each row and column has a header node. This is section 4.7 of Horowitz. Once the place is found, insertion and deletion are a constant time link change. Walking along a row or along a column is also easy. The price is two extra pointers per entry. The linked implementation of sparse matrices is a direct application of linked lists."
+  },
+  {
+   "slide": 30,
+   "text": "This table collects the complexities of the chapter. padd is order n plus m, thanks to sorted terms and merging. pmult with the array and repeated padd is order n squared m, and better with the smaller polynomial outside. poly mult with a linked list is order n squared m in the worst case, and the start pointer shortens the search. transpose is order columns times terms, which becomes order columns squared times rows for a dense matrix. fast transpose is order columns plus terms, with order columns extra space. Sparse multiplication is order columns of B times terms of A, plus rows of A times terms of B, and it transposes B first. The product of a matrix and a vector in CSR is order rows plus terms."
+  },
+  {
+   "slide": 31,
+   "text": "Here are common mistakes. One: keeping the terms unsorted but still writing padd with two pointers. Two: appending a term whose sum is 0, or not deleting it from the list. Three: cutting a float coefficient through an int parameter in attach, and not checking avail for overflow. Four: only swapping row and column in a transpose and forgetting the order, or taking the header for a term. Five: mixing up prefix and postfix increment when increasing start pos. The old value must be read first and then increased. Six: transposing A in sparse multiplication, or assuming the result stays sparse."
+  },
+  {
+   "slide": 32,
+   "text": "The exercises slide has six questions. The first asks you to trace padd for two given polynomials and count the terms of the result. The second asks for the largest number of attach calls when adding two polynomials with 10 terms each. The third asks from how many nonzero entries on the triple representation of a 5 by 5 matrix takes more space than a 2D array. The fourth asks for row terms and start pos for a given 3 by 4 matrix. The fifth asks how to write fast transpose with a single array, and which sorting algorithm it resembles. The last asks which term poly mult deletes in a given product. Hints and answers are on the slide, but try the questions yourself first."
+  },
+  {
+   "slide": 33,
+   "text": "Let us summarize the chapter. Representation matters: a coefficient array wastes space on a sparse polynomial, while an array of terms keeps only the meaningful terms. With order and merging, padd walks two sorted arrays with two pointers in order n plus m. Linked lists are flexible when the number of terms is unknown, and poly mult combines equal exponents and deletes zeros. A sparse matrix is stored as row, column and value triples with a header, and this pays off while fewer than a third of the cells are nonzero. transpose is order columns times terms, while fast transpose counts and places in order columns plus terms. For multiplication we transpose B first and then merge row by row. CSR is the standard form of the same row start idea."
+  },
+  {
+   "slide": 34,
+   "text": "The references for this chapter are Fundamentals of Data Structures in C, second edition, by Horowitz, Sahni and Anderson-Freed. Sections 2.4 and 2.5 cover polynomials and sparse matrices, and sections 4.4 and 4.7 cover linked polynomials and linked sparse matrices. For the CSR and CSC formats, see Iterative Methods for Sparse Linear Systems by Yousef Saad, section 3.4."
+  },
+  {
+   "slide": 35,
+   "text": "This is the end of Chapter 5, Polynomials and Sparse Matrices. The next chapter is Chapter 6: Stacks."
+  }
+ ]
+}

@@ -1,0 +1,239 @@
+{
+ "deck": "files/os/slides/Chapter_01_Introduction.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Operating Systems course. This is Chapter 1, Introduction. In this chapter we ask what an operating system is, look at user mode and kernel mode, and see the two roles of the OS: an extended machine and a resource manager. We also follow the history of operating systems, review the hardware basics, compare three ways of doing I/O, and meet the kinds of operating systems."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you should be able to explain where the operating system sits between the hardware and the applications, and its two basic roles. Second, you should explain kernel mode and user mode and the controlled ways to move between them: system calls, interrupts and exceptions. Third, you should describe which problems batch processing, multiprogramming and time sharing solved. Fourth, you should explain how the processor, the memory hierarchy and multicore chips shape the OS. Fifth, you should state the difference between polling, interrupts and DMA. Finally, you should explain the kinds of operating systems, the split between policy and mechanism, and how a program becomes an executable."
+  },
+  {
+   "slide": 3,
+   "text": "What is an operating system? A modern computer has a multicore processor, gigabytes of memory, an SSD, a network card, a GPU and many other devices. No application developer can know every detail of this hardware and program it directly. The operating system is the software layer that manages the hardware and gives applications a simple, safe and common interface. The kernel is the privileged part that always stays in memory. It is the operating system in the narrow sense. Users talk to the computer through a shell, which is a command line, or through a graphical user interface. On the slide you see examples: Windows, macOS and Linux on the desktop, Android and iOS on mobile, Linux and FreeBSD on servers, and FreeRTOS or Zephyr on embedded devices."
+  },
+  {
+   "slide": 4,
+   "text": "This figure shows the components of a computer system. At the bottom is the hardware: the processor, memory, storage and input and output devices such as the keyboard, display and printer. Above it is the operating system kernel, which runs in kernel mode. Everything else runs in user mode: the web browser, the e-mail client, the music player, and also the shell or graphical interface. Note this point: even the shell is an ordinary user program. It is not part of the kernel."
+  },
+  {
+   "slide": 5,
+   "text": "A shell is a command-line interface. Examples are bash, zsh, fish, PowerShell and cmd. On the left you see a bash terminal with the ls, ps and uname commands. A graphical user interface lets us work visually with windows, icons, menus and a pointer. This is often called WIMP. Examples are Windows Explorer, the macOS Finder, GNOME and KDE Plasma. Neither one is part of the kernel. Both are user-mode programs that ask the kernel for services through system calls. For this reason they can be replaced and customized, and several of them can run at the same time."
+  },
+  {
+   "slide": 6,
+   "text": "Should we use a shell or a GUI? The shell is good for automation with scripts, so repeating a task a thousand times is easy. We can combine small tools in a pipeline, for example the ps command, then grep, then word count. The shell is light on resources and is used to manage remote servers over SSH. The GUI is intuitive and easy to discover, with no commands to memorize. It is natural for photos, maps and design, and it reaches a wide audience. Touch and voice interfaces belong to this family too. The two are not rivals but complements. Both use the same kernel services, and the kernel does not know which interface a request came from."
+  },
+  {
+   "slide": 7,
+   "text": "Device Manager is a Windows tool that lists the hardware devices in the computer and their drivers. It shows a device's type, vendor, driver version and the resources it uses, such as an interrupt or a memory range. With it we can update or roll back a driver or disable a device. Devices with problems are marked with a warning icon, like the unknown device at the bottom of the figure. The real work is done in the kernel by the Plug and Play manager and the device drivers. The tool is only a view of them. On Linux, similar information comes from commands such as lspci, lsusb, lsblk and lsmod, and from the sys folder and udev."
+  },
+  {
+   "slide": 8,
+   "text": "Where does the operating system sit? It is the interface between the hardware, which means the physical parts such as the CPU, RAM and disk, and the software, which is code that describes the work the computer should do. Applications do not reach the hardware directly. They go through the system calls that the operating system provides. In the figure, users are at the top, then applications, then the system-call interface, then the kernel, and the hardware at the bottom. The OS controls how software uses the hardware, makes good use of the hardware, and provides security and isolation."
+  },
+  {
+   "slide": 9,
+   "text": "The processor has a mode bit or privilege level. On x86 these are rings 0 to 3, on ARM they are exception levels, and RISC-V has user, supervisor and machine modes. In kernel mode every instruction and all of memory are available. Privileged instructions, such as doing I/O, turning off interrupts or changing the page table, are allowed. In user mode these instructions are forbidden. If a program tries one, the processor raises an exception, also called a trap, and the kernel may kill the process. User code can enter the kernel only through controlled gates: a system call, an interrupt or an exception. On x86, the kernel uses ring 0 and applications use ring 3. Rings 1 and 2 are not used in practice."
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "We now follow a read system call step by step and watch the mode bit. The process runs in user mode, with the mode bit set to 1. It wants to read a file but cannot touch the disk itself.",
+    "The read wrapper in the C library puts the call number in the R A X register. On x86-64 Linux, read is call number 0. It puts the arguments in other registers and runs the syscall instruction.",
+    "This is the trap. The hardware sets the mode bit to 0, saves the return address and jumps to a fixed kernel entry point. The process cannot choose where it lands.",
+    "The kernel uses the call number to find sys read in the system-call table. It checks the arguments, for example whether the buffer really belongs to the process, and then does the work.",
+    "The result, the number of bytes read, goes into R A X. The sysret instruction sets the mode bit back to 1, and the process continues after the read call."
+   ]
+  },
+  {
+   "slide": 11,
+   "text": "This figure shows the layers of a computer. At the bottom are the physical devices: chips, memory modules, SSDs and I/O devices. Above them is the microarchitecture, the internal design of the processor with its datapath, registers, ALU, caches and control unit. Then comes the machine language, or instruction set architecture. These are the binary instructions the hardware runs directly, such as x86-64, ARM64 and RISC-V. The operating system sits above these layers, and its drivers turn requests from above into low-level commands the device understands. One common mistake: the operating system does not translate programs into machine language. A compiler does that. The OS loads and runs the compiled program and controls its access to the hardware."
+  },
+  {
+   "slide": 12,
+   "text": "The first role of the operating system is the extended machine. It is software built on top of the hardware that makes the hardware easier to use. It makes the hardware's abilities usable and hides its messy details. It also keeps applications from touching the hardware directly, for both convenience and protection. For example, writing a block to an SSD involves NVMe queues, block addresses and error codes. The application simply calls write with a file descriptor, a buffer and a length. In Tanenbaum's words, the OS turns ugly hardware into beautiful abstractions. The figure shows the ugly interface of registers, interrupts and timing below the OS, and the beautiful interface of open, read, write and fork above it."
+  },
+  {
+   "slide": 13,
+   "text": "Each piece of hardware has a matching abstraction. The processor becomes processes and threads. Memory becomes an address space, through virtual memory. Storage becomes files and directories. The network card becomes a socket. The display and keyboard become windows and terminals. Each abstraction makes a limited, shared resource look private to each program. Different people see the system at different levels. The hardware designer designs the instruction set and the devices. The kernel developer builds the abstractions on the hardware. The application developer uses them through system calls and APIs. The end user sees only the applications and the interface."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "We now follow one write call through all the layers, from the application down to the SSD. The application supplies only a file descriptor, a buffer and a length. It does not even know what kind of disk it is.",
+    "The wrapper in the C library puts the arguments in registers and enters the kernel with the syscall instruction. Here we move from user mode to kernel mode.",
+    "In the virtual file system, the file descriptor is looked up in the process's open-file table to find a file object and its i-node. This is one common layer for all file systems.",
+    "The file system, such as ext4, NTFS or APFS, maps the position in the file, the offset, to a block address on disk. It allocates a new block if needed.",
+    "The data usually goes into the page cache first, and write returns at once. The real disk write happens later. A program that needs the data to be safe on disk calls fsync.",
+    "The NVMe driver builds a write command. The SSD fetches the data from memory by DMA, writes it to a flash page, and raises an interrupt when it is done."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "The second role of the operating system is the resource manager. It lets several programs run at the same time, and it allocates and protects resources such as the CPU, memory and I/O devices. The goal is to use resources efficiently and share them fairly. From the top down, the OS gives abstractions to applications. From the bottom up, it manages the parts of a complex system. Resources are shared in two ways. In time multiplexing, programs take turns, like A, B and C on one CPU, or jobs on a printer. In space multiplexing, a resource is divided into parts, like memory or disk blocks. This raises questions: what if several programs print at once, how do we measure each process's usage, and how do we stay fair and efficient?"
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "This animation shows what happens when several programs print at once. A word processor, a PDF viewer and a browser want to print, and there is only one printer. If all of them wrote to it directly, the pages would get mixed.",
+    "Instead, the programs write their jobs to the operating system's spool queue on disk, not to the printer. Then they go straight back to work.",
+    "Only one process uses the printer: the spooler. On Linux this is CUPS, on Windows the Print Spooler. Because only it owns the printer, the output cannot be mixed.",
+    "The spooler usually sends jobs in arrival order, first come first served. An administrator can set priorities or pause jobs. Job 1, report dot pdf, is printing now.",
+    "Job 1 is done and job 2, the photo, is next. While the slow printer worked, the programs and the CPU did other things. I/O overlaps with computation."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Now we trace the code of a simple spool queue. The queue has 4 slots and is circular. The variable in points to the next free slot, out points to the first job to print. The queue is empty, so in, out and count are all 0.",
+    "Program 1 calls enqueue with a dot pdf. The file goes into slot 0, in becomes 1 and count becomes 1. The program returns to work without waiting for the printer.",
+    "Enqueue with b dot txt puts the file into slot 1. Now in is 2 and count is 2.",
+    "Enqueue with c dot doc puts the file into slot 2. Now in is 3 and count is 3.",
+    "Enqueue with d dot png puts the file into slot 3. Then in becomes 3 plus 1, modulo 4, which is 0, so it wraps around to the start. The queue is full: count is 4 and in equals out.",
+    "The spooler runs. Count is 4, which is greater than 0. The oldest job, the one at slot out, which is a dot pdf, goes to the printer. This is first come first served.",
+    "The slot is freed and set to NULL. Now out is 1 and count is 3. The printer is slow, and in the meantime the programs do other work.",
+    "Count is 3, which is greater than 0, so b dot txt is sent. Now out is 2 and count is 2.",
+    "Count is 2, which is greater than 0, so c dot doc is sent. Now out is 3 and count is 1.",
+    "Count is 1, which is greater than 0, so d dot png is sent. Out wraps to 0 and count becomes 0.",
+    "Out has wrapped to 0 as well, and count is 0, so the loop ends. Only the spooler touched the printer, so the output was not mixed. Note that two programs changing count at the same time is a race, so real queues use a lock."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "How does the OS measure resource usage? For the CPU, it counts the time a process spends in user mode and in kernel mode, and the utilization percentage. On Linux we see this in the proc folder, with top, or with the time command. On Windows we use Task Manager and Performance Monitor. For memory, the metrics are the resident set, the virtual size and the working set. For I/O, they are the bytes read and written and the number of system calls and I/O requests. Tools such as iotop and strace show these. The example reads the status file of process 4211: it uses about 412 megabytes of resident memory and has 57 threads. These numbers come from the kernel. It updates counters for each process on every context switch, system call and page fault."
+  },
+  {
+   "slide": 19,
+   "text": "More resources, such as many cores and large memory, bring better performance and response, but they make fair and efficient sharing harder. Scheduling decides which process runs when, and on which core. In 2023, Linux 6.6 replaced the CFS scheduler with the EEVDF scheduler. Prioritization uses nice values, Windows priority classes and real-time classes. Quotas and limits come from Linux cgroups version 2, which containers use, ulimit, disk quotas and Windows Job objects. There is a trade-off between throughput, response time and fairness: improving one can hurt another. The right choice depends on the workload. A server wants throughput, a desktop wants short response time, and a real-time system must meet its deadlines."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "This slide shows three big ideas with four small experiments. First, virtualizing the CPU: we start three print programs on one core, and they seem to run at once. Through time sharing, each gets the illusion of its own CPU. Who runs next is policy, and how the switch happens is mechanism.",
+    "Second, virtualizing memory: two counter processes print the same address, yet their values grow independently. Each process has its own address space, and the OS maps the same virtual address to different physical frames. Address randomization is turned off here so we see the same address.",
+    "Third, concurrency: two threads each add 1 to a shared counter N times. For small N the result looks right. For large N it is below 2N and changes on every run, because the increment is really a load, an add and a store, and it is not atomic.",
+    "Fourth, persistence: DRAM is volatile, so to keep data after a reboot we write it to disk through a file system. The program only calls open, write and close. Choosing blocks, keeping metadata and talking to the device are the OS's job."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "Now we look at the history of operating systems. The first generation, from 1945 to 1955, used vacuum tubes and had no OS, only plugboards. The second generation, from 1955 to 1965, used transistors and batch systems. The third generation, from 1965 to 1980, used integrated circuits and brought multiprogramming and time sharing. The fourth generation, from 1980, is personal computers with MS-DOS, Mac, Windows and Linux. The fifth generation, from 1990, is mobile devices. The last row, virtualization and the cloud, is not one of Tanenbaum's generations. It is added to help explain today's systems. Each generation follows a leap in hardware, and each asks again how to make better use of the expensive resource."
+  },
+  {
+   "slide": 22,
+   "text": "In the first generation, from 1945 to 1955, computers used vacuum tubes. They were room-sized, slow and failed often, like ENIAC. The same group of engineers designed, built, programmed and maintained them. Programs were written in machine language or with plugboards, and punched cards came in the early 1950s. There were no programming languages and no operating system. In the second generation, transistors replaced tubes, so machines became smaller and more reliable. Mainframes stood in air-conditioned rooms, and an operator worked between the programmer and the machine. In batch processing, jobs were collected on tape, and a small monitor program ran them one after another automatically. Only one job was in memory, so the CPU sat idle during I/O, and there was no interaction."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This animation shows an early batch system with two IBM machines. In step a, programmers bring their card decks to the card reader of the 1401.",
+    "In step b, the cheap 1401 reads a batch of jobs and writes them to the input tape. This keeps slow card reading off the expensive machine.",
+    "In step c, the operator carries the input tape to the expensive 7094.",
+    "In step d, the 7094 runs the jobs one by one under the monitor on the system tape, and writes the output to the output tape.",
+    "In step e, the operator carries the output tape back to the 1401.",
+    "In step f, the 1401 prints the output. This is offline printing. The expensive 7094 never had to read cards or print."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "This table compares three IBM machines. The IBM 1401 came in 1959. It was a relatively cheap, character-oriented machine for business data processing, and it was also used for I/O work such as reading cards, copying to tape and printing. The IBM 7094 came in 1962. It was built for scientific computing, with 36-bit words, and its architecture was completely different from the 1401. It ran batch jobs, and time sharing was first tried on a modified 7094 at MIT with CTSS. System/360 came in 1964. It was a family of machines sharing one architecture. Its OS, OS/360, had multiprogramming and spooling, and it was a huge project with many bugs, described in Brooks's book The Mythical Man-Month."
+  },
+  {
+   "slide": 25,
+   "text": "This figure shows a typical FMS job. FMS stands for Fortran Monitor System, a batch monitor program for the IBM 709 and 7094. The job is a deck of cards. Control cards that start with a dollar sign tell the monitor what to do: start the job, load the FORTRAN compiler, load and link the program, run it with its data, and finish. These control cards are the ancestors of today's shell scripts and of IBM's job control language. Do not confuse this FMS with the Flexible Manufacturing System used in factory automation. The two are not related."
+  },
+  {
+   "slide": 26,
+   "text": "The third generation, from 1965 to 1980, used integrated circuits. Compatible families such as System/360 were smaller, cheaper and more reliable. The key idea was multiprogramming. Memory is split into partitions, with one job in each partition, as the figure shows with three jobs and the operating system. When a job waits for I/O, the CPU switches to another job. On one CPU the jobs interleave, so this is concurrency, not true parallelism. Protection hardware is needed so that jobs cannot touch each other's memory. Spooling sends cards straight to disk, so the next job is loaded from disk when one finishes. Time sharing started with CTSS at MIT in 1961 and led to MULTICS, then UNIX at Bell Labs in 1969, and later to BSD, POSIX, MINIX and Linux in 1991."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "This timeline shows why multiprogramming keeps the CPU busy. We have two jobs. Job A uses the CPU for 2 units, does I/O for 4, then uses the CPU for 2. Job B uses the CPU for 3, does I/O for 3, then the CPU for 1. The total CPU demand is 8 units.",
+    "Without multiprogramming, A runs first, from time 0 to 8, then B from 8 to 15. The CPU is idle during I/O. Utilization is 8 out of 15, about 53 percent.",
+    "With multiprogramming, when A starts I/O at time 2, the CPU switches to B at once and runs it from 2 to 5. A's I/O goes on in the background.",
+    "B starts its I/O at time 5 and it lasts until 8. A's I/O ends at time 6, so the CPU is idle only from 5 to 6. Then A runs from 6 to 8 and B runs from 8 to 9.",
+    "The same two jobs finish at time 9 instead of 15. CPU utilization is 8 out of 9, about 89 percent. The gain comes from overlapping CPU work and I/O."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "The fourth generation is the personal computer. In 1974, Gary Kildall's CP/M for the Intel 8080 became the first widely used disk-based OS for microcomputers. In 1981 came the IBM PC and MS-DOS, which was derived from 86-DOS. Ideas for graphical interfaces from Xerox PARC led to the Apple Lisa in 1983 and the Macintosh in 1984. Windows 1.0 to 3 were graphical environments on top of MS-DOS, and Windows 95, 98 and ME were still based on MS-DOS. Windows NT, written from scratch in 1993, became the core of today's Windows. In 1991 Linus Torvalds started the Linux kernel, and in 2001 the UNIX-based Mac OS X appeared, today's macOS. As prices fell, the OS's goal shifted from using the machine efficiently to making life easy for the user."
+  },
+  {
+   "slide": 29,
+   "text": "The fifth generation is mobile devices. In the 1990s there were PDAs and Palm OS, and in the 2000s Symbian and BlackBerry OS. iOS arrived with the iPhone in 2007, and Android, built on the Linux kernel, in 2008. Windows Phone started in 2010 and was stopped in 2017. Today Android and iOS share the market, and touch interfaces, power management and permission models are important. Other current trends are also on the slide. Hypervisors such as KVM, Hyper-V and Xen run many virtual machines on one server. Containers such as Docker and Kubernetes give isolated environments that share one kernel. Hardware is heterogeneous, with CPU, GPU and NPU, and with big and little cores. For security, Linux has supported the memory-safe language Rust in the kernel since version 6.1."
+  },
+  {
+   "slide": 30,
+   "text": "Now we turn to hardware. This figure shows the parts of a personal computer. The CPU, memory and I/O devices talk to each other over a bus. Each device has a controller: a display controller for the monitor, a keyboard controller, a USB controller for the printer, and a disk controller for the SSD or disk. The MMU, the memory-management unit, sits inside the CPU and translates virtual addresses to physical addresses. Real systems use point-to-point links such as PCIe instead of one shared bus, but the idea is the same."
+  },
+  {
+   "slide": 31,
+   "text": "The processor is the brain of the computer. It runs every instruction in a basic cycle: fetch, decode and execute. Memory is slow, so variables and intermediate results are kept in registers. A load moves data from memory to a register, and a store moves it back. Each processor family has its own instruction set, so an x86-64 program does not run directly on ARM. Important registers are the program counter, which holds the address of the next instruction, the stack pointer, which points to the top of the stack, and the program status word, which holds condition bits, the mode and the interrupt enable bit. x86-64 has 16 general-purpose registers and ARM64 has 31. On a context switch, the OS saves and restores all of these registers."
+  },
+  {
+   "slide": 32,
+   "text": "A multicore chip has several independent CPUs on one chip. The OS sees and schedules each core as a separate processor. The figure shows three cache layouts: a shared L2 cache, a private L2 for each core, and today's common design with private L1 and L2 and a shared L3 cache. With SMT, or Hyper-Threading, one core runs two hardware threads. The OS sees two logical CPUs, but they share the core's resources. Hybrid chips have performance cores and efficiency cores, as in ARM big dot LITTLE and Intel chips since 2021, so the scheduler must know which core to pick. For the OS, multicore chips bring problems of parallelism, synchronization and cache coherence."
+  },
+  {
+   "slide": 33,
+   "text": "Memory is organized as a hierarchy. At the top are registers, then the L1, L2 and L3 caches, then main memory, then SSD and hard disk, and at the bottom archives such as tape and cloud. Upper levels are fast and costly, lower levels are large and cheap. Registers take less than a nanosecond and L1 about one nanosecond. DRAM takes 60 to 100 nanoseconds, an NVMe SSD 20 to 100 microseconds, and a hard disk 5 to 10 milliseconds. Capacity grows from under a kilobyte for registers to many terabytes for disks. DRAM and the levels above it are volatile, while SSDs and hard disks are persistent. Each level acts as a cache for the one below. Thanks to locality, most accesses are served by the fast upper levels."
+  },
+  {
+   "slide": 34,
+   "text": "Every I/O device has a controller. The kernel's device driver writes commands to the controller's registers and reads its status. There are three ways to learn that the work is done. With polling, the CPU reads the status register in a loop until the device is ready. It can do nothing else while waiting, which is called busy waiting. With interrupts, the device signals the CPU at the end of each unit of work, and in between the CPU runs another process. With DMA, direct memory access, the controller moves the whole block to memory by itself. The CPU only programs it at the start and handles one interrupt at the end. A device interrupt and a trap caused by an instruction, such as a divide by zero, a page fault or a system call, enter the kernel the same way."
+  },
+  {
+   "slide": 35,
+   "text": "There are many kinds of operating systems. Mainframe systems have very high I/O capacity, reliability and availability. They handle batch work, transaction processing and time sharing for banks and airlines. Examples are IBM z/OS and Linux on Z. Server systems provide web, database, file and mail services to many users over a network, in data centers and the cloud. Examples are Linux, Windows Server and FreeBSD. Multiprocessor systems run work in parallel on several cores and deal with synchronization. Today every general-purpose OS is in this class. Personal systems serve a single user with a good graphical interface and multitasking, for browsing, office work and games. Examples are Windows 11, macOS, Linux distributions and ChromeOS."
+  },
+  {
+   "slide": 36,
+   "text": "More kinds of operating systems. Mobile systems have touch interfaces, battery and heat management, sensors, an app store and a permission model. Examples are Android, iOS and HarmonyOS. Embedded systems run in cars, home appliances, network gear and aircraft. Users usually do not install software, and the system is fixed in flash memory. Examples are embedded Linux, Zephyr, FreeRTOS, QNX and VxWorks. Sensor nodes have a few tens of kilobytes of RAM, run for years on a battery and use low-power radio. Examples are Contiki-NG, RIOT and Zephyr. Smart card systems have very limited CPU and memory and handle authentication, payment and secure storage, as in bank cards and SIM cards. The scale at the bottom shows typical RAM, from about a kilobyte on a smart card to terabytes on a mainframe."
+  },
+  {
+   "slide": 37,
+   "text": "In a real-time operating system, what matters is predictability, not speed. A job must finish before its deadline. In a hard real-time system, missing a deadline is a disaster, as in brakes, airbags, flight control and industrial robots. The figure shows brake control that needs 2 milliseconds of work every 5 milliseconds. In a soft real-time system, an occasional miss is tolerated but quality drops, as in video streaming and games. A video frame has a deadline of about 16.7 milliseconds, and a late frame is dropped. Examples are VxWorks on the Mars rovers, QNX in cars, FreeRTOS and Zephyr. Linux's PREEMPT RT patches were merged into the main kernel in 2024, in version 6.12."
+  },
+  {
+   "slide": 38,
+   "text": "Policy answers the question what will be done. Mechanism answers how it will be done. Separating the two is a key design principle. When policy decisions change later, the mechanism does not need to be rewritten, which gives maximum flexibility. For example, on Linux the scheduling class can be changed with the sched set scheduler call, and the I/O scheduler can be changed at run time, while the kernel code stays the same. The table gives pairs. The timer interrupt is a mechanism, and the length of the time slice is a policy. File permission bits are a mechanism, and who gets which permission is a policy. The page replacement machinery is a mechanism, and which page to evict is a policy."
+  },
+  {
+   "slide": 39,
+   "text": "This figure compares MS-DOS and FreeBSD. MS-DOS is single-tasking with one memory area. The shell, COMMAND dot COM, is loaded at boot. When a program runs, it is loaded over the transient part of the shell, and when the program ends, the shell reloads itself from disk. There is no multitasking and no protection. FreeBSD, a UNIX derivative, is multitasking, and many processes sit in memory at once. When a user logs in, a shell starts. To run a program, the shell creates a new process with fork and loads the program into it with exec. Then it waits for the program, or runs it in the background and keeps taking commands."
+  },
+  {
+   "slide": 40,
+   "steps": [
+    "This animation shows how a C source file becomes a running process. We start with the source file code dot c, which is human-readable C code.",
+    "The preprocessor, run with gcc dash E, pulls in header files, expands macros and handles conditional compilation. The result is code dot i.",
+    "The compiler, run with gcc dash S, translates C into the assembly language of the target processor and optimizes it. The result is code dot s.",
+    "The assembler, run with gcc dash c, turns assembly into machine code, the object file code dot o. The addresses of external functions such as printf are not known yet.",
+    "The linker combines object files and libraries and resolves the addresses. The result is an executable, an ELF file on Linux or a PE file on Windows.",
+    "When we type the program name, the shell does fork and exec. The kernel's loader maps the ELF file into memory, the dynamic linker binds the C library, and the program runs as a process."
+   ]
+  },
+  {
+   "slide": 41,
+   "text": "This table lists metric units. Small units are milli, micro, nano, pico, femto and atto, for 10 to the minus 3 down to 10 to the minus 18. Large units are kilo, mega, giga, tera, peta and exa, for 10 to the 3 up to 10 to the 18. Binary units are different. One kibibyte is 2 to the 10, or 1024 bytes, and mebibyte, gibibyte and tebibyte are 2 to the 20, 30 and 40. Memory is usually measured in binary units, as in 16 gibibytes of RAM. Disks and networks use decimal units, so a 1 terabyte disk is about 0.91 tebibytes. A capital B means byte, and a small b means bit. The time scale at the bottom shows that each tick is one zero zero zero times longer, from an L1 hit in nanoseconds to an eye blink."
+  },
+  {
+   "slide": 42,
+   "text": "Here are review questions for this chapter. What happens if a user program runs a privileged instruction? Why does multiprogramming raise CPU utilization, and how is it different from true parallelism? Which of polling, interrupts and DMA suits moving a 4 kilobyte disk block into memory, and why? Why are the upper levels of the memory hierarchy small and the lower ones large, and why does the hierarchy work? Why must the OS save all registers on a context switch? And how do we tell policy from mechanism with an example? The answers are on the slide, but try to answer each question yourself first."
+  },
+  {
+   "slide": 43,
+   "text": "These are the references for this chapter. Operating System Concepts by Silberschatz, Galvin and Gagne. Modern Operating Systems by Tanenbaum and Bos. Operating Systems: Three Easy Pieces by Remzi and Andrea Arpaci-Dusseau, which is free online. The Linux manual pages for syscall, fork, execve and proc are also useful."
+  },
+  {
+   "slide": 44,
+   "text": "This is the end of Chapter 1, Introduction. The next chapter is Chapter 2, Operating-System Structures. Thank you for watching."
+  }
+ ]
+}

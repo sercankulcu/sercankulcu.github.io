@@ -1,0 +1,290 @@
+{
+ "deck": "files/java/slides/Chapter_07_Testing_and_Debugging.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Object-Oriented Programming with Java, Chapter 7: Testing and Debugging. In this chapter we look at test levels, unit testing with JUnit, assertions, boundary values, regression testing and test automation. Then we turn to debuggers, profilers, code coverage, static analysis, property-based testing and memory analysis."
+  },
+  {
+   "slide": 2,
+   "text": "This chapter has six learning outcomes. First, you will tell apart unit, module, sub-system, system and acceptance testing, and say what each one checks. Second, you will write automated tests with JUnit, using the Test and Before Each annotations and assertions such as assert equals and assert throws, and you will read a failure message. Third, you will choose boundary values, write parameterized tests, keep tests deterministic and repeatable, and explain why regression tests matter. Fourth, you will set breakpoints, step through a program and watch variables to find the cause of a bug. Fifth, you will know which question each analysis tool answers. Finally, you will decide whether a problem calls for a test, a debugger or a profiler."
+  },
+  {
+   "slide": 3,
+   "text": "Why do we test? This slide collects a few sayings about testing. Michael Bolton, a software testing expert, says testing is not about finding bugs but about making sure the system works as expected. Another quote jokes that a bug is just an undocumented feature. One says that not testing is like playing Russian roulette with your software. The most important one comes from Edsger Dijkstra: testing shows the presence of bugs, not their absence. So testing checks systematically that a program behaves as expected. No test suite proves that a program is correct. It only raises our confidence in it."
+  },
+  {
+   "slide": 4,
+   "text": "First we separate three ideas. An error is the programmer's mistake. A defect, or bug, is the wrong line in the code. A failure is what we see: wrong output or a crash. Testing reveals the failure, debugging finds the defect, and the fix removes it. The table compares testing and debugging. Testing asks: does it work? Its result is pass or fail, and it uses tools such as JUnit, Selenium and code coverage. It runs continuously, after every change. Debugging asks: why doesn't it work? Its result is the faulty line and a fix. It uses a debugger, the stack trace or print statements, and we start it when a test fails or a user reports a bug."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "This slide shows the levels of testing, from a small part at the bottom to the whole system at the top. The first level is unit testing. It checks one class or one method on its own, for example whether withdraw throws an exception when funds are insufficient. Unit tests are the smallest, the most numerous and the fastest.",
+    "The second level is module testing. It tests a module made of related classes and checks how they work together, for example whether the Account, Transaction and Receipt classes transfer money correctly.",
+    "The third level is sub-system testing. It looks for mismatches at the interfaces where sub-systems meet, for example whether the account and database sub-systems use the same date format.",
+    "The fourth level is system testing. It tests the whole system, both functional and non-functional requirements such as speed, security and usability. For example, with one zero zero zero users at once, does a transfer finish in under 2 seconds?",
+    "The top level is acceptance testing. The system runs with real data together with its users: alpha testing at the developer's site and beta testing in the user's own environment. The question is whether the customer can say, I accept this system."
+   ]
+  },
+  {
+   "slide": 6,
+   "text": "This table sums up the test levels. A unit test checks one class or method, is done by the developer and uses small, hand-picked data. Module and sub-system tests use scenario data. System tests are done by the test team with realistic data, and acceptance tests are done with the users on real data. There are two views of testing. Black-box testing looks only at input and expected output, without reading the code. System and acceptance tests are mostly like this. White-box testing uses knowledge of the code to exercise every branch and loop, as unit tests and code coverage do. A bug caught at a low level is cheap to fix. The same bug found by a user costs far more."
+  },
+  {
+   "slide": 7,
+   "text": "Before JUnit, let us test by hand. The Calculator class has two methods, add and multiply. A manual test program calls them in main and prints the results: 2 plus 3 gives 5, and 2 times minus 3 gives minus 6. Then we look at the screen and decide whether the results are right. This approach has problems. A human eye judges the results, and it gets tired and makes mistakes. When the code changes, everything must be retried by hand. The test code sits in main and is later deleted, so the effort is lost. And who will read 100 output lines for 100 methods? The fix is to write the expected value into the code and let the computer compare. This is automated unit testing."
+  },
+  {
+   "slide": 8,
+   "text": "JUnit is the most widely used unit testing framework for Java. Tests are ordinary Java methods. JUnit finds them, runs them and reports the results. In Java a unit usually means a class, and its tests check the class's methods one by one. JUnit is also flexible enough for module and system tests. IDEs such as IntelliJ IDEA, Eclipse, NetBeans and VS Code, and build tools such as Maven and Gradle, run JUnit tests directly. In JUnit 3 a test class extended Test Case. JUnit 4 introduced the Test annotation. JUnit 5, also called Jupiter, adds lambdas and parameterized tests. Our examples use JUnit 5. Test classes go in the source test java folder, and the classes under test go in source main java."
+  },
+  {
+   "slide": 9,
+   "text": "Here is a first JUnit 5 test. The Calculator Test class has two methods. The Test annotation tells JUnit that a method is a test. A test method returns void and takes no parameters. We need no main method, and the method need not be public. The first test checks that add of 2 and 3 equals 5. The second checks that multiply of 2 and minus 3 equals minus 6. Assert equals takes the expected value first and the actual result second. If they differ, the test fails. The static import lets us write assert equals without the class name. Both tests pass. Notice the names: a name like adds two numbers tells you what broke when a test fails."
+  },
+  {
+   "slide": 10,
+   "text": "This table lists the main assertion methods. Assert equals passes when two values are equal. For floating-point numbers we add a third argument, a delta, the allowed difference. Without it, 0.1 plus 0.2 is not exactly 0.3, and the test fails. Assert not equals passes when the values differ. Assert true and assert false check a condition. Assert null and assert not null check for null. Assert same checks that two references point to the same object. Assert array equals compares arrays element by element. Assert throws checks that some code throws an exception of a given type. Assert all runs several assertions and reports all of them. Fail makes a test fail on purpose. The last parameter can be a message that is shown when the test fails."
+  },
+  {
+   "slide": 11,
+   "text": "Now we look at the class we will test: Bank Account. It has a balance field, a constructor and three methods. Deposit throws an illegal argument exception if the amount is zero or less, otherwise it adds the amount. Withdraw throws an illegal state exception if the amount is more than the balance, otherwise it subtracts it. Get balance returns the balance. Which behaviors should we test? Start with a balance of 100. Depositing 50 should give 150. Withdrawing 30 should give 70. Withdrawing 500 should throw, and the balance should stay 100. Depositing minus 10 or 0 should throw. Withdrawing exactly 100 should give 0 with no exception. Each row becomes a separate test. We cover normal cases, invalid input and boundaries."
+  },
+  {
+   "slide": 12,
+   "text": "A test usually has three parts: Arrange, Act and Assert, the AAA pattern. In Arrange we set up the object and the data. Here we create an account with balance 100. In Act we call the method under test once. Here we withdraw 30. In Assert we compare the result with the expected one: the balance should be 70. Each test checks one behavior. Because the balance is a double, we pass a delta of 0.001 to assert equals. The test passes."
+  },
+  {
+   "slide": 13,
+   "text": "Shared setup can go into a method marked with the Before Each annotation. In the Bank Account Test class, the set up method runs before every test and creates a fresh account with balance 100. JUnit also creates a new instance of the test class for every test method, so one test's changes to the account do not affect another. The first test deposits 50 and expects 150. The second test uses assert throws. Its second argument is a lambda expression, a piece of code to run. It withdraws 500 and expects an illegal state exception. Then the test checks that the balance is still 100 after the exception. Both tests pass."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "This slide traces how JUnit runs the two tests. Watch the heap, the call stack and the output. JUnit finds the Test methods and creates a new test object for the first test. Its acct field is still null.",
+    "The Before Each method set up runs before the test. It creates a new account with balance 100.",
+    "JUnit picks the order, and over draft throws runs first. Assert throws calls the lambda, and withdraw 500 throws an illegal state exception.",
+    "The exception has the expected type, so assert throws passes. The balance is still 100, so the second assertion passes too. Test 1 passed.",
+    "For the second test JUnit creates a brand-new test object, number 2. Its field is null again. The old object and its account are no longer used.",
+    "Set up runs again, so this test also starts with a balance of 100.",
+    "Act: deposit 50 is called, and the balance becomes 150.",
+    "Assert: 150 equals 150 within the delta of 0.001, so test 2 passed. Both tests passed, and they ran independently of each other."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "To test exceptions we use assert throws. In the first test, withdrawing 500 throws. Assert throws returns the thrown exception, so we can also check its message: insufficient funds. The second test checks that depositing minus 10 is rejected with an illegal argument exception. Testing that bad input is rejected matters as much as testing good input. The last test is wrong on purpose. Withdrawing 50 from 100 is valid, so nothing is thrown, and the test fails with the message: expected illegal state exception to be thrown, but nothing was thrown. The result is 3 tests, 2 passed, 1 failed. In JUnit 4 the same idea was written with an expected attribute on the Test annotation."
+  },
+  {
+   "slide": 16,
+   "text": "JUnit has four lifecycle annotations. Before All runs once before all tests, and its method must be static. Before Each runs before each test. After Each runs after each test, even if the test fails. After All runs once after all tests and is also static. The output shows the order: Before All, then Before Each, test A, After Each, then Before Each, test B, After Each, and finally After All. The order of the tests is deterministic, but it need not match the order in the source file. So never write tests that depend on each other."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "This slide shows a test going from red to green. The first version of max in Array Utils starts best at 0 and loops over the array. The code compiles and looks right. We write two tests: one with a positive array, 3, 9 and 4, and one with an all-negative array, minus 5, minus 2 and minus 8.",
+    "We run the tests. The positive array passes, but the negative one fails: expected minus 2, but was 0. Zero is not even in the array. This is red: when all elements are negative, the starting value 0 is never exceeded.",
+    "We fix the code. Best now starts from the first element, and the loop starts at index 1. We run the same tests again and both pass. This is green. The test stays in the suite for good, so if the bug returns it is caught at once."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "Which values should we test? The letter grade method throws an exception for scores below 0 or above 100, and returns AA, BA, BB, CB, CC or FF depending on the score. Bugs cluster at boundaries, for example greater than written instead of greater than or equal, or less than 100 instead of less than or equal to 100. Boundary value analysis picks both sides of each key boundary, such as 49 and 50 or 89 and 90, and the first invalid values, minus 1 and 101. Equivalence classes help too. Scores like 61, 65 and 68 lie in the same range and give the same result, so one of them is enough. The number line on the slide marks the tested values."
+  },
+  {
+   "slide": 19,
+   "text": "In a parameterized test, the same test method runs again and again with different data. We mark the method with the Parameterized Test annotation and give the data with Csv Source. Each string is one row. Its comma-separated values are converted, in order, to the parameters score and expected. Here there are eight rows, from 0 and FF to 100 and AA. A separate test checks that minus 1 and 101 are rejected with an illegal argument exception. The result shows each row as its own test: 9 tests, all passed. The needed dependency, junit jupiter params, is already included in junit jupiter."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "This slide traces the parameterized test row by row. Below the code is the score line with the grade ranges. JUnit reads the 8 strings in Csv Source, and each becomes a separate test call.",
+    "Row 1 is 0 and FF. The string is split at the comma, 0 is converted to an int for score, and FF goes to expected. The method returns FF, so the row passes.",
+    "Row 2: score 49 gives FF. This is the upper end of FF. If the code checked the wrong boundary for CC, it would fail here.",
+    "Row 3: score 50 gives CC. This is the lower end of CC. Together with 49 it tests the boundary from both sides.",
+    "Row 4: score 59 gives CC, the upper end of CC.",
+    "Row 5: score 60 gives CB, the lower end of CB.",
+    "Row 6: score 89 gives BA, the upper end of BA.",
+    "Row 7: score 90 gives AA, the lower end of AA.",
+    "Row 8: score 100 gives AA. It is the last valid value, so if the check for scores above 100 is right, it returns AA. All 8 rows passed."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "What makes a good unit test? The word FIRST helps us remember. F is fast: a test finishes in milliseconds, so thousands can run after every change, with no files, network or database. I is independent: it does not depend on another test, on the test order or on state left by an earlier test. R is repeatable: it gives the same result on every machine, every time, so randomness and the clock are under control. S is self-validating: the result is pass or fail, and no human needs to read the output. T is timely: the test is written with the code, or even before it, not months later. A good test is also readable, with a descriptive name, the AAA pattern and one behavior per test. A test documents how the code is meant to be used."
+  },
+  {
+   "slide": 22,
+   "text": "A unit test and an integration test are different. A unit test checks one class or method in isolation and runs in milliseconds. An external dependency is replaced by a simple fake, called a test double. It finds local logic errors, and the location of the bug is obvious. An integration test checks several components working together, with a real database, file or service, and takes seconds. It finds mismatched interfaces and bad configuration. Test names should describe behavior. A name like test 1 says nothing, while discount for six items or no discount for five tells you what is checked. Test observable behavior, not implementation details. Unit tests avoid thread sleep, real networks and files, because they make tests slow and flaky. Tests should also share no mutable state, such as a static list."
+  },
+  {
+   "slide": 23,
+   "text": "Regression testing checks that everything that worked before still works after a change. A regression is a step backward: something that worked breaks again. The method is simple: rerun all existing tests after every change. In the picture, version 1 passes all six tests. In version 2, a change in withdraw breaks the withdraw test, and the rerun catches it at once. For this to work, tests must be deterministic. Under the same conditions a test must give the same result every time. A test that sometimes passes and sometimes fails is called flaky, and it destroys trust. Tests must also be repeatable, at different times, on different machines and in different states."
+  },
+  {
+   "slide": 24,
+   "text": "How can we test code that uses random numbers? The Die class does not create its own Random object. It receives one in its constructor. This is called dependency injection. The roll method returns a number from 1 to 6. With the same seed, 42, five rolls always give 3, 4, 1, 3 and 1. The test creates two dice, each with a Random seeded with 42, and checks that 100 rolls give the same values. With a fixed seed, the test sees the same numbers on every run. If the class had created a new Random by itself, the results would change each time, and the test could not be deterministic."
+  },
+  {
+   "slide": 25,
+   "text": "Instead of testing code by hand, write automated tests. The effort is about the same, but you end up with a test that can be rerun whenever you like, on every build and every change. It is wrong to think that software that worked once needs no more testing. Code changes, libraries change and environments change. Continuous integration, or CI, such as GitHub Actions or Jenkins, runs all tests on a server after every git push. A red test blocks the merge. The table compares the two ways. Manual testing costs the same every time, takes minutes and suffers from human error. Automated testing costs a bit more at first, but repeating it costs almost nothing. It takes seconds, gives the same result every time, catches regressions on every change and also serves as usage examples."
+  },
+  {
+   "slide": 26,
+   "text": "Test-driven development, or TDD, means writing the test before the code. It is a cycle of three steps. Red: write a test for behavior that does not exist yet. It fails, or does not even compile. Green: write the simplest code that makes the test pass. Refactor: clean up the code. As long as the tests stay green, the behavior is preserved. For example, first write a test that letter grade of 50 is CC, then write the letter grade method. Each new grade range is one more cycle. The payoff is that every line of code is born with a test, and regression tests pile up on their own."
+  },
+  {
+   "slide": 27,
+   "text": "A debugger lets us inspect the state of a running program. With a debugger we can run the program one line at a time, see the source code with the current line marked, view variable values and change them, set breakpoints and run the program up to a breakpoint. We can also inspect a crashed or stopped program through a dump file. In Java this is a heap dump or a thread dump. In IDEs such as IntelliJ IDEA, Eclipse, NetBeans and VS Code, we click next to a line number to set a breakpoint and start the program with Debug. Debugging with print statements is quick, but it clutters the code, needs recompiling and is easy to forget to remove. A debugger leaves the code alone. The picture shows a loop stopped at a breakpoint, with i equal to 2 and sum equal to 1."
+  },
+  {
+   "slide": 28,
+   "text": "This table shows breakpoints and the stepping commands. A breakpoint stops the program before it runs that line. Step Over runs the line, and any method call on it completes without stepping inside. Step Into goes into the method called on the line. Step Out finishes the current method and returns to the caller. Resume runs until the next breakpoint. Evaluate or Watch computes an expression now, or keeps watching it. The table also gives the shortcut keys for IntelliJ and Eclipse. Two special breakpoints are useful. A conditional breakpoint stops only when a condition holds, for example when i is 999, so it catches the exact moment in a long loop. An exception breakpoint stops the moment a given exception, such as a null pointer exception, is thrown."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "On this slide we use a debugger to find the defect in max. The program looks for the largest of minus 5, minus 2 and minus 8. A breakpoint is set on the if line, and the program was started with Debug.",
+    "We are in main, and the temps array holds minus 5, minus 2 and minus 8. We use Step Into to enter the call to max.",
+    "A new frame appears on the stack. The parameter arr refers to the same array. Best is not assigned yet.",
+    "We reach the breakpoint. Best is 0 and arr at index 0 is minus 5. The watched expression, arr at index i greater than best, is false.",
+    "We press Resume. Now i is 1, and minus 2 greater than 0 is false again, so best does not change.",
+    "Now i is 2, and minus 8 greater than 0 is also false. This is suspicious: best never changes.",
+    "The loop ends and 0 is returned. We have found the defect: the starting value 0 is wrong when all elements are negative. It should be the first element of the array.",
+    "Back in main, result is 0 and the screen shows Max 0. This is the failure. After the fix, this case is added as a unit test."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "This slide compares Step Into, Step Over and Step Out on a small program. Sum squares calls square twice. The program stopped at a breakpoint on the line in main that calls sum squares. That line has not run yet.",
+    "Step Into: we are now inside sum squares, with a equal to 3 and b equal to 4. A new frame is pushed on the stack.",
+    "Step Over: square of 3 ran, but we did not go inside it. Now sq1 is 9.",
+    "Step Into: this time we enter square of 4. Only x, equal to 4, is visible in this frame.",
+    "Step Out: square returned 16, and we are back on the calling line, about to finish the assignment.",
+    "Step Over: the assignment finishes, and sq2 is 16.",
+    "Step Out: sum squares returned 25, and we are back in main.",
+    "Step Over: the assignment in main finishes, and s is 25.",
+    "Step Over: the print line runs and the output s equals 25 appears. Resume then ends the program."
+   ]
+  },
+  {
+   "slide": 31,
+   "text": "We can also debug on the command line with jdb, the Java debugger that ships with the JDK. It does with commands what an IDE does with clicks. The example program sums the squares of 1, 2 and 3. We compile with javac and the g option, which also writes local variable names into the class file. The locals command needs them. Then we start the program with jdb. The main commands are: stop at, to set a breakpoint at a class and line, clear, to remove it, run and cont, to start and continue, step, next and step up for Step Into, Over and Out, where for the call stack, and locals and print to show variables. To attach to a running application, we start it with the debugging agent option, and then an IDE or jdb can connect to its port."
+  },
+  {
+   "slide": 32,
+   "text": "Here is a jdb session. Stop at Jdb line 4 sets a breakpoint on the return line of square. The class is not loaded yet, so jdb defers the breakpoint. After run, the program stops at line 4 before running it. The where command shows the call stack: main at line 10 called square. The locals command shows x equal to 1 and result equal to 1. Cont runs until the breakpoint is hit again, on the second pass of the loop, and print result shows 4. Then we clear the breakpoint and continue. The program finishes and prints the sum: 1 plus 4 plus 9 is 14."
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "This slide gives five steps for systematic debugging. Step one: reproduce. Find the smallest input that triggers the failure every time, for example minus 5, minus 2 and minus 8. A bug you cannot reproduce, you cannot debug.",
+    "Step two: write it as a test. Write a unit test that fails on this input. The red test is proof of the bug, and later it will show that the fix works.",
+    "Step three: narrow it down. Start at the first line of the stack trace, watch variables at a breakpoint and halve the suspect region. Look for the line where a value first goes wrong. Assert statements, enabled with the ea option, catch the problem where it starts.",
+    "Step four: form and test a hypothesis. Propose an explanation, such as best starts at 0 so it never updates, and confirm it in the debugger. Changing code on a hunch breeds new bugs.",
+    "Step five: fix, then run all tests. The new test must turn green and the old ones must stay green, so there is no regression. The test stays in the suite for good."
+   ]
+  },
+  {
+   "slide": 34,
+   "text": "A profiler shows where a program spends its time: which method was called how often, how long it took and how much memory it allocated. It can show the call graph, who called whom, as a flat list, a tree or a flame graph. The rule is: measure first, then optimize. Most of the time goes into a small hot spot, and optimizing on a hunch usually hits the wrong place. Older JVMs had a built-in profiler with the X prof option, but it was removed in Java 10. On Java 21 the option is ignored with a warning. Today we use JDK Flight Recorder, or JFR, with JDK Mission Control, VisualVM or an IDE profiler. The commands on the slide run the program with a JFR recording and then print a summary of it."
+  },
+  {
+   "slide": 35,
+   "text": "Let us measure a hot spot. Two methods build a long string. Concat plus adds each number with the plus equals operator. Each pass builds a new String and copies the old one, so the total work grows as n squared. Concat builder appends to one String Builder buffer, so the work grows as n. Main times both methods with System nano time for 50 thousand numbers and checks that the two strings are equal. In one run, the plus equals version took about 873 milliseconds and the String Builder version about 2 milliseconds, hundreds of times faster. The exact numbers vary by machine."
+  },
+  {
+   "slide": 36,
+   "text": "Code coverage tools show which parts of the code ran during a test run. They reveal code that never runs or is never used, and they help us find untested regions. Coverage is a key tool for making software more reliable. Common tools are JaCoCo for Maven and Gradle, Run with Coverage in IntelliJ, and EclEmma in Eclipse. They color the source lines to show the results. There are several metrics. Line coverage counts lines run at least once. Branch coverage counts both the true and the false outcome of every condition. Method coverage counts methods called at least once. But 100 percent coverage does not mean bug-free code. Coverage says a line ran, not that its result was right. A test with no assert raises coverage too."
+  },
+  {
+   "slide": 37,
+   "text": "Here is a coverage example. The sign method returns positive if x is greater than 0, negative if x is less than 0, and zero otherwise. Sign Test has two tests: sign of 5 and sign of minus 3. Both tests are green. But the coverage report shows that 4 of the 5 executable lines ran, which is 80 percent, and 3 of the 4 branches, which is 75 percent. The false branch of the second condition and the line that returns zero were never tried. The coverage report points to the missing test: sign of 0."
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "This slide traces how coverage grows as tests run. On the left are the executable lines, in the middle the branches. There are 5 executable lines and 4 branches from 2 conditions. No test has run yet, so everything is red.",
+    "The positive test calls sign of 5. Line 3 runs and the first condition takes the true branch. Coverage is 1 of 5 lines and 1 of 4 branches.",
+    "The method returns positive and the test passes. Coverage is 2 of 5 lines, 40 percent, and still 1 of 4 branches.",
+    "The negative test calls sign of minus 3. X greater than 0 is false, and x less than 0 is true. Two new branches are covered, so branch coverage is 3 of 4.",
+    "The method returns negative. Both tests are green, and line coverage is 4 of 5, 80 percent.",
+    "The report shows 80 percent of lines and 75 percent of branches. Line 8 and the false branch of the second condition were never tried. The missing test is sign of 0.",
+    "We add a new test, sign of 0. Both conditions are false, so branch coverage reaches 4 of 4.",
+    "The method returns zero, and line and branch coverage are both 100 percent. Still, coverage only says the lines ran. It is assert equals that checks correctness."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "Static analysis examines the compiled code without running the program. FindBugs was a tool for this in Java. It finds bugs quickly: null dereferences, wrong comparisons, unclosed resources and more. FindBugs is no longer developed. Its successor is SpotBugs, which works with Maven, Gradle and IDE plugins. Similar tools are PMD, Checkstyle and SonarQube. In the example program, the user types yes, yet the output is Rejected. The compiler says nothing, but SpotBugs flags two lines. First, the result of trim is ignored. Trim returns a new String, and the program throws it away. Second, the strings are compared with the double equals operator, which compares references. We should use the equals method."
+  },
+  {
+   "slide": 40,
+   "text": "The first static analyzer is the compiler itself. In this program, case 1 and case 2 of the switch have no break, and the program divides 10 by zero. When we run it with day equal to 2, it prints Tuesday and Wednesday, then crashes with an arithmetic exception for division by zero. Plain javac compiles this program without a single warning. With the X lint all option, javac reports three warnings: division by zero on line 13, and possible fall-through into case on lines 7 and 9. Reading compiler warnings is the cheapest way to find a bug before running the code."
+  },
+  {
+   "slide": 41,
+   "text": "QuickCheck is a property-based testing approach. It generates tests automatically: the tool, not the programmer, picks random inputs. Instead of single examples, the programmer writes a property, something that must hold for every input. If an input breaks the property, the tool reports it as a counterexample, made as small as possible when it can. The original QuickCheck is for Haskell, and there are versions for many languages. In Java there are jqwik and junit quickcheck. The test on the slide applies the idea in plain JUnit. It uses a Random with a fixed seed, 42, to make one zero zero zero random strings of up to 19 letters. For each string it checks the property that reversing it twice gives the same string. All one zero zero zero inputs pass."
+  },
+  {
+   "slide": 42,
+   "text": "Now a property test finds the bug in the first version of max. The test uses a fixed seed and makes one zero zero zero random arrays of 1 to 5 elements, each between minus 100 and 100. It checks two properties. Property 1: the result is not less than any element. Property 2: the result is an element of the array. Run against the buggy version, the test fails with a counterexample, an array of five negative numbers. Property 1 passes even for the buggy version, because 0 is greater than every negative number. Property 2 catches the bug, since 0 is not in the array. With the fixed version all one zero zero zero inputs pass. The lesson: write complete properties. A weak property approves buggy code too."
+  },
+  {
+   "slide": 43,
+   "text": "Selenium is a framework for testing web applications. It drives a real browser from code. It clicks links, fills in forms, presses buttons and checks that the expected text appears. It works with Java, Python, C Sharp, JavaScript and more. In Java it is usually called from a JUnit test. The diagram shows the flow. The Java test calls the Selenium WebDriver API. The commands go through a browser driver, such as chromedriver, to a browser like Chrome or Firefox, which opens the site under test. The page state, such as text and title, flows back to the test. A typical scenario is to open the login page, type a user name and password, click Log in and check that the title says Welcome. Selenium tests check the whole system as the user sees it. They are much slower and more brittle than unit tests, so keep them few."
+  },
+  {
+   "slide": 44,
+   "text": "Here is a memory leak example. The Leak class has a static list called cache. Each call to handle creates a 1 megabyte byte array and adds it to the cache, but nothing is ever removed. Main calls handle in an endless loop and prints a message every 20 requests. All these arrays are still reachable from the static list, so the garbage collector cannot free them. The garbage collector frees only unreachable objects. A leak means that objects we no longer need still have a reference. We run the program with the X m x option set to 256 megabytes, which limits the heap. After about 120 requests the program stops with an out of memory error: Java heap space."
+  },
+  {
+   "slide": 45,
+   "text": "Eclipse Memory Analyzer, or MAT, finds memory leaks by analyzing the Java heap. It is also used for memory optimization: which objects take how much space, and who holds them? Its input is a heap dump, an hprof file that is a snapshot of every object at one moment. Its key reports are Leak Suspects, the Dominator Tree, which shows who holds the most memory, and the Histogram, which counts objects per class. We can take a heap dump automatically on an out of memory error with a JVM option, or from a running program with the jps and jcmd commands. For our example, the Leak Suspects report shows that the cache list and its byte arrays hold almost the whole heap. The fix is to remove data once it is done, or to use a size-bounded cache."
+  },
+  {
+   "slide": 46,
+   "text": "VisualVM shows memory use, thread activity, CPU load and more, live. It is used to monitor and analyze the performance of Java applications. It attaches to running JVMs, profiles them and takes heap and thread dumps. It is free and open source, and it used to ship with the JDK as jvisualvm. Its command-line counterparts are jps, which lists running JVMs, jstat, jcmd and jconsole. The heap graph gives a leak away. In a healthy program the garbage collector cleans up, and the memory returns to the same low level. In a leak, the lows after each garbage collection keep rising. Then we take a heap dump and examine it in MAT."
+  },
+  {
+   "slide": 47,
+   "text": "This summary table matches each question with a tool. Does this method give the right result? Use unit testing with JUnit. Do the parts work together, as a whole and for the user? Use module, sub-system, system and acceptance testing, and Selenium for the web. Did the change break something old? Use regression testing, with all automated tests running on every change in CI. Which inputs should I pick? Use boundary values, equivalence classes and parameterized tests. Is it right for inputs I did not pick? Use property-based testing. How much of the code do my tests run? Use code coverage. Are there bugs visible without running the code? Use static analysis with javac warnings and SpotBugs. Why does it misbehave? Use the debugger or jdb. Where does the time go? Use a profiler. Why does memory fill up? Watch it in VisualVM and examine a heap dump in Eclipse Memory Analyzer."
+  },
+  {
+   "slide": 48,
+   "text": "Here are common mistakes. Swapping expected and actual in assert equals still works, but on failure the message reads backwards. Forgetting the delta for doubles makes a test like 0.1 plus 0.2 equals 0.3 fail. Forgetting the static import gives a compile error: cannot find symbol. Mixing JUnit 4 and 5 imports can stop tests from running at all. A Before All method that is not static stops JUnit 5 from running the tests. Tests that depend on each other fail at random when the order changes, so each test should set up its own data. A test with no assertions always passes and proves nothing. Finally, testing only the happy path forgets boundaries such as 0, an empty array and negatives, invalid input and exceptions. That is exactly where bugs live."
+  },
+  {
+   "slide": 49,
+   "text": "These are sample problems. Problem 1 shows four short tests and asks which pass and which fail. Problem 2 asks which row of the parameterized grade test would fail if letter grade checked score greater than 50 instead of greater than or equal to 50, and with what message. Problem 3 asks for the minimum number of tests that gives full branch coverage for an absolute value method, and which inputs to choose. Try to answer them yourself first, then open the answers on the slides page."
+  },
+  {
+   "slide": 50,
+   "text": "Two more sample problems. Problem 4 shows a Counter Test class with a static count field and two tests that change it, and asks what is wrong with this test class. Problem 5 goes back to the Step Demo program. The debugger is stopped at the line that calls sum squares in main. After two Step Overs in a row, which line are we on, what is on the screen, and what is the value of s? Think about these before you look at the answers."
+  },
+  {
+   "slide": 51,
+   "text": "Problem 6 asks which technique or tool fits each of six situations. A program crashes with an out of memory error after 10 minutes. A report takes 30 seconds, and we want to know which method is slow. We wonder whether a new discount code broke the old invoice calculation. We want to know whether a sign-up form works in every browser. We look for forgotten breaks in a switch. And a loop gives a wrong value on iteration 10,000, and we want to see the variables at that moment. Match each case with a tool from this chapter before you open the answers."
+  },
+  {
+   "slide": 52,
+   "text": "The first set of exercises has three tasks. First, write a JUnit 5 test class for a Rectangle class with width, height, area and perimeter, where a negative side length must throw an illegal argument exception. Second, use a parameterized test to test an is prime method at the boundary values 0, 1, 2, 3, 4, 97 and 100. Third, add a transfer method to Bank Account and write its tests first, in TDD style. Which tests do you need? Try these yourself before you open the answers."
+  },
+  {
+   "slide": 53,
+   "text": "The second set of exercises also has three tasks. First, a method that averages an array gives wrong results for some arrays, for example 1.0 for the array 1 and 2. Write down the steps to find the defect with a debugger. Second, write a test that checks on one zero zero zero random arrays the property that in a sorted array no element is greater than the next one. Is this property enough on its own? Third, which test must be added to bring the branch coverage of Sign to 100 percent? Work on them first, then compare with the answers."
+  },
+  {
+   "slide": 54,
+   "text": "The references for this chapter are the JUnit 5 User Guide by the JUnit Team, and Oracle's Java Tutorials and JDK 21 tool specifications for javac, jdb, jcmd and jfr. Oracle's Programming With Assertions guide and The Java Language Specification by Gosling and others are also listed. The textbooks are Java: How to Program by Paul and Harvey Deitel, Core Java, Volume 1 by Cay Horstmann, and Test-Driven Development: By Example by Kent Beck. Finally, the documentation of SpotBugs, JaCoCo, Selenium, Eclipse Memory Analyzer, VisualVM and jqwik."
+  },
+  {
+   "slide": 55,
+   "text": "This is the end of Chapter 7, Testing and Debugging. The next chapter is Chapter 8: Input and Output."
+  }
+ ]
+}

@@ -1,0 +1,459 @@
+{
+ "deck": "files/os/slides/Chapter_05_CPU_Scheduling.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Operating Systems, Chapter 5: CPU Scheduling. In this chapter we study the CPU and I/O burst cycle, the dispatcher and the scheduling criteria. Then we run F C F S, S J F, S R T F, priority, round robin and multilevel queue algorithms on the same set of processes. Finally we look at lottery, stride and fair share scheduling, multiprocessor and real time scheduling, and the Linux and Windows schedulers."
+  },
+  {
+   "slide": 2,
+   "text": "The learning outcomes have six parts. Concepts: the CPU and I/O burst cycle, the points where scheduling decisions are made, preemptive and nonpreemptive scheduling, and the job of the dispatcher. Criteria: computing waiting, turnaround and response times from a Gantt chart. Algorithms: applying F C F S, S J F, S R T F, priority, round robin, M L Q and M L F Q to the same processes and comparing them. Prediction and fairness: predicting the next CPU burst with an exponential average, and preventing starvation with aging, lottery, stride and fair share scheduling. Multiprocessor and real time: load balancing, processor affinity, and schedulability tests for R M and E D F. Real systems: Linux C F S and its successor E E V D F, and Windows priority classes."
+  },
+  {
+   "slide": 3,
+   "text": "In a multiprogrammed system many processes wait in memory, ready to run. When the CPU becomes free, the short term scheduler, also called the CPU scheduler, decides which one runs. The goal is to never leave the CPU idle and to improve the chosen objectives, such as response time, throughput, fairness or deadlines. In the diagram, processes wait in the ready queue and one goes to the CPU. If its time slice expires, it returns to the ready queue. If it requests I/O, it moves to an I/O wait queue and becomes ready again when the I/O is done. The ready queue need not be first in, first out. It can be a priority queue, a tree or an unordered list. Modern kernels actually schedule kernel threads, and process scheduling is used in this sense."
+  },
+  {
+   "slide": 4,
+   "text": "A process runs as a cycle of CPU bursts and I/O bursts. It computes for a while, then waits for I/O, for example a file read, then computes again. The histogram on the right shows that there are many short CPU bursts and few long ones. A CPU-bound process has long bursts, and an I/O-bound process has short bursts. What matters is not how long the I/O wait is, but how short the CPU burst is. If an I/O-bound process runs as soon as it becomes ready, it keeps the disk and the network busy."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "This slide shows how treating each burst as a separate job changes CPU use. A and B each need 50 ms of CPU. A runs 10 ms and then waits 10 ms for the disk, and B does no I/O. First, no overlap: A counts as one 50 ms job, so B starts only when A ends. A ends at 90, B ends at 140, and the CPU is busy 100 of 140 ms, about 71 percent.",
+    "Now each 10 ms burst of A is a separate short job, so B runs while A is at the disk. The short, returning A preempts B. A still ends at 90, B ends at 100, and the CPU is busy all the time. Average turnaround drops from 115 to 95 ms. A real system does not know burst lengths, so it learns this behavior with M L F Q."
+   ]
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "This slide shows the state transitions where the scheduler makes a decision. The diagram has the states new, ready, running, waiting and terminated. Point 1: the running process requests I/O or calls wait, and moves to waiting. The CPU is free, so a choice is required.",
+    "Point 2: running to ready. A clock interrupt arrived and the time slice expired. Preempting the running process here is optional.",
+    "Point 3: waiting to ready. The I/O completed, and the woken process may preempt the running one if it is more important.",
+    "Point 4: termination. The process ends with exit, the CPU is free, and again a choice is required.",
+    "Decisions at points 1 and 4 happen even without preemption. A scheduler that decides only there is nonpreemptive, or cooperative. One that also decides at points 2 and 3 is preemptive."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "Under nonpreemptive scheduling, the chosen process runs until it blocks, exits or yields the CPU. No clock interrupt is needed and there are few switches. Windows 3 and classic Mac OS used cooperative multitasking, and one faulty program could hang the whole system. Under preemptive scheduling, a process is suspended when its time slice expires or a higher priority process becomes ready. This needs a clock interrupt, and every modern general purpose operating system works this way. The price is race conditions on shared data and more context switches. Since Linux 2.6, kernel code can also be preempted when it holds no lock. In 2024 the real time patches entered mainline Linux 6.12. Batch jobs can use nonpreemptive or long slice algorithms, but interactive and server systems need preemption."
+  },
+  {
+   "slide": 8,
+   "text": "The dispatcher gives the CPU to the process the scheduler chose. It switches the context, switches to user mode and jumps to the right place in the program. In the diagram, an interrupt or system call stops P0, its state is saved to P C B 0, the scheduler selects P1, and its state is loaded from P C B 1. The time this takes is the dispatch latency. The dispatcher runs on every switch, so it must be fast. Today the direct cost is a few microseconds. On a process switch the registers, the program counter and the stack pointer are saved and loaded, and the page table base changes. The T L B is not flushed if address space tags exist, and caches are not flushed but are left cold. On Linux, the cs column of the vmstat command shows context switches."
+  },
+  {
+   "slide": 9,
+   "text": "Scheduling goals depend on the environment. All systems want fairness, policy enforcement and balance, which means keeping the CPU and I/O devices busy together. Batch systems want high throughput, short turnaround time and high CPU utilization, so nonpreemptive or long slice preemptive algorithms suit them. Interactive systems want short response time and delays that match user expectations, so they use preemption with a short time slice. Real time systems must meet deadlines and be predictable, so they use priority or deadline based scheduling. Batch jobs are still common today: payroll and overnight banking runs, scientific computing, AI training and C I builds. Goals often conflict. Frequent switches shorten response time but lower throughput."
+  },
+  {
+   "slide": 10,
+   "text": "The timeline defines the criteria. A is the arrival time, F is the first run, and C is the completion. Response time is F minus A. Turnaround time is C minus A, which equals CPU time plus all the waiting. CPU utilization is the fraction of time the CPU is busy, and throughput is the number of processes completed per unit time. Both should be maximized. Turnaround, waiting and response times should be minimized. Waiting time is the total time spent in the ready queue. The scheduler affects only this waiting time, because CPU and I/O time belong to the program. In interactive systems, a small variance of response time matters more than a small average. Weighted turnaround is turnaround divided by CPU time."
+  },
+  {
+   "slide": 11,
+   "text": "We run the algorithms of this chapter on one common set of four processes. P1 arrives at 0 and needs 8 ms of CPU. P2 arrives at 1 and needs 4 ms. P3 arrives at 2 and needs 9 ms. P4 arrives at 3 and needs 5 ms. Their priorities are 2, 3, 1 and 4. A smaller number means higher priority, and ties go to the earlier arrival. In round robin, a process that arrives at the same moment enters the queue before the one whose slice just ended. Context switch time is taken as 0 and there is no I/O. So the results of F C F S, S J F, S R T F, priority and round robin can be compared directly."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "We trace first come, first served, F C F S, on the common set. The ready queue is first in, first out, and a process keeps the CPU until it finishes or blocks. At time 0 only P1 is in the queue, so it takes the CPU for 8 ms.",
+    "At time 8 P1 is done. The queue moves in arrival order, so P2 at the head runs. It waited 7 ms.",
+    "At time 12 P2 is done, and P3 at the head runs. It waited 10 ms.",
+    "At time 21 P3 is done, and P4 runs. It waited 18 ms.",
+    "The table shows the results. Average waiting time is 8.75, average turnaround 15.25, and average response 8.75 ms, with 3 context switches."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "This slide shows the convoy effect. Three processes are ready at time 0, with 24, 3 and 3 ms. In the order P1, P2, P3 the waits are 0, 24 and 27, so the average is 17 ms. The short jobs wait behind the long one.",
+    "The same jobs in the order P2, P3, P1 give waits of 6, 0 and 3, an average of only 3 ms. Under F C F S the result depends strongly on arrival order.",
+    "The same happens with I/O. The CPU-bound process C holds the CPU, the I/O-bound processes pile up behind it, and the devices sit idle in turn. This is the convoy effect. F C F S is nonpreemptive and has no starvation, but it does not suit interactive systems."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "We now step through C code that computes F C F S waiting times. The processes are sorted by arrival time. The clock t and the total waiting sum start at zero.",
+    "The loop starts with P1. It arrived at 0 and the CPU was free at 0, so its wait is 0.",
+    "P1 runs 8 ms, and the clock becomes 8. The program prints P1 with wait 0, and the total is still 0.",
+    "P2 arrived at 1, and the CPU was free at 8. Its wait is 8 minus 1, which is 7.",
+    "P2 runs 4 ms, the clock becomes 12, and the total waiting becomes 7.",
+    "P3 arrived at 2, and the CPU was free at 12. Its wait is 12 minus 2, which is 10.",
+    "P3 runs 9 ms, the clock becomes 21, and the total waiting becomes 17.",
+    "P4 arrived at 3, and the CPU was free at 21. Its wait is 21 minus 3, which is 18.",
+    "P4 runs 5 ms, the clock becomes 26, and the total waiting becomes 35.",
+    "The loop ends. The average waiting time is 35 divided by 4, which is 8.75 ms, the same as in the F C F S Gantt chart."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "Shortest job first, S J F, picks the ready process with the shortest next CPU burst. Ties are broken in F C F S order. If all jobs are ready at once, S J F provably minimizes the average waiting time. The first job's length is added to everyone's wait, so the shortest job should go first. In the diagram, running four jobs in arrival order gives an average turnaround of 14, and shortest first gives 11. If jobs arrive at different times, nonpreemptive S J F is not optimal, but its preemptive version, S R T F, is. The real problem is that the next burst length is unknown. Batch systems use the user's estimate, and short term scheduling predicts it from history. Also, long jobs can starve if short jobs keep arriving."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "This is the classic example. Four processes are ready at time 0, with CPU times P1 6, P2 8, P3 7 and P4 3 ms. Under F C F S the average wait would be 10.25 ms. At time 0, P4 has the shortest time, 3, so it is chosen.",
+    "At time 3 P4 is done. Ready are P1 with 6, P2 with 8 and P3 with 7, so the shortest, P1, runs.",
+    "At time 9 P1 is done. Ready are P3 with 7 and P2 with 8, so P3 runs.",
+    "At time 16 P3 is done. Only P2 is left, and it runs for 8 ms.",
+    "Average waiting time is 7, average turnaround 13, and average response 7 ms, with 3 context switches."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Now we run nonpreemptive S J F on the common set. At time 0 only P1 is ready. S J F is nonpreemptive, so short jobs that arrive later cannot stop P1.",
+    "At time 8 P1 is done. Ready are P2 with 4, P3 with 9 and P4 with 5, so the shortest, P2, runs.",
+    "At time 12 P2 is done. Ready are P3 with 9 and P4 with 5, so P4 runs.",
+    "At time 17 P4 is done, and P3 runs until 26.",
+    "Average waiting time is 7.75, average turnaround 14.25, and average response 7.75 ms. This is better than the 8.75 of F C F S."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "The table compares F C F S and S J F on five processes, A to E. Weighted, or normalized, turnaround is turnaround divided by CPU time, and 1 is ideal. Under S J F the average turnaround is 8 and the average weighted turnaround is 2.12. For example, C has weighted turnaround 16 divided by 5, which is 3.2. Under F C F S the average turnaround is 9 and the average weighted turnaround is 2.8. F C F S penalizes short jobs. In another set at the bottom, the 1 ms job C waits 99 ms behind the 100 ms job B, so its weighted turnaround is 100."
+  },
+  {
+   "slide": 19,
+   "text": "S J F needs the length of the next CPU burst, so we predict it from history with an exponential average. The new prediction equals alpha times the last actual burst, plus 1 minus alpha times the old prediction. Alpha is between 0 and 1. If alpha is 0, the last measurement is ignored and the prediction never changes. If alpha is 1, only the last burst counts. A common choice is one half. When the formula is expanded, older measurements weigh exponentially less. For example, with alpha 0.5 and a first prediction of 10, an actual burst of 6 gives a new prediction of 8. The chart shows the actual bursts and the predictions together."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "We step through code that computes the exponential average. The first prediction tau is 10 and alpha is 0.5. No burst has been measured yet.",
+    "Round 0: the actual burst is 6 and the prediction was 10. The new prediction is half of 6 plus half of 10, which is 8.",
+    "Round 1: actual 4, predicted 8. The new prediction is 6.",
+    "Round 2: actual 6, predicted 6. The prediction stays 6.",
+    "Round 3: actual 4, predicted 6. The new prediction is 5.",
+    "Round 4: the burst jumps to 13, and the prediction was 5. The new prediction is 9.",
+    "Round 5: actual 13, predicted 9. The new prediction is 11.",
+    "Round 6: actual 13, predicted 11. The new prediction is 12.",
+    "The loop ends and prints the next prediction, 12. After the bursts jumped to 13, the prediction caught up in a few steps: 5, 9, 11, 12."
+   ]
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "Shortest remaining time first, S R T F, is the preemptive version of S J F. When a new process arrives, its length is compared with the remaining time of the running one. At time 0 only P1 exists, so it starts running.",
+    "At time 1 P2 arrives with 4 ms, and the running P1 has 7 left. 4 is less than 7, so P1 is preempted and P2 runs.",
+    "At time 2 P3 arrives with 9 ms. The running P2 has only 3 left, so there is no preemption.",
+    "At time 3 P4 arrives with 5 ms. P2 has 2 left, which is still shorter, so again no preemption.",
+    "At time 5 P2 is done. The remaining times are P1 7, P3 9 and P4 5, so the shortest, P4, runs.",
+    "At time 10 P4 is done. The remaining times are P1 7 and P3 9, so P1 resumes where it left off.",
+    "At time 17 P1 is done, and only P3 is left. It runs until 26.",
+    "Average waiting time is 6.5, average turnaround 13, and average response 4.25 ms, with 4 context switches. P1 started at 0, was preempted at 1 and resumed at 10. This is the lowest average waiting time so far."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "In priority scheduling each process gets a priority number, and the highest priority ready process runs. In this course a smaller number means higher priority. Linux and Windows use different directions. Priorities come from internal factors, such as memory needs or the measured I/O to CPU ratio, or from external ones, such as importance, payment or policy. S J F is the special case where the priority is the predicted next burst, and if all priorities are equal, the algorithm becomes F C F S. Priority scheduling can be preemptive or nonpreemptive, and round robin can be used among processes of the same priority. In example a, five processes run with nonpreemptive priority and the average wait is 8.2 ms. Example b combines priority with round robin, with q equal to 2, and the average wait is 13.8 ms. A side effect is priority inversion: while a high priority job waits for a lock held by a low priority job, medium priority jobs cut in. The fix is priority inheritance."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "We run preemptive priority on the common set. The priorities are P1 2, P2 3, P3 1 and P4 4. A newly arrived process preempts the running one if it has higher priority. At time 0 only P1 exists, so it runs.",
+    "At time 1 P2 arrives with priority 3. The running P1 has priority 2, which is higher, so there is no preemption.",
+    "At time 2 P3 arrives with priority 1. P1 has lower priority, so it is preempted and P3 runs.",
+    "At time 3 P4 arrives with priority 4. The running P3 has higher priority, so there is no preemption.",
+    "At time 11 P3 is done. Ready are P1, P2 and P4, and the highest priority, P1, resumes.",
+    "At time 17 P1 is done. Ready are P2 and P4, so P2 runs.",
+    "At time 21 P2 is done, and P4 runs until 26.",
+    "Average waiting time is 10.75, average turnaround 17.25, and average response 8.5 ms, with 4 context switches."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "Starvation means a low priority job never runs because high priority jobs keep arriving. Aging raises its priority step by step while it waits. The rule here: for every 4 ms spent ready, the priority number drops by 1. L needs 3 ms and has priority 7. A new H job with 4 ms and priority 2 arrives every 4 ms. At time 0 H1 runs, and after waiting 4 ms L's priority becomes 6.",
+    "At time 4 L's priority is 6 and the new H2 has 2, so H2 runs. L's priority will become 5.",
+    "At time 8 L's priority is 5 and H3 has 2, so H3 runs. L's priority will become 4.",
+    "At time 12 L's priority is 4 and H4 has 2, so H4 runs. L's priority will become 3.",
+    "At time 16 L's priority is 3 and H5 has 2, so H5 runs. L's priority will become 2.",
+    "At time 20 L's priority is 2, equal to H6. Ties go to the earlier arrival, so L finally runs. It waited 20 ms.",
+    "Without aging, L's priority would stay at 7 and L would never run while H jobs keep coming. Aging turns an unbounded wait into a bounded one. In the worst case L waits the priority gap times 4 ms, which is 20 ms."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "Round robin is F C F S with preemption. Each process runs for at most one time quantum, q, and then goes to the tail of the queue. In the diagram, B uses its quantum and moves to the tail, and F runs next. With n ready processes and quantum q, ignoring context switches, no process waits longer than n minus 1 times q. So response time is bounded and there is no starvation. Turnaround is usually worse than S J F, but response time is better. An I/O-bound process uses a small part of its quantum and blocks, so CPU-bound processes get a bigger share. In the example, q is 20 and four processes arrive at time 0. The average wait is 73 ms and the average response is 28.5 ms. Under S J F the average wait would be 38."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "We trace round robin on the common set with q equal to 2 ms. With a small quantum, processes swap often and each gets its first turn quickly. At time 0 only P1 exists, and it runs for at most 2 ms.",
+    "At time 2 P1 used up its quantum, with 6 left, and goes to the tail. P2 and P3 arrived meanwhile and entered the queue before it. Next is P2.",
+    "At time 4 P2 used up its quantum, with 2 left. P4 arrived meanwhile and entered the queue before it. Next is P3.",
+    "At time 6 P3 used up its quantum, with 7 left, and goes to the tail. Next is P1.",
+    "At time 8 P1 used up its quantum, with 4 left. Next is P4.",
+    "At time 10 P4 used up its quantum, with 3 left. Next is P2.",
+    "At time 12 P2 finished before its quantum ran out. Next is P3.",
+    "At time 14 P3 used up its quantum, with 5 left. Next is P1.",
+    "At time 16 P1 used up its quantum, with 2 left. Next is P4.",
+    "At time 18 P4 used up its quantum, with 1 left. Next is P3.",
+    "At time 20 P3 used up its quantum, with 3 left. Next is P1.",
+    "At time 22 P1 finished before its quantum ran out. Next is P4.",
+    "At time 23 P4 also finished early. Next is P3.",
+    "At time 25 P3 used up its quantum with 1 left, but no other process is waiting. It gets a new quantum with no context switch.",
+    "Average waiting time is 12.75, average turnaround 19.25, and average response only 2 ms, but there are 12 context switches."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "Now the quantum is 5 ms. A larger quantum means fewer switches but longer response time. At time 0 P1 starts and runs for at most 5 ms.",
+    "At time 5 P1 used up its quantum, with 3 left. P2, P3 and P4 arrived meanwhile and entered the queue before it. Next is P2.",
+    "At time 9 P2 finished before its quantum ran out. Next is P3.",
+    "At time 14 P3 used up its quantum, with 4 left, and goes to the tail. Next is P4.",
+    "At time 19 P4 finished. Next is P1.",
+    "At time 22 P1 finished too, and only P3 is left.",
+    "Average waiting time is 11, average turnaround 17.5, and average response 5.5 ms, with only 5 context switches."
+   ]
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "We trace round robin code with q equal to 4. The variable t is the clock, and k is the index of the next process to arrive. At time 0 only P1 has arrived, so it enters the queue.",
+    "P1 leaves the queue and runs 4 ms, with 4 left. Meanwhile P2, P3 and P4 arrived. They enter the queue first, and then P1.",
+    "At time 8 P2 ran its last 4 ms and is done. Its completion time is printed.",
+    "At time 12 P3 used up its quantum, with 5 left, and returns to the tail.",
+    "At time 16 P4 used up its quantum, with 1 left, and returns to the tail.",
+    "At time 20 P1 ran its last 4 ms and is done.",
+    "At time 24 P3 used up its quantum, with 1 left, and returns to the tail.",
+    "At time 25 P4 finished its last 1 ms before the quantum ran out, so it does not go back in the queue.",
+    "At time 26 P3 finished its last 1 ms too.",
+    "The queue is empty and no process is left to arrive, so the loop ends. Average waiting time is 11.75, turnaround 18.25, and response 4.5 ms, with 8 dispatches and 7 context switches. New arrivals are queued before the preempted process because the code adds arrivals before it puts the process back."
+   ]
+  },
+  {
+   "slide": 29,
+   "text": "Choosing the time quantum is a trade-off. The table shows the common set with different quantum values. With q equal to 2, the average response is 2 ms, but there are 12 context switches. As q grows, response time gets longer and the number of switches drops. Once q is 9 or more, the longest burst, round robin is exactly F C F S, with response 8.75 ms and 3 switches. Average waiting and turnaround do not change in a steady direction with q. For example, q equal to 3 is worse than q equal to 2. On a real system each switch costs CPU time."
+  },
+  {
+   "slide": 30,
+   "text": "On the left, a single 10 ms process makes no switch with q equal to 12, one switch with q equal to 6, and nine switches with q equal to 1. If each process uses its full quantum, the fraction of CPU lost is the switch time s divided by q plus s. With q of 4 ms and a switch of 1 ms, 20 percent of the CPU is wasted. With q of 100 ms the loss is about 1 percent, but the system responds slowly. Today a switch takes a few microseconds and a typical quantum is 1 to 100 ms. A rule of thumb is that about 80 percent of CPU bursts should be shorter than q. The chart on the right shows that average turnaround does not improve steadily as q grows."
+  },
+  {
+   "slide": 31,
+   "text": "In a multilevel queue, M L Q, the ready queue is split into classes. Each process is permanently assigned to one queue by its type, for example foreground or background. Each queue has its own algorithm, such as round robin with a short quantum for the foreground and F C F S for the background. Among the queues there are two options. With fixed priority, a lower queue runs only when the upper one is empty, which can cause starvation. With time slicing, for example, 80 percent of the CPU goes to the foreground and 20 percent to the background. The diagram shows real time, system, interactive and batch queues from highest to lowest priority. M L Q has low overhead but is inflexible, because a process cannot change queues. When processes change queues based on their behavior, we have the feedback queue, M L F Q."
+  },
+  {
+   "slide": 32,
+   "text": "In a multilevel feedback queue, M L F Q, processes move between queues based on their behavior. The diagram has three queues: Q0 with q of 8 ms, Q1 with 16 ms, and Q2 with F C F S. Q1 runs only if Q0 is empty, and Q2 only if both are empty. The rules are these. The job with higher priority runs, and equal priorities share with round robin. A new job enters the top queue, because it is assumed to be short at first. A job that uses up its allotment at a level moves down one level, no matter how many times it gave up the CPU. After a fixed period, all jobs move back to the top queue. This priority boost prevents starvation and gives a job whose behavior changed a new chance. Short jobs finish at the top, and long CPU jobs sink down."
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "We trace M L F Q on an example. There are three queues: Q0 with q of 8, Q1 with q of 16, and Q2 with F C F S. A arrives at 0 and needs 30 ms, B at 2 needs 6, C at 4 needs 20, and D at 25 needs 4. A preempted job returns to the head of its queue. At time 0 A enters Q0 and runs for 8 ms, and B and C are added to Q0.",
+    "At time 8 A used up its quantum and moves down to Q1. B, next in Q0, runs.",
+    "At time 14 B finished in 6 ms, before its quantum ran out. Now C runs 8 ms in Q0.",
+    "At time 22 C also moves down to Q1. Q0 is empty, so A at the head of Q1 runs with a 16 ms quantum.",
+    "At time 25 D arrives and enters Q0. Since this is the upper queue, D preempts A. A returns to the head of Q1 with 13 ms of its quantum left.",
+    "At time 29 D finished in 4 ms, with response 0 and waiting 0. A uses the remaining 13 ms of its Q1 quantum.",
+    "At time 42 A used up its Q1 quantum too and moves to Q2. C runs in Q1, and 12 ms is enough.",
+    "At time 54 Q0 and Q1 are empty. A runs its last 6 ms in Q2 and finishes at 60.",
+    "Average turnaround is 31.5, average waiting 16.5, and average response 4 ms. The short jobs B and D finish quickly in the top queue, and the long job A sinks down."
+   ]
+  },
+  {
+   "slide": 34,
+   "text": "M L F Q faces two problems in practice. The first is gaming the scheduler. A job that does I/O just before its quantum ends can stay on top and monopolize the CPU. The fix is to count the total CPU use at each level, as the picture shows: after 10 ms in total the job moves down. The second problem is starvation and changing behavior. Many interactive jobs can starve long ones, and a long job that later becomes interactive goes unnoticed. The fix is the periodic priority boost. A historical note: in the C T S S system of 1962, pressing Enter at the terminal moved a process to the top class, and users soon pressed Enter to speed up their jobs. Today Solaris, FreeBSD, Windows and macOS use the M L F Q idea. Since version 2.6.23, Linux uses fair sharing instead."
+  },
+  {
+   "slide": 35,
+   "text": "In guaranteed scheduling, with n users or processes, each is promised one n-th of the CPU. For each one we compute the ratio of CPU received to CPU entitled, and the lowest ratio runs. A process at 0.5 goes ahead, and one at 2 waits. In fair share scheduling, shares go to users or groups, not to processes. A user who starts many processes cannot get more CPU. In the diagram, with per process round robin, user 1 with four processes gets 80 percent of the CPU. With per user sharing, each user gets 50 percent. Today Linux control groups, systemd user slices and Kubernetes CPU requests all use this idea of weights for groups."
+  },
+  {
+   "slide": 36,
+   "text": "In lottery scheduling each process gets tickets. In every time slice a random ticket is drawn, and its holder runs. In the long run, a process's share equals its tickets divided by the total. In the diagram, A has 100 tickets, B 50 and C 250, so 400 in total. The draw is 300, so C wins. The chances are 25 percent for A, 12.5 for B and 62.5 for C. It is simple to implement: a random number and a running total over a list are enough. A new process has a chance as soon as it gets tickets. With ticket transfer, a client waiting on a server can hand its tickets to the server. Because it is random, lottery can be unfair in the short run. Its deterministic counterpart is stride scheduling."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "We trace the loop that makes a lottery decision. The ticket list is A 30, B 10 and C 60, 100 in total. The number drawn is 47, and counter holds the running total, starting at 0.",
+    "At A the counter becomes 30. 30 is not above 47, so the ticket is not in A's range. We go to the next node.",
+    "At B the counter becomes 40. That is not above 47 either, so we go to the next node.",
+    "At C the counter becomes 100, which is above 47. C wins, and the loop breaks.",
+    "In the next slice a new number is drawn, 35. The counter starts from zero, and the list is scanned from the head again.",
+    "At A the counter becomes 30, not above 35, so we move on.",
+    "At B the counter becomes 40, which is above 35. B wins, and the loop breaks.",
+    "In the third slice the draw is 12, and the counter starts from zero again.",
+    "At A the counter becomes 30, which is above 12. A wins.",
+    "The draws chose C, B and A, so each ran once in three slices. In the short run the share is not proportional to tickets. It approaches 30, 10 and 60 percent only in the long run. Sorting the list by tickets in decreasing order shortens the scan."
+   ]
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "Stride scheduling is the deterministic form of lottery. The stride is a large number divided by the tickets, here one zero zero zero zero divided by tickets. So A has stride 100, B 200, and C 40. In each slice the process with the smallest pass value runs and adds its stride to its pass. Ties go in the order A, B, C. In slice 1 all pass values are 0, so A runs and its pass becomes 100.",
+    "Slice 2: A 100, B 0, C 0. The smallest is B, so B runs and its pass becomes 200.",
+    "Slice 3: A 100, B 200, C 0. C runs and its pass becomes 40.",
+    "Slice 4: C is still the smallest at 40. C runs and its pass becomes 80.",
+    "Slice 5: C at 80 is still the smallest. C runs and its pass becomes 120.",
+    "Slice 6: A 100, C 120, B 200. A runs and its pass becomes 200.",
+    "Slice 7: A 200, B 200, C 120. C runs and its pass becomes 160.",
+    "Slice 8: C at 160 is the smallest. C runs and its pass becomes 200.",
+    "In 8 slices A ran twice, B once and C five times. This is exactly 2 to 1 to 5, the ratio of 100 to 50 to 250 tickets. With a lottery this ratio holds only in the long run. The drawback of stride is global state: a new process with pass 0 would take over the CPU, so it starts at the current minimum pass. The virtual runtime of Linux C F S is a very close idea."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "The kernel schedules kernel threads, not processes, and a library manages user threads. In process contention scope, P C S, used in the many to one and many to many models, the library has user threads compete for the lightweight processes of their own process. In system contention scope, S C S, the kernel chooses among all threads in the system. Linux, Windows and macOS use the one to one model, so they use only S C S. Current P C S examples are Java 21 virtual threads and Go goroutines, which a run-time scheduler maps onto a few carrier threads. The code on the right reads the scope with pthread attr get scope and sets system scope with pthread attr set scope before creating a thread. Linux and macOS support only system scope."
+  },
+  {
+   "slide": 40,
+   "text": "There are two basic approaches to multiprocessor scheduling. In asymmetric multiprocessing, A M P, a single master processor does all scheduling and I/O. It is simple, but it is a bottleneck. In symmetric multiprocessing, S M P, each processor schedules itself, and most modern general purpose systems work this way. The diagram shows two queue layouts. In layout a, all cores share one ready queue. The load balances itself, but there is lock contention and poor cache affinity. In layout b, each core has its own queue. A job is first assigned to a core and then runs from that core's queue. There is almost no locking and caches stay warm. Linux, Windows and FreeBSD use this. The price is that queues can become unbalanced, so load balancing is needed."
+  },
+  {
+   "slide": 41,
+   "text": "On a cache miss, a core can spend up to 50 percent of its time waiting for data from memory. This is called a memory stall. In the diagram, a single threaded core waits for memory again and again. Simultaneous multithreading, S M T, such as Intel Hyper-Threading, puts two hardware threads on one core, so one runs while the other waits. The operating system sees each hardware thread as a separate logical CPU. This gives two levels of scheduling. The operating system chooses which software thread runs on which logical CPU, and the core's hardware chooses which hardware thread executes at each moment. Sibling logical CPUs share execution units. So putting two heavy jobs on the same core while another physical core is idle is a bad decision."
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "This slide shows load balancing on four CPUs. At the start, CPU 0's queue has 5 jobs and CPU 3 is idle. With per core queues, this imbalance does not fix itself.",
+    "In push migration, a periodic balancer compares the loads and pushes 2 jobs from the overloaded CPU 0 to CPU 3.",
+    "Meanwhile the only job on CPU 2 finished, so CPU 2 is now idle.",
+    "In pull migration, the idle CPU 2 steals a job from the busiest queue. Linux uses both methods.",
+    "Balance is restored, but the moved job's cache is cold on its new CPU. Linux balances first among S M T siblings and shared caches, and less often across NUMA nodes."
+   ]
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "We trace the balancing code. The four queues hold 3, 0, 5 and 2 jobs. CPU 1's queue is empty, so it calls balance for itself, which is pull balancing. At first max is set to the CPU itself, 1.",
+    "For CPU 0 the queue has 3 jobs, more than the busiest so far, so max becomes 0.",
+    "CPU 1 has 0 jobs, so it is not busier.",
+    "CPU 2 has 5 jobs, more than the busiest so far, so max becomes 2.",
+    "CPU 3 has 2 jobs, so it is not busier.",
+    "The number of jobs to move is half the difference: 5 minus 0, divided by 2, which is 2. Moving half the difference brings the two queues close to equal.",
+    "First migration: H, at the tail of CPU 2's queue, moves to CPU 1. Jobs at the tail are the most recent arrivals, so their caches are the coldest.",
+    "Second migration: G also moves to CPU 1. The queue lengths are now 3, 2, 3 and 2. The moved jobs find a cold cache and T L B on the new CPU. This is the price of affinity."
+   ]
+  },
+  {
+   "slide": 44,
+   "text": "Processor affinity means keeping a thread on the CPU where its cache and T L B are warm. With soft affinity, the scheduler tries but does not guarantee it. With hard affinity, an allowed set of CPUs is given, for example with the sched set affinity call or the taskset command. On NUMA systems a thread should run on the node where its memory is, because local access is fast and remote access is slow. Linux automatic NUMA balancing moves pages and tasks closer together. Load balancing and affinity conflict: migration restores balance but breaks cache warmth and locality. Heterogeneous systems, such as ARM big dot LITTLE, Intel P and E cores and Apple M series chips, mix fast and efficient cores. Linux energy aware scheduling places work on the core that meets the performance target with the least energy."
+  },
+  {
+   "slide": 45,
+   "text": "Real time systems are of two kinds. In hard real time, missing a deadline means system failure. Examples are A B S brakes, airbags, industrial robot control and flight control. In soft real time, critical tasks get preference but there is no guarantee, and a miss only lowers quality. Examples are video streaming, voice calls, games and audio playback. The diagram shows the event latency. After an event, there is the interrupt latency, the interrupt handler, then conflicts and dispatch before the real time process runs. Conflicts include preempting work running in the kernel and releasing resources held by low priority processes. So a preemptive, priority based kernel is needed, and hard guarantees also need admission control. Algorithms can be static, such as R M, or dynamic, such as E D F."
+  },
+  {
+   "slide": 46,
+   "text": "A periodic task has a processing time t, a deadline d and a period p, and here the deadline equals the period. Its utilization is t divided by p. In rate monotonic scheduling, R M, the static priority is one over the period, so a shorter period means higher priority. R M is optimal among static priority algorithms. The Liu and Layland bound says that if the total utilization is at most n times the quantity 2 to the power one over n, minus 1, then R M meets every deadline. The bound is 1 for one task, about 0.828 for two, about 0.780 for three, and approaches the natural log of 2, about 0.693, as n grows. This condition is sufficient, not necessary. In the example, P1 has period 50 and time 20, and P2 has period 100 and time 35. The utilization is 0.40 plus 0.35, which is 0.75. That is below 0.828, so the set is schedulable with R M."
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "We compare R M and E D F on the same set. P1 has period 50 and time 25, and P2 has period 80 and time 35. The utilization is 0.5 plus 0.4375, about 0.94, which is above 0.828, so R M has no guarantee. Under R M, P1 has the shorter period and runs first, from 0 to 25. Then P2 runs from 25 to 50.",
+    "At time 50 P1's next job arrives and, with its higher static priority, preempts P2. P2 runs 5 more ms from 75 to 80, but time is up. P2 misses its deadline at 80, 5 ms short.",
+    "Under E D F the deadline sets the priority. At time 50 P1's deadline is 100 and P2's is 80, so P2 continues and finishes at 60.",
+    "At time 80 P2's next job has deadline 160 and P1's is 100, so P1 runs until 85. At 100, P1 with deadline 150 goes first again. Every deadline is met.",
+    "For E D F the condition is that the total utilization is at most 1, for preemptive, independent tasks whose deadline equals their period. Here 0.94 is below 1, and there is no miss over the 400 ms hyperperiod. The price is dynamic priorities and unpredictable losses under overload. Linux sched deadline combines E D F with bandwidth protection."
+   ]
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "We trace the code of the Liu and Layland test. The tasks are T1 with period 20 and time 5, T2 with period 50 and time 10, and T3 with period 100 and time 30. The total utilization U starts at zero.",
+    "T1 adds 5 divided by 20, which is 0.25. U becomes 0.25.",
+    "T2 adds 10 divided by 50, which is 0.2. U becomes 0.45.",
+    "T3 adds 30 divided by 100, which is 0.3. U becomes 0.75.",
+    "The bound for three tasks is 0.7798. U is 0.75, below the bound, so the function returns 1: R M meets every deadline.",
+    "The second call uses the set from the R M and E D F example: P1 with period 50 and time 25, and P2 with period 80 and time 35.",
+    "P1 adds 25 divided by 50, which is 0.5.",
+    "P2 adds 35 divided by 80, which is 0.4375. U becomes 0.9375.",
+    "The bound for two tasks is 0.8284. U exceeds the bound but is at most 1, so the function returns 0: the test cannot decide. On this set R M really misses a deadline, while E D F meets them all. The test is a sufficient condition, so a 0 means we must draw a schedule to decide."
+   ]
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "We trace an E D F scheduler. There are three periodic jobs: A with period 3 and time 1, B with period 4 and time 1, and C with period 6 and time 2. The utilization is 0.917, which is at most 1. The common period is 12 ms, and a decision is made every millisecond.",
+    "At time 0 A, B and C start a new period. Their deadlines are A 3, B 4 and C 6, so the earliest, A, runs.",
+    "At time 1 B and C are ready, with deadlines 4 and 6, so B runs.",
+    "At time 2 C runs, and at time 3 A starts a new period and runs. Every millisecond the ready job with the earliest deadline is chosen.",
+    "At time 4 B starts a new period. B and C are ready, with deadlines 8 and 6, so C runs.",
+    "At time 5 only B is ready, with deadline 8, so B runs.",
+    "At times 6 and 7, A and then C run. A and C both started a new period at time 6.",
+    "At time 8 B starts a new period. B and C both have deadline 12, and B runs.",
+    "At time 9 A starts a new period. A and C both have deadline 12, and A runs.",
+    "At time 10 C runs, and at time 11 the CPU is idle. 11 ms of work were done in 12 ms, so 1 ms is idle. No job missed its deadline."
+   ]
+  },
+  {
+   "slide": 50,
+   "text": "POSIX real time scheduling is set through a pthread attribute object. First, inheritance must be turned off with explicit scheduling, otherwise the policy is ignored. Then the policy is set, here sched FIFO, and a priority from 1 to 99 is given before the thread is created. The table lists four policies. Sched FIFO has a fixed priority and no time slice, and the thread runs until it blocks or yields. Sched R R is FIFO plus time slicing among equal priorities. Sched other is the default, which uses E E V D F on Linux. Sched deadline is Linux's E D F with runtime, deadline and period. These calls need privilege, and in the shell the chrt command does the same. Linux gives real time jobs at most 0.95 seconds of every second."
+  },
+  {
+   "slide": 51,
+   "text": "Linux has several scheduling classes, listed in priority order. The stop class is used inside the kernel for stopping CPUs and migration, and it preempts everything. The deadline class runs sched deadline tasks with E D F and bandwidth protection. The real time class runs sched FIFO and sched R R with 100 priority queues and a bitmap, so selection takes constant time. The fair class runs normal, batch and idle tasks, with C F S from version 2.6.23 to 6.5 and E E V D F from 6.6. The ext class, from 6.12, runs schedulers written in BPF. At the bottom, the idle class runs the idle loop when there is no work. On the kernel priority scale a lower number is higher priority: 0 to 99 are real time, and 100 to 139 are fair tasks, matching nice values from minus 20 to 19."
+  },
+  {
+   "slide": 52,
+   "text": "The Completely Fair Scheduler, C F S, was used from Linux 2.6.23 to 6.5. Instead of a fixed time slice, it tracks each task's virtual runtime, and the task with the smallest one runs. The tasks are kept in a tree, and the leftmost node, with the smallest virtual runtime, runs next. Virtual runtime grows by the time run, times 1024, divided by the task's weight. The weight comes from the nice value: nice 0 gives 1024, nice 5 gives 335, and nice minus 5 gives 3121. Each nice step changes CPU share by about 10 percent. For example, with CPU-bound A at nice 0 and B at nice 5, A gets about 75 percent and B about 25 percent. A sleeping I/O-bound task's virtual runtime grows little, so it goes to the front when it wakes. Insertion into the tree takes order log n, and selection takes constant time."
+  },
+  {
+   "slide": 53,
+   "steps": [
+    "We trace a simplified C F S tick handler. Each tick runs a task for 3 ms. A has nice 0 and weight 1024, and B has nice 5 and weight 335. Both are CPU-bound and both virtual runtimes are 0. On a tie, A was inserted first, so it is leftmost.",
+    "A's virtual runtime, 0, is not more than B's, so A runs. 3000 times 1024 divided by 1024, which is 3000, is added.",
+    "Now B is leftmost, since 0 is less than 3000. B runs, and 3000 times 1024 divided by 335, which is 9170, is added. A low weight means fast aging.",
+    "A is at 3000 and B at 9170, so A runs and reaches 6000.",
+    "A is leftmost again, 6000 against 9170. A runs and reaches 9000.",
+    "A is leftmost again, 9000 against 9170. A runs and reaches 12000.",
+    "Now B is leftmost, since 9170 is less than 12000. B runs, and its virtual runtime becomes 18340.",
+    "A is at 12000, less than B's 18340. A runs and reaches 15000.",
+    "A is leftmost again, 15000 against 18340. A runs and reaches 18000.",
+    "A is leftmost again, 18000 against 18340. A runs and reaches 21000.",
+    "In 9 ticks A ran 7 times and B twice. In the long run the share approaches the weight ratio of 1024 to 335, about 75 and 25 percent. There is no fixed time slice. The share comes from the weight."
+   ]
+  },
+  {
+   "slide": 54,
+   "steps": [
+    "E E V D F, earliest eligible virtual deadline first, replaced C F S in Linux 6.6. A task is eligible if it is behind or exactly at its share, which means its virtual runtime v is at most the average V. Its virtual deadline is v plus its slice divided by its weight. Among eligible tasks, the one with the earliest virtual deadline runs. Here three tasks have equal weight. A and B are at 12 and C at 15, so V is 13. C is ahead and not eligible. A and B are eligible, with deadlines 15 and 13, so B runs.",
+    "B ran 1 ms, so its v is 13 and its new deadline is 14. V is 13.33. A and B are eligible, and B has the earliest deadline, so B runs again.",
+    "B moved to 14, and V is 13.67. Now only A is eligible, because B and C are ahead of the average. A runs its 3 ms slice.",
+    "A ran 3 ms, so its v is 15 and its new deadline is 18. V is 14.67, and only B, at 14, is eligible, so B runs.",
+    "V is 15, and all three tasks are eligible. The deadlines are A 18, B 16 and C 18, so B runs. B asks for a short slice, so it runs more often but briefly. Thanks to the eligibility rule its long run share is still equal. Weights come from nice, as in C F S."
+   ]
+  },
+  {
+   "slide": 55,
+   "text": "Windows scheduling is preemptive and priority based. The highest priority ready thread runs until it blocks, its quantum ends, or a higher priority thread arrives. There are 32 levels: 1 to 15 are the variable class, 16 to 31 are the real time class, and 0 is for the zero page thread. There is one queue per level, and when there is no work, the idle thread runs. The table gives the number for each priority class and relative priority. For example, normal priority in the normal class is 8. In the variable class there are dynamic boosts. On I/O completion, more for keyboard and mouse, for the foreground window and on GUI wakeups, the priority rises for a while. It then drops by 1 each quantum and never goes above 15. A thread that has been starved for about 4 seconds is raised to 15 for one quantum. The quantum is about 2 clock ticks on clients and 12 on servers."
+  },
+  {
+   "slide": 56,
+   "text": "There are four ways to evaluate scheduling algorithms. Deterministic modeling computes each algorithm's result for a given workload, like the Gantt charts in this chapter. It is exact and simple, but valid only for that input. Queueing models compute averages from arrival and service distributions. Little's law says that n equals lambda times W. If 7 processes arrive per second and each stays 2 seconds on average, there are on average 14 processes in the system. Simulation drives a programmed model of the system with random data or a trace recorded from a real system. It is accurate but can take hours. Implementation tries the algorithm in a real kernel. Today, with sched ext, BPF schedulers can be loaded without rebuilding the kernel. The catch is that user behavior also adapts to the algorithm."
+  },
+  {
+   "slide": 57,
+   "text": "The table compares all algorithms on the common set. Average waiting times are: F C F S 8.75, S J F 7.75, S R T F 6.5, preemptive priority 10.75, round robin with q of 2 12.75, and with q of 5 11 ms. S R T F is best in average waiting, but it needs to know the burst lengths. Round robin with q of 2 is best in response, 2 ms, but it makes the most switches, 12. Priority scheduling optimizes importance, not waiting time. There is no single best algorithm. The choice depends on the goal: response, throughput, fairness or deadlines."
+  },
+  {
+   "slide": 58,
+   "text": "This slide has three exercises. First, A, B and C all arrive at time 0 and each needs 5 ms. Find the average turnaround and response times under S J F and under round robin with q of 1 ms. Second, A arrives at 0 and needs 100 ms, and B and C arrive at 10 and need 10 ms each. Compare nonpreemptive S J F and S R T F with the same measures. Third, an unfairness metric U compares the completion times of two jobs with equal tickets that each need L slices. Find U under round robin, and say how U changes with L under lottery. Try to solve them yourself first, then check the answers on the slide."
+  },
+  {
+   "slide": 59,
+   "text": "The first set of review questions has four parts. At which state transitions does a nonpreemptive scheduler make decisions? Three processes need 5, 2 and 1 ms and arrive at time 0 in that order: what is the average waiting time under F C F S and S J F? With alpha 0.5 and a first prediction of 8, the measured bursts are 4 and 12 ms: what is the next prediction? And in round robin, what happens if the quantum is very large or very small, and with q of 4 ms and a 1 ms switch, what fraction of time is lost? Try to answer first, then check the answers on the slide."
+  },
+  {
+   "slide": 60,
+   "text": "The second set of review questions has four more parts. Why does S R T F preempt P1 at time 1 on the common set? With per core queues, CPU 1 became idle while CPUs 0, 2 and 3 hold 3, 5 and 2 jobs: how many jobs does pull balancing move, from where, and at what cost? Are P1, with period 40 and time 10, and P2, with period 60 and time 30, schedulable with R M? How do two CPU-bound tasks with nice 0 and nice 5 share the CPU under C F S, and what does eligible mean in E E V D F? Try to answer first, then check the answers on the slide."
+  },
+  {
+   "slide": 61,
+   "text": "The references for this chapter are: Silberschatz, Galvin and Gagne, Operating System Concepts, chapter 5. Tanenbaum and Bos, Modern Operating Systems, section 2.4. Arpaci-Dusseau and Arpaci-Dusseau, Operating Systems: Three Easy Pieces, the chapters on scheduling. Yosifovich, Ionescu, Russinovich and Solomon, Windows Internals, chapter 4. The Linux kernel documentation on E E V D F, C F S, sched deadline and sched ext. And three papers: Stoica and Abdel-Wahab on E E V D F, Liu and Layland on real time scheduling, and Waldspurger and Weihl on lottery scheduling."
+  },
+  {
+   "slide": 62,
+   "text": "This is the end of Chapter 5, CPU Scheduling. The next chapter is Chapter 6: Synchronization."
+  }
+ ]
+}

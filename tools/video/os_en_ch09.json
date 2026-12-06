@@ -1,0 +1,616 @@
+{
+ "deck": "files/os/slides/Chapter_09_Virtual_Memory.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Operating Systems course. This is Chapter 9, Virtual Memory. We cover demand paging, page faults, and the effective access time. Then we look at copy-on-write and memory-mapped files, the main page replacement algorithms, frame allocation and thrashing, design issues such as page size and the T L B reach, kernel memory allocators, and how Linux and Windows handle virtual memory."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you should explain the purpose of virtual memory, the valid-invalid bit, the steps of a page fault, and instruction restart. Second, you should compute the effective access time from the page-fault probability and compare hard disks, SSDs, and compressed swap. Third, you should trace copy-on-write after fork and understand memory-mapped files. Fourth, you should run the replacement algorithms by hand, from FIFO to WSClock. Fifth, you should compare frame allocation methods and explain thrashing. Finally, you should recognize design issues and the approaches of Linux and Windows."
+  },
+  {
+   "slide": 3,
+   "text": "We start with a short review of paging. A virtual address has two parts, a page number p and an offset d. The page table maps the page number to a frame, and the offset stays the same. The T L B caches recent translations. Its hit ratio is above 99 percent, and on a miss the hardware walks the page table, which has 4 or 5 levels on x86-64. Each entry holds a frame number, a valid bit, a reference bit R, a modify bit M, and protection bits. If the entry is invalid, a page fault occurs. The kernel then brings the page in from the backing store, and if memory is full, it first removes a victim page."
+  },
+  {
+   "slide": 4,
+   "text": "Why do we need virtual memory? Programs rarely use all their code. Error-handling routines, rarely used options, and arrays allocated larger than needed often stay unused. Swapping a whole process to disk is expensive for a large process. Virtual memory separates logical memory from physical memory, so a process can run while only part of it is in memory. The benefits are clear. Programs are not limited by the size of physical memory. Each process needs fewer frames, so more processes can run. Loading and swapping need less I/O, and sharing becomes easier. In the past, programmers split large programs by hand with overlays. Now the operating system does this at page granularity. In the figure, only pages 0, 2, and 5 are in memory, and the rest are on disk."
+  },
+  {
+   "slide": 5,
+   "text": "A process sees its memory as contiguous addresses starting at 0. Physical memory, however, is made of scattered frames, and the MMU does the mapping. The stack grows down from the highest user address, and the heap grows up. The unused space between them is a hole, and it costs no pages or frames. A page needs physical memory only when the stack or heap actually grows into it. This is called a sparse address space. On x86-64, virtual addresses are 48 bits, which gives 128 tebibytes for user space, or 57 bits with 5-level paging. ASLR places the regions at random locations on every run. On Linux, you can see the regions of a process in the file proc self maps. Each line is a virtual memory area, or VMA."
+  },
+  {
+   "slide": 6,
+   "text": "Virtual memory makes it easy to share pages between processes. The same frame can appear in several page tables. Shared libraries such as libc are a common example. Their read-only code pages are mapped into each process at its own address, but there is only one physical copy. Shared memory for interprocess communication works the same way: two processes map the same region. During fork, pages are shared instead of copied, using copy-on-write. Writable data pages, however, stay private to each process. In the figure, processes A and B both point to one copy of the libc code, while each has its own data."
+  },
+  {
+   "slide": 7,
+   "text": "Demand paging loads no pages, or very few, when a process starts. A page is brought in only when it is accessed. This is lazy loading. It means less I/O, less memory, faster startup, and more users. On each access, the system checks two things. If the address is in no region, the process is terminated. If it is valid but not in memory, the page is brought in. The part of the system that handles single pages is called the pager. In pure demand paging, even the first instruction causes a fault, but thanks to locality the fault rate soon drops. In the figure, pages A, C, and F are in memory, and the others are only on disk."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "This slide shows the valid-invalid bit in action. At the start, every entry of the page table is set to invalid, and no frames are allocated.",
+    "The CPU accesses page 2. The MMU sees the invalid bit in the entry and raises a page-fault trap.",
+    "The kernel checks that the address lies in a valid region. It reads the page into free frame 5, sets the entry to frame 5 and valid, and the instruction runs again.",
+    "Later accesses to page 2 are now translated directly, and the translation is also loaded into the T L B.",
+    "Now the process accesses page 6, which is in no region. This is an invalid reference, so the kernel terminates the process with SIGSEGV."
+   ]
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "This slide shows the six steps of handling a page fault. The process accesses address M, and the bit in its page table entry is invalid.",
+    "Step 1, reference. The MMU reads the entry and finds that the page is not in memory.",
+    "Step 2, trap. The hardware enters the kernel. The kernel checks that the reference is valid, otherwise it terminates the process.",
+    "Step 3. The kernel finds where the page is on the backing store, in swap space or in a file, and chooses a free frame.",
+    "Step 4. A disk read is scheduled, and the page is read into frame 7. While the disk works, the CPU runs another process.",
+    "Step 5. The kernel writes frame 7 into the page table entry and sets the bit to valid.",
+    "Step 6, restart. The faulting instruction runs again, and the process continues as if the page had always been there. On x86, the faulting address is saved in the C R 2 register."
+   ]
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "Here we trace a translate function. The T L B holds pages 0 and 1. Page 2 is in memory in frame 5 but not in the T L B, and page 3 is on disk. The first call is translate with hex 2 A 1 0.",
+    "The upper bits give the page number and the low 12 bits give the offset. So p is 2 and d is hex A 1 0, with 4 kilobyte pages.",
+    "Page 2 is not in the T L B. This is a miss, so f is minus 1, and translation goes to the page table.",
+    "Entry 2 has the valid bit set. The page is in memory, so there is no page fault, and the page fault call is skipped.",
+    "The frame number 5 is read from the table, and the pair page 2, frame 5 is added to the T L B. The next access to this page needs no table walk.",
+    "The R bit of page 2 is set, because replacement algorithms use it. The physical address is frame 5 shifted left by 12, combined with the offset, which gives hex 5 A 1 0.",
+    "The second call is translate with hex 2 B 0 4. Again p is 2 and d is hex B 0 4. This time it is a T L B hit, f is 5, and the page table is not touched.",
+    "The if block is skipped and the result is hex 5 B 0 4. Thanks to locality, most accesses follow this fast path.",
+    "The third call is translate with hex 3 0 0 8. Now p is 3 and d is hex 8. Page 3 is not in the T L B, so this is a miss and f is minus 1.",
+    "Entry 3 has the invalid bit, so a page fault occurs. The kernel reads the page from disk into free frame 7, and the process waits.",
+    "The fault handler set entry 3 to valid with frame 7. When the instruction runs again, f is 7, and the pair is added to the T L B.",
+    "The result is hex 7 0 0 8. Over three translations we had 1 T L B hit and 2 misses, and one of the misses was a page fault with disk I/O."
+   ]
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "This timeline shows the cost of a page fault for process A. In steps 1 to 5, the CPU traps to the kernel, saves the registers, checks that the reference is legal, and finds the page on disk.",
+    "In steps 6 to 9, a read request goes on the disk queue, and the device works. On a hard disk this includes seek and rotational delay. Meanwhile, the CPU runs process B, and A is blocked.",
+    "In steps 10 to 13, the I/O complete interrupt arrives. The kernel saves the state of B, updates the page table, and puts A on the ready queue.",
+    "In steps 14 and 15, A gets the CPU again. Its registers and page table are reloaded, and the interrupted instruction runs from the start. Reading the page is by far the largest cost."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "A fault can happen while fetching an instruction or reading an operand. In most cases, running the instruction again is enough. The hard case is an instruction that faults after it has already changed some state. For example, an IBM 360 block move may cross a page boundary, or autoincrement addressing may have already changed a register. On the Motorola 680x0, the operating system may not even know where a faulting instruction began. Solutions include probing both ends before the instruction starts, or keeping old values in temporary registers and rolling back. Modern CPUs guarantee precise exceptions in hardware. Linux has three fault types. A minor fault only updates the table, because the page is already in memory. A major fault reads the page from disk. An invalid fault ends with SIGSEGV. Tools such as time, the ps command, and perf can count these faults."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "The effective access time formula is: 1 minus p, times the memory access time, plus p times the page-fault time. Here memory access is 100 nanoseconds. On a hard disk, a fault takes 25 milliseconds. With p equal to 0.001, the effective access time is about 25 microseconds, so memory becomes about 251 times slower.",
+    "Suppose we allow at most a 10 percent slowdown, that is, 110 nanoseconds. Then p must be less than 4 times 10 to the minus 7. That means fewer than one fault in 2.5 million accesses.",
+    "With fast storage the picture changes. On NVMe at 100 microseconds, the same p gives about 200 nanoseconds, and with zram about 110 nanoseconds. The penalty is much smaller, but memory is still far faster, so replacement algorithms still matter."
+   ]
+  },
+  {
+   "slide": 14,
+   "text": "Where do pages come from? File-backed pages, such as code, read-only data, and mapped files, can simply be dropped when they are clean, and read again from the file later. Anonymous pages, such as the heap, the stack, and modified data, have no file behind them. They must be written to swap space before they are dropped. New pages for the bss and the heap use zero-fill-on-demand. They get a zeroed frame on first access, so old data from another process never leaks. The operating system keeps a pool of free frames, so it does not need to search at fault time. When the pool runs low, page reclaim starts. Swap space can be a partition or a file. On Linux, the swapon command with the show option lists it."
+  },
+  {
+   "slide": 15,
+   "text": "This slide compares two ways to manage swap space. With static swap space, the system allocates a contiguous area of the full process size when the process starts. The disk address of a page is simply the base plus the page number times the page size. With dynamic swap space, nothing is allocated in advance. When a page goes out, a free slot is found, and its address is kept in a per-page disk map. Unmodified code pages are never written to swap. They are read again from the executable file. Swap can be a separate disk partition, as on Linux, or a file in the file system, such as a swap file on Linux or pagefile dot sys on Windows."
+  },
+  {
+   "slide": 16,
+   "text": "Copy-on-write makes fork cheap. Fork does not copy the parent's pages. Parent and child share them, and writable pages are marked read-only and copy-on-write in both. When either process writes, a protection fault occurs. The kernel then copies only that one page and maps the writable copy into the writer. Unmodified pages, such as code and read-only data, stay shared. So fork followed by exec costs almost nothing. The frame for the copy comes from the zero-fill pool. The vfork call does not even copy the page table, and the parent waits. Today posix spawn is preferred. In the figure, after process 1 writes page C, only C is copied. The unit of sharing is the page, not the file."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "We follow a small program through fork and copy-on-write. The parent uses page D for data and page H for the heap, and both are writable.",
+    "The parent calls fork. Only the page tables are copied. Both sides now map D and H as read-only, and the reference counts are 2.",
+    "The child reads x and prints 1. Reading is allowed, so there is no fault and no copy.",
+    "The child writes x equal to 2, which causes a protection fault. The kernel sees copy-on-write, allocates frame f3, copies D into it, and maps it writable into the child.",
+    "The child exits. Its mappings are removed, frame f3 is freed, and the reference count of the heap frame drops to 1.",
+    "The parent writes the heap page and gets a fault. The reference count is 1, so no copy is needed. The page is simply made writable again."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "The mmap call maps a file into a region of the address space. The program then reads and writes the file with normal memory accesses instead of read and write calls. Pages are brought in on demand, so the first access causes a minor or major page fault. Dirty pages are written back to the file in the background, or by msync or munmap. With MAP SHARED, changes are visible in the file and to every process that maps it, so it can be used for shared memory. With MAP PRIVATE, writes go to a private copy through copy-on-write, and the file stays unchanged. This is how the data sections of executables are loaded. MAP ANONYMOUS gives a region with no file, for example for large malloc blocks. On Windows, the matching call is Map View Of File. In the figure, two processes share the same page cache frames."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "This code maps a file with mmap and touches some of its pages. First the file is opened and its size is found: 12 kibibytes, that is 3 pages.",
+    "The mmap call only creates a VMA. The page table entries are empty, and no page has been read yet.",
+    "Closing the file descriptor does not break the mapping. The VMA keeps its own reference to the file.",
+    "Reading p at index 0 causes a page fault. Block 0 is read into the page cache, which is a major fault, and the entry becomes valid.",
+    "Writing p at index 5000 touches page 1, because 5000 divided by 4096 is 1. The page faults, is read, and is written, so it becomes dirty.",
+    "The msync call writes the dirty page to the file and clears the M bit. Page 2 was never touched, so it was never read.",
+    "The munmap call removes the VMA. The pages may stay in the page cache, and another process that opens the file can use them with only a minor fault."
+   ]
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "Memory is usually full, so a fault often finds no free frame. This slide shows page replacement. The desired page is on disk, but there is no free frame.",
+    "Step 1. The replacement algorithm picks a victim frame.",
+    "Step 2. If the victim is dirty, with M equal to 1, it is written to swap or to its file. If it is clean, no write is needed, which halves the I/O.",
+    "Step 3. The victim's entry is set to invalid and removed from the T L B. On a multicore system this needs a T L B shootdown.",
+    "Step 4. The desired page is read into the freed frame.",
+    "Step 5. The new entry is set to valid, and the trapping instruction is restarted. Two decisions matter here: how many frames each process gets, and which page to replace."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "How do we compare replacement algorithms? We run each one on a reference string, which lists only page numbers, and we count the page faults. The string comes from an address trace. Consecutive references to the same page count only once. For example, with 100-byte pages, the addresses 0100, 0432, 0101, 0612 become the pages 1, 4, 1, 6, and so on. In this chapter we use one common string from Silberschatz with 3 frames: 7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1. We expect fewer faults as the number of frames grows. The first loads of the 6 distinct pages cannot be avoided. The chart shows the fault counts of FIFO, LRU, and OPT for 1 to 7 frames."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "We run FIFO on the common string with 3 frames. FIFO keeps pages in a queue in load order and evicts the oldest. Reference 7 is a fault, and 7 goes into free frame 0. Faults: 1.",
+    "Reference 0 is a fault, and 0 goes into free frame 1. Faults: 2.",
+    "Reference 1 is a fault, and 1 goes into free frame 2. All three frames are now full. Faults: 3.",
+    "Reference 2 is a fault. The oldest page, 7, leaves the head of the queue, and 2 joins the tail. Faults: 4.",
+    "Reference 0 is in memory, so it is a hit. FIFO does not change the queue order on a hit.",
+    "Reference 3 is a fault. The oldest page, 0, leaves, and 3 joins the tail. Faults: 5.",
+    "Reference 0 is a fault, because we just removed it. The oldest page, 1, leaves. Faults: 6.",
+    "Reference 4 is a fault. The oldest page, 2, leaves, and 4 joins the tail. Faults: 7.",
+    "Reference 2 is a fault. The oldest page, 3, leaves. Faults: 8.",
+    "Reference 3 is a fault. The oldest page, 0, leaves. Faults: 9.",
+    "Reference 0 is a fault. The oldest page, 4, leaves. Faults: 10.",
+    "Reference 3 is in memory, so it is a hit. The queue stays 2, 3, 0.",
+    "Reference 2 is also a hit. The queue order does not change.",
+    "Reference 1 is a fault. The oldest page, 2, leaves, and 1 joins the tail. Faults: 11.",
+    "Reference 2 is a fault. The oldest page, 3, leaves. Faults: 12.",
+    "Reference 0 is a hit. The frames hold 0, 1, and 2.",
+    "Reference 1 is a hit as well.",
+    "Reference 7 is a fault. The oldest page, 0, leaves, and 7 joins the tail. Faults: 13.",
+    "Reference 0 is a fault. The oldest page, 1, leaves. Faults: 14.",
+    "Reference 1 is a fault. The oldest page, 2, leaves. FIFO gives 15 faults in total: 3 initial loads and 12 replacements. FIFO tracks loading, not use."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "More frames should mean fewer faults, but with FIFO this is not always true. We run the string 1 2 3 4 1 2 5 1 2 3 4 5 with 3 frames on top and 4 frames below. Reference 1 is a fault in both.",
+    "Reference 2 is a fault in both cases.",
+    "Reference 3 is a fault in both cases. Both runs now have 3 faults.",
+    "Reference 4 is a fault in both. With 3 frames, page 1 leaves. With 4 frames, there is still a free frame.",
+    "Reference 1 is a fault with 3 frames, and page 2 leaves. With 4 frames it is a hit.",
+    "Reference 2 is a fault with 3 frames, and page 3 leaves. With 4 frames it is a hit again. So far, 6 faults against 4.",
+    "Reference 5 is a fault in both. With 3 frames, page 4 leaves. With 4 frames, page 1 leaves.",
+    "Reference 1 is a hit with 3 frames. With 4 frames it is a fault, and page 2 leaves.",
+    "Reference 2 is a hit with 3 frames. With 4 frames it is a fault, and page 3 leaves.",
+    "Reference 3 is a fault in both. Both runs now have 8 faults.",
+    "Reference 4 is a fault in both. Both runs have 9 faults.",
+    "Reference 5 is a hit with 3 frames, but a fault with 4 frames. The result is 9 faults with 3 frames and 10 with 4 frames. This is Belady's anomaly. Stack algorithms such as OPT and LRU never show it."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "OPT replaces the page that will be used furthest in the future. It cannot be built, because the system cannot know the future, but it gives a lower bound. Reference 7 is a fault and goes into frame 0. Faults: 1.",
+    "Reference 0 is a fault and goes into frame 1. Faults: 2.",
+    "Reference 1 is a fault and goes into frame 2. Faults: 3.",
+    "Reference 2 is a fault. The next uses are: 7 at time 18, 0 at time 5, and 1 at time 14. Page 7 is used furthest away, so it leaves. Faults: 4.",
+    "Reference 0 is in memory, so it is a hit.",
+    "Reference 3 is a fault. The next uses are: 2 at time 9, 0 at time 7, and 1 at time 14. Page 1 leaves. Faults: 5.",
+    "Reference 0 is a hit.",
+    "Reference 4 is a fault. The next uses are: 2 at 9, 0 at 11, and 3 at 10. Page 0 is furthest, so it leaves. Faults: 6.",
+    "Reference 2 is a hit.",
+    "Reference 3 is a hit.",
+    "Reference 0 is a fault. Page 4 is never used again, so it leaves. Faults: 7.",
+    "Reference 3 is a hit.",
+    "Reference 2 is a hit.",
+    "Reference 1 is a fault. Page 3 is never used again, so it leaves. Faults: 8.",
+    "Reference 2 is a hit.",
+    "Reference 0 is a hit.",
+    "Reference 1 is a hit.",
+    "Reference 7 is a fault. Page 2 is never used again, so it leaves. Faults: 9.",
+    "Reference 0 is a hit.",
+    "Reference 1 is a hit. OPT gives 9 faults in total, with 6 replacements. This is the best possible result for this string and 3 frames."
+   ]
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "LRU is OPT looking backward. It replaces the page that was least recently used. The list on the right shows the order of last use. Reference 7 is a fault and goes into frame 0. Faults: 1.",
+    "Reference 0 is a fault and goes into frame 1. Faults: 2.",
+    "Reference 1 is a fault and goes into frame 2. Faults: 3.",
+    "Reference 2 is a fault. The least recently used page is 7, so it leaves. Faults: 4.",
+    "Reference 0 is a hit, and 0 becomes the most recent page.",
+    "Reference 3 is a fault. The least recently used page is 1, so it leaves. Faults: 5.",
+    "Reference 0 is a hit, and 0 becomes the most recent again.",
+    "Reference 4 is a fault. The least recently used page is 2, so it leaves. Faults: 6.",
+    "Reference 2 is a fault. The least recently used page is 3, so it leaves. Faults: 7.",
+    "Reference 3 is a fault. The least recently used page is 0, so it leaves. Faults: 8.",
+    "Reference 0 is a fault. The least recently used page is 4, so it leaves. Faults: 9.",
+    "Reference 3 is a hit, and 3 becomes the most recent.",
+    "Reference 2 is a hit, and 2 becomes the most recent.",
+    "Reference 1 is a fault. The least recently used page is 0, so it leaves. Faults: 10.",
+    "Reference 2 is a hit.",
+    "Reference 0 is a fault. The least recently used page is 3, so it leaves. Faults: 11.",
+    "Reference 1 is a hit.",
+    "Reference 7 is a fault. The least recently used page is 2, so it leaves. Faults: 12.",
+    "Reference 0 is a hit.",
+    "Reference 1 is a hit. LRU gives 12 faults in total. This is better than FIFO with 15, and worse than OPT with 9."
+   ]
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "This slide shows LRU with a stack of page numbers. The accessed page moves to the top, and the victim is at the bottom. A doubly linked list makes each move cheap. Page 4 was not on the stack, so it is pushed on top.",
+    "Page 7 was not on the stack, so it is pushed on top.",
+    "Page 0 is new, so it is pushed on top. The stack is now 0, 7, 4 from top to bottom.",
+    "Page 7 is already on the stack. It is taken out of the middle and put on top.",
+    "Page 1 is new, so it is pushed on top.",
+    "Page 0 is on the stack. It moves from the middle to the top.",
+    "Page 1 is on the stack. It moves to the top.",
+    "Page 2 is new, so it is pushed on top. The stack now holds five pages.",
+    "Page 1 moves to the top again.",
+    "Page 2 moves to the top.",
+    "Page 7 is taken from near the bottom and moved to the top.",
+    "Page 1 moves to the top.",
+    "Page 2 moves to the top. Page 4 is at the bottom, so it is the least recently used page and leaves on the next replacement. The victim is found in constant time, with no search."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "This is Tanenbaum's matrix method for LRU, with 4 frames and an n by n bit matrix. On an access to page k, row k is set to all ones, then column k is set to all zeros. The row with the smallest binary value is the least recently used. Page 0 is accessed, so the row values are 7, 0, 0, and 0.",
+    "Page 1 is accessed. Row 1 becomes ones and column 1 becomes zeros. The row values are 3, 11, 0, and 0.",
+    "Page 2 is accessed. The row values are 1, 9, 13, and 0.",
+    "Page 3 is accessed. The row values are 0, 8, 12, and 14. The frames are now full, and page 0 has the smallest row, so it is the least recently used.",
+    "Page 2 is accessed again. The row values are 0, 8, 13, and 12. Page 0 is still the least recently used.",
+    "Page 1 is accessed. The row values are 0, 11, 9, and 8. Page 0 is still the victim.",
+    "Page 0 is accessed. Its row becomes the largest, 7, and the values are 7, 3, 1, and 0. Now page 3 is the least recently used.",
+    "Page 3 is accessed. The row values are 6, 2, 0, and 14. Page 2 is now the victim.",
+    "Page 2 is accessed. The row values are 4, 0, 13, and 12. Page 1 is now the victim.",
+    "Page 3 is accessed. The row values are 4, 0, 12, and 14. Page 1 is still the least recently used page."
+   ]
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "Second chance is an improved FIFO that looks at the R bit of the page at the head. Pages A to H are in FIFO order, with their load times shown above. At time 20 a page fault occurs.",
+    "Page A at the head has R equal to 1, so it was used recently. Instead of evicting it, we give it a second chance.",
+    "A's R bit is cleared, and A moves to the tail as if it had just been loaded at time 20.",
+    "The new head is page B. Its R bit is 0, so it is both old and unused. B is the victim.",
+    "B is evicted, and the new page I joins the tail. If every R bit were 1, the list would go around once and act like pure FIFO."
+   ]
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "The clock algorithm makes the same decision as second chance, but the frames form a circular list and a hand points to the oldest page. Pages do not move. Reference 7 is a fault and goes into frame 0 with R equal to 1. Faults: 1.",
+    "Reference 0 is a fault and goes into frame 1. Faults: 2.",
+    "Reference 1 is a fault and goes into frame 2. All R bits are 1. Faults: 3.",
+    "Reference 2 is a fault. The hand clears the R bits of 7, 0, and 1 and goes around. Now 7 under the hand has R equal to 0, so it is evicted. Faults: 4.",
+    "Reference 0 is a hit. The hardware sets its R bit to 1, and the hand does not move.",
+    "Reference 3 is a fault. The hand clears the R bit of 0 and moves on. Page 1 has R equal to 0, so it is evicted. Faults: 5.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 4 is a fault. The hand clears the R bits of 2, 0, and 3. Then page 2 under the hand is evicted. Faults: 6.",
+    "Reference 2 is a fault. Page 0 under the hand has R equal to 0, so it is evicted. Faults: 7.",
+    "Reference 3 is a hit, and its R bit is set.",
+    "Reference 0 is a fault. The hand clears the R bits of 3, 4, and 2. Then page 3 is evicted. Faults: 8.",
+    "Reference 3 is a fault. Page 4 under the hand has R equal to 0, so it is evicted. Faults: 9.",
+    "Reference 2 is a hit, and its R bit is set.",
+    "Reference 1 is a fault. The hand clears the R bits of 2, 0, and 3. Then page 2 is evicted. Faults: 10.",
+    "Reference 2 is a fault. Page 0 under the hand has R equal to 0, so it is evicted. Faults: 11.",
+    "Reference 0 is a fault. Page 3 under the hand is evicted. Faults: 12.",
+    "Reference 1 is a hit, and its R bit is set.",
+    "Reference 7 is a fault. The hand clears the R bits of 1, 2, and 0. Then page 1 is evicted. Faults: 13.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 1 is a fault. Page 2 under the hand is evicted. Clock gives 14 faults in total, one fewer than FIFO and two more than LRU."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "Now we trace the code of the clock algorithm. Four frames are full and the hand is at frame 2. A fault occurs for page 9, and the fault function looks for a victim.",
+    "Frame 2 holds page 5 with R equal to 1, so it was used recently. Its R bit is cleared, which is its second chance, and the hand moves to frame 3.",
+    "Frame 3 holds page 6 with R equal to 1. Its R bit is cleared, and the hand moves around to frame 0.",
+    "Frame 0 holds page 3 with R equal to 1. Its R bit is cleared, and the hand moves to frame 1.",
+    "Frame 1 has R equal to 0, so the loop ends. Frame 1 is the victim, and the hand moves on to frame 2.",
+    "Page 8 in frame 1 has its M bit set, so the copy on disk is old. It is written to disk before eviction, which costs extra I/O.",
+    "Page 9 is loaded into frame 1 with R equal to 1 and M equal to 0. The hand made a full lap, and three pages now have R equal to 0.",
+    "Next, a fault occurs for page 4. The hand is at frame 2, and its R bit is still 0 from the last lap. The victim is found at once: frame 2.",
+    "Page 5 in frame 2 is clean, with M equal to 0. The copy on disk is current, so no write is needed. A clean victim is cheaper.",
+    "Page 4 is loaded into frame 2. The two faults cleared 3 R bits and caused 1 disk write, and the hand now waits at frame 3."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "NRU uses the R and M bits to put pages into four classes, from class 0 with both bits clear to class 3 with both set. It evicts a page from the lowest class. A clock tick every 4 references clears all R bits, and starred references are writes. Reference 7 is a fault and goes into frame 0. Faults: 1.",
+    "Reference 0 is a write and a fault. Page 0 has R and M set, so it is in class 3. Faults: 2.",
+    "Reference 1 is a fault and goes into frame 2. Faults: 3.",
+    "Reference 2 is a fault. Page 7 is in class 2, page 0 in class 3, and page 1 in class 2. Page 7 is the oldest in the lowest class, so it leaves. Faults: 4. Then a clock tick clears all R bits.",
+    "Reference 0 is a hit, and its R bit is set again.",
+    "Reference 3 is a write and a fault. Pages 2 and 1 are in class 0, and page 1 leaves. Faults: 5.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 4 is a fault. Page 2 is in class 0, so it leaves. Faults: 6. Then a clock tick clears all R bits.",
+    "Reference 2 is a write and a fault. Page 4 is in class 0, the lowest, so it leaves. Faults: 7.",
+    "Reference 3 is a hit, and its R bit is set.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 3 is a hit. Then a clock tick clears all R bits.",
+    "Reference 2 is a hit, and its R bit is set.",
+    "Reference 1 is a fault. Pages 0 and 3 are both in class 1, which means modified but not referenced. Page 0 leaves, and since it is dirty, it is written to disk first. Faults: 8.",
+    "Reference 2 is a write and a hit. Its R and M bits are set.",
+    "Reference 0 is a fault. Page 3 is in class 1, the lowest, so it leaves and is written to disk first. Faults: 9. Then a clock tick clears the R bits.",
+    "Reference 1 is a hit, and its R bit is set.",
+    "Reference 7 is a fault. Page 0 is in class 0, so it leaves. Faults: 10.",
+    "Reference 0 is a fault. Page 2 is in class 1, the lowest, so it leaves and is written to disk first. Faults: 11.",
+    "Reference 1 is a hit. NRU gives 11 faults in total and 3 writes of dirty pages."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "The enhanced clock looks at both R and M. In the first pass it looks for a page with both bits 0. In the second pass it looks for R 0 and M 1, clearing R bits as it goes. Reference 7 is a fault and goes into frame 0. Faults: 1.",
+    "Reference 0 is a write and a fault, so page 0 has R and M set. Faults: 2.",
+    "Reference 1 is a fault and goes into frame 2. Faults: 3.",
+    "Reference 2 is a fault. A two-pass scan clears the R bits and picks page 7 from the lowest class. Faults: 4.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 3 is a write and a fault. A one-pass scan finds page 1 with both bits 0 and evicts it. Faults: 5.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 4 is a fault. A two-pass scan picks page 2 from the lowest class. Faults: 6.",
+    "Reference 2 is a write and a fault. A one-pass scan picks page 0, which is dirty, so it is written to disk first. Faults: 7.",
+    "Reference 3 is a hit, and its R bit is set.",
+    "Reference 0 is a fault. A two-pass scan picks page 4, which is clean. Faults: 8.",
+    "Reference 3 is a hit, and its R bit is set.",
+    "Reference 2 is a hit, and its R bit is set.",
+    "Reference 1 is a fault. A two-pass scan picks page 0, which is clean. Faults: 9.",
+    "Reference 2 is a write and a hit. Its R and M bits are set.",
+    "Reference 0 is a fault. A one-pass scan picks page 3, which is dirty, so it is written first. Faults: 10.",
+    "Reference 1 is a hit, and its R bit is set.",
+    "Reference 7 is a fault. A one-pass scan picks page 2, which is dirty, so it is written first. Faults: 11.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 1 is a hit. The enhanced clock gives 11 faults and 3 dirty writes. Here R bits are cleared only when the hand passes, with no clock tick."
+   ]
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "NFU keeps a counter per page and adds the R bit at every tick, but it never forgets old use. Aging fixes this. At every tick, the counter is shifted right and the R bit is added at the left. At tick 0, pages 0, 2, 4, and 5 have R equal to 1, so their counters become 128.",
+    "At tick 1, the R bits are 1 1 0 0 1 0 for pages 0 to 5. Pages 0 and 4 now have 192, page 1 has 128, pages 2 and 5 have 64, and page 3 has 0.",
+    "At tick 2, the R bits are 1 1 0 1 0 1. Page 0 has 224, page 1 has 192, page 5 has 160, page 3 has 128, page 4 has 96, and page 2 has 32.",
+    "At tick 3, the R bits are 1 0 0 0 1 0. Page 0 has 240, page 4 has 176, page 1 has 96, page 5 has 80, page 3 has 64, and page 2 has 16.",
+    "At tick 4, the R bits are 0 1 1 0 0 0. Page 3 now has the smallest counter, 32, so a fault at this moment would evict page 3."
+   ]
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "We now run aging on the common string with 3 frames and a tick every 4 references. A new page has counter 0 and R equal to 1, and the R bit counts as the top bit when we compare. Reference 7 is a fault and goes into frame 0. Faults: 1.",
+    "Reference 0 is a fault and goes into frame 1. Faults: 2.",
+    "Reference 1 is a fault and goes into frame 2. Faults: 3.",
+    "Reference 2 is a fault. Pages 7, 0, and 1 all have the same value, so the tie goes to page 7, which leaves. Faults: 4. Then a tick shifts the counters and adds the R bits.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 3 is a fault. Page 0 has the largest value because of its R bit. Pages 2 and 1 are equal, and page 1 leaves. Faults: 5.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 4 is a fault. Page 2 has the smallest value, so it leaves. Faults: 6. Then a tick updates the counters.",
+    "Reference 2 is a fault. Pages 4 and 3 have the smallest value, and page 3 leaves. Faults: 7.",
+    "Reference 3 is a fault. Page 4 has the smallest value, so it leaves. Faults: 8.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 3 is a hit. Then a tick shifts the counters and adds the R bits.",
+    "Reference 2 is a hit, and its R bit is set.",
+    "Reference 1 is a fault. Page 3 has the smallest value, so it leaves. Faults: 9.",
+    "Reference 2 is a hit, and its R bit is set.",
+    "Reference 0 is a hit. Then a tick updates the counters.",
+    "Reference 1 is a hit, and its R bit is set.",
+    "Reference 7 is a fault. Page 2 has the smallest value, so it leaves. Faults: 10.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 1 is a hit, and a tick updates the counters. Aging gives 10 faults in total. One short string cannot rank the algorithms, because the tick rate and the tie rule change the result."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "The working set is the set of pages used in the most recent delta references. Here delta is 10, and the chart below shows the size of the working set over time. At time 10, the window covers references 1 to 10, and the working set is pages 1, 2, 5, 6, and 7, so its size is 5.",
+    "At time 14, the window covers references 5 to 14. The working set is pages 1 to 7, so its size is 7.",
+    "At time 18, the window covers references 9 to 18. The working set is pages 1 to 6, size 6.",
+    "At time 22, the window covers references 13 to 22. The working set is pages 1, 2, 3, and 4, size 4.",
+    "At time 26, the window covers references 17 to 26. The working set is only pages 3 and 4, size 2. The process has moved to a new locality.",
+    "At time 30, the window covers references 21 to 30. The working set is pages 1 to 4 again, size 4.",
+    "At time 37, the window covers references 28 to 37. The working set is pages 2, 3, and 4, size 3."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "The exact working set is too expensive, so the algorithm uses the pages used in the last tau units of virtual time. Each entry keeps its time of last use and an R bit. Virtual time is the process's own CPU time. The current time is 2204, and tau is 500.",
+    "On a page fault the table is scanned. Pages with R equal to 1 were used in this tick, so their time is set to 2204 and their R bit is cleared.",
+    "For pages with R equal to 0, the age is computed. 2204 minus 1213 is 991, and 2204 minus 1620 is 584. Both are larger than tau, so these pages are not in the working set.",
+    "The first suitable page, with time 1213, is evicted, and the scan continues. If all pages were in the working set, the oldest page with R equal to 0 would be chosen. The drawback is scanning the whole table on every fault."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "WSClock joins the working-set idea with the circular list of the clock. Tau is 500 and the current time is 2204. On a page fault, the hand is at the page with time 2014. Its R bit is 1, so it was used in this tick and is not a good victim.",
+    "Its R bit is cleared, its time becomes 2204, and the hand moves on. The next page has time 1213 and R equal to 0.",
+    "Its age is 2204 minus 1213, which is 991, larger than tau. So it is not in the working set. If it is clean, it is the victim. If it is dirty, its write is scheduled and the hand moves on.",
+    "The new page is loaded into this frame with time 2204 and R equal to 1, and the hand moves to the next frame. WSClock is simple, efficient, and widely used."
+   ]
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "We run WSClock on the common string. Virtual time is the reference number, and tau is 4. The writes are the same as for NRU. Reference 7 is a fault and goes into frame 0. Faults: 1.",
+    "Reference 0 is a write and a fault. It goes into frame 1. Faults: 2.",
+    "Reference 1 is a fault and goes into frame 2. Faults: 3.",
+    "Reference 2 is a fault. The hand clears the R bits of 7, 0, and 1 and sets their times to 4. No writes were scheduled, so the first clean page, 7, is the victim. Faults: 4.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 3 is a write and a fault. Page 1 has age 2, which is within tau, so it is in the working set. No writes were scheduled, so the first clean page, 1, is the victim. Faults: 5.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 4 is a fault. All pages are in the working set, and no writes were scheduled, so the first clean page, 2, is the victim. Faults: 6.",
+    "Reference 2 is a write and a fault. Pages 0 and 3 are in the working set, and the first clean page, 4, is the victim. Faults: 7.",
+    "Reference 3 is a hit, and its R bit is set.",
+    "Reference 0 is a hit, and its R bit is set.",
+    "Reference 3 is a hit.",
+    "Reference 2 is a hit.",
+    "Reference 1 is a fault. The hand clears all three R bits, and no page is clean. So page 0 is written to disk and evicted. Faults: 8.",
+    "Reference 2 is a write and a hit. Its R and M bits are set.",
+    "Reference 0 is a fault. Page 3 is in the working set, and the first clean page, 1, is the victim. Faults: 9.",
+    "Reference 1 is a fault. Pages 3 and 2 are in the working set, and the first clean page, 0, is the victim. Faults: 10.",
+    "Reference 7 is a fault. Pages 3 and 2 are still in the working set, and page 1 is the victim. Faults: 11.",
+    "Reference 0 is a fault. Page 3 has age 5, larger than tau, and it is dirty, so its write is scheduled. After the lap, page 3 is clean and becomes the victim. Faults: 12.",
+    "Reference 1 is a fault. The first clean page, 7, is the victim. WSClock gives 13 faults and 2 dirty writes. With only 3 frames and a short string, the working-set idea gives no advantage."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "This table compares the algorithms. OPT cannot be built and serves only as a lower bound. NRU is a very crude but cheap approximation of LRU. FIFO may evict important pages and shows Belady's anomaly. Second chance is a big improvement over FIFO, and clock is a realistic way to build it. Exact LRU is excellent but needs hardware support. NFU is a fairly crude approximation because it never forgets. Aging approximates LRU well and is efficient. The working-set algorithm is good but expensive, and WSClock is good and efficient. On our common string, OPT had 9 faults, aging 10, NRU and enhanced clock 11, LRU 12, WSClock 13, clock 14, and FIFO 15. One short string gives no general ranking."
+  },
+  {
+   "slide": 40,
+   "steps": [
+    "These charts show that the workload decides the best policy. In the first case there is no locality: each access goes to a random page among 100. LRU, FIFO, clock, and random give the same line, and the hit ratio is about the number of frames divided by 100. Only OPT is ahead.",
+    "In the second case, 80 percent of accesses go to 20 percent of the pages. With 20 frames, OPT reaches 81 percent, LRU 58, clock 56, and FIFO and random 53. With hot pages, policies that use history win, and clock comes close to LRU.",
+    "In the third case, the program loops over 50 pages in order. With 49 frames, LRU, FIFO, and clock get 0 percent hits, while random gets 95.5 percent. A loop slightly larger than memory is the worst case for LRU. This is why Linux first puts a new page on the inactive list."
+   ]
+  },
+  {
+   "slide": 41,
+   "text": "How many frames should each process get? There is a lower bound: all pages that one instruction can touch must be in memory at the same time, and the architecture sets this number. The upper bound is the free physical memory. With equal allocation, m frames are divided evenly among n processes. With proportional allocation, each process gets frames in proportion to its size. In the example, there are 62 frames and two processes of 10 and 127 pages. Equal allocation gives 31 frames to each. Proportional allocation gives 4 frames to the small process and 57 to the large one, and 1 frame stays free. Allocation can also depend on priority. On NUMA systems, the location of a frame matters too: a process should use memory close to the node it runs on."
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "This slide compares local and global replacement. Three processes, A, B, and C, share 16 frames, and the numbers below are aging counter values. A small value means the page has not been used for a long time. Process A faults on page A6.",
+    "With local replacement, the victim comes only from A's own frames. A5 has the smallest value, so it leaves. A keeps the same number of frames, 6.",
+    "With global replacement, every frame is a candidate. B3 has the smallest value of all, so it leaves. A grows and B shrinks, so allocation changes over time. Linux and Windows use global reclaim, with limits for groups of processes."
+   ]
+  },
+  {
+   "slide": 43,
+   "text": "Thrashing happens when the working sets of the processes do not fit in memory. The page-fault rate climbs, because an evicted page is needed again right away. Processes spend most of their time waiting for pages. The disk queue fills, and CPU utilization drops. Old long-term schedulers saw the idle CPU and admitted more processes, which made things even worse. The cause is that the sum of the working set sizes is larger than memory. Local replacement keeps thrashing inside one process, but it does not cure it. The remedies are to lower the degree of multiprogramming by suspending processes, to add more RAM, or to let the OOM killer end a process. On Linux, the vmstat command and the memory pressure file in proc pressure show the symptoms."
+  },
+  {
+   "slide": 44,
+   "text": "We can prevent thrashing in two ways. With the working-set strategy, the system adds up the working set sizes of all processes to get the total demand D. If D is larger than the number of frames, a process is suspended. If D is small enough, a new process can start. When a suspended process returns, loading its working set first avoids a storm of faults. The second way is PFF, page-fault frequency, which gives more direct feedback. If a process's fault rate rises above an upper bound, it gets more frames. If the rate falls below a lower bound, frames are taken away. If the rate is high and no frames are free, a process is suspended. Note that moving to a new locality causes a peak in the fault rate, which drops once the new working set is loaded."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "We trace a PFF function on a reference string of 14 references. The process starts with no memory, and the threshold C is 2 references. The function runs on every fault and checks the time since the last fault.",
+    "At time 1, the first fault is on page 1. The gap is 1, which is not more than C. Nothing is evicted, and page 1 is added with R equal to 1.",
+    "At time 2, a fault on page 2. The gap is 1, so faults are frequent. Nothing is evicted, the R bits are cleared, and the set grows to 2 pages.",
+    "At time 4, a fault on page 3. The gap is 2, still not more than C. The R bits are cleared, and the set grows to 3 pages.",
+    "At time 9, a fault on page 4. The gap is 5, more than C, so faults are rare. Page 2 was not used since the last fault, so it is evicted, and the set shrinks.",
+    "At time 11, a fault on page 5. The gap is 2, so faults are frequent again. Nothing is evicted, and the set grows to 4 pages.",
+    "At time 14, a fault on page 2. The gap is 3, more than C. Pages 3 and 1 were not used since the last fault, so they are evicted.",
+    "In total there were 6 faults in 14 references. When the locality changed from pages 1 to 3 to pages 4 and 5, faults became frequent and the set grew. Then a rare fault released the old pages."
+   ]
+  },
+  {
+   "slide": 46,
+   "text": "Instead of searching for a victim at fault time, the system uses a paging daemon. It wakes up from time to time, and if free frames are scarce, it frees pages ahead of time. It also writes dirty pages to disk in advance. So at eviction time the page is clean, and a fault waits for only one read. A freed frame is not wiped at once. If its page is needed again, it can be taken back from the pool with a minor fault. A two-handed clock is one way to do this. The front hand writes dirty pages and clears R bits, and the back hand frees the pages that are ready. On Linux, kswapd works with three watermarks: min, low, and high. It wakes up below low and goes back to sleep above high. Below min, the allocating process must reclaim pages itself."
+  },
+  {
+   "slide": 47,
+   "text": "Demand paging causes a storm of faults when a process starts or returns from suspension. Prepaging brings the needed pages in bulk ahead of time. Suppose s pages are prepaged and a fraction alpha of them is used. The gain is alpha times s faults avoided, and the cost is 1 minus alpha, times s pages loaded for nothing. If alpha is near 0, prepaging loses. The classic example is to remember the working set of a suspended process and load it when the process resumes. On Linux, files use readahead, and swap uses page clusters. Programs can give hints with madvise or with the populate flag of mmap. On Windows, the Prefetcher and SysMain load often used pages while the system is idle."
+  },
+  {
+   "slide": 48,
+   "text": "What is the best page size? The overhead has two parts: the page table size, which is s times e divided by p, and internal fragmentation in the last page, which is half a page on average. Here s is the process size and e is the entry size. Setting the derivative to zero gives the best page size: the square root of 2 times s times e. With s equal to 1 megabyte and e equal to 8 bytes, the result is 4 kilobytes. Small pages give less internal fragmentation and follow locality more finely. Large pages give a smaller page table, fewer faults, more efficient I/O, and a larger T L B reach. Today x86-64 uses 4 kilobyte pages, with 2 megabyte and 1 gigabyte options. Apple Silicon uses 16 kilobytes, and some ARM servers use 64 kilobytes."
+  },
+  {
+   "slide": 49,
+   "text": "The T L B reach is the number of T L B entries times the page size. It is the amount of memory we can access without a T L B miss. If the working set does not fit in the reach, time is lost on page walks. Adding entries is expensive, so larger pages are more effective. On x86-64, huge pages are 2 megabytes and 1 gigabyte. Linux offers hugetlbfs and transparent huge pages, and newer kernels support folios of several sizes. Windows has a large-page privilege. The costs are internal fragmentation, the need to find large contiguous regions, and longer copying and zeroing per page. Databases and virtual machines benefit most. The chart shows how the reach grows, from 256 kilobytes with 64 small entries to 16 gigabytes with 16 one-gigabyte pages."
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "This code clears a 128 by 128 integer array, where each row fills one page. The process has 64 frames and uses LRU. We compare two loop orders. At the start, no frames are in use.",
+    "Loop A goes column by column. The first access, row 0 column 0, causes a fault on page 0.",
+    "Along column 0, every row is a different page, so we get 128 faults. They do not fit in 64 frames, so pages 0 to 63 were evicted long ago.",
+    "In column 1, row 0 is again on page 0, but it was evicted, so this is another fault.",
+    "Every access faults. Loop A causes 128 times 128, that is 16,384 faults.",
+    "Loop B goes row by row. Row 0 column 0 causes a fault on page 0, but the rest of row 0 is on the same page, so all those accesses are hits.",
+    "Row 1 causes a single fault on page 1. There is only one fault per row.",
+    "Loop B causes 128 faults in total. It does the same work with 128 times fewer faults. C stores arrays row by row, so loop order matters."
+   ]
+  },
+  {
+   "slide": 51,
+   "steps": [
+    "This slide shows why some pages must be locked during I/O. Process A requests a read from disk. The kernel programs the DMA with the physical address of frame 42, which holds A's buffer.",
+    "A blocks while the device works. Meanwhile, frame 42 looks like an ordinary page to the replacement algorithm.",
+    "Now process B page-faults. The global policy chooses frame 42 as the victim and loads B's page there. When the DMA finishes, it writes over B's page, and B's data is corrupted.",
+    "The fix is to lock, or pin, the frame during the I/O, so it is never chosen as a victim. Another option is to do the I/O into kernel buffers and copy the data afterward. Locking is limited, because a forgotten locked page wastes its frame forever."
+   ]
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "Kernel memory is different from user memory. It is often not paged, it needs structures of many sizes, and it must be physically contiguous for DMA. Here the kernel has a contiguous 256 kilobyte region, and a 21 kilobyte request arrives.",
+    "The block is split into two equal buddies, A L and A R, each 128 kilobytes.",
+    "A L is split again into B L and B R, each 64 kilobytes.",
+    "B L is split into C L and C R, each 32 kilobytes. The smallest power of 2 that holds 21 kilobytes is 32, so C L is allocated.",
+    "The cost is internal fragmentation. The request was 21 kilobytes but 32 were given, so 11 kilobytes are wasted.",
+    "On release, free buddies join again quickly. The address of a buddy is found by flipping a single bit. The Linux page allocator is a buddy allocator."
+   ]
+  },
+  {
+   "slide": 53,
+   "steps": [
+    "We trace the code of a buddy allocator. There is one free block of 256 kilobytes at address 0, which is order 8. The 21 kilobyte request rounds up to 32 kilobytes, which is 2 to the power 5, so we call alloc with 5.",
+    "The free lists for orders 5, 6, and 7 are empty. The first nonempty list is order 8, so j becomes 8. A larger block will be split.",
+    "The 256 kilobyte block is taken from the list, and a is 0.",
+    "With j equal to 7, the block is split. The right half, at address 128, goes on the order 7 list, and the left half is split further.",
+    "With j equal to 6, the right half, at address 64, goes on the order 6 list.",
+    "With j equal to 5, the last split puts address 32 on the order 5 list. Now j equals k, so the loop ends, and the left half at address 0 is given to A.",
+    "Next, B asks for 64 kilobytes with alloc 6. The block at address 64 is ready on the order 6 list, so it returns at once with no split. A wastes 11 kilobytes inside its block.",
+    "Now A is released. The buddy's address is found by flipping one bit: 0 with the 32 bit flipped gives 32.",
+    "The block at address 32 is on the free list, so the buddies merge into a 64 kilobyte block at address 0. The new buddy is at address 64.",
+    "The block at address 64 is not free, because B is using it. Merging stops, and the 64 kilobyte block at address 0 goes on the order 6 list.",
+    "Now B is released. Its buddy at address 0 is free, so they form a 128 kilobyte block at address 0. The new buddy is at address 128.",
+    "The block at address 128 is free too, so they merge into 256 kilobytes. This is the maximum order, so the loop stops. The region is one piece again, as at the start."
+   ]
+  },
+  {
+   "slide": 54,
+   "text": "This table follows a request sequence in a 1 mebibyte buddy system. Each request rounds up to the next power of 2. Request A for 70 kilobytes gets a 128 kilobyte block after three splits, and wastes 58 kilobytes. B asks for 35 and gets 64, wasting 29. C asks for 80 and gets 128, wasting 48. When A is released, its buddy is split and holds B, so there is no merge. D asks for 60 and gets B's free buddy with no split. When B is released, its buddy D is in use, so again there is no merge. When D is released, the blocks merge up to 256. When C is released, they merge all the way back to one 1024 kilobyte block. The total internal fragmentation is 135 kilobytes. Buddy allocation is fast, but in the worst case about half a block is wasted."
+  },
+  {
+   "slide": 55,
+   "steps": [
+    "The slab allocator keeps one cache for each common kernel object, such as task struct and inode. A cache has one or more slabs, and a slab is a group of contiguous pages. Objects wait in a ready, constructed state.",
+    "A request for a new task struct arrives, for example from fork. The allocator first looks for a free object in a partial slab, finds one, and returns it.",
+    "The partial slab is now full. There is no fragmentation, because objects have exactly the right size and are packed side by side.",
+    "No partial or empty slab is left, so new pages come from the buddy allocator and a new slab is created. Empty slabs are returned under memory pressure. Today Linux uses only the SLUB allocator."
+   ]
+  },
+  {
+   "slide": 56,
+   "text": "How does Linux reclaim pages? When free pages drop below the low watermark, kswapd wakes up. Below the min watermark, the allocating process must reclaim pages itself, which adds delay. The classic Linux LRU is a pair of clock-like lists, active and inactive, kept separately for anonymous pages and file pages. There is also an unevictable list for locked pages. A page moves to the active list on a second access and moves back to the inactive list as it ages. Pages are reclaimed from the tail of the inactive list. Anonymous pages go to swap or zswap, while clean file pages are simply dropped. The swappiness setting, from 0 to 200, sets the balance between anonymous and file pages. When memory runs out, the OOM killer ends a process."
+  },
+  {
+   "slide": 57,
+   "text": "Newer Linux kernels add three tools. MGLRU, the multi-generational LRU from 2022, divides pages into 4 generations. It collects access bits by walking page tables, and it takes victims from the oldest generation. It uses less CPU and chooses victims better. zswap is a compressed cache in front of swap. An anonymous page is compressed in RAM before it goes to disk, and when the pool fills, the oldest entries are written to real swap. zram is a compressed block device in RAM that is used as swap, so its pages never go to disk. Fedora, Android, and ChromeOS use zram by default. Compression costs CPU time, but it is hundreds of times cheaper than going to disk."
+  },
+  {
+   "slide": 58,
+   "text": "Windows gives each process a working set with minimum and maximum limits. A fault either makes room in the set or makes the set grow. When memory runs low, the working-set manager trims the sets. A trimmed page is not discarded at once. It goes to the standby list if it is clean, or the modified list if it is dirty, and it can come back with a minor fault. Since Windows 10, trimmed pages can be kept in a compression store, and writing to the page file is the last resort. Windows also prefetches pages with the Prefetcher and SysMain, and it supports large pages. macOS and iOS work in a similar way, with compressed memory, and iOS ends apps under memory pressure."
+  },
+  {
+   "slide": 59,
+   "text": "Let us summarize the chapter. The mechanism of demand paging is simple: an invalid entry causes a page fault, the page is brought in, the table is updated, and the instruction restarts. Copy-on-write and mmap use the same mechanism. The effective access time is very sensitive to the fault rate. On a hard disk, one fault in a thousand accesses slows memory 251 times. Fast SSDs and compression reduce this penalty, but they do not remove it. On our common string with 3 frames, OPT made 9 faults, LRU 12, clock 14, and FIFO 15. Real systems use variants of clock, aging, and WSClock, and Linux uses MGLRU. We also covered frame allocation, thrashing, page size, the T L B reach, pinning, and the buddy and slab allocators. Thanks to locality, only the working sets need to be in memory."
+  },
+  {
+   "slide": 60,
+   "text": "Here are some review questions. You are asked to count FIFO faults on the Belady string with 3 and 4 frames, and to explain why LRU has no anomaly. You compute an effective access time and the largest fault rate for a 10 percent slowdown. You find a proportional allocation, the T L B reach for two page sizes, and the number of pages copied after fork and exec. Other questions ask about minor and major faults, thrashing, the best page size, locking a buffer page during I/O, and a buddy system request. Try to answer each question yourself first, then compare with the answers shown on the slide."
+  },
+  {
+   "slide": 61,
+   "text": "The main references for this chapter are Operating System Concepts by Silberschatz, Galvin, and Gagne, and Modern Operating Systems by Tanenbaum and Bos. We also used Operating Systems: Three Easy Pieces by the Arpaci-Dusseaus. The classic papers are Belady's study of replacement algorithms from 1966, Denning's working set model from 1968, the WSClock paper by Carr and Hennessy, and Bonwick's paper on the slab allocator. Finally, we used the Linux kernel documentation and the book Windows Internals."
+  },
+  {
+   "slide": 62,
+   "text": "This is the end of Chapter 9, Virtual Memory. The previous chapter was Chapter 8, Memory Management. In the next chapter, Chapter 10, we study File Systems. Thank you for watching."
+  }
+ ]
+}

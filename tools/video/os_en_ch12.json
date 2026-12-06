@@ -1,0 +1,385 @@
+{
+ "deck": "files/os/slides/Chapter_12_Multiprocessor_Systems.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Operating Systems course. This is Chapter 12, Multiprocessor Systems. We start with the hardware: shared memory machines, NUMA and cache coherence. Then we look at how an operating system runs on many processors, how it builds locks and how it schedules threads. After that we move to multicomputers, message passing, virtualization, distributed systems and the cloud."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. You should be able to compare UMA designs, with a bus, a crossbar or an omega network, against NUMA, and follow a directory-based coherence protocol. You should apply the MESI states to a series of reads and writes, and find and fix false sharing. You should compare three operating system models and three kinds of locks, and decide when to spin and when to switch. You should analyze shared queue, space sharing and gang scheduling. You should compute the diameter of a network topology and explain message passing, RPC, distributed shared memory and load balancing. Finally, you should recognize hypervisor types, containers, middleware types and the cloud."
+  },
+  {
+   "slide": 3,
+   "text": "Why do we use multiple processors? Since about 2005, clock rates have stayed between 3 and 5 gigahertz, so chip makers now spend their transistors on more cores. There are three main designs. In a symmetric multiprocessor, or S M P, all processors have equal access to memory and I O, and kernel code can run on any of them. In an asymmetric design, the processors are not equal. In a cluster, independent computers on a network act as one system. The figure shows shared memory, a message-passing multicomputer and a wide-area distributed system. Amdahl's law sets a limit. If 95 percent of a program is parallel, the speedup is 5.93 on 8 processors, 15.42 on 64, and never more than 20. More processors help only when the serial part is small."
+  },
+  {
+   "slide": 4,
+   "text": "UMA means Uniform Memory Access. Every CPU reaches every memory word in the same time, which makes parallel programming easier. In design a, all CPUs share one bus with no cache. As we add CPUs, the bus saturates, and with 32 or 64 processors most of the time is spent waiting. In design b, each CPU has a cache. Most reads are served locally, so bus traffic falls, but copies of the same line must be kept coherent, for example with the MESI protocol. In design c, each CPU also has a private memory for code, constants, stacks and local variables, and the shared memory holds only shared variables. Today an on-chip ring or mesh replaces the single bus."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "This slide shows a crossbar switch. Watch the grid of crosspoints. There are 8 CPUs as rows and 8 memory modules as columns, and every crosspoint is open.",
+    "CPU 2 wants memory module 5. The crosspoint at row 2, column 5 closes and creates a direct path.",
+    "Now CPU 0 connects to module 1 and CPU 6 to module 3 at the same time. A crossbar is nonblocking: requests to different modules never wait for each other.",
+    "CPU 4 also wants module 5. The network has a free path, but the module is busy, so CPU 4 waits. The price of a crossbar is n squared crosspoints, 4,096 for 64 CPUs."
+   ]
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "This slide shows routing in an omega network. The building block is a 2 by 2 switch. It reads one bit of the module field: 0 means the upper output, 1 means the lower output.",
+    "With 8 CPUs and 8 memories we need 3 stages of 4 switches, only 12 switches instead of 64 crosspoints. The wiring between stages is a perfect shuffle.",
+    "CPU zero one one reads memory one one zero. Switch 1D sees bit 1 and takes the lower output, 2D sees 1 and goes lower, 3D sees 0 and goes upper.",
+    "The reply comes back through the same network. Each switch writes the source bit into the module field, so memory can send the answer to CPU zero one one.",
+    "Meanwhile CPU zero zero one wants memory one one one. Both requests need the lower output of switch 2D, so one must wait. The omega network is a blocking network."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "NUMA means Non-Uniform Memory Access. Every CPU still sees one address space and uses ordinary load and store instructions, even for remote memory. But remote access is slower. In the figure, local memory takes about 80 nanoseconds and memory on the other socket about 140. NC-NUMA has no cache coherence, while CC-NUMA keeps caches coherent with a directory, and every server today is CC-NUMA. The operating system tries to keep a process and its pages on the same node, for example with the first-touch policy and automatic NUMA balancing in Linux. The average access time depends on the local fraction. With 90 percent local accesses we get 86 nanoseconds, and with 50 percent we get 110, which is 28 percent slower."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "This slide follows a directory-based CC-NUMA system with 256 nodes and 16 mebibytes per node. A 32-bit address splits into an 8-bit node, an 18-bit block and a 6-bit offset. Each node keeps the directory for its own lines.",
+    "A CPU on node 20 loads address hex 24000108. The node field is hex 24, which is 36, the block is 4 and the offset is 8. The memory is not local, so the request goes to node 36.",
+    "Node 36 checks its directory. Entry 4 is empty, so no cache holds this line, and the current copy is in its own RAM.",
+    "The line is sent to node 20, and directory entry 4 is set to 20. This means a copy of the line is now at node 20.",
+    "Now node 20 wants block 2 at address hex 24000080. The directory says this line is cached at node 82.",
+    "Node 36 tells node 82 to invalidate its copy, with a write back if needed, then sends the line to node 20 and sets entry 2 to 20. Point-to-point messages replace bus snooping."
+   ]
+  },
+  {
+   "slide": 9,
+   "text": "This slide shows the cache coherence problem. Core 0 and core 1 both have a copy of x in their private caches. Core 1 writes 7, but core 0 still holds the old value 5, so its next load returns stale data. Coherence means that all cores see writes to the same address in the same order, and a read returns the latest written value. There are two ways to keep it. With snooping, every cache controller listens on a shared bus, which works for a few cores. With a directory, the system keeps a list of copies and sends messages only to the nodes involved, which scales to many cores and NUMA. Most systems use write-invalidate rather than write-update. Note that coherence is about one address. The order of different addresses belongs to the memory consistency model."
+  },
+  {
+   "slide": 10,
+   "text": "The MESI protocol gives each cache line one of four states. M, Modified, means this is the only copy and it is dirty, so memory is stale and the line is written back on eviction. E, Exclusive, means the only copy and it is clean. A write turns it into M without any bus traffic. S, Shared, means there may be several clean copies, and to write, the cache must first invalidate the others. I, Invalid, means the copy is not valid, so an access is a cache miss. The table shows how each state reacts to local reads and writes and to reads and writes by other caches. Intel uses a variant called MESIF and AMD uses MOESI."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "We now run six operations on one variable x and watch the MESI state in two caches. At the start, x is only in memory with value 0, and the line is Invalid in both caches.",
+    "Core 0 reads x. It sends a bus read, no other cache has a copy, so the line becomes Exclusive in core 0.",
+    "Core 1 reads x. Core 0 snoops the request and says it has a copy, so both lines become Shared. Memory is still current.",
+    "Core 1 writes 1. Since its line is Shared, it broadcasts an invalidation first. Core 0 goes to Invalid, core 1 goes to Modified, and memory is now stale.",
+    "Core 0 reads x and misses. Core 1 flushes the dirty line to core 0 and to memory. Both become Shared, and memory now holds 1.",
+    "Core 0 writes 2. Another invalidation is sent, so core 0 becomes Modified and core 1 becomes Invalid.",
+    "Core 0 writes 3. The line is already Modified, so there is no bus traffic at all. This is why writing private data is cheap."
+   ]
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "This slide explains false sharing. Two threads update two separate counters, a and b. The counters are independent, but they sit in the same 64-byte cache line.",
+    "Core 0 increments a. It takes the line in state Modified, and core 1's copy is invalidated.",
+    "Core 1 increments b. The line moves to core 1 in state Modified, and core 0's copy becomes Invalid. Each move costs about 50 to 150 nanoseconds.",
+    "When the two cores write in quick turns, the line moves every time. This is called ping-pong, and two threads can run slower than one.",
+    "The fix is to align or pad the counters so that each gets its own line. Then both lines stay Modified with no coherence traffic. The cost is 56 bytes per counter, and the gain is often large."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "Modern chips put many cores on one die. In a homogeneous multicore chip, each core has private level 1 and level 2 caches, and all cores share a sliced level 3 cache. A server socket today can have 192 or even 288 cores. With chiplets, groups of cores sit on separate dies, so even inside one socket the distances to cache and memory differ. Heterogeneous chips mix big and small cores, such as ARM big.LITTLE or Intel P and E cores, and the operating system places work by energy use. GPUs and NPUs on the same chip share the same memory and are scheduled through their drivers."
+  },
+  {
+   "slide": 14,
+   "text": "Simultaneous multithreading, or S M T, makes one physical core look like two logical CPUs. Intel calls it Hyper-Threading. The core has two register sets but shares its execution units and its level 1 and level 2 caches. In the figure, a single thread leaves empty slots during cache misses and dependencies, and a second thread fills some of them. The gain is usually 10 to 30 percent, and zero when both threads need the same unit. So the scheduler should fill idle physical cores first. There is also a security issue: shared caches open side channels, so Linux core scheduling places only trusted threads on the same core."
+  },
+  {
+   "slide": 15,
+   "text": "A CPU is latency oriented, with a few strong cores and a large cache. A GPU is throughput oriented. It runs thousands of simple lanes in groups of 32, called warps or wavefronts, and all lanes in a group execute the same instruction. This suits data-parallel work such as graphics, AI and scientific computing. Programmers use CUDA, ROCm, OpenCL or SYCL. The CPU launches a kernel on the GPU, moves the data and waits for the result. The operating system and the driver manage GPU memory, share the GPU among contexts and provide shared virtual memory. In clusters, 4 to 8 GPUs per node are linked by NVLink, and nodes talk over RDMA."
+  },
+  {
+   "slide": 16,
+   "text": "We now look at operating system models for multiprocessors. The simplest model gives each CPU its own operating system. Memory is split into one partition per CPU, and each CPU runs an independent copy of the OS. The OS code can be shared, but the data is separate, and a system call is handled on the local CPU. This is simple: a uniprocessor OS runs almost unchanged, and there are no locks between partitions. But processes are not shared, so one CPU may be overloaded while another is idle. Pages are not shared either, and each OS keeps its own buffer cache, which can make disk blocks inconsistent. Today separate virtual machines on a hypervisor follow this idea."
+  },
+  {
+   "slide": 17,
+   "text": "In the master-slave model, the only copy of the operating system and its tables runs on the master CPU. Every system call is sent to the master. The slave CPUs run user processes that the master gives them, and with a single ready list the load stays balanced. The model is simple and consistent, because only one CPU touches kernel data, and load balancing comes for free. The problem is that the master becomes a bottleneck. With many system calls, the system does not scale past a few CPUs, and if the master crashes the whole system stops. This is classic asymmetric multiprocessing, and it still appears in embedded chips."
+  },
+  {
+   "slide": 18,
+   "text": "In a symmetric multiprocessor, or S M P, there is one copy of the operating system in memory, and any CPU can run kernel code. A system call is handled on the CPU that made it. The problem is that two CPUs may touch the same kernel table at the same time, so the kernel needs locks. Early Linux used one big kernel lock, which was removed completely in 2011. Today the kernel uses thousands of fine-grained locks, RCU and per-CPU data. S M P has no bottleneck and balances memory and processes dynamically. But kernel tables must be split into critical sections, and a mistake in lock order can cause deadlock."
+  },
+  {
+   "slide": 19,
+   "text": "This table compares the three models. Separate operating systems keep one OS copy per CPU, handle system calls locally, and have no load balancing, but they are the simplest. Master-slave has one OS on the master, a single ready list and good balancing, but the master is a bottleneck. S M P has one kernel that every CPU runs, good balancing and the best scalability, but it is the most complex, and it depends on good lock design. Linux, Windows and macOS are S M P systems. Keep one more difference in mind. In a multiprocessor all CPUs see the same physical memory, while in a multicomputer each node has its own memory and communicates only by messages."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "We now turn to synchronization and the test and set lock instruction, TSL. On a multiprocessor, reading and writing the lock word are two separate bus cycles. Two CPUs try at once.",
+    "CPU 1 reads the lock and sees 0, which means free.",
+    "Before CPU 1 can write, CPU 2 also reads the lock. It still sees 0.",
+    "CPU 1 writes 1, and then CPU 2 also writes 1.",
+    "Both CPUs think the lock is theirs, so mutual exclusion breaks. Disabling interrupts does not help, because it only stops its own CPU.",
+    "The fix is to lock the bus for the whole read and write. Today the x86 LOCK prefix usually just holds the cache line in state Modified, and ARM uses its own atomic instructions."
+   ]
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "This slide traces a ticket lock in Java with two threads. Watch the two counters. Next hands out tickets, and serving shows whose turn it is. Both start at 0.",
+    "Thread T0 takes a ticket. Get and increment is atomic, so T0 gets ticket 0 and next becomes 1.",
+    "Thread T1 also takes a ticket and gets 1, and next becomes 2. Even if both call at the same moment, the tickets are different.",
+    "For T0, serving equals its ticket 0, so it leaves the loop and increments the counter to 1.",
+    "T1 spins. It reads serving from the Shared copy in its own cache, so it does not load the bus. On spin wait becomes the x86 PAUSE instruction.",
+    "T0 releases the lock and serving becomes 1. This write invalidates T1's copy with a single coherence message.",
+    "T1 reads the new value. Serving is 1, which equals its ticket, so it enters. The lock is fair, so nobody starves.",
+    "At the end, both threads have done 100,000 increments each, and the program prints counter equals 200,000. Without the lock, most runs end below 200,000."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "Spinlocks can create heavy cache traffic. In part a, a plain TSL loop writes on every try. The lock line moves between CPUs all the time and slows down even the lock owner. In part b, test-and-test-and-set, or TTAS, each CPU spins on its local Shared copy and tries TSL only when the lock looks free. Exponential backoff reduces collisions further. In part c, the MCS lock from Mellor-Crummey and Scott gives each waiter its own flag in a separate line, so a release is a single remote write to the next waiter. Linux qspinlock builds on this idea. These designs do not change correctness. They reduce coherence traffic."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This slide traces the TTAS lock code with three CPUs. Watch the cache states and the bus counter. CPU 0 holds the lock, k is 1 and the line is Modified in its cache. CPU 1 and CPU 2 call lock.",
+    "CPU 1 reads k and misses, so the line is fetched over the bus. CPU 0's copy is shared, and both lines are now Shared. The bus count is 1.",
+    "CPU 2 reads too. Now there are three Shared copies, and 2 bus transactions so far.",
+    "While they see k equal to 1, they spin in their own caches, and the bus counter does not move. A plain TSL loop would grab the line for writing on every try.",
+    "CPU 0 calls unlock and writes 0 to k. This invalidates the other copies, and the line is Modified on CPU 0. The bus count is 3.",
+    "CPU 1's copy is invalid, so it reads again, misses, sees k equal to 0 and leaves the while loop.",
+    "CPU 2 also misses and sees 0. Both CPUs now think the lock is free at the same time.",
+    "CPU 1 runs TSL first. It takes the line for writing, the old value is 0, so it gets the lock.",
+    "CPU 2's TSL also pulls the line, but the old value is 1, so it fails. This race costs one more bus transaction, for a total of 7.",
+    "CPU 2 spins on its local copy again. The bus count stays at 7 however long the wait lasts."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "When a lock is busy, should a thread spin or switch? Spinning wastes the CPU, but the thread continues the moment the lock is free, so it suits short critical sections. Switching gives the CPU to other work, but it costs two context switches and a cold cache. In the timeline, the lock is released at 3 microseconds and a context switch takes 5, so spinning is much better here. The rule is: if the expected wait is shorter than two context switches, spin, otherwise sleep. A competitive strategy spins for that long and then sleeps, which costs at most twice the optimum. Linux futexes and adaptive mutexes use this idea. Inside the kernel, where interrupts are disabled, only spinlocks may be used."
+  },
+  {
+   "slide": 25,
+   "text": "We now look at scheduling on multiprocessors. With time sharing, all CPUs take work from one shared priority ready queue. Here 16 CPUs pick processes from queues with priorities 7 down to 0. The load balances itself, but the single lock on the queue becomes a bottleneck, and a process may land on a CPU with a cold cache. There is another problem. If a thread that holds a spinlock runs out of its quantum, the other CPUs spin for nothing. With smart scheduling, the lock holder sets a flag, and the scheduler gives it a little extra time to finish its critical section."
+  },
+  {
+   "slide": 26,
+   "text": "With space sharing, related threads run at the same time on separate CPUs. When a job starts, it gets as many CPUs as it asks for and keeps them until it finishes. In the figure, 32 CPUs are split among jobs A, B, C and D, which use 4, 6, 8 and 12 CPUs. Two CPUs are idle, and the next job waits until enough CPUs are free. There is no multiprogramming on a CPU, so there are no context switches. The simplest policy is first come, first served. The drawback is that when a thread blocks on I O, its CPU sits idle. HPC job schedulers such as Slurm work this way today."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "This slide explains gang scheduling. First the problem: two CPUs run jobs A and B with 100 millisecond slices. A0 and A1 talk to each other, but their slices are staggered, so each message waits a whole slice.",
+    "In gang scheduling, related threads form a gang. In slice 0, all 6 threads of job A run at once on 6 CPUs.",
+    "In slice 1, jobs B and C, with 3 threads each, run together. All CPUs start and end their slices in sync.",
+    "In slices 2 and 3, job D with 5 threads runs with E0, and then the other 6 threads of E. Members of a gang run in the same slice, so messages get quick replies.",
+    "The cycle then repeats. There are two conditions: gang members start at the same time, and they all run on different CPUs. Co-scheduling the virtual CPUs of a VM uses the same idea."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "We now move to multicomputers. A multicomputer, or cluster, is a set of nodes, each with a CPU, RAM and a network interface. Memory is not shared, each node runs its own copy of the operating system, and nodes communicate only by messages. In the worst case, a message is copied five times: from the user buffer to the kernel buffer, to the network interface, across the wire, and back up on the other side. Each copy costs microseconds. The fix is to map the network interface memory into user space and use DMA and RDMA, so the kernel does not step in. Large simulations, HPC and AI training run on such machines."
+  },
+  {
+   "slide": 29,
+   "text": "This slide shows interconnection topologies: a single switch, a ring, a grid, a double torus, a cube and a 4-dimensional hypercube. The diameter is the number of hops between the two farthest nodes, the worst case. For a hypercube it is log base 2 of n. The table compares four topologies with 1,024 nodes. A ring has a diameter of 512, a 32 by 32 grid has 62, a torus has 32, and a 10-dimensional hypercube has only 10. But the hypercube needs the most links, 5,120. Today's supercomputers mostly use fat-tree and dragonfly topologies."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "This slide shows routing in a 4-dimensional hypercube with 16 nodes. Each node links to 4 neighbors that differ in exactly one bit. A message goes from zero zero zero zero to 1011.",
+    "Source and target differ in three bits. The leftmost differing bit is fixed first, so the message moves to 1000, from the lower cube to the upper cube.",
+    "The next differing bit is fixed, and the message moves to 1010.",
+    "The last bit is fixed, and the message reaches 1011. The number of hops equals the number of differing bits, here 3, and the worst case is 4. No routing table is needed."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "This slide traces the e-cube routing code. A message goes from 0110, node 6, to 1101, node 13. The two addresses differ in three bits, so the shortest path has 3 hops.",
+    "With b equal to 3, the bit differs, so the code flips bit 3 of u and the message moves to neighbor 1110, node 14.",
+    "With b equal to 2, the bit is 1 in both u and the target, so there is no hop.",
+    "With b equal to 1, the bit differs. The code flips it and the message moves to 1100, node 12.",
+    "With b equal to 0, the bit differs again. The message moves to 1101, node 13, which is the target.",
+    "The target is reached in 3 hops, through nodes 14, 12 and 13. Each node decides from its own address and the target alone, and since bits are fixed from left to right, the path has no cycles."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This slide compares two ways to forward packets. In the example, a 4 kibibyte packet crosses 10 gigabit links, and one link takes about 3.28 microseconds.",
+    "With store and forward, switch 1 first receives and buffers the whole packet, checks it, and only then forwards it.",
+    "With three links, the total delay is 3 times 3.28, about 9.83 microseconds. The delay grows linearly with the number of hops.",
+    "With cut-through or wormhole routing, a switch forwards the packet as soon as it reads the header. The packet flows like a pipe, and the delay is only about 3.38 microseconds."
+   ]
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "This slide compares blocking and nonblocking send. With a blocking, or synchronous, send, the call returns only after the message has been sent. It is safe, but the CPU idles during the transmission.",
+    "With a nonblocking, or asynchronous, send, the call returns at once and the sender keeps running. But the sender must not change the buffer until the transmission ends.",
+    "The table lists four options and their costs: blocking, copying to the kernel, an interrupt when done, and copy on write. In MPI, the plain send and receive calls block, while the I versions do not."
+   ]
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "This slide shows a remote procedure call, or RPC, from Birrell and Nelson. The goal is to make a remote call look like a local one. The client calls add with 3 and 4.",
+    "Step 1: the client calls the client stub as if it were a local procedure.",
+    "Step 2: the stub packs the name add and the parameters 3 and 4 into a message, and makes a system call into the kernel.",
+    "Step 3: the kernel sends the message over the network to the server machine.",
+    "Step 4: the server kernel hands the message to the server stub.",
+    "Step 5: the stub unpacks the parameters and calls the server procedure locally. The reply, 7, comes back the same way. Pointers and partial failures make RPC harder, and today gRPC is common."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "This slide explains distributed shared memory, or DSM. It gives machines that share no memory the illusion of shared memory. The layer can be the hardware, the operating system or a user library.",
+    "The pages of a shared address space are spread across four machines. When CPU 0 touches page 10, which is not in its memory, the MMU raises a page fault.",
+    "The operating system finds who has the page and asks for it. Page 10 moves from CPU 1 to CPU 0, and the instruction is restarted.",
+    "A read-only page can be replicated, so both CPUs read it locally. A write invalidates the other copies. Independent variables on the same page cause false sharing at page size."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "This slide shows graph-theoretic process allocation. Nine processes are vertices, and the edge weights show the message traffic between them. We place 3 processes on each of 3 machines and want to minimize network traffic.",
+    "With an alphabetical assignment, A, B and C on node 1, and so on, the edges between machines add up to 24.",
+    "The best partition puts D, G and H together and E, F and I together. Network traffic falls to 15. Chatty processes share a machine. The problem is NP-hard in general, so heuristics are used."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "This slide shows distributed heuristic load balancing. Each number is a node's load. In the sender-initiated algorithm, when a new job arrives at an overloaded node, it probes random nodes and asks for their load.",
+    "The number of probes is limited, for example to 3. Here the probes reach nodes with load 3 and load 1, and the node with load 1 is below the threshold.",
+    "The job moves to that node, so its load becomes 2. The drawback is that when the whole system is busy, every probe is wasted and adds load.",
+    "In the receiver-initiated algorithm, a node that finishes its work and becomes idle looks for work itself. The probing cost falls on the idle node.",
+    "An overloaded node hands one job to the idle node. This works well under high load. Its modern form is work stealing, used in Java ForkJoinPool and the Go runtime."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "We now turn to virtualization. A type 1 hypervisor runs directly on the hardware, and the guest operating systems run on top of it. Examples are VMware ESXi, Xen, Hyper-V and Linux KVM, which most clouds use. A type 2 hypervisor runs as a process on a host operating system, such as VirtualBox or VMware Workstation. Popek and Goldberg showed in 1974 that a machine can be virtualized if all sensitive instructions are privileged, so they trap in user mode. Classic x86 failed this test, so it needed binary translation and later hardware support. Virtualization allows server consolidation, live migration and snapshots, and it is the base of the cloud."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "This slide shows trap and emulate with Intel VT-x and AMD-V. The guest operating system believes it runs in kernel mode, but the hypervisor is in control. The hardware adds a root mode for the hypervisor and a non-root mode for the guest.",
+    "The guest kernel executes a sensitive instruction, such as changing the page table register, using an I O port, or halting.",
+    "The hardware does not execute it. A VM exit traps to the hypervisor, and the reason is written to the VMCS control structure.",
+    "The hypervisor emulates the effect of the instruction, updates the virtual hardware state and returns to the guest with a VM entry. An exit costs about one microsecond, so frequent exits hurt performance."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "In paravirtualization, the guest operating system is modified. Instead of sensitive instructions, it makes hypercalls directly to the hypervisor. A hypercall is like a system call, one layer lower. The figure compares three cases: Linux on bare metal, unmodified Linux under full virtualization with traps or translation, and modified Linux on Xen with a hypercall interface. Paravirtualization avoids the cost of trap and emulate, so it is faster, but it needs an operating system whose source code can be changed. Today the idea lives on mainly in drivers, such as virtio disks and network cards, while CPU and memory use hardware support."
+  },
+  {
+   "slide": 41,
+   "text": "Memory virtualization adds a second level of address translation. A guest virtual address is mapped by the guest page table to a guest physical address, and the hypervisor maps that to a host physical address. With shadow page tables, the hypervisor makes the guest tables read-only, traps every change and keeps its own direct mapping current. This causes many VM exits. With EPT on Intel and NPT on AMD, the hardware walks both tables together, and the guest changes its own table without traps. But a TLB miss becomes expensive: with 4-level tables, a two-dimensional walk can need 24 memory accesses. So huge pages and VM-tagged TLBs are used. A balloon driver and page merging help when memory is overcommitted."
+  },
+  {
+   "slide": 42,
+   "text": "This slide compares virtual machines and containers. Each virtual machine has its own guest kernel on top of a hypervisor, so it is isolated at the hardware level and can run a different operating system, for example Windows on Linux. But it takes seconds to start and gigabytes of memory. Containers share the host kernel and are isolated with namespaces, cgroups and seccomp. They start in milliseconds and use megabytes of memory, but they must use the same kernel family. Docker, Podman and Kubernetes pods are examples. Between the two, Firecracker micro-VMs, gVisor and Kata Containers combine container speed with VM isolation."
+  },
+  {
+   "slide": 43,
+   "text": "We now look at distributed systems. A distributed system is a set of independent computers that communicate over a network. Each manages its own operating system, memory and resources, yet the whole system tries to look like one system to the user. The nodes may have different hardware and operating systems, belong to different organizations and be spread around the world. The common ground is a middleware layer, which gives a uniform interface. There are four paradigms: documents, as in the Web, files, as in NFS, objects, as in CORBA and gRPC, and coordination, as in Linda and publish-subscribe. True distributed operating systems stayed in research."
+  },
+  {
+   "slide": 44,
+   "text": "This table compares three kinds of systems, following Tanenbaum. In a multiprocessor, a node is just a CPU, all peripherals are shared, the CPUs sit in one rack, communicate through shared RAM, and run one shared operating system and file system. In a multicomputer, a node has a CPU, RAM and a network interface, the nodes sit in one room, use a dedicated interconnect, and run many copies of the same operating system. In a distributed system, each node is a complete computer with its own peripherals and file system. The nodes may be spread worldwide, use an ordinary network, run different operating systems and belong to many organizations."
+  },
+  {
+   "slide": 45,
+   "text": "This slide covers network hardware. Classic Ethernet from 1976 shared one cable, and on a collision the computers backed off and tried again. Today every computer connects to a switch with full-duplex links from 1 to 400 gigabits per second, so there are no collisions. Routers join local networks to each other and to the Internet backbone. The figure also shows encapsulation. Each layer adds its own header: the application data gets a TCP header, then an IP header, then an Ethernet header and a checksum. The receiver removes the headers in reverse order."
+  },
+  {
+   "slide": 46,
+   "text": "This table lists common network protocols. IP at the network layer is connectionless and unreliable, and it handles addressing and routing. TCP gives a connection-oriented, reliable byte stream with acknowledgments, retransmission, and flow and congestion control. UDP sends connectionless datagrams. It has a checksum but no retransmission, and it is used for DNS, games and voice. QUIC runs over UDP, is reliable and encrypted, and is used by HTTP 3. At the application layer, DNS maps names to IP addresses, HTTPS carries Web documents over TLS, SMTP moves mail, SFTP replaces the unencrypted FTP, and SNMP monitors network devices. A reliable service guarantees delivery and order with acknowledgments."
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "This slide follows a Web request, an example of document-based middleware. The user types www.example.org slash index.html. The Web is a huge graph of linked documents.",
+    "First, the browser asks DNS, through the operating system resolver, for the address of www.example.org. The answer is 203.0.113.10, and it is cached.",
+    "Next, the browser opens a TCP connection to port 443 and runs the TLS handshake. With HTTP 3 and QUIC this takes one step.",
+    "The browser sends a GET request for index.html. The server returns the HTML, and the browser starts to show the text.",
+    "Images, style sheets and scripts are fetched over the same connection as parallel streams in HTTP 2 and 3. The connection stays open for a while."
+   ]
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "This slide shows file-system-based middleware. In the upload and download model, the whole file is copied to the client, used there and sent back. It is simple, but costly for large files.",
+    "In the remote access model, the file stays on the server, and the client sends read and write requests over the network. NFS and SMB work this way.",
+    "Now we look at naming. There are two file servers, each with its own directory tree. Squares are directories and circles are files.",
+    "All clients mount the servers at the same place. This gives one shared namespace, so slash s1 slash A is the same file on every client.",
+    "If clients mount different things, each sees a different view. Here client 2 has no s1 directory, and the same path may name different files on different clients."
+   ]
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "This slide is about the meaning of file sharing. On one machine, operations happen in order. Process A appends c, then process B reads and sees abc. This is UNIX semantics.",
+    "In a distributed system, client 1 appends c in its own cache, and the server does not know yet. Client 2 reads from the server and gets the stale data, ab.",
+    "The table lists four approaches: UNIX semantics, session semantics where changes appear when the file is closed, immutable files, and transactions. Each one trades consistency against performance."
+   ]
+  },
+  {
+   "slide": 50,
+   "text": "CORBA is an example of object-based middleware. Interfaces are written in an interface definition language, IDL, which is independent of the programming language. The IDL compiler generates a client stub and a server skeleton. The Object Request Broker, or ORB, finds the object, packs the call and sends it over the IIOP protocol, so the network is hidden from the program. With static invocation, calls go through stubs generated at compile time, which is fast and type checked. With dynamic invocation, the interface is discovered at run time from an interface repository. CORBA survives in older systems, and new systems prefer gRPC, REST or Java RMI."
+  },
+  {
+   "slide": 51,
+   "steps": [
+    "This slide introduces Linda, coordination-based middleware from Gelernter. Processes do not know each other. They communicate through a shared, persistent tuple space, and a tuple is a record of typed fields.",
+    "Process A calls out with abc, 2 and 9. Out puts this tuple into the space without blocking.",
+    "Process B calls in with a template: abc, 2, and a formal parameter i. A tuple matches if it has the same number of fields, the same types and equal constant fields.",
+    "The matching tuple is removed from the space, and i gets the value 5. If nothing matches, in blocks. Rd reads without removing, and eval starts a new process."
+   ]
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "This slide traces the code that searches the tuple space for in. The space holds five tuples. The template has three fields: abc, 2 and an integer formal parameter i.",
+    "Tuple d1 has only 2 fields, but the template has 3, so it is skipped at once.",
+    "Tuple d2: field 0 is xyz, not abc, so ok becomes 0 and we move to the next tuple.",
+    "Tuple d3: field 1 is 1, not 2, so ok becomes 0 and we move on.",
+    "Tuple d4 matches: the field count and types fit, and the constants are equal. The formal field i gets 5, and the tuple is removed.",
+    "Now d4 is gone from the space. Tuple d5 would also have matched, but the first one found was taken. The same call is made again.",
+    "Tuple d1 has 2 fields, so it is skipped again.",
+    "Tuple d2 fails on field 0 again.",
+    "Tuple d3 fails on field 1 again.",
+    "Tuple d5 matches. The formal field i gets 9, and the tuple is removed from the space.",
+    "A third call finds no match and returns NULL. The process blocks until another process puts a matching tuple into the space."
+   ]
+  },
+  {
+   "slide": 53,
+   "text": "In publish-subscribe, a publisher sends messages on a topic, and a subscriber subscribes to the topics it cares about. In the figure, sensors and a stock exchange publish through a broker, and a dashboard, an alarm and a mobile app subscribe. Neither side knows the other, so they are decoupled in time and space. Subscribers and topics can be added at any time, which makes the system flexible and scalable. Today MQTT, Apache Kafka and RabbitMQ work this way. Jini, from Sun in 1998, let Java devices find each other on a network, register with a lookup service and use leases that expire on their own. Its ideas live on in service discovery."
+  },
+  {
+   "slide": 54,
+   "text": "A cluster is a set of servers linked by a fast network under one administration. A cloud offers such resources over the network on demand, and users pay for what they use. The figure shows who manages which layer. On premises, the user manages everything. In infrastructure as a service, the provider manages the hardware and virtualization. In platform as a service, it also manages the operating system and runtime. With functions as a service and software as a service, the provider manages almost everything. Clouds are built on virtualization, containers and Kubernetes, which places pods on nodes and restarts failed ones. Every topic of this chapter comes together here."
+  },
+  {
+   "slide": 55,
+   "text": "Let us summarize. In hardware, we saw UMA with a bus, a crossbar with n squared crosspoints and an omega network, and NUMA, with snooping or directories for coherence. In caches, we followed MESI, saw that writes cause invalidations, and fixed false sharing with padding. For the operating system, we compared three models and studied TSL, TTAS, ticket and MCS locks, and we spin for short waits and sleep for long ones. In scheduling, we saw a shared queue, space sharing and gang scheduling. For multicomputers, we covered topologies, forwarding, send types, RPC, DSM and load balancing. Finally, we covered virtualization, containers, middleware and the cloud."
+  },
+  {
+   "slide": 56,
+   "text": "Here are some review questions. They ask about the size of a crossbar and an omega network, the path of a request in the omega network, and the average access time in a NUMA system. Other questions ask about MESI writes in states E and S, false sharing, the ticket lock, gang scheduling, hypercube and torus diameters, the cost of a TLB miss with EPT, and a Linda tuple match. The answers are on the slide. Try to answer each question yourself before you check them."
+  },
+  {
+   "slide": 57,
+   "text": "The main reference is Modern Operating Systems by Tanenbaum and Bos, chapters 8 and 7. We also used Operating System Concepts by Silberschatz, Galvin and Gagne, and Operating Systems: Three Easy Pieces by the Arpaci-Dusseaus. For hardware, Computer Architecture by Hennessy and Patterson. Key papers are the MCS lock paper by Mellor-Crummey and Scott, the RPC paper by Birrell and Nelson, and the virtualization paper by Popek and Goldberg. The Linux kernel documentation and the Intel manuals were also used."
+  },
+  {
+   "slide": 58,
+   "text": "This is the end of Chapter 12, Multiprocessor Systems. The previous chapter was Chapter 11, Input and Output. The next chapter is Chapter 13, Security. Thank you for watching."
+  }
+ ]
+}

@@ -1,0 +1,269 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_16_Sets_and_Union_Find.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is Chapter 16 of Data Structures and Algorithms with C: Sets and Union-Find. We look at disjoint sets, the union and find operations, and the parent array. We study the worst case, the weighting rule, the collapsing rule and the inverse Ackermann function. At the end we use union-find to count connected components and in Kruskal's algorithm."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do the following. Model pairwise disjoint sets as trees whose links point from child to parent. Write find and union with a single parent array. Show which sequence of operations turns the tree into a chain and costs order n squared. Apply the weighting rule and the collapsing rule, and interpret the lemmas about them. Explain the result of Tarjan and van Leeuwen and the inverse Ackermann function. Finally, use union-find to count connected components and in Kruskal's algorithm."
+  },
+  {
+   "slide": 3,
+   "text": "Our universe is the numbers 0 to n minus 1, and the sets are pairwise disjoint. This means that any two sets have an empty intersection, so each element is in exactly one set. In the example n is 10. The first set holds 0, 6, 7 and 8. The second set holds 1, 4 and 9. The third set holds 2, 3 and 5. We draw each set as a tree. Unlike the trees we know, the links point from children to parents, so the arrows go up. This is a very basic data structure, yet it appears in many problems."
+  },
+  {
+   "slide": 4,
+   "steps": [
+    "This slide shows the two operations on sets and two ways to unite. Union puts the elements of two sets into one set. Find returns the set that holds an element, that is, the root of its tree. Right now the roots are 0, 4 and 2.",
+    "To unite the first and second sets, the parent of 4 becomes 0. The tree of the second set is now a subtree of 0.",
+    "The same union can go the other way: this time the parent of 0 becomes 4. Both are correct, but the choice will affect the cost later."
+   ]
+  },
+  {
+   "slide": 5,
+   "text": "Instead of giving each set its own name, we name a set by the root of its tree. The first set is named 0, the second set 4, and the third set 2. From now on we say set 0 instead of the first set. If the names are needed as text, a separate table can keep a link from each name to its root. With this naming, asking whether find of 8 equals find of 6 is the same as asking whether 8 and 6 are in the same set. First we state the problem correctly in the language of sets and graphs, before we think about programming."
+  },
+  {
+   "slide": 6,
+   "text": "How should we implement this structure? With a linked list, union takes constant time, but searching for an element takes order n. Keeping the sets sorted needs a sort of order n log n each time. The third option is a parent array that stores the trees. Union is still constant time, and the cost of find depends on the depth of the tree. So the depth must stay small. Since the nodes are numbered 0 to n minus 1, we use the number as an array index. Each node needs only one field, its parent."
+  },
+  {
+   "slide": 7,
+   "text": "In the parent array, entry i holds the parent of node i. In this example the parent of 1 and 9 is 4, the parent of 3 and 5 is 2, and the parent of 6, 7 and 8 is 0. The nodes 0, 2 and 4 are roots. A root has no parent, so its entry is minus 1. A negative value marks a root. In C we define N as 10 and start an integer array of ten elements with these values."
+  },
+  {
+   "slide": 8,
+   "text": "The first version has two short functions. Find 1 starts at node i and follows parent links until it reaches a negative entry, that is, the root. Then it returns the root. The loop body is empty, all the work is done in the loop header. Union 1 makes one assignment: the parent of i becomes j, so the tree of i goes under j. This takes constant time. As a precondition, i and j must be roots. If they are not, we call find 1 first to get the roots."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "In this trace we first use find 1 to find the set of 9, and then unite 4 and 0. In the first call i is 9, and the question is which set 9 is in.",
+    "The parent entry of 9 is 4, which is not negative. So 9 is not a root, and i becomes 4.",
+    "The parent entry of 4 is minus 1, which is negative. So 4 is a root and the function returns 4. Node 9 is in set 4.",
+    "Now union 1 is called with two roots, i equal to 4 and j equal to 0.",
+    "The parent entry of 4 becomes 0, so tree 4 now hangs under 0. This is one assignment, so the cost is constant.",
+    "We call find 1 on 9 again. After the union, the path from 9 to the root is one node longer.",
+    "The parent entry of 9 is 4, not negative, so i becomes 4.",
+    "The parent entry of 4 is now 0, also not negative, so i becomes 0.",
+    "The parent entry of 0 is minus 1, so the root is found and the function returns 0. Node 9 is now in set 0. The cost of find is the depth of the node."
+   ]
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "In this trace we see a sequence of operations that ruins the tree. n is 5, every element is a set of its own, and every parent entry is minus 1.",
+    "Union 1 of 0 and 1 sets the parent of 0 to 1. Each call takes constant time.",
+    "Union 1 of 1 and 2 sets the parent of 1 to 2.",
+    "Union 1 of 2 and 3 sets the parent of 2 to 3.",
+    "Union 1 of 3 and 4 sets the parent of 3 to 4.",
+    "The tree has become a chain of depth n. Now we call find 1 on 0.",
+    "i moves to the parent of 0, which is 1. This is step 1.",
+    "i moves to the parent of 1, which is 2. This is step 2.",
+    "i moves to the parent of 2, which is 3. This is step 3.",
+    "i moves to the parent of 3, which is 4. This is step 4.",
+    "The function returns 4 after n minus 1, that is 4, steps. Finding 1, 2 and the rest takes n minus 2, n minus 3 steps and so on, so the total is order n squared."
+   ]
+  },
+  {
+   "slide": 11,
+   "text": "Let us analyze this sequence. We start with n singleton sets and unite 0 with 1, then 1 with 2, and so on up to n minus 2 with n minus 1. Then we call find 1 on every element. Each of the n minus 1 unions takes constant time, so together they take order n, and there is no problem there. But the tree turns into a chain of depth n. Finding 0 takes n minus 1 steps, finding 1 takes n minus 2 steps, and so on. One find can cost order n, and n of them cost order n squared in total. The culprit is not the union itself but which tree is attached to which. The fix is the weighting rule."
+  },
+  {
+   "slide": 12,
+   "text": "Here is a short aside about testing. For worst-case analysis, code should also be tested on the data that crashes it or makes it run longest. Finding that data is often hard. The union order that builds a chain is exactly such an input for find 1, and random tests can easily miss it. Software testing is a field of its own. A beta version of a product is one where the developers accept that they may have missed some bugs and ask users to report the ones they find."
+  },
+  {
+   "slide": 13,
+   "text": "The weighting rule says the following. If tree i has fewer nodes than tree j, make j the parent of i. Otherwise, make i the parent of j. In short, the tree with more nodes becomes the parent. The figure unites the same two trees in two ways. When the smaller tree goes under the larger one, the depth is 3. When the larger tree goes under the smaller one, the depth is 4. We do not need a separate array for the node counts. Every non-root node already stores a nonnegative value in the parent array, so a root can store its node count there as a negative number."
+  },
+  {
+   "slide": 14,
+   "text": "Union 2 applies the weighting rule. A root holds minus its number of nodes: minus 1 for a singleton set, minus 8 for a set of eight elements. First the values of the two roots are added and stored in p. This is minus the size of the merged set. Next, if the value of i is greater than the value of j, then i has fewer nodes, because the values are negative. For example, minus 2 is greater than minus 4. In that case i goes under j and j gets the value p. Otherwise j goes under i and i gets the value p. The cost is still constant, with no extra array."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "In this trace union 2 unites the pairs 0 and 1, 2 and 3, 4 and 5, and 6 and 7. In the first call, set 0 and set 1 each have 1 node.",
+    "p is minus 1 plus minus 1, which is minus 2. The merged set will have 2 nodes.",
+    "Is minus 1 greater than minus 1? No, the condition is false, so the else branch runs and j goes under i.",
+    "The parent of 1 is now 0, and the entry of 0 is minus 2. The deepest node is on level 2.",
+    "Next come 2 and 3. Each set has 1 node.",
+    "p is again minus 2. The merged set will have 2 nodes.",
+    "The values are equal, so the condition is false. In the else branch, 3 goes under 2.",
+    "The parent of 3 is now 2, and the entry of 2 is minus 2. The deepest node is on level 2.",
+    "Now 4 and 5 are united. Both are single nodes.",
+    "p is computed as minus 2.",
+    "With equal values the else branch is chosen again, so 5 goes under 4.",
+    "The parent of 5 is now 4, and the entry of 4 is minus 2. The deepest node is on level 2.",
+    "The last pair is 6 and 7. Each set has 1 node.",
+    "p is computed as minus 2.",
+    "The condition is false, so 7 goes under 6.",
+    "The parent of 7 is now 6, and the entry of 6 is minus 2. We now have four trees of two nodes, and in each the deepest node is on level 2."
+   ]
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "In this trace we keep uniting the two-node trees: first 0 and 2, then 4 and 6, and last 0 and 4. In the first call each set has 2 nodes.",
+    "p is minus 2 plus minus 2, which is minus 4. The merged set will have 4 nodes.",
+    "Minus 2 is not greater than minus 2, so the condition is false and 2 goes under 0.",
+    "The parent of 2 is now 0, and the entry of 0 is minus 4. The deepest node is now on level 3.",
+    "Now 4 and 6 are united. Each set has 2 nodes.",
+    "p is computed as minus 4.",
+    "The values are equal, so in the else branch 6 goes under 4.",
+    "The parent of 6 is now 4, and the entry of 4 is minus 4. The deepest node is on level 3.",
+    "The last call unites 0 and 4. Each set has 4 nodes.",
+    "p is minus 4 plus minus 4, which is minus 8. The merged set will have 8 nodes.",
+    "The condition is false, so 4 goes under 0.",
+    "The parent of 4 is now 0, and the entry of 0 is minus 8. In the eight-node tree the deepest node is on level 4."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "Now we ask how badly the tree can degenerate under the weighting rule. An algorithm must be correct, efficient and well engineered, but that is not the end. We also ask which data hurts it most, and how long the code can run at most. This question is at the heart of computer science and computer engineering. For the weighting rule, the worst case is uniting two trees of equal size every time, as in the union 2 traces. Each union makes every node of the smaller tree one level deeper, but the tree that holds these nodes at least doubles in size."
+  },
+  {
+   "slide": 18,
+   "text": "This idea is stated as a lemma from Horowitz. If T is a tree with m nodes built by a sequence of union 2 operations, then the number of levels of T is at most the floor of log m plus 1. The proof is by induction. A node gets one level deeper only when its tree is attached to a tree that is no smaller. Then the tree that holds the node at least doubles. A size can double at most log m times before it reaches m. In the example m is 8 and there are 4 levels, which is log 8 plus 1. We brought the cost of find down from order n to order log n. That is algorithm design, but we do not stop here."
+  },
+  {
+   "slide": 19,
+   "text": "In the final tree, find of 7 reaches the root in 3 steps. If a program calls find of 7 over and over, it pays this cost every time. The weighting rule limits the depth, but the depth can still grow. So we go one step further with the collapsing rule. The definition is as follows. If j is a node on the path from i to its root, and i is not the root, then j is linked directly to the root. In the figure, every node on the path from 7 to 6, to 4, to 0 is linked to the root. In graph theory a similar idea is called a closure."
+  },
+  {
+   "slide": 20,
+   "text": "Find 2 makes two passes. In the first pass, a for loop moves r from i up to the root, the node with a negative entry. In the second pass, a while loop runs as long as i is not the root. It first saves the parent of i in s, then links i straight to r, and then moves i to the saved parent. The loop also runs once for a node that is already linked to the root. This is useless but harmless. The payoff is that later finds on the same path reach the root in one step."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "In this trace find 2 searches for 7 in the eight-node tree, and we watch the path get shorter. The call starts with i equal to 7.",
+    "The parent entry of 7 is 6, which is not negative, so r becomes 6.",
+    "The parent entry of 6 is 4, not negative, so r becomes 4.",
+    "The parent entry of 4 is 0, not negative, so r becomes 0.",
+    "The entry of 0 is minus 8, which is negative. The root is found, and r is 0.",
+    "The second pass begins. i is 7, which is not the root, so the parent of 7, which is 6, is saved in s.",
+    "The parent entry of 7 becomes 0, so 7 now points to the root. i becomes the saved value 6.",
+    "i is 6, not the root, so the parent of 6, which is 4, is saved in s.",
+    "The parent entry of 6 becomes 0, so 6 also points to the root. i becomes 4.",
+    "i is 4, not the root, so the parent of 4, which is 0, is saved in s.",
+    "The parent entry of 4 is set to 0 again. Node 4 was already linked to the root, so this is one extra round. i becomes 0.",
+    "i equals the root, so the loop ends and the function returns 0. In the parent array, 7 and 6 now point directly to 0."
+   ]
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "In this trace find 2 searches for 7 again, and then for 5. In the first call i is 7.",
+    "The parent entry of 7 is now 0, so r becomes 0.",
+    "The entry of 0 is minus 8, so the root is found. This time one step was enough.",
+    "i is 7, not the root, so its parent, 0, is saved in s.",
+    "The parent entry of 7 is set to 0 again. It was already linked to the root, so this is one extra round. i becomes 0.",
+    "i equals the root, so the loop ends and 0 is returned. The array did not change.",
+    "Now find 2 searches for 5. i is 5.",
+    "The parent entry of 5 is 4, not negative, so r becomes 4.",
+    "The parent entry of 4 is 0, not negative, so r becomes 0.",
+    "The entry of 0 is minus 8, so the root is found.",
+    "i is 5, not the root, so the parent of 5, which is 4, is saved in s.",
+    "The parent entry of 5 becomes 0, so 5 now points to the root. i becomes 4.",
+    "i is 4, not the root, so its parent, 0, is saved in s.",
+    "The parent entry of 4 is set to 0 again, one extra round. i becomes 0.",
+    "i equals the root, so 0 is returned. Now every node except 3 points directly to the root, and 3 is linked through 2."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "A fair question is this: we had a for loop, and now we added a while loop too, so how is that an improvement? Let us look at the table. On the first find of 7, find 1 takes 3 steps, while find 2 takes 3 steps and 3 relinks. On the second call, find 1 again takes 3 steps, but find 2 takes only 1 step and 1 relink. Over ten calls, find 1 costs 30 in total and find 2 costs 24. The first call costs about twice as much, but it shortens the path for good. Amortized over many operations, the cost drops to almost a constant."
+  },
+  {
+   "slide": 24,
+   "text": "The lemma of Tarjan and van Leeuwen tells us what the two rules give together. We start with singleton sets and run f finds and u unions, with the weighting rule and the collapsing rule, in any interleaved order. If u is at least n over 2, the maximum time is bounded above and below by a constant times n plus f times alpha. Here alpha is the inverse Ackermann function, and it grows extremely slowly. Even for as many elements as there are atoms in the universe, alpha is at most 4 in practice. So divided by the number of operations, the cost is almost constant. The Ackermann function itself is defined recursively with three cases, and it grows very fast."
+  },
+  {
+   "slide": 25,
+   "text": "The table shows small values of the Ackermann function. When m is 0, the result is n plus 1. When m is 1, it is n plus 2, and when m is 2, it is 2n plus 3. In the row for m equal to 3, the values grow quickly: 5, 13, 29, 61 and 125. In the row for m equal to 4, n equal to 1 already gives 65533, and n equal to 2 gives 2 to the power 65536, minus 3. A of 5 and 1 is a tower of 65536 twos, minus 3. The inverse alpha is the smallest i for which A passes a certain threshold. Since A grows so fast, alpha grows very slowly. There are several definitions of the Ackermann function, and Horowitz uses a different one. Either way, alpha is at most 4 in practice."
+  },
+  {
+   "slide": 26,
+   "text": "This is an exam question. You are asked to write the Ackermann function recursively, and then to show the call stack of A of 1 and 2 step by step. Try it yourself before you look at the solution. The solution on the screen turns the three cases of the definition into three lines. If m is zero, it returns n plus 1. If n is zero, it calls itself with m minus 1 and 1. Otherwise it makes two nested calls. The value of A of 1 and 2 is 4. Even a small-looking call such as A of 4 and 2 never finishes on any computer, because the stack overflows. We trace the call stack on the next slide."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "In this trace we watch the active calls of ackermann of 1 and 2 go deeper and then return. The function is called with m equal to 1 and n equal to 2.",
+    "Neither m nor n is zero, so the inner call A of 1 and 1 must be computed first.",
+    "A of 1 and 1 is now on the stack. For it, the inner call A of 1 and 0 must be computed first.",
+    "In A of 1 and 0, n is zero, so A of 0 and 1 is called.",
+    "In A of 0 and 1, m is zero, so it returns n plus 1, which is 2.",
+    "A of 1 and 0 is equal to A of 0 and 1, which is 2. This call returns and leaves the stack.",
+    "The inner call gave 2, so the outer call for A of 1 and 1 is A of 0 and 2.",
+    "In A of 0 and 2, m is zero, so it returns 3.",
+    "A of 1 and 1 is 3.",
+    "The inner call gave 3, so the outermost call now calls A of 0 and 3.",
+    "In A of 0 and 3, m is zero, so it returns 4.",
+    "A of 1 and 2 is 4. The stack grew to at most four active calls."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "Here is a short aside: where do these lemmas come from? Tarjan is a famous graph theorist with many results. This lemma came out of his joint work with Jan van Leeuwen in 1984. An undergraduate degree takes four years and gives you a profession. In a PhD you may spend years on a single problem that nobody has solved yet. Working in a research group means learning all the time. These topics cannot be finished in a week. Study two or three hours every day, and review each week's topic in that same week."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "In this trace we use union-find to count the connected components of a graph. The graph has 6 nodes and 4 edges: 0 and 1, 2 and 3, 1 and 4, and 3 and 2. How many components are there?",
+    "At the start every node is its own set, so every parent entry is minus 1. The count starts at 6.",
+    "The first edge is 0 and 1. Find 2 gives 0 for node 0 and 1 for node 1.",
+    "The roots are different, so the nodes are in different components. Union 2 unites them and the count drops to 5.",
+    "The second edge is 2 and 3. The roots are 2 and 3.",
+    "The roots are different, so the sets are united and the count becomes 4.",
+    "The third edge is 1 and 4. The root of 1 is 0, and the root of 4 is 4.",
+    "The roots are different, so 0 and 4 are united. The entry of 0 becomes minus 3, and the count drops to 3.",
+    "The fourth edge is 3 and 2. Both have the root 2.",
+    "The roots are the same, so 3 and 2 are already in one component. This edge closes a cycle, and the count stays the same.",
+    "The function returns 3. The components are 0, 1 and 4, then 2 and 3, and 5 alone. The total cost is order n plus m times alpha."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "Union-find is used in many other places. It derives equivalence classes from statements that say i is equivalent to j. It answers online whether two computers in a network are connected. In image processing it groups neighboring pixels of the same color into regions. In percolation it checks whether there is an open path from the top to the bottom of a grid. Compilers use it for unification in type inference and for alias analysis. Tarjan's offline lowest common ancestor algorithm also uses it. In Kruskal's algorithm the edges are sorted by weight. If find gives different roots for the two ends of an edge, the edge is taken and the sets are united. If it gives the same root, the edge closes a cycle and is rejected. The cost is order m log m for sorting plus about m times alpha for union-find."
+  },
+  {
+   "slide": 31,
+   "text": "On this lab slide you can run the component counting code step by step. The screen shows three code panels: components, find 2 and union 2. Below them are ready sample inputs: a graph with 6 nodes and 4 edges, a chain example for path collapsing, and a star where all nodes end up in one set. When you choose a sample and step through the code, you can watch the parent array, the roots and the component count change. Try it yourself on the slides page."
+  },
+  {
+   "slide": 32,
+   "text": "This is an exam question. You are given union 2 and find 2, and the three sets from the start of the chapter, shown as trees in the figure. Part one asks what the parent array contains at the start. Part two asks what it contains after a given sequence of union and find calls. If part one is wrong, part two is not graded. Try it yourself before you look at the solution. One point to keep in mind: at the start, each root holds minus its node count, not minus 1. The solution on the slide follows each call in order and gives the final array."
+  },
+  {
+   "slide": 33,
+   "text": "Let us summarize the costs. With union 1 and find 1, a union takes constant time and a find takes order n in the worst case. So n minus 1 unions and m finds cost order n plus m times n. With the weighted union 2, find drops to order log n, and the total is order n plus m log n. With union 2 and find 2 together, the total is order n plus m times alpha. The only memory needed is the parent array of n integers. Since alpha is at most 4, the last row is linear in practice. A union alone is always constant time. The cost is set by the tree depth, that is, by find. The weighting rule bounds the depth, and the collapsing rule shortens the paths."
+  },
+  {
+   "slide": 34,
+   "text": "Here are the common mistakes. First, passing an arbitrary node instead of a root to union. The assignment then cuts off the subtree of that node. Second, uniting a root with itself. With union 1 the root points to itself and find loops forever. With union 2 the node count is corrupted. Third, misreading the comparison of negative counts. Minus 2 is greater than minus 4, and it means fewer nodes. Fourth, forgetting to update the node count at the root after a union. Fifth, relinking in find 2 without saving the parent first, which loses the rest of the path. Sixth, not filling the parent array with minus 1 at the start."
+  },
+  {
+   "slide": 35,
+   "text": "The exercises ask the following. Find the parent array after four given unions on six elements. Give the maximum depth of a sixteen-node tree under the weighting rule. Write a union rule that stores the height, or rank, instead of the weight, and say what changes. Write find 2 recursively. Explain why rejecting an edge in Kruskal's algorithm means a cycle. Give the cost of counting the components of a graph with n nodes and m edges. The answers are hidden on the slide, so try them yourself first."
+  },
+  {
+   "slide": 36,
+   "text": "Let us summarize the chapter. We modeled disjoint sets as trees with child-to-parent links, named by their roots. A single parent array is enough, and a negative value marks a root. Linking without a rule can build a chain, and then n finds cost order n squared. With the weighting rule, the smaller tree goes under the larger one, and the depth is at most log m plus 1. With the collapsing rule, the path is linked to the root, and later finds take one step. Together they give a cost of alpha per operation, which is at most 4, so almost constant time."
+  },
+  {
+   "slide": 37,
+   "text": "The references are as follows. Horowitz, Sahni and Anderson-Freed, Fundamentals of Data Structures in C, the section on set representation. Cormen and others, Introduction to Algorithms, the chapter on data structures for disjoint sets. Sedgewick, Algorithms in C, chapter 1 on connectivity with union-find. And the 1984 paper by Tarjan and van Leeuwen on the worst-case analysis of set union algorithms."
+  },
+  {
+   "slide": 38,
+   "text": "This is the end of Chapter 16, Sets and Union-Find. The next chapter is Chapter 17: Minimum Spanning Trees."
+  }
+ ]
+}

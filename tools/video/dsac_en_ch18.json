@@ -1,0 +1,301 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_18_Shortest_Paths_and_Activity_Networks.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is Chapter 18 of Data Structures and Algorithms with C: Shortest Paths and Activity Networks. In this chapter we look at the brute force approach, Dijkstra's algorithm, the predecessor array, the Bellman-Ford and Floyd-Warshall algorithms, topological order, and the critical path."
+  },
+  {
+   "slide": 2,
+   "text": "We start with the learning outcomes. First, we model problems such as rail distances between cities or delays in a network as weighted directed graphs. Then we use Dijkstra's algorithm to find shortest paths from one source to all destinations with a greedy method. We trace the order n squared code and print paths with the predecessor array. We extend this with Bellman-Ford for negative edges and Floyd-Warshall for all pairs. In the second half, we find a topological order in AOV networks with counts and a stack, and we detect cycles. In AOE networks we compute earliest and latest start times with a forward and a backward pass. Finally, we compute slack and find the critical activities and the critical path."
+  },
+  {
+   "slide": 3,
+   "text": "We meet the shortest path problem with an example from Horowitz and Sahni. The vertices can be cities, and the edges rail distances between them. The edges can also be packet delays in a network, and then the question is how a router should use this data. There are two questions. Is there a path from x to y? And if there are several, which one is the shortest? The table shows the shortest path costs from vertex 0: 10 to vertex 2, 25 to vertex 3, and 45 to vertices 1 and 4. There is no path to vertex 5. Visiting every vertex once and returning to the start is the traveling salesman problem. That is a different and much harder problem."
+  },
+  {
+   "slide": 4,
+   "text": "First we look at brute force: list every path from one source to one target and pick the shortest. In the complete graph K4 there are 5 paths from 0 to 3. In K5 the number of paths from 0 to 4 grows to 1 plus 3 plus 6 plus 6, which is 16. In general, a complete graph has one direct edge, then paths with one middle vertex, then two, and so on, up to n minus 2 factorial paths. As a rough model, this is order n to the power n, and that is for a single target only. The logic is correct, but this is not how we will solve the problem."
+  },
+  {
+   "slide": 5,
+   "text": "An efficient solution starts from a greedy idea. The set S holds the vertices whose shortest paths are final. At first it holds only the source, vertex 0. For a vertex w outside S, dist of w is the length of the shortest path that starts at 0, passes only through vertices in S, and ends at w. In each round we pick the vertex u with the smallest distance and add it to S. Adding u opens new paths through u. If dist of u plus the cost of the edge from u to w is less than dist of w, we update dist of w. This is the algorithm Edsger Dijkstra published in 1959. Edge weights must not be negative. For negative edges we will see Bellman-Ford."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "On this slide we run Dijkstra's algorithm from v0 to every vertex. At first S holds only v0. The neighbors get the edge costs: v1 is 10 and v3 is 30. The rest are infinity.",
+    "v1, with distance 10, is the smallest and joins S. Through v1, v2 is updated to 20.",
+    "Now v2, with distance 20, is the smallest and joins S. Through v2, v4 is updated to 30.",
+    "v3, with distance 30, joins S. Through v3, v5 becomes 50 and v6 becomes 32.",
+    "v4, also with distance 30, joins S. Through v4 we find a shorter path to v5, so its distance drops from 50 to 40.",
+    "v6, with distance 32, joins S, and nothing is updated. The order depends on distance, not on vertex number. 32 is less than 40, so v6 comes first.",
+    "Finally v5, with distance 40, joins S, and nothing is updated. All shortest distances are now final."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "Now we turn to the C code. The cost matrix of the six-vertex example is a two-dimensional array. Where there is no edge, the value one zero zero zero stands for infinity, given by the constant INF. The function choose returns the index of the unmarked vertex with the smallest distance. It starts min at INT MAX and scans the whole array. Some details matter here. The found array must be indexed with brackets, not called like a function. INT MAX needs the header limits dot h, and TRUE and FALSE must be defined. choose may return minus 1 when no unmarked vertex is left, so the caller must check. An unreachable vertex can also be chosen, because one zero zero zero is less than INT MAX."
+  },
+  {
+   "slide": 8,
+   "text": "The function shortest path is the main body of the algorithm. In part A1, every vertex is unmarked, its distance is the direct edge cost from the source, and its predecessor is the source. Then the source is marked and its distance set to 0. The outer loop, A2, runs n minus 2 rounds, because the distance of the last remaining vertex is already final. In each round, step A3 calls choose, which takes order n time, to pick the nearest unmarked vertex. If none is left, the loop stops. Step A4 relaxes every vertex w: if the path through u is shorter, the distance and the predecessor of w are updated. The pred array is kept so that we can trace the path back later."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "On this slide we trace shortest path from source 0 in the code. After A1, the dist array holds row 0 of the matrix, where one zero zero zero means infinity. Every pred value is 0, and the source is marked.",
+    "choose finds the smallest distance among unmarked vertices: vertex 2, with 10. Vertex 2 is marked and its distance is final.",
+    "For w equal to 3, 10 plus 15 is 25, which is less than the old value. So dist of 3 becomes 25 and pred of 3 becomes 2.",
+    "In the next round the smallest distance is 25, at vertex 3. Vertex 3 is marked and becomes final.",
+    "For w equal to 1, 25 plus 20 is 45, which is less than the old value 50. So dist of 1 becomes 45 and pred of 1 becomes 3.",
+    "Now vertices 1 and 4 tie at 45. The test is strictly less than, so the lower index, 1, wins and becomes final.",
+    "No distance gets shorter through vertex 1. For example, 45 plus 10 is 55, which is more than 45.",
+    "In the next round vertex 4, with distance 45, is chosen and becomes final.",
+    "No distance gets shorter through vertex 4. Its only out-edge goes to vertex 3, which is already marked.",
+    "n minus 2, that is 4 rounds, are done. The result is 10 for vertex 2, 25 for 3, 45 for 1, and 45 for 4. There is no path to 5, which still has 1000."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "Now the cost of the algorithm. A1 takes n steps. The outer loop runs n rounds, and in each round choose and the relaxation take n steps each. The total is n plus 2 n squared, which is order n squared. If we keep the distances in a min heap, finding the smallest takes order log n. With adjacency lists, relaxation takes only the degree of the vertex. A common mistake is to say the improved version is order n log n. Every relaxation also updates the heap, so the correct bound is order n plus e, times log n. With a Fibonacci heap it is order e plus n log n. To compare: brute force is order n to the power n, the matrix version is order n squared, and the heap with lists is order n plus e times log n. On dense graphs the order n squared version is still a good choice."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "On this slide we trace print path, which prints the path from 0 to 1 using the pred array. The target 1 is not the source, so we first print the path of its predecessor, 3.",
+    "h is now 3, which is not the source. Its predecessor is 2, so print path is called for 2 and the call stack grows.",
+    "h is now 2. Its predecessor is 0, so print path is called for 0.",
+    "h equals the source 0. The source is reached, so the function prints 0 and returns.",
+    "We are back in the call for 2, which prints an arrow and 2.",
+    "We are back in the call for 3, which prints an arrow and 3.",
+    "We are back in the call for 1, which prints an arrow and 1.",
+    "The path is 0, 2, 3, 1, with cost 10 plus 15 plus 20, which is 45. We walked back from the target, and the call stack put the output in the right order."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "We have the cost, but how do we find the path itself? We do not know in advance which way to go, so we cannot build the path forward. One array is enough: the predecessor array, used backward. Why is one array enough? Each vertex's shortest path is its predecessor's shortest path plus one edge. This is called optimal substructure. Together these paths form a tree, the shortest-path tree. On a successful relaxation, pred of w becomes u, so when the cost changes, the predecessor changes too. The pred array walks from the target back to the source, and recursion or a stack reverses the order for printing. If dist of the target is INF or more, we print no path, because the pred value means nothing."
+  },
+  {
+   "slide": 13,
+   "text": "This slide reminds us of some software engineering ideas. In an exam, some students tried to solve a question with one large recursive function. Others called a function that returns an int but did not use the returned value anywhere. Solutions should be modular, simple, readable, reusable, and easy to maintain. The slide lists quality attributes such as reliability, usability, maintainability, portability, testability, efficiency, understandability, modularity, and correctness. It is useful to keep a software engineering book at hand. This is also why the code in this chapter is split into small functions, such as choose, print path, and find."
+  },
+  {
+   "slide": 14,
+   "text": "As an extra topic, we see why Dijkstra fails with negative edges. In this four-vertex example, the edge from 0 to 1 costs 4, the edge from 0 to 2 costs 5, and the edge from 2 to 1 costs minus 3. Dijkstra makes vertex 1 final at 4, because no smaller candidate exists. Later the edge from 2 to 1 reaches vertex 1 at cost 2, but vertex 1 is already marked. So vertex 1 stays wrong, and vertex 3 stays wrong too. Dijkstra assumes that a chosen vertex can never be reached later by a cheaper path. This holds only when weights are not negative. The fix is Bellman-Ford: relax every edge for n minus 1 rounds. With a negative cycle, shortest paths are undefined, and a relaxation in round n detects it."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "On this slide we trace Bellman-Ford from source 0 over an edge list. At first every distance is infinity, and the source distance is 0.",
+    "Round 1, edge 0 to 1 with cost 4: 0 plus 4 is 4, which is smaller, so d of 1 becomes 4.",
+    "Edge 0 to 2 with cost 5: 0 plus 5 is 5, which is smaller, so d of 2 becomes 5.",
+    "Edge 1 to 3 with cost 2: 4 plus 2 is 6, which is smaller, so d of 3 becomes 6.",
+    "Edge 2 to 1 with cost minus 3: 5 minus 3 is 2, which is smaller, so d of 1 drops to 2.",
+    "Round 2, edge 0 to 1: 0 plus 4 is 4, which is not less than the current 2, so nothing changes.",
+    "Edge 0 to 2: 0 plus 5 is 5, which is not less than the current 5, so nothing changes.",
+    "Edge 1 to 3: 2 plus 2 is 4, which is smaller, so d of 3 drops to 4.",
+    "Edge 2 to 1: 5 minus 3 is 2, equal to the current value, so nothing changes.",
+    "In round 3 no edge relaxes, because the distances are already final. In general n minus 1 rounds are needed, since a shortest path has at most n minus 1 edges.",
+    "Round n has no relaxation either, so there is no negative cycle and the function returns 0. The result is 0, 2, 5, 4. The cost is order n times e."
+   ]
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "On this slide we trace Floyd-Warshall, which finds shortest paths between all pairs, on a three-vertex example. At first the matrix A is the cost matrix. There is no direct edge from 2 to 1, so that entry is infinity.",
+    "k equals 0: paths may now pass through vertex 0.",
+    "From 2 to 0 costs 3 and from 0 to 1 costs 4, so 7 in total, which is less than infinity. A at row 2, column 1 becomes 7.",
+    "k equals 1: paths may now pass through vertices 0 and 1.",
+    "From 0 to 1 costs 4 and from 1 to 2 costs 2, so 6 in total, which is less than 11. A at row 0, column 2 becomes 6.",
+    "k equals 2: paths may now pass through vertex 2 as well.",
+    "From 1 to 2 costs 2 and from 2 to 0 costs 3, so 5 in total, which is less than 6. A at row 1, column 0 becomes 5.",
+    "Done. A now holds the shortest distances between all pairs. Three nested loops give order n cubed. Negative edges are allowed, but negative cycles are not."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "This table tells us which algorithm to use and when. For an unweighted graph with one source, breadth-first search is enough, in order n plus e. For one source with weights that are not negative, we use Dijkstra. The matrix version is order n squared and suits dense graphs. The heap and list version is order n plus e times log n and suits sparse graphs. With negative edges, Bellman-Ford runs in order n times e and also detects negative cycles. In a directed acyclic graph, relaxing in topological order gives order n plus e, and activity networks are of this kind. For all pairs, Floyd-Warshall is order n cubed. For all pairs on a sparse graph with weights that are not negative, we can run Dijkstra from every vertex."
+  },
+  {
+   "slide": 18,
+   "text": "The second half of the chapter is about activity networks. A project ends when its subtasks, the activities, end. If graduation is the project, the courses are the activities. The table lists fifteen courses and their prerequisites. For example, Data Structures needs Programming I and Discrete Math, and Analysis of Algorithms needs Data Structures and Linear Algebra. The graph next to the table shows these relations. Construction works the same way: first the foundation, then the second floor some days later. For such projects we ask: when does the project end, which tasks are critical, and which tasks have slack?"
+  },
+  {
+   "slide": 19,
+   "text": "In an activity-on-vertex network, or AOV network, the activities are vertices and the precedence relation gives the edges. There is an edge from i to j if course i is a prerequisite of course j. In the example, C3 and C6 are immediate predecessors of C7. C9, C10, C12, and C13 are immediate successors of C7. C14 is a successor of C3, but not an immediate one. Precedence is transitive and must have no cycles: A cannot come before B while B comes before A. The slide also notes that dropping courses such as operations research and numerical analysis leaves students weak in mathematics."
+  },
+  {
+   "slide": 20,
+   "text": "A topological order is a linear order of the vertices in which i comes before j whenever i is a predecessor of j. A graph can have several topological orders. If it has a cycle, it has none. The idea goes back to the PERT planning methods of 1958, developed during the Cold War to speed up production of the Polaris missile. The slide shows two valid topological orders of the courses, checked by a program. To check an order, we test every edge from i to j and see whether i comes before j. Here all 14 edges pass. Topological order is used for course plans, build order in make, task scheduling, spreadsheet cells, and earliest times."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "On this slide we find a topological order of a six-vertex graph by deleting vertices with no predecessors. At first only v0 has no predecessor, so it is the first vertex we choose.",
+    "v0 is output and its out-edges are deleted. Now v1, v2, and v3 have no predecessors, and any of them may be chosen. If we choose v3, its edges to v4 and v5 are deleted.",
+    "v3 is output and its out-edges are deleted. The vertices with no predecessors are now v1 and v2.",
+    "v2 is output and its out-edges are deleted. Now v1 and v5 have no predecessors.",
+    "v5 is output. Only v1 is left without predecessors.",
+    "v1 is output and its out-edge is deleted. Now v4 has no predecessors either.",
+    "v4 is output. One possible topological order is v0, v3, v2, v5, v1, v4. If vertices remained but none were free of predecessors, the graph would have a cycle."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "To program this method we need a data structure. Each list node is a structure that holds a vertex number and a link to the next node. Each element of the header array is a structure with two fields: count and link, which points to the start of the list. Vertices are numbered from 0 to n minus 1. count holds the number of predecessors of the vertex, that is, its in-edges. When count reaches 0, the vertex can be output. While reading the edges, for each edge from i to j we increase the count of j by one. In the example, v0 has count 0 and its list holds v1, v2, and v3. v1, v2, and v3 have count 1, v4 has count 3, and v5 has count 2."
+  },
+  {
+   "slide": 23,
+   "text": "The function topsort has two loops. The first loop pushes every vertex with count 0 onto a stack. But there is no separate stack array. The vertex's count field stores the current top, and top becomes this vertex. So count now means the vertex below me on the stack. This resembles the parent array of disjoint sets. The second loop runs n times. If the stack is empty, it prints cycle and stops. Otherwise it pops the top vertex j and prints it. Then, for every vertex k in the list of j, it decreases the count of k by one. If the count drops to 0, k is pushed. The comments push and pop make this hidden stack visible, which is why comments matter."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "On this slide we trace topsort on the six-vertex example. v0 has count 0, so it is pushed: its count gets the old top, minus 1, which marks the bottom of the stack, and top becomes 0.",
+    "The first loop is done. Only v0 has no predecessors. The other counts still hold predecessor counts.",
+    "Pop: j is 0, and top becomes the count of v0, which is minus 1. v0 is output.",
+    "Edge 0 to 1: the count of v1 drops to 0, so v1 is pushed. Its count becomes minus 1, and top becomes 1.",
+    "Edge 0 to 2: the count of v2 drops to 0, so v2 is pushed. Its count becomes 1, and top becomes 2.",
+    "Edge 0 to 3: the count of v3 drops to 0, so v3 is pushed. Its count becomes 2, and top becomes 3. The stack holds v3, v2, v1 from the top.",
+    "Pop: j is 3, and top becomes the count of v3, which is 2. v3 is output.",
+    "Edge 3 to 5: the predecessor count of v5 drops by one to 1, so it is not ready yet.",
+    "Edge 3 to 4: the predecessor count of v4 drops from 3 to 2, so it is not ready yet.",
+    "Pop: j is 2, and top becomes 1. v2 is output.",
+    "Edge 2 to 4: the predecessor count of v4 drops to 1, so it is not ready yet."
+   ]
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "We continue the trace of topsort. Edge 2 to 5: the count of v5 drops to 0, so v5 is pushed. Its count becomes 1, and top becomes 5.",
+    "Pop: j is 5, and top becomes 1. v5 is output.",
+    "Pop: j is 1, and top becomes minus 1, so the stack is empty. v1 is output.",
+    "Edge 1 to 4: the count of v4 drops to 0, so v4 is pushed. Its count becomes minus 1, and top becomes 4.",
+    "Pop: j is 4, and top becomes minus 1. v4 is output.",
+    "Every vertex is output in the order 0, 3, 2, 5, 1, 4. With a cycle, some round would find top equal to minus 1 and print cycle."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "topsort also finds cycles. A cycle means A and B each come before the other, which is an error. With a cycle, the project never ends. If the stack is empty in some round while vertices remain, there is a cycle. Now the analysis. The first loop is order n and the second loop is order n. The inner loop runs as many times as the out-degree of each vertex. The sum of the out-degrees is the number of edges, so the total is order n plus e. The output order depends on the push order, which follows the order of the adjacency lists. With a queue instead of a stack, which is Kahn's method, we would get a different but still valid order. Depending on how the graph is connected, e ranges from order n to order n squared."
+  },
+  {
+   "slide": 27,
+   "text": "Now we move to activity-on-edge networks, or AOE networks. Unlike AOV, the directed edges are activities with durations, and the vertices are events. An event is a milestone the project must reach. It marks that the work before it is finished. In the example, v0 is the start and v8 is the finish. There are 11 activities and 9 events. Activities can run in parallel: a0, a1, and a2 start together. a6 and a7 start once a3 and a4 finish. a10 needs both a7 and a8 to be finished."
+  },
+  {
+   "slide": 28,
+   "text": "Going from an AOV network to an AOE network raises a drawing problem. In AOV, activity 4 waits for both 2 and 3. In AOE this needs a dummy edge of cost 0. Such an edge is called a dummy activity. For example, if a6 and a7 in the previous network had to wait for a3, a4, and a5, we would need the dummy activity from v5 to v4. Drawing the graph with the fewest dummy activities is NP-hard and is a research topic with thesis-level work on it. Known methods include PERT, the Program Evaluation and Review Technique from 1958, CPM, the Critical Path Method from the late 1950s, and RAMPS, Resource Allocation and Multi-Project Scheduling."
+  },
+  {
+   "slide": 29,
+   "text": "If we sum the activity durations, the longest path from v0 to v8 is the critical path. There may be more than one. Here there are two critical paths: v0, v1, v4, v6, v8 and v0, v1, v4, v7, v8. The first has length 6 plus 1 plus 9 plus 2, and the second 6 plus 1 plus 7 plus 4. Both are 18, so the project ends at the earliest in 18 days. Next we ask two questions. If its prerequisites finish as fast as possible, when does an activity start? And how late can it start without delaying the project? Crews on critical tasks must not let their work slip, because any delay there delays the whole project. This calculation is a common exam question, and running it by hand takes practice."
+  },
+  {
+   "slide": 30,
+   "text": "First we compute the earliest start times. If activity a i goes from event k to event m, it starts when event k occurs, so its earliest time is earliest of k. For example, a1 starts at 0, a5 at 5, after a2, and a8 at 5 plus 2, which is 7. Two paths lead to v4. a3 ends at the earliest at 6 plus 1, which is 7, and a4 at 4 plus 1, which is 5. Both must finish, so we wait for the longer one, 7. In general, earliest of m is the maximum of earliest of k plus the duration of the edge, over all immediate predecessors k. The array starts at 0, which is day 0 of the project. We compute in topological order, so the predecessors' values are known first. A duration field is added to the list node, and the value is updated when a longer path is found."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "On this slide we trace the code that computes the earliest array in topological order. At first every value is 0, and the first loop pushed v0, which has no predecessors.",
+    "v0 is popped and output. Its earliest time, 0, is now final.",
+    "Edge 0 to 1 with duration 6: 0 plus 6 is 6, more than 0, so earliest of 1 becomes 6, and v1 is pushed.",
+    "Edge 0 to 2 with duration 4: 0 plus 4 is 4, more than 0, so earliest of 2 becomes 4, and v2 is pushed.",
+    "Edge 0 to 3 with duration 5: 0 plus 5 is 5, so earliest of 3 becomes 5, and v3 is pushed.",
+    "v3 is popped and output. Its earliest time, 5, is now final.",
+    "Edge 3 to 5 with duration 2: 5 plus 2 is 7, so earliest of 5 becomes 7, and v5 is pushed.",
+    "v5 is popped and output. Its earliest time, 7, is now final.",
+    "Edge 5 to 7 with duration 4: 7 plus 4 is 11, so earliest of 7 becomes 11. v7 has another predecessor, so it is not pushed yet.",
+    "v2 is popped and output. Its earliest time, 4, is now final.",
+    "Edge 2 to 4 with duration 1: 4 plus 1 is 5, so earliest of 4 becomes 5 for now."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "We continue the forward pass. v1 is popped and output. Its earliest time, 6, is now final.",
+    "Edge 1 to 4 with duration 1: 6 plus 1 is 7, more than 5, so earliest of 4 becomes 7, and v4 is pushed.",
+    "v4 is popped and output. Its earliest time, 7, is now final.",
+    "Edge 4 to 6 with duration 9: 7 plus 9 is 16, so earliest of 6 becomes 16, and v6 is pushed.",
+    "Edge 4 to 7 with duration 7: 7 plus 7 is 14, more than 11, so earliest of 7 becomes 14, and v7 is pushed.",
+    "v7 is popped and output. Its earliest time, 14, is now final.",
+    "Edge 7 to 8 with duration 4: 14 plus 4 is 18, so earliest of 8 becomes 18.",
+    "v6 is popped and output. Its earliest time, 16, is now final.",
+    "Edge 6 to 8 with duration 2: 16 plus 2 is 18, not more than 18, so nothing changes. v8 is pushed.",
+    "v8 is popped and output. Its earliest time, 18, is final, so the project ends at the earliest in 18 days."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "This worksheet sums up the forward pass row by row. Each row shows the vertex that was output, the values of the earliest array at that moment, and the stack. You will be asked to fill in such a table in the exam. The key question is which values are final. Only the earliest start times of vertices already output are final, and from then on they never change. For example, when v5 was processed, entry 7 became 11. Later the longer path from v4 made it 14. This was possible because v7 had not been output yet. In the last row, v8 has the value 18, so the project ends at the earliest in 18 days."
+  },
+  {
+   "slide": 34,
+   "text": "Now the latest start times. We do a backward pass: we reverse every arrow and work in the topological order of that graph, so v8 comes first and v0 last. The structure is the inverse adjacency lists, built in order n plus e. The last vertex has latest time equal to its earliest time, 18, so the array starts filled with 18. For activity a i from k to m, its latest time is latest of m minus the duration. For example, v7 is at the latest 18 minus 4, which is 14, and v6 is 18 minus 2, which is 16. With several successors we take the smallest value. For v0 we get 0 through v1, 2 through v2, and 3 through v3, so the answer is 0. Taking the largest, 3, would delay v1 and push the project to 21 days."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "On this slide we trace the code that computes the latest array on the reversed graph. At first every value is 18, and v8, the only vertex with no predecessors in the reversed graph, is on the stack.",
+    "v8 is popped and its value 18 is final. Its predecessors get latest of 6 equal to 16 and latest of 7 equal to 14. v6 and v7 are pushed.",
+    "v7 is popped and its value 14 is final. Its predecessors get latest of 4 equal to 7 and latest of 5 equal to 10. v5 is pushed.",
+    "v5 is popped and its value 10 is final. Its predecessor v3 gets 10 minus 2, which is 8, and v3 is pushed.",
+    "v3 is popped and its value 8 is final. Its predecessor v0 gets 8 minus 5, which is 3.",
+    "v6 is popped and its value 16 is final. For v4, 16 minus 9 also gives 7, so the value does not change. v4 is pushed.",
+    "v4 is popped and its value 7 is final. Its predecessors get latest of 1 equal to 6 and latest of 2 equal to 6. Both are pushed.",
+    "v2 is popped and its value 6 is final. For v0, 6 minus 4 is 2, less than 3, so latest of 0 changes to 2.",
+    "v1 is popped and its value 6 is final. For v0, 6 minus 6 is 0, which is smaller, so latest of 0 becomes 0, and v0 is pushed.",
+    "v0 is popped and its value 0 is final. It is the start event and has no predecessors, so the pass ends."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "This worksheet shows the backward pass row by row. At first every value is 18, and only v8 is on the stack. Each row shows the vertex that was output and the updated values. The most interesting column is the one for v0. Its value was updated three times. First, when v3 was processed, it became 8 minus 5, which is 3. Then, from v2, it became 6 minus 4, which is 2. Last, from v1, it became 6 minus 6, which is 0. Each time the smaller value was kept, which shows clearly that the latest time takes the minimum."
+  },
+  {
+   "slide": 37,
+   "text": "The slack of an activity is its latest time minus its earliest time. For an activity from k to m, slack is latest of m minus the duration minus earliest of k. For example, a4 has earliest time 4 and latest time 6, so it can slip 2 days. An activity with slack 0 is critical: it must start at its earliest time. In the table, a0, a3, a6, a7, a9, and a10 are critical. They are drawn as thick red edges in the graph. What we compute here is total float. The 3 days of slack on the path a2, a5, a8 are shared. If a2 or a5 uses them, a8 becomes critical. Project-management software charts the slack."
+  },
+  {
+   "slide": 38,
+   "text": "As an extra topic, we can let the program find the critical path. After computing the earliest and latest arrays, we walk through the adjacency list of every vertex. For each edge, the early time is the earliest time of its start vertex. The late time is the latest time of its end vertex minus the duration. Their difference is the slack, and if it is 0, the edge is printed as critical. The critical activities form one or more paths from v0 to v8. The whole computation is a forward pass, building the transposed lists, and a backward pass, each order n plus e, so the total is order n plus e. In a directed acyclic graph the longest path is easy in topological order, but in a general graph the longest simple path is NP-hard. Free float is the slack usable without delaying any successor's earliest time. It is 0 for a2 and a5, and 3 for a8."
+  },
+  {
+   "slide": 39,
+   "text": "This slide gives an exam question in the style of the second midterm. You get an AOE network with six events and seven activities. First, write the topological order and the stack at every step. Then fill in the earliest and latest tables, find the slack of every activity, and mark the critical path. Questions can come from any topic we covered, including the earlier Data Structures course. The slide also shows the solution, but try to fill in the tables yourself first, and then compare your results."
+  },
+  {
+   "slide": 40,
+   "text": "This slide is an interactive lab for Dijkstra's algorithm. On screen we see the C code of shortest path, with the initial loop, the choose call, and the relaxation. The lab comes with two ready example graphs. One is the six-vertex graph from source 0 that we traced in this chapter. The other is a graph where an indirect path is shorter than the direct edge. The video shows only the starting screen. To run the code step by step on these graphs, open the slides page and try it yourself."
+  },
+  {
+   "slide": 41,
+   "text": "This table sums up the complexity of the chapter's algorithms. Brute force for one target tries all paths and is order n to the power n. Basic Dijkstra with a cost matrix and arrays is order n squared. Improved Dijkstra with a min heap and adjacency lists is order n plus e times log n. Printing a path with the predecessor array takes time in the length of the path. Bellman-Ford with an edge list is order n times e. Floyd-Warshall with an n by n matrix is order n cubed. Topological order with counted lists and an embedded stack is order n plus e. Earliest times, latest times, and slack, using topological order and inverse lists, are also order n plus e."
+  },
+  {
+   "slide": 42,
+   "text": "Here are the common mistakes. First, using Dijkstra on a graph with negative edges. Second, choosing INT MAX for infinity, so that adding an edge cost to a distance overflows. Third, taking the minimum for earliest times and the maximum for latest times. It is the other way round. Fourth, computing a latest time before its successors are final. The order must be the topological order of the reversed graph, or the forward order reversed. Fifth, starting the topological order at an arbitrary vertex, or treating a vertex as final before its predecessors are processed. Sixth, trying to build the path forward instead of using the predecessor array backward."
+  },
+  {
+   "slide": 43,
+   "text": "The exercises ask six questions. Which distances would shortest path find from source 2? Why does its outer loop run n minus 2 rounds, and what if it ran n minus 1? In the v0 to v6 example, if one edge cost changed, in what order would the vertices join S? What would topsort print with a queue instead of a stack? In the AOE example, if a8 took 8 days instead of 4, what would the project length and critical path be? And in the Floyd-Warshall example, why did one entry change in round k equal to 2? The slide gives answers and hints, but try to solve them yourself first."
+  },
+  {
+   "slide": 44,
+   "text": "Let us sum up the chapter. For shortest paths, brute force is order n to the power n. Dijkstra is greedy, needs weights that are not negative, and runs in order n squared or order n plus e times log n. To find the path, the predecessor array alone is enough. We print it backward with recursion or a stack. For negative edges we use Bellman-Ford, and for all pairs Floyd-Warshall. In AOV networks, topological order uses counts and an embedded stack, takes order n plus e, and also detects cycles. In AOE networks, earliest times use the maximum in a forward pass, and latest times use the minimum on the reversed graph. Slack is late minus early. The activities with zero slack form the critical path and set the length of the project."
+  },
+  {
+   "slide": 45,
+   "text": "The references for this chapter are Fundamentals of Data Structures in C by Horowitz, Sahni, and Anderson-Freed, sections on shortest paths and activity networks. Introduction to Algorithms by Cormen and colleagues, on topological sort and on single-source and all-pairs shortest paths. And Algorithms in C, Part 5, by Sedgewick, the chapter on shortest paths."
+  },
+  {
+   "slide": 46,
+   "text": "This is the end of Chapter 18. The next chapter is Chapter 19: Basic Sorting Algorithms."
+  }
+ ]
+}

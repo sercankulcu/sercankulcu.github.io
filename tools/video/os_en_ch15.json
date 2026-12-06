@@ -1,0 +1,358 @@
+{
+ "deck": "files/os/slides/Chapter_15_Linux.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to Chapter 15 of the Operating Systems course: Linux. This is a case study. We take the ideas of the whole course and see how one real system puts them into practice. We cover the history of UNIX and Linux, the shell and pipelines, the kernel structure, processes, signals and threads, scheduling, booting, memory, input and output, file systems, security, and finally Android."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you should be able to trace the line from UNIX through BSD, MINIX and GNU to Linux. Second, you should separate the library, system call and kernel layers, and show how the shell builds a pipeline with fork, pipe and dup2. Third, you should explain what fork and execve do in the kernel, how signals are delivered, and how the scheduler moved from CFS to EEVDF. Fourth, you should explain the memory layout, page tables, zones, the SLUB allocator and the OOM killer. Fifth, you should know device files, the VFS, ext4 and links. Finally, you should compute permissions and recognize containers, SELinux, seccomp and the Android sandbox."
+  },
+  {
+   "slide": 3,
+   "steps": [
+    "This timeline shows the road from UNIX to Linux in four periods. First, 1969 to 1983: Ken Thompson and Dennis Ritchie wrote UNIX in assembly on a PDP-7 at Bell Labs. Rewriting it in C in 1973 made it portable, and BSD was born at Berkeley.",
+    "From 1984 to 1993 people searched for a free UNIX. POSIX defined a common interface for the many commercial versions. Tanenbaum wrote MINIX for teaching, and in 1991 Linus Torvalds built his own kernel and combined it with the GNU tools.",
+    "From 1994 to 2010 Linux matured. Version 1.0 came in 1994, version 2.0 added multiprocessor support, and the 2.6 series brought a preemptible kernel and new schedulers. Torvalds wrote git in 2005, and the first Android phone shipped in 2008.",
+    "Since 2011 Linux is everywhere. Since 2017 all of the 500 fastest supercomputers run Linux. The 6 series brought Rust support, the EEVDF scheduler and sched ext. Version numbers carry no special meaning: 7.0 simply follows 6.19."
+   ]
+  },
+  {
+   "slide": 4,
+   "text": "Strictly speaking, Linux is only the name of the kernel. What users install is a distribution. On top of the kernel sit the GNU tools and a C library such as glibc or musl, an init system, usually systemd, a package manager with repositories, and the applications. The table shows the main families. Debian, Ubuntu, Mint and Pardus use deb packages and apt. Fedora, RHEL, Rocky and Alma use rpm packages and dnf. Arch uses pacman, SUSE uses zypper, and the small Alpine uses apk. Android uses the Linux kernel but a different C library called Bionic, and no GNU tools. A new kernel release appears about every 9 to 10 weeks, and the last release of each year becomes a long-term support version."
+  },
+  {
+   "slide": 5,
+   "text": "UNIX was designed with a few clear goals. It should be simple, with a few concepts: process, file and pipe. It should be elegant, so that small tools that each do one thing can be combined to do big jobs. It should be consistent: everything is a file, so disks, terminals, pipes and sockets are all used with the same read and write calls. It should be powerful and flexible, with text streams as the universal interface between tools. McIlroy summarized this as the UNIX philosophy: write programs that do one thing well and work together, and handle text streams. POSIX standardizes this interface, so the same source code compiles on Linux, BSD and macOS."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "This slide follows one printf call down through the layers, from the application to the hardware. In step 1 the program calls printf. This is not a system call yet. glibc only writes the text into a buffer in user space.",
+    "When the buffer is flushed, the write wrapper in glibc runs. It puts the system call number, which is 1 for write on x86-64, into the rax register, puts the arguments in other registers, and executes the syscall instruction.",
+    "The CPU switches to kernel mode. The entry code uses the number to pick the handler from the system call table, and the VFS finds the object behind file descriptor 1.",
+    "File descriptor 1 is attached to a pseudoterminal, so the tty layer passes the data to the terminal emulator, which prints it. If the file were on disk, the path would go through the page cache and the block layer instead.",
+    "Finally, the return value, 7 bytes written, comes back in rax, and the sysret instruction returns to user mode. On an error, glibc turns the negative value into errno and returns minus 1."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "This table lists common shell commands by category. For files and directories we have ls, cd, mkdir, cp, mv and find. Text filters such as cat, grep, sort, uniq and wc read standard input and write standard output, so they combine in pipelines. For processes we have ps, top and kill. For networking, the modern ip and ss commands replaced the old ifconfig and netstat. The code shows redirection. Descriptor 0 is standard input, 1 is standard output, and 2 is standard error. A less-than sign reads a file as input, a greater-than sign writes and overwrites, and a double greater-than sign appends. The shell sets up these descriptors in the child before it runs the new program, so sort itself knows nothing about the files."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "This slide shows a pipeline of four commands: cat, grep error, sort and uniq dash c. The shell parses the line and creates 3 pipes and 4 processes. All of them run at the same time, and each knows only its own input and output.",
+    "cat writes the 7 lines of the file into the first pipe. If the pipe buffer, 64 kibibytes by default, fills up, the writer blocks. This is the producer and consumer pattern.",
+    "grep reads line by line and passes on the 5 lines that contain error at once. A filter like grep keeps no state, so it does not hold up the flow.",
+    "sort is different. It cannot output anything before it has read all of its input up to end of file, because the last line could belong in the first position.",
+    "uniq dash c counts only repeated lines that are next to each other, which is why sort comes first. The result is 3 lines of error disk and 2 lines of error net."
+   ]
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "This code shows how the shell builds the pipeline ls into wc dash l. Watch the descriptor tables of the shell and the two children. First, pipe creates a buffer in the kernel with two ends, using the lowest free numbers: 3 for reading and 4 for writing.",
+    "The first fork creates child 1, with PID 2201. The child gets a copy of the descriptor table, so both processes point to the same pipe.",
+    "The child calls dup2 to copy descriptor 4 onto descriptor 1. Now its standard output is the write end of the pipe. Then it closes the two extra ends, 3 and 4.",
+    "execlp replaces the child's program with ls, but the descriptor table is kept. So ls writes into the pipe without knowing it.",
+    "The second child does the opposite. It connects its standard input to the read end of the pipe, closes the extra ends, and becomes wc dash l.",
+    "Finally the shell closes both ends of the pipe and waits for both children. If the shell kept the write end open, wc would never see end of file and would wait forever. The output is 7."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "This diagram shows the structure of the Linux kernel. At the top is the system call interface. At the bottom are interrupts and the dispatcher, which does context switching. In between are three large components. The input and output component holds the virtual file system, terminals, sockets and network protocols, file systems, the block layer, the I O scheduler and the device drivers. Memory management handles virtual memory, paging, page replacement and the page cache. Process management handles signals, process and thread creation and termination, and CPU scheduling. All of these run in a single address space, so Linux is a monolithic kernel. The classic 4.4 BSD kernel was split into the same three components."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "This slide shows how a loadable kernel module is loaded, using the network driver eone zero zero zeroe as an example. Linux is monolithic but modular: most drivers are modules in dot k o files. The administrator runs modprobe, or udev loads the module when the device appears.",
+    "modprobe looks up the dependencies in the modules dot dep file and loads those modules first. The simpler insmod command does not handle dependencies.",
+    "The finit module system call copies the module into the kernel. With Secure Boot on, its signature is checked. This call needs the CAP SYS MODULE capability.",
+    "The kernel applies the module's relocations and binds the symbols it uses to kernel functions that were exported with EXPORT SYMBOL.",
+    "Now the module init function runs. The driver registers itself with the PCI subsystem.",
+    "The probe function is called for the matching device, and the network interface eth0 appears. lsmod lists modules and rmmod removes one. Remember that a module runs with kernel privilege, so a bug in it can crash the whole system."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "This slide shows what fork and execve do inside the kernel. The shell with PID 501 calls fork and gets a copy with PID 748. Then the copy calls execve and becomes ls, keeping the same PID. For fork, the kernel allocates a new task struct, fills it from the parent and assigns a new PID. It allocates a kernel stack and copies the registers, with a return value of 0 in the child. It copies the page tables and marks writable pages read-only for copy on write. Open files are shared by raising the reference count. For execve, the kernel reads the ELF header, drops the old address space, builds a new one and maps the segments. The program counter is set to the dynamic linker or the entry point. Because exec usually follows fork at once, very few pages are ever copied."
+  },
+  {
+   "slide": 13,
+   "text": "A signal is a software interrupt that tells a process about an event. It can be synchronous, like SIGSEGV or SIGFPE, caused by the process's own instruction. Or it can be asynchronous, like SIGINT or SIGTERM, coming from outside. For each signal a process can keep the default action, ignore the signal, or install a handler. The table lists the common signals. SIGINT, number 2, comes from Ctrl-C. SIGKILL, number 9, cannot be caught or ignored. SIGSEGV, number 11, means an invalid memory access and causes a core dump. SIGTERM, number 15, is the default of the kill command and is a polite request to terminate. SIGCHLD tells a parent that a child stopped or ended. The difference between SIGKILL and SIGTERM is whether the process can catch them."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "This slide follows the delivery of a SIGINT signal between user mode and kernel mode. The user presses Ctrl-C, and the tty line discipline raises SIGINT for the foreground process group. The kernel only sets the bit for signal 2 in the pending set of the target task.",
+    "The signal is not handled at once. When the process returns to user mode from a system call or an interrupt, the kernel checks for signals that are pending and not masked.",
+    "A handler was installed with sigaction, so the kernel writes a signal frame onto the user stack. The frame holds the saved registers and a return trampoline. Then the kernel sets the program counter to the handler.",
+    "The handler runs in user mode. Inside it, only async-signal-safe functions may be called, such as write or setting a volatile flag. printf and malloc are not safe here.",
+    "When the handler returns, the trampoline makes the rt sigreturn system call, and the kernel restores the registers from the frame. sigreturn does not enter the handler, it returns from it.",
+    "The process resumes at the instruction where it was interrupted. Without a handler, the default action would apply, which for SIGINT is termination."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "This code shows how the kernel picks pending signals to deliver. Watch the pending, blocked and ready bit sets. First, before a critical section, the process blocked SIGINT with sigprocmask, so bit 2 is set in the blocked set.",
+    "Three signals arrive while the process sleeps: Ctrl-C gives signal 2, kill dash USR1 gives signal 10, and a child's exit gives signal 17. The kernel only sets bits in the pending set. Nothing runs yet.",
+    "As the process returns to user mode, the kernel computes the ready set as pending and not blocked. SIGINT is pending but blocked, so the ready set holds 10 and 17.",
+    "The lowest ready bit is 10. It is cleared from pending and delivered, so the SIGUSR1 handler runs. Then the ready set is computed again.",
+    "The lowest ready bit is now 17. It is cleared and delivered. SIGCHLD has the default action ignore, so nothing visible happens.",
+    "The ready set is empty, so the loop ends and the process continues in user mode. SIGINT is not lost. It is still in the pending set.",
+    "The critical section is over and SIGINT is unblocked. The same check runs on return from sigprocmask, and now the ready set is 2.",
+    "SIGINT is delivered. No handler is installed, so the default action applies and the process terminates. Blocking a signal delays it but does not ignore it. Repeated copies of the same signal would merge into one bit."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "This table lists the main system calls for process management. fork creates a new process by copying the caller with copy on write. clone and clone3 create a new task with flags that choose what is shared, which is used for threads and containers. execve replaces the current program with a new one. waitpid waits for a child and collects its exit status, which removes the zombie. exit terminates the caller. kill sends a signal, which need not mean termination. sigaction sets a handler, sigprocmask changes the blocked signals, and sigsuspend waits for a signal. The diagram shows the life cycle: fork, execve, running, exit, the zombie state, and finally reaping by the parent. A system call is the only way for a user program to ask the kernel for service. Linux on x86-64 has about 460 of them."
+  },
+  {
+   "slide": 17,
+   "text": "In Linux the process descriptor, the P C B of the course, is the task struct. It holds the state, the pid and tgid, the priority and policy, and the scheduling entity with vruntime and deadline. It also holds pointers to separate structures: mm for the address space and page tables, files for the open file table, fs for the root and current directory, sighand for signal handlers, cred for user IDs and capabilities, nsproxy for namespaces, and cgroups for limits. Each task has its own kernel stack. In Linux there is no structural difference between a process and a thread. Both are tasks, and the difference is which substructures they share. The PID that users see is really the thread group ID."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "This slide compares three uses of the clone call by which structures parent and child share. First, fork in glibc is clone with only the SIGCHLD flag. The child gets a copy of every structure, with memory through copy on write, and its own PID and TGID. It is a new process.",
+    "pthread create calls clone with flags such as CLONE VM, CLONE FILES, CLONE SIGHAND and CLONE THREAD. Everything is shared, and the new task joins the same TGID, 900. With NPTL every thread is a kernel task, which is the one-to-one model.",
+    "Namespace flags such as CLONE NEWPID, CLONE NEWNS and CLONE NEWNET give the child a new view of the system. Inside, it believes it is PID 1. This is the basis of containers."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "This table shows how the Linux scheduler for normal tasks has changed. In version 2.4 every pick scanned all ready tasks, which is order n. From 2.6.0 the O one scheduler kept one list per priority with active and expired arrays. From 2.6.23, CFS, the Completely Fair Scheduler, picked the task with the smallest vruntime from a red-black tree. Since 6.6, EEVDF picks the eligible task with the earliest virtual deadline, using the same tree with extra data in each subtree. Some things did not change: the vruntime, the table that turns nice values into weights, with nice 0 equal to 1024, and the tree in the run queue. The old latency settings gave way to one base slice. A task that needs low latency can ask for a shorter slice, which gives it an earlier deadline."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "This slide follows the boot of a Linux machine in six stages, from firmware to user session. At power-on, the UEFI firmware tests the hardware and loads the EFI application from the ESP partition. With Secure Boot on, each stage checks the signature of the next one.",
+    "The bootloader, GRUB2 or systemd-boot, loads the kernel image vmlinuz and the initramfs into memory and passes the command-line parameters. The kernel can also start directly as an EFI application.",
+    "The kernel decompresses itself, and start kernel sets up memory management, interrupts and the scheduler. The first task becomes PID 0, the idle task. kernel init becomes PID 1 and kthreadd becomes PID 2.",
+    "The drivers needed to mount the root file system, for NVMe, RAID or encrypted disks, may not be built into the kernel. The initramfs gives a temporary root in RAM, mounts the real root, and switches to it.",
+    "PID 1 is now systemd. It reads the unit files and starts services in parallel according to their dependencies, until it reaches the target, such as multi-user or graphical.",
+    "Finally the session starts. On the console, agetty starts login and then a shell. On the desktop there is gdm, and for remote login sshd. The classic UNIX chain of init, getty, login and shell is still visible."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "This diagram shows the virtual address space of a process on x86-64. At the bottom is the NULL page, which is not mapped, so using a null pointer gives SIGSEGV. Above it come the text segment with read-only code, the data segment with initialized globals, and the bss segment with zero-initialized globals. The heap grows upward with brk and serves small malloc requests. The mmap region holds shared libraries, mapped files and thread stacks, and the stack sits near the top. Both grow downward, and with ASLR their start is random. Kernel space is the same in every process and cannot be used in user mode. With 4-level paging the user part is 128 tebibytes. Each region is described by a VMA, and the VMAs are kept in a maple tree. The gap between regions is only virtual and costs no physical memory."
+  },
+  {
+   "slide": 22,
+   "text": "This slide shows how processes share memory. Two processes, A and B, run the same program. Their text pages point to the same physical frames, and both map the file data dot db, which lives once in the page cache. Their data and stack frames stay private. The table lists the memory calls. brk and sbrk move the end of the heap. mmap maps a file, a device or anonymous memory, and munmap removes a mapping. mprotect changes the read, write and execute permissions of a region. madvise gives the kernel a usage hint, and msync writes dirty pages of a shared mapping back to the file. With MAP SHARED, writes appear in the file and in other processes. With MAP PRIVATE, pages are copied on write and the file does not change. glibc malloc serves requests of 128 kibibytes or more directly with mmap."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This slide walks through a 4-level page-table lookup for one virtual address. On x86-64 a 4 kibibyte page needs a 12-bit offset. The remaining 36 bits are split into four 9-bit indices, one for each table of 512 entries. The top bits copy bit 47.",
+    "The CR3 register points to the top-level table of the process, the PGD. CR3 changes on a context switch. Index 254 gives the address of the PUD table.",
+    "Entry 232 in the PUD table points to a PMD table. A 1 gibibyte huge page could also end here.",
+    "Entry 225 in the PMD table points to a PTE table. A 2 mebibyte huge page, or a transparent huge page, would end here.",
+    "Entry 181 in the PTE table holds the present bit, the frame number, and the permission, dirty and accessed bits. If the present bit is 0, the access causes a page fault.",
+    "The frame number is joined with the offset. The physical address is the frame number times 4096 plus the offset, here hex 3c5a1e88.",
+    "Four extra memory reads on every access would be expensive, so the T L B caches the translation. Five-level paging adds a P4D level for 57-bit addresses. When the hardware has fewer levels, Linux folds the extra ones."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "Linux describes physical memory as a hierarchy of nodes, zones and pages. On a machine with several sockets, each CPU prefers to allocate from its own node. This is NUMA. Each node is split into zones. ZONE DMA covers the first 16 mebibytes for old devices, ZONE DMA32 covers the first 4 gibibytes for 32-bit devices, ZONE NORMAL holds the rest of RAM, and ZONE MOVABLE holds pages that can be moved. Every physical page has a struct page in the mem map array. At 64 bytes per 4 kibibyte page, this costs about 1.56 percent of RAM. Folios manage contiguous pages as one unit. Each zone keeps the buddy allocator's free lists for orders 0 to 10, which you can see in the buddyinfo file under proc."
+  },
+  {
+   "slide": 25,
+   "text": "The kernel allocates many small objects of the same size, such as task structs, dentries and i-nodes. Giving each one a whole page would waste memory. The SLUB allocator solves this with object caches. Each cache takes page frames from the buddy allocator and cuts them into slabs of equal objects. A slab is one or a few contiguous pages. For each cache, every CPU has an active slab with a lock-free fast path. There are also partial slabs with some free objects, and full slabs. kmalloc uses general caches for sizes from 8 bytes to 8 kibibytes. The older SLOB and SLAB allocators were removed, so SLUB is now the only one. For large areas that need not be physically contiguous, the kernel uses vmalloc."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "This code traces the free list of one slab. Watch the four objects in the page and the freelist pointer. A new slab is a 4 kibibyte page cut into four 1 kibibyte objects. The free objects form a list, and the next pointer is stored inside each free object itself.",
+    "a equals alloc. slab alloc takes the head of the list, offset 0, and freelist moves to the next pointer stored in it, offset 1024. No lock and no page allocation are needed, only a few instructions.",
+    "b equals alloc. b gets offset 1024, and freelist now points to 2048.",
+    "Now a is freed. The old head, 2048, is written into the first 8 bytes of the object, and freelist becomes 0. The list works like a stack: last in, first out.",
+    "c equals alloc. c takes offset 0, which a just released. This object is probably still in the CPU cache, so it is a hot object.",
+    "d and e are allocated. d takes 2048 and e takes 3072. The next pointer inside 3072 was null, so the slab is full and the freelist is empty.",
+    "For f the list is empty, so the slow path runs. A new page comes from the buddy allocator, is cut into four objects, and the first one goes to f. The common case is fast and the rare case is correct."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "This slide shows what Linux does as free memory runs out. Watch the bar of 16 gibibytes of RAM and the three watermarks. Free memory is wasted memory, so Linux uses unused RAM as the page cache for file data. The available value in free dash h counts the reclaimable part of this cache.",
+    "The application grew, and free memory dropped below the low watermark. kswapd wakes up and frees clean cache pages in the background. Dirty pages are written to disk first.",
+    "MGLRU sorts pages into generations by how recently they were used, and the coldest generation goes first. Cold anonymous pages have no file behind them, so zswap compresses them in RAM and writes them to swap if needed.",
+    "Allocation is now faster than reclaim, and free memory is below the min watermark. The allocating process must do direct reclaim itself and stalls, so latency rises.",
+    "When nothing else works, the OOM killer sends SIGKILL to the process with the highest OOM score, usually the largest. Here mem hog with PID 7311 is killed. If a cgroup limit is exceeded, the victim is chosen only from that group."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "In Linux, devices are files. The listing of the dev directory shows the type in the first letter. c means a character device, a byte stream that is usually not cached, such as terminals, the null device or a mouse. b means a block device, with fixed-size blocks and random access, which uses the page cache and the I O scheduler. Network interfaces like eth0 are not in dev. They are used through sockets. Instead of a file size, the listing shows two numbers, major and minor. The major number selects the driver, and the minor number selects the unit the driver manages. For example, sda1 has major 8, the SCSI disk driver, and minor 1, the first partition. devtmpfs and udev create these nodes when devices appear."
+  },
+  {
+   "slide": 29,
+   "text": "This diagram shows the structure of the Linux I O system. At the top are the system calls: open, read, write, ioctl, mmap, send and receive. Below them, the three device types go down three separate paths. Character devices go through the tty layer and line discipline to a character driver. Block devices go through a file system such as ext4, the page cache, the blk-mq block layer and an I O scheduler, down to a block driver such as NVMe. Network devices go through TCP or UDP, IP and netfilter, a queueing discipline, and the network driver. On the network path, data travels in sk buff structures. XDP and eBPF can process packets at the driver level. Classic BSD had a similar split."
+  },
+  {
+   "slide": 30,
+   "text": "A Linux driver offers its services through a file operations structure. This is a structure of function pointers: open, release for close, read, write, ioctl, poll and mmap. cdev init connects a major and minor number to this structure. When a program calls read on the device, the VFS routes it to the driver's read function. The table compares this with the classic textbook design, where each driver had separate entry points such as tty open or tty read. Linux gathers them into one structure. Terminal settings are handled with termios. tcgetattr and tcsetattr read and write terminal parameters, such as canonical mode with line editing, raw mode, and echo. Baud rate functions are now used mostly for serial ports, since most terminals are pseudoterminals."
+  },
+  {
+   "slide": 31,
+   "text": "The Linux block layer, blk-mq, is multiqueue. Each CPU writes requests to its own software queue, so there is no single lock that slows down fast NVMe devices. Requests then pass through an optional I O scheduler. The choices are none, mq-deadline, bfq and kyber. After that, the requests are spread over the hardware queues of the device. For fast SSDs, none is often a good choice, while bfq aims at fairness on desktops. The active scheduler can be read and changed for each device in the scheduler file under the queue directory of that device in sys block."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This slide shows a TCP connection between a server and a client with sockets. First, the server creates a socket, which is file descriptor 3, binds it to port 80, and opens a listen queue. A socket is a file descriptor too.",
+    "The server now blocks in accept, waiting for a connection. The client creates its own socket.",
+    "The client calls connect. The client's kernel performs the three-way handshake: SYN, SYN-ACK and ACK. The application never sees these packets.",
+    "When the handshake is complete, accept returns a new socket, descriptor 4, while descriptor 3 keeps listening. Servers with many clients manage thousands of sockets with epoll or with threads.",
+    "Data flows with write and read, here an HTTP request and a 200 OK reply. The kernel puts the data in sk buffs, adds TCP and IP headers, and the driver writes it to the card's ring. close sends a FIN."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "Linux has a single directory tree instead of drive letters. Another file system can be mounted on any directory. For example, the command mount dev sdb1 on mnt usb attaches a USB stick, and its folders appear there. The layout follows the FHS standard. usr bin holds commands, and bin is now a link to it. etc holds text configuration files. dev holds device files. usr lib holds shared libraries and kernel modules. home holds user directories, and root is the administrator's home. var holds variable data such as logs and caches. proc and sys are pseudo file systems of the kernel. boot holds the kernel and initramfs, and tmp holds temporary files. Most distributions moved bin and lib under usr, which is called usrmerge."
+  },
+  {
+   "slide": 34,
+   "text": "This diagram shows the objects of the virtual file system. Each process has a descriptor table, kept in files struct inside the task struct. An entry points to a struct file, which is one open-file session with a file position, flags and a reference count. After fork, process A and its child A prime point to the same struct file number 1, so they share the position, 150, and the reference count is 2. Process C opened the same file separately, so it has its own struct file with position 0. Both point to the dentry x dot txt, which maps the name to i-node 1234. The superblock describes a mounted file system. Operation tables route each call to the functions of ext4, XFS, Btrfs, NFS or procfs. Dentries are cached in the dcache."
+  },
+  {
+   "slide": 35,
+   "text": "The first table lists the file and directory system calls. open and creat return a descriptor, close releases it, read and write work at the current position, and lseek moves the position. stat, fstat and lstat return information about a file, and lstat describes a link itself. pipe and dup2 create a pipe and copy a descriptor. mkdir and rmdir create and remove directories. link and unlink add and remove names, and rename moves a file atomically. The second table shows the fields of stat: the device, the i-node number, the mode, the number of hard links, the owner, the size and three times. Note that ctime is the last change of the i-node, not the creation time. The creation time is available only through the newer statx call."
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "This slide shows byte-range locks on a 16-byte file. First, process A puts a shared read lock on bytes 4 to 7 with fcntl, using F RDLCK with a start of 4 and a length of 4.",
+    "Process B asks for a shared lock on bytes 6 to 9. Shared locks may overlap freely, so the request is granted.",
+    "Process C puts a shared lock on bytes 2 to 11. Now bytes 6 and 7 are covered by three locks.",
+    "Process D asks for an exclusive write lock on byte 9. This conflicts with the locks of B and C. F SETLK fails at once, while F SETLKW waits until the locks are released. If the kernel finds a wait cycle, it returns EDEADLK."
+   ]
+  },
+  {
+   "slide": 37,
+   "text": "This diagram shows the ext2 and ext4 disk layout. ext2 split the classic UNIX layout into block groups. Each group has a copy of the superblock, group descriptors, a block bitmap, an i-node bitmap, an i-node table and data blocks. Keeping an i-node and its data in the same group keeps them close on the disk. The i-node holds the mode, owner, size, times and link count, and in ext2 it has 12 direct block pointers plus single, double and triple indirect blocks. With 4 kibibyte blocks this reaches about 4 tebibytes. ext4 replaces these with an extent tree. One extent stores a logical block, a length and a physical block, so one entry can describe 8 mebibytes. The root directory's i-node number is always 2."
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "This slide shows how ext4 journaling keeps the file system consistent. Watch memory, the journal and the home locations on disk. One write followed by fsync changes several blocks: the data, D, and metadata M1, M2 and M3. A crash between them would leave the file system inconsistent.",
+    "In the default ordered mode, the data blocks are written to their home locations first. So metadata never points at a block full of garbage.",
+    "The metadata blocks are written to the journal as one transaction, T42, ending with a commit record. Once the commit reaches the disk, the transaction is durable.",
+    "At the checkpoint, the metadata is written to its home locations, and the journal space is freed for reuse, like a circular buffer.",
+    "After a crash, the system does not scan the whole disk with fsck. It reads the journal, replays committed transactions and discards incomplete ones. Consistency returns in seconds."
+   ]
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "This slide follows the path lookup for slash home slash ali slash notes dot txt, one directory at a time. An absolute path starts at the root directory, i-node 2. Its data blocks are searched for home, which gives 131073. The search permission is checked for every directory.",
+    "Next, ali is looked up in the data of the home directory, which gives i-node 131074.",
+    "Then notes dot txt is found in the ali directory, giving i-node 132010. A relative path would start at the current directory of the process instead.",
+    "The i-node of the last component is read and the permissions are checked. Then a struct file is created and descriptor 3 is returned.",
+    "A disk read for every step would be slow. The dentry cache keeps name to i-node mappings in memory, so frequently used paths are resolved without touching the disk."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "This slide compares hard links and symbolic links. The command ln a dot txt backup b dot txt creates a hard link. Both names point to the same i-node, 500, and its link count becomes 2. Removing a dot txt removes only that name. The data is freed when the count reaches 0 and no open descriptor remains. A hard link cannot cross file system boundaries or point to a directory. The command ln dash s creates a symbolic link, s, with its own i-node, 777. It holds only the path of the target. It can point to another file system or to a directory. If the target is deleted, the symbolic link dangles and points to nothing."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "This code trace follows the link count and the open-file count of one i-node. First, open creates a new i-node, 812, and adds the entry a dot txt to the directory. The link count is 1, and descriptor 3 is open, so the open count is 1.",
+    "link adds a new directory entry, b dot txt, for the same i-node 812. No data is copied, and the link count becomes 2. Both names are equal, neither is the original.",
+    "symlink creates a separate i-node, 813, whose content is just the path a dot txt. The link count of 812 does not change.",
+    "unlink of a dot txt removes that name and drops the link count to 1. The data can still be reached through b dot txt.",
+    "Opening b dot txt works. r1 is 4, and the open count becomes 2.",
+    "Opening s dot txt fails. The kernel follows the path inside it, a dot txt, but that name is gone. The symbolic link dangles, so r2 is minus 1 with ENOENT.",
+    "unlink of b dot txt removes the last name, and the link count is 0. But two descriptors are still open, so the i-node and data are not freed yet. ls no longer shows the file.",
+    "close of r1 drops the open count to 1. Reads and writes through descriptor 3 still work.",
+    "The last descriptor is closed. Both counters are 0, so the i-node and data blocks are freed. Programs use this when they open a temporary file and unlink it at once."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "Linux supports many file systems besides ext4. ext4 has journaling, extents and a fast fsck, and it is the default on most distributions. XFS is good at parallel I O and large files, and it is the default on RHEL and large servers. Btrfs uses copy on write and offers snapshots, checksums, compression and subvolumes, and it is the default on Fedora and openSUSE. F2FS is designed for flash memory and is used on Android phones. tmpfs lives entirely in RAM and is used for tmp and run. NFS and SMB are network file systems. The diagram shows copy on write in Btrfs: when block B4 changes, only the path from the root is copied, so the old root remains as a snapshot. Thanks to the VFS, all of them use the same system calls."
+  },
+  {
+   "slide": 43,
+   "text": "proc and sys are windows into the kernel. They are not on disk. The kernel creates their contents when you read them. The examples show the load average, memory totals from meminfo, the files of the current process under proc self, the I O scheduler of an NVMe disk, and the swappiness setting read with sysctl. proc has one directory per process, with status, memory maps and open descriptors, plus kernel statistics. Tools like ps, top and free read their data here. proc sys holds kernel parameters that can be tuned. sys, also called sysfs, shows the device model. Every device, driver and bus is a directory, and each file holds one value. The cgroup version 2 interface is also under sys fs cgroup."
+  },
+  {
+   "slide": 44,
+   "steps": [
+    "This slide shows the bit arithmetic of chmod and umask. Watch the twelve permission bits. chmod 754 sets the mode directly. Each octal digit is three bits: 7 is r w x, 5 is r and x, and 4 is only r.",
+    "Symbolic mode changes the existing bits. g plus w turns on the group write bit, and o minus r clears the read bit for others. The result is 0770.",
+    "With umask 022, a new file asks for 666 and a new directory for 777, and the bits in the umask are cleared. The file gets 0644 and the directory 0755. This is clearing bits, not subtraction.",
+    "A stricter umask, 027, gives files 0640 and directories 0750. Others get no access at all.",
+    "The fourth digit holds special bits. 4 is setuid: the running process takes the identity of the file owner, as with passwd. 2 is setgid. 1 is the sticky bit: in tmp everyone can write, but only the owner, the directory owner or root can delete a file."
+   ]
+  },
+  {
+   "slide": 45,
+   "text": "The kernel checks access in a fixed order. If the effective user ID is 0, root, access is allowed, though execution still needs at least one x bit. If the effective user ID is the file owner, only the owner bits are used. If the process is in the file's group, the group bits are used. Otherwise the other bits are used. The first matching class wins, so the owner of a file with mode 0066 cannot read it while others can. Capabilities split root's power into pieces. For example, ping can get only the right to open raw sockets with setcap, instead of being setuid root. The table lists related calls such as chmod, chown, getuid and setuid. User IDs are in etc passwd, and password hashes in etc shadow, which only root can read."
+  },
+  {
+   "slide": 46,
+   "steps": [
+    "This code checks file permissions for several users. The file report dot txt is owned by ali, group team, with mode 0640, which is r w for the owner, r for the group and nothing for others. veli is in the team group, and can is not.",
+    "ali asks to write. ali owns the file, so the owner bits are used, which give 6. 6 and 2 gives 2, so the write is allowed.",
+    "veli asks to write. veli is in the team group, so the group bits are used, which give 4. 4 and 2 gives 0, so the write is denied with EACCES.",
+    "veli asks to read. The group bits give 4, and 4 and 4 gives 4, so the read is allowed.",
+    "can asks to read. can is neither the owner nor in the group, so the other bits are used, which give 0. The read is denied.",
+    "root asks to read. With effective user ID 0, the permission bits are not checked for reading or writing, so the read is allowed. Only execution needs at least one x bit.",
+    "Now take mode 0066. veli and can may read and write, but ali falls into the owner class, which has no bits. ali is denied. The first matching class wins, and the other bits are never checked."
+   ]
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "This slide builds a container step by step on one host kernel. First, the runtime, such as runc or crun, creates new namespaces with clone or unshare. The container gets its own PID numbers, mount tree, network stack, host name, IPC, user mapping, cgroup view and clock view.",
+    "Inside the mount namespace, pivot root switches to the root file system of the image. This root is usually overlayfs: read-only image layers with a writable upper layer for the container.",
+    "cgroup version 2 limits resources. Here cpu max gives half a CPU, memory max is 512 megabytes, and pids max is 100. Namespaces decide what is seen, and cgroups decide how much is used.",
+    "The attack surface is reduced. Unneeded capabilities are dropped, and no new privs, a seccomp filter that blocks risky system calls, and an AppArmor or SELinux profile are applied.",
+    "Finally execve starts the application. It is PID 1 inside the container and PID 48213 on the host. All containers share the same kernel, so they are much lighter than a VM, but a kernel bug affects all of them."
+   ]
+  },
+  {
+   "slide": 48,
+   "text": "This diagram shows the checks an open call passes on its way to a file such as etc shadow. First seccomp filters the system call. Then the classic discretionary checks look at the r w x bits and user IDs. Capabilities such as CAP DAC OVERRIDE may bypass them. Last come the hooks of the Linux Security Modules. If any stage says no, the call fails with EPERM or EACCES, and seccomp may even kill the process. SELinux uses labels: every process and file has a type, and the policy says what each type may do. It is used on RHEL, Fedora and Android. AppArmor uses path-based profiles and is easier to write, and it is used on Ubuntu, SUSE and Debian. Landlock lets an unprivileged process sandbox itself. seccomp BPF is used by Chrome, systemd services, Docker and Android apps."
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "This slide shows how Android uses the Linux kernel. Android runs on Linux but has no GNU user space. Its C library is Bionic, and apps run on the ART runtime. The kernel adds Binder for IPC, wakelocks for power management, and mandatory SELinux.",
+    "At boot, init starts the zygote process. Zygote loads the framework classes and resources once and then waits.",
+    "When an app starts, zygote forks. The loaded pages are shared with copy on write, which makes startup fast. The child then switches to the app's own user ID, here 10123, its SELinux context and a seccomp filter.",
+    "The app calls a service, such as location or camera, through Binder. The kernel copies the data into the receiver's mapped buffer only once and passes the caller's user ID, which the service uses to check permissions.",
+    "This is the sandbox: every app is a separate Linux user, and its data is open only to itself. When memory runs low, the user-space lmkd daemon uses pressure signals to kill unimportant background apps."
+   ]
+  },
+  {
+   "slide": 50,
+   "text": "This table connects the concepts of the whole course to Linux. The process control block becomes task struct, with fork, exec, wait, signals and pipes. Threads use clone and the NPTL one-to-one model. Scheduling uses EEVDF, the real-time classes FIFO, round robin and deadline, and sched ext. Synchronization uses futexes, spinlocks and RCU. Deadlocks are found with lockdep and the EDEADLK error of fcntl. Memory allocation uses zones, buddy lists and SLUB, and virtual memory uses 4 or 5 level tables, copy on write, MGLRU, zswap and the OOM killer. File systems are the VFS, ext4, XFS and Btrfs. I O uses device files, blk-mq and io uring. Security uses permissions, capabilities, namespaces, SELinux and seccomp. And cgroups and sched ext show the separation of mechanism and policy."
+  },
+  {
+   "slide": 51,
+   "text": "Here are ten review questions. They ask what fork copies and shares in the kernel, how the shell sets up ls into wc dash l, and how a process differs from a thread in Linux. They ask what changed in the scheduler in Linux 6.6, how to split the example address from this chapter into page-table indices, and why SLUB is better than allocating pages directly. Others ask about umask 027, hard and symbolic links, recovery with ext4 journaling, and how containers differ from virtual machines. Try to answer each question yourself before you look at the answers on the slide."
+  },
+  {
+   "slide": 52,
+   "text": "The main references for this chapter are Modern Operating Systems by Tanenbaum and Bos, chapter 10, and Operating System Concepts by Silberschatz, Galvin and Gagne, chapter 20. For more depth, see Linux Kernel Development by Robert Love and The Linux Programming Interface by Michael Kerrisk. The Linux kernel documentation and the Android Open Source Project pages cover the newer features. Finally, the classic paper The UNIX Time-Sharing System by Ritchie and Thompson appeared in 1974."
+  },
+  {
+   "slide": 53,
+   "text": "This is the end of Chapter 15, Linux. The previous chapter was Chapter 14, Operating-System Design. This is the last chapter of the course, so the Operating Systems course ends here."
+  }
+ ]
+}

@@ -1,0 +1,440 @@
+{
+ "deck": "files/os/slides/Chapter_07_Deadlocks.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Operating Systems course. This is Chapter 7, Deadlocks. We start with resources and the four Coffman conditions, then model deadlock with resource-allocation and wait-for graphs. After that we look at the ostrich algorithm, detection and recovery, safe states and the banker's algorithm, and prevention with lock ordering. We finish with two-phase locking, livelock, starvation, and practical tools such as jstack and lockdep."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes of this chapter. First, you should be able to define deadlock, tell preemptable resources from nonpreemptable ones, and describe the request, use, and release cycle. Second, you should illustrate the four Coffman conditions with an example. Third, you should draw resource-allocation and wait-for graphs and say when a cycle means deadlock. Fourth, you should run the matrix-based detection algorithm by hand and compare recovery methods. Fifth, you should tell safe states from unsafe ones and use the banker's algorithm. Finally, you should recognize lock ordering, two-phase locking, livelock, and starvation, and find a deadlock in Java with jstack."
+  },
+  {
+   "slide": 3,
+   "text": "What is a deadlock? Tanenbaum gives this definition. A set of processes is deadlocked if each process in the set is waiting for an event that only another process in the set can cause. The event is usually the release of a resource. Since none of the processes runs, none of them can release anything. For example, P1 holds R1 and waits for R2, while P2 holds R2 and waits for R1. In everyday life, four cars at an intersection can block each other, and two trains can face each other on a single track. Deadlocked processes use no CPU time, because they are blocked, but the resources they hold become unusable forever. Deadlock is not only an operating system problem. Databases, multithreaded programs, and distributed systems can deadlock too."
+  },
+  {
+   "slide": 4,
+   "text": "Resources come in two kinds. A preemptable resource can be taken from its owner without harm. The CPU is one example, because its context can be saved. Main memory is another, because a page can be written to disk. A deadlock on such resources can be solved by reallocating them. A nonpreemptable resource cannot be taken away without breaking the computation. Examples are a Blu-ray disc being burned, a print job, a mutex, or a database record lock. Deadlocks involve this second kind. The table shows that CPU cores and memory pages are preemptable, while mutexes, semaphores, file locks, and row locks are not. Each resource type may also have several identical instances, and any instance of that type can satisfy a request."
+  },
+  {
+   "slide": 5,
+   "text": "Every use of a resource follows the same cycle. First comes the request. If the resource is free, it is granted. Otherwise the process blocks, or it gets an error code and tries again later. Second comes the use, when the process works with the resource. Third comes the release, when the resource becomes free and one of the waiting processes is woken up. The operating system keeps a system table that records which resource is given to whom and who is waiting. The table on the slide shows familiar pairs: open and close, malloc and free, mutex lock and mutex unlock, and the semaphore down and up operations."
+  },
+  {
+   "slide": 6,
+   "text": "Here each resource is guarded by a binary semaphore. A process calls down before it uses the resource and up when it is done. With one process or one resource there is no problem. On the left, both processes take resource 1 first and then resource 2. This code cannot deadlock, even if the processes release the resources in a different order. On the right, process B takes resource 2 first and then resource 1, the reverse order. Now deadlock becomes possible. The key point is the order of acquisition, that is, the order of the down calls. This is Tanenbaum Figure 6-2."
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "We now step through the reverse-order code and watch the graph on the right. Two binary semaphores, r1 and r2, start at 1, so both resources are free.",
+    "A calls down on r1 and gets it. An edge from r1 to A shows that A now holds r1.",
+    "The scheduler switches to B. B calls down on r2 and gets it. Now both semaphores are 0.",
+    "B requests r1, but A holds r1, so B blocks. A dashed request edge appears from B to r1.",
+    "A now requests r2, but B holds r2, so A blocks too.",
+    "The graph now has a cycle from A to r2 to B to r1 and back to A. Neither process can reach its up lines, so this is a deadlock. It does not happen on every run, which is why such bugs rarely show up in testing."
+   ]
+  },
+  {
+   "slide": 8,
+   "text": "Coffman and colleagues stated four conditions for deadlock in 1971. First, mutual exclusion: each resource is either given to exactly one process or free, and it cannot be shared at the same time. Second, hold and wait: a process that holds at least one resource requests more resources held by others and waits. Third, no preemption: a granted resource cannot be taken away by force, only the holder can release it. Fourth, circular wait: T0 waits for T1, T1 waits for T2, and so on, and the last one waits for T0. All four conditions are necessary together. If even one is missing, deadlock cannot occur, and this is the basis of prevention. The first three are system policies, while the fourth describes the current state. With a single instance of each type, the four conditions are also sufficient."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "Here the four squares of an intersection are four nonpreemptable resources, and the cars are processes. Each step highlights one condition. First, mutual exclusion: only one car can be in a square at a time.",
+    "Hold and wait: each car holds its square while it waits for the square ahead, shown with orange arrows.",
+    "No preemption: there are queues behind the cars, so no car can back up to free its square.",
+    "Circular wait: A waits for B, B for C, C for D, and D for A. With all four conditions together we get gridlock. Breaking any one of them, for example with a traffic light, solves the problem."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "Holt introduced the resource-allocation graph in 1972. It has two kinds of nodes. Processes are drawn as circles and resources as squares. A resource with several instances has one dot inside its square for each instance. An assignment edge goes from a resource to a process and means the resource is allocated to that process. A request edge goes from a process to a resource and means the process is waiting for it. In these slides request edges are dashed and orange. When a request is granted, the request edge becomes an assignment edge, and on release the edge is removed. In part a, A holds R. In part b, B requests S. In part c, C and D form a cycle through T and U, which is a deadlock. Silberschatz draws the same model with thread nodes."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "We watch how three processes, A, B, and C, can deadlock when the operating system grants requests in arrival order. Initially all three resources R, S, and T are free, and round-robin scheduling is used.",
+    "Step 1. A requests R and gets it.",
+    "Step 2. B requests S and gets it.",
+    "Step 3. C requests T and gets it.",
+    "Step 4. A requests S, but S is held by B, so A blocks.",
+    "Step 5. B requests T, but T is held by C, so B blocks.",
+    "Step 6. C requests R, which A holds, so C blocks. The cycle from A to S to B to T to C to R closes: deadlock. Another interleaving might have avoided it."
+   ]
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "Now we see how the same deadlock could be avoided if the operating system knew the danger in advance. It suspends B for a while and does not schedule it. Only A and C run.",
+    "Step 1. A requests R and gets it.",
+    "Step 2. C requests T and gets it.",
+    "Step 3. A requests S and gets it, because S is free.",
+    "Step 4. C requests R, but A holds R, so C blocks. There is no cycle, and A can continue.",
+    "Step 5. A releases R, so R goes to C, and C continues.",
+    "Step 6. A releases S and finishes. Now B can run. It gets S, and T once C finishes. There is no deadlock. Choosing which request to postpone is the heart of avoidance."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "This graph from Silberschatz has resources with several instances. R1 has one instance, R2 has two, R3 has one, and R4 has three. T1 holds one instance of R2 and waits for R1. T2 holds R1 and one instance of R2 and waits for R3. T3 holds R3. Note how the edges are drawn. An assignment edge leaves from a dot, which is one instance, while a request edge goes to the square itself. There is no cycle in this graph, so there is no deadlock. When T3 finishes, it releases R3, and then T2 and T1 can continue. All three instances of R4 are free."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "We add a single request edge to the previous graph and watch the cycles that appear. This is the previous state, with no cycle.",
+    "T3 requests an instance of R2. Both instances are taken, one by T1 and one by T2, so T3 blocks.",
+    "The first cycle goes from T1 to R1 to T2 to R3 to T3 to R2 and back to T1.",
+    "The second cycle goes from T2 to R3 to T3 to R2 and back to T2. The holders of both R2 instances are in the cycle, and no outside process can help, so T1, T2, and T3 are deadlocked."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "This slide shows that with several instances a cycle does not always mean deadlock. T1 requests R1, whose two instances are held by T2 and T3. T3 requests R2, whose instances are held by T1 and T4.",
+    "There is a cycle from T1 to R1 to T3 to R2 and back to T1. But T2 and T4 are outside the cycle, and they wait for nothing.",
+    "T4 finishes and releases its R2 instance, which goes to T3. The cycle is broken, so there was no deadlock. With multiple instances we need a matrix-based algorithm."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "This table sums up the cycle rule. If the graph has no cycle, there is no deadlock in either case. If there is a cycle and each resource type has a single instance, a cycle means deadlock and deadlock means a cycle. If some types have several instances, a cycle means deadlock is possible. The cycle is necessary but not sufficient. For single instances, cycle detection with depth-first search is enough, and it runs in order V plus E time. The processes on the cycle are deadlocked. For multiple instances, a cycle is only a warning. To get a definite answer we ask whether every process can finish, using the allocation and request matrices."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "We turn a resource-allocation graph into a wait-for graph. Here P1 holds R1 and requests R2, P2 holds R2 and requests R3, P3 holds R3 and requests R1, and P4 holds R4 and requests R2.",
+    "Each path from a process through a resource to another process becomes a single red edge. It means the first process is waiting for the second.",
+    "The resource nodes are removed. What remains is the wait-for graph.",
+    "A cycle in the wait-for graph means deadlock. Here P1, P2, and P3 form a cycle, and P4 waits for P2 forever. Checking costs order n squared, and databases such as PostgreSQL use this method."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "There are four main strategies for handling deadlocks. The first is to ignore the problem, called the ostrich algorithm. If deadlock is rare and prevention is expensive, we pretend the problem does not exist and reboot when needed. The second is detection and recovery. This is reactive: deadlocks are allowed, detected from time to time, and then resolved by preemption, rollback, or termination. The third is dynamic avoidance. It acts at run time and postpones any request that would lead to an unsafe state, as the banker's algorithm does. It needs to know the maximum needs in advance. The fourth is prevention, done at design time. It makes at least one of the four conditions impossible, for example with lock ordering. Note that recovery is not a separate technique, it is the second half of detection."
+  },
+  {
+   "slide": 19,
+   "text": "The ostrich algorithm means doing nothing. If a deadlock happens, the user or the administrator kills a process or reboots the system. This is an engineering trade-off. If deadlocks happen once a year, while crashes and hardware faults happen much more often, expensive and restrictive measures are not worth it. General-purpose systems such as Linux, Windows, and macOS take this approach for user process locks, file locks, and pipe waits. The application developer is responsible for them. Inside the kernel, however, the system protects itself with lock ordering and lockdep checks. In real-time and safety-critical systems this approach is not acceptable. It is not a middle path between detection and avoidance, it is simply a comparison of cost and probability."
+  },
+  {
+   "slide": 20,
+   "text": "Now we detect deadlock when each resource type has one instance. The slide lists seven processes. A holds R and requests S. B requests T. C requests S. D holds U and requests S and T. E holds T and requests V. F holds W and requests S. G holds V and requests U. Is the system deadlocked? The graph has a cycle from D to T to E to V to G to U and back to D. So D, E, and G are deadlocked. A, C, and F are not, because S is free. One of them takes it, finishes, and releases it. B is stuck, since it waits for T on the cycle, even though B is not on the cycle itself. By eye this is easy, but a graph with hundreds of nodes needs a systematic algorithm."
+  },
+  {
+   "slide": 21,
+   "text": "This is Tanenbaum's cycle-detection algorithm. We take each node of the graph as a starting node. We set a list L to empty and mark all edges as unmarked. We add the current node to the end of L. If the node now appears in L twice, the graph has a cycle, and we report it. Otherwise, if the current node has an unmarked outgoing edge, we mark it and follow it to a new current node. If there is no such edge, we have hit a dead end. We remove the node from L and back up to the previous node. If we are back at the starting node, no cycle is reachable from it. In essence this is a depth-first search, and L works as the stack. The simple version restarts from every node, so it costs order V times V plus E. A colored depth-first search needs only one pass of order V plus E. The part of L after the repeated node is the cycle."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "We run the algorithm on the earlier graph. Orange nodes are in the list L, and the red border marks the current node. We start at R, so L holds R. The only exit is the edge to A.",
+    "We go from R to A and then to S. S has no outgoing edge, so this is a dead end.",
+    "S, then A and R, are removed from L, and we are back at R. No cycle is reachable from R. Starting from A gives the same result.",
+    "Now we start from B and follow the path from B to T to E.",
+    "From E we go to V, then G, then U. There is still no repeated node.",
+    "From U we go to D. From D the edge to S is tried first, but S is a dead end, so S leaves L.",
+    "From D we follow the edge to T. T now appears in L a second time, so there is a cycle: T, E, V, G, U, and D. The algorithm stops."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "We step through a colored depth-first search on a wait-for graph. P1 waits for P2, P2 waits for P3 and P4, P4 waits for P5, and P5 waits for P2. All nodes are white, which means unvisited, and the search starts at P1.",
+    "P1 turns gray. Gray means the node is on the current path.",
+    "P1 waits for P2, and P2 is white, so the function is called for P2, and P2 turns gray.",
+    "P2 waits for P3, and P3 is white, so the function is called for P3, and P3 turns gray.",
+    "P3 waits for no one. Its loop ends with nothing to do, P3 turns black, and the call returns false. We go back to P2.",
+    "P2's next neighbor is P4, which is white. The function is called for P4, and P4 turns gray.",
+    "P4 waits for P5, which is white, so the function is called for P5, and P5 turns gray.",
+    "On the edge from P5 to P2, we find P2 is gray, so it is still open on the stack. This is a back edge, which means a cycle: P2, P4, P5, and back to P2.",
+    "The value true goes up the call stack. P2, P4, and P5 on the cycle are deadlocked. P1 is not on the cycle, but it is stuck because it waits for P2."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "When resource types have several instances, we use vectors and matrices. We have n processes and m resource types. The vector E holds the existing resources, and the vector A holds the available ones. In the allocation matrix C, row i shows what process i currently holds. In the request matrix R, row i shows what process i currently requests. For every resource type, the sum of a column of C plus the available amount equals the existing amount. We also compare vectors. X is less than or equal to Y only if every element of X is less than or equal to the matching element of Y. For example, 1 0 1 0 is not less than or equal to 2 1 0 0, because the third element is larger. Silberschatz calls these structures Available, Allocation, and Request."
+  },
+  {
+   "slide": 25,
+   "text": "The detection algorithm works like this. We start with A as the available vector, and all processes unmarked. We look for an unmarked process whose request row is less than or equal to A. If there is none, we stop. If there is one, we assume it can finish, so we add its allocation row to A and mark it. Then we scan again with the new A. At the end, any process still unmarked is deadlocked. The idea is that a process whose request can be met now can finish and return what it holds. This is an optimistic assumption, because we assume the process will not ask for more. If that is wrong, the next run will catch it. The complexity is order m times n squared."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "We run the detection algorithm on Tanenbaum's example and watch the C and R matrices and the vector A. The resources are tape drives, plotters, scanners, and CD drives. E is 4 2 3 1, and the available vector A is 2 1 0 0.",
+    "P1 requests 2 0 0 1. There is no free CD drive, so P1 cannot finish yet.",
+    "P2 requests 1 0 1 0. There is no free scanner, so P2 cannot finish either.",
+    "P3 requests 2 1 0 0, which is less than or equal to A. P3 can run and finish.",
+    "P3 finishes and returns what it held, 0 1 2 0. Now A becomes 2 2 2 0.",
+    "A new round starts. P1 still waits, because the number of free CD drives is still 0.",
+    "P2 requests 1 0 1 0, which now fits in 2 2 2 0. P2 finishes and returns 2 0 0 1, so A becomes 4 2 2 1.",
+    "P1 requests 2 0 0 1, which fits in 4 2 2 1. P1 finishes, and A becomes 4 2 3 1, which equals E.",
+    "Every process is marked, in the order P3, P2, P1. There is no deadlock. The order found depends on the scan order, but the result does not."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "We change one cell and see how the result changes. The state is the same, except that P3 also wants a CD drive, so its request is 2 1 0 1.",
+    "P1 fails, because it needs a CD drive and none is free.",
+    "P2 fails, because it needs a scanner and none is free.",
+    "P3 fails too, because the only CD drive is held by P2. No row can be satisfied in the first round, so the algorithm stops, and P1, P2, and P3 are all deadlocked."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "When should detection run? One choice is on every request that must wait. Then a deadlock is found the moment it forms, together with the request that caused it, but the CPU cost is high. Another choice is to run it periodically, for example every k minutes. This is cheap, but a deadlock may go unnoticed for a while and more processes may get caught in it. A third choice is to run it on symptoms, for example when CPU utilization drops below a threshold or a lock wait grows long. How often to run depends on how likely deadlock is and how many processes it would affect. For example, PostgreSQL checks the wait-for graph when a transaction has waited for a lock for the deadlock timeout, which is 1 second by default. If it finds a cycle, it aborts a transaction. A smaller k gives less delay but more overhead."
+  },
+  {
+   "slide": 29,
+   "text": "After a deadlock is found, we must recover. The first method is resource preemption. We take a resource from its owner for a while and give it to another process, for example by pausing a print job. This depends on the resource and is often manual or impossible. The second method is rollback. Processes save checkpoints from time to time. The victim is rolled back to a checkpoint before it got the resource, and later work is lost. In databases this is a transaction abort. The third method is termination, the crudest one. We kill all processes in the cycle, or kill them one at a time until the cycle breaks. When choosing a victim we look for the lowest cost. We consider priority, how long it has run, how many resources it holds and needs, and whether it can be restarted. If the same process is always chosen, it starves, so the number of rollbacks should be part of the cost."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "We watch a recovery by termination, step by step. The detection algorithm has found the cycle from P1 to R2 to P2 to R3 to P3 to R1 and back to P1. P4 is stuck too, since it waits for R2.",
+    "The victim is the process whose loss costs least, here P3. It is terminated or rolled back to a checkpoint, and the R3 it held becomes free.",
+    "R3 goes to the waiting P2. P2 finishes its work and releases R2 and R3.",
+    "R2 goes to the next waiter, P1, and when P1 finishes, to P4. P3 is run again from the start or from its checkpoint. When killing one at a time, detection runs again after each victim."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "We look at Dijkstra's two-process diagram. The horizontal axis shows the instructions A has executed, the vertical axis shows those of B. With one CPU the path moves only right, when A runs, or up, when B runs.",
+    "From p to q, A runs. From q to r, B runs. From r to s, A gets the printer at I1. From s to t, B moves on and will request the plotter at I5.",
+    "Once inside the red box, A holds the printer and B holds the plotter, and both must enter a shaded region. Deadlock cannot be avoided, so this region is unsafe.",
+    "At point t, the operating system postpones B's plotter request. A runs to I4 and releases both devices. Then B continues, and there is no deadlock."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "A state is described by E, A, C, and the maximum needs of the processes. A state is safe if there is a safe sequence. That is an order in which all processes can run to completion, even if each one requests its maximum right away. In this order, the remaining need of each process must be less than or equal to what is available plus what all earlier processes in the sequence hold. An unsafe state is not the same as a deadlock. It is not yet a deadlock, and if processes do not make their maximum requests, all may go well. But the system can no longer guarantee that every process finishes. As the diagram shows, deadlocked states are a subset of unsafe states. An avoidance algorithm keeps the system in a safe state at all times."
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "We test a state for safety. There is one resource type with 10 instances. Has is what each process holds, and Max is the most it will need. In state a, 7 instances are allocated and 3 are free. We look for a safe sequence.",
+    "B's remaining need is 2, which is not more than 3. B gets 2 instances and reaches its maximum.",
+    "B finishes and releases its 4 instances, so 5 are free.",
+    "C's remaining need is 5, which is not more than 5. C gets 5 instances.",
+    "C finishes, and 7 instances are free. A's remaining need of 6 can now be met. The safe sequence B, C, A exists, so the state is safe."
+   ]
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "Now we see how a single decision can make the state unsafe. We start from the same safe state. A requests one more instance, and the operating system grants it.",
+    "In state b, A holds 4 of its maximum 9, and 2 instances are free. Is there a safe sequence?",
+    "Only B can finish, because its need of 2 fits in the 2 free instances. B gets 2.",
+    "B finishes and 4 instances are free. A needs 5 and C needs 5, so neither can be guaranteed. State b was unsafe, and A's request should have been postponed."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "This is Dijkstra's banker's algorithm from 1965, for a single resource. The banker has 10 units in the vault and 4 customers with credit limits that add up to 22. This is safe, because not everyone asks for the maximum at once.",
+    "In state b, 2 units are free. C needs 2, so C can finish and 4 units become free. Then D can finish with 8 free, and then A and B. The sequence C, D, A, B shows the state is safe.",
+    "If B asks for one more unit in state b, only 1 unit is free and the smallest need is 2. The state would be unsafe, so the request is refused and B must wait."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "The banker's algorithm also works with several resource types. Available holds the free instances of each type. Max holds each process's maximum demand, declared in advance. Allocation holds what each process has now. Need is Max minus Allocation, the remaining need. The safety algorithm sets Work to Available and Finish to false for all processes. It repeatedly finds a process that is not finished and whose Need fits in Work. It adds that process's allocation to Work and marks it finished. If all processes finish, the state is safe. When a process makes a request, we first check that it does not exceed its Need, which would be an error. Then we check that it fits in Available, otherwise the process waits. Then we pretend to grant it and run the safety test. If the new state is safe, we grant the request. If not, we restore the old values and the process waits. The safety test costs order m times n squared and runs on every request."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "We run the safety algorithm on the Silberschatz example with five processes and three resource types, A, B, and C. There are 10, 5, and 7 instances. Available is 3 3 2, and Need has been computed as Max minus Allocation.",
+    "T0 needs 7 4 3, which does not fit in 3 3 2, so we skip it.",
+    "T1 needs 1 2 2, which fits in 3 3 2. T1 finishes, and Work becomes 3 3 2 plus 2 0 0, which is 5 3 2.",
+    "T2 needs 6 0 0, which does not fit in 5 3 2, because there is not enough of type A.",
+    "T3 needs 0 1 1, which fits. T3 finishes and Work becomes 7 4 3.",
+    "T4 needs 4 3 1, which fits in 7 4 3. T4 finishes and Work becomes 7 4 5.",
+    "In the second round, T0 needs 7 4 3, which now fits in 7 4 5. T0 finishes and Work becomes 7 5 5.",
+    "T2 needs 6 0 0, which fits. T2 finishes and Work becomes 10 5 7, which is all the resources.",
+    "All Finish values are true, so the state is safe. Other safe sequences exist too, such as T1, T3, T4, T2, T0."
+   ]
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "We check whether T1's request of 1 0 2 can be granted, in three steps. First, the request must not exceed T1's need of 1 2 2. It does not, so this check passes.",
+    "Second, the request must fit in Available, which is 3 3 2. It fits, but this alone is not enough.",
+    "We compute the new state as if the request were granted. Available becomes 2 3 0, T1's allocation becomes 3 0 2, and its need becomes 0 2 0.",
+    "The safety algorithm finds the sequence T1, T3, T4, T0, T2 in the new state. The state is safe, so the request is granted."
+   ]
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "Now we see two requests that must wait, for two different reasons. After T1's request is granted, T4 requests 3 3 0. It does not exceed its need, but only 2 instances of type A are free, so T4 waits.",
+    "T0 requests 0 2 0. It does not exceed its need, and it fits in the available 2 3 0. Both checks pass, and the resources are free.",
+    "We pretend to grant it. Available becomes 2 1 0. Which need fits? T1 needs 0 2 0, but there is not enough B. T3 needs 0 1 1, but there is not enough C.",
+    "No process can finish, so the state is unsafe. The changes are rolled back and T0 waits, even though the resources are free. This is the price of avoidance."
+   ]
+  },
+  {
+   "slide": 40,
+   "steps": [
+    "We trace the banker's request code line by line. The initial state is safe, with Available 3 3 2. T3 requests 0 1 1. Its need is also 0 1 1, so the request does not exceed its declared maximum.",
+    "The request 0 1 1 fits in Available 3 3 2, so the resources are there now. Still, the request is not granted right away.",
+    "We pretend to allocate. Available becomes 3 2 1, T3's allocation becomes 2 2 2, and its need becomes 0 0 0.",
+    "The safety test starts with Work equal to 3 2 1. T0, T1, and T2 cannot finish with this Work.",
+    "T3 needs 0 0 0, which fits. T3 finishes, and Work becomes 3 2 1 plus 2 2 2, which is 5 4 3.",
+    "T4 needs 4 3 1, which fits in 5 4 3. T4 finishes and Work becomes 5 4 5.",
+    "In the second round there is not enough A for T0. T1 needs 1 2 2, which fits in 5 4 5. T1 finishes and Work becomes 7 4 5.",
+    "T2 needs 6 0 0, which fits in 7 4 5. T2 finishes and Work becomes 10 4 7.",
+    "In the third round, T0 needs 7 4 3, which fits in 10 4 7. T0 finishes and Work becomes 10 5 7.",
+    "All Finish values are true, with the safe sequence T3, T4, T1, T2, T0. The request is granted and the new state becomes permanent."
+   ]
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "This is a second example from Tanenbaum, with five processes and four resource types: tape drives, plotters, printers, and CD drives. The existing vector E is 6 3 4 2, the assigned total P is 5 3 2 2, so the available vector A is 1 0 2 0.",
+    "D still needs 0 0 1 0, which fits in A. D finishes, and A becomes 2 1 2 1. Then E, A, B, and C can finish in turn, so the state is safe.",
+    "B requests a printer. If it is granted, A becomes 1 0 1 0. D can still finish, and the sequence D, E, A, B, C still exists, so the request is granted.",
+    "If E then requests the last printer, A becomes 1 0 0 0, and no row can be satisfied. The state would be unsafe, so the request is postponed."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "How is the banker's algorithm used in practice? It rests on several assumptions. Each process declares its maximum need in advance. The number of processes is fixed. The number of resources does not change, so no device fails. And processes release resources in finite time. These assumptions do not hold in general-purpose operating systems, so the algorithm is almost never used there. Related ideas of admission control appear in real-time scheduling, cloud quotas, and connection pool limits. Because the test costs order m times n squared on every request and causes unneeded postponements, avoidance is usually more expensive than detection and recovery. Its advantage is that no recovery is needed. The test does not run all the time. It runs only when a request arrives, and for waiting processes, when a resource is released."
+  },
+  {
+   "slide": 43,
+   "text": "Prevention attacks the four conditions directly. To attack mutual exclusion, we make the resource shareable, for example with spooling, read-only sharing, or lock-free structures. But most resources, such as a mutex, cannot be shared. To attack hold and wait, a process requests all resources at once, or releases what it holds before a new request. This lowers utilization, can cause starvation, and needs to know the needs in advance. To attack no preemption, we take back a waiting process's resources, use try lock and back off, or virtualize. This works only for resources whose state can be saved, and it risks livelock. To attack circular wait, we put a total order on resources and request them only in increasing order. This needs programmer discipline. Note that removing no preemption means resources can be taken back, not that they are kept until the end."
+  },
+  {
+   "slide": 44,
+   "text": "The first target is mutual exclusion. With spooling, processes write their output to disk, and a single daemon sends it to the printer in turn. Only the daemon holds the printer, so user processes never wait for it. Read-only files and code pages can be shared at the same time, and reader locks do not exclude each other. Lock-free structures make progress with compare and swap. With no locks there is no deadlock, although starvation is still possible. There is a limit, as Tanenbaum notes. The spool disk is itself a resource, and if it fills with half-written output, deadlock can still happen. The general principle is to assign a resource only when it is really needed, and to keep the number of processes that may claim it as small as possible."
+  },
+  {
+   "slide": 45,
+   "text": "The second target is hold and wait. There are two protocols. In the first, a process gets all the resources it will need in one request before it starts, all or nothing. In the second, a process may request resources only when it holds none, so it releases what it has before it asks for more. Consider a task that copies from a DVD to disk, sorts the file, and prints it. Under the first protocol the printer is held idle from start to finish. The problems are low resource utilization, starvation for a process that needs many popular resources, and the fact that needs are often unknown in advance. In practice we see all-or-nothing locking with the mutex try lock call, and conservative two-phase locking in databases, which takes all locks at the start."
+  },
+  {
+   "slide": 46,
+   "text": "The third target is no preemption. Under a preemption protocol, if a process holding resources makes a request that cannot be granted at once, all its resources are released. It restarts only when it can get them all together. This suits only resources whose state can be saved and restored, such as CPU registers, memory, and database transactions. Virtualization also helps: the printer is spooled and memory is paged. For mutexes we use timed attempts. A thread that cannot get a lock releases what it holds and tries again after a random delay. The Java code shows a transfer method that uses try lock with a 50 millisecond limit for both accounts. Run on JDK 21 with two threads doing one zero zero zero transfers in opposite directions, the final total stays 2000. The random delay matters, because if two threads try and release in step, a livelock results."
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "We trace the try lock transfer code over time. T1 moves 1 from x to y, and T2 moves 1 from y to x, so they request the locks in opposite order. At time 0 both locks are free, and both balances are 1000.",
+    "T1 takes lock x at once.",
+    "At 1 millisecond, T2 takes lock y. With a plain lock call, the next step would make deadlock certain.",
+    "At 2 milliseconds, each thread waits at most 50 milliseconds for its second lock. A circular wait has formed, but it is a timed one.",
+    "At 52 milliseconds, T1's 50 milliseconds are up. Try lock returns false, so the method returns false.",
+    "The finally block makes T1 release lock x. T1 breaks the no-preemption condition by itself.",
+    "T2 is still within its own 50 milliseconds, so it gets x as soon as x is free. Now T2 holds both locks.",
+    "T2 makes the transfer. The balance of y becomes 999 and the balance of x becomes 1001.",
+    "At 53 milliseconds, T2 releases x, then y, and returns true.",
+    "At 70 milliseconds, after a random sleep, T1 tries again, gets both locks, and makes its transfer. Both balances are back to 1000, and the total is still 2000."
+   ]
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "The last target is circular wait. Every resource type gets a number, as in the table. The rule is that a process may request only resources numbered higher than any it already holds.",
+    "If A holds i and requests j, the rule means i is less than j.",
+    "If B held j and requested i, then j would be less than i. Both cannot be true, so this edge can never form. In general, the process holding the highest-numbered resource in a cycle could not request a lower one, so no cycle can close."
+   ]
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "We see lock ordering in a Java transfer method. T1 moves money from x to y, and T2 from y to x, so their natural orders are reversed. But both use the same order of lock ids, where x has id 1 and y has id 2.",
+    "For T1, first is x, because 1 is less than 2. T1 takes lock x.",
+    "For T2, the first argument is y, but first is still x, because x has the smaller id. T2 waits for x while it holds no lock at all.",
+    "T1 also gets y, since no one holds it, and makes the transfer.",
+    "T1 releases its locks. T2 then takes x, and then y. No cycle can form.",
+    "Run on JDK 21 with 100,000 opposite transfers in each thread, both balances end at one zero zero zero with no deadlock. The Linux kernel uses the same idea and checks lock order with lockdep."
+   ]
+  },
+  {
+   "slide": 50,
+   "text": "Two-phase locking is a protocol for database transactions. In the growing phase, locks are only acquired. In the shrinking phase, locks are only released. After the first release, no new lock may be taken. Its goal is serializability, which means transactions behave as if they ran one after another. It is not meant to prevent deadlock. Basic two-phase locking can deadlock: T1 locks a, T2 locks b, and then each requests the other's lock. Tanenbaum describes a variant. In phase one, the transaction tries to lock all its records. If any is already locked, it releases them all and starts over. This removes hold and wait. In strict two-phase locking, locks are released at commit or abort. The database finds deadlocks with a wait-for graph and rolls back a transaction."
+  },
+  {
+   "slide": 51,
+   "steps": [
+    "A communication deadlock has no resource. Processes wait for messages from each other, and the cure is a timeout with retransmission. But in network hardware, buffers are real resources. We watch four routers in a ring, each with limited buffer memory.",
+    "Under heavy traffic, every buffer fills with packets bound for the next router clockwise.",
+    "A waits for a free buffer at B, B at C, C at D, and D at A. This is a circular wait and a resource deadlock. Remedies include dropping packets on timeout, virtual channels, and credit-based flow control."
+   ]
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "Livelock is like two people in a corridor who keep stepping to the same side. We watch two processes on a time line. A gets r1 and B gets r2. A tries r2 and B tries r1, and both try lock calls fail.",
+    "They are polite. Both release what they hold and try again after the same delay. The same thing happens again.",
+    "The processes are not blocked. They use CPU time and their state keeps changing, but neither makes progress. This is livelock.",
+    "The remedies are random or exponential backoff, priorities or sequence numbers, or lock ordering. Here a random backoff breaks the rhythm, and both finish. Ethernet uses the same idea."
+   ]
+  },
+  {
+   "slide": 53,
+   "text": "Starvation means a process waits forever because it never gets its turn, even though the resource becomes free. Other processes make progress, so the system is not deadlocked. Starvation comes from the allocation policy. For example, if the printer always goes to the smallest file, the average waiting time drops, but a large file may never be printed while new small jobs keep arriving. Other examples are strict priority scheduling, a reader-writer lock that always prefers readers, and always choosing the same victim in recovery. The remedies are first-come, first-served order, or aging, which raises a process's priority the longer it waits. The table compares the three problems. In deadlock, processes are blocked and everyone in the cycle is affected. In livelock, processes run and the interacting group is affected. In starvation, one or a few processes are ready or blocked."
+  },
+  {
+   "slide": 54,
+   "text": "Deadlock is not the most common concurrency bug. Lu and colleagues studied 105 bugs in MySQL, Apache, Mozilla, and OpenOffice in 2008. 74 of them were not deadlocks, and almost all of those fit two patterns. The first is an atomicity violation. Another thread slips in between two accesses that should happen together. In the example, T1 checks that a name is not null and then prints it, but T2 sets it to null in between. The fix is to put the check, the use, and T2's write under the same mutex. The second is an order violation. We assume A happens before B, but nothing enforces it. In the example, the new thread may read the worker variable before it is set. The fix is a ready flag with a condition variable, or a semaphore that starts at 0. A common mistake is to think that locking every access makes the code correct. If the lock is released between two accesses, the atomicity violation remains."
+  },
+  {
+   "slide": 55,
+   "steps": [
+    "We watch a deadlock in Java. Two threads will acquire two monitors, that is, synchronized locks, in opposite order. Both threads start as runnable.",
+    "T1 enters the monitor of a and sleeps for a short time.",
+    "Meanwhile T2 enters the monitor of b and also sleeps.",
+    "T1 wakes up and requests b. T2 holds b, so T1 is blocked.",
+    "T2 requests a, and it is blocked too. Java monitors cannot be preempted, so the program never ends. The short sleep makes this timing very likely, but does not guarantee it."
+   ]
+  },
+  {
+   "slide": 56,
+   "steps": [
+    "This example shows that encapsulation can hide lock order. Two synchronized lists, a and b, are used by two threads. T1 calls a dot add all with b, and first takes the lock of a inside the wrapper.",
+    "At the same time, T2 calls b dot add all with a, and first takes the lock of b.",
+    "Inside, each call asks the other list for its contents, so each thread wants the other's lock. This is a cycle and a deadlock. The table shows it happened in 10 of 10 trials. The fix is to copy the list outside the lock, and the rule is never to call outside methods while holding a lock."
+   ]
+  },
+  {
+   "slide": 57,
+   "text": "How do we find a deadlock in a running Java program? The jstack command prints all threads of a process. Here it reports one Java-level deadlock. T1 is waiting to lock a monitor held by T2, and T2 is waiting to lock a monitor held by T1. It also shows the stack of each thread and which locks it holds. This is real JDK 21 output with shortened addresses. The jcmd command with Thread dot print, JConsole, and VisualVM give the same report. A program can also check itself. The Thread M X Bean interface has a find deadlocked threads method, and the code prints each waiting thread with its lock owner. The JVM builds a wait-for graph from monitor and ReentrantLock ownership and searches it for cycles. It detects the deadlock but does not recover, so the process must be restarted."
+  },
+  {
+   "slide": 58,
+   "steps": [
+    "The table lists tools for different environments: lockdep in the Linux kernel, ThreadSanitizer and Helgrind for C and C plus plus, jstack for Java, the Go runtime, and wait-for graphs in databases. We watch how lockdep works. It ties every lock to a class, which covers all instances of the same kind.",
+    "When a task takes lock B while it holds lock A, lockdep records the edge from A to B.",
+    "If another path later takes A while holding B, the graph gets a cycle. Lockdep reports a possible deadlock without it ever happening. Lockdep and ThreadSanitizer find potential deadlocks, while jstack and Go report deadlocks that have happened."
+   ]
+  },
+  {
+   "slide": 59,
+   "text": "Let us summarize the four approaches. Ignoring deadlock needs no information, costs an occasional reboot, and is used in general-purpose operating systems. Detection and recovery works after the fact. It needs the current allocations and requests, costs periodic work of order m times n squared plus lost work, and is used in databases and JVM tools. Avoidance works on every request. It needs the maximum needs, costs postponements and an order m times n squared test per request, and is rarely used. Prevention works at design time. It needs a resource order, costs flexibility and utilization, and is used in kernel and application code. Remember that the four conditions are necessary together, and with single-instance resources a cycle means deadlock. An unsafe state is not a deadlock, but completion is not guaranteed. In practice, the most effective tools are lock ordering, timed attempts, and checking with tools such as lockdep, jstack, and ThreadSanitizer."
+  },
+  {
+   "slide": 60,
+   "text": "This exercise asks you to classify five bugs as deadlock, livelock, atomicity violation, or order violation, and to give a fix for each. The cases include two consumers on a thread-safe queue, a worker thread started before its buffer is allocated, two opposite transfers that lock the source account first, two threads that back off with the same fixed delay, and a question about how a lock-aware scheduler on two CPUs could prevent deadlock. The answers are on the slide, but try each case yourself first, then pause the video and compare."
+  },
+  {
+   "slide": 61,
+   "text": "These review questions cover the whole chapter. They ask you to state the four conditions and say which one is a state rather than a policy, to explain how a graph can have a cycle without deadlock, and to rerun the detection example with a changed request. Other questions ask about the difference between unsafe and deadlocked states, a refused request in the Silberschatz example, why the banker's algorithm is not used in general-purpose systems, why numbering resources prevents circular wait, and how livelock differs from deadlock. Try to answer each question before you look at the answers on the slide."
+  },
+  {
+   "slide": 62,
+   "text": "The main references for this chapter are Operating System Concepts by Silberschatz, Galvin, and Gagne, and Modern Operating Systems by Tanenbaum and Bos. We also used Operating Systems: Three Easy Pieces by the Arpaci-Dusseaus, the 1971 paper System Deadlocks by Coffman, Elphick, and Shoshani, Dijkstra's Cooperating Sequential Processes, which introduced the banker's algorithm, and Holt's paper on deadlock properties. Finally, the slide lists the Linux lockdep documentation, the Java 21 documentation and jstack manual, and the PostgreSQL documentation on deadlocks."
+  },
+  {
+   "slide": 63,
+   "text": "This is the end of Chapter 7, Deadlocks. The previous chapter was Chapter 6, Synchronization. The next chapter is Chapter 8, Memory Management. Thank you for watching."
+  }
+ ]
+}

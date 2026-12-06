@@ -1,0 +1,223 @@
+{
+ "deck": "files/agt/slides/Chapter_02_Minimax_and_Alpha_Beta_Pruning.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to this supplementary lesson of Algorithmic Game Theory, Chapter 2: Minimax and Alpha-Beta Pruning. We look at game trees, the minimax algorithm, the game of Nim, minimax in tic-tac-toe, alpha-beta pruning, move ordering, Connect Four and depth-limited search."
+  },
+  {
+   "slide": 2,
+   "text": "We start with a game. On this page you play tic-tac-toe against the AI. Clicking a square places the human player's mark. Before it moves, the AI writes a number in every empty square. The number shows what it would get at the end of the game by choosing that square: plus means a win, 0 a draw, and minus a loss. The orange square is its choice, and the AI move button makes the move. The video shows only the starting screen, so try the game yourself on the slides page. Keep two questions in mind. How does the AI know these numbers? And after a corner opening, why does every reply except the center lose?"
+  },
+  {
+   "slide": 3,
+   "text": "Here are the learning outcomes. First, you will draw positions as nodes and moves as edges, recognize MAX and MIN levels, leaves and utilities, and estimate tree size as b to the power d. Second, you will propagate minimax values from the leaves to the root by hand and trace the code. Third, you will see that minimax agrees with P and N positions and the XOR rule in Nim, and why tic-tac-toe needs a depth penalty. Fourth, you will define alpha and beta, track the window at each node, and find the pruned branches. Fifth, you will compare the number of leaves under the best and worst move orderings. Finally, you will write an evaluation function for Connect Four and explain the horizon effect, iterative deepening and transposition tables."
+  },
+  {
+   "slide": 4,
+   "text": "A game tree describes all possible plays of a game. A node is a position, meaning the board and the player to move. An edge is a move, and the root is the current position. We study games where two players alternate, there is no chance, and both see the board. These are perfect-information, zero-sum games. The player to move at the root is MAX and wants a large value. The opponent is MIN and wants a small one. Levels alternate between MAX and MIN, and going down one level is one ply, one move by one player. The same position can be reached by different move orders, so it can appear as several nodes. In the figure, X has 7 moves at the root, and O has 6 replies to each."
+  },
+  {
+   "slide": 5,
+   "text": "A leaf is a terminal position: the game is won or the board is full, and the node has no children. Every leaf has a utility. In tic-tac-toe, from X's view, the utility is plus 1 if X wins, 0 for a draw, and minus 1 if O wins. The game is zero-sum, so O's utility is minus X's utility, and one number per node is enough. The values of inner nodes are not known yet. Minimax computes them from the leaves. Note that utility is defined only at the leaves. A judgment such as the center is a good square becomes a number only after the tree is searched down to the leaves."
+  },
+  {
+   "slide": 6,
+   "text": "The branching factor b is the number of legal moves in a position, as an average or a maximum. The depth d is the length of the game in plies. If every node has b children, there are b to the power d leaves at depth d, so one more ply multiplies the work by b. The table compares games. Tic-tac-toe has at most 9 plies and 255,168 possible games. Connect Four has about 4.5 trillion legal positions. In chess, b is about 35 and d about 80, and Shannon estimated about 10 to the power 120 games. Go has about 10 to the power 170 legal positions. The full tic-tac-toe tree is searched in under a second. Connect Four already needs clever methods, and in chess and Go the search must stop at some depth."
+  },
+  {
+   "slide": 7,
+   "text": "The minimax value of a position is the utility MAX gets at the end of the game if both sides play optimally. The definition is recursive. At a terminal position the value is its utility. If MAX is to move, the value is the largest value among the children. If MIN is to move, it is the smallest. The search goes depth-first, and values rise from the leaves to the root. At the root, MAX picks the move leading to the child with the largest value. Every node is visited once, so the time is order b to the power d. The space is only the path from the root plus sibling information, which is order b times d. Against a perfect opponent the minimax move is optimal. If the opponent makes a mistake, MAX gets at least the minimax value."
+  },
+  {
+   "slide": 8,
+   "text": "Now try one yourself. In this three-level tree the root is MAX, the second level is MIN, and the third level is MAX. What is the root's value, and which move does MAX choose? Work it out first, then press the show answer button. The answer is 6. Node B gets the value 6, node C gets 3, and node D gets 4. The root takes the largest of these, which is 6, so MAX plays the move to B."
+  },
+  {
+   "slide": 9,
+   "text": "This slide has an interactive simulation of minimax step by step. The video shows only the starting screen. In the tree, the orange node is the node being processed, nodes with a red frame are on the stack, gray numbers are values that are not final yet, and a bold edge shows the move chosen at the root. Use the Back, Step, Play and Reset buttons on the slides page to follow the search yourself."
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "This slide traces the minimax function on a small tree. Root A has children B, C and D, each with two leaves. First call: A is a MAX node, so best starts at minus infinity.",
+    "Minimax is called on B. B is a MIN node, so best starts at plus infinity.",
+    "The first child of B is the leaf 3, which returns 3. The minimum of infinity and 3 is 3, so best becomes 3.",
+    "The next leaf is 5. The minimum of 3 and 5 is still 3. B is done and returns 3.",
+    "Back at A, the call on B returned 3. A takes the maximum, so best becomes 3.",
+    "Minimax is called on C, another MIN node. Its best starts at plus infinity.",
+    "Leaf 2 returns 2. The minimum is now 2.",
+    "Leaf 9 returns 9. The minimum stays 2, so C is done and returns 2.",
+    "Back at A, C returned 2. The maximum of 3 and 2 is 3, so best stays 3.",
+    "Minimax is called on D, also a MIN node, with best at plus infinity.",
+    "Leaf 6 returns 6, so best becomes 6.",
+    "Leaf 4 returns 4. The minimum of 6 and 4 is 4, so D is done and returns 4.",
+    "Back at A, D returned 4. The maximum of 3 and 4 is 4. A is done and returns 4.",
+    "The program prints 4. The root's value is 4, so A picks the move to D. All 6 leaves were read."
+   ]
+  },
+  {
+   "slide": 11,
+   "text": "Minimax is the two-player, zero-sum special case of backward induction. In a general game, the player to move at each node maximizes its own payoff. In a zero-sum game, B's payoff is minus A's, so B maximizing its payoff is the same as B minimizing A's payoff. Maximin is the best value MAX can guarantee. Minimax is the lowest value MIN can hold MAX to. In finite games of perfect information the two are equal and pure strategies are enough, as shown by Zermelo and Kuhn. In simultaneous games this can fail. In Matching Pennies, with pure strategies, maximin is minus 1 and minimax is plus 1. Von Neumann showed in 1928 that with mixed strategies the two are equal in every finite two-player zero-sum game. This is the minimax theorem. In Matching Pennies the common value is 0."
+  },
+  {
+   "slide": 12,
+   "text": "Minimax assumes a perfect opponent. What does this guarantee? Whatever the opponent does, MAX gets at least the minimax value. If the opponent makes a mistake, MAX may get more, never less. What does it not guarantee? It does not find the move that earns the most against a weak opponent. Of two moves with equal value, it cannot tell which one sets a trap. In dice games such as backgammon, chance nodes are added to the tree and their children are averaged. This is called expectiminimax, and pruning becomes harder there. In a two-player zero-sum game, assuming that the opponent plays its best move gives a safe lower bound. The minimax move maximizes the worst-case payoff."
+  },
+  {
+   "slide": 13,
+   "text": "This slide has an interactive simulation of the game tree of Nim. In Nim, the player to move takes at least one token from a single heap, and whoever takes the last token wins. Nodes show heap sizes, and plus 1 means that A, the first player, wins. On screen there is a choice of starting positions, such as 1 and 1, 1 and 2, or a single heap of 3, and a button to hide the values. The video shows only the starting screen. Try the trees yourself on the slides page."
+  },
+  {
+   "slide": 14,
+   "text": "Nim has its own language for positions. In an N position the next player, the one to move, wins. In a P position the previous player wins. A position with no moves is P. A position is N if at least one move leads to a P position, and it is P if every move leads to an N position. Now write values from the mover's view: plus 1 for a win and minus 1 for a loss. Then the value of a position is the largest of the negated values of its children. This is minimax written as a single function, called negamax. The rule plus 1 if at least one child is minus 1 is exactly the definition of N. So N means plus 1 and P means minus 1. The table shows examples: the position 1 and 1 is P, the position 1 and 2 is N, and 1, 2 and 3 is P."
+  },
+  {
+   "slide": 15,
+   "text": "Bouton showed in 1901 that a Nim position is P exactly when the nim-sum, the XOR of the heap sizes, is 0. The winning move makes the XOR 0. The table compares this rule with the move minimax finds on the full tree. For heaps 1 and 2, both methods move to 1 and 1. For 2 and 3, both move to 2 and 2. For 1, 2 and 3 the XOR is 0, so there is no winning move. For 3, 4 and 5, both move to 1, 4 and 5. Both methods find the same value and a winning move every time. The difference is cost. The full tree for 3, 4 and 5 already has over a million nodes, while the XOR rule needs one operation per heap. When a game-specific theory exists, no search is needed. When it does not, minimax always works."
+  },
+  {
+   "slide": 16,
+   "text": "On a scale of plus 1 and minus 1, a quick win and a slow win get the same value. In the position on the right, X wins at once with the bottom-left square, and wins two moves later with the center. Both moves are worth plus 1. Ties go to the first square tried, so if the center is tried first, the AI passes up the ready win and drags the game out. When losing, it may also pick the fastest loss. The fix is a depth penalty. With d the number of moves from the root, an X win is worth 10 minus d, an O win is worth the same amount with a minus sign, and a draw is 0. Now quick wins and slow losses are preferred: plus 9 is better than plus 7, and minus 6 is better than minus 8. With the penalty the AI picks the bottom-left square."
+  },
+  {
+   "slide": 17,
+   "text": "This slide is the tic-tac-toe lab, an interactive simulation. X, the MAX player, is to move, and the depth penalty is on. There are ready positions: Empty board, Fork, Block and Penalty example. Clicking a square cycles it from empty to X, to O, and back to empty, so you can build any position. The numbers in the squares are minimax values from X's view. MAX picks the largest and MIN the smallest, and the orange square is the choice. After the values, a reason for the move is given. The video shows only the starting screen. Build positions yourself on the slides page."
+  },
+  {
+   "slide": 18,
+   "text": "The values alone make the choice. The reason is found by asking, in order, what the chosen move achieves. First, does it complete three in a row? Then it wins. Second, does it block the opponent's threat to win in one move? Then it blocks. Third, does it create two threats at once? Then it forks. Otherwise, the sign of the value tells us whether it forces a win, holds a draw, or delays the loss. The four boards show these cases. A good tic-tac-toe player can also be written with rules such as win first, then block, then fork. Minimax knows none of these rules. It discovers them all by searching the tree. The same program works for Connect Four, but the rules do not."
+  },
+  {
+   "slide": 19,
+   "text": "This slide has an interactive simulation that shows the full tree of a mid-game tic-tac-toe position. The video shows only the starting screen. Use the Back, Step, Play and Reset buttons on the slides page to watch how the tree is filled in from the bottom up."
+  },
+  {
+   "slide": 20,
+   "text": "What is the value of the empty board? A full minimax search from the empty board visits 549,946 nodes. 255,168 of them are leaves, that is, distinct games. All nine first moves of X have the value 0. No opening forces a win, and with perfect play by both sides the game is a draw. Since the values tie, the order of trying decides. The AI in the lab breaks ties in the order center, corners, edges. O has the harder job. After a corner opening, O's only drawing reply is the center, and each of the other seven replies loses. Note also that the same positions are searched again and again: there are only 5,478 distinct positions."
+  },
+  {
+   "slide": 21,
+   "text": "Some branches of the tree need not be read at all. Root A, a MAX node, has already secured 3 from its first child B, since B is the minimum of 3, 12 and 8. The first leaf of C is 2. C is a MIN node, so its value is at most 2. With 3 in hand, A will never choose C. Whatever the remaining leaves 4 and 6 are, the root's value does not change. So these two leaves are never read: they are pruned. In chess, a leaf like this is really a deep subtree, so pruning saves millions of nodes. Alpha-beta pruning finds the same root value as minimax and, with the same move order, the same move. It only skips branches that cannot affect the result."
+  },
+  {
+   "slide": 22,
+   "text": "Alpha-beta keeps two numbers. Alpha is MAX's lower bound: the best value MAX has already secured along the path from the root to this node. It starts at minus infinity and grows only at MAX nodes. Beta is MIN's upper bound: the best, that is the smallest, value MIN has already secured along the same path. It starts at plus infinity and shrinks only at MIN nodes. Each node takes the window from alpha to beta from its parent and passes it unchanged to its children. Only the value goes back to the parent. If a node's value falls outside this window, it cannot affect the result. Below alpha, MAX will not choose it. Above beta, MIN will not. Once the window is empty, when alpha is at least beta, the node's remaining children need not be examined."
+  },
+  {
+   "slide": 23,
+   "text": "Here the root A is a MIN node. It secured 6 from B, so beta is 6. C is a MAX node, and its first leaf is 7, so alpha becomes 7, which is at least beta. C gives at least 7, so MIN will not choose C, and leaf 4 is pruned. The table compares the two cases. A MIN node updates beta with the minimum and prunes when beta is at most alpha. It gives at most beta, and the MAX above already has alpha. A MAX node updates alpha with the maximum and prunes when alpha is at least beta. It gives at least alpha, and the MIN above already has beta. A MIN node returns an upper bound, and a MAX node a lower bound. Both cases are the same condition: alpha is at least beta. Some books call these an alpha cutoff and a beta cutoff."
+  },
+  {
+   "slide": 24,
+   "text": "Why does pruning not change the result? Let v be the true minimax value and r the value alpha-beta returns when called with the window alpha to beta. If v is strictly inside the window, r equals v exactly. If v is at most alpha, then r is also at most alpha, so we only know it is bad enough. If v is at least beta, then r is at least beta, so we only know it is good enough. The root is called with minus infinity and plus infinity, so its value always lies inside, and the root's value is exact. Whatever the true value of a pruned branch, it cannot change the parent's maximum or minimum. Numbers returned at inner nodes may be bounds, but the move chosen at the root is still minimax's move."
+  },
+  {
+   "slide": 25,
+   "text": "This slide has an interactive simulation of alpha-beta step by step. The window of alpha and beta is written to the left of each node, and its value to the right. A dashed line and a faded node mark a pruned branch, and a counter shows the number of leaves evaluated. The video shows only the starting screen. Use the Back, Step, Play and Reset buttons on the slides page to follow the search yourself."
+  },
+  {
+   "slide": 26,
+   "text": "This table runs minimax and alpha-beta on the same trees. For the tree in the stepper, minimax reads 12 leaves and alpha-beta reads 7, and both give 6. For the tree in the code trace, the counts are 6 and 5 leaves, and both give 4. For the tree to solve by hand, they are 8 and 5 leaves, and both give 7. For tic-tac-toe from the empty board, minimax visits 549,946 nodes and alpha-beta only 7,865, with value 0. For Connect Four at depth 7, the counts are 960,793 and 5,086 nodes, with value plus 8. In every row the root value and the chosen move agree. Only the amount of work changes. The savings grow with the tree: a few leaves in the small trees, 70 times in tic-tac-toe, and 189 times in Connect Four."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "Now the same tree is searched with alpha-beta. The function also carries a and b, the alpha and beta window. First call: A is a MAX node, best is minus infinity, a is minus infinity and b is plus infinity.",
+    "Alpha-beta is called on B, a MIN node. Best is plus infinity, and B gets the window from its caller: minus infinity to plus infinity.",
+    "Leaf 3 returns 3. With min, best becomes 3 and b becomes 3. Since a is still less than b, the loop continues.",
+    "Leaf 5 returns 5. Best and b stay 3. There is no cutoff, so B is done and returns 3.",
+    "Back at A, B returned 3. With max, best becomes 3 and a becomes 3. The loop continues.",
+    "Alpha-beta is called on C, a MIN node. It receives the window 3 to plus infinity from A.",
+    "Leaf 2 returns 2. With min, best becomes 2 and b becomes 2. Now a, which is 3, is at least b, which is 2.",
+    "The window is empty, so the loop breaks. C gives at most 2 and A already has 3, so leaf 9 is never read.",
+    "Back at A, C returned 2. The maximum stays 3, and a stays 3. The search continues.",
+    "Alpha-beta is called on D, a MIN node, with the window 3 to plus infinity.",
+    "Leaf 6 returns 6. Best and b become 6. a is 3, which is less than 6, so the loop continues.",
+    "Leaf 4 returns 4. Best and b become 4. a is still less than b, so there is no cutoff. D returns 4.",
+    "Back at A, D returned 4. With max, best and a become 4. A is done and returns 4.",
+    "The program prints 4, the same value as minimax. A picks the move to D. Only 5 of the 6 leaves were read, and leaf 9 was pruned."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "Here is a question for alpha-beta by hand. The root is MAX, the second level is MIN, and the third level is MAX, with eight leaves. Three things are asked. First, what is the root's minimax value, and which move does MAX choose? Second, searching children from left to right, which window of alpha and beta reaches each inner node? Third, which leaves are never read, and how many leaves are evaluated? Try it yourself before you look at the solution."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "This slide solves the exercise step by step. Watch the window next to each node. B receives the full window. D, a MAX node, reads 3 and 7, so D is 7. B, a MIN node, sets beta to 7.",
+    "E receives the window minus infinity to 7. Its first leaf is 9, so alpha becomes 9, which is at least beta 7. B will not choose E, so leaf 1 is pruned. B is the minimum of 7 and 9, which is 7.",
+    "At the root, alpha becomes 7. C receives the window 7 to plus infinity, and so does F. F reads 4 and 2, so F is 4, and alpha stays 7.",
+    "At C, beta becomes 4, which is at most alpha 7. C gives at most 4 and the root will not choose it. All of G, the leaves 6 and 8, is pruned.",
+    "The root is the maximum of 7 and 4, which is 7, so MAX picks B. 5 of the 8 leaves were read and 3 were pruned. The result is the same as minimax."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "How much alpha-beta prunes depends on the order in which children are tried. The root value does not. With the best ordering, the largest child first at MAX nodes and the smallest first at MIN nodes, about b to the power d over 2 leaves are evaluated. This result is due to Knuth and Moore in 1975. With the worst ordering there is no pruning at all, and all b to the power d leaves are read. So with good ordering we can search about twice as deep in the same time. The effective branching factor drops from b to the square root of b. The table uses b equal to 35, the chess average. At depth 8, the full tree has about 2 trillion leaves, while the best order reads about 3 million. Good orderings come from game knowledge, such as the center column in Connect Four or captures first in chess, and from the best move of the previous search."
+  },
+  {
+   "slide": 31,
+   "text": "This slide is the ordering lab, an interactive simulation. It has a tree of depth 3 and branching 3, with 27 leaves. The buttons are Original order, Shuffle, Best order, Worst order and New values. The buttons change only the order of the children, and the tree stays the same. Alpha-beta reruns from scratch each time. Faded leaves and dashed edges are pruned branches. The best order reads 11 leaves, and the worst order prunes nothing. The video shows only the starting screen. Try the orderings yourself on the slides page."
+  },
+  {
+   "slide": 32,
+   "text": "This table counts nodes in a full search of tic-tac-toe from the empty board. Minimax visits 549,946 nodes, whatever the order. Alpha-beta with squares in plain order visits 20,866 nodes. Alpha-beta with the center first, then corners, then edges visits only 7,865. Minimax with a transposition table, which searches each position once, visits 5,478. The root value is 0 in every case. The numbers are computed in the browser when the page opens, using the depth-penalty scale. On the plus 1 and minus 1 scale, the alpha-beta counts are different, so pruning also depends on the value scale. Good ordering cuts the node count by 2.7 times, and compared with minimax the saving is about 70 times. With alpha-beta, a transposition table must also record whether a stored value is exact or a bound."
+  },
+  {
+   "slide": 33,
+   "text": "Connect Four has 7 columns and 6 rows. A disc drops to the lowest empty cell of the chosen column. The first player to line up four discs horizontally, vertically or diagonally wins. The branching factor is at most 7, and a game lasts at most 42 plies. There are about 4.5 trillion legal positions, as counted by John Tromp. The game was solved independently in 1988 by James D. Allen and Victor Allis: the first player can force a win by starting in the middle column. This solution used game-specific rules and very strong search, not brute force, and no browser can do it in a second. So what do we do? We cut the search off at a fixed depth. Positions there are not terminal, so an evaluation function estimates how good they are. Even depth 7 from the start means 960,793 nodes for minimax."
+  },
+  {
+   "slide": 34,
+   "text": "Depth-limited search changes the minimax definition slightly. At a terminal position we return its utility. When the remaining depth reaches 0, we return the estimate E of the position. Otherwise, we take the maximum or minimum over the children, with the depth reduced by one. In the lab, a win for Red, the MAX player, on ply k is worth one zero zero zero minus k, a win for Blue is the same amount with a minus sign, and a full board is 0. Values near one zero zero zero appear on the column buttons as win or loss. The cutoff test stops the descent when the game is over or the depth limit is reached. E is an estimate, not an exact value. Terminal values must lie above or below every value of E: wins are around 1000, while E is at most a few hundred. Alpha-beta works unchanged, and E values are used like leaves."
+  },
+  {
+   "slide": 35,
+   "text": "How do we write the evaluation function for Connect Four? The board has 69 windows of four adjacent cells: 24 horizontal, 21 vertical and 24 diagonal. Each window gets a score. Three red discs and one empty cell score plus 5. Two red and two empty score plus 2. Three blue and one empty score minus 5, and two blue and two empty score minus 2. A window with both colors, only one disc, or no discs scores 0. E is the sum of these scores, plus 3 times the difference between the numbers of red and blue discs in the center column. The center column gets this bonus because it belongs to the most windows."
+  },
+  {
+   "slide": 36,
+   "text": "Because the search stops at the depth limit, it cannot see events just beyond it. This is the horizon effect. In the figure, the position below B looks best with E equal to plus 6, yet one move later an unavoidable loss follows. A sneakier form is playing pointless moves that push an unavoidable loss beyond the horizon, like useless checks in chess. The loss does not go away, it just becomes invisible. There are several remedies: search deeper, keep searching in volatile positions, which is called quiescence search, or extend the search one more ply when there are threats. In Connect Four, an AI playing at depth 1 or 2 cannot see double threats and can be beaten."
+  },
+  {
+   "slide": 37,
+   "text": "This is the search used in the Connect Four lab. The alpha-beta function first checks whether the game is over and returns the utility. If the depth is 0, it returns the evaluation E. Otherwise it loops over the moves in a good order, calls itself on each child with one less depth, and updates best, alpha and beta as before, breaking when alpha is at least beta. The best move function handles the root, which is a MAX node. The code is game-independent: only over, utility, moves, play and E are specific to the game. At the root, alpha is carried across the root's children, so after the first child the rest are searched with a narrower window. To show each column's score, the lab also runs plain minimax and compares the two results."
+  },
+  {
+   "slide": 38,
+   "text": "This slide is the Connect Four lab, an interactive simulation. A new game can be started by you or by the AI. The search depth can be set from 1 to 7, and it starts at 5. The move order is center out. Clicking a column button drops the human player's disc. The numbers on the buttons are each column's minimax score from the AI's view, and the orange column is the choice. The video shows only the starting screen. Play the game yourself on the slides page."
+  },
+  {
+   "slide": 39,
+   "text": "This table shows the effect of center-out ordering in Connect Four. It counts nodes visited when searching from the empty board at depths 1 to 7. Minimax grows like 7 to the power d. At depth 7, minimax visits 960,793 nodes. Alpha-beta with left-to-right ordering visits 67,549, which is 14 times fewer. With center-out ordering, trying columns 4, 3, 5, 2, 6, 1 and 7, it visits only 5,086, which is 189 times fewer. The root value is the same for all three methods, so ordering changes only the cost. The center column belongs to the most fours, so good moves are usually central. Trying them first narrows alpha and beta early."
+  },
+  {
+   "slide": 40,
+   "text": "Two more ideas make game search strong. Iterative deepening searches to depth 1, then 2, then 3, and so on, until time runs out, and then plays the move of the last completed search. Little work is repeated, because the last level outweighs all the others combined. For b equal to 7 the total is about 7 sixths of the work. The best move of the previous search is tried first, so move ordering improves automatically. A transposition table handles positions reached by different move orders. Each position is searched once and its result is stored in a hash table: the value, the search depth, whether the value is exact or a bound, and the best move. In tic-tac-toe this means 5,478 positions instead of 549,946 nodes. Chess programs use Zobrist's hashing method. Strong game programs combine iterative deepening, alpha-beta, good move ordering, a transposition table and a good evaluation function."
+  },
+  {
+   "slide": 41,
+   "text": "Here are some common mistakes. The first is passing alpha and beta the wrong way. The window goes down unchanged from parent to child, and only the value comes back up. An alpha or beta updated in a child is not carried to the parent. MAX updates only alpha, and MIN only beta. The second is counting a pruned branch. Pruned leaves are not read, so using them in a minimum or maximum when solving by hand is wrong. The number returned by a cut-off node is a bound, not an exact value. The third is a viewpoint or sign error. E must always be written from the same player's view, here Red, the MAX player. With negamax, the sign flips at every level. The last is forgetting the depth penalty. Then the AI may postpone a ready win, or pick the fastest loss."
+  },
+  {
+   "slide": 42,
+   "text": "Game-tree search is used in the real world. In 1997, IBM's Deep Blue beat world champion Kasparov 3.5 to 2.5 in a six-game match. It ran parallel alpha-beta on custom chess chips and examined about 200 million positions per second. Chess engines such as Stockfish still use alpha-beta-style search, with iterative deepening, transposition tables and strong pruning heuristics. Since 2020 they also use neural-network evaluation. In Go, the branching factor is about 250, and a good evaluation function is very hard to write. Monte Carlo tree search, introduced by Coulom and by Kocsis and Szepesvari in 2006, evaluates positions with random playouts. AlphaGo combined it with deep neural networks and beat Lee Sedol 4 games to 1 in March 2016. The core idea is unchanged: look ahead and assume the opponent plays its best move."
+  },
+  {
+   "slide": 43,
+   "text": "To summarize. In a game tree, nodes are positions and edges are moves. MAX maximizes, MIN minimizes, and the size is about b to the power d. Minimax values rise from the leaves to the root, giving the best move against a perfect opponent in order b to the power d time. In Nim, minimax agrees with P and N positions and with the XOR rule. Tic-tac-toe is worth 0, and a depth penalty favors quick wins and slow losses. Alpha-beta passes the window of alpha and beta down from above and prunes the remaining children when alpha is at least beta. The root value and move are unchanged. With the best ordering about b to the power d over 2 leaves are read. Center-out ordering saves 189 times in Connect Four. With a depth limit, an evaluation function estimates values, and we must handle the horizon effect, iterative deepening and transposition tables."
+  },
+  {
+   "slide": 44,
+   "text": "The main reference is Artificial Intelligence: A Modern Approach by Russell and Norvig, Chapter 5 on adversarial search and games. The analysis of alpha-beta pruning is by Knuth and Moore, 1975. Other works are Shannon's 1950 paper on programming a computer to play chess, von Neumann's 1928 paper and Kuhn's 1953 paper on extensive games, Bouton's theory of Nim, and Allis's 1988 thesis on Connect Four. Position counts come from Tromp and coauthors. The list also includes Zobrist's hashing method, the Deep Blue paper by Campbell, Hoane and Hsu, the Monte Carlo tree search papers by Coulom and by Kocsis and Szepesvari, and the AlphaGo paper by Silver and colleagues."
+  },
+  {
+   "slide": 45,
+   "text": "This is the end of the supplementary lesson for Chapter 2, Minimax and Alpha-Beta Pruning. The previous lesson was Chapter 2: Games and Representations. The next chapter is Chapter 3: Nash Equilibrium."
+  }
+ ]
+}

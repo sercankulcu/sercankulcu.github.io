@@ -1,0 +1,522 @@
+{
+ "deck": "files/os/slides/Chapter_06_Synchronization.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Welcome to the Operating Systems course. This is Chapter 6, Synchronization. We will see what goes wrong when several threads share data, and which tools fix it: Peterson's solution and the memory model, atomic hardware instructions, spinlocks and mutexes, semaphores, monitors and condition variables. We will also solve classic problems and look at real APIs, priority inversion, and lock-free structures."
+  },
+  {
+   "slide": 2,
+   "text": "Here are the learning outcomes. First, we explain race conditions, the critical section, and the three requirements a solution must meet: mutual exclusion, progress, and bounded waiting. Then we evaluate software solutions such as Peterson's, and see why modern CPUs break them and how memory barriers help. Next we build locks and counters with hardware instructions like test and set and compare and swap. We compare spinlocks, mutexes, semaphores, monitors, and condition variables. We solve the bounded buffer, readers and writers, and dining philosophers problems. Finally, we use the POSIX and Java APIs, and study priority inversion and the basics of lock-free data structures."
+  },
+  {
+   "slide": 3,
+   "text": "Why do we need synchronization? Synchronization means coordinating how concurrent processes or threads access shared data, so that the data stays consistent. A process can be interrupted at any point in its instructions, and its update may be left half done. On a multicore system we do not even need an interrupt: two cores can write the same memory at truly the same time. The symptoms are inconsistent data, lost updates, or a corrupted linked list. A function that is not reentrant may have its shared buffer overwritten. Threads may wait on each other forever, which is deadlock, or a thread may never get its turn, which is starvation."
+  },
+  {
+   "slide": 4,
+   "steps": [
+    "This example shows a race inside the kernel during fork. The kernel keeps the next free process I D in a variable called next available pid, with the value 2615. P0 and P1 call fork at the same time.",
+    "P0's kernel code reads the value 2615, but it is interrupted before it can increment and store it.",
+    "Now P1 also reads 2615, gives this number to its child, and writes 2616 back.",
+    "P0 resumes and also gives its child 2615. Two processes get the same I D, and one increment is lost. The result depends on the order of execution: this is a race condition. The same race happens in user programs when count plus plus interleaves at the register level."
+   ]
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "Here we watch a printer spooler directory. Files to print go into slots in order. The variable out points to the next file to print, which is slot 4, and in points to the first free slot, which is slot 7.",
+    "Process A reads in, which is 7, into its local variable next free. Right at that moment its time slice expires.",
+    "Process B also reads in and gets 7 again.",
+    "B writes its file name, b dot t x t, into slot 7 and sets in to 8.",
+    "A resumes. Its next free is still 7, so it writes a dot t x t into slot 7 and overwrites B's entry. It also sets in to 8.",
+    "B's file is never printed. The directory looks consistent, but B's output is gone. When two or more processes access shared data and the result depends on who runs when, we have a race condition."
+   ]
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "Process 1 increments n and then sets it to 0, while process 2 prints n. With n equal to 5, different orders print 6 or 5, and an increment can be lost. Even count plus plus is three machine instructions. At time T0 the producer loads count, which is 5, into its register.",
+    "At T1 the producer increments its register to 6, and then it is interrupted before storing the value.",
+    "At T2 the consumer runs count minus minus. It loads count from memory, which still holds 5.",
+    "At T3 the consumer decrements its register, so its register holds 4.",
+    "At T4 the producer stores its register, so count becomes 6.",
+    "At T5 the consumer stores its register and overwrites count with 4. The right answer was 5. Another order could give 6."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "Now we state the critical section problem. We have n processes, P0 to P n minus 1. Each one has a critical section, a piece of code in which it accesses shared data, for example writing a global variable, updating a table, or writing a file. The rule is simple: while one process is in its critical section, no other process may be in its critical section. Each process asks to enter in its entry section and announces that it is leaving in its exit section. The rest of its code is the remainder section. So the loop is: request, use, release. Mutual exclusion means only one access to the shared data at a time."
+  },
+  {
+   "slide": 8,
+   "text": "A correct solution must meet three requirements. First, mutual exclusion: while one process is in its critical section, no other process may be in its own. Second, progress: if no process is inside, only the processes that want to enter decide who goes next, and this choice cannot be postponed forever. Third, bounded waiting: once a process asks to enter, others may enter only a limited number of times before it does, so there is no starvation. Tanenbaum gives four conditions that match these, and adds one more: we may make no assumptions about CPU speed or the number of CPUs. Mutual exclusion is a safety property, while progress and bounded waiting are liveness properties."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "This timeline shows two processes, A and B, and a critical section. At time T1, A enters its critical section.",
+    "At T2, B tries to enter. The section is taken, so B blocks, or busy waits.",
+    "At T3, A leaves, and the waiting B enters at once. At no moment are two processes inside.",
+    "At T4, B leaves. A correct solution must guarantee this behavior under any schedule. The figure is adapted from Tanenbaum."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "The simplest idea is to disable interrupts. A process disables interrupts before entering its critical section and enables them again on exit. Without a timer interrupt, no context switch can happen. But there are problems. A process that forgets to enable interrupts, or loops forever, hangs the system. Input, output, and timer interrupts must wait, so a long critical section makes the system unresponsive. It is useless on multicore, because the other cores keep running. Also, the C L I and S T I instructions are privileged, so user programs cannot run them. Inside the kernel, short local use is common, for example local irq save in Linux, and spin lock irq save for data shared with an interrupt handler."
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "Now we try a shared lock variable. A process waits while lock is not 0, then sets lock to 1. Watch the two processes and the value of lock. At the start, lock is 0, so the section is free.",
+    "P0 reads lock and sees 0, so it exits the waiting loop.",
+    "But P0 is interrupted before it writes lock equal to 1. P1 now runs and also reads 0.",
+    "P1 sets lock to 1 and enters its critical section.",
+    "P0 resumes. It has already tested the lock, so it also writes 1 and enters.",
+    "Now two processes are in the critical section, and mutual exclusion is broken. The test and the set are separate steps. The lock itself is shared, so protecting it would need another lock. The fix is one atomic instruction that does both, the T S L instruction."
+   ]
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "Strict alternation uses a shared variable turn. P0 enters only when turn is 0, and P1 only when turn is 1. Watch the timeline. With turn equal to 0, P0 enters its critical section while P1 busy waits.",
+    "On exit P0 sets turn to 1, and P1 enters. Mutual exclusion holds.",
+    "P1 leaves, sets turn to 0, and starts a long noncritical stretch. P0 enters and leaves once more, and sets turn to 1.",
+    "Now P0 wants to enter again, but it is P1's turn. The section is free, yet P1, which is outside its critical section, blocks P0. This violates the progress requirement."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "Peterson's solution, from 1981, combines two ideas. Each process has a flag that says it wants to enter, and there is a shared turn variable. Process i sets its flag to true, then gives the turn to the other process j, as if to say after you. It waits while the other's flag is true and the turn is j. On exit it sets its flag to false. Mutual exclusion holds, because if both were inside, both flags would be true, but turn cannot be 0 and 1 at once. The process that wrote turn last waits. Progress holds, because if j is not interested, i enters without waiting. Bounded waiting holds, because i waits for at most one entry by j. It works for two processes only. The costs are busy waiting, and a proof that assumes sequential consistency, which modern hardware does not provide."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "We now trace Peterson's code. Watch the two flags, the turn variable, and the state of each process. At first both processes are in their remainder sections and both flags are false. We assume memory is sequentially consistent.",
+    "P0 wants to enter, so it sets flag 0 to true.",
+    "P1 asks at almost the same moment and sets flag 1 to true.",
+    "P0 is polite and sets turn to 1, which means after you.",
+    "P1 also writes turn, setting it to 0. P1 wrote turn last, so P1 is the one that waits.",
+    "P0 checks its condition: flag 1 is true, but turn is 0, not 1. The condition is false, so P0 exits the loop and enters its critical section.",
+    "P1 checks its condition: flag 0 is true and turn is 0. The condition is true, so P1 busy waits. Mutual exclusion holds.",
+    "P0 leaves and sets flag 0 to false.",
+    "Now P1's condition is false, because flag 0 is false. P1 enters. Progress holds.",
+    "P0 asks again. It sets flag 0 to true and turn to 1.",
+    "P0's condition is true, because flag 1 is true and turn is 1, so P0 waits. This time P0 wrote turn last.",
+    "P1 leaves and sets flag 1 to false.",
+    "P0's condition becomes false and it enters. If P1 had asked again, it would set turn to 0 and wait. So P0 waits for at most one entry."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "This slide shows why Peterson fails on a modern CPU. Each core has a store buffer between it and shared memory. At first both flags in memory are false. Each core's stores go first into its own store buffer.",
+    "P0 performs its two stores, flag 0 equal to true and turn equal to 1. They sit in the store buffer and are not yet visible in memory.",
+    "P1 does the same. Even x86, with its T S O model, lets a store complete after a later load.",
+    "P0 now reads flag 1 from memory. It sees false, so it leaves the loop and enters.",
+    "P1 also reads flag 0 from memory and sees false. It enters too. Both processes are in the critical section.",
+    "Later the buffers drain to memory, but the damage is done. The fix is a full memory barrier between the store and the load, or sequentially consistent atomics. The compiler may also move the load, so we use C11 atomic types or Java volatile fields to restore the order."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "This is the store buffer litmus test. x and y start at 0. Thread 1 writes x equal to 1 and then reads y. Thread 2 writes y equal to 1 and then reads x. We expect at least one thread to see 1. Yet on x86, ARM, and RISC-V both reads can return 0, because each store waits in a buffer. The table compares memory models. Sequential consistency allows no reordering. x86 uses total store order and allows only a store to pass a later load. ARM and RISC-V are weak models, where loads and stores may pass each other when there is no dependency. The compiler may also move, cache, or remove accesses. In C, volatile gives neither atomicity nor ordering between threads. The right tools are C11 atomics, Java volatile and java util concurrent, and locks."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Here thread 1 waits until flag is true and then prints x, while thread 2 sets x to 100 and then flag to true. Watch the order in which memory becomes visible. With no barrier, on a weak model the stores of thread 2 may become visible in another order. Thread 1 sees flag true while x is still 0, and prints 0.",
+    "Or thread 1 itself may read x before flag. This is load load reordering, and it also prints 0.",
+    "A memory barrier, or fence, means no later load or store starts until all earlier ones complete. Thread 2 puts a barrier between its two stores, so x is written first. Thread 1 puts a barrier after reading flag. Now it prints 100.",
+    "In real code we use x86 m fence, ARM d m b, Linux s m p m b, or C11 atomic thread fence. Usually release and acquire atomics are enough. Locks and semaphores already contain these barriers, so code protected by a lock needs no extra fence."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "This is a correct Peterson implementation in Java. The two flags and turn are separate volatile fields. In Java, volatile reads and writes are sequentially consistent, so Peterson works. The lock method sets the thread's flag, gives the turn to the other thread, and spins while the other flag is set and the turn belongs to the other thread. Thread dot on spin wait hints to the CPU that it is spinning. Two threads each increment a shared counter 100,000 times, and three runs all print 200,000. The slide lists three common mistakes. A volatile boolean array makes only the array reference volatile, not its elements. Using the thread I D mod N can give two threads the same index. And a print inside the critical section distorts the measurement."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "A synchronization barrier is different from a memory barrier. Watch four processes, A to D, and the barrier line. A parallel computation is split into phases, for example a grid simulation, and each process computes one slice.",
+    "A process that finishes its phase calls barrier wait and blocks. Here A, B, and D are blocked at the barrier, and everyone waits for the slowest one, C.",
+    "When the last process arrives, the barrier opens and all of them move to the next phase together. In Java, a cyclic barrier with three threads prints phase 0 done and then phase 1 done. Remember: a synchronization barrier brings a group of processes together, while a memory barrier orders one core's memory accesses."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "The trouble with software solutions is that reading and writing are separate steps. So hardware provides instructions that test and change a memory word atomically. The test and set instruction returns the old value of a variable and sets it to true, all in one indivisible step. A simple spinlock loops while test and set returns true, and on exit it sets the lock to false. Atomicity also holds on multicore: the cache coherence protocol gives one core exclusive ownership of the cache line for the whole instruction. Older systems locked the memory bus. The table lists such instructions. x86 has X C H G, lock compare exchange, and lock exchange add. ARM has load linked and store conditional, and newer compare and swap. RISC-V has similar ones. Tanenbaum uses a T S L instruction."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "Here is a critical section with the T S L instruction in assembly. Watch the two CPUs, their registers, and the LOCK word in memory. At first the lock is free, so LOCK is 0.",
+    "CPU 0 runs T S L. The old value, 0, goes into its register, and 1 goes into LOCK, in one indivisible step.",
+    "CPU 1 also runs T S L. Its register gets 1, because LOCK is already 1.",
+    "CPU 0 compares its register with zero. It saw zero, so it returns and is in its critical section. CPU 1 saw a nonzero value, so it jumps back and busy waits.",
+    "On exit, CPU 0 sets LOCK to 0 with an ordinary store.",
+    "CPU 1's next T S L reads 0 and acquires the lock. The two CPUs are never inside together. Unlike disabling interrupts, T S L also blocks other CPUs from that word, so it works on multicore."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "The X C H G instruction swaps the contents of two operands in one step. The code first puts 1 in a register, then swaps the register with LOCK. After the swap, the register holds the old value of LOCK, and LOCK is always 1. If the old value was 0, the lock is acquired. Otherwise the code loops and tries again. To leave, it stores 0 in LOCK. The effect is the same as T S L. This is the instruction Intel x86 uses for locking: X C H G with a memory operand is always atomic, as if it had the lock prefix. In C11 the same thing is written as atomic exchange of the lock with 1."
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Compare and swap reads a value, and writes a new value only if the old one equals the expected value, all in one atomic step. It always returns the old value. Watch the threads T0 and T1 and the lock variable. At first the lock is free.",
+    "T0's compare and swap finds lock at 0, writes 1, and returns 0. So T0 leaves the loop and is in its critical section.",
+    "T1's compare and swap finds 1. This is not the expected value 0, so it writes nothing and returns 1.",
+    "T1 busy waits in the loop. Each attempt returns without changing the memory word.",
+    "On exit, T0 sets the lock to 0. In real code this is a store with release ordering.",
+    "T1's next compare and swap succeeds and it enters. Note that this lock does not guarantee bounded waiting: an unlucky thread may lose every time. On x86 this is lock compare exchange, and in Java it is atomic integer compare and set."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "Compare and swap can also build an atomic increment without a lock. Watch the shared counter v and each thread's temp. Two threads want to increment the same counter, and v starts at 5.",
+    "T1 reads the value, so its temp is 5. It may be interrupted here, because there is no lock.",
+    "T2 also reads 5. With a plain v plus plus, one increment would now be lost.",
+    "T2's compare and swap finds v still equal to 5, writes 6, and returns 5. This equals its temp, so T2 is done.",
+    "T1's compare and swap finds v at 6, not the expected 5. It writes nothing and returns 6, so T1 must retry.",
+    "T1 reads the current value again, so its temp is 6.",
+    "This time compare and swap succeeds and v becomes 7. No increment was lost and no one held a lock. This read, compute, compare and swap, retry loop is the basic pattern of lock-free data structures."
+   ]
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "This algorithm adds bounded waiting to a compare and swap lock. Each process has a waiting flag. Watch the five processes and the lock. P1 is in its critical section, and P3 and P4 wait with their waiting flags set.",
+    "On exit, P1 scans the processes in order, j equal to 2, then 3, and so on. P2 is not waiting, so the first waiter it finds is P3.",
+    "P1 does not release the lock. Instead it sets waiting 3 to false, so P3's loop ends and P3 enters. Because the scan goes around the ring, each process waits for at most n minus 1 turns. This gives bounded waiting."
+   ]
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "Now we trace this algorithm with four processes. Watch the waiting flags, the lock, key, and j. At first the lock is 0 and no one is waiting. The processes are scanned in ring order.",
+    "P2 arrives and sets waiting 2 to true. Compare and swap finds lock at 0, writes 1, and returns 0, so key becomes 0.",
+    "The loop ends. P2 sets waiting 2 to false and enters its critical section.",
+    "P0 arrives. Compare and swap returns 1, because the lock is held, so key is 1 and P0 spins.",
+    "P3 arrives and spins too. Now P0 and P3 are waiting.",
+    "On exit, P2 starts scanning at the next index, j equal to 3. Waiting 3 is true, so the scan stops.",
+    "P2 does not release the lock. It sets waiting 3 to false, so P3's loop ends and P3 enters. The lock is still 1.",
+    "P3 leaves. j becomes 3 plus 1 mod 4, which is 0. Waiting 0 is true, so the scan stops.",
+    "The turn passes to P0. P0 arrived before P3, but ring order chose P3 first. Still, P0 waits for at most n minus 1, which is 3 entries.",
+    "P0 leaves. None of j equal to 1, 2, or 3 is waiting, so j comes back to 0, which is P0's own index.",
+    "No one is waiting, so P0 sets lock to 0. Only now is the lock truly free."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "Atomic variables give us indivisible updates without writing compare and swap loops. In C11 we declare an atomic int counter and call atomic fetch add. Two threads with 100,000 increments each always give 200,000. On an atomic type, even counter plus plus is atomic. It compiles to lock exchange add on x86. In Java, atomic integer offers increment and get, and compare and set. With v equal to 5, compare and set from 5 to 6 returns true and v becomes 6. Then compare and set from 5 to 7 returns false and v stays 6. The figure shows why a plain counter plus plus loses an increment, while fetch add does each update in one step. But an atomic variable protects only one variable. Keeping several variables consistent together, such as a buffer array and a count, still needs a lock or a monitor."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "This slide compares two kinds of locks. On core 1, T2 waits while T1 holds the lock. With a spinlock, T2 keeps the CPU and spins in a test and set loop. When the lock is freed, it enters with no context switch.",
+    "With a sleeping mutex, T2 blocks, and the CPU switches to T3, which does useful work. Later T2 is woken and enters. The cost is two context switches. Spinlocks suit multicore and critical sections shorter than two context switches. On a single core spinning is pointless, because the holder cannot run. Most mutex implementations spin briefly and then sleep."
+   ]
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "A mutex can call thread yield instead of looping, which avoids busy waiting with user-level threads. Linux uses the futex, a fast userspace mutex, with no system call when there is no contention. Watch the lock word, user space, and the kernel wait queue. With no contention, T1 changes the word from 0 to 1 with one compare and swap, and the kernel is never entered.",
+    "T2 finds the lock taken. It sets the value to 2, which means there are waiters, and sleeps in futex wait in the kernel.",
+    "On release, T1 sees the old value 2, so it sets the word to 0 and calls futex wake. T2 wakes and sets the word to 2 again to be safe. The old value was 0, so T2 now holds the lock."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "A single-lock counter does not scale. Here each CPU has its own local counter and lock, and there is a global counter G with its own lock. Watch the table of local values, G, and the actual count. We have four cores and a transfer threshold S equal to 4. G is updated only now and then.",
+    "Cores 1 and 3 call add at the same time. Their locks are different, so they do not wait for each other. The actual count is 2.",
+    "Three more cores increment. The global lock still has not been touched. The actual count is 5.",
+    "The actual value is 8, but G is still 0. The global counter lags behind.",
+    "The first local counter reaches the threshold 4. Core 1 takes the global lock, adds 4 to G, and resets its local counter to 0.",
+    "The third local counter also reaches 4 and transfers, so G becomes 8.",
+    "Now get returns 8, but the actual value is 12. In the worst case the gap is the number of CPUs times S minus 1, which is 4 times 3, or 12. A large S scales well but makes get lag more. Linux's per C P U counter uses the same idea."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "The table shows locking strategies for data structures. A linked list can use one mutex. Hand over hand locking uses a lock per node. A hash table can use one locked list per bucket. For a queue, we use separate head and tail locks and a dummy node. Watch the queue. At first there is only a dummy node, and head and tail both point to it.",
+    "We enqueue A and then B. Only the tail lock is taken, and the tail end advances.",
+    "Dequeue takes only the head lock. The old dummy is freed, A's value is returned, and A becomes the new dummy. So enqueue and dequeue can run at the same time. But first write correct code with one lock, and split the lock only if measurement shows a bottleneck."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "The semaphore was introduced by Dijkstra in 1965. It is an integer that is accessed only through two atomic operations. Wait, also called P or down, blocks the process if the value is 0. Otherwise it decrements the value and the process continues. Signal, also called V or up, increments the value and wakes one waiting process, if there is one. We can think of the value as the number of available resources. In the Silberschatz implementation the value can go negative. A value of minus k means k processes are waiting in the list. Wait and signal are themselves short critical sections. They are protected by disabling interrupts on one core, or by a spinlock on multicore. So busy waiting does not disappear, but it shrinks to a few instructions."
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "We trace a semaphore with a waiting queue. Watch the value, the waiting list, and the critical section. There is one resource, so S starts at 1. This is a binary semaphore, like a mutex.",
+    "T1 calls wait. The value becomes 0, which is not negative, so T1 continues into the critical section.",
+    "T2 calls wait. The value becomes minus 1, so T2 joins the queue and sleeps.",
+    "T3 also calls wait and sleeps. The value is minus 2, which means two processes are waiting.",
+    "T1 calls signal. The value becomes minus 1, which is still not above 0, so T2 at the head of the queue is woken and enters.",
+    "T2 calls signal. The value becomes 0, so T3 is woken.",
+    "T3 calls signal. The value becomes 1, and no one is waiting. The queue is first in first out, so waiting is bounded. Without such an order, starvation is possible."
+   ]
+  },
+  {
+   "slide": 34,
+   "text": "Semaphores are used in three main patterns. A binary semaphore starts at 1 and works like a mutex: wait, critical section, signal. A counting semaphore starts at N and stands for N identical resources, such as a connection pool or buffer slots. A signaling semaphore starts at 0 and makes a process wait until an event happens. In the figure, P2 must run S2 only after P1 has run S1, so P1 signals after S1 and P2 waits before S2. The table lists common mistakes. Swapping signal and wait lets several processes into the critical section. Calling wait twice blocks the process forever. A forgotten wait or signal breaks exclusion or causes deadlock. Taking two semaphores in different orders causes deadlock. Semaphores are powerful but unstructured, and that is why monitors were developed."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "We build a barrier for three threads with two semaphores: mutex starts at 1 and turnstile starts at 0, and count counts arrivals. Watch the threads, the values, and the waiting queue. At first all three threads are computing, and the turnstile is closed.",
+    "A finishes its phase. It takes the mutex, and count becomes 1.",
+    "Count is 1, not 3, so A releases the mutex and sleeps in down on the turnstile.",
+    "B arrives too. Count becomes 2, and B also sleeps at the turnstile.",
+    "The slowest thread, C, arrives. Count becomes 3, which equals N.",
+    "C is the last to arrive, so it calls up on the turnstile. Someone is waiting, so the value stays 0 and A is woken.",
+    "C releases the mutex and sleeps at the turnstile. It can pass only if someone lets it through.",
+    "A passes the turnstile, and with up on the turnstile it wakes B behind it.",
+    "B passes and wakes C. The turnstile works like a revolving door for one person.",
+    "C passes. No one is left waiting, so the turnstile becomes 1. All threads have moved to the next phase. This barrier can be used only once. A reusable one needs two turnstiles."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "In the producer consumer problem, two processes share a buffer with N slots. The producer writes and the consumer reads. Watch the circular buffer with 8 slots, the in and out positions, and count. The buffer is empty, so the consumer cannot read and must wait.",
+    "The producer adds A, B, and C. Each insert moves in forward by one, wrapping around at N. Count is 3.",
+    "The consumer takes A. Out moves to 1 and count is 2.",
+    "The producer adds D through I. In wraps around to 1. Count is 8, which equals N, so the buffer is full and the producer must wait.",
+    "The consumer takes B and C. Out moves to 3 and count is 6, so the producer can write again."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "This code uses sleep and wakeup with a shared count, and it has a fatal race. Watch the states of the producer and the consumer and the value of count. The buffer is empty. The consumer reads count and sees 0, but just before calling sleep it is interrupted.",
+    "The producer runs. It produces an item and puts it in the buffer.",
+    "Count becomes 1.",
+    "Count is 1, so the producer assumes the consumer is asleep and sends a wakeup to the consumer. But the consumer is not asleep yet, so the signal is lost.",
+    "The consumer resumes. It acts on its old decision, calls sleep, and goes to sleep.",
+    "The producer fills the buffer, and count reaches 100. The consumer is asleep, so no one reads.",
+    "Count equals N, so the producer sleeps too. Both sleep forever. The problem is that testing count and calling sleep are not one atomic step. A semaphore stores wakeups as a count, so no signal is lost."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "Here is the bounded buffer solution with three semaphores. Mutex starts at 1 and gives mutual exclusion on the buffer. If it started at 0, no one could ever enter. Empty starts at N and counts empty slots, so the producer blocks when the buffer is full. Full starts at 0 and counts full slots, so the consumer blocks when the buffer is empty. This is an ordering role. The producer first waits on empty, then on mutex, inserts the item, releases mutex, and signals full. The consumer waits on full, then on mutex, removes an item, releases mutex, and signals empty. Then it consumes the item outside the critical section."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "We trace the bounded buffer with N equal to 2. Watch the semaphores mutex, empty, and full, and the buffer. At first the buffer is empty: 2 empty slots and 0 full.",
+    "The consumer runs first. Full is 0, so it sleeps. There is no busy waiting.",
+    "The producer decrements empty from 2 to 1 and mutex from 1 to 0, then inserts A.",
+    "The producer releases mutex and signals full. This wakes the waiting consumer. The woken process uses up that 1, so full stays 0.",
+    "The consumer has not run yet. The producer inserts B too, so empty is 0 and full is 1.",
+    "There is no empty slot for C, so the producer sleeps. The buffer does not overflow.",
+    "The consumer takes A and signals empty, which wakes the sleeping producer.",
+    "The producer puts C in the freed slot. At all times, empty plus full plus the operations in progress equals N."
+   ]
+  },
+  {
+   "slide": 40,
+   "steps": [
+    "What happens if the producer's two down calls are swapped, so it takes the mutex first? Watch the producer, the consumer, and the semaphores. The buffer is completely full, so empty is 0.",
+    "The producer takes the mutex and then sleeps in down on empty, while still holding the mutex.",
+    "The consumer passes down on full, but sleeps in down on mutex. Yet the consumer is the one that would call up on empty.",
+    "Each waits for the other, so we have a deadlock. The rule is: wait on the counting semaphore first, then on the mutex. Never sleep while holding the mutex."
+   ]
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "In the readers and writers problem, many readers may read the database together, but a writer needs it alone. A mutex guards the reader count r c, and a semaphore d b guards the database. Watch the database and the queue. Readers do not exclude each other. Only the first reader takes d b, so r c is 1.",
+    "A writer arrives and waits in down on d b.",
+    "A new reader, R2, enters at once without touching d b. Now r c is 2.",
+    "R3 arrives just as R1 leaves. R c drops to 1 and climbs back to 2. It never reaches 0, so d b is never released.",
+    "As long as readers keep coming, the writer waits forever. This solution favors readers and can cause writer starvation."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "There are several variants of the readers and writers problem. In the first variant, readers have priority: a writer enters only when there are no readers, so writers may starve. In the second variant, writers have priority: no new reader may enter while a writer waits, so readers may starve. A fair solution uses a turnstile. Everyone passes through the same turnstile first, and a waiting writer holds it, so new readers queue behind the writer. Downey's book gives this starvation-free code. Real systems offer reader writer locks. The P thread r w lock in glibc favors readers by default. Java's reentrant read write lock has a fair mode. The Linux kernel uses seqlocks and R C U for data that is mostly read, where readers take no lock at all."
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "In the dining philosophers problem, five philosophers sit at a table with five forks. To eat, each needs both neighboring forks. In the naive solution, each fork is a semaphore, and each philosopher takes the left fork, then the right fork. At the start all forks are free and everyone is thinking.",
+    "All philosophers get hungry at the same time and pick up their left forks.",
+    "The fifth philosopher does the same. Now everyone waits for the right fork.",
+    "No one lets go, so we have a deadlock with a circular wait. The solution is wrong even though every fork is guarded by a semaphore."
+   ]
+  },
+  {
+   "slide": 44,
+   "text": "There are several ways out of this deadlock. First, allow at most four philosophers at the table, using a room semaphore that starts at 4. Then at least one philosopher gets both forks, and the circular wait is broken. Second, use resource ordering: each philosopher picks up the lower-numbered fork first, so the last philosopher asks for fork 0 first. The general rule is to always acquire locks in one global order. Third, pick up both forks together, as in Tanenbaum's solution, with a state array and a semaphore per philosopher. Fourth, use a monitor, as in Silberschatz, with pickup and putdown procedures and a condition variable per philosopher. Remember that deadlock-free does not mean starvation-free. Preventing starvation needs an extra rule, such as ticket numbers or aging."
+  },
+  {
+   "slide": 45,
+   "steps": [
+    "We trace Tanenbaum's solution. A philosopher eats only if neither neighbor is eating. Watch the state of each philosopher around the table. At first everyone is thinking, and all the per-philosopher semaphores are 0.",
+    "F1 gets hungry and calls test. Its neighbors F0 and F2 are not eating, so F1 becomes EATING and its semaphore is raised. Then its down call passes at once.",
+    "F2 gets hungry. Its left neighbor F1 is eating, so the test fails and F2 sleeps on its own semaphore.",
+    "F3 gets hungry. F2 is hungry but not eating, and F4 is thinking, so F3 eats. Two philosophers can eat at once.",
+    "F1 puts down its forks and tests its neighbors. The test for F2 fails, because F3 on the right is still eating.",
+    "When F3 puts its forks down, the test for F2 succeeds. F2 becomes EATING and is woken. There is no deadlock, and at most 2 of the 5 eat at once. But if F1 and F3 keep taking turns, F2 could in theory starve."
+   ]
+  },
+  {
+   "slide": 46,
+   "text": "A monitor is a higher-level tool, proposed by Hoare in 1974 and Brinch Hansen in 1975. It is an abstract data type in the language that bundles shared data, procedures, and initialization code. Processes may call a monitor's procedures, but they cannot access its internal data directly. Only one process may be active inside the monitor at a time. The compiler inserts the entry lock, so the programmer cannot forget it. If the monitor is busy, the caller waits in the entry queue. To wait for a condition, processes use condition variables, each with its own queue. With semaphores, a wrong order of down calls caused deadlock. Monitors reduce this kind of bug."
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "Now we look at condition variables inside a monitor. Watch the process inside, the entry queue, and the condition queues x and y. P is in the monitor but cannot continue, because the buffer is empty. Q waits in the entry queue.",
+    "P calls x dot wait. It releases the monitor and sleeps on x's queue, so Q can enter.",
+    "Q makes the condition true and calls x dot signal. One process on x's queue wakes. Who runs next is a choice of semantics.",
+    "When no one waits on x, x dot signal has no effect and leaves no trace. A semaphore's signal is different: it increments the value and is remembered. A condition variable has no value. It is only a waiting queue, and the condition itself, such as count greater than 0, is kept in shared data."
+   ]
+  },
+  {
+   "slide": 48,
+   "steps": [
+    "When Q signals and P is waiting, who runs next? Watch the two timelines. In Hoare's signal and wait semantics, the woken process P runs at once and Q waits. P can be sure the condition holds, so an if test is enough.",
+    "In Mesa's signal and continue semantics, from 1980, Q continues and P only becomes ready. Someone else may make the condition false before P runs, so P must check again. Brinch Hansen used signal and exit, where signal must be the last statement. Pthreads, Java, C sharp, Go, and the Linux kernel all use Mesa semantics."
+   ]
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "This slide shows why we wait inside a while loop, not an if. Watch consumer T1, the producer P, and a newcomer T2 on the timeline. The buffer is empty, so T1 waits on the condition variable.",
+    "The producer puts an item, sets count to 1, and calls signal. T1 wakes, but it must first get the lock again.",
+    "Meanwhile the newcomer T2 grabs the lock first and takes the item. Count is 0 again. This is called barging.",
+    "T1 finally runs. With if, it does not test the condition again and reads from an empty buffer. This is a bug.",
+    "With while, T1 tests the condition again and waits again. POSIX also allows spurious wakeups, so while is required in every case."
+   ]
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "Even with while, one condition variable may not be enough. Here the buffer holds one item, and two consumers and one producer share a single condition c. The buffer is empty, so both consumers, T1 and T2, sleep on c.",
+    "The producer puts an item and wakes T1 with signal on c.",
+    "The producer tries again. The buffer is full, so it also sleeps on c. Now T2 and the producer wait on c.",
+    "T1 takes the item and signals c. Which waiter wakes is not specified. Here it is T2.",
+    "T2 finds the buffer empty and sleeps, and so does T1 in the next round. No one can wake the producer, and the program hangs. A consumer should wake only the producer, and the reverse. So we use two conditions, full and empty."
+   ]
+  },
+  {
+   "slide": 51,
+   "steps": [
+    "Whom should we wake, one waiter or all of them? In this memory allocator, threads wait while not enough bytes are free. Watch the free bytes and the two waiting threads. Memory is exhausted. Ta wants 100 bytes and Tb wants 10. Both sleep in their while loops.",
+    "Another thread frees 50 bytes and calls signal, which wakes only one thread. If it wakes Ta, Ta sees 50 is not enough and sleeps again. Tb could proceed, but it is still asleep.",
+    "With broadcast, everyone wakes and each tests its condition again. Tb takes its 10 bytes, leaving 40, and Ta sleeps again. The cost is needless wakeups. When you cannot tell which waiter can proceed, use broadcast, or notify all in Java. This is called a covering condition."
+   ]
+  },
+  {
+   "slide": 52,
+   "text": "This is Tanenbaum's producer consumer solution with a monitor, written in a Pascal-like language. The monitor has two conditions, full and empty, and a count. The monitor already guarantees mutual exclusion on count. In insert, if the buffer is full, the producer calls wait on full. This blocks the producer and releases the monitor. After a consumer takes an item, signal on full wakes the producer. So it is wait that blocks the producer, and signal only wakes it. Here an if is enough, because Tanenbaum assumes Brinch Hansen semantics, where signal is the last statement. In Pthreads or Java, the same code must use while. There is no lost wakeup, because the test and the wait happen inside the same monitor, without interruption."
+  },
+  {
+   "slide": 53,
+   "steps": [
+    "We trace the monitor solution with N equal to 2. Watch count, the buffer, who is inside, and the full and empty queues. At first the buffer is empty. The producer P and the consumer C enter the monitor in turn.",
+    "C calls remove. Count is 0, so C calls wait on empty. C sleeps and releases the monitor.",
+    "P calls insert with item a. The buffer is not full, so it inserts the item, and count becomes 1.",
+    "Count is 1, so P signals empty and C wakes. Since signal is the last statement, P leaves at once. There are never two processes in the monitor.",
+    "C resumes. It takes a, and count becomes 0. Zero is not N minus 1, so there is no signal.",
+    "P inserts b. Count is 1, so it signals empty, but no one is waiting. The signal is lost, but this causes no harm.",
+    "P inserts c. Count becomes 2, and the buffer is full.",
+    "P tries to insert d. Count equals N, so P waits on full. P sleeps and the monitor is free.",
+    "C calls remove and takes b. Count becomes 1, which equals N minus 1, so C signals full and wakes P.",
+    "P returns from wait and inserts d. Count is 2. No data was lost and no process slept forever."
+   ]
+  },
+  {
+   "slide": 54,
+   "text": "Pthreads offer mutexes and condition variables. P thread mutex init creates a mutex and destroy removes it. Mutex lock acquires the lock or blocks. Trylock acquires it or returns the error E BUSY at once. Unlock releases it, and only the owner may do this. For condition variables, cond wait atomically unlocks the mutex and sleeps, and it locks the mutex again on return. Cond signal wakes at least one waiter, and broadcast wakes all of them. The rule is: call cond wait only while holding the mutex, inside a while loop. Mutex types include normal, error check, and recursive, and there is an option for priority inheritance. There are also reader writer locks, spinlocks, and barriers. Remember that cond signal affects only current waiters. With none, the signal is lost."
+  },
+  {
+   "slide": 55,
+   "steps": [
+    "We trace the Pthreads producer consumer code with a one-item buffer and two rounds. Watch the producer, the consumer, the mutex owner, and the buffer. The consumer runs first and takes the mutex.",
+    "The buffer is empty, so cond wait releases the mutex and sleeps in one atomic step. There is no window for a lost wakeup.",
+    "The producer takes the mutex. The buffer is empty, so it skips the loop and writes 1.",
+    "The producer signals the consumer's condition and unlocks. The consumer wakes, but it cannot return until it gets the mutex again. This is Mesa semantics.",
+    "The producer may win the race and take the mutex again for round 2. The buffer is full, so it waits and releases the mutex.",
+    "The consumer takes the mutex, tests the while condition again, finds 1 in the buffer, prints it, and sets the buffer to 0.",
+    "The consumer signals the producer's condition and unlocks. The producer wakes, finds the buffer empty, and writes 2.",
+    "In the second round the consumer takes and prints 2. The output is the same in any order."
+   ]
+  },
+  {
+   "slide": 56,
+   "text": "POSIX also has semaphores. An unnamed semaphore is shared by the threads of one process. We create it with sem init, giving the initial value, for example N for empty and 0 for full. Sem wait is P or down, and blocks if the value is 0. Sem post is V or up, and it is safe to call in a signal handler. There are also try wait and timed wait versions, and get value, which is only informational. A named semaphore, opened with sem open and a name, works between unrelated processes. We close it with sem close and remove the name with sem unlink. If the second argument of sem init is 1, the semaphore must be in shared memory. On mac O S, unnamed semaphores are not supported. Java offers a Semaphore class with acquire and release, and an optional fair mode."
+  },
+  {
+   "slide": 57,
+   "text": "In Java, every object is a monitor: it has an intrinsic lock and a single wait set. A synchronized method or block takes the lock and releases it on exit, even when an exception is thrown. The lock is reentrant. Wait releases the lock and sleeps. Notify wakes one waiting thread and notify all wakes all of them. Java uses Mesa semantics, so wait must be inside a while loop. In this one-slot example, put waits while the slot is full, stores the value, and calls notify all. Take waits while the slot is empty, removes the value, and calls notify all. Producer and consumer share one wait set, so notify all is safer. The output shows took 10, 20, 30, and 40, the same on every run."
+  },
+  {
+   "slide": 58,
+   "text": "The java util concurrent locks package gives more control. A reentrant lock can have several conditions, so signal wakes the right group. In this buffer of size 2, the lock has two conditions, not full and not empty. Put locks the lock, waits on not full while the buffer is full, inserts the item, and signals not empty. Take does the opposite. Always call unlock in a finally block. The lock also offers try lock, timed and interruptible locking, and an optional fair mode. A producer puts 1 to 5, and the output is the same in three runs, with a sum of 15. One more note: in Java 21, a virtual thread that blocked inside synchronized pinned its carrier thread. JDK 24 fixed this."
+  },
+  {
+   "slide": 59,
+   "steps": [
+    "This slide explains priority inversion. Watch three tasks with high, medium, and low priority on a time axis. At time 0, the low-priority task L acquires the lock on a shared resource R.",
+    "At 2 milliseconds, the high-priority task H arrives and preempts L. At 3 it asks for R and blocks. A short wait is expected: when L leaves, H enters.",
+    "But the medium-priority task M, which does not need R, preempts L and runs for a long time. H is now waiting for M indirectly. This is priority inversion. If M runs from 4 to 10, L releases R only at 11, so H waits 8 milliseconds. The longer M runs, the longer H waits, without limit.",
+    "The remedy is priority inheritance. While H waits for R, L temporarily gets H's priority, so M cannot cut in. L releases R, returns to its old priority, and H runs at once. In the same example H waits only 2 milliseconds. Another remedy is the priority ceiling."
+   ]
+  },
+  {
+   "slide": 60,
+   "text": "A famous real case is Mars Pathfinder, in July 1997. On the surface of Mars, Pathfinder, running the VxWorks real-time system, kept resetting itself. A low-priority meteorology task held the mutex of the information bus. The high-priority bus management task blocked on that mutex. Then a medium-priority communications task ran for a long time in between. When the management task missed its deadline, a watchdog timer decided the system had hung and forced a full reset. Engineers at J P L reproduced the bug on a copy of the system on Earth. They turned on the mutex's priority inheritance option with a patch uploaded remotely. Today, Pthreads, Linux priority inheritance futexes, and the real-time Linux kernel all rely on this mechanism."
+  },
+  {
+   "slide": 61,
+   "text": "This slide compares three liveness problems. In deadlock, every process in a set waits for a resource held by another process in the set. Both threads are blocked and the CPU is idle. Deadlock arises when four necessary conditions hold at the same time, and we study them in the next chapter. In livelock, the processes are not blocked. They keep reacting to each other, for example try lock, back off, and retry, and repeat the same steps without progress. A remedy is random backoff, as in Ethernet. In starvation, a process is passed over again and again and never gets its turn, as we saw with readers and writers and with priorities. Remedies are first in first out queues, fair locks, and aging. The bounded waiting requirement rules out starvation."
+  },
+  {
+   "slide": 62,
+   "steps": [
+    "Lock-free structures use atomic operations instead of locks. With blocking, if the lock holder stalls, everyone stalls. With lock-free code, the system as a whole always makes progress. With wait-free code, every thread finishes in a bounded number of steps. Watch this stack. The top pointer points to A, and A points to B. A single atomic pointer replaces the lock.",
+    "T1 prepares to push X. It reads old equal to A and sets the next field of X to A.",
+    "Meanwhile T2 pushes Y. Its compare and swap changes top from A to Y and succeeds.",
+    "T1's compare and swap fails, because top is now Y. In C11, compare exchange writes the current value into old, so T1 retries with the next field of X equal to Y.",
+    "The second compare and swap succeeds, and top points to X. There is one more danger, the A B A problem. If top changes from A to B and back to A during a pop, compare and swap cannot see it. We need a version counter or safe memory reclamation, such as hazard pointers or epochs."
+   ]
+  },
+  {
+   "slide": 63,
+   "text": "Here is a summary of the tools. Peterson and strict alternation give exclusion with only loads and stores, assuming sequential consistency. They are conceptual and not used in real code. Memory barriers order loads and stores, and are used inside lock and atomic implementations. Test and set, exchange, and compare and swap are atomic read modify write instructions, the foundation of locks and lock-free structures. Atomic variables update one variable, for counters, flags, and reference counts. Spinlocks give exclusion without sleeping, for very short critical sections on multicore. Mutexes make waiters sleep and suit general critical sections. Semaphores count resources and order events. Monitors with condition variables handle complex conditions. Reader writer locks suit data that is mostly read. Every tool provides mutual exclusion, but progress and bounded waiting come from correct use and fair queues."
+  },
+  {
+   "slide": 64,
+   "text": "Now some exercises. In the first two, a parent calls thread join and the child thread calls thread exit when it is done. In version a there is no state variable. What happens if the child finishes before the parent enters join? In version b there is no lock and the code uses if. Give an interleaving in which the parent sleeps forever. The third exercise asks you to implement semaphore down and up using only one mutex and one condition variable. The fourth asks how far get can lag behind the actual value in an 8-core approximate counter with S equal to 1024, and what happens if S is 1. Try to solve them yourself first, and then check the answers on the slide."
+  },
+  {
+   "slide": 65,
+   "text": "Here are the first review questions. What are the three requirements for a critical section solution, and which one does strict alternation violate? Why can Peterson's solution fail on x86, and how is it fixed? Which requirement does a simple test and set spinlock fail to guarantee? And in a compare and swap increment, what happens if two threads read the same value, and why is the final value still correct? Think about each question before you look at the answers on the slide."
+  },
+  {
+   "slide": 66,
+   "text": "Here are more review questions. A semaphore starts at 2, and three processes call wait in a row. What are the value and the queue in the Silberschatz implementation? In the bounded buffer solution, what happens if the producer's two down calls are swapped? Why must a condition variable wait under Mesa semantics be inside a while loop? And finally, define priority inversion and explain how priority inheritance solves it. Try to answer them first, then compare with the answers on the slide."
+  },
+  {
+   "slide": 67,
+   "text": "The main references for this chapter are Operating System Concepts by Silberschatz, Galvin, and Gagne, and Modern Operating Systems by Tanenbaum and Bos. We also used Operating Systems: Three Easy Pieces by Remzi and Andrea Arpaci-Dusseau, and The Little Book of Semaphores by Allen Downey. Other sources are the POSIX standard and the Linux futex manual page, Java Concurrency in Practice by Brian Goetz and others, Peterson's 1981 paper, and Mike Jones's account of what happened on Mars."
+  },
+  {
+   "slide": 68,
+   "text": "This is the end of Chapter 6, Synchronization. The previous chapter was Chapter 5, CPU Scheduling. The next chapter is Chapter 7, Deadlocks."
+  }
+ ]
+}

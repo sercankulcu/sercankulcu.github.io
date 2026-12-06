@@ -1,0 +1,324 @@
+{
+ "deck": "files/dsa_c/slides/Chapter_04_Linked_Lists.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is Chapter 4 of Data Structures and Algorithms with C: Linked Lists. In this chapter we build nodes with malloc and free, and we insert at the front, at the back and in the middle. We cover deletion and search, then classic routines such as reversing, merging and Floyd's cycle detection. Finally we look at circular and doubly linked lists, header nodes and the available space list."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do the following. Define a self-referential structure, check the result of malloc, and release a node with free. Insert at the front, at the back, in the middle and in sorted order, in the right sequence, without losing a link. Delete nodes without memory leaks or dangling pointers. Write reversal, merging, finding the middle and Floyd's cycle detection with constant extra space. Choose circular, doubly linked and header-node lists to fit the task. And reuse nodes with an available space list."
+  },
+  {
+   "slide": 3,
+   "steps": [
+    "On this slide we compare the same insertion in an array and in a linked list. Both hold 3, 8, 12 and 20, and we insert 10 after 8.",
+    "To make room in the array, the last element 20 moves one place to the right. That is the first move.",
+    "Next, 12 moves one place to the right. That is the second move. An array of n elements needs n moves in the worst case, so the work is order n.",
+    "Now 10 is written into the freed cell. The array needed three writes in total.",
+    "In the list, a new node is allocated and its link is set to point to 12. No element moved.",
+    "Finally, the link of node 8 now points to the new node. If the position is known, only two links change, so the insertion takes constant time."
+   ]
+  },
+  {
+   "slide": 4,
+   "text": "The nodes of a linked list do not have to sit next to each other in memory. In the picture, three nodes are at scattered addresses, with other data between them. The head points to the node holding 12, its link points to 7, and the link of 7 points to 25. The order comes from the links, not from the addresses. Each node has a data field and a link field. The link field holds the address of the next node, and in the last node it is NULL. The cost is that there is no random access. The address of node i cannot be computed, so we follow the links from the head, which takes order i time. On old x86 machines an address had two parts, a segment and an offset. Today memory is a flat address space."
+  },
+  {
+   "slide": 5,
+   "text": "Here is a short pointer refresher. x is an integer, and p holds the address of x. When we write 7 through p, x itself becomes 7. The node pointer q starts as NULL, which means there is no node yet. Then malloc allocates space for one node, and if it succeeds, we set the data field of the node q points to to 3 and its link to NULL. The arrow operator reaches a field of the structure a pointer points to. Written with star and dot, it needs parentheses because of precedence. After free, q is a dangling pointer, so we set it to NULL at once. NULL is a pointer that points nowhere, and it represents the empty list."
+  },
+  {
+   "slide": 6,
+   "text": "This small function allocates a new node. We pass malloc the size of the object p points to. This gives the right size without repeating the type name. When memory runs out, malloc returns NULL. In that case the function prints an error message and stops the program. Otherwise it fills the data field, sets the link to NULL and returns the node. The rule is one free for every malloc. Freeing twice, or using memory after it is freed, is undefined behavior. A common mistake is to think every pointer needs a malloc. That is not true. Traversal pointers, which move with p equals p arrow link, point to nodes that already exist, so they need no malloc."
+  },
+  {
+   "slide": 7,
+   "text": "A node is a self-referential structure. First a typedef defines node ptr as a pointer to struct node. Then the structure is written with an integer data field and a link field that holds the address of the next node. We can write the typedef first because C allows a pointer to a type that is not complete yet. The empty list is a list pointer with the value NULL. You may call the pointer type list pointer, node ptr or something similar. Here we use node ptr. A common mistake is to write typedef struct list with a body but no type name for the typedef. Either drop the typedef or put a type name at the end."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "On this slide we watch print list walk through a list. The list is 7, 2, 9. The pointer is passed by value, so moving p does not change list in main.",
+    "p is at the first node, so the function prints 7.",
+    "p takes the value of its own link field and moves to the second node.",
+    "The function prints 2. The output is now 7, 2.",
+    "p follows the link again and moves to the third node.",
+    "The function prints 9. The output is now 7, 2, 9.",
+    "The link of the third node is NULL, so p becomes NULL and the loop ends.",
+    "Finally the function prints a newline. For n nodes the loop runs n rounds, so traversal is order n. The length is counted the same way, with a counter that grows in each round."
+   ]
+  },
+  {
+   "slide": 9,
+   "text": "The insert front function takes the address of the head, because the head will change. First malloc allocates a new node. If that fails, the function returns false and the list stays as it was. Then the data field is filled, the link of the new node gets the old head, and only then does the head move to the new node. Starting from an empty list, inserting 2 and then 7 gives the list 7, 2. If the head were passed by value, only a local copy would change and list in main would stay stale. The order of the two link updates also matters. If we changed the head first, the new node would point to itself and the rest of the list would be lost. The cost is constant time."
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "On this slide we trace insert front with the value 5, line by line. The list is 7, 2, and head holds the address of the variable list in main.",
+    "malloc allocated a node on the heap. Its fields still hold garbage.",
+    "temp is not NULL, so the allocation succeeded and we go on. Otherwise the function would return false and leave the list unchanged.",
+    "The data field is filled: the data of temp is now 5.",
+    "First we keep the old head: the link of the new node points to 7. list still points to 7.",
+    "Then we change the head: the variable head points to now holds temp. Because we passed by address, list in main is updated.",
+    "The list is now 5, 7, 2. The work is a constant amount, independent of the length, so it is constant time."
+   ]
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "On this slide we insert at the back of the list 4, 1, 6. The new node 5 is ready, and its link is NULL because it will be the last node.",
+    "The list is not empty, so p starts at the head, the node 4.",
+    "p moves on until its link is NULL, and it stops at the last node, 6. This walk is order n.",
+    "Now the link of 6 points to the new node, and the list is 4, 1, 6, 5. If we always append, keeping a tail pointer makes this constant time. A linked queue works that way."
+   ]
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "On this slide we insert a node after a known node. The list is 12, 7, 25, prev points to 7, and we insert 9 after it.",
+    "new node allocates a node holding 9. Its link is NULL for now.",
+    "First the successor is kept: the address of 25 is copied from the link of prev into the link of the new node. Nothing is lost.",
+    "Then the link of prev points to the new node. The list is 12, 7, 9, 25. When the node is known, this takes constant time. This function generalizes new term from polynomial multiplication."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "On this slide we trace insert sorted. We insert 7 into the sorted list 2, 5, 9. The new node from malloc is ready, but its link is not set yet.",
+    "p starts at the head. prev will trail one step behind p, and it is NULL for now.",
+    "The condition checks whether 2 is less than 7. It is true, so we must go further.",
+    "prev moves to where p is, the node 2.",
+    "p follows its link and moves to the node 5.",
+    "The condition checks whether 5 is less than 7. It is true, so we go further.",
+    "prev moves to the node 5.",
+    "p moves to the node 9.",
+    "Is 9 less than 7? No, the condition is false. The insertion point is found, between prev and p.",
+    "First the new node is linked to p, so the address of 9 is not lost.",
+    "prev is not NULL, so we insert in the middle, not at the front. The head stays the same.",
+    "The link of prev now points to the new node, so 5 points to 7. The list is 2, 5, 7, 9."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "On this slide we delete the node after a given node. The list is 5, 3, 8, 2. In a singly linked list we need the node before the victim, which here is 3.",
+    "victim gets the link of prev, the node 8. We keep this address, or we could not free the node later.",
+    "The link of prev takes the link of victim. Now 3 points to 2, and 8 is out of the chain.",
+    "free releases node 8. Deleting the head is a special case because it has no predecessor. We handle it separately or use a header node."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "On this slide we trace delete key, which deletes by value. The list is 3, 8, 1, 6 and we delete x equal to 1. p starts at the head and prev is NULL.",
+    "Is 3 different from 1? Yes, the condition is true, so we keep searching.",
+    "prev moves to where p is, the node 3.",
+    "p follows its link and moves to the node 8.",
+    "Is 8 different from 1? Yes, true. We keep searching.",
+    "prev moves to the node 8.",
+    "p moves to the node 1.",
+    "Is 1 different from 1? No, the condition is false. The node to delete is found, and prev is one step behind it.",
+    "p is not NULL, so x is in the list and we go on to delete it.",
+    "prev is not NULL, so the node is not the head. The head will not change.",
+    "The link of prev takes the link of p. Now 8 points to 6, and the node 1 is bypassed.",
+    "free gives the node back to memory. If we forget this, we get a memory leak.",
+    "The list is 3, 8, 6. The search is order n and the relinking is constant time, so the total is order n."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Here are two small functions. search moves p forward while p is not NULL and its data is not x. It returns the node, or NULL if x is not found. nth counts from zero and moves i steps. It returns NULL if i is at least the length of the list. The order inside the condition matters. The and operator short-circuits, so when p is NULL the second test is never evaluated. In the reverse order we would look inside NULL at the end of the list. Search is order n in the worst case, and nth is order i. This is not constant time like reaching element i of an array. In a sorted list we can stop as soon as the data is greater than x, but the worst case is still order n. Binary search is useless on a linked list."
+  },
+  {
+   "slide": 17,
+   "text": "This is an exam question. There are two routines that free a list node by node. The left one is a common faulty version and the right one is correct. The question asks what happens to list in the caller when the left version runs. Think about it first. The solution is on the slide. The left routine recurses with the address of the local variable p. So list in the caller never becomes NULL and keeps pointing to a freed node, which is a dangling pointer. Also, its link expression does not compile because of precedence. It should take the link of the node star list points to. The right routine moves star list forward and continues with the same address. Once you write code, do not be too sure of it."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "On this slide we trace the correct free list together with the call stack. The list is 4, 9. In call 1, p takes the value star list, the node 4.",
+    "p is not NULL, so there is a node to free.",
+    "star list takes the link of p. Now lst in main points to the node 9.",
+    "free releases the node 4. p is now a dangling pointer and must not be used.",
+    "A recursive call is made with the same list address, to free the rest of the list.",
+    "In call 2, p takes the node 9. There are now two calls on the stack.",
+    "p is not NULL, so there is a node to free.",
+    "star list takes the link of p, so lst in main is now NULL.",
+    "free releases the node 9. p is again a dangling pointer and must not be used.",
+    "Another recursive call is made with the same address.",
+    "In call 3, p takes star list, which is NULL.",
+    "p is NULL, so the list is done and the call returns without doing anything. This is the base case.",
+    "We are back in call 2. Nothing is left to do there.",
+    "We are back in call 1. Nothing is left to do there either.",
+    "Every node is freed and lst in main is NULL. No dangling pointer is left."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "The same job can be done with a loop. While star list is not NULL, we take the first node into p, move the head one node forward, and then free p. The recursive version uses one call frame per node. With a million nodes the stack may overflow. The iterative version takes order n time and constant extra space, and at the end star list is NULL. Both versions follow the same rule. Take the address of the next node before calling free, and never read the link of a freed node."
+  },
+  {
+   "slide": 20,
+   "text": "We start the classic routines with a question. Write a routine called invert that reverses the link fields of the list that list points to. The picture shows a moment in the middle of the work. The list is 10, 20, 30 and there are three pointers. r trails, q is in the middle, and p leads. The part up to r and q is already reversed, and the part from p on still points the old way. Each round reverses one link. The work is done in place: no new nodes, no copies, no malloc. It takes order n time and constant extra space. Since the head changes at the end, the list is passed by address."
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "On this slide we trace invert line by line. The list is 10, 20, 30. p leads at the head, q in the middle is NULL, and r has no value yet.",
+    "p is not NULL, so a round begins.",
+    "Round 1: r takes the value of q, so r is NULL.",
+    "q moves to p, the node 10. This is the node whose link is reversed in this round.",
+    "p follows its link to the node 20. We advance first so the rest of the list is not lost.",
+    "The link of q gets r, so the node 10 now points to NULL.",
+    "p is not NULL, so a new round begins.",
+    "Round 2: r takes the value of q, the node 10.",
+    "q moves to p, the node 20. This node's link is reversed in this round.",
+    "p moves forward to the node 30.",
+    "The link of q gets r, so the node 20 now points to the node 10.",
+    "p is not NULL, so the third round begins.",
+    "Round 3: r takes the value of q, the node 20.",
+    "q moves to p, the node 30.",
+    "p follows its link and becomes NULL. We have reached the end of the list.",
+    "The link of q gets r, so the node 30 now points to the node 20.",
+    "p is NULL, so the loop ends. q is at the last node.",
+    "star list gets q, so the old last node is the new head. The list is 30, 20, 10, in order n time, with constant extra space and no malloc."
+   ]
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "On this slide we join two lists end to end. L1 is 1, 4 and L2 is 6, 9. Neither list is empty.",
+    "p starts walking from the head of L1.",
+    "The link of p is NULL, so p is at the last node of L1, the node 4. This walk costs order of the length of L1.",
+    "The link of p now points to L2, and the result is 1, 4, 6, 9. No nodes are copied. With a last pointer on a circular list this takes constant time."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "On this slide we find the middle node with a slow and a fast pointer. The list is 1 to 5, and both pointers start at the head.",
+    "slow takes one step and fast takes two. slow is at 2 and fast is at 3.",
+    "slow moves to 3 and fast moves to 5. fast is at the last node, its link is NULL, so the loop ends with slow in the middle at 3.",
+    "The function returns slow. One pass is enough: order n time and constant extra space. For an even length the second middle is returned. For the first middle, the condition also checks the node two steps ahead of fast."
+   ]
+  },
+  {
+   "slide": 24,
+   "text": "Floyd's cycle detection algorithm is also called the tortoise and the hare. The problem is this: a faulty link, for example the last node pointing to some middle node, puts the list in a cycle, and print list never ends. The idea is simple. slow takes one step and fast takes two. Without a cycle, fast reaches NULL. With a cycle, once both are inside it, the gap between them shrinks by one in each round, so they must meet. The cost is order n time and constant extra space. Keeping the visited nodes in a set also works, but it needs order n space. To find where the cycle starts, move one pointer back to the head after they meet, then advance both one step at a time. The node where they meet again is the entry of the cycle. The method is due to Floyd in 1967 and appears as an exercise in Knuth."
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "On this slide we trace has cycle. The list goes from 1 to 5, and node 5 points back to 3, so there is a cycle. The tortoise, slow, and the hare, fast, start together at the head.",
+    "fast and its successor are not NULL, so we keep running.",
+    "Round 1: the tortoise takes one step to the node 2.",
+    "The hare takes two steps to the node 3.",
+    "They are not on the same node, so we continue.",
+    "fast and its successor are still not NULL. We keep running.",
+    "Round 2: the tortoise takes one step to the node 3.",
+    "The hare takes two steps to the node 5.",
+    "The tortoise is at 3 and the hare is at 5. They have not met, so we continue.",
+    "The condition holds again. Inside a cycle, fast will never reach NULL.",
+    "Round 3: the tortoise takes one step to the node 4.",
+    "The hare goes from 5 back to 3 and then on to the node 4.",
+    "They meet at the node 4. The hare went around the cycle and caught the tortoise, so there is a cycle and the function returns true."
+   ]
+  },
+  {
+   "slide": 26,
+   "text": "In a circular list the last node does not hold NULL. Its link points to the first node. In the picture the list is 3, 5, 8, and the link of 8 goes back to 3. It is useful to keep a pointer to the last node, because the link of the last node is the first node. Then inserting at the front and at the back are both constant time. The function c length returns 0 for an empty list. Otherwise it starts at last, counts each node and moves on, and it stops when it comes back to last. There is no NULL in this list. A traversal ends by coming back around, and the body must run at least once, so we use a do while loop."
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "On this slide we insert at the front and at the back of a circular list. The list is 3, 5, 8, the link of 8 goes back to 3, and last points to 8. We insert the new node 1.",
+    "The link of temp takes the link of last, so the new node points to the old first node, 3.",
+    "The link of last now points to temp, so 8 points to 1. The front insertion is done: 1, 3, 5, 8.",
+    "Back insertion is front insertion plus moving last to temp. Now last is 1 and the order is 3, 5, 8, 1. Both are constant time. Only the last pointer differs."
+   ]
+  },
+  {
+   "slide": 28,
+   "text": "A header node, also called a sentinel, is a node at the front that carries no data and is never deleted. In a nonempty list the header points to the first real node. An empty list is just the header. The gain is that every real node has a predecessor. So the special cases for changing star head, or checking whether prev is NULL, disappear. The code on the slide inserts in sorted order into a header list. prev starts at the header and is never NULL. It moves forward while the next node holds a smaller value. Then two links are changed, with no special case for the front of the list."
+  },
+  {
+   "slide": 29,
+   "text": "In a doubly linked list each node has two links. The left link, llink, points to the previous node, and the right link, rlink, points to the next node. The picture shows a circular doubly linked list with a header node. In the empty list the header points to itself in both directions. The structure keeps an invariant: for any node p, the right neighbor of its left neighbor is p, and the left neighbor of its right neighbor is also p. The advantages are traversal in both directions, constant time deletion of a known node, and constant time insertion before a node. The costs are two pointers per node, four link updates per operation, and more chances to get a link wrong."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "On this slide we trace dinsert. The list is circular with a header node: H, 4, 8, and back to H. We insert 6 to the right of the node 4.",
+    "The left link of temp points to p, the node 4.",
+    "The right link of temp takes the right link of p, so it points to 8. The list has not changed yet. Only the new node is prepared.",
+    "The left link of the node to the right of p now points to temp, so the left of 8 is 6. This line needs the right link of p to still be 8, so it must come before the last assignment.",
+    "Finally the right link of p points to temp. Four links are updated with no special case, in constant time.",
+    "The result is H, 4, 6, 8, and back to H. Thanks to the header node, the same code works on an empty list and at the end."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "On this slide we delete from a doubly linked list. The list is H, 4, 6, 8, and p is the node 6. Its predecessor is already at hand through the left link of p.",
+    "The right link of the node to the left of p takes the right link of p. Now the right of 4 is 8.",
+    "The left link of the node to the right of p takes the left link of p. Now the left of 8 is 4.",
+    "free releases p. There is no search, so deletion is constant time. Thanks to the header, the first and last nodes need no separate code. Only the header itself may not be deleted."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "The available space list is a memory management idea from Horowitz. A list called avail holds nodes that are not in use. get node first looks at this list. If avail is not empty, it takes the first node and moves avail forward. Otherwise it asks the system with malloc. ret node is used instead of free: it puts the node at the front of the avail chain. Programs that insert and delete a lot make fewer calls to malloc and free this way, and getting or returning a node is constant time. The limitation is that nodes on avail do not go back to the heap until the program ends. So the method is useful when there is a single node type."
+  },
+  {
+   "slide": 33,
+   "steps": [
+    "On this slide we watch get node and ret node step by step. The avail chain holds two free nodes. On the right, the node 9 is in use.",
+    "get node is called. avail is not empty, so p takes the node at the front of avail. There is no malloc call.",
+    "avail moves to its own link, so the head of the chain moves on. p now belongs to the caller.",
+    "Now ret node is called with old, a node that is no longer needed. The link of old points to the front of avail.",
+    "avail now points to old, and the node is ready to be reused. Both operations are constant time. In fact avail is a stack: get node is pop and ret node is push."
+   ]
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "On this slide we return a whole circular list to avail in one move. Horowitz calls this routine cerase. The list is 3, 5, 8, last points to 8, and avail holds one node. first is the link of last, the node 3.",
+    "The link of last now points to avail. The ring is opened, and its end is joined to the avail chain.",
+    "avail takes first, so the whole list now sits in front of the old avail chain.",
+    "Finally star last is set to NULL. This is constant time whatever the length. For a plain singly linked list, finding the end would take order n."
+   ]
+  },
+  {
+   "slide": 35,
+   "text": "This slide is an interactive lab. It runs singly linked list functions on C code step by step. The functions are insert sorted, delete key and invert. On screen you see the code and a drawing of the list with its nodes and links. At each step the current line of code is highlighted, and you can follow how the pointers and links change. To try it with your own values, open the slides page and run the functions step by step."
+  },
+  {
+   "slide": 36,
+   "text": "The complexity summary compares an array, a singly linked list with a head pointer, a circular list with a last pointer, and a doubly linked list with a header. Access to element i is constant time in an array and order i in all the lists. Insertion at the front is order n in an array and constant time in the lists. Insertion at the back is constant time in an array if there is room, order n in a singly linked list, and constant time in the circular and doubly linked lists. Inserting after a known node is constant time in all the lists. Deleting a known node is constant time only in the doubly linked list. The others must find the predecessor first. Search by value is order n everywhere. Concatenation is constant time for the circular and doubly linked lists. In return, the doubly linked list uses two pointers per node. Floyd, the middle node and reversal take order n time and constant extra space."
+  },
+  {
+   "slide": 37,
+   "text": "Here are six common mistakes. First, overwriting a link before saving it. If you change the link of a node to the new node first, the rest of the list is lost. Second, passing the head pointer by value to a routine that changes the head. The list in main is not updated. Third, not checking the result of malloc, forgetting free, which causes a leak, or calling free twice. Fourth, reading the link of a freed node. Save the successor first, then free. Fifth, not testing the empty list, a single node, and the head and tail cases. Sixth, traversing a circular list until p is NULL. That loop never ends."
+  },
+  {
+   "slide": 38,
+   "text": "The exercises ask you to do the following. Merge two sorted lists into one sorted list without allocating nodes. Find the k-th node from the end of a list in a single pass. Delete the duplicates from a sorted list and return the deleted nodes with ret node. Write invert recursively and state the extra space it uses. And after Floyd finds a cycle, compute the length of the cycle. The slide also gives short hints. Try each exercise yourself first, then compare with the hints."
+  },
+  {
+   "slide": 39,
+   "text": "Let us summarize the chapter. List elements are scattered in memory, and the order is built with link fields. The empty list is NULL. The link discipline is: save first, link next, and free last. Pass the list by address when the head changes. Insertion and deletion are constant time when the position is known, while access and search are order n. Reversal, concatenation, the middle node and Floyd's algorithm run in one pass with constant extra space. A circular list uses a last pointer, a doubly linked list moves in two directions, and a header node removes special cases. The avail list reuses nodes, and a circular list is returned to it in constant time."
+  },
+  {
+   "slide": 40,
+   "text": "For further reading: Horowitz, Sahni and Anderson-Freed, Fundamentals of Data Structures in C, second edition, Chapter 4, which covers lists, the avail list, and circular and doubly linked lists. Cormen and others, Introduction to Algorithms, Section 10.2, for lists with sentinels. And Knuth, The Art of Computer Programming, Volume 2, Exercise 3.1-6, for Floyd's cycle detection."
+  },
+  {
+   "slide": 41,
+   "text": "This is the end of Chapter 4, Linked Lists. The next chapter is Chapter 5: Polynomials and Sparse Matrices."
+  }
+ ]
+}

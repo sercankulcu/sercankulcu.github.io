@@ -1,0 +1,448 @@
+{
+ "deck": "files/os/slides/Chapter_10_File_Systems.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Operating Systems, Chapter 10: File Systems. In this chapter we study the file concept and its attributes, file operations, open-file tables and file descriptors, access methods, directories and path resolution, links, mounting and protection. Then we look at the disk layout, allocation methods, free-space management, caching and performance, crash consistency, and real file systems such as NTFS, ext4, FAT32, and NFS."
+  },
+  {
+   "slide": 2,
+   "text": "This chapter has six groups of learning outcomes. First, the file abstraction: define a file by its name, type, attributes, and operations, and trace the open-file tables and file descriptors. Second, directories: compare directory structures, resolve a path step by step, and explain hard links, symbolic links, and mounting. Third, protection: read the r, w, and x permission bits and the special bits. Fourth, allocation: apply contiguous, linked, FAT, and i-node allocation to the same file, and compute the maximum file size. Fifth, free space and performance. Sixth, reliability: compare fsck, journaling, copy-on-write, and log-structured file systems, and recognize NTFS, ext4, FAT32, exFAT, VFS, NFS, and SSD TRIM."
+  },
+  {
+   "slide": 3,
+   "text": "Why do we need a file system? There are three requirements. Data can be very large and may not fit in an address space. Data must be persistent, so it outlives the process that made it. And many processes must be able to use the same data at the same time. A disk offers only numbered blocks: read block k, or write block k. The file system builds the file and directory abstractions on top of these blocks. A file is a logical unit, much like an address space in memory. We can look at it from two viewpoints. The user sees names, types, directories, permissions, and operations. The implementer asks how blocks are allocated, how free space is tracked, and how consistency is kept after a crash."
+  },
+  {
+   "slide": 4,
+   "text": "Each file system has its own naming rules. Old MS-DOS FAT used eight dot three names and ignored case. NTFS allows 255 UTF-16 units, preserves case but ignores it in lookups, and forbids characters such as backslash, colon, star, and question mark. ext4 and XFS allow 255 bytes, are case sensitive, and forbid only the slash and the NUL byte. APFS on macOS is case insensitive by default. The extension is the part of the name after the dot, as in thesis dot pdf. On UNIX it is only a convention, but programs such as gcc may use it. On Windows the extension is linked to a program in the registry. Watch out for hidden extensions, as in invoice dot pdf dot exe."
+  },
+  {
+   "slide": 5,
+   "text": "This table lists common extensions by group: documents such as docx and pdf, images such as jpg and png, audio and video such as mp3 and mp4, spreadsheets and slides, web files such as html, css, and js, executables such as exe, and archives such as zip and tar. But the extension is only part of the name. A file's type can also be recognized from its magic number, the first few bytes of the file. A PDF starts with the characters percent P D F, an ELF program with hex 7F and the letters E L F, and a ZIP archive with the letters P K. The file command uses these bytes to report the type. Note that docx, xlsx, and pptx files are really ZIP archives."
+  },
+  {
+   "slide": 6,
+   "text": "A file can be structured in three ways. In the first, a file is just a sequence of bytes. UNIX, Windows, and macOS all use this model, and it gives the most flexibility: the operating system puts no structure on the file, and the application decides what the bytes mean. In the second, a file is a sequence of fixed-length records, for example 80-byte records like punched cards. Mainframe data sets still work this way. In the third, a file is a tree of records, and a record is found by its key, for example the record whose key is Pony. Today this kind of structured access is provided by libraries and databases such as SQLite and B plus trees, not by the operating system."
+  },
+  {
+   "slide": 7,
+   "text": "Regular files hold user data. They can be text, made of lines of printable characters, or binary, where only the program knows the structure. Directories are system files that hold the structure of the file system. Special files model input and output devices: character devices such as terminals, and block devices such as disks. On UNIX, everything is a file, so the same open, read, and write calls work for devices, pipes, and sockets. The first character in the output of the ls dash l command shows the type: a dash for a regular file, d for a directory, l for a symbolic link, c for a character device, b for a block device, p for a named pipe, and s for a socket."
+  },
+  {
+   "slide": 8,
+   "text": "Binary files such as executables have an inner structure that the operating system knows. The figure shows three examples. On the left is the old UNIX a dot out format: a header with a magic number and the sizes of the sections, then the code, the data, relocation bits, and the symbol table. In the middle is ELF, used on Linux today. It starts with the bytes hex 7F and E L F, followed by program headers and sections such as text, rodata, and data. Windows uses the PE format and macOS uses Mach-O. On the right is an archive, a library file that holds compiled but unlinked object modules. The kernel runs a file only if it starts with the right magic number."
+  },
+  {
+   "slide": 9,
+   "text": "Besides its data, every file has attributes. The name is in the directory entry, while the type and block addresses are in the i-node or the NTFS MFT record. The size has two forms: the logical size and the allocated space, and they differ in a sparse file. Other attributes are the owner and group, the protection bits and access control lists, and several time stamps: last access, last content change, last i-node change, and creation. The link count tells how many names refer to the file. Windows also has flags such as read-only, hidden, system, archive, compressed, encrypted, and sparse. Note that a symbolic link or a device is a file type, not an attribute."
+  },
+  {
+   "slide": 10,
+   "text": "On UNIX, the stat system call fills a structure with the file's attributes. It holds the device, the i-node number, the mode with the type and permission bits, the hard link count, the owner user and group, the size in bytes, the preferred input output size, the number of 512-byte units allocated, and three time stamps for last access, last content change, and last i-node change. The ls dash l command shows these fields on one line: the type and permissions, the link count, owner and group, the size, the modification time, and the name. Note that the name is not stored in the i-node. It comes from the directory entry."
+  },
+  {
+   "slide": 11,
+   "text": "This table lists the basic file operations and their POSIX calls. Create makes an empty file and a directory entry. Delete is the unlink call: it removes the name, and the space is freed when the link count is zero and the last descriptor is closed. Open resolves the path, brings the i-node into memory, and returns a file descriptor. Read and write work at the file position and move it forward. Seek changes the position and does no input or output. Rename is atomic within one file system. This gives the safe-save pattern: write the new contents to a temporary file, call fsync, then rename it over the real file. After a crash, either the old or the new file is visible, never a half-written one."
+  },
+  {
+   "slide": 12,
+   "text": "The kernel uses three levels of tables for open files. Each process has a file descriptor table. A descriptor is just an index into this table. Numbers 0, 1, and 2 are standard input, standard output, and standard error, and open returns the lowest free number. Each descriptor points to an entry in the system-wide open-file table, which holds the current position and the access mode. After fork or dup, two descriptors share one entry, so they share one position. A second open creates a new entry with its own position. Finally, the in-memory i-node table holds each open file's i-node only once, so further opens do not read it from disk again. On Windows, the equivalent is the handle table."
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "This code opens a 6000-byte file, reads it three times with a 4096-byte buffer, and closes it. Watch the tables on the right. At the start, only descriptors 0, 1, and 2 are open, inherited from the shell.",
+    "The open call resolves the path, brings i-node 4711 into memory, and sets up an open-file entry at position 0. The lowest free number, 3, is returned as the descriptor.",
+    "The first read copies 4096 bytes into the buffer. So n is 4096, and the position moves to 4096.",
+    "The second read finds only 1904 bytes left in the file. A short read is not an error. Now n is 1904 and the position is 6000.",
+    "The third read returns 0, which means end of file. On an error, read would return minus 1 and set errno.",
+    "The close call frees descriptor 3. The entry's reference count drops to zero, so the entry is deleted, and the i-node can now be removed from memory."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "This function copies the file abc, which has one zero zero zero zero bytes, to xyz using a 4096-byte buffer. The source opens as descriptor 3 and the target as 4. If xyz exists it is truncated, otherwise it is created with mode 0644.",
+    "The first read brings 4096 bytes from abc into the buffer, so n is 4096.",
+    "The write call writes the same 4096 bytes to xyz. They go to the page cache first and reach the disk later.",
+    "In the second round of the loop, another 4096 bytes are read and written. Now 8192 bytes have been copied.",
+    "The third read returns only 1808 bytes. The write call writes exactly n bytes, not the full buffer size, so the total becomes 10000.",
+    "The next read returns 0, so the loop ends and both descriptors are closed. In total there were 4 read calls and 3 write calls. Real code must also check every call for errors."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "There are three main ways to access a file. With sequential access, the file is read from start to end in order, and you rewind instead of jumping. Tapes worked this way, and logs and streams still do. With direct or random access, the file is a sequence of numbered blocks or records, and you can start anywhere by calling lseek or pread. Disks and SSDs support this. With indexed access, a small index finds the right block by key, and it is built on top of direct access. ISAM and B plus trees are examples. Finally, with memory-mapped access through mmap, the file's pages are mapped into the address space, so reads and writes become ordinary memory accesses."
+  },
+  {
+   "slide": 16,
+   "text": "Directories have their own system calls. mkdir creates an empty directory that holds only dot and dot dot. rmdir deletes a directory, which must be empty. opendir, readdir, and closedir read the entries one by one. rename moves a file or directory. link adds a second name, a hard link, for an existing file, and the link count goes up. symlink creates a symbolic link that holds the target path. unlink removes a name. A directory is a file too, but users can change it only through these calls, not with write. In the figure, creating directory ali under home raises the link count of home to 3, because of the new dot dot entry, and ali has link count 2."
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "This slide shows five directory structures, from the simplest to the most general. First, a single-level directory: all users' files are in one place, so two users cannot both have a file named test, and files cannot be grouped.",
+    "Second, a two-level directory: a master directory holds one user directory per user. Name clashes are gone, but sharing and grouping are still hard. The idea of a search path comes from here.",
+    "Third, a tree: users create as many subdirectories as they like, and every file has a single absolute path. All general-purpose systems today are based on this.",
+    "Fourth, an acyclic graph: the file project dot c appears under both ali and ayşe through a link. A traversal may count it twice, and deletion becomes unclear.",
+    "Fifth, a general graph: linking a directory back to an upper directory creates a cycle. Searches may never end, and cycles need garbage collection. That is why UNIX forbids hard links to directories."
+   ]
+  },
+  {
+   "slide": 18,
+   "text": "A path name tells how to reach a file. An absolute path starts at the root, for example slash home slash sercan slash os slash slides. On Windows it starts with a drive letter such as C colon, or with a network share name. A relative path starts at the working directory, which you see with pwd and change with cd. For example, from the course directory, dot dot slash os slash slides reaches the same place. A single dot means the current directory and dot dot means the parent. At the root, dot dot leads back to the root. The separator is a slash on UNIX and a backslash on Windows. Today user directories are under home, and usr holds read-only system software."
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "We now resolve the path slash usr slash ast slash mbox, as in Tanenbaum's figure. The root directory's i-node is known, number 1 here. In the root directory, usr is found with i-node 6.",
+    "I-node 6 is read. It says that usr is a directory whose contents are in block 132. Permissions are checked here too: x permission on the directory is needed.",
+    "Block 132 is read, and the name ast is looked up. It maps to i-node 26.",
+    "I-node 26 is read. The contents of the ast directory are in block 406.",
+    "Block 406 is read, and mbox maps to i-node 60. Without caching this takes 5 disk reads, which is why Linux keeps name to i-node mappings in the dentry cache."
+   ]
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "This slide compares hard links and symbolic links. First, the command echo hello creates a.txt. Its directory entry points to i-node 812, and the link count is 1.",
+    "The ln command adds a hard link named b.txt. The new entry points to the same i-node 812, and the link count becomes 2. The two names are equal, and neither is the original.",
+    "The ln dash s command creates a symbolic link named c.txt. It is a small file with its own i-node, 905, and its contents are the target path, a.txt.",
+    "Now we remove a.txt. The link count drops to 1, so the data stays and b.txt still works. But c.txt now points to a name that does not exist, so it is a dangling link."
+   ]
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "This slide shows how mounting joins two file systems into one tree. At first they are separate: the root file system on the NVMe disk, and a USB stick with exFAT. The directory mnt usb is an ordinary directory that holds old.txt.",
+    "The mount command adds an entry to the kernel's mount table. When path resolution reaches mnt usb, it jumps to the root i-node of the USB stick. The old file old.txt is hidden, not deleted.",
+    "The umount command detaches the USB stick, but only if no files on it are open, otherwise it fails with EBUSY. Now old.txt is visible again."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "UNIX protection uses nine permission bits in three groups: owner, group, and other. Each group has r, w, and x, worth 4, 2, and 1, so r, w, and x together give 7, and r with x gives 5. For a file, r means read the contents, w means change them, and x means run it as a program. For a directory, r means list the entries, w means add, delete, or rename entries, and x means pass through it during path resolution. The checks go in order: owner, group, then other. Three special bits come first. setuid runs a program with its owner's identity, as passwd does. The sticky bit on a directory such as tmp lets only the owner delete a file."
+  },
+  {
+   "slide": 23,
+   "text": "A disk is divided into one or more partitions, and each can hold a separate file system, swap space, or an encrypted container. The old MBR scheme from 1983 keeps a small boot loader and a table of four 16-byte entries in the first 512-byte sector. It allows at most four primary partitions, and 32-bit sector addresses limit it to 2 TiB. The BIOS boots from the partition marked active. GPT, part of the UEFI standard, uses 64-bit addresses and allows 128 partitions. It has checksums and a backup copy at the end of the disk, and each partition has a unique ID. GPT is needed for disks over 2 TiB and for Windows 11. A protective MBR stops old tools from treating the disk as empty."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "This slide compares the legacy BIOS boot with MBR and the modern UEFI boot with GPT, side by side. In both, the hardware first tests itself, which is called POST. The BIOS runs in 16-bit real mode, while UEFI runs in 32 or 64 bits with its own drivers.",
+    "The BIOS loads the first sector of the disk, the MBR, into memory and runs it. UEFI instead reads the boot entries stored in NVRAM. It looks for a file, not a sector.",
+    "The MBR code finds the active partition and runs its first block, the boot block. UEFI loads an efi program from the EFI system partition, which uses FAT32. The active flag is not used.",
+    "In both cases the boot loader, such as GRUB or Windows Boot Manager, then loads and runs the kernel. The only difference is how the boot loader is reached."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "This figure shows the layout inside one partition. The first block is the boot block, and space is kept for it in every partition even if it is empty. Next comes the superblock. It holds the file system's identity, its magic number, the block size, block and i-node counts, free counters, and the mount state. It is the first structure read when mounting. Then come the free-space bitmap or list, the i-nodes, the root directory, and the data blocks. ext4 divides the partition into block groups of 128 MiB. Each group has its own bitmaps, i-node table, and data blocks, so related i-nodes and their data stay close and the disk head moves less. This idea comes from the cylinder groups of BSD FFS."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "This calculation finds where an i-node is on disk. The example uses 4 KiB blocks and 128-byte i-nodes, so 32 i-nodes fit in a block. Block 0 is the superblock, blocks 1 and 2 are the bitmaps, and blocks 3 to 10 are the i-node table. Where is i-node 77?",
+    "The byte offset from the start of the table is 77 times 128, which is 9856. That is 2 full blocks of 4096 plus 1664. So i-node 77 is in block 2 of the table, at byte 1664.",
+    "The table starts at disk block 3, so the disk block is 3 plus 2, which is block 5. This is why the superblock must store where the i-node table starts.",
+    "The disk reads 512-byte sectors. The byte address is 5 times 4096 plus 1664, which is 22144. Dividing by 512 gives sector 43, at byte 128 inside it. A sector holds 4 i-nodes."
+   ]
+  },
+  {
+   "slide": 27,
+   "steps": [
+    "This slide stores the same 5-block file, named jeep, in four different ways. First, contiguous allocation: the file uses blocks 9 to 13, side by side. The directory entry holds only the start, 9, and the length, 5.",
+    "Second, a linked list: the blocks are scattered at 9, 16, 1, 10, and 25. Each block holds the number of the next one, and the last holds minus 1.",
+    "Third, FAT: the same chain, but the pointers are kept in a table in memory, not inside the blocks. The blocks hold only data.",
+    "Fourth, indexed allocation: all block addresses are in one index block, block 19. Entry i gives the address of block i, so any block can be reached directly."
+   ]
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "This slide shows contiguous allocation on a 40-block disk. Seven files, A to G, fill the disk, each in consecutive blocks. Each directory entry stores the start and the length.",
+    "Files D and F are deleted. They leave two holes of 5 and 6 blocks, 11 free blocks in total, so free space is now broken into pieces.",
+    "A new file H needs 8 blocks. There are 11 free blocks, but the largest hole has only 6, so H does not fit. This is external fragmentation, as in memory management. Also, the final file size must be known in advance.",
+    "One remedy is compaction: files E and G are moved to make one 11-block hole, and H is placed. But this costs rewriting 16 blocks. Another remedy is to split files into a few contiguous pieces, called extents."
+   ]
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "This slide shows linked allocation. The directory entry knows the first block of each file, block 4 for file A. Each block holds the number of the next block in a few bytes.",
+    "We want logical block 3 of file A. First physical block 4 is read, and it says the next is 7.",
+    "Physical block 7 is read, and the next is 2. That is 2 reads so far.",
+    "Physical block 2 is read, and the next is 10. That is 3 reads.",
+    "Physical block 10 is logical block 3, reached after 4 disk reads. Random access is order n, and on a hard disk each read may need a separate seek."
+   ]
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "This slide follows a chain in the file allocation table. Entry i of the table gives the block that comes after block i. File A starts at block 4 and file B at block 6.",
+    "We follow file A. Entry 4 holds 7, so the next block is 7.",
+    "Entry 7 holds 2, so the chain continues to block 2.",
+    "Entry 2 holds 10, so the next block is 10.",
+    "Entry 10 holds 12, so the next block is 12.",
+    "Entry 12 holds EOF, so the file ends. The whole chain was followed in memory, without any disk reads. The problem is that the table grows with the disk. A 200 GiB disk with 1 KiB blocks needs 800 MiB for the table."
+   ]
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "This function finds the disk block that holds a given byte offset by following the FAT chain. The first call is find block for file A, starting at block 4, with offset 3500. With 1024-byte blocks, 3500 divided by 1024 is 3, so the chain must advance 3 steps.",
+    "The table entry for block 4 holds 7, so b becomes 7 and n becomes 2.",
+    "The entry for block 7 holds 2, so b becomes 2 and n becomes 1.",
+    "The entry for block 2 holds 10, so b becomes 10 and n becomes 0.",
+    "Now n is 0, so the loop ends and the function returns disk block 10. Byte 3500 is byte 428 of this block. All three steps were done in memory.",
+    "The second call is for file B, starting at block 6, with offset 5000. File B has only 4 blocks, but 5000 divided by 1024 asks for block 4, so n starts at 4.",
+    "The entry for block 6 holds 3, so b becomes 3 and n becomes 3.",
+    "The entry for block 3 holds 11, so b becomes 11 and n becomes 2.",
+    "The entry for block 11 holds 14, so b becomes 14 and n becomes 1.",
+    "The entry for block 14 holds END. The chain is over and the end of the file is reached, and n becomes 0.",
+    "The function returns END, because the file has no block 4 and the offset lies past the file. A read would return 0 bytes, while a write would allocate a new block and link it after block 14."
+   ]
+  },
+  {
+   "slide": 32,
+   "text": "The FAT family has several versions. A MS-DOS directory entry is 32 bytes: an 8-byte name, a 3-byte extension, attributes, time, date, the first cluster, and a 4-byte size. FAT12 has 12-bit entries and was used on floppies. FAT16 reaches 2 GiB volumes. FAT32 uses 28 bits of each entry and reaches 2 TiB volumes. Because the size field is 32 bits, a FAT32 file is limited to 4 GiB minus one byte. FAT32 is still used on USB sticks and the UEFI system partition. exFAT removes the file-size limit, keeps free space in a separate bitmap, and can skip the FAT chain for contiguous files. It is used on SD cards and large USB drives."
+  },
+  {
+   "slide": 33,
+   "text": "In indexed allocation, all block addresses of a file are gathered in an index block. On UNIX this is the i-node. Entry i is the address of block i, so random access is fast and there is no external fragmentation. An i-node needs to be in memory only while its file is open. So the memory needed depends on the number of open files, not on the disk size as with FAT. An i-node has a fixed size. For very large files, its last entries point to further index blocks, called indirect blocks. The cost is that even a small file uses index space, and a large file needs extra reads for the indirect blocks, though caching reduces this."
+  },
+  {
+   "slide": 34,
+   "text": "This figure shows the classic i-node used by ext2, ext3, and UNIX. The i-node holds the mode, the owner and group, the size, the time stamps, the link count, and then the block pointers. There are 12 direct pointers that point straight to data blocks. Then comes a single indirect pointer to a block full of addresses, a double indirect pointer with two levels, and a triple indirect pointer with three levels. With 4 KiB blocks and 4-byte pointers, one block holds 1024 addresses. So the direct pointers cover 48 KiB, the single indirect adds 4 MiB, the double adds 4 GiB, and the triple adds 4 TiB. Small files use only the direct pointers."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "We now compute the maximum file size. The blocks are 4 KiB and pointers are 4 bytes, so an indirect block holds 1024 addresses. The 12 direct pointers give 48 KiB, and the single indirect block gives 1024 blocks, which is 4 MiB.",
+    "The double indirect pointer reaches 1024 index blocks, each pointing to 1024 data blocks. That is 1024 squared blocks, or 4 GiB.",
+    "The triple indirect pointer adds one more level, so 1024 cubed blocks, which is 4 TiB.",
+    "The total is 12 plus 1024 plus 1024 squared plus 1024 cubed blocks, times 4096 bytes. This is about 4.004 TiB, and nearly all of it comes from the triple indirect block."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "This slide maps four byte offsets to disk blocks, assuming the i-node is in memory. Offset 40000 divided by 4096 gives logical block 9. That is below 12, so direct pointer 9 is used, with one disk read.",
+    "Offset one million gives block 244. 244 minus 12 is 232, which is less than 1024, so entry 232 of the single indirect block is used. That takes 2 reads.",
+    "Offset five million gives block 1220. After subtracting 12 and 1024, 184 remains, so it is in the double indirect area, at outer index 0 and inner index 184. That takes 3 reads.",
+    "Offset six billion gives block 1464843. After subtracting the first three areas, 415231 remains, so it is in the triple indirect area, with indexes 0, 405, and 511. That takes 4 reads, though the cache usually holds the upper levels."
+   ]
+  },
+  {
+   "slide": 37,
+   "text": "ext4 replaces block pointers with extents. An extent is a record with three numbers: the logical start, the length, and the physical start. It describes a run of contiguous blocks. One extent can cover up to 32768 blocks, which is 128 MiB. In the example, a file of almost 34 thousand blocks is described by just 3 extents of 12 bytes each, inside the i-node itself. A block map would need 35 index blocks for the same file. Four extents fit in the i-node. If more are needed, they form an extent tree. ext4 uses 48-bit physical addresses and allows files up to 16 TiB. XFS, Btrfs, NTFS, and APFS also use extents."
+  },
+  {
+   "slide": 38,
+   "text": "NTFS keeps all files in the Master File Table, the MFT. In NTFS everything is a file, including the MFT itself, which is record 0. Other early records hold the mirror of the MFT, the log file, the volume information, the root directory, the bitmap, and the security data. User files start at record 24. Every file has at least one 1 KiB record, and the record is a list of attributes: standard information with times and flags, the file name with the parent directory, and the data. A small file's data fits inside the record. Large data is kept as a run list, which is a list of extents. Directories are B plus trees, and the log file is the metadata journal."
+  },
+  {
+   "slide": 39,
+   "text": "This table compares common file systems. FAT32 has a 4 GiB file limit and no crash protection, and it is used on USB sticks and the UEFI system partition. exFAT has very high theoretical limits but also no journal, and it is used on SD cards and external disks. NTFS uses a metadata journal and is the Windows file system. ext4 supports 16 TiB files with 4 KiB blocks, uses a journal, and is common on Linux and Android. XFS is used on large servers. Btrfs, ZFS, and APFS use copy-on-write, and Btrfs and ZFS also keep checksums. The largest values in the table are theoretical. The operating system and the cluster size set lower limits in practice."
+  },
+  {
+   "slide": 40,
+   "text": "A directory entry can be built in four ways. In the first, used by MS-DOS, the attributes and disk address are stored in the entry itself. In the second, used by UNIX, the entry holds only the name and an i-node number, and the attributes are in the i-node. Long names make fixed-size entries waste space. The third way uses variable-length entries, each starting with its length, as ext4 does. But deletions leave holes, and a name may cross a page boundary. The fourth way keeps fixed-size entries with a pointer to the name, and stores all names in a heap at the end of the directory block. Then the heap must be managed."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "This slide compares three ways to look up a name in a directory. First, a linear list: simple, but lookup is order n. Finding thesis.docx here takes 7 comparisons. Before inserting, we must check that the name does not exist.",
+    "Second, a hash table: the hash of the name selects a bucket. The hash of report.pdf modulo 8 is 5, so it goes to bucket 5. Lookup takes constant time on average.",
+    "The hash of thesis.docx is also 5, so there is a collision, and it is solved by chaining. A fixed number of buckets is a problem for a growing directory, so modern systems use trees. ext4 uses an htree, and NTFS, XFS, and Btrfs use B plus trees with order log n lookup."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "Choosing the block size is a trade-off. The chart uses Tanenbaum's model: all files are 4 KiB, the average seek is 5 milliseconds, one rotation takes 8.33 milliseconds, and a track holds 1 MB. The horizontal axis is the block size, from 1 to 128 KiB. One curve shows the data rate, which rises with larger blocks, because each seek brings in more data. The other curve shows space efficiency, which falls, because a large block wastes space when files are small. Measurements show that most files are small, while most space is taken by a few large files. Today's default is 4 KiB, the same as the page size, and large files are served by extents."
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "This slide compares four ways to track free space on the same disk. The example disk, from Silberschatz, has 32 blocks, and 15 of them are free: blocks 2 to 5, 8 to 13, 17 and 18, and 25 to 27.",
+    "First, a bitmap: one bit per block, 1 for free. 32 blocks need only 32 bits, or 4 bytes. It has a fixed size, makes it easy to find contiguous free blocks, and must be kept in memory.",
+    "Second, a linked list: each free block points to the next, starting from a head pointer at block 2. It needs no extra space, and taking one block is cheap, but walking the list costs a disk read for every block.",
+    "Third, grouping: the first free block holds the addresses of the next 3 free blocks and of the next group block. One read finds several free blocks at once.",
+    "Fourth, counting: free space is stored as pairs of first block and run length. Here 15 free blocks need only 4 pairs. XFS keeps such pairs in two B plus trees."
+   ]
+  },
+  {
+   "slide": 44,
+   "steps": [
+    "This function allocates a block using a bitmap, where 1 means used and 0 means free. The file ends at block 3 and needs 3 more blocks. To keep blocks close, the search starts right after it, at hint 4.",
+    "With k equal to 0, i is 4 plus 0 modulo 16, which is 4. Bit 4 is 1, so the block is in use and the loop goes on.",
+    "With k equal to 1, i is 5. Bit 5 is also 1, so we move on.",
+    "With k equal to 2, i is 6, and bit 6 is 0, so the block is free. The bit is set to 1 and block 6 is returned.",
+    "The next call starts at hint 7. Bit 7 is 0, so block 7 is taken at once. Consecutive blocks reduce head movement during sequential reads.",
+    "The third call starts at hint 8. Bit 8 is 1, so the block is in use.",
+    "With k equal to 1, i is 9, and bit 9 is 1, so we move on.",
+    "With k equal to 2, i is 10, and bit 10 is also 1, so we move on.",
+    "With k equal to 3, i is 11, and bit 11 is 0, so block 11 is taken. The file got blocks 6, 7, and 11: not contiguous, but close together."
+   ]
+  },
+  {
+   "slide": 45,
+   "text": "This table compares the size of a bitmap and a free list in numbers. In Tanenbaum's example, a 500 GB disk with 1 KiB blocks has about 488 million blocks. A free-list block holds 255 addresses and one link, so a fully free disk needs about 1.91 million list blocks, while the bitmap needs only about 60 thousand blocks. In a modern example, a 1 TiB disk with 4 KiB blocks has about 268 million blocks. The free list needs about 262 thousand blocks, but the bitmap needs only 8192 blocks, or 32 MiB. The bitmap has a fixed size, and the list is smaller only when the disk is nearly full. Real systems differ: ext4 keeps a bitmap per block group, and XFS uses two B plus trees."
+  },
+  {
+   "slide": 46,
+   "text": "On multi-user systems, disk quotas limit how much space each user can take. Every open-file entry points to its owner's record in the quota table. Whenever a new block or i-node is allocated, the counters go up and are compared with the limits. In the example, user ali has a soft block limit of 9 GiB and a hard limit of 10 GiB, and has used 9.4 GiB. The soft limit may be exceeded, but the user gets a warning and a grace period starts, for example 7 days. When it expires, or the hard limit is reached, writes fail with the error EDQUOT. Today Linux, NTFS, ZFS, and Btrfs all support quotas."
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "This slide counts the disk input and output operations for common file operations, with an empty cache. First, opening an existing file, slash course slash note dot txt. For each directory we read its i-node and data block, and then the file's i-node: 5 reads in total.",
+    "Reading the first block reads the file's i-node and the data block, then writes the i-node to update the access time: 3 operations. The noatime and relatime mount options usually remove that write.",
+    "Creating a new file costs more. We find a free i-node in the bitmap and mark it, add an entry to the directory, initialize the new i-node, and update the directory's i-node. That is 10 operations: 6 reads and 4 writes.",
+    "Each write that needs a new block reads the i-node, searches and marks the data bitmap, writes the data, and writes the i-node. That is 5 operations, and only one of them is actual data.",
+    "So creating a file and writing 12 KiB costs 25 operations without a cache, and only 3 of them are user data. This is why the buffer cache and delayed writes are essential. With them, only 8 writes remain."
+   ]
+  },
+  {
+   "slide": 48,
+   "text": "The buffer cache keeps recently used disk blocks in memory. Blocks are found through a hash table keyed by device and block number, so a lookup takes constant time. All blocks are also on an LRU list, from oldest to newest, and the oldest block is replaced first. The table shows why caching matters: reading from memory takes about 100 nanoseconds, an NVMe SSD random read takes 50 to 100 microseconds, and a hard disk seek takes 5 to 10 milliseconds. With write-through, every write goes to disk at once. With write-back, dirty blocks are collected and written later. Linux writes back dirty pages older than 30 seconds, and applications can force it with fsync."
+  },
+  {
+   "slide": 49,
+   "steps": [
+    "This function, bread, returns a buffer for a disk block. The cache holds three buffers: blocks 5, 9, and 2, and block 9 is dirty, which means it is changed but not yet written to disk. The requests will be 9, 7, 2, and 4.",
+    "The first request is block 9. It is found in the hash table, so it is a hit, with no disk access.",
+    "Block 9 moves to the tail of the list as the newest and is returned. Now block 5 is the oldest.",
+    "The next request, block 7, is not in the cache, so it is a miss. To make room, the buffer at the head of the list, block 5, is chosen.",
+    "Block 5 is clean, so its copy on disk is up to date, and no write-back is needed.",
+    "The buffer is reused for block 7. Its contents are read from disk, which is 1 read, and it goes to the tail of the list.",
+    "The request for block 2 is a hit, and block 2 moves to the newest position. Now the dirty block 9 is at the head of the list.",
+    "The request for block 4 is a miss. The oldest buffer holds block 9.",
+    "Block 9 is dirty, so it must be written to disk before the buffer is reused, otherwise the change would be lost. This is 1 write, and it doubles the cost of the miss.",
+    "Block 4 is read into the buffer. So there were 2 hits in 4 requests, with 2 reads and 1 write in total. Without a cache it would take 4 reads and a separate write."
+   ]
+  },
+  {
+   "slide": 50,
+   "steps": [
+    "This slide compares two cache designs. In the first, the caches are not unified: data accessed with mmap is in the page cache, while data from read and write is in the buffer cache, and it is copied between them. This double caching wastes memory and causes consistency problems.",
+    "In a unified buffer cache, file pages live in one place, and both paths see the same pages with one replacement policy. Linux since version 2.4, Windows, and Solaris work this way. ZFS is an exception with its own ARC cache."
+   ]
+  },
+  {
+   "slide": 51,
+   "text": "This slide shows three ways to improve performance. Read-ahead: when block k is requested, block k plus 1 is read as well. It helps only with sequential access, so the system tracks whether each file is read sequentially. Applications can give hints with posix fadvise. Placement: blocks that will be read one after another should be close on the disk. If all i-nodes are at the start of the disk, every file access needs a long arm movement. Cylinder groups or block groups, as in BSD FFS and ext4, keep an i-node and its data in the same group. Defragmentation: over time files get fragmented, and tools on Windows and Linux can fix this. But an SSD has no seek time, so defragmenting it only wears it out."
+  },
+  {
+   "slide": 52,
+   "text": "SSDs need special care. A flash page cannot be updated in place. The SSD's flash translation layer, the FTL, sends every write to a new page, so inside, an SSD works like a log. When the file system deletes a file, it only marks the blocks free in its own bitmap. Unless it tells the SSD with the TRIM command, called Deallocate on NVMe, the SSD still thinks those pages are valid. Then it copies them for no reason during garbage collection, which adds extra writes and wear. On Linux, TRIM is sent either in batches by a weekly timer called fstrim, or on every delete with the discard mount option."
+  },
+  {
+   "slide": 53,
+   "text": "Backups have two goals: recovery from disaster, such as disk failure, fire, or ransomware, and recovery from mistakes, such as a deleted file. A physical dump copies all used blocks from start to end. It is fast and simple, but it cannot skip directories or make incremental backups, and restoring one file is hard. A logical dump copies selected directories and files with their paths. It is slower, but it supports incremental backups and easy single-file restore. A common plan is a full dump, for example monthly, plus daily incrementals with only the changed files. To restore, load the full dump, then each incremental in order. The 3-2-1 rule says: keep 3 copies, on 2 different media, with 1 copy elsewhere."
+  },
+  {
+   "slide": 54,
+   "steps": [
+    "This slide traces the logical dump algorithm on a small tree. Squares are directories, circles are files, and the numbers are i-node numbers. The orange files 3, 6, and 10 were modified since the last dump.",
+    "Phase 1 walks the tree from the root and marks every modified file and all directories in the bitmap.",
+    "Phase 2 unmarks directories that have nothing modified below them. Directory 7 holds only the unmodified file 9, so it is unmarked.",
+    "Phase 3 dumps the marked directories in i-node order: 1, 2, 4, and 8. They are dumped even if unchanged, so the paths can be rebuilt.",
+    "Phase 4 dumps the marked files, 3, 6, and 10. On restore, the directories are written first, then the files."
+   ]
+  },
+  {
+   "slide": 55,
+   "steps": [
+    "This slide shows how fsck checks block consistency. It reads all i-nodes and the free list, and keeps two counters per block: in use and free. In the consistent case, every block is 1 in one counter and 0 in the other.",
+    "Here block 2 appears in neither counter. It is a missing block. This is harmless but wastes space, so fsck adds it to the free list.",
+    "Here block 4 appears twice in the free list. The same block could be given out twice, so the free list is rebuilt. This cannot happen with a bitmap.",
+    "Here block 5 is used by two files, the worst case. fsck allocates a new block, copies the data, so each file has its own copy, and informs the user."
+   ]
+  },
+  {
+   "slide": 56,
+   "text": "Why do we need a journal? One file operation changes several blocks, but a disk makes only single-sector writes atomic. Deleting a file needs three steps: remove the directory entry, release the i-node, and release the blocks. A crash after step one leaves an orphaned i-node and blocks, which is a leak that fsck can find. In the reverse order, the directory could point to an i-node that was already reused by another file, and data gets mixed up. There are four kinds of solutions: repair afterward with fsck, write the intent first with journaling, never overwrite with copy-on-write and LFS, or order the writes with soft updates. Journal operations must be idempotent: replaying them many times gives the same result."
+  },
+  {
+   "slide": 57,
+   "steps": [
+    "This slide shows the steps of journaling, writing to a log first. In ordered mode, the default in ext4, the new data block is first written to its final location.",
+    "Next, a transaction begin record and the metadata blocks to change, the i-node and the bitmap, are written to the journal sequentially.",
+    "Once those writes are on disk, the transaction end record is written. When it reaches the disk, the transaction is committed.",
+    "In the checkpoint step, the i-node and the bitmap are written to their final locations. If this is interrupted, the writes can be repeated from the journal.",
+    "Then the transaction is marked complete, and its journal space is freed. The journal is reused like a circular buffer.",
+    "At boot after a crash, the journal is scanned. Transactions with an end record are replayed, and the others are discarded. No full fsck is needed, so recovery takes seconds."
+   ]
+  },
+  {
+   "slide": 58,
+   "steps": [
+    "This function, recover, replays the journal after a crash. The system crashed while writing transaction 3. The journal holds three transaction headers, and the blocks in their final locations are still the old version, v0.",
+    "The record at index 0 is a transaction begin, so transaction 1 starts.",
+    "The inner loop skips the block records and stops at j equal to 3, where it finds the end of transaction 1. The transaction is committed, so its blocks can be replayed.",
+    "The v1 copy of i-node 7 is written to its final location. Even if it was already written before the crash, rewriting is safe, because it is idempotent.",
+    "The v1 copy of the bitmap B is written to its final location.",
+    "Now i is 4, and the record there is a transaction begin, so transaction 2 starts.",
+    "At j equal to 7, the end of transaction 2 is found. It is committed, so its blocks can be replayed.",
+    "The v2 copy of i-node 9 is written to its final location.",
+    "The v2 copy of data block 40 is written to its final location.",
+    "Now i is 8, and transaction 3 begins.",
+    "The loop skips the block record and j reaches 10, which equals n. The journal ended without an end record, so transaction 3 was not committed. It is discarded, and the v3 copy of i-node 7 is never written.",
+    "The result: transactions 1 and 2 were applied in full, and transaction 3 is as if it never happened. The file system is consistent, without a full disk check."
+   ]
+  },
+  {
+   "slide": 59,
+   "steps": [
+    "This slide shows copy-on-write, as used in ZFS, Btrfs, and APFS. The file system is a tree of blocks: the superblock points to the root, the root to internal nodes, and these to data blocks.",
+    "Leaf L3 must change. It is not written in place. A new copy, L3 prime, is written to a free location, and the old L3 is still intact.",
+    "The parents that point to L3 prime are copied too: I2 prime and a new root, R prime. Unchanged parts such as I1 and L4 are shared.",
+    "Then one atomic write makes the superblock point to R prime. After a crash, either the old tree or the new tree is visible, never a state in between, so no journal is needed.",
+    "If the old root is kept, we get a snapshot for free. ZFS and Btrfs also keep a checksum in every pointer, so silent corruption is detected on read and repaired from a mirror."
+   ]
+  },
+  {
+   "slide": 60,
+   "steps": [
+    "This slide shows the log-structured file system, LFS. Writes are first collected in a memory buffer: data blocks, changed i-nodes, and parts of the i-node map.",
+    "When the buffer fills, everything is written to the end of the log in one sequential segment. I-nodes have no fixed place: the i-node map finds them, and the checkpoint region points to the latest map.",
+    "When a block of file A changes, the new version goes into a new segment. The old copies in segment 1 become dead.",
+    "The cleaner reads segments with few live blocks, packs the live blocks into a new segment, and frees the old ones. The cost of cleaning under load is the weak point of LFS. The idea lives on in F2FS on Android and inside SSDs."
+   ]
+  },
+  {
+   "slide": 61,
+   "steps": [
+    "This slide shows how the virtual file system, the VFS, sits between processes and the concrete file systems such as ext4, XFS, the NFS client, and procfs. First, registration: when a file system loads, it registers with the VFS and hands over a table of functions that the VFS will call.",
+    "At mount time, the VFS asks that file system to build a superblock object. This object carries the table of superblock operations.",
+    "When a file is opened, the path is resolved through the dentries. The concrete file system fills a VFS i-node with its own i-node data, and a file object is created and added to the descriptor table.",
+    "On read, the VFS just calls the read function through the file object's operation table. For an ext4 file, ext4's function runs. For an NFS file, a request goes over the network. The application sees no difference."
+   ]
+  },
+  {
+   "slide": 62,
+   "text": "The Network File System, NFS, lets a client mount a directory from a server into its local tree. Applications then use remote files like local ones. On the client, a request goes through the VFS to the NFS client, which sends a remote procedure call over TCP port 2049. On the server, the nfsd service passes it to a local file system such as ext4 or ZFS. Sun designed NFS in 1984, and it became an open standard. RPC and the XDR data format make it independent of machine and architecture. NFS version 3 is stateless. Version 4 is stateful, uses only TCP on a single port, and adds Kerberos security, access control lists, and locking. In the Windows world, the counterpart is SMB 3."
+  },
+  {
+   "slide": 63,
+   "text": "Let us summarize the chapter. A file is a named, persistent sequence of bytes with attributes. A directory maps names to i-nodes, and mounting joins file systems into one tree. For open files, a descriptor points to a system-wide entry with the position, which points to the in-memory i-node. Contiguous allocation is fast but suffers from external fragmentation, linked lists and FAT are flexible but slow for random access, and i-nodes and extents are today's solution. Free space is tracked with bitmaps, lists, grouping, or counting. Performance comes from a unified page cache, read-ahead, and good placement, and from TRIM on SSDs. Consistency moved from fsck to journaling to copy-on-write. Backups are still a must."
+  },
+  {
+   "slide": 64,
+   "text": "This slide has ten review questions. They ask what each read returns when reading a 6000-byte file, what happens to a hard link and a symbolic link after the original name is removed, how many disk reads a path lookup takes, how much memory a FAT needs, the largest file size with indirect blocks, and the level for a given byte offset. Other questions ask you to describe free blocks with the counting method, to explain a crash before and after the commit record, to explain why TRIM is needed, and to find the block and sector of an i-node. The answers are at the bottom of the slide. Try to solve the questions yourself first, then pause the video and check."
+  },
+  {
+   "slide": 65,
+   "text": "The main references for this chapter are Operating System Concepts by Silberschatz, Galvin, and Gagne, and Modern Operating Systems by Tanenbaum and Bos. We also used Operating Systems: Three Easy Pieces by Remzi and Andrea Arpaci-Dusseau, with its chapters on file system implementation, crash consistency, log-structured file systems, and NFS. Other sources are the LFS paper by Rosenblum and Ousterhout, the Fast File System paper by McKusick and others, the Linux kernel documentation, Microsoft's NTFS and exFAT documentation, the OpenZFS and Btrfs documentation, and the UEFI specification."
+  },
+  {
+   "slide": 66,
+   "text": "This is the end of Chapter 10: File Systems. The next chapter is Chapter 11: Input Output. Thank you for watching."
+  }
+ ]
+}

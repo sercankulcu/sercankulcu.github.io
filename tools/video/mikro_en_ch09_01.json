@@ -1,0 +1,344 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_09_01_Macros.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "This is the Microprocessors course, Chapter 9.1: Macros. We look at what a macro is, how to define one with MACRO and ENDM, how the assembler expands it, and the pitfalls of macro parameters. Then we compare macros with procedures and their code size, and we study the LOCAL directive, the PUTC and POWER macros, and the emu8086.inc library."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do six things. Write macros with parameters using MACRO and ENDM. Trace how the assembler expands a macro call as text. Compare macros and procedures in size, speed and usage, and choose the right one. Avoid the Duplicate declaration error in macros that contain labels, using LOCAL. Step through the PUTC macro, which prints a character, and the POWER macro, which computes a power. And spot parameter side effects, clobbered registers and edge cases."
+  },
+  {
+   "slide": 3,
+   "text": "Macros look like procedures: they give a name to a piece of code that is repeated. But a macro is not called at run time. It is a placeholder that the assembler replaces with real instructions at assembly time. A macro that is never used is ignored and adds no bytes to the machine code. Unlike a procedure, a macro must be defined above the code that uses it, because the assembler cannot expand a call to a macro it does not yet know. In the picture, the source line PUTC A is expanded by the assembler into PUSH A X, MOV A L, MOV A H, INT hex 10 and POP A X. The machine code contains no call instruction."
+  },
+  {
+   "slide": 4,
+   "text": "A macro definition starts with its name, the word MACRO and an optional list of parameters separated by commas. The instructions of the body follow, and the ENDM directive ends the body. Unlike a procedure, the name is not repeated at the end. We use the macro by writing its name like an instruction, followed by values. These values replace the formal parameter names as text. In the picture, the third parameter p3 gets the text D X, so the line MOV C X, p3 becomes MOV C X, D X. Parameters may be registers, memory or immediate values. The assembler only substitutes text, and it checks whether the resulting instruction is valid after the expansion."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "This slide traces how two calls of My Macro are expanded. First comes the definition: the assembler learns My Macro and its parameters p1, p2 and p3, but generates no code yet.",
+    "The first call is My Macro 1, 2, 3. So p1 becomes 1, p2 becomes 2 and p3 becomes 3.",
+    "Line 1 of the body, MOV A X, p1, becomes MOV A X, 1.",
+    "Line 2, MOV B X, p2, becomes MOV B X, 2.",
+    "Line 3, MOV C X, p3, becomes MOV C X, 3. The first call has turned into three instructions.",
+    "The second call is My Macro 4, 5, D X. Now p1 is 4, p2 is 5 and p3 is the register name D X.",
+    "Line 1 of the second copy becomes MOV A X, 4.",
+    "Line 2 becomes MOV B X, 5.",
+    "Line 3 becomes MOV C X, D X. The text D X simply replaces p3, so a parameter can also be a register name.",
+    "This is the result as emu8086 shows it. The two calls expanded into 6 instructions, and the constants are shown in hex."
+   ]
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "Now we run the expanded code. After loading, the C X register holds hex 12, which is 18, the program size in bytes: five 3 byte instructions, a 2 byte MOV and 1 byte for RET. S P is hex F F F E.",
+    "The first instruction loads 1 into the A X register.",
+    "The B X register becomes 2.",
+    "The C X register becomes 3. The first call is done, and no CALL or RET instruction was used.",
+    "The second expansion starts: A X becomes 4.",
+    "B X becomes 5.",
+    "C X gets the value of D X. D X starts at zero, so C X becomes zero.",
+    "RET ends the program. S P never changed, because a macro does not use the stack unless its body has PUSH or POP. A procedure call would change S P."
+   ]
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "This slide shows a pitfall: macro parameters are text. The call My Macro B X, A X, 0 is meant to swap the values of A X and B X.",
+    "A X is loaded with hex 1111.",
+    "B X is loaded with hex 2222.",
+    "Line 1 of the macro, MOV A X, p1, became MOV A X, B X. So A X is now hex 2222.",
+    "Line 2 is MOV B X, A X. The programmer expected the old A X value, hex 1111, but A X changed on the line before, so B X gets hex 2222.",
+    "Line 3 writes zero to C X.",
+    "The result: A X and B X both hold hex 2222, and hex one one one one is lost. A parameter is read on the line where it is used, so do not pass registers that the body changes."
+   ]
+  },
+  {
+   "slide": 8,
+   "text": "The ADD 3 macro moves x into A X, adds y, and stores the sum in z. The same macro gives different expansions with different parameters. ADD 3 a, b, c and ADD 3 B X, 5, C X both produce valid instructions. In ADD 3 a, b, 7, the last line becomes MOV 7, A X, which is invalid because the destination cannot be an immediate value. If k is a byte variable, MOV A X, k gives a size mismatch. If a parameter is missing, it is replaced by empty text, and an instruction with a missing operand appears. So the expanded instruction, not the macro, decides what is valid. The error is reported on the line that uses the macro, but its cause is a line in the body, so picture the expansion to understand the message. In MASM, the REQ suffix makes a parameter required, and a parameter can also get a default value."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "This slide traces two expansions of ADD 3 with memory variables. Variable a holds hex 1200 and b holds hex 0345. In the first expansion x was replaced by a, so A X becomes hex 1200.",
+    "ADD A X, b runs. Hex 1200 plus hex 0345 gives hex 1545.",
+    "MOV c, A X stores hex 1545 in c. There is no memory to memory add, so the macro uses A X as a go-between.",
+    "The second expansion is ADD 3 c, 5, d. It is the same body with different text. Now x is c, so A X becomes hex 1545.",
+    "This time y is the immediate value 5. ADD A X, 5 makes A X hex 1 5 4 A.",
+    "MOV d, A X stores hex 1 5 4 A in d. The two expansions made 6 instructions. The macro changed A X, and the caller must know it.",
+    "RET ends the program. The code is 19 bytes plus 1 byte for RET, 20 bytes in total. Every use of ADD 3 writes the body again."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "A parameter is text, not a value, so operator precedence is applied again on the line where an expression is substituted. The AREA macro multiplies its width parameter by its height parameter. The call AREA 2 plus 3, 4 expands to 2 plus 3 times 4. The multiplication is done first, so A X becomes 14, but 20 was expected. The fix is to put each parameter in parentheses in the macro body. Then the result is 20. In the same way, DIFF 10, 4 plus 1 expands to 10 minus 4 plus 1, which gives 7. These expressions are evaluated at assembly time. So AREA B X, 2 is an error: the value of a register is not known when the program is assembled. To multiply a register, we need MUL or SHL."
+  },
+  {
+   "slide": 11,
+   "text": "This slide is an interactive macro expander. At the top you choose a macro: My Macro with three parameters, PUTC with one character, or POWER with base, exponent and result. Next to it are three boxes for the parameters and a box for the number of uses. Below, the call lines appear on one side and the code generated by the assembler on the other. A note at the bottom compares sizes: as a procedure, the body and RET would be written once, and each use would be just a 3 byte CALL. Try this tool yourself on the slides page."
+  },
+  {
+   "slide": 12,
+   "text": "Now we compare macros with procedures. A procedure is called with the CALL instruction. It exists as a single copy at a specific address in memory. When it is called, the CPU transfers control there, and RET returns control to the main program. The stack holds the return address. Calling the same procedure 100 times barely grows the file, because a near CALL takes only 3 bytes. Parameters are passed on the stack or in registers. A procedure ends with its name and the ENDP directive. In the example, PRINT A saves A X, prints the letter A and restores A X. Both CALL instructions in the main program go to the same single copy."
+  },
+  {
+   "slide": 13,
+   "text": "A macro is used just by writing its name, with no CALL. It is expanded in place in the program code. If the same macro is used 100 times, the assembler expands it 100 times, and the executable keeps growing. Parameters are written after the macro name, and the ENDM directive alone ends the macro. If a macro body contains labels and the macro is used more than once, you can get a Duplicate declaration error. The LOCAL directive solves this for variable, label and procedure names. In the picture, PUTC A and PUTC B each expand into 8 bytes of machine code. The only difference between the two copies is the character byte loaded into A L."
+  },
+  {
+   "slide": 14,
+   "text": "This table compares the two. A macro is processed at assembly time by text substitution. A procedure works at run time with CALL and RET. A macro grows the code by its body at every use, while a procedure body is written once and each call adds 3 bytes. A macro is faster, because there is no CALL, no RET and no stack access. Macro parameters are text after the name. Procedure parameters go in registers or on the stack. A macro must be defined before use and needs LOCAL for labels. A procedure can be defined anywhere. The rule is this: short, frequently used, speed critical code becomes a macro, and long code used in many places becomes a procedure. The two can be combined: a macro can put its parameters in registers and call a procedure."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "This chart compares code size for the 8 byte PUTC body. With 1 use, the macro takes 8 bytes. The procedure takes 8 bytes of body, 1 byte of RET and a 3 byte CALL, 12 bytes. Here the macro is smaller.",
+    "With 10 uses, the macro takes 80 bytes. The procedure takes 9 bytes plus ten 3 byte calls, 39 bytes in total.",
+    "With 100 uses, the macro takes 800 bytes and the procedure 309 bytes. The gap grows with the number of uses. For speed it is the other way round: each CALL and RET pair costs about 27 clocks on the 8086."
+   ]
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "This exercise gives five cases. In each, decide between a macro and a procedure by weighing code size against the cost of CALL and RET. Try to decide first.",
+    "Case 1: printing one character in 200 places. As a macro this is 1600 bytes, as a procedure 609 bytes. If size matters, use a procedure. If speed matters, use a macro.",
+    "Case 2: swapping two registers. XCHG is already one instruction. A macro is enough for readability, and a procedure would be needless overhead.",
+    "Case 3: a 300 byte sorting algorithm used in 3 places. As a macro it is 900 bytes, as a procedure about 309 bytes. Clearly a procedure.",
+    "Case 4: a two instruction job on every pass of a tight loop. The CALL and RET cost is larger than the job itself, so a macro is better.",
+    "Case 5: use both together. A macro such as SHOW NUM puts its parameter in A X and calls the print num procedure. emu8086.inc works this way too."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Here the macro sets the parameter and a procedure does the work. The macro PUT DIGIT expands into MOV A L and CALL print digit. The first copy sets A L to 4.",
+    "CALL pushes the return address, hex 0105, the instruction after the CALL. S P becomes hex F F F C, and I P moves to print digit.",
+    "The procedure adds hex 30 to A L, giving hex 34, the character 4. A H is set to hex 0 E, and interrupt hex 10 prints 4.",
+    "RET pops hex 0105, and S P is back at hex F F F E. Execution continues after the macro's first copy.",
+    "The macro's second copy sets A L to 7. Each copy is only 5 bytes: a 2 byte MOV and a 3 byte CALL.",
+    "CALL runs again. This time the return address is hex 0 1 0 A. It is the same procedure with a different return address.",
+    "The same single copy of the procedure runs. A L becomes hex 37, the character 7, and the screen shows 4 7.",
+    "RET returns to hex 0 1 0 A. The stack is empty again, and the caller's S P is preserved.",
+    "The program ends. The shared code is in the procedure, as in the emu8086.inc library. With 10 uses this takes 57 bytes, while a full macro would take 80."
+   ]
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "This slide shows what happens when a macro body contains RET. The first expansion, EMIT A, sets A L to hex 41.",
+    "A H is set to hex 0 E, and interrupt hex 10 prints A on the screen.",
+    "Now the RET in the macro body runs. A macro is not a procedure, and nothing got here by CALL. RET pops the zero on top of the stack, so I P becomes zero.",
+    "The interrupt hex 20 instruction at the start of the program segment prefix ends the program. EMIT B and the main program's own RET never ran, so the screen shows only A."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "This table compares EQU, macros and procedures. EQU substitutes a single value or expression and has no parameters. A macro substitutes one or more lines and takes text parameters. A procedure substitutes nothing: we reach it with CALL. EQU and macros work at assembly time, procedures at run time. An EQU takes no space in memory, a macro takes the size of its body at every use, and a procedure is one copy plus 3 bytes per call. EQU and macros have one thing in common: they are text operations that the assembler performs on the source. The CPU never sees them, it only executes the instructions they produce. Use EQU to name a single number, a macro for a short pattern of a few instructions, and a procedure for long or widely used work."
+  },
+  {
+   "slide": 20,
+   "text": "If a macro whose body contains a label is used twice, the expansion defines the same label twice. The DELAY macro has a label L P on a DEC C X instruction, and JNZ jumps back to it until C X is zero. The program uses DELAY once with C X equal to 5 and once with C X equal to 9. After expansion, the assembler sees the label L P in copy 1 and again in copy 2. emu8086 reports a Duplicate declaration error, because it is not clear which L P a jump should go to."
+  },
+  {
+   "slide": 21,
+   "text": "The fix is the LOCAL directive. LOCAL must be the first line of the macro body, right after the MACRO line. At each expansion, the assembler replaces the names listed after LOCAL with unique names. In MASM these names are two question marks followed by a number, such as zero zero zero zero and 0001. LOCAL works for labels, variables and procedure names inside the macro. In the example, My Macro 2 has two labels, label 1 and label 2. In the first use they become the numbers zero zero zero zero and 0001, and in the second use zero zero zero two and zero zero zero three. So no name is defined twice."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "Now we run My Macro 2 with A X equal to 2. In the expanded code, LOCAL has turned the labels into unique names.",
+    "A X is loaded with 2.",
+    "CMP A X, 2 computes 2 minus 2, which is zero, so the zero flag becomes 1.",
+    "The zero flag is 1, so JE jumps to the label 0000, which was label 1.",
+    "INC A X makes A X 3.",
+    "ADD A X, 2 makes A X 5.",
+    "The program ends. With A X equal to 3 it would jump to label 2 and also end with 5. With A X equal to 7 there is no jump, so it falls into label 1 and ends with 10."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "This slide traces two copies of DELAY, now with LOCAL L P. The assembler renamed L P at each expansion: zero zero zero zero at hex 0103 in copy 1, and zero zero zero one at hex 0109 in copy 2. C X is set to 3.",
+    "Pass 1: DEC C X makes C X 2, and the zero flag is 0. JNZ jumps back to hex 0103.",
+    "Pass 2: C X becomes 1, the zero flag is still 0, and the loop jumps back to hex 0103 again.",
+    "Pass 3: C X becomes zero and the zero flag becomes 1. JNZ does not jump, so copy 1 is done.",
+    "C X is set to 2. This is the counter for the macro's second use.",
+    "In copy 2, DEC C X makes C X 1. JNZ jumps back to its own label at hex 0109, not to the label of copy 1.",
+    "C X becomes zero and the zero flag becomes 1, so the loop ends. No label name is defined twice, so there is no Duplicate declaration error.",
+    "RET ends the program. In total, 3 plus 2, that is 5 DEC instructions ran."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "This slide traces two expansions of MAX 2, which stores the larger of two values. Here x is 7 and y is minus 3. In the first expansion, MAX 2 x, y, m1, A X gets x, which is 7.",
+    "CMP A X, y computes 7 minus minus 3, which is 10. The sign flag is 0 and the overflow flag is 0.",
+    "JGE compares signed values. The sign flag equals the overflow flag, so it jumps to the label 0000. LOCAL gave this name to the ok label of this copy.",
+    "m1 gets the value 7.",
+    "The second expansion is MAX 2 y, 4, m2. A X gets minus 3, hex F F F D. CMP A X, 4 gives minus 7, so the sign flag is 1 and the overflow flag is 0.",
+    "The sign flag differs from the overflow flag, so JGE does not jump. This copy's label is 0001, so it does not clash with the first copy.",
+    "The larger value is the second parameter, so A X becomes 4.",
+    "m2 gets 4, and RET ends the program. With JAE, minus 3 would count as the unsigned value 65533, and m2 would wrongly be minus 3."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "The PUTC macro prints the character in its char parameter and moves the cursor one place to the right. It uses interrupt hex 10 with A H equal to hex 0 E, the BIOS teletype output. The character in A L is written at the cursor, and control characters such as carriage return, line feed, bell and backspace are interpreted. The macro uses A X, so it pushes A X at the start and pops it at the end. This keeps the caller's A X value, so no hidden side effect remains. This macro is identical to the PUTC macro in the emu8086.inc library. In the example program, the RET after PUTC B ends the program. Without it, the CPU would go on executing the random bytes after the program."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "This slide runs the expanded code of PUTC A and PUTC B and shows the stack. After loading, C X is hex 11, which is 17 bytes: two copies of 8 bytes plus RET. The screen is empty.",
+    "PUSH A X saves the value of A X, zero, on the stack. S P becomes hex F F F C.",
+    "A L becomes hex 41, the character A.",
+    "A H becomes hex 0 E, so A X is hex 0 E 4 1.",
+    "Interrupt hex 10 prints A, and the cursor moves forward.",
+    "POP A X gives A X its old value, zero, back. S P is hex F F F E again.",
+    "The second copy starts, and A X is saved on the stack again.",
+    "A L becomes hex 42, the character B.",
+    "A X becomes hex 0 E 4 2.",
+    "Interrupt hex 10 runs, and the screen shows A B.",
+    "A X is zero again. The macro did not change the caller's A X.",
+    "RET ends the program. The emu8086 screen shows A B, and each PUTC copy is 8 bytes of machine code."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "In larger macros, the PUSH and POP pattern of PUTC grows to four registers, and the pattern itself can be a macro. The SAVE macro pushes A X, B X, C X and D X. The RESTORE macro pops them in the reverse order, because the stack is last in, first out. If they were popped in the same order, A X and D X, and B X and C X, would swap values. Each SAVE and RESTORE pair adds 8 bytes and 8 stack accesses, about 76 clocks on the 8086. Use the two macros together in one body. A conditional exit between them leaves the stack unbalanced. On the 80186 and later processors, the single instructions PUSHA and POPA save all general purpose registers. The 8086 does not have them, so a macro does the job."
+  },
+  {
+   "slide": 28,
+   "text": "The POWER macro computes r equal to b to the power e. It starts A X at 1, puts the exponent in C X and the base in B X. In the loop, MUL B X multiplies A X by the base, and LOOP repeats this e times. Finally the macro stores A X in r. Note that MUL B X is an unsigned multiply that writes its result to the D X and A X pair, so D X changes too. The LOOP instruction decrements C X and jumps to the label if C X is not zero. In the example program, the base is 2, the exponent is 3, and the result goes to the result variable."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "This slide runs POWER with base 2 and exponent 3. The data comes right after the 19 bytes of code: base at hex 0113, exponent at hex 0115 and result at hex 0117.",
+    "A X is set to 1, the result so far.",
+    "C X is loaded with the exponent from memory, so C X is 3.",
+    "B X is loaded with the base, so B X is 2.",
+    "Pass 1: MUL multiplies 1 by 2, so A X is 2.",
+    "LOOP decrements C X to 2. C X is not zero, so it jumps back to power loop.",
+    "Pass 2: 2 times 2, so A X is 4.",
+    "LOOP makes C X 1 and jumps back again.",
+    "Pass 3: 4 times 2, so A X is 8.",
+    "LOOP makes C X zero, so the loop ends.",
+    "The result is stored: the word at hex 0117 is now 8, which is 2 to the power 3.",
+    "RET ends the program. D X stayed zero, so the carry flag is 0. If the result had exceeded 16 bits, the high part would stay in D X and the stored result would be wrong."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "This simple POWER macro has four pitfalls. First, an exponent of zero. With C X equal to zero, LOOP decrements C X first, so C X becomes hex F F F F and the loop runs 65,536 times, but b to the power zero should be 1. The fix is JCXZ. Second, the label power loop is not LOCAL, so the second use gives a Duplicate declaration error. Third, the macro clobbers A X, B X, C X and, because of MUL, also D X. Fourth, overflow: if the result exceeds 65,535, the high part stays in D X and is not stored. The fixed version makes its labels LOCAL, saves B X, C X and D X on the stack and restores them at the end, and uses JCXZ to skip the loop when the exponent is zero."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "This slide runs the fixed POWER macro with base 7 and exponent 2. The caller's B X, C X and D X are hex 0 A A A, 0 B B B and 0 C C C. The macro saves all three, so S P is hex F F F 8.",
+    "A X becomes 1, C X gets the exponent 2, and B X gets the base 7. The registers now belong to the macro.",
+    "JCXZ checks C X. C X is 2, not zero, so there is no jump. With an exponent of zero it would jump to the end, and the result would be 1.",
+    "The first MUL computes 1 times 7, so A X is 7. MUL writes D X too, and D X becomes zero.",
+    "LOOP makes C X 1, which is not zero, so it jumps back to the loop label.",
+    "The second MUL computes 7 times 7, so A X is hex 31, which is 49.",
+    "LOOP makes C X zero, so the loop ends.",
+    "The res variable gets hex 31, which is 7 squared. LOCAL renamed the two labels to zero zero zero zero and 0001.",
+    "Three POP instructions run in the reverse order of the PUSHes. D X, C X and B X get their old values back, and S P is hex F F F E. The macro changed only A X.",
+    "RET ends the program."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This slide shows nested macros. Both lines in the body of PRINT 2 are themselves PUTC calls. The outer macro expands first, which gives PUTC O and PUTC K.",
+    "Then the assembler expands the inner macros too. The one line call produces 10 instructions, 16 bytes, and the screen shows O K. PUTC must be defined before PRINT 2."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "Frequently used macros are collected in a separate file and added to a program with the INCLUDE directive. The emu8086.inc file that comes with emu8086 is such a library. Unused macros generate no code, so including a large library does not grow the file. Macros can also call other macros. Besides macros, the library offers procedures through the DEFINE macros, for example DEFINE SCAN NUM, and the two are used together. In the table, PUTC prints one character and PRINT prints text. PRINTN prints text and then a new line. GOTOXY moves the cursor, and CURSOROFF hides it. The example program moves the cursor to column 10, row 5, then prints Hello and an exclamation mark."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "This slide traces the expansion of PRINT O K from emu8086.inc. The macro will use A X and S I, so it first saves both on the stack.",
+    "The string is embedded between the instructions, at hex 0104: O, K and a zero byte. The JMP jumps over these bytes so the CPU does not take them for instructions.",
+    "LEA loads S I with the string address, hex 0104. The LOCAL names are new for each PRINT call.",
+    "A L gets the byte that S I points to, hex 4 F, the character O. The string is in the code segment, so the C S prefix is used. The byte is not zero, so the loop continues.",
+    "S I moves forward by one, interrupt hex 10 prints O, and JMP goes back to the top of the loop.",
+    "A L becomes hex 4 B, the character K. It is not the zero terminator.",
+    "K is printed, and the screen shows O K.",
+    "A L becomes zero. CMP sets the zero flag to 1, and JZ jumps to the exit.",
+    "S I and A X are popped back. The macro did not change the caller's registers.",
+    "RET ends the program. The one line PRINT O K produced 26 bytes of code and data. PRINTN does the same and adds a carriage return and line feed."
+   ]
+  },
+  {
+   "slide": 35,
+   "text": "MASM and TASM define special operators that split and join text inside a macro definition. The ampersand joins a parameter to the text next to it. For example, the CLEAR macro with parameter r writes XOR r X, r X with ampersands, so CLEAR B produces XOR B X, B X. Without the ampersand, r X counts as one name and is not substituted. Angle brackets make text that contains commas or spaces a single parameter. The exclamation mark makes the next character an ordinary character. The percent sign evaluates an expression and substitutes the result as text, so 4 times 8 becomes 32. A comment that starts with a double semicolon is a macro comment: it appears only in the definition. A comment with a single semicolon is repeated in every expansion."
+  },
+  {
+   "slide": 36,
+   "text": "Repeat blocks are nameless macros that are expanded right where they are defined, and they end with ENDM. REPT writes its body n times. In the example, REPT 3 produces three SHL A X, 1 instructions, which multiply A X by 8. IRP writes the body once for each item in a list, so the list A X, B X, C X gives three PUSH instructions. IRPC writes the body once for each character of a text, so the text O K gives PUTC O and PUTC K. In MASM 6, IRP and IRPC can also be written as FOR and FORC. No loop counter is needed, but the code grows: REPT 100 copies the body 100 times, while a counted LOOP works with a single copy. The most common use is generating tables at assembly time, such as number tables, masks, squares or sine values."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "This slide uses a table of squares that REPT generated at assembly time. Memory holds just 8 bytes. LEA loads B X with the table address, hex 0 1 0 E.",
+    "A L is set to 5. It is the number to square and also the table index.",
+    "XLAT reads the byte at B X plus A L into A L. Element 5 of the table is 25, hex 19. There is no multiplication, only a table read.",
+    "D L gets hex 19, so the first result is saved.",
+    "A L is set to 7, and XLAT reads element 7 of the table: 49, hex 31.",
+    "ADD A L, D L adds 49 and 25. The result is 74, hex 4 A, which is 5 squared plus 7 squared.",
+    "RET ends the program. XLAT takes 11 clocks, while an 8 bit MUL on the 8086 takes 70 to 77 clocks."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "Conditional assembly directives decide at assembly time which lines enter the code. In the SHIFT N macro, IFB checks whether the parameter n is blank. If n is not given, a single SHL by 1 is written. Otherwise n is first loaded into C L, and then the shift by C L is written. In the second example, the symbol DEBUG is 1, so the line that prints a star goes only into the debug build. In the table, IF checks that an expression is not zero, and IFE checks that it is zero. IFB and IFNB check whether a parameter is blank or not blank. IFIDN and IFDIF check whether two texts are identical or different. The branch that is not chosen never enters the machine code, and there is no flag or jump at run time. EXITM ends the expansion at that point, and IFIDN can catch a clobbered register passed as a parameter."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "This slide traces two expanded SHIFT N calls. A X is set to 5 and B X to 3. These are the values to shift.",
+    "In SHIFT N A X, n is blank, so the IFB branch was chosen and a single SHL A X, 1 was written. A X becomes 10, hex 0 A.",
+    "In SHIFT N B X, 3, n is 3, so the ELSE branch was chosen and MOV C L, 3 was written. On the 8086 a shift count above 1 goes in C L.",
+    "SHL B X, C L multiplies 3 by 8, so B X becomes 24, hex 18. The same macro produced 2 bytes of code in one place and 4 bytes in the other.",
+    "RET ends the program. The first expansion did not touch C L, only the second changed it. The assembler chose the branches, and no comparison happened at run time."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "How do we debug macros? The instruction list in the emu8086 emulator window shows the expanded instructions, not macro names, and single stepping moves through these instructions. In MASM, directives choose how much of the expansion the listing file shows. LISTMACROALL lists every line, LISTMACRO only the lines that generate code, and NOLISTMACRO hides the expansion. An error in the body is reported separately at every line that uses the macro. If the same error shows up several times, the cause is usually in the body. Develop a new macro by writing and testing its body as plain code first, and turn it into a parameterized macro once it works. Because LOCAL gives labels numbered names, jump targets in the emulator do not show the source names, but the numbers tell you which copy is running."
+  },
+  {
+   "slide": 41,
+   "text": "This slide collects common macro mistakes. Defining a macro after its use: the assembler cannot expand a call to a macro it does not know, so put definitions at the top of the file or in an INCLUDE file. Forgetting ENDM: the rest of the file is taken as the macro body, and the error shows up much further down. Labels not made LOCAL give a Duplicate declaration error on the second use. A RET in the body takes the caller's return address, because a macro is not entered with CALL. Passing a clobbered register, as in ADD 3 B X, A X, C X, lets the body change a parameter before reading it. Expressions without parentheses change the operator precedence. REPT is not a loop: REPT one zero zero zero makes one zero zero zero copies, and repeating at run time needs LOOP. Finally, using a long body many times grows the code, so move long work into a procedure."
+  },
+  {
+   "slide": 42,
+   "text": "This lab slide has an emulator that shows macro expansion step by step. You can choose one of the ready example programs: My Macro with three parameters, the parameter pitfall, ADD 3 with memory parameters, DELAY and MAX 2 with LOCAL, the fixed POWER macro, nested macros, a table of squares with REPT, conditional expansion with SHIFT N, IRP and IRPC, and screen output with GOTOXY, PRINT and PUTC from emu8086.inc. For each example you can see how the macro calls in the source are expanded and run the program step by step. Open the slides page and try these examples yourself."
+  },
+  {
+   "slide": 43,
+   "text": "Let us summarize. A macro is defined with its name, MACRO and its parameters, ends with ENDM, and must be defined before use. Expansion is text substitution at assembly time, so there is no CALL at run time. Parameters are substituted as text, and their values are read on the line where they are used. A macro grows the code by its body at every use, but it is faster. A procedure costs a 3 byte CALL per use and the time of CALL and RET. LOCAL, on the first line of the body, makes labels unique at each expansion. Preserve the registers a macro changes with PUSH and POP, as PUTC does. And check whether C X is zero before LOOP, with JCXZ."
+  },
+  {
+   "slide": 44,
+   "text": "This slide has six exercises. Write the expanded form of the call My Macro A X, B X, C X, and find the redundant lines. Write an ADD 3 macro that adds two word variables and stores the sum in a third. Compute the code sizes when PUTC is used 50 times as a macro and when an equivalent procedure is called 50 times. Find the error you get when POWER is used twice, and how to fix it. Find how many times the original POWER macro executes MUL when the exponent is zero. And decide which instructions must be added so that a macro clobbers no register other than A X. The answers are on the slide, but try the exercises yourself first."
+  },
+  {
+   "slide": 45,
+   "text": "The references for this chapter are the emu8086 help, with part 10 of its 8086 Assembler Tutorial on macros and the description of emu8086.inc. Next is Microsoft's MASM Programmer's Guide, for the MACRO, ENDM and LOCAL directives. Then K. R. Irvine, Assembly Language for x86 Processors, seventh edition, chapter 10 on macros. And B. B. Brey, The Intel Microprocessors, eighth edition."
+  },
+  {
+   "slide": 46,
+   "text": "This is the end of Chapter 9.1: Macros. The next chapter is Chapter 9.2: The emu8086.inc Library."
+  }
+ ]
+}

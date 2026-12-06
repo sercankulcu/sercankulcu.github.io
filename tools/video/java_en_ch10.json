@@ -1,0 +1,477 @@
+{
+ "deck": "files/java/slides/Chapter_10_Threads.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Object-Oriented Programming with Java, Chapter 10: Threads. In this chapter we learn what a thread is, how to create and start threads, and how their life cycle works. Then we look at race conditions, synchronization tools, deadlock, waiting on conditions, synchronizers, atomic classes and thread pools."
+  },
+  {
+   "slide": 2,
+   "text": "This chapter has six learning outcomes. First, we explain the difference between a thread and a process, and between concurrency and parallelism. Second, we create and start threads by implementing Runnable or by extending Thread, and we see why we call start and not run. Third, we learn the six thread states and the transitions caused by sleep, join, wait and lock waits. Fourth, we recognize race conditions and fix them with synchronized, volatile, Lock and atomic classes. Fifth, we write a producer and consumer with wait, notify and Condition, and we prevent deadlock. Finally, we use ready-made tools such as CountDownLatch, CyclicBarrier, Exchanger, Semaphore and thread pools."
+  },
+  {
+   "slide": 3,
+   "text": "A thread is the basic unit of execution in a Java program. It is an independent flow that runs instructions in order. Each thread is represented by an object of the Thread class. Every Java program starts with at least one thread, the main thread, which runs the main method. In the picture, all threads of the process share the heap, where objects live, but each thread has its own stack and program counter. Think of a beehive. Each bee does its own job, but all bees share the same hive. If two bees try to fill the same cell at once, there is trouble. This chapter is about managing such collisions. We use threads to do background work without freezing the user interface, to use a multicore CPU, and to keep working while we wait for the network or a file."
+  },
+  {
+   "slide": 4,
+   "text": "Concurrency and parallelism are different ideas. With concurrency, several tasks make progress in the same time span. This is possible even on one core. The operating system runs the threads in tiny alternating slices, so they seem to run at the same time. In the picture, A and B take turns on one core. With parallelism, tasks really run at the same time on different cores. This needs more than one core and it speeds up computation. The scheduler of the JVM and the operating system decides which thread runs, when, and on which core. The programmer cannot know this order."
+  },
+  {
+   "slide": 5,
+   "text": "A running Java program is a process, and many threads run inside it. The table compares the two. A process has its own address space, while threads share the heap of the process. Each thread has its own stack. Creating a process is expensive, but creating a thread is cheap, so a thread is sometimes called a lightweight process. Processes communicate through files, sockets and pipes. Threads communicate through shared objects. Processes cannot corrupt each other, but threads can corrupt shared data. Objects live on the heap, so two threads can reach the same object. Local variables live on each thread's own stack and are not shared."
+  },
+  {
+   "slide": 6,
+   "text": "When there are more threads than cores, the operating system runs them in turn using time slices. On each switch, the state of the running thread, which means its program counter, registers and stack pointer, is saved, and the state of the next thread is loaded. This is a context switch. Each switch takes a few microseconds and makes part of the cache useless. So starting thousands of threads can slow a program down. A rule of thumb: for CPU-bound work, use about as many threads as cores. The available processors method of the runtime tells us this number. For work that waits on the network or files, more threads can help, and a thread pool is the right tool for that."
+  },
+  {
+   "slide": 7,
+   "text": "The JVM, the Java Virtual Machine, is a virtual environment that manages threads as independent units of execution. The diagram shows the class loader, the memory areas, the execution engine with the interpreter, the JIT compiler and the garbage collector, and the native method interface. Some memory areas are shared by all threads: the method area and the heap. Other areas exist once for each thread. When a thread is created, the JVM gives it its own stack, its own PC register and its own native method stack."
+  },
+  {
+   "slide": 8,
+   "text": "Every thread is an object of the Thread class. This class is in the java dot lang package, so no import is needed. Thread manages the life cycle of the thread and gives us the methods we need. One way to make a thread is to write a subclass of Thread, override run to define the work, and call start to begin. The table lists the main methods. start begins a new thread that runs run. run holds the work. sleep is static and puts the current thread to sleep for a while. join waits for that thread to finish. yield is static and gives way to other threads for now. interrupt sends an interrupt request. current thread is static and returns the thread running right now. get name, get state and is alive read information."
+  },
+  {
+   "slide": 9,
+   "text": "A thread has several basic attributes. The Runnable is the object with the run method, where the main logic of the thread lives. The name is used in logs and for diagnosis, for example main or Thread-0, and we read and change it with get name and set name. The ID is a unique number given automatically when the thread is created, and the thread ID method returns it. The thread group is the group the thread belongs to, used to organize threads. A daemon thread serves other threads and does periodic chores, and the JVM does not wait for it when it shuts down. The context class loader is the loader the thread uses to load classes dynamically. All of these are fields of the Thread object with get and set methods."
+  },
+  {
+   "slide": 10,
+   "text": "There are three more attributes. Priority is an integer from min priority, which is 1, to max priority, which is 10. The default is norm priority, which is 5. State is the current state: NEW, RUNNABLE, BLOCKED, WAITING, TIMED WAITING or TERMINATED. Interrupted is a flag that shows whether an interrupt was requested. The interrupt method sets it. The code runs inside main and gets the current thread, then prints its attributes. The output shows the name main, ID 1, priority 5, group main, daemon false and state RUNNABLE. The current thread here is the main thread."
+  },
+  {
+   "slide": 11,
+   "text": "When the JVM starts, it creates two thread groups. The main thread group holds the main thread, and the threads we create belong to it by default. The system thread group holds the JVM's own threads, such as the Reference Handler, the Finalizer and the Signal Dispatcher. The code takes all live threads from get all stack traces and prints the group, the name and the daemon flag of each one. In one run on JDK 21, only main is in the main group and is not a daemon. The other threads, such as the Signal Dispatcher and the Reference Handler, belong to the system group and are daemon threads."
+  },
+  {
+   "slide": 12,
+   "text": "Some threads stand out when the HotSpot JVM starts. The main thread is the first thread to run. The main method and the core application logic run here. The garbage collector manages memory. It finds objects with no references left and frees them automatically. In HotSpot these are internal JVM threads that do not show up in the list. The Signal Dispatcher handles signals from the operating system. For example, when we press Control C, it starts an orderly shutdown of the JVM. The Finalizer calls the finalize methods of objects. Finalize was deprecated for removal in Java 18, and with finalization disabled this thread never starts. We should use try with resources instead."
+  },
+  {
+   "slide": 13,
+   "text": "Threads pass through different states during their life. The get state method returns the state as a constant. NEW means the object is created but not started. It leaves this state when start is called. RUNNABLE means the thread is running or waiting for a CPU. BLOCKED means it waits for a monitor lock to enter a synchronized block or method, while another thread holds that lock. WAITING means it waits without a time limit until another thread wakes it, for example after wait or join. TIMED WAITING means it waits with a timeout, for example in sleep or in wait with a time. TERMINATED means run has ended. Java has no separate running state. A running thread and a thread waiting for a CPU are both RUNNABLE."
+  },
+  {
+   "slide": 14,
+   "text": "The state diagram shows the transitions. The main path goes one way: NEW, then RUNNABLE after start, then TERMINATED when run ends. A finished thread cannot be restarted. From RUNNABLE a thread can move to one of three waiting states, and each of them returns to RUNNABLE. A thread is BLOCKED while it waits for a synchronized lock, and it returns when it gets the lock. It is WAITING after wait or join, and it returns after notify or when the other task ends. It is TIMED WAITING after sleep or a timed wait, and it returns when the time is up. So BLOCKED waits for a lock, WAITING waits for an event, and TIMED WAITING has a time limit."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "This slide follows the code and shows the states of four threads in the boxes on the right. First, the sleeper thread is created but not started, so its state is NEW.",
+    "The state is printed. The first output line is NEW.",
+    "start is called. The new thread is ready to run, so sleeper is now RUNNABLE.",
+    "Both threads sleep. main sleeps for 100 milliseconds and sleeper for one zero zero zero milliseconds, so both are TIMED WAITING.",
+    "main wakes up and is RUNNABLE again. sleeper is still asleep, so line 2 prints TIMED WAITING.",
+    "The waiter thread calls join on sleeper. It waits with no time limit, so its state is WAITING.",
+    "After 100 milliseconds, the state of waiter is printed. Line 3 is WAITING.",
+    "main holds the lock and starts the blocked thread. blocked wants the same lock and cannot get it, so it is BLOCKED.",
+    "main still holds the lock. The state is printed, and line 4 is BLOCKED.",
+    "When the block ends, the lock is released, and blocked enters and finishes. main waits for waiter. sleeper ends after its one second, and then waiter ends too.",
+    "The state of sleeper is printed. Its run method has ended, so line 5 is TERMINATED. The pauses make the output the same on every run."
+   ]
+  },
+  {
+   "slide": 16,
+   "text": "Every thread has a Runnable object that it runs. The Runnable interface has only one method, run. A class that implements it defines run, and this method is the work of the thread. The slide shows the definition in the JDK, where run takes no arguments and returns nothing. Below it, the class My Runnable implements the interface and puts the tasks of the thread inside run. Runnable is a functional interface, because it has a single abstract method. So since Java 8 we can also write a lambda, for example a Runnable that prints hello."
+  },
+  {
+   "slide": 17,
+   "text": "The Worker class implements Runnable. Its run method gets the name of the running thread and prints it. In main, we create a Worker object and pass it to the Thread constructor. Then we call start, and the new thread begins. We should not call run directly, because then the code would run on the caller's thread. In a real run, main goes on printed first, and then Worker running Thread-0. The order can change from run to run. main carries on as soon as start returns, and the scheduler decides when the new thread runs."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "This slide shows how start creates a second stack and a second flow. main is running, and a Worker object is created on the heap. There is still only one thread.",
+    "The Thread object exists and its state is NEW, but it has no separate flow or stack yet.",
+    "start is called. The JVM creates a new stack and starts run on it. start returns at once.",
+    "In this possible order, main moves first and prints main goes on. Thread-0 is RUNNABLE and waits for its turn.",
+    "main has ended, but the program has not. The JVM waits until all non-daemon threads finish.",
+    "Thread-0 runs on its own stack. The variable name is its local variable, with the value Thread-0.",
+    "Thread-0 prints Worker running Thread-0.",
+    "run is done, so Thread-0 is TERMINATED. No threads are left running, and the JVM exits."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "We can also create a thread by extending the Thread class. Instead of implementing Runnable, we write a subclass of Thread. Thread already implements Runnable. In the example, Worker 2 extends Thread and overrides run. Inside run it calls get name directly, because this method is inherited from Thread. In main we create a Worker 2 object and call start on it directly, since the object itself is a Thread. The output is the same as before: main goes on, then Worker running Thread-0. Again, the order of the two lines may change."
+  },
+  {
+   "slide": 20,
+   "text": "This example calls run and then start on the same Thread object. Calling run is an ordinary method call. It runs on the same thread, which is main, with no new stack, and main waits until it ends. So the first line prints inside run main. Calling start is different. The JVM creates a new thread and a new stack, run executes there, and start returns at once. So the second line prints inside run Thread-0. If we call start a second time, we get an Illegal Thread State Exception, because a Thread object can be started only once. The rule: put the work of the thread in run, and call start to start the thread."
+  },
+  {
+   "slide": 21,
+   "text": "Java lets a class inherit from only one class. Suppose the class we want to run already extends another class, called Base. Then it cannot also extend Thread. Writing extends Base and Thread will not compile. The fix is that the class implements Runnable and keeps a field of type Thread. There is no limit on the number of interfaces a class can implement. This is why Runnable is usually preferred. The diagram shows Worker extending Base, implementing Runnable, and holding a private thread field."
+  },
+  {
+   "slide": 22,
+   "text": "Here is the fix in code. The Base class has a greet method. Worker extends Base and implements Runnable, and it keeps a Thread as a private field. Its run method prints the name of the current thread. Its own start method creates a new Thread, passing this to the constructor, and starts it. This works because this is a Runnable, and the Thread constructor accepts a Runnable. In main, we call greet, which is inherited from Base, and then our own start. The output is Hello from Base, then run Thread-0. So Worker inherits the methods of Base and can still run on a thread."
+  },
+  {
+   "slide": 23,
+   "text": "This example shows the three ways to create a thread side by side. The first is a Task class that implements Runnable. The second is a My Thread class that extends Thread. The third is a lambda, available since Java 8. Each start is followed right away by join, so the output order is fixed: Runnable class, Thread subclass, Lambda. The table says when to use each way. Implement Runnable when the class already extends another class, or when you want to keep the task separate from the thread. Extend Thread for short, standalone examples, but it uses up the one superclass. A lambda is the handiest way for short tasks. A static class here is simply a class nested inside another class."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "This slide shows one possible order of two threads on a timeline. main starts A. A is now RUNNABLE, but when it will run is unknown.",
+    "main starts B. Now B is RUNNABLE too.",
+    "main calls join on A, so main is WAITING until A ends. Now A and B can run.",
+    "The scheduler runs A. A executes task on its own stack and prints A step 1.",
+    "A context switch happens and now B runs. B prints B step 1. B has its own separate local variable i.",
+    "A runs again and prints A step 2.",
+    "B runs again and prints B step 2. Then both threads end and are TERMINATED.",
+    "join on A returns. join on B returns at once, because B is already done. main prints main done. A real run gave B1, B2, A1, A2, but main done always comes last."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "Three methods help us manage threads. sleep puts the current thread to sleep for a while, in the TIMED WAITING state. It keeps any lock it holds. join makes the calling thread wait until the target thread ends. join with a time waits at most that long. yield is only a hint to let another thread run, and the scheduler may ignore it. In the example, the calc thread adds the numbers from 1 to one million and stores the sum in result. Before join, main reads result too early and sees 0. After join, calc has surely finished, and main sees 500000500000. Note that sleep and join can throw an Interrupted Exception, so we must catch it or declare it with throws."
+  },
+  {
+   "slide": 26,
+   "text": "Daemon threads are background threads. The JVM exits once all non-daemon threads have ended, and it does not wait for daemon threads. In the example, the clock thread prints tick and a number every 300 milliseconds in an endless loop. We mark it as a daemon and start it. main sleeps for one second and then prints main done, JVM exiting. The output shows tick 0 to tick 3, then the main message, and the program ends. So even though clock loops forever, the program ends when main does. We must call set daemon with true before start. If we call it after start, it throws an Illegal Thread State Exception."
+  },
+  {
+   "slide": 27,
+   "text": "A thread stops when its run method completes. The JVM exits when System exit is called, or when all non-daemon threads have ended. The right way to stop a thread from outside is cooperation. The thread checks a flag from time to time and leaves run on its own. The flag is declared volatile, so other threads can see the change. Another option is an interrupt request with the interrupt method. We should not use Thread stop. This deprecated method kills a thread in the middle of its work. Its locks are released, and objects may be left half updated. Since Java 20 it does not work at all. As the output on JDK 21 shows, calling it throws an Unsupported Operation Exception."
+  },
+  {
+   "slide": 28,
+   "text": "Here is stopping with a flag. The Worker class keeps a volatile boolean flag that starts as false. The finish method only sets the flag to true. In run, the loop prints working and sleeps 100 milliseconds while the flag is false. When the flag is true, the loop ends and the thread prints flag seen, finishing. In main, we start the worker, sleep 350 milliseconds, call finish, and wait with join. While main slept, the worker printed four times, at 0, 100, 200 and 300 milliseconds. The thread sees the flag at the top of the loop and leaves run on its own. Without volatile, the worker might never see the change."
+  },
+  {
+   "slide": 29,
+   "text": "Another way is to stop the thread through a reference. The class implements Runnable and keeps the running Thread object in a volatile field. In run, the loop continues while this field still points to its own thread, which we get from the current thread method. The finish method sets the field to null. Then the condition fails and run ends, printing run done. In main, we start the worker, wait 200 milliseconds, call finish, wait again, and print main done. Note that current thread is static, so a class that does not extend Thread must write Thread dot current thread."
+  },
+  {
+   "slide": 30,
+   "text": "With several threads, it is hard to run operations in the right order. Three things break the order. First, the speed of each thread is unknown and changes. The operating system may ignore priorities, so we cannot use them for ordering. Second, values can be stale. After one thread reads a variable, another thread may update it, and the first one goes on with an old value. Third, the compiler, the JIT and the CPU may reorder instructions for speed. In one thread this cannot be seen, but with several threads it can surprise us. In the picture, T1 reads x as 5, T2 writes 9, and then T1 writes 6. The 9 from T2 is lost. When several threads access shared, mutable data, access must be synchronized. Otherwise the result depends on the order of the threads. This is a race condition."
+  },
+  {
+   "slide": 31,
+   "text": "Let us see a race condition in code. Two threads share a static counter. Each thread increments it 100 thousand times. The increment is really three steps: read, add 1, and write. It is not atomic. After both threads finish, we expect 200 thousand. But the three runs give 138001, 135352 and 136776. Each run gives a different result, and every result is below 200 thousand. Some increments get lost."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "This slide shows step by step how an increment can be lost. At first, counter is 0. Both threads will increment it, so the right result is 2.",
+    "t1 reads the counter, and its register gets 0.",
+    "A context switch happens. t2 reads the counter too, and it also sees 0.",
+    "t1 adds 1 in its own register, so its register is 1.",
+    "t1 writes its register back, and counter becomes 1.",
+    "t2 adds 1 to its own stale value, so its register is also 1.",
+    "t2 writes, and counter is 1. Two increments ran, but the result is 1, so the increment of t1 is lost. If the threads do not interleave, the result is right, which is why this bug looks random."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "Java offers several ways to synchronize threads. join waits for a thread to finish. synchronized gives mutual exclusion using the monitor lock of an object. Lock objects, such as ReentrantLock and ReadWriteLock, give explicit locking. Barriers, semaphores, exchangers and latches coordinate groups of threads. volatile variables make reads and writes visible to all threads. Atomic objects such as AtomicInteger give indivisible operations. Some things look like synchronization but are not: priorities, sleep, yield and timers. They do not guarantee any order. Never write code that says, I will wait a bit and the other thread will be done by then."
+  },
+  {
+   "slide": 34,
+   "text": "Every object has a monitor, also called an intrinsic lock, which can be locked and unlocked. Only one thread can own a monitor at a time. If t2 wants it while t1 owns it, t2 waits in the BLOCKED state. When the monitor is released, the waiting threads compete, and only one gets it. We take the monitor with the synchronized keyword, and it is released automatically when the block ends, even if an exception is thrown. This gives mutual exclusion and protects data integrity. In the example, two threads each increment a shared variable 50 thousand times inside a synchronized block on the object o. The output is 100 thousand every time."
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "This slide shows how the monitor passes between two threads. The code inside the synchronized block is a critical section, which only one thread may run at a time. t1 and t2 reach the synchronized line together, and the monitor is free.",
+    "t1 wins and takes the monitor. t2 waits in the entry set and is BLOCKED.",
+    "t1 leaves the block, and the monitor is released automatically. The waiting threads compete for it.",
+    "t2 takes the monitor and enters the critical section.",
+    "t2 leaves too. The shared increment ran twice, and the two threads did not interfere."
+   ]
+  },
+  {
+   "slide": 36,
+   "text": "Declaring a method synchronized is the same as wrapping its body in a synchronized block. For an instance method, the lock is the monitor of this. For a static method there is no instance, so the lock is the monitor of the class object, C dot class. This means a static synchronized method and an instance synchronized method do not block each other, because they use different locks. The block form has one advantage: it lets us lock only the lines that really need it. If we put real bodies in place of the dots, both forms compile and behave the same."
+  },
+  {
+   "slide": 37,
+   "text": "To prevent the race, we make the methods of the Counter class synchronized. increment adds 1 to the value, and get value returns it. Two threads each call increment 100 thousand times. Now the output is 200 thousand on every run. Because increment is synchronized, the read, add and write steps run without interruption. The reader, get value, must be synchronized too. Otherwise it is not guaranteed to see the latest value. There is a price. Threads enter one at a time, so the program slows down a little. So we protect only the shared data."
+  },
+  {
+   "slide": 38,
+   "text": "This example shows mutual exclusion in a Min Queue class. It keeps an int array and a size. add puts a value at the end, or throws a Heap Full Exception when the array is full. remove finds the smallest element, moves the last element into its place, and returns the smallest. toString prints the stored elements. All methods are synchronized, so they all use the same monitor, this. In the test, we add 5, 2 and 8 to a queue of capacity 3 and print 5, 2, 8. remove returns 2, and the queue is 5 and 8. Then we add 1, and adding 9 fails with the message Queue full."
+  },
+  {
+   "slide": 39,
+   "text": "For speed, values may be kept in a cache or in a register. Then other threads may not see the current value. In the picture, main writes stop as true, but the thread t on another core keeps a stale copy and never rereads it. For a volatile field, every read sees the last write to that field. In other words, a volatile write happens before the next read. Single reads and writes of variables other than long and double are already atomic, and volatile makes long and double atomic too. So a simple shared flag needs no synchronized and no lock. But only reads and writes are atomic. A read, modify and write operation such as x plus plus is not atomic."
+  },
+  {
+   "slide": 40,
+   "text": "Here is the visibility problem in code. The field stop is not volatile. A thread loops and counts laps while stop is false. main sleeps 500 milliseconds, sets stop to true, and then waits at most 2 seconds with join. Without volatile, the output says main stop equals true, and still running true. The thread never sees the change. The JIT compiler may read stop only once and turn the loop into an endless loop. When stop is declared static volatile, the thread prints thread stopped, and still running is false. Results vary between JVMs, and correctness should not depend on luck. The thread is a daemon, so the stuck thread does not keep the program from exiting."
+  },
+  {
+   "slide": 41,
+   "text": "volatile gives visibility, but it is not atomic. In the example, a volatile counter is incremented 100 thousand times by each of two threads. Three runs give 163299, 164441 and 199332, not the expected 200 thousand. Visibility is fine, but two threads can still read the same value and write the same result. The fix is synchronized or AtomicInteger. Also, a field cannot be both final and volatile. The compiler reports an illegal combination of modifiers. A final field is assigned once and never changes, and after the constructor all threads see the same value. A volatile field can change, and every read returns the current value. They solve synchronization needs in different ways, so they cannot be combined."
+  },
+  {
+   "slide": 42,
+   "text": "The Java Memory Model defines when a value written by one thread becomes visible to another thread. Programmers do not reason with CPU barriers. They reason with happens-before relations. If A happens before B, whatever A wrote is guaranteed to be visible in B. The table lists the main rules. Releasing a lock happens before the next acquisition of the same lock. A write to a volatile field happens before the next read of that field. Everything before starting a thread happens before the actions inside it. All actions of a thread happen before another thread returns from join on it. Library structures give such guarantees too, for example a put into a blocking queue and the take that gets that element. A related issue is false sharing. When independent variables of different threads sit on the same cache line and are updated often, the cores keep pulling the line from each other. The result is still correct, but the program slows down."
+  },
+  {
+   "slide": 43,
+   "text": "Explicit locking is used for more complex synchronization. The Lock interface is in the java dot util dot concurrent dot locks package. ReentrantLock and ReadWriteLock offer advanced, customizable locks. They add flexibility, such as trying a lock, waiting with a timeout, and waiting in a way that can be interrupted. But we must use them with care, because we must release the lock ourselves. In the example, the work method calls lock, increments the counter inside a try block, and calls unlock in the finally block. Two threads each call work 100 thousand times, and the result is 200 thousand."
+  },
+  {
+   "slide": 44,
+   "text": "Always unlock in a finally block. In the right pattern, we call lock just before the try block, and we call unlock in finally. Then the lock is released in every case, even if the critical section throws an exception. In the wrong version there is no finally. If do work throws, we never reach unlock. The lock stays locked, and every thread that wants it waits forever. synchronized does not have this problem, because its lock is released automatically when the block ends. Another mistake is unlocking a lock we do not hold. Calling unlock on a new ReentrantLock that was never acquired throws an Illegal Monitor State Exception at run time."
+  },
+  {
+   "slide": 45,
+   "text": "The try lock method lets us lock without waiting, or with a timeout. Without arguments, try lock takes the lock if it is free and returns true. If the lock is not free, it returns false at once, without waiting. With a time, such as 3 seconds, it waits at most that long. This version can throw an Interrupted Exception, so we must declare it. In the example, main holds the lock and starts a thread that runs work. The first try fails, so the thread prints 1 not acquired. Then it waits up to 3 seconds. After one second, main releases the lock, and the thread prints 2 acquired."
+  },
+  {
+   "slide": 46,
+   "text": "The name ReentrantLock means that the lock allows reentry. The thread that holds the lock can take the same lock again. It does not wait. A counter just goes up, and the lock is released when the counter drops back to 0. Several ReentrantLocks can guard nested critical sections. With new ReentrantLock and the argument true, we get a fair lock, which goes to the thread that has waited longest. synchronized is reentrant too, so a synchronized method can call another synchronized method of the same object. In the example, we take lock 1, then lock 2 in a nested section, and print both locks acquired. Each lock is released in its own finally block. The last line prints fair true for lock 2."
+  },
+  {
+   "slide": 47,
+   "steps": [
+    "This slide shows the hold count of a reentrant lock, step by step. The box shows the owner and the count. main calls outer, and the lock is free.",
+    "outer takes the lock. The owner is main, and the hold count is 1.",
+    "show prints the count, so the output is outer 1.",
+    "inner asks for the same lock. main already owns it, so it does not wait, and the count becomes 2.",
+    "show prints inner 2.",
+    "In the finally block of inner, unlock lowers the count to 1. main still holds the lock.",
+    "In the finally block of outer, the count drops to 0, and the lock is really released.",
+    "main prints the count, which is 0. Every call to lock needs one call to unlock."
+   ]
+  },
+  {
+   "slide": 48,
+   "text": "The ReadWriteLock gives two locks. The read lock can be held by several threads at the same time, so readers do not block each other and can read in parallel. The write lock is different. While one thread writes, other threads can neither read nor write, so the write is safe and atomic. In the picture, three readers read in parallel, then the writer writes alone, and then reading is parallel again. This lock improves performance when data is read often and written rarely, for example in caches and settings tables."
+  },
+  {
+   "slide": 49,
+   "text": "Here is ReadWriteLock in code. A settings class guards a HashMap with a ReentrantReadWriteLock. The get method takes the read lock, reads the value from the table, and releases the read lock in finally. The put method takes the write lock, writes the value, and releases the write lock in finally. In the test, we put the key lang with the value en, and then start two reader threads, Reader-1 and Reader-2. Both print en. Two readers can hold the read lock at once, and their order may vary. ReentrantReadWriteLock is the class that implements the ReadWriteLock interface."
+  },
+  {
+   "slide": 50,
+   "text": "The table compares explicit locking with Lock and implicit locking with synchronized. With Lock, the developer calls lock and unlock. With synchronized, the lock is taken when the block starts and released when it ends. Lock can try without waiting, with try lock, and it can wait in an interruptible way. synchronized simply waits until the lock is free. Lock offers fairness and several Condition objects, while synchronized has one wait set. Both are reentrant. The risk with Lock is that a forgotten unlock keeps the lock held forever, while synchronized has nothing to forget. So we use Lock when we need advanced control, and synchronized for simple cases and more readable code."
+  },
+  {
+   "slide": 51,
+   "text": "A deadlock happens when two or more threads wait forever for locks that the others hold. It happens when threads take locks in different orders. In the example, the use both method locks x, pauses 100 milliseconds, and then locks y. T1 calls it with a and b. T2 calls it with b and a, the reverse order. After 500 milliseconds main prints the two states, BLOCKED and BLOCKED. The find deadlocked threads method of the thread management bean reports 2 deadlocked threads. The picture shows the cycle: T1 holds a and waits for b, and T2 holds b and waits for a. The threads are daemons, so the program can still exit."
+  },
+  {
+   "slide": 52,
+   "steps": [
+    "This slide shows how a deadlock forms. Green means a thread holds a lock, and red means it waits. There are two lock objects, a and b, and nobody holds them yet.",
+    "T1 starts and takes lock a with its first synchronized block.",
+    "T2 was called with the order reversed, so it takes b first. There is no problem yet.",
+    "Both threads sleep for 100 milliseconds. Sleep does not release the locks they hold.",
+    "T1 wakes up and asks for b for its inner block. T2 holds b, so T1 is BLOCKED.",
+    "T2 asks for a, but T1 holds a. Each waits for the other to let go, so a cycle has formed.",
+    "Neither thread reaches the done line, and the program waits forever. Find deadlocked threads reports 2 threads.",
+    "If both threads took the locks in the same order, a first, T2 would wait at a without holding b, and no cycle could form."
+   ]
+  },
+  {
+   "slide": 53,
+   "text": "The simplest way to prevent deadlock is to take locks in the same order. In the example, the only change is that T2 also calls use both with a and then b. The output shows T1 done, T2 done, both threads TERMINATED, and 0 deadlocked threads. Everyone takes a first and then b, so no cycle can form. T2 waits for a, gets it when T1 is done, and finishes too. There are other ways as well. Use a fixed lock order for all threads, for example by ID. Use timed attempts: if try lock with a time fails, release what you hold and retry later. Keep critical sections short, and do not request another lock or do long work while holding one. To diagnose deadlocks, use the jstack tool or find deadlocked threads."
+  },
+  {
+   "slide": 54,
+   "text": "Besides deadlock, there are two more problems. In a deadlock, everyone is blocked and nothing changes. In a livelock, the threads are not blocked. They keep changing state by giving way to each other, but none of them finishes. For example, two threads release everything when try lock fails and retry at the same moment, so they collide every time. In starvation, one thread gets the resource late or never. Other threads keep grabbing the lock, or long critical sections keep it waiting. Priority values are not a reliable fix. The code shows better fixes. A fair lock gives the turn to the longest waiter, though it is a bit slower. Waiting a random time before retrying breaks the symmetry and prevents livelock. Short critical sections give everyone a turn."
+  },
+  {
+   "slide": 55,
+   "text": "Condition synchronization gives safe access to a shared resource only when a certain condition holds. For example, a consumer should take an item only when the queue is not empty, and a producer should add only when it is not full. Controlled updates need the lock of the object, and also a way to wait until the condition holds. But we cannot simply wait while holding the lock. Then the thread that would change the condition cannot get the lock, and everyone gets stuck. Java gives three tools: Object wait with notify and notify all, the Condition interface used with Lock, and synchronizers such as CountDownLatch and Semaphore, plus the ready-made BlockingQueue. Busy waiting in a loop is wrong. It burns CPU, and if the lock is held, the producer can never add."
+  },
+  {
+   "slide": 56,
+   "text": "Every object has a wait set. The thread that holds the lock calls wait. It enters the wait set, releases the lock and blocks. notify wakes one waiting thread, and notify all wakes them all. A timed wait also returns when the time is up. The woken thread continues where it left off, but only after it gets the lock back. In the picture, threads in the entry set wait for the lock and are BLOCKED, while threads in the wait set wait on a condition and are WAITING. There are two rules. First, call these methods only inside synchronized. Otherwise we get an Illegal Monitor State Exception, current thread is not owner. Second, check the condition with while, not with if. On waking, the condition may be false again, or the wakeup may be spurious."
+  },
+  {
+   "slide": 57,
+   "text": "This BlockingQueue class is written with wait and notify all. The elements are kept in a circular array. head is where we remove, and tail is where we add. After each move, the index wraps around using the remainder by the array length. count holds the number of elements. The constructor rejects a capacity of zero or less. add waits while the queue is full. Then it stores the item at tail, moves tail forward, increases count and calls notify all. remove waits while the queue is empty. Then it takes the item at head, sets that slot to null, moves head forward, decreases count, calls notify all and returns the item. All methods are synchronized."
+  },
+  {
+   "slide": 58,
+   "steps": [
+    "This slide shows a producer and a consumer on a queue with capacity 2. The producer calls add with 1. There is room, so 1 goes in, and tail moves to 1.",
+    "add with 2: tail wraps around to 0. The queue is now full.",
+    "add with 3: the queue is full, so the producer calls wait. It enters the wait set and releases the lock.",
+    "The consumer gets the lock. remove takes 1, sets the slot to null, and head becomes 1.",
+    "notify all wakes the producer, but the consumer still holds the lock, so the producer waits for it. remove returns 1.",
+    "The producer gets the lock and checks the while condition again. The queue is not full, so 3 is written to slot 0.",
+    "The consumer takes 2, and head wraps around to 0.",
+    "The consumer takes 3. The queue is empty.",
+    "On the next remove the queue is empty, so the consumer waits. It will wake when the producer adds 4 and calls notify all. In every order, the queue never overflows and is never read while empty."
+   ]
+  },
+  {
+   "slide": 59,
+   "text": "Now we see the same queue in a real run. The queue has capacity 2. The producer adds the numbers 1 to 4 and prints produced after each one. The consumer sleeps 100 milliseconds before each remove and prints consumed. main starts both threads, waits for them with join, and prints how many items are left. In this run, the producer adds 1, 2 and 3 before consumed 1 appears. This is because the producer ran after the consumer returned from remove but before it printed. Then 4 is produced, and the consumer takes 2, 3 and 4. At the end, left is 0. The order of the lines may vary from run to run."
+  },
+  {
+   "slide": 60,
+   "text": "The Condition interface lets a thread wait until a state changes, and then continue where it left off. It brings wait and notify to the world of Lock. We create a condition from a ReentrantLock with the new condition method. await releases the lock and suspends the thread. signal wakes one waiting thread, and signal all wakes all of them. A lock can have several conditions, so producers and consumers can wait in separate queues. In the code, the BlockingQueue class keeps a ReentrantLock and two conditions, not full and not empty. The array, head, tail and count are the same as before."
+  },
+  {
+   "slide": 61,
+   "text": "Here are add and remove written with Condition. add takes the lock and enters a try block. While the queue is full, it calls await on not full. Then it stores the item, moves tail, increases count and calls signal on not empty. In finally it releases the lock. remove is the mirror image. While the queue is empty, it awaits on not empty. Then it takes the item, moves head, decreases count, signals not full and returns the item. When the producer adds 1 to 4 and main removes four times, the output is 1 2 3 4. Adding signals only not empty, and removing signals only not full. There are no needless wakeups, so signal is enough."
+  },
+  {
+   "slide": 62,
+   "text": "In real projects this mechanism comes ready-made in the java dot util dot concurrent package. Here an ArrayBlockingQueue of Integer with capacity 2 is used. The producer calls put, which waits if the queue is full. main calls take four times, which waits if the queue is empty. The output is 1 2 3 4. The table compares the three approaches. With synchronized we wait with wait and wake with notify or notify all. With Lock and Condition we wait with await and wake with signal or signal all. With ArrayBlockingQueue, waiting is inside put and take, and waking is automatic. Real projects use ready-made classes such as ArrayBlockingQueue and LinkedBlockingQueue. Our own class is only for understanding the mechanism."
+  },
+  {
+   "slide": 63,
+   "text": "Synchronizers are ready-made tools in java dot util dot concurrent that bring order among threads. Each one solves a different scenario. CountDownLatch means, let N events happen, then go on. Waiting threads stop until the count reaches zero, and it can be used only once. CyclicBarrier means, let us all reach the meeting point, then continue together. It can be reused. Exchanger lets two threads meet at a point and swap data. Semaphore has N permits, so at most N threads can use the resource at once. The pictures show each idea: a gate that opens at zero, threads meeting at a barrier, a swap between A and B, and a semaphore with 2 permits where the third thread waits."
+  },
+  {
+   "slide": 64,
+   "steps": [
+    "This slide shows how the count of a CountDownLatch goes down. A latch synchronizes threads that wait for a number of events. Here the starting count is 3.",
+    "Three threads are started. When they will run is unknown.",
+    "main calls await and waits until the count reaches 0.",
+    "Thread 1 prints event happened, and count down lowers the count by 1, to 2.",
+    "In this run, thread 3 comes next. The count is now 1.",
+    "The last event happens, and the count is 0. The latch opens, and main wakes up.",
+    "main prints All events done. This line always comes last, but the order of the event lines may vary. The latch is single-use, and count down at zero has no effect."
+   ]
+  },
+  {
+   "slide": 65,
+   "text": "A CyclicBarrier makes a group of threads wait at a meeting point, the barrier. The number of parties says how many threads to wait for, here 3. The barrier also has an action, which prints Party complete. Each thread prints waiting and then calls await. It waits there until the party is complete. Then the barrier action runs once, and everyone continues. In one run, the output shows 1, 2 and 3 waiting, then Party complete, then 3, 1 and 2 continuing. If one thread gets an exception, a timeout or an interrupt, the barrier breaks, and the waiting threads get a Broken Barrier Exception."
+  },
+  {
+   "slide": 66,
+   "text": "An Exchanger is used by two threads to exchange data. It is more a communication object than a lock. In the example, the swap method prints sending, sleeps, and then calls exchange with its data. The first thread sends Data 1 after 2 seconds, and the second thread sends Data 2 after 1 second. Exchange waits until the other side also calls exchange. So the owner of Data 2 waits for one second. When they meet, each thread gets the data of the other. The output shows sending Data 2, sending Data 1, then Data 1 owner got Data 2, and Data 2 owner got Data 1."
+  },
+  {
+   "slide": 67,
+   "steps": [
+    "This slide shows how a Semaphore hands out permits. A semaphore limits concurrent access, here to at most 3 threads at a time. A semaphore created with true as the second argument hands out permits fairly.",
+    "Five threads start. acquire waits if no permit is left, and release gives the permit back.",
+    "Thread 1 takes a permit and enters. 2 permits are left.",
+    "Thread 3 enters. 1 permit is left.",
+    "Thread 2 enters. No permits are left.",
+    "Threads 4 and 5 wait in acquire.",
+    "After 2 seconds, thread 2 leaves and releases its permit.",
+    "Thread 1 leaves too. Now 2 permits are free.",
+    "The waiting threads 4 and 5 take the permits and enter.",
+    "Threads 3, 4 and 5 leave too. All 3 permits are back."
+   ]
+  },
+  {
+   "slide": 68,
+   "text": "Atomic classes give safe access without locks. Examples are AtomicInteger, AtomicLong and AtomicBoolean. In the example, two threads call increment and get on the same AtomicInteger 100 thousand times each. This method is an atomic increment, and it cannot be interrupted halfway. The result is 200 thousand. An atomic object is roughly a volatile field plus an atomic compare and set. Compare and set takes an expected value and an update. If the value is still the expected one, it writes the update and returns true. Otherwise it leaves the value alone and returns false. So compare and set from 200 thousand to 0 prints true 0, and compare and set from 5 to 10 prints false 0."
+  },
+  {
+   "slide": 69,
+   "steps": [
+    "This slide shows how compare and set gives a lock-free increment. Two threads will increment the same counter object, which starts at 5.",
+    "T1 reads the current value, so old is 5.",
+    "Before T1 goes on, T2 reads too and also sees 5. There is no lock, so both keep running.",
+    "Both compute next as 6 locally. With a plain increment, both would write 6 and one increment would be lost.",
+    "T1 calls compare and set with 5 and 6. The value is still 5, so 6 is written and true is returned. The check and the write are one atomic operation.",
+    "T2 calls compare and set with 5 and 6. The value is now 6, not the expected 5, so nothing is written and it returns false.",
+    "The loop repeats, and T2 reads the current value again. old is 6.",
+    "T2 computes next as 7.",
+    "This time compare and set succeeds, and counter is 7. Both increments counted. Nobody waited for a lock. T2 only went around the loop once more."
+   ]
+  },
+  {
+   "slide": 70,
+   "text": "Interrupting means sending a request to a thread to stop. In the example, the worker thread loops while it is not interrupted. It prints working and sleeps 400 milliseconds. main sleeps one second and then calls interrupt on the worker, which is in sleep at that moment. The worker gets an Interrupted Exception and prints Thread cancelled. main waits with join and prints main done. The output shows working three times, then Thread cancelled and main done. If the thread is in sleep or wait, interrupt makes it throw an Interrupted Exception. The static interrupted method reads the flag and clears it, while is interrupted only reads it."
+  },
+  {
+   "slide": 71,
+   "steps": [
+    "This slide shows on a timeline how interrupt works. There are lanes for worker and main, and the interrupt flag below. start sets worker running, and the interrupt flag is false.",
+    "The flag is clear, so worker enters the loop, prints working and sleeps 400 milliseconds.",
+    "main sleeps one zero zero zero milliseconds too. The two threads move on independently.",
+    "At about 400 milliseconds, worker wakes up. Interrupted is still false, so it does one more lap.",
+    "At about 800 milliseconds, the third lap starts. It prints and sleeps again, and it would sleep until 1200 milliseconds.",
+    "At about one zero zero zero milliseconds, main wakes up and calls interrupt. The interrupt flag of worker becomes true.",
+    "worker is in sleep, so the sleep is cut short at once. An Interrupted Exception is thrown, the flag is cleared again, and cancelled is printed.",
+    "main waits for worker with join. worker ends after the catch block.",
+    "main prints main done, and the program ends cleanly. An interrupt is only a request. The thread itself handles the flag or the exception and exits."
+   ]
+  },
+  {
+   "slide": 72,
+   "text": "Suspension means stopping a thread for a while and then letting it continue. We use wait and notify all instead of the old suspend and resume methods. The Task class has a paused field. The pause method sets it to true, and the resume method sets it to false and calls notify all to wake the waiting thread. Both are synchronized. In run, for each of five steps, the thread enters a synchronized block and waits while paused is true. Then it prints the step and sleeps 200 milliseconds. main starts the thread, pauses it after 500 milliseconds, waits one second, and resumes it. The output shows steps 1 to 3, then main paused and main resume, then steps 4 and 5."
+  },
+  {
+   "slide": 73,
+   "text": "ThreadLocal is a variable of which each thread has its own copy. The copies are independent. In the example, thread 1 sets the value to Value 1 and prints it, and thread 2 sets it to Value 2 and prints it. Each thread sees only its own value. main never called set, so it sees null. In the two runs, the order of the thread lines changes, but each thread always prints its own value, and main prints null. To give each thread its own starting value, we can use ThreadLocal with initial, available since Java 8, or override the initial value method."
+  },
+  {
+   "slide": 74,
+   "text": "A thread pool creates threads ahead of time and manages them. We submit tasks to the pool. Creating threads is expensive, so a pool reuses them and limits their number. In the picture, tasks wait in a task queue, and two pool threads take them. When a thread finishes a task, it takes a new one. The Executor Service interface controls the work of the pool. Executors new fixed thread pool with n gives a ready-made pool of n threads. Thread Pool Executor is the class that creates and manages the pool, with fine-grained settings."
+  },
+  {
+   "slide": 75,
+   "text": "The example creates a fixed pool of two threads and submits four tasks. Each task prints its number and the name of the thread that runs it. Then a Callable task that computes 6 times 7 is submitted. A Callable returns a value, and Future get waits for the result, which is 42. Then shutdown is called, so the pool accepts no new tasks, and await termination waits up to 5 seconds. In run 1, task 1 runs on thread 1 and the other tasks on thread 2. In run 2, task 3 runs on thread 1. If we forget shutdown, the threads of the pool keep the program alive. Since Java 21, new virtual thread per task executor gives each task a lightweight virtual thread."
+  },
+  {
+   "slide": 76,
+   "steps": [
+    "This slide shows a pool and its Future objects over time. The pool is fixed at 2 threads. Workers run tasks as they come and take a new one when they finish.",
+    "submit hands the task to the pool and returns a Future at once. f1, which takes 300 milliseconds, starts on worker 1.",
+    "f2 goes to worker 2, which is idle.",
+    "Both workers are busy, so f3 waits in the queue. No new thread is created.",
+    "No task is done yet. is done answers without waiting, so main prints false false.",
+    "f1 get blocks main until the result is ready. At about 100 milliseconds, f2 ends, and worker 2 takes f3 from the queue.",
+    "At about 200 milliseconds, f3 ends too. main is still waiting for f1.",
+    "At about 300 milliseconds, f1 is ready. f2 and f3 are already done, so their get calls return at once. The sum is 10 plus 20 plus 30, which is 60. The total time is about 300 milliseconds, not 500.",
+    "main prints sum equals 60, and then true true for the states of f2 and f3.",
+    "shutdown stops the pool from accepting tasks, and the workers end. If we forget it, the program never exits. Which worker gets which task may vary."
+   ]
+  },
+  {
+   "slide": 77,
+   "text": "This slide shows three more tools. CompletableFuture lets us chain steps instead of blocking on get. Each step runs in the background after the previous one. In the example, a task supplies 6, the next step multiplies it by 7 to get 42, and the result is combined with another task that supplies 8, giving 50. ConcurrentHashMap is a safe map with fine-grained locking, and its merge and compute methods are atomic. The example counts words with a parallel stream and gets apple 2 and pear 1. CopyOnWriteArrayList copies the list on every write, so it suits lists that are mostly read. ForkJoinPool runs divide and conquer tasks, and an idle worker steals tasks from the queue of another. Parallel streams use it. A parallel stream is not always faster. Small data and shared mutable state can slow it down or break it, so measure first."
+  },
+  {
+   "slide": 78,
+   "text": "A class is thread-safe if it behaves correctly even when several threads use it at once. There are four main ways to reach this. First, immutable objects never change after construction, so they can be shared without synchronization. Examples are String, classes with final fields, and records since Java 16. Second, do not share. Local variables live on the stack of each thread, and ThreadLocal gives separate copies too. Data that is not shared cannot race. Third, synchronization: every access to shared mutable data is guarded by the same lock, with synchronized or Lock. Fourth, use ready-made structures such as AtomicInteger, ConcurrentHashMap, CopyOnWriteArrayList and BlockingQueue. ArrayList and HashMap are not safe."
+  },
+  {
+   "slide": 79,
+   "text": "The summary table collects the chapter on one page. A thread is an independent flow inside a process, with a shared heap and its own stack. We put the work in run and start it with start, and join waits for it. The life cycle goes from NEW to RUNNABLE, may pass through the waiting states, and ends in TERMINATED. We stop threads by cooperation, with a volatile flag or an interrupt. A race condition comes from divisible operations on shared data, and we fix it with synchronized or Lock. volatile solves visibility. Deadlock comes from taking locks in different orders, and we prevent it with a fixed order or try lock. For condition waiting we use wait and notify or Condition. For coordination we use CountDownLatch, CyclicBarrier, Exchanger and Semaphore. Other tools are AtomicInteger, ThreadLocal and Executor Service."
+  },
+  {
+   "slide": 80,
+   "text": "The first table lists common mistakes. Calling run directly creates no new thread, so we must call start. Calling start twice throws an Illegal Thread State Exception, so we need a new Thread for each run. A call to sleep on its own does not compile, because the Interrupted Exception must be caught or declared. Using the loop variable i inside a lambda does not compile, because the variable must be effectively final, so we make a copy first. Catching an Interrupted Exception that the body never throws is also a compile error. Calling current thread without the Thread prefix in a class that does not extend Thread gives cannot find symbol. Forgetting join lets main read the result before it is ready, for example 0."
+  },
+  {
+   "slide": 81,
+   "text": "The second table lists more mistakes. Calling wait or notify outside synchronized throws an Illegal Monitor State Exception, so we call them inside synchronized on the same object. Waiting on a condition with if is wrong, because the condition may be false again on waking, so we use while. Calling unlock outside finally means the lock is never released after an exception. Unlocking a lock we do not hold throws an Illegal Monitor State Exception. Incrementing a volatile counter loses increments, so we use AtomicInteger or synchronized. A final volatile field does not compile. The old stop and suspend methods throw an Unsupported Operation Exception since Java 20. Swallowing an Interrupted Exception in an empty catch loses the interrupt request, so we leave the loop or interrupt the current thread again. Taking locks in different orders causes deadlock, so everyone should take them in the same order."
+  },
+  {
+   "slide": 82,
+   "text": "The first set of practice problems has three questions. In the first question, main prints A, starts a thread that prints B, joins it, and prints C. You are asked for the output and whether it is the same on every run. In the second question, the state of a thread is printed, then run is called directly, and the state is printed again. You are asked for the output. In the third question, you choose which outputs are possible for the Two Threads example. Try them yourself first. The answers are in the box at the bottom of the slide."
+  },
+  {
+   "slide": 83,
+   "text": "The second set has three more questions. The fourth question asks for the state of a thread in four cases: inside sleep, entering a synchronized block that another thread holds, after wait, and after run ends. The fifth question asks whether an Account class with a deposit method and a get balance method is thread-safe. The sixth question shows two threads that take the locks a and b in opposite orders, and asks what can happen. Think about each one before you open the answers."
+  },
+  {
+   "slide": 84,
+   "text": "The first set of exercises has two tasks. In the first exercise, you sum the numbers from 1 to one zero zero zero with two threads. One thread adds the first half and the other adds the second half. main waits for both and prints the total. In the second exercise, you count the even numbers from 1 to one zero zero zero with four threads, each looking at 250 numbers, using a shared counter. The count must come out right. Try to solve them yourself first. The solutions are in the box on the slide."
+  },
+  {
+   "slide": 85,
+   "text": "The second set of exercises has two more tasks. In the third exercise, you compute the squares of 1 to 5 with Callable tasks in a pool of three threads, and add them up from the Future objects. In the fourth exercise, you write a thread that prints tick every second, and main stops it with interrupt after 3.5 seconds. Try them on your own before you look at the solutions."
+  },
+  {
+   "slide": 86,
+   "text": "These are the references for this chapter. The Concurrency lesson in Oracle's Java Tutorials. The Java Language Specification by James Gosling and others, Java SE 21 Edition, chapter 17 on threads and locks. The Java SE 21 API documentation from Oracle. Java Concurrency in Practice by Brian Goetz and others. Java How to Program by Paul and Harvey Deitel. Core Java, Volume 1, by Cay Horstmann. Head First Java by Kathy Sierra, Bert Bates and Trisha Gee. And Effective Java by Joshua Bloch, chapter 11 on concurrency."
+  },
+  {
+   "slide": 87,
+   "text": "This is the end of Chapter 10, Threads. Thank you for watching."
+  }
+ ]
+}

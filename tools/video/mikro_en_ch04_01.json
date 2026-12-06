@@ -1,0 +1,349 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_04_01_Memory_Access.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Microprocessors, Chapter 4.1, Memory Access. In this chapter we look at addressing modes, the displacement, the effective address, and how a segment and an offset give a physical address. Then we study byte ptr and word ptr, the rules of the MOV instruction, a video memory example, the XCHG instruction, and writing numbers in different bases."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do four things. First, build valid memory operands from the B X, S I, D I and B P registers and a displacement. Second, compute the effective address, and the physical address from a segment and an offset. Third, state the size of an access with byte ptr or word ptr, and read data stored in little-endian order. Fourth, tell which operand combinations are valid for MOV and XCHG, and trace small programs that copy and swap values."
+  },
+  {
+   "slide": 3,
+   "text": "On the 8086, memory is addressed through four registers: B X, S I, D I and B P. We combine these registers, and an optional constant, inside square brackets. Each combination reaches a different memory location, and these combinations are called the addressing modes. The table has three columns: registers only, registers plus an 8-bit displacement, and registers plus a 16-bit displacement. There are 24 combinations in total. They are all the memory choices of the mod and r m field in 8086 machine code. A bare B P alone is encoded by the assembler as B P plus zero, with an 8-bit displacement of zero."
+  },
+  {
+   "slide": 4,
+   "text": "We do not need to memorize the table. A simple rule builds it. Think of three columns. The base column holds B X or B P. The index column holds S I or D I. The displacement column holds an 8-bit or a 16-bit constant. We take at most one item from each column, and any column may be empty. So B X and B P never appear in the same mode, and neither do S I and D I. The segment rule is also simple. If B P is used, the segment is S S. Otherwise it is D S. For example, B X plus 5 is a base with an 8-bit displacement and uses D S. The order of writing does not matter. B P plus S I plus 300 uses a 16-bit displacement and the S S segment."
+  },
+  {
+   "slide": 5,
+   "text": "A displacement is a signed constant added in the address calculation. An 8-bit displacement lies between minus 128 and plus 127. A 16-bit displacement covers a wider range. It can be a number or the offset of a variable. If we write several constants, the assembler adds them into one. The constant can be written inside or outside the brackets, and the machine code is the same. The assembler picks the short form when the value fits in minus 128 to 127. The figure shows B X minus 2. The byte hex F E is extended to hex F F F E. With B X equal to hex 100, the sum carries out of bit 15, and that carry is dropped. The effective address is hex F E. The effective address is always computed in 16 bits and wraps around."
+  },
+  {
+   "slide": 6,
+   "text": "This slide puts valid and invalid forms side by side. B X alone is register indirect. A fixed address such as hex 1234 is direct. S I plus 10 is indexed. B P plus D I minus 2 is based-indexed and uses the S S segment. A mode with an E S prefix is a segment override, and it is also valid. On the invalid side, the A X, C X and D X registers cannot address memory. An 8-bit register such as B L is not an address. Two base registers or two index registers cannot be used together. Addressing through S P, or multiplying a register by 2, does not exist on the 8086. These forms came with the 80386."
+  },
+  {
+   "slide": 7,
+   "text": "We can group the addressing modes by where the operand is. In immediate mode, the operand is a constant inside the instruction. In register mode, it is in a register. In direct mode, the address is in the instruction, for example hex one zero zero zero in the D S segment. In register indirect mode, the address is in a register such as B X. In based mode, a constant is added to B P or B X. In indexed mode, a constant is added to S I or D I. In based-indexed mode, a base and an index are added, with an optional displacement. The first two modes never touch memory. The others compute an effective address, and the physical address is the segment times hex 10 plus that effective address."
+  },
+  {
+   "slide": 8,
+   "text": "There are three more modes. In string mode, the operands are not written at all. The source is D S with S I, and the destination is E S with D I. After each operation, S I and D I increase when the direction flag is 0 and decrease when it is 1, by 1 for bytes and by 2 for words. MOVSB is an example. In I O mode, ports live in a separate 64 K address space. Data passes only through A L or A X. A port up to 255 is given in the instruction, and a higher port number goes in D X. In relative mode, the instruction holds a signed distance that is added to I P, not the target itself. Short jumps use an 8-bit distance. Note that OUT takes the port first and then the data register."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "In this code trace we read values from a table with six addressing modes. The first instruction loads B X with the offset of the table, hex 116. This offset is computed at assembly time.",
+    "S I gets the value 2. In this program S I is the index register.",
+    "Immediate mode: the value 7 is inside the instruction, so there is no memory access. The A H register becomes 7.",
+    "Direct mode: the address is in the instruction. The effective address is table plus 1, hex 117, and A L gets hex 22.",
+    "Register indirect mode: the effective address is B X itself, hex 116. C L gets hex 11.",
+    "Based mode: the effective address is B X plus 4, hex 11 A. C H gets hex 55.",
+    "Based-indexed mode: the effective address is B X plus S I, hex 118. D L becomes hex 33.",
+    "Base, index and an 8-bit displacement together: B X plus S I plus 3 is hex 11 B, and D H becomes hex 66. No B P is used, so every read came from the D S segment."
+   ]
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "On this slide we build the effective address of one instruction piece by piece. D S is hex 1000, B X is hex 200 and S I is hex 30. First we take the base register B X.",
+    "We add the index register S I, which holds hex 30.",
+    "We add the 8-bit displacement from the instruction, which is 4.",
+    "The three values are added in 16 bits. The effective address is hex 234.",
+    "There is no B P, so the segment is D S. D S times hex 10 is hex 10000. Adding hex 234 gives the physical address hex 10234, and A L gets the byte stored there."
+   ]
+  },
+  {
+   "slide": 11,
+   "steps": [
+    "Now we do the same calculation with B P. S S is hex 2000, B P is hex 100 and D I is hex 10. First we take the base register B P.",
+    "We add the index register D I, which holds hex 10.",
+    "The displacement is minus 2. In machine code it is stored as hex F E and acts as hex F F F E in the addition.",
+    "The sum is hex 100 plus hex 10 minus 2, so the effective address is hex 10 E.",
+    "B P is used, so the segment is S S. The physical address is hex 2010 E. A X is 16 bits, so two bytes are read, from hex 2010 E and the next address."
+   ]
+  },
+  {
+   "slide": 12,
+   "text": "This slide holds an interactive effective address calculator. Inside square brackets there are three fields: a base register, B X or B P, an index register, S I or D I, and a box for the displacement. Next to them you can choose the default segment or an override with D S, E S, S S or C S. Below are input boxes for the register values and the segment register values. Register values are written in hex. The displacement can be decimal, such as minus 2, or hex. From your choices the calculator finds the effective address, the segment that is used, and the physical address. Try different combinations on the slides page."
+  },
+  {
+   "slide": 13,
+   "text": "The best addressing mode depends on the shape of the data. For a single variable, direct mode is enough. For the element a pointer points to, we use register indirect mode. For element i of a fixed array, we use indexed mode, with the offset of the array as a 16-bit displacement. For a field of a record, based mode with a small displacement fits well. For a matrix or an array of records, we use base, index and displacement together. A parameter or local variable on the stack is reached through B P, in the S S segment. A buffer in another segment needs a segment override. The general idea is this: the base register selects the record or row, the index register steps through the elements, and the displacement is the fixed position. Choose the mode by what is fixed and what changes at run time."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "In this code trace we read elements from a matrix with 4 bytes per row. B X gets 2 times 4, which is 8. Row 2 starts 8 bytes into the matrix.",
+    "S I gets 1, the column within the row. The base register selects the row and the index register selects the column.",
+    "The effective address is the offset of mat, hex 119, plus 8 plus 1, which is hex 122. A L gets hex 32, the element at row 2, column 1.",
+    "S I becomes 3, another column in the same row. B X is unchanged, so the row stays fixed.",
+    "The same kind of instruction now reads address hex 124, and A H gets hex 34. Only the index changed.",
+    "We subtract 4 from B X, so B X becomes 4. This moves one row up. The column in S I stays 3.",
+    "The effective address is hex 119 plus 4 plus 3, which is hex 120. D L becomes hex 24, row 1, column 3.",
+    "The program returns. A X is hex 3432 and D L is hex 24. Three elements were read with one addressing pattern. In row-major order, the address is the start of the matrix plus row times the number of columns plus column."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "On the 8086, the execution unit computes the effective address with a separate addition, and that time is added to the instruction's own time. The table gives the clock counts. A single register costs 5 clocks, and a direct address costs 6. Two registers cost 7 or 8 clocks. One register with a displacement costs 9. Two registers with a displacement cost 11 or 12. A segment override adds 2 more. For example, MOV between two registers takes 2 clocks. Reading the byte B X points to takes 8 plus 5, which is 13 clocks. Using B X plus D I plus 4 takes 8 plus 12, which is 20 clocks. A word at an odd address needs 4 extra clocks. Keeping a value that a loop reads often in a register removes this cost from every pass. From the 80286 on, these differences become smaller."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "The value in a segment register is the segment, and the value in an addressing register is the offset. On this slide we compute a physical address from them. D S is hex 1234 and S I is hex 7890, written 1234 colon 7890.",
+    "The segment is multiplied by hex 10, which is a shift left by 4 bits. The result is hex 12340.",
+    "The offset, hex 7890, is lined up under it for the addition.",
+    "We add digit by digit: 4 plus 9 is D, 3 plus 8 is B, 2 plus 7 is 9, and 1 plus 0 is 1. The physical address is hex 19 B D 0."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "With n address lines we can select 2 to the power n locations. The number of data lines sets how many bits each location holds. So the capacity is 2 to the power n times the data width. The 8086 has 20 address lines. 2 to the power 20 is 1,048,576 locations, which is 1 megabyte. The limit of a segment comes from the 16-bit offset, so a segment is 64 kilobytes. The reverse question asks for the smallest number of lines. Take the first power of 2 that covers the capacity. For 6 gigabytes, 32 lines give only 4 gigabytes, so we need 33 lines. The table shows capacities for other line counts. On a memory chip the number of data lines is the word width. For a capacity in bytes, divide the bit count by 8."
+  },
+  {
+   "slide": 18,
+   "text": "Now we work backwards. We want to reach physical address hex 2 A 5 C 3 through D S and S I. There is no single answer, so we find the range of D S. For the largest D S, we make S I as small as possible. D S is the first four digits, hex 2 A 5 C, and S I is 3. For the smallest D S, S I can be at most hex F F F F. This gives D S equal to hex 1 A 5 D and S I equal to hex F F F 3. Each step up in D S lowers S I by hex 10. So there are hex 1000, or 4096, valid pairs. Always check the answer with the forward calculation."
+  },
+  {
+   "slide": 19,
+   "text": "A segment override prefix written before the brackets replaces the default segment. In the example, E S is loaded with hex B 800, the segment of video memory. A read with the E S prefix goes to video memory. A read without a prefix uses D S. A read with the S S prefix uses the stack segment. In machine code, the prefix is a 1-byte code placed before the instruction. A prefix is needed in three cases: to reach data in another segment without changing D S, to reach stack data through a register other than B P, and to read a table stored in the code segment. I P always pairs with C S and S P always pairs with S S. These pairs cannot be overridden."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "In this code trace we write a character to video memory through E S. First A X gets hex B 800, the segment of the color text screen. In video memory each cell is a character byte and a color byte.",
+    "E S becomes hex B 800. D S still holds the program's segment, hex 700, so access to variables is not affected.",
+    "B X becomes hex A 0, which is 160. This is the offset of the first cell of row 1.",
+    "With the E S prefix the physical address is hex B 80 A 0, and the letter K, hex 4 B, is written there.",
+    "The next byte gets the color hex 1 E, yellow on blue. A yellow K appears on the screen.",
+    "Without a prefix the read uses the default D S segment, at hex 70 A 0. A L reads zero here. The same offset reaches a different byte.",
+    "The E S prefix sends the read to video memory again, so D L gets hex 4 B, the letter K. The prefix affects only its own instruction."
+   ]
+  },
+  {
+   "slide": 21,
+   "steps": [
+    "In this code trace we see the trap of reaching data through B P in an EXE program with separate data and stack segments. A X gets hex 710, the paragraph number of the data segment. When an EXE starts, D S does not point to its data.",
+    "D S becomes hex 710. The stack segment S S is hex 711, a separate block. In this program D S and S S are different.",
+    "B P gets 3, the offset of the variable x. The offset is right. The trouble will come from the segment.",
+    "An access through B P pairs with S S by default. A byte from the stack is read, so A L becomes zero, not the letter D.",
+    "The D S prefix overrides the default. The byte in the data segment is read, and B L becomes hex 44, the letter D.",
+    "The same offset goes into S I, so S I becomes 3.",
+    "S I uses D S by default, so C L becomes hex 44. Use B X, S I or D I for data, and B P for the stack.",
+    "A H gets hex 4 C and A L gets zero, and interrupt hex 21 returns to DOS with exit code zero. In a COM program all segments are equal, so this bug stays hidden."
+   ]
+  },
+  {
+   "slide": 22,
+   "text": "We must be careful when we change a segment register. Variable names are only offsets. Once D S changes, the same name reaches a byte in another segment. So a temporary change of D S should be wrapped in PUSH D S and POP D S, or we can use E S instead. S S and S P should be changed together. After a MOV or POP into a segment register, the 8086 accepts no interrupt until the next instruction finishes. So the S S and S P pair is never left half set. C S cannot be written with MOV. A far jump, call or return, or an interrupt and its return, changes C S and I P together. E S is used by default only as the string destination, so it is the safest way to reach a second data block, such as video memory or a buffer."
+  },
+  {
+   "slide": 23,
+   "text": "Type specifiers tell the assembler the size of the data being accessed. byte ptr means an 8-bit access. word ptr means a 16-bit access, one word. emu8086 also accepts the short forms b dot and w dot. Often the assembler can find the size itself. If the other operand is a register, its size wins. Writing A L to memory stores a byte, and writing A X stores a word. In the figure, the same address read as a byte gives hex 34, and read as a word gives hex 1234, because the low byte is at the low address. But when we write the constant 5 to memory, the size is ambiguous. Then we must write byte ptr or word ptr."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "In this code trace we compare writing with byte ptr and word ptr. B X becomes hex 200. Memory still holds earlier values: A A, B B, C C, D D.",
+    "With word ptr, hex 1234 is written. Two bytes change, and the low byte, hex 34, goes to the low address.",
+    "With byte ptr, hex F F is written. Only address hex 200 changes. The next byte is untouched.",
+    "The same constant with word ptr writes hex 00 F F. This time the next byte also changes, to zero.",
+    "A X is 16 bits, so the size is clear. Two bytes are read and A X becomes hex 00 F F.",
+    "C L is 8 bits. The byte at B X plus 1, address hex 201, is read, and C L becomes zero."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "The 8086 is little-endian. The low byte of a 16-bit value is stored at the low address, and the high byte at the next address. If A X is hex 1234 and we write it to memory, the first address gets hex 34 from A L, and the next address gets hex 12 from A H. Reading memory into A X does the reverse. That is why words look reversed in the emu8086 memory window: hex 1234 is shown as 34 12. The same rule applies to constants in machine code. MOV A X, hex 1234 is encoded as the bytes B8, 34, 12."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "In this code trace we see a common bug with a word array index. S I gets 1, meant as the second element. But S I is a distance in bytes.",
+    "The effective address is hex 118. The high byte of the first element and the low byte of the second are read, so A X becomes hex 7812. This is neither element.",
+    "Shifting S I left by one bit multiplies it by 2, so S I becomes 2. In a word array, the byte distance is the index times 2.",
+    "The effective address is hex 119, and B X gets hex 5678. This is element 1, the right one.",
+    "S I gets 2, which means index 2, the third element.",
+    "After the shift, S I is 4. A shift is the shortest way to multiply by 2.",
+    "The effective address is hex 11 B, and C X gets hex 9 A B C, element 2. When a loop walks a word array, add 2 to S I on every pass."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "MOV destination, source copies the source value into the destination, and the source does not change. The source can be an immediate constant, a general-purpose register, a segment register or a memory location. The destination can be a general-purpose register, a segment register other than C S, or a memory location. MOV cannot load C S or I P. Both operands must be the same size, and only one of them may be memory. MOV does not affect the flags. For example, MOV A X, B X copies B X into A X, and B X stays the same. To write hex 10 to the address in S I, the size is ambiguous, so the correct form uses byte ptr."
+  },
+  {
+   "slide": 28,
+   "text": "The operand combinations of MOV fall into two groups. With general-purpose registers, we can copy from memory to a register, from a register to memory, from register to register, from an immediate to memory, and from an immediate to a register. With segment registers, we can copy from memory to a segment register, from a segment register to memory, from a segment register to a general register, and from a general register to a segment register. The general registers are the 16-bit and 8-bit registers from A X to S P. The segment registers are D S, E S, S S, and C S only as a source. There is no MOV of an immediate into a segment register, and no MOV from one segment register to another. Go through a general register first."
+  },
+  {
+   "slide": 29,
+   "text": "This slide lists ten MOV instructions, and you are asked to decide whether each one is valid. The list includes a memory to memory copy, a segment to segment copy, an immediate into a segment register, a write to C S, a memory write with an unknown size, registers of different sizes, and an immediate as the destination. Before you look at the answers, check each instruction with the rules from the last two slides. For the invalid ones, also think about how to write them correctly."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "In this code trace we copy memory to memory through a register. S I gets the offset of the source buffer, hex 112.",
+    "D I gets the offset of the destination buffer, hex 116. Two pointers point to two separate buffers.",
+    "C X becomes 4. This is the number of bytes to copy and the counter of the LOOP instruction.",
+    "The byte S I points to is read into A L, so A L holds the letter A, hex 41. There is no memory to memory MOV, so A L is the stopover.",
+    "A L is written to the address D I points to. The first byte of the destination becomes A.",
+    "S I is increased by one, so the source pointer moves to the next byte.",
+    "D I is also increased by one. The two pointers move together.",
+    "LOOP decreases C X to 3. It is not zero, so the program jumps back to the top.",
+    "Pass 2 in summary: the letter B is copied. S I is hex 114, D I is hex 118, and C X is 2.",
+    "Pass 3: the letter C is copied, and C X is 1.",
+    "Pass 4: the letter D is copied. C X is zero, so LOOP falls through. The destination now holds A B C D.",
+    "The program returns. S I and D I point just past the two buffers. String instructions such as REP MOVSB can do the same job in one instruction."
+   ]
+  },
+  {
+   "slide": 31,
+   "text": "This program writes the letter A at a given position in video memory. A X gets hex B 800, and then D S is loaded from A X, because D S cannot take an immediate. C L gets the code of the letter A. C H gets the binary value 11011111, the color byte. B X gets hex 15 E, and C X is written to that address as a word. The last instruction returns to DOS. ORG sets the starting address of the program and produces no machine code. A semicolon starts a comment. The table at the bottom gives the machine code of each instruction. For example, the instruction that loads A X starts with B8, and the bytes of the constant follow in little-endian order."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "In this code trace we run the program that writes the letter A on the screen. At the start the screen is blank. Each cell holds hex 20, a space, and hex 07, gray on black.",
+    "A X becomes hex B 800, the segment of the color text screen.",
+    "D S is loaded from A X and becomes hex B 800. From now on, accesses with brackets go to video memory.",
+    "C L becomes hex 41, the ASCII code of the letter A.",
+    "C H becomes binary 11011111, which is hex D F. This is the color, or attribute, byte.",
+    "B X becomes hex 15 E, which is 350. This is the offset of the screen position.",
+    "C X is written as a word. Address hex 15 E gets hex 41, the letter A, and the next address gets hex D F, the color. The physical address is hex B 815 E.",
+    "The last instruction returns to DOS. The letter A stays on the screen."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "On the 80 by 25 text screen, each cell is 2 bytes: a character and a color. The offset of a cell is the row times 80 plus the column, all times 2. For row 2, column 15, that is 2 times 80 plus 15, which is 175. Twice that is 350, or hex 15 E. The color byte is hex D F, binary one one zero one 1111. Bit 7 selects blinking, and in emu8086 it shows as a bright background. Bits 6 to 4 are 101, which gives a magenta background. Bits 3 to 0 are 1111, which gives bright white text."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "On this slide we move a word from memory into a register. D S is hex 700, and address hex one zero zero zero holds the bytes C D and A B. I P is hex 100.",
+    "MOV A X reads two bytes in little-endian order, so A X becomes hex A B C D. The instruction is 3 bytes long, so I P becomes hex 103.",
+    "The return instruction sets I P to zero. Memory is unchanged, because MOV only copies. The physical address was hex 7000 plus hex 1000, which is hex 8000."
+   ]
+  },
+  {
+   "slide": 35,
+   "text": "This screenshot shows the emu8086 emulator window. On the left are the registers, with the high and low halves shown separately. C S and D S are hex 700, I P is hex 100 and S P is hex F F F E. In the middle is memory. The physical address hex 7100 is segment 700, offset 100. The bytes A1, 00, 10 are the three bytes of the instruction. On the right is the disassembled code: the MOV instruction, then RET. The single step button executes one instruction, and the registers that change are highlighted. Memory is empty here, so A X stays zero on this screen."
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "On this slide we write a register value into memory. At the start, address hex 2000 in the D S segment is empty.",
+    "B X becomes hex 1234. The instruction is 3 bytes, so I P becomes hex 103.",
+    "B X is written to memory. Address hex 2000 gets hex 34 and the next address gets hex 12. The instruction is 4 bytes, so I P becomes hex 107.",
+    "The return instruction sets I P to zero. B X is unchanged. The physical address was hex 9000."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "On this slide we swap two registers. C X gets 10, which is hex A. Numbers are decimal by default.",
+    "D X gets 20, which is hex 14.",
+    "XCHG swaps the two operands in one instruction. C X becomes hex 14 and D X becomes hex A. The flags are not affected."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "The XCHG instruction swaps the values of two operands. It works between two registers, or between a register and memory. There is no memory to memory swap. Segment registers and immediates cannot be used. The sizes must match, and the flags do not change. XCHG between A X and another register is a one-byte instruction. XCHG A X with A X does nothing, and it serves as the NOP instruction, hex 90. Without XCHG, a swap needs a temporary register. First we back up C X in A X, then copy D X into C X, and finally copy the backup into D X. That costs three instructions and an extra register. XCHG does the same job in one."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "In this code trace we swap with XCHG, first with memory and then between registers. S I gets the address of num, hex 116. In memory, num holds hex A 5.",
+    "A L becomes hex 5 A.",
+    "XCHG swaps A L with the memory byte S I points to. A L becomes hex A 5 and num becomes hex 5 A. No temporary register was needed.",
+    "C X becomes hex 1111.",
+    "D X becomes hex 2222. Now we do the same swap without XCHG.",
+    "MOV A X, C X keeps a backup of C X in A X. The old value of A X is lost.",
+    "MOV C X, D X makes C X hex 2222. The old C X now survives only in A X.",
+    "MOV D X, A X makes D X hex 1111. The swap took three instructions and an extra register.",
+    "XCHG swaps them back in one instruction. C X is hex one one one one and D X is hex 2222, and A X is not touched."
+   ]
+  },
+  {
+   "slide": 40,
+   "steps": [
+    "On this slide we copy one register into another. S I gets a memory address, the offset hex 3000.",
+    "D I is copied from S I and becomes hex 3000. What is copied is the address, not the data in memory.",
+    "S I and D I now point to the same cell. A L gets the byte stored there, hex 5 A.",
+    "A L is written to D I plus 1, address hex 3001. Memory now shows 5 A twice in a row."
+   ]
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "On this slide we write a constant to a memory address. At the start, addresses hex 4000 to hex 4003 hold the bytes 00, 99, 00, 99.",
+    "With byte ptr, 65, which is hex 41 or the letter A, is written as a single byte. The instruction is 5 bytes, so I P becomes hex 105. The next byte is unchanged.",
+    "With word ptr, the same constant is written as a word. Address hex 4002 gets hex 41 and hex 4003 gets 00, so the 99 there is overwritten. The instruction is 6 bytes, so I P becomes hex 10 B.",
+    "The return instruction sets I P to zero. A constant has no size of its own. The ptr specifier sets it."
+   ]
+  },
+  {
+   "slide": 42,
+   "steps": [
+    "On this slide we copy the low byte of one register into another. A X becomes hex 1234, so A H is hex 12 and A L is hex 34.",
+    "B X is set to hex F F F F, so that the effect is easy to see.",
+    "A L, the low byte of A X, is copied into B L, so B L becomes hex 34. B H does not change, so B X becomes hex F F 34."
+   ]
+  },
+  {
+   "slide": 43,
+   "steps": [
+    "On this slide we add to the halves of a register and watch the flags. A X becomes hex 00 F F.",
+    "A H gets 1 added, so A X becomes hex 01 F F. The result is not zero and there is no carry.",
+    "A L gets 1 added. Hex F F plus 1 is zero, so the carry flag and the zero flag become 1. The carry does not reach A H, so A X becomes hex 0100.",
+    "For comparison, A X is set to hex 01 F F again. MOV does not change the flags, so they stay as they were.",
+    "This time the addition is 16 bits. Hex 01 F F plus 1 is hex 0200. The carry passed from A L into A H, and the carry flag is zero."
+   ]
+  },
+  {
+   "slide": 44,
+   "steps": [
+    "On this slide we load values written in different bases. The binary value 00000101, which is 5, goes into A L.",
+    "Hex 0 A, which is 10, goes into B L. It starts with a letter, so a leading 0 is written.",
+    "Octal 10 is 1 times 8 plus 0, which is 8, and it goes into C L.",
+    "A L and B L are added: 5 plus 10 is 15, hex 0 F. The result has four 1 bits, so the parity flag becomes 1.",
+    "C L is subtracted from A L: 15 minus 8 is 7. There is no borrow, so the carry flag stays zero. The result has three 1 bits, so the parity flag becomes zero."
+   ]
+  },
+  {
+   "slide": 45,
+   "text": "This table shows the suffix for each number base. Decimal numbers have no suffix or the letter d. Binary numbers end with b. Octal numbers end with o or q. Hexadecimal numbers end with h. A character is written in single quotes, and the letter A has the value 65, hex 41. The examples in the table all show the decimal value 25 in different bases. A hex number that starts with a letter from A to F needs a leading 0. Otherwise A h clashes with the A H register, and B800 h is taken for a label. emu8086 also accepts the form that starts with zero x."
+  },
+  {
+   "slide": 46,
+   "text": "This table lists common memory access mistakes and their fixes. Loading the name of an array into S I gives the value of the first element, not its address. Use OFFSET or LEA. Increasing S I by one in a word array reads from the middle of a word. Add 2 instead. Reading a variable through B P uses the S S segment, so in an EXE the wrong byte comes back. Writing a constant to memory without a size is ambiguous. A hex number without a leading 0 is taken for a label. Changing D S and not restoring it sends every later variable access to another segment. Forgetting little-endian order makes you expect the wrong value. Most of these are not assembly errors. The program runs but reads from the wrong address. In emu8086, check the effective address and the physical address in the memory window to find them."
+  },
+  {
+   "slide": 47,
+   "text": "This slide is a lab screen with an emulator that runs 8086 instructions step by step. Its list of ready examples holds the programs from this chapter: addressing modes, matrix access, the word array index, byte ptr and word ptr, the memory to memory copy, XCHG with memory, the segment override with video memory, the B P and S S trap, and indirect access through B X. You can pick an example, edit the code, and run it one instruction at a time while you watch the registers and memory. Try the examples on the slides page, and follow the effective address at each step."
+  },
+  {
+   "slide": 48,
+   "text": "Let us summarize the chapter. A memory operand is built from a base, an index and a displacement. The base is B X or B P, the index is S I or D I, and the displacement is 8 or 16 bits. Each part is optional. If B P is used, the segment is S S. Otherwise it is D S, and a prefix can override it. The physical address is the segment times hex 10 plus the effective address. For example, 1234 colon 7890 gives hex 19 B D 0. The size of an access is set with byte ptr or word ptr, or by a register operand. The 8086 is little-endian. MOV copies and leaves the flags alone. There is no memory to memory MOV, no immediate into a segment register, and no write to C S or I P. XCHG swaps two operands in one instruction."
+  },
+  {
+   "slide": 49,
+   "text": "This slide has six exercises. The first two ask for the effective address and the physical address for given register values. In the second one, watch for the wrap-around. The third asks which of four addressing forms are valid. The fourth asks what A X and A L hold after reading two bytes from memory. The fifth asks for code that puts a yellow X on green at row 10, column 40 of the screen. The sixth asks how to change that program to write to video memory through E S without touching D S. Try to solve them yourself before you look at the answers."
+  },
+  {
+   "slide": 50,
+   "text": "The references for this chapter are the emu8086 documentation, part 2 of its 8086 assembler tutorial for beginners, on memory access and the MOV instruction. Intel's 8086 and 8088 User's Manual, on addressing modes and instruction encoding. Barry B. Brey, The Intel Microprocessors, 8th edition, Chapter 3 on addressing modes. And IBM PC documentation on text-mode video memory and the attribute byte."
+  },
+  {
+   "slide": 51,
+   "text": "This is the end of Chapter 4.1, Memory Access. The next chapter is Chapter 4.2, Variables."
+  }
+ ]
+}

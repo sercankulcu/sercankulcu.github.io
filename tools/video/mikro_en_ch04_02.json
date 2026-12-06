@@ -1,0 +1,309 @@
+{
+ "deck": "files/microprocessors/slides/Chapter_04_02_Variables.html",
+ "voice": "en-US-AndrewNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Microprocessors, Chapter 4.2: Variables. In this chapter we define variables with D B, D W and D D, look at naming rules and memory layout, and see the ORG 100h directive and .COM files. Then we cover arrays and DUP, addresses with LEA and OFFSET, EQU constants, and programs that add and compare variables and work with doublewords."
+  },
+  {
+   "slide": 2,
+   "text": "By the end of this chapter you should be able to do four things. First, define variables and arrays with D B, D W, D D, DUP and the question mark. Second, work out the offsets and the byte order that the assembler gives each variable. Third, get a variable's address with LEA and OFFSET and index into arrays. Fourth, trace programs that move, add and compare data between variables."
+  },
+  {
+   "slide": 3,
+   "text": "A variable stands for a memory location. For a programmer, a name like var1 is far easier to use than an address like segment 5A73, offset 235B. The assembler supports two basic types. D B, Define Byte, reserves one byte of 8 bits. D W, Define Word, reserves a word of 16 bits. There is also D D, Define Doubleword, which takes 32 bits, or 4 bytes. In the example, counter is a byte with the value hex 10. sum is a word with the value hex F F F F, so it takes two bytes in memory."
+  },
+  {
+   "slide": 4,
+   "text": "A variable name must start with a letter, and letters and digits may follow. Register and instruction names, such as A X or MOV, cannot be variable names. In the table, num1 is valid. 1num is not, because it starts with a digit, and ax is not, because it is a register name. A definition may have no name at all. It still has an address. A variable can hold any numeric value, written in binary, decimal, hex or as a character. The letter A is stored as hex 41. Use a question mark for a variable with no initial value. emu8086 stores zero there."
+  },
+  {
+   "slide": 5,
+   "text": "The table shows the value range of each directive. D B is one byte: 0 to 255 unsigned, or minus 128 to 127 signed. D W is two bytes: 0 to 65535 unsigned, or minus 32768 to 32767 signed. D D is four bytes. Minus 1 in a byte is stored as hex F F, and minus 2 in a word as the bytes F E and F F. Memory stores only the bit pattern. Whether the value is signed or unsigned depends on the instruction that uses it. JGE compares signed values, and JAE compares unsigned values. D B 300 does not fit in a byte, so the assembler reports an error."
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "In this trace we see whether the same bit pattern means 255 or minus 1. The first MOV loads x into A L, so A L is hex F F: 255 unsigned, minus 1 signed.",
+    "ADD adds 1. Unsigned, 255 plus 1 is 256, which does not fit in a byte, so A L becomes 0 and the carry flag is 1. Signed, minus 1 plus 1 is 0, which is correct, so there is no overflow.",
+    "A L is loaded from x again and is hex F F once more.",
+    "CBW treats A L as signed. Its top bit is 1, so A H becomes hex F F and A X is hex F F F F, which is minus 1 in 16 bits.",
+    "B X gets y, so B X is hex F F F E: 65534 unsigned, minus 2 signed.",
+    "NEG B X computes 0 minus minus 2, which is 2. The instruction chose the meaning: ADD and the carry flag read the pattern as unsigned, CBW and NEG read it as signed."
+   ]
+  },
+  {
+   "slide": 7,
+   "text": "The assembler keeps a type with every variable name: BYTE for D B, WORD for D W and DWORD for D D. If the other operand is a register, the sizes must match, otherwise assembly stops. So MOV A L, w is an error, because w is a word. With BYTE PTR we can read the low or the high byte of w. With an immediate value, the variable's type sets the size, so MOV w, 5 writes a whole word. An operand like the memory location B X points to has no type, so with an immediate it needs BYTE PTR or WORD PTR. Memory to memory moves are not allowed. Type checking happens at assembly time. At run time the processor knows no types."
+  },
+  {
+   "slide": 8,
+   "steps": [
+    "Here we give the same memory two names with LABEL. wval LABEL WORD reserves nothing. It gives address hex 0115 a second name of type WORD. MOV A X, wval reads both bytes, so A X is hex 1234.",
+    "bytes is the BYTE name of the same address, so B L becomes hex 34. No PTR is needed.",
+    "bytes plus 1 is the second byte, so B H becomes hex 12. B X is now hex 1234, thanks to little-endian order.",
+    "The type of bytes is BYTE, so MOV bytes, hex F F writes only one byte. Memory now holds F F and 12.",
+    "Read through the WORD name, the change shows: C X is hex 12 F F. Two names, one memory location.",
+    "RET ends the program. LABEL produced no bytes, so the program grew only by the two-byte definition."
+   ]
+  },
+  {
+   "slide": 9,
+   "text": "In this example the code comes first and the variables come after RET, so the processor never reaches them. The program loads VAR1 into A L and var2 into B X, then ends. The assembler turns the source into a sequence of bytes and replaces variable names with memory locations. In the listing on the right, the first instruction starts at hex zero one zero zero and uses address hex 0108 in place of VAR1. RET is the byte hex C3. Then come the data bytes 07, 34 and 12. The assembler is case-insensitive, so VAR1 and var1 are the same variable."
+  },
+  {
+   "slide": 10,
+   "steps": [
+    "Now we run the same program step by step. It is loaded at segment 0B56, offset 0100. D S equals C S, and I P is hex 0100.",
+    "The first MOV reads VAR1 at address hex 0108, so A L becomes 07. I P moves to hex 0103.",
+    "The second MOV reads two bytes: 34 is the low byte and 12 the high byte. B X becomes hex 1234, and I P is hex 0107.",
+    "RET, the byte C3, pops 0 from the stack, so I P becomes 0. The interrupt hex 20 instruction in the PSP ends the program. Everything from hex 0108 on is data."
+   ]
+  },
+  {
+   "slide": 11,
+   "text": "The assembler turns the source into a sequence of bytes and replaces variable names with offsets. MOV A L, var1 becomes an instruction that reads the memory location at hex 0108. When a .COM file is loaded, D S gets the value of C S, and so do E S and S S. An offset is the distance from the start of the segment. VAR1 is at offset hex 0108, and var2 is at offset hex 0109. As a word, var2 takes two bytes, at 0109 and 010A. The low byte sits at the low address, so 34 comes before 12. This is little-endian order. The segment value depends on where DOS loads the program and may change on every run. The offsets are fixed at assembly time."
+  },
+  {
+   "slide": 12,
+   "text": "The ORG 100h directive tells the assembler the address where the program will be loaded. The assembler uses it when it replaces names with addresses. It is used for .COM files, and most examples in this course use the emu8086 .COM template. The operating system keeps data about the program in the first 256 bytes of the segment, called the PSP. The command-line arguments live there. The figure shows the PSP at the start of the segment, the code from hex 0100, the variables after RET, and the stack growing down from hex F F F E. All four segment registers hold the same value, and the segment is at most 64 kilobytes. .EXE files load at offset 0 and use a separate segment for variables. Directives are not translated into machine code."
+  },
+  {
+   "slide": 13,
+   "text": "The 8086 data bus is 16 bits wide, so it carries two bytes at once. A word at an even address is read in one bus cycle. A word at an odd address needs two cycles. The 8086 handles this by itself, but it is slower, 4 clocks more per access. The EVEN directive in MASM and TASM rounds the location counter up to an even number and adds a pad byte if needed. In the example, a is at hex 0200, EVEN adds one pad byte, and w moves to hex 0202. On the 8088, with its 8-bit bus, every word takes two cycles anyway, so alignment does not matter there. For example, MOV A X, w takes 10 clocks, or 14 if w is at an odd address. Bytes need no alignment."
+  },
+  {
+   "slide": 14,
+   "text": "Variables can go in three places. The first is after the code, after RET. Execution ends at RET and never reaches the data. This is the most common layout for .COM programs. The second is before the code. Then a JMP at the start must skip the data. If we forget it, the data bytes are executed as instructions. The third is a separate data segment in an .EXE program. Here the program must first load the address of the data segment into the D S register. If D S is not loaded, it points to the PSP. MOV A L, x then uses the right offset but the wrong segment, and a wrong value comes back with no error."
+  },
+  {
+   "slide": 15,
+   "text": "We can think of an array as a chain of variables: a group of values stored in consecutive memory locations. Quoted text is turned into a byte array of ASCII codes automatically. The first element is at the array's address, and the others follow it. In the example, array a is defined with hex numbers and array b with the text Hello. In memory both hold the same bytes: H, e, two l letters, o, and a zero byte that marks the end of the string."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "In this trace we see how array elements are reached. a at index 3 means 3 bytes past the address of a, so A L becomes hex 6C, the letter l.",
+    "The index register S I is set to 0.",
+    "a at index S I is the byte S I bytes past a. S I is 0, so B L becomes hex 48, the letter H.",
+    "INC adds 1 to S I, so it now points to the next byte.",
+    "B H gets element 1 of a, hex 65, the letter e. B X is now hex 6548.",
+    "The array has the type byte, so the size is known. Element 1 gets capital E, hex 45. The array now reads HEllo.",
+    "RET ends the program. The array definition sits after the code, where nothing is executed."
+   ]
+  },
+  {
+   "slide": 17,
+   "text": "We reach an array element with a constant index, as in a at index 3, or with one of the memory index registers B X, S I, D I or B P. a at index S I is the same as a plus S I, or S I plus a. The index counts bytes, not elements. For large arrays we use the DUP operator: a count, DUP, and the values to repeat. c D B 5 DUP 9 gives five bytes of 9. d D B 5 DUP 1, 2 writes the pair 1, 2 five times, which takes 10 bytes. buffer D B 100 DUP question mark reserves 100 bytes with no initial value. table D W 10 DUP 0 is 10 words, or 20 bytes. D W can define arrays of numbers, but not text strings. Values above 255 or below minus 128 need D W."
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Here we see how the index is computed in a word array. w at index 0 is the first word, so A X becomes hex 1111.",
+    "Each element is 2 bytes, so the second element is at byte 2. B X becomes hex 2222.",
+    "The index of element i is 2 times i. For the third element, S I is set to 4.",
+    "The word at w plus S I goes into C X, so C X becomes hex 3333.",
+    "w at index 1 reads from the middle of an element. The bytes are 11 and 22, so D X becomes hex 2211. This is a common mistake."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "This slide is an interactive tool. You type a D B, D W or D D line in the box, and it shows the bytes that the line produces. At the start the box holds b D B Hello with a zero terminator. The buttons below load ready examples: a byte list, a word, a DUP repetition, a word array with question marks and minus 1, a doubleword, and an error case with a value too large for a byte. Decimal, hex, binary and octal numbers, quoted text, the question mark and DUP are supported. Above each cell is the byte offset from the start of the variable. Try your own definitions on the slides page."
+  },
+  {
+   "slide": 20,
+   "text": "There are three common ways to mark where a string ends. A null-terminated string ends when the byte read is 0. The emu8086 PRINT STRING routine and the C language use this form. A dollar-terminated string ends at the byte hex 24, the dollar sign. The DOS print-string service uses this form. A length-prefixed string has a first byte that gives the number of characters. The DOS buffered-input buffer uses this form. The bytes 13 and 10 are carriage return and line feed. A string takes the number of characters plus the terminator, so s1 takes 8 bytes. If we forget the terminator, printing runs on into the bytes that follow. A dollar-terminated string cannot print the dollar sign itself. Codes for Turkish letters depend on the code page in use."
+  },
+  {
+   "slide": 21,
+   "text": "To the assembler a quoted character is just a number. MOV A L, quote A quote is the same as MOV A L, hex 41. The table shows the ASCII codes: digits 0 to 9 are hex 30 to 39, capital letters are hex 41 to 5A, and small letters are hex 61 to 7A. A space is hex 20, and carriage return and line feed are hex 0D and 0A. To turn a digit character into a number, subtract the code of the character 0. Add it to go the other way. Capital and small letters differ by hex 20, which is only bit 5. Subtracting hex 20 or AND with hex D F gives a capital letter, and OR with hex 20 gives a small letter. AND is only correct for letters. On the digit 1 it gives hex 11 and ruins the digit, so first check that A L is a letter."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "In this trace a loop converts a string to uppercase in place. LEA sets S I to hex 0119, the first byte of the string A, small b, 1, small c, with a zero terminator.",
+    "The first byte is capital A, hex 41. It is not 0. It is below small a, hex 61, so JB jumps. Nothing is written, and S I moves on.",
+    "Small b, hex 62, is between small a and small z. SUB A L, hex 20 gives hex 42, capital B, and MOV writes it back to the same address.",
+    "The character 1, hex 31, is below small a, so it is skipped. Without the letter check, 31 minus 20 would give hex 11 and ruin the digit.",
+    "Small c, hex 63, becomes hex 43, capital C. The string is now A B 1 C.",
+    "The byte read is 0. CMP A L, 0 sets the zero flag to 1, and JE jumps to done. The loop stopped at the terminator without knowing the length."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "Memory is one-dimensional, so a table is laid out in row-major order: all columns of row 0, then all columns of row 1, and so on. The offset of an element is the row times the number of columns, plus the column, all times the element size. In a byte table with 4 columns, row 2, column 1 is at 2 times 4 plus 1, which is byte 9. In a word table, row 1, column 2 is at 1 times 4 plus 2, times 2, which is 12 bytes. A nested DUP reserves rows and columns together: 3 times, 4 times 0. If the number of columns is a power of 2, a shift can replace the multiply. Two SHL instructions multiply the row by 4. The number of rows does not change the layout. It only limits the row index."
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "In this trace we read the table element at row 2, column 1. The table is at hex 0112 and has 3 rows of 4 byte columns. The first MOV loads the row, 2, into A L.",
+    "NCOLS EQU 4 is built into the instruction, so B L becomes 4, the number of columns.",
+    "MUL B L multiplies A L by B L. A X becomes 2 times 4, which is 8. Row 2 starts at byte 8 of the table.",
+    "ADD A L, col adds the column, 1, so the result is 9. A H is already 0, so A X is 9.",
+    "The offset goes into an index register, so S I becomes 9. A L cannot be an index. Only B X, S I, D I and B P can address memory.",
+    "mat at index S I is hex 0112 plus 9. D L becomes hex 32, the element at row 2, column 1.",
+    "RET ends the program. The constant is named NCOLS on purpose. COL EQU 4 would clash with col D B 1, because the assembler ignores case, and give a duplicate definition error."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "There are two ways to get a variable's address. LEA, Load Effective Address, loads the offset of a variable into a register, as in LEA B X, VAR1. It also works for indexed variables, such as a at index S I. OFFSET is an assembler operator. It supplies the variable's offset at assembly time, as in MOV B X, OFFSET VAR1. In the figure, VAR1 is at hex 010D and holds hex 22. LEA B X, VAR1 puts the address 010D into B X, while MOV A L, VAR1 puts the value 22 into A L. An address is very handy for passing parameters to a procedure. Instead of a large array, the procedure gets just its 16-bit address."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "Here we update a variable through an address taken with LEA. The code starts at hex 0100, and the assembler placed VAR1 at hex 010D.",
+    "MOV A L, VAR1 loads the value of VAR1, so A L is hex 22.",
+    "LEA loads the address of VAR1 into B X, so B X is hex 010D. B X is now a pointer to VAR1.",
+    "MOV BYTE PTR writes hex 44 to the memory location B X points to. This updates VAR1.",
+    "VAR1 is read again, and A L becomes hex 44. A variable can be reached by its name or through a pointer.",
+    "RET ends the program. END is the directive that marks the end of the source file."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "The same program can be written with OFFSET instead of LEA. In emu8086, LEA B X, VAR1 and MOV B X, OFFSET VAR1 assemble to the same machine code: a 3-byte MOV that loads hex 010D into B X. VAR1 is at hex 010D in both programs. A real 8086 assembler such as MASM encodes LEA as its own instruction, 4 bytes long. The real difference shows with indexed addresses. LEA B X, a at index S I computes the address a plus S I at run time. OFFSET gives only a constant address. Only B X, S I, D I and B P may appear inside square brackets."
+  },
+  {
+   "slide": 28,
+   "steps": [
+    "In this trace we compare LEA with OFFSET. B X is set to 2, the index. The array a starts at hex 0116 and holds A, B, C and D.",
+    "LEA S I, a at index B X computes the address at run time: 0116 plus 2 is hex 0118. Memory is not read.",
+    "OFFSET a is a constant known at assembly time, so D I becomes hex 0116. It cannot include B X.",
+    "With OFFSET, the same address needs an extra ADD. D I becomes hex 0118, the same as S I.",
+    "A L gets the byte S I points to, hex 43, the letter C.",
+    "INC makes B X 3.",
+    "LEA computes the address again with the current B X, so S I becomes hex 0119.",
+    "A H gets the byte S I points to, hex 44, the letter D. A X is now hex 4443."
+   ]
+  },
+  {
+   "slide": 29,
+   "text": "If the value of a D W is a variable name, the address of that variable is stored. Here p holds the address of arr, so p is a pointer variable. The pointer lives in memory, so it can change. ADD p, 2 moves it further into the array. To use it, first load it into an address register, then read the memory location that register points to. The table compares three instructions. MOV B X, p loads the address stored in p, the array's address, hex 010B. LEA S I, p loads the address of p itself, hex 010F. MOV D I, OFFSET arr gives the array's address, 010B, fixed at assembly time. A far pointer defined with D D holds offset and segment together. LDS or LES loads it in one instruction."
+  },
+  {
+   "slide": 30,
+   "steps": [
+    "Here we read an array through a pointer kept in memory. MOV B X, p reads the contents of p. Since p holds the address of arr, B X becomes hex 0112.",
+    "MOV A L reads the byte the pointer points to, so A L is hex 4B, the letter K.",
+    "ADD p, 2 changes the pointer in memory, which now holds hex 0114. B X is unchanged and still holds the old address.",
+    "The pointer is loaded again, so B X becomes hex 0114.",
+    "MOV A H reads the byte B X points to, hex 59, the letter Y. A X is now hex 594B.",
+    "RET ends the program. The array's address never appears in the code. The pointer in memory decided which element was read."
+   ]
+  },
+  {
+   "slide": 31,
+   "text": "EQU constants are like variables, but they exist only at assembly time and take no memory. Once defined, a constant's value cannot change. Constants let different parts of a program use the same value, updated in one place. The form is a name, EQU, and any expression. The assembler replaces the name with its value at every use, so MOV A X, k becomes MOV A X, 5. Expressions are also computed at assembly time: ROWLEN times 2 gives 160, and k plus 1 gives 6. The table compares k EQU 5 with k D B 5. The constant takes no memory and goes into the instruction as an immediate value. The variable takes one byte, is read from memory, and can be changed with MOV."
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "In this trace we see how EQU constants are built into instructions. With k EQU 5, the assembler records k equals 5 in its symbol table. No memory is reserved and no machine code is produced.",
+    "ROWLEN equals 80 also exists only at assembly time. The program starts at hex 0100, and its first byte is the code of MOV A X, k.",
+    "MOV A X, k was assembled as MOV A X, 5. The 5 is inside the instruction, as an immediate. A X becomes 5.",
+    "ROWLEN times 2 was computed at assembly time. It is 160, hex A0, so B X becomes hex A0.",
+    "k plus 1 is 6, so C L becomes 6. No addition happens at run time.",
+    "v is a variable. The instruction carries its address, hex 010D, and the value is read from memory, so D L is 5. v takes one byte, and k takes none."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "The assembler keeps the offset where the next byte will go in a counter called the location counter. In source code it is written as a dollar sign. Right after an array, the dollar sign minus the array's name gives the array's size in bytes. If the array grows or shrinks, this constant stays correct by itself. The EQU line must come right after the array, because any definition in between is counted too. MASM's TYPE, LENGTHOF and SIZEOF operators read the same information from the definition. TYPE gives the element size, LENGTHOF the number of elements, and SIZEOF the total bytes. For a word array of 10 elements, they give 2, 10 and 20. All of these are assembly-time constants and take no memory."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "In this trace we get an array's size with the dollar sign and find its largest element. JMP start skips the data. n was computed at assembly time as 4, so C X is 4. The first element is the first guess, so A L is 12.",
+    "Pass 1: 12 is compared with 12. They are equal, so JAE jumps. S I becomes 1, and LOOP makes C X 3.",
+    "Pass 2: 12 is less than 47, so the carry flag is 1 and JAE does not jump. A L becomes 47, hex 2F. S I is 2 and C X is 2.",
+    "Pass 3: 47 is at least 5, so the MOV is skipped and A L stays 47. S I is 3 and C X is 1.",
+    "Pass 4: 47 is at least 31, so it is skipped again. LOOP makes C X 0, and the loop ends.",
+    "MOV big, A L stores the largest element, 47, hex 2F, and RET ends the program. JAE compares unsigned values, so for signed arrays use JGE."
+   ]
+  },
+  {
+   "slide": 35,
+   "steps": [
+    "In this program we copy one variable into another. jmp start makes the processor jump over the data. Otherwise the data bytes would be executed as instructions.",
+    "value1 is loaded into A X, so A X is 10. There is no direct memory to memory MOV, so a register sits in between.",
+    "A X is written to value2. Memory shows the bytes 0A and 00. Now both variables are 10.",
+    "end start marks the end of the source, and start is the program's entry point."
+   ]
+  },
+  {
+   "slide": 36,
+   "steps": [
+    "In this program we add two variables and store the sum in a third. At the start, result is defined with a question mark. emu8086 stores zeros, but do not rely on that value.",
+    "A X gets value1, hex 0105.",
+    "ADD can use a memory operand directly: hex 0105 plus hex 0103 is hex 0208. The carry and zero flags stay 0.",
+    "A X is written to result. Memory holds the bytes 08 and 02, in little-endian order.",
+    "The result is hex 0208, which is 520 in decimal, the sum of 261 and 259."
+   ]
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "In this program we find the larger of 10 and 5. A X gets value1, so A X is 10.",
+    "CMP subtracts but does not store the result. It only sets the flags. Here it computes 10 minus 5.",
+    "JGE means jump if greater or equal, signed. The sign flag equals the overflow flag, so it jumps to greater or equal.",
+    "A X gets value1 again. It already held this value, so the line is redundant but harmless.",
+    "A X is stored in max value, which becomes 10.",
+    "RET returns to DOS. Without RET, the processor would execute the bytes of value1 as instructions."
+   ]
+  },
+  {
+   "slide": 38,
+   "steps": [
+    "Now we run the same program with 3 and 7, so the other path runs. A X gets value1, so A X is 3.",
+    "CMP computes 3 minus 7 and keeps only the flags. The result is negative, so the sign flag is 1 and the carry flag is 1.",
+    "The sign flag is not equal to the overflow flag, so the condition fails and there is no jump. Execution goes on with the next instruction.",
+    "A X gets value2, the larger value, so A X is 7.",
+    "JMP jumps unconditionally to store max.",
+    "A X is stored in max value, which becomes 7.",
+    "RET returns to DOS. Without RET, the processor would execute the bytes of value1 as instructions."
+   ]
+  },
+  {
+   "slide": 39,
+   "text": "CMP a, b computes a minus b and discards the result. Only the flags are updated. JGE, JG and JL compare signed values and look at the sign and overflow flags. JAE, JA and JB compare unsigned values and look at the carry flag. With value1 equal to minus 1, hex F F F F, and value2 equal to 5, JGE does not jump but JAE does, because unsigned, hex F F F F is 65535. The data definitions come right after the code, so RET is needed. Without it, the processor would execute the data bytes as instructions. A jmp start at the top would also work. One improvement: the MOV under greater or equal is redundant, since A X already holds value1. The jump can go straight to store max."
+  },
+  {
+   "slide": 40,
+   "text": "In this example the same 32-bit value is defined in four ways: as one doubleword, as two separate words, as four separate bytes, and as a binary number. All four definitions produce the same bytes in memory: 78, 56, 34 and 12. D D is 32 bits, or 4 bytes, and the lowest byte is at the lowest address. The 8086 has no 32-bit register, so the value is held in the register pair D X and A X. D X holds the high word, and A X holds the low word. At the end, the program loads data into this pair in two parts with word ptr."
+  },
+  {
+   "slide": 41,
+   "steps": [
+    "In this trace we load a 32-bit value into the pair D X and A X. The first two bytes of data, 78 and 56, go into A X, so A X is hex 5678. data is a doubleword, so word ptr states the size.",
+    "The two bytes at data plus 2, 34 and 12, go into D X, so D X is hex 1234. Together, D X and A X hold hex 12345678."
+   ]
+  },
+  {
+   "slide": 42,
+   "text": "Here are common mistakes with variables. Confusing value and address: MOV S I, arr loads the first word, so for the address use LEA S I, arr. Memory to memory moves: there is no MOV from one variable to another, so the value must go through a register. Indexing a word array: element 3 is at byte 4, because the index counts bytes. Trusting the question mark: a variable defined with it may not be zero, so set it with MOV first. Forgetting the suffix: D W 10 is decimal 10, so for hex write 10h. Name clashes: COL EQU 4 and col D B 1 are the same name. Data in the path of the code: without RET or JMP, data bytes are taken for instructions. Forgetting the terminator: printing runs on into the bytes that follow."
+  },
+  {
+   "slide": 43,
+   "text": "This table sums up data definition. x D B 7 is a byte, stored as 07. y D W hex 1234 is a word, stored as 34 and 12. z D D hex 12345678 is a doubleword, stored as 78, 56, 34, 12. s D B with the text Hi and a 0 is a string with its terminator. t D B 3 DUP 0 repeats a value three times. u D W question mark is uninitialized, and emu8086 stores zeros there. k EQU 10 is a constant and takes no space. To get an address, use LEA or MOV with OFFSET. To read a value, use MOV. To change the size, use word ptr or byte ptr."
+  },
+  {
+   "slide": 44,
+   "text": "To sum up. A variable is a name for a memory location, and the assembler replaces the name with an offset. D B, D W and D D reserve 1, 2 and 4 bytes, stored in little-endian order, and a question mark means uninitialized. With ORG 100h, .COM code starts at hex 0100, and the first 256 bytes are the PSP. Data goes after RET or is skipped with jmp. Arrays are consecutive bytes, the index is a byte offset, and DUP repeats values. In a word array the index is 2 times i. LEA and OFFSET give an address, and LEA can also compute indexed addresses at run time. EQU defines an assembly-time constant that takes no memory and cannot change."
+  },
+  {
+   "slide": 45,
+   "text": "The exercises slide has six questions. You are asked to give the address and value of every byte of three definitions, to find the size of a word array made with DUP and the offset of one element, and to read the bytes of a word with BYTE PTR. You also explain the difference between LEA and OFFSET, write code that adds two words and records an overflow, and find the instruction pair that adds 1 to a 32-bit value in D X and A X. The answers are on the slide, but try to solve the questions yourself first."
+  },
+  {
+   "slide": 46,
+   "text": "The references for this chapter are the emu8086 documentation, part 3 of its 8086 assembler tutorial for beginners, on variables. Next are Barry B. Brey's book The Intel Microprocessors, and Kip R. Irvine's book Assembly Language for x86 Processors. The last is the Microsoft MASM 6.1 Programmer's Guide."
+  },
+  {
+   "slide": 47,
+   "text": "This is the end of Chapter 4.2, Variables. The next chapter is Chapter 5.1, Interrupts."
+  }
+ ]
+}
