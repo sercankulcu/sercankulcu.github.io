@@ -12,380 +12,46 @@ tags:
    - knowledge
 ---
 
-Science progresses.
+Few people seriously doubt that science progresses. Modern physics predicts phenomena with extraordinary precision, medicine treats diseases that were once fatal, astronomy reconstructs the history of the cosmos and genetics traces ancestry through molecules. But progress is not the same as truth. A theory can become more useful, more predictive and more unified. Does that mean it is getting closer to what reality is actually like? This is one of the deepest questions in the philosophy of science, and my answer, argued below, is a qualified yes.
 
-Few people seriously doubt that.
+## What "Closer to Truth" Could Mean
 
-Modern physics predicts phenomena with extraordinary precision.
+Truth is usually treated as all-or-nothing: a statement is true or false. Scientific theories, however, are large structures of equations, models, idealisations, approximations and claims about what exists. A theory can be wrong in some respects and extremely accurate in others, so talk of scientific progress seems to need a notion of **approximate truth**.
 
-Medicine treats diseases once fatal.
+Newton is the obvious test case. Newtonian gravity is not the deepest theory of gravity we have; general relativity replaced it at the fundamental level. Yet Newtonian mechanics still predicts falling objects, planetary orbits and the behaviour of bridges and engines with great accuracy. Calling it simply "false" loses something important. It captured genuine structure within a domain.
 
-Astronomy reconstructs cosmic history.
+New theories often contain old ones as limiting cases, and this is where the idea becomes concrete. In special relativity the energy of a body of mass $$m$$ moving at speed $$v$$ is
 
-Genetics traces ancestry through molecular evidence.
+$$E = \frac{mc^2}{\sqrt{1 - v^2/c^2}} \approx mc^2 + \frac{1}{2}mv^2 + \dots \quad (v \ll c)$$
 
-But progress is not the same as truth.
+The first term is the rest energy and the second is exactly Newton's kinetic energy. At everyday speeds the further terms are far too small to measure, which is why Newton worked. In the same way, relativity reduces to Newtonian gravity when speeds are low and fields are weak, and quantum mechanics recovers classical behaviour in suitable limits. Progress of this kind does not simply discard the past; it explains why the past worked and where it stops working. A realist can say that Newtonian theory was approximately true in its tested domain, and that later theories widen the domain and correct deeper assumptions.
 
-A theory can become more useful.
+The hard part is measuring the "distance" from truth. Popper called the property **verisimilitude**, or truth-likeness, and in *Conjectures and Refutations* (1963) he proposed that one theory is closer to the truth than another if it has more true consequences and no more false ones. In 1974 Pavel Tichý and David Miller independently showed that this definition fails: on it, no false theory can ever be closer to the truth than another false theory, and every theory in the history of science has been false in some detail. Later attempts to repair the definition remain controversial. Still, the intuition is hard to give up. Relativity seems closer to reality than Newton, and Newton closer than Aristotle, even if none of them is perfectly true.
 
-More predictive.
+## Kinds of Progress
 
-More unified.
+The least controversial form of progress is better prediction. A new theory predicts more phenomena, more accurately, across wider domains, and this can be measured. If theory B keeps predicting better than theory A, science has progressed at least instrumentally. The open question is whether predictive improvement tells us anything about what exists.
 
-Does that mean it becomes closer to what reality is actually like?
+Science also progresses by explanation. Newton unified terrestrial and celestial motion, Maxwell unified electricity, magnetism and light, and evolution unified a vast range of biological patterns. Explanatory scope can grow even when predictions were already good, and understanding itself seems to improve. A theory that explains many phenomena from few assumptions feels closer to the underlying structure, because reality then seems less fragmented, with separate laws turning out to be aspects of one framework. But unification is a methodological virtue, not a proof of truth. Nature could contain irreducibly distinct structures.
 
-This is one of the deepest questions in philosophy of science.
+Then there is control. We build semiconductors, lasers, vaccines and satellites, and it is hard to manipulate nature reliably with completely wrong models. Finally, there is error reduction, perhaps the most modest and robust definition of progress. Measurements become more precise, predictions improve, systematic biases are found, and the domains where a theory fails become known. Even if final truth is out of reach, moving away from demonstrable error counts as progress.
 
-## What Would "Closer to Truth" Mean?
+## Arguments For and Against
 
-Truth is usually treated as all-or-nothing.
+The essay on scientific realism and instrumentalism sets out the main arguments in detail, so a summary will do here. Realists argue that the predictive and technological success of mature science would be a miracle unless its theories were at least approximately true. Anti-realists reply with history: phlogiston, caloric and the ether were all successful theories whose central entities we now reject, so perhaps ours will go the same way. Structural realism and entity realism are the two main compromises, holding that science converges on relations, or on entities we can manipulate, even when its picture of underlying things changes. For the question of progress, what matters is that both compromises still allow science to move toward truth, though unevenly and at different levels.
 
-A statement is true or false.
+Thomas Kuhn, discussed in the essay on paradigms, complicates the idea of steady progress. If a paradigm change alters concepts, standards and even what counts as a problem, comparing old and new theories becomes difficult. Kuhn still saw progress in problem-solving power, but he resisted the picture of science marching toward one fixed final description. Partial incommensurability, however, is not total incomparability. Relativity predicts everything Newtonian mechanics predicts in its domain and more, and quantum theory explains phenomena that classical physics cannot. Scientific communities can still compare accuracy, scope, coherence and fruitfulness. Conceptual change complicates progress; it does not erase it.
 
-But scientific theories are large structures.
+Larry Laudan, in *Progress and Its Problems* (1977), tried to describe progress without any appeal to truth. A research tradition progresses, he argued, when it solves more empirical and conceptual problems while leaving fewer serious anomalies. An instrumentalist can say something similar: better science means more accurate predictions, broader empirical adequacy and more effective control, with no claim about hidden reality. These views capture practical success well, but they understate what science is trying to do. Scientists usually want to know not only what works but what exists.
 
-They contain equations, models, idealizations, ontology, and approximations.
+The strongest point on the realist side, in my view, is convergence. When independent methods arrive at the same answer, a single systematic illusion would have to explain many different successful routes. In *Les Atomes* (1913) Jean Perrin collected more than a dozen independent ways of estimating Avogadro's number, from Brownian motion and the sedimentation of tiny particles to radioactivity, the blue of the sky and black-body radiation, and they agreed to within the errors of the day. That agreement did more than any single experiment to convince sceptical chemists and physicists that atoms are real. The same pattern recurs: independent laboratories measure the same constants, different instruments detect the same phenomena, and competing theories are squeezed toward shared constraints. Scientists can disagree, but the world does not change to accommodate their disagreement.
 
-A theory can be wrong in some respects and extremely accurate in others.
+## Layers, Limits and Unevenness
 
-So scientific progress may require a notion of **approximate truth**.
+Scientific truth may be layered. Fluid dynamics is true enough at everyday scales, molecular physics explains where it breaks down, and quantum field theory lies deeper still. One level need not eliminate another. If reality is organised in levels, progress may consist in discovering more and more connected levels rather than one final vocabulary.
 
-## Newton Was Wrong—and Right
+Whether there is a final theory at all, nobody knows. Perhaps science will eventually find the fundamental laws; perhaps every deeper explanation will open another layer. Even a complete fundamental physics would not remove emergence, computational irreducibility, historical contingency or the need for explanations at higher levels. Complete fundamental laws would not mean complete practical knowledge.
 
-Newtonian gravity is not the deepest known theory of gravity.
+Progress is also uneven. One field may advance quickly while another stagnates. Some theories persist for social reasons, and some discoveries are lost and found again. Science is a human institution, and there is no guarantee of improvement every year. Long-term progress can coexist with local steps backwards.
 
-Relativity replaced it at fundamental level.
-
-Yet Newtonian mechanics still predicts falling objects, planetary motion, and engineering systems with extraordinary accuracy in appropriate regimes.
-
-Calling Newton simply "false" loses something important.
-
-The theory captured genuine structure within a domain.
-
-## Correspondence Limits
-
-New theories often reproduce old theories as approximations.
-
-Relativity approaches Newtonian results when speeds are small relative to light and gravity is weak.
-
-Quantum mechanics can recover classical behavior in suitable limits.
-
-This continuity supports a realist intuition.
-
-Scientific progress does not merely discard the past.
-
-It often explains why the past worked.
-
-## Approximate Truth
-
-A realist may say Newtonian theory was approximately true in its tested domain.
-
-The world behaves sufficiently like Newtonian predictions there.
-
-Later theories expand the domain and correct deeper assumptions.
-
-Scientific progress becomes a sequence of increasingly accurate representations.
-
-But measuring "distance from truth" formally is difficult.
-
-## Verisimilitude
-
-Philosophers use the term **verisimilitude** for truth-likeness.
-
-Popper hoped scientific progress could be understood as movement toward theories with greater truth content and less falsity.
-
-Formalizing this idea proved difficult.
-
-Still, the intuition remains attractive:
-
-one theory can be closer to reality than another even if neither is perfectly true.
-
-## Predictive Progress
-
-One clear form of progress is improved prediction.
-
-A new theory predicts more phenomena, more accurately, across wider domains.
-
-This is measurable.
-
-If theory B repeatedly predicts better than theory A, science has progressed instrumentally.
-
-The philosophical question is whether predictive improvement implies ontological truth.
-
-## Explanatory Progress
-
-Science also progresses by explanation.
-
-Newton unified terrestrial and celestial motion.
-
-Maxwell unified electricity, magnetism, and light.
-
-Evolution unified vast biological patterns.
-
-Explanatory scope can increase even when prediction was already good.
-
-Understanding itself seems to improve.
-
-## Unification
-
-A theory that explains many phenomena from fewer assumptions often feels closer to underlying structure.
-
-Why?
-
-Because reality seems less fragmented.
-
-Separate laws become manifestations of one framework.
-
-This is one reason physicists value unification.
-
-But unification is a methodological virtue, not proof of truth.
-
-Nature could contain irreducibly distinct structures.
-
-## Manipulative Success
-
-Science also increases control.
-
-We build semiconductors, lasers, vaccines, and satellites.
-
-This practical success suggests theories capture something real.
-
-It is difficult to manipulate nature reliably using completely wrong models.
-
-This is another version of the realist no-miracles intuition.
-
-## No-Miracles Argument
-
-Scientific realists argue:
-
-the best explanation for the extraordinary predictive and technological success of mature science is that its theories are at least approximately true.
-
-Otherwise, success would be miraculous.
-
-The argument is abductive.
-
-It does not deductively prove realism.
-
-But it is powerful.
-
-## Pessimistic Meta-Induction
-
-Anti-realists respond with history.
-
-Past science also had successful theories later abandoned.
-
-Phlogiston.
-
-Caloric fluid.
-
-Ether models.
-
-If previous generations mistook useful theories for truth, perhaps we are doing the same.
-
-This is the **pessimistic meta-induction**.
-
-Scientific success may not guarantee correct ontology.
-
-## Structural Realism
-
-Structural realism offers a compromise.
-
-Perhaps science becomes increasingly accurate about relations, equations, and causal structure even when its picture of entities changes.
-
-The structure linking observables may survive theory change.
-
-Science then approaches truth primarily at the level of relations.
-
-## Entity Realism
-
-Another route focuses on entities we can manipulate.
-
-Electrons.
-
-Genes.
-
-Viruses.
-
-If scientists can reliably intervene using them, their reality seems well supported even if theories surrounding them evolve.
-
-Progress may occur unevenly.
-
-We can become confident about entities before knowing their ultimate nature.
-
-## Kuhn's Challenge
-
-Kuhn complicates the idea of linear progress.
-
-Paradigms can change concepts, standards, and problem definitions.
-
-If standards themselves shift, comparing old and new theories becomes difficult.
-
-Kuhn still saw progress in problem-solving ability.
-
-But he resisted a simplistic picture of science marching directly toward one fixed final representation.
-
-## Incommensurability Is Not Incomparability
-
-Even if paradigms are partly incommensurable, they are not totally incomparable.
-
-Relativity predicts everything Newtonian mechanics predicts in its domain and more.
-
-Quantum theory explains phenomena classical mechanics cannot.
-
-Scientific communities can compare accuracy, scope, coherence, and fertility.
-
-Conceptual change complicates progress.
-
-It does not erase it.
-
-## Laudan and Problem-Solving Progress
-
-Philosopher Larry Laudan emphasized **problem-solving effectiveness**.
-
-A research tradition progresses when it solves more empirical and conceptual problems with fewer serious anomalies.
-
-This avoids committing to a final metaphysical truth.
-
-Science can progress by solving problems even if realism remains unsettled.
-
-## Instrumentalist Progress
-
-An instrumentalist can define progress without truth.
-
-Better science means more accurate predictions, broader empirical adequacy, and more effective control.
-
-No claim about hidden reality is required.
-
-This view captures practical success but may understate science's explanatory ambition.
-
-Scientists usually want to know not only what works but what exists.
-
-## Convergence
-
-Do independent scientific methods converge?
-
-Often, yes.
-
-Atomic theory is supported by chemistry, spectroscopy, scattering, microscopy, and quantum theory.
-
-The same underlying structures appear across independent methods.
-
-Convergence strengthens realism because one systematic illusion would need to explain many different successful pathways.
-
-## Approximation Across Scales
-
-Scientific truth may be layered.
-
-Fluid dynamics is true enough at macroscopic scales.
-
-Molecular physics explains its limits.
-
-Quantum field theory operates deeper still.
-
-One level need not eliminate another.
-
-If reality is hierarchical, then progress may involve discovering increasingly connected levels rather than one final vocabulary.
-
-## Is There a Final Theory?
-
-Perhaps science eventually finds fundamental laws.
-
-Perhaps every deeper explanation opens another layer.
-
-We do not know.
-
-Even a final physical theory might not eliminate complex emergence, computational irreducibility, historical contingency, or semantic explanation.
-
-Complete fundamental laws would not necessarily mean complete practical knowledge.
-
-## Error Reduction
-
-One modest way to define progress is:
-
-science reduces error.
-
-Measurements become more precise.
-
-Predictions improve.
-
-Systematic biases are discovered.
-
-Domains of failure become known.
-
-Even if final truth remains unreachable, moving away from demonstrable error counts as progress.
-
-## Science Does Not Move Uniformly
-
-Progress is uneven.
-
-One field may advance rapidly.
-
-Another may stagnate.
-
-Some theories persist for social reasons.
-
-Some discoveries are lost and rediscovered.
-
-Science is a human institution.
-
-There is no guarantee of monotonic improvement every year.
-
-Long-term progress can coexist with local regression.
-
-## Does Science Converge?
-
-Many areas show convergence.
-
-Independent laboratories measure the same constants.
-
-Different instruments detect the same phenomena.
-
-Competing theories narrow toward shared constraints.
-
-This suggests that reality exerts a stabilizing pressure.
-
-Scientists can disagree.
-
-The world does not change to accommodate the disagreement.
-
-## Truth as a Regulative Ideal
-
-Perhaps truth is best treated as a **regulative ideal**.
-
-Science acts as though there is a reality independent of our wishes and attempts to make representations increasingly answerable to it.
-
-We may never know that a final description has arrived.
-
-But the ideal guides testing, correction, and comparison.
-
-Truth functions as a direction even without a guaranteed endpoint.
-
-## A Careful Answer
-
-Does science move toward truth?
-
-A strong but cautious answer is:
-
-**Science clearly moves toward greater empirical accuracy, wider explanatory scope, stronger unification, and better control. These forms of convergence give substantial reason to think mature science often approaches real structure, even though history gives us no guarantee that current theories are final or literally true in every detail.**
-
-Progress is real.
-
-Finality is not assured.
-
-## The End of Part IV
-
-We began this part by asking what science is.
-
-We examined observation, measurement, evidence, models, experiment, prediction, computation, induction, explanation, causality, simplicity, demarcation, falsifiability, verification, realism, underdetermination, paradigms, and scientific change.
-
-We now understand science not as a machine that produces certainty, but as a disciplined method for learning under uncertainty.
-
-The next part widens the frame.
-
-Science is not humanity's only attempt to understand existence.
-
-Religion, myth, and mysticism also offer narratives, practices, and forms of meaning.
-
-The next question is therefore:
-
-**How should science and religion relate to one another?**
+So does science move toward truth? Science clearly moves toward greater empirical accuracy, wider explanatory scope, stronger unification and better control, and the convergence of independent methods gives good reason to think that mature science often approaches real structure. History gives no guarantee that our current theories are final or literally true in every detail. Perhaps truth is best treated as a **regulative ideal**: science works as though there is a reality independent of our wishes and keeps trying to make its descriptions answerable to it. We may never know that a final description has arrived, but the ideal still guides testing, correction and comparison. Looking back over this part of the series, from observation and measurement through induction, explanation, falsifiability and paradigms, that is the picture that remains: science is not a machine that produces certainty but a disciplined way of learning under uncertainty. It is not humanity's only attempt to understand existence, though. Religion, myth and mysticism offer their own stories, practices and kinds of meaning, and how science should stand toward them is a question for the next part.

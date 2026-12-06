@@ -13,426 +13,46 @@ tags:
    - philosophy-of-science
 ---
 
-Science depends on a simple expectation:
+Science depends on a simple expectation: the future will, in relevant ways, resemble the past. Water boiled at a hundred degrees yesterday and boils today, so we expect it to boil tomorrow under the same conditions. Electrons measured in one laboratory behave like electrons measured in another, and gravitational laws worked out in our corner of the solar system are applied to galaxies billions of light years away. Without this kind of generalization science would collapse into a list of past events. In *A Treatise of Human Nature* (1739–40) and again in *An Enquiry Concerning Human Understanding* (1748), the Scottish philosopher David Hume asked a question that has never been fully answered: **what justifies that expectation?**
 
-the future will, in relevant ways, resemble the past.
+## The Gap Between Past and Future
 
-Water boiled yesterday.
+The essay on the three ways of reasoning described induction as the move from observed cases to a broader pattern. Hume's point is about the structure of that move. We have seen many instances of A followed by B, and we infer that the next A will probably be followed by B. But the conclusion says something the premises do not contain. Past regularity does not logically entail future regularity, and the space between them is the problem.
 
-It boils today.
+The rising sun is the standard example. The sun has risen every day in recorded history, and that record strongly supports the expectation that it will rise tomorrow. Yet nothing contradictory follows from imagining that tomorrow is different. The conclusion is highly reasonable, but it is not deductively certain. Bertrand Russell gave the point a darker form in *The Problems of Philosophy* (1912): a chicken fed every morning by the farmer comes to expect food whenever he appears, until the morning he wrings its neck. The chicken's induction was perfectly sound by its own lights. It simply did not know what kind of world it lived in.
 
-We expect similar behavior tomorrow under similar conditions.
+Hume then showed that both obvious defences fail. Could induction be justified deductively? A proof would have to show that nature must continue uniformly, but we can conceive of a universe whose laws suddenly change, and conceiving it involves no contradiction. So the uniformity of nature is not a truth of logic. Could induction be justified by experience instead? Induction has worked well in the past, so it will probably keep working. But that argument is itself inductive: it infers future reliability from past reliability, and so assumes the very principle it is meant to prove. The common reply that "nature is uniform, similar causes produce similar effects" runs into the same wall. We believe nature is uniform because it has behaved uniformly in the cases we observed, which is again a move from past to future.
 
-Electrons measured in one laboratory behave like electrons elsewhere.
+## Habit, Not Reason
 
-Gravitational laws observed in our region are applied to distant galaxies.
+Hume's scepticism reaches causation itself. Strike billiard ball A and ball B moves. After seeing this many times we expect the second motion as soon as we see the first. But what do we actually perceive? Hume argued that experience gives us constant conjunction, one kind of event regularly followed by another, and never a visible power or necessity linking them. The feeling that B *must* follow comes from us, not from anything we observe in the balls.
 
-Without this kind of generalization, science would collapse.
+His positive account is psychological. Human beings naturally form expectations from repeated patterns; after seeing A followed by B many times, the mind anticipates B when A appears. Hume called this custom or habit. It is unavoidable, since no one can stop expecting the floor to hold them, and it is practically indispensable. But it is not a rational proof from first principles. Nature trains our expectations; reason does not justify them.
 
-David Hume asked a devastating question:
+This does not mean Hume destroyed science, and he did not think so himself. He showed that the justification of induction is philosophically hard, not that induction is useless. Science can be extraordinarily successful while lacking a non-circular proof that future regularities must resemble past ones. A practice can be rationally indispensable without being deductively grounded, and that distinction is the key to most of the replies that followed.
 
-**What justifies that expectation?**
+## Attempts at an Answer
 
-## The Structure of Induction
+Karl Popper tried to sidestep induction altogether. On his view scientists never prove universal theories from repeated observations; they propose bold conjectures and try to refute them, and one black swan can do what a million white ones cannot. The essay on Popper and falsifiability treats this view in detail. As an answer to Hume it has two weak points. Deciding which part of a failed test to blame (the theory, the instrument, the initial conditions) depends on broader evidential judgement, not on logic alone. And even Popperian scientists trust a theory that has survived many tests more than one that has never been tested, which means past success shapes future confidence. That looks very much like induction coming back through the side door.
 
-Inductive reasoning moves beyond observed evidence.
+Bayesian epistemology gives induction a mathematical structure. We begin with prior probabilities for our hypotheses, observe evidence and update them with Bayes' theorem:
 
-We have observed many instances of A followed by B.
+$$P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E)}$$
 
-We infer that future A-like cases will probably be followed by B.
+Each successful prediction raises the posterior probability $$P(H \mid E)$$ of the hypothesis that made it. This is a precise account of how confidence should grow, but it does not fully escape Hume. Why trust the probabilistic model? Why assume that future data come from the same process as past data? Some assumption of regularity is built in from the start.
 
-But the conclusion contains information not logically guaranteed by the premises.
+Hans Reichenbach, in *Experience and Prediction* (1938), offered a pragmatic defence instead. If any method can find the stable frequencies in nature, induction will eventually converge on them; if nature has no stable regularities, no method will succeed anyway. So induction is justified not because it is guaranteed to work, but because it is the best strategy available in any world where prediction is possible at all. Naturalized epistemology adds that our brains evolved in environments regular enough for learning to pay off, and organisms that ignored persistent patterns did badly. That explains why we trust induction, but evolutionary success is not philosophical justification. It tells us where the trust came from, not why it is warranted. A further reply argues that the continuing success of science is best explained by nature really having stable structure, since arbitrary laws would make systematic prediction unlikely. But that argument is abductive, an inference to the best explanation, and gives no deductive certainty either. Appealing to laws of nature does not close the gap: if laws persist, induction is reliable, but we know laws persist only through repeated evidence.
 
-Past regularity does not deductively entail future regularity.
+## Grue and the Choice of Categories
 
-That gap is the problem.
+In *Fact, Fiction, and Forecast* (1955) Nelson Goodman showed that the problem goes deeper than Hume suspected. Suppose every emerald examined before some future time T has been green, and we infer that all emeralds are green. Now define a new predicate: an object is **grue** if it is green when observed before T, or blue otherwise. Every emerald observation so far supports "all emeralds are grue" exactly as well as "all emeralds are green", yet the two predict different colours after T. Why do we project green and not grue?
 
-## The Sun Example
+Goodman's answer introduced the idea of **projectibility**. Some properties, such as green, mass or electric charge, seem fit for generalization, and others, like grue, look artificially constructed. Possible reasons appeal to natural kinds, to simplicity, to how entrenched a concept is in our language, to causal structure or to the support of scientific theory. Whatever the answer, the lesson is that past evidence alone does not mechanically fix one generalization. Induction depends on how we describe the world as well as on what we observe.
 
-The sun has risen every day in recorded history.
+## Induction in Machines and Laboratories
 
-Does that prove it will rise tomorrow?
+Machine learning faces the same problem in a modern form. A model trained on past data must generalize to new cases, and it does so only because we assume the training data and the future data share relevant structure. When the data-generating process changes, generalization fails. Medical data from one hospital may not transfer to another, economic patterns shift, and language changes from year to year. Statisticians call this **distribution shift**. Machine learning does not escape induction; it mechanizes it, and its failures are a daily reminder that inductive success depends on stability.
 
-No.
+Science itself rarely makes the crude claim that the future must be identical to the past. Its generalizations are conditional: under sufficiently similar conditions, and within the domain that has been tested, we expect similar behaviour. That is a weaker and more disciplined claim, and it admits boundaries. Scientists seldom stop an experiment to debate Hume, and they do not need to. But philosophy asks what makes the practice rational, and Hume's answer is that empirical knowledge rests on a bridge that cannot be built from deduction alone. We trust regularity because it has worked, because the alternatives are worse, because prediction keeps succeeding and because our whole way of knowing depends on it. None of these is a proof.
 
-The past pattern strongly supports the expectation.
-
-But no contradiction follows from imagining that tomorrow is different.
-
-The conclusion is highly reasonable.
-
-It is not deductively certain.
-
-Hume asks why reason permits the leap.
-
-## Demonstrative Reasoning Cannot Justify Induction
-
-Could induction be justified deductively?
-
-No.
-
-A deductive proof would need to show that nature must continue uniformly.
-
-But it is logically possible to imagine a universe in which laws suddenly change.
-
-No contradiction is involved.
-
-So induction cannot be established as a necessary truth by pure logic.
-
-## Probable Reasoning Seems Circular
-
-Perhaps we justify induction probabilistically.
-
-Induction has worked well in the past.
-
-Therefore it will probably continue to work.
-
-But this argument itself uses induction.
-
-We infer future reliability from past reliability.
-
-The justification presupposes the very principle it is supposed to prove.
-
-This is Hume's circularity problem.
-
-## Uniformity of Nature
-
-A common response says:
-
-nature is uniform.
-
-Similar causes produce similar effects.
-
-But how do we know that?
-
-Because nature has behaved uniformly in observed cases.
-
-Again, the argument moves from past observations to future expectation.
-
-Uniformity cannot simply be assumed as an independent empirical proof of induction.
-
-## Cause and Constant Conjunction
-
-Hume's skepticism extends to causation.
-
-We observe one event followed by another.
-
-Strike billiard ball A.
-
-Ball B moves.
-
-We come to expect the connection.
-
-But do we perceive a necessary causal power?
-
-Hume argues that experience gives us repeated conjunction, not a visible metaphysical necessity linking cause and effect.
-
-Our expectation grows from habit.
-
-## Habit
-
-For Hume, human beings naturally form expectations from repeated patterns.
-
-After seeing A followed by B many times, the mind anticipates B when A appears again.
-
-This habit is psychologically unavoidable.
-
-It is practically indispensable.
-
-But it is not the same as a deductive rational proof.
-
-Nature trains expectation.
-
-Reason does not fully justify it from first principles.
-
-## Does Hume Destroy Science?
-
-No.
-
-Hume does not show that induction is useless.
-
-He shows that its justification is philosophically difficult.
-
-Science can remain extraordinarily successful while lacking a non-circular proof that future regularities must resemble past ones.
-
-This distinction matters.
-
-A practice can be rationally indispensable without being deductively grounded.
-
-## Popper's Response
-
-Karl Popper attempted to avoid induction by emphasizing falsification.
-
-Scientists do not prove universal theories from repeated observations.
-
-They propose bold conjectures.
-
-Then they try to refute them.
-
-No number of white swans proves all swans are white.
-
-One black swan can refute the universal claim.
-
-This asymmetry is powerful.
-
-But Popper does not eliminate every inductive element of science.
-
-## Why Falsification Still Needs Background Assumptions
-
-Suppose an experiment contradicts a prediction.
-
-Should we reject the main theory?
-
-Maybe the instrument failed.
-
-Maybe initial conditions were wrong.
-
-Maybe an auxiliary hypothesis was false.
-
-Deciding which component to revise depends partly on broader evidential judgment.
-
-Science cannot operate as pure deductive falsification alone.
-
-## Repeated Success Still Matters
-
-Even Popperian scientists trust theories that survive many tests more than theories that have never been tested.
-
-Why?
-
-Because past predictive success influences future confidence.
-
-That looks inductive.
-
-A philosophy that bans induction completely struggles to describe actual scientific reasoning.
-
-## Bayesian Response
-
-Bayesian epistemology reframes induction as probabilistic updating.
-
-Start with prior probabilities.
-
-Observe evidence.
-
-Update using Bayes' theorem.
-
-Repeated successful predictions increase posterior confidence.
-
-This gives induction mathematical structure.
-
-But it does not entirely escape Hume's question.
-
-Why trust the probabilistic model?
-
-Why assume future data are generated by the same process?
-
-Some regularity assumptions remain.
-
-## Reichenbach's Pragmatic Response
-
-Hans Reichenbach offered a pragmatic defense.
-
-If any method can successfully learn stable frequencies in nature, induction is the method that will eventually converge toward them.
-
-If nature contains no stable regularities, no method can succeed anyway.
-
-So induction is justified not as logically guaranteed but as the best strategy available in a world where prediction is possible.
-
-This is a practical rather than deductive solution.
-
-## Naturalized Epistemology
-
-Another response treats human reasoning as part of nature.
-
-We use induction because organisms evolved in environments containing enough regularity for learning to work.
-
-Brains that ignored persistent patterns would perform badly.
-
-This explains why inductive cognition exists.
-
-But evolutionary success is not the same as philosophical justification.
-
-It explains the origin of trust, not necessarily its logical foundation.
-
-## Inference to the Best Explanation
-
-Some philosophers argue that the success of science itself is best explained by the idea that nature contains stable structures.
-
-If laws were arbitrary from moment to moment, systematic prediction would be unlikely.
-
-The continuing success of scientific inference supports realism about regularity.
-
-But this argument is itself abductive.
-
-It does not provide deductive certainty.
-
-## Goodman and the New Riddle of Induction
-
-Nelson Goodman sharpened the problem.
-
-Suppose every emerald observed before time T is green.
-
-We infer future emeralds will be green.
-
-Now define a strange predicate:
-
-**grue** = green before T and blue after T.
-
-All past emerald observations also support "all emeralds are grue."
-
-Why prefer green over grue?
-
-The problem shows that induction depends on which categories and predicates we treat as natural.
-
-Past evidence alone does not mechanically determine one generalization.
-
-## Projectible Predicates
-
-Goodman's puzzle introduces the idea of **projectibility**.
-
-Some properties seem appropriate to generalize.
-
-Green.
-
-Mass.
-
-Electric charge.
-
-Others look artificially constructed.
-
-Grue.
-
-Why?
-
-Possible answers appeal to:
-
-- natural kinds,
-- simplicity,
-- entrenched concepts,
-- causal structure,
-- scientific theory.
-
-Induction depends on representation as well as observation.
-
-## Machine Learning Faces the Same Problem
-
-A machine-learning model trained on past data must generalize to new cases.
-
-Why should it?
-
-Because we assume training and test data share relevant structure.
-
-If the data-generating process changes radically, generalization fails.
-
-This is a modern version of Hume's problem.
-
-Machine learning does not escape induction.
-
-It mechanizes it.
-
-## Distribution Shift
-
-A model trained in one environment may fail in another.
-
-Medical data from one hospital may not generalize.
-
-Economic patterns can change.
-
-Language usage evolves.
-
-This is **distribution shift**.
-
-It reminds us that inductive success depends on stability.
-
-The future need not resemble the past in every respect.
-
-## Science Uses Conditional Induction
-
-Scientific induction is rarely:
-
-"the past was like this, so the future must be identical."
-
-It is more often:
-
-"under sufficiently similar conditions and within this tested domain, we expect similar behavior."
-
-This is a weaker and more disciplined claim.
-
-It acknowledges boundaries.
-
-## Laws and Induction
-
-If laws of nature are real governing structures, perhaps induction is reliable because the same laws persist.
-
-But how do we know laws persist?
-
-Through repeated evidence.
-
-Unless law persistence is metaphysically necessary, Hume's challenge returns.
-
-A law-based ontology may explain regularity without fully solving epistemic access to it.
-
-## The Problem Cannot Simply Be Ignored
-
-Scientists rarely stop experiments to debate Hume.
-
-They do not need to.
-
-Science can function pragmatically.
-
-But philosophy asks what makes the function rational.
-
-Hume reveals that empirical knowledge rests on a bridge that cannot be built from deduction alone.
-
-We trust regularity because it has worked, because alternatives are worse, because prediction succeeds, and because our entire epistemic practice depends on it.
-
-None of these is a simple proof.
-
-## Fallibilism
-
-The most realistic response may be fallibilist.
-
-We do not claim induction guarantees truth.
-
-We treat it as a corrigible strategy.
-
-Expectations remain open to revision.
-
-Evidence updates confidence.
-
-When regularities fail, models change.
-
-Science becomes not a path to certainty but a disciplined way of learning under uncertainty.
-
-## Hume's Lasting Lesson
-
-The problem of induction teaches humility.
-
-Past success does not logically force future success.
-
-Repeated evidence can justify confidence without creating certainty.
-
-Scientific laws are trusted because they survive increasingly severe tests, not because philosophy has proved nature cannot change.
-
-That is enough for powerful knowledge.
-
-It is not absolute proof.
-
-## From Prediction to Explanation
-
-Even if induction lets us expect patterns to continue, science wants more than reliable prediction.
-
-We also ask why.
-
-Why did the eclipse occur?
-
-Why does a drug work?
-
-Why did the universe expand?
-
-Why do gases obey pressure relationships?
-
-Prediction and explanation are not identical.
-
-So the next question is:
-
-**What makes an explanation scientific?**
+The most realistic response is fallibilist. Induction does not guarantee truth; it is a strategy that can be corrected. Expectations stay open to revision, evidence moves confidence up or down, and when a regularity fails, models change. Scientific laws are trusted because they survive increasingly severe tests, not because anyone has proved that nature cannot change. That is enough for powerful knowledge, though not for certainty. It is also not the whole of what science wants. Knowing that an eclipse or a drug's effect will recur is prediction; knowing why it happens is explanation, and the two are not the same thing.

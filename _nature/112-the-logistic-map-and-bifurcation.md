@@ -19,383 +19,70 @@ $$
 x_{n+1}=rx_n(1-x_n)
 $$
 
-This is the **logistic map**.
+This is the **logistic map**. It was inspired by population growth, and the essay on chaos already mentioned that Robert May made it famous in 1976 as an example of how a tiny model can behave in complicated ways. This essay looks inside it. As the single parameter $$r$$ changes, the same one-line recurrence produces extinction, a stable population, regular oscillation, a cascade of period doublings, chaos, and windows where order returns. My claim is that the map is worth studying less as biology than as a complete, small laboratory in which every step from order to chaos can be computed by hand.
 
-It was inspired by population growth.
+## From Population to Equation
 
-Yet as the parameter $$r$$ changes, this one-dimensional recurrence produces:
+Let $$x_n$$ be the population in generation $$n$$, measured as a fraction of the largest population the environment could hold, so that it lies between 0 and 1. If growth were unconstrained we might write $$x_{n+1}=rx_n$$: more individuals produce proportionally more offspring, and the population grows geometrically for any $$r>1$$. Real populations face limited food and space. The factor $$1-x_n$$ captures this crudely: when the population is small it is close to 1 and growth is almost free, and as the population approaches the limit it falls toward 0 and chokes growth. The product of the two factors is a nonlinear feedback, and that nonlinearity is the source of everything that follows. (The continuous version of this idea is older; Pierre-François Verhulst proposed the logistic growth equation in 1838. The discrete map behaves very differently, because each generation jumps rather than flows.)
 
-- stable equilibria,
-- oscillation,
-- period doubling,
-- chaos,
-- windows of renewed order.
+For values of $$r$$ between 0 and 4, a starting value between 0 and 1 stays between 0 and 1 forever, so the sequence is always bounded. What changes with $$r$$ is the long-term behaviour, and a qualitative change of long-term behaviour caused by a change in a parameter is called a **bifurcation**. The logistic map is an ideal place to see bifurcations, because it has many of them and they can be followed exactly.
 
-The logistic map became a symbol of a larger discovery:
+## Fixed Points and Their Stability
 
-**simple deterministic rules can generate extraordinarily rich behavior.**
-
-## Why This Equation?
-
-Suppose $$x_n$$ represents a normalized population at generation $$n$$.
-
-If growth were unconstrained, we might write:
-
-$$
-x_{n+1}=rx_n
-$$
-
-More population produces more offspring.
-
-But real populations face limited resources.
-
-The factor:
-
-$$
-1-x_n
-$$
-
-reduces growth as the population approaches its effective carrying limit.
-
-The result is nonlinear feedback.
-
-## The Role of $$r$$
-
-The parameter $$r$$ controls growth intensity.
-
-For different values of $$r$$, the same equation behaves qualitatively differently.
-
-This makes the logistic map an ideal laboratory for studying **bifurcation**.
-
-A bifurcation occurs when changing a parameter causes a qualitative change in long-term dynamics.
-
-## Small $$r$$: Extinction
-
-For sufficiently small positive $$r$$, populations decline toward zero.
-
-The growth rate is too weak to sustain a nonzero stable population.
-
-The fixed point:
-
-$$
-x=0
-$$
-
-dominates.
-
-## Stable Population
-
-As $$r$$ increases, a nonzero stable fixed point appears.
-
-Starting from many different initial values, the sequence approaches one long-term population.
-
-The system forgets much of its starting condition.
-
-A single attractor governs the dynamics.
-
-## Stability Can Be Lost
-
-Increase $$r$$ further.
-
-The fixed point eventually becomes unstable.
-
-Instead of approaching one value, the system begins alternating between two.
-
-High.
-
-Low.
-
-High.
-
-Low.
-
-This is a **period-2 orbit**.
-
-The qualitative behavior has changed.
-
-That is a bifurcation.
-
-## Period Doubling
-
-Increase $$r$$ again.
-
-The period-2 cycle becomes unstable.
-
-A period-4 cycle appears.
-
-Then:
-
-- period 8,
-- period 16,
-- period 32.
-
-The system doubles its temporal complexity repeatedly.
-
-This sequence is called a **period-doubling cascade**.
-
-## Route to Chaos
-
-The period doublings accumulate faster and faster.
-
-Eventually the system enters chaotic behavior.
-
-Now the sequence:
-
-- remains bounded,
-- is deterministic,
-- does not settle into a simple repeating cycle,
-- becomes sensitive to initial conditions.
-
-No random term was added.
-
-Chaos emerged from iteration.
-
-## The Bifurcation Diagram
-
-A **bifurcation diagram** displays the long-term values of $$x_n$$ as $$r$$ changes.
-
-For low $$r$$:
-
-one branch.
-
-Then two.
-
-Then four.
-
-Then a dense branching pattern.
-
-The diagram visually records the transition from order to chaos.
-
-It is one of the iconic images of nonlinear dynamics.
-
-## Why Ignore the Early Iterations?
-
-When drawing a bifurcation diagram, researchers often discard the first many iterations.
-
-These are called **transients**.
-
-They show the system approaching its long-term behavior.
-
-What remains reveals the attractor.
-
-This distinction between transient and asymptotic behavior is central in dynamical systems.
-
-## Fixed Points
-
-A fixed point $$x^*$$ satisfies:
+A fixed point $$x^*$$ is a value that the map leaves unchanged:
 
 $$
 x^*=rx^*(1-x^*)
 $$
 
-One solution is:
-
-$$
-x^*=0
-$$
-
-Another, when appropriate, is:
+There are two solutions. One is $$x^*=0$$, extinction. The other is
 
 $$
 x^*=1-\frac{1}{r}
 $$
 
-But existence is not the same as stability.
-
-A fixed point can exist mathematically while nearby trajectories move away from it.
-
-## Stability Analysis
-
-To determine stability, we examine the derivative of the map near the fixed point.
-
-If the magnitude of the derivative is less than one, nearby deviations shrink.
-
-If it exceeds one, deviations grow.
-
-This connects local calculus to global dynamics.
-
-Stability itself changes as $$r$$ changes.
-
-## Bifurcation Is a Change in Possibility
-
-A bifurcation is not merely "the graph looks different."
-
-The structure of long-term behavior changes.
-
-A stable equilibrium can become unstable.
-
-New cycles can appear.
-
-Different attractors can emerge.
-
-A small parameter change can create a new dynamical regime.
-
-## Feigenbaum's Discovery
-
-Mitchell Feigenbaum studied the spacing between successive period doublings.
-
-He found that the ratios approach a universal constant of roughly:
+which lies between 0 and 1 only when $$r>1$$. But existence is not the same as stability. A fixed point can exist mathematically while every nearby trajectory runs away from it, like a pencil balanced on its tip. To test stability we look at the derivative of the map, $$f(x)=rx(1-x)$$, at the fixed point:
 
 $$
-4.669...
+f'(x)=r(1-2x)
 $$
 
-This is the **Feigenbaum constant**.
+If $$|f'(x^*)|<1$$, a small deviation shrinks at each step and the fixed point attracts; if $$|f'(x^*)|>1$$, the deviation grows. At $$x^*=0$$ the derivative is $$r$$, so extinction is stable when $$r<1$$: the growth rate is too weak to sustain any population. At $$x^*=1-1/r$$ the derivative works out to $$2-r$$, so the non-zero population is stable exactly when $$1<r<3$$.
 
-The remarkable part is not just the number.
+A worked example shows what this means. Take $$r=2.5$$. The formula predicts a stable population of $$1-1/2.5=0.6$$, and indeed, starting from 0.1 or 0.9 or almost anything else, the iterates settle on 0.6. The system forgets its starting point and a single attractor governs the dynamics. When we draw such long-term behaviour we discard the first few hundred iterations, the **transients**, because they only show the approach; what remains is the attractor itself. This distinction between transient and long-run behaviour is central to all of dynamical systems.
 
-Many different nonlinear maps show the same scaling.
+## Period Doubling and the Route to Chaos
 
-## Universality in Chaos
+At $$r=3$$ the derivative at the fixed point reaches $$-1$$ and the fixed point loses its stability. It still exists, but trajectories no longer settle on it. Instead they settle into an alternation between two values: high, low, high, low. This is a **period-2 orbit**, and its birth is the first bifurcation of the cascade. The two values can be found exactly by solving $$f(f(x))=x$$, which gives
 
-Why should unrelated equations share the same period-doubling ratios?
+$$
+x=\frac{(r+1)\pm\sqrt{(r+1)(r-3)}}{2r}
+$$
 
-Because certain routes to chaos depend more on broad mathematical structure than on microscopic details.
+For $$r=3.2$$ this gives about 0.513 and 0.799, and a computer run confirms that the population alternates between those two numbers forever. Notice that the square root is real only when $$r\ge 3$$, so the formula itself announces where the cycle is born.
 
-This echoes universality in phase transitions.
+Increase $$r$$ again and the period-2 cycle loses stability in turn. At $$r=1+\sqrt{6}\approx 3.449$$ it is replaced by a period-4 cycle; at $$r=3.5$$ the population visits roughly 0.501, 0.875, 0.383 and 0.827 in a repeating loop. Then come period 8, 16, 32, each appearing after a shorter increase in $$r$$ than the one before. The doublings pile up at about $$r_\infty\approx 3.5699$$. Beyond that point the sequence stays bounded and fully deterministic, yet it no longer settles into any repeating cycle. No random term has been added. Chaos has emerged from iteration alone.
 
-Different systems can belong to the same dynamical class.
+The shrinking gaps between doublings hide the most surprising fact about the cascade. If $$r_n$$ is the parameter value where the period-$$2^n$$ cycle appears, the ratio of successive gaps
 
-## Chaos Is Not Everywhere After Onset
+$$
+\delta=\lim_{n\to\infty}\frac{r_n-r_{n-1}}{r_{n+1}-r_n}\approx 4.669
+$$
 
-Once the logistic map becomes chaotic, order does not disappear permanently.
+is the **Feigenbaum constant**. As the essay on chaos described, Mitchell Feigenbaum found the same number in very different maps, and later in fluid and electronic experiments. The reason is that this route to chaos depends only on broad features of the map, essentially that it has a single smooth hump, and not on its formula. It is the dynamical counterpart of universality in phase transitions, where unrelated materials share the same critical exponents.
 
-There are **periodic windows**.
+The **bifurcation diagram** puts all of this into one picture. Along the horizontal axis runs $$r$$; above each value we plot the long-term values of $$x_n$$ after the transients are discarded. For low $$r$$ there is one branch, then it splits into two, then four, then a fine branching tree that dissolves into dense grey bands of chaos. It is one of the iconic images of nonlinear dynamics, and every feature in it can be traced back to the stability calculation above.
 
-For some parameter ranges inside the chaotic regime, stable cycles reappear.
+## Inside the Chaotic Regime
 
-One famous example is a period-3 window.
+Chaos in the logistic map is not uniform. The bifurcation diagram beyond $$r_\infty$$ is cut by white stripes, **periodic windows** where stable cycles reappear. The largest begins near $$r\approx 3.83$$ with a cycle of period three, which itself period-doubles back into chaos; the essay on order hidden inside chaos looks at these windows more closely. Period three also has a special place in the theory. In 1975 Tien-Yien Li and James Yorke proved that if a continuous map of an interval has a point of period three, it has points of every period, together with an uncountable set of trajectories that never become periodic. Their paper's title, "Period Three Implies Chaos", gave the subject its name. Li and Yorke's result turned out to be a special case of a theorem published by Oleksandr Sharkovsky in 1964, which orders all the natural numbers so that a cycle of any period forces cycles of every period that comes after it in the ordering, with 3 first of all. A small structural clue, one cycle of length three, guarantees enormously rich dynamics.
 
-The alternation between chaos and order reveals intricate structure.
+Inside the chaotic bands the butterfly effect, which the previous essay discussed in the atmosphere, can be seen with a pocket calculator. Take $$r=3.9$$ and start two runs at 0.2 and 0.2000001. For the first ten steps they agree to four decimal places. By step 20 they read 0.2926 and 0.2964. By step 30 they read 0.8876 and 0.6536 and are unrelated from then on. Every value still follows exactly from the one before; given exact $$x_0$$ and exact $$r$$, the whole sequence is fixed. The unpredictability comes from sensitivity combined with finite precision, which makes the map a clean demonstration that determinism does not imply long-term predictability.
 
-## Period Three
+The same point has a practical edge in computing. Computers store numbers with finite precision, and in a chaotic regime tiny rounding differences grow just as the difference between 0.2 and 0.2000001 did. Two machines, two compilers or two number formats can produce different trajectories after a few dozen steps from the same program. This does not make the mathematics inconsistent; it means that numerical representation itself becomes part of the dynamics. What remains reliable in such simulations are statistical properties, such as how often the trajectory visits each part of the interval, not individual long-range values.
 
-A celebrated result in dynamical systems is summarized by the phrase:
+## What the Map Is For
 
-**period three implies chaos.**
+The logistic map began as a population model, but its chaotic behaviour should not be read as a realistic description of most animal populations. Real populations have noise, age structure, spatial spread and changing environments, and ecologists still debate how often true chaos appears in the field. The map's lasting value is conceptual. It became a population model, a teaching example, a laboratory for the route to chaos and a test case for universality, which is a good example of how a scientific model can outgrow the problem that inspired it.
 
-The underlying theorem, associated with Li and Yorke, belongs to a broader ordering of periods.
-
-The presence of a period-3 orbit in certain one-dimensional maps guarantees extremely rich dynamics.
-
-Chaos can be inferred from a small structural clue.
-
-## Sensitive Dependence
-
-Inside chaotic regions, two nearby initial values can produce similar sequences at first.
-
-Then they diverge.
-
-This is the butterfly effect in a simple mathematical setting.
-
-The logistic map makes sensitive dependence visible without atmospheric complexity.
-
-## Determinism Remains
-
-Every value follows exactly from the previous one.
-
-Given exact $$x_0$$ and exact $$r$$, the sequence is fixed.
-
-There is no random choice.
-
-The unpredictability comes from sensitivity and finite precision.
-
-The map is a clean demonstration that determinism does not imply long-term predictability.
-
-## Finite Precision in Computers
-
-Computers represent numbers with finite precision.
-
-This matters in chaotic simulations.
-
-Two machines or numerical formats can eventually generate different trajectories from tiny rounding differences.
-
-That does not mean the mathematics is inconsistent.
-
-It means numerical representation becomes dynamically important.
-
-## Population Meaning Breaks Down
-
-The logistic map began as a population model.
-
-But for some parameter values, its chaotic behavior should not be interpreted as a realistic description of every biological population.
-
-Real populations have:
-
-- noise,
-- age structure,
-- spatial effects,
-- changing environments.
-
-The logistic map's deeper value is conceptual.
-
-It reveals nonlinear dynamics in minimal form.
-
-## A Model Can Outgrow Its Origin
-
-Scientific models often become useful beyond the systems that motivated them.
-
-The logistic map became:
-
-- a population model,
-- a dynamical-systems example,
-- a route-to-chaos laboratory,
-- a universality case.
-
-A simple equation became a conceptual microscope.
-
-## Bifurcation and Tipping
-
-Bifurcation resembles a tipping point.
-
-A small parameter change alters the qualitative regime.
-
-But not every tipping point follows the logistic map's structure.
-
-The general lesson is broader:
-
-gradual parameter change can produce abrupt dynamical change.
-
-## Order, Then Complexity, Then Order Again
-
-The logistic map destroys a simple narrative in which systems move smoothly from order to disorder.
-
-Instead we see:
-
-- stability,
-- periodicity,
-- doubling,
-- chaos,
-- periodic windows.
-
-Order and chaos interleave.
-
-The boundary is structured.
-
-## Why the Logistic Map Matters
-
-The map compresses several major lessons into one equation:
-
-- nonlinearity matters,
-- stability can change,
-- simple rules can generate complexity,
-- chaos can be deterministic,
-- universal patterns can appear across systems.
-
-It is less important as a literal population model than as a demonstration of dynamical possibility.
-
-## The Next Question
-
-The bifurcation diagram shows where trajectories go as parameters change.
-
-But what kinds of structures organize trajectories in state space?
-
-Some systems approach a point.
-
-Others a cycle.
-
-Chaotic systems can approach something stranger.
-
-That leads to:
-
-**attractors and strange attractors.**
+Bifurcation also resembles what is now often called a tipping point: a gradual change in a parameter produces an abrupt change in behaviour. Not every tipping point has the logistic map's structure, but the general lesson carries over, and it is the one I find most useful. The map breaks the simple story in which systems slide smoothly from order to disorder. Instead it shows stability, then periodicity, then doubling, then chaos, then windows of order inside the chaos, with a boundary between them that is itself finely structured. A single equation with one parameter compresses the main ideas of nonlinear dynamics: that stability can be lost, that simple rules can generate complexity, that chaos can be deterministic and that the same patterns can appear across very different systems. The bifurcation diagram shows where trajectories end up as the parameter changes; the shapes they settle onto in state space, from points and cycles to stranger objects, are the subject of the next essay on attractors and strange attractors.

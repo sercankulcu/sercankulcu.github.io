@@ -12,397 +12,44 @@ tags:
    - philosophy-of-science
 ---
 
-"Choose the simplest explanation."
+"Choose the simplest explanation." That slogan is often presented as Ockham's razor, and it is too crude. The principle does not say that the simplest idea is always true. Nature can be complicated, a simple theory can be wrong and a complicated one can be correct. The deeper principle is closer to this: **do not multiply assumptions beyond what the evidence requires.** Simplicity matters because unnecessary structure weakens an explanation, but simplicity always has to compete with accuracy, scope and evidence.
 
-That slogan is often presented as Ockham's razor.
+## What Ockham Said
 
-It is too crude.
+William of Ockham (c. 1287–1347) was an English Franciscan philosopher and theologian with a strong preference for ontological economy. The famous Latin line "entities should not be multiplied beyond necessity" does not appear in his surviving works in that form; it seems to have been put into circulation by the Irish Franciscan John Punch in 1639. What Ockham did write, several times, is closer to "plurality should never be posited without necessity." The idea is the same: do not posit more kinds of things than explanation requires.
 
-The principle is not:
+The difficulty is that simplicity is not one thing. A theory can be simple because it posits fewer entities, has fewer adjustable parameters, uses shorter equations, makes fewer assumptions, is easier to compute or gives the world greater conceptual unity. These measures can disagree, and there is no single universal scale on which to weigh them.
 
-the simplest idea is always true.
+**Ontological simplicity** concerns how many kinds of entity a theory needs. Suppose one theory explains planetary motion with gravity and ordinary matter, and another explains the same observations with gravity, ordinary matter and a separate invisible spirit assigned to each planet. If the spirits add nothing to prediction, the first theory is better, because the extra ontology does no work. **Theoretical simplicity** concerns structure: one general principle may replace many independent rules. Newton's gravity unified falling apples and orbiting moons, and Maxwell unified electricity, magnetism and light. Unification of this kind reduces the number of independent assumptions and has been one of the most powerful forces in the history of physics.
 
-Nature can be complicated.
+## Fit Against Flexibility
 
-A simple theory can be wrong.
+**Parameter simplicity** is where the razor becomes mathematical. A model with enough adjustable parameters can fit almost any dataset; a polynomial with as many terms as data points will pass through every one of them. But such a model usually predicts new data badly, because it has learned the noise and accidental detail along with the signal. This is **overfitting**. A model with fewer free parameters is more constrained, so it risks being wrong, and when a risky model succeeds it earns more confidence.
 
-A complicated theory can be correct.
+Simplicity can also go too far. A straight line cannot describe a nonlinear system, and a one-variable climate model cannot represent regional processes. An explanation that omits real structure is **underfitting**. Good model selection balances the two. Einstein put the balance well in his 1933 Herbert Spencer lecture at Oxford: the aim of theory is to make its basic elements as simple and as few as possible without giving up an adequate account of any datum of experience. The popular version, "as simple as possible, but not simpler", is a later paraphrase, but it captures the same tension.
 
-The deeper principle is closer to this:
+Bayesian reasoning explains why simpler theories often get an advantage without any mystical preference for elegance. A highly flexible theory spreads its probability across many possible outcomes, while a constrained theory concentrates its probability on a few. If the constrained theory's outcome is the one observed, the evidence supports it strongly. In Bayesian model comparison this happens automatically: the evidence for a model $$M$$ is its average fit over all parameter values $$\theta$$,
 
-**Do not multiply assumptions beyond what the evidence requires.**
+$$P(D \mid M) = \int P(D \mid \theta, M)\, P(\theta \mid M)\, d\theta$$
 
-Simplicity matters because unnecessary structure weakens explanation.
+and a model with a large parameter space that the data do not need pays for it, because most of its parameter values predict the data poorly. This penalty is sometimes called the **Bayesian Occam factor**. Information theory gives a third view. The **minimum description length** principle, developed by Jorma Rissanen from 1978, favours the model that compresses the data best: instead of listing every observation, a good explanation gives a shorter description that generates them. But compression is not everything. "Magic did it" is very short and explains nothing, because it has no mechanism, no constraint and no predictive content. Simplicity operates only within empirical adequacy.
 
-But simplicity must compete with accuracy, scope, and evidence.
+Modern statistics turns this trade-off into tools: the Akaike information criterion (Hirotugu Akaike, 1973), the Bayesian information criterion (Gideon Schwarz, 1978), cross-validation, regularization and full Bayesian model comparison. They differ mathematically and philosophically, but they share one concern: fit must be balanced against complexity.
 
-## William of Ockham
+## When New Entities Earn Their Place
 
-William of Ockham was a medieval philosopher and theologian associated with a methodological preference for ontological economy.
+The razor does not forbid new entities; it forbids unnecessary ones. The discovery of Neptune, which the essay on prediction tells in full, is the standard case: positing an unseen planet to explain Uranus's wandering orbit added an entity, but the evidence required it and it produced a precise, testable position. The neutrino is another. In 1930 Wolfgang Pauli proposed an almost undetectable particle to account for energy and momentum that seemed to go missing in beta decay. It was a hypothetical, invisible entity, but it rescued conservation laws and had testable consequences, and in 1956 Clyde Cowan and Frederick Reines detected neutrinos from a nuclear reactor. Economy does not mean refusing invisible things. It means demanding that they do explanatory work.
 
-The famous wording "entities should not be multiplied beyond necessity" is not a literal quotation from him in that familiar form.
+Dark matter is a harder, more instructive case. Adding an invisible form of matter at first seems less simple than modifying the law of gravity. But simplicity cannot be judged by counting words. Dark matter helps explain galaxy rotation curves, gravitational lensing, the motions of galaxies in clusters, the pattern of the cosmic microwave background and the growth of large-scale structure. A modified-gravity theory may be simpler at the scale of a single galaxy and need extra structure elsewhere. What matters is economy across the whole body of evidence.
 
-But it captures the tradition associated with his name.
+Ptolemy's epicycles are often caricatured as an absurd pile of circles. The history is more nuanced: epicycles were sophisticated mathematical tools that predicted planetary positions well. The trouble came when corrections accumulated without any deeper unification. The problem was not circular geometry; it was explanatory and predictive economy. In the same way, a mechanism can make a theory look more complex while making it more coherent. Replacing one statistical law with a molecular mechanism of many parts adds detail, but it may unify many phenomena that were previously separate. Simplicity depends on the level of description.
 
-Do not posit more kinds of things than explanation requires.
+The razor is sharpest against **ad hoc** rescue. A theory fails, so we add a special exception; it fails again, so we add another. If the additions make no independent predictions, the theory becomes insulated from evidence, and complexity grows with no gain in explanation. That is exactly what the razor warns against. But auxiliary assumptions as such are not suspect. Every real theory uses models of its instruments, boundary conditions, approximation schemes and background theories. An auxiliary hypothesis is justified when it has independent support or opens new tests, as Neptune and the neutrino did. Used mechanically, the razor would reject necessary complexity.
 
-## Simplicity Is Not One Thing
+## The Limits of the Razor
 
-What makes a theory simple?
+Scientists often value elegance: symmetry, compact equations, unification. Elegance has guided major discoveries, but aesthetic preference can mislead, and a beautiful theory still needs evidence. Nature may not share human taste. Simplicity is also partly a matter of language. A mathematical transformation can compress an ugly equation, and a programming language can make one pattern short and another long. There may be no perfectly neutral language for measuring complexity. Yet the right variables can reveal real structure. Planetary motion looks complicated in Earth-centred coordinates and much simpler in a heliocentric, gravitational picture; thermodynamics becomes clear once it is written in terms of temperature and entropy. When a representation makes nature look simpler, it is often because the representation lines up with how nature is actually organized.
 
-Fewer entities?
+For this reason simplicity works best as a search strategy. The space of possible theories is enormous, and preferring candidates with fewer arbitrary assumptions, broader scope, stronger constraints and better unification helps scientists move through it. It does not prove the chosen theory true. And the razor can cut too deep. Evolution, the immune system, the climate and quantum field theory are all complex, and refusing a complex mechanism that the evidence demands, on the grounds that "the simpler theory is better", is dogmatism. Reality does not owe us minimalism.
 
-Fewer parameters?
-
-Shorter equations?
-
-Fewer assumptions?
-
-Less computational complexity?
-
-Greater conceptual unity?
-
-These can disagree.
-
-There is no single universal measure of simplicity.
-
-## Ontological Simplicity
-
-**Ontological simplicity** concerns how many kinds of entities a theory posits.
-
-Suppose one theory explains planetary motion using gravity and ordinary matter.
-
-Another explains the same observations using gravity, ordinary matter, and invisible spirits assigned separately to every planet.
-
-If the spirits add no predictive value, the first theory is preferable.
-
-The extra ontology does no work.
-
-## Theoretical Simplicity
-
-A theory can also be simple in structure.
-
-One general principle may replace many independent rules.
-
-Newtonian gravity unified terrestrial falling and celestial motion.
-
-Maxwell unified electricity, magnetism, and light.
-
-Unification reduces independent assumptions.
-
-This kind of simplicity is scientifically powerful.
-
-## Parameter Simplicity
-
-Models with many adjustable parameters can fit almost any dataset.
-
-A polynomial with enough terms can pass through every observed point.
-
-But such a model may predict new data poorly.
-
-Fewer free parameters often mean stronger constraints.
-
-A theory that risks being wrong can earn more confidence when it succeeds.
-
-## Overfitting
-
-Ockham's razor connects naturally to overfitting.
-
-An overly flexible model learns signal, noise, and accidental detail.
-
-A simpler model may generalize better.
-
-Modern statistics and machine learning formalize this intuition through regularization, information criteria, cross-validation, and complexity penalties.
-
-## But Underfitting Exists Too
-
-Simplicity can go too far.
-
-A straight line cannot model every nonlinear system.
-
-A one-variable climate model cannot represent every regional process.
-
-An excessively simple explanation omits real structure.
-
-This is **underfitting**.
-
-Good model selection balances simplicity and adequacy.
-
-## "As Simple as Possible"
-
-A popular saying associated with Einstein is often paraphrased as:
-
-"Everything should be made as simple as possible, but not simpler."
-
-Whatever the exact wording history, the idea captures the tension well.
-
-Simplify until further simplification destroys explanatory adequacy.
-
-## Simplicity and Probability
-
-Bayesian reasoning can help explain why simpler theories sometimes receive an advantage.
-
-A highly flexible theory spreads probability across many possible outcomes.
-
-A more constrained theory concentrates probability.
-
-If the constrained theory predicts the observed data, the evidence can support it strongly.
-
-The advantage comes from predictive concentration, not mystical preference for elegance.
-
-## Bayesian Occam Factors
-
-In Bayesian model comparison, complex models can be penalized automatically when their extra parameter space does not improve prediction enough.
-
-A model that can explain nearly anything gives lower specific probability to any one outcome.
-
-This is sometimes called a **Bayesian Occam factor**.
-
-Simplicity emerges from probability theory.
-
-## Minimum Description Length
-
-Information theory provides another perspective.
-
-The **minimum description length** principle favors models that compress data efficiently.
-
-A good explanation captures regularity.
-
-Instead of listing every observation separately, it provides a shorter generative description.
-
-This connects simplicity to compression.
-
-## Compression Is Not Everything
-
-A short description can still be wrong.
-
-"Magic did it" is short.
-
-It is not a useful scientific explanation because it lacks mechanism, constraint, and predictive content.
-
-Simplicity must operate within empirical adequacy.
-
-A compressed slogan is not automatically a theory.
-
-## Dark Matter and Ockham's Razor
-
-Dark matter is an instructive case.
-
-At first, adding invisible matter seems less simple than modifying gravity.
-
-But simplicity cannot be judged by counting words.
-
-A dark-matter framework helps explain galaxy rotation, gravitational lensing, cluster dynamics, CMB structure, and large-scale structure.
-
-A modified-gravity theory may be simpler at one scale but require additional structure elsewhere.
-
-Global explanatory economy matters.
-
-## Neptune and Extra Entities
-
-Uranus's orbital anomalies led astronomers to posit Neptune.
-
-Was adding an unseen planet a violation of Ockham's razor?
-
-No.
-
-The new entity was required by the evidence and generated a precise prediction.
-
-Ockham's razor does not forbid new entities.
-
-It forbids unnecessary ones.
-
-## Neutrinos
-
-Pauli proposed the neutrino to explain missing energy and momentum in beta decay.
-
-The particle was initially hypothetical and difficult to detect.
-
-But it preserved conservation principles and generated testable consequences.
-
-The neutrino was later observed.
-
-Again, economy does not mean refusing invisible entities.
-
-It means demanding explanatory work.
-
-## Epicycles
-
-Ptolemaic astronomy is often caricatured as an absurd pile of epicycles.
-
-The history is more nuanced.
-
-Epicycles were mathematically sophisticated tools for representing planetary motion.
-
-But as models accumulate adjustable corrections without deeper unification, they become less attractive.
-
-The problem is not circular geometry itself.
-
-It is explanatory and predictive economy.
-
-## Simplicity and Mechanism
-
-A mechanism can make a theory look more complex while actually increasing explanatory coherence.
-
-Suppose one statistical law is replaced by a molecular mechanism involving many components.
-
-The micro-description is more detailed.
-
-But it may unify many previously separate phenomena.
-
-Simplicity depends on level.
-
-## Ad Hoc Assumptions
-
-Ockham's razor is especially useful against **ad hoc** rescue.
-
-A theory fails.
-
-We add a special exception.
-
-Then another.
-
-Then another.
-
-If the additions produce no independent predictions, the theory becomes insulated from evidence.
-
-Complexity grows without explanatory gain.
-
-That is exactly what the razor warns against.
-
-## Auxiliary Hypotheses Are Not Automatically Bad
-
-Real theories always use auxiliary assumptions.
-
-Instrument models.
-
-Boundary conditions.
-
-Approximation schemes.
-
-Background theories.
-
-Adding an auxiliary hypothesis can be scientifically justified if it has independent support or generates new tests.
-
-The razor should not be used mechanically to reject necessary complexity.
-
-## Elegance and Truth
-
-Scientists often value elegant theories.
-
-Symmetry.
-
-Compact equations.
-
-Unification.
-
-Elegance has guided major discoveries.
-
-But aesthetic preference can mislead.
-
-A beautiful theory still requires evidence.
-
-Nature may not share human taste.
-
-Ockham's razor is methodological discipline, not an oracle of truth.
-
-## Simplicity Depends on Language
-
-A theory may look simple in one representational language and complicated in another.
-
-A mathematical transformation can compress an ugly equation.
-
-A coding language can make one pattern concise and another verbose.
-
-This creates a deep philosophical issue:
-
-simplicity is partly representation-dependent.
-
-There may be no perfectly neutral language for measuring complexity.
-
-## Natural Variables
-
-The right variables can transform complexity.
-
-Planetary motion looks complicated in Earth-centered coordinates.
-
-It becomes simpler in a heliocentric gravitational framework.
-
-Thermodynamics becomes clearer using temperature and entropy.
-
-Finding the right representation can make nature appear simpler because the representation aligns with real structure.
-
-## Simplicity as Discovery Heuristic
-
-Scientists use simplicity partly as a search strategy.
-
-The space of possible theories is enormous.
-
-Prefer candidates with:
-
-- fewer arbitrary assumptions,
-- broader scope,
-- stronger constraints,
-- better unification.
-
-This helps navigate theory space.
-
-It does not prove the chosen theory true.
-
-## The Razor Can Cut Too Deep
-
-Suppose evidence requires a complex mechanism.
-
-Refusing it because "the simpler theory is better" becomes dogmatism.
-
-Evolution is complex.
-
-The immune system is complex.
-
-Climate is complex.
-
-Quantum field theory is complex.
-
-Reality does not owe us minimalism.
-
-The correct principle is economy constrained by evidence.
-
-## A Better Formulation
-
-A useful modern version of Ockham's razor is:
-
-**Among theories that explain and predict the evidence comparably well, prefer the one that achieves this with fewer unsupported assumptions and less unnecessary complexity.**
-
-This avoids the simplistic idea that shorter always means truer.
-
-## Model Selection
-
-Modern science formalizes this tradeoff through tools such as:
-
-- Akaike information criterion,
-- Bayesian information criterion,
-- cross-validation,
-- regularization,
-- Bayesian model comparison.
-
-These methods differ mathematically and philosophically.
-
-But they share one concern:
-
-fit must be balanced against complexity.
-
-## The Next Problem
-
-Ockham's razor helps compare scientific explanations.
-
-But before comparing them, we need to know which claims count as scientific at all.
-
-Can any idea be made compatible with evidence?
-
-Can science be separated from pseudoscience?
-
-Is there one criterion that draws the boundary?
-
-This is the **demarcation problem**.
-
-**What separates science from non-science?**
+A more useful modern version of the principle reads: **among theories that explain and predict the evidence comparably well, prefer the one that does so with fewer unsupported assumptions and less unnecessary complexity.** That avoids the idea that shorter always means truer, and it keeps what Ockham was right about. The razor compares claims that are already scientific; it cannot tell us which claims count as scientific in the first place, and that is a separate and harder question.
