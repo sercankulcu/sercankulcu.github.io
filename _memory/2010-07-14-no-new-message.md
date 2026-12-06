@@ -8,26 +8,12 @@ tags:
    - loneliness
 ---
 
-The computer was working perfectly.
+Nothing was wrong with the computer. The connection was up, programs opened when asked, and the screen showed no error. The only thing I wanted from the machine was a message from one person, and that was the only thing it could not give me.
 
-The connection was fine, programs opened when asked, and nothing on the screen suggested a technical problem. Yet the machine felt useless because the one thing I wanted from it was a message from one person, and that was the only thing it could not produce.
+So I waited. For the first few minutes the silence meant nothing. Then the minutes began to collect explanations. She was busy. She had not seen it. I had written something wrong. I reread my own message until every word in it looked suspicious, including the ones I had chosen most carefully.
 
-So I waited.
+What made it harder was that computers usually answer. You click and a window opens; you type and letters appear. Even an error message at least admits that something happened. A person can simply say nothing, and silence comes with no progress bar, no estimate of time remaining, no spinning icon to show that something is happening in the background.
 
-At first, a few minutes meant nothing. Then time began collecting explanations. Perhaps she was busy. Perhaps she had not seen the message. Perhaps I had written something wrong. After enough silence, I could reread my own sentence until every word looked suspicious.
+I opened other windows, did something unrelated, and came back to check. Nothing. Music did not help; the wrong song can turn an ordinary delay into a private tragedy. The real helplessness was that there was no next step. The message was already sent, and a second one would look impatient. For someone used to fixing machines, this was the strange part: there was nothing to repair, nothing to restart, nothing to diagnose.
 
-The computer encouraged this behavior because computers usually respond. You click and something opens. You type and letters appear. Even an error message has the courtesy to tell you that something happened.
-
-A person can simply remain silent.
-
-There is no progress bar for that.
-
-I remember opening other windows, doing something unrelated, then returning to check again. Nothing. Music could make the situation worse, especially the wrong music, because a sad song was perfectly capable of turning an ordinary delay into a private tragedy.
-
-The helplessness came from having no useful next action. The message had already been sent. Another message might look impatient. There was nothing to repair, nothing to restart, nothing to diagnose.
-
-Only the empty space where a reply might appear.
-
-The computer had no fault.
-
-That did not make waiting in front of it any easier.
+I knew where the fault was not. It was not in the computer. Knowing that did not make sitting in front of it any easier.

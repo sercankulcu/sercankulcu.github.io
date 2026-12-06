@@ -9,42 +9,38 @@ tags:
   - software
 ---
 
-Java has existed since 1995, and in 2021 it is releasing a new version every six months, with Java 17 arriving later this year as the next long-term support release. The language has changed significantly over that period — records, sealed classes, pattern matching, text blocks, and a new approach to concurrency through Project Loom are all reshaping what Java code looks like. Behind that evolution are people who made specific technical decisions that influenced how millions of developers think and write code.
+Java has existed since 1995, and in 2021 it ships a new version every six months. Java 17, due in September, will be the next long-term support release. Records, sealed classes, pattern matching and text blocks are changing how everyday Java code looks, and Project Loom is preparing a new approach to concurrency. It is easy to talk about these as features of "the language", but each of them goes back to specific people who made specific decisions. Here are five whose work I meet almost every time I read or teach Java.
 
-## James Gosling — the original design
+## James Gosling — what to leave out
 
-James Gosling led the Java language project at Sun Microsystems in the early 1990s. His background in distributed systems and his experience with C++ shaped several of Java's most deliberate choices: automatic memory management, a unified object model, no multiple inheritance of implementation, and a security model designed for code running in untrusted environments.
+James Gosling led the language project at Sun Microsystems that started in 1991 as part of the Green project. The language was first called Oak and was meant for consumer devices; it found its real audience when the web arrived. His experience with C++ shaped several deliberate choices: garbage collection, a single class hierarchy, no multiple inheritance of implementation, no operator overloading, and a bytecode verifier for code downloaded from untrusted places.
 
-The "write once, run anywhere" promise was a real engineering goal, not only a marketing phrase. The Java Virtual Machine was designed to abstract over hardware differences in a way that earlier approaches had not. Whether that goal was fully achieved is a different debate, but the design shaped the platform's trajectory for decades.
+"Write once, run anywhere" was an engineering goal, not only a slogan. The Java Virtual Machine hid hardware differences behind one instruction set, and that decision is why the same JAR file can run on a laptop and on a server today. Gosling left Oracle in 2010, soon after it bought Sun, and has worked at Amazon since 2017. What I admire most in his design is the list of things he refused to add. Many of those omissions annoyed programmers in the 1990s and made large codebases easier to read later.
 
-## Joshua Bloch — API design as a discipline
+## Joshua Bloch — the API as a promise
 
-Joshua Bloch worked at Sun on the Java platform, where he designed the Collections Framework that shipped in Java 2. His book *Effective Java*, first published in 2001 and updated for later Java versions, went further than most technical books by treating API design as a discipline worthy of serious attention.
+Joshua Bloch designed the Collections Framework that shipped with Java 1.2 in 1998: `List`, `Set`, `Map` and the classes behind them. His book *Effective Java* (2001, with new editions in 2008 and 2017) is organized as numbered items of advice — prefer immutability, favor composition over inheritance, use generics carefully, minimize the accessibility of classes and members.
 
-His advice on item design, immutability, composition over inheritance, and the careful use of generics is drawn from practical experience with code used by millions of developers. The book argues that an API is a promise — and that promises are hard to break once made, because so much code may depend on the exact behavior you originally shipped.
+The idea that runs through the book is that a public API is a promise. Once other code depends on a method's exact behavior, you cannot quietly change it. That is why `java.util.Date` still exists, even though almost nobody would design it that way today. Bloch was also part of the long *Google v. Oracle* dispute, which the Supreme Court settled in Google's favor in April 2021: a nine-line `rangeCheck` method he wrote was one of the few pieces of literally copied code discussed in the trial. In my view *Effective Java* is still the best second book on the language: you read it after you can write Java, and it changes how you write it.
 
-In 2021, Bloch's influence is visible in how Java developers think about library design: favoring clarity over cleverness, preserving backward compatibility, and treating the public interface as something that deserves as much attention as the implementation.
+## Brian Goetz — concurrency and language evolution
 
-## Brian Goetz — language evolution and concurrency
+Brian Goetz is the lead author of *Java Concurrency in Practice* (2006), written with Tim Peierls, Joshua Bloch, Joseph Bowbeer, David Holmes and Doug Lea. It is still the standard explanation of thread safety, visibility and the Java Memory Model, a topic where a small misunderstanding produces bugs that appear only under rare timing.
 
-Brian Goetz joined Sun and later Oracle as Java Language Architect. His book *Java Concurrency in Practice*, co-authored with Doug Lea and others, became the standard reference for understanding threads, memory visibility, and the Java Memory Model — a topic where a small misunderstanding can produce bugs that appear only under specific timing conditions.
-
-His more recent work focuses on Project Loom, which introduces virtual threads to Java. The goal is to allow code written in the familiar thread-per-request style to scale far beyond what traditional OS threads allow. This would address one of Java's persistent weaknesses compared to non-blocking alternatives — without requiring developers to restructure all their code around callbacks or reactive chains.
+Today he is the Java Language Architect at Oracle. The recent language features — records, sealed classes and pattern matching — come from Project Amber, which he leads. He is also involved in Project Valhalla (value types) and in the design discussions around Loom's virtual threads, which aim to let ordinary thread-per-request code scale without rewriting it around callbacks. What I find instructive in his work is the pace: features arrive as previews, collect feedback over several releases, and only then become permanent.
 
 ## Doug Lea — the concurrency utilities
 
-Doug Lea's academic and practical work on concurrent data structures and algorithms contributed directly to the `java.util.concurrent` package that shipped in Java 5. Before that package existed, writing correct concurrent Java code required understanding low-level synchronization in detail. The package provided tested, efficient implementations of locks, queues, executors, and concurrent collections that most Java code has relied on ever since.
+Doug Lea is a professor at SUNY Oswego. His book *Concurrent Programming in Java* (1996) and his freely available `util.concurrent` library became the basis of JSR 166, which added the `java.util.concurrent` package to Java 5 in 2004. Before that, correct concurrent Java meant careful use of `synchronized`, `wait` and `notify`. After it, developers could use tested locks, thread pools, queues, `ConcurrentHashMap` and atomic variables. He later added the fork/join framework in Java 7. Most Java programmers use his code every day without knowing his name, which is perhaps the best compliment a library author can receive.
 
-## Rod Johnson — enterprise patterns in practice
+## Rod Johnson — simpler enterprise Java
 
-Rod Johnson created the Spring Framework, released in 2003, partly as a response to what he saw as unnecessary complexity in Java EE. The book accompanying the first Spring release, *Expert One-on-One J2EE Design and Development*, was itself an argument about how enterprise Java development should look: simpler dependency injection, separation of concerns, testability.
+Rod Johnson's book *Expert One-on-One J2EE Design and Development* (2002) argued that enterprise Java had become too heavy. The code that came with the book grew into the Spring Framework, which reached version 1.0 in 2004. Spring made dependency injection and plain Java objects normal, and it made enterprise code testable without a full application server. Its success pushed later Java EE versions toward the same simpler style. Spring Boot, released in 2014, removed most of the remaining configuration, and in 2021 it is the default starting point for many new Java services.
 
-Spring became one of the most widely used frameworks in enterprise Java development and influenced how later versions of Java EE itself were designed. In 2021, Spring Boot has made the "convention over configuration" approach Spring pioneered even more accessible.
+## What they have in common
 
-## What these people share
+None of these contributions came from knowing syntax well. Gosling decided what to leave out. Bloch treated API design as engineering. Goetz explained the gap between what programmers believe about threads and what the memory model guarantees. Lea turned research on concurrent data structures into a library that millions of programs depend on. Johnson showed that complexity in a framework is a choice.
 
-None of these contributions came from mastering syntax. Gosling made decisions about what to leave out of the language. Bloch applied engineering rigor to the question of how an API should feel to its users. Goetz traced the gap between what programmers believe about concurrency and what the memory model actually guarantees. Lea built the data structures that made reliable concurrency practical. Johnson argued that complexity in frameworks is a design choice, not an inevitability.
-
-A programming language is never only syntax. It grows through libraries, tools, books, frameworks, and people who care enough to improve the ecosystem over a long time. The Java of 2021 reflects decisions made by these people — and by many others — at specific moments in its history.
+When someone asks me what makes a "good Java developer", I think of this list. All five wrote clearly, explained their decisions in public, and cared about the ecosystem over decades, not only about their own code.
 
 For a structured introduction to the language itself, see the [Object-Oriented Programming with Java course](/teaching/object-oriented-programming-with-java/?lang=en).

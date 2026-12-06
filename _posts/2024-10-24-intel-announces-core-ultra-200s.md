@@ -9,10 +9,33 @@ tags:
   - history
 ---
 
-Intel released Core Ultra 200S desktop processors (codenamed Arrow Lake) on October 24, 2024 for the LGA1851 socket. The flagship Core Ultra 9 285K featured 8 Lion Cove P-cores and 16 Skymont E-cores — 24 cores total — with no HyperThreading on any core: Intel removed simultaneous multithreading (SMT) from Lion Cove's design entirely, arguing that the wider out-of-order execution engine in Lion Cove (larger instruction window, more execution units per core than Raptor Lake's Golden Cove) made SMT less valuable than adding real cores. The 285K had a 125W TDP base and 250W max turbo power, with boost clocks to 5.7 GHz. The design was a disaggregated package: the CPU compute tile was manufactured on TSMC N3B, the GPU tile on TSMC N5P, and the SoC and I/O tiles on TSMC N6, all connected via Intel's Foveros packaging — the same approach Intel used for Meteor Lake mobile (December 2023) now arriving at the desktop.
+Intel's new desktop processors, the Core Ultra 200S series (code name Arrow Lake), go on sale today, October 24, 2024, two weeks after their announcement. They need a new socket, LGA1851, and new Z890 motherboards. The first independent reviews are out, and the reaction is mixed in a way that tells us a lot about where Intel is right now.
 
-The integrated GPU (Xe-LPG architecture, as in Meteor Lake) included 4 Xe cores and hardware ray tracing, a significant upgrade from the UHD Graphics 770 in 13th/14th gen. Every Core Ultra 200S also included an NPU (Neural Processing Unit) rated at 13 TOPS, enabling Windows features like Live Captions, AI Explorer, and background removal without cloud round-trips. The memory platform moved from DDR5-5600 (13th/14th gen) to DDR5-6400, and PCIe 5.0 (×16 for primary GPU) remained from the previous generation.
+The timing is difficult. Intel has spent most of this year dealing with crashes on high-end 13th- and 14th-gen Core processors, which it traced to the chips requesting too much voltage and has been fixing with a series of microcode updates. Many buyers want to know whether the new generation leaves those problems behind. At the same time, AMD's Ryzen 9000 series has been on sale since August.
 
-Independent reviews at launch showed mixed results: in single-threaded benchmarks (Cinebench R23, SPEC CPU), the Core Ultra 9 285K outperformed its predecessor Core i9-14900K in efficiency but often matched rather than surpassed it in raw throughput despite the newer architecture, partly because Lion Cove's clock speed ceiling (~5.7 GHz) was lower than Raptor Cove's (~6.0 GHz on the Core i9-14900K). AMD's Ryzen 9000 series (Zen 5, launched July 2024 on TSMC N4) offered competition at similar price points. The removal of HyperThreading drew scrutiny in heavily threaded workloads (Blender, video encoding) where Raptor Lake's 32-thread configuration had exceeded the 285K's 24-thread (no-SMT) throughput in some tests — though Intel emphasized that the use case for the E-cores versus logical SMT threads was fundamentally different for scheduling efficiency under mixed loads.
+## What is new
+
+The flagship Core Ultra 9 285K, at $589, has 24 cores: 8 Lion Cove performance cores and 16 Skymont efficiency cores. It boosts to 5.7 GHz, with a base power of 125 W and a maximum turbo power of 250 W. Below it are the Core Ultra 7 265K at $394 and the Core Ultra 5 245K at $309, plus cheaper "KF" versions without integrated graphics.
+
+The biggest design change is that **HyperThreading is gone**. For more than twenty years Intel's performance cores have run two threads each. Lion Cove drops simultaneous multithreading, so the 285K runs 24 threads, against 32 on the Core i9-14900K. Intel's reasoning is that SMT costs power and chip area, and that with 16 efficient E-cores available for background and parallel work, it is better to make each P-core simpler and more efficient. Intel claims about 9% higher IPC for Lion Cove and much larger gains for the new Skymont E-cores.
+
+The second change is **how the chip is made**. Arrow Lake is not one piece of silicon but several tiles stacked on a base with Intel's Foveros packaging, as in the Meteor Lake laptop chips of December 2023. Most of the tiles are made by TSMC, not Intel: the compute tile on TSMC N3B, the graphics tile on N5P, and the SoC and I/O tiles on N6. For a company that built its identity on owning its factories, that is a remarkable admission of where the best process technology is today.
+
+Other changes:
+
+- An **integrated GPU** with four Xe cores and hardware ray tracing, much stronger than the UHD Graphics 770 of the last two generations.
+- An **NPU** rated at 13 TOPS, Intel's first in a desktop chip. That is well below the 40 TOPS Microsoft requires for Copilot+ PCs, so it is useful mainly for lighter tasks such as webcam effects.
+- Official memory support rises from DDR5-5600 to DDR5-6400, with support for the new CUDIMM modules.
+- More PCIe 5.0 lanes from the CPU (16 for graphics plus 4 for an SSD) and integrated Thunderbolt 4.
+
+## What the reviews found
+
+Tom's Hardware summed it up in its headline: big gains in productivity and power efficiency, but not in gaming. In single-threaded and many multi-threaded tests, the 285K is at or near the top of the charts, and it does this while using far less power than the 14900K. That alone is a big improvement for anyone who has fought to cool a Raptor Lake chip.
+
+Gaming is the weak point. In many games the 285K is slower than the 14900K it replaces, and it is well behind AMD's Ryzen 7 7800X3D, which costs less. Reviewers pointed to higher memory latency, since the memory controller now sits on a different tile from the cores, and the lack of SMT also hurts in a few heavily threaded workloads. Some results may improve with BIOS and Windows updates, but buyers should judge the chip as it is today.
+
+## My view
+
+Arrow Lake looks like a reset more than a product to win this year. Intel gave up HyperThreading, moved to tiles and handed its most important silicon to TSMC, and the first result is a cooler, more efficient chip that does not beat its predecessor where gamers look first. For a workstation that runs compiles and simulations all day, I find it attractive. For a gaming PC, I would still choose AMD this autumn.
 
 **Sources:** [Intel Core Ultra 9 Processor 285K specifications (Intel)](https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html), [Intel Launches Arrow Lake Core Ultra 200S (Tom's Hardware)](https://www.tomshardware.com/pc-components/cpus/intel-launches-arrow-lake-core-ultra-200s-big-gains-in-productivity-and-power-efficiency-but-not-in-gaming)

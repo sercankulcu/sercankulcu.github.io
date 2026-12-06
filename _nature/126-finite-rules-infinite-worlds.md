@@ -13,433 +13,71 @@ tags:
    - complexity
 ---
 
-Human descriptions are finite.
+Every description we can write is finite. A book has a last page, a program has a last line, and a grammar has a fixed number of rules. Yet finite descriptions can define collections with no upper limit. The previous essay showed how recursion works; this one looks at the infinity it produces. What kind of infinity is it, are there different kinds, and can finite rules reach all of them? The last question has a surprising answer.
 
-A book has finitely many pages.
+## Generating Instead of Listing
 
-A computer program has finitely many symbols.
-
-A grammar has finitely many rules.
-
-Yet finite descriptions can define structures with no fixed upper bound.
-
-This is one of the deepest ideas in mathematics and computation:
-
-**finite rules can generate infinite worlds.**
-
-## Counting
-
-The natural numbers begin simply:
+The natural numbers are the oldest example:
 
 $$
 0,1,2,3,\ldots
 $$
 
-No finite list contains them all.
+No finite list contains them all, but one rule is enough: given $$n$$, produce $$n+1$$. Listing every natural number would need infinite space. Saying how to generate them takes a single line. This is the power of a **generative description**: it replaces an infinite list with a short instruction.
 
-But one finite rule suffices:
-
-given $$n$$, produce $$n+1$$.
-
-A tiny successor rule defines an infinite sequence.
-
-## The Difference Between Listing and Generating
-
-To list every natural number would require infinite space.
-
-To specify how to generate them requires almost nothing.
-
-This is the power of a **generative description**.
-
-The rule compresses an infinite family.
-
-## Finite Alphabet, Infinite Strings
-
-Take an alphabet:
-
-$$
-\{0,1\}
-$$
-
-It contains only two symbols.
-
-But strings can have arbitrary length:
+The same pattern turns up wherever symbols are combined. The alphabet $$\{0,1\}$$ has only two symbols, but strings over it can have any length:
 
 $$
 0,\ 1,\ 00,\ 01,\ 10,\ 11,\ 000,\ldots
 $$
 
-A finite alphabet generates infinitely many possible finite strings.
-
-## Grammar
-
-A grammar can contain finitely many production rules.
-
-Yet it can generate sentences of arbitrary length.
-
-For example:
+A grammar with two rules,
 
 $$
-S\rightarrow aS
+S\rightarrow aS,\qquad S\rightarrow b,
 $$
 
-$$
-S\rightarrow b
-$$
-
-This produces:
+produces the infinite language
 
 $$
 b,\ ab,\ aab,\ aaab,\ldots
 $$
 
-Finite syntax opens an infinite language.
+Balanced parentheses can be nested without limit, as in $$()$$, $$(())$$, $$()()$$ and $$((()))$$. Arithmetic expressions such as $$1+2$$, $$(1+2)\times3$$ and $$((1+2)\times3)-4$$ can contain subexpressions inside subexpressions. Polynomials such as $$1$$, $$x+1$$ and $$x^2+3x+2$$ can have any degree. Set theory starts from the empty set and builds sets of earlier sets, with no final stage. In every case the rules are finite and the collection they define is not, because each rule can be applied to its own output.
 
-## Parentheses
-
-Balanced parentheses provide another example.
-
-Start with:
-
-$$
-()
-$$
-
-Then build larger forms:
-
-$$
-(())
-$$
-
-$$
-()()
-$$
-
-$$
-((()))
-$$
-
-Recursive rules generate arbitrarily deep nesting.
-
-Formal structure has no fixed maximum depth.
-
-## Arithmetic Expressions
-
-A finite grammar can define expressions such as:
-
-$$
-1+2
-$$
-
-$$
-(1+2)\times3
-$$
-
-$$
-((1+2)\times3)-4
-$$
-
-Subexpressions contain subexpressions.
-
-The grammar remains finite.
-
-The expression space is infinite.
-
-## Polynomial Expressions
-
-Polynomials can have arbitrary degree.
-
-A finite recursive definition can generate:
-
-$$
-1
-$$
-
-$$
-x+1
-$$
-
-$$
-x^2+3x+2
-$$
-
-and indefinitely more.
-
-Mathematical syntax grows recursively.
-
-## Sets
-
-Set theory also uses finite rules to define unbounded hierarchies.
-
-Start with the empty set.
-
-Build sets containing previous sets.
-
-The process can continue without a predetermined finite endpoint.
-
-Earlier we saw how mathematics can be built from emptiness.
-
-Now recursion supplies growth.
-
-## Fractals
-
-A fractal rule may have only a few lines.
-
-Apply it indefinitely.
-
-The result contains arbitrarily fine detail.
-
-The Koch curve.
-
-Sierpiński triangle.
-
-Mandelbrot set.
-
-Finite instruction becomes infinite geometry.
-
-## L-Systems
-
-An L-system has:
-
-- finite alphabet,
-- finite axiom,
-- finite productions.
-
-Yet repeated rewriting can generate arbitrarily large strings and drawings.
-
-Growth is unbounded because the rule reuses itself.
-
-## Programs
-
-A finite program can run indefinitely.
-
-For example:
+A program shows the same thing in action:
 
 ```text
 while true:
     print("A")
 ```
 
-The source code is finite.
+The source code is two short lines, and its output has no limit fixed in advance. A physical machine will eventually stop or break, but the computation it describes does not end by itself. The fractals, L-systems and Mandelbrot iterations of the earlier essays are visual versions of this idea, and the essay after next shows how human grammar uses it.
 
-The potential output is not bounded in advance.
+## Potential and Actual Infinity
 
-Physical machines eventually fail or stop.
+The counting rule suggests one picture of infinity: a process that can always take one more step. Philosophers call this **potential infinity**. A different picture treats the whole infinite collection as a finished object that exists all at once. This is **actual infinity**.
 
-The abstract computation can be indefinite.
+The distinction goes back to Aristotle. In Book III of the *Physics* he argued that infinity exists only potentially. You can always add another number or divide a line once more, but there is never a completed infinite quantity in the world. For about two thousand years most mathematicians followed him and treated actual infinities with suspicion. Modern mathematics changed its mind. Set theory takes the set of all natural numbers as a single object and reasons about it like any other.
 
-## Infinite Potential vs Completed Infinity
+## Cantor and the Sizes of Infinity
 
-There is a philosophical distinction.
+The person most responsible for this change was Georg Cantor. In the 1870s he began asking a question that sounds absurd: can one infinite set be larger than another? His tool was pairing. Two sets have the same size if their elements can be matched one to one with nothing left over. An infinite set that can be matched with the natural numbers is called **countable**, because its elements can be arranged in a list, first, second, third, and so on, even if the list never ends.
 
-### Potential infinity
-A process can always continue.
+Many infinite sets turn out to be countable. The integers can be listed as $$0,1,-1,2,-2,\ldots$$. The fractions can be listed too, with some cleverness. So can all finite strings over a finite alphabet: list the strings of length 1, then length 2, then length 3, and every string appears somewhere.
 
-### Actual infinity
-An infinite totality is treated as a completed object.
+The real numbers are different. In 1891 Cantor published his **diagonal argument**. Suppose someone claims to have a complete list of the real numbers between 0 and 1, written as infinite decimals. Build a new number by changing the first digit of the first number, the second digit of the second number, and so on down the diagonal. The new number differs from every number on the list in at least one place, so the list was not complete after all. No list can ever contain all the real numbers. They are **uncountable**, a strictly larger infinity than the natural numbers.
 
-Counting naturally suggests potential infinity.
+## More Worlds Than Rules
 
-Set theory often treats infinite sets as actual mathematical objects.
+Put these two results side by side and something striking follows. Every rule, grammar, program or definition we could ever write is a finite string over a finite alphabet. We have just seen that such strings are countable. So there are only countably many finite descriptions in total. But there are uncountably many real numbers, and uncountably many infinite sets of natural numbers.
 
-The distinction has ancient roots.
+The conclusion is unavoidable: almost all real numbers have no finite description at all. Alan Turing made a version of this precise in his 1936 paper "On Computable Numbers". He defined a real number as computable if some machine can print its digits one by one, showed that there are only countably many such machines, and concluded that the computable numbers are a tiny part of the real line. Numbers like $$\sqrt{2}$$ and $$\pi$$ have short generating rules. Most numbers do not; their digits follow no pattern that any finite rule could capture.
 
-## Aristotle
+This is a useful correction to the theme of this chapter. Finite rules can define infinite worlds, but only some of them. The infinities that rules can reach are the structured ones, the ones with a pattern that can be stated. The rest, which is most of them in Cantor's sense, can be proved to exist but never individually described. Later, information theory will give a related idea: a random sequence is one that cannot be compressed into anything shorter than itself.
 
-Aristotle accepted potential infinity more readily than actual completed infinity.
+## Rules Work by Excluding
 
-One can always add another number.
+One more point keeps "infinite" from sounding like "anything goes". An infinite space of possibilities is not the same as an unlimited one. A grammar generates infinitely many sentences, but it also rules out infinitely many malformed strings. Physical laws allow infinitely many trajectories and forbid infinitely many others. A developmental system can produce a vast number of organisms, yet most imaginable creatures can never arise from it. Rules create their infinite worlds by drawing boundaries, not by removing them.
 
-But he resisted treating infinity as a completed physical magnitude.
-
-Modern mathematics became more comfortable with actual infinities.
-
-## Cantor
-
-Georg Cantor developed a rigorous theory of infinite sets.
-
-He showed that infinities can have different sizes.
-
-The natural numbers are infinite.
-
-The real numbers are also infinite.
-
-Yet the real numbers form a strictly larger infinity.
-
-Finite rules can therefore define not merely infinity but different kinds of infinity.
-
-## Countability
-
-An infinite set is **countable** if its elements can be paired with natural numbers.
-
-Examples include:
-
-- integers,
-- rational numbers,
-- finite binary strings.
-
-Though infinite, they can be enumerated in principle.
-
-## Uncountability
-
-The real numbers are **uncountable**.
-
-Cantor's diagonal argument shows no list can contain every real number.
-
-This demonstrates a profound limit:
-
-some infinite spaces exceed any step-by-step enumeration.
-
-A finite definition can describe a set larger than any possible list.
-
-## Infinite Possibility from Finite Syntax
-
-Formal systems routinely have this structure:
-
-finite symbols,
-finite rules,
-infinite expressions.
-
-This is possible because expressions can be recursively nested without fixed maximum depth.
-
-Syntax is finite locally and unbounded globally.
-
-## Language
-
-Human language appears to exploit the same principle.
-
-A finite vocabulary and grammar can generate indefinitely many novel sentences.
-
-No speaker memorizes every possible sentence.
-
-Generativity makes language productive.
-
-This will become central later.
-
-## Computation
-
-A programming language has finite syntax rules.
-
-Yet programs can define enormous and potentially unbounded computations.
-
-The combination of:
-
-- recursion,
-- iteration,
-- memory
-
-creates open-ended behavior.
-
-Finite notation can control processes far larger than the notation itself.
-
-## Genetic Systems
-
-Biological genomes are finite.
-
-Organisms are finite.
-
-But evolutionary possibility is not one fixed list.
-
-Mutation, recombination, and development generate vast spaces of possible forms.
-
-Evolution repeatedly applies generative processes across generations.
-
-The analogy to formal recursion is useful, though biology is not an exact formal grammar.
-
-## Rules and Initial Conditions
-
-A finite rule does not define one world by itself.
-
-Initial conditions matter.
-
-The same dynamical law can produce different trajectories.
-
-The same grammar can generate different sentences.
-
-The same genetic system can generate different phenotypes.
-
-Generative capacity comes from rule plus state.
-
-## Constraints Create Structure
-
-An infinite possibility space is not the same as arbitrary possibility.
-
-Grammar excludes malformed strings.
-
-Physical law excludes impossible trajectories.
-
-Development excludes many imaginable organisms.
-
-Rules create infinity by constraining it.
-
-This is a crucial paradox-like lesson.
-
-## Compression
-
-A finite rule can compress an infinite family.
-
-Instead of storing every member, store the generator.
-
-This idea appears throughout:
-
-- mathematics,
-- science,
-- algorithms,
-- genetics.
-
-Understanding often means discovering the generator behind the data.
-
-## Not Every Infinite Set Has a Simple Rule
-
-The existence of simple generative infinities should not mislead us.
-
-Some structures have no short description.
-
-Random sequences may be incompressible.
-
-Later, information theory and computation will sharpen this distinction.
-
-Finite rules can generate vast complexity.
-
-They do not generate every infinite object equally simply.
-
-## Rule Complexity vs World Complexity
-
-A universe governed by simple laws can still contain enormous diversity.
-
-The laws need not encode every detail directly.
-
-Iteration, initial conditions, interaction, and history generate complexity.
-
-This is one answer to the question:
-
-Why can simple physics produce a complicated world?
-
-## The Philosophical Lesson
-
-Finite rules are powerful because they separate:
-
-**description size**
-
-from
-
-**consequence size**.
-
-A short definition can outrun any finite observer's ability to enumerate its consequences.
-
-This is why mathematics can be both compact and inexhaustible.
-
-## The Next Question
-
-Recursion becomes even more concrete when applied to mathematics and computation directly.
-
-How do recursive definitions build:
-
-- numbers,
-- sets,
-- algorithms,
-- data structures?
-
-That is the next step:
-
-**recursion in mathematics and computing.**
+That is what separates a generative system from a random one. The language of $$S\rightarrow aS,\ S\rightarrow b$$ is infinite, but you can tell immediately whether a string belongs to it. The natural numbers never end, but each one has a definite place. Finite rules give us infinities we can move around in, reason about and prove things about. Cantor showed that beyond them lies a far larger infinity that no rule can reach, and the gap between the two is one of the most surprising facts mathematics has found.

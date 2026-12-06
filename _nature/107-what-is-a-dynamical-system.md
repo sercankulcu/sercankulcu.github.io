@@ -13,415 +13,68 @@ tags:
    - models
 ---
 
-Nature changes.
+Nature changes. Planets move, populations grow and crash, pendulums swing, weather develops, neurons fire. To study change in a systematic way, mathematics uses one simple idea: a **dynamical system** is a rule that tells you how a state changes over time. From this idea come most of the concepts in this part of the series: stability, oscillation, attractors, bifurcations and chaos. It is worth building them up slowly, with one familiar object in hand, a pendulum.
 
-Planets move.
+## State and State Space
 
-Populations grow.
+A swinging pendulum at any moment has an angle and an angular velocity. If you know both, and you know the law of motion, you know everything the model needs to predict what happens next. That pair of numbers is the pendulum's **state**, and the numbers themselves are its **state variables**. For a simple population model, the state might be a single number, the population size. For weather, it is temperature, pressure, wind and humidity at thousands of points across the globe.
 
-Pendulums swing.
+Choosing the state variables is already a modeling decision. With too few, important behavior is missed: knowing only the pendulum's angle, you cannot tell whether it is about to swing left or right. With too many, the model becomes needlessly complicated. A good state contains exactly the information that matters for the future.
 
-Weather evolves.
+All possible states together form the **state space**. The pendulum's state space is two-dimensional: one axis for angle, one for angular velocity. Each point is one possible condition of the pendulum, and as time passes, the system traces a path through this space called a **trajectory**. This is the key trick of the whole subject. Instead of picturing a weight moving back and forth, we watch a single point move across a plane. A frictionless pendulum traces a closed oval, returning to the same states again and again; a pendulum with friction spirals inward toward the point of zero angle and zero velocity. Different starting points may converge, diverge, loop or wander, and these shapes can be seen at a glance. State space turns dynamics into geometry.
 
-Neurons fire.
+## Rules in Continuous and Discrete Time
 
-To study change systematically, mathematics uses the idea of a **dynamical system**.
-
-A dynamical system is a rule for how a state changes over time.
-
-This simple idea becomes the foundation for:
-
-- stability,
-- oscillation,
-- chaos,
-- attractors,
-- bifurcations.
-
-## State
-
-A system begins with a **state**.
-
-The state contains enough information, according to the model, to determine how the system evolves.
-
-For a pendulum, a state might include:
-
-- angle,
-- angular velocity.
-
-For a population model:
-
-- population size.
-
-For weather:
-
-- temperature,
-- pressure,
-- wind,
-- humidity
-
-across many locations.
-
-## State Variables
-
-The quantities defining the state are **state variables**.
-
-Choosing them is part of modeling.
-
-Too few variables:
-
-important dynamics are missed.
-
-Too many:
-
-the model becomes unnecessarily complicated.
-
-A good state representation captures the information relevant to future evolution.
-
-## State Space
-
-All possible states form a **state space**.
-
-A pendulum with two state variables has a two-dimensional state space.
-
-Each point represents one possible condition of the system.
-
-As time passes, the system traces a path through this space.
-
-This path is called a **trajectory**.
-
-## Trajectories
-
-A trajectory represents the evolution of the system.
-
-Instead of imagining a pendulum physically, we can watch its point move through state space.
-
-This abstraction reveals structure.
-
-Different starting points may:
-
-- converge,
-- diverge,
-- cycle,
-- wander.
-
-State space turns dynamics into geometry.
-
-## Continuous Time
-
-Some systems evolve continuously.
-
-Differential equations describe how variables change at every instant.
-
-For example:
+The rule can take two basic forms. In continuous time, a differential equation gives the rate of change at every instant:
 
 $$
 \frac{dx}{dt}=f(x)
 $$
 
-The function $$f$$ tells us the instantaneous rate of change.
+Here $$x$$ is the state and the function $$f$$ gives its instantaneous rate of change. For a pendulum with friction, written with angle $$\theta$$, length $$L$$, gravitational acceleration $$g$$ and a damping constant $$b$$, the rule is
 
-Classical mechanics commonly uses continuous-time dynamics.
+$$
+\frac{d^2\theta}{dt^2} = -\frac{g}{L}\sin\theta - b\,\frac{d\theta}{dt}
+$$
 
-## Discrete Time
+which becomes a pair of first-order equations once we treat the angular velocity as a second state variable. Newton's laws, Maxwell's equations, the equations of fluid flow and many population models are all rules of this kind. They do not just describe what exists; they say how states evolve.
 
-Other systems update in steps.
-
-A population may be modeled generation by generation.
-
-A computer simulation may update once per cycle.
-
-A discrete system can be written:
+In discrete time, the system updates in steps, as when an insect population is counted once per generation or a computer simulation updates once per cycle:
 
 $$
 x_{n+1}=f(x_n)
 $$
 
-The next state is obtained by applying a rule to the current state.
+The next state is found by applying the rule to the current one. This simple form will become central when we meet the logistic map.
 
-This simple form will become central in the logistic map.
+A system is **deterministic** if the current state fixes the future uniquely: same state, same rule, same future. Classical mechanics is usually modeled this way. Other models are **stochastic**, with the next state drawn from a probability distribution, as in models of radioactive decay, small populations or financial markets. Randomness and dynamics can live together. And, as the next essays will show, determinism does not guarantee that we can predict anything in practice.
 
-## Deterministic Systems
+## Where Things Settle
 
-A dynamical system is **deterministic** when the current state uniquely determines the future state according to the model.
-
-Same state.
-
-Same rules.
-
-Same future.
-
-Classical mechanics is often modeled deterministically.
-
-But determinism does not guarantee practical predictability.
-
-That distinction will soon become crucial.
-
-## Stochastic Systems
-
-Some models include randomness.
-
-The next state may be drawn from a probability distribution.
-
-Examples include:
-
-- radioactive decay,
-- population processes,
-- financial models.
-
-These are **stochastic dynamical systems**.
-
-Randomness and dynamics can coexist.
-
-## Differential Equations
-
-Many physical laws are dynamical laws.
-
-Newton's equations.
-
-Maxwell's equations.
-
-Fluid equations.
-
-Population-growth equations.
-
-They do not merely describe what exists.
-
-They specify how states evolve.
-
-A dynamical law is a rule of change.
-
-## Fixed Points
-
-A **fixed point** is a state that does not change.
-
-If:
+Some states do not change at all. In a discrete system, a **fixed point** is a state $$x^*$$ with
 
 $$
 f(x^*)=x^*
 $$
 
-in a discrete system, then $$x^*$$ remains fixed.
+and in a continuous system it is a state where the rate of change is zero. A pendulum hanging straight down and at rest is at a fixed point. So, in principle, is a pendulum balanced perfectly upside down. The difference between them is stability. Nudge the hanging pendulum and it swings back: small disturbances die out, like a marble at the bottom of a bowl. Nudge the upside-down pendulum and it falls: small disturbances grow, like a marble on top of a hill. Both states are mathematically possible, but only the stable one is ever seen for long.
 
-In continuous systems, the corresponding rate of change is zero.
+Not every system settles to a point. Some cycle. Predator and prey populations rise and fall in turn, hearts beat, and many biological rhythms repeat on their own. In state space this appears as a closed loop, and when nearby trajectories are drawn toward the loop it is called a **limit cycle**. The general name for a set of states that trajectories approach over time is an **attractor**. Fixed points and cycles are the simplest attractors; chaos will later introduce far stranger ones.
 
-Fixed points can be stable or unstable.
+A system can have more than one attractor, and then the starting point decides which one it reaches. The set of starting states that lead to a given attractor is its **basin of attraction**. A ball released on a landscape of several valleys ends up in one of them, and which valley depends on where it started. Near the border between two basins, very small differences in the starting state decide between two quite different futures.
 
-## Stable Fixed Points
+A **phase portrait** draws many trajectories in state space at once, showing how states flow rather than how one variable changes over time. On a single picture it reveals fixed points, cycles, attractors and the separatrices, the dividing curves between basins. For the pendulum, a phase portrait shows ovals of back-and-forth swinging near the bottom, wavy lines for a pendulum spinning over the top, and a separatrix between the two.
 
-A stable fixed point attracts nearby states.
+## Parameters, Laws and Choices
 
-Push the system slightly.
+Most rules also contain **parameters**: a growth rate, a damping constant, a temperature, the strength of a coupling between parts. Parameters are not state variables. They stay fixed while the state evolves, and they decide which dynamical system we are studying. Usually a small change in a parameter makes a small change in behavior. But sometimes it changes the behavior qualitatively: a stable fixed point becomes unstable, one stable state splits into two, or a cycle appears where there was none. Such a change is called a **bifurcation**, and sequences of bifurcations are one of the main routes into chaos.
 
-It returns.
+The starting state matters just as much as the rule. Two systems obeying the same law behave differently if they start differently: laws limit how things can evolve, and initial conditions select one trajectory among those allowed. In spatial systems, boundary conditions add further constraints. A guitar string's notes depend on its ends being fixed, and a fluid's flow depends on the shape of its container.
 
-A marble at the bottom of a bowl is an intuitive example.
+No model includes everything. A pendulum model may ignore air resistance, the bending of the rod and thermal noise. A good dynamical model keeps only the variables that dominate the behavior we care about. And since exact solutions are often impossible, the theory mostly asks qualitative questions instead. Is this state stable? Does the system oscillate? Which attractor does it approach? Does its behavior become chaotic? Henri Poincaré started this approach in the 1880s while studying the motion of planets, when he realized that the shape of trajectories could be understood even where the equations could not be solved.
 
-Stability means small disturbances die out.
+## A Common Language for Change
 
-## Unstable Fixed Points
+The same framework appears in mechanics and fluid flow, in population biology, epidemics and gene networks, in the firing of neurons and in economic growth and cycles. The mathematics travels between fields because change has common structures. Feedback is the clearest example. Positive feedback amplifies a change, negative feedback damps it, delayed feedback can produce oscillation, and nonlinear feedback can produce chaos. A thermostat, a predator-prey cycle and a bank run can all be described in this one language.
 
-An unstable fixed point repels nearby states.
-
-A marble balanced on top of a hill is a classic image.
-
-A tiny disturbance grows.
-
-The state may be mathematically possible but physically difficult to maintain.
-
-## Oscillations
-
-Some systems do not settle to one point.
-
-They cycle.
-
-Pendulums.
-
-Predator-prey populations.
-
-Biological rhythms.
-
-In state space, periodic motion forms a closed loop called a **limit cycle** in many contexts.
-
-## Attractors
-
-An **attractor** is a set of states toward which trajectories tend to evolve.
-
-Attractors can be:
-
-- fixed points,
-- cycles,
-- more complicated structures.
-
-They capture long-term behavior.
-
-Later, chaos will introduce **strange attractors**.
-
-## Basins of Attraction
-
-Different starting states may lead to different attractors.
-
-The set of starting conditions leading to one attractor is its **basin of attraction**.
-
-This matters in systems with multiple stable outcomes.
-
-Small differences in starting state can determine which future regime appears.
-
-## Phase Portraits
-
-A **phase portrait** shows trajectories in state space.
-
-Instead of plotting variable versus time, it shows how states flow.
-
-Phase portraits reveal:
-
-- equilibria,
-- cycles,
-- separatrices,
-- attractors.
-
-They are visual maps of dynamical possibility.
-
-## Parameters
-
-A dynamical rule often contains **parameters**.
-
-For example:
-
-growth rate,
-damping,
-temperature,
-coupling strength.
-
-Parameters are not state variables.
-
-They define which dynamical system we are studying.
-
-Changing a parameter can alter behavior qualitatively.
-
-## Bifurcations
-
-When a small parameter change causes a qualitative change in dynamics, we have a **bifurcation**.
-
-One stable state may split into two.
-
-A fixed point may become unstable.
-
-A cycle may appear.
-
-Bifurcations are gateways to chaos.
-
-## Initial Conditions
-
-The initial state matters.
-
-Two systems obeying the same law can behave differently because they start differently.
-
-This distinction is fundamental:
-
-**laws constrain evolution; initial conditions select a trajectory.**
-
-Many cosmological and physical questions depend on both.
-
-## Boundary Conditions
-
-In spatial systems, boundary conditions matter too.
-
-A vibrating string behaves differently depending on how its ends are fixed.
-
-Fluid flow depends on container geometry.
-
-Dynamical behavior is shaped by laws plus constraints.
-
-## Modeling Choices
-
-No model includes everything.
-
-A pendulum model may ignore:
-
-- air resistance,
-- flexibility,
-- thermal noise.
-
-A good dynamical model isolates the variables that dominate the behavior of interest.
-
-Simplification is essential.
-
-## Qualitative Analysis
-
-Exact solutions are often impossible.
-
-Dynamical-systems theory therefore asks qualitative questions:
-
-- Is the state stable?
-- Does the system oscillate?
-- Does it approach an attractor?
-- Does behavior become chaotic?
-
-We can understand dynamics without solving every equation exactly.
-
-## Dynamical Systems Across Science
-
-The framework appears everywhere.
-
-Physics:
-
-- mechanics,
-- fluids.
-
-Biology:
-
-- populations,
-- epidemics,
-- gene networks.
-
-Neuroscience:
-
-- neural activity.
-
-Economics:
-
-- growth and cycles.
-
-Ecology:
-
-- predator-prey systems.
-
-The mathematics travels across domains because change has common structures.
-
-## Feedback
-
-Feedback creates especially rich dynamics.
-
-Positive feedback amplifies.
-
-Negative feedback stabilizes.
-
-Delayed feedback can create oscillation.
-
-Nonlinear feedback can create chaos.
-
-Dynamical systems provide the mathematical language for these processes.
-
-## Time as Rule Application
-
-At an abstract level, dynamics means:
-
-state + rule → next state.
-
-This idea links physics, computation, and recursion.
-
-A system repeatedly applies a transformation.
-
-Simple repetition can generate enormous complexity.
-
-## The Next Question
-
-Some dynamical systems are easy to understand because effects add proportionally.
-
-Others are not.
-
-In nonlinear systems, interactions create thresholds, feedback, and unexpected behavior.
-
-The next distinction is one of the most important in complexity science:
-
-**What is the difference between linear and nonlinear worlds?**
+At its most abstract, a dynamical system is just a state, a rule and repetition: apply the rule, get the next state, apply it again. This links physics with computation and recursion, which later essays will develop, and it explains why so much complexity can come from so little. Whether the repetition stays tame or becomes wild depends largely on one property of the rule: whether effects simply add up in proportion to their causes, or whether they interact. That is the difference between linear and nonlinear systems, and it is the subject of the next essay.

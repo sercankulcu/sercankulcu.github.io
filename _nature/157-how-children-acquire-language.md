@@ -13,482 +13,52 @@ tags:
    - linguistics
 ---
 
-Children acquire language with astonishing speed.
+Children acquire language with astonishing speed. Nobody gives them a grammar textbook. What they hear is messy: half-finished sentences, people interrupting each other, different accents and pronunciations. Yet within a few years almost every child becomes a competent speaker of an extremely complex system. There is still no single accepted explanation of how this happens. The best current picture combines biological preparedness, statistical learning, social interaction, memory and pattern discovery, and the interesting questions are about how these pieces fit together.
 
-They are not given grammar textbooks.
+## Before the First Word
 
-They hear incomplete sentences.
+Language learning begins long before a child says anything recognisable. Newborns already prefer the rhythm of the language they heard in the womb, and during the first months infants attend closely to stress, intonation, sound contrasts and the turn-taking of conversation.
 
-People interrupt each other.
+One of their first problems is that speech has no spaces. The acoustic signal is continuous, so infants must discover where one word ends and the next begins. A famous experiment by Jenny Saffran, Richard Aslin and Elissa Newport in 1996 showed one way they might do it. Eight-month-old infants listened for two minutes to a stream of invented syllables in which some syllables always followed each other and others only sometimes did. Afterwards the infants could tell the reliable "words" from sequences that crossed word boundaries. They had tracked transition probabilities: if one syllable strongly predicts the next, the two probably belong to the same word. Language learning uses general pattern-detection abilities to extract structure from distribution.
 
-Pronunciations vary.
+Perception also narrows. Young infants can distinguish many speech contrasts from languages they have never heard. Janet Werker and Richard Tees found in 1984 that babies from English-speaking homes could hear certain Hindi and Salish consonant contrasts at six to eight months but had largely lost this ability by ten to twelve months. Experience tunes the brain toward the contrasts that matter in its own language. Expertise grows, and sensitivity to irrelevant distinctions fades.
 
-Yet within a few years, children become competent speakers of extraordinarily complex systems.
+Babbling, which usually begins around six or seven months, is not meaningless noise. Infants practise articulation, rhythm and turn-taking, and their babbling gradually takes on the sounds and melody of the surrounding language. Motor exploration and auditory feedback work together.
 
-How?
+## Words and Other Minds
 
-There is no single accepted answer.
+First words usually appear around the end of the first year, though the range is wide. Early vocabulary is about people, objects, routines and actions, and words quickly become tools for sharing attention. A child looks at an object, an adult looks at the same object and names it. This **joint attention** is one of the main ways children work out what words refer to.
 
-Language acquisition appears to combine:
+The problem is harder than it looks. Suppose an adult points at a dog and says, "Look, a dax!" Does "dax" mean the dog, its colour, its movement or its tail? The scene alone cannot decide. Children solve such puzzles by reading people: where the speaker is looking, what they are pointing at, what they seem to intend, how they react. Word meanings are not learned from sound statistics alone. Understanding minds helps children understand language.
 
-- biological preparedness,
-- statistical learning,
-- social interaction,
-- memory,
-- pattern discovery.
+Some word learning is remarkably quick. In a 1978 study, Susan Carey and Elsa Bartlett asked preschoolers to fetch "the chromium tray, not the blue one." After this single exposure many children had formed a rough idea that "chromium" was a colour word. This is called **fast mapping**. The first representation is incomplete, and later encounters refine it. Around the second year vocabulary growth often speeds up sharply. This "vocabulary spurt" probably does not mean a new mechanism switches on; it reflects accumulated knowledge of sounds, concepts and social cues, so that each new word becomes easier to learn.
 
-## Before Words
+## Grammar and the Evidence of Errors
 
-Language learning begins before children produce recognizable words.
+Children do not start with adult grammar. Early speech consists of short combinations such as "more juice" or "mommy go." Gradually the structure expands, and children begin marking tense, number and agreement.
 
-Infants attend to:
+The most revealing evidence comes from their mistakes. A child who has correctly said "went" may later start saying "goed." No adult says "goed," so the child cannot be imitating. The error shows that the child has inferred a rule, "add -ed for the past," and is applying it too widely. Jean Berko Gleason's "wug test" of 1958 made the same point experimentally: shown a picture of an invented creature called a wug and then two of them, children readily said "two wugs," a form they had never heard. Plurals such as "two foots" show the same productive rule at work. Eventually children learn that "go" and "went" belong together as an exception, so a mature system combines productive patterns with stored irregular forms.
 
-- rhythm,
-- stress,
-- phonetic contrasts,
-- turn-taking.
+Imitation therefore cannot be the whole story. Children produce sentences they have never heard and understand structures beyond any memorised phrase. Nor do they rely on correction. In a classic analysis, Roger Brown and Camille Hanlon (1970) found that parents mostly responded to whether a child's statement was true or polite, not whether it was grammatical. Children still converge on the grammar of their community.
 
-They are already learning properties of the speech or sign environment.
+## Innate Structure or Learned Patterns?
 
-Acquisition begins with perception.
+These facts motivated Noam Chomsky's **poverty of the stimulus** argument: children acquire structural knowledge that the limited and imperfect input does not seem to provide, so some linguistic constraints may be innate. Chomskyan theories call these constraints **Universal Grammar**, a set of principles that limit what human languages can look like. The content proposed for Universal Grammar has changed a great deal over the decades, and the strength of the argument is still debated. The next essay looks at Chomsky's position in more detail.
 
-## Speech Segmentation
+Few researchers deny that humans have biological capacities for language. The disagreement is about what exactly is innate: language-specific grammar, general sequence learning, social cognition or a particular memory architecture. Biological preparedness does not have to mean a fully specified grammar.
 
-Ordinary speech does not arrive with clear spaces between words.
+**Usage-based** theories, associated with researchers such as Michael Tomasello, put more weight on exposure, frequency, analogy and constructions. A child might first learn a specific pattern such as "I want X" and later generalise it, so that repeated examples build up an abstract construction. Distribution helps too: nouns and verbs occur in different surroundings, and children can infer grammatical categories from this. Meaning and form also support each other. In **semantic bootstrapping**, a child who recognises an agent, an action and an object can use these roles to work out sentence structure. In **syntactic bootstrapping**, studied by Lila Gleitman, the reverse happens: hearing "She daxed the toy," a child can tell from the sentence frame that "dax" is an action done to something.
 
-The acoustic signal is continuous.
+## Sign, Age and More Than One Language
 
-Infants must discover where one word ends and another begins.
+Children acquiring sign languages pass through the same stages as children learning speech. Laura-Ann Petitto and Paula Marentette reported in 1991 that deaf infants exposed to sign babble with their hands, producing repeated sign-like units, before their first signs. Language acquisition is not tied to sound.
 
-They can use statistical regularities.
+It is, however, tied to age. Early exposure usually leads to native-like mastery, and later exposure less reliably so. This is discussed as a **critical** or **sensitive period**, an idea Eric Lenneberg developed in 1967. Rare and tragic cases of children deprived of language until late childhood, such as the girl known as Genie, discovered in 1970 at the age of thirteen, suggest that a first language acquired late remains incomplete, especially in grammar. The exact boundaries and mechanisms are still debated.
 
-Some sound sequences occur together more often than others.
+Children can also acquire two or more languages at once without becoming confused. They learn to keep apart different vocabularies, grammatical patterns and social settings. Bilingual speakers often switch languages within a conversation, and this code-switching is not a sign of confusion. It follows grammatical regularities and carries social meaning, since the choice of language is itself a message.
 
-## Statistical Learning
+## Many Mechanisms Working Together
 
-Experiments show that infants can track transition probabilities between syllables.
+One useful way to tie these findings together treats learning as prediction. The developing brain constantly anticipates the next sound, the next word and the likely structure, and prediction errors update its internal model. This links language acquisition to broader theories of cognition.
 
-If one syllable reliably predicts another, they may group them as a unit.
-
-This suggests language learning uses general pattern-detection abilities.
-
-The learner extracts structure from distribution.
-
-## Phonetic Tuning
-
-Young infants can initially distinguish many speech contrasts.
-
-Over the first year, perception becomes more specialized for contrasts important in the languages they hear.
-
-The brain is tuned by experience.
-
-Learning increases expertise while reducing sensitivity to irrelevant distinctions.
-
-## Babbling
-
-Babbling is not meaningless noise.
-
-Infants practice:
-
-- articulation,
-- rhythm,
-- turn-taking.
-
-Babbling gradually reflects characteristics of the language environment.
-
-Motor exploration and auditory feedback work together.
-
-## First Words
-
-First words usually appear around the end of the first year, though development varies widely.
-
-Early vocabulary often concerns:
-
-- people,
-- objects,
-- routines,
-- actions.
-
-Words become tools for shared attention.
-
-## Joint Attention
-
-A child looks at an object.
-
-An adult looks at the same object and names it.
-
-This shared focus is **joint attention**.
-
-It helps children infer what words refer to.
-
-Language learning is social.
-
-## The Referent Problem
-
-Suppose an adult points to a dog and says:
-
-"Look, a dax!"
-
-What does "dax" mean?
-
-The dog?
-
-Its color?
-
-Its movement?
-
-Its tail?
-
-The situation is ambiguous.
-
-Children must infer intended reference.
-
-## Social Cues
-
-Children use cues such as:
-
-- gaze,
-- pointing,
-- intention,
-- emotional reaction.
-
-They do not learn word meaning from sound statistics alone.
-
-Understanding people helps them understand language.
-
-## Vocabulary Explosion
-
-At some stage, vocabulary growth often accelerates.
-
-Children begin learning many words rapidly.
-
-This does not mean a single mechanism suddenly turns on.
-
-It likely reflects accumulated:
-
-- phonological knowledge,
-- conceptual categories,
-- social understanding.
-
-Learning builds on itself.
-
-## Fast Mapping
-
-Children can sometimes form a rough word meaning after very few exposures.
-
-This is called **fast mapping**.
-
-The initial representation may be incomplete.
-
-Later encounters refine it.
-
-Word learning is iterative.
-
-## Grammar Emerges Gradually
-
-Children do not begin with adult grammar.
-
-Early speech can be short:
-
-"more juice"
-
-"mommy go"
-
-Then grammatical structure expands.
-
-Children begin marking:
-
-- tense,
-- number,
-- agreement.
-
-Development reveals increasing structural control.
-
-## Overgeneralization
-
-Children make systematic errors.
-
-They may say:
-
-"goed"
-
-instead of:
-
-"went."
-
-This is important evidence.
-
-If children only imitated adults, they would not invent "goed."
-
-The error shows they inferred a rule:
-
-past tense → add -ed.
-
-## Rule and Exception
-
-Eventually children learn that:
-
-go → went
-
-is irregular.
-
-Language acquisition therefore involves both:
-
-- productive patterns,
-- stored exceptions.
-
-A mature linguistic system combines generalization and memory.
-
-## Imitation Is Not Enough
-
-Children imitate.
-
-But imitation alone cannot explain acquisition.
-
-They produce sentences they have never heard.
-
-They make rule-based errors.
-
-They understand structures beyond memorized phrases.
-
-Language learning is generative.
-
-## Correction Is Limited
-
-Parents do not systematically correct every grammatical mistake.
-
-They often respond more to:
-
-- truth,
-- politeness,
-- conversational relevance.
-
-Yet children still converge toward local grammar.
-
-This helped motivate theories of internal constraints.
-
-## Poverty of the Stimulus
-
-Chomskyan linguistics emphasized the **poverty of the stimulus**.
-
-The argument says children acquire structural knowledge despite receiving limited and imperfect input.
-
-Therefore some linguistic constraints may be innate.
-
-The strength and scope of this argument remain debated.
-
-## Innate Capacity
-
-Few researchers deny that humans have biological capacities supporting language.
-
-The debate concerns what exactly is innate.
-
-Possibilities include:
-
-- language-specific grammar,
-- general sequence learning,
-- social cognition,
-- memory architecture.
-
-Biological preparedness need not mean a fully specified grammar.
-
-## Universal Grammar
-
-Some Chomskyan theories propose **Universal Grammar**:
-
-innate principles that constrain possible human languages.
-
-The exact content of Universal Grammar has changed across theoretical generations.
-
-It remains controversial.
-
-## Usage-Based Theories
-
-Usage-based approaches emphasize:
-
-- exposure,
-- frequency,
-- analogy,
-- constructions.
-
-Children learn recurring form-meaning patterns from actual interaction.
-
-Grammar emerges gradually from use.
-
-## Construction Learning
-
-A child may first learn specific patterns:
-
-"I want X."
-
-Then generalize the structure.
-
-Repeated exemplars create an abstract construction.
-
-Grammar can emerge from networks of learned patterns.
-
-## Distributional Learning
-
-Words occurring in similar contexts tend to have similar grammatical roles.
-
-Children may infer categories from distribution.
-
-For example, nouns and verbs appear in different structural environments.
-
-Statistical structure helps build grammar.
-
-## Semantic Bootstrapping
-
-Meaning can also help children infer syntax.
-
-If a child recognizes:
-
-agent,
-action,
-object,
-
-they can use those semantic roles to interpret sentence structure.
-
-This is sometimes called **semantic bootstrapping**.
-
-## Syntactic Bootstrapping
-
-The reverse can happen too.
-
-Children may use syntax to infer word meaning.
-
-If a new verb appears in:
-
-"She daxed the toy"
-
-its grammatical position provides clues.
-
-Syntax and semantics teach each other.
-
-## Sign Language Acquisition
-
-Children acquiring sign languages pass through developmental stages analogous to spoken-language learners.
-
-They babble manually.
-
-They learn signs.
-
-They acquire grammar.
-
-This confirms that language acquisition is not fundamentally tied to sound.
-
-## Critical Periods
-
-Language learning appears sensitive to age.
-
-Early exposure usually supports more native-like mastery.
-
-This is often discussed in terms of a **critical** or **sensitive period**.
-
-The exact boundaries and mechanisms remain debated.
-
-## Late First-Language Exposure
-
-Cases of severely delayed first-language exposure show that later acquisition can be difficult.
-
-This suggests early developmental experience matters profoundly.
-
-Language learning is shaped by brain development.
-
-## Bilingual Children
-
-Children can acquire multiple languages simultaneously.
-
-They do not necessarily become confused.
-
-They learn to track:
-
-- different vocabularies,
-- different grammatical patterns,
-- different social contexts.
-
-The human learning system can separate overlapping linguistic systems.
-
-## Code-Switching
-
-Bilingual speakers may switch languages according to context.
-
-This is not evidence of confusion.
-
-It can be a sophisticated social and grammatical behavior.
-
-Language choice itself carries meaning.
-
-## Error as Evidence
-
-Children's mistakes are scientifically valuable.
-
-Errors reveal hidden rules.
-
-A child saying:
-
-"two foots"
-
-shows productive pluralization.
-
-Acquisition can be studied through the structure of failure.
-
-## Language Acquisition and Prediction
-
-One useful perspective treats learning as prediction.
-
-The brain tries to anticipate:
-
-- next sound,
-- next word,
-- likely structure.
-
-Prediction errors update internal models.
-
-This connects language learning with broader theories of cognition.
-
-## No Single Mechanism Is Enough
-
-Statistical learning alone may not explain everything.
-
-Innate structure alone may not explain variation and development.
-
-Social interaction alone may not explain formal generalization.
-
-Language acquisition is probably multi-mechanistic.
-
-## Nature and Nurture Interact
-
-The old opposition:
-
-nature vs nurture
-
-is too simple.
-
-Genes build learning systems.
-
-Experience tunes them.
-
-Social interaction supplies data.
-
-Culture shapes conventions.
-
-Language emerges from interaction among all of these.
-
-## The Philosophical Lesson
-
-Children reveal that language is neither merely memorized nor simply preinstalled.
-
-It is learned by a biologically prepared organism embedded in a social world.
-
-The learner extracts generative structure from finite experience.
-
-## The Next Question
-
-No thinker shaped modern debate about language structure more than Noam Chomsky.
-
-He argued that language reveals something fundamental about the architecture of the human mind.
-
-To understand the debate, we need to ask:
-
-**What did Chomsky think language tells us about mind?**
+No single mechanism seems enough. Statistical learning alone may not explain every generalisation children make; innate structure alone does not explain variation between children and languages; social interaction alone does not explain formal rules. The old opposition of nature against nurture is too simple. Genes build learning systems, experience tunes them, social interaction supplies the data and culture provides the conventions. Children show that language is neither simply memorised nor simply preinstalled. It is built by a biologically prepared learner inside a social world, who extracts a generative system from a finite and imperfect sample, and who reveals that system most clearly in sentences like "I goed."

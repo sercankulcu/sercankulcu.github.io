@@ -33,6 +33,8 @@ Intel's Alder Lake (12th generation, launched November 2021) brought a hybrid de
 
 I skip the 12900KS that came out in April. It costs a good deal more for a small clock increase that gaming benchmarks barely show. AMD has announced Ryzen 7000 (Zen 4) for the autumn, but it is not available now.
 
+The one AMD chip that really tempts me is the Ryzen 7 5800X3D, released in April at $449. It stacks an extra 64 MB of cache on top of the processor, which gives it 96 MB of L3 in total, and in many games that cache alone lets an 8-core chip keep up with the 12900K. It also runs on an older, cheaper AM4 board with DDR4. For a pure gaming machine it may be the smarter buy. I stay with Intel here because the 12900K is also much faster in compiling, rendering and other work I do outside games.
+
 Alder Lake also means DDR5. The memory works on this platform, but it is still expensive, and its XMP profiles are less mature than DDR4's. The gain over fast DDR4 is real but modest in games. I take it anyway, because the premise is no compromise.
 
 ## The last big Ampere card
@@ -43,7 +45,7 @@ What would I play on it? This has been a strong year for PC players already: Eld
 
 ## Watts, heat and dollars
 
-The 12900K can draw 250 W under full load, and the 3090 Ti can draw 450 W. Together they need a 1200 W power supply, a 420 mm radiator for the CPU and a large case with strong airflow. This is the least elegant machine in the series.
+The 12900K is allowed to draw about 240 W under full load, and the 3090 Ti is rated at 450 W. Together they need a 1200 W power supply, a 420 mm radiator for the CPU and a large case with strong airflow. The 3090 Ti is also the first card I have seen with the new 16-pin 12VHPWR power connector; until power supplies with that plug become common, it comes with an adapter that takes three or four of the usual 8-pin cables. This is the least elegant machine in the series.
 
 The total would be roughly **$3,500–4,100** in the U.S. market, as an estimate. With prices finally falling, some parts may already be cheaper by the time you read this.
 

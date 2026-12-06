@@ -10,54 +10,18 @@ tags:
    - prehistory
 ---
 
-The settlement of the Americas was one of humanity's last great continental expansions. For much of the Ice Age, lower sea levels exposed Beringia, a broad region connecting northeastern Asia and northwestern North America.
+The settlement of the Americas was one of humanity's last great continental expansions, and one of the most argued about. During the coldest part of the last Ice Age, so much water was locked in ice sheets that sea level stood around 120 metres lower than today. The floor of the Bering Strait became dry land, a broad plain that scientists call Beringia, joining Siberia to Alaska. People could walk from Asia into the Americas without ever knowing they had crossed between continents.
 
-But the peopling of the Americas was not simply a walk across one land bridge followed by immediate southward movement. The timing, routes, and number of migrations remain active areas of research. Coastal pathways may have been important. Interior routes opened and closed as ice sheets changed. Archaeological discoveries continue to revise older models.
+For much of the twentieth century the story seemed simple. In the 1930s, finely made stone spear points were found with mammoth bones near Clovis, New Mexico. The Clovis culture, dated to roughly 13,000 years ago, was taken to be the first. The model was neat: hunters crossed Beringia, travelled south through an ice-free corridor that opened between the two great North American ice sheets, and spread quickly across the continent. Anything older was treated with deep suspicion.
 
-This uncertainty is a good example of science working properly. A historical model is not a sacred story. New evidence should be allowed to change it.
+That model broke under new evidence. At Monte Verde in southern Chile, Tom Dillehay's team excavated a camp with wooden structures, stone tools and plant remains dated to about 14,500 years ago, thousands of kilometres south of Alaska and older than Clovis. After long debate, most archaeologists accepted the site in the late 1990s. In Oregon's Paisley Caves, preserved human faeces have yielded human DNA about 14,300 years old. In 2016 a study of ancient plant and animal DNA from lake sediments suggested that the inland ice-free corridor could not have supported travellers until about 12,600 years ago, too late for Monte Verde. If people were in Chile before the corridor was usable, they probably came another way.
 
-What is clear is that human populations eventually spread across enormous distances. From Arctic environments to tropical forests. From mountains to plains. From coasts to deserts.
+The leading alternative is the Pacific coast. As the ice retreated, a strip of shoreline with seals, fish, shellfish and seabirds may have opened earlier than the inland route. People with boats could have moved along it quickly. The difficulty is that this coast now lies under the sea, drowned when the ice melted, so the best evidence may be out of reach. Other claims push the date further back. In early 2017, a new study of cut-marked horse bones from Bluefish Caves in the Yukon argued that people were there about 24,000 years ago. Genetic studies point to a long pause, often called the Beringian standstill, during which a population lived in Beringia, isolated from Asia, before moving south.
 
-Within relatively short geological time, people occupied most of the two continents.
+Genes also confirm continuity. In 2014 researchers sequenced the genome of a boy buried in Montana about 12,600 years ago with Clovis tools. He was closely related to many living Native Americans, especially in Central and South America. Whatever the exact routes, the first Americans were ancestors of the peoples Europeans met thousands of years later.
 
-That expansion required cultural flexibility. Food sources changed. Climate changed. Tools changed. Mobility strategies changed. Human beings repeatedly learned new landscapes.
+The uncertainty here is a sign of science working well. "Clovis first" was a reasonable model built on the evidence of its time, and it was defended hard. It gave way because careful excavation and new methods made the case for something older. The open questions now are about when, by which route, and in how many waves.
 
-The Americas also became home to extraordinary cultural diversity. Thousands of languages and social systems emerged over time. Later societies developed agriculture independently in several regions. Cities, states, monumental architecture, astronomy, mathematics, and complex political systems appeared.
+Once south of the ice, people spread from the Arctic to Tierra del Fuego, through grasslands, deserts, rainforests and the high Andes, within a few thousand years. Each region demanded new knowledge about plants, animals, water and seasons. Their arrival coincided with the loss of mammoths, mastodons and giant ground sloths, a debate of its own. Over the following millennia the Americas developed hundreds of language families and invented agriculture independently, with maize in Mexico and potatoes in the Andes.
 
-But all of that came much later. The first arrivals were small populations facing unfamiliar environments. Their success depended on cooperation and knowledge.
-
-The settlement of the Americas also intersects with the disappearance of many large mammals. Mammoths. Mastodons. Giant ground sloths. Other megafauna.
-
-Climate change at the end of the Ice Age clearly affected ecosystems. Human hunting may also have contributed. The exact balance differed by species and region.
-
-What matters for the larger human story is that our arrival often changed ecological systems. Humans were no longer passive occupants. Even small populations could influence vulnerable species.
-
-This is a recurring pattern. Technology magnifies biological power.
-
-A human body is not physically overwhelming compared with many large mammals. A coordinated group with projectiles, planning, fire, and shared knowledge becomes a different kind of predator.
-
-Culture changes ecology.
-
-The Americas also reveal how quickly later history can erase earlier complexity. European colonization after 1492 caused enormous demographic collapse through disease, warfare, forced labor, displacement, and social disruption. Many societies were destroyed or transformed before outsiders documented them carefully.
-
-This created a false historical impression. Colonizers sometimes described landscapes as empty or underused because the populations that had shaped them had already been devastated. Absence was mistaken for timeless wilderness.
-
-This is why population history matters. A landscape can carry the ghost of societies no longer visible.
-
-Human settlement leaves traces beyond buildings. Fire regimes. Plant distributions. Soils. Paths. Managed forests. Archaeology increasingly reveals environments shaped through long-term human activity.
-
-The arrival in the Americas therefore belongs to a larger lesson. Humans carry culture into ecosystems. Then culture changes ecosystems. The boundary between natural and human history becomes difficult to separate.
-
-Modern environmental debates often search for a pristine baseline before human influence. In many regions, no such recent baseline exists. Humans have been part of ecosystems for thousands of years.
-
-The problem is not human influence itself. The problem is destructive scale and unsustainable feedback.
-
-Early populations often altered environments slowly enough to adapt. Industrial systems can change them faster than institutions respond.
-
-The settlement of the Americas also marks the near completion of humanity's terrestrial expansion. By this point, Homo sapiens occupied almost every major habitable region of the planet. The species had become global.
-
-But global presence did not create global unity. People were separated by enormous distances. Cultures diverged. Languages multiplied.
-
-Humanity became one species living in many worlds.
-
-Civilization would later reconnect some of those worlds through trade, conquest, migration, and empire. For now, diversity deepened.
+The later history of the continent shows how easily that long human past can be hidden. When Hernando de Soto's expedition crossed the American Southeast between 1539 and 1543, it passed through populous chiefdoms with towns and earthwork mounds. When the French explorer La Salle travelled down the Mississippi in 1682, much of the region looked thinly peopled. Epidemics brought by Europeans had spread ahead of the colonists themselves. Later settlers took the forests and plains they found for untouched wilderness, when in many places they were the overgrown remains of societies that had shaped them for thousands of years. The first arrivals across Beringia began that history; colonisers mistook its aftermath for its absence.

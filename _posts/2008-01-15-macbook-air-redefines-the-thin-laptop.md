@@ -8,12 +8,36 @@ tags:
   - computing-history
 ---
 
-Steve Jobs introduced the MacBook Air at Macworld on January 15, 2008, sliding it out of a manila envelope to illustrate its thinness. The MacBook Air was 0.16 inches at its thinnest edge and 0.76 inches at its thickest, 3 lb (1.36 kg), with a 13.3-inch 1280×800 display. It launched at $1,799 with a 1.6 GHz Intel Core 2 Duo (a custom LV — low voltage — version using a 65nm die in a smaller package than standard laptops), 2GB RAM soldered to the board, an 80GB 4200 RPM PATA hard drive, or optionally a 64GB SSD for $999 more. Ports: one USB-A, one Micro-DVI, one 3.5mm headphone jack. No Ethernet, no optical drive, no removable battery.
+At Macworld today, January 15, 2008, Steve Jobs took a laptop out of an ordinary office envelope. It was the MacBook Air, and the envelope trick says most of what Apple wants people to remember about it: it is thin.
 
-The battery was fixed — users could not swap it — requiring a service visit for replacement. Optical discs (CDs, DVDs) were accessed via Remote Disc, a software feature that let the MacBook Air share another Mac or PC's optical drive over Wi-Fi. USB peripherals required a hub since there was only one port. The hard drive version's 4200 RPM drive was significantly slower than the 5400–7200 RPM drives in competing laptops, making the machine feel sluggish for disk-intensive tasks; the SSD option ($999 more) solved this but cost $2,798 total.
+## The numbers
+
+The MacBook Air is 0.16 inches (about 4 mm) at its thinnest edge and 0.76 inches (19 mm) at its thickest, and it weighs 3 pounds (1.36 kg). It has a 13.3-inch LED-backlit screen at 1280×800 and a full-size, backlit keyboard. The base model costs $1,799 and has:
+
+- a 1.6 GHz Intel Core 2 Duo, with 1.8 GHz as an option;
+- 2 GB of RAM, soldered to the board;
+- an 80 GB, 1.8-inch hard drive spinning at 4200 RPM, or a 64 GB solid-state drive for $999 extra;
+- 802.11n Wi-Fi and Bluetooth 2.1;
+- one USB port, one micro-DVI video output and a headphone jack.
+
+Apple claims up to five hours of battery life. The processor is a special version of the Core 2 Duo that Intel made for Apple in a much smaller package than the normal laptop chip, so it fits the thin case. The trackpad is also new for a Mac laptop: it understands multi-touch gestures such as pinching to zoom and rotating with two fingers, ideas taken from the iPhone. Shipping starts in about two weeks.
+
+## What was left out
+
+Making a laptop this thin means removing things, and the list is long. There is no optical drive, no Ethernet port, no FireWire and only one USB port. The battery is sealed inside and cannot be changed by the user; replacing it is a service job. To install software from a disc, you either buy an external USB SuperDrive for $99 or use Remote Disc, a feature that borrows the optical drive of another Mac or PC over the network.
+
+The storage is the weakest part. A 1.8-inch, 4200 RPM drive, the same small size used in the larger iPods, is slow compared with the 5400 to 7200 RPM drives in normal laptops, so starting programs and copying files will take longer. The SSD fixes this, but it raises the price to at least $2,798, which is a lot of money for any laptop in 2008.
+
+## How it compares
+
+Thin and light laptops are not new. Sony, Toshiba, Panasonic and Lenovo have sold small ultraportables for years, and some of them are lighter than the Air. The difference is that most of them save weight with smaller screens and keyboards. Apple kept a full-size keyboard and a 13-inch screen and made the case thinner instead. It is a different set of compromises: big enough to work on all day, thin enough to forget in a bag, but with almost no ports.
+
+## My view
+
+I would not buy the MacBook Air as my only computer. One USB port is too few for someone who uses an external disk, a mouse and a memory stick, and the slow drive will annoy anyone who compiles large programs. But I think the design is more important than this first model. Apple is betting that most people rarely use optical discs, that Wi-Fi is now everywhere, and that the network can replace many cables. I think that bet is basically right, even if it is a little early. If solid-state drives get cheaper, the main weakness of this machine will disappear, and other manufacturers will probably copy the idea.
 
 ## Afterwards
 
-In 2011, Intel launched the Ultrabook category, a PC specification requiring a thickness under 0.8 inches and a price under $1,000. The MacBook Air was cited as an example of a system that fit the definition. ASUS showed the UX21, later sold as the ZenBook, as the first Ultrabook, and Lenovo's ThinkPad X1 Carbon, Dell XPS 13, and HP Spectre followed. The MacBook Air's 2008 design became the template for premium thin laptops that every major PC manufacturer followed across the next decade, sacrificing optical drives, Ethernet jacks, and user-replaceable batteries for portable form factors.
+In 2011, Intel launched the Ultrabook category, a PC specification requiring a thickness under 0.8 inches and a target price under $1,000. The MacBook Air was cited as an example of a system that fit the definition. ASUS showed the UX21, sold as the ZenBook, as one of the first Ultrabooks, and Lenovo's ThinkPad X1 Carbon, Dell's XPS 13 and HP's Spectre followed. The MacBook Air's 2008 design became the template for premium thin laptops over the next decade, which gave up optical drives, Ethernet ports and user-replaceable batteries for a thinner case.
 
 **Sources:** [Apple Introduces MacBook Air, The World's Thinnest Notebook](https://www.apple.com/newsroom/2008/01/15Apple-Introduces-MacBook-Air-The-Worlds-Thinnest-Notebook/), [Intel Defines Ultrabook Category and Accelerates Atom Development Cycle (PC Perspective)](https://pcper.com/2011/05/intel-defines-ultrabook-category-and-accelerates-atom-development-cycle/)

@@ -14,7 +14,7 @@ Computer science has produced many memorable sentences. The best of them are use
 
 > "We can only see a short distance ahead, but we can see plenty there that needs to be done."
 
-Turing wrote this in his 1950 paper "Computing Machinery and Intelligence" — the same paper that introduced the Turing Test. The sentence appears near the end, in a section about difficulties and objections. Its context is surprisingly humble for a paper that reshaped how people thought about artificial intelligence.
+Turing wrote this in his 1950 paper "Computing Machinery and Intelligence," the paper that introduced what he called the imitation game and we now call the Turing Test. It is the very last sentence, at the end of a section on learning machines, where he admits that he does not know which approach to building a thinking machine will work. After pages of bold arguments, he closes with a statement of uncertainty. I like that ending more than the famous test.
 
 What I take from it is an argument against paralysis. Computing has always involved working at the edge of what is understood. The field advances not because someone mapped the entire territory before moving but because individuals and teams solved the specific problem in front of them. The short distance you can see clearly is enough to begin, and beginning is what produces the longer view.
 
@@ -22,9 +22,9 @@ What I take from it is an argument against paralysis. Computing has always invol
 
 > "Simplicity is a prerequisite for reliability."
 
-Dijkstra was willing to be severe, and many of his best statements were deliberately provocative. He argued — against the mainstream — that most programmers accept far too much complexity without questioning whether it is necessary.
+The line comes from a short 1975 note, EWD 498, "How do we tell truths that might hurt?", a list of blunt statements about the state of programming. Dijkstra was willing to be severe, and many of his best statements were deliberately provocative. He argued, against the mainstream of his time, that most programmers accept far too much complexity without asking whether it is necessary.
 
-His point was not aesthetic. Complexity in a program means more paths through which bugs can enter, more assumptions that can fail, more that the next reader must hold in mind simultaneously. Reliability is not achieved through testing alone; a program that is difficult to reason about will contain failures that testing cannot find. Simplicity is not a luxury added after the real work is done — it is the precondition for software that can be trusted.
+His point was not aesthetic. Complexity in a program means more paths through which bugs can enter, more assumptions that can fail, more that the next reader must hold in mind simultaneously. Reliability is not achieved through testing alone; a program that is difficult to reason about will contain failures that testing cannot find. So simplicity has to come first, as a condition for trust, and cannot be added at the end.
 
 This is harder to act on than to agree with. Simplicity usually requires more work than complexity, because you have to understand the problem well enough to find the simpler path.
 
@@ -32,9 +32,9 @@ This is harder to act on than to agree with. Simplicity usually requires more wo
 
 > "Premature optimization is the root of all evil."
 
-This is one of the most frequently cited and most frequently misapplied quotes in software development. Knuth wrote it in a 1974 paper on structured programming, and the full sentence is more careful: "We should forget about small efficiencies, say about 97% of the time: premature optimization is the root of all evil. Yet we should not pass up our opportunities in that critical 3%."
+This is one of the most frequently cited and most frequently misapplied quotes in software development. Knuth wrote it in his 1974 paper "Structured Programming with go to Statements," and the full sentence is more careful: "We should forget about small efficiencies, say about 97% of the time: premature optimization is the root of all evil. Yet we should not pass up our opportunities in that critical 3%."
 
-The quote is not an argument against caring about performance. It is an argument against optimizing before you know where the problem is. A program slowed by a loop that iterates ten million times needs a different response than a program slowed by a database query that could be indexed. Spending time optimizing the wrong place is not only wasted effort — it makes the code more complicated for no gain.
+The quote is not an argument against caring about performance. It is an argument against optimizing before you know where the problem is. A program slowed by a loop that iterates ten million times needs a different response than a program slowed by a database query that could be indexed. Optimizing the wrong place wastes effort and also makes the code more complicated for no gain.
 
 The useful habit this suggests: measure before optimizing. Know which 3% matters.
 
@@ -42,11 +42,11 @@ The useful habit this suggests: measure before optimizing. Know which 3% matters
 
 > "The most dangerous phrase in the language is 'We've always done it this way.'"
 
-Grace Hopper's career was built on questioning premises that others accepted. She argued, decades before it was obvious, that programming languages should look like human language rather than machine code — and she built the first compiler to prove the idea was practical. When colleagues said that computers could not write programs, she built the A-0 compiler in 1952.
+The sentence is attributed to Hopper in many interviews and talks rather than to one written source, and she repeated versions of it for years. Her career was built on questioning premises that others accepted. In the early 1950s she was told that computers could only do arithmetic and could not write programs. She built the A-0 system in 1952, one of the first compilers, and later argued that programs for business should be written in something close to English. That idea led to FLOW-MATIC and then influenced COBOL.
 
-The quote is not an argument for change for its own sake. It is a reminder that the reason something is done a certain way is often historical rather than optimal — that the constraints which made the original decision correct may no longer exist.
+Hopper was not asking for change for its own sake. Her point was that the reason something is done a certain way is often historical rather than optimal, and the constraints that made the original decision correct may no longer exist.
 
-In software specifically, assumptions about what is computationally possible, what users can handle, what kinds of interfaces are practical, and what problems are worth solving all have expiration dates. The dangerous phrase is not a call to change everything; it is a flag for when the current explanation of "why we do it this way" is "because that's how it's always been done."
+In software specifically, assumptions about what is computationally possible, what users can handle, what kinds of interfaces are practical, and what problems are worth solving all have expiration dates. The dangerous phrase works as a warning sign: it appears when the current explanation of "why we do it this way" is "because that's how it's always been done."
 
 ## What these quotes share
 
@@ -54,6 +54,6 @@ None of them give instructions. They reorient attention.
 
 Turing points it toward beginning despite uncertainty. Dijkstra points it toward the cost of complexity. Knuth points it toward measurement before action. Hopper points it toward the assumptions embedded in current practice.
 
-A quote becomes decoration when it is cited to win an argument or to signal membership in a tradition. It becomes useful when it makes you stop and look at your own work differently. The questions worth asking: What am I making more complicated than it needs to be? What assumption am I accepting without examining? Where am I optimizing the wrong thing? What am I doing only because it has always been done that way?
+A quote becomes decoration when it is cited to win an argument. Knuth's line is the clearest case: half of it is used to dismiss any concern about speed, while the other half, about the critical 3%, is forgotten. A quote becomes useful when it makes you look at your own work differently.
 
-The best computer science quotes are not really about computers. They are about how to think clearly in the presence of complexity.
+When I read old code of mine, these four sentences turn into questions. Did I start, or did I wait for a complete plan? Is this part more complicated than the problem? Did I measure before I made it faster? Am I keeping this design only because it was there first? I rarely get all four right.

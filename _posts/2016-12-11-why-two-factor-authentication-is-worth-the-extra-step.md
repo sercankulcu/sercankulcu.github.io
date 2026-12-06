@@ -9,7 +9,7 @@ tags:
   - web
 ---
 
-Passwords are structurally weak as the sole mechanism for account security, and the events of the past few years have made this concrete rather than theoretical. In 2012, LinkedIn suffered a breach that exposed 6.5 million password hashes; in 2016, it became clear that the actual number was 117 million. Yahoo's 2014 breach, disclosed in 2016, exposed credentials for 500 million accounts. Adobe, Dropbox, and dozens of other services have had major breaches. The stolen credentials from these breaches are traded and combined into large credential lists that attackers use in automated "credential stuffing" attacks — testing username and password combinations across many services simultaneously.
+A password on its own is a weak lock, and 2016 has shown this again and again. In May, it turned out that LinkedIn's 2012 breach, first reported as 6.5 million password hashes, actually covered about 117 million accounts, stored as unsalted SHA-1 hashes that are easy to crack. In August, Dropbox confirmed that 68 million account credentials from 2012 were circulating. In September, Yahoo disclosed that data for 500 million accounts had been stolen in 2014. Adobe and many other services have had large breaches too. The stolen credentials from these breaches are traded and combined into large credential lists that attackers use in automated "credential stuffing" attacks — testing username and password combinations across many services simultaneously.
 
 If you use the same password on multiple services, a breach at any one of them threatens the others. Most people reuse passwords, because remembering distinct strong passwords for dozens of accounts is genuinely difficult. A [password generator](/apps/password-generator/) can create a different strong password for each account.
 
@@ -19,23 +19,23 @@ Two-factor authentication (2FA) changes the threat model. Even if an attacker ha
 
 The most common form of second factor is a time-based one-time password (TOTP), standardized in RFC 6238. Apps like Google Authenticator, Authy, and Microsoft Authenticator implement this standard.
 
-During setup, the server and your authenticator app share a secret key. Every 30 seconds, both the server and the app apply an HMAC-SHA1 function to the shared secret combined with the current timestamp, then truncate the result to a six-digit number. The numbers match because both sides are running the same computation with the same inputs. The code expires and a new one is generated every 30 seconds.
+During setup, usually by scanning a QR code, the server and your authenticator app share a secret key. Both sides divide the current Unix time by 30 to get a counter, compute HMAC-SHA1 of that counter with the shared secret, and reduce the result to a six-digit number. The numbers match because both sides run the same computation on the same inputs, and no network connection is needed on the phone. Every 30 seconds the counter changes and so does the code.
 
-An attacker who steals your password but does not have your phone cannot generate valid codes. The window for using a stolen code is 30 seconds, and the code cannot be reused.
+An attacker who steals your password but does not have your phone cannot generate valid codes. TOTP is not perfect, though. A convincing phishing page can ask for the code as well as the password and use both immediately, within the 30-second window. A well-built server also refuses a code that has already been used once.
 
 ## SMS codes and their weakness
 
-SMS authentication — receiving a code by text message — provides real protection against bulk credential-stuffing attacks, because most attackers cannot target millions of accounts via SMS. But it is weaker than TOTP against targeted attacks.
+SMS authentication, receiving a code by text message, gives real protection against bulk credential stuffing, because an attacker with a list of a million passwords cannot also intercept a million phones. Against a targeted attack it is weaker. In July, the US standards body NIST published a draft of its new digital identity guidelines (SP 800-63B) that proposed deprecating SMS as an out-of-band authenticator for this reason.
 
-SIM swapping is the primary mechanism: an attacker contacts a mobile carrier, impersonates the account holder using personal information gathered from social engineering or public sources, and asks for the phone number to be transferred to a new SIM the attacker controls. The attacker then receives the victim's text messages. This technique has been used successfully against high-profile targets including cryptocurrency accounts and email accounts of journalists and executives.
+SIM swapping is the primary mechanism: an attacker contacts a mobile carrier, impersonates the account holder using personal information gathered from social engineering or public sources, and asks for the phone number to be transferred to a new SIM the attacker controls. The attacker then receives the victim's text messages. This is not theoretical: in June 2016, the Twitter account of activist DeRay Mckesson was taken over after someone persuaded his carrier to move his number to a new SIM, even though he had two-factor authentication turned on.
 
 For most accounts and most users, SMS 2FA is substantially better than no 2FA. For accounts where targeted attacks are plausible — senior employees, people with high-value accounts — TOTP or hardware tokens are worth the additional setup.
 
 ## Hardware tokens
 
-YubiKey and similar hardware tokens implement the FIDO U2F (Universal 2nd Factor) and FIDO2 standards. The token plugs into a USB port (or taps via NFC) and signs a challenge from the server using a private key stored on the device. The private key never leaves the hardware. Phishing is defeated because the token verifies the domain of the request — a phishing site with a different domain cannot obtain a valid signature even if the user types their password there.
+YubiKey and similar hardware tokens implement FIDO U2F (Universal 2nd Factor), an open standard from the FIDO Alliance. The token plugs into a USB port (some models also work over NFC) and signs a challenge from the server using a private key stored on the device. The private key never leaves the hardware. Phishing is defeated because the token verifies the domain of the request — a phishing site with a different domain cannot obtain a valid signature even if the user types their password there.
 
-Major services including Google and GitHub support hardware tokens.
+Google has supported U2F security keys since 2014 and GitHub since 2015, but for now Chrome is the only major browser with built-in support, and a key costs money. That is why they are still mainly used by technical users and companies.
 
 ## Recovery matters as much as setup
 
@@ -43,6 +43,10 @@ Major services including Google and GitHub support hardware tokens.
 
 The security improvement from 2FA is real and significant. A stolen password without the second factor is nearly worthless to an attacker. For email, cloud storage, and financial accounts especially, the extra step is proportional to what is being protected.
 
+If I had to choose one account to protect first, it would be email. Almost every other service sends its password reset link there, so whoever controls the inbox can take over the rest. Ten minutes spent turning on 2FA for that one account, and printing its backup codes, is the best security investment most people can make this year.
+
 ## Afterwards
 
 In 2018, Google reported that after requiring hardware tokens for all employees, account takeovers dropped to zero among their 85,000-person workforce.
+
+**Sources:** [RFC 6238: TOTP (IETF)](https://datatracker.ietf.org/doc/html/rfc6238), [NIST SP 800-63 Digital Identity Guidelines](https://pages.nist.gov/800-63-3/)

@@ -9,9 +9,29 @@ tags:
   - computing-history
 ---
 
-Facebook published the Libra whitepaper on June 18, 2019, through its Calibra subsidiary, proposing a global digital currency backed by a reserve of bank deposits and short-term government securities in stable currencies. The Libra Association, incorporated in Geneva, Switzerland, launched with 28 founding members (100 targeted) including Visa, Mastercard, PayPal, Stripe, Uber, Lyft, and Spotify, each contributing $10 million. Facebook's own subsidiary Calibra would build the consumer wallet, while the Association would govern the protocol.
+Tomorrow David Marcus, the Facebook executive in charge of Libra, will answer questions in the US Senate, and on Wednesday in the House. Before the politics takes over, it is worth looking at what Facebook and its partners have actually proposed, because the technical design published on June 18, 2019 is more interesting than most of the coverage suggests.
 
-The technical design chose permissioned Byzantine fault-tolerant (BFT) consensus rather than Bitcoin's proof-of-work: LibraBFT, based on the HotStuff algorithm from VMware Research, required two-thirds of validator nodes to agree before finalizing a block — tolerating up to one-third Byzantine nodes. The transaction language, Move, was a resource-oriented programming language where monetary values were typed as resources that could not be copied or silently discarded, unlike Solidity's unconstrained integer arithmetic that had led to Ethereum smart contract bugs. The Libra blockchain used a Merkle tree structure to allow lightweight proof of transaction inclusion. The whitepaper projected that the permissioned network would transition to permissionless operation as the ecosystem matured, though no concrete timeline was given.
+## The plan in short
+
+Libra is meant to be a global digital currency for payments, especially for people without a bank account. Unlike Bitcoin, its value is not supposed to float freely. Each Libra coin will be backed by a reserve of bank deposits and short-term government securities in several stable currencies, so its price should stay roughly steady against that basket. The reserve earns interest, but that interest will not go to people holding Libra; it will first pay for running the system, and the rest will go to investors in the Association.
+
+The network will be run by the Libra Association, based in Geneva, Switzerland. It started with 28 founding members, including Visa, Mastercard, PayPal, Stripe, eBay, Uber, Lyft, Spotify and Vodafone, and the aim is to reach about 100 before launch, planned for the first half of 2020. Each founding member is expected to invest at least $10 million and run a validator node. Facebook's own subsidiary, Calibra, will build a wallet for Messenger and WhatsApp. A test network is already running, and the core software, written in Rust, is open source on GitHub.
+
+## Consensus without mining
+
+Bitcoin lets anyone take part in validating transactions and uses proof-of-work to make cheating expensive. Libra makes a different trade. Only known members run validators, at least at the start, so the network can use a classic Byzantine fault-tolerant protocol. LibraBFT is based on HotStuff, an algorithm from VMware Research. A block is final once more than two-thirds of the validators have signed it, and the system stays safe as long as fewer than one-third of them are faulty or malicious.
+
+The benefits are clear: no energy spent on mining, fast and final confirmation, and much higher throughput than Bitcoin. The cost is trust. With a few dozen validators, users have to trust that most of these companies will not collude. The whitepaper says the move toward permissionless operation will begin within five years of launch, but it does not explain how a group of companies would give up that control.
+
+The ledger itself is stored as a single versioned database protected by Merkle trees. A light client, such as a phone wallet, can check that a transaction is included without downloading the whole history.
+
+## Move: money as a resource
+
+The part I find most original is Move, a new programming language for transactions and smart contracts. In most languages, a coin balance is just a number that can be copied, overwritten or forgotten by mistake. In Move, money is a "resource" type: the compiler and the bytecode verifier make sure a resource can be moved from one place to another but never copied and never silently dropped. Ethereum has lost real money to bugs in Solidity contracts, such as the DAO attack in 2016 and the Parity wallet freeze in 2017. Move tries to make whole classes of such mistakes impossible to express. Custom transaction code is not allowed at launch, but the language is designed for it later.
+
+## My view
+
+Technically, I think Libra is a careful piece of work. It takes the parts of blockchain research that are useful (signed transactions, Merkle proofs, a safe language for money) and drops the parts that are expensive, such as mining. But a payment system is not only a technical design. The objections came quickly: France's finance minister said Libra must not become a sovereign currency, Federal Reserve chair Jerome Powell told Congress last week that it raises serious concerns about privacy, money laundering and financial stability, and President Trump criticised it on Twitter. With Facebook's record on user data, it is hard to ask people and governments to trust a currency it started. I expect the hearings this week to be about that trust, not about consensus algorithms, and I am not sure the Association has a good answer yet.
 
 ## Afterwards
 

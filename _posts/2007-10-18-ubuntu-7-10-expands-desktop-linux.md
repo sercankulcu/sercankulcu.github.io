@@ -9,14 +9,42 @@ tags:
   - computing-history
 ---
 
-Ubuntu 7.10 “Gutsy Gibbon” was released on October 18, 2007, shipping Compiz desktop compositing effects enabled by default for systems with supported graphics hardware — the first Ubuntu release to make GPU-accelerated desktop effects standard rather than optional. Compiz on Gutsy required a compatible NVIDIA or ATI driver; the Restricted Drivers Manager (introduced in Ubuntu 7.04) simplified installing these proprietary drivers through a GUI dialog, eliminating the manual xorg.conf editing that had previously required technical knowledge. With Compiz enabled, Ubuntu 7.10 offered the rotating desktop cube, wobbly window animations, and the Expo plugin showing all workspaces simultaneously — effects that had attracted significant attention when Novell demonstrated them via Xgl in early 2006.
+Canonical released Ubuntu 7.10, "Gutsy Gibbon", today, October 18, 2007. Ubuntu follows a fixed rhythm: a new version every April and October. This one is not a long-term support release, so it is aimed at desktop users who want the newest software rather than at companies that want stability for years.
 
-Gutsy Gibbon shipped GNOME 2.20, AppArmor security framework (mandatory access control confining application file system access), Tracker desktop indexing and search, and improved Network Manager 0.6.5 with better WPA/WPA2 Wi-Fi handling. An installation feature called the Migration Assistant, introduced in Ubuntu 7.04, could read Windows user files (documents, music, browser bookmarks from Internet Explorer and Firefox) during installation, lowering the barrier for users switching from Windows Vista — which had launched with its own problems in January 2007, driving increased Linux interest among power users. Ubuntu's six-month release cadence (April and October) meant visible, frequent improvements distinct from Ubuntu's own predecessor Debian, which released every 2–3 years.
+## Effects on by default
 
-Ubuntu's estimated user base by late 2007 was approximately 6–8 million, making it the most widely used Linux desktop distribution. Windows Vista's January 2007 launch had generated sustained negative press over UAC prompts, driver compatibility failures, and performance requirements — creating a migration-interest peak that Ubuntu 7.10 was positioned to address.
+The most visible change is that desktop effects are now switched on by default, using Compiz Fusion, on computers with supported graphics hardware. This brings the rotating desktop cube, "wobbly" windows and a view that shows all workspaces at once. Novell showed similar effects with Xgl in early 2006 and they attracted a lot of attention, but until now most users had to install and configure them by hand.
+
+The graphics driver situation is what makes this hard. Good 3D performance on NVIDIA and ATI cards still needs their proprietary drivers. Ubuntu 7.04 added a Restricted Drivers Manager that installs them from a simple dialog, so there is no need to edit `xorg.conf` in a text editor. Gutsy also has a new display configuration tool, and better support for a second monitor or a projector, which used to be one of the most frustrating parts of Linux on a laptop.
+
+The situation is uneven between vendors. Intel's integrated graphics use free drivers that Intel itself develops, so effects work on many cheap laptops straight from the CD. NVIDIA users need the closed driver, which works well once installed. ATI owners have the hardest time: the closed fglrx driver still has problems with composited desktops. There is some hope here. In September AMD started publishing the technical documentation for its recent Radeon chips, and Novell developers are already writing a free driver from it. For that reason Gutsy checks the graphics card first and falls back to the plain desktop if the card or driver is on a list of known problems. Effects by default, but only where they are expected to work, seems a sensible compromise.
+
+## The less visible changes
+
+Several other improvements will matter more in daily use than spinning cubes:
+
+- **GNOME 2.20**, the newest version of the desktop, released only a few weeks earlier.
+- **Writing to NTFS.** Ubuntu now uses the NTFS-3G driver, so it can both read and write Windows partitions. For anyone who keeps Windows on the same disk, this removes a real annoyance.
+- **AppArmor**, a security framework that limits which files and resources selected programs can use, even if they are compromised. Fedora and Red Hat use SELinux for the same purpose. SELinux labels every file and is very powerful but hard to configure; AppArmor describes rules by file paths, which is easier to read and write. Ubuntu ships only a few profiles so far, for example for the printing service, so this is a start rather than a finished system.
+- **Linux 2.6.22.** The kernel can now stop the regular timer interrupt when the processor is idle (the "tickless" feature), which lets laptop processors stay in deep sleep states longer and saves battery.
+- **Easier printing and plugins.** Printers are configured more automatically, and Firefox can find and install missing plugins such as Flash more easily.
+
+There is also a Migration Assistant, added in Ubuntu 7.04, which can copy documents, wallpaper and browser bookmarks from an existing Windows installation during setup.
+
+## The timing
+
+Windows Vista arrived in shops in January 2007, and since then it has had a difficult press: frequent UAC prompts, missing drivers and high hardware requirements. Some power users who did not want to upgrade to Vista are looking at Linux for the first time, and Dell started selling selected PCs with Ubuntu preinstalled earlier this year. Gutsy arrives at a good moment for these people.
+
+Ubuntu is based on Debian and uses its package system, but it releases far more often. Debian's stable releases come every two years or so. This gives Ubuntu users newer software, at the cost of a shorter support period: a normal release like Gutsy gets security updates for 18 months, while the long-term support releases get three years on the desktop.
+
+## My view
+
+I think the desktop effects are useful mainly as a demonstration. They show that a free desktop can look as modern as Vista or Mac OS X, and that matters for first impressions. The changes I would point a new user to are the quieter ones: NTFS writing, easier drivers, multi-monitor support and simpler printing. These are the things that used to send people back to Windows after a week.
+
+Linux on the desktop still has problems, especially with wireless cards, some laptops and commercial software. But every six months the list of reasons to give up gets a little shorter.
 
 ## Afterwards
 
-In April 2008, Ubuntu 8.04 LTS “Hardy Heron” followed as the second Long Term Support release after 6.06 “Dapper Drake” (5 years for server, 3 years for desktop). It further established the designation that made Ubuntu viable for enterprise deployment, extending the distribution's reach beyond the desktop-enthusiast segment that Gutsy served.
+In April 2008, Ubuntu 8.04 LTS "Hardy Heron" followed as the second long-term support release after 6.06 "Dapper Drake", with five years of support for servers and three for desktops. It helped make Ubuntu a realistic choice for company deployments, beyond the desktop enthusiasts that Gutsy served.
 
-**Sources:** [Ubuntu 7.10 release notes](https://documentation.ubuntu.com/release-notes/7.10/), [Announcing the Release Candidate for Ubuntu 7.10 (Canonical)](https://ubuntu.com/blog/announcing-the-release-candidate-for-ubuntu-7-10)
+**Sources:** [Ubuntu 7.10 release notes](https://documentation.ubuntu.com/release-notes/7.10/), [Announcing the Release Candidate for Ubuntu 7.10 (Canonical)](https://ubuntu.com/blog/announcing-the-release-candidate-for-ubuntu-7-10), [Ubuntu Gets Gutsy (Linux Journal)](https://www.linuxjournal.com/content/ubuntu-gets-gutsy)

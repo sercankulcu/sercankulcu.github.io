@@ -12,291 +12,36 @@ tags:
    - early-universe
 ---
 
-Matter has a mirror-like counterpart.
+Matter has a mirror-like counterpart. For almost every kind of particle there is an antiparticle with the same mass and opposite values of certain quantum numbers, such as electric charge. The electron has the positron, quarks have antiquarks, and protons have antiprotons. When a particle meets its antiparticle they can annihilate into other forms of energy, and energetic processes can create new particle-antiparticle pairs. None of this is mysterious any more. The mystery is why the observable universe contains so much matter and almost no antimatter.
 
-For many particles, there exists an antiparticle with the same mass and opposite values of certain quantum numbers.
+## From an Equation to the Laboratory
 
-The electron has the positron.
+Antimatter was predicted by theory before anyone saw it. In 1928 Paul Dirac wrote down a relativistic quantum equation for the electron. The equation had solutions that seemed to describe electrons with negative energy, and after some struggle with their meaning Dirac concluded in 1931 that they implied a new particle: an "anti-electron" with the electron's mass and a positive charge. In 1932 Carl Anderson, studying cosmic-ray tracks in a cloud chamber at Caltech, found exactly such a particle and named it the positron. It is one of the clearest cases of mathematics pointing to something real that nobody had looked for.
 
-Quarks have antiquarks.
+For a particle and its antiparticle the mass is the same, while electric charge and other conserved quantities such as baryon number are reversed. Antimatter is not "negative mass" matter. It obeys ordinary physics in a much more conventional way than science fiction suggests. When an electron meets a positron, they can turn into photons:
 
-Protons have antiprotons.
+$$e^- + e^+ \rightarrow \gamma + \gamma$$
 
-Matter and antimatter can annihilate into other forms of energy.
+The rest energy and kinetic energy of the two particles reappear as the energy and momentum of the photons. Nothing disappears into nothing; the physical state changes, and energy, momentum and charge are all conserved. The reverse also happens. A high-energy photon passing near a nucleus can produce an electron-positron pair, provided it carries at least the combined rest energy of the two particles, $$2m_e c^2 \approx 1.02$$ MeV. Particles are not indestructible little pieces of substance; they are excitations of fields that can appear and disappear in allowed interactions.
 
-And energetic processes can create matter-antimatter pairs.
+Antimatter is now routine in some places. PET scanners in hospitals use positrons emitted by radioactive tracers; when a positron annihilates with an electron in the body, the two photons fly out in opposite directions, and the scanner uses them to locate the tracer. The antiproton was produced in 1955 by Emilio Segrè and Owen Chamberlain at the Bevatron accelerator in Berkeley. The first atoms of antihydrogen, nine of them, were made at CERN in 1995, and in 2010 the ALPHA experiment managed to trap antihydrogen atoms in a magnetic bottle; a year later it held some for about 1,000 seconds. Trapped antiatoms can be studied carefully. Their spectral lines have so far matched hydrogen to very high precision.
 
-The mystery is not that antimatter exists.
+A common question is whether antimatter falls upwards. In 2023 the ALPHA-g experiment at CERN released trapped antihydrogen in a vertical chamber and found that it falls down, with an acceleration consistent with ordinary gravity within the uncertainty of the measurement. More precise tests are under way, but general relativity gives no reason to expect anything else. Antimatter is unusual in composition, not exempt from gravity.
 
-The mystery is why the observable universe contains so much more matter.
+## Symmetry and the Missing Antimatter
 
-## Dirac's Prediction
+These equalities are not accidents. Relativistic quantum field theory contains a deep result called **CPT symmetry**: the laws of physics are unchanged under the combined operation of charge conjugation (C, swapping particles and antiparticles), parity (P, mirror reflection) and time reversal (T). One consequence is that a particle and its antiparticle must have exactly the same mass and lifetime. Precision measurements on antiprotons and antihydrogen are tests of this symmetry; any confirmed difference would be a sign of new physics.
 
-Antimatter emerged from theory before it was observed experimentally.
+So the laws treat matter and antimatter almost equally, and the early universe was hot enough to create both in great quantities. If equal amounts had survived, nearly all of it would have annihilated, leaving a universe of radiation with very little matter. That did not happen. A small excess of matter remained after the annihilation, and it later formed stars, planets and us. The size of the excess can be measured: today there are about $$6 \times 10^{-10}$$ protons and neutrons for every CMB photon. Roughly speaking, for every billion pairs of quarks and antiquarks in the early universe there was about one extra quark. The billion pairs annihilated; the single extra quark survived.
 
-Paul Dirac developed a relativistic quantum equation for the electron.
+This excess is called the **baryon asymmetry**, and the unknown process that produced it is called **baryogenesis**. In 1967 Andrei Sakharov listed three conditions that any such process must meet. First, some interaction must violate baryon number, or else the count of matter minus antimatter could never change. Second, both C and CP symmetry must be violated, so that matter and antimatter processes do not run at exactly mirrored rates. Third, the universe must be out of thermal equilibrium at the time, because in equilibrium any asymmetry would be washed out. These are not a model in themselves but requirements that every model must satisfy.
 
-Its mathematical structure implied states that led to the prediction of a positively charged electron-like particle.
+CP violation is known to be real. In 1964 James Cronin and Val Fitch found it in the decays of neutral kaons, and later experiments found it in B mesons and D mesons. In 2025 the LHCb experiment at CERN reported the first observation of CP violation in baryons, the family of particles that includes the proton, in the decays of a particle called the Lambda-b. Nature does distinguish matter from antimatter, but only slightly. The amount of CP violation in the Standard Model appears far too small to explain the cosmic asymmetry by itself, and the Standard Model also does not provide a strong enough departure from equilibrium. Something beyond it seems to be needed.
 
-The positron was discovered soon afterward.
+There are two main families of proposals. In **electroweak baryogenesis**, the asymmetry was produced during the electroweak phase transition, when the Higgs field took on its present value. In the Standard Model this transition was too smooth to do the job, but extended Higgs sectors could change that, and they could be tested at colliders. In **leptogenesis**, the asymmetry first appeared among leptons, perhaps through the decays of very heavy neutrinos in the early universe, and processes in the Standard Model later converted part of it into a baryon asymmetry. Leptogenesis links our existence to the strange properties of neutrinos, including their tiny masses. Both ideas are active research topics, and neither is confirmed.
 
-This was a dramatic example of mathematics revealing a new physical entity.
+Could the asymmetry be only local, with whole galaxies made of antimatter somewhere else? If matter and antimatter regions touched, their boundaries would produce gamma rays from annihilation with a recognizable spectrum. No such signal is seen at the levels expected, which rules out large antimatter domains anywhere close to the scale of nearby galaxy clusters. As far as we can tell, the observable universe is made of matter.
 
-## Antiparticles
+## A Small Difference That Made Everything
 
-For a particle and its antiparticle:
-
-- mass is the same,
-- electric charge may be opposite,
-- other conserved quantum numbers may also reverse.
-
-A positron has the same mass as an electron but positive electric charge.
-
-An antiproton has the same mass as a proton but negative electric charge.
-
-Antimatter is not "negative mass matter."
-
-It responds to ordinary physics in far more conventional ways than science fiction often suggests.
-
-## Annihilation
-
-When a particle encounters its antiparticle, they can annihilate.
-
-For example:
-
-electron + positron → photons
-
-The rest energy and kinetic energy of the initial particles appear in the energy and momentum of the final products.
-
-Matter does not vanish into metaphysical nothingness.
-
-The physical state changes.
-
-Conservation laws remain.
-
-## Pair Production
-
-The reverse can also occur.
-
-Sufficiently energetic interactions can produce particle-antiparticle pairs.
-
-For example, photons interacting under appropriate conditions can produce an electron and positron.
-
-This reflects the relativistic relationship between mass and energy.
-
-Particles are not indestructible classical substances.
-
-They are excitations that can appear and disappear in allowed interactions.
-
-## Antimatter Is Real
-
-Antimatter has been produced and studied in laboratories.
-
-Positrons are used in medical imaging through PET scans.
-
-Antiprotons and antihydrogen have been created experimentally.
-
-Researchers have trapped antihydrogen long enough to study some of its properties.
-
-Antimatter is not hypothetical.
-
-Large antimatter planets and galaxies, however, are another question.
-
-## Does Antimatter Fall Up?
-
-No evidence supports the science-fiction idea that antimatter experiences ordinary gravity as repulsion.
-
-Recent antihydrogen experiments are consistent with antimatter falling downward in Earth's gravitational field.
-
-Precision tests continue.
-
-General relativity gives us no ordinary expectation that antimatter should have negative gravitational mass.
-
-Antimatter is exotic in composition, not exempt from gravity.
-
-## CPT Symmetry
-
-Modern quantum field theory contains a deep relationship known as **CPT symmetry**.
-
-Very roughly, a physical process should remain compatible with a combined transformation involving:
-
-- charge conjugation C,
-- parity reversal P,
-- time reversal T.
-
-CPT symmetry implies important equality relations between particles and antiparticles, including equal masses.
-
-It is one of the deepest structural results of relativistic quantum field theory.
-
-## Why Didn't Everything Annihilate?
-
-The early universe was hot enough to produce matter and antimatter abundantly.
-
-If exactly equal quantities had remained and annihilated completely, the universe would be dominated by radiation with very little ordinary matter left.
-
-But a small excess of matter survived.
-
-That tiny imbalance was enough.
-
-After most matter and antimatter annihilated, the excess matter remained.
-
-That residue later formed stars, planets, and us.
-
-## A Tiny Cosmic Imbalance
-
-The asymmetry appears numerically small in the early universe.
-
-Roughly speaking, there may have been only about one extra matter particle for every billion matter-antimatter pairs.
-
-Most pairs annihilated.
-
-The tiny surplus survived.
-
-Cosmic history depends on that minute difference.
-
-Without it, the visible universe would look radically different.
-
-## Baryon Asymmetry
-
-The observed excess of matter over antimatter is called the **baryon asymmetry**.
-
-The process or class of processes that generated it is called **baryogenesis**.
-
-We do not yet know the complete mechanism.
-
-This is one of the major unresolved problems connecting particle physics and cosmology.
-
-## Sakharov Conditions
-
-Andrei Sakharov identified general conditions required for dynamical generation of a baryon asymmetry.
-
-They include:
-
-1. baryon-number violation,
-2. C and CP violation,
-3. departure from thermal equilibrium, or an equivalent departure from conditions that would erase the asymmetry.
-
-These are not one specific model.
-
-They are structural requirements for broad classes of baryogenesis scenarios.
-
-## CP Violation
-
-**CP symmetry** combines charge conjugation with parity reversal.
-
-If CP were exact, matter and antimatter processes would behave in perfectly mirrored ways under that transformation.
-
-Experiments show that CP symmetry is violated in certain weak interactions.
-
-This is essential.
-
-Nature does distinguish matter and antimatter in subtle ways.
-
-But the amount of known CP violation in the Standard Model appears insufficient by itself to explain the full cosmic asymmetry.
-
-## Electroweak Baryogenesis
-
-One possibility is **electroweak baryogenesis**.
-
-In this class of models, the electroweak phase transition in the early universe could generate the asymmetry.
-
-The Standard Model by itself does not seem to provide the necessary conditions strongly enough for the observed universe.
-
-Extensions of particle physics may help.
-
-The scenario remains theoretically attractive but unconfirmed.
-
-## Leptogenesis
-
-Another possibility is **leptogenesis**.
-
-A primordial asymmetry may first arise in the lepton sector.
-
-Processes in the early universe then partially convert that lepton asymmetry into a baryon asymmetry.
-
-Heavy neutrino-like states often appear in such models.
-
-Leptogenesis connects cosmic matter abundance to the mysterious properties of neutrinos.
-
-It remains an active research direction.
-
-## Could There Be Antimatter Galaxies?
-
-If large regions of antimatter existed nearby, boundaries between matter and antimatter would produce characteristic annihilation signatures.
-
-We do not observe evidence suggesting nearby large antimatter domains comparable with ordinary galaxies.
-
-This strongly limits simple models in which matter and antimatter occupy neighboring cosmic regions.
-
-The observable universe appears overwhelmingly matter-dominated.
-
-## Antiatoms
-
-An antihydrogen atom contains:
-
-- one antiproton,
-- one positron.
-
-Its electromagnetic structure should mirror hydrogen extremely closely under CPT symmetry.
-
-Precision spectroscopy compares matter and antimatter.
-
-Any confirmed unexpected difference could reveal new physics.
-
-So antimatter is not only a cosmic mystery.
-
-It is a test of fundamental symmetry.
-
-## Matter Is Not Preferred in an Obvious Way
-
-At first glance, the laws of physics treat matter and antimatter almost symmetrically.
-
-That makes the observed imbalance surprising.
-
-The asymmetry must arise from subtle differences in processes and cosmic history.
-
-This is a recurring theme:
-
-a nearly symmetric set of laws can produce an asymmetric universe.
-
-## Symmetry Breaking Again
-
-We have already seen spontaneous symmetry breaking in the Higgs field.
-
-Matter-antimatter asymmetry introduces another kind of asymmetry.
-
-Symmetry can exist at the level of equations while actual history selects an imbalanced outcome.
-
-The universe does not need to display every symmetry of its fundamental laws in its macroscopic state.
-
-## Why This Matters Philosophically
-
-Our existence depends on a tiny imbalance.
-
-This is a striking example of contingency.
-
-A small difference in early physical conditions can produce an enormous difference in later structure.
-
-A universe with almost identical laws but exact matter-antimatter balance might contain no ordinary stars or planets like ours.
-
-Cosmic complexity can depend on microscopic asymmetry.
-
-## Still More Missing Matter
-
-Even after explaining why ordinary matter survived, another problem appears.
-
-The stars and gas we can see do not provide enough gravity to explain many astronomical observations.
-
-Galaxies rotate too quickly.
-
-Clusters bend light too strongly.
-
-Large-scale structure grows in ways ordinary matter alone cannot easily reproduce.
-
-Something else appears to be present.
-
-And the accelerated expansion adds another mystery.
-
-So the next question contains two names that sound related but describe very different problems:
-
-**What are dark matter and dark energy?**
+This puzzle repeats a theme from the earlier piece on the Higgs field: equations can be almost perfectly symmetric while the actual history of the universe picks an unbalanced outcome. Here the result of that tiny imbalance is the existence of every star and planet. A universe with almost identical laws but an exact balance of matter and antimatter might contain no ordinary structures at all. Yet even after we account for the surviving matter, the visible stars and gas do not supply enough gravity to explain how galaxies rotate or how clusters bend light, and the expansion of the universe is accelerating. Those two problems, dark matter and dark energy, sound related but are quite different, and they are the subject of the next piece.

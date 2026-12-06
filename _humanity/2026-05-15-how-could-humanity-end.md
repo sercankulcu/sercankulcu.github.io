@@ -10,80 +10,40 @@ tags:
    - future
 ---
 
-Every species eventually disappears or changes beyond recognition. Homo sapiens is unlikely to be an exception.
+Every species eventually disappears or changes beyond recognition, and Homo sapiens is unlikely to be the exception. But the way it might end matters, both for understanding the risks and for deciding what to do about them. Some endings come from nature, some we could cause ourselves, and some might arrive so slowly that no one would notice the moment they happened.
 
-But the manner matters.
+## Natural dangers
 
-Humanity could end through natural causes: a sufficiently large asteroid, extreme volcanic activity, rare cosmic events, or long-term astronomical change. These risks exist independently of human intention.
+Around 66 million years ago, an asteroid roughly ten kilometers across struck what is now the Yucatán Peninsula in Mexico, leaving the Chicxulub crater and helping to wipe out about three quarters of all species, including the non-avian dinosaurs. Smaller impacts are more frequent. In 1908 an object exploded over Tunguska in Siberia and flattened around 2,000 square kilometers of forest; had it arrived a few hours later over a city, it could have destroyed it. Supervolcanoes are another threat. The eruption of Toba in Sumatra about 74,000 years ago was one of the largest in the last few million years, although scientists still debate how much it affected early humans.
 
-Civilization can study them, monitor them, and perhaps defend against some.
+These risks exist regardless of what we do, but intelligence gives us something evolution never had: the ability to see some dangers coming. Astronomers now track most large near-Earth asteroids, and in September 2022 NASA's DART spacecraft deliberately crashed into the small asteroid Dimorphos and shortened its orbit around a larger companion by 32 minutes. It was the first time humans had changed the motion of a celestial body on purpose, and a first practical step toward planetary defense.
 
-This is one of intelligence's advantages. We can prepare for dangers evolution could never predict consciously.
+## Dangers we make
 
-Human-created risks are different: nuclear war, engineered pandemics, environmental collapse, powerful technologies used recklessly, advanced artificial intelligence poorly governed.
+Human-made risks are historically new. Nuclear war, engineered pandemics, severe environmental damage, and powerful technologies such as advanced artificial intelligence, used carelessly or governed badly, belong to a category that did not exist before the twentieth century. For most of history, people could not destroy their own species even if they tried. Since 1945, they can.
 
-The exact probabilities are uncertain. The category is historically new.
+Some of the closest calls depended on single individuals. In October 1962, during the Cuban Missile Crisis, the Soviet officer Vasili Arkhipov refused to approve the launch of a nuclear torpedo from a submarine that US ships were forcing to surface. In September 1983 Stanislav Petrov, on duty at a Soviet early-warning center, judged that a satellite report of incoming American missiles was a false alarm and did not pass it up the chain as an attack. He was right: the satellites had mistaken sunlight reflecting off clouds for missile launches.
 
-A species can become capable of causing its own extinction.
+Estimating these risks is extremely uncertain. In *The Precipice* (2020), the philosopher Toby Ord put the chance of an existential catastrophe within the next hundred years at about one in six, most of it from human causes. Others consider such figures too high, or impossible to calculate at all. What is not in dispute is that the danger is now partly in our hands.
 
-This creates existential risk.
+## Why extinction is different
 
-A disaster killing millions is terrible. Extinction is different. It removes every future generation, every possible culture, every discovery, every relationship that would have existed.
+A disaster that kills millions is terrible. Extinction would be different in kind, because it would remove every future generation along with everyone alive. The philosopher Derek Parfit made the point in *Reasons and Persons* (1984) by comparing three outcomes: peace, a nuclear war that kills 99 percent of the world's population, and one that kills everyone. Most people think the greatest difference lies between peace and the 99 percent war. Parfit argued that the difference between the second and third outcomes is far greater, because only the third ends the human story entirely.
 
-The moral weight therefore extends beyond the current population.
+Societies find this hard to act on. Rare dangers feel abstract, while the costs of preventing them feel immediate. Politicians think in election cycles, companies in quarters, and individuals in days. Reducing existential risk requires long-term coordination, which is exactly what our institutions do worst.
 
-This creates a difficult ethical question: how much should present societies spend reducing low-probability catastrophic risks?
+There is an opposite danger as well. Apocalyptic thinking can become a habit, and fear attracts attention, so almost every new technology gets described as the end of civilization. Exaggerated claims wear out trust and make real warnings easier to ignore. The right response is neither panic nor dismissal but careful, evidence-based prevention.
 
-Humans are bad at thinking about such events. Rare dangers feel abstract. Immediate costs feel real. Politicians operate on short election cycles, companies on quarterly incentives, individuals on daily problems.
+## Collapse, decline, transition
 
-Existential risk requires long-term coordination.
+Civilizations can end without the species ending. Around 1200–1150 BCE, many societies of the eastern Mediterranean, including the Mycenaean palaces in Greece and the Hittite empire in Anatolia, collapsed within a few decades. In Greece, writing itself fell out of use for several centuries, until the alphabet was adopted. Between 1347 and 1351 the Black Death killed perhaps a third to a half of Europe's population. These were catastrophes, yet people survived and rebuilt. Collapse and extinction need different kinds of prevention: one calls for resilient food systems, institutions, and knowledge, the other for avoiding the few events from which there is no recovery.
 
-This is institutionally difficult.
+Humanity might also fade out gradually. In 2023 South Korea's fertility rate fell to about 0.72 children per woman, far below the 2.1 needed to keep a population stable; if such rates spread and persisted for centuries, populations would shrink dramatically. Over longer periods, humans might merge with technology or give rise to engineered descendants. In that case, the question "When did humanity end?" might have no answer, just as there was no single day when our ancestors became Homo sapiens.
 
-There is also a danger of exaggeration. Apocalyptic thinking can become addictive. Every new technology can be described as civilization-ending. Fear attracts attention.
+## Responsibility without despair
 
-Poorly grounded claims can reduce trust.
+Thinking about extinction can lead to nihilism: if everything ends eventually, why care? But a future ending does not erase present value. A library matters even though paper decays, and a person matters even though every person dies. Length is not the only measure of worth.
 
-Risk analysis therefore needs evidence, uncertainty, and proportion. The correct response is neither panic nor dismissal. It is serious prevention.
+Still, preventing extinction may be one of the few responsibilities that truly belong to the species as a whole. Most politics is about how to share things among people alive today. Existential risk adds obligations to people who do not exist yet. They cannot vote, protest, or bargain with us, and their interests count only if we choose to count them.
 
-Human extinction may also occur gradually rather than catastrophically. Birth rates could collapse over long periods. Humans could merge into engineered descendant species. Digital minds could replace biological civilization.
-
-A slow transformation might make the question "When did humanity end?" impossible to answer.
-
-This resembles earlier evolution. There was no day when one ancestral species announced Homo sapiens had arrived.
-
-The end may also be transition.
-
-Civilizations themselves can end without species extinction. Global systems could collapse, population could fall, technology could be lost, and humans might survive in smaller communities.
-
-This would be catastrophic but not final.
-
-It matters to distinguish extinction from collapse. The two require different prevention.
-
-Humanity also faces an emotional problem. Thinking about extinction can produce nihilism.
-
-If everything ends eventually, why care?
-
-Because eventual ending does not erase present value. A library matters even though books decay. A person matters though mortal. A civilization can matter though finite.
-
-Duration is not the only measure of worth.
-
-Still, extinction prevention may be one of the few truly species-level responsibilities. Most politics concerns distribution among living people. Existential risk adds obligations to people who do not yet exist.
-
-Future generations cannot vote. They cannot protest. They cannot compensate us.
-
-Their interests depend entirely on whether we choose to consider them.
-
-This makes them morally vulnerable.
-
-How could humanity end?
-
-Many ways.
-
-The more important question is which endings are preventable.
-
-Natural mortality is one thing. Careless self-destruction is another.
-
-A species capable of understanding extinction has crossed a moral threshold.
-
-Ignorance is no longer available as excuse.
+So humanity could end in many ways. The more useful question is which of those endings we can prevent. Natural mortality is one thing; careless self-destruction is another. A species that understands how it could destroy itself can no longer claim it did not know.

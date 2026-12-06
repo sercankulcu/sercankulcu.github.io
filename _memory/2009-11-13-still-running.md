@@ -9,28 +9,12 @@ tags:
    - humor
 ---
 
-The traffic light turned red on a hill, and I stopped. A car pulled up behind me, much closer than I would have preferred. I looked in the mirror, then at the gear, and prepared for the kind of moment in which my driving skills usually became public entertainment.
+The light turned red on a hill, and I stopped. A car pulled up behind me, much closer than I would have liked. I looked in the mirror, then at the gear stick, and got ready for the kind of moment in which my driving usually became public entertainment. Left foot on the clutch, right foot ready. The light changed, and I let the clutch out carefully. The car moved forward without rolling back, shaking or dying.
 
-My left foot was on the clutch, my right foot was ready, and the light changed. I released the clutch carefully. The car moved forward without rolling backward, shaking, or dying.
+That small success felt ridiculous and important at the same time. Before buying this car, I had a special talent for stalling almost every manual car I drove. Different cars, different roads, same result: start, move a little, stall, restart, try again. So when this car simply kept running, I became suspicious. Maybe the clutch was forgiving, maybe the engine helped, maybe I had finally improved. I did not care which, because the result was the same. I could pull away from a junction without creating a small crisis.
 
-That small success felt ridiculous and important at the same time. Before buying this car, I had developed a special talent for stalling almost every manual car I drove. Different cars, different roads, same result.
+A few days later I found another feature that impressed me for purely beginner reasons: I could stay in third gear longer than I expected. It was not technical admiration but relief. Fewer gear changes meant fewer chances to get something wrong. At that point every change still needed a short meeting inside my head: clutch, gear, release, gas, do not panic. Driving was not automatic yet. It was a list of instructions carried out at speed.
 
-I would start, move a little, stall, restart, and try again. Sometimes the engine would die twice before I had travelled far enough to feel confident. So when this car simply kept running, I became suspicious.
+The car slowly shortened that list. I learned where the clutch bit, how big the car was, how the mirrors showed the road and what the engine sounded like when everything was normal. When someone asked whether I was happy with it, I tried to sound calm and said it was good value for money. Then I added that in another month I would probably be saying it could fly.
 
-Maybe the clutch was forgiving. Maybe the engine helped. Maybe I had finally improved. I did not care which explanation was correct because the result was the same: I could leave an intersection without creating a small crisis.
-
-A few days later, I discovered another feature that impressed me for entirely beginner-level reasons. I could stay in third gear longer than expected. My reaction was not technical admiration; it was relief. Fewer gear changes meant fewer opportunities to do something wrong.
-
-At that time, every gear change still required a small meeting inside my head. Clutch, gear, release, gas, do not panic. Driving was not yet automatic; it was a list of instructions performed at speed.
-
-The car slowly shortened that list. I learned where the clutch engaged, how large the car felt, how the mirrors behaved, and what the engine sounded like when everything was normal. Small actions began disappearing from conscious thought.
-
-Someone asked whether I was happy with the purchase. I tried to sound calm and said it was good value for the money. Then I added that, in another month, I would probably start saying the car could fly.
-
-I already knew attachment was coming.
-
-One evening, I reached home, parked, and switched off the engine. Only then did I realize that I had driven the whole way without thinking once about how not to stall. I had simply driven home.
-
-For the first time, the car had stopped feeling like a machine I was negotiating with. It had become transportation.
-
-I sat there for a few seconds in the quiet cabin and smiled. Still running, right up until I turned it off myself.
+One evening I got home, parked and switched off the engine, and only then realised that I had not thought once about stalling on the whole way. I had simply driven home. The car was no longer a machine I had to negotiate with; it was just how I got around. I sat for a few seconds in the quiet and smiled. It had kept running right up until I turned it off myself.

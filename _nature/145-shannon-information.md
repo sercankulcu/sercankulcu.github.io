@@ -13,328 +13,106 @@ tags:
    - bits
 ---
 
-How much information does a message contain?
+How much information does a message contain? The answer depends on what we expected before it arrived. A message that tells us something we were already certain of gives us nothing new. A message that settles one of many open possibilities gives us a lot. Claude Shannon turned this intuition into mathematics in "A Mathematical Theory of Communication," published in the *Bell System Technical Journal* in 1948, and the result became the foundation of digital communication.
 
-The answer depends on what we expected before receiving it.
+## Surprise and the Bit
 
-If a message tells us something certain, it gives us no surprise.
-
-If it resolves one of many possibilities, it gives us more.
-
-Claude Shannon turned this intuition into mathematics.
-
-His theory became the foundation of digital communication.
-
-## Information and Surprise
-
-Suppose an event has probability $$p$$.
-
-A rare event is more surprising than a common one.
-
-Shannon defined the information associated with observing an event as:
+Suppose an event $$x$$ has probability $$p(x)$$. A rare event is more surprising than a common one, so Shannon defined the information gained by observing it as
 
 $$
 I(x)=-\log_2 p(x)
 $$
 
-The smaller the probability, the larger the information.
-
-## Why a Logarithm?
-
-The logarithm gives an important property.
-
-If two independent events occur, their information adds.
-
-If:
+The smaller the probability, the larger the information. The logarithm is chosen for a good reason: it makes information add up across independent events. If two events are independent, so that
 
 $$
 p(x,y)=p(x)p(y)
 $$
 
-then:
+then
 
 $$
 I(x,y)=I(x)+I(y)
 $$
 
-This makes information behave naturally across combined events.
+Learning the results of two separate coin tosses gives you twice as much information as learning one, which is exactly how we would want a measure of information to behave.
 
-## The Bit
-
-Using base-2 logarithms gives information in **bits**.
-
-If two outcomes are equally likely:
+With base-2 logarithms the unit is the **bit**. If two outcomes are equally likely, each has
 
 $$
 p=\frac{1}{2}
 $$
 
-then:
+and observing one gives
 
 $$
 I=-\log_2\left(\frac{1}{2}\right)=1
 $$
 
-One binary choice corresponds to one bit.
+bit. A fair coin toss is the standard example: before the toss there are two equal possibilities, and seeing the result resolves one bit of uncertainty.
 
-## A Fair Coin
+A biased coin shows how the measure tracks probability rather than importance. If heads comes up 99% of the time, seeing heads tells you almost nothing, about 0.015 bits, while seeing tails tells you about 6.6 bits, because it is rare. The same dependence on expectations appears everywhere. In a city where it rains every day, the report "rain today" carries little information; in a desert, the same report carries a great deal. Shannon information is always defined relative to an assumed probability model of the source.
 
-A fair coin has two equally likely outcomes.
+## Entropy and Compression
 
-Heads.
-
-Tails.
-
-Before the toss, uncertainty exists.
-
-After observing the result, one bit of uncertainty has been resolved.
-
-The outcome carries one bit of Shannon information.
-
-## A Biased Coin
-
-Suppose heads occurs 99% of the time.
-
-Observing heads is unsurprising.
-
-Observing tails is rare.
-
-Tails therefore carries more information than heads under Shannon's definition.
-
-Information depends on probability, not importance.
-
-## Information Is Contextual to a Model
-
-The probability distribution matters.
-
-If you expect rain every day, "rain" carries little information.
-
-If rain is extremely rare, the same observation carries much more.
-
-Information is defined relative to an assumed source distribution.
-
-## Entropy
-
-The expected information produced by a source is its **Shannon entropy**:
+The average information produced by a source is its **Shannon entropy**:
 
 $$
 H(X)=-\sum_x p(x)\log_2 p(x)
 $$
 
-Entropy measures average uncertainty before observing the outcome.
+Entropy can be read in two ways: as the average uncertainty before we see an outcome, or as the average information we gain after seeing it. For a fixed number of outcomes it is highest when all are equally likely and low when one outcome is nearly certain. The biased coin above has an entropy of only about 0.08 bits per toss, compared with 1 bit for a fair coin.
 
-It also measures average information gained after observing it.
-
-## Maximum Entropy
-
-For a finite set of possible outcomes, entropy is highest when all outcomes are equally likely.
-
-If one outcome is almost certain, entropy is low.
-
-Uniform uncertainty maximizes potential information.
-
-## A Four-Symbol Source
-
-Suppose a source emits:
+Consider a source that emits four symbols
 
 $$
 A,B,C,D
 $$
 
-each with probability:
+each with probability
 
 $$
 \frac{1}{4}
 $$
 
-Then each symbol carries:
+Each symbol then carries
 
 $$
 -\log_2\left(\frac{1}{4}\right)=2
 $$
 
-bits.
+bits, and the entropy is 2 bits per symbol. Now change the probabilities to 0.7 for A and 0.1 for each of the others. The source becomes more predictable, and its entropy falls to about 1.36 bits per symbol. A good code can exploit this, for example by giving A a short codeword and the rarer symbols longer ones, as Huffman coding does.
 
-The entropy is 2 bits per symbol.
+Shannon's source coding theorem shows that this has a hard limit: on average, messages from a source cannot be encoded in fewer bits per symbol than its entropy without losing information. Entropy is therefore the fundamental compression limit. Natural language sits well above that limit in its raw form because it is highly redundant. In a 1951 experiment in which people guessed the next letter of English text, Shannon estimated that printed English carries roughly one bit per letter, far less than the 4.7 bits that 26 equally likely letters would allow. That redundancy is why text compresses well, and also why you can still read a sentence with some of its letters missing.
 
-## Unequal Probabilities
+## Shared Information
 
-Now suppose:
+Knowing one variable can reduce uncertainty about another. The remaining uncertainty is measured by **conditional entropy**, written $$H(X\mid Y)$$, and the reduction itself is the **mutual information**:
 
-- A: 0.7
-- B: 0.1
-- C: 0.1
-- D: 0.1
+$$
+I(X;Y)=H(X)-H(X\mid Y)
+$$
 
-The average entropy is lower than 2 bits.
-
-The source is more predictable.
-
-Compression can exploit that predictability.
-
-## Coding Theorem
-
-Shannon showed that, under suitable assumptions, the average number of bits needed to encode source messages cannot be reduced arbitrarily below the source entropy.
-
-Entropy therefore sets a fundamental compression limit.
-
-Probability becomes a measure of coding efficiency.
-
-## Redundancy
-
-Natural language is redundant.
-
-Some letters and words are predictable from context.
-
-This makes text compressible.
-
-It also makes communication robust to errors.
-
-You can often understand a sentence even when some letters are missing.
-
-## Conditional Entropy
-
-The uncertainty of one variable can decrease when another variable is known.
-
-This is measured by **conditional entropy**.
-
-Knowing context reduces uncertainty.
-
-Formally, this connects information theory to prediction.
-
-## Mutual Information
-
-**Mutual information** measures how much knowing one variable tells us about another.
-
-If $$X$$ and $$Y$$ are independent:
+If $$X$$ and $$Y$$ are independent, knowing one tells you nothing about the other, and
 
 $$
 I(X;Y)=0
 $$
 
-If they are strongly related, mutual information is larger.
+The more strongly they are related, the larger the mutual information. This simple idea links information theory to prediction, and it is now used widely, from measuring how much a neuron's firing tells us about a stimulus, to selecting features in machine learning, to finding pairs of positions in a gene that change together.
 
-This concept is widely used in:
+## Channels and Noise
 
-- neuroscience,
-- machine learning,
-- genetics.
+Shannon's central problem was communication through a noisy channel. A sender produces symbols, the channel carries them, noise corrupts some of them, and the receiver has to infer what was sent. The receiver may see a 0 where a 1 was transmitted. Shannon proved that every noisy channel has a **capacity**, a maximum rate of reliable transmission, and that below this rate the error probability can be made as small as we like by using suitable codes. Before 1948 engineers generally assumed that more reliability always cost more speed in a smooth trade-off. Shannon showed that, up to the capacity, near-perfect reliability is possible in principle. For a channel limited by bandwidth $$B$$ and signal-to-noise ratio $$S/N$$, the capacity is given by the Shannon–Hartley formula:
 
-## Communication Channel
+$$
+C=B\log_2\left(1+\frac{S}{N}\right)
+$$
 
-Shannon studied communication through channels.
+Error-correcting codes achieve this by adding structured redundancy. That seems to contradict compression, which removes redundancy, but the two solve different problems. Compression removes the predictable redundancy that the source happens to have, to save space. Error correction then adds carefully designed redundancy, to survive the channel. Modern systems do both, one after the other.
 
-A sender produces symbols.
+## What the Measure Leaves Out
 
-A channel transmits them.
+As an earlier piece in this series discussed, Shannon deliberately set meaning aside. A transmission system does not care whether it carries poetry, stock prices or nonsense; it cares only about symbol probabilities and reliable delivery. A random bit string has high Shannon information and may mean nothing, so the measure says nothing about truth, usefulness or importance.
 
-Noise may corrupt them.
-
-The receiver must infer the intended message.
-
-Information theory asks how much reliable communication is possible.
-
-## Channel Capacity
-
-Every noisy channel has a maximum rate at which information can be transmitted reliably under a given model.
-
-This is the **channel capacity**.
-
-Shannon showed that error rates can be made arbitrarily small below capacity using suitable coding.
-
-This was a revolutionary result.
-
-## Noise
-
-Noise introduces uncertainty between sent and received signals.
-
-The receiver may see:
-
-0
-
-when 1 was sent.
-
-Error-correcting codes add structured redundancy to overcome this.
-
-Information theory quantifies the tradeoff.
-
-## Compression and Error Correction
-
-Compression removes predictable redundancy.
-
-Error correction adds deliberate redundancy.
-
-These sound opposite.
-
-They solve different problems.
-
-Compression saves space.
-
-Error correction increases reliability.
-
-## Semantic Meaning Is Absent
-
-Shannon explicitly abstracted away from meaning.
-
-A transmission system does not care whether the message is:
-
-- poetry,
-- stock prices,
-- nonsense.
-
-It cares about symbol probabilities and reliable transmission.
-
-This abstraction made the theory universal.
-
-## High Information Can Be Meaningless
-
-A random bit string can have high Shannon information.
-
-It may mean nothing.
-
-A meaningful repeated phrase may have low entropy.
-
-Therefore Shannon information is not a measure of:
-
-- truth,
-- usefulness,
-- importance,
-- wisdom.
-
-## Why the Theory Is So Powerful
-
-Because it ignores semantics, Shannon's framework applies across substrates.
-
-The same mathematics can describe:
-
-- telegraphy,
-- radio,
-- digital networks,
-- genetic sequences,
-- quantum communication.
-
-The theory measures distinction and uncertainty.
-
-## Information as Reduction of Uncertainty
-
-A practical summary is:
-
-**Shannon information measures how much uncertainty an observation resolves relative to a probability model.**
-
-This is narrower than everyday information.
-
-But it is precise.
-
-## The Next Question
-
-Shannon called his uncertainty measure "entropy."
-
-That word already existed in thermodynamics.
-
-Was this merely a borrowed name?
-
-Or is there a deeper connection between information and physical entropy?
-
-The next topic is:
-
-**information and entropy.**
+That narrowness is the source of the theory's reach. Because it ignores semantics, the same mathematics describes telegraphs, radio, the internet, genetic sequences and quantum communication. Put simply, Shannon information measures how much uncertainty an observation resolves relative to a probability model. That is narrower than the everyday word, but it is precise. Shannon also borrowed the name "entropy" for his measure from thermodynamics, which raises the question of whether the two quantities are related, and how.

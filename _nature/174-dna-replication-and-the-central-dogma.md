@@ -11,383 +11,44 @@ tags:
    - biological-information
 ---
 
-A genome can influence the next generation only if its sequence can be copied.
+A genome can shape the next generation only if its sequence can be copied, and a gene can shape the life of a cell only if its information can be used. Molecular biology therefore turns on two broad processes: **replication**, which preserves the sequence, and **expression**, which puts it to work. In von Neumann's terms from earlier in this chapter, replication is the copier and expression is the constructor reading the description. This essay looks at how each works and at what Francis Crick's famous "central dogma" actually claims about the flow of information between them.
 
-A gene can influence cellular function only if its information can be used.
+## Copying a double helix
 
-Molecular biology therefore revolves around two broad processes:
+DNA usually consists of two strands wound into a double helix, held together by base pairs: A with T and C with G. If one strand reads `A C G T`, the strand opposite it reads `T G C A`, base for base. Each strand therefore contains everything needed to rebuild its partner. When Watson and Crick published the structure in 1953, they noted drily that this pairing "immediately suggests a possible copying mechanism".
 
-- replication,
-- expression.
+The mechanism they suggested was confirmed in 1958 by Matthew Meselson and Franklin Stahl. They grew bacteria in a medium containing heavy nitrogen, moved them to ordinary nitrogen, and separated the DNA by density. After one generation every DNA molecule had intermediate density, half heavy and half light, exactly as predicted if the two strands separate and each serves as a template for a new partner. This is **semiconservative replication**: each daughter molecule contains one old strand and one new one.
 
-These processes explain how genetic information is preserved and transformed.
+The new strands are built by enzymes called DNA polymerases, which add nucleotides one at a time according to the pairing rules. This is not passive crystal growth but enzyme-driven construction. It is also directional. Each strand of DNA has a chemical direction, conventionally written from its 5′ end to its 3′ end, and the two strands of the helix run in opposite directions. Polymerases can only extend a chain at its 3′ end. As the helix is unzipped at a moving replication fork, one new strand, the **leading strand**, can be made continuously in the direction the fork moves. The other, the **lagging strand**, has to be made backwards in short pieces, each started anew as more template is exposed. These pieces are called **Okazaki fragments**, after Reiji and Tsuneko Okazaki, who described them in 1968. They are about 1,000–2,000 nucleotides long in bacteria and 100–200 in eukaryotes, and another enzyme, DNA ligase, later joins them. The awkward strategy is a direct result of chemistry: biology works within the constraints of its molecules.
 
-## The Double Helix
+## Accuracy and its limits
 
-DNA usually consists of two complementary strands.
+Copying billions of bases with almost no errors needs several layers of error control. The polymerase selects the correct nucleotide most of the time, but on its own it would make roughly one mistake in every 100,000 bases. Many polymerases can then proofread: they sense a mismatch just added, remove it and try again, which improves accuracy about a hundredfold. After replication, mismatch repair systems scan the new strand and correct most of the remaining errors. Other repair pathways deal with chemical damage and broken strands. Together these bring the overall error rate down to around one in a billion bases or better per replication. High fidelity is not the work of a single enzyme but of a whole system.
 
-Base-pairing rules are:
+It is still not perfect, and it should not be. A few errors survive every round of replication, and these mutations are the raw material of evolution. Life needs two properties that pull against each other: reliable inheritance and the capacity to change. Too many errors destroy organisation within a few generations; too few leave a population unable to adapt. Living systems sit in a range between these extremes, and mutation rates themselves are shaped by selection.
 
-- A with T,
-- C with G.
+## From DNA to RNA
 
-The two strands carry complementary information.
+Expression begins with **transcription**, in which RNA polymerase uses one strand of DNA as a template to make an RNA copy of a gene. The product may be messenger RNA, which carries a protein-coding message, or one of the RNAs that work directly, such as ribosomal RNA, transfer RNA and many regulatory RNAs. RNA is not just a messenger on the way to protein.
 
-This architecture makes templated copying possible.
+In eukaryotic cells the first transcript is then processed. It receives a protective cap at one end and a tail of A bases at the other, and it is spliced. Many genes are split into **exons**, which are kept, and **introns**, which are cut out, so the genomic sequence is not read as one continuous block. Through **alternative splicing**, different combinations of exons can be joined, and one gene can give rise to several distinct proteins. The final RNA can differ considerably from the first transcript.
 
-## Semiconservative Replication
+## From RNA to protein
 
-During replication, the two strands separate.
+In **translation**, ribosomes read messenger RNA three bases at a time. As described in the previous essay, there are $$4^3 = 64$$ possible codons, which specify the 20 amino acids and the stop signals, and transfer RNAs bring the amino acid that matches each codon. Translation usually starts at a start codon, most often AUG, and runs until a stop codon. The start codon fixes the **reading frame**. The same stretch of RNA read from a position one base later would be divided into entirely different codons and give an entirely different protein, so even at the molecular scale the meaning of a sequence depends on how it is read.
 
-Each original strand serves as a template for a new complementary strand.
+The chain of amino acids that leaves the ribosome is not yet a working protein. It must fold into a specific three-dimensional shape, which its sequence constrains but which also depends on its surroundings and often on helper proteins called chaperones. Many proteins are then cut, tagged with phosphate or sugar groups, or sent to particular places in the cell. Gene expression continues well beyond translation, and at every stage, from how tightly DNA is packed in chromatin to how quickly a protein is destroyed, the cell regulates what is made. The genome is not simply read; it is selectively interpreted.
 
-The result is two DNA molecules, each containing:
+## What the central dogma says
 
-- one old strand,
-- one new strand.
+Crick introduced the term "central dogma" in a 1958 lecture, published as "On Protein Synthesis", and restated it in a short *Nature* paper in 1970. It is often reduced to the slogan "information flows from DNA to RNA to protein, and never back". That is not what Crick claimed. His central dogma was a statement about the transfer of **sequence** information between the three kinds of molecule. It said that once sequence information has passed into protein, it cannot get out again: there is no transfer from protein to protein, from protein to RNA, or from protein to DNA.
 
-This is **semiconservative replication**.
+Other transfers were allowed from the start, and some turned out to be real. In 1970 Howard Temin and David Baltimore independently discovered **reverse transcriptase**, an enzyme that retroviruses such as HIV use to copy their RNA genome into DNA. Some newspapers reported this as overturning the central dogma, which prompted Crick's 1970 paper. Many RNA viruses, including the influenza and coronaviruses, copy RNA directly from RNA. Neither case breaks Crick's rule, because neither involves reading a protein sequence back into nucleic acid. What does not exist, as far as anyone knows, is a reverse translation in which a protein's amino-acid sequence serves as a template to build the matching DNA.
 
-## Why Complementarity Matters
+This must be kept apart from a different kind of influence. Proteins act on genes all the time. A transcription factor binds to DNA and switches a gene on or off; proteins copy, repair and package DNA. So causal influence flows from protein back to DNA constantly. What does not flow back is templated sequence. The distinction is crucial, and confusing the two is a common mistake.
 
-Suppose one strand contains:
+## A loop of mutual dependence
 
-`A C G T`
+Proteins made from genes regulate other genes, whose proteins regulate yet more, forming gene regulatory networks full of feedback loops. The cell is causally circular even though templated sequence flow follows Crick's restrictions. DNA helps build the machinery, and the machinery copies and reads DNA. This is the architecture that the earlier essays of this chapter approached from logic and computing: a description and an interpreter that produce each other and so maintain the conditions of their own continuation.
 
-The complementary strand is:
-
-`T G C A`
-
-Each strand contains enough relational information to reconstruct its partner.
-
-Redundancy supports copying and repair.
-
-## DNA Polymerase
-
-DNA polymerases synthesize new DNA using a template strand.
-
-They add nucleotides according to base-pairing rules.
-
-Replication is not passive crystal growth.
-
-It is enzyme-mediated molecular construction.
-
-## Directionality
-
-DNA strands have chemical direction.
-
-Polymerases synthesize DNA in a specific direction.
-
-This creates asymmetry between:
-
-- leading strand,
-- lagging strand.
-
-Replication therefore involves coordinated molecular machinery.
-
-## Okazaki Fragments
-
-The lagging strand is synthesized discontinuously in short segments called **Okazaki fragments**.
-
-These fragments are later joined.
-
-The geometry of DNA replication produces this seemingly awkward strategy.
-
-Biology works within chemical constraints.
-
-## Proofreading
-
-DNA polymerases can detect and correct many mistakes during replication.
-
-Proofreading greatly improves fidelity.
-
-Information preservation requires error control.
-
-## Repair Systems
-
-Cells also contain DNA repair mechanisms that correct:
-
-- mismatches,
-- chemical damage,
-- strand breaks.
-
-Replication accuracy is not produced by one enzyme alone.
-
-It is a system-level achievement.
-
-## Mutation Remains
-
-Replication is highly accurate but not perfect.
-
-Occasional mutations survive repair.
-
-This imperfection is biologically essential.
-
-Without variation, evolution would be severely constrained.
-
-## Fidelity and Evolvability
-
-Life needs two competing properties:
-
-- reliable inheritance,
-- capacity for change.
-
-Too many errors destroy organization.
-
-Too few changes reduce evolutionary flexibility.
-
-Living systems occupy a balance.
-
-## Expression
-
-Replication preserves DNA.
-
-Expression uses it.
-
-The classic flow is:
-
-DNA → RNA → protein.
-
-This is associated with Francis Crick's **central dogma**.
-
-## What the Central Dogma Actually Means
-
-The central dogma is often oversimplified as:
-
-"information only flows from DNA to RNA to protein."
-
-That is too crude.
-
-Crick's deeper claim concerned restrictions on transfer of sequence information, especially from proteins back into nucleic-acid sequence.
-
-The modern picture contains important exceptions to the simple classroom arrow.
-
-## Transcription
-
-During **transcription**, RNA polymerase uses DNA as a template to synthesize RNA.
-
-The result may be:
-
-- messenger RNA,
-- ribosomal RNA,
-- transfer RNA,
-- regulatory RNA.
-
-RNA is not merely an intermediate on the way to protein.
-
-It has many roles.
-
-## RNA Processing
-
-In eukaryotic cells, primary RNA transcripts may be processed through:
-
-- capping,
-- splicing,
-- polyadenylation.
-
-The final RNA can differ substantially from the initial transcript.
-
-Information flow includes transformation.
-
-## Introns and Exons
-
-Many genes contain:
-
-- exons,
-- introns.
-
-Introns can be removed during splicing.
-
-Exons are joined.
-
-This means genomic sequence is not always translated as one uninterrupted block.
-
-## Alternative Splicing
-
-A single gene can produce multiple RNA products through **alternative splicing**.
-
-Different exon combinations can generate different proteins.
-
-This weakens any simple one-gene-one-protein picture.
-
-## Translation
-
-During **translation**, ribosomes read messenger RNA in codons.
-
-Transfer RNAs bring amino acids corresponding to those codons.
-
-The ribosome assembles a polypeptide chain.
-
-Sequence information crosses from nucleic-acid alphabet to amino-acid alphabet.
-
-## Codons
-
-A codon contains three nucleotide bases.
-
-With four possible bases, there are:
-
-$$
-4^3 = 64
-$$
-
-possible codons.
-
-These specify:
-
-- amino acids,
-- stop signals.
-
-The code is redundant because multiple codons can encode the same amino acid.
-
-## Start and Stop
-
-Translation usually begins at a start codon and ends at a stop codon.
-
-These signals define a reading frame.
-
-The same nucleotide sequence can produce different interpretations if read in different frames.
-
-Context matters even at molecular scale.
-
-## Protein Folding
-
-Translation produces an amino-acid chain.
-
-But a functional protein usually requires folding into a three-dimensional structure.
-
-Sequence constrains folding.
-
-Environment and molecular interactions also matter.
-
-The phenotype is not simply the linear sequence.
-
-## Post-Translational Modification
-
-Proteins may later be:
-
-- cleaved,
-- phosphorylated,
-- glycosylated,
-- transported.
-
-Gene expression continues beyond translation.
-
-The simple arrow hides many regulatory layers.
-
-## Reverse Transcription
-
-Some biological systems transfer sequence information:
-
-RNA → DNA.
-
-Retroviruses use **reverse transcriptase**.
-
-This does not invalidate the central dogma in Crick's intended sense.
-
-It shows that DNA → RNA is not the only nucleic-acid direction.
-
-## RNA Replication
-
-Some RNA viruses copy RNA directly from RNA.
-
-Again, the molecular information-flow network is richer than one simple chain.
-
-Biology contains several allowed transfers.
-
-## What Is Restricted?
-
-The classic central-dogma restriction is that sequence information in protein is not used as a template to reconstruct corresponding nucleic-acid sequence in the ordinary genetic system.
-
-Protein sequence does not feed back into DNA sequence by direct templated reverse translation.
-
-## Regulation Everywhere
-
-Information flow is regulated at many levels:
-
-- chromatin accessibility,
-- transcription,
-- RNA processing,
-- RNA stability,
-- translation,
-- protein degradation.
-
-The genome is not simply "read."
-
-It is selectively interpreted.
-
-## Feedback Without Reverse Sequence Transfer
-
-Proteins can regulate DNA expression.
-
-A transcription factor can bind DNA and alter transcription.
-
-So causal influence can flow:
-
-protein → gene regulation.
-
-What usually does not flow is direct sequence templating:
-
-protein sequence → DNA sequence.
-
-This distinction is crucial.
-
-## Gene Regulatory Networks
-
-Proteins encoded by genes can regulate other genes.
-
-This creates loops:
-
-gene
-→ protein
-→ regulation
-→ gene expression.
-
-The system is causally circular even though templated sequence flow remains constrained.
-
-## Self-Reference-Like Architecture
-
-This circularity resembles earlier self-reference themes.
-
-DNA helps produce machinery.
-
-That machinery copies and interprets DNA.
-
-The system maintains the conditions of its own continuation.
-
-Life is organized through reciprocal dependence.
-
-## Information Is Transformed, Not Merely Moved
-
-DNA → RNA → protein is not like copying one file into another format.
-
-Each stage changes representational medium and physical role.
-
-The mappings are mechanistic and biochemical.
-
-Information flow is embodied transformation.
-
-## The Philosophical Lesson
-
-Replication explains how biological description persists.
-
-Expression explains how description participates in construction.
-
-The central dogma is therefore not simply a slogan about arrows.
-
-It is a theory about which kinds of sequence information can be transferred between molecular systems.
-
-## The Next Question
-
-The genome is inherited.
-
-The organism is constructed.
-
-These are related but distinct levels.
-
-How does genotype become phenotype?
-
-And why can the same genotype produce different outcomes in different environments?
-
-The next essay is:
-
-**genotype and phenotype.**
+Each step of the flow also changes the medium. DNA to RNA to protein is not like saving a file in another format. Information moves from a stable double-stranded archive to a short-lived single-stranded copy and then into a folded chain whose job depends on its shape. Replication explains how the biological description persists, and expression explains how it takes part in building a cell. But the genome is inherited, while the organism is constructed, and those are distinct levels. How a genotype becomes a phenotype, and why the same genotype can produce different results in different environments, is the question for the next essay.

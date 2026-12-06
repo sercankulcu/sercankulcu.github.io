@@ -10,50 +10,18 @@ tags:
    - religion
 ---
 
-Many ancient societies imagined divine worlds populated by multiple gods, with different gods governing storms, fertility, war, rivers, cities, or households.
+Most ancient societies lived in a crowded divine world. In Mesopotamia, Enlil ruled the air, Enki the fresh waters and crafts, Inanna love and war, and every city had its own patron god. Egypt, Greece and India had similar families of gods, each with a domain, a personality and a temple. Monotheism compressed all of this into one ultimate God, and the change had consequences that still shape much of the world.
 
-Monotheism introduced a radical compression: one ultimate God.
+It did not happen in one clean step. An early and short-lived experiment came in Egypt around 1350 BCE, when the pharaoh Akhenaten promoted the sun disc Aten above all other gods and closed or neglected their temples. His reform died with him. In ancient Israel, the change was slower and left traces in the evidence. Inscriptions from around 800 BCE found at Kuntillet Ajrud in the Sinai mention "Yahweh and his Asherah", which suggests that some Israelites worshipped their national god together with a goddess. Many scholars describe the earlier stage as monolatry: one god is worshipped by this people, but other peoples' gods are not denied. The clearest statements of exclusive monotheism come from the period of the Babylonian exile in the sixth century BCE, in the later chapters of the Book of Isaiah, where God declares that there is no other. A defeated people, far from its land and temple, came to see its God as the ruler of all nations, including the empire that had conquered it.
 
-This change had enormous consequences, but monotheism did not appear instantly in one clean step. Religious traditions evolved gradually. Communities could worship one god primarily without denying others, a national deity could become supreme, and theology could later move toward exclusive monotheism.
+The idea was powerful because it unified reality. If many gods control different domains, the universe is a kind of divine politics, full of rivalry and bargaining. If one God creates and governs everything, the world has a single source and a single order. Morality can then become universal. A tribal god protects one people, but a universal God judges every people by the same standard.
 
-Historical development was layered.
+This could widen the moral community, and it could also sharpen exclusion. If only one God is real, other people's gods are not just foreign but false. Disagreement becomes a conflict about the truth for everyone, which can lead to missionary work, conversion and theological debate, and at times to forced conversion and persecution. The same universal claim that invites all humans in can also declare those who refuse to be in error.
 
-Why is one God conceptually powerful?
+Monotheism also gave ethics a standard above the ruler. In the Hebrew Bible, after King David arranges the death of Uriah to take his wife Bathsheba, the prophet Nathan tells him a story about a rich man who steals a poor man's only lamb. David is furious at the rich man, and Nathan answers, "You are the man." A king could be judged by a law he had not made. But the same structure can give religious law immense force. If a rule comes from the creator of the universe, it is hard to revise, and the real question becomes who has the right to interpret it: the text, tradition, priests, scholars, prophets or individual conscience.
 
-Because it unifies reality. If many gods control different domains, the universe is politically plural. If one God creates or governs everything, cosmic order has one source.
+One God also makes the problem of evil sharper. In a world of many gods, or in a dualist religion like Zoroastrianism, where a good god struggles against an evil spirit, suffering can be explained as the result of conflict. If a single God is all-powerful and perfectly good, why does terrible suffering exist? The Book of Job confronts this directly: a righteous man loses his children, wealth and health, argues with friends who insist he must have sinned, and finally receives an answer that is more a vision of creation's vastness than an explanation. Later the Christian writer Lactantius attributed a sharp version of the problem to Epicurus, and in 1710 Leibniz gave the attempt to answer it a name, theodicy. Free will, the growth of the soul through hardship, and the limits of human understanding are among the replies traditions have offered. None has made the question disappear.
 
-Morality can then become universal because the same divine authority applies everywhere. This supports a larger moral community: a tribal god may protect one people, while a universal God can judge all peoples.
+Monotheism also changed how humanity could see itself. If one creator made all people, as the opening of Genesis says, in God's own image, then all humans belong to one moral family. In time this idea fed traditions of universal human dignity. Yet believers often failed to follow it. Societies that preached a common creator kept slaves, waged holy wars and built rigid hierarchies. The idea was more universal than the people who held it, and later reformers, including many abolitionists, used it to condemn their own societies.
 
-That shift can weaken local sacred boundaries, but it can also intensify exclusivity. If only one God is true, rival gods are not merely foreign; they are false.
-
-Religious disagreement therefore becomes a conflict about universal truth. This can produce missionary expansion, conversion, theological debate, and sometimes persecution.
-
-Universalism expands inclusion and conflict simultaneously.
-
-Monotheism also transforms ethics. A morally perfect God creates a standard beyond human rulers. Kings can be judged, empires can be criticized, and the prophet can tell the ruler: you are wrong.
-
-This gives religious morality political independence. The sacred does not always legitimize authority; it can stand above authority.
-
-But the same structure can support religious law with enormous power. If a rule is believed to come from the creator of the universe, compromise becomes difficult. Human legislation can be revised, while divine command appears absolute.
-
-The problem shifts to interpretation. Who knows what God commands: text, tradition, priest, scholar, prophet, or conscience?
-
-Interpretive authority becomes political authority.
-
-Monotheism also deepens the problem of evil. If multiple gods struggle, suffering can be explained through conflict. If one all-powerful and perfectly good God governs reality, why does severe suffering exist?
-
-This becomes one of philosophy of religion's central questions. Free will, soul-making, human limitation, and hidden divine purposes are among the responses different traditions develop.
-
-The difficulty remains powerful precisely because monotheism makes divine goodness universal.
-
-Monotheism also changes human identity. If one creator made all people, humanity can be understood as one moral family. This idea becomes historically important in traditions of universal dignity.
-
-But believers did not always follow universal implications consistently. Religions preaching common creation coexisted with slavery, hierarchy, and war.
-
-This reveals a recurring gap: moral ideas can be more universal than the societies that hold them. The idea may later become a tool for criticizing the society.
-
-Monotheism therefore should not be treated simply as "more advanced" religion. Religious evolution is not a ladder. Polytheistic traditions developed rich philosophy and ethics, while monotheism represents a different conceptual structure.
-
-Its historical power came from universality, textual tradition, institutional expansion, and the ability to connect personal morality to cosmic order.
-
-One God created one moral horizon, and humanity would spend millennia debating what that horizon required.
+None of this makes monotheism a "higher" stage of religion. Religious history is not a ladder, and polytheistic traditions produced rich philosophy and ethics of their own. Monotheism is a different structure, and its historical force came from universality, written scriptures, strong institutions and the link it drew between personal conduct and cosmic order. A single God gave humanity a single moral horizon, and the argument over what that horizon demands has lasted for well over two thousand years.

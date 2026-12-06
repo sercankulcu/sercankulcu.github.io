@@ -11,24 +11,26 @@ tags:
 
 Some pencils become classics because they are inexpensive and everywhere. The Mitsubishi Hi-Uni followed almost the opposite path. It was created as a premium pencil, with the ambition of pushing an ordinary wooden pencil as far as manufacturing could reasonably take it.
 
-Mitsubishi Pencil introduced the Hi-Uni in 1966, eight years after launching the original Uni. The earlier pencil had already helped establish the Uni name as a high-quality Japanese pencil brand. Hi-Uni was intended to go further.
+## From Masaki Pencil to Uni
+
+The company behind it is older than the pencil by almost eighty years. Mitsubishi Pencil grew out of a small pencil workshop founded in Tokyo in 1887 by Niroku Masaki, and despite the name it has no connection to the Mitsubishi industrial group. According to the company's own history, its three-diamond mark comes from an early government order for pencils in three hardness grades.
+
+In the 1950s Japanese pencils still had a weak reputation abroad, and the best pencils were assumed to be European, above all German. Mitsubishi's answer was the Uni of 1958. The company refined the clay in its cores to make the particles finer and purer, and the industrial designer Yoshio Akioka gave the pencil its distinctive deep maroon, a shade between traditional Japanese reds and browns. The Uni was sold at 50 yen, the same price as imported European pencils, which was a statement in itself: a Japanese pencil could compete at the top of the market.
 
 ## Refining the Core
 
-One of the interesting parts of its development was the graphite core. Pencil cores are made from mixtures in which graphite, clay, and other ingredients are processed into a remarkably precise material. Mitsubishi experimented not only with the ingredients but also with the distribution of particle sizes. The objective was a core capable of producing a dark mark while remaining smooth and resisting excessive wear.
+The Hi-Uni followed in 1966, eight years after the original Uni, and cost twice as much at 100 yen. It arrived soon after Tombow had launched its MONO pencil in 1963, so it was also Mitsubishi's reply to a strong domestic rival. Rather than redesign the Uni, the company kept its look and concentrated on the core.
 
-That combination matters more than it sounds. A very soft pencil can easily feel smooth and dark, but it may lose its point rapidly. A harder pencil can retain a point but feel dry or produce a pale line. Much of pencil engineering lies in negotiating those competing properties.
+Pencil cores are made from graphite, clay and other ingredients processed into a remarkably precise material. Mitsubishi worked not only on the ingredients but also on the mix of particle sizes, combining large and small particles in a controlled ratio so that they packed densely. The aim was a core that produced a dark mark while staying smooth and resisting wear. That combination matters more than it sounds. A very soft pencil easily feels smooth and dark but loses its point quickly; a harder pencil keeps a point but can feel dry and write pale. Much of pencil engineering is the negotiation between these properties, and the Hi-Uni was designed to push both ends at once.
 
-Hi-Uni also makes this engineering unusually easy to explore because of its enormous grade range. Today the series extends from 10H to 10B, giving it twenty-two hardness grades. Moving through the range is almost like watching the same pencil gradually transform into a different instrument.
+The grade range makes this engineering easy to explore. The series was extended over the years and now runs from 10H to 10B, twenty-two grades in all, one of the widest ranges of any wooden pencil. Moving through it is almost like watching the same pencil turn slowly into a different instrument: the hardest grades leave a pale, precise line suited to technical work, the middle grades are comfortable writing pencils, and the softest ones lay down deep, velvety black for drawing.
 
 ## A Barrel That Never Changed
 
-The barrel is equally recognizable. Its deep burgundy finish, gold-colored lettering, black grade indicator, and carefully finished end give it the appearance of an object designed to be noticed without becoming decorative for decoration's sake.
+The barrel is just as recognizable. The deep maroon finish, gold lettering, black grade marking and carefully finished end cap make an object that is meant to be noticed without becoming decorative for its own sake. The design has hardly changed since 1966, which is unusual for any product, let alone a pencil.
 
-For a collector, that restraint is part of the appeal. Hi-Uni has existed for decades without losing its basic visual identity. Older examples, packaging variations, markings, grade indicators, and other small production details therefore become interesting evidence of when and where a pencil was made.
+For a collector, that stability is part of the appeal. Because the overall look has stayed constant for decades, small differences in packaging, imprint wording, grade marking and end-cap details become the evidence for dating an example and placing it in the company's history. The more a design stays the same, the more a small change means.
 
-There is also something slightly absurd—and appealing—about applying this much refinement to an object that will eventually be sharpened away.
+There is also something slightly absurd, and appealing, about putting this much refinement into an object that will eventually be sharpened away. That may be the best way to understand the Hi-Uni. It is still just wood around a graphite core, but it shows how much engineering, manufacturing precision and design can hide inside that simple formula. A wooden pencil has very few parts, and the Hi-Uni shows what happens when a manufacturer refuses to treat any of them as unimportant.
 
-That may be the best way to understand the Hi-Uni. It is still just wood surrounding a graphite core. But it demonstrates how much engineering, manufacturing precision, and design can hide inside that apparently simple formula.
-
-A wooden pencil has very few parts. Hi-Uni shows how much can happen when a manufacturer refuses to treat any of them as unimportant.
+**Sources:** Mitsubishi Pencil company history; St. Louis Art Supply, "The Golden Age of Japanese Pencils, 1952–1967".

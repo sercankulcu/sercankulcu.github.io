@@ -11,54 +11,20 @@ tags:
    - politics
 ---
 
-An empire is a political system that rules over different peoples, territories, and communities from a center of power.
+An empire is a state that rules over many different peoples and territories from a single centre of power. The first one usually named is the Akkadian empire, which Sargon of Akkad built in Mesopotamia in the twenty-fourth century BCE by conquering the city-states of Sumer. After him the pattern repeats across four thousand years: Assyria, Persia, the Qin and Han in China, Rome, the caliphates, the Mongols, the Ottomans, and the European empires of the modern age. Few political forms have been so common, which raises the obvious question of why people keep building them.
 
-Why do humans build them?
+The first reason is that scale brings power. A larger state controls more land, labour, taxes and soldiers, and expansion feeds itself: victories bring plunder and tribute, wealth pays for larger armies, and larger armies win more victories. The Assyrian kings of the ninth to seventh centuries BCE built an economy on this loop, collecting tribute from conquered lands and deporting whole populations to work and farm where the empire needed them. Such a system has a weakness, though. It needs new conquests to keep paying for itself, and it suffers when they stop.
 
-Because scale is powerful. A larger state can control more land, labor, taxes, soldiers, trade routes, and resources. Expansion can therefore reinforce itself: victory creates wealth, wealth supports armies, and armies create further victory.
+Material gain is only part of the story, because empires also need justifications. The ruler brings order, the gods favour the conquest, the frontier must be made safe, the enemy is dangerous. When Cyrus the Great took Babylon in 539 BCE, a clay cylinder was inscribed in his name declaring that the god Marduk himself had chosen him to replace a king who had neglected the god's worship. Conquest is rarely described as theft by those who carry it out. The Roman historian Tacitus saw this clearly. In his account of the Roman conquest of Britain, he puts a speech in the mouth of a Caledonian chief, Calgacus, who says of the Romans that they make a desert and call it peace.
 
-This is the imperial feedback loop.
+Empires also solve real problems, which makes them hard to judge. They can stop local wars, standardise law and money, build roads and protect trade. After Qin Shi Huang unified China in 221 BCE, his government standardised the written script, weights and measures, coinage, and even the width of cart axles, so that carts could use the same ruts across the country. The script reform helped make Chinese a shared written language across regions whose spoken languages differed. The same state burned books it disapproved of and drove huge numbers of conscripts, many of them to their deaths, to build walls, roads and the emperor's tomb. Stability and exploitation often arrive together. A road carries merchants and soldiers alike, and a law court that ends feuds also collects imperial taxes.
 
-But material incentives are only part of the story. Empires also need stories: the ruler brings order, the empire brings civilization, the gods favor conquest, the frontier must be secured, and the enemy is dangerous. Through such narratives, expansion becomes morally justified.
+Cultural exchange follows empire in the same mixed way. Languages spread, religions travel, foods and technologies move, and the capital becomes a mixture of peoples. Aramaic, the language of a people that had been conquered by Assyria, became the administrative language of the Assyrian and then the Persian empires, used from Egypt to the borders of India. That is a striking case of the conquered shaping the conqueror. Usually, though, exchange happens on unequal terms. A conquered people may learn the imperial language because officials demand it, and a religion may spread through conviction, patronage or force.
 
-This is important because conquest rarely presents itself as theft.
+Every empire also faces a problem of coordination: how can a small centre govern distant provinces? The Persian kings built the Royal Road, which ran about 2,700 kilometres from Sardis near the Aegean to Susa in southwestern Iran, with relay stations where royal messengers changed horses. Herodotus admired their speed so much that his description of them is now carved, in English, over a post office in New York. The Mongols later built a similar relay system, the yam, across most of Asia. Yet even with good roads, news took weeks to travel, governors gained independence, and armies had to be spread across long frontiers. The larger an empire grows, the more its control costs. When Hadrian became emperor in 117 CE, one of his first acts was to give up the provinces Trajan had just conquered in Mesopotamia, judging them too expensive to hold.
 
-Power prefers a noble language.
+There is also the problem of loyalty. Subjects may obey imperial law without feeling any attachment to the empire. Local languages, religions and elites survive under imperial rule, cooperating while the centre is strong and reasserting themselves when it weakens. An empire can rule territory for centuries without winning the loyalty of the people who live there.
 
-Empires also solve real problems. They can suppress local warfare, standardize law, build roads, protect trade, spread administrative systems, create common currencies, and connect regions. The Roman Empire did some of these things, as did Persian, Chinese, Islamic, Ottoman, Mongol, and other imperial systems in different ways.
+Why, then, do rulers keep expanding? Partly because the rewards of conquest come at once, while the costs arrive later. A ruler gains prestige and plunder in his own reign, and his successors inherit the long frontier, the restless provinces and the expensive garrisons. The decision to expand is made by one generation and paid for by the next.
 
-This creates a moral complication. Empires can create stability and exploitation at the same time. A road can carry merchants, but it can also carry soldiers. A legal system can reduce local violence while also enforcing imperial taxation.
-
-Infrastructure is rarely neutral. It serves the system that builds it.
-
-Empire also produces cultural exchange. Languages spread, religions move, technologies travel, cuisines mix, and populations intermarry. The imperial center can become cosmopolitan, but exchange occurs inside unequal power.
-
-This matters. Cultural mixing does not erase domination. A conquered population may adopt imperial language because administration requires it, while a religion may spread through persuasion, patronage, migration, or coercion.
-
-History is rarely one mechanism.
-
-Empires also face a basic coordination problem: how can a small ruling center govern distant peoples? Communication is slow, information is imperfect, local officials gain autonomy, borders are expensive, and military force must be distributed. The larger the empire grows, the more costly control becomes.
-
-This creates limits. An empire can become too large to govern efficiently because expansion increases resources while also increasing administrative burden. This is one reason every empire eventually confronts the problem of overextension.
-
-There is also the problem of identity. Subjects may obey imperial law without feeling imperial loyalty. Local identities, religions, and languages remain; elites may cooperate while others resist. An empire can rule territory without fully ruling imagination.
-
-This becomes dangerous during crisis. When central authority weakens, local loyalties reappear, and the empire can fragment quickly.
-
-Why, then, build one?
-
-Because the benefits of expansion are visible immediately, while the costs often arrive later. A ruler gains prestige today; the next generation inherits the frontier. This is another example of historical time asymmetry: expansion decisions are local, but consequences become systemic.
-
-Modern states are not identical to ancient empires, yet imperial logic survives in new forms: military spheres of influence, economic dependency, political dominance, and cultural hegemony.
-
-The language changes. Power still seeks scale.
-
-The philosophical question is not whether empire can produce benefits. It can. The question is whether those benefits require domination.
-
-Could roads, trade, law, and exchange exist without conquest? Modern international institutions attempt exactly that. They try to gain some benefits of scale without imperial rule, though the project remains incomplete.
-
-Empires reveal humanity's persistent temptation. If coordination is good, perhaps one center should coordinate everyone. If order is good, perhaps one power should impose it.
-
-The danger is obvious. The center begins to mistake its interest for universal interest.
-
-Empire then becomes a moral story told by power about itself.
+Modern states are not ancient empires, but the logic of empire survives in spheres of influence, economic dependence and cultural dominance. The deeper question is whether the benefits empires bring, such as roads, trade, shared law and exchange, can be had without conquest. International institutions built since 1945 try to achieve exactly that, with mixed success. The temptation empires reveal is persistent. If coordination is good, perhaps one centre should coordinate everyone, and if order is good, perhaps one power should impose it. The danger is that the centre comes to mistake its own interest for everyone's, and then tells that story about itself as if it were the history of civilisation.

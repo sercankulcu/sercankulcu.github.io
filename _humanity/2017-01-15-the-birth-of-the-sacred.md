@@ -10,60 +10,18 @@ tags:
    - anthropology
 ---
 
-At some point, humans began treating certain places, objects, times, and actions as fundamentally different from ordinary life. A stone could become sacred. A mountain. A grave. A tree. A season. A word.
+At some point, humans began treating certain places, objects, times and actions as fundamentally different from ordinary life. A stone, a mountain, a grave, a tree or a particular day could become sacred. The material itself might be quite ordinary, but people's relationship with it was not. It had to be approached in a special way, protected by rules and never treated casually.
 
-The material itself might be ordinary. The relationship was not.
+The French sociologist Émile Durkheim built his theory of religion on this observation. In The Elementary Forms of Religious Life (1912) he defined religion as a system of beliefs and practices related to sacred things, which he described as things "set apart and forbidden". For Durkheim the key feature of the sacred was not a belief in gods but a boundary. On one side lies the profane world of work and daily needs. On the other lies a zone that demands different behavior: removing shoes, lowering the voice, washing before entering. The Romanian historian of religion Mircea Eliade later added that sacred time works the same way. Festivals do not simply remember an origin; they return to it. Each year the community re-enters the founding moment, so that the past is lived again rather than only recalled.
 
-What does it mean to call something sacred?
+How old is this way of thinking? One of the most striking answers comes from southeastern Turkey. At Göbekli Tepe, near Şanlıurfa, the German archaeologist Klaus Schmidt began excavating in 1995 and found circles of massive T-shaped limestone pillars, some over five meters tall, carved with foxes, boars, snakes and vultures. The oldest enclosures date to about 9600 BCE. That is before pottery, before writing and before farming was established in the region. Whatever the people who built it believed, they spent enormous effort to mark off a special place, and they did it before they had settled villages. Schmidt liked to say that first came the temple, then the city. His interpretation is debated, but the site shows that setting places apart is very old.
 
-Usually it means that the thing is set apart. It demands special behavior. It cannot be treated casually. It may be protected by taboo. Approached through ritual. Connected to gods, ancestors, identity, or ultimate value.
+The sacred is not limited to religion. A wedding ring is a piece of metal, a flag is a piece of cloth and a gravestone is a piece of rock, yet damaging any of them can provoke intense anger. When the United States Supreme Court ruled in Texas v. Johnson in 1989 that burning the national flag was protected political speech, the decision passed by only five votes to four and caused public outrage. Congress quickly passed a law to protect the flag, which the Court struck down the following year. People were not defending fabric. They were defending what the fabric stood for. The sacred is meaning that a community has agreed to protect.
 
-The sacred creates boundaries. This place is not like other places. This day is not like other days. This object must not be touched in the ordinary way.
+Why would such an agreement be useful? One answer is that it takes certain commitments out of ordinary bargaining. If everything has a price, then every loyalty can be bought. Declaring something sacred removes it from calculation. A person who refuses money to betray a friend, or a community that refuses a profitable road through its cemetery, is protecting values that would not survive constant trading. The psychologist Philip Tetlock has called the offer of such deals "taboo trade-offs" and found that people often react to them with moral outrage rather than thoughtful counting.
 
-Such distinctions appear across many cultures. Their specific content varies enormously. The cognitive capacity behind them may be ancient. Humans are capable of assigning invisible significance to physical things.
+The same feature makes sacred values dangerous in conflict. In 2007 the anthropologist Scott Atran and the psychologist Jeremy Ginges published surveys of Israelis and Palestinians on compromises over issues such as Jerusalem and the right of return. When money was offered to make a compromise more attractive, many respondents did not soften. They became angrier and more opposed, as if the offer were an insult. A place like the hill in Jerusalem that Jews call the Temple Mount and Muslims call the Haram al-Sharif shows the problem. When two communities both regard the same ground as holy, dividing it is not a question of square meters.
 
-A wedding ring is metal. A national flag is fabric. A grave marker is stone. Yet destroying them can provoke intense emotional reactions.
+Secular societies have not escaped this structure. Constitutions, war memorials, national borders and founding dates can all become sacred, and political language often borrows religious forms even when no god is mentioned. Individuals hold sacred values too. A scientist may treat honesty about data as non-negotiable, and a parent may regard a child's life as beyond any price. Sacredness in this sense does not require supernatural belief. It describes how a value is held: as something that is not to be weighed against convenience.
 
-Why?
-
-Because humans respond not only to matter but to what matter represents. The sacred is representation intensified. It becomes socially protected meaning.
-
-This may help explain why sacred objects can coordinate groups. If everyone treats the same symbol as inviolable, the symbol becomes evidence of shared identity. Ritual around the sacred reinforces belonging. People gather. Repeat actions. Use common words. Synchronize emotion.
-
-The sacred therefore becomes social technology. It can bind communities. It can also create exclusion. Those who respect the sacred belong. Those who violate it become outsiders.
-
-Religious conflict often emerges because one group's sacred meaning is invisible to another. A site may be ordinary geography to one person and the center of history to another. Material compromise becomes difficult when symbolic value is infinite.
-
-This problem persists in secular societies. Constitutions can become sacred. Memorials can become sacred. National borders can become sacred. Historical dates can become sacred. Political language often borrows religious structure even when explicit religion is absent.
-
-Humans seem capable of sacralizing almost anything connected to identity.
-
-Why?
-
-One possibility is that sacredness protects high-value commitments from ordinary bargaining. If everything can be traded, some social bonds become unstable. Declaring something sacred removes it from calculation.
-
-A person may refuse money to betray family. A community may refuse economic gain that requires desecrating a burial site. This can preserve values against short-term incentives.
-
-But sacredness can also block reasonable compromise. If a political position becomes sacred, evidence may no longer matter. Changing one's mind feels like moral contamination.
-
-This is why sacred values are powerful and dangerous. They transform preference into identity.
-
-The sacred also changes time. Religious calendars divide ordinary time from festival time. Ritual reenacts origins. Past events become present again symbolically. A community does not merely remember. It participates.
-
-This allows cultures to preserve continuity across generations. The dead remain connected to the living. The origin story is repeated. The group renews itself.
-
-The sacred therefore links memory, place, identity, and morality. It gives humans a way to experience life as part of something larger. That larger thing may be a god. An ancestor. A people. A principle. A cause.
-
-This is why secular individuals can experience sacredness too. A scientist may treat truth as non-negotiable. An activist may regard human dignity as sacred. A parent may treat a child's life as beyond price.
-
-Sacredness need not imply supernatural belief. It describes a structure of value. Some things are not merely useful. They are held as ultimate.
-
-The philosophical question is whether anything should be sacred. If nothing is beyond price, everything becomes negotiable. If too many things become sacred, society becomes unable to compromise.
-
-Wisdom may require distinguishing between values worth protecting absolutely and identities that should remain open to revision.
-
-Human beings are meaning-making animals. The sacred is meaning made untouchable.
-
-That power has built temples. Protected graves. Preserved traditions. Inspired courage. Started wars. And given millions of people a sense that life participates in something larger than the individual.
-
-Whether that "larger" reality exists independently of human minds is a metaphysical question. That humans can experience it as real is beyond doubt.
+This leaves a real dilemma. If nothing is sacred, everything can be negotiated, including human dignity. If too much becomes sacred, a society loses the ability to compromise, and changing one's mind starts to feel like contamination. Living well with the sacred may mean protecting a small number of values absolutely while keeping our political positions and group identities open to revision. The builders of Göbekli Tepe left no explanation of what their circles meant, and the same capacity they used there has since built temples, protected graves and inspired courage, and it has also started wars.

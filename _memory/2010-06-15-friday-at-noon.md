@@ -11,18 +11,14 @@ tags:
 
 The first thing that stayed with me was not the software. It was the workday.
 
-In the Montreal office I visited, time seemed less connected to the idea of proving commitment by sitting at a desk for as long as possible. I recorded a minimum number of hours per day and week, and I remember being struck by the idea that after enough hours had been completed, people could sometimes leave around noon on Friday.
+In the Montreal office I visited, time seemed less tied to the idea of proving commitment by sitting at a desk for as long as possible. Hours were recorded against a minimum per day and per week, and I remember being struck by the idea that once enough hours had been completed, people could sometimes leave around noon on Friday. The workday was something you counted, not something you displayed.
 
-There were games too: foosball, darts, billiards. People could play them, and the time did not magically become “work.” That detail amused me because it made the arrangement feel honest. Leisure did not need to be renamed as corporate culture before it was allowed to exist.
+There were games too: foosball, darts, billiards. People could play them, but the time spent playing did not magically count as work. That detail amused me because it made the arrangement feel honest. Leisure did not need to be renamed as corporate culture before it was allowed to exist.
 
-The company itself also changed one of my early assumptions about software. I had imagined software companies mainly as buildings full of programmers. Instead, I saw how much work surrounded development: testing, quality, marketing, training, support, and everything needed to move a product from code to customer.
+The company also changed one of my early assumptions about software. I had imagined software companies mainly as buildings full of programmers. Instead I saw how much work surrounded development: testing, quality, marketing, training, support, and everything else needed to move a product from code to customer.
 
-Small details made the office feel human. Notes appeared on private office doors explaining where someone had gone: out for the day, elsewhere in the building, away for a short reason. A piece of paper often did the job well enough.
+Small details made the office feel human. Notes appeared on private office doors saying where someone had gone: out for the day, elsewhere in the building, away for a short errand. In a software company, a piece of paper on a door often did the job well enough.
 
-I also noticed things I liked less. Pay did not seem especially impressive to me, and I was skeptical about some promises made around product support. The office was not a perfect model; it was simply different enough to make comparison unavoidable.
+I noticed things I liked less, too. The pay did not seem especially impressive to me, and I was skeptical about some of the promises made around product support. The office was not a perfect model. It was simply different enough to make comparison unavoidable.
 
-That was the useful part.
-
-Before seeing another workplace, the rules of your own environment can feel natural. Then another office shows you that hours, hierarchy, breaks, and even the relationship between work and ordinary life are designed choices.
-
-After that, your old rules can no longer pretend they are the only ones.
+That was the useful part. Before you see another workplace, the rules of your own feel like weather, something that just happens. After Montreal, the rules of my own office looked less like a law of nature and more like decisions someone had once made: how many hours, when breaks happen, how close work sits to ordinary life. Once you see them as decisions, they can no longer pretend to be the only possible ones.

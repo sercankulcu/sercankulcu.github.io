@@ -45,6 +45,6 @@ My own view: no benchmark tells you how your program will run, and CPU2006 score
 
 ## Afterwards
 
-SPEC CPU2006 results became standard in processor press releases, architecture papers and purchasing decisions for about a decade. When AMD's Bulldozer architecture underperformed in 2011, journalists used SPEC CPU2006 integer scores to measure the gap against Intel's Sandy Bridge. When ARM servers appeared in the early 2010s, their CPU2006 scores against Intel Xeon gave one of the first standard comparisons across architectures. SPEC CPU2017, released in June 2017, finally replaced CPU2006.
+SPEC CPU2006 results became a common reference in processor announcements, computer architecture papers and server purchasing for about a decade, including comparisons between x86 and the ARM server chips of the 2010s. SPEC CPU2017, released in June 2017, finally replaced CPU2006.
 
 **Sources:** [SPEC CPU2006 press release (SPEC, 24 August 2006)](https://ftp.spec.org/cpu2006/press/release.html), [SPEC CPU2006: Read Me First](https://spec.org/cpu2006/Docs/readme1st.html)

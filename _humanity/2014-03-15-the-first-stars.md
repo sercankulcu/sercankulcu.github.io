@@ -10,72 +10,22 @@ tags:
    - origins
 ---
 
-For a time, the universe contained no stars.
+For a long time, the universe contained no stars. There was hydrogen, helium, dark matter, radiation and expanding space, but the dark had no points of light in it. The first stars appeared only after gravity had spent a very long time, perhaps a hundred million years or more, pulling gas into denser and denser clumps. When they finally switched on, the universe changed for good.
 
-There was hydrogen, helium, dark matter, radiation, gravity, and expanding space, but the night had no points of light. The first stars emerged only after gravity spent millions of years gathering matter into increasingly dense regions.
+A star is an engine as much as a light. Gravity squeezes a ball of gas until its core is hot and dense enough for nuclear fusion, and hydrogen nuclei begin to combine into helium, releasing energy. That energy heats the interior and pushes outward against the weight of the gas above it. The calm face of a star like the Sun hides a balance between two enormous forces, and much of a star's life story is the story of that balance shifting as fuel runs low.
 
-This transition changed the universe permanently.
+The first generation was unlike the stars around us today. Astronomers sort stars into "populations", a scheme Walter Baade introduced in 1944. Population I stars, like the Sun, are young and rich in heavier elements. Population II stars are older and poorer in them. The first stars, called Population III, would have had almost none, because the early universe held little besides hydrogen and helium. Astronomers call every element heavier than helium a "metal", even carbon and oxygen, so these first stars were metal-free.
 
-A star is not merely a bright object. It is a physical engine. Gravity compresses gas until the central temperature and pressure become high enough for nuclear fusion. Hydrogen nuclei can ultimately be converted into helium, releasing energy in the process.
+That lack mattered. In today's gas clouds, traces of carbon and oxygen help the gas cool and break into small pieces that become modest stars. Without them, the early clouds stayed warmer and collapsed in larger lumps. Computer models therefore suggest that many first stars were very massive, perhaps tens or even hundreds of times the mass of the Sun. Massive stars burn their fuel fast. The Sun will shine for about ten billion years, but a star of a hundred solar masses lasts only a few million before it collapses or explodes.
 
-That energy resists gravitational collapse. For much of a star's life, gravity pulls inward while pressure associated with the hot interior pushes outward. The apparent calm of a star is therefore an equilibrium between enormous forces.
+No Population III star has ever been observed directly. They are too far away and died too long ago. Astronomers look for their fingerprints instead, in old stars that formed from the gas they left behind. In February 2014 a team at the Australian National University reported a star in our own galaxy, found with the SkyMapper telescope, whose iron content is at least ten million times lower than the Sun's. Its chemistry suggests it was made from the debris of a single first-generation star. It is like finding a grandchild who carries an almost unmixed trace of one grandparent.
 
-The first generation of stars was different from many stars around us today because the early universe contained almost no elements heavier than hydrogen and helium. Astronomers call such heavier elements "metals," even when the element is something like carbon or oxygen.
+Those deaths matter because stars are where most elements are made. Hydrogen and helium alone cannot build rocky planets, oceans, bones, blood, DNA or pencils. Inside massive stars, fusion goes on past helium to carbon, oxygen, neon, silicon and finally iron, where it stops releasing energy. When such a star dies, it scatters what it made into space, and the explosion itself forges some heavier elements. Each generation of stars left the gas around it a little richer. New stars formed from that enriched gas, and around some of them, disks of dust and gas produced planets. The universe could now build things the first generation never could.
 
-The first stars began with almost none of them.
+The discovery that stars have life cycles also changed how humans think about the sky. For Aristotle, and for most European thinkers for nearly two thousand years after him, the heavens above the Moon were perfect and unchanging, while change and decay belonged to Earth. In November 1572 the Danish astronomer Tycho Brahe saw a new, brilliant star in the constellation Cassiopeia. He measured it carefully and found that it did not shift against the background stars as the Moon does, so it had to lie far beyond the Moon. His book *De nova stella* (1573) showed that the heavens could change. We now know he had seen a supernova, the death of a star.
 
-Their exact properties remain an active field of study, but many models suggest that at least some early stars became extremely massive. Massive stars consume nuclear fuel rapidly. Their lives can be short on cosmic timescales, and their deaths can be spectacular.
+Modern astronomy completed what Tycho began. Stars are born, change and die, and the same physics works in a laboratory and in a galaxy billions of light-years away. There is no separate, incorruptible realm above our heads. Earth and sky belong to a single physical history.
 
-Those deaths matter because stars manufacture elements.
+The first stars also show how much had to happen before biology was possible. Life needed more than a mild temperature and liquid water. It needed carbon chemistry, rocky ground and elements that hardly existed at the beginning. All of that required generations of stars to live and die first. When we look up at a star, we are looking at the kind of object without which beings like us could never have been assembled.
 
-Hydrogen and helium alone are not enough to build rocky planets, oceans, bones, blood, DNA, or pencils. Carbon, oxygen, nitrogen, silicon, phosphorus, calcium, iron, and many other elements had to be created or dispersed through later astrophysical processes.
-
-Stars made the universe chemically interesting.
-
-This is why the first stars represent more than a visual milestone. Before them, cosmic matter had limited chemical diversity. After generations of stars lived and died, later gas clouds were enriched with heavier elements.
-
-New stars formed from that enriched material. Around some of them, disks of dust and gas produced planets.
-
-The universe became capable of building objects that the first generation could not.
-
-There is a powerful philosophical lesson hidden in stellar evolution: creation often depends on destruction.
-
-A massive star can spend its life manufacturing new nuclei and then distribute material through a violent death. Later systems inherit that material.
-
-The atoms are reused in new arrangements.
-
-Humans often imagine identity as permanence. Cosmic history suggests something else. The material composing us has participated in processes far older than our species. Matter persists while forms change.
-
-A human body is temporary organization.
-
-That claim can sound bleak, but it can also be liberating. The atoms in a body are not failures because the body does not last forever. Their meaning, if we choose to use that word, comes partly from the temporary structures they make possible.
-
-Stars themselves are temporary.
-
-They are born, evolve, and die. Even objects that appear eternal from the perspective of a single human life belong to histories.
-
-This fact would eventually influence human thought. Ancient cultures often treated the heavens as the realm of permanence and Earth as the realm of change. Modern astronomy revealed that the heavens also evolve.
-
-Stars are not fixed lamps attached to a cosmic ceiling.
-
-They are physical objects with life cycles.
-
-Once humans understood this, the boundary between Earth and the heavens weakened. The same physics applies across immense distances. The universe is not divided neatly into a changing human realm and an incorruptible celestial realm.
-
-We belong to one physical history.
-
-The first stars also remind us how much had to happen before biology became possible. Life did not merely need a suitable temperature and liquid water. It needed a chemically enriched universe.
-
-Carbon chemistry had to become possible. Rocky worlds needed material. Complex molecules required elements that did not exist in significant quantities at the beginning.
-
-Human existence therefore rests on previous generations of cosmic change.
-
-When we look at a star, we are not simply looking at something far away. We are looking at a class of object without which beings like us could not have been assembled.
-
-The first stars never saw Earth.
-
-They could not know that some of the elements forged through stellar processes would one day participate in cells, brains, cities, telescopes, and questions about origins.
-
-There is no need to claim that they existed for us.
-
-It is enough to recognize that we exist because they existed first.
+The first stars never saw Earth, and they could not know that some of the atoms they forged would end up in cells, brains, cities and telescopes. There is no need to claim that they existed for our sake. It is enough to know that we could only come later, because they came first.

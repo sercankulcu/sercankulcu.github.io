@@ -10,48 +10,12 @@ tags:
    - separation
 ---
 
-Some words become heavy when they have nowhere to go.
+Some words become heavy when they have nowhere to go. You prepare the sentence and wait for the right moment, and by then the other person is already somewhere else, first in their head and then on the way to the door. The words are ready, but the conversation is over. Nazan Öncel's *Nereye Böyle*, from her 2003 album *Yan Yana Fotoğraf Çektirelim*, lives in that gap. The title, "where are you going like this?", is what you ask someone who is leaving faster than you can speak, and Öncel, who wrote the song herself, sets it in the plain, almost conversational Turkish that runs through most of her work. Nothing in it sounds like poetry. It sounds like someone talking at a doorway.
 
-You prepare the sentence. You find the right moment. And then the person is already somewhere else — mentally, emotionally, physically moving toward the door. The words are ready and the conversation is over.
+What I notice most is how little the song actually explains. The person singing is hurt and close to tears, says there is something that needs to be talked about, and yet the important words never arrive. There is even a moment of wondering whether it would have been better to tell other people, as if the one person who should have heard it was the last one who could be told. That detail is very true to life. We say "I'm fine" because the truth takes longer than the moment allows, and we hope the person closest to us will notice without being told. When they don't, the unsaid sentences do not disappear. They become the conversation you replay later in different versions: the one where you said the right thing, the one where they stayed to hear it.
 
-*Nereye Böyle* lives in that gap.
+Öncel sings it alone, and her voice suits the subject. It is a little rough and close to speech, never polished into a performance, so the question sounds asked rather than sung. There is no second voice to answer, and that silence is the point: the song only ever gives us one side of the doorway. Listening to it, I sometimes forget which side I am on. The one who leaves and the one who is left are not always fixed roles, and most of us have stood in both places at different times.
 
-There is a particular pain in wanting to explain yourself to someone who has already decided what the story means. You are still looking for language. They are already walking. Maybe they think they understand. Maybe listening would make leaving more difficult, and they know this. Whatever the reason, you are left holding sentences that no longer have an address.
+The song also has the urgency of a last chance. The door has not closed yet, but one person is already moving toward it. If you have something to say, this is the moment, because the questions change with time. At first it is "why are you leaving?" Later it becomes "why didn't you listen?" After enough years there is no question at all, only something unfinished that sinks into the past with everything else.
 
-I know how heavy those become.
-
-They do not disappear. They become the conversation you replay in different versions — the version where you said the right thing, the version where they stayed to hear it, the version where both of you were less afraid of the same moment.
-
-Most adults become very good at hiding when something is wrong.
-
-We say "I'm fine" because the truth takes longer than the moment allows. We hope that the person closest to us will notice without being told. When they don't, a particular loneliness enters the relationship — not the loneliness of being alone, but of being beside someone who is looking past you.
-
-That distinction matters.
-
-Being lonely alone is at least legible. You know the shape of it. Being lonely beside someone is stranger, because you cannot explain it without sounding ungrateful, and you cannot stop feeling it simply by deciding to.
-
-What stays with me in this song is the urgency of a last chance.
-
-The door has not completely closed, but one person is already moving toward it. There is still time. But time is visibly running out.
-
-If you have something to say, say it now.
-
-Because the questions change.
-
-At first: why are you leaving?
-
-Later: why didn't you listen?
-
-And after enough time has passed: nothing. The question dissolves into the past along with everything else that never got finished.
-
-There is a difference between an ending and an escape.
-
-An ending allows both people to speak, even when what they say is difficult. An escape saves one person from discomfort and leaves the other standing in a room that is suddenly empty, holding words that were never delivered, wondering whether any conversation could have changed the direction.
-
-Perhaps some could have.
-
-Perhaps that is the real sadness behind the question.
-
-Not "Where are you going?"
-
-But "Why are you going before you have heard me?"
+That is the difference between an ending and an escape. An ending lets both people speak, even when what they say is hard to hear. An escape spares one person the discomfort and leaves the other in a suddenly empty room, holding words that were never delivered. Hearing one voice ask the same short question into that empty room, I keep thinking that most escapes would turn into endings if someone simply stopped at the door long enough to answer it.

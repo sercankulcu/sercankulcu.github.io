@@ -11,62 +11,34 @@ tags:
    - civilization
 ---
 
-The Holocaust destroys one comforting illusion: civilization does not automatically make people civilized.
+The Holocaust destroyed a comforting assumption: that civilisation automatically makes people civilised. Germany in the 1930s was one of the most educated, scientific and industrially advanced societies in the world. It had great universities, a rich tradition of philosophy and music, and a modern civil service. None of this prevented genocide, and much of it was put to work for it.
 
-Germany was a highly educated, industrial, scientifically advanced society. It had universities, philosophy, music, engineering, and modern administration. None prevented genocide.
+The Nazi regime and its collaborators murdered about six million Jews, roughly two-thirds of the Jews of Europe. They also persecuted and killed Roma and Sinti, disabled people, Polish and Soviet civilians, political opponents, homosexual men and others, through different policies. Around three million Soviet prisoners of war died in German captivity, most of them from deliberate starvation and neglect.
 
-The Nazi regime systematically persecuted and murdered six million Jews, while also targeting Roma, disabled people, political opponents, Soviet prisoners of war, homosexuals, and others through different policies of repression and killing.
+## Step by step
 
-The genocide was ideological, racial, administrative, and industrial. This combination is what makes it especially important to the human story.
+The genocide did not begin with killing. It began with classification and exclusion. In 1933 Jews were pushed out of the civil service. The Nuremberg Laws of September 1935 stripped German Jews of citizenship and banned marriage between Jews and other Germans, which required officials to define, with charts of grandparents, who counted as a Jew. In the pogrom of 9–10 November 1938, known as Kristallnacht, synagogues were burned across Germany and around 30,000 Jewish men were sent to concentration camps. Each step made the next one easier to imagine.
 
-Hatred was not enough. Genocide required institutions: records, railways, police, property seizure, bureaucracy, camps, orders, professionals, clerks, engineers, doctors, and guards.
+The first systematic gassings were not of Jews. From 1939, under a programme known as "T4," doctors selected disabled patients in hospitals and asylums, and around 70,000 were killed in gas chambers by August 1941. Some of the staff who ran that programme later helped build and operate the death camps of Belzec, Sobibor and Treblinka. After the invasion of the Soviet Union in June 1941, mobile killing units shot Jews in mass graves near towns and villages; at Babi Yar, outside Kyiv, more than 33,000 were murdered in two days at the end of September 1941.
 
-The machinery of modern administration became machinery of destruction.
+## The work of administration
 
-This reveals a terrifying possibility. Ordinary institutional competence can serve extraordinary evil.
+On 20 January 1942, fifteen senior officials met at a villa on the Wannsee lake in Berlin to coordinate the "final solution" across ministries and occupied territories. Adolf Eichmann took the minutes. The meeting lasted about ninety minutes, and the minutes discuss mass murder in the language of administration. Most participants were educated men, and more than half held doctorates.
 
-A person does not have to feel personally murderous to participate in a murderous system. They can process forms, schedule trains, follow regulations, and obey superiors.
+Hatred alone could not have killed millions. Genocide needed registration lists, confiscation of property, police, train schedules, camp construction, medical staff and accountants. The German state railway transported deportees to the camps and billed the SS for the journeys, at group rates. At Auschwitz-Birkenau alone around 1.1 million people were murdered, about a million of them Jews. Ordinary institutional competence served extraordinary evil. A clerk could process forms, a railway official could schedule trains, and an engineer could design a crematorium ventilation system without ever personally killing anyone. Responsibility was spread so thinly that each person could feel it belonged to someone else.
 
-Moral responsibility becomes distributed.
+Hannah Arendt, watching Eichmann's trial in Jerusalem in 1961, described what she called "the banality of evil": the defendant seemed less a monster than a careerist who had stopped thinking about what his work meant. Later historians have shown that Eichmann was more ideologically committed than he appeared in court, but Arendt's broader warning stands. Procedure can replace judgment.
 
-This is why bureaucracy is ethically dangerous when procedure replaces judgment.
+## Ordinary men
 
-The Holocaust also depended on dehumanization. Jews were portrayed not simply as opponents but as contamination: disease, parasites, threat. Once language removes personhood, violence becomes easier.
+In *Ordinary Men* (1992), the historian Christopher Browning studied Reserve Police Battalion 101, about five hundred middle-aged men from Hamburg, mostly working-class and not chosen for ideological zeal. In July 1942, before their first mass shooting of Jews in the Polish village of Józefów, their commander offered to excuse any man who did not feel up to the task. Only about a dozen stepped forward at the start. Over the following months the battalion shot or deported tens of thousands of people. Fear of punishment does not explain this, since those who refused were not seriously punished. Conformity, careerism, antisemitism and the wish not to let comrades down explain more.
 
-This pattern is universal. Genocide begins before killing. It begins in classification, myth, propaganda, exclusion, legal discrimination, and social normalization.
+Not everyone adapted. In the French village of Le Chambon-sur-Lignon and the surrounding plateau, Protestant villagers sheltered several thousand refugees, many of them Jewish children. Yad Vashem in Jerusalem has recognised more than 27,000 non-Jews as "Righteous Among the Nations" for risking their lives to save Jews. They were a small minority, but they show that choice existed.
 
-The boundary of the moral community narrows. Then violence becomes thinkable.
+## After the camps
 
-This is why words matter politically. Not because every insult leads to genocide, but because repeated dehumanization changes what actions feel permissible.
+The postwar world tried to build limits above national law. At Nuremberg in 1945–46, leading Nazis were tried before an international tribunal, and the defence that they had only followed orders was rejected. The lawyer Raphael Lemkin, a Polish Jew who lost most of his family in the Holocaust, had coined the word "genocide" in 1944, and in December 1948 the United Nations adopted a convention making it a crime under international law. The Holocaust had shown what states could do to people, legally, under their own laws.
 
-The Holocaust also exposes the failure of bystanders. Some people resisted, hid victims, forged documents, and refused orders. Many others adapted.
+Memory became an obligation, though memory alone does not prevent repetition. What it does is preserve the victims as persons rather than numbers. A figure of six million can be understood intellectually; a name, a photograph or a diary resists that kind of abstraction. Primo Levi, who survived Auschwitz, warned that it happened and therefore can happen again.
 
-Fear mattered. Self-interest mattered. Antisemitism mattered. Conformity mattered. Uncertainty mattered.
-
-The moral lesson is uncomfortable. Most people do not imagine themselves as perpetrators. History suggests circumstance can move ordinary people much further than self-image predicts.
-
-Ethics therefore cannot rely only on character. Institutions must reduce opportunities for cruelty through independent courts, free press, plural politics, legal protections, professional ethics, and civil society.
-
-None guarantees safety. All create resistance.
-
-The Holocaust also challenged philosophy. How should humanity think after industrialized genocide? Can progress still be trusted? Can culture still be treated as moral protection? Can obedience still be considered virtue?
-
-The answers become more skeptical.
-
-Human rights gain urgency after the war partly because civilization had revealed what states could do to people under law.
-
-Law itself was not enough. There had to be standards above national law. This becomes central to postwar international order.
-
-Memory also becomes moral obligation. Why remember?
-
-Not because memory automatically prevents repetition. It does not. But forgetting removes warning.
-
-Memory preserves victims as persons rather than statistics. Names matter. Stories matter.
-
-A number can be absorbed intellectually. A life resists abstraction.
-
-The Holocaust marks a limit case of modernity. Not a return to primitive barbarism, but a modern system using modern tools to pursue ancient hatred through bureaucratic efficiency.
-
-That is precisely why it matters.
-
-The danger is not outside civilization. It can be produced by civilization itself.
+The Holocaust was not a return to primitive savagery. It was a modern state using modern tools, including bureaucracy, railways, chemistry and statistics, to pursue an old hatred with industrial efficiency. That is why it still matters. The danger does not come only from outside civilisation. Civilisation itself can produce it, if its institutions lose the habit of asking what their efficient work is for.

@@ -15,7 +15,7 @@ Anthropic released Claude Opus 4.6 on February 5, 2026, less than three months a
 
 The standard price did not change: $5 per million input tokens and $25 per million output tokens, the same as Opus 4.5. Only a year ago, Opus-class models cost three times as much, so the top model is no longer something you save for rare cases.
 
-The context window is 200,000 tokens by default, and a 1-million-token window is in beta on the Claude Developer Platform. This is the first Opus model with a window that large. Prompts above 200,000 tokens cost more ($10 input, $37.50 output per million). Output can be up to 128,000 tokens in a single response.
+The context window is 200,000 tokens by default, and a 1-million-token window is in beta on the Claude Developer Platform. This is the first Opus model with a window that large. Prompts above 200,000 tokens cost more ($10 input, $37.50 output per million) and are available only on Anthropic's own platform. Output can be up to 128,000 tokens in a single response.
 
 A large window is only useful if the model can actually find things in it. Anthropic's figure here is 76% on the 8-needle, 1-million-token version of the MRCR v2 test, compared with 18.5% for Sonnet 4.5. That gap is larger than the gaps on most coding benchmarks.
 
@@ -28,7 +28,9 @@ Anthropic positions Opus 4.6 for agentic tasks: work where the model runs tools,
 - **Context compaction (beta).** When a conversation nears a set limit, older parts are summarised and replaced, so long sessions can continue.
 - **Agent teams.** A research preview in Claude Code where several agents work in parallel on parts of a task and coordinate with each other.
 
-On the benchmarks, Anthropic reports the highest score of any model on Terminal-Bench 2.0, which tests agentic coding in a command-line environment, and the top score on Humanity's Last Exam. Its SWE-bench Verified result is 81.4%, averaged over 25 runs with a small change to the prompt. On GDPval-AA, a test of professional knowledge work, it reports a lead of about 144 Elo points over GPT-5.2.
+On the benchmarks, Anthropic reports the highest score of any model on Terminal-Bench 2.0, which tests agentic coding in a command-line environment, and the top score on Humanity's Last Exam. On SWE-bench Verified it reports 81.4% with a modified prompt; the standard score is an average over 25 trials. On GDPval-AA, a test of professional knowledge work, it reports a lead of about 144 Elo points over GPT-5.2, which means its answers were preferred roughly 70% of the time in direct comparisons.
+
+These are all Anthropic's own figures from the launch post, and some of the comparison scores were taken from other labs' publications rather than rerun. Independent results on public leaderboards usually take a few weeks to appear, so I treat the exact numbers as a first indication, not a final ranking.
 
 ## The security question
 

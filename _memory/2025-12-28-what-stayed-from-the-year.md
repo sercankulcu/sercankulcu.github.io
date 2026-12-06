@@ -9,18 +9,12 @@ tags:
    - memory
 ---
 
-At the end of 2025, I tried to remember the year and discovered that the important parts did not return in order. There were things that could have gone on a list—work completed, pages made, small tools finished, problems solved. I could have arranged them by month and made the year look organized. That would have been accurate, but it would not have been how the year felt.
+In 2025 I put off one task for weeks. When I finally sat down to do it, it took twenty minutes.
 
-What came back first were smaller things: a cup of coffee beside the computer, a short conversation that improved a bad day, a task I delayed for weeks and then finished in twenty minutes, an idea that looked important in March and had lost its importance by September. None of these belonged naturally in an annual report, yet they were easier to remember than many of the items that did.
+That is what came back first when I tried to look back at the end of December. I could have made a proper list instead: work completed, pages made, small tools finished, problems solved, arranged by month. It would have been accurate. But the year returned out of order, and the twenty minutes arrived before any of it, followed by a cup of coffee beside the computer, a short conversation that rescued a bad day, and an idea that had seemed urgent in March and had quietly lost its importance by September.
 
-Technology seemed to move faster than the calendar. There was always a new tool, a new model, another thing that everyone suddenly appeared to understand. Some days I followed with curiosity; on others I had the uncomfortable feeling that I was running while the road itself was moving. I did not learn everything, and eventually that stopped feeling like a failure.
+The delayed task stayed with me because it was embarrassing in a useful way: the weeks of avoiding it had cost far more than the work. The March idea showed the same thing from the other side. I simply stopped caring about it, and I am no longer sure that counts as a failure.
 
-One useful change was becoming less interested in perfect plans. I preferred making something small and real. A simple page that worked was better than a large idea waiting for the correct future. Some plans disappeared entirely, and I became less certain that every abandoned plan deserved to be called a failure. Sometimes the person who made the plan had simply moved somewhere else.
+The rest of the year ran at the speed of new tools and new models that everyone suddenly seemed to understand. I did not learn all of them. What helped was choosing a simple page that worked over a large idea waiting for the right future. The people who mattered did smaller things: someone remembered a detail I had mentioned months earlier, a message came at the right moment, a conversation went on longer than planned and changed an evening.
 
-The year also contained people who would never appear in any summary of productivity. Someone remembered a detail I had mentioned months earlier. Someone sent a message at the right moment. A conversation lasted longer than expected and changed the mood of an evening. These things were difficult to measure and easy to remember.
-
-Nothing magical would happen at midnight on December 31. The room would remain the same room, and most unfinished things would still be unfinished in the morning. The number on the calendar merely offered a convenient place to look back.
-
-I could not know which parts of 2025 would survive ten years in memory. Memory has never respected annual reports. So I stopped trying to prepare one. Some things were finished, some were not, and most of life had taken place in the ordinary space between them.
-
-That seemed like a better record of the year.
+Nothing would happen at midnight on December 31, and the unfinished things would still be unfinished in the morning. I stopped writing an annual report and kept the twenty minutes instead.

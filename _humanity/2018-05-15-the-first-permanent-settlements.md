@@ -10,54 +10,18 @@ tags:
    - agriculture
 ---
 
-A permanent settlement changes the meaning of place. A mobile group can leave. A village stays.
+A mobile group can leave a place behind. A village stays where it is, and everything that happens there piles up: houses, rubbish, graves, quarrels and memories. Two sites in the Middle East show what this new way of living looked like in its first few thousand years.
 
-That simple difference transforms social life.
+The first is Jericho, near a strong spring in the Jordan Valley. In the 1950s the British archaeologist Kathleen Kenyon excavated deep into the mound and found, from around 8000 BCE, a stone wall and a solid stone tower more than eight metres high with an internal staircase. The people who built it had no metal tools, no writing and no pottery. Kenyon thought the wall was for defence. Later researchers have suggested it may have protected the settlement against floods and mudflows, and that the tower had a ritual meaning. Either way, it was a huge collective project, the kind of work people only do for a place they expect to keep.
 
-Permanent or semi-permanent settlements existed in some regions before full agriculture. Abundant local resources could support long residence. But farming made sedentary life increasingly common.
+The second is Çatalhöyük, on the Konya plain in central Turkey, occupied from about 7100 to 5950 BCE. James Mellaart excavated it in the early 1960s, and Ian Hodder led a long new project from 1993. At its height it may have housed several thousand people. There were no streets. Mud-brick houses were built wall to wall, and people walked across the roofs and climbed down into their homes by ladders through an opening in the ceiling. Inside, walls were plastered and painted, bulls' horns were set into benches and pillars, and the dead were buried beneath the floors where the living slept and worked.
 
-Fields require attention. Stored food must be protected. Buildings accumulate. Animals are kept nearby. The settlement becomes investment.
+That last detail says a lot about how settlement changed people's relationship with place. A family at Çatalhöyük lived above its own ancestors. When a house grew old, it was carefully emptied, filled in and a new house built on top of it, often following the same plan, with ovens and platforms in the same positions. Some houses were rebuilt in this way many times over several generations. The mound grew higher as each generation built over the last. A foraging band carried its history in songs and stories as it moved through a landscape; a village kept its history in walls and buried bones.
 
-Once people invest heavily in place, leaving becomes costly. This creates attachment. It also creates conflict.
+Hodder's team also found surprisingly little evidence of hierarchy. Houses were broadly similar in size and decoration, and there was no palace, temple or obvious elite quarter. Analysis of skeletons suggested that men and women ate similar diets and did similar amounts of work. Living in one place made inequality possible, but at Çatalhöyük it did not appear quickly. For more than a thousand years thousands of people lived densely together without anyone visibly ruling them.
 
-Who owns this house? This field? This storage pit? This water source?
+Settled life did bring new problems. Packed houses, stored food, rubbish heaps and animals nearby attracted mice and flies and helped spread infection. Disputes could no longer be solved by one family moving away, because moving meant leaving behind a house, stores and ancestors. People had to find ways to live with neighbours they could not escape, through custom, shared ritual and, eventually, formal rules. Hodder has described Çatalhöyük as a society held together by the daily routines of the household: plastering walls, burying the dead and rebuilding on the same spot.
 
-Mobility once allowed some disputes to be solved by separation. Permanent settlement reduces that option. People must develop stronger mechanisms for living with conflict. Custom. Mediation. Leadership. Rules. Eventually, formal law.
+Settlement also changed childhood. A child at Çatalhöyük grew up among the same walls, paintings and graves that earlier generations had seen, and learned the community's way of life simply by living in its houses. The village existed before each person was born and would remain after they died. For the first time, people were regularly born into a built world made by others.
 
-Sedentary life also transforms material culture. Mobile people favor portable possessions. Settled people can accumulate. Heavy grinding stones. Large pottery vessels. Furniture. Stored food. Construction materials.
-
-Objects multiply because they no longer have to be carried. This sounds trivial. It is not.
-
-Accumulation creates wealth. Wealth creates comparison. Comparison creates status.
-
-The household becomes an economic unit. Architecture becomes social information. One house is larger. Another smaller. One family controls more storage. Material inequality becomes visible.
-
-Settlements also change social density. More people live close together. This increases opportunities for cooperation. Specialization becomes easier. One person can spend more time making tools if others produce food. Craft knowledge deepens. Trade expands.
-
-But density also creates disease. Waste accumulates. Water can become contaminated. Domesticated animals live near humans. Pathogens find larger populations to move through.
-
-The village is both a social achievement and a biological risk. This pattern intensifies later in cities.
-
-Sedentism also changes memory. A mobile group remembers landscapes. A settled community layers memory onto the same place. A house belonged to grandparents. A burial lies nearby. A wall was repaired by ancestors. Place becomes genealogy.
-
-The village develops history. This strengthens identity.
-
-"We are from here."
-
-That sentence creates belonging and boundary. It can also create territorial conflict. If land becomes central to survival and ancestry, outsiders become threats in new ways. Property and identity merge.
-
-Permanent settlement also transforms childhood. Children grow up surrounded by the same buildings, paths, fields, and neighbors. Social roles become more stable. Tasks can become age-specific and gendered. Traditions become embedded in routine.
-
-The environment itself teaches culture. A child sees who works where. Who owns what. Who commands whom. Hierarchy becomes architecture.
-
-Sedentism therefore does more than stop movement. It turns social relationships into structures that persist. A temporary camp disappears. A village remains after individuals die.
-
-Institutions begin to outlive people.
-
-This is one of civilization's defining features. Human beings become born into systems they did not create. The settlement exists first. The child arrives later.
-
-This reverses the older relationship between group and place. Instead of people carrying culture across landscapes, culture becomes anchored in built environments.
-
-Home acquires new meaning. Not just where the group is. But a specific location. A permanent place to defend, inherit, remember, and improve.
-
-Civilization begins when place itself becomes social memory.
+This was the real novelty of the first villages. Hunter-gatherers had also returned to favourite camps and buried their dead, but a place like Çatalhöyük turned home into a fixed location that tied the living to the dead and to the generations still to come.

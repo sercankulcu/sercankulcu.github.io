@@ -11,126 +11,24 @@ tags:
    - philosophy
 ---
 
-Life exists on Earth.
+Life exists on Earth. The fact is so familiar that we rarely feel its weight. We wake among trees, insects, crops, pets, fungi and other people, and a living planet seems normal. From a cosmic point of view, we do not yet know that it is. Earth remains the only world where life has been confirmed, and that leaves one of the largest open questions in the human story: was life likely, or was it an extraordinary accident?
 
-That single fact is so familiar that we rarely feel its full weight.
+The question became scientific in the twentieth century. In the summer of 1950, at lunch with colleagues at Los Alamos, the physicist Enrico Fermi reportedly asked, "Where is everybody?" If the galaxy is old and huge, and life arises easily, someone should have shown up by now. In 1961 the radio astronomer Frank Drake tried to organize the problem for a small meeting at Green Bank, West Virginia. His equation multiplied together the rate of star formation, the fraction of stars with planets, the fraction of planets where life begins, the fraction where intelligence appears, and so on. It was never meant to give a definite answer. Its value was in showing exactly where our ignorance lies.
 
-We wake among trees, bacteria, insects, pets, crops, fungi, birds, and other humans. Biology surrounds us so completely that a living planet seems normal.
+Since then, some terms have moved from guesswork to measurement. NASA's Kepler telescope, launched in 2009, has found thousands of candidate planets around other stars, and in April 2014 astronomers announced Kepler-186f, the first Earth-sized planet found in the zone around its star where liquid water could exist. Planets, it turns out, are common. But the terms that matter most for this question, how often life begins and how often it becomes complex, are still blank.
 
-From a cosmic perspective, we do not yet know that it is.
+The search closer to home has been full of near-misses. In 1976 the two Viking landers tested Martian soil for signs of metabolism. One experiment gave a result that looked positive, but another found no organic molecules at all, and most scientists concluded that the reaction was chemical, not biological. In 1996 a NASA team announced possible microscopic fossils in ALH84001, a Martian meteorite found in Antarctica. The claim made headlines around the world, and most researchers now think the structures could have formed without life. Meanwhile, the Galileo spacecraft found strong evidence for a salty ocean under the ice of Jupiter's moon Europa, and in 2005 Cassini saw jets of water vapour rising from Saturn's moon Enceladus. These are now among the best places to look.
 
-Despite decades of searching and enormous advances in astronomy, Earth remains the only world on which life has been confirmed.
+Broadly, there are three possibilities. Life may start readily wherever chemistry, energy, liquid water and stability come together, so that microbes are common across the universe. Or the step from chemistry to biology may be extremely hard, so that suitable planets are everywhere and almost all are sterile. Or simple life may be common while complex life is rare. Earth had only microbes for most of its history, so the hard steps might come later: complex cells, bodies, nervous systems, technology. In 1983 the physicist Brandon Carter argued that the long time intelligence took to appear on Earth, a large share of the Sun's lifetime, hints that a few very improbable steps were involved.
 
-This creates one of the most important unanswered questions in the human story: was the origin of life likely, or was it an extraordinary accident?
+Whichever is true, our own existence cannot settle it. We could never find ourselves on a planet where life failed to begin. Even if it were wildly unlikely, observers would always find themselves among the rare successes. Our existence proves that life can happen. It does not tell us how often.
 
-There are several possibilities.
+The answer would change how we see ourselves. If life arose independently on Mars or Enceladus, two origins in one planetary system would strongly suggest that biology is a normal result of chemistry. If, over centuries, we explore thousands of promising worlds and find nothing, silence would slowly become evidence of rarity, and Earth would look like an extraordinary concentration of living complexity.
 
-Life may emerge readily when a planet has suitable chemistry, energy sources, liquid solvents, and enough stability. If so, microbial life could be common across the universe.
+Neither result would settle questions of purpose. People sometimes argue that if life is improbable, it must be meaningful. But rarity and purpose are different things. A shuffled deck of cards produces a hugely improbable order every time, and nobody intended it. Commonness does not make things meaningless either: friendship is common and still matters. What rarity can change is our sense of responsibility. A unique manuscript deserves care not because its uniqueness proves it was destined, but because once it is lost it cannot be replaced. Earth may be such a manuscript.
 
-Alternatively, the transition from nonliving chemistry to self-sustaining evolution may be extremely difficult. Suitable planets could exist everywhere while almost all remain sterile.
+The thought that life might never have happened also changes how we see the universe itself. Without life, there would still be stars, galaxies and wavelengths of light, but no one would see colour or feel awe. A nebula could exist without being seen. Life brought perspective into at least one corner of the cosmos, and consciousness sharpened it until some creatures could remember a past before their own existence and imagine futures after their extinction.
 
-A third possibility is that simple life begins often but complex life is rare.
+Each person meets a small version of this fact. Change one meeting between ancestors, one illness, one migration, and that person would not exist. The same contingency stretches back through species and planets. It need not produce anxiety. A thing that did not have to exist can matter precisely because it was never guaranteed, the way a sunset is not worth less because it ends.
 
-Earth had life for billions of years before large animals appeared. Perhaps the difficult steps are not at the beginning but later: complex cells, multicellularity, nervous systems, technological intelligence, or stable civilization.
-
-We currently have a sample size of one.
-
-That makes confident probability claims dangerous.
-
-There is also an observer-selection problem. We cannot discover ourselves on a planet where life never began. Even if abiogenesis were extraordinarily unlikely, observers would necessarily find themselves among the rare successes.
-
-Our existence proves that life can happen.
-
-It does not tell us how often.
-
-This uncertainty has philosophical consequences.
-
-Imagine that future exploration finds evidence that life arose independently on Mars, Europa, Enceladus, or an exoplanet. Suddenly biology would no longer look like a singular terrestrial accident.
-
-Two independent origins within one planetary system would strongly suggest that life may begin readily under suitable conditions.
-
-Now imagine the opposite.
-
-Suppose humanity explores thousands of promising worlds over centuries and finds no independent life.
-
-Silence would gradually become evidence of rarity.
-
-Earth would look less like one biological world among many and more like an extraordinary concentration of living complexity.
-
-Either result would alter ethics.
-
-If life is common, humanity belongs to a universe with a broader biological story.
-
-If life is rare, our responsibility toward Earth's biosphere becomes even greater. Destroying species or destabilizing ecosystems would not merely damage local resources; it could diminish a rare cosmic phenomenon.
-
-The question also changes how we think about purpose.
-
-People sometimes argue that life's improbability would imply meaning. But rarity and purpose are not the same concept.
-
-A shuffled deck can produce an extraordinarily improbable sequence without anyone intending that exact sequence.
-
-Likewise, commonness does not imply meaninglessness. Friendship is common and can still matter.
-
-Probability alone cannot tell us what we ought to value.
-
-What rarity can change is our sense of responsibility.
-
-A unique manuscript deserves care not because uniqueness proves that it was cosmically destined, but because once lost it cannot be replaced.
-
-Earth may be such a manuscript.
-
-There is another unsettling possibility: perhaps life did not have to happen, but once it did, evolution generated increasing complexity through paths shaped by contingency.
-
-In that case, everything familiar depends on an event that could have failed.
-
-No cells, no forests.
-
-No nervous systems, no pain.
-
-No eyes, no color as experienced by a mind.
-
-No language, no memory of ancestors, no mathematics, no music, no moral philosophy.
-
-The universe would still contain stars and galaxies, but as far as we know there would be no experience of them here.
-
-This raises a subtle point.
-
-Without observers, beauty would not disappear as a physical arrangement, but the experience of beauty would.
-
-A nebula could exist without being seen. There would be wavelengths, structures, and motion, but no awe.
-
-Life introduced perspective into at least one corner of the universe.
-
-Later, consciousness intensified it.
-
-Human beings eventually became capable of remembering a past before their own existence and imagining futures after their extinction.
-
-That capacity makes the contingency of life emotionally powerful.
-
-We know we might never have been here.
-
-An individual already confronts this fact. Change one meeting between ancestors, one migration, one illness, one reproductive event, and a particular person may never exist.
-
-The same contingency expands backward through species and planetary history.
-
-Our response need not be anxiety.
-
-Contingency can support gratitude.
-
-A temporary and non-necessary thing can matter precisely because it is not guaranteed.
-
-A sunset does not lose value because it ends. A life does not become worthless because another possible life could have existed instead.
-
-Could life have never happened?
-
-Yes, as far as our current knowledge allows, that possibility must be taken seriously.
-
-But life did happen here.
-
-Matter began reproducing. Evolution began accumulating history. Cells transformed a planet. Complex organisms appeared. Minds eventually opened their eyes.
-
-The next part of our story begins when life faces catastrophe.
-
-Because once life exists, another question becomes unavoidable:
-
-How much can it survive?
+Could life have never happened? As far as we know, yes, and the possibility has to be taken seriously. But it did happen here. Matter began copying itself, cells changed a planet, and minds eventually opened their eyes. Once life exists, another question follows at once: how much can it survive?

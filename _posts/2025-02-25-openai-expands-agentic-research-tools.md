@@ -9,10 +9,34 @@ tags:
   - computing-history
 ---
 
-OpenAI released Deep Research on February 2, 2025, initially for ChatGPT Pro subscribers ($200/month). The feature used an internal version of the o3 reasoning model to autonomously conduct multi-step research tasks: planning a search strategy, executing dozens of web searches, reading and synthesizing source documents, tracking intermediate findings, and producing a report with inline citations. A typical Deep Research task ran for 5–30 minutes without user intervention, producing outputs comparable in depth to what a research analyst might produce in a few hours. The model was given access to web search and document reading tools; it could adapt its search plan based on what it found at each step, a form of “reflection” where the model assessed the quality of evidence and decided whether to investigate further or broaden scope. Google had launched Gemini Deep Research on December 11, 2024 (powered by Gemini 1.5 Pro with Google Search), making this the first major head-to-head competition between deep research agents within weeks of each other.
+Today, February 25, OpenAI opened Deep Research to all ChatGPT Plus subscribers, with a monthly limit on the number of tasks. Until now it was available only on the $200-per-month Pro plan, where it launched on February 2. It is a good moment to look at what this kind of tool actually does, because it works quite differently from a normal chat answer.
 
-The architecture of Deep Research reflected the core challenge of long-horizon agentic tasks: the model needed to maintain a structured scratchpad of findings across dozens of tool calls without losing context, avoid spinning into irrelevant tangents, and produce a synthesis that correctly attributed claims to sources rather than hallucinating. OpenAI's approach used chain-of-thought reasoning (visible to users as a “Thinking” trace showing the model's search queries and decision logic) to make the agent's intermediate steps inspectable. Users could see why the model decided to search for a particular term, what it concluded from a source, and where it changed direction. This transparency was partly a reliability mechanism — users could interrupt if the agent was pursuing the wrong angle — and partly a trust mechanism to show the research was grounded in real sources rather than generated from the model's training data.
+## What Deep Research does
 
-OpenAI had launched Operator on January 23, 2025 (ten days earlier) — a separate agent that could control web browsers to complete tasks like filling out forms, booking reservations, and navigating multi-step workflows on websites. Together, Operator and Deep Research represented OpenAI's push to make 2025 the year of agentic AI products rather than pure chat assistants. Deep Research expanded to ChatGPT Plus users on February 25, 2025, with a monthly usage quota. The product demonstrated the feasibility of an agent that could replace significant portions of knowledge-worker research time, though accuracy remained dependent on source quality — the model could synthesize misinformation from low-quality web sources into authoritative-sounding reports, making source inspection an essential habit for users.
+Deep Research runs on a version of OpenAI's upcoming o3 reasoning model, trained to use a web browser and a Python environment. You give it a question, and instead of answering at once it plans a search strategy, runs dozens of searches, opens and reads pages and PDFs, keeps track of what it has found, and changes direction when a source points somewhere new. At the end it writes a long report with citations. OpenAI says a task takes 5 to 30 minutes, and you can leave and come back when it is done.
 
-**Sources:** [Introducing deep research (OpenAI)](https://openai.com/index/introducing-deep-research/), [Gemini Deep Research (Google blog)](https://blog.google/products/gemini/google-gemini-deep-research/)
+On Humanity's Last Exam, a hard set of expert-level questions, OpenAI reports 26.6% accuracy for Deep Research with browsing and Python, compared with 9.1% for o1. That number is low in absolute terms, but it shows how much tool use adds to a reasoning model.
+
+The competition is close. Google launched Gemini Deep Research on December 11, 2024, based on Gemini 1.5 Pro and Google Search, and Perplexity released its own Deep Research mode in mid-February. Within three months, the "research agent" became a standard feature rather than a demo.
+
+## What the user sees
+
+While the agent works, a sidebar shows a summary of the steps it has taken and the sources it has used. This is not the model's raw chain of thought. OpenAI does not show the full internal reasoning of its o-series models; the sidebar is a short description of the activity, such as which searches were run and what the agent decided to look at next.
+
+Even this summary is useful. It lets you see early if the agent has misunderstood the question or is following a weak source, and it shows that the report is built from real pages rather than from the model's memory. But it is a progress log, not a proof that the reasoning behind each claim is correct.
+
+## Operator, the other agent
+
+Ten days before Deep Research, on January 23, OpenAI released Operator as a research preview for Pro users in the US. Operator controls a web browser in the cloud. It can click, type and scroll to fill in forms, order groceries or book a table. It hands control back to the user for logins and payments, and it asks for confirmation before important actions.
+
+The two products show the two halves of what OpenAI means by agents: one reads the web, the other acts on it. Both are slow compared with chat, and both are clearly first versions.
+
+## The limits
+
+OpenAI is open about the weak points. Deep Research can still invent facts or draw wrong conclusions, it can struggle to tell an authoritative source from a rumour, and it is often bad at saying how uncertain it is. This last point worries me most. A thirty-page report with forty citations looks authoritative, and the polish makes it easy to forget that one weak blog post can carry a key claim. The more work the agent does for you, the more checking you have to do afterwards.
+
+## My view
+
+I think research agents are the first agent product that is useful today, because reading and summarising is a task where a human can check the output. The value is real for a first survey of an unfamiliar topic. I would not trust a report I have not checked, and I would open at least the sources behind the claims that matter. With a monthly limit on Plus, it also makes sense to keep these tasks for questions that really need an hour of reading.
+
+**Sources:** [Introducing deep research (OpenAI)](https://openai.com/index/introducing-deep-research/), [Introducing Operator (OpenAI)](https://openai.com/index/introducing-operator/), [Gemini Deep Research (Google blog)](https://blog.google/products/gemini/google-gemini-deep-research/)

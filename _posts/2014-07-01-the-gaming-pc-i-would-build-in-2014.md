@@ -47,9 +47,21 @@ It launched at $699 last November and is still the fastest single-GPU gaming car
 
 Three gigabytes of VRAM is the obvious limit. At 1440p ultra in this year's demanding games, especially with high-resolution texture packs, 3 GB gets used, and Watch Dogs already asks for all of it. The card's raw speed will last longer than its memory.
 
+The alternatives do not solve this cheaply. The GTX Titan Black, launched in February at $999, is essentially a 780 Ti with 6 GB, but it costs $300 more for memory that today's games only begin to need. The R9 290X has 4 GB, which is a real advantage at high resolutions, and it is the strongest argument for AMD in this build. I still chose quiet over capacity, knowing that in a year or two I may have to lower texture settings before anything else.
+
+### Cooling and the rest
+
+The NH-D15 is new: Noctua announced it in April as the successor to the NH-D14, with two 140 mm fans and a suggested price of $99.90. It is huge and needs a wide case, which the Define R4 has, and it keeps a hot 4790K quiet without the pump noise or leak risk of a closed-loop water cooler. The Seasonic 750 W unit leaves room for a second card later, and the 840 EVO is the best value SSD at this size, fast enough that the game library can sit on the 2 TB hard drive without much pain.
+
 ### Price
 
 My estimate for the whole system is **$1,900–2,150** in the U.S. Prices vary between shops, so this is a range, not a receipt.
+
+### Where the money goes
+
+Looked at by role rather than by part, the budget has three pieces. Roughly a third is the graphics card, the part that decides frame rates and the part that will be replaced first. Another few hundred dollars go to the case, cooler and power supply. None of these adds a single frame per second, but they decide how loud the machine is and how long it can serve, and all three can move to the next build when the GPU and CPU are long gone. The rest, processor, board, memory and storage, is the platform, which I expect to keep for three or four years.
+
+That split is the real argument of this build. Spending heavily on the GPU only makes sense if the parts around it are good enough to survive two or three graphics upgrades. A cheap case and an unknown power supply would save money today and cost more later.
 
 ### Should I wait?
 
@@ -58,3 +70,5 @@ I would build it now. It is a late-Kepler machine: fast, mature and well underst
 ## Afterwards
 
 Intel's X99 platform with Haswell-E arrived at the end of August 2014, and NVIDIA's first high-end Maxwell card, the GTX 980, followed in September 2014.
+
+**Sources:** [Noctua presents NH-D15 elite-class dual tower CPU cooler (Noctua, April 2014)](https://noctua.at/en/noctua-presents-nh-d15-elite-class-dual-tower-cpu-cooler)

@@ -13,371 +13,46 @@ tags:
    - foundations
 ---
 
-Information has become so powerful a concept that some thinkers ask:
+Information has turned out to be such a powerful idea, in physics, computing and biology, that some thinkers ask whether it is more than a useful description. **Is reality itself made of information?** Perhaps matter is not fundamental and information is deeper. Perhaps the universe is a kind of computation. In some forms these are serious ideas, discussed by serious physicists. They are also very easy to overstate, so the first job is to ask what "made of information" could actually mean.
 
-**Is reality itself made of information?**
+## Three Claims of Different Strength
 
-Perhaps matter is not fundamental.
+The weakest claim is obvious and harmless: we can have information **about** reality. A thermometer gives information about temperature, a telescope about the position of a star. This says nothing about what the world is made of.
 
-Perhaps information is deeper.
+A stronger claim is that physical systems themselves carry information. The spin of an electron, the configuration of a field and the sequence of a DNA molecule all contain distinguishable alternatives, whether or not anyone measures them. The previous two essays argued for this view, and it fits comfortably with ordinary physics.
 
-Perhaps the universe is a computation.
+The strongest claim is that information is ontologically fundamental: that matter, energy and spacetime somehow emerge from informational structure. This is far more ambitious. It needs an actual theory showing how particles, fields and gravity arise from something more basic. Most popular talk about an "information universe" quietly slides from the second claim to the third without noticing the gap.
 
-These ideas are intellectually serious in some forms.
+## It from Bit and Digital Physics
 
-They are also easy to overstate.
+The best-known statement of the strong view comes from the American physicist John Archibald Wheeler. In a 1989 paper he proposed the phrase **it from bit**: every physical "it", every particle and field, might in the end derive its existence from answers to yes-or-no questions, elementary acts of distinction registered in observation. Wheeler was a major figure, Richard Feynman's doctoral adviser and the man who popularized the term "black hole", and the phrase inspired a generation of speculation. But it was a programme and a provocation, not a completed physical theory.
 
-The first question must be:
+Digital physics takes a more concrete route. Konrad Zuse, the German engineer who built some of the first programmable computers, suggested in his 1969 book *Rechnender Raum* ("Calculating Space") that the universe might be a cellular automaton: a grid of discrete cells, each with finitely many states, updated by local rules. Edward Fredkin and later Stephen Wolfram, in *A New Kind of Science* (2002), developed similar ideas. The attraction is clear, and earlier parts of this series showed why: simple rules really can generate astonishing complexity. Could physical law work the same way at the deepest level? It is possible, but possible does not mean established. No cellular automaton has yet reproduced quantum mechanics and relativity, and some features of quantum theory, such as the correlations studied by John Bell, are hard to fit into simple local discrete models.
 
-What does "made of information" actually mean?
+There is also a conceptual problem. In ordinary information theory, information is always encoded in distinguishable states of *some* system: voltages, molecules, photons. If information is supposed to be the bottom layer, there is no deeper carrier. Then the word "information" has to be given a new meaning, or the explanation goes in a circle. And even then the hard questions remain. Information concerns distinctions among possibilities, this rather than that. But why these possibilities, and why these rules? Information language may move the foundational question to a new place rather than answer it.
 
-## Information About Reality
+## Why Physicists Take It Seriously
 
-The weakest claim is obvious.
+Even so, modern theoretical physics keeps returning to information, and not only as metaphor. Quantum theory gives it a central role: a quantum state determines measurement probabilities, entanglement structures correlations, and quantum-information ideas explain teleportation, error correction and quantum computing. Some researchers, such as Lucien Hardy in 2001 and Giulio Chiribella, Giacomo Mauro D'Ariano and Paolo Perinotti in 2011, have tried to derive the mathematical structure of quantum theory from a few informational principles. If such programmes succeed, they show that information can organize physical theory at a deep level. They do not by themselves show that information is the substance of the universe.
 
-We can have information **about** reality.
+The strongest hints come from gravity. In the early 1970s Jacob Bekenstein argued that a black hole must have entropy, and Stephen Hawking's 1974 discovery that black holes radiate fixed its value. The Bekenstein-Hawking entropy is
 
-Measurements provide information about:
+$$
+S = \frac{k_B c^3 A}{4 G \hbar}
+$$
 
-- temperature,
-- position,
-- energy.
+where $$A$$ is the area of the event horizon. Entropy, and so the amount of hidden information, grows with the *area* of the boundary, not the volume inside. This is very strange for an ordinary physical system, and it led Gerard 't Hooft (1993) and Leonard Susskind (1995) to the holographic principle: the information describing a region with gravity may be encoded on its boundary. In 1997 Juan Maldacena found a precise example, the AdS/CFT correspondence, in which a theory of gravity in a certain higher-dimensional spacetime is exactly equivalent to a quantum theory without gravity on its lower-dimensional boundary. Later work, such as the 2006 formula of Shinsei Ryu and Tadashi Takayanagi and Mark Van Raamsdonk's 2010 essay, linked the geometry of the inner spacetime to patterns of entanglement in the boundary theory.
 
-This says nothing about what reality is fundamentally made of.
+These are some of the most remarkable results of recent physics, and they suggest that spacetime may emerge from more abstract quantum structure, at least in some settings. But the spacetime of AdS/CFT is not the one we live in, and none of this yet shows that our ordinary space is literally "made of bits."
 
-## Information in Reality
+## Map and Territory
 
-A stronger claim says physical systems themselves instantiate information.
+It also helps to separate nearby claims. An informational universe is not the same as a simulated one: a computational world need not be running on someone else's computer, and the simulation argument is a different question that appears much later in this series. Saying reality is mathematical is also different. Mathematics describes structures, information describes distinctions within structures, and neither slogan explains by itself why this particular universe exists. Nor does an information-first view make consciousness easier to explain. Shannon information says nothing about meaning or felt experience, and renaming physical states as "information" does not produce either.
 
-A spin state.
+One can even reverse Wheeler's slogan. Bits need physical states, and observers are made of matter, so perhaps the bit comes from the it. This is the direction Landauer emphasized when he said that information is physical. That gives two broad intuitions: information from physics, and physics from information. The first is well established. The second is a research programme and a philosophical hypothesis.
 
-A field configuration.
+A more moderate position sits between them. **Structural realism**, defended by the philosopher John Worrall in 1989 and developed further by James Ladyman and others, holds that science tells us most reliably about relations and structures, not about the inner nature of things. Physics already defines many quantities relationally: velocity relative to a frame, correlations between quantum systems, intervals between events in spacetime. Information fits naturally with this view, because it is about patterns of distinction and correlation. Reality may be deeply relational without being literally digital.
 
-A DNA sequence.
+Earlier in the series we met the warning that the map is not the territory. Information theory is an extraordinarily powerful map, and it applies almost everywhere, which is precisely what makes it tempting to think the territory must be made of map symbols. That does not follow: being describable as information is not the same as being made of it. Yet entropy, entanglement and holography keep appearing at the frontier of physics, and a future theory may indeed put information at the centre. For now the honest conclusion is that information is indispensable for describing physical reality, really present in physical systems, and possibly fundamental in ways still under investigation; "reality is nothing but information" goes beyond what anyone has shown.
 
-Physical states contain distinguishable alternatives.
-
-This is compatible with ordinary physics.
-
-## Information as Fundamental
-
-The strongest claim says information is ontologically fundamental.
-
-Matter and spacetime somehow emerge from informational structure.
-
-This is much more ambitious.
-
-It requires a theory explaining how ordinary physical reality arises.
-
-## Wheeler's "It from Bit"
-
-John Archibald Wheeler proposed the evocative phrase:
-
-**it from bit.**
-
-He suggested that physical reality may arise from elementary acts of distinction or observation.
-
-The phrase inspired generations of foundational speculation.
-
-It is not a completed physical theory.
-
-## Digital Physics
-
-Digital physics proposes that the universe may be fundamentally discrete and computational.
-
-Reality might resemble:
-
-- cellular automaton,
-- information network,
-- computation.
-
-The attraction is clear.
-
-Simple rules can generate complex worlds.
-
-We have just spent an entire section seeing that happen.
-
-## Cellular Automaton Universe
-
-A cellular automaton contains:
-
-- discrete cells,
-- finite states,
-- local update rules.
-
-Simple automata can produce enormous complexity.
-
-This raises a possibility:
-
-Could physical law work similarly at the deepest level?
-
-Possible does not mean established.
-
-## The Problem of Substrate
-
-If reality is information, information encoded in what?
-
-Ordinary information theory assumes distinguishable states of some system.
-
-If information is fundamental, there may be no deeper carrier.
-
-Then "information" must be redefined ontologically.
-
-Otherwise the explanation risks circularity.
-
-## Information Requires Alternatives
-
-Information concerns distinctions among possibilities.
-
-So saying reality is information may mean reality is fundamentally relational:
-
-this rather than that.
-
-But why these possibilities?
-
-Why these rules?
-
-Information language may relocate rather than solve the foundational question.
-
-## Quantum Information
-
-Quantum theory gives information unusually deep importance.
-
-Quantum states determine possible measurement statistics.
-
-Entanglement structures correlations.
-
-Quantum-information concepts illuminate:
-
-- teleportation,
-- error correction,
-- computation.
-
-This has encouraged information-first interpretations.
-
-## Quantum Reconstruction
-
-Some programs attempt to derive aspects of quantum theory from informational principles.
-
-If successful, this suggests information can organize physical theory at a foundational level.
-
-But deriving a formalism from information principles does not automatically prove that information is the universe's substance.
-
-## Holographic Principle
-
-The holographic principle suggests that information describing a gravitational region may scale with boundary area rather than volume.
-
-In some theories, bulk spacetime physics has a lower-dimensional description.
-
-This is one of the strongest reasons information appears foundational in modern theoretical physics.
-
-## AdS/CFT
-
-The AdS/CFT correspondence relates certain gravitational theories in higher-dimensional spacetime to nongravitational quantum theories on a lower-dimensional boundary.
-
-It is mathematically rich and physically influential.
-
-It suggests spacetime may emerge from more abstract quantum structure in some settings.
-
-## Entanglement and Geometry
-
-Research has explored relationships between quantum entanglement and spacetime geometry.
-
-Some results suggest geometric connectivity may be linked to patterns of entanglement.
-
-This is remarkable.
-
-It does not yet establish that ordinary spacetime is literally "made of bits."
-
-## Black Holes
-
-Black-hole entropy is proportional to horizon area.
-
-This strongly connects:
-
-- gravity,
-- quantum theory,
-- thermodynamics,
-- information.
-
-Any fundamental theory of gravity must account for this structure.
-
-Information has become impossible to ignore.
-
-## Simulation Is Different
-
-If reality is informational, does that mean we live in a simulation?
-
-No.
-
-An informational universe need not be simulated by an external computer.
-
-"Computational" and "simulated" are different claims.
-
-The simulation argument appears much later in the series.
-
-## Mathematics and Information
-
-One could also say reality is mathematical.
-
-But mathematics describes structures.
-
-Information describes distinctions within structures.
-
-Neither slogan explains by itself why one particular universe exists.
-
-Foundational language can become circular if not formalized.
-
-## Bit from It?
-
-One can reverse Wheeler's slogan.
-
-Perhaps information depends on physical reality.
-
-Bits require physical states.
-
-Observers require matter.
-
-Then:
-
-bit comes from it.
-
-This is the physicalist direction emphasized by Landauer.
-
-## Two Directions
-
-There are therefore two broad intuitions.
-
-### Information from physics
-Physical systems instantiate information.
-
-### Physics from information
-Physical reality emerges from informational structure.
-
-The first is well established.
-
-The second remains a research program and philosophical hypothesis.
-
-## Structural Realism
-
-A more moderate view is **structural realism**.
-
-Perhaps science tells us most reliably about relations and structures rather than intrinsic substances.
-
-Information fits naturally with this idea because it concerns patterns of distinction and correlation.
-
-Reality may be fundamentally relational without being literally digital.
-
-## Relational Physics
-
-Modern physics frequently defines quantities relationally.
-
-Velocity relative to frame.
-
-Quantum correlations between systems.
-
-Spacetime relations among events.
-
-Information language may reflect a deeper relational character of nature.
-
-## Does Information Explain Matter?
-
-A genuine information-first theory must explain why informational structures behave like:
-
-- particles,
-- fields,
-- spacetime,
-- gravity.
-
-Simply renaming physical states as information does not add explanation.
-
-Reduction requires a bridge.
-
-## Does It Explain Consciousness?
-
-Some popular claims suggest:
-
-if reality is information, consciousness becomes easier to explain.
-
-That does not follow.
-
-Semantic meaning and subjective experience remain separate problems.
-
-Information theory alone does not produce qualia.
-
-## Information Is an Abstraction
-
-Information can often be abstracted away from substrate.
-
-That is precisely why it is powerful.
-
-But abstraction is not automatically ontology.
-
-The fact that many systems can be described informationally does not prove they are made of information.
-
-## The Map-Territory Warning Returns
-
-Earlier we said:
-
-the map is not the territory.
-
-Information theory is an extraordinarily powerful map.
-
-We should not assume that because the map is universal, the territory must literally be made of map symbols.
-
-## Yet the Question Remains Serious
-
-Still, modern physics repeatedly returns to:
-
-- entropy,
-- quantum information,
-- entanglement,
-- holography.
-
-This may be more than metaphor.
-
-A future theory may place information at the heart of ontology.
-
-At present, caution is justified.
-
-## A Balanced Position
-
-The strongest current conclusion is:
-
-**Information is indispensable for describing physical reality, physically instantiated in real systems, and possibly fundamental in ways still under investigation.**
-
-The stronger slogan:
-
-"reality is nothing but information"
-
-goes beyond what has been established.
-
-## The End of Part VIII
-
-We began with a simple question:
-
-What is information?
-
-We moved through:
-
-- symbols,
-- codes,
-- representation,
-- bits,
-- interpretation,
-- meaning,
-- entropy,
-- physics,
-- biology.
-
-One lesson dominates:
-
-**Information is always tied to distinctions, representations, and systems of use.**
-
-Now we move to the most powerful human information system of all.
-
-Language.
-
-The next part begins with:
-
-**What is language—and what is it not?**
+That closes this part of the series, which began with the simple question of what information is and moved through symbols, codes, representation, bits, meaning, entropy, physics and biology. One lesson ran through all of it: information is always tied to distinctions, representations and the systems that use them. The next part turns to the most powerful information system humans have built, language, beginning with the question of what language is and what it is not.

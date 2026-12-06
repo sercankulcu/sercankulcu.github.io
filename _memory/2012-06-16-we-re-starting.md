@@ -9,48 +9,14 @@ tags:
    - growing-up
 ---
 
-I did not like hospitals.
+I did not like hospitals. I especially did not like the moment when a medical decision stops being a conversation and becomes something that is actually going to happen.
 
-I especially did not like the moment when a medical decision stopped being a conversation and became something that was actually going to happen.
+I was waiting for an eye procedure when the doctor came into the room. He looked completely at home there. Then he said something like, "Come on, kids. We're starting."
 
-I was waiting for an eye procedure when the doctor entered the room.
+That sentence changed the room. There was nothing dramatic about it. He did not make a speech, and he did not promise that everything would be perfect. He simply sounded like someone who knew exactly what came next. I remember thinking that if he had said we were going to war, I might have stood up and followed him. The thought was ridiculous, but the trust behind it was real.
 
-He looked completely at home there.
+Before that day, I had carried the usual doubts. Was this really necessary? Was I being pushed into something? Was I making the right decision? One sentence did not answer those questions. But once the moment arrived, I needed something other than information. I needed confidence that did not sound like a sales pitch, and he had it.
 
-Then he said something like, “Come on, kids. We're starting.”
+The procedure that seemed so large to me was clearly routine for him. Not unimportant, just routine, and that was what calmed me down. He did not pretend it was nothing; he only made it look manageable.
 
-That sentence changed the room.
-
-Nothing about it was dramatic. He did not make a speech. He did not promise that everything would be perfect.
-
-He simply sounded like someone who knew what came next.
-
-I remember thinking that if he had said we were going to war, I might have stood up and followed him.
-
-The thought was ridiculous.
-
-The trust was real.
-
-Before the procedure, I had carried the usual doubts. Was this really necessary? Was I being pushed into something? Was I making the right decision?
-
-Those questions did not disappear because of one sentence.
-
-But once the moment arrived, I needed something different from information.
-
-I needed confidence that did not feel like salesmanship.
-
-He had it.
-
-The procedure that seemed large to me appeared ordinary to him. Not unimportant. Ordinary.
-
-That was reassuring.
-
-Experts sometimes help us most by making a difficult thing look manageable without pretending it is nothing.
-
-Years later, I remember very little of the room.
-
-I remember the sentence.
-
-“We're starting.”
-
-And I remember the strange relief of believing that the person saying it knew exactly what he was doing.
+Years later, I remember very little of that room. I remember the sentence, and the strange relief of believing that the person saying it knew what he was doing.

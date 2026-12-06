@@ -11,74 +11,18 @@ tags:
    - society
 ---
 
-Human inequality did not begin with civilization. But civilization changed its scale.
+About 34,000 years ago, at a place now called Sungir, near the Russian city of Vladimir, two children were buried head to head in a shallow grave. With them lay more than ten thousand beads carved from mammoth ivory, which had probably been sewn onto their clothing, along with ivory spears, carved animals and a belt decorated with fox teeth. Experiments suggest each bead took the better part of an hour to make. Someone spent thousands of hours of labour on the burial of two children who were too young to have earned anything themselves. Whatever it meant, it was not a sign of perfect equality.
 
-Even small communities can contain differences in prestige, influence, age, skill, gender roles, and access to resources. Perfect equality is unlikely to have existed everywhere. Yet many mobile hunter-gatherer societies placed strong limits on accumulation and domination.
+Sungir is unusual, and its meaning is debated, but it shows that human societies did not need farming, cities or kings to treat some people as special. Differences in prestige, skill, age and influence are probably as old as our species. What is rarer in the record is lasting, inherited inequality, and the reason seems to lie less in human nature than in how people lived.
 
-Mobility matters.
+Most recent hunter-gatherers that anthropologists have studied, such as the !Kung San of the Kalahari or the Hadza of Tanzania, are strikingly egalitarian. In *Hierarchy in the Forest* (1999), the anthropologist Christopher Boehm argued that this equality is not the absence of ambition but the result of constant effort. He called it a "reverse dominance hierarchy": instead of a strong individual dominating the group, the group dominates anyone who tries to rise above it. Bullies are mocked, ignored, abandoned or, in the end, killed. Moving camp makes this easier. A family that dislikes an aggressive leader can simply leave, and possessions that must be carried on foot cannot pile up.
 
-If a group moves frequently, possessions are costly. Large stores of wealth are difficult to carry. If an aggressive leader becomes intolerable, people may leave. These conditions constrain hierarchy.
+The exceptions are revealing. Along the Pacific Northwest Coast of North America, peoples such as the Kwakwaka'wakw and the Tlingit lived by fishing and gathering, not farming, yet they had hereditary chiefs, commoners and slaves. What set them apart was abundance in one place. Huge salmon runs could be dried and stored for the winter, so people stayed in large plank-house villages for much of the year. Wealth could be accumulated, and it was displayed and given away at great feasts called potlatches, where chiefs competed for rank. Settling down and storing food, rather than farming as such, seem to have been the key conditions for durable hierarchy.
 
-Sedentism changes them.
+Once wealth can be stored, it can also be passed on, and this is where temporary differences harden. A skilled hunter's children do not inherit his skill. A family's stored food, house sites, fishing places or ceremonial rights, however, can be handed down. Over a few generations a lucky or talented household can become a privileged lineage. Archaeologists look for this moment in burials. When children are repeatedly buried with rich goods while other graves in the same cemetery are bare, status is probably being inherited, not earned.
 
-When communities remain in one place, resources can be stored. Food surpluses accumulate. Valuable land becomes defendable. Buildings become permanent. Property becomes meaningful in new ways.
+Durable inequality has always needed justification, because force alone is expensive. Ruling families claimed descent from gods or heroes, and later elites explained their position through blood, merit or divine favour. Those explanations were rarely argued in the abstract; they were built into ritual, architecture and law until the order of society looked like the order of nature.
 
-Once wealth can persist, inequality can persist too. Some people control more. Others inherit less.
+The sense of fairness that such stories have to overcome runs deep. In 1982 three German economists, Werner Güth, Rolf Schmittberger and Bernd Schwarze, published the first experiments with what is now called the ultimatum game. One player is given a sum of money and proposes how to split it with a second player, who can accept or reject. If the second player rejects, both get nothing. Purely self-interested players would accept any offer above zero, yet in study after study people turn down offers they see as insultingly low, preferring to lose a little money rather than accept unfair treatment. Humans care about how they are treated relative to others, not only about what they get.
 
-The archaeological record begins showing increasing differences in burials, housing, and possessions in some societies. One grave contains extraordinary goods. Another contains little. Material inequality becomes visible.
-
-This does not mean every settled society became hierarchical immediately. Human social arrangements were diverse. Some communities maintained relatively egalitarian structures for long periods. The path toward inequality was not automatic.
-
-But new economic possibilities made durable hierarchy easier.
-
-Inheritance is especially important. A temporary difference becomes a class system when advantages transfer across generations.
-
-If one person is a successful hunter, that does not automatically make their child permanently privileged. If one family owns productive land, livestock, stores, or political office, privilege can become hereditary.
-
-History begins to harden. Birth starts determining future opportunity.
-
-This is one of civilization's most consequential transformations.
-
-Inequality also creates ideology. Large differences in wealth and power are difficult to maintain through force alone. They need justification.
-
-The ruler is chosen by the gods. The noble bloodline is superior. The social order is natural. The poor deserve their condition. Men should rule women. One group is civilized and another barbaric.
-
-Hierarchy produces stories that explain hierarchy.
-
-This pattern will repeat through empires, caste systems, aristocracies, colonialism, race, and class. Power seeks legitimacy. Legitimacy often presents history as nature.
-
-This is why inequality is both material and symbolic. People possess unequal resources. Then cultures explain why the inequality is proper. Once accepted, the explanation becomes self-reinforcing.
-
-Those at the top receive education, nutrition, connections, and authority. Their later success is then used as proof of natural superiority. Structure disguises itself as merit.
-
-This does not mean all inequality is unjust. People differ in effort, skill, risk, preference, and responsibility. Some differences in reward may be useful or fair.
-
-The philosophical problem is not difference itself. It is domination and inherited disadvantage.
-
-How much inequality can a society tolerate before freedom becomes formal rather than real?
-
-A person may be legally free but lack meaningful choices because of poverty. Another may possess enormous influence without formal political office because wealth buys access. Equality before law does not automatically create equality of power.
-
-These questions remain unresolved today. Their roots are ancient.
-
-Inequality may also affect trust. Highly unequal societies can produce social distance. Lives become difficult to compare. The wealthy and poor inhabit different institutions, neighborhoods, schools, and risks. Shared identity weakens.
-
-This creates political tension.
-
-Human beings evolved in relatively small groups where extreme permanent wealth gaps were often constrained. Modern economies can produce differences beyond anything ancestral psychology encountered.
-
-This may help explain why inequality generates moral emotion. People do not object only to having little. They object to unfair comparison. Humans are sensitive to relative treatment.
-
-Experiments in behavioral economics repeatedly show willingness to reject unequal outcomes even at personal cost. Fairness appears deeply social.
-
-The first durable inequalities therefore represent more than an economic change. They mark a shift in the architecture of human relationships.
-
-Power could become stored. Status could become inherited. Wealth could outlive the person who acquired it. Social order could become layered.
-
-The world of mobile communities was beginning to change.
-
-The next transformation would accelerate everything. Humans began deliberately producing food.
-
-Agriculture would create surpluses, villages, population growth, property, states, and eventually cities. It would also create new forms of labor, disease, dependency, and inequality.
-
-The world before civilization was ending.
+That sensitivity was useful in small bands, where it helped keep would-be bosses in check. It is also part of why inequality causes so much anger in large societies. The mobile bands of the Ice Age had ways of keeping it limited. The next great change, the deliberate production of food, would make those methods much harder to use.

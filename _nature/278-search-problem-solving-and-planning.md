@@ -12,611 +12,66 @@ tags:
    - artificial-intelligence
 ---
 
-Many intelligent tasks can be reframed as one question:
+Many intelligent tasks can be reframed as a single question: which sequence of actions leads from here to the goal? Solving a puzzle, finding a route across a city, proving a theorem and scheduling exams all fit this shape. Early AI researchers saw this and made search, problem solving and planning the foundation of the field. The ideas they developed are still at work inside route planners, game engines and modern AI agents.
 
-Which sequence of actions leads from here to the goal?
+## Problems as Spaces
 
-This is the language of:
+The first step is to describe the problem as a **state space**. Each state is a possible situation, such as one arrangement of tiles in a sliding puzzle. The **initial state** is where the agent starts, the **goal state** is the one that satisfies the objective, such as the completed puzzle, and **operators** are the actions that turn one state into another. Seen this way, the state space is a graph whose nodes are states and whose edges are actions, and problem solving becomes pathfinding. Actions may have different costs, measured in distance, time or energy, and then the best solution is the path with the lowest total cost.
 
-- search,
-- problem solving,
-- planning.
+The simplest strategies explore this graph blindly. Breadth-first search examines all states one step away, then all states two steps away, and so on. When every step costs the same, it finds a shortest path, and with a finite number of choices at each state it always finds a solution if one exists. Its weakness is memory, since it must remember the whole frontier. Depth-first search follows one branch as far as it goes before backing up. It needs little memory but can waste a long time deep in an irrelevant part of the space. Uniform-cost search, which always expands the cheapest path found so far, extends breadth-first search to actions with different costs and still finds an optimal path. Iterative deepening runs depth-limited searches with increasing limits, combining the low memory of depth-first search with the completeness of breadth-first search, and it became a standard tool in game programs. When both the start and the goal are known, bidirectional search can work from both ends until the two frontiers meet, which roughly halves the depth each side must explore.
 
-The idea became foundational in artificial intelligence.
-
-## State Space
-
-A problem can often be represented as a **state space**.
-
-Each state describes a possible situation.
-
-Actions move from one state to another.
-
-## Initial State
-
-The **initial state** is where the agent begins.
-
-Example:
-
-a puzzle configuration.
-
-## Goal State
-
-The **goal state** satisfies the objective.
-
-Example:
-
-the completed puzzle.
-
-## Operators
-
-Actions are represented as **operators**.
-
-An operator transforms one state into another.
-
-Search explores sequences of operators.
-
-## Graph Representation
-
-The state space can be viewed as a graph.
-
-Nodes:
-
-states.
-
-Edges:
-
-actions.
-
-Problem solving becomes pathfinding.
-
-## Path Cost
-
-Different actions may have different costs.
-
-Examples:
-
-- distance,
-- time,
-- energy.
-
-The best solution may be the least-cost path.
-
-## Breadth-First Search
-
-Breadth-first search explores states by increasing depth.
-
-It is complete for finite branching under standard assumptions.
-
-With equal step costs, it finds a shortest path.
-
-## Depth-First Search
-
-Depth-first search follows one branch deeply before backtracking.
-
-It uses less memory.
-
-But it can waste time in deep irrelevant regions.
-
-## Uniform-Cost Search
-
-Uniform-cost search expands the lowest-cost path found so far.
-
-It generalizes breadth-first search to variable action costs.
-
-Under standard conditions, it finds an optimal path.
-
-## The Explosion Problem
-
-State spaces can become enormous.
-
-If each state has:
-
-b
-
-possible actions,
-
-and solutions have depth:
-
-d,
-
-the number of possible paths can grow roughly like:
+All blind methods hit the same wall. If each state offers $$b$$ possible actions and a solution lies $$d$$ steps away, the number of possible paths grows roughly like
 
 $$
 b^d
 $$
 
-This is exponential growth.
+This is exponential growth. Even the small 8-puzzle has 181,440 reachable arrangements, and its larger cousin, the 15-puzzle, has more than ten trillion. The central difficulty of search is therefore not generating possibilities but avoiding most of them. That requires guidance.
 
-## Combinatorial Explosion
+## Heuristics: Knowing Where Not to Look
 
-The central problem is not generating possibilities.
+A **heuristic** is an estimate of how promising a state is, usually of how far it is from the goal, written $$h(n)$$. Greedy best-first search always expands the state that looks closest to the goal. It is often fast, but it can be lured down an attractive path that turns out to be long, so it does not guarantee the best solution.
 
-It is avoiding too many possibilities.
-
-Intelligent search requires guidance.
-
-## Heuristics
-
-A **heuristic** estimates how promising a state is.
-
-It helps search focus on likely good directions.
-
-Heuristics are informed shortcuts.
-
-## Greedy Best-First Search
-
-Greedy best-first search chooses states appearing closest to the goal according to a heuristic:
-
-$$
-h(n)
-$$
-
-It can be fast.
-
-It is not necessarily optimal.
-
-## A* Search
-
-A* combines:
-
-- cost so far,
-- estimated cost remaining.
-
-Its evaluation is:
+The A* algorithm, published in 1968 by Peter Hart, Nils Nilsson and Bertram Raphael at the Stanford Research Institute as part of the Shakey robot project, fixes this by combining the cost already paid with the estimated cost still to come:
 
 $$
 f(n)=g(n)+h(n)
 $$
 
-where:
-
-- $$g(n)$$ = cost from start,
-- $$h(n)$$ = estimated cost to goal.
-
-## Admissible Heuristic
-
-A heuristic is **admissible** if it never overestimates the true remaining cost.
-
-Under standard conditions, A* with an admissible heuristic finds an optimal solution.
-
-## Consistency
-
-A stronger property is **consistency**:
+Here $$g(n)$$ is the cost from the start to state $$n$$ and $$h(n)$$ is the estimated cost from $$n$$ to the goal. If the heuristic is **admissible**, meaning it never overestimates the true remaining cost, A* is guaranteed to find an optimal solution under standard conditions. A stronger property, **consistency**, requires that for every action leading from $$n$$ to $$n'$$ with cost $$c(n,n')$$,
 
 $$
 h(n)\leq c(n,n')+h(n')
 $$
 
-This ensures heuristic estimates behave coherently along edges.
+so the estimate never drops by more than the cost of a step. This keeps the estimates coherent along every edge and makes A* simpler and more efficient.
 
-## Heuristic Quality
+The 8-puzzle shows why the quality of a heuristic matters. One simple heuristic counts the tiles that are out of place. A better one adds up the Manhattan distance of each tile, the number of horizontal and vertical moves it would need if the other tiles were not in the way. Both are admissible, but the second is closer to the truth, so A* using it explores far fewer states. Knowledge turns brute force into directed exploration. A heuristic is, in a sense, compressed knowledge about where not to look.
 
-A heuristic closer to the true cost can dramatically reduce search.
-
-Knowledge transforms brute force into intelligent exploration.
-
-## Sliding Puzzle Example
-
-For the 8-puzzle, a heuristic might count:
-
-- misplaced tiles.
-
-A better heuristic uses:
-
-- Manhattan distance.
-
-Both estimate remaining difficulty.
-
-## Problem Representation Matters
-
-The same real problem can generate very different search spaces depending on representation.
-
-Good representation can make search easy.
-
-Bad representation can make it impossible.
-
-## Abstraction
-
-Search can operate on simplified states first.
-
-Plan at high level:
-
-travel from Istanbul to Ankara.
-
-Then refine:
-
-specific roads.
-
-Abstraction reduces complexity.
-
-## Hierarchical Planning
-
-Complex goals can be decomposed into subgoals.
-
-This produces hierarchical planning.
-
-Human problem solving uses this constantly.
-
-## Means–Ends Analysis
-
-Newell and Simon emphasized **means–ends analysis**.
-
-Compare:
-
-current state
-
-with:
-
-goal.
-
-Choose an operation reducing the difference.
-
-This was central to early AI.
-
-## General Problem Solver
-
-The General Problem Solver attempted to apply such strategies across domains.
-
-It was historically important.
-
-Its generality was limited by representation and knowledge.
+The representation of the problem matters even more. The same real-world problem can produce a small, well-shaped search space or an impossible one, depending on how states and actions are described. Abstraction helps too: to travel from Istanbul to Ankara, you first decide on the city-to-city route and only later worry about individual streets. Breaking a goal into subgoals in this way, called hierarchical planning, is something humans do constantly. Allen Newell and Herbert Simon built an early version into their **means–ends analysis**: compare the current state with the goal, find the most important difference, and choose an operator that reduces it. Their General Problem Solver applied this strategy across domains. It was historically important, but its generality was limited by how problems were represented and by the knowledge it lacked.
 
 ## Planning
 
-Search asks:
+Search asks which state to explore next; planning asks which sequence of actions to carry out. The two overlap, but planning usually relies on an explicit model of what actions do. Classical planning assumes a known world, deterministic actions and discrete states. Real environments break all three assumptions, but the formal model is still the foundation.
 
-Which state should I explore?
+The STRIPS language, developed by Richard Fikes and Nils Nilsson in 1971, again for Shakey, describes each action by its preconditions and its effects. An action can be applied only when its preconditions hold, and applying it adds and deletes specific facts. In a world of blocks, the action PickUp(BlockA) might require that the hand is empty and nothing is on top of BlockA. Its effects are that the robot is holding BlockA and BlockA is no longer on the table. With actions described this way, a computer can search for plans automatically. The format also offers a practical answer to the frame problem from the history of AI: everything not listed among the effects is assumed to stay the same. Partial-order planning adds flexibility by fixing only the orderings that really matter, so a plan can say that the paint must be bought before the wall is painted without deciding when to buy the brushes.
 
-Planning asks:
-
-Which action sequence should I execute?
-
-The concepts overlap.
-
-Planning usually uses an explicit model of actions and consequences.
-
-## Classical Planning
-
-Classical planning often assumes:
-
-- deterministic actions,
-- known world,
-- discrete states.
-
-Real environments violate these assumptions.
-
-But the formal model is foundational.
-
-## STRIPS
-
-The STRIPS planning language represented actions through:
-
-- preconditions,
-- effects.
-
-An action can occur if preconditions hold.
-
-Then specified facts change.
-
-## Example Action
-
-Action:
-
-PickUp(BlockA)
-
-Preconditions:
-
-- hand empty,
-- BlockA clear.
-
-Effects:
-
-- holding BlockA,
-- BlockA no longer on table.
-
-Formal action models support automated planning.
-
-## Frame Problem Returns
-
-If an action changes one fact, what remains unchanged?
-
-Planning systems must represent persistence efficiently.
-
-This is the frame problem.
-
-## Partial-Order Planning
-
-Some actions do not need a fixed total order.
-
-A plan can specify only necessary ordering constraints.
-
-This allows flexibility.
-
-## Planning Under Uncertainty
-
-Real agents do not know exact outcomes.
-
-Actions may succeed probabilistically.
-
-Planning must reason over possible futures.
-
-## Markov Decision Processes
-
-A Markov decision process, or MDP, formalizes sequential decisions under uncertainty.
-
-It includes:
-
-- states,
-- actions,
-- transition probabilities,
-- rewards.
-
-## Policy
-
-A **policy** maps states to actions:
+Real agents rarely know exactly what their actions will do. A **Markov decision process**, or MDP, describes sequential decisions under uncertainty with states, actions, transition probabilities and rewards. Its solution is not a single plan but a **policy**, a rule that chooses an action for every state:
 
 $$
 \pi(s)=a
 $$
 
-Rather than one fixed plan, a policy adapts action to observed state.
+A policy adapts to whatever state the agent actually ends up in. When the agent cannot even see the true state, it must keep a probability distribution over the states it might be in, which leads to partially observable MDPs, or POMDPs. Planning then combines inference with control. Simpler forms of the same idea appear as contingency plans ("if X happens, do A; if Y happens, do B") and as replanning, where the agent acts, observes the result and plans again because the world has changed. In robotics and games an agent often has to act before its search finishes, so real-time algorithms interleave thinking with acting.
 
-## Partially Observable Environments
+## Search Beyond Paths
 
-If the true state is hidden, the agent maintains beliefs over possible states.
+Some problems are better described as variables that must be given values under constraints. Timetabling, scheduling and Sudoku are typical **constraint satisfaction problems**. Solvers assign values one at a time and backtrack when a partial assignment breaks a constraint. They become much faster with constraint propagation, which removes impossible values early instead of waiting for a contradiction. In Sudoku, placing a 5 immediately rules out 5 for every other cell in its row, column and box. Good choices about which variable to assign next matter enormously. Much of intelligence here means eliminating impossible branches before exploring them.
 
-This leads to POMDPs.
+In other problems only the final answer matters, not the path to it. Local search moves from one complete candidate solution to a neighbouring one. Hill climbing always moves to a better neighbour; it is simple but can get stuck on a local optimum, a solution better than everything nearby but worse than something far away. Simulated annealing, introduced by Scott Kirkpatrick and colleagues in 1983 and named after the slow cooling of metals, sometimes accepts worse moves early on and becomes stricter over time, which lets it escape such traps. Genetic algorithms, developed by John Holland in the 1960s and 1970s, keep a population of candidates and improve it through variation and selection. Beam search keeps only a fixed number of the most promising partial candidates at each step, giving up completeness for speed, and it is widely used for generating sequences such as translations.
 
-Planning becomes inference plus control.
+The same framework reaches far. Theorem proving is search through possible derivations, where logic supplies the legal moves and heuristics choose which to try. Parsing a sentence is search through possible grammatical structures, with ambiguity creating branches and context choosing between them. Scientific discovery can loosely be described as search through hypotheses, experiments and models, although there representation and creativity matter so much that search alone explains little.
 
-## Contingency Planning
+Modern AI often combines learned models with explicit search. Monte Carlo Tree Search, developed around 2006, estimates the value of moves by playing out many simulated games and balances exploring untried moves against exploiting good ones. It became famous through AlphaGo, where neural networks estimated the value of positions and suggested promising moves, and the tree search used those estimates to decide. Learning supplies the heuristics; search supplies the deliberation.
 
-A robust plan includes branches:
-
-If X happens, do A.
-
-If Y happens, do B.
-
-Plans can be conditional.
-
-## Replanning
-
-In dynamic environments, a long plan may become obsolete.
-
-Agents can:
-
-- act,
-- observe,
-- replan.
-
-Planning becomes continuous.
-
-## Real-Time Search
-
-An agent may need to act before full search finishes.
-
-Real-time algorithms interleave:
-
-thinking
-
-with:
-
-acting.
-
-This is crucial in robotics and games.
-
-## Iterative Deepening
-
-Iterative deepening repeatedly performs depth-limited search with increasing limits.
-
-It combines:
-
-- low memory,
-- completeness.
-
-It became useful in game search.
-
-## Bidirectional Search
-
-If both start and goal are known, search can proceed from both ends.
-
-The frontiers meet.
-
-This can reduce effective depth dramatically.
-
-## Constraint Satisfaction
-
-Some problems are better represented as:
-
-variables,
-domains,
-constraints.
-
-Examples:
-
-- scheduling,
-- Sudoku.
-
-Search then assigns values while maintaining consistency.
-
-## Backtracking
-
-Constraint solvers often use backtracking.
-
-When a partial assignment violates constraints, reverse and try another choice.
-
-Heuristics strongly affect performance.
-
-## Constraint Propagation
-
-Rather than waiting for contradiction, constraints can prune domains early.
-
-This reduces search.
-
-Intelligence often means eliminating impossible branches before exploring them.
-
-## Search and Proof
-
-Theorem proving can be viewed as search through possible derivations.
-
-Logic provides legal moves.
-
-Heuristics determine which proof paths to explore.
-
-## Search and Language
-
-Parsing a sentence can be framed as search through possible grammatical structures.
-
-Ambiguity creates branching.
-
-Context guides selection.
-
-## Search and Science
-
-Scientific discovery can also be viewed loosely as search through:
-
-- hypotheses,
-- experiments,
-- models.
-
-But representation and creativity matter so much that simple search is not enough.
-
-## Local Search
-
-Sometimes only the final state matters, not the path.
-
-Local search moves among candidate solutions.
-
-Examples include:
-
-- hill climbing,
-- simulated annealing.
-
-## Hill Climbing
-
-Hill climbing repeatedly moves to a better neighboring state.
-
-It is simple.
-
-It can get trapped in local optima.
-
-## Local Optimum
-
-A state may be better than every nearby alternative but worse than some distant state.
-
-Local search can mistake local success for global success.
-
-## Simulated Annealing
-
-Simulated annealing sometimes accepts worse moves early.
-
-This allows escape from local optima.
-
-The probability of such moves decreases over time.
-
-## Evolutionary Search
-
-Genetic algorithms search populations of candidate solutions.
-
-Variation and selection explore complex spaces.
-
-They borrow ideas from evolution.
-
-## Beam Search
-
-Beam search keeps only a limited number of promising partial candidates at each stage.
-
-It sacrifices completeness for efficiency.
-
-This is widely useful in sequence generation.
-
-## Search in Modern AI
-
-Modern AI often combines learned models with search.
-
-Examples include:
-
-- game-playing systems,
-- theorem proving,
-- planning agents.
-
-Learning provides heuristics.
-
-Search provides explicit deliberation.
-
-## Monte Carlo Tree Search
-
-Monte Carlo Tree Search, or MCTS, estimates action value through repeated simulated play.
-
-It balances:
-
-- exploration,
-- exploitation.
-
-It became famous through systems such as AlphaGo.
-
-## Learned Heuristics
-
-Neural networks can estimate:
-
-- value,
-- policy,
-- distance to goal.
-
-These learned estimates guide search.
-
-Old and new AI combine.
-
-## Search Is Not Intelligence by Itself
-
-Brute-force enumeration can solve some problems.
-
-But intelligent search depends on:
-
-- representation,
-- heuristics,
-- abstraction.
-
-The important question is not whether search occurs.
-
-It is how the search space is structured.
-
-## Planning and Agency
-
-Planning turns models into future-directed action.
-
-It requires:
-
-- goals,
-- prediction,
-- evaluation.
-
-Planning is therefore a central mechanism of agency.
-
-## The Philosophical Lesson
-
-Problem solving becomes tractable when a system can:
-
-- represent states,
-- estimate promising directions,
-- prune alternatives,
-- revise plans.
-
-Intelligence is often search under severe constraints.
-
-Heuristics are compressed knowledge about where not to look.
-
-## The Next Question
-
-Games became ideal laboratories for these ideas because:
-
-- rules are clear,
-- goals are explicit,
-- success is measurable.
-
-Checkers and chess played a special role in AI history.
-
-The next essay asks how machines learned to play them:
-
-**Playing Checkers and Chess.**
+Search alone is not intelligence. Enumerating every possibility can solve small problems, but intelligent problem solving depends on representing states well, estimating which directions are promising, pruning alternatives and revising plans when the world changes. Planning turns a model of the world into action directed at the future, and in that sense it is a central part of agency. Much of what we call intelligence is search under severe limits, and games, with their clear rules, explicit goals and measurable success, became the natural place to test it.

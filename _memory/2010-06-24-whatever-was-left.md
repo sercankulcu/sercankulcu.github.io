@@ -8,30 +8,10 @@ tags:
    - humor
 ---
 
-Someone once described a student breakfast with sesame bread, cheese, cherry tomatoes, roasted peppers, and tea.
+You opened the refrigerator and found out what yesterday had left for today. That was breakfast in the student apartments I knew. Sometimes there was cheese. Sometimes there was bread. Sometimes there was a container that nobody wanted to examine closely enough to give it a name. You did not choose the menu; shortage wrote it, and everyone accepted its authority.
 
-It sounded excellent.
+So when someone once described a student breakfast to me as sesame bread, cheese, cherry tomatoes, roasted peppers and tea, I smiled. It sounded excellent, and suspiciously unlike any student apartment I had known. It was not false, exactly. It was the breakfast of a morning after someone had shopped, which in our apartments was the rarest morning of all.
 
-It also sounded suspiciously unlike the student apartments I knew.
+The refrigerator taught us more than any lecture: to cook because nobody else would, to judge what could wait until tomorrow, and how quickly hunger lowers your standards.
 
-A real breakfast depended less on taste than on inventory. You opened the refrigerator and discovered what yesterday had left for today. Sometimes there was cheese. Sometimes bread. Sometimes there was a container nobody wanted to investigate closely enough to give it a name.
-
-This was how I learned to drink mineral water.
-
-I had disliked it for years. Friends knew this, so whenever they brought some to the apartment, the unopened bottles tended to survive after everything else disappeared. One day I opened the refrigerator and found no water, no cola, no milk, and nothing else that could reasonably solve thirst.
-
-There were two bottles of mineral water.
-
-I closed the refrigerator.
-
-Then I opened it again, as if a better drink might have appeared during the interval.
-
-The bottles were still there.
-
-I opened one and drank it. A few minutes later I had the embarrassing thought that it was actually fine. Soon I was buying mineral water myself, sometimes several bottles at once.
-
-Student apartments teach through shortage. Nobody gives a lecture. The refrigerator simply presents the available curriculum.
-
-You learn to cook because nobody else will. You learn what can wait until tomorrow. You learn that shopping requires energy and that hunger can reorganize standards very quickly.
-
-And sometimes you learn to like the thing nobody else had finished.
+I do not remember many of those breakfasts as meals. I remember the moment of opening the door and taking stock, and the small pride of making something out of very little.

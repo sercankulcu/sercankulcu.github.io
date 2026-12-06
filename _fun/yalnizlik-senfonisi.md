@@ -10,70 +10,14 @@ tags:
    - memory
 ---
 
-Some kinds of loneliness do not arrive suddenly. They grow slowly.
+*Yalnızlık Senfonisi* is a Sezen Aksu song, and the title is a small contradiction. A symphony is something large, written for an orchestra and a full hall. Loneliness is the opposite: one person, one room, no audience. Aksu's voice works against the grandness of the word. It sounds less like a performance and more like someone talking to an empty room late at night.
 
-At first, you think you are only having a bad day. Then a quiet evening becomes a quiet week, and after some time you notice that the silence has started to feel familiar. You learn where it sits in the room. You know which hours make it stronger. You even begin to know what kind of thoughts it will bring.
+The word "symphony" is the part I keep thinking about. A symphony is not one sound but a long form built on themes that come back, a little changed each time. That is how the song treats loneliness. It is not a single blow, like a door closing. It is a theme that returns. You can stay busy, see people, work and laugh, but eventually you come home and find it exactly where you left it. After a while you even know its habits: which hours make it stronger, which corner of the room it prefers, which thoughts it brings with it.
 
-*Yalnızlık Senfonisi* makes me think about this kind of loneliness.
+The song is also about longing, and longing is not the same as sadness, because it has a person in it. You are not simply unhappy; you are unhappy about one specific absence. There is a chair that belongs to someone, an evening that used to hold another voice. Strangely, the absent person can become more present than when they were here. When someone is with you, you do not notice every detail. When they leave, everything points back to them: the weather, a street, a smell, another song on the radio.
 
-The song does not describe loneliness as a simple absence. It feels more like something waiting for you. Something patient. You can stay busy, meet people, work, talk, laugh and continue with your life, but eventually you return home and find it exactly where you left it.
+When we are young, we expect every loss to be replaced. Later we learn that some are not, and that what changes is only the way we carry them. I do not think people grow stronger because life hurts them less. They grow stronger because they find out, usually to their surprise, that they can break more than once and still go on. I have had periods when I was tired of starting again, tired of rebuilding something that had already fallen apart. Yet morning came, there were things to do, and so I got up. Resilience is less heroic than films make it look. Most of the time there is no brave decision and no music behind it. It is getting dressed when you do not feel like it, answering a message, going to work, making dinner, while some part of you is still trying to understand what happened.
 
-I think everyone learns this in a different way.
+What I hear in Aksu's voice is not surrender but a kind of facing up. There comes a point when you stop running from the feeling and almost invite it in, because running has become more tiring than sitting still. Let me miss what I miss, let me be disappointed and angry and tired at the same time. Fighting every feeling only seems to make it stay longer. It is a little like rain after a heavy afternoon. The sky does not turn beautiful when it finally falls; everything is just wet and cold for a while. But the pressure in the air is gone.
 
-When we are young, pain feels temporary. We cry, we get angry, we believe something will come and replace whatever we have lost. Time seems endless, so every ending looks like the beginning of something else.
-
-Later, you understand that some losses are not replaced.
-
-You simply learn to carry them better.
-
-That may be one of the strangest parts of growing older. We become stronger, but not because life hurts us less. We become stronger because we discover that a person can break more than once and still continue.
-
-I have had periods when I thought I was completely tired of starting again. The same disappointments, the same questions, the same feeling of trying to rebuild something that had already fallen apart.
-
-Yet morning always came.
-
-There were still things to do.
-
-So I got up.
-
-Maybe resilience is less heroic than we imagine. Most of the time, it is not a brave decision made under dramatic music. It is getting dressed when you do not feel like it. Answering a message. Going to work. Making dinner. Doing ordinary things while something inside you is still trying to understand what happened.
-
-And then there is longing.
-
-Longing is different from sadness because it contains a person.
-
-You are not simply unhappy. You are unhappy about an absence. There is an empty chair with a name, an evening that once had another voice in it, a part of the day that used to belong to someone else.
-
-Sometimes I think absence can become more present than presence itself.
-
-When a person is with you, they are simply there. You do not think about every detail. When they leave, suddenly everything becomes a reminder. The weather, a song, a street, a certain smell. Even silence begins to carry information.
-
-That is what I hear in this song.
-
-Not surrender.
-
-Confrontation.
-
-There comes a point when you stop running from sadness and almost invite it closer. You know it is waiting anyway, so you decide to face it. Not because you are fearless, but because being afraid has become exhausting.
-
-I understand that feeling.
-
-There have been moments when I thought, let it come. Let the sadness arrive completely. Let me miss what I miss. Let me feel disappointed, angry and tired. Maybe fighting every emotion only makes it stay longer.
-
-Rain eventually falls.
-
-And after rain, the sky does not immediately become beautiful. Sometimes everything is only wet and cold.
-
-Still, the pressure is gone.
-
-Perhaps loneliness works in a similar way.
-
-You do not defeat it. You stop negotiating with it.
-
-Then, one evening, you realize that you are alone with the absence of someone who once filled a large part of your life.
-
-Nothing dramatic happens.
-
-You just sit there.
-
-And somehow, you are still standing.
+This is where the title earns its word. A symphony does not end because one theme defeats the others. It ends when the themes have been played through. One evening you realise that you are sitting alone with the absence of someone who once filled a large part of your life, and nothing dramatic is happening. The theme is still there, quieter than before, and you notice, almost with surprise, that you are still standing.

@@ -12,542 +12,114 @@ tags:
    - logic
 ---
 
-Logic becomes much more powerful when it stops treating whole sentences as indivisible blocks.
+Logic becomes far more powerful when it stops treating whole sentences as indivisible blocks. Instead of letters such as $$P$$, $$Q$$ and $$R$$, predicate logic talks about objects, their properties, their relations, and variables that range over them. The previous piece introduced predicates. This one looks at the two tools that let predicate logic speak about "all", "some", "none" and "exactly one": **variables** and **quantifiers**.
 
-Instead of:
+## Variables, Constants and Open Formulas
 
-P.
-
-Q.
-
-R.
-
-we can talk about:
-
-- objects,
-- properties,
-- relations,
-- variables ranging over objects.
-
-This is the role of **predicate logic**.
-
-Two of its central tools are:
-
-- variables,
-- quantifiers.
-
-## Variables
-
-A **variable** is a symbol that can stand for different objects.
-
-Common examples are:
+A **variable** is a symbol that can stand for different objects, usually written
 
 $$
 x,\ y,\ z
 $$
 
-The expression:
+The expression $$Human(x)$$ says that $$x$$ is human, but it does not yet make a claim about anyone in particular; its truth depends on what $$x$$ refers to. A **constant**, by contrast, names one particular object. In $$Human(Socrates)$$, the constant $$Socrates$$ designates a single individual. Variables range; constants designate.
 
-$$
-Human(x)
-$$
+A predicate such as $$Tall(x)$$ has an open place. Fill it with an object, as in $$Tall(Ali)$$, and the result is a proposition that is true or false. A formula with an unfilled variable is called an **open formula**. Something like $$x > 5$$ has no truth value until we know both which domain $$x$$ belongs to and which value it takes. Variables create a space of possibilities, and quantifiers say how much of that space a claim covers.
 
-does not yet make a complete claim about one particular individual.
+## The Two Quantifiers
 
-It says:
-
-x has the property of being human.
-
-The truth depends on what x refers to.
-
-## Constants
-
-A **constant** names a particular object.
-
-For example:
-
-$$
-Human(Socrates)
-$$
-
-Here `Socrates` is treated as a name for one individual.
-
-Variables range.
-
-Constants designate.
-
-## Predicates Need Arguments
-
-A predicate such as:
-
-$$
-Tall(x)
-$$
-
-contains an open place.
-
-Supply an object:
-
-$$
-Tall(Ali)
-$$
-
-and the expression becomes a proposition.
-
-It can now be true or false.
-
-## Open Formulas
-
-A formula containing an unbound variable is often called an **open formula**.
-
-For example:
-
-$$
-x > 5
-$$
-
-has no fixed truth value until we specify:
-
-- what domain x belongs to,
-- what value x takes.
-
-Variables create possibility.
-
-Quantifiers control that possibility.
-
-## Universal Quantifier
-
-The symbol:
-
-$$
-\forall
-$$
-
-means roughly:
-
-**for all**.
-
-For example:
-
-$$
-\forall x\, Human(x)
-$$
-
-would say:
-
-Everything in the domain is human.
-
-Usually we need a more careful conditional form.
-
-## All Humans Are Mortal
-
-The statement:
-
-All humans are mortal.
-
-is represented as:
+The **universal quantifier** $$\forall$$ means "for all". Written alone, $$\forall x\, Human(x)$$ says that everything in the domain is human, which is rarely what we want. "All humans are mortal" needs a conditional:
 
 $$
 \forall x\,(Human(x) \rightarrow Mortal(x))
 $$
 
-Read:
-
-For every x, if x is human, then x is mortal.
-
-This captures the universal structure.
-
-## Existential Quantifier
-
-The symbol:
-
-$$
-\exists
-$$
-
-means:
-
-**there exists at least one**.
-
-For example:
-
-$$
-\exists x\, Philosopher(x)
-$$
-
-means:
-
-At least one object in the domain is a philosopher.
-
-## Some Humans Are Philosophers
-
-A more explicit form is:
+read as "for every $$x$$, if $$x$$ is human, then $$x$$ is mortal". The **existential quantifier** $$\exists$$ means "there exists at least one". The formula $$\exists x\, Philosopher(x)$$ says that at least one object in the domain is a philosopher, and "some humans are philosophers" becomes
 
 $$
 \exists x\,(Human(x) \land Philosopher(x))
 $$
 
-This says there is at least one x that is both:
+There is a pattern worth remembering here: universal claims usually pair with $$\rightarrow$$, and existential claims with $$\land$$. Swapping them is a classic beginner's error. $$\exists x\,(Human(x) \rightarrow Philosopher(x))$$ is true as soon as anything at all is not human, which is not what "some humans are philosophers" means.
 
-- human,
-- philosopher.
+The logical "some" also differs from everyday usage. In conversation, "some students passed" suggests that not all of them did. In classical logic, the existential quantifier means only "at least one" and does not exclude "all". The "not all" reading is an implication of the way people talk, which the philosopher Paul Grice called a conversational implicature, not part of the logical content.
 
-## "Some" Does Not Mean "Only Some"
+Every quantified claim is relative to a **domain of discourse**, the collection of things the variables range over: integers, people, planets, books. Is $$\forall x\, Red(x)$$ true? If the domain is the apples in one basket of red apples, perhaps; if it is every physical object, certainly not. Without a domain, quantified statements can be ambiguous, so formal systems either state the domain or fix it by convention. Classical first-order logic usually assumes the domain is non-empty, and some alternative systems, called free or inclusive logics, drop this assumption. A choice that looks purely technical changes how universal and existential statements behave, a reminder that even basic logic rests on conventions.
 
-In ordinary language, "some" can suggest:
+## Binding, Scope and Order
 
-some but not all.
+A variable is **free** when no quantifier governs it. In $$Loves(x, Maria)$$, the variable $$x$$ is free, and the formula is true or false only once we assign $$x$$ a value. A variable is **bound** when a quantifier governs it: $$\exists x\, Loves(x, Maria)$$ says that someone loves Maria, and it no longer depends on any assignment to $$x$$. The part of a formula that a quantifier governs is its **scope**. In $$\forall x\,(Human(x) \rightarrow Mortal(x))$$ the parentheses mark the scope, and moving them can change the meaning completely.
 
-In classical logic, existential quantification means only:
-
-at least one.
-
-It does not exclude all.
-
-This is another natural-language/formal-language difference.
-
-## Quantifiers Depend on a Domain
-
-Suppose we write:
-
-$$
-\forall x\, Red(x)
-$$
-
-Is it true?
-
-That depends on the **domain of discourse**.
-
-If the domain contains only red objects, perhaps yes.
-
-If it contains every physical object, almost certainly not.
-
-Quantification is always relative to some universe of objects.
-
-## Domain of Discourse
-
-The domain determines what variables range over.
-
-Possible domains include:
-
-- integers,
-- people,
-- planets,
-- books.
-
-Without a domain, quantified statements may be ambiguous.
-
-Formal systems make the domain explicit or implicitly fixed.
-
-## Free Variables
-
-A variable is **free** when it is not governed by a quantifier.
-
-Example:
-
-$$
-Loves(x, Maria)
-$$
-
-The variable x is free.
-
-The formula becomes true or false only relative to an assignment for x.
-
-## Bound Variables
-
-A variable is **bound** when a quantifier governs it.
-
-Example:
-
-$$
-\exists x\, Loves(x, Maria)
-$$
-
-Now x is bound.
-
-The statement says:
-
-Someone loves Maria.
-
-It no longer depends on a particular assignment to x.
-
-## Scope
-
-A quantifier has a **scope**.
-
-The scope is the part of the formula it governs.
-
-For example:
-
-$$
-\forall x\,(Human(x) \rightarrow Mortal(x))
-$$
-
-the quantifier governs the entire expression in parentheses.
-
-Scope matters because different scopes can change meaning dramatically.
-
-## Quantifier Order
-
-Consider:
+The order of quantifiers matters just as much. Compare
 
 $$
 \forall x\,\exists y\, Loves(x,y)
 $$
 
-This means:
-
-Everyone loves someone.
-
-The person loved may be different for each x.
-
-Now compare:
+which says that everyone loves someone, where the person loved may differ for each $$x$$, with
 
 $$
 \exists y\,\forall x\, Loves(x,y)
 $$
 
-This means:
+which says that there is one person whom everyone loves. The symbols are the same; only the order differs, and the claims are very different. Natural language often hides this choice. "Every student read a book" can mean that each student read some book, possibly a different one, or that there is one book every student read. Predicate logic forces us to choose, and formalization exposes the ambiguity.
 
-There is one person whom everyone loves.
-
-Same symbols.
-
-Different order.
-
-Different claim.
-
-## Natural-Language Ambiguity
-
-The sentence:
-
-"Every student read a book."
-
-can mean:
-
-- each student read possibly different books,
-- there was one book read by every student.
-
-Predicate logic forces us to choose.
-
-Formalization exposes hidden ambiguity.
-
-## Negating Quantifiers
-
-Quantifiers interact with negation.
-
-The negation of:
+Order is not a curiosity; mathematics depends on it. A function $$f$$ is continuous at a point $$a$$ when
 
 $$
-\forall x\, P(x)
+\forall \varepsilon > 0\;\exists \delta > 0\;\forall x\,\big(\lvert x-a \rvert < \delta \rightarrow \lvert f(x)-f(a) \rvert < \varepsilon\big)
 $$
 
-is equivalent to:
+Here $$\delta$$ may depend on $$\varepsilon$$. Moving $$\exists \delta$$ in front of $$\forall \varepsilon$$ would demand a single $$\delta$$ that works for every $$\varepsilon$$, a much stronger and different condition. Such definitions are hard to read at first precisely because the meaning lives in the order. Relations make quantifiers expressive in a way propositional logic cannot match. "Everyone has a parent" becomes $$\forall x\,\exists y\, ParentOf(y,x)$$, a statement no combination of whole-sentence letters could represent.
+
+## Negation and "No"
+
+Quantifiers interact with negation in a regular way. The negation of $$\forall x\, P(x)$$ is equivalent to
 
 $$
 \exists x\, \neg P(x)
 $$
 
-Meaning:
-
-Not everything is P
-
-equals
-
-Something is not P.
-
-## Another Quantifier Negation
-
-Similarly:
+"not everything is $$P$$" means the same as "something is not $$P$$". Similarly,
 
 $$
 \neg \exists x\,P(x)
 $$
 
-is equivalent to:
+is equivalent to
 
 $$
 \forall x\,\neg P(x)
 $$
 
-Meaning:
-
-There does not exist any P
-
-equals
-
-Everything is non-P.
-
-These equivalences are basic logical tools.
-
-## "No"
-
-The statement:
-
-No cats are reptiles.
-
-can be represented as:
+"nothing is $$P$$" means "everything is not $$P$$". These equivalences are basic tools, and they also explain how "no" works. "No cats are reptiles" can be written as
 
 $$
 \forall x\,(Cat(x) \rightarrow \neg Reptile(x))
 $$
 
-or equivalently:
+or, equivalently, as
 
 $$
 \neg \exists x\,(Cat(x) \land Reptile(x))
 $$
 
-Different forms can express the same logical content.
+Different formulas can express the same logical content.
 
-## Existence Is Explicit
+## Existence, Identity and Uniqueness
 
-Predicate logic forces us to distinguish:
+Predicate logic separates naming something from claiming that it exists. A constant is assumed to refer, but existence itself is asserted with $$\exists$$. This is exactly what Russell's analysis of "the present king of France" relied on: a grammatical phrase does not guarantee a referent.
 
-- naming something,
-- asserting that it exists.
-
-This matters for descriptions such as:
-
-"the present king of France."
-
-A grammatical phrase does not guarantee a referent.
-
-## Empty Domains
-
-Classical first-order logic is often formulated with nonempty domains.
-
-Some alternative systems allow empty domains.
-
-Technical choices like this affect the behavior of existential and universal statements.
-
-Even basic logic rests on conventions.
-
-## Identity
-
-Predicate logic can include the identity symbol:
-
-$$=$$
-
-This allows claims such as:
-
-$$
-x = y
-$$
-
-and formal treatment of uniqueness.
-
-For example:
-
-there exists exactly one object satisfying some predicate.
-
-## Exactly One
-
-"There is exactly one king" can be formalized as:
+Adding the identity symbol $$=$$ lets the language state that two terms pick out the same object, as in $$x = y$$, and this makes uniqueness expressible. "There is exactly one king" becomes
 
 $$
 \exists x\,(King(x) \land \forall y\,(King(y) \rightarrow y=x))
 $$
 
-The formula contains both:
+There is a king, and anything that is a king is that one. A two-word phrase in English turns out to contain both an existence claim and a uniqueness claim, which is the formal core of Russell's theory of descriptions.
 
-- existence,
-- uniqueness.
+## Binding Beyond Logic
 
-Natural-language phrases can hide complex logical structure.
+The idea of binding a variable within a scope appears well beyond logic. Programming languages bind names to values within blocks and functions, and the lambda calculus, introduced by Alonzo Church in the 1930s, is built entirely on binding. Natural language binds pronouns to the expressions they depend on, as in "every farmer feeds his dog". Database queries are full of quantifier structure: "find every customer who has at least one unpaid invoice" asks for each customer for whom there exists an invoice with certain properties, and SQL expresses that "there exists" directly with its EXISTS keyword. Scientific laws are typically universal in form, saying that every object of a certain type under certain conditions has a certain property, and experiments test such claims one instance at a time.
 
-## Relations
-
-Quantifiers become especially powerful with relations.
-
-For example:
-
-Everyone has a parent.
-
-$$
-\forall x\,\exists y\, ParentOf(y,x)
-$$
-
-This structure cannot be represented adequately in simple propositional logic.
-
-## Nested Quantification
-
-Predicate logic supports deeply nested patterns.
-
-Mathematics depends on them.
-
-For example, continuity in analysis involves statements with structures like:
-
-for every epsilon,
-there exists a delta,
-such that for every x...
-
-Quantifier order carries mathematical meaning.
-
-## Logic as Variable Binding
-
-The idea of **binding** appears beyond logic.
-
-Programming languages bind variables to:
-
-- values,
-- scopes.
-
-Lambda calculus binds variables.
-
-Natural language binds pronouns and quantified expressions.
-
-Binding is a general representational mechanism.
-
-## Quantifiers and Computing
-
-Database queries also use quantifier-like ideas.
-
-"Find every customer who has at least one unpaid invoice."
-
-This has implicit structure:
-
-for every customer,
-there exists an invoice,
-with specified properties.
-
-Logic underlies data retrieval.
-
-## Quantifiers and Science
-
-Scientific laws are often universal in form.
-
-For example:
-
-For every object of type X under conditions C, property Y holds.
-
-Experiments then test whether observations support such generalized claims.
-
-Science constantly moves between instances and quantified statements.
-
-## The Philosophical Lesson
-
-Variables make expressions general.
-
-Quantifiers determine how widely claims apply.
-
-Together they let logic represent:
-
-- all,
-- some,
-- none,
-- exactly one.
-
-They turn ordinary language into explicit structure.
-
-## The Next Question
-
-Once a formal language contains precise expressions, we can build systems of reasoning inside it.
-
-Some statements are taken as starting points.
-
-Others are derived.
-
-This leads to three foundational concepts:
-
-**axioms, theorems, and proof.**
+Variables make expressions general, and quantifiers decide how far a claim reaches: to all, some, none or exactly one thing. With them, ordinary sentences can be turned into explicit structure whose consequences can be checked. Once a formal language is this precise, it becomes possible to build whole systems of reasoning inside it, in which some statements are taken as starting points and others are derived from them: axioms, theorems and proofs.

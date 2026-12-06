@@ -9,66 +9,16 @@ tags:
    - choices
 ---
 
-I watched *The Dark Knight* in a crowded cinema a few weeks after it opened. Before the film, the room behaved like any summer blockbuster audience: popcorn, conversation, people searching for seats, someone arriving after the lights had dimmed.
+I watched *The Dark Knight* in a crowded cinema a few weeks after it opened. Before the film, the room behaved like any summer blockbuster audience: popcorn, conversation, people searching for their seats, someone arriving after the lights had gone down. Then the Joker began conducting his experiments, and the room gradually became quiet.
 
-Then the Joker began conducting experiments.
+What interested me was not chaos itself. Chaos in films is easy to produce with explosions, crowds and collapsing buildings. Heath Ledger's Joker is more disturbing because he treats moral claims as hypotheses to be tested. People say they are civilised, so he tests the claim. People say they would never sacrifice an innocent person, so he changes the incentives. People trust their institutions, so he applies enough fear to see what happens. He does not need to prove that everyone is evil. He only needs to show that principles become negotiable under pressure. That is an uncomfortable idea, because most of us judge ourselves in good weather. Generosity is easy when nothing important has to be given up, and respect for rules is easiest when the rules protect us.
 
-The room gradually became quiet.
+Batman cannot escape the experiment either. He wants to protect a legal order while repeatedly stepping outside it. To find the Joker, he turns every mobile phone in Gotham into a listening device, and Lucius Fox, who helps him build it, agrees to use it once and then resigns in protest. If the law cannot stop someone, how far outside the law may a defender go? If surveillance prevents violence, does its usefulness make it right? And at the end, if the truth about Harvey Dent would destroy public trust, is a lie justified? The film does not keep these questions inside comic-book simplicity, and it does not answer them for us.
 
-What interested me was not chaos by itself. Chaos in movies is easy to create: explosions, crowds, destroyed buildings. The Joker is more disturbing because he treats moral claims as hypotheses.
+Harvey Dent is essential to the argument. He begins as the hope that Gotham may not need a masked exception forever, that lawful courage could replace private vigilantism. Then grief destroys his faith in moral order, and his answer becomes chance. The coin he flips, now scarred on one side, is attractive because chance removes responsibility. If the outcome belongs to probability, the person holding the gun no longer has to own the choice.
 
-People say they are civilized.
+I remember the ferry sequence more clearly than most of the action. Two boats are leaving the city, one full of ordinary passengers and one full of prisoners. Each holds a detonator for the bombs on the other, and the Joker promises to destroy both at midnight unless one side presses the button first. He expects strangers to confirm his theory. They do not become saints. They argue, they are afraid, they hold a vote, and a businessman picks up the detonator and imagines doing the terrible thing. On the other boat, a large prisoner takes the detonator from a frightened guard and throws it out of the window. In the end nobody presses anything. In the cinema there was complete silence.
 
-Test the claim.
+That scene has stayed with me because restraint is difficult to put on screen. Destruction produces images; the decision not to destroy usually leaves nothing to see. I thought of it years later, during an argument at work, when someone sent an angry email to a whole group and then immediately tried to recall it. The recall failed. We laughed about it afterwards, but I remember thinking that the email nobody sends never gets any credit, although it may have prevented more trouble than any reply.
 
-People say they will not sacrifice an innocent person.
-
-Change the incentives.
-
-People trust institutions.
-
-Apply enough fear.
-
-He does not need to prove that everyone is evil. He needs only to show that principles become negotiable under pressure.
-
-That is an uncomfortable idea because most of us judge ourselves in good weather.
-
-Generosity is easy when nothing important must be given up. Respect for rules is easiest when the rules protect us. Courage is impressive partly because fear creates a real alternative.
-
-Batman himself cannot escape the experiment. He wants to protect a legal order while repeatedly stepping outside it. The contradiction is built into the character.
-
-If the law cannot stop someone, how far outside the law may a defender go?
-
-If surveillance prevents violence, does usefulness make surveillance right?
-
-If truth will destroy public trust, is a lie justified?
-
-The film refuses to keep those questions inside comic-book simplicity.
-
-Harvey Dent is therefore essential. He begins as the hopeful possibility that Gotham may not need a masked exception forever. Lawful courage could replace private vigilantism.
-
-Then pain destroys his confidence in moral order.
-
-His answer is chance.
-
-A coin is attractive because chance removes responsibility. If the outcome belongs to probability, the person no longer has to own the choice.
-
-I remember the ferry sequence more clearly than most of the action. The Joker constructs a social experiment and expects strangers to confirm his theory.
-
-They do not become saints.
-
-They argue, fear, hesitate and imagine doing the terrible thing.
-
-Then they do not do it.
-
-The cinema was completely silent.
-
-That scene has stayed with me because restraint is difficult to dramatize. Destruction produces images. The decision not to destroy often leaves nothing visible.
-
-Years later, during an argument at work, someone sent an angry email to a group and then immediately tried to recall it. The recall failed. We laughed later, but I remember thinking how many conflicts would be different if the unsent message were easier to appreciate than the sent one.
-
-The most important action is sometimes the action that never occurs.
-
-The Joker understands spectacle.
-
-The ferries remind us that morality may happen without one.
+The Joker understands spectacle and builds his whole philosophy on it. The ferries answer him in the only way available: by not producing one. The most important moral act in the film is something that does not happen, and the screen shows only two boats sitting quietly on dark water.

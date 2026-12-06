@@ -10,42 +10,18 @@ tags:
    - civilization
 ---
 
-Islam emerged in seventh-century Arabia and transformed a vast region within a remarkably short period. Its central claim was uncompromising monotheism: there is one God, and Muhammad is his messenger.
+Islam began in Mecca, a trading town in western Arabia, where Muhammad, a merchant born around 570, began around 610 to preach a message he said had been revealed to him. Its core was strict monotheism: there is no god but God, and Muhammad is his messenger. Mecca's leading families, whose wealth was tied to the pilgrimage to the town's shrine and its many idols, saw the new preaching as a threat. For about twelve years the small group of believers was mocked, boycotted and sometimes attacked.
 
-This message connected religious belief, moral obligation, community, and social order. The Qur'an became the foundational text, but Islam was never only a text. It became a civilization through interpretation, law, ritual, political institutions, scholarship, trade, and diverse cultures.
+The turning point came in 622, when Muhammad and his followers left for the oasis town of Yathrib, later called Medina. This migration, the hijra, marks the first year of the Islamic calendar, and the choice says a great deal. Muslims date their era not from the Prophet's birth or the first revelation, but from the moment the believers became a self-governing community. In Medina Muhammad was a judge, a lawmaker and a military leader as well as a prophet. A document known as the Constitution of Medina set out the obligations between the believers and the town's other groups, including its Jewish tribes. Unlike early Christianity, which spent three centuries as a minority under a pagan empire, Islam had a state within its founder's lifetime.
 
-The early Muslim community combined religious and political organization, which differed from Christianity's early history under Roman rule. Islam developed state power quickly, creating immediate questions about succession, authority, law, and community.
+That fact shaped everything that followed, beginning with the question of who should lead after Muhammad's death in 632. The majority accepted his companion Abu Bakr as the first caliph, or successor. A minority believed leadership belonged to Muhammad's cousin and son-in-law Ali. Ali did become the fourth caliph in 656, but his rule was contested and he was murdered in 661. In 680 his son Husayn and a small group of followers were killed at Karbala by the army of the Umayyad caliph. The Shia remember that day each year at Ashura, and the split between Sunni and Shia Muslims, which began as a dispute about political succession, became a religious division that still matters.
 
-Disagreement over leadership after Muhammad's death contributed to divisions whose consequences remain visible today. Again, religion and politics could not be separated cleanly.
+The speed of the early expansion is hard to overstate. Within a few years of Muhammad's death, Arab armies defeated the Byzantines at the Yarmuk river in 636, took Jerusalem soon after, and broke the Persian Sasanian army at Qadisiyya. Egypt fell in the 640s, and the Sasanian empire, which had stood for four centuries, ended in 651. By 711 Muslim forces had crossed into Spain, and in the same years others reached the Indus valley. Both great empires of the region had exhausted themselves in a long war against each other in the early seventh century, which helps to explain how they fell so quickly.
 
-Islamic expansion connected regions across the Middle East, North Africa, Central Asia, Iberia, and beyond. Conquest played a role, but so did trade, migration, administration, scholarship, and missionary activity. Conversion was gradual and varied by region.
+Conquest, though, was not the same as conversion. The new rulers mostly left Christians, Jews and Zoroastrians to practise their faiths as protected communities, in return for a special tax, the jizya. For a long time Muslims were a ruling minority. The historian Richard Bulliet, studying the names recorded in medieval biographical dictionaries, argued that in Iran a Muslim majority emerged only after two centuries or more. Conversion happened through intermarriage, social advantage, trade and conviction, family by family, and in places such as Southeast Asia it came mainly with merchants rather than armies. Indonesia, which no Arab army ever reached, now has more Muslims than any other country.
 
-The result was not one uniform culture. Arabic became enormously important, yet Persian, Turkic, Berber, African, South Asian, Southeast Asian, and many other cultures shaped Islamic civilization.
+What held this vast and varied world together was largely practice. The five pillars give every Muslim the same basic shape of life: the declaration of faith, prayer five times a day facing Mecca, the alms tax called zakat, fasting in the month of Ramadan, and the pilgrimage to Mecca at least once for those who can afford it. The pilgrimage in particular brought people from the edges of the Muslim world to its centre. When Mansa Musa, the ruler of Mali, travelled to Mecca in 1324, he passed through Cairo with so much gold that Arab writers were still describing his visit decades later. A year later the young Ibn Battuta left Tangier for the same pilgrimage and kept travelling for almost thirty years, finding judges, mosques and familiar law from East Africa to India.
 
-Religion expanded through diversity.
+That shared law was itself the result of centuries of argument. Muslim jurists worked out how to apply the Qur'an and the reported sayings of the Prophet to everyday life, and by the tenth century the Sunni world had settled on four main schools of law, named after the scholars Abu Hanifa, Malik, al-Shafi'i and Ibn Hanbal. Philosophers argued about whether reason could stand beside revelation, and Sufi mystics looked for an inner experience of God beyond legal rules. The great age of science and translation that grew out of this world belongs to a later chapter. What matters here is that Islam was plural from the start, in language as well as thought: Arabic remained the language of scripture, but Persian, Turkish, Malay and Swahili writers made Islamic culture in their own languages.
 
-Islam also created a powerful legal and ethical tradition. The concept of a community of believers, the ummah, extends identity beyond tribe. Charity becomes institutionalized through obligations such as zakat, daily prayer creates rhythmic religious time, fasting creates shared discipline, and pilgrimage creates global encounter.
-
-Ritual connects distant people through common practice. This is religion as social synchronization on a civilizational scale.
-
-The Islamic world also became a major center of scholarship in mathematics, astronomy, medicine, philosophy, optics, geography, and translation. Libraries and courts supported intellectual exchange, while scholars preserved, criticized, and extended knowledge from Greek, Persian, Indian, and other traditions.
-
-This later influenced European intellectual developments. The history matters because civilizations are not isolated.
-
-Knowledge moves, and no society owns science.
-
-Islam also developed rich internal philosophical and theological debates around reason and revelation, free will and divine knowledge, law and interpretation, and mysticism and formal doctrine. Sufi traditions explored experiential dimensions of faith, jurists developed sophisticated legal schools, and philosophers engaged Aristotle and Plato.
-
-The tradition was intellectually plural.
-
-Political history was equally complex. Caliphates expanded and fragmented, dynasties competed, and religious legitimacy was invoked in different ways. Like Christianity, Islam cannot be reduced to either its ideals or the actions of rulers claiming its name.
-
-Religious traditions are larger than states.
-
-Islam's rise also changed global trade. Muslim merchants connected regions from the Mediterranean to the Indian Ocean, and commercial trust crossed vast distances. Religious identity helped create networks, but trade also spread culture.
-
-Ideas traveled with goods.
-
-The broader human significance of Islam lies in the creation of a durable universal religious civilization linking faith, law, scholarship, ritual, and community.
-
-It became one of the major answers humanity gave to the questions: what is ultimate reality? How should we live? What do we owe others? And how can millions of strangers belong to one moral world?
+Caliphates rose and broke apart, and rulers used religion to justify their own ambitions, just as Christian kings did. Islam, like Christianity, cannot be reduced either to its ideals or to the conduct of those who ruled in its name. Its achievement was to give millions of strangers, from Spain to Java, a common way to pray, to fast, to settle disputes and to travel, so that a traveller from Morocco could arrive in Delhi and find himself among people he could recognise.

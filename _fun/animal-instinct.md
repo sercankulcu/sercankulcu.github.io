@@ -10,38 +10,16 @@ tags:
    - fear
 ---
 
-One night I was watching my child sleep.
+One night I was watching my child sleep. Nothing was wrong. The room was quiet, the breathing was even, and there was no reason to stay in the doorway. Still, a fear arrived, quiet and very specific, the kind that does not belong to any real danger but comes anyway. I stood there much longer than I needed to.
 
-Nothing was wrong. The room was quiet. They were completely fine. Still, a fear arrived — quiet and specific, the kind that does not correspond to any actual danger but arrives anyway.
+*Animal Instinct* is about that kind of love. The Cranberries released it in 1999 on *Bury the Hatchet*, a couple of years after Dolores O'Riordan became a mother, and most listeners hear it as a song about motherhood. What I like is how ordinary its starting point is. The change in the song does not come at a birth or in a hospital; it arrives in the middle of an everyday moment, over a cup of tea, and the singer suddenly finds she is no longer the same person. That is close to how it happened to me. Nobody announces the feeling. You simply notice one day that it has taken over.
 
-I wanted to stay in the doorway indefinitely.
+Before I had children, I thought of protection as a practical idea. You keep someone away from danger, you make sensible decisions, and you step in when it is necessary. A child changes that. Protection turns out to be a reflex that comes before thought, before you have time to ask whether it is reasonable. If something happens, you move. If they are afraid, you become calm, not because you decide to, but because something inside you rearranges itself and takes that role. The song's title is honest about this: it calls the feeling animal, not noble.
 
-*Animal Instinct* is about that kind of love.
+The harder lesson comes later. You can hold a small hand while crossing the street, check the doors at night, and be careful in a hundred small ways. But at some point you understand that the world does not care about your intentions. Illness, bad timing, other people's choices and plain bad luck will reach the people you love whatever you do. You cannot stand between a person and everything.
 
-Before children, I understood protection mostly as a practical idea. Keep someone away from danger. Make sensible decisions. Intervene when necessary.
+So what you can do becomes smaller and more precise. You give advice when it is wanted and stay close when you are needed. You show, through ordinary behaviour repeated over years, what you believe about how to live. You tell the truth even when a softer version would be easier. And then comes the part nobody explains in advance: you let them go. Not because you care less, but because you have started to trust them more.
 
-Then you have a child, and you discover that protection is not predominantly rational. It is a reflex that precedes thought. It comes before you have time to decide whether it is appropriate or useful. If something happens, you move. If they are afraid, you become calm — not by deciding to, but because something arranges itself inside you and takes the role.
+The instinct does not disappear when children grow up. It only becomes quieter and changes its shape. It turns into the habit of thinking of someone in the middle of an ordinary day, of looking at the phone at a certain hour, of hoping for something without being sure exactly what.
 
-The difficult lesson arrives later.
-
-You can hold a small hand while crossing the street. You can check the doors at night. You can be present and careful. But at some point you understand with complete clarity that the world does not care about your intentions. It will reach the people you love regardless. Illness, timing, other people's choices, plain bad luck.
-
-You cannot stand between a person and everything.
-
-What you can do becomes very specific.
-
-You can give advice when it is wanted. You can be present when it is needed. You can show, through ordinary behavior repeated over years, what you believe about how to live. You can tell the truth, even when a reassuring version of it would be easier.
-
-And then — the part nobody explains clearly in advance — you let them go.
-
-Not because you care less. Because you trust them more.
-
-The instinct does not disappear when children become adults. It only changes form. Becomes quieter. Becomes the habit of thinking of someone during the ordinary part of the day, of checking a phone at a particular hour, of hoping without being sure what you are hoping for.
-
-Love made portable.
-
-That may be what I hear most in the song: not the fear itself, but the love that makes the fear make sense. If something did not matter, there would be nothing to lose. Vulnerability is not a weakness that arrived alongside love. It is the same thing, in a different light.
-
-Love is beautiful partly because it gives us something worth protecting.
-
-It is frightening for exactly the same reason.
+I think about that night in the doorway differently now. At the time I took the fear as a sign that something might be wrong. Now I see that it was only the feeling learning where it lived. The child in that bed will one day close a door I am not allowed to open, cross streets I will never see, and sleep in rooms in other cities. The fear will go with them, quietly, the way the song does: not a warning, just a sound in the background of an ordinary day, reminding me who I am standing in the doorway for.

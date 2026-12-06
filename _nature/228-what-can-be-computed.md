@@ -13,437 +13,56 @@ tags:
    - algorithms
 ---
 
-Computers keep getting faster.
+Computers keep getting faster, memory keeps growing and algorithms keep improving. It is tempting to think that enough engineering will eventually solve every precisely stated problem. Computability theory, born in the 1930s before any electronic computer existed, says no. Some problems are not merely difficult or expensive. They are impossible for any algorithm at all, and this can be proved with the same certainty as a theorem in geometry.
 
-Memory grows.
+## Many Models, One Boundary
 
-Algorithms improve.
-
-It is tempting to imagine that enough engineering can eventually solve every precisely stated problem.
-
-Computability theory says no.
-
-Some problems are not merely difficult.
-
-They are impossible for any algorithm in the classical sense.
-
-## Computable Function
-
-A function:
+To prove that something cannot be computed, we first need a precise idea of what computing means. A function
 
 $$
 f:\mathbb{N}\rightarrow\mathbb{N}
 $$
 
-is computable if there exists an effective procedure that, for every valid input n:
+is computable if there is an effective procedure that, for every valid input $$n$$, halts and returns $$f(n)$$. "Effective procedure" is an informal phrase, so in the mid-1930s several people tried to make it exact. Alonzo Church used the lambda calculus, Kurt Gödel and Stephen Kleene used recursive functions, and in 1936 Alan Turing described his abstract machines with a tape, a head and a finite table of rules. Later came register machines and many other models.
 
-- halts,
-- returns $$f(n)$$.
+The remarkable discovery was that all of these models compute exactly the same class of functions. The **Church–Turing thesis** turns this convergence into a claim: anything that can be computed by an effective mechanical procedure can be computed by a Turing machine. It is called a thesis rather than a theorem because it links an informal idea to a formal one, so it cannot be proved in the usual way. But every serious attempt to define computation since then has landed on the same boundary, which is why the theory is so robust. It also means that the exact machine model does not matter, as long as it has ordinary Turing power.
 
-The exact machine model does not matter if it has ordinary Turing power.
+## Counting Shows the Gap
 
-## Many Models, Same Boundary
+The first hint that the boundary leaves most things outside comes from a simple count. A real number is **computable** if some algorithm can produce approximations to it with any desired precision. Rational numbers are computable, and so are familiar constants such as $$\sqrt2$$, $$\pi$$ and $$e$$, even though their decimal expansions never end.
 
-The following models compute the same broad class of functions:
+But every program is a finite string of symbols, so programs can be listed one after another, and there are only countably many of them. The real numbers, as Georg Cantor showed, are uncountable. So almost all real numbers are uncomputable: no finite program generates their digits. The strange part is that we almost never meet such numbers. The mathematics we can write down occupies a tiny, structured corner of the real line. The next two essays return to this counting argument and to explicit uncomputable functions; here the point is only that the boundary exists and that most of mathematical reality lies beyond it.
 
-- Turing machines,
-- lambda calculus,
-- partial recursive functions,
-- register machines.
+## Problems Without Algorithms
 
-This convergence is one reason computability theory is so robust.
+Computability also applies to yes-or-no questions. A set is **decidable** if some algorithm always answers whether a given object belongs to it. "Is this number even?", "Is it prime?" and "Is this propositional formula satisfiable?" are all decidable. A weaker property is being **recognizable** (also called recursively enumerable): if the answer is yes, some program eventually confirms it, but if the answer is no, the program may run forever.
 
-## Church–Turing Thesis
+The most famous example is the halting problem: given a program and an input, will the program eventually stop? Turing showed in his 1936 paper that no algorithm can answer this for every case, although it is recognizable, because we can always run the program and wait. The next essay works through the proof. The important point here is the meaning of "uncomputable". It does not say that nobody has found an algorithm yet. It says that no such algorithm can exist. An immediate consequence is the **Busy Beaver** function, introduced by Tibor Radó in 1962, which grows faster than every computable function; it gets its own treatment two essays from now.
 
-The Church–Turing thesis states, roughly:
+Once one undecidable problem is known, many others follow. In 1953 Henry Gordon Rice proved what is now called **Rice's theorem**: every nontrivial property of the function a program computes is undecidable. "Does this program ever print 0?", "Does it compute a constant function?", "Does it accept every input?" and "Do these two programs compute the same thing?" all fall under it. Syntactic questions, such as whether a program is grammatically valid, are usually easy. Questions about what a program *does* are, in general, impossible. Meaning is computationally harder than form.
 
-Anything that can be computed by an effective mechanical procedure can be computed by a Turing machine.
+## Undecidability Across Mathematics
 
-It connects the informal concept:
+What makes the theory so striking is that uncomputability is not confined to questions about programs. In 1900 David Hilbert listed twenty-three problems for the coming century. The tenth asked for a method to decide whether any polynomial equation with integer coefficients has an integer solution. In 1970 Yuri Matiyasevich, completing work by Martin Davis, Hilary Putnam and Julia Robinson, proved that no such method exists. A plain question in number theory turned out to be equivalent to the halting problem.
 
-effective method
+The same thing happened elsewhere. Emil Post found his **correspondence problem** in 1946: given a set of dominoes with a string on the top and a string on the bottom, can you line up copies so that the top and bottom read the same? It is undecidable. Pyotr Novikov in 1955 and William Boone in 1958 showed that the word problem for groups, which asks whether two symbolic expressions name the same element, is undecidable for some finitely presented groups. And in 1966 Robert Berger proved that there is no general method to decide whether a finite set of tile shapes, given matching rules, can tile the infinite plane. A puzzle that looks purely geometric can secretly encode a computer.
 
-with a formal model.
-
-## Computable Numbers
-
-A real number is **computable** if there is an algorithm that can generate approximations to arbitrary precision.
-
-Examples include:
-
-- rational numbers,
-- $$\sqrt2$$,
-- $$\pi$$,
-- $$e$$.
-
-Many familiar constants are computable.
-
-## Most Real Numbers Are Not Computable
-
-There are only countably many finite programs.
-
-Therefore only countably many computable real numbers.
-
-But the real numbers are uncountable.
-
-So most real numbers are uncomputable.
-
-This is a cardinality argument.
-
-## Why This Is Strange
-
-Most real numbers cannot be individually specified by any finite program that computes their digits.
-
-Yet we rarely encounter such numbers explicitly.
-
-Definable mathematics occupies a tiny structured subset of the real line.
-
-## Decision Problems
-
-Computability also applies to yes/no questions.
-
-A set is decidable if an algorithm always determines membership.
-
-Examples:
-
-- even number?
-- prime number?
-- propositional formula satisfiable?
-
-Some problems are decidable.
-
-Others are not.
-
-## Recognition
-
-A problem may be recognizable without being decidable.
-
-If the answer is yes, a program eventually confirms it.
-
-If no, the program may run forever.
-
-The halting problem has this structure.
-
-## Halting Problem Preview
-
-Given program P and input x:
-
-Will P halt?
-
-Turing proved no general algorithm can decide this for every P and x.
-
-The next essay will examine the proof in detail.
-
-## Uncomputable Functions
-
-An uncomputable function has no algorithm that returns the correct result for every input.
-
-This is stronger than saying:
-
-we have not found an algorithm.
-
-It means no such algorithm exists within the computational model.
-
-## Busy Beaver
-
-The **Busy Beaver** function is a famous example.
-
-For a given machine size n, ask for the maximum number of steps taken by any halting n-state Turing machine before it halts.
-
-The function grows faster than every computable function.
-
-It is uncomputable.
-
-## Why Busy Beaver Is So Extreme
-
-If we could compute Busy Beaver exactly, we could solve corresponding halting questions.
-
-So its values eventually outrun every algorithmic growth pattern.
-
-Uncomputability can manifest as extreme growth.
-
-## Program Equivalence
-
-Can an algorithm determine whether two arbitrary programs compute the same function?
-
-In general, no.
-
-Program semantics contains undecidable properties.
-
-## Rice's Theorem
-
-**Rice's theorem** says, roughly:
-
-Every nontrivial semantic property of the function computed by an arbitrary program is undecidable.
-
-Examples include:
-
-- Does this program ever output 0?
-- Does it compute a constant function?
-- Does it accept every input?
-
-General semantic analysis hits a wall.
-
-## Syntax vs Semantics Again
-
-Syntactic questions are often decidable:
-
-- Is this program grammatically valid?
-
-Semantic questions can be undecidable:
-
-- Will it ever produce this behavior?
-
-Meaning is computationally harder than form.
-
-## Hilbert's Tenth Problem
-
-Given a polynomial equation with integer coefficients:
-
-Does it have an integer solution?
-
-There is no algorithm that always decides the answer.
-
-A concrete problem in number theory is uncomputable.
-
-## Word Problems
-
-Many algebraic systems have **word problems**:
-
-Do two symbolic expressions represent the same element?
-
-Some specific systems have algorithms.
-
-Others have undecidable word problems.
-
-Uncomputability appears throughout mathematics.
-
-## Domino Problem
-
-Given a finite set of tile types with matching rules:
-
-Can they tile the infinite plane?
-
-The general problem is undecidable.
-
-A geometric-looking puzzle can encode computation.
-
-## Post Correspondence Problem
-
-Given pairs of strings, ask whether a sequence can be chosen so concatenated top and bottom strings match.
-
-This simple-looking problem is undecidable.
-
-Computational universality hides in symbolic puzzles.
-
-## Reductions
-
-How do we prove new problems undecidable?
-
-A central technique is **reduction**.
-
-If problem A is already known undecidable, and an algorithm for B would solve A, then B must also be undecidable.
-
-Hardness transfers.
-
-## Many-One Reduction
-
-A many-one reduction transforms any instance x of A into instance $$f(x)$$ of B such that:
+The tool behind most of these proofs is **reduction**. If problem A is known to be undecidable, and an algorithm for B could be turned into an algorithm for A, then B must be undecidable too. Formally, a many-one reduction is a computable transformation $$f$$ that maps any instance $$x$$ of A to an instance $$f(x)$$ of B such that
 
 $$
 x\in A \iff f(x)\in B
 $$
 
-If B were decidable, A would be too.
+If B were decidable, A would be decidable as well, so B inherits the impossibility. Reductions do more than prove hardness. They reveal hidden structure, showing that a tiling puzzle or a Diophantine equation contains the full power of computation.
 
-So B inherits impossibility.
+## Levels Beyond the Boundary
 
-## Reductions as Explanation
+"Uncomputable" is not one uniform category. Some undecidable problems, like halting, are still recognizable; others, like non-halting, are not even that. Turing himself imagined in 1939 an **oracle machine**, an ordinary machine that can ask a black box for answers to the halting problem. Such a machine solves more problems, but it has its own halting problem that it cannot solve, and so on upward. Comparing problems by how much they would help each other leads to the **Turing degrees** and the **arithmetical hierarchy**, which classify sets by the number of alternating quantifiers needed to define them. The region beyond computability has a detailed internal structure.
 
-A reduction does more than prove hardness.
+Could physics break out of it? Researchers have proposed models of **hypercomputation** that use infinite time, exotic spacetimes or exact real-number operations. Idealized analog computers that store real numbers with infinite precision can appear to exceed Turing machines. But mathematical models can assume infinite precision, infinite memory and unbounded acceleration, while physical reality may not allow any of them, and no such device has ever been built. Quantum computers, often mentioned in this context, change how fast some problems can be solved, but standard quantum computation computes exactly the same functions as a Turing machine.
 
-It reveals structural similarity.
+## What the Boundary Means
 
-A scheduling problem may secretly contain SAT.
+A few misunderstandings are worth clearing up. First, computable does not mean feasible. Factoring a large number is computable, and chess is a finite game, yet the resources needed may be overwhelming; that is the subject of complexity theory, which studies life inside the boundary. Second, undecidability concerns one algorithm handling an infinite family of instances. Any single finite question has an answer that could, in a trivial sense, be written in a lookup table. Third, no increase in speed, memory or parallelism produces a universal decider for an undecidable problem, because the obstacle is logical structure, not resources.
 
-A geometry problem may secretly contain computation.
-
-Reduction uncovers hidden computational content.
-
-## Semi-Decidable Boundaries
-
-Some undecidable problems remain recursively enumerable.
-
-Others are not even recognizable.
-
-Computability has a hierarchy.
-
-"Uncomputable" is not one uniform category.
-
-## Arithmetic Hierarchy Preview
-
-Sets can be classified by increasing logical complexity involving alternating quantifiers over computable relations.
-
-This leads to the **arithmetical hierarchy**.
-
-The landscape beyond decidability has internal structure.
-
-## Oracle Machines
-
-What if a machine receives perfect answers to the halting problem?
-
-Then it can solve more problems.
-
-Such a hypothetical device is an **oracle machine**.
-
-But a new, harder halting problem appears relative to the oracle.
-
-The hierarchy continues.
-
-## Turing Degrees
-
-Uncomputable sets can be compared by how much computational power they contain.
-
-This leads to **Turing degrees**.
-
-Some uncomputable problems are strictly more informative than others.
-
-Uncomputability has levels.
-
-## Hypercomputation
-
-Researchers have proposed hypothetical models that exceed Turing machines.
-
-Examples invoke:
-
-- infinite time,
-- exotic spacetime,
-- exact real-number operations.
-
-Whether any such model is physically realizable is highly doubtful and unresolved in some formulations.
-
-## Physical Constraints Matter
-
-Mathematical models can assume:
-
-- infinite precision,
-- infinite memory,
-- unbounded acceleration.
-
-Physical reality may not permit them.
-
-A model exceeding Turing computation is not automatically an engineering possibility.
-
-## Quantum Computers
-
-Quantum computers can outperform known classical algorithms on important problems.
-
-But standard quantum computation is not believed to compute uncomputable functions.
-
-It changes complexity.
-
-Not the classical computability boundary.
-
-## Analog Computers
-
-Idealized analog models with exact real numbers can appear to exceed Turing power.
-
-But exact infinite precision is physically problematic.
-
-Implementation assumptions determine claimed power.
-
-## Computable vs Feasible
-
-A problem can be computable yet infeasible.
-
-Factorization is computable.
-
-Exhaustive chess search is finite in principle.
-
-Resource requirements may still be overwhelming.
-
-Computability gives the outer boundary.
-
-Complexity studies life inside it.
-
-## Finite Problems
-
-Any single finite instance can, in a trivial sense, have its answer encoded in a lookup table.
-
-Undecidability concerns one algorithm handling an infinite class of instances.
-
-This distinction prevents confusion.
-
-## "Could a Bigger Computer Solve It?"
-
-For an undecidable problem:
-
-no finite increase in:
-
-- speed,
-- memory,
-- parallelism
-
-creates a universal decider.
-
-The obstacle is not resource quantity.
-
-It is logical structure.
-
-## Human Mathematicians
-
-A human may solve particular instances of an undecidable problem.
-
-That does not produce a universal method.
-
-Undecidable means:
-
-no algorithm solves all cases.
-
-Individual success remains possible.
-
-## Proof Systems
-
-A formal theory may prove many cases of a problem.
-
-But no fixed effective theory of sufficient arithmetic strength decides every relevant truth.
-
-Gödel and Turing illuminate different sides of the same landscape.
-
-## Computation Has a Horizon
-
-The boundary of computability is remarkable because it is mathematically sharp.
-
-We can prove:
-
-no algorithm exists.
-
-This is stronger than empirical pessimism.
-
-It is impossibility from formal assumptions.
-
-## The Philosophical Lesson
-
-Computation is enormously powerful but not universal.
-
-There are:
-
-- functions no algorithm computes,
-- properties no program decides,
-- truths no fixed effective formal theory captures completely.
-
-The existence of these boundaries is itself one of computation's greatest discoveries.
-
-## The Next Question
-
-The most famous computational impossibility is the one Turing used to reveal the boundary.
-
-Given an arbitrary program and input:
-
-Will the program ever stop?
-
-No universal algorithm can always answer.
-
-The next essay is:
-
-**The Halting Problem.**
+Finally, undecidable does not mean that particular cases are hopeless. Human mathematicians solve individual instances all the time, and formal theories prove many cases. What fails is a single method that covers every case. This is the same landscape that Gödel's incompleteness theorems describe from the side of proof: no fixed effective theory strong enough for arithmetic can settle every arithmetical truth. Computation is enormously powerful, but its limits are mathematically sharp, and the discovery of those limits is one of the field's greatest achievements. The most famous of them, the one Turing used to draw the boundary in the first place, is the halting problem.

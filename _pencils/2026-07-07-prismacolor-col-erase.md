@@ -10,208 +10,36 @@ tags:
    - drawing
 ---
 
-Most colored pencils are designed to make a mark that stays.
+Most colored pencils are designed to make a mark that stays. Prismacolor Col-Erase starts from the opposite idea. Its line is meant for drawings that are still changing: animation roughs, illustration layouts, perspective guides and underdrawings, any work in which the artist expects to revise the image before calling it finished. That single requirement shapes almost everything about the pencil.
 
-Prismacolor Col-Erase begins with the opposite idea.
+## Not a Finished-Art Pencil
 
-The line is made for drawings that are still changing: animation roughs, illustration layouts, construction lines, underdrawings, and any workflow where the artist expects to revise the image before calling it finished.
+A conventional artist's colored pencil is judged on saturation, blending, layering and lightfastness. Col-Erase has a different and slightly contradictory task: it must lay down enough pigment to be clearly visible, yet let much of that line be lifted with an eraser. A very soft, waxy core gives strong color but grips the paper and resists erasing. A very hard core erases more cleanly but feels faint and scratchy. Col-Erase sits between the two, with a firm core that Prismacolor describes as strong and resistant to breakage. Comparing it with Faber-Castell Polychromos therefore misses the point. The real question is not how rich the color is, but how useful the line is before the final line exists.
 
-That requirement changes the pencil.
-
-## Not Judged Like a Finished-Art Pencil
-
-A conventional artist colored pencil usually prioritizes saturation, blending, layering, and permanence. Col-Erase has to deliver enough pigment to remain clearly visible while also allowing part of the line to be removed with an eraser.
-
-Those goals pull in different directions.
-
-A very soft, heavily depositing core can create strong color, but the pigment may become difficult to lift from the paper. A very hard core can erase more cleanly, but it may feel faint or scratchy. Col-Erase sits between those extremes with a firm medium point intended to resist breakage while still producing an easily readable line.
-
-Prismacolor currently markets the pencils specifically for illustrating, animating, and other work where revision is expected.
-
-That explains why the product should not be judged like Polychromos or another finished-art colored pencil.
-
-The first question is not:
-
-How rich is the color?
-
-It is:
-
-How useful is the line before the final line exists?
-
-That distinction is important.
-
-In animation and illustration, preliminary drawing often has a different job from final drawing. Early lines establish gesture, proportion, perspective, movement, and placement. They need to be visible enough to guide the artist, but they should not dominate the finished image.
-
-An erasable colored pencil gives the sketch its own visual layer.
+The name is older than the current brand. Vintage Col-Erase boxes carry the names of earlier American makers, including Eberhard Faber, and the line passed through several corporate owners, ending with Sanford, now part of Newell Brands, before it was placed under the Prismacolor name. Through all those changes, animators kept buying it, which says something about how well the basic idea works.
 
 ## Why Blue Became the Construction Color
 
-Blue is especially common for this.
+Light blue is the classic Col-Erase color. A blue construction drawing can sit under graphite or ink without being confused with it, so the artist sees at once which marks belong to the first pass and which to the final drawing. Animators have long roughed out gesture and movement in light blue or carmine red and then drawn the clean line in graphite on top.
 
-A blue construction drawing can sit underneath darker graphite, ink, or another colored line without becoming visually confused with it. The artist can see immediately which marks belong to the first pass and which belong to a later correction.
-
-This is where Col-Erase overlaps with non-photo blue pencils, but the two ideas are not identical.
-
-Traditional non-photo blue was associated with reproduction workflows in which certain pale blue marks reproduced weakly or could be filtered during production. Col-Erase is defined more broadly by erasability.
-
-A Col-Erase pencil can be blue, red, green, violet, brown, or another color.
-
-The purpose is not simply to disappear during reproduction.
-
-The purpose is to create a colored working line that can be changed.
-
-Prismacolor currently offers Col-Erase in sets of twelve and twenty-four colors, including blues, reds, greens, earth tones, violet, grey, yellow, orange, and black.
+This overlaps with the older tradition of non-photo blue, but the two are not the same. Non-photo blue was a reproduction trick: certain pale blues barely registered on the orthochromatic film used in photomechanical printing, so the guide lines vanished from the printed page without being erased. Col-Erase is defined by erasability instead, and it comes in many colors besides blue. Prismacolor sells sets of twelve and twenty-four, including several blues and reds, greens, earth tones, violet, grey, yellow, orange and black.
 
 ## Color as Version Control
 
-That range suggests several practical workflows.
+That range makes it possible to separate stages of thinking on one sheet. An animator might put down light blue gesture lines, correct the anatomy in red, and finish in graphite. An illustrator might sketch a portrait in a warm earth color so that any construction lines left behind blend into the skin tones. A designer might give each of two alternative layouts its own color. When every stage is in graphite grey, old and new decisions merge into one mess; in color, the revision history stays readable. It is a simple, paper-based form of version control.
 
-One color can be used for the first construction pass.
+## Erasable, Not Invisible
 
-A second can mark corrections.
+Erasable does not mean the page returns to clean white. Pigment is pushed into the tooth of the paper, especially under heavy pressure, and some colors lift more easily than others. The pencil works best when the artist controls pressure from the first stroke. With an ordinary colored pencil, pressing harder builds saturation; with Col-Erase, it throws away the main advantage. The best preliminary line is the lightest one that is still easy to see.
 
-A third can identify shadows, motion, or perspective guides.
+Paper matters as much as the pencil. A smooth sheet leaves pigment fewer places to hide, while a rough one holds traces after erasing, so the same pencil can seem much more or less erasable depending on the surface. A simple test tells more than any swatch: draw lines at light, medium and heavy pressure, erase each with the same eraser, and repeat on a smooth and a rough paper.
 
-A darker final line can then be drawn over the entire structure.
+The eraser on the end is itself a clue to the pencil's purpose. Most professional colored pencils have none, because finished colored-pencil work is built by careful layering rather than constant correction. On Col-Erase the eraser belongs to the workflow, which gives the pencil an odd position between school pencil and artist's tool. It looks like an ordinary painted pencil with a ferrule, but it is aimed at professional preliminary work, where it may be sharpened, dropped and picked up again many times in a long session. A tough core is part of its performance.
 
-This is especially useful in complex drawings because revision remains readable.
+## A Functional Category
 
-If every stage is graphite grey, old and new decisions can merge into one visual mess.
+For collectors, Col-Erase is best filed not with ordinary colored pencils but with erasable layout media, alongside animation pencils, non-photo blue and editing pencils. Classifying pencils by appearance is a common mistake: three pencils with blue cores may be a permanent artist color, a reproduction blue and an erasable animation pencil, and they look alike until you know what their users expected them to do. Within the category, variation comes from barrel designs, logos, product numbers, set assortments and discontinued colors.
 
-Color separates thinking.
+This is also one of the few cases in which a used pencil can tell more than a new one. A light blue Col-Erase worn almost to the ferrule beside a half-used red suggests which color did the construction and which the corrections, a small record of how someone worked. Finished drawings get framed, printed or archived, while the lines that made them possible are usually rubbed away. Col-Erase was made for those lines, and the stubs that survive are the only trace many of them leave.
 
-An animator might begin with light blue gesture lines, correct anatomy with red, and finish with graphite or black.
-
-An illustrator might use a light warm color beneath a portrait so that the construction lines blend more naturally into skin tones.
-
-A designer might assign different colors to alternate ideas on the same sheet.
-
-The pencil becomes a simple form of version control.
-
-## Erasable Does Not Mean Perfectly Clean
-
-Erasability does not mean the page always returns to perfectly clean white.
-
-That expectation is unrealistic for most colored media.
-
-Pigment can become embedded in the paper, especially under heavy pressure. Tooth traps particles. Repeated strokes push material deeper. Some colors may lift more readily than others.
-
-The most effective way to use an erasable colored pencil is therefore to control pressure from the beginning.
-
-A light line is easier to revise.
-
-That sounds obvious, but it changes drawing technique.
-
-With a normal colored pencil, an artist may deliberately press harder to build saturation. With Col-Erase, heavy pressure can defeat one of the product's main advantages.
-
-The best preliminary line is often the lightest line that remains easy to see.
-
-This makes paper choice important too.
-
-A smooth sheet gives pigment fewer deep valleys to hide in and can make correction easier. A rough paper accepts more pigment into its texture and may preserve traces after erasing.
-
-The same pencil can therefore seem much more or less erasable depending on the surface.
-
-Testing should reflect that.
-
-Draw several parallel lines at light, medium, and heavy pressure.
-
-Erase each one with the same eraser.
-
-Then compare what remains.
-
-Repeat on a smoother and a rougher paper.
-
-That simple test tells you much more about Col-Erase than a color swatch alone.
-
-## The Eraser Belongs to the Workflow
-
-The attached eraser is another functional clue.
-
-Most professional colored pencils are sold without erasers because finished colored-pencil work is usually built through controlled layering rather than constant correction.
-
-Col-Erase is different.
-
-The eraser belongs to the workflow.
-
-The pencil is expected to change its own marks.
-
-This gives it an unusual place between a school pencil and an artist pencil.
-
-It looks familiar: painted wooden barrel, ferrule, eraser.
-
-But the design is aimed at professional preliminary work.
-
-The core is also intentionally tougher than the very soft cores found in some artist colored pencils.
-
-Prismacolor describes the point as strong and resistant to cracking and breakage.
-
-That matters in animation and rapid sketching.
-
-A preliminary pencil may be sharpened repeatedly, handled quickly, dropped on a desk, carried between workstations, and used for long sessions. Constant core fracture would interrupt the workflow.
-
-Durability is part of performance.
-
-## A Category, Not a Color
-
-For collectors, Col-Erase is interesting because color names and sets create more variation than a normal graphite model.
-
-A graphite line may be organized mainly by grade.
-
-Col-Erase is organized by color and packaging.
-
-That means a useful collection can focus on different barrel designs, logos, set assortments, product numbers, and discontinued colors rather than trying to acquire every pencil in identical condition.
-
-Used examples are worth keeping too.
-
-A worn Col-Erase tells you something about workflow.
-
-A blue pencil shortened almost to the ferrule may have been the artist's default construction tool.
-
-A red pencil worn alongside it may have served corrections.
-
-Usage can reveal hierarchy between colors.
-
-This is one case where a sharpened pencil can be historically more expressive than an untouched one.
-
-There is also a practical reason to keep Col-Erase separate from ordinary colored pencils in a collection database.
-
-Its primary value is not color rendering alone.
-
-It belongs to a different functional category:
-
-erasable layout media.
-
-That category connects it to animation pencils, editorial pencils, non-photo blue, and other tools designed around intermediate stages rather than final marks.
-
-The distinction helps prevent a common mistake in pencil collecting: classifying everything by appearance.
-
-Two pencils can both have blue cores and serve completely different systems.
-
-One may be a permanent artist color.
-
-Another may be a reproduction blue.
-
-Another may be an erasable animation pencil.
-
-The mark looks similar until you understand what the user expected it to do.
-
-Col-Erase is especially useful because its purpose is still visible in the modern product.
-
-Prismacolor continues to describe it as a pencil for illustration and animation, with erasable pigment and a strong medium point.
-
-The design has not been reduced to nostalgia.
-
-It still solves the same practical problem:
-
-draw a line that is clear enough to work with, but temporary enough to change.
-
-That is a narrow job.
-
-It is also a surprisingly important one.
-
-Finished drawings get framed, printed, published, or archived.
-
-The lines that made them possible usually disappear.
-
-Col-Erase was made for those disappearing decisions.
+**Sources:** Prismacolor product information for Col-Erase; Cartoon Research on animation pencils.

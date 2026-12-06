@@ -10,48 +10,16 @@ tags:
    - empire
 ---
 
-Christopher Columbus did not discover an empty world. He entered a populated one.
+Christopher Columbus did not discover an empty world; he entered a populated one. On 12 October 1492 his three ships reached an island in the Bahamas that its Taíno inhabitants called Guanahani and that he renamed San Salvador. The Americas at that time held tens of millions of people, cities such as Tenochtitlan, complex farming systems and long-distance trade. Columbus believed until his death in 1506 that he had reached the edge of Asia. Yet his voyages created a permanent link between two halves of the world that had developed separately for thousands of years, and the result was both a global transformation and one of the largest catastrophes in human history.
 
-The Americas contained millions of people, complex societies, trade networks, cities, agricultural systems, and political traditions. Yet the voyages beginning in 1492 created a lasting connection between previously separated ecological and political worlds.
+The catastrophe began on Hispaniola, where Columbus founded the first Spanish settlements. As governor he demanded that the Taíno deliver fixed quotas of gold, and those who failed were punished severely. Spanish colonists forced survivors into labour, and the Dominican friar Bartolomé de las Casas, who arrived as a settler and later turned against the system, recorded the cruelty in detail in his *Short Account of the Destruction of the Indies* (1542). Columbus's own rule was so harsh and chaotic that in 1500 the Spanish crown sent an investigator, Francisco de Bobadilla, who arrested him and shipped him back to Spain in chains. Then came epidemics. Smallpox reached Hispaniola around 1518, and diseases to which Americans had no previous exposure later killed a large share of the population across both continents. Within a few decades of 1492 the Taíno of Hispaniola had almost disappeared.
 
-The result was global transformation—and catastrophe.
+This is why celebratory stories of discovery are not good enough. Columbus was a bold and skilled navigator, and he also ran a colony through terror. Both statements are true, and historical skill does not cancel historical harm.
 
-European diseases caused enormous mortality among indigenous populations who lacked prior exposure to many pathogens, while violence, forced labor, displacement, and conquest intensified collapse. Entire societies were destabilized, and the demographic consequences were among the largest disasters in human history.
+The voyages also started what the historian Alfred Crosby in 1972 called the Columbian Exchange. Maize, potatoes, tomatoes, cassava and chillies crossed to Europe, Africa and Asia, and potatoes and maize later helped populations grow in places as far apart as Ireland and China. Wheat, sugar cane, horses, cattle and pigs crossed in the other direction. Horses transformed life on the North American plains, and sugar became the basis of plantation economies that depended on enslaved Africans. Germs moved too, mostly westward and with terrible effect. After 1492 the planet slowly became one biological system.
 
-This makes celebratory discovery narratives morally inadequate. Columbus can be understood as navigator without being turned into an innocent symbol.
+Money followed the same routes. In 1545 the Spanish found a mountain of silver at Potosí, in today's Bolivia, and forced Indigenous workers to mine it under the *mita* labour system. From 1565 the Manila galleons carried American silver across the Pacific to buy Chinese silk and porcelain. Silver dug in the Andes ended up in Ming China, and for the first time a single trade network crossed every ocean. That network was built on conquest and forced labour from the start.
 
-Historical skill does not erase historical harm.
+Columbus has since become a symbol that each generation reshapes. In the United States he was celebrated by Italian American communities, and Columbus Day became a federal holiday in 1937. In recent decades many cities and states have replaced or joined it with Indigenous Peoples' Day. The argument is only partly about facts; it is mostly about what a society wants its founding stories to say. Both the spotless hero and the lone villain simplify the history. Columbus did not create globalisation by himself, but his voyages acted as a trigger because Spanish soldiers, merchants, priests, diseases and ambitions were ready to follow.
 
-The voyages also initiated massive ecological exchange. Crops, animals, and microbes moved, while people moved both voluntarily and forcibly. The Columbian Exchange reshaped global agriculture: potatoes and maize contributed to population growth in parts of the Old World, sugar transformed plantation economies, and horses changed mobility in parts of the Americas.
-
-The planet became biologically integrated.
-
-This is why 1492 matters beyond one man. The date marks a systemic connection: the old separation between hemispheres weakened permanently, and globalization became oceanic.
-
-The political consequences were enormous. Spain and Portugal built colonial empires, other European powers followed, Atlantic trade expanded, indigenous states were conquered or absorbed, and silver from the Americas entered global markets and connected Europe to Asian trade.
-
-Again, wealth and violence traveled together.
-
-Columbus also became a symbol shaped by later politics. National histories celebrated him, while critics emphasized colonial brutality. The disagreement is not only about facts; it is about what societies want founding stories to mean.
-
-Heroes simplify complexity. Villains do too.
-
-A mature history should resist both. Columbus was neither the sole creator of globalization nor irrelevant. He participated in a process larger than himself, and his voyages became catalytic because states, merchants, diseases, technologies, and imperial ambitions followed.
-
-This is how individuals matter in history: not by acting alone, but by triggering systems ready to move.
-
-The period also forces a question about unintended consequences. Columbus sought routes, wealth, status, and opportunity, but he could not foresee the full demographic and ecological transformation.
-
-Does lack of foresight remove responsibility?
-
-Not completely. People remain responsible for choices they understood, but historical consequences often exceed intention. This is why judging history requires layers: intent, action, context, outcome, and system.
-
-No one category is enough.
-
-The violent birth of the global world is important because it created the structure modern humanity still inhabits. Continents became economically linked, empires expanded, crops moved globally, languages spread, populations mixed, diseases crossed oceans, and capital accumulated through conquest and slavery.
-
-Modern globalization did not begin cleanly. It was born through connection under unequal power.
-
-That origin matters.
-
-The global world inherited both exchange and domination. We are still trying to separate them.
+That raises the question of responsibility. Columbus wanted a sea route, gold, titles and fame, and he could not foresee the demographic and ecological disaster his voyages would start. But he did know what he was doing on Hispaniola. A fair judgment has to separate what a person intended, what he did, what he knew, the world he acted in and the outcomes no one could control. Modern globalisation did not begin with a peaceful handshake across the ocean. It began with connection under deeply unequal power, and the world we live in still carries both the exchange and the domination that came with it.

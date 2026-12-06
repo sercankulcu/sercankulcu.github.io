@@ -13,346 +13,74 @@ tags:
    - physics
 ---
 
-The word **entropy** appears in two major scientific contexts.
+The word **entropy** appears in two major branches of science. Thermodynamics uses it to describe physical systems; information theory uses it to describe uncertainty in probability distributions. The equations look strikingly similar, but similarity is not identity. To see what really connects the two, we have to keep the levels separate and then look carefully at where they meet.
 
-Thermodynamics uses entropy to describe physical systems.
+## Two Entropies
 
-Information theory uses entropy to describe uncertainty in probability distributions.
-
-The equations look strikingly similar.
-
-But similarity does not mean identity.
-
-To understand the connection, we must keep the levels separate.
-
-## Thermodynamic Entropy
-
-In thermodynamics, entropy is a state function.
-
-It is related to:
-
-- heat transfer,
-- irreversibility,
-- accessible microstates.
-
-For a reversible heat transfer:
+Rudolf Clausius introduced entropy in 1865 as a quantity tied to heat and irreversibility. For a reversible transfer of heat at temperature $$T$$,
 
 $$
 dS=\frac{\delta Q_{\text{rev}}}{T}
 $$
 
-This is a physical quantity with units.
-
-## Statistical Entropy
-
-Boltzmann connected thermodynamic entropy to microscopic possibilities.
-
-His famous relation is:
+This is a physical state function with units of energy per temperature. Ludwig Boltzmann later linked it to the microscopic world with the relation engraved on his tombstone in Vienna:
 
 $$
 S=k_B\ln \Omega
 $$
 
-where:
+where $$k_B$$ is Boltzmann's constant and $$\Omega$$ is the number of microscopic arrangements, or microstates, compatible with the system's macroscopic state. A **macrostate** is described by a few quantities such as pressure, volume and temperature; a huge number of molecular arrangements can realise the same one. The more arrangements there are, the higher the entropy.
 
-- $$k_B$$ is Boltzmann's constant,
-- $$\Omega$$ is the number of compatible microstates.
+A table covered in coins makes the idea concrete. The description "about half heads, half tails" is satisfied by an enormous number of individual arrangements, while "all heads" is satisfied by exactly one. If the coins are shaken at random, the first kind of state is overwhelmingly more likely. This is also why calling entropy "disorder" is only a rough metaphor. Entropy is more precisely about multiplicity, probability and the microscopic detail that a macroscopic description leaves unspecified.
 
-More compatible microstates mean greater entropy.
-
-## Shannon Entropy
-
-Shannon entropy is:
-
-$$
-H=-\sum_i p_i\log p_i
-$$
-
-It measures uncertainty in a probability distribution.
-
-The mathematical form resembles statistical-mechanical entropy.
-
-This is not accidental.
-
-Both involve distributions over possibilities.
-
-## Microstates and Macrostates
-
-A **macrostate** might specify:
-
-- pressure,
-- volume,
-- temperature.
-
-Many microscopic arrangements can realize the same macrostate.
-
-Entropy reflects how many microstates are compatible with the macroscopic description.
-
-More hidden possibilities mean greater uncertainty about microscopic detail.
-
-## Coin Analogy
-
-Suppose many coins lie on a table.
-
-One macro-description might be:
-
-about half heads, half tails.
-
-Many micro-configurations satisfy that description.
-
-Another macrostate:
-
-all heads.
-
-Only one micro-configuration satisfies it.
-
-The first is combinatorially more probable.
-
-## Disorder Is an Imperfect Metaphor
-
-Entropy is often described as "disorder."
-
-This can help intuition.
-
-But it can mislead.
-
-Entropy is more precisely related to:
-
-- multiplicity,
-- probability,
-- missing microscopic information.
-
-A highly symmetric state is not always simply "more disordered."
-
-## Entropy and Missing Information
-
-From one perspective, thermodynamic entropy reflects how much microscopic detail is unspecified by the macrostate.
-
-This creates a conceptual bridge to information theory.
-
-But the bridge depends on physical modeling.
-
-Thermodynamic entropy is not merely subjective ignorance.
-
-## Gibbs Entropy
-
-Statistical mechanics uses expressions such as:
+Josiah Willard Gibbs generalised Boltzmann's formula to cases where microstates have different probabilities:
 
 $$
 S=-k_B\sum_i p_i\ln p_i
 $$
 
-This is mathematically Shannon-like.
+Shannon's entropy, introduced in 1948, has the same form:
 
-The factor $$k_B$$ gives physical units.
+$$
+H=-\sum_i p_i\log p_i
+$$
 
-The same probability structure appears in both fields.
+The constant $$k_B$$ gives the thermodynamic version physical units, and the choice of logarithm base only changes the unit. The resemblance is not an accident. Both theories ask about a probability distribution over alternatives. Information theory asks which message was sent; statistical mechanics asks which microstate the system is in. Uncertainty over possibilities leads naturally to logarithmic measures in both cases. On this view, thermodynamic entropy measures how much information about the microscopic details is missing once we know only the macrostate. Edwin Jaynes developed statistical mechanics along exactly these lines in 1957. The bridge is real, but it depends on a physical model: thermodynamic entropy is not just a person's private ignorance, because it is fixed by the system's energy, volume and composition.
 
-## Why Similar Equations Appear
+## The Second Law and the Arrow of Time
 
-Both theories ask about distributions over alternatives.
+The second law of thermodynamics says that the entropy of an isolated system does not spontaneously decrease. Cream poured into coffee spreads until it is evenly mixed, because mixed arrangements vastly outnumber separated ones, and it never spontaneously separates again. Heat flows from hot to cold; broken eggs do not reassemble.
 
-Information theory:
+This raises a famous puzzle. The microscopic laws of physics are, to a very good approximation, time-reversible, yet macroscopic processes clearly are not. Statistical mechanics explains most of the asymmetry through overwhelming combinatorial probability together with a special starting condition: the universe began in a state of remarkably low entropy. Why it did so remains one of the deep open questions in cosmology.
 
-Which message occurred?
+Does rising entropy mean that information is destroyed? Not necessarily. Under reversible microscopic dynamics, the details of the original state survive in subtle correlations among molecules. What is lost is practical access to them. A coarse-grained description becomes less informative, even though the fine-grained state still encodes the past.
 
-Statistical mechanics:
+## Maxwell's Demon and the Cost of Forgetting
 
-Which microstate occurred?
+The link between information and thermodynamics became concrete through a thought experiment. In 1867 James Clerk Maxwell imagined a tiny being that watches molecules at a door between two chambers of gas, letting fast molecules pass one way and slow ones the other. One side would heat up and the other cool down, apparently lowering entropy without any work being done. The demon seems to beat the second law simply by knowing things.
 
-Uncertainty over possibilities leads naturally to logarithmic measures.
+In 1929 Leo Szilard reduced the puzzle to a single molecule in a box. If you know which half of the box the molecule is in, you can insert a partition and let the molecule push a piston, extracting a small amount of work. Information seemed to have thermodynamic value, and Szilard argued that acquiring it must carry a matching entropy cost.
 
-## Second Law
-
-The second law of thermodynamics says that entropy of an isolated system does not spontaneously decrease in ordinary macroscopic evolution.
-
-This gives time a statistical arrow.
-
-Low-entropy states evolve toward overwhelmingly more numerous high-entropy macrostates.
-
-## Information Loss?
-
-Does rising entropy mean information is literally destroyed?
-
-Not necessarily.
-
-Microscopic dynamics may preserve information in fine correlations.
-
-What is lost is practical access to detailed structure.
-
-Coarse-grained descriptions become less informative.
-
-## Mixing
-
-Imagine cream spreading through coffee.
-
-Initially:
-
-cream and coffee are separated.
-
-Later:
-
-they are mixed.
-
-The mixed state corresponds to many more microscopic arrangements.
-
-Macroscopic entropy increases.
-
-## Reversibility Puzzle
-
-Many microscopic laws are approximately time-reversible.
-
-Yet macroscopic processes are irreversible.
-
-This creates the famous arrow-of-time problem.
-
-Statistical mechanics explains much of the asymmetry through boundary conditions and overwhelming combinatorial probability.
-
-## Maxwell's Demon
-
-James Clerk Maxwell imagined a tiny demon that sorts fast and slow molecules.
-
-The demon appears able to reduce entropy without work.
-
-This thought experiment connects information to thermodynamics.
-
-The demon must measure and store information.
-
-## Szilard Engine
-
-Leo Szilard analyzed a related one-particle engine.
-
-Knowing which side of a box contains a molecule can, in principle, be used to extract work.
-
-Information appears to have thermodynamic value.
-
-This deepened the information-physics connection.
-
-## Landauer's Principle
-
-Rolf Landauer argued that logically irreversible erasure of one bit has a minimum thermodynamic cost under suitable conditions:
+The modern resolution came from computing. In 1961 Rolf Landauer argued that erasing information is what costs energy. Erasing one bit must dissipate at least
 
 $$
 k_B T\ln 2
 $$
 
-of heat dissipated per erased bit in the ideal limit.
+of heat, which at room temperature is about $$3\times10^{-21}$$ joules. Erasure is special because it maps several logical states onto one: both 0 and 1 become 0. The operation is logically irreversible, and since the underlying physics is reversible, the lost distinction has to be dumped into the environment as entropy. In 1982 Charles Bennett applied this to the demon: to keep working, the demon must eventually clear its memory, and the cost of that erasure at least cancels the entropy it seemed to remove. In 2012 a team including Antoine Bérut, Sergio Ciliberto and Eric Lutz measured heat dissipation close to the Landauer limit by erasing a bit stored in the position of a microscopic glass bead.
 
-This does not mean every bit operation costs exactly this amount.
+Landauer's bound is a minimum for erasure, not the actual cost of every operation; today's chips dissipate far more per operation. It does suggest that logical operations which keep all their inputs recoverable could, in principle, be carried out with arbitrarily little dissipation. This is the idea behind reversible computing. More broadly, abstract information can be copied and manipulated on paper for free, but physical information processing always needs matter, energy and time.
 
-It sets a theoretical lower bound for erasure.
-
-## Erasure Matters
-
-Why erasure?
-
-Because mapping multiple logical states into one destroys logical distinguishability.
-
-For example:
-
-0 → 0
-
-1 → 0.
-
-The operation is logically irreversible.
-
-The physical implementation must eventually dump entropy somewhere.
-
-## Reversible Computing
-
-Some logical operations can, in principle, be performed reversibly.
-
-Reversible computation attempts to reduce dissipation by avoiding unnecessary information erasure.
-
-This shows that computation and thermodynamics are linked through physical implementation.
-
-## Information Is Not Free
-
-Abstract information can be copied or manipulated mathematically.
-
-Physical information processing requires:
-
-- matter,
-- energy,
-- time.
-
-Storage and computation occur in physical devices.
-
-Information theory meets thermodynamics at implementation.
-
-## Entropy and Compression
-
-High Shannon entropy means a source is less compressible on average.
-
-High thermodynamic entropy means a macrostate corresponds to many microstates.
-
-The analogy is deep but context-specific.
-
-One should not casually substitute one entropy for the other.
+The analogy also has limits. A source with high Shannon entropy is hard to compress, while a gas with high thermodynamic entropy has many compatible microstates. The two ideas are closely related, but one cannot casually substitute one for the other without a physical model that connects them.
 
 ## Black Holes
 
-Black-hole physics introduces another profound connection.
+Black holes provide the most dramatic meeting point. In 1972 Jacob Bekenstein proposed that a black hole has entropy proportional to the area of its event horizon, not its volume. Stephen Hawking at first resisted the idea, then showed in 1974 that black holes emit thermal radiation, which fixed the constant:
 
-Black holes possess entropy proportional to horizon area.
+$$
+S_{BH}=\frac{k_B c^3 A}{4G\hbar}
+$$
 
-This links:
+This single formula combines gravity ($$G$$), quantum theory ($$\hbar$$), relativity ($$c$$) and thermodynamics ($$k_B$$). Hawking radiation also raised the information paradox: if a black hole evaporates completely into thermal radiation, is information about what fell in lost forever? Most physicists now expect that quantum mechanics preserves information and that it somehow escapes in the radiation, and calculations since 2019 have supported this view, but a full resolution needs a theory of quantum gravity.
 
-- gravity,
-- thermodynamics,
-- quantum theory,
-- information.
-
-The subject suggests that information may be deeply woven into physical law.
-
-## The Information Paradox
-
-Hawking radiation raised the question:
-
-Can information about matter falling into a black hole be lost?
-
-Modern work strongly suggests unitarity and information preservation remain central constraints.
-
-The exact resolution depends on quantum gravity.
-
-Information becomes a physical consistency condition.
-
-## Entropy and Knowledge
-
-Does entropy depend on what an observer knows?
-
-Some formulations emphasize coarse-graining and description.
-
-Others emphasize objective physical ensembles or microstate counts.
-
-The philosophical interpretation is subtle.
-
-Entropy has both epistemic-looking and physical aspects.
-
-## The Arrow of Time
-
-Entropy increase helps distinguish past from future.
-
-Broken eggs do not spontaneously reassemble.
-
-Heat flows from hot to cold.
-
-The thermodynamic arrow is tied to the universe's remarkably low-entropy past.
-
-Why the early universe had such low entropy remains a deep question.
-
-## The Next Question
-
-If bits must be stored physically, erasure has thermodynamic cost, and black-hole physics treats information as a fundamental constraint, perhaps information is itself physical.
-
-But what exactly would that mean?
-
-Is information a substance?
-
-A property?
-
-A relation?
-
-The next question is:
-
-**Is information physical?**
+Whether entropy depends on what an observer knows remains a subtle question. Some formulations stress coarse-graining and description, others objective microstate counts, and entropy seems to have both epistemic and physical aspects. What the history shows is that a word borrowed for a formula turned into a real connection: bits have to be stored in physical systems, forgetting them has a thermodynamic price, and black-hole physics treats information as something that physical law itself must respect.

@@ -13,434 +13,52 @@ tags:
    - representation
 ---
 
-A message can change form without changing what it represents.
+A message can change form many times without changing what it represents. When you speak on the phone, your voice becomes an electrical signal, then a stream of numbers, then compressed packets, then radio waves, and at the other end the whole chain runs backwards until a sound reaches someone's ear. **Encoding** is the step that maps one representation into another; **decoding** reconstructs or interprets the encoded form. The previous essays introduced codes as static tables of correspondence. Here the focus is on codes as processes: what they are designed to do, what they lose, and where they fail.
 
-Speech becomes electrical signal.
+## The Communication Chain
 
-Text becomes bytes.
+Shannon's 1948 model of communication breaks the process into five parts: a source that produces a message, an encoder (he called it a transmitter) that prepares it, a channel that carries it, a decoder (receiver) that reconstructs it, and a destination. Noise can enter along the way. The model is simple, but it separates two different jobs. Source coding makes the message compact by removing redundancy. Channel coding protects it by adding redundancy back in a controlled way. Much of modern communication engineering consists of doing both well at the same time.
 
-An image becomes compressed data.
-
-DNA sequence becomes protein through cellular machinery.
-
-These transformations involve **encoding** and **decoding**.
-
-Encoding maps one representation into another.
-
-Decoding reconstructs or interprets the encoded form.
-
-## Encoding
-
-An encoder takes an input from one representational system and produces output in another.
-
-For example:
-
-character → Unicode code point → UTF-8 bytes.
-
-The same abstract character passes through several layers.
-
-Each layer uses a different alphabet.
-
-## Decoding
-
-A decoder applies the inverse or corresponding interpretation.
-
-Bytes become code points.
-
-Code points become characters.
-
-Characters become words.
-
-Words are interpreted by readers.
-
-Decoding can therefore occur in several stages.
-
-## Invertible Codes
-
-Some encodings are designed to be reversible.
-
-If:
+Some encodings are designed to be perfectly reversible. If encoding maps a message $$x$$ to $$y$$,
 
 $$
 E(x)=y
 $$
 
-and decoding satisfies:
+and decoding recovers it,
 
 $$
 D(y)=x
 $$
 
-then the original can be recovered exactly.
+then nothing is lost. ZIP archives and PNG images work this way. Other encodings are **lossy**: JPEG images and MP3 audio deliberately discard detail that people are unlikely to notice, such as fine colour variation or quiet sounds masked by louder ones. The decoded result is an approximation, optimised for use rather than exact identity. Which is appropriate depends on the purpose; nobody wants a lossy compression of a bank statement.
 
-Lossless file formats aim for this property.
+## When the Decoder Is Wrong
 
-## Lossy Encoding
+Text encoding offers the clearest example of a decoding failure. If a file saved in UTF-8 is opened as if it used an older encoding such as Windows-1252, the Turkish word "güzel" appears as "gÃ¼zel". The two bytes that UTF-8 uses for "ü" are read as two separate characters. Japanese programmers, who met this problem constantly when several encodings competed, gave it a name: **mojibake**, roughly "character transformation". The striking thing about mojibake is that the data is undamaged. Every byte is exactly where it should be. Only the rule used to interpret them is wrong, which is a vivid reminder that data does not interpret itself.
 
-Not all encoding preserves every detail.
+Encoding is also different from encryption, though the two are often confused. Base64, which turns arbitrary bytes into letters and digits so they can travel in email, follows a public rule; anyone can decode it, so it hides nothing. Encryption transforms data so that recovering it requires a secret key. A cryptographic hash is different again: it maps any input to a short fixed-size value and is designed so that the original cannot be recovered at all. Its purpose is to check identity, not to transmit content.
 
-Image and audio compression may deliberately discard information judged less important.
+## Removing Redundancy: Compression
 
-The decoded result approximates the original.
+Compression works because real messages have structure. The simplest method, run-length encoding, replaces repetition with a count: instead of `AAAAAAA` it stores something like `7A`. Early fax machines used a version of this idea because scanned pages contain long runs of white. Huffman coding, mentioned in the previous essay, exploits uneven frequencies by giving common symbols short code words. More advanced compressors look for repeated phrases anywhere in the data, and video codecs exploit similarity across time. Consecutive frames of a film are usually almost identical, so most frames are stored as the differences from a neighbouring frame rather than as complete pictures. In every case, compression replaces predictable structure with a shorter description, and the decoder rebuilds the original or an approximation of it.
 
-This is **lossy compression**.
+## Adding Redundancy: Error Correction
 
-The representation is optimized for practical use rather than exact identity.
+The opposite strategy protects data against noise. The simplest example is a **parity bit**: add one extra bit so that the total number of 1s is always even. If a single bit flips during transmission, the count becomes odd and the receiver knows something went wrong, although it cannot tell which bit. Richard Hamming, frustrated that the relay computers at Bell Labs stopped on errors over weekends, published codes in 1950 that place several parity bits so cleverly that the receiver can locate and correct a single flipped bit. Reed-Solomon codes, introduced by Irving Reed and Gustave Solomon in 1960, handle bursts of consecutive errors. They let a scratched CD play without audible gaps, allow a QR code to be read even when part of it is covered, and were used to protect images sent back by the Voyager probes. In all these cases mathematics restores information that the physical channel has damaged.
 
-## Source and Channel
+## From Continuous to Discrete
 
-Communication theory separates:
+Encoding is not only digital. Radio broadcasting encodes sound by varying the amplitude (AM) or frequency (FM) of a carrier wave. But digital systems first have to turn a continuous signal into numbers, which takes two steps. **Sampling** measures the signal at regular moments. The Nyquist-Shannon sampling theorem says that a signal containing no frequencies above some limit can be reconstructed exactly if it is sampled more than twice as fast as that limit. Human hearing reaches about 20,000 hertz, which is why audio CDs use 44,100 samples per second. **Quantization** then rounds each sample to one of a finite number of levels, 65,536 levels for 16-bit CD audio. This rounding introduces a small, unavoidable quantization error. Encoding always imposes structure, and structure can mean approximation.
 
-- source,
-- encoder,
-- channel,
-- decoder,
-- destination.
+A digital image is built the same way, as a grid of samples called pixels, each storing numbers for channels such as red, green and blue. The pixels are not little pieces of the original scene; they are measurements in a representation, and the picture we see is reconstructed from them by a screen.
 
-A source creates a message.
+## Decoding in Cells
 
-The encoder prepares it for transmission.
+Biology contains a famous decoding system. DNA is transcribed into messenger RNA, and ribosomes translate the RNA three bases at a time into a chain of amino acids. The first codon to be cracked, in 1961, was UUU, which Marshall Nirenberg and Heinrich Matthaei showed codes for the amino acid phenylalanine. But a cell does not consult a table. Each transfer RNA carries a particular amino acid at one end and a matching three-base pattern at the other, and enzymes attach the right amino acid to each kind of transfer RNA. The code is operational: it exists because evolved molecular machinery makes the relation happen.
 
-The channel carries it.
+## Layers and Their Failures
 
-The decoder reconstructs it.
+A phone call passes through a long series of layers: meaning, words, sound waves, digital samples, compressed packets, electromagnetic transmission, and back again. Because representation is layered, failure is layered too. Bits can flip, packets can be lost, a character encoding can be mismatched, words can be ambiguous, and intentions can be misunderstood. These are different kinds of error with different remedies, and an error-correcting code cannot fix a misunderstanding.
 
-Noise may interfere along the way.
-
-## Morse Code
-
-Morse code maps characters to signal sequences.
-
-The word:
-
-`SOS`
-
-becomes a pattern of short and long signals.
-
-The same code can be transmitted using:
-
-- sound,
-- light,
-- radio.
-
-Encoding is abstract relative to physical medium.
-
-## Text Encoding
-
-A text editor displays characters.
-
-A storage device stores bits.
-
-Between them are encoding standards.
-
-If the wrong encoding is used during decoding, readable text can become garbled.
-
-The data remain present.
-
-The interpretation rule is wrong.
-
-## Mojibake
-
-Corrupted-looking text caused by using the wrong character encoding is sometimes called **mojibake**.
-
-The bytes may be perfectly intact.
-
-The decoder applies the wrong mapping.
-
-This is a concrete reminder:
-
-data does not interpret itself.
-
-## Compression
-
-Encoding can reduce redundancy.
-
-Suppose a message contains long repetitions.
-
-Instead of storing every repetition, a compressed code records a shorter description.
-
-Compression exploits predictable structure.
-
-The decoder reconstructs the original or an approximation.
-
-## Huffman Coding
-
-Huffman coding assigns shorter binary code words to more frequent symbols.
-
-Rare symbols receive longer code words.
-
-The scheme minimizes expected code length under certain assumptions.
-
-Probability becomes part of representation design.
-
-## Run-Length Encoding
-
-A simple compression method stores repetitions compactly.
-
-Instead of:
-
-`AAAAAAA`
-
-store something like:
-
-`7A`
-
-The exact syntax varies.
-
-The principle is clear.
-
-Repeated structure can be represented by count plus symbol.
-
-## Error Detection
-
-Encoding can also add redundancy intentionally.
-
-A parity bit may reveal whether a bit error occurred.
-
-The message becomes longer.
-
-Reliability improves.
-
-Compression removes redundancy.
-
-Error correction adds structured redundancy.
-
-Different goals require different codes.
-
-## Hamming Codes
-
-Hamming codes add carefully chosen parity bits.
-
-They can detect and correct certain bit errors.
-
-The decoder uses the redundancy to infer the intended code word.
-
-Mathematics restores information damaged by the physical channel.
-
-## Reed-Solomon Codes
-
-Reed-Solomon codes protect data against burst errors.
-
-They are used in technologies such as:
-
-- storage,
-- communication,
-- barcodes.
-
-Error-correcting codes show that information can survive imperfect media through algebraic structure.
-
-## Encryption Is Different
-
-Encoding and encryption are often confused.
-
-### Encoding
-Changes representation according to a public scheme.
-
-### Encryption
-Transforms data so that recovering it requires a key or secret.
-
-Base64 is encoding.
-
-It is not encryption.
-
-The distinction is practical and conceptual.
-
-## Hashing Is Different Too
-
-A cryptographic hash maps arbitrary input to a fixed-size output.
-
-It is intentionally not generally reversible.
-
-Hashing is not ordinary encoding because decoding the original is not the goal.
-
-Different transformations have different informational purposes.
-
-## Analog Encoding
-
-Encoding is not exclusively digital.
-
-Sound pressure can modulate:
-
-- radio amplitude,
-- frequency,
-- phase.
-
-Analog systems also represent information through physical variation.
-
-Digital encoding is one special case.
-
-## Sampling
-
-To digitize an analog signal, we often **sample** it.
-
-Measure the signal at discrete times.
-
-Then quantize the amplitudes.
-
-A continuous waveform becomes a sequence of numbers.
-
-This creates a digital representation.
-
-## Sampling Rate
-
-Sampling too slowly can lose information.
-
-The Nyquist-Shannon sampling theorem provides conditions under which band-limited signals can be reconstructed from samples.
-
-Representation quality depends on how the encoding is performed.
-
-## Quantization
-
-Digital systems represent amplitudes with finite precision.
-
-A continuous range is divided into discrete levels.
-
-This introduces **quantization error**.
-
-Encoding always imposes structure.
-
-It can create approximation.
-
-## Images
-
-A digital image is encoded as pixel values.
-
-Each pixel may store channels such as:
-
-- red,
-- green,
-- blue.
-
-The image we see is reconstructed from numbers.
-
-The pixels are not little pieces of the original scene.
-
-They are samples in a representation.
-
-## Audio
-
-Digital audio stores sampled amplitudes.
-
-Playback converts numbers back into an electrical signal and then sound pressure.
-
-The listener hears a reconstructed waveform.
-
-The representation crosses several physical layers.
-
-## Video
-
-Video combines:
-
-- images,
-- timing,
-- often audio.
-
-Compression algorithms exploit:
-
-- spatial similarity,
-- temporal similarity.
-
-Frames need not be stored independently.
-
-Encoding uses structure across time.
-
-## Biological Encoding
-
-Biology contains code-like mappings.
-
-DNA sequence is transcribed into RNA.
-
-RNA codons are translated into amino acids.
-
-The decoding machinery includes:
-
-- ribosomes,
-- transfer RNAs,
-- enzymes.
-
-The genetic code is physically implemented.
-
-## Biological Decoding Is Chemical
-
-Cells do not consult a symbolic table.
-
-Molecular interactions realize the mapping.
-
-A codon corresponds to an amino acid because evolved molecular machinery makes the relation happen.
-
-The code is operational.
-
-## One Message, Many Layers
-
-Consider a spoken sentence sent through a phone.
-
-Meaning
-→ words
-→ phonetic signal
-→ digital samples
-→ compressed packets
-→ electromagnetic transmission
-→ packets
-→ audio reconstruction
-→ heard words
-→ interpretation.
-
-At each step, one representation becomes another.
-
-## Errors Can Occur at Different Layers
-
-A communication failure can arise because:
-
-- bits changed,
-- packets were lost,
-- character encoding was wrong,
-- words were ambiguous,
-- meaning was misunderstood.
-
-Not all errors are the same kind.
-
-Layered representation creates layered failure modes.
-
-## Encoding Is Not Meaning
-
-A perfect decoder can reproduce the original string without understanding it.
-
-A computer can decompress a novel without knowing the story.
-
-Technical decoding reconstructs representation.
-
-Semantic interpretation is a further process.
-
-## Codes Require Shared Structure
-
-Communication succeeds when sender and receiver share compatible rules.
-
-If one side uses UTF-8 and the other assumes another encoding, failure follows.
-
-Shared code is a form of coordination.
-
-Language itself depends on shared conventions similarly.
-
-## The Next Question
-
-Modern digital systems reduce enormous varieties of information to one very small alphabet:
-
-0 and 1.
-
-Text.
-
-Images.
-
-Sound.
-
-Programs.
-
-All become bit patterns.
-
-Why is binary so powerful?
-
-And what exactly is a bit?
-
-That leads to:
-
-**bits and binary representation.**
+The layers also mark a limit. A perfect decoder can reproduce a novel byte for byte without knowing anything about the story. Technical decoding reconstructs representation; understanding is a further step. What every successful decoding does require is shared structure: the sender and receiver must agree on the rules, whether those are UTF-8, Morse code or the grammar of a language. Underneath almost all of these modern layers lies one very small alphabet, 0 and 1, which the next essay examines directly.

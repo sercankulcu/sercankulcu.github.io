@@ -10,46 +10,16 @@ tags:
    - death
 ---
 
-The Black Death killed on a scale difficult to imagine. In the fourteenth century, plague devastated populations across Europe, the Middle East, North Africa, and parts of Asia, and in some regions enormous fractions of the population died within a few years.
+The Black Death killed on a scale that is hard to imagine. In the autumn of 1347 Genoese ships brought plague from the Black Sea to Messina in Sicily. Within four years it had crossed Italy, France, Spain, England, Germany and Scandinavia, while also devastating Cairo, Damascus and much of the Middle East. Historians usually estimate that between a third and a half of Europe's population died, and some regions lost more. In 2011 scientists recovered DNA of the bacterium *Yersinia pestis* from victims buried in a London plague cemetery of 1348–1349, confirming what had long been suspected about the cause. The disaster was biological, but its longest-lasting consequences were social.
 
-The catastrophe was biological. Its consequences were social.
+The clearest change was in the value of labour. When so many workers die, the survivors become scarce, and scarcity gives them bargaining power. Peasants in England and elsewhere demanded higher wages, left their manors for better offers, and rented land that was suddenly empty. Lords and governments fought back. In 1349 the English crown issued the Ordinance of Labourers, followed by the Statute of Labourers in 1351, which tried to freeze wages at their pre-plague level and forbade workers from leaving their employers. The laws were hard to enforce and deeply resented. In 1381, after a series of poll taxes, the Peasants' Revolt brought rebels into London. A disease had changed the balance between classes without intending anything, and the old order tried to legislate the change away.
 
-When workers disappear, labor becomes scarce, and scarcity changes bargaining power. In parts of Europe, surviving peasants and workers could demand higher wages or better conditions. Land became more available, traditional obligations weakened, elites attempted to resist, governments tried to control wages, and conflict increased.
+The plague also put religious explanations under pressure. Why would God allow this? Why did prayer fail, and why did priests and children die alongside sinners? Some people turned to stricter devotion. Bands of flagellants marched from town to town whipping themselves in public penance until the pope condemned them. Others became more sceptical. In his *Decameron*, Giovanni Boccaccio described Florence in 1348, where the sick were abandoned by their families and the normal rules of society seemed to stop working.
 
-Death changed economics.
+Fear looked for human villains. Jews were accused of poisoning wells, and communities across the Rhineland and beyond were massacred. In Strasbourg in February 1349, before the plague had even reached the city, hundreds of Jews were burned. Pope Clement VI issued bulls in 1348 pointing out that Jews were dying of plague like everyone else, but this did not stop the killing. When the cause of a disaster is invisible, people often invent a cause they can see and punish. That pattern has repeated in many epidemics since.
 
-This is an important historical principle: demography is political. The number of people affects the value of labor, so a disease can alter class relationships without intending anything.
+Death itself took a new place in art. The image of the Dance of Death, in which skeletons lead a pope, a king, a merchant and a peasant in the same procession, became popular in the following century. One famous version was painted in 1424 along a wall of the Cemetery of the Holy Innocents in Paris. The message was that biology ignores rank, and it was being displayed in a society that otherwise kept rank very carefully.
 
-The plague also challenged religious and intellectual frameworks. Why did God permit this? Why did prayer fail? Why did the righteous die alongside sinners? People searched for explanations. Some turned toward deeper devotion, while others turned toward skepticism.
+States also learned that disease needed a collective response. In 1377 the city of Ragusa, today's Dubrovnik, required travellers from plague areas to wait thirty days in isolation before entering the town. Venice and other ports later extended the period to forty days, and the Italian word for forty, *quaranta*, gave us "quarantine". Health boards and public rules followed over the next centuries. Illness was no longer only a private misfortune. It was becoming a matter for government.
 
-Fear also produced scapegoating. Minority communities were accused of causing disease, and Jews were persecuted in many places. This is one of catastrophe's darkest patterns: when causes are invisible, societies often invent human villains.
-
-The psychological need for explanation can become violence.
-
-Plague also changed attitudes toward death. Death had always been present, but now it became overwhelming. Art, sermons, and literature increasingly confronted mortality directly. The Dance of Death motif showed people of every social rank being led toward the same end: king, merchant, priest, peasant.
-
-Death equalized symbolically what society kept unequal materially.
-
-The message was simple. No status survives biology.
-
-The Black Death also affected institutions. Labor shortages accelerated some forms of technological substitution, agricultural arrangements changed, urban structures changed, and public-health practices gradually developed, including quarantine in later contexts. States learned that disease required collective response.
-
-Again, individual illness became political problem.
-
-The plague also demonstrates the danger of connectivity. Trade routes carried goods, but they also helped carry disease. This is not an argument against networks. It is a reminder that networks transmit whatever can travel through them: wealth, ideas, and pathogens.
-
-The more connected civilization becomes, the more distant events can become local. Modern globalization intensifies this.
-
-The Black Death therefore belongs not only to medieval history. It is part of the history of networked risk.
-
-It also teaches humility about progress. A sophisticated society can be transformed by something microscopic. Political power, religion, military strength, and architecture do not automatically protect against biology.
-
-Civilization depends on systems it cannot dominate completely.
-
-The plague did not create the Renaissance by itself. That would be another oversimplification. But it changed economic, social, and psychological conditions that helped reshape Europe.
-
-Catastrophe accelerated transitions already underway. This is how historical shocks often work: they do not create entirely new directions; they push existing systems harder.
-
-The Black Death destroyed lives, but it also exposed structures: labor, inequality, faith, fear, state capacity, and human vulnerability.
-
-When millions disappeared, survivors inherited not only empty houses. They inherited a different balance of power.
+It would be too simple to say the Black Death caused the Renaissance or the end of serfdom. Wages, rents, faith and state power were all already changing. What the plague did was push those changes harder and faster. It exposed how much a society depended on labour it had treated as cheap, how quickly fear could turn into persecution, and how little wealth or rank protected anyone. The survivors inherited empty houses, but they also inherited a different balance of power.

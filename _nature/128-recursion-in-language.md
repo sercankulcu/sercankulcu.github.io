@@ -13,398 +13,60 @@ tags:
    - generativity
 ---
 
-Humans can understand sentences they have never heard before.
+You understand sentences you have never heard before, and you do it so easily that the fact hardly seems worth noticing. It should be. Nobody memorises every possible sentence of their language, because there are far too many. Instead, speakers seem to use a finite stock of words and a finite set of grammatical principles to produce and understand an open-ended range of expressions. The nineteenth-century linguist Wilhelm von Humboldt described language as making "infinite use of finite means", and Noam Chomsky later took the phrase as a summary of what a theory of grammar must explain. Recursion is one of the main mechanisms that make this possible.
 
-That fact is remarkable.
+The infinity here is an idealisation. Real speakers have limited memory and limited time. The claim is only that the grammar sets no fixed upper limit on the length or depth of a sentence, which is the potential infinity met in earlier essays.
 
-No one memorizes every possible sentence.
+## Clauses Inside Clauses
 
-There are too many.
+Start with a plain sentence: "The scientist arrived." Now add a relative clause: "The scientist who wrote the paper arrived." Add another inside that one: "The scientist who wrote the paper that described the experiment arrived." Nothing in English grammar says where this must stop. A clause contains another clause of the same type, and that is recursive embedding.
 
-Instead, language appears to use finite vocabularies and finite grammatical principles to create open-ended expression.
+The same thing happens with possession: "Maria's book", "Maria's brother's book", "Maria's brother's friend's book." It happens with verbs of thinking and saying, each of which can introduce a whole new proposition: "I think that she knows that they believe that the result is correct." In each case one grammatical pattern is applied to its own output.
 
-Recursion is one mechanism that makes this generativity possible.
-
-## Finite Means, Infinite Use
-
-A language has finite resources at any moment:
-
-- finite speakers,
-- finite words,
-- finite grammar.
-
-Yet speakers can construct novel sentences of arbitrary practical length.
-
-This is sometimes summarized as:
-
-**infinite use of finite means.**
-
-The infinity is idealized.
-
-Human memory is finite.
-
-The generative capacity is not fixed to one finite list.
-
-## Embedding
-
-Consider:
-
-"The scientist arrived."
-
-Now embed a relative clause:
-
-"The scientist who wrote the paper arrived."
-
-Embed another:
-
-"The scientist who wrote the paper that described the experiment arrived."
-
-The structure can, in principle, continue.
-
-A clause contains another clause of related type.
-
-This is recursive embedding.
-
-## Possessive Recursion
-
-Recursion can appear in possession:
-
-"Maria's book"
-
-"Maria's brother's book"
-
-"Maria's brother's friend's book"
-
-The same structural relation can be repeated.
-
-The result becomes increasingly nested.
-
-## Complement Clauses
-
-Sentences can also contain propositions inside propositions:
-
-"I think that she knows that they believe that the result is correct."
-
-Each verb can introduce another clause.
-
-A finite grammatical pattern supports indefinite depth.
-
-## Phrase Structure
-
-Formal grammar often represents sentences as hierarchical phrase structures.
-
-A sentence contains phrases.
-
-Phrases contain smaller phrases.
-
-For example:
+Linguists represent this with phrase structure. A sentence is analysed into phrases, and phrases into smaller phrases, so the structure of a sentence is a tree rather than a simple row of words. A basic rule says that a sentence consists of a noun phrase and a verb phrase:
 
 $$
 S \rightarrow NP\ VP
 $$
 
-A noun phrase may itself contain another noun phrase through rules involving relative clauses or possession.
-
-Syntax forms a tree.
-
-## Trees, Not Strings Alone
-
-A sentence is not merely a sequence of words.
-
-Compare:
-
-"old men and women"
-
-The linear string is ambiguous.
-
-Does "old" modify only men?
-
-Or both men and women?
-
-Hierarchical structure helps represent the alternatives.
-
-Language requires more than word order.
-
-## Recursive Grammar Rules
-
-A grammar may contain a rule that indirectly refers to its own category.
-
-For example:
+Recursion enters when a category can contain itself. A rule such as
 
 $$
 NP \rightarrow NP\ PP
 $$
 
-A noun phrase can contain a prepositional phrase attached to another noun phrase.
+says that a noun phrase can consist of another noun phrase plus a prepositional phrase, as in "the house on the hill by the lake". Apply it again and again, and the nesting deepens. The grammar stays finite; the structures it allows do not.
 
-Repeated application creates nesting.
+That a sentence is a tree, not just a string, is easy to show. "Old men and women" can mean old men plus women of any age, or old men plus old women. The words and their order are identical in both readings. What differs is the grouping: whether "old" attaches to "men" alone or to "men and women" together. "I saw the man with the telescope" works the same way. Either I used the telescope, or the man was carrying it. Each reading has a different tree, and the tree carries the meaning.
 
-The grammar remains finite.
+It is worth adding that recursion is not repetition. "Very, very, very tired" repeats a word without any embedding, while a sentence can be deeply nested without repeating a single word. What matters is that a structure contains a structure of its own kind.
 
-The structures are unbounded.
+## Possible but Unusable
 
-## Chomsky and Generativity
-
-Noam Chomsky made generativity central to modern linguistics.
-
-A grammar should not merely catalogue observed sentences.
-
-It should explain how speakers can produce and understand novel ones.
-
-Formal grammar therefore behaves like a generative system.
-
-This theme will return in the later language section.
-
-## Recursion Is Not Repetition
-
-A sentence can repeat words without being recursively structured.
-
-Likewise, recursion can create deeply nested hierarchy without repeated surface words.
-
-The important property is structural embedding.
-
-Recursion belongs to organization, not merely recurrence.
-
-## Center Embedding
-
-Some recursive sentences are grammatically possible but difficult to process.
-
-For example:
+Some recursive sentences are perfectly grammatical and almost impossible to understand. The classic example is
 
 "The rat the cat the dog chased bit escaped."
 
-The intended nested structure quickly overloads working memory.
+It means that the dog chased the cat, the cat bit the rat, and the rat escaped. Each subject must be held in memory until its verb finally arrives, and with three open dependencies at once most listeners lose track. This kind of **centre embedding** has been discussed since George Miller and Chomsky's work in the early 1960s, and it shows a gap between what grammar allows and what minds can comfortably process.
 
-This shows a distinction between:
-
-- grammatical possibility,
-- cognitive usability.
-
-The grammar may permit more than the brain can comfortably process.
-
-## Competence and Performance
-
-Linguistics often distinguishes:
-
-### Competence
-Knowledge of linguistic structure.
-
-### Performance
-Actual use under memory, attention, and time limits.
-
-Recursive grammar can be unbounded in principle while human performance remains sharply finite.
-
-## Is Human Language Infinitely Recursive?
-
-No human produces an actually infinite sentence.
-
-The claim is about absence of a fixed grammatical maximum.
-
-In practice:
-
-- memory,
-- breath,
-- attention,
-- social patience
-
-stop the process.
-
-Potential infinity appears again.
-
-## Is Recursion Universal?
-
-A famous debate arose over whether all human languages use syntactic recursion in the same way.
-
-Claims about languages such as Pirahã triggered intense controversy.
-
-The issue is empirical and theoretically complicated.
-
-It is safer to say that hierarchical embedding is widespread and powerful, while the precise universality and role of recursion remain debated.
-
-## Recursion and Thought
-
-Does recursive language imply recursive thought?
-
-Not necessarily.
-
-Thought may have structures that language expresses.
-
-Language may also shape how nested ideas are represented.
-
-The relationship between linguistic recursion and cognition is an open question.
-
-## Language Is Not Just Syntax
-
-Recursively valid structure can still be meaningless.
-
-A grammar can generate a syntactically legal sentence whose interpretation is bizarre.
-
-Syntax organizes symbols.
-
-Semantics connects them to meaning.
-
-Later essays will separate these levels carefully.
-
-## Recursion and Ambiguity
-
-Nested structure creates ambiguity.
-
-Consider:
-
-"I saw the man with the telescope."
-
-Who has the telescope?
-
-The observer?
-
-The man?
-
-Different parse trees produce different meanings.
-
-Recursion increases expressive power and interpretive complexity.
-
-## Recursion in Written Language
-
-Writing makes deep recursion easier to inspect.
-
-Readers can:
-
-- reread,
-- parse punctuation,
-- track nesting.
-
-Spoken language often favors shorter dependency structures.
-
-The medium influences how recursion is used.
-
-## Programming Languages
-
-Programming languages make recursive syntax explicit.
-
-Expressions contain expressions.
-
-Blocks contain blocks.
-
-Functions call functions.
-
-Parsing source code often builds a recursive syntax tree.
-
-Natural and formal languages share structural ideas even though their meanings differ.
-
-## Parentheses
-
-Parentheses are visual markers of nesting.
-
-Consider:
+Chomsky described this gap with a pair of terms. **Competence** is a speaker's knowledge of the structure of their language. **Performance** is actual use, limited by memory, attention, time and, in speech, breath. The grammar may have no fixed maximum depth, while performance runs out after two or three levels. Writing pushes the limit a little further, because readers can go back, use punctuation and take their time; spoken language tends to prefer shorter dependencies. Programming languages, read by machines with no such memory limit, can nest expressions to any depth. Parentheses make the hierarchy explicit, as in
 
 $$
-((a+b)\times(c-d))
+((a+b)\times(c-d)),
 $$
 
-The expression's meaning depends on hierarchy.
+where the meaning depends entirely on the grouping. Natural languages mark the same kind of structure with less visible tools: word order, word endings and intonation.
 
-Language uses less explicit devices:
+## How Central Is Recursion?
 
-- word order,
-- morphology,
-- intonation.
+In 2002 Marc Hauser, Noam Chomsky and Tecumseh Fitch argued in the journal *Science* that recursion might be the core property that makes human language unique. The claim soon met a challenge. In 2005 the linguist Daniel Everett, who had spent years with the Pirahã people of the Brazilian Amazon, reported that their language appears to lack clause embedding altogether. His analysis was disputed by other linguists, who reinterpreted his data, and the debate has not been settled. The safest summary is that hierarchical embedding is widespread and powerful in human languages, while its exact universality and role remain open questions.
 
-But the structural principle is similar.
+A related question is whether recursive language reflects recursive thought. A person might think in nested structures that language then expresses, or language might provide the means for building nested thoughts in the first place. Both directions are plausible, and the relationship is still being studied.
 
-## Recursive Storytelling
+## Structure and Meaning
 
-Stories can contain stories.
+Recursion would matter less if it only organised symbols. Its importance comes from the link to meaning. A central principle of semantics, often credited to Gottlob Frege, is **compositionality**: the meaning of a complex expression depends on the meanings of its parts and the way they are combined. "The dog runs" becomes "The dog that chased the cat runs", and then "The dog that chased the cat that escaped yesterday runs." Each embedded clause adds a piece of meaning in a predictable place. Recursive syntax allows recursive interpretation, so a small set of concepts can be combined into propositions of any complexity.
 
-A character tells a story in which another character tells another story.
+Syntax is still not meaning. A grammar can produce a perfectly formed sentence whose meaning is bizarre, and later essays will keep these levels apart. Recursion can also climb above the sentence. Stories can contain stories: in *One Thousand and One Nights*, Scheherazade tells tales in which characters tell further tales, and in *Hamlet* the actors perform a play inside the play. Frame tales, dreams within dreams and metafiction all use narrative nesting as an artistic device.
 
-Narrative recursion appears in:
-
-- frame tales,
-- metafiction,
-- myths.
-
-Recursion becomes an artistic device.
-
-## Recursion and Memory
-
-Deep recursive structures burden working memory.
-
-Humans must keep incomplete dependencies active.
-
-This creates processing limits.
-
-The mind handles recursion through finite cognitive resources.
-
-Formal possibility exceeds biological capacity.
-
-## Why Recursion Matters for Meaning
-
-Recursion allows composition.
-
-A small number of concepts can be combined into complex propositions.
-
-"The dog runs."
-
-"The dog that chased the cat runs."
-
-"The dog that chased the cat that escaped yesterday runs."
-
-Meaning becomes hierarchical.
-
-## Compositionality
-
-A central idea in semantics is **compositionality**:
-
-the meaning of a complex expression depends on the meanings of its parts and how they are combined.
-
-Recursive syntax supports recursive interpretation.
-
-Structure helps build meaning from smaller units.
-
-## Language as a Generative Engine
-
-A language does not store every utterance.
-
-It provides resources for generating them.
-
-This makes language productive, flexible, and creative.
-
-The same finite-to-unbounded pattern appears again:
-
-finite rules,
-vast possibility.
-
-## Recursion Is One Part of Language
-
-It should not become a single-key explanation of human language.
-
-Language also depends on:
-
-- semantics,
-- pragmatics,
-- social interaction,
-- learning,
-- sound or gesture.
-
-Recursion is powerful.
-
-It is not the whole phenomenon.
-
-## The Next Question
-
-Recursion is not confined to equations, programs, and sentences.
-
-Repeated structure appears in:
-
-- branching plants,
-- musical motifs,
-- visual art,
-- architecture.
-
-Sometimes the recursion is literal.
-
-Sometimes it is only approximate or metaphorical.
-
-The next essay asks:
-
-**How does recursion appear in nature, art, and music?**
+Recursion is powerful, but it should not become a single key to human language. Language also depends on meaning in context, on social interaction, on learning, and on the physical medium of sound or gesture. What recursion explains is narrower and still remarkable: how a speaker with a finite memory and a finite grammar can say something no one has ever said, and how a listener can understand it at once.

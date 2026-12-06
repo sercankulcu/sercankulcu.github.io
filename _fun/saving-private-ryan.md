@@ -10,60 +10,16 @@ tags:
    - responsibility
 ---
 
-I watched *Saving Private Ryan* on television expecting a war film and discovered, during the opening battle, that I had confused war films with war.
+I watched *Saving Private Ryan* on television expecting a war film, and during the opening battle I discovered that I had confused war films with war. Most cinematic battles I had seen had a useful geography. You understood where the enemy was, which way the soldiers were moving and what objective mattered. Spielberg's landing on Omaha Beach, on 6 June 1944, lasts for more than twenty minutes and begins with pure confusion: noise, water, sand, blood, orders nobody can hear, and men trying to stay alive long enough to understand where they are. For the first time, strategy felt like something that happens to bodies.
 
-Most cinematic battles I had seen possessed a useful geography. You understood where the enemy was, which direction the soldiers were moving, what objective mattered.
+History has to use abstraction. Armies advance, lines collapse, a beachhead is established, an operation succeeds or fails. Without that language, large events cannot be explained at all. But the sentence "take the beach" is much cleaner than the experience it took to make it true, and the film keeps forcing the abstraction back into individual people. That is why its central mission is so morally uncomfortable. Eight men are sent behind enemy lines to find one paratrooper, James Ryan, because his three brothers have been killed and the army does not want his mother to receive a fourth telegram.
 
-The Normandy landing begins with confusion.
+As arithmetic, the exchange looks absurd, and the soldiers say so. They resent the mission precisely because they understand the numbers. Why should their own mothers receive telegrams so that another mother does not? The film never pretends to have an answer that makes the danger fair. What it offers instead is the reason people do not live by arithmetic: a single mother at a kitchen window, seeing an army car come up the road, is not a fraction of anything.
 
-Noise, water, sand, blood, orders that cannot be heard, men trying to stay alive long enough to understand where they are.
+Captain Miller affected me most because he is not fearless. His hand shakes, he is exhausted, and his men have a running bet about what he did before the war. When he finally tells them he was a schoolteacher in a small town, the war suddenly looks even larger, because it has taken a man whose ordinary life was so ordinary. Courage, in the film, is not the absence of fear but the continued performance of responsibility while the fear remains.
 
-For the first time, strategy felt like something that happened to bodies.
+His last words to Ryan, "Earn this," have always troubled me. How does someone earn lives lost on his behalf? There is no calculation for it. A debt like that cannot be repaid, because repayment would mean reversing time. The film opens and closes at the American cemetery above the Normandy beaches, where the old Ryan stands among the white crosses and asks his wife whether he has been a good man. It is a question directed at people who can no longer answer. Perhaps that is the burden of surviving a sacrifice: the dead no longer need to justify what happened, but the living do.
 
-History must use abstraction. Armies advance. Lines collapse. A beachhead is established. Operations succeed or fail. Without that language, large events cannot be explained.
+Years after seeing the film, I visited a military cemetery myself. The rows of markers went on much farther than I expected. From a distance the pattern was almost beautiful. Up close, every stone held a name and an age. Abstraction works at a distance, and names destroy it.
 
-But the sentence “take the beach” is much cleaner than the experience required to make it true.
-
-The film keeps forcing the abstraction back into individual people.
-
-That is why the central mission is morally difficult. Several men are ordered to risk their lives to bring one man home because his brothers have died.
-
-Mathematically, the exchange looks absurd.
-
-Human beings do not live mathematically.
-
-The soldiers resent the mission because they understand the arithmetic. Why should their mothers receive telegrams so another mother does not?
-
-There is no answer capable of making the danger fair.
-
-Years after seeing the film, I visited a military cemetery. Rows of markers extended farther than I expected. From a distance, the pattern was almost beautiful. Up close, every stone contained a name and an age.
-
-Abstraction works at distance.
-
-Names destroy it.
-
-Captain Miller affected me because he is not fearless. His hands shake. He is tired. He wants to return to ordinary life. Courage, in the film, is not the absence of fear but the continued performance of responsibility while fear remains.
-
-The phrase “Earn this” has always troubled me.
-
-How does someone earn lives lost on their behalf?
-
-There is no calculation.
-
-A debt like that cannot be paid because repayment would require reversing time.
-
-The older Ryan at the cemetery asks whether he has been a good man. It is an impossible question directed toward people who cannot answer.
-
-Perhaps that is the burden of surviving sacrifice. The dead no longer need to justify what happened.
-
-The living do.
-
-When the film ended, I did not feel the excitement action films often leave behind.
-
-I felt tired.
-
-That was probably one of its achievements.
-
-Victory is usually the cleanest sentence in a history book.
-
-The film asks us to look at what had to happen before anyone could write it.
+When the film ended, I did not feel the excitement that action films often leave behind. I felt tired, which was probably one of its achievements. Victory is usually the cleanest sentence in a history book, and the film asks us to look at what had to happen before anyone could write it.

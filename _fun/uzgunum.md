@@ -10,76 +10,18 @@ tags:
    - regret
 ---
 
-Some goodbyes are not born from anger. They come after anger is already gone.
+Some goodbyes are not born from anger. They come after the anger is already gone.
 
-*Üzgünüm* makes me think about that kind of ending. The difficult kind, where you cannot point to one terrible moment and say, "This is why it ended." Instead, you try different ways to save something, and each one slowly proves that the problem is deeper than you wanted to believe.
+*Üzgünüm* is a slow ballad from the Talu songbook, sung by Mela Bedel for *Talu Şarkıları*, a project that gives songs written by Çiğdem Talu and her daughter Zeynep Talu new arrangements and new voices. It is about the difficult kind of ending, where you cannot point to one terrible moment and say, "This is why it ended." The speaker goes through what she has already tried: staying, leaving, running away, keeping silent. None of it worked. You stay because you think patience will solve it, and staying starts to feel like living the same day again. You step away because you think distance will help, and distance only makes the truth easier to see. That is where exhaustion begins.
 
-I know this feeling.
+The title itself carries the whole song. In Turkish, *üzgünüm* means "I am sorry", but its literal meaning is "I am sad". English separates the two: one is an apology, the other is a feeling. Turkish puts them in the same word, and this song lives in the space where they overlap. The person singing is not exactly admitting guilt. Nothing in the song points to one wrong act to apologize for. What is being said is closer to: I am sad that this is happening, I am sad that I am the one saying it, and I am sorry for the pain that will follow. It is an apology without a confession.
 
-Sometimes you stay because you think patience will solve it. Then staying begins to feel like repeating the same day. You leave for a while because you think distance will help. Then you discover that distance only makes the truth easier to see.
+I think people often misunderstand the sentence "I tried everything." From outside it can sound dramatic. Inside a relationship, trying everything is usually very ordinary. It means having the same conversation again, giving one more chance, waiting for a change, staying silent to avoid another argument, and then speaking because the silence is no longer helping either. One day you realize your patience has run out. Not because you are cruel, but because there is nothing left to spend.
 
-Neither choice feels right.
+This is where guilt comes in. Even when leaving is the right decision, the person who says the final words carries a particular weight. You know the other person will be hurt, and you know they may think you gave up too easily. There have been moments in my life when I wished someone could see all the private arguments I had with myself before a decision. From outside, a goodbye can look sudden. Inside, it may have been happening for months. By the time you finally say it aloud, you are already tired from carrying it alone.
 
-That is when exhaustion begins.
+What makes the song powerful for me is the idea that a relationship can be wrong without either person being bad. We prefer clear stories, with one guilty person and one innocent one. Real life is usually less organized. Two people can love each other and still fail each other; they can try sincerely and still reach a dead end. I used to think enough effort could repair almost anything. Now I think some things are damaged further every time we force them back into shape. At some point effort stops being hope and becomes fear of the ending, and fear is not a good reason to stay.
 
-I think people often misunderstand the sentence "I tried everything." From the outside, it can sound dramatic. But inside a relationship, trying everything can be very ordinary. It means having the same conversation again. Giving one more chance. Waiting for a change. Staying silent because you do not want another argument. Speaking because silence is no longer helping.
+The song also asks the other person not to hate her, and that request belongs here too. When you leave someone you once cared about, you do not want to become the villain in their memory. You want them to know the good parts were real, and that a goodbye does not erase what came before. But we cannot control how people remember us, and that may be part of the price.
 
-Then one day you realize you have reached the end of your patience.
-
-Not because you are cruel.
-
-Because there is nothing left to spend.
-
-The song also makes me think about guilt. Even when leaving is the right decision, you may still feel guilty for being the person who says the final words. You know the other person will be hurt. You know they may think you gave up too easily.
-
-You want them to understand that leaving was not easy at all.
-
-Sometimes it was harder than staying.
-
-There have been moments in my life when I wished another person could see all the private arguments I had with myself before making a decision. From outside, a goodbye may look sudden. Inside, it may have been happening for months.
-
-Maybe years.
-
-By the time you finally say it aloud, you are already tired from carrying it alone.
-
-What makes this song powerful for me is the idea that a relationship can be wrong without either person being completely bad.
-
-Sometimes two people simply cannot build something healthy together.
-
-That is difficult to accept because we prefer clear stories. One person should be guilty, the other innocent. One should leave, the other should suffer. Real life is usually less organized.
-
-Two people can love each other and still fail each other.
-
-They can try sincerely and still reach a dead end.
-
-I used to think that enough effort could repair almost anything. Now I think some things become more damaged every time we try to force them back into shape.
-
-There is a point where effort stops being hope.
-
-It becomes fear of ending.
-
-And fear is not a good reason to stay.
-
-I also understand the need to say, "Do not hate me."
-
-When you leave someone you once cared about, you do not necessarily want to become the villain in their memory. You want them to know that the good parts were real. You want them to understand that saying goodbye does not erase everything that came before.
-
-But we cannot control how people remember us.
-
-Maybe that is part of the cost.
-
-In the end, some relationships do not finish because love disappears. They finish because love cannot carry everything by itself.
-
-You try staying.
-
-You try leaving.
-
-You try speaking.
-
-You try silence.
-
-And eventually there is only one honest sentence left.
-
-I am sorry.
-
-But this has to end.
+So the song ends where its title began. After staying and leaving, speaking and keeping silent, there is only one honest sentence left, and in Turkish it means two things at once. I am sad. I am sorry. This has to end.

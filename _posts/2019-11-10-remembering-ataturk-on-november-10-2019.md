@@ -10,16 +10,16 @@ tags:
   - turkey
 ---
 
-The year 1919 was the beginning of everything that followed, and 2019 has been a year of centenaries in Turkey. On 19 May 1919, Mustafa Kemal Pasha landed at Samsun on the Black Sea coast. Over the next four months he moved through Anatolia, and the scattered resistance began to take an organized form.
+For Turkey, 2019 has been a year of hundredth anniversaries, one after another. On 19 May 1919, Mustafa Kemal Pasha landed at Samsun on the Black Sea coast. In the following four months he crossed Anatolia from Havza to Amasya, Erzurum and Sivas, and a scattered resistance became an organised movement. This year each of those dates was marked again in the city where it happened, and following them through the calendar has given me a better sense of how quickly things moved.
 
-It helps to remember how uncertain the situation was. The First World War had ended with the Ottoman defeat. Istanbul was under Allied occupation, and Greek forces had landed at İzmir only four days before Samsun. In June, the Amasya Circular declared that the independence of the nation was in danger and that only the will of the nation could save it.
+It helps to remember how weak the starting position was. The First World War had ended with the Ottoman defeat, Istanbul was under Allied occupation, and Greek forces had landed at İzmir only four days before Samsun. Mustafa Kemal arrived as an army inspector sent by the government in Istanbul. Within weeks his circulars from Havza and Amasya were calling for protest meetings and declaring that the independence of the nation was in danger and that only the will and determination of the nation could save it.
 
-Then came the congresses. The Erzurum Congress met from 23 July to 7 August 1919, and the Sivas Congress from 4 to 11 September. Delegates from different regions sat together and agreed on principles: the country within its national borders would be defended as a whole, and a foreign mandate or protectorate would not be accepted. At Sivas, a Representative Committee with Mustafa Kemal as its chair was set up to speak for the movement.
+The step I find most striking came in Erzurum. Istanbul ordered him to return, and on the night of 7 to 8 July 1919 he resigned from the army. He gave up his rank and his official authority and went on as a private citizen. A few weeks later the Erzurum Congress, meeting from 23 July to 7 August, elected him as its chair.
 
-Reading about these meetings today, I notice how much of the work was talking, writing and persuading. Telegrams were sent, decisions were written down, and people from very different places had to agree on a text. The military victory came later. First there had to be a shared decision about what was worth defending.
+The Sivas Congress followed from 4 to 11 September, in the building of the Sivas high school. Delegates from different regions argued over hard questions, including whether the country should accept an American mandate for protection. They rejected the idea. The country within its national borders would be defended as a whole, and no mandate or protectorate would be accepted. A Representative Committee chaired by Mustafa Kemal was set up to speak for the movement.
 
-This is also what makes 1919 a useful year to remember on November 10. Nobody at Erzurum or Sivas knew how the story would end. The people there accepted responsibility before success was certain, and they tried to give that responsibility a lawful, collective shape rather than leaving it to one person.
+Looking at these hundred-year-old dates one by one, I notice that each step was taken before the next one was safe. Leaving the army in Erzurum meant losing his position before the congresses had given him a new one. The delegates at Sivas signed decisions that the government in Istanbul considered rebellion. None of them knew how the story would end. They still chose to give their decisions a written, collective and lawful form instead of leaving everything to force or to one person.
 
-A hundred years later, the lesson I take from it is modest but real: important work often starts in unclear conditions, with meetings and words, long before results appear.
+The lesson I take from this centenary year is a modest one. Important work often begins in unclear conditions, and it begins with a decision to take responsibility before the outcome is known.
 
 On this 81st anniversary of his death, I remember Atatürk and the people of 1919 with gratitude.

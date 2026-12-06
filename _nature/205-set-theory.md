@@ -12,81 +12,35 @@ tags:
    - mathematics
 ---
 
-A set is a collection.
+A set is a collection, and that is almost all there is to say about it at first. Yet this plain idea became the standard foundation of modern mathematics. Numbers, functions, relations, spaces and infinities can all be described as sets, and the whole of ordinary mathematics can be derived from a short list of axioms about them. Set theory also forced mathematicians to face some of the deepest problems in formal thought, from paradoxes to questions that the axioms cannot answer at all.
 
-That simple idea became one of the foundations of modern mathematics.
-
-Set theory provides a language for talking about:
-
-- collections,
-- membership,
-- functions,
-- relations,
-- infinity.
-
-It also revealed some of the deepest paradoxes in formal thought.
-
-## Membership
-
-The basic relation is:
+Everything starts with one relation, membership:
 
 $$
 x \in A
 $$
 
-meaning:
-
-x is a member of set A.
-
-Set theory begins with this relation.
-
-## Extensionality
-
-Two sets are equal if they have exactly the same members.
-
-This is the principle of **extensionality**.
-
-If:
+meaning that $$x$$ is a member of the set $$A$$. The first principle is **extensionality**: two sets are equal if they have exactly the same members. In symbols, if
 
 $$
 \forall x\,(x\in A \leftrightarrow x\in B)
 $$
 
-then:
+then
 
 $$
 A=B
 $$
 
-A set is determined by its membership structure.
+A set is nothing more than its members. It has no order, no colour and no name of its own. The set of even primes and the set containing only the number 2 are the same set.
 
-## Empty Set
+## Building everything from nothing
 
-The **empty set** contains no elements.
-
-It is written:
-
-$$
-\varnothing
-$$
-
-or:
-
-$$
-\{\}
-$$
-
-It is one of the most important objects in mathematics.
-
-## Building Numbers from Sets
-
-One standard construction defines:
+The simplest set is the **empty set**, written $$\varnothing$$ or $$\{\}$$, which has no members at all. It may look useless, but in 1923 John von Neumann showed that the natural numbers can be built from it alone:
 
 $$
 0=\varnothing
 $$
-
-Then:
 
 $$
 1=\{0\}
@@ -100,368 +54,70 @@ $$
 3=\{0,1,2\}
 $$
 
-Natural numbers can be built from sets.
+Each number is the set of all smaller numbers, so the number $$n$$ has exactly $$n$$ members, and "$$m$$ is less than $$n$$" simply means $$m \in n$$. From the natural numbers one can go on to build the integers, the rationals and the real numbers, each as sets of earlier objects.
 
-## Subsets
+Other mathematical objects follow the same pattern. A set $$A$$ is a **subset** of $$B$$, written $$A\subseteq B$$, if every member of $$A$$ belongs to $$B$$. An ordered pair, which must remember which element comes first, can be coded as $$(a,b) = \{\{a\},\{a,b\}\}$$, a trick due to Kazimierz Kuratowski in 1921. With pairs, a relation between $$A$$ and $$B$$ becomes a set of pairs, $$R\subseteq A\times B$$, and a function becomes a relation in which each input has exactly one output. Groups, graphs and topological spaces are then sets equipped with extra relations or operations. In this sense set theory is a substrate: a single kind of object underneath very different-looking mathematics.
 
-A set A is a subset of B if every element of A belongs to B.
+This does not mean that mathematicians believe the number 2 really is the set $$\{\varnothing, \{\varnothing\}\}$$. A representation shows that a foundation is strong enough to model something; it does not settle what that thing is. Set theory is also not the only possible foundation. Type theory and category-theoretic foundations are serious alternatives, and modern proof assistants such as Lean and Coq are built on type theory.
 
-We write:
+## Sizes of infinity
 
-$$
-A\subseteq B
-$$
-
-The subset relation is itself a structural relation among sets.
-
-## Power Set
-
-The **power set** of A is the set of all subsets of A.
-
-It is written:
-
-$$
-\mathcal{P}(A)
-$$
-
-If A has $$n$$ elements, then:
+The **power set** of $$A$$, written $$\mathcal{P}(A)$$, is the set of all its subsets. If $$A$$ is finite with $$n$$ elements, then
 
 $$
 |\mathcal{P}(A)|=2^n
 $$
 
-for finite A.
-
-## Cantor's Theorem
-
-Cantor proved something stronger:
-
-For every set A,
+Georg Cantor proved something much stronger in 1891: for every set $$A$$, finite or infinite,
 
 $$
 |A|<|\mathcal{P}(A)|
 $$
 
-No set has the same cardinality as its power set.
+The proof is short. Suppose some function $$f$$ matched each element $$a$$ of $$A$$ with a subset $$f(a)$$. Form the set $$D$$ of all elements $$a$$ with $$a \notin f(a)$$. Then $$D$$ differs from every $$f(a)$$ at the element $$a$$ itself, so $$D$$ is missed and $$f$$ cannot reach every subset. Applying the theorem again and again gives an endless ladder of larger and larger infinities.
 
-This creates an endless hierarchy of larger infinities.
-
-## Infinite Sets
-
-A set can be infinite.
-
-The natural numbers:
-
-$$
-\mathbb{N}
-$$
-
-are infinite.
-
-So are:
-
-- integers,
-- rationals,
-- reals.
-
-But not all infinities have the same size.
-
-## Countable Infinity
-
-A set is countably infinite if its elements can be put into one-to-one correspondence with natural numbers.
-
-The integers are countable.
-
-Surprisingly, the rationals are also countable.
-
-## Uncountable Infinity
-
-The real numbers are uncountable.
-
-Cantor's diagonal argument proves there is no complete list of real numbers.
-
-So:
+Two infinite sets have the same size when their elements can be paired off one-to-one. The natural numbers $$\mathbb{N}$$, the integers and, more surprisingly, the rationals all have the same size; they are **countably infinite**. The real numbers are not. Cantor first proved this in 1874, and his later diagonal argument shows that any list of real numbers misses at least one: build a number whose $$n$$-th digit differs from the $$n$$-th digit of the $$n$$-th number on the list. So
 
 $$
 |\mathbb{R}|>|\mathbb{N}|
 $$
 
-Infinity has structure.
+The diagonal idea behind both proofs will return many times in this series, in Gödel's incompleteness theorem and in Turing's halting problem.
 
-## Russell's Paradox
+## Axioms after the paradox
 
-Naive set theory allowed:
+Early set theory assumed that any property defines a set. Russell's paradox, the set of all sets that are not members of themselves, $$R=\{x\mid x\notin x\}$$, showed that this unrestricted comprehension leads to contradiction, as the earlier piece on paradoxes explained. The lesson for set theory was that not every describable collection can be treated as a set.
 
-the set of all objects satisfying any property.
+Ernst Zermelo's answer, published in 1908, was to replace free set formation with axioms that say exactly how sets may be built. Abraham Fraenkel and Thoralf Skolem strengthened his system in 1922, and the result is **Zermelo–Fraenkel set theory**, or ZF; with the Axiom of Choice added it is called **ZFC**. The main axioms are easy to state:
 
-Then consider:
+- **Separation**: from an existing set $$A$$, we may form the subset of members of $$A$$ that satisfy a property. Because we always start inside some set, Russell's collection can never be formed.
+- **Pairing**: for any $$a$$ and $$b$$, the set $$\{a,b\}$$ exists.
+- **Union**: for a set $$A$$, the set $$\bigcup A$$ of all members of members of $$A$$ exists.
+- **Power set**: $$\mathcal{P}(A)$$ exists for every set $$A$$.
+- **Infinity**: there is an infinite set. Without this axiom, finite constructions would never produce the natural numbers as one completed whole; infinity enters by decision, not by proof.
+- **Replacement**: applying a definable operation to every member of a set gives another set. This was Fraenkel's and Skolem's main addition, and it is needed to build very large sets.
+- **Foundation**: there are no infinitely descending membership chains, which in particular rules out $$x\in x$$.
 
-$$
-R=\{x\mid x\notin x\}
-$$
+The ZF axioms are themselves formulated in first-order logic. The logic supplies variables, quantifiers and rules of inference; the axioms supply the content. Keeping the two apart matters, because results such as the Löwenheim–Skolem theorem apply to ZFC precisely because it is a first-order theory.
 
-Ask:
+The **Axiom of Choice** says that for any collection of nonempty sets, there is a way to pick one element from each. For finitely many sets this is obvious. For infinitely many it is a real assumption, because the axiom gives no rule for the choice. Zermelo stated it in 1904 to prove that every set can be well-ordered, and within ZF the Axiom of Choice is equivalent to that **Well-Ordering Theorem** and to **Zorn's Lemma**, which algebraists use to show, for example, that every vector space has a basis. It also has strange consequences, of which the Banach–Tarski paradox, discussed earlier in the series, is the most famous: it concerns non-measurable pieces that no physical cutting could produce.
 
-$$
-R\in R?
-$$
+## Questions the axioms cannot answer
 
-If yes, then no.
-
-If no, then yes.
-
-The system collapses.
-
-## The Lesson of Russell
-
-The problem was not sets themselves.
-
-It was unrestricted comprehension.
-
-Not every definable collection can safely be treated as a set.
-
-Formal foundations needed stronger discipline.
-
-## Zermelo–Fraenkel Set Theory
-
-Modern mathematics often uses **Zermelo–Fraenkel set theory**, or ZF.
-
-Instead of arbitrary set formation, it uses axioms controlling how sets may be constructed.
-
-With the Axiom of Choice, the system is called **ZFC**.
-
-## Separation
-
-One key idea is restricted separation.
-
-Given an existing set A, we may form:
-
-the subset of elements of A satisfying a property.
-
-This avoids creating unrestricted universal collections.
-
-## Pairing
-
-The pairing axiom allows sets such as:
-
-$$
-\{a,b\}
-$$
-
-to exist.
-
-From simple axioms, complex structures can be built.
-
-## Union
-
-The union axiom allows us to combine members of members.
-
-For a set A:
-
-$$
-\bigcup A
-$$
-
-contains elements belonging to sets inside A.
-
-## Infinity Axiom
-
-One axiom asserts the existence of an infinite set.
-
-Without it, ordinary finite set constructions would not automatically generate the natural numbers as an infinite totality.
-
-Infinity enters axiomatically.
-
-## Replacement
-
-The replacement axiom allows definable transformations of set elements to generate new sets.
-
-This is powerful enough to support large portions of mathematics.
-
-## Foundation
-
-The axiom of foundation prevents infinitely descending membership chains of the ordinary kind.
-
-It rules out structures such as:
-
-$$
-x\in x
-$$
-
-in standard ZF set theory.
-
-This prevents certain self-membership pathologies.
-
-## Choice
-
-The **Axiom of Choice** says, roughly, that given a collection of nonempty sets, one can choose one element from each.
-
-For finite collections this seems obvious.
-
-For infinite collections, the axiom has surprisingly strong consequences.
-
-## Equivalent Forms of Choice
-
-The Axiom of Choice is equivalent, within standard set theory, to several powerful statements.
-
-One famous equivalent is the **Well-Ordering Theorem**.
-
-Another is **Zorn's Lemma**.
-
-These forms appear throughout mathematics.
-
-## Banach–Tarski
-
-The Banach–Tarski paradox depends on the Axiom of Choice.
-
-Abstract sets can be decomposed and rearranged in counterintuitive ways.
-
-This does not describe physically realizable cutting of matter.
-
-It reveals the power of infinite set construction.
-
-## Relations as Sets
-
-A relation can be represented as a set of ordered pairs.
-
-For example:
-
-$$
-R\subseteq A\times B
-$$
-
-Functions can also be represented set-theoretically.
-
-Set theory becomes a universal mathematical language.
-
-## Functions as Sets
-
-A function can be defined as a set of ordered pairs satisfying a uniqueness condition.
-
-Thus objects that appear conceptually different can be encoded through sets.
-
-This supports the foundational role of set theory.
-
-## Structures
-
-Groups, graphs, topological spaces, and other mathematical structures can be represented using sets equipped with additional relations or operations.
-
-Set theory becomes a substrate.
-
-## Is Everything a Set?
-
-In standard foundations, mathematical objects can often be represented as sets.
-
-That does not necessarily mean mathematicians think:
-
-numbers really are sets.
-
-Foundational representation is not always metaphysical identity.
-
-## Alternative Foundations
-
-Set theory is not the only possible foundation.
-
-Alternatives include:
-
-- type theory,
-- category-theoretic foundations.
-
-Modern proof assistants often use type-theoretic systems.
-
-Foundations are choices of formal architecture.
-
-## Set Theory and Logic
-
-Set theory itself is usually formulated in first-order logic.
-
-The logic supplies:
-
-- variables,
-- quantifiers,
-- inference.
-
-The set-theoretic axioms supply content.
-
-Logic and theory must be distinguished.
-
-## Independence
-
-Some statements cannot be decided from ZFC, assuming consistency.
-
-The Continuum Hypothesis is a famous example.
-
-Gödel showed it cannot be disproved from ZF plus Choice, assuming consistency.
-
-Cohen later showed it cannot be proved either.
-
-## Continuum Hypothesis
-
-The Continuum Hypothesis asks whether there is a cardinality strictly between:
+Cantor asked whether there is any set larger than $$\mathbb{N}$$ but smaller than $$\mathbb{R}$$, that is, any cardinality strictly between
 
 $$
 |\mathbb{N}|
 $$
 
-and:
+and
 
 $$
 |\mathbb{R}|
 $$
 
-Within ZFC, the question is independent.
+He believed there was none. This is the **Continuum Hypothesis**, and David Hilbert placed it first on his famous list of problems in 1900. The answer turned out to be that ZFC cannot decide it. In 1938 Kurt Gödel built a model of set theory, the constructible universe, in which the hypothesis is true, showing that it cannot be disproved from ZFC if ZFC is consistent. In 1963 Paul Cohen invented the method of forcing and built models in which it is false, showing that it cannot be proved either. Cohen received the Fields Medal in 1966 for this work.
 
-A foundational system can leave meaningful mathematical questions unresolved.
+So a foundation can be strong enough to express a natural question and still be silent about its answer. Set theorists have since studied stronger axioms, especially **large cardinal** axioms that assert the existence of enormous infinite sets. These axioms form a rough hierarchy of strength, and each one settles questions that weaker systems leave open, though none of the standard ones settles the Continuum Hypothesis.
 
-## Large Cardinals
-
-Set theorists study strong axioms asserting the existence of very large infinite cardinals.
-
-These axioms extend ordinary ZFC.
-
-They reveal that mathematics can have hierarchies of foundational strength.
-
-## Sets and Information
-
-A set can represent:
-
-- possible states,
-- accepted strings,
-- database records.
-
-Set membership provides one of the simplest ways to classify information.
-
-Formal systems often reduce questions to set membership.
-
-## Recursive Sets Preview
-
-Later we will ask whether membership in certain sets can be determined by algorithms.
-
-This leads to:
-
-- recursive sets,
-- recursively enumerable sets.
-
-Set theory connects directly to computation.
-
-## The Philosophical Lesson
-
-Set theory turned the idea of collection into a formal foundation for mathematics.
-
-Its history teaches two lessons.
-
-Simple ideas can generate enormous structure.
-
-And unrestricted self-reference can generate contradiction.
-
-## The Next Question
-
-Set theory provides the universe of mathematical objects.
-
-But one of mathematics' oldest and deepest domains is arithmetic itself.
-
-What patterns are hidden in the integers?
-
-That leads to:
-
-**number theory.**
+At the other end of the scale, sets are also the everyday language of computing: the possible states of a machine, the strings a grammar accepts, the records in a database. Many questions about formal systems reduce to whether some object belongs to some set, and later in the series we will ask when membership can be decided by an algorithm, which leads to recursive and recursively enumerable sets. Set theory began as a way to speak about collections and became the place where mathematics tests what its own axioms can and cannot reach.

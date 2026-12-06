@@ -12,433 +12,50 @@ tags:
    - computation
 ---
 
-What makes pain pain?
+What makes pain pain? One answer points to the stuff: a particular molecule, a particular kind of neuron, a particular pattern of firing. Another answer points to the job. Pain is whatever is caused by injury, produces distress, drives avoidance, and changes what we believe and plan. Functionalism takes the second answer. It says that mental states are identified mainly by what they do, not by what they are made of.
 
-Is it:
+## Role, Not Material
 
-- a particular molecule,
-- a particular neuron,
-- a particular firing pattern?
+A mousetrap can be made of wood, metal or plastic. What makes something a mousetrap is not one material but an arrangement of parts that catches mice. Functionalists apply the same reasoning to the mind. A mental state is defined by its relations to three things: the inputs that cause it, the other mental states it interacts with, and the behaviour it produces. Pain is caused by bodily damage, is linked to distress, leads to withdrawal, and interacts with beliefs such as "the stove is hot". The role defines the state, and whatever physical state fills that role in a given creature counts as its pain.
 
-Or is pain defined by the role it plays?
-
-Functionalism answers:
-
-**mental states are identified primarily by what they do.**
-
-## Function Rather Than Material
-
-A mousetrap can be made from:
-
-- wood,
-- metal,
-- plastic.
-
-What makes it a mousetrap is not one specific material.
-
-It is the functional organization.
-
-Functionalists apply similar reasoning to mind.
-
-## Mental State as Causal Role
-
-A mental state is characterized by relations to:
-
-- inputs,
-- other mental states,
-- behavior.
-
-Pain, for example, may be:
-
-- caused by injury,
-- associated with distress,
-- produces avoidance,
-- interacts with beliefs.
-
-The role defines the state.
-
-## The Machine Analogy
-
-A computational system can be described through states and transition rules.
-
-State A may cause:
-
-- state B under input x,
-- state C under input y.
-
-Functionalism treats mental organization similarly.
-
-## Multiple Realizability
-
-The same function can be realized in different physical systems.
-
-A calculator can be built from:
-
-- silicon,
-- relays,
-- mechanical gears.
-
-If mentality is functional, different substrates might realize the same mental state.
-
-## Pain Across Species
-
-Human pain and octopus pain may have different neural implementation.
-
-Yet both could play similar functional roles:
-
-- injury detection,
-- avoidance,
-- learning.
-
-Functionalism accommodates this naturally.
-
-## Machine Minds
-
-If a machine realizes the right functional organization, functionalism leaves open the possibility that it has:
-
-- beliefs,
-- desires,
-- perhaps consciousness.
-
-This is one reason functionalism became influential in AI.
-
-## Functional Definition
-
-A simple functional schema might look like:
+The idea grew out of a comparison with machines. In the 1960s Hilary Putnam described mental states on the model of the states of a Turing machine, where each state is defined only by how it responds to inputs and which state comes next. State A may move to state B under input x and to state C under input y, and nothing more needs to be said about what A is "made of". A very simple functional schema looks like this:
 
 $$
 Input \rightarrow Internal\ State \rightarrow Output
 $$
 
-But mental states also interact with one another.
-
-So the network is richer:
+Real minds are richer, because internal states also act on each other and change over time:
 
 $$
 S_{t+1}=F(S_t, I_t)
 $$
 
-where internal state changes over time.
+Here the next internal state depends on the current state and the current input. The philosopher David Lewis gave the idea a more formal version, often called Ramsey–Lewis functionalism. Our everyday psychology is treated as a theory in which terms like "belief", "desire" and "pain" are defined together, by their place in a network of causal relations. A useful distinction follows. The *functional role* is what the state does; the *realizer* is the physical system that does it. If a state M tends to arise from bodily damage, cause withdrawal and produce reports of discomfort, then any physical state playing that role may count as pain.
 
-## Functionalism Is Not Behaviorism
+## Multiple Realizability and Machine Minds
 
-Behaviorism identifies mental talk mainly with observable behavior.
+The main argument for functionalism is multiple realizability: the same function can be realized in very different physical systems. A calculator can be built from silicon chips, electromechanical relays or mechanical gears. Putnam pointed out that if pain were identical to one specific brain state, then creatures with very different nervous systems could not feel pain. Yet an octopus, whose nervous system is organized quite differently from ours, still seems to detect injury, avoid its source and learn from the experience. Functionalism accommodates this naturally: human pain and octopus pain can share a role while differing in implementation.
 
-Functionalism allows hidden internal states.
+The same reasoning extends to machines. If an artificial system realized the right functional organization, functionalism leaves open the possibility that it has beliefs, desires and perhaps consciousness. This is one reason the view became so influential in artificial intelligence and cognitive science. The comparison with software helps here. A program can run on different hardware while keeping the same computational pattern, and a bug can be explained at the level of the algorithm without mentioning transistor voltages. Functionalism does not claim that minds are literally software, but the structure is similar: mental explanations can be legitimate at their own level.
 
-Two systems could behave similarly in one situation but differ functionally because their internal causal organization differs.
+It is important not to confuse functionalism with behaviourism. Behaviourism tied mental talk mainly to observable behaviour. Functionalism allows hidden internal states, and that makes a real difference. Picture two machines that give the same correct answers, one by reasoning and the other by consulting a giant lookup table that lists a reply for every possible question. Ned Block used this kind of case in 1981 to argue that behaviour alone cannot settle whether a system thinks. The outputs match, but the internal organization does not. A functionalist can tell the two apart, provided the functional structure is described in enough detail.
 
-## Internal Organization Matters
+Functionalism also fits comfortably within physicalism. Every instance of pain is realized by some physical state, so nothing nonphysical is needed. At the same time it resists simple type reduction: pain is not one neural type, because different creatures realize it differently. The result is a nonreductive physicalism in which higher-level causes are real. The same process has a neural description and a mental description, and the mental one is not an extra force added on top.
 
-Imagine a machine that gives correct answers by:
+## Objections from Experience
 
-- reasoning,
-- consulting a giant lookup table.
+Functionalism is strongest for reasoning, memory and planning. It meets its hardest test with subjective experience. In his 1978 paper "Troubles with Functionalism", Block imagined the population of China organized so that each person plays the part of a single neuron, sending signals by radio according to fixed rules. Together they would realize the functional organization of a brain. Would this "China Brain" feel anything? Functionalism seems to say yes, and many people find that hard to accept. Intuitions are divided, but the example forces the question of whether functional organization alone is sufficient for consciousness.
 
-The behavior may match.
+Two related objections press the same point. The *absent qualia* objection imagines a system functionally identical to a conscious person but with no experience at all. If such a system is even conceivable, function may not guarantee feeling. The *inverted spectrum* objection imagines two people who are functionally identical, but what one experiences as red feels to the other the way green feels to the first. Every causal relation is preserved, so functionalism seems unable to detect the difference. A strong functionalist replies that if every causal and behavioural relation is truly identical, there is no further fact left to explain, and the supposed difference is incoherent. Critics are not persuaded.
 
-The internal organization differs.
+Block later separated two senses of consciousness. *Access consciousness* means that a state is globally available for reasoning, report and control of behaviour. *Phenomenal consciousness* means that there is something it is like to be in the state. Functionalism handles access consciousness well, since availability and report are functional abilities. Whether it captures what-it-is-like is still the central dispute.
 
-Functionalism can distinguish them if the functional structure is specified deeply enough.
+Defenders have their own thought experiment. Imagine replacing a person's neurons one by one with artificial parts that do exactly the same causal work. Behaviour and internal causal structure stay unchanged. At what point would consciousness fade or disappear? David Chalmers argued that it is implausible for experience to fade while the person keeps saying, and believing, that nothing has changed. If one replacement makes no difference, it is hard to see why many should. The intuition is powerful, though not decisive.
 
-## Ramsey–Lewis Functionalism
+## Getting the Level Right
 
-One philosophical strategy defines mental states by their place in a network of theoretical relations.
+The replacement argument exposes a deeper problem: the level of description. A critic can argue that artificial parts might preserve outward function while leaving out biologically essential processes, such as chemical signalling or metabolism. If the functional description has to include every causally relevant biological detail, functionalism becomes nearly the same as physical duplication, and substrate independence weakens. If the description is too coarse, obviously different systems count as equivalent, and the lookup table qualifies as a thinker. A calculator and a mathematician both multiply, but they are equivalent only for that one task. Mental functionalism needs broad organization described at the right grain, and saying which grain is right is hard. Some functionalists speak of preserving the *causal topology*, the abstract pattern of causal relations among a system's parts.
 
-Terms such as:
+There is also the question of what makes a function genuine rather than merely assigned by an observer. One answer comes from biology. A heart's function is to pump blood because that is what hearts were selected for, and this gives function an objective grounding. Teleological functionalists, such as Ruth Millikan, suggest that mental functions may inherit the same kind of grounding from evolution and learning. Embodied cognition raises a different challenge, arguing that the body's structure is part of the relevant function. The two views can be combined if interactions between body and environment are included in the functional organization.
 
-- belief,
-- desire,
-- pain
-
-are jointly characterized by causal roles.
-
-The physical state filling the role realizes the mental state.
-
-## Functional Specification
-
-Suppose a state M tends to:
-
-- arise from bodily damage,
-- cause withdrawal,
-- produce reports of discomfort.
-
-Any physical state playing that role may count as pain.
-
-This is a functional specification.
-
-## Realizer vs Role
-
-Functionalists often distinguish:
-
-### Functional role
-What the state does.
-
-### Realizer
-The physical system that performs the role.
-
-The same role can have different realizers.
-
-## Software Analogy
-
-This resembles software.
-
-A program can run on different hardware.
-
-The computational pattern is preserved.
-
-But mental functionalism does not require literal software.
-
-The analogy is structural.
-
-## Advantages
-
-Functionalism explains:
-
-- multiple realizability,
-- cognitive architecture,
-- artificial implementations.
-
-It fits naturally with computational models.
-
-## The Chinese Nation Thought Experiment
-
-Ned Block imagined a population arranged so each person performs the role of a neuron, collectively realizing the functional organization of a brain.
-
-Would the whole system be conscious?
-
-If functionalism says yes, some find the result counterintuitive.
-
-## China Brain
-
-This thought experiment is often called the **China Brain** or **Chinese Nation** scenario.
-
-It tests whether functional organization alone is sufficient for consciousness.
-
-Intuition is divided.
-
-## Absent Qualia
-
-Another objection imagines a system functionally identical to a conscious human but with no subjective experience.
-
-If conceivable, functional organization may not guarantee qualia.
-
-## Inverted Qualia
-
-Suppose two people are functionally identical.
-
-But what one experiences as red feels like green to the other.
-
-If all functional relations are preserved, can functionalism detect the difference?
-
-This is the **inverted spectrum** challenge.
-
-## Functionalist Response
-
-A strong functionalist may argue:
-
-if every causal and behavioral relation is genuinely identical, there is no further difference to explain.
-
-The apparent extra fact may be incoherent.
-
-Critics disagree.
-
-## Qualia Problem
-
-Functionalism is strongest for:
-
-- reasoning,
-- memory,
-- planning.
-
-It faces its hardest challenge with subjective experience.
-
-Function may explain access.
-
-Does it explain feeling?
-
-## Functional Consciousness
-
-A functionalist might define consciousness through abilities such as:
-
-- global availability,
-- report,
-- flexible control.
-
-This can explain **access consciousness**.
-
-Phenomenal consciousness remains debated.
-
-## Block's Distinction
-
-Ned Block distinguished:
-
-- access consciousness,
-- phenomenal consciousness.
-
-A state can be available for reasoning and report.
-
-The question is whether this captures what-it-is-like.
-
-## Causal Topology
-
-Some functionalists emphasize **causal topology**:
-
-the abstract pattern of causal relations among system components.
-
-If that topology is preserved, mentality is preserved.
-
-This supports substrate independence.
-
-## Replacement Thought Experiments
-
-Imagine gradually replacing neurons with functionally identical artificial components.
-
-If behavior and internal causal structure remain unchanged, at what point would consciousness disappear?
-
-Functionalism predicts no sudden loss.
-
-## Gradual Replacement
-
-This thought experiment pressures biological-essentialist views.
-
-If one neuron replacement makes no difference, why should many?
-
-The intuition is powerful but not decisive.
-
-## Biological Objection
-
-A critic can argue that artificial components may preserve external function while omitting biologically essential processes.
-
-The key dispute is what level of function must be preserved.
-
-## Fine-Grained Function
-
-If functional description includes every causally relevant biological detail, functionalism can become nearly equivalent to physical duplication.
-
-Then substrate independence weakens.
-
-Granularity matters.
-
-## Coarse-Grained Function
-
-If function is defined too coarsely, obviously different systems may count as equivalent.
-
-A lookup table might imitate a thinker.
-
-Functionalism needs the right level of abstraction.
-
-## Functional Equivalence
-
-Two systems can be functionally equivalent relative to one task and not another.
-
-A calculator and mathematician both multiply.
-
-They are not globally functionally equivalent.
-
-Mental functionalism requires broad organization.
-
-## Teleology
-
-Some functions are defined relative to:
-
-- purpose,
-- biological selection,
-- system design.
-
-What makes a function genuine rather than merely assigned?
-
-This problem connects functionalism to teleology.
-
-## Evolutionary Function
-
-In biology, a function may be tied to what a trait was selected to do.
-
-A heart's function is pumping blood.
-
-This gives biological function objective grounding.
-
-Mental functions may partly inherit such grounding.
-
-## Computational Functionalism
-
-A computational version says mental states are computational states.
-
-Cognition consists in formal transformations over representations.
-
-This leads directly to the computational theory of mind.
-
-## Functionalism and Physicalism
-
-Functionalism is usually compatible with physicalism.
-
-The mental state is a higher-level physical role.
-
-Nothing nonphysical is required.
-
-## Functionalism and Reduction
-
-Functionalism resists simple type reduction.
-
-Pain is not one neural type.
-
-But every instance can still be physically realized.
-
-This gives nonreductive structure inside physicalism.
-
-## Higher-Level Explanation
-
-A software bug can be explained at algorithm level.
-
-We need not mention transistor voltages.
-
-Likewise, mental explanations may be legitimate at functional level.
-
-## Mental Causation
-
-If mental states are functional organizations of physical states, their causal power is not extra.
-
-The same process has:
-
-- neural description,
-- mental description.
-
-Higher-level causes can be real.
-
-## Functionalism and AI
-
-Functionalism provides a conceptual foundation for artificial minds.
-
-If function matters more than biology, then an artificial system could in principle realize mentality.
-
-But function alone may not settle consciousness.
-
-## Functionalism and Embodiment
-
-Classical functionalism can sound substrate-neutral.
-
-Embodied cognition argues that bodily structure is part of the relevant function.
-
-These views can be combined if body-environment interactions are included in the functional organization.
-
-## The Philosophical Lesson
-
-Functionalism defines mental states by their causal roles rather than their material composition.
-
-Its great strength is explaining how the same mental organization could be realized in different substrates.
-
-Its central challenge is:
-
-does function explain experience,
-
-or only behavior and cognition?
-
-## The Next Question
-
-Functionalism naturally invites a computational version.
-
-If mental states are functional states, perhaps thinking is computation over internal representations.
-
-This is the claim of:
-
-**The Computational Theory of Mind.**
+Functionalism explains how the same mental organization could be realized in neurons, in silicon or in some system we have not imagined, and this is its lasting strength. It gives cognitive science a level at which to work and leaves room for artificial minds. Its open question is whether getting the function right also gets the experience right, or only the behaviour and the cognition. A computational version of the theory, which treats mental states as computations over internal representations, is the subject of the next piece.

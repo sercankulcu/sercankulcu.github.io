@@ -13,90 +13,11 @@ tags:
    - data-structures
 ---
 
-Recursion is not merely a programming trick.
+An earlier essay defined recursion: a base case, a recursive case, and a chain of smaller instances that must reach the bottom. On paper that is the whole story. The interesting questions start when a recursive definition has to be executed by a machine, paid for in time and memory, and trusted to finish. This essay follows recursion from the mathematical definition into the computer and back into logic, where it turns out that recursion itself comes in different strengths.
 
-It is a way of defining structure.
+## What the Machine Actually Does
 
-Mathematics uses recursion to build numbers, sequences, sets, and proofs.
-
-Computer science uses the same idea to traverse trees, evaluate expressions, divide problems, and describe languages.
-
-The common pattern is simple:
-
-**solve or define the whole through smaller instances of the same kind.**
-
-## Recursive Definitions in Mathematics
-
-Mathematics often defines an infinite family using finite rules.
-
-The natural numbers can be built recursively.
-
-Start with:
-
-$$
-0
-$$
-
-Then apply a successor operation:
-
-$$
-n \mapsto n+1
-$$
-
-A finite generative principle yields an unbounded sequence.
-
-## Factorial Again
-
-Factorial is one of the clearest recursive definitions:
-
-$$
-0!=1
-$$
-
-$$
-n!=n(n-1)!
-$$
-
-The value at $$n$$ depends on the same function evaluated at a smaller argument.
-
-The base case prevents infinite regress.
-
-## Fibonacci Numbers
-
-The Fibonacci sequence uses two previous instances:
-
-$$
-F_0=0,\quad F_1=1
-$$
-
-$$
-F_n=F_{n-1}+F_{n-2}
-$$
-
-This is mathematically elegant.
-
-A naive recursive computer implementation, however, repeats work.
-
-That distinction shows that a good mathematical definition is not always an efficient algorithm.
-
-## Recursive Sets
-
-Sets can be defined recursively.
-
-For example, define a set of strings:
-
-- the empty string belongs,
-- if $$w$$ belongs, then $$0w$$ and $$1w$$ belong.
-
-From two rules comes an infinite collection.
-
-Recursive definitions replace enumeration with construction.
-
-## Recursive Functions
-
-A **recursive function** is defined in terms of itself on smaller inputs.
-
-In computation, this often appears directly:
+The factorial definition $$n!=n\cdot(n-1)!$$ with $$0!=1$$ translates almost word for word into code:
 
 ```text
 factorial(n):
@@ -105,357 +26,66 @@ factorial(n):
     return n * factorial(n - 1)
 ```
 
-The code mirrors the mathematical definition.
-
-## The Call Stack
-
-Each recursive call creates a new computational context.
-
-The machine must remember:
-
-- argument values,
-- local variables,
-- where to return.
-
-These contexts are commonly stored on a **call stack**.
-
-Recursion is therefore not mystical self-reference.
-
-It is implemented through ordinary machine state.
-
-## Stack Frames
-
-Suppose we compute:
+Nothing mysterious happens when this runs. Each call needs its own copy of the argument, its local variables, and a note of where to return when it is done. The machine keeps these records, called stack frames, on a **call stack**. Computing $$4!$$ conceptually builds up a chain of unfinished work,
 
 $$
-4!
+4\times3!\ \rightarrow\ 4\times3\times2!\ \rightarrow\ 4\times3\times2\times1!\ \rightarrow\ 4\times3\times2\times1\times0!,
 $$
 
-The calls conceptually become:
+with one frame waiting at each step. When the base case returns 1, the frames are removed in reverse order and the multiplications are finally carried out. Nested definition becomes nested execution. It also explains the familiar crash: if the base case is missing or never reached, frames pile up until the memory reserved for the stack runs out, and the program fails with a stack overflow.
 
-$$
-4 \times 3!
-$$
+Some languages can avoid the pile-up in one special situation. A call is **tail recursive** when it is the very last thing a function does, so nothing is left waiting for its result. The factorial above is not tail recursive, because the multiplication happens after the call returns, but it can be rewritten to carry a running product as an extra argument. The standard for the Scheme language requires such tail calls to reuse the current frame, which makes the recursion behave exactly like a loop. In general, every recursive algorithm can be rewritten with loops and an explicit stack. Recursion is rarely necessary; its value is that it makes nested structure visible in the code.
 
-$$
-4 \times 3 \times 2!
-$$
+## Recursive Data, Recursive Algorithms
 
-$$
-4 \times 3 \times 2 \times 1!
-$$
+The deepest reason recursion is everywhere in computing is that so much data is recursive. A binary tree is either empty or a node with a left subtree and a right subtree, and the subtrees are trees. An algorithm that visits every node in preorder simply says: visit this node, then traverse the left subtree, then traverse the right subtree. The algorithm follows the definition of the data. Recursive structures invite recursive algorithms.
 
-until the base case is reached.
-
-Then the call stack unwinds.
-
-Nested structure becomes nested execution.
-
-## Recursion and Trees
-
-Trees are naturally recursive.
-
-A binary tree is:
-
-- empty,
-- or a node with a left subtree and a right subtree.
-
-The subtrees are themselves trees.
-
-This makes recursive algorithms almost inevitable.
-
-## Tree Traversal
-
-A preorder traversal can be expressed:
-
-1. visit current node,
-2. traverse left subtree,
-3. traverse right subtree.
-
-The algorithm follows the data structure's own recursive definition.
-
-This is a general principle:
-
-**recursive structures invite recursive algorithms.**
-
-## Divide and Conquer
-
-Many efficient algorithms use **divide and conquer**.
-
-Break the problem into smaller problems of the same type.
-
-Solve them.
-
-Combine the results.
-
-Examples include:
-
-- merge sort,
-- quicksort,
-- binary search.
-
-Not every divide-and-conquer algorithm is implemented recursively, but recursion expresses the structure naturally.
-
-## Merge Sort
-
-Merge sort divides a list into two halves.
-
-Sort each half recursively.
-
-Merge the sorted halves.
-
-The process continues until lists contain one element.
-
-A large ordering problem becomes a hierarchy of smaller ordering problems.
-
-## Binary Search
-
-Binary search repeatedly halves the search interval.
-
-Search left half.
-
-Or search right half.
-
-The recursive structure gives logarithmic depth.
-
-Recursion is not only elegant.
-
-It can expose computational efficiency.
-
-## Recursive Descent Parsing
-
-Programming-language parsers often use recursive functions.
-
-A grammar may say:
-
-an expression contains a term,
-which may contain another expression.
-
-The parser follows this structure.
-
-Syntax and computation mirror one another.
-
-## Expression Trees
-
-An arithmetic expression such as:
+Practical examples are easy to find. A file system is a tree: folders contain files and other folders, which contain more folders, so a search through a folder is naturally written as "search this folder's files, then search each subfolder the same way." An arithmetic expression such as
 
 $$
 (2+3)\times(4-1)
 $$
 
-can be represented as a tree.
+is stored by compilers as a tree with the operator $$\times$$ at the root, the two bracketed parts as subtrees and the numbers as leaves. To evaluate it, evaluate the subtrees and then apply the operator. Parsers build such trees by **recursive descent**: the grammar says that an expression contains terms, terms contain factors, and a factor may be a bracketed expression again, so the parser is a set of functions that call each other in the same pattern.
 
-Operators are internal nodes.
+Recursion is also a way to generate rather than store. A short recursive function can produce every permutation of a list, every subset of a set, or every point of a fractal, constructing them on demand instead of keeping them all in memory.
 
-Numbers are leaves.
+Graphs are where the method needs care. Unlike trees, graphs can contain cycles, and a naive recursive traversal can go round a cycle forever. Graph algorithms therefore keep a set of visited nodes and refuse to enter one twice. Recursion alone does not guarantee termination; the shape of the problem does.
 
-To evaluate the expression:
+## The Cost of Recursion
 
-evaluate subtrees recursively,
-then apply the operator.
+Many of the fastest algorithms are recursive in spirit. **Divide and conquer** breaks a problem into smaller problems of the same type, solves them, and combines the results. Merge sort, described by John von Neumann in 1945, splits a list into two halves, sorts each half recursively, and merges the two sorted halves; a list of one element is the base case. Binary search halves the search interval at every step, so even a list of a million items needs only about twenty steps.
 
-Nested syntax becomes nested computation.
-
-## File Systems
-
-Directories contain files and other directories.
-
-Those directories can contain more directories.
-
-A file system is a practical recursive structure.
-
-Searching a directory tree naturally uses recursion.
-
-Everyday software depends on recursive organization.
-
-## Graphs Are Different
-
-Graphs can contain cycles.
-
-A naive recursive traversal may revisit the same node forever.
-
-Therefore graph algorithms often maintain a **visited set**.
-
-This reveals an important lesson:
-
-recursion alone does not guarantee termination.
-
-The structure of the problem matters.
-
-## Memoization
-
-Recursive algorithms can repeat calculations.
-
-Memoization stores previously computed results.
-
-For Fibonacci numbers, this changes an exponentially wasteful naive algorithm into a much more efficient one.
-
-Recursion and dynamic programming often work together.
-
-## Tail Recursion
-
-A recursive call is **tail recursive** when it is the final operation performed.
-
-Some programming languages can optimize tail calls so that recursion does not consume additional stack space.
-
-This can make recursion operationally similar to iteration.
-
-## Recursion vs Loops
-
-Many recursive algorithms can be rewritten with loops and explicit stacks.
-
-So recursion is not always computationally necessary.
-
-Its deeper value is conceptual.
-
-It makes hierarchical structure visible.
-
-## Mathematical Induction
-
-Recursion and induction are dual ideas.
-
-Recursion constructs objects.
-
-Induction proves properties about recursively constructed families.
-
-To prove a statement for every natural number:
-
-- prove the base case,
-- prove that one case implies the next.
-
-The shape of the proof follows the shape of the definition.
-
-## Structural Induction
-
-For recursively defined objects such as trees or formulas, mathematicians use **structural induction**.
-
-Prove the property for basic objects.
-
-Then prove that each construction rule preserves it.
-
-This extends induction beyond numbers.
-
-## Primitive Recursion
-
-Mathematical logic studies formal classes of recursive functions.
-
-**Primitive recursive functions** are built from simple base functions using operations such as composition and primitive recursion.
-
-They include many familiar computable functions.
-
-But not every computable function is primitive recursive.
-
-## The Ackermann Function
-
-The Ackermann function is computable but grows too rapidly to be primitive recursive.
-
-It is a classic example showing that formal classes of recursion have different expressive power.
-
-Recursion itself has a hierarchy.
-
-## General Recursion
-
-More general recursive definitions can express all computable functions under standard models of computation.
-
-But with increased expressive power comes the possibility of nontermination.
-
-A program may recurse forever.
-
-This leads toward the future study of computability.
-
-## Recursion and Proof Assistants
-
-Modern theorem provers and functional programming languages often require recursive definitions to be demonstrably terminating.
-
-The system may check that each recursive call uses a structurally smaller argument.
-
-Mathematical well-foundedness becomes a programming requirement.
-
-## Recursion and Data Structures
-
-Lists.
-
-Trees.
-
-Abstract syntax trees.
-
-Nested documents.
-
-Many important data structures are recursive because they contain smaller instances of themselves.
-
-Later, when Nature reaches computer science, this relationship between representation and algorithm will become central.
-
-## Recursive Generators
-
-A recursive program can generate:
-
-- permutations,
-- combinations,
-- subsets,
-- fractals.
-
-Instead of storing every possibility, it systematically constructs them.
-
-This is another instance of finite procedure generating enormous spaces.
-
-## Exponential Explosion
-
-Recursion can expose combinatorial growth.
-
-A branching function may call itself twice.
-
-Then four times.
-
-Then eight.
-
-The recursion tree grows exponentially.
-
-Recursive elegance does not guarantee computational tractability.
-
-## Complexity Analysis
-
-We often analyze recursive algorithms using recurrence relations.
-
-For merge sort:
+The cost of such algorithms is analysed with **recurrence relations**, which are themselves recursive definitions. For merge sort, sorting $$n$$ items means sorting two halves and then doing a linear amount of merging work:
 
 $$
-T(n)=2T(n/2)+O(n)
+T(n)=2T(n/2)+O(n).
 $$
 
-Solving the recurrence reveals:
+Solving this recurrence gives
 
 $$
-T(n)=O(n\log n)
+T(n)=O(n\log n),
 $$
 
-The algorithm's recursive structure becomes a mathematical equation about cost.
+because the halving creates about $$\log n$$ levels and each level does $$O(n)$$ work in total. The recursive structure of the algorithm becomes an equation about its cost.
 
-## Recursion as Representation of Hierarchy
+Recursion can also hide disaster. The Fibonacci definition $$F_n=F_{n-1}+F_{n-2}$$ is elegant, but a program that follows it literally recomputes the same values again and again: each call makes two more calls, and the tree of calls grows exponentially. Computing $$F_{40}$$ this way takes over 330 million calls. The fix is **memoization**: store each result the first time it is computed and look it up afterwards. With that one change, each $$F_k$$ is computed once and the cost becomes linear. This is the core of dynamic programming, and it shows that a good mathematical definition is not automatically a good algorithm.
 
-The most important lesson is broader than any implementation technique.
+## Proof, Termination and the Strength of Recursion
 
-Recursion gives us a language for hierarchy.
+Mathematics pairs recursion with **induction**. Recursion builds an infinite family of objects; induction proves something about all of them, by proving it for the base case and showing that each case carries over to the next. For trees, formulas and other recursively built objects, the same idea is called **structural induction**: prove the property for the basic objects, then prove that every construction rule preserves it. The shape of the proof follows the shape of the definition, which is why correctness proofs of recursive programs are often easier than those of loops.
 
-A complex object contains smaller related objects.
+Logic also asks how much recursion can do. In the early 1930s Kurt Gödel and others studied a class of functions built from very simple ones, such as zero and successor, using composition and a restricted form of recursion in which the number of steps is fixed before the computation starts. Rózsa Péter named them the **primitive recursive functions**. Addition, multiplication, exponentiation and almost every function used in ordinary mathematics belong to this class, and every one of them is guaranteed to terminate.
 
-Those contain still smaller ones.
+But not every computable function is primitive recursive. In 1928 Wilhelm Ackermann gave a function that is clearly computable yet grows faster than any primitive recursive function can. In the common two-argument form,
 
-The same rule connects every level.
+$$
+A(0,n)=n+1,\qquad A(m,0)=A(m-1,1),\qquad A(m,n)=A(m-1,A(m,n-1)).
+$$
 
-This is why recursion appears so often in mathematics and computing.
+Its values explode almost immediately: $$A(4,2)$$ equals $$2^{65536}-3$$, a number with 19,729 decimal digits. The Ackermann function proves that recursion has a hierarchy. Allowing more general recursion lets us express every computable function, but it brings back the risk that a computation never ends, a problem that leads directly to the limits of computability later in this series.
 
-## The Next Question
+Modern proof assistants such as Coq, Agda and Lean sit right on this line. To keep their logic consistent, they accept a recursive definition only if they can check that it terminates, usually by confirming that every recursive call is made on a structurally smaller argument. The old mathematical idea of a well-founded definition has become a rule that a compiler enforces.
 
-Mathematics and computing use recursion explicitly.
-
-Human language appears to do something related.
-
-A sentence can contain a clause.
-
-A clause can contain another clause.
-
-Finite grammatical rules can generate indefinitely many expressions.
-
-That leads to:
-
-**recursion in language.**
+Across all of these uses, from stack frames to sorting to the Ackermann function, recursion does one job. It gives us a language for hierarchy: a large object made of smaller objects of the same kind, connected at every level by the same rule. Mathematics and computing make that hierarchy explicit. The next essays look at places where it is less explicit, beginning with the sentences we speak.

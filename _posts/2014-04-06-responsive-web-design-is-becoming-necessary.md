@@ -10,13 +10,13 @@ tags:
 
 A few years ago, designing a website meant designing for a computer screen. The assumption was safe enough when the percentage of web traffic from phones was in single digits. In 2014, that assumption is becoming dangerous.
 
-According to StatCounter data from early 2014, mobile devices now account for roughly a quarter of global web traffic. In some markets — parts of Asia and Africa, where mobile is the primary internet access point — the number is far higher. The question is no longer whether to address mobile users, but how.
+According to StatCounter, mobile devices accounted for close to a quarter of global web page views in January 2014, and the share has been rising every few months. In some markets — parts of Asia and Africa, where mobile is the primary internet access point — the number is far higher. The question is no longer whether to address mobile users, but how.
 
 ## Where the idea came from
 
 The term "responsive web design" was coined by Ethan Marcotte in an article published in A List Apart in May 2010. Marcotte's article described three techniques used together: fluid grids (layouts built in proportional units rather than fixed pixels), flexible images (images that scale within their containers), and CSS media queries (rules that apply different styles based on the characteristics of the display).
 
-The Boston Globe's redesign in 2011 — led by Marcotte's agency — was the most prominent early example. Instead of maintaining a separate mobile version of the site (the common approach at the time, often at a subdomain like m.example.com), the Boston Globe served a single page that rearranged itself based on the available width. A three-column layout on a wide screen became a single column on a narrow phone screen, with navigation adapted for touch.
+The Boston Globe's redesign in September 2011, built by the Filament Group with Marcotte as a consultant, was the most prominent early example. Instead of maintaining a separate mobile version of the site (the common approach at the time, often at a subdomain like m.example.com), the Boston Globe served a single page that rearranged itself based on the available width. A three-column layout on a wide screen became a single column on a narrow phone screen, with navigation adapted for touch.
 
 Marcotte expanded the concept into a short book, also titled "Responsive Web Design," published by A Book Apart in 2011.
 
@@ -51,6 +51,10 @@ The alternative approach — a separate mobile site at a different URL — has r
 
 Responsive design treats these as the same site because they are the same site. The content does not change based on screen size — only the presentation does.
 
+It has costs too, and they are mostly about performance. A responsive page often sends the phone the same large images and scripts as the desktop, then hides or shrinks them with CSS. The bytes are still downloaded over a slower mobile connection. Serving different image sizes to different screens is not yet solved in a standard way: the `srcset` attribute and the proposed `picture` element are still making their way into browsers, so sites rely on JavaScript workarounds for now. Responsive design done carelessly can be slower on a phone than a separate mobile site.
+
+The tools are catching up quickly, though. Bootstrap, the most popular front-end framework, rebuilt its grid as "mobile first" in version 3 last August, so a new project built on it starts from the small screen and adds columns as the screen grows. That reversal of the old order, designing for the phone first and the desktop second, is probably the most useful habit responsive design is teaching.
+
 ## The constraint as improvement
 
 What strikes me about responsive design is that the constraints it imposes tend to improve the design for everyone, not just mobile users.
@@ -58,3 +62,5 @@ What strikes me about responsive design is that the constraints it imposes tend 
 A navigation menu with thirty items does not work on a small touch screen. Redesigning it to be more focused also makes it easier to use on a desktop. A large decorative image that makes a page slow to load on a mobile connection makes the page unnecessarily heavy everywhere. Asking "what is the most important thing on this page?" is a question worth answering regardless of screen size.
 
 The web was created to work across different computers and operating systems. Responsive design is a continuation of that original intention: a page should belong to the web, not to one class of device.
+
+**Sources:** [Responsive Web Design, Ethan Marcotte (A List Apart, 2010)](https://alistapart.com/article/responsive-web-design/), [Browser Trends February 2014 (SitePoint, StatCounter data)](https://www.sitepoint.com/browser-trends-february-2014-safari-success/)

@@ -8,100 +8,32 @@ tags:
    - communication
 ---
 
-I went to the doctor because my ears felt blocked.
+I went to the doctor because my ears felt blocked. This had happened before. Every few years my ears were cleaned, the pressure disappeared, and life continued. So I arrived with confidence and a clear plan.
 
-I had experienced the same thing before.
+"My ears are blocked," I said.
 
-Every few years, my ears were cleaned and the pressure disappeared.
+The doctor looked at me. "Do you have a problem with your nose?"
 
-So I arrived with confidence.
+"No."
 
-“My ears are blocked,” I said.
+He examined me anyway. "There is a deviation in your nose."
 
-The doctor looked at me.
+"My ears are blocked."
 
-“Do you have a problem with your nose?”
+"Yes, but this may come from your nose."
 
-“No.”
+"Every few years they clean my ears and it goes away."
 
-He examined me.
+He looked into my ears. "They are very dirty." I felt we were finally making progress. Then he added, "But there is a good chance the problem comes from your nose."
 
-“There is a deviation in your nose.”
+By now the structure of the consultation was clear. He said nose, I said ears, and we took turns. There was a strange comedy in being corrected and confirmed at the same time. My ears were guilty, but my nose was also a suspect. He had a wider theory of the case, while I was committed to the simpler explanation that had worked before.
 
-“My ears are blocked.”
+I suppose that is how many visits to a doctor go. The patient comes with the story already written: this hurts, this fixed it last time, please do it again. The doctor comes with a system in which everything is connected and the obvious symptom may not be the first cause. Both positions are reasonable, and both can be annoying to the other side.
 
-“Yes, but this may come from your nose.”
+Eventually he cleaned my ears. Then he asked, "It did not improve, did it?"
 
-“Every few years, they clean my ears and it goes away.”
+"It is perfect now," I said. "Thank you." I stood up. For me, the case was closed.
 
-He looked at the ears.
+He stopped me. "Wait. Do not run away. We need to fix your nose too."
 
-“They are very dirty.”
-
-I felt that we were finally making progress.
-
-Then he added:
-
-“But there is a good chance the problem comes from your nose.”
-
-We had now established the structure of the consultation.
-
-Doctor: nose.
-
-Me: ears.
-
-Doctor: nose.
-
-Me: ears.
-
-There was a strange comedy in being both corrected and confirmed at the same time. My ears were, apparently, guilty. My nose was also a suspect. The doctor had a wider theory of the case, while I was emotionally committed to the simpler explanation.
-
-Patients often arrive with stories already written.
-
-This hurts.
-
-This fixed it last time.
-
-Please repeat the old solution.
-
-Doctors arrive with systems.
-
-Everything is connected.
-
-The body has accomplices.
-
-The obvious symptom may not be the first cause.
-
-Both positions are reasonable. Both can also be annoying.
-
-Eventually he cleaned them.
-
-Then he asked:
-
-“It did not improve, did it?”
-
-“It is perfect now,” I said. “Thank you.”
-
-I stood up.
-
-For me, the case was closed.
-
-He stopped me.
-
-“Wait. Do not run away. We need to fix your nose too.”
-
-That was the moment the story became permanent.
-
-Perhaps he was medically right to remain interested in my nose. I cannot judge that now.
-
-What I remember is the conversation.
-
-I had come with one problem.
-
-He had discovered another one.
-
-My problem disappeared.
-
-His remained.
-
-And somewhere between medicine and comedy, we both left with evidence that our version of the story had been correct.
+That was the moment the story became permanent. Perhaps he was medically right to stay interested in my nose; I cannot judge that now. What I remember is the shape of the conversation. I had come with one problem, and he had found another. My problem disappeared, his remained, and we both left believing our version of the story had been the correct one.

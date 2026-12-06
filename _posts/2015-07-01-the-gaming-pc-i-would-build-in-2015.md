@@ -11,49 +11,55 @@ tags:
   - technology
 ---
 
-June 2015 was a crowded month. NVIDIA launched the GTX 980 Ti on June 1, AMD followed with the R9 390X in the middle of the month and the R9 Fury X a week later, and on the same day as the 980 Ti, Microsoft announced that Windows 10 will arrive on July 29, bringing DirectX 12 with it. Add The Witcher 3 in May and the PC port of GTA V in April, and this is a summer when a lot of people are thinking about a new machine. Here is the one I would build on July 1, 2015: gaming performance first, then reliability, cooling and years of use.
+June 2015 was a crowded month. NVIDIA launched the GTX 980 Ti on June 1, AMD followed with the R9 390X in the middle of the month and the R9 Fury X a week later, and on the same day as the 980 Ti, Microsoft announced that Windows 10 will arrive on July 29, bringing DirectX 12 with it. Add The Witcher 3 in May and the PC port of GTA V in April, and this is a summer when a lot of people are thinking about a new machine. Here is the one I would build on July 1, 2015.
 
-### Where things stand
-
-NVIDIA's Maxwell architecture brought a big efficiency gain over Kepler. The GTX 980 (September 2014) came close to the dual-GPU GTX 690 while using about half the power, and the GTX 980 Ti now brings Maxwell's top chip down to a price I can justify.
-
-AMD is behind. The R9 390X is a competent 4K card with 8 GB of GDDR5, but it runs hot, uses more power than comparable NVIDIA cards, and at 1440p the 980 Ti matches or beats it. AMD's real new architecture, Fiji, is in the R9 Fury X, but its 4 GB of HBM is a limit at 4K.
-
-Intel's Skylake and DDR4 for mainstream desktops are expected later this year; neither is on sale today. The Witcher 3 has become the GPU benchmark everyone uses, alongside GTA V, Batman: Arkham Knight and Project Cars.
-
-### What I would buy
+### The short version
 
 - **CPU:** Intel Core i7-4790K
 - **GPU:** NVIDIA GeForce GTX 980 Ti 6 GB
-- **Motherboard:** ASUS Maximus VII Hero
+- **Motherboard:** ASUS Maximus VII Hero (Z97)
 - **Memory:** 16 GB DDR3-2133
 - **Storage:** Samsung 850 Pro 512 GB SSD + 2 TB WD Black
 - **Power supply:** EVGA SuperNOVA 750 G2
 - **Case:** Fractal Design Define R5
 - **CPU cooling:** Noctua NH-D15
-- **Gaming target:** 1440p high refresh, with practical entry into 4K
+- **Gaming target:** 1440p at high refresh rates, with a realistic start on 4K
 
-### The card first
+Anyone who read last year's list will notice that the processor, motherboard, memory, hard drive and cooler have not changed. That is not laziness. On the CPU side, almost nothing new has reached the shelves in twelve months. Everything interesting this year happened in graphics.
 
-This time the graphics card is the reason for the whole machine. The GTX 980 Ti costs $649 and uses the same GM200 chip as the $999 Titan X, with two SMMs disabled and 6 GB of memory instead of 12 GB. In most gaming benchmarks it delivers 90–95% of Titan X performance at 65% of the price. Six gigabytes is enough for 4K this year and far more future-proof than the 2 GB of the 2012 flagships.
+### A year of graphics cards
 
-The R9 Fury X is a genuine alternative, but it runs warmer and louder under sustained load. In a build aimed at quiet operation, with the Define R5 and the NH-D15, the 980 Ti fits better.
+NVIDIA's Maxwell architecture finally arrived at the high end last September. The GTX 980 came close to the old dual-GPU GTX 690 while drawing about half the power. In March came the Titan X at $999, with the full GM200 chip and 12 GB of memory. The GTX 980 Ti, at $649, uses the same chip with two of its 24 SMM blocks disabled and 6 GB of memory. In most game benchmarks it is within a few percent of the Titan X. For a gaming machine, there is no reason to pay the extra $350.
 
-### Then the processor
+Six gigabytes is also the answer to last year's worry. In 2014 the fastest cards had 3 GB, and games like Watch Dogs were already filling it. With 6 GB, 1440p with high-resolution textures is comfortable, and 4K is possible in many titles.
 
-With Skylake not yet here, the choice is between the mature 4790K on Z97 and Intel's X99 platform with Haswell-E, which offers six to eight cores at a much higher cost. For a gaming machine, the 4790K wins: up to 4.4 GHz turbo, a proven platform and strong single-core performance. The coming Skylake change is a reason to think about value carefully, but the 4790K will run games well for years.
+### The AMD question
 
-### The catch
+AMD has two new cards worth considering. The R9 390X ($429) is a refreshed 290X with 8 GB of memory. It is good value, but it uses much more power than the 980 Ti and is clearly slower at 1440p.
 
-Z97 and LGA1150 are near the end of their life, and DDR4 is coming to the mainstream later this year. In six months this machine will sit on an older platform. I accept that, because in a gaming PC the graphics card's lifespan matters more than the CPU platform's.
+The R9 Fury X is more interesting. It costs the same $649 as the 980 Ti and uses AMD's new Fiji chip with 4 GB of HBM, a new kind of memory stacked next to the GPU. It comes with a built-in liquid cooler, and under load it runs cool and quiet. I still choose the 980 Ti, for three reasons. The 980 Ti is a little faster in most reviews at 1440p. The Fury X's 4 GB is a limit at 4K, which is exactly where its fast memory should shine. And the radiator needs its own 120 mm fan mount, while launch reviews reported a high-pitched pump noise on some early cards. In a case built for silence, like the Define R5, that noise would be the loudest thing in the room.
 
-### The bill
+### The one surprise of the month
 
-About **$1,900–2,200** for everything, at U.S. prices. Shops differ, so read it as a range.
+Batman: Arkham Knight came out on June 23, and the PC version was so badly broken (low frame rates, stutter, missing effects) that Warner Bros. stopped selling it two days later. It is a good reminder that a powerful PC cannot fix a bad port. A strong card helps, but it is the developer who decides whether a game runs well.
 
-### Last word
+### Weak points
 
-Most of the excitement is in the 980 Ti. The Witcher 3 at 1440p on ultra settings is a beautiful thing, and the rest of the machine exists to keep that card fed, cool and quiet. Everything in this list was on sale by July 1; whatever Windows 10 and DirectX 12 add later is a bonus.
+The platform is old. Z97 and LGA1150 are near the end of their life, and Intel's Skylake, with DDR4 on mainstream boards, is expected later this year. Six months from now, this machine will look a generation behind on paper. I accept that, because the 4790K is still one of the fastest gaming processors you can buy today, and in games it is the graphics card that ages first.
+
+DirectX 12 is the other unknown. It arrives with Windows 10 at the end of this month, but no DirectX 12 game is on sale yet, so nobody can say which card will benefit most. I am not counting it.
+
+### What a 2014 owner should do
+
+The unchanged half of the list has a practical meaning. Someone who built last year's machine already has the same processor, board, memory and cooler, and a 750 W supply that can handle a 980 Ti easily. For that person, the whole upgrade is one card: sell the 780 Ti, fit a 980 Ti, and get most of the improvement this full build offers, including the doubled video memory, for a fraction of the price. The SSD swap and the new case are nice, not necessary.
+
+That is the quiet benefit of a slow year for processors. When CPU platforms stand still, a well-chosen machine can be renewed one part at a time, and good power supplies, coolers and cases really do last more than one generation. When Skylake and DDR4 arrive, the calculation changes, because a new processor will also mean a new board and new memory.
+
+### Cost
+
+The whole machine lands at about **$1,900–2,200** in U.S. shops. The 980 Ti alone is about a third of that. If the budget is tight, a Samsung 850 EVO instead of the Pro is the easiest saving, with almost no difference in daily use.
+
+Most of the excitement in this build is one card. The Witcher 3 at 1440p on ultra settings is a beautiful thing, and the rest of the machine exists to keep the 980 Ti fed, cool and quiet.
 
 ## Afterwards
 

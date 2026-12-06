@@ -13,693 +13,124 @@ tags:
    - formal-systems
 ---
 
-A program runs.
-
-It produces output.
-
-It passes tests.
-
-Is it correct?
-
-That question is deeper than it first appears.
-
-To call a program correct, we need more than successful execution.
-
-We need a specification of what the program is supposed to do.
+A program runs, produces output and passes its tests. Is it correct? The question is deeper than it first appears, because successful execution only tells us that nothing visibly went wrong on the inputs we happened to try. To call a program correct we need something more basic: a statement of what the program is supposed to do.
 
 ## Correct Relative to What?
 
-A program cannot be correct in the abstract.
+A program cannot be correct in the abstract. It is correct relative to a **specification**. Suppose a sorting function receives a list $$[a_1,a_2,\ldots,a_n]$$. A reasonable specification requires two things: the output contains exactly the same elements as the input, and the output is in nondecreasing order. Only once both conditions are written down can we ask whether a particular implementation meets them. A function that always returns `42` is perfectly predictable, but it is not a correct sorting algorithm. Correctness is a relation between an implementation and an intended behavior, never a property of code on its own.
 
-It is correct relative to a **specification**.
-
-Suppose a sorting function receives:
-
-$$
-[a_1,a_2,\ldots,a_n]
-$$
-
-A reasonable specification might require:
-
-- output contains exactly the same elements,
-- output is in nondecreasing order.
-
-Only then can correctness be evaluated.
-
-## Specification Comes First
-
-Without a specification, observed behavior may look acceptable while violating the actual goal.
-
-A program that always returns:
-
-`42`
-
-is perfectly predictable.
-
-It is not a correct sorting algorithm.
-
-Correctness is a relation between:
-
-- implementation,
-- intended behavior.
-
-## Functional Correctness
-
-Functional correctness asks whether the program returns the right result.
-
-For a function computing factorial:
+The same idea applies to any function. If we want a program to compute the factorial,
 
 $$
 f(n)=n!
 $$
 
-we want:
+then functional correctness means
 
 $$
 program(n)=n!
 $$
 
-for every valid n.
+for every valid $$n$$. Here a further distinction matters. A program is **partially correct** if, whenever it terminates, its result satisfies the specification. This says nothing about whether it terminates at all; an infinite loop is partially correct in a vacuous sense, since it never returns a wrong answer. **Total correctness** adds termination: the program must eventually finish and must produce the right result. Total correctness is usually what people mean when they say a program "works".
 
-## Partial Correctness
+## What Testing Can and Cannot Show
 
-A program is partially correct if:
+The most common way to gain confidence is testing: run the program on selected inputs and compare the actual output with the expected output. Testing is essential, but it has a built-in limit. In his 1970 *Notes on Structured Programming*, Edsger Dijkstra put it this way: testing can show the presence of bugs, but never their absence. The reason is that a program may have infinitely many possible inputs or states, and a finite test suite samples only some of them.
 
-whenever it terminates,
-
-its result satisfies the specification.
-
-This does not guarantee termination.
-
-An infinite loop can be partially correct in a vacuous sense if it never returns an incorrect result.
-
-## Total Correctness
-
-Total correctness requires:
-
-- partial correctness,
-- termination.
-
-So the program must:
-
-1. eventually finish,
-2. produce the correct result.
-
-This is usually what users mean by "works."
-
-## Testing
-
-The most common way to gain confidence is testing.
-
-Run the program on selected inputs.
-
-Compare actual output with expected output.
-
-Testing is essential.
-
-But testing has limits.
-
-## Dijkstra's Observation
-
-A famous principle attributed to Edsger Dijkstra is that testing can reveal the presence of bugs, but not prove their absence.
-
-The reason is simple.
-
-A program may have infinitely many possible inputs or states.
-
-A finite test suite samples only some of them.
-
-## Exhaustive Testing
-
-For small finite domains, exhaustive testing may be possible.
-
-A Boolean function with three inputs has only:
+For small finite domains, exhaustive testing is possible. A Boolean function with three inputs has only
 
 $$
 2^3=8
 $$
 
-cases.
-
-Test all eight.
-
-But real systems often have enormous state spaces.
-
-## State Explosion
-
-Suppose a system has 100 Boolean state variables.
-
-Then there are:
+cases, and we can simply check all eight. Real systems are different. A system with 100 Boolean state variables has
 
 $$
 2^{100}
 $$
 
-possible configurations.
+possible configurations, which is more than $$10^{30}$$. No machine will ever visit them all. This combinatorial explosion is what limits brute-force confidence.
 
-Exhaustive testing becomes impossible.
+Testers respond by choosing inputs cleverly. Boundary cases such as empty input, minimum and maximum values, duplicates and malformed data often expose hidden assumptions. **Property-based testing**, made popular by the QuickCheck library for Haskell, goes a step further: instead of listing expected outputs by hand, we state general properties (for sorting, that the result is ordered and is a permutation of the input) and let the framework generate many examples. Random testing and **fuzzing**, which feeds a program unusual, malformed or adversarial inputs, have become especially effective in security work, where they find crashes that human-written tests overlook. All of these methods improve coverage. None of them proves universality, because a high probability of detecting bugs is still not a proof that none remain.
 
-Combinatorial explosion limits brute-force confidence.
+**Static analysis** takes a different route: it examines code without executing it, inferring properties such as whether variables are initialized, whether a null reference is possible, or whether some code is unreachable. A *sound* analyzer guarantees that if it says an error cannot occur, then it really cannot occur within its model; to keep that guarantee, it must sometimes raise false alarms. Rice's theorem tells us that every non-trivial semantic property of programs is undecidable, so no analyzer can be both perfectly precise and applicable to arbitrary programs. Here undecidability stops being a theorem in a textbook and becomes an everyday engineering fact.
 
-## Edge Cases
+## Reasoning About Programs Logically
 
-Good testing seeks inputs likely to reveal mistakes:
-
-- empty input,
-- minimum values,
-- maximum values,
-- duplicate values,
-- malformed input.
-
-Boundary conditions often expose hidden assumptions.
-
-## Property-Based Testing
-
-Instead of listing expected outputs manually, property-based testing specifies general properties.
-
-For sorting:
-
-- result is ordered,
-- result is a permutation of input.
-
-The testing framework generates many examples.
-
-This improves coverage.
-
-But it still does not prove universality.
-
-## Random Testing
-
-Random inputs can expose unexpected bugs.
-
-They are especially useful when the input space is large.
-
-Yet randomness can miss rare failures.
-
-Probability of detection is not proof of absence.
-
-## Fuzzing
-
-Fuzzing generates unusual, malformed, or adversarial inputs.
-
-It has become extremely effective in security testing.
-
-Fuzzers discover crashes that human-written tests may overlook.
-
-Again, discovery of bugs is easier than certification of no bugs.
-
-## Static Analysis
-
-Static analysis examines code without executing every possible run.
-
-It can infer properties such as:
-
-- variable initialization,
-- possible null references,
-- unreachable code.
-
-Static analysis trades precision against tractability.
-
-## Sound Analysis
-
-A sound analyzer may guarantee:
-
-If it says a certain error cannot occur, then the error really cannot occur within the model.
-
-To remain sound, it may produce false alarms.
-
-## Incomplete Analysis
-
-Because general semantic program properties are undecidable, no static analyzer can be both:
-
-- perfect,
-- universally applicable
-
-for arbitrary programs.
-
-Undecidability becomes an engineering fact.
-
-## Assertions
-
-An assertion states a condition expected to be true at some point.
-
-Example:
+The alternative to sampling behavior is reasoning about it. The simplest tool is the **assertion**, a condition expected to hold at a certain point:
 
 ```text
 assert balance >= 0
 ```
 
-Assertions convert assumptions into executable checks.
-
-They make hidden expectations visible.
-
-## Preconditions
-
-A **precondition** describes what must hold before a function runs.
-
-For division:
-
-$$
-b\neq0
-$$
-
-may be required.
-
-Correctness can depend on callers satisfying the precondition.
-
-## Postconditions
-
-A **postcondition** describes what must hold after execution.
-
-For:
-
-$$
-max(a,b)
-$$
-
-we might require:
+An assertion turns a hidden assumption into an executable check. Two kinds of assertion are especially important. A **precondition** states what must be true before a function runs; for division, $$b\neq0$$ may be required, and correctness then depends on callers respecting it. A **postcondition** states what must be true afterward. For $$max(a,b)$$ we might require
 
 $$
 result\geq a
 $$
 
-and:
+and
 
 $$
 result\geq b
 $$
 
-and:
+and
 
 $$
 result=a \lor result=b
 $$
 
-## Hoare Triples
+The last condition is easy to forget, and without it a function returning $$a+b+1$$ for positive inputs would pass the first two.
 
-Tony Hoare introduced a notation:
+In his 1969 paper "An Axiomatic Basis for Computer Programming", Tony Hoare combined these ideas into a notation now called the Hoare triple:
 
 $$
 \{P\}\ C\ \{Q\}
 $$
 
-where:
-
-- P is precondition,
-- C is program,
-- Q is postcondition.
-
-It means:
-
-If P holds before C, and C terminates appropriately, then Q holds afterward.
-
-## Example
-
-For:
-
-```text
-x := x + 1
-```
-
-we may write:
+Here $$P$$ is the precondition, $$C$$ is the program and $$Q$$ is the postcondition. The triple means that if $$P$$ holds before $$C$$ runs and $$C$$ terminates, then $$Q$$ holds afterward. For a single assignment we can write
 
 $$
 \{x=4\}\ x:=x+1\ \{x=5\}
 $$
 
-This turns program behavior into logical reasoning.
+Hoare logic supplies rules for assignments, sequences, conditionals and loops, so that a whole program can be treated as a mathematical object and its correctness as a theorem.
 
-## Hoare Logic
-
-Hoare logic provides rules for reasoning about:
-
-- assignments,
-- sequences,
-- conditionals,
-- loops.
-
-Programs become mathematical objects.
-
-Correctness becomes proof.
-
-## Loop Invariants
-
-Loops are especially difficult.
-
-A **loop invariant** is a property true:
-
-- before the loop,
-- after every iteration.
-
-At termination, the invariant helps establish the postcondition.
-
-## Example: Summation
-
-Suppose after k iterations:
+Loops are the hard part, because they may run any number of times. The key idea is the **loop invariant**, a property that is true before the loop starts and remains true after every iteration. In a summation loop, the invariant might say that after $$k$$ iterations
 
 $$
 sum=a_1+\cdots+a_k
 $$
 
-If this invariant is preserved, then when k reaches n:
+If each iteration preserves this, then when $$k$$ reaches $$n$$ we know
 
 $$
 sum=a_1+\cdots+a_n
 $$
 
-The invariant compresses reasoning across arbitrarily many iterations.
+The invariant compresses reasoning about arbitrarily many iterations into a single inductive step. It does not, however, show that the loop ends. For that we use a **variant** or ranking function: a quantity that decreases on every iteration and cannot decrease forever, typically a natural number, since the natural numbers have no infinite descending chain. Functional programs often get termination for free through structural recursion: a function on trees calls itself only on subtrees, and the shrinking structure is itself the measure.
 
-## Termination Proofs
+## From Proofs on Paper to Machine-Checked Proofs
 
-Correct output is not enough.
+**Formal verification** pushes this approach to its conclusion. Instead of testing examples, we prove that for every allowed input the specification holds. Proof assistants such as Coq, Lean and Isabelle make these proofs machine-checked: a human constructs or guides the proof, and a small trusted kernel checks every step. The most famous result is CompCert, a C compiler developed by Xavier Leroy and colleagues and verified in Coq, whose proof shows that the compiled code behaves as the source program's semantics say it should. A verified compiler removes one large component from the "trusted computing base", although hardware and the specifications themselves still have to be trusted.
 
-We also need to show a loop terminates.
+For systems that react to their environment over time, **model checking** offers an automatic alternative. It explores a state-transition model of the system and checks properties written in temporal logic, such as "every request is eventually answered" or "two processes are never in the critical section at the same time". These examples illustrate the two basic kinds of property. A **safety** property says that something bad never happens, for example that two trains never occupy the same track section; a violation can be shown by a finite run that ends in the bad state. A **liveness** property says that something good eventually happens, for example that every accepted request eventually receives a response; this is different from the mere absence of errors, since a system that does nothing at all is perfectly safe. For finite-state systems, model checking can be exhaustive. Large systems are often handled by **refinement**: start with an abstract specification, add implementation detail step by step, and prove at each step that behavior is preserved.
 
-A common method uses a **variant** or ranking function that:
+Not all verification is heavy. Type systems are lightweight formal verification that programmers use every day. A compiler that checks types proves, for every run, that an operation receives an integer, that a reference cannot be null, or (in a language like Rust) that a value has the required ownership, and whole categories of mistakes disappear. Dependent types go further, letting types mention values, so that a vector type can carry its length. At this point programs and proofs begin to merge, which is exactly what the Curry–Howard correspondence describes: propositions correspond to types and proofs correspond to programs, so a program of a given type is evidence for the matching proposition.
 
-- decreases each iteration,
-- cannot decrease forever.
+## The Limits of Any Proof
 
-Natural numbers provide a well-founded order.
-
-## Structural Recursion
-
-Functional programs often guarantee termination by recursive calls on structurally smaller data.
-
-A tree function calls itself on subtrees.
-
-The structure itself provides a termination measure.
-
-## Formal Verification
-
-Formal verification uses mathematical proof to establish program properties.
-
-Instead of testing examples, we prove:
-
-for every allowed input,
-
-the specification holds.
-
-This can provide extremely strong assurance.
-
-## Proof Assistants
-
-Systems such as:
-
-- Coq,
-- Lean,
-- Isabelle
-
-allow machine-checked proofs.
-
-A human constructs or guides the proof.
-
-A small trusted kernel checks correctness.
-
-## Model Checking
-
-Model checking explores state-transition models automatically.
-
-It verifies properties such as:
-
-- safety,
-- liveness,
-- deadlock freedom.
-
-For finite-state systems, model checking can be exhaustive.
-
-## Temporal Logic
-
-Properties of reactive systems often concern time.
-
-Examples:
-
-- request is eventually answered,
-- two processes are never simultaneously in a critical section.
-
-Temporal logic expresses such requirements.
-
-## Safety
-
-A safety property says:
-
-something bad never happens.
-
-Example:
-
-Two trains never occupy the same track section.
-
-A finite bad prefix can often demonstrate failure.
-
-## Liveness
-
-A liveness property says:
-
-something good eventually happens.
-
-Example:
-
-Every accepted request eventually receives a response.
-
-Liveness is different from absence of error.
-
-## Refinement
-
-Large systems can be verified through refinement.
-
-Start with an abstract specification.
-
-Gradually introduce implementation detail.
-
-At each step, prove behavior is preserved.
-
-This manages complexity.
-
-## Type Systems
-
-Type systems are lightweight formal verification.
-
-A compiler may prove properties such as:
-
-- this operation receives an integer,
-- this reference cannot be null,
-- this value has the required ownership.
-
-Types eliminate whole categories of mistakes.
-
-## Dependent Types
-
-Dependent type systems allow types to express richer properties involving values.
-
-For example, a vector type might encode its length.
-
-Programs and proofs begin to merge.
-
-## Curry–Howard Returns
-
-The Curry–Howard correspondence relates:
-
-- propositions to types,
-- proofs to programs.
-
-A program inhabiting a type can serve as evidence for a proposition.
-
-Logic and computation meet again.
-
-## Verified Compilers
-
-A verified compiler has machine-checked proofs that compilation preserves specified program semantics.
-
-This reduces one part of the trusted computing base.
-
-But hardware and specifications still matter.
-
-## Specification Bugs
-
-A program can be verified against the wrong specification.
-
-Formal proof then guarantees the wrong thing perfectly.
-
-Verification cannot rescue a mistaken goal.
-
-## The Specification Problem
-
-Suppose an autonomous vehicle is specified to:
-
-"minimize travel time."
-
-The implementation may satisfy this exactly.
-
-But the specification may omit:
-
-- safety,
-- comfort,
-- legality.
-
-Correctness is only as meaningful as the specification.
-
-## Security Correctness
-
-Security introduces adversaries.
-
-A program may be functionally correct yet vulnerable to:
-
-- side channels,
-- injection,
-- privilege escalation.
-
-Security properties require explicit threat models.
-
-## Probabilistic Programs
-
-Some algorithms are randomized.
-
-Correctness may be expressed probabilistically:
+A proof is only as good as what it proves. A program can be verified against the wrong specification, and then formal methods guarantee the wrong thing perfectly. Suppose an autonomous vehicle is specified to "minimize travel time". An implementation may satisfy this exactly while ignoring safety, comfort and the law, because the specification never mentioned them. Security adds adversaries: a program can be functionally correct and still leak secrets through timing side channels or allow injection or privilege escalation, and such properties need an explicit threat model before they can even be stated. Other kinds of program need other notions of correctness. A randomized algorithm may be specified probabilistically,
 
 $$
 Pr[\text{correct output}] \geq 1-\epsilon
 $$
 
-Verification must then reason about distributions.
+and its verification must reason about distributions. A numerical program works in floating-point arithmetic, where an algorithm that is correct over the real numbers can behave differently in finite precision, so correctness has to be stated as an error bound.
 
-## Numerical Programs
+Concurrency and distribution make everything harder. The possible interleavings of concurrent threads grow combinatorially, and a race condition, where the result depends on the uncontrolled order of events, may appear only under rare timing and slip past ordinary deterministic tests. Distributed systems add delay, message loss and partial failure, and no component ever sees the whole system at once. A distributed protocol is therefore correct only under stated assumptions, for example that at most $$f$$ nodes fail and that messages are eventually delivered. Change the fault model and the proof may no longer apply.
 
-Floating-point arithmetic introduces approximation.
+So a correctness proof establishes something precise: given these assumptions, this implementation satisfies this specification. That is enormously valuable, but it is not certainty about the physical world. Software proofs assume the hardware follows its model, and cosmic-ray bit flips, manufacturing faults or malicious chips can violate that model. Source-level proofs assume the compiler preserves meaning, and compilers have bugs too. Verified toolchains narrow the circle of trust; they do not remove it.
 
-A mathematically correct real-number algorithm can behave differently in finite precision.
-
-Correctness may require error bounds.
-
-## Concurrency
-
-Concurrent programs are especially hard to reason about.
-
-Possible interleavings can explode combinatorially.
-
-Bugs may appear only under rare timing conditions.
-
-## Race Conditions
-
-A race condition occurs when result depends on uncontrolled ordering of concurrent events.
-
-Traditional deterministic testing may miss it.
-
-Correctness must include synchronization properties.
-
-## Distributed Systems
-
-Distributed systems introduce:
-
-- delay,
-- message loss,
-- partial failure.
-
-No component sees the whole system instantly.
-
-Correctness must be defined under explicit assumptions about the network.
-
-## Fault Models
-
-A distributed protocol may be correct if:
-
-- at most f nodes fail,
-- messages are eventually delivered.
-
-Change the assumptions and the proof may no longer apply.
-
-Correctness is conditional.
-
-## The Real Meaning of a Proof
-
-A correctness proof establishes:
-
-Given these assumptions,
-
-this implementation satisfies this specification.
-
-That is enormously valuable.
-
-It is not metaphysical certainty about the entire physical world.
-
-## Hardware Faults
-
-Formal software proofs usually assume hardware behaves according to a model.
-
-Cosmic rays, manufacturing faults, or malicious hardware may violate it.
-
-Every proof has a boundary.
-
-## Compiler and Toolchain
-
-Source-level correctness may depend on the compiler preserving semantics.
-
-Compilers themselves can have bugs.
-
-Verified toolchains reduce this risk.
-
-Trust can be narrowed but not eliminated entirely.
-
-## Human Review
-
-Code review remains useful because many failures involve:
-
-- misunderstood requirements,
-- maintainability,
-- architecture.
-
-Formal methods answer precise questions.
-
-Humans decide which questions matter.
-
-## Testing and Proof Are Complementary
-
-Testing is excellent for:
-
-- discovering unexpected behavior,
-- validating assumptions about real environments.
-
-Proof is excellent for:
-
-- universal claims inside a model.
-
-Strong engineering uses both.
-
-## The Philosophical Lesson
-
-Program correctness is never just:
-
-"It seems to work."
-
-It is a structured relationship among:
-
-- specification,
-- implementation,
-- assumptions,
-- proof or evidence.
-
-Formal verification can provide remarkable certainty.
-
-But certainty is always relative to what has been formalized.
-
-## The Next Question
-
-Computer science gives us models powerful enough to:
-
-- predict,
-- simulate,
-- verify,
-- explain.
-
-But how far can computational explanation go?
-
-Can computation explain:
-
-- life,
-- mind,
-- physical law?
-
-Or is it only one level among many?
-
-The next essay asks:
-
-**Can Computation Explain Nature?**
+This is why testing, proof and human review belong together. Testing is good at discovering unexpected behavior and checking assumptions about real environments. Proof is good at universal claims inside a model. Code review catches what neither can reach: misunderstood requirements, poor architecture, code that nobody will be able to maintain. Formal methods answer precise questions, but people still decide which questions matter. "It seems to work" is never the full story of correctness. The full story is a relationship among a specification, an implementation, a set of assumptions and the evidence that connects them, and our confidence can only ever be as good as the weakest of the four.

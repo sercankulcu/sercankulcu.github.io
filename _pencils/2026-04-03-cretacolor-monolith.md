@@ -11,144 +11,36 @@ tags:
    - pencil-origins
 ---
 
-A wooden pencil gives graphite a handle.
-
-The Cretacolor Monolith asks what happens when the handle disappears.
+A wooden pencil gives graphite a handle. The Cretacolor Monolith asks what happens when the handle disappears. Instead of a narrow core glued between two wooden slats, almost the entire pencil is made of the drawing material itself. Cretacolor describes it as a 7 mm solid graphite pencil covered only by a thin layer of varnish. It still looks and feels like a pencil, but structurally it is much closer to a graphite stick shaped for careful handling.
 
 ## When the Handle Disappears
 
-Instead of placing a narrow graphite core between two wooden slats, Monolith makes almost the entire pencil from the drawing material itself. Cretacolor describes the modern version as a 7 mm solid graphite pencil covered only by a thin layer of varnish. The result still looks and feels like a pencil, but structurally it is much closer to a graphite stick shaped for precise handling.
+That difference changes how the tool can be used. With an ordinary wooden pencil, only the exposed point touches the paper; even a soft, wide core is limited by the wood around it. A Monolith can be sharpened to a normal point, but once some varnish is worn or scraped away, the artist can also use the broad side of the body. One tool moves from a thin contour to a wide field of tone without a change of pencil.
 
-That difference changes how the tool can be used.
-
-With an ordinary wooden pencil, only the exposed point can touch the paper. Even if the core is soft and wide, the wood limits the useful drawing surface. A Monolith can still be sharpened to a conventional point, but the artist can also use the broad side of the graphite body once enough varnish has been removed.
-
-One tool can therefore move from a thin contour to a wide tonal field without changing pencils.
-
-This is the central advantage of the woodless format.
-
-It is not simply that there is “more graphite.”
-
-The geometry of the usable material is different.
-
-A traditional 2B drawing pencil may contain a core around a few millimeters wide. Monolith has a graphite body about 7 mm across. Turned on its side, it can cover paper much faster. Rotated back toward a sharpened edge, it can return to controlled detail.
-
-That makes it especially useful for drawings that alternate between structure and mass.
-
-A portrait can begin with a light outline, move into broad cheek and hair shadows, then return to sharper accents. A landscape can use the side for sky or distant tone and the point for branches or architecture. The pencil remains the same; only the contact area changes.
+So the advantage is not simply "more graphite". It is the geometry of the usable material. A typical drawing pencil has a core a few millimetres wide, while the Monolith is about 7 mm of graphite all the way through. Turned on its side, it covers paper quickly; rotated back to a sharpened edge, it returns to detail. A portrait can start with a light outline, move into broad shadows in the hair and cheeks, and finish with sharp accents. A landscape can use the side for sky and distance and the point for branches or rooftops. The pencil stays the same; only the contact area changes.
 
 ## Six Grades, All Soft
 
-Cretacolor currently offers Monolith in six grades: HB, 2B, 4B, 6B, 8B, and 9B.
+Cretacolor offers the Monolith in six grades: HB, 2B, 4B, 6B, 8B and 9B. The lack of H grades makes sense. Woodless graphite is most useful when the artist wants a generous deposit of material, and soft grades give darker marks that suit broad shading and quick, expressive sketching. HB keeps some control; 8B and 9B push the tool towards dense, velvety blacks.
 
-The absence of hard H grades makes sense.
-
-Woodless graphite is most distinctive when the artist wants a generous deposit of material. Softer grades create darker marks and are better suited to broad shading, expressive sketching, and large tonal transitions. HB keeps some control, while 8B and 9B move the tool toward dense, soft graphite drawing.
-
-The grading still works on the familiar graphite principle, but the handling changes because so much more material can contact the paper at once.
-
-A 6B wooden pencil and a 6B Monolith do not automatically feel like equivalent tools.
-
-The grade describes the core formulation.
-
-The body describes how that formulation reaches the page.
+The grade still describes the core formulation, but it does not tell the whole story. A 6B wooden pencil and a 6B Monolith do not feel like the same tool, because so much more material can reach the paper at once. The grade describes the graphite; the body describes how that graphite meets the page.
 
 ## Building Tone Without Burnishing
 
-This becomes obvious when making a gradient.
+This becomes obvious when making a gradient. With a normal pencil, broad tone comes from repeated strokes, cross-hatching or a long point held at a low angle. With a Monolith, a large graphite surface meets the paper directly, and a grey field appears in a few passes. That speed needs control. Soft graphite turns shiny when it is pressed hard, large deposits smear, and a heavy side stroke can fill the tooth of the paper before the drawing is finished. Several light layers usually work better than one forced dark pass.
 
-With a normal pencil, broad tone often comes from repeated strokes, cross-hatching, or using a long exposed point at a shallow angle. With Monolith, a large surface of graphite can meet the paper directly. A broad grey field can appear in fewer passes.
+Paper matters as much as grade. Smooth paper shows the Monolith's ability to make dense, even passages and clean edges. Rougher paper catches graphite on its raised texture and gives a broken, granular tone, and because the contact area is so large, that texture quickly becomes part of the image. Try the same 4B side stroke on smooth Bristol board, ordinary drawing paper and rough watercolour paper: the graphite is unchanged, yet the three samples look like different media.
 
-That speed can be useful, but it also demands control.
-
-Soft graphite can become shiny when heavily burnished. Large deposits can smear. A broad Monolith stroke can fill the tooth of the paper quickly.
-
-The tool rewards light pressure.
-
-It is often better to build several thin layers than to force a dark value in one pass.
-
-Paper matters here just as much as grade.
-
-A smooth paper emphasizes the Monolith's ability to create dense, even passages and sharp edges. A rougher drawing paper catches graphite on its raised texture, creating broken, granular tone. Because the contact area is large, that texture can become a visible part of the drawing very quickly.
-
-This makes Monolith useful for testing paper itself.
-
-Use the same 4B on smooth Bristol, medium drawing paper, and rough watercolor paper. The graphite is unchanged, yet the side strokes can look like three different media.
-
-The pencil is also more efficient in a literal sense.
-
-Cretacolor notes that a solid Monolith has no wooden casing, so essentially the whole body is usable drawing material. Even graphite removed during sharpening can be saved and used for effects.
-
-That possibility is easy to overlook.
-
-Graphite dust can be spread with a brush, cloth, paper stump, or other blending tool. It can establish a soft background tone before sharper pencil work is added. In a wooden pencil, shavings are mostly waste. In a woodless pencil, the material removed by sharpening is still graphite.
+The format is also economical. With no wooden casing, nearly the whole body is drawing material, and Cretacolor points out that even the dust from sharpening can be saved. Spread with a brush, cloth or paper stump, it makes a soft background tone before sharper work goes on top. Wooden pencil shavings are waste; Monolith shavings are still graphite.
 
 ## The Trade-Off for Losing Wood
 
-The absence of wood creates a trade-off, however.
+Wood does more than provide a grip: it protects a fragile core. An ordinary pencil can survive a fall that might crack a solid graphite body, and the thin varnish on a Monolith keeps fingers clean but adds no real strength. It is safer stored in a case where it cannot knock against harder tools. That fragility is the price of the design. The artist gets direct access to a large mass of graphite and gives up some protection in return.
 
-Wood does more than provide a grip.
-
-It protects a fragile core.
-
-A conventional pencil can survive impacts that might crack a large exposed graphite body. A Monolith therefore benefits from more careful storage, especially in a case where it cannot strike harder tools.
-
-The thin varnish protects the user's fingers and gives the pencil a cleaner surface, but it cannot provide the structural reinforcement of a wooden barrel.
-
-That vulnerability is part of the design.
-
-The artist gains direct access to a large mass of graphite and gives up some protection in return.
-
-## A Category of Its Own
-
-For collectors, woodless pencils deserve their own category.
-
-They are easy to misfile as oversized graphite sticks, yet products such as Monolith preserve important pencil characteristics: a cylindrical hand-held form, printed identification, graded variants, a sharpenable point, and a finish designed for direct handling.
-
-At the same time, the missing wood makes them mechanically different from almost every traditional pencil in a collection.
-
-That difference is worth documenting.
-
-Record the diameter.
-
-Record whether the body is fully varnished.
-
-Photograph the end before sharpening.
-
-Compare the imprint placement between generations.
-
-Keep one unsharpened example if possible, because sharpening permanently changes the visual geometry of a solid-graphite pencil more dramatically than it changes an ordinary wooden one.
-
-A used example is equally valuable.
-
-It shows how the varnish wears, how much of the side the artist exposes, and whether the pencil was treated as a precision point or as a broad graphite block.
-
-Wear becomes evidence of technique.
+For anyone who keeps pencils as well as uses them, woodless pencils deserve their own place. They are easy to file away as oversized graphite sticks, yet the Monolith keeps the main features of a pencil: a round body made to be held, printed identification, a graded range, and a point that can be sharpened. Because sharpening changes a solid-graphite pencil more drastically than a wooden one, an unsharpened example is worth keeping. A used one is just as interesting, since the worn varnish shows whether its owner treated it as a fine point or as a broad block.
 
 ## Cretacolor's Unusual Lineage
 
-Cretacolor itself has an unusual history for a pencil maker. Its lineage includes Carl Brevillier's Zeus pencil factory, founded in Vienna in 1863. The modern Cretacolor story took shape when pencil collector Hans Wolfgang Hromatka acquired the Hirm pencil factory in 1996 and later combined that tradition with Brevillier-Urban. The company explicitly lists Graphite Monolith among the innovations developed under this modern identity.
+Cretacolor has an unusual history for a pencil maker. Its roots go back to the Zeus pencil factory that Carl Brevillier founded in Vienna in 1863. The modern company took shape when the pencil collector Hans Wolfgang Hromatka bought the Hirm pencil factory in 1996, saving it from closure, and carried the old brand forward under the Cretacolor name. In 2008 Cretacolor took over Brevillier-Urban, joining the two branches of the Viennese tradition again. The company lists the graphite Monolith among the products developed under this modern identity.
 
-That makes Monolith more than an odd format in the catalog.
-
-It represents a company looking at one of the oldest pencil materials and changing the architecture around it.
-
-Graphite itself was not new.
-
-The innovation was deciding that the core no longer needed to hide inside wood.
-
-This is why the Monolith fits the collection differently from another premium HB or 2B.
-
-The Castell 9000, Hi-Uni, Grafwood, and similar pencils refine the traditional graphite pencil.
-
-Monolith changes the ratio between casing and core until the casing almost disappears.
-
-What remains is a pencil reduced to its drawing substance.
-
-Sharpen it, and it behaves like a pencil.
-
-Turn it sideways, and it behaves like a graphite stick.
-
-Scrape it, and it becomes graphite powder.
-
-Few pencils reveal so clearly that form can change what the same material is capable of doing.
+That history explains something about the pencil. Graphite was not new, and a company with roots in nineteenth-century Vienna had no need to reinvent it. The fresh idea was to stop hiding the core inside wood. Pencils such as the Castell 9000 or the Mitsubishi Hi-Uni refine the traditional design; the Monolith shrinks the casing until it is only a coat of varnish. Sharpened, it draws like a pencil. Turned sideways, it shades like a stick. Scraped, it becomes powder for blending. I know few other pencils that show so plainly how the shape of a tool decides what the same material can do.

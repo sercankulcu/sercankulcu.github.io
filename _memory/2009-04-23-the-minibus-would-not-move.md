@@ -8,20 +8,12 @@ tags:
    - coincidence
 ---
 
-Our hiking trips usually followed a familiar order. We left Ankara, ate something in the morning, walked for hours, reached the end of the route, and sometimes stopped at a local market before heading home. By late afternoon, everyone knew roughly what remained in the day.
+The minibus stopped and would not go any further. We got out and gathered around it: someone had an idea, someone tried to help, someone waited to be told what to do, and somebody found a reason to joke.
 
-On one trip, the minibus refused to continue.
+Until then the day had followed the usual order of our hikes from Ankara. We had left the city, eaten something in the morning and walked for hours to the end of the route. A stop at a local market was supposed to come next. It disappeared from the plan the moment the minibus gave up.
 
-The market disappeared from the plan immediately. People gathered around the vehicle instead. Someone offered an idea, someone tried to help, someone waited for instructions, and somebody inevitably found a reason to joke. I no longer remember exactly what was wrong with the minibus, and the memory does not need a mechanical diagnosis added years later.
+I no longer remember what was wrong with the engine. I remember that after a whole day on the same route, the group finally had one small problem in common. It was inconvenient, not dangerous. There was no summit to reach and no schedule worth protecting. Instead of walking through a market looking at things we did not need, we stood beside a broken journey and tried to get it moving again.
 
-What I remember is the mood.
+Eventually the trip continued. Most of those hikes have blurred into one long walk in my memory, and this one stays separate because it went wrong.
 
-We had spent the day walking the same route, but now the whole group had one small problem in common. There was no summit to reach and no schedule worth protecting. The delay gave us something unplanned to do together.
-
-Nothing about the situation was serious enough to frighten us. It was inconvenient, but not dangerous. That made room for a strange kind of enjoyment. Instead of walking through a market and looking at things we did not need, we stood beside a broken journey and tried to get it moving again.
-
-Eventually the trip continued. The market was gone, and I cannot remember what I had expected to find there anyway.
-
-I remember the minibus.
-
-The market had been on the itinerary. The minibus was the part that stayed.
+I cannot remember what I hoped to find at the market. I remember all of us standing around a minibus that would not move.

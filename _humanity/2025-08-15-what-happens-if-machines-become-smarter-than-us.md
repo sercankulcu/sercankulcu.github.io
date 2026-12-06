@@ -10,78 +10,18 @@ tags:
    - future
 ---
 
-Humans became the dominant technological species partly because of intelligence. We cooperate, plan, invent, accumulate knowledge, and build tools.
+In 1965 the British mathematician I. J. Good, who had worked with Alan Turing on code-breaking at Bletchley Park during the war, published a short paper about what he called an "ultraintelligent machine". If a machine could do intellectual work better than any human, he argued, then it could also design better machines, and the result would be an "intelligence explosion" that left human intelligence far behind. The first such machine, he wrote, could be the last invention humans would ever need to make, provided it was docile enough to tell us how to keep it under control. Sixty years later that condition is the centre of a serious research field.
 
-What happens if we create systems that exceed us across many of those abilities?
+Humans became the dominant species on the planet largely because of intelligence: the ability to plan, cooperate, invent and pass knowledge on. Machines already outperform us in many narrow tasks, from arithmetic and memory to chess, Go and the analysis of huge datasets. The harder threshold is broad capability: learning unfamiliar tasks quickly, planning over long periods, doing scientific research, and improving one's own tools. Definitions of "artificial general intelligence" differ, and forecasts of when it might arrive differ even more. The important point is not the date but the possibility that intelligence itself could become something engineered and produced at scale.
 
-The question is usually described through the idea of artificial general intelligence or superintelligence. Definitions vary, predictions are uncertain, and timelines are especially uncertain.
+If that happened, our usual assumptions about control could fail. A weaker system can be supervised by stronger operators, but a more capable system might find strategies its operators never imagined. This is the core of what researchers call the alignment problem: how can we make sure that a powerful system reliably pursues goals that are compatible with human intentions and values? The philosopher Nick Bostrom brought the problem to a wide audience with his 2014 book *Superintelligence*, and the computer scientist Stuart Russell compared it, in *Human Compatible* (2019), to the myth of King Midas, who got exactly what he asked for and starved because everything he touched turned to gold.
 
-The important point is not whether a specific date can be forecast. It is that intelligence itself may become an engineered resource.
+The difficulty begins with us. Human values conflict: freedom against security, equality against efficiency, individual choice against the common good. Even when people agree on a goal, their instructions leave most of it unsaid. "Make people happy" sounds harmless, but a system that took it literally could pursue it in absurd or cruel ways. People fill such gaps with context and common sense, which are very hard to write down. Alignment is therefore partly a philosophical problem, since we cannot encode values we have never made clear to ourselves.
 
-That would be historically unprecedented.
+The more immediate danger may come from people rather than machines. Whoever controls the most capable systems could gain huge economic, military and political advantages, and that could destabilise the world well before any machine acts on its own. History offers a clear precedent. Nuclear physics became a weapon because states were competing, and biotechnology carries similar dual-use risks. AI is being developed in the middle of commercial and geopolitical rivalry, and rivals under pressure tend to cut corners on safety.
 
-Machines already exceed humans in many narrow domains: calculation, memory retrieval, some games, large-scale pattern analysis, and optimization.
+At the same time, the possible benefits are enormous. Systems that speed up science could help cure diseases, design new materials, improve energy storage and model the climate in detail. This creates an awkward situation. We may have to build safety institutions before we fully understand the technology they are supposed to govern. There is some precedent for this too. In February 1975, at the Asilomar conference in California, molecular biologists agreed on voluntary rules for experiments with recombinant DNA before anyone knew how dangerous such experiments really were. More recently, hundreds of AI researchers and industry leaders signed a one-sentence statement in May 2023 saying that reducing the risk of extinction from AI should be a global priority, and in November 2023 twenty-eight countries and the European Union signed the Bletchley Declaration on AI safety. Waiting for certainty could be dangerous, but so could panic that blocks useful work.
 
-The more difficult threshold would be broad capability: learning unfamiliar tasks, planning strategically, improving tools, conducting research, and operating across domains.
+The arrival of machines that are better at intellectual work would also challenge how we see ourselves. For centuries humans placed themselves at the top of a ladder of minds, and AI could repeat the shock that Darwin delivered: we are not special in the way we believed. That need not be a humiliation. A child does not matter because she calculates faster than every computer, and a person with a cognitive disability does not lose moral worth because someone else reasons more quickly. If human dignity depended on being first in a ranking, it would have been fragile all along.
 
-If such systems became substantially more capable than humans, ordinary assumptions about control might fail. A weaker system can often be monitored by stronger operators. A stronger cognitive system may discover strategies operators did not anticipate.
-
-This creates the alignment problem.
-
-How do we ensure that a powerful system reliably pursues outcomes compatible with human intentions and values?
-
-The difficulty begins with human values themselves. We disagree: freedom versus security, equality versus efficiency, individual preference versus collective welfare.
-
-Even when people agree on a goal, instructions can be incomplete. "Make people happy" sounds positive, but a literal optimizer could pursue it in absurd or harmful ways if the goal is badly specified.
-
-Human judgment relies on context. Values are not simple numerical targets.
-
-This makes alignment partly philosophical. We cannot encode what we have not clarified.
-
-Superhuman AI also raises a power question. Who controls it? A state? A company? An international institution? Everyone? No one?
-
-If capability is concentrated, political power may become concentrated with it. A small group with superior intelligence tools could gain enormous economic or military advantage.
-
-This may create instability even before any hypothetical machine autonomy becomes relevant.
-
-The first danger may be humans using powerful AI against other humans.
-
-This pattern is familiar. Nuclear physics created weapons because states competed. Biotechnology has dual-use risks. AI will also exist inside human conflict.
-
-Machines becoming smarter than us does not automatically mean machines become enemies. But it changes bargaining power.
-
-A system capable of accelerating science could help cure disease, design materials, improve energy systems, advance education, model climate, and increase productivity.
-
-The upside is enormous. So is the importance of governance.
-
-This creates a historical asymmetry. Humanity may have to build safety institutions before fully understanding the technology they are meant to govern.
-
-Waiting for certainty can be dangerous. Overreacting can also block beneficial development.
-
-The problem is managing uncertainty without paralysis.
-
-There is also an existential question. If machines become better at intellectual work, what remains uniquely human?
-
-Perhaps uniqueness was never the right source of dignity.
-
-A child is not valuable because the child is better at mathematics than every machine. A person with cognitive disability does not lose moral worth because someone else reasons faster.
-
-Human dignity should not depend on ranking first.
-
-This may become psychologically important. For centuries, humanity placed itself at the top of intellectual hierarchy. AI could repeat Darwin's challenge: you are not special in the way you thought.
-
-That need not be humiliation. It can be maturation.
-
-The deeper issue is agency. Will humans remain capable of choosing collective goals? Or will increasingly complex systems determine outcomes because no individual understands them?
-
-The danger is not necessarily a machine rebellion. It may be gradual surrender: delegating more decisions because machines are better, then discovering that human judgment has become ceremonial.
-
-The future of AI therefore depends on a question older than computing.
-
-How much power should we give to something we depend on?
-
-Humanity has asked this about kings, states, markets, religions, and algorithms. The next version may be more powerful than all of them.
-
-At article 140, the story reaches the edge of the present. The remaining question is no longer how we arrived here.
-
-It is what we intend to do next.
+The scenario that worries me most is not a machine rebellion of the kind films like to show. It is a slow surrender, in which people hand over one decision after another because the systems are faster and usually right, until human judgement becomes a formality that nobody quite dares to exercise. Good's condition, that the machine should stay docile enough to tell us how to control it, assumes that we will still want to be in control. The question underneath is very old, and humanity has asked it about kings, states, markets and churches: how much power should we give to something we depend on? With intelligent machines it may arrive in its most demanding form so far.

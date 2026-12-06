@@ -10,80 +10,22 @@ tags:
    - humanity
 ---
 
-The phrase "we are made of stardust" is so beautiful that it risks becoming empty.
+The phrase "we are made of stardust" is so beautiful that it risks becoming empty. Carl Sagan made a version of it famous in his 1980 television series *Cosmos*: "We are made of star-stuff." It is printed on posters and mugs now, and repetition has turned it into something close to a greeting card. That is a pity, because the sentence is literally true, and the way scientists found out it was true is one of the better stories in the history of ideas.
 
-It is not merely poetry.
+By mass, a human body is mostly oxygen, carbon, hydrogen and nitrogen, with smaller amounts of calcium, phosphorus, potassium, sulphur, iron and other elements. These atoms have different histories. The hydrogen goes back to the first minutes of the universe. Almost everything heavier was made later, inside stars or in the violent events that end their lives. The calcium in bone and the iron that carries oxygen in our blood were not invented by biology. Life borrowed elements that already existed and arranged them into living systems.
 
-The human body contains hydrogen, carbon, oxygen, nitrogen, calcium, phosphorus, iron, and many other elements. Those elements have different cosmic histories. Some trace their origin to the early universe; many heavier elements were produced through processes involving stars, stellar explosions, and other energetic astrophysical events.
+For most of history, nobody could have known this. In 1835 the French philosopher Auguste Comte offered the chemical composition of the stars as an example of knowledge humans would never reach: we could measure their positions and motions, he argued, but never what they were made of. Within a generation he was proved wrong. Joseph von Fraunhofer had already noticed in 1814 that sunlight spread into a spectrum is crossed by dark lines. Around 1860, Gustav Kirchhoff and Robert Bunsen in Heidelberg showed that each element, when heated, produces its own pattern of lines, and that the dark lines in sunlight match elements known on Earth, such as sodium and iron. Light from the sky could now be read like a chemical label.
 
-The calcium in bone and the iron involved in carrying oxygen through blood are not substances invented by biology. Life borrowed preexisting elements and organized them into living systems.
+The method was so powerful that it found an element in the Sun before anyone found it on Earth. During a solar eclipse in 1868, astronomers saw a yellow line that matched nothing known. Norman Lockyer named the unknown element helium, after the Greek word for the Sun. William Ramsay isolated it on Earth only in 1895. In 1925 Cecilia Payne showed in her doctoral thesis that stars are made overwhelmingly of hydrogen and helium, a result senior astronomers at first refused to believe. Finally, in 1957, Margaret and Geoffrey Burbidge, William Fowler and Fred Hoyle published a long paper explaining how stars build heavier elements step by step. The phrase on the mug rests on more than a century of this work.
 
-This changes the way we can think about the border between life and nonlife.
+The result removes an old boundary. A human being feels completely different from a rock, and in one sense is: we are conscious and the rock is not. Yet there is no special "living matter" that entered the universe from somewhere else. Biology uses ordinary atoms in extraordinary arrangements. Carbon atoms form molecules, molecules form cells, cells form tissues, and somewhere in the networks of neurons, experience appears. We move from stellar chemistry to consciousness without ever leaving the physical world.
 
-A human being feels radically different from a rock because one is conscious and the other is not. Yet there is no separate category of "living matter" imported into the universe. Biology uses ordinary matter in extraordinary arrangements.
+This does not make humans less remarkable. It moves the remarkable part from the material to the arrangement. A violin is made of wood, glue and gut or steel, but no list of those materials tells you what it sounds like. A book is ink and paper, and its meaning cannot be found by analysing the ink. A human being can be made of common atoms and still have properties that exist only at a certain level of organization.
 
-Life is not made from a special substance.
+Stardust also widens the idea of ancestry. We have biological ancestors: parents, grandparents, earlier humans, earlier mammals, earlier life. But we also have a material ancestry that is far older. Before an atom became part of a cell, it passed through stars, gas clouds, rocks, oceans and the atmosphere. The body we call "mine" is made of matter we did not create and cannot keep. We breathe, eat, drink, shed skin and exhale carbon dioxide, so the atoms in us are always being exchanged with the world around us.
 
-The strangeness lies in organization.
+What stays, then, is a pattern rather than a set of particles. A river keeps its name and shape while the water in it is always new, and an organism stays itself while its metabolism swaps one atom for another. Human identity may be closer to a maintained pattern than to the ownership of a fixed collection of atoms.
 
-Carbon atoms participate in molecules. Molecules participate in cells. Cells participate in tissues. Tissues participate in organisms. Neurons interact in networks. Somewhere within this layered organization, subjective experience appears.
+The same view puts death in a wider frame without making it smaller. When an organism dies, a particular living organization ends, but its matter goes on into other forms. That is no comfort for the loss of a person. Saying that the atoms remain does not keep memory, personality, love or consciousness, and cosmic recycling is not personal immortality. What it does say is that existence is transformation at every level: stars formed from earlier matter and changed it, planets formed, chemistry became biology, and biology became minds.
 
-We move from stellar chemistry to consciousness without ever leaving the physical universe.
-
-That continuity is one of the most profound results of modern science.
-
-For much of human history, people understandably imagined a strong separation between the heavens and the material of Earth. The stars seemed remote, perfect, and fundamentally unlike the dirty, changing world below.
-
-Scientific investigation gradually dissolved that distinction.
-
-Spectroscopy allowed researchers to infer the chemical composition of distant stars by studying light. The elements seen in the heavens were not an alien chemistry. The same patterns appeared.
-
-Earth belongs to the cosmos materially, not just spatially.
-
-The discovery has philosophical consequences.
-
-First, it undermines a simple version of human exceptionalism. The material making a human being is not cosmically unique. Our atoms are common ingredients.
-
-Second, it creates a different kind of connection. To say that humans are not made of special matter does not make humanity less remarkable. It relocates the remarkable feature from substance to structure, history, and experience.
-
-A violin is made from ordinary materials, but the arrangement matters. A book is ink and paper, yet its meaning cannot be captured by listing chemical compounds. Similarly, a human being can be physically continuous with the universe while possessing properties that emerge only at particular levels of organization.
-
-Third, stardust makes ancestry larger than biology.
-
-We have biological ancestors: parents, grandparents, earlier humans, earlier mammals, earlier vertebrates, earlier life.
-
-But there is also material ancestry.
-
-Before an atom became part of a cell, it belonged to other systems. Matter circulated through cosmic and planetary environments long before biological inheritance began.
-
-This can create a peculiar form of humility. The body we call "mine" consists of matter we did not create and cannot permanently keep.
-
-We continuously exchange material with our environment. We eat, breathe, drink, shed cells, exhale carbon dioxide, and eventually return the organized material of the body to wider cycles.
-
-Ownership is temporary.
-
-The self feels stable because consciousness tells a continuous story, but physically we are processes.
-
-This does not mean individuality is an illusion in a trivial sense. Patterns can be real even when their components change. A river remains identifiable while water flows through it. An organism remains itself while metabolism exchanges matter.
-
-Human identity may be closer to a maintained pattern than to possession of a fixed set of atoms.
-
-Stardust also places death in a wider context.
-
-The death of an organism destroys a particular living organization. It does not destroy matter. The material continues into other forms.
-
-This cannot substitute for the loss of a person. Saying that atoms remain does not preserve memory, personality, relationships, or consciousness. Cosmic recycling is not personal immortality.
-
-But it does remind us that existence is transformation all the way down.
-
-Stars formed from earlier matter. Stars changed matter. Planets formed. Chemistry became biology. Biology became minds.
-
-The universe did not manufacture humanity in a single act. It accumulated possibilities.
-
-The phrase "made of stardust" should therefore produce more than wonder. It should change our idea of what a human is.
-
-We are not visitors placed into a foreign universe.
-
-The material in us belongs here.
-
-Whatever humanity becomes, we are one of the things the universe has done with its own matter.
+Taken seriously, the phrase should change what we think a human is, not just give us a pleasant shiver. We are not visitors placed in a foreign universe. The material in us has always belonged here, and whatever humanity becomes, it is one of the things the universe has done with its own matter.

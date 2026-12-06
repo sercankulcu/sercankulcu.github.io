@@ -9,60 +9,12 @@ tags:
    - attachment
 ---
 
-The car did not always start on the first attempt.
+The car did not always start on the first attempt. Some mornings it needed two tries, sometimes three. I learned not to be surprised. Turn the key, listen, hear nothing useful, try again. Eventually the engine would wake up.
 
-Some mornings it needed two tries. Sometimes three.
+There were other problems too. Once in a while, going downhill, the car would stall. After that happened, I started driving with my hand near the handbrake. This was not a good quality in a car.
 
-I learned not to be surprised.
+Still, I loved driving it. That is hard to explain if you believe affection follows specifications. It was not the safest, quietest, most refined or most reliable car I had known. Its faults were large enough to become part of every trip, and maybe that was exactly why it never faded into the background. A reliable machine lets you forget it. This one required participation. You listened, you waited, you learned its moods. Someone else might get in and say, "This car is terrible," and you would answer, "No, you just have to know it." That sentence is dangerous, but it is also how attachment begins.
 
-Turn the key. Listen. Nothing useful. Try again.
+The car was cheap enough that I did not worry about scratches or small dents, and that gave it another kind of freedom. I could use it without serving it. It was bad in several perfectly measurable ways and fun in a way no measurement could explain.
 
-Eventually the engine would wake up.
-
-There were other problems too. Once in a while, while going downhill, the car could stall. After that happened, I started keeping my hand near the handbrake.
-
-This was not a good quality.
-
-Still, I loved driving it.
-
-That is difficult to explain if you believe affection follows specifications. It was not the safest, quietest, most refined, or most reliable car I had known. It had faults large enough to become part of every trip.
-
-Maybe that was why it never disappeared into the background.
-
-A reliable machine allows you to forget it. This one required participation.
-
-You listened.
-
-You waited.
-
-You learned its moods.
-
-Someone else might get in and say, “This car is terrible.”
-
-You would answer, “No, you just have to know it.”
-
-That sentence is dangerous. It is also how attachment begins.
-
-The car was cheap enough that I did not worry constantly about scratches or small damage. That gave it another kind of freedom. I could use it without serving it.
-
-Years later, I do not remember every trip.
-
-I remember the starting ritual.
-
-First attempt.
-
-Second attempt.
-
-Then the engine.
-
-The car was bad in several perfectly measurable ways.
-
-It was also fun in a way no measurement could explain.
-
-Second attempts are quieter than first attempts. The first one has drama. The second one has information.
-
-You return knowing where you failed, which makes hope less innocent but more useful. There is less romance in trying again, and maybe more dignity.
-
-The second attempt rarely feels like a new beginning.
-
-It feels like beginning with evidence.
+Years later I do not remember every trip. I remember the starting ritual: first attempt, second attempt, then the engine. The second try was always quieter than the first. The first one had hope in it. The second had information. I knew what had just failed, and I turned the key again anyway.

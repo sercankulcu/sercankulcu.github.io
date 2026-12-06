@@ -13,556 +13,166 @@ tags:
    - statistics
 ---
 
-Logic asks whether a conclusion follows.
+Logic asks whether a conclusion follows. Probability asks how uncertainty should be spread across the possibilities. Many real questions are not "true or false?" but "how likely?", "how confident should I be?" and "how much should this new evidence change my mind?" These are the questions of **probabilistic reasoning**, and the most common mistakes people make with them are not about difficult mathematics but about asking the wrong conditional question.
 
-Probability asks how uncertainty should be distributed.
+## The Rules of Probability
 
-Many real questions are not:
-
-true or false?
-
-They are:
-
-how likely?
-
-How confident?
-
-How should new evidence change belief?
-
-This is the domain of **probabilistic reasoning**.
-
-## Probability
-
-A probability assigns a number between:
+A probability is a number between
 
 $$
 0
 $$
 
-and:
+and
 
 $$
 1
 $$
 
-to an event.
-
-A probability near 1 means highly likely.
-
-A probability near 0 means highly unlikely.
-
-Exactly what probability means is philosophically contested.
-
-## Kolmogorov Axioms
-
-Modern probability theory is commonly built from three axioms.
-
-For an event $$A$$:
+assigned to an event; near 1 means very likely and near 0 very unlikely. The modern theory rests on three axioms published by Andrey Kolmogorov in 1933. For any event $$A$$,
 
 $$
 P(A) \geq 0
 $$
 
-The probability of the entire sample space is:
+The whole sample space, the set of all possible outcomes, has probability one:
 
 $$
 P(\Omega)=1
 $$
 
-For mutually exclusive events:
+The third axiom is **countable additivity**. If $$A_1, A_2, A_3, \ldots$$ are events that exclude one another in pairs, then
+
+$$
+P\left(\bigcup_{i=1}^{\infty} A_i\right)=\sum_{i=1}^{\infty} P(A_i)
+$$
+
+The familiar rule for two mutually exclusive events,
 
 $$
 P(A \cup B)=P(A)+P(B)
 $$
 
-These simple rules generate a rich theory.
+follows as a special case. Kolmogorov's insistence on the infinite version matters: it is what allows probability to handle continuous quantities, limits and the great theorems of the subject. Some Bayesians, notably Bruno de Finetti, argued for finite additivity only, and that disagreement is still discussed.
 
-## Complement Rule
-
-The probability that A does not occur is:
+From the axioms come the working rules. The probability that A does not happen is
 
 $$
 P(\neg A)=1-P(A)
 $$
 
-If rain probability is 0.3, then no-rain probability is 0.7.
-
-## Joint Probability
-
-For two events A and B:
+so a 0.3 chance of rain means a 0.7 chance of no rain. The joint probability
 
 $$
 P(A \land B)
 $$
 
-means:
-
-the probability that both occur.
-
-Joint probabilities capture interaction.
-
-## Conditional Probability
-
-The probability of A given B is:
+is the probability that both happen. The conditional probability of A given B is
 
 $$
 P(A \mid B)=\frac{P(A \land B)}{P(B)}
 $$
 
-when:
+defined when
 
 $$
 P(B)>0
 $$
 
-Conditional probability is one of the foundations of rational updating.
-
-## Independence
-
-Events A and B are independent if:
+and it is the foundation of rational updating. Events are independent if
 
 $$
 P(A \land B)=P(A)P(B)
 $$
 
-Equivalently, learning B does not change the probability of A.
-
-Independence is an assumption that must be justified.
-
-## Coin Tosses
-
-For a fair coin:
+which means that learning B does not change the probability of A. For a fair coin
 
 $$
 P(H)=\frac12
 $$
 
-Two independent heads:
+and two independent heads have probability
 
 $$
 P(HH)=\frac12 \times \frac12=\frac14
 $$
 
-Simple examples build intuition.
+Real systems are rarely this clean, and independence is always an assumption that has to be justified.
 
-Real systems are rarely so clean.
+## What Probability Means
 
-## Probability Is Not Possibility
+Probability is not possibility. An event can be possible yet extremely unlikely; possibility asks whether something can happen, probability asks how likely it is under a model. Even probability zero does not mean impossible. If a real number is chosen uniformly from an interval, every exact value has probability zero, yet some value is chosen. Likewise an event can happen "almost surely", with probability 1, without being true in every conceivable case.
 
-An event can be possible but extremely unlikely.
+What the numbers mean is philosophically contested. The **frequentist** view ties probability to long-run frequencies: a fair coin has probability 1/2 for heads because the proportion of heads approaches 1/2 over many tosses. This suits repeatable experiments. The **Bayesian** view treats probability as a rational degree of belief, so it can also apply to single events such as "will it rain tomorrow?" or "is this hypothesis correct?" A third view treats some probabilities as **objective chances**, physical features of the world; quantum mechanics is the usual example, where probability may describe genuine indeterminism rather than ignorance. In classical mechanics, by contrast, a system has a definite state and probability expresses only what we do not know about it.
 
-Possibility asks:
+## Bayes' Theorem and the Base Rate
 
-Can it happen?
-
-Probability asks:
-
-How likely is it under a model?
-
-These are different questions.
-
-## Frequentist Interpretation
-
-A **frequentist** interpretation connects probability to long-run frequencies.
-
-A fair coin has probability 1/2 for heads because repeated tosses converge toward that frequency.
-
-This works naturally for repeatable experiments.
-
-## Bayesian Interpretation
-
-A **Bayesian** interpretation treats probability as rational degree of belief.
-
-Probability can apply to unique events:
-
-- Will it rain tomorrow?
-- Is this hypothesis correct?
-
-Belief is updated as evidence arrives.
-
-## Objective Chance
-
-Another view treats some probabilities as physical features of the world.
-
-Quantum mechanics is often discussed this way.
-
-Then probability may describe genuine chance, not merely ignorance.
-
-## Classical Ignorance
-
-In classical mechanics, probability may instead reflect incomplete information.
-
-The system may have a definite state.
-
-We simply do not know it.
-
-Probability can encode ignorance.
-
-## Bayes' Theorem
-
-Bayes' theorem is:
+Bayes' theorem tells us how to update belief in a hypothesis H after seeing evidence E:
 
 $$
 P(H \mid E)=\frac{P(E \mid H)P(H)}{P(E)}
 $$
 
-It tells us how to update belief in hypothesis H after evidence E.
-
-## Prior
+The **prior**
 
 $$
 P(H)
 $$
 
-is the **prior probability**.
-
-It represents belief before the new evidence.
-
-Priors can encode:
-
-- background knowledge,
-- base rates.
-
-Ignoring priors leads to common reasoning errors.
-
-## Likelihood
+is the belief before the evidence and can encode background knowledge and base rates. The **likelihood**
 
 $$
 P(E \mid H)
 $$
 
-is the **likelihood**.
-
-It asks:
-
-If H were true, how expected would the evidence be?
-
-Good hypotheses often make observed evidence likely.
-
-## Posterior
+asks how expected the evidence would be if H were true. The **posterior**
 
 $$
 P(H \mid E)
 $$
 
-is the **posterior probability**.
+combines the two.
 
-It combines:
+A medical test shows why priors matter. Suppose a disease affects 1% of people, the test detects 99% of true cases, and it gives a false positive for 5% of healthy people. Out of 10,000 people, 100 have the disease and 99 of them test positive. Of the 9,900 healthy people, 495 also test positive. So of the 594 positive results, only 99 are real, about 17%. A positive result from a "99% accurate" test leaves the patient more likely healthy than ill. The common mistake is to focus on P(positive | disease) and ignore P(disease); this is **base-rate neglect**, and at heart it confuses a conditional probability with its inverse.
 
-- prior plausibility,
-- evidential fit.
-
-Bayesian reasoning formalizes belief revision.
-
-## Medical Testing
-
-Suppose a disease affects:
-
-1% of people.
-
-A test is highly accurate.
-
-A positive result does not automatically imply a 99% chance of disease.
-
-Base rates matter.
-
-Bayesian reasoning corrects this intuition.
-
-## Base-Rate Neglect
-
-People often focus on:
-
-P(positive | disease)
-
-and ignore:
-
-P(disease).
-
-This is **base-rate neglect**.
-
-The inverse probability is not the same quantity.
-
-## Prosecutor's Fallacy
-
-A tiny probability of observing evidence if someone were innocent does not imply a tiny probability that they are innocent given the evidence.
-
-Confusing:
+The same confusion in a courtroom is the **prosecutor's fallacy**: treating
 
 $$
 P(E \mid Innocent)
 $$
 
-with:
+as if it were
 
 $$
 P(Innocent \mid E)
 $$
 
-is a serious error.
+A tiny chance of the evidence arising if the defendant were innocent does not mean a tiny chance that the defendant is innocent. In the English case of Sally Clark, convicted in 1999 of killing her two baby sons, an expert witness told the jury that the chance of two cot deaths in such a family was about 1 in 73 million. The figure wrongly treated the two deaths as independent, and it was presented in a way that invited the jury to read it as the chance of innocence. The Royal Statistical Society publicly criticised its use, and her conviction was overturned in 2003.
 
-## Monty Hall Again
-
-The Monty Hall problem shows that probability depends on the information-generating process.
-
-The host's behavior matters.
-
-Conditional probability is not merely counting remaining doors.
-
-## Birthday Paradox
-
-In a group of only 23 people, the probability that at least two share a birthday exceeds 50%, under standard simplifying assumptions.
-
-Why?
-
-Because the number of pairs grows quickly.
-
-Human intuition underestimates combinatorics.
-
-## Expected Value
-
-Probability supports decision-making through **expected value**.
-
-If outcome $$i$$ has value $$v_i$$ and probability $$p_i$$:
-
-$$
-E[V]=\sum_i p_i v_i
-$$
-
-This combines uncertainty and consequence.
-
-## Expected Utility
-
-Real decisions are not always linear in money or outcomes.
-
-Decision theory often uses **utility** rather than raw value.
-
-A person may care differently about:
-
-- gaining $1000,
-- losing $1000.
-
-Expected utility models preference under uncertainty.
-
-## Risk vs Uncertainty
-
-Frank Knight distinguished roughly between:
-
-- risk: probabilities are known,
-- uncertainty: probabilities themselves are unclear.
-
-Many real decisions involve the second.
-
-Probability models still require judgment.
-
-## Calibration
-
-A probabilistic forecaster is **well calibrated** if events assigned 70% probability occur about 70% of the time across comparable cases.
-
-Calibration measures reliability of confidence.
-
-It is an important property of forecasting systems.
-
-## Overconfidence
-
-Humans are often overconfident.
-
-We assign confidence ranges that are too narrow.
-
-Probabilistic thinking encourages explicit uncertainty.
-
-Knowing that we do not know becomes measurable.
-
-## Brier Score
-
-Forecast quality can be scored.
-
-For binary events, the **Brier score** compares predicted probability with outcome.
-
-This rewards:
-
-- calibration,
-- resolution.
-
-Probabilities become accountable.
-
-## Likelihood Ratios
-
-Evidence can be measured by how much more likely it is under one hypothesis than another.
-
-The **likelihood ratio** is:
+Bayes' rule is often easier to use in odds form: posterior odds equal prior odds times the **likelihood ratio**,
 
 $$
 \frac{P(E \mid H_1)}{P(E \mid H_2)}
 $$
 
-This expresses evidential discrimination.
+In the medical example, the prior odds of disease are 1 to 99, and the likelihood ratio of a positive result is 0.99 divided by 0.05, about 20. The posterior odds are about 20 to 99, or roughly 1 in 6, which agrees with the count above. The likelihood ratio measures how strongly evidence discriminates between hypotheses, and in odds form one can watch evidence accumulate step by step. This is also how induction and inference to the best explanation become quantitative. Instead of saying that evidence "supports" H, we ask how much it should change $$P(H)$$. A hypothesis that predicts the evidence strongly gains support, though prior plausibility and simplicity still matter.
 
-## Bayesian Updating as Odds
+Intuition fails in other places too. The Monty Hall problem, discussed earlier in the series, shows that the process generating information matters, not just the number of doors left. And in a group of only 23 people, the probability that two share a birthday is just over 50%, under the usual simplifying assumptions, because 23 people form 253 pairs. With enough opportunities, rare events become expected, which is worth remembering whenever a coincidence seems too strange to be chance.
 
-Bayes can also be written:
+## Decisions, Calibration and Limits
 
-posterior odds = prior odds × likelihood ratio.
+Probability guides decisions through **expected value**. If outcome $$i$$ has value $$v_i$$ and probability $$p_i$$, then
 
-This is often a useful way to see evidence accumulating.
+$$
+E[V]=\sum_i p_i v_i
+$$
 
-## Probability and Induction
+Because people do not value money linearly, and most care more about losing 1000 dollars than about gaining the same amount, decision theory uses utility in place of raw value. The economist Frank Knight, in *Risk, Uncertainty and Profit* (1921), separated risk, where the probabilities are known, from uncertainty, where they are not. Most real decisions involve some of the second, so probability models still need judgment.
 
-Inductive reasoning becomes clearer when represented probabilistically.
+Probabilities can be checked. A forecaster is **well calibrated** if, of all the events she gives 70%, about 70% happen. People are generally overconfident: the ranges they give are too narrow. The **Brier score**, proposed by the meteorologist Glenn Brier in 1950, measures forecast quality as the mean squared difference between the forecast probability and the outcome, 1 or 0. It rewards both calibration and resolution, the ability to give different forecasts to different situations. Weather services and forecasting tournaments use such scores to make probabilities accountable.
 
-Instead of saying:
+Two theorems explain why probability connects to the observed world. The **law of large numbers** says that, under suitable conditions, averages of independent observations approach the expected value as observations accumulate, which is why frequencies stabilise. The **central limit theorem** says that sums of many small independent contributions, suitably scaled, tend toward a normal distribution, which is why bell curves appear so often.
 
-"this evidence supports H,"
+Probability also has limits. Correlation, which probability describes well, does not establish causation. Modern causal inference, associated especially with Judea Pearl, adds structure that asks what would happen under intervention, separating seeing X from doing X. And every probability is relative to a model. Are the observations independent, identically distributed, stable over time? If the assumptions change, the numbers change, and mathematical precision does not remove the need for judgment.
 
-we ask:
-
-How much should it change $$P(H)$$?
-
-Support becomes quantitative.
-
-## Probability and Abduction
-
-Inference to the best explanation often overlaps with Bayesian comparison.
-
-A hypothesis that strongly predicts evidence gains support.
-
-But simplicity and prior plausibility also matter.
-
-## Correlation
-
-Probability also formalizes correlation.
-
-Two variables may co-vary.
-
-This does not establish causation.
-
-Probabilistic dependence and causal dependence are different.
-
-## Causal Models
-
-Modern causal inference adds structure beyond probability.
-
-A causal model asks what would happen under intervention.
-
-This distinguishes:
-
-seeing X
-
-from
-
-doing X.
-
-Probability alone is not a full theory of causation.
-
-## Rare Events
-
-Low probability does not mean impossible.
-
-A one-in-a-million event can occur.
-
-Given enough opportunities, rare events become expected.
-
-This matters when interpreting coincidences.
-
-## Law of Large Numbers
-
-As independent observations accumulate, sample averages tend to approach expected values under suitable conditions.
-
-This is the **law of large numbers**.
-
-It explains why repeated trials stabilize frequencies.
-
-## Central Limit Theorem
-
-Under broad conditions, sums of many independent contributions tend toward a normal distribution after suitable scaling.
-
-This is the **central limit theorem**.
-
-It helps explain why bell-shaped patterns appear frequently.
-
-## Probability Models Are Models
-
-A probability is always relative to assumptions.
-
-If assumptions change, probabilities change.
-
-Questions include:
-
-- independent?
-- identically distributed?
-- stationary?
-
-Mathematical precision does not eliminate modeling judgment.
-
-## Zero Probability Does Not Always Mean Impossible
-
-In continuous distributions, individual exact values can have probability zero while still being possible.
-
-For example, selecting a real number uniformly from an interval gives each exact point probability zero.
-
-Probability zero and logical impossibility differ.
-
-## One Does Not Always Mean Necessary
-
-Similarly, probability 1 need not always mean logical necessity in measure-theoretic settings.
-
-An event can occur almost surely without being true in every conceivable case.
-
-Probability and modality remain distinct.
-
-## Probabilistic Logic
-
-Some formal systems combine logic with probability.
-
-Instead of:
-
-P is true,
-
-we may reason:
-
-P has probability at least 0.9.
-
-This is useful for uncertain knowledge bases.
-
-## Machine Learning
-
-Modern machine learning is deeply probabilistic.
-
-Models estimate:
-
-- classes,
-- sequences,
-- latent variables.
-
-Even deterministic neural networks often represent uncertainty through probabilistic objectives.
-
-## The Philosophical Lesson
-
-Probability gives rational structure to uncertainty.
-
-It does not eliminate uncertainty.
-
-It disciplines it.
-
-Good probabilistic reasoning requires:
-
-- correct conditioning,
-- attention to base rates,
-- explicit assumptions.
-
-## The Next Question
-
-Probability assigns numbers to uncertainty.
-
-But some concepts are not merely uncertain.
-
-They are graded.
-
-An object may be:
-
-somewhat tall,
-very warm,
-partly red.
-
-This leads to a different formal idea:
-
-**fuzzy logic and degrees of truth.**
+Some formal systems combine logic and probability directly, replacing "P is true" with "P has probability at least 0.9", which is useful for uncertain knowledge bases. Modern machine learning is probabilistic through and through: models estimate probabilities of classes, sequences and hidden variables, and even deterministic neural networks are usually trained with probabilistic objectives. Across all of these uses, probability does not remove uncertainty. It gives it a structure, so that conditioning correctly, respecting base rates and stating assumptions openly become the measures of reasoning well.

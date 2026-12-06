@@ -12,293 +12,52 @@ tags:
    - dark-energy
 ---
 
-The universe is expanding.
+"The universe is expanding" is a simple sentence, but it hides several questions. What exactly is expanding, and into what? Why does gravity not stop it? And why is it speeding up today? The title asks the hardest one: why is it expanding at all? The answer has three parts. Expansion is a property of spacetime geometry, not of galaxies flying through empty space. General relativity does not allow a universe full of matter to stay still. And the expansion we see today is mostly the continuation of an expansion that was already under way at the start, later modified by what the universe contains.
 
-This statement is simple.
+## What Is Expanding
 
-Understanding it is not.
+On large scales, the average distance between galaxies grows with time. Cosmologists describe this with the **scale factor** $$a(t)$$: if it doubles, the distance between any two distant, unbound galaxies doubles. This does not mean everything stretches. Atoms, people, the Solar System and the Milky Way are held together by their own forces and do not take part. Expansion is not a stretching of every ruler; it shows up only across the large distances between groups and clusters of galaxies.
 
-What exactly is expanding?
+Nor does the universe need something to expand into. General relativity describes distances from the inside. A balloon's surface expands into the surrounding room, but in cosmology there is no need for an outer space or an extra dimension; what changes is the internal measure of distance, which physicists call the metric. The same idea explains why expansion has no centre, a topic for the next piece.
 
-What is it expanding into?
+## Why a Static Universe Is Not an Option
 
-What drives the expansion?
+When Einstein applied general relativity to the universe as a whole in 1917, he assumed, like almost everyone at the time, that the universe was static. His equations did not allow that: a universe filled with matter would start to collapse under its own gravity. To hold it still, he added a new term, the **cosmological constant**, which acts as a repulsion that grows with distance. In 1922 the Russian mathematician Alexander Friedmann showed that the same equations naturally describe universes that expand or contract, and in 1927 Georges Lemaître independently reached the same result and linked it to the redshifts of galaxies. In 1930 Arthur Eddington showed that Einstein's static solution was unstable, like a pencil balanced on its tip: the smallest push makes it expand or collapse.
 
-Why does gravity not stop it?
+This is the first real answer to the title question. In general relativity, a universe filled with matter cannot simply stay the same size. It must be expanding or contracting. Ours happens to be expanding.
 
-And why is the expansion accelerating today?
+Friedmann's result is usually written as an equation for the expansion rate $$H = \dot a / a$$, the Hubble parameter:
 
-The answers require us to leave behind the image of galaxies flying through fixed empty space.
+$$H^2 = \frac{8\pi G}{3}\rho - \frac{k c^2}{a^2} + \frac{\Lambda c^2}{3}$$
 
-Cosmic expansion is a property of spacetime geometry.
+Here $$\rho$$ is the density of matter and radiation, $$k$$ describes the curvature of space, and $$\Lambda$$ is the cosmological constant. The equation says that the expansion rate at any moment is set by what the universe contains and by its geometry. It does not say why the universe was expanding to begin with. That is an initial condition. If cosmic inflation happened, it is the best current explanation: a brief period of accelerated expansion that set the universe flying apart, after which the hot Big Bang continued the motion. There was no explosion and no outward shove in the ordinary mechanical sense; the universe kept expanding for the same reason a thrown ball keeps rising for a while after it leaves your hand.
 
-## Expansion Means Increasing Large-Scale Distances
+## What Controls the Rate
 
-On sufficiently large scales, the average distance between comoving galaxies increases with time.
+Different contents affect expansion differently, and their importance changes as the universe grows. The density of ordinary and dark matter falls as the volume grows, as $$a^{-3}$$. The density of radiation falls faster, as $$a^{-4}$$, because each photon is also stretched to lower energy. A cosmological constant keeps the same density however much space grows. So in the early universe radiation dominated. After about 50,000 years matter took over, and for billions of years gravity slowed the expansion while galaxies and clusters formed. Gravity does not simply oppose expansion everywhere; it creates bound systems inside an expanding background.
 
-Cosmologists describe this using the **scale factor**, usually written as $$a(t)$$.
+Whether expansion speeds up or slows down is described by a second Friedmann equation:
 
-If the scale factor doubles, the proper distance between idealized comoving points doubles.
+$$\frac{\ddot a}{a} = -\frac{4\pi G}{3}\left(\rho + \frac{3p}{c^2}\right) + \frac{\Lambda c^2}{3}$$
 
-This does not mean every physical system doubles in size.
+In general relativity, pressure $$p$$ produces gravity just as mass does. Ordinary matter and radiation make the right side negative, so expansion slows. But a component with strongly negative pressure, less than minus one third of its energy density, makes gravity act repulsively. This is not like gas pushing on the walls of a container, since the universe has no walls; the pressure term acts directly on spacetime through Einstein's equations.
 
-Bound structures resist the expansion.
+For most of the twentieth century, cosmologists expected the expansion to be slowing, and the main question was whether it would stop and reverse. In 1998 two teams measuring distant Type Ia supernovae, the Supernova Cosmology Project led by Saul Perlmutter and the High-z Supernova Search Team led by Brian Schmidt with Adam Riess, found the opposite: distant supernovae were fainter than expected, so the expansion has been accelerating for roughly the last five billion years. The three received the 2011 Nobel Prize in Physics. Einstein's cosmological constant, which he had abandoned once expansion was discovered, came back as the simplest explanation.
 
-## Galaxies Do Not Expand Internally
+Whatever causes the acceleration is called **dark energy**. In the standard model it is a cosmological constant, and the data are broadly consistent with this. Alternatives include slowly changing fields, sometimes called quintessence. In 2024 and 2025 the DESI survey, which maps millions of galaxies, reported hints that dark energy may be weakening over time. The evidence is not yet strong enough to count as a discovery, but it shows that the question is open.
 
-The Solar System does not expand with the Hubble flow in any practically significant way.
+## Measuring the Expansion
 
-The Milky Way does not simply stretch because the universe expands.
+For nearby galaxies, recession speed is roughly proportional to distance, the Hubble–Lemaître law:
 
-Atoms do not grow.
+$$v = H_0 d$$
 
-Local forces and gravitational binding dominate at those scales.
+where $$H_0$$ is the present value of the Hubble parameter. Measuring it precisely has turned out to be difficult. Values derived from the microwave background with the standard model give about 67 kilometres per second per megaparsec, while measurements using Cepheid stars and supernovae in nearby galaxies give about 73. The difference, known as the **Hubble tension**, has survived years of checks. It may come from hidden measurement errors, or it may point to physics missing from the standard model.
 
-Cosmic expansion matters primarily across sufficiently large unbound distances.
+Two common misunderstandings about these measurements are worth clearing up. First, very distant galaxies recede faster than light in standard cosmological coordinates, and this does not violate relativity. The speed limit applies to motion through nearby space; no galaxy overtakes a light beam next to it. We can even see some galaxies that are now receding faster than light, because light emitted toward us can at first lose ground and later, as the expansion rate changes, start to make progress. Second, cosmological redshift is not simply a Doppler shift. For nearby galaxies the two look alike, but at large distances the correct picture is that light is stretched by the growth of space during its journey.
 
-This prevents a common misconception:
+## Where the Expansion Is Going
 
-the expansion is not a universal stretching of every ruler.
+In the simplest model, with a constant dark energy matching today's observations, expansion will continue forever and keep accelerating. Distant galaxies will slowly disappear beyond our horizon, while the galaxies bound to our Local Group will stay together. Other futures are possible in principle: a slowdown, a collapse, or even a faster runaway, depending on how dark energy behaves. The forecast is only as good as our understanding of dark energy, which is poor.
 
-## The Hubble-Lemaître Law
-
-For relatively nearby galaxies participating in the cosmic expansion, recession velocity is approximately proportional to distance:
-
-$$
-v = H_0 d
-$$
-
-where $$H_0$$ is the present Hubble constant.
-
-The farther the galaxy, the faster it recedes on average.
-
-This relation is not best interpreted as debris from an explosion moving through static space.
-
-It arises from a uniformly expanding geometry.
-
-## Every Observer Sees Similar Expansion
-
-Imagine dots drawn on a stretching rubber sheet.
-
-As the sheet expands, every dot sees other dots moving away.
-
-No dot needs to be the unique center.
-
-The analogy captures one aspect of homogeneous expansion.
-
-Our universe is three-dimensional in space rather than a two-dimensional surface, and no external stretching medium is required.
-
-Still, the analogy helps explain why recession does not imply a central launch point.
-
-## What Is the Universe Expanding Into?
-
-Possibly nothing at all—because the question may assume an unnecessary external space.
-
-General relativity describes distances intrinsically.
-
-Space does not need to expand into a larger container.
-
-A two-dimensional spherical surface can increase its intrinsic distances in an embedding analogy, but the cosmological equations do not require a physically real external dimension.
-
-Expansion is a change in the internal metric structure.
-
-## Did Something Push the Universe Outward?
-
-Not in the ordinary mechanical sense.
-
-There is no known cosmic explosion force that gave galaxies one outward shove and then left them coasting through static space.
-
-The expansion follows from solutions to Einstein's field equations given the universe's contents and initial conditions.
-
-Once the universe is in an expanding state, its subsequent evolution depends on energy density, pressure, curvature, and cosmological parameters.
-
-The deeper question of why those initial conditions obtain remains separate.
-
-## Friedmann Equations
-
-Alexander Friedmann derived cosmological equations from general relativity that relate the expansion rate to the contents and geometry of the universe.
-
-Schematically, the expansion depends on terms associated with:
-
-- matter,
-- radiation,
-- spatial curvature,
-- cosmological constant or dark energy.
-
-These equations transformed cosmology.
-
-The universe's global dynamics could be calculated from its physical content.
-
-## Expansion Does Not Require Positive Energy Pushing Outward
-
-Different components influence expansion differently.
-
-Matter contributes gravitational attraction and tends to decelerate expansion.
-
-Radiation also affects the dynamics.
-
-A cosmological constant has negative pressure and can produce accelerated expansion.
-
-So "what drives expansion" has no single answer valid for all cosmic eras.
-
-The expansion history changes as the relative importance of components changes.
-
-## Radiation-Dominated Era
-
-In the early hot universe, radiation contributed strongly to the total energy density.
-
-The expansion rate was different from later eras.
-
-As the universe expanded, radiation energy density decreased rapidly.
-
-Matter eventually became dynamically more important.
-
-The dominant component of the universe changes with scale factor.
-
-## Matter-Dominated Era
-
-During a long period of cosmic history, matter dominated the expansion dynamics.
-
-Gravity slowed the expansion.
-
-At the same time, matter clustered.
-
-Galaxies, groups, clusters, and the cosmic web developed.
-
-Expansion and structure formation occur together.
-
-Gravity does not simply oppose expansion everywhere.
-
-It creates local bound systems within an expanding background.
-
-## Accelerated Expansion
-
-Observations of distant Type Ia supernovae in the late twentieth century showed that cosmic expansion is accelerating.
-
-This was unexpected.
-
-The simplest explanation in the standard cosmological model is a positive cosmological constant.
-
-The term is often associated with **dark energy**.
-
-The expansion is not merely continuing.
-
-At sufficiently large scales, it is speeding up.
-
-## Negative Pressure
-
-In general relativity, pressure contributes to gravity.
-
-A component with sufficiently negative pressure can drive accelerated expansion.
-
-For a cosmological constant, the effective pressure is negative relative to its energy density.
-
-This is very different from an ordinary gas pushing outward against a wall.
-
-There is no cosmic wall.
-
-The pressure term changes spacetime dynamics directly through Einstein's equations.
-
-## Dark Energy
-
-"Dark energy" is a name for whatever is responsible for the observed accelerated expansion within the cosmological description.
-
-The simplest model is a cosmological constant with constant energy density.
-
-Alternatives include dynamic fields sometimes called quintessence.
-
-Current observations are broadly consistent with a cosmological constant, but the underlying nature of dark energy remains one of the largest open problems in physics.
-
-## Does Expansion Violate the Speed of Light?
-
-Very distant galaxies can have recession rates greater than $$c$$ in standard cosmological coordinates.
-
-This does not violate special relativity.
-
-The local speed limit applies to objects moving through nearby spacetime.
-
-Cosmological recession reflects changing spacetime distances.
-
-No galaxy locally overtakes a nearby light beam.
-
-The distinction between local motion and metric expansion is essential.
-
-## Can We See Galaxies Receding Faster Than Light?
-
-In some circumstances, yes.
-
-Light emitted by a galaxy can initially find its proper distance from us increasing while it travels through an expanding universe.
-
-As the expansion history changes, that light can later enter regions where it makes net progress toward us.
-
-Cosmological horizons are subtler than the rule "anything receding faster than light is invisible."
-
-The full expansion history matters.
-
-## Redshift Is Not Always a Simple Doppler Shift
-
-For nearby galaxies, cosmological redshift can resemble ordinary Doppler recession.
-
-For large cosmic distances, the expanding-spacetime description becomes more appropriate.
-
-Photons are stretched as the scale factor grows.
-
-The observed wavelength increases.
-
-This gives us a direct probe of cosmic expansion.
-
-## Why Has Expansion Not Stopped?
-
-Gravity has slowed expansion during much of cosmic history.
-
-But whether expansion stops depends on the full energy content and geometry.
-
-In the old simple picture, enough matter density might cause recollapse.
-
-The discovery of accelerated expansion changed that expectation.
-
-With a positive cosmological constant resembling current observations, expansion continues indefinitely in the simplest standard model.
-
-## Could the Expansion Reverse?
-
-In principle, different cosmological models can produce:
-
-- eternal expansion,
-- recollapse,
-- bounce,
-- asymptotic slowing,
-- accelerated expansion.
-
-The outcome depends on the physical components and their evolution.
-
-Current evidence favors continued accelerated expansion under the standard cosmological model.
-
-But long-term conclusions assume dark energy does not change behavior radically.
-
-## Expansion and the Beginning
-
-It is tempting to say:
-
-the universe is expanding, therefore it must have started at one point.
-
-That inference is too simple.
-
-Running expansion backward leads to hotter, denser conditions.
-
-But the earliest regime may include inflation, quantum gravity, a bounce, or a boundary where classical time fails.
-
-Expansion history does not by itself prove an absolute beginning.
-
-## Expansion and Center
-
-If the expansion is homogeneous, every large-scale observer can regard themselves as stationary while distant galaxies recede.
-
-No one occupies a unique center.
-
-This leads directly to another persistent misconception.
-
-If everything is moving away from us, why are we not at the center?
-
-The answer is geometric.
-
-**Why is there no center of the universe?**
+Running the expansion backward leads to hotter, denser conditions, but it does not by itself prove an absolute beginning; the earliest regime may involve inflation, quantum gravity or something else entirely. So, why is the universe expanding? Because gravity in general relativity does not allow a static universe, because it started out expanding, possibly thanks to inflation, and because its contents have shaped the rate ever since, first slowing it and now, for reasons we do not understand, speeding it up.

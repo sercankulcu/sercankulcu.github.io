@@ -10,38 +10,14 @@ tags:
    - philosophy
 ---
 
-Some songs stay with me because of their melody. Others stay because they say something I have felt but never managed to explain clearly. Gazapizm's *Unutulacak Dünler* belongs to the second group.
+Some songs stay with me because of their melody. Others stay because they say something I have felt but never managed to explain. Gazapizm's *Unutulacak Dünler* belongs to the second group. He released it in February 2020, and he also performed it as a guest in an episode of the television series *Çukur*, which used many of his songs. It is a rap song, but it does not boast or attack. It sounds worn out. Its very first line is about a dry throat, *kurumuş boğazım*, the voice of someone who has been talking, or holding things in, for too long. Then comes the line the whole song turns on: *unutulacak dünler, yaşanılacak günler var*. There are yesterdays that will be forgotten, and there are days still to be lived.
 
-The song carries sadness, exhaustion, social pressure, disappointment, and hope at the same time. It does not try to make pain beautiful, and it does not offer cheap optimism. It accepts that life can be unfair, that people become tired, that some wounds remain for a long time — and still insists that tomorrow has not ended.
+What I respect is that the song does not make pain beautiful and does not offer cheap optimism. It accepts that life can be unfair, that people get tired and that some wounds stay open for a long time, and it still refuses to say that tomorrow is finished. The hope in it is small and stubborn rather than bright.
 
-The central idea is simple:
+The first half of the line is about forgetting, and forgetting has mercy in it. A failure that replayed every night becomes an old story. A street connected with someone becomes just a street again. The past does not change; my distance from it does. But the song does not pretend that everything will be erased. The mind keeps a humiliating moment or one cruel sentence while hundreds of peaceful days disappear. The realistic hope is not that such memories vanish, but that they can stay without continuing to rule me.
 
-> "Unutulacak dünler, yaşanılacak günler var."
+The second half promises less than it seems to. It does not say the coming days will be good. It only says they exist, and that they have not been decided yet. When I look back, many things that later became important were once invisible to me: people I had not met, work I had not imagined. The future holds things I cannot see from where I stand now, and that alone gives it some value.
 
-There are yesterdays that will be forgotten, and there are still days waiting to be lived.
+What makes this hard to believe is tiredness, and that is where Gazapizm's dry throat matters. The song is full of the kind of exhaustion that comes from carrying many things at once: money, family, expectations, regret. None of them alone explains the weight, but together they are heavy. The dangerous moment comes when tiredness starts to speak like philosophy. "I am tired" turns into "life is meaningless", and these are not the same sentence. A tired mind draws permanent conclusions from temporary conditions. Sometimes I do not need a new theory of existence. I need one peaceful morning.
 
-That sentence sounds easy until life makes it difficult to believe.
-
-Forgetting also has mercy in it. There are days I need to forget, or at least remember differently. A person whose absence once occupied my whole mind slowly becomes one memory among many. A failure that replayed every night becomes an old story. A street connected with someone becomes just another street again. The past does not change. My distance from it does. Still, memory does not obey me. The mind preserves things I would happily erase. A humiliating moment from years ago appears suddenly. One cruel sentence remains alive while hundreds of peaceful days disappear. The deeper hope in the song is not that everything will disappear. It is that some memories may remain without continuing to rule us. A memory can exist without becoming the government of my life.
-
-There are still days to live. The song does not promise those days will be perfect. What it offers is possibility. There are still conversations I have not had, people I have not met, versions of myself that do not exist yet. When I am tired, the future becomes psychologically smaller. If the last attempt failed, the next one seems pointless. But the future has not agreed to repeat the present. When I look back at my own life, many things that later became important were once completely invisible. Before meeting certain people, I did not know they existed. There are things in the future that I cannot imagine from where I stand now. That alone gives tomorrow some value.
-
-One emotion running through the song is tiredness. Not ordinary physical tiredness, but the kind created by carrying too many things for too long. Work, money, family, expectations, missed opportunities, regret, social pressure — nothing alone seems large enough to explain the weight, but together they become heavy.
-
-The dangerous moment comes when tiredness begins speaking like philosophy.
-
-"I am tired" becomes "life is meaningless."
-
-These are not the same sentence.
-
-A tired mind often makes permanent conclusions from temporary conditions. The world can seem empty partly because I am too exhausted to notice what is still inside it. Sometimes I do not need a new theory of existence. Sometimes I need one peaceful morning.
-
-One image in the song I return to is people gathering around a shared table. After so much loneliness, the answer is not individual victory. It is togetherness. Many of my strongest memories are collective. A crowded dinner table. Tea after a difficult day. Friends talking too late into the night. Someone making everyone laugh. A conversation where nobody checks the time. Perhaps happiness becomes incomplete when there is nobody with whom to share it.
-
-There are things in the future I cannot imagine yet. Not perfect days. Not days guaranteed to repair everything. Simply days that have not happened yet. Somewhere in the future there may be an ordinary Tuesday that means nothing to me now. That day may become important. Or maybe nothing extraordinary will happen — I drink coffee, work, walk somewhere, speak to someone I care about, and go to sleep. That may be enough. We often demand too much from life before agreeing that it is valuable. We wait for great love, great success, great change. But perhaps most of life is built from ordinary days that become meaningful only because we were there to live them.
-
-Some yesterdays will be forgotten. Others will remain. Some wounds will disappear. Others will become part of me.
-
-The future remains unfinished.
-
-And maybe that is enough reason to remain curious about it.
+Later in the song a long table is set up in the middle of the neighbourhood for everyone, and I think that image is its real answer. After so much loneliness, what it offers is company, not individual victory. Many of my strongest memories are shared ones: a crowded dinner, tea after a difficult day, friends talking too late into the night. The days still to be lived do not have to be extraordinary. Somewhere ahead there may be an ordinary Tuesday that means nothing to me now and later becomes important. For a tired person, that may be the most honest kind of hope there is: not a promise, only a reason to stay curious about what comes next.

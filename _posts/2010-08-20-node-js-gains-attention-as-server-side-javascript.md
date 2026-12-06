@@ -12,14 +12,32 @@ tags:
   - computing-history
 ---
 
-Ryan Dahl created Node.js and first presented it at JSConf EU on November 8, 2009. By mid-2010, it had attracted significant developer attention following the release of Express.js (the first major web framework for Node, 2010) and the creation of npm (Node Package Manager, January 2010) by Isaac Schlueter. Node 0.2 shipped in August 2010, stabilizing the API enough for production experiments. Joyent, which hired Dahl and was paying for the project, was actively supporting Node deployments.
+Node.js 0.2.0 was released today, August 20, 2010. A version number that starts with zero does not usually make news, but this is the first release that the project calls stable, and it comes after months in which Node has been one of the most discussed things in web development.
 
-Node's architectural novelty was running a single-threaded event loop backed by libuv's non-blocking I/O — the same pattern Nginx had used for HTTP serving since 2004, but exposed as a JavaScript programming model. A PHP or Rails application typically allocated one OS thread per request, blocking that thread while waiting for a database query or file read; Node handled thousands of concurrent connections in one thread by registering callbacks that fired when I/O completed, never blocking execution. This "C10K problem" handling was significant when most web servers struggled above a few hundred concurrent connections; Node could sustain 10,000+ with modest memory.
+## Where it came from
 
-The trade-off was callback complexity: deeply nested asynchronous callbacks became difficult to read and reason about — "callback hell." The community developed patterns (promises) to manage it.
+Ryan Dahl first presented Node at JSConf EU in Berlin on November 8, 2009. The idea is simple to state: take V8, the fast JavaScript engine from Google Chrome, and put it on the server with a library for networking and files in which nothing blocks. Joyent, the hosting company where Dahl now works, sponsors the project. Around it a small ecosystem has grown quickly. Isaac Schlueter's npm package manager appeared in January 2010, and TJ Holowaychuk's Express, a small web framework in the style of Ruby's Sinatra, is already the usual way to write a Node web application.
+
+## Why the event loop matters
+
+The interesting part is not that the language is JavaScript. It is how Node handles many connections at once.
+
+A typical PHP or Rails setup gives each request its own process or thread. When the code waits for a database query or a file read, that thread just sits there. This works well until you have thousands of open connections, many of them idle: long-polling chat clients, for example, or slow mobile users. Each waiting thread still costs memory and scheduling time. This is the old C10K problem, Dan Kegel's name for serving ten thousand clients at once on one machine.
+
+Node runs your code in a single thread with an event loop. When you ask for I/O, you pass a callback and return immediately; when the data arrives, the loop calls your function. Underneath, Node uses the libev and libeio C libraries for the actual non-blocking work. Nginx has served HTTP this way since 2004, and Python's Twisted and Ruby's EventMachine offer similar models. What Node adds is that the whole platform is non-blocking from the start, so you cannot accidentally call a blocking database driver and freeze the server, and the language is one that millions of web developers already know from the browser.
+
+## What it costs
+
+There is a real price. Everything is a callback, and a request that reads a file, queries a database and calls another service quickly becomes several levels of nested functions. Error handling has to be done by hand at every level, because an exception thrown in a callback does not reach the code that started the operation. Early Node versions had a simple promise object, but it was removed earlier this year in favour of plain callbacks, so for now structure is the programmer's job.
+
+The single thread is also a limit. One CPU-heavy calculation blocks every other connection, and using several cores means running several Node processes. Node is a good fit for servers that mostly wait: proxies, chat, real-time updates, APIs in front of other services. It is a poor fit for heavy computation.
+
+## My view
+
+I like Node more as an idea than as a finished product. The API still changes between releases, and I would not put a business-critical service on it yet. But the event loop model is worth learning even if you never ship Node code, because it makes you think about where your program actually spends its time: usually waiting. And a package manager that has been part of the community almost from the beginning may prove to be as important as the runtime itself.
 
 ## Afterwards
 
-By late 2010, Joyent was actively supporting Node deployments. Later, async/await arrived in ES2017 to manage callback complexity. npm's growth was the larger story: by 2015 it was the largest software registry in the world by package count, hosting over 200,000 packages, and by 2020 it had over 1.3 million packages. The npm ecosystem became the default dependency system for JavaScript tooling even outside Node, with webpack, Babel, TypeScript, and browser-side build tools all distributed through npm, making Node infrastructure for an entire programming ecosystem beyond server-side applications.
+async/await arrived in ES2017 and made asynchronous code much easier to manage. npm's growth turned out to be the larger story: by 2015 it was the largest software registry in the world by package count, with over 200,000 packages, and by 2020 it had over 1.3 million. webpack, Babel, TypeScript and most browser-side build tools came to be distributed through npm, which made Node basic infrastructure for the whole JavaScript ecosystem, well beyond server-side applications.
 
 **Sources:** [Node.js ChangeLog (version 0.2.0, 2010.08.20)](https://nodejs.org/download/docs/v0.2.0/changelog.html)

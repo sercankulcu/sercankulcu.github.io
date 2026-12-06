@@ -8,36 +8,12 @@ tags:
    - workplace
 ---
 
-On the day a coworker left, I tried to write down what I would remember about him.
+On the day a coworker left, I sat down to write what I would remember about him.
 
-He was proud of his hometown in a way that made it part of every conversation. He worked hard. We expected to see him get married the following summer, and I could easily imagine him becoming a director one day.
+The first part came easily. He was proud of his hometown in a way that made it part of every conversation, whatever the conversation was supposed to be about. He worked hard. We expected him to get married the following summer, and I could easily picture him as a director one day. These were the respectable facts, the ones you could say aloud at his farewell without anyone looking at the floor.
 
-These were the respectable facts.
+Then I reached the evenings after work and stopped. The joke I made to myself was that I did not want the stories used as evidence against him. The truth was simpler. Those evenings were the reason he had become a friend rather than a name on the next desk, and written down they would have turned into anecdotes for people who were not there.
 
-Then there were the evenings after work.
+That was the gap I noticed while writing. The man in my list was the one the office knew: reliable, hardworking, sure to go far. The man I would actually miss was the one from those evenings, and he did not fit on the page in the same way.
 
-I decided not to write those down.
-
-The joke was that I did not want the stories used as evidence against him. The truth was simpler: some memories belong to the people who were there.
-
-Work friendships are strange because they begin inside a structure neither person chose. A company puts two desks in the same building, a project creates repeated contact, and eventually the person becomes more important than the job that introduced them.
-
-During the day, you know the professional version. The hardworking one. The reliable one. The one who sends messages, joins meetings, finishes tasks.
-
-After work, another version appears.
-
-That version rarely belongs in a performance review.
-
-When he left, the office lost more than an employee. It lost a familiar voice, a repeated joke, a person who carried his hometown into every room and had already become part of the place.
-
-I do not remember the final handshake.
-
-I do not remember what we said at the door.
-
-I remember deciding that the best stories should remain unwritten.
-
-Years later, that decision has preserved him surprisingly well.
-
-The archive knows there were stories.
-
-It simply does not get to hear them.
+When he left, the office lost a familiar voice, a repeated joke and the hometown he carried into every room. I do not remember the final handshake or what we said at the door. I remember only deciding to leave the best stories out. Years later, my note still says there were stories. It does not say what happened in them, and that part is still ours.

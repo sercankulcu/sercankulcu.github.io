@@ -13,466 +13,58 @@ tags:
    - representation
 ---
 
-Before information can be stored or transmitted, we need distinguishable symbols.
+Text, numbers, computer programs, genetic sequences and digital files look very different, but they are built from the same three ingredients. Take a finite set of distinguishable symbols, arrange them in sequences, and add rules that say how sequences correspond to something else. Computer science calls these ingredients the **alphabet**, the **string** and the **code**. They sound like school vocabulary, yet together they explain how a handful of marks can carry an unlimited variety of messages. They also carry a lesson that is easy to state and easy to forget: a string never contains its own meaning. The meaning lives in the code, and a string read with the wrong code becomes nonsense, or worse, a different message.
 
-Collect a finite set of symbols.
+## Alphabets and Strings
 
-Arrange them in sequences.
+In formal language theory, an **alphabet** is simply a finite set of symbols, usually written $$\Sigma$$. The binary alphabet is $$\Sigma=\{0,1\}$$, and a four-letter alphabet that mirrors the DNA bases is $$\Sigma=\{A,C,G,T\}$$. The symbols need not be letters in the ordinary sense; they only need to be reliably distinguishable. If a system cannot tell two states apart, they cannot serve as two symbols. Digital electronics achieves this by treating a whole range of low voltages as 0 and a range of high voltages as 1.
 
-Assign rules or interpretations.
+A **string** is a finite sequence of symbols from an alphabet. Over the binary alphabet, `0`, `101` and `001101` are all strings, and order matters: `01` and `10` are different strings. The **length** of a string $$w$$, written $$|w|$$, counts symbol positions, not meaning, so for $$w=10110$$ we have $$|w|=5$$. There is also the **empty string**, usually written $$\epsilon$$, which contains no symbols at all and has length zero. It may look like a technicality, but it plays the same role in strings that zero plays in arithmetic or the empty set plays in set theory: a legitimate object that makes the rules work without exceptions.
 
-From these simple ingredients we get:
-
-- text,
-- numbers,
-- programs,
-- genetic sequences,
-- digital files.
-
-The basic concepts are **alphabet**, **string**, and **code**.
-
-## Alphabet
-
-In formal language theory, an **alphabet** is a finite set of symbols.
-
-For example:
+Strings can be joined by **concatenation**, which simply writes one after the other. If $$x=01$$ and $$y=110$$, then $$xy=01110$$ and $$yx=11001$$, so unlike addition of numbers the order of the parts changes the result. Lengths, on the other hand, add up neatly:
 
 $$
-\Sigma=\{0,1\}
+|xy|=|x|+|y|, \qquad x\epsilon=\epsilon x=x .
 $$
 
-is the binary alphabet.
+The set of all finite strings over $$\Sigma$$, including the empty string, is written $$\Sigma^*$$. Here lies the real power of the idea: a finite alphabet generates infinitely many strings. Over a binary alphabet there are exactly $$2^n$$ strings of length $$n$$, so already at length 10 there are 1024 of them, and the count doubles with every extra position. Twenty-six letters are enough for every book that has been or will be written in English, and two symbols are enough for every file on every computer.
 
-Another alphabet might be:
+## Why Binary?
 
-$$
-\Sigma=\{A,C,G,T\}
-$$
-
-which resembles the four DNA bases.
-
-The symbols need not be letters in the ordinary linguistic sense.
-
-## Symbol Identity
-
-Symbols must be distinguishable.
-
-If a system cannot tell two states apart, they cannot function as separate symbols.
-
-A physical implementation therefore needs reliable differences.
-
-For digital electronics, voltage ranges may represent 0 and 1.
-
-## Strings
-
-A **string** is a finite sequence of symbols from an alphabet.
-
-Using:
-
-$$
-\Sigma=\{0,1\}
-$$
-
-examples include:
-
-$$
-0
-$$
-
-$$
-101
-$$
-
-$$
-001101
-$$
-
-Order matters.
-
-`01` and `10` are different strings.
-
-## The Empty String
-
-Formal systems include the **empty string**, usually written:
-
-$$
-\epsilon
-$$
-
-It contains zero symbols.
-
-It is not the same as no concept at all.
-
-The empty string is a legitimate formal object.
-
-Earlier, the empty set played a similar role in mathematics.
-
-## Length
-
-The length of a string $$w$$ is written:
-
-$$
-|w|
-$$
-
-For:
-
-$$
-w=10110
-$$
-
-we have:
-
-$$
-|w|=5
-$$
-
-Length counts symbol positions, not meaning.
-
-## Concatenation
-
-Strings can be joined.
-
-If:
-
-$$
-x=01
-$$
-
-and:
-
-$$
-y=110
-$$
-
-then concatenation gives:
-
-$$
-xy=01110
-$$
-
-This simple operation is fundamental to formal languages.
-
-## All Strings
-
-Given alphabet $$\Sigma$$, the notation:
-
-$$
-\Sigma^*
-$$
-
-means the set of all finite strings over that alphabet, including the empty string.
-
-A finite alphabet can therefore generate infinitely many possible strings.
-
-This connects directly to recursion.
-
-## Binary Alphabet
-
-Digital computing often reduces information to two symbolic states:
-
-$$
-\{0,1\}
-$$
-
-Why binary?
-
-Because two-state physical systems are easy to distinguish reliably.
-
-Binary representation is simple, robust, and universal enough to encode many forms of data.
-
-## More Than Binary
-
-Information need not be binary.
-
-We can use alphabets with:
-
-- 3 symbols,
-- 4 symbols,
-- 10 digits,
-- thousands of characters.
-
-Binary is a practical foundation for modern digital systems, not a metaphysical requirement.
+Digital computers reduce everything to the alphabet $$\{0,1\}$$, not because two is a special number, but because two-state physical systems are cheap to build and easy to distinguish in the presence of noise. Nothing in mathematics requires it. Decimal digits, the 26 letters of English, the four DNA bases and the tens of thousands of Chinese characters are all alphabets in the formal sense. Binary is a practical foundation for modern machines, not a law of nature.
 
 ## Codes
 
-A **code** maps symbols or messages from one representation into another.
+A **code** is a rule of correspondence that maps symbols or messages in one alphabet to strings in another. Morse code, developed in the late 1830s and 1840s by Samuel Morse and Alfred Vail, maps each letter to a pattern of short and long signals: A is short-long, E, the most common letter in English, is a single short signal. The same pattern can be sent as sound, flashes of light or electrical pulses, so the code is independent of the medium that carries it.
 
-For example:
+Codes are conventions. Nothing about the letter A forces it to correspond to the number 65, as it does in ASCII, the American Standard Code for Information Interchange, first published in 1963. ASCII used seven bits and covered only 128 characters, enough for English but not for most of the world's writing. **Unicode**, first released in 1991, assigns a numbered **code point** to characters from almost every script, and encoding schemes such as UTF-8, designed by Ken Thompson and Rob Pike in 1992, turn those code points into sequences of bytes. Another committee could have chosen other numbers; what matters is that the sender and the receiver use the same mapping.
 
-letter → binary pattern.
+These standards show that even ordinary writing has several layers. A code point stands for an abstract character, while a **glyph** is a particular visual shape for it in some font, style and size. Numbers have the same kind of layering. The number ten can be written $$10$$ in decimal, $$1010$$ in binary or $$A$$ in hexadecimal, and the quantity is the same each time. A text message passes through a whole chain of such mappings, roughly idea, words, characters, code points, bytes, electrical signals, and the receiver runs the chain backwards. Communication succeeds because each pair of layers stays coordinated.
 
-A code is a rule of correspondence.
+## A Worked Example: When the Code Is Wrong
 
-It allows the same information to be represented differently.
+Anyone who writes Turkish on a computer has seen what happens when that coordination fails. Take the letter ü. Unicode gives it the code point U+00FC, which is 252 in decimal and 11111100 in binary. UTF-8 cannot store a value above 127 in one byte, so it splits the bits into a two-byte pattern of the form `110xxxxx 10xxxxxx`. The eleven bits `00011111100` fill the slots as `11000011 10111100`, which in hexadecimal is the byte pair C3 BC. So far everything is mechanical and correct.
 
-## Morse Code
+Now suppose a program receives those two bytes but believes the text is in Latin-1, an older code that uses exactly one byte per character. It reads C3 as Ã and BC as ¼, and the reader sees "Ã¼" where the writer typed "ü". The Turkish ş goes the same way: UTF-8 stores it as C5 9F, and the common Windows-1252 code turns that into "ÅŸ". Nothing in the bytes was damaged. Every bit arrived exactly as it was sent. The message broke because the two ends disagreed about the code, and the bytes themselves had no way to say which code they were written in. That is why web pages and e-mails declare their character set in a header: the label has to travel beside the string, because it cannot be found inside it.
 
-Morse code maps characters into sequences of:
+## Designing Good Codes
 
-- short signals,
-- long signals.
+Once codes are seen as mathematical objects, they can be designed for specific goals. One goal is unambiguous decoding. In a **prefix code**, no code word is the beginning of another, so a continuous stream of symbols can be split into words without separators. Morse code needs pauses between letters exactly because it is not a prefix code: the code for E is also the start of the code for A.
 
-The letter A becomes one pattern.
-
-B becomes another.
-
-The physical carrier may be:
-
-- sound,
-- light,
-- electrical pulse.
-
-The code is independent of the medium.
-
-## Character Encoding
-
-Computers need numerical representations of text.
-
-Character encodings map characters to numbers.
-
-Modern systems commonly use Unicode standards to represent a huge range of writing systems.
-
-The symbolic character and its binary encoding are different layers.
-
-## ASCII
-
-ASCII historically assigned numbers to a limited set of characters.
-
-For example, the uppercase letter `A` corresponds to decimal 65 in ASCII.
-
-That number can then be represented in binary.
-
-The visible letter is separated from its machine representation by several coding layers.
-
-## Unicode
-
-Unicode expands the idea dramatically.
-
-It assigns **code points** to characters from many scripts and symbol systems.
-
-Encoding schemes such as UTF-8 then represent those code points as byte sequences.
-
-Character identity and byte representation are not the same thing.
-
-## Code Points vs Glyphs
-
-A code point represents an abstract character.
-
-A **glyph** is a visual rendering.
-
-The same character can appear in different:
-
-- fonts,
-- styles,
-- sizes.
-
-Representation has layers even inside writing.
-
-## Numerical Codes
-
-Numbers themselves need representations.
-
-The number ten can be written:
+A second goal is efficiency. If frequent symbols get short code words and rare symbols long ones, the average message becomes shorter. David Huffman's 1952 algorithm builds the best such prefix code for a given set of symbol frequencies, and it is still part of formats like ZIP, JPEG and MP3. A small case shows the gain. Suppose a source sends four symbols with probabilities 1/2, 1/4, 1/8 and 1/8. A fixed code needs two bits for each. Huffman's method gives them the prefix code words `0`, `10`, `110` and `111`, and the average length becomes
 
 $$
-10
+\tfrac{1}{2}\cdot 1+\tfrac{1}{4}\cdot 2+\tfrac{1}{8}\cdot 3+\tfrac{1}{8}\cdot 3=1.75
 $$
 
-in decimal.
+bits per symbol, an eighth shorter, with no loss of information. A third goal is reliability: codes can add structured redundancy so that errors are detected or even corrected. These techniques are the subject of the next essays on encoding and bits; the point here is that the choice of code is a design decision with real consequences.
 
-Or:
+## DNA as a String
 
-$$
-1010
-$$
+Because DNA uses the four bases $$\{A,C,G,T\}$$, a DNA molecule can be treated formally as a string, which is what makes modern bioinformatics possible. In protein-coding regions the cell reads the sequence in groups of three called **codons**. With four bases there are $$4^3=64$$ possible codons for 20 amino acids plus stop signals, so most amino acids have several codons. This mapping, the genetic code, is one of the clearest code-like systems in nature. But the formal description leaves something out. The "codebook" is not a table anyone consults; it is an evolved set of molecules whose chemistry makes certain codons pair with certain amino acids.
 
-in binary.
+## Formal Languages: Syntax Before Meaning
 
-Or:
+A **formal language** is any set of strings over an alphabet. Not every string has to belong to it: a grammar or rule system decides membership. Programming languages and logical calculi are defined this way. A compiler first checks whether a program is grammatically valid before it does anything with it, and a logician can ask whether a formula is well formed without asking what it says. The separation of syntax from meaning is one of the foundations of logic and computer science.
 
-$$
-A
-$$
-
-in hexadecimal notation.
-
-The underlying number is distinguished from its symbolic representation.
-
-## Codes Are Conventions
-
-Nothing about the letter A forces it to correspond to decimal 65.
-
-The mapping is conventional.
-
-Another encoding could choose another number.
-
-What matters is consistency between encoder and decoder.
-
-## Encoding
-
-**Encoding** converts information into a chosen representation.
-
-Text → bytes.
-
-Audio → digital samples.
-
-Image → pixel values.
-
-The output must follow a known scheme.
-
-## Decoding
-
-**Decoding** reverses the mapping.
-
-Bytes → text.
-
-Signals → symbols.
-
-The receiver must know or infer the code.
-
-Without the correct decoding rule, the same data may produce another interpretation.
-
-## Prefix Codes
-
-Some codes are designed so that no valid code word is the prefix of another.
-
-These are **prefix codes**.
-
-They allow symbols to be decoded unambiguously from a stream.
-
-Huffman coding is a famous example.
-
-## Variable-Length Codes
-
-Frequent symbols can be assigned shorter code words.
-
-Rare symbols receive longer ones.
-
-This reduces average message length.
-
-Compression begins with probabilistic structure.
-
-Shannon's ideas make this precise.
-
-## Error-Detecting Codes
-
-Codes can include redundancy to detect errors.
-
-Suppose one bit flips during transmission.
-
-Extra structure can reveal that the received word is invalid.
-
-This is why redundancy is not always waste.
-
-It can buy reliability.
-
-## Error-Correcting Codes
-
-More sophisticated codes can reconstruct the intended message even after some errors.
-
-Examples include:
-
-- Hamming codes,
-- Reed-Solomon codes.
-
-Error correction is essential in:
-
-- storage,
-- communication,
-- space missions.
-
-Information survives imperfect physical channels through mathematical structure.
-
-## DNA as an Alphabet
-
-Biology uses four nucleotide bases:
-
-$$
-\{A,C,G,T\}
-$$
-
-DNA sequences can therefore be treated formally as strings.
-
-This abstraction is extremely useful.
-
-But biological meaning depends on cellular context.
-
-A DNA alphabet is not merely a human codebook.
-
-It is part of an evolved biochemical system.
-
-## Codons
-
-Protein-coding regions are read in groups of three nucleotides called **codons**.
-
-Different codons correspond to amino acids or control signals in the translation system.
-
-This mapping is often called the **genetic code**.
-
-It is one of nature's clearest code-like systems.
-
-## Same String, Different Interpretation
-
-A bit string can represent:
-
-- integer,
-- text,
-- pixel,
-- machine instruction.
-
-The string itself does not contain its interpretation visibly.
-
-The code determines the mapping.
-
-This will become central in the next essays.
-
-## Formal Languages
-
-A **formal language** is a set of strings over an alphabet.
-
-Not every possible string must be valid.
-
-A grammar or rule system determines membership.
-
-Programming languages and logical calculi are built this way.
-
-## Syntax Before Meaning
-
-At the formal level, we can ask:
-
-Is this string valid?
-
-without asking:
-
-What does it mean?
-
-This separation between syntax and semantics is one of the foundations of computer science and logic.
-
-## Coding Creates Layers
-
-A text message may pass through many layers:
-
-idea → words → characters → code points → bytes → electrical signals.
-
-At the receiver, the process reverses.
-
-Meaning survives because mappings remain coordinated.
-
-Communication is layered representation.
-
-## The Next Question
-
-A symbol can stand for something else.
-
-A string can encode a message.
-
-But representation itself deserves closer examination.
-
-How can one thing stand for another?
-
-What makes a map represent a city, a word represent an object, or a number represent a quantity?
-
-The next question is:
-
-**What is representation?**
+That separation is also a warning. A bit string can represent an integer, a piece of text, a pixel or a machine instruction, and the string itself carries no visible label saying which. The code decides. The four bytes 41 42 43 44 are the text "ABCD" in ASCII, but read as one little-endian integer they are 1,145,258,561, and read as machine instructions on an x86 processor they are something else again. In my view this is the most useful thing to take from the vocabulary of alphabets and strings: whenever data goes wrong, ask first whether the symbols changed or only the agreement about what they stand for. Before looking at codes in action, though, it is worth asking a more basic question that this formal picture takes for granted: what it means for one thing to stand for another at all.

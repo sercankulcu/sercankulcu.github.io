@@ -12,393 +12,68 @@ tags:
    - self-reference
 ---
 
-A tree contains branches.
+A tree has branches, and the branches have smaller branches. A family tree lists parents, whose own histories list parents. A recursive function solves a problem by calling a smaller version of itself. All three follow the same idea. **Recursion** is the construction of a structure or a process in terms of simpler instances of the same kind. The L-systems, the Mandelbrot iteration and the biomorphs of the previous essays all depended on it. This essay looks at the idea itself: what a recursive definition is made of, why it is not circular, and how it differs from several ideas it is often confused with.
 
-Branches contain smaller branches.
+## Base Case and Recursive Case
 
-A family tree contains parents whose own histories contain parents.
+Every working recursive definition has two parts. The **base case** is a simplest case that is answered directly and stops the process. The **recursive case** is a rule that reduces any other case to one or more smaller cases of the same kind.
 
-A recursive function solves a problem by invoking a smaller version of itself.
-
-**Recursion** is the construction of a structure or process in terms of simpler instances of the same kind.
-
-It is one of the most powerful ideas connecting:
-
-- mathematics,
-- computer science,
-- language,
-- art,
-- nature.
-
-## The Basic Pattern
-
-A recursive definition has two essential ingredients.
-
-### Base case
-A simplest case that stops the recursion.
-
-### Recursive case
-A rule that reduces the problem to one or more smaller versions of itself.
-
-Without a base case, recursion may never terminate.
-
-## Factorial
-
-A classic example is factorial.
+The standard example is the factorial. Written out, it is
 
 $$
-n!=n(n-1)(n-2)\cdots1
+n!=n(n-1)(n-2)\cdots1 .
 $$
 
-Recursively:
+Defined recursively, it becomes
 
 $$
-0!=1
+0!=1,\qquad n!=n\cdot(n-1)!\quad\text{for } n>0 .
 $$
 
-and for $$n>0$$:
+The second line uses the factorial to define the factorial, which at first looks like cheating. It is not, because the argument gets smaller each time: $$4!$$ asks for $$3!$$, which asks for $$2!$$, and so on down to $$0!$$, which is simply 1. The chain $$n,\ n-1,\ n-2,\ \ldots,\ 0$$ must end, because the natural numbers cannot decrease forever.
+
+Mathematicians call such a definition **well-founded**: every chain of "smaller" cases reaches the bottom in finitely many steps. A circular definition goes round and round at the same level. A recursive one goes down a staircase that has a floor. Remove the floor, by forgetting the base case, and the process never ends. In a real computer that shows up as a program that runs forever or crashes with a stack overflow, a mechanism the next essays look at in detail.
+
+The Fibonacci numbers show that the recursive case may need more than one smaller instance:
 
 $$
-n!=n\cdot(n-1)!
+F_0=0,\qquad F_1=1,\qquad F_n=F_{n-1}+F_{n-2}.
 $$
 
-The definition of $$n!$$ uses factorial again.
+Here there are two base cases, because each new term reaches back two steps.
 
-But with a smaller argument.
+## Recursion Follows Structure
 
-## Why This Is Not Circular
+Recursion is not only about numbers. Often the "smaller instance" is a part of the object. A linked list, one of the most ordinary structures in programming, is defined this way: a list is either empty, or an element followed by another list. A binary tree is either empty, or a node with two smaller trees under it. A set of strings can be defined by saying that the empty string belongs to it, and that if $$w$$ belongs, so does $$aw$$; two short rules produce infinitely many members.
 
-At first, recursion can look circular.
+When an object is built like this, the natural way to process it is to follow the same shape. To add up a list, add the first element to the sum of the rest. To count the nodes of a tree, count the root and then count each subtree. To evaluate an arithmetic expression, evaluate its subexpressions first. This is called **structural recursion**: the algorithm mirrors the way the data was constructed. Russian nesting dolls give the everyday picture. To find the smallest doll, open the outer one and do the same thing to whatever is inside, until there is nothing left to open.
 
-"To define factorial, use factorial."
-
-But the argument decreases.
-
-Eventually it reaches the base case.
-
-The definition is well-founded.
-
-Recursion refers to itself through simpler instances.
-
-## Fibonacci Numbers
-
-The Fibonacci sequence can be defined:
+Fractals are the geometric version. A Sierpiński triangle consists of three smaller Sierpiński triangles, and the Koch curve replaces each segment with a smaller copy of the generating pattern. Recursion can also run through two definitions at once. Zero is even and not odd; after that, a number is even if the number before it is odd, and odd if the number before it is even. Both base cases are needed:
 
 $$
-F_0=0
+\text{even}(0)=\text{true},\qquad \text{odd}(0)=\text{false},
 $$
 
 $$
-F_1=1
+\text{even}(n)=\text{odd}(n-1),\qquad \text{odd}(n)=\text{even}(n-1)\qquad\text{for } n>0 .
 $$
 
-$$
-F_n=F_{n-1}+F_{n-2}
-$$
+Asking whether 3 is odd starts a short relay: $$\text{odd}(3)$$ hands over to $$\text{even}(2)$$, then to $$\text{odd}(1)$$, then to $$\text{even}(0)$$, which is true by definition, so 3 is odd. Asking whether 1 is even ends one step earlier, at $$\text{odd}(0)$$, which is false. If the line $$\text{odd}(0)=\text{false}$$ were left out, that second question would have nowhere to stop: the rules would pass it to $$\text{even}(-1)$$ and keep going downward forever. The condition $$n>0$$ matters for the same reason, since it prevents the recursive lines from being applied to zero itself. This **mutual recursion** shows that recursion does not require a function to call itself directly. It only requires a chain of references in which every path, not just some of them, reaches a base case.
 
-Each new term depends on earlier terms from the same sequence.
+## What Recursion Is Not
 
-The sequence grows through recursive structure.
+Several neighbouring ideas are easy to mix up with recursion, and separating them makes each one clearer.
 
-## Recursive Sets
+Recursion is not the same as **iteration**. A loop that multiplies $$1\times2\times3\times\cdots\times n$$ computes the factorial without any self-reference. Many recursive procedures can be rewritten as loops, and the reverse is also true. The difference is in how the problem is described. Iteration repeats a step; recursion defines a whole by its parts. For problems that are naturally nested, such as trees, expressions or sentences, the recursive description is usually the clearer one.
 
-Sets can be defined recursively.
+Recursion is not the same as **self-similarity**. Recursive processes often produce shapes that look alike at different scales, as fractals do. But a recursive sorting algorithm produces a sorted list, which looks like nothing at all, and a coastline can look self-similar without any recursive rule behind it. Self-similarity describes an appearance; recursion describes a way of building.
 
-For example:
+Recursion is also not the same as **self-reference**. In recursion, a process applies to smaller or earlier versions of itself. In self-reference, a statement or object refers to itself as a whole. The factorial is recursive. "This sentence is false" is self-referential, and it has no base case to fall back on, which is exactly why it turns into a paradox. Self-reference will become a major topic later in the series, when it leads to the limits of logic.
 
-- the empty string is in a language,
-- if $$w$$ is in the language, then $$aw$$ is too.
+Finally, recursion has a twin in proof. **Mathematical induction** proves that a statement holds for every natural number by proving a base case and then showing that each case implies the next. The structure is the same as a recursive definition. Recursion builds an infinite family of objects; induction proves things about all of them. Two essays from now we will see how closely the two are tied.
 
-A finite rule can define infinitely many valid strings.
+## Why the Idea Matters
 
-This is one reason recursion is fundamental to formal language.
+The power of recursion is compression. Instead of listing every element of a large structure, we state how one level produces the next and where the process stops. A few lines can describe a tree of any size, a sentence of any length, or a curve with detail at every scale. That is why recursion appears in grammar, in data structures, in fractal geometry, and, more loosely, in the branching of plants and the nested phrases of music. The coming essays look at each of these, and at how often the word is used for things that only resemble recursion.
 
-## Recursive Geometry
-
-Fractals are geometric recursion.
-
-A Sierpiński triangle contains smaller Sierpiński triangles.
-
-The Koch curve replaces each segment with a smaller copy of a generating pattern.
-
-The whole is defined through scaled versions of itself.
-
-## Recursive Growth
-
-L-systems produce recursive-looking branching.
-
-A branch rule generates structures to which the same rule applies again.
-
-The result is hierarchical form.
-
-Nature often produces similar patterns through repeated local development.
-
-## Recursion in Computer Programs
-
-A recursive function calls itself.
-
-For example, a program traversing a tree may:
-
-1. process the current node,
-2. recursively process the left subtree,
-3. recursively process the right subtree.
-
-The data structure and the algorithm mirror one another.
-
-## Call Stack
-
-In ordinary programming languages, recursive calls often use a **call stack**.
-
-Each call stores:
-
-- local variables,
-- return location,
-- parameters.
-
-When the base case is reached, calls return in reverse order.
-
-Recursion becomes an operational process.
-
-## Infinite Recursion
-
-If the recursive step never reaches a base case, the process may continue indefinitely.
-
-In a real computer, this can cause:
-
-- stack overflow,
-- nontermination.
-
-Mathematical recursion can define infinite objects.
-
-Computer execution remains physically finite unless bounded.
-
-## Recursion vs Iteration
-
-Many recursive procedures can be rewritten iteratively.
-
-Factorial can be calculated with a loop.
-
-This raises a useful distinction.
-
-### Recursion
-Defines or computes through self-similar subproblems.
-
-### Iteration
-Repeats a procedure through explicit looping.
-
-They can often express the same computation.
-
-But recursion can reveal structure more naturally.
-
-## Trees Are Recursive Data Structures
-
-A binary tree is naturally defined:
-
-A tree is either:
-
-- empty,
-- or a node with two smaller trees.
-
-This is a recursive definition.
-
-The structure contains objects of its own type.
-
-This makes recursive algorithms natural.
-
-## Linked Lists
-
-A linked list can also be defined recursively.
-
-A list is either:
-
-- empty,
-- or an element followed by another list.
-
-This shows recursion is not exotic.
-
-It is built into ordinary data structures.
-
-## Language
-
-Human language contains recursive possibilities.
-
-A sentence can contain a clause.
-
-That clause can contain another clause.
-
-For example:
-
-"The scientist who wrote the paper that described the experiment arrived."
-
-Whether natural language uses unlimited recursion in actual cognition is a complex empirical question.
-
-But formal grammars can generate recursively nested structures.
-
-## Recursion and Infinity
-
-A finite grammar can generate infinitely many sentences.
-
-A finite arithmetic rule can generate infinitely many numbers.
-
-A finite fractal rule can define infinitely detailed geometry.
-
-Recursion is one of the bridges from finite description to infinite possibility.
-
-## Self-Similarity
-
-Recursion often produces self-similarity.
-
-The same organizational rule appears at several scales or depths.
-
-But recursion and self-similarity are not identical.
-
-A recursive process may generate structures that do not look visually self-similar.
-
-## Recursion and Self-Reference
-
-These concepts are related but distinct.
-
-### Recursion
-A process applies to smaller or previous versions of itself.
-
-### Self-reference
-A statement or object refers to itself as an object.
-
-Factorial is recursive.
-
-"This sentence is false" is self-referential.
-
-Later, self-reference will create logical paradoxes.
-
-## Well-Founded Recursion
-
-Safe recursion usually moves toward a base case according to a well-founded ordering.
-
-For natural numbers:
-
-$$
-n,n-1,n-2,\ldots,0
-$$
-
-Each step is smaller.
-
-This guarantees mathematical definition and often program termination.
-
-## Structural Recursion
-
-Sometimes recursion follows structure rather than number.
-
-To process a tree:
-
-process its subtrees.
-
-To evaluate an expression:
-
-evaluate its subexpressions.
-
-This is **structural recursion**.
-
-It mirrors the recursive construction of the object.
-
-## Mutual Recursion
-
-Two definitions can refer to each other.
-
-For example:
-
-- even numbers defined through odd numbers,
-- odd numbers defined through even numbers.
-
-Programs can also contain mutually recursive functions.
-
-Recursion need not mean one function literally calling itself directly.
-
-## Recursion in Proof
-
-Mathematical proofs use related ideas.
-
-**Induction** proves a statement for all natural numbers by:
-
-1. proving a base case,
-2. proving that one case leads to the next.
-
-Induction and recursion are closely connected.
-
-One constructs.
-
-The other proves properties of the construction.
-
-## Recursion in Biology
-
-Biological structures often show repeated modular organization.
-
-Branches.
-
-Segments.
-
-Developmental loops.
-
-But biology should not be described as literal mathematical recursion without evidence.
-
-The concept is most useful when a generative process genuinely reuses a rule across scales or stages.
-
-## Recursion in Music
-
-Music can contain nested structures:
-
-motifs inside phrases,
-phrases inside sections.
-
-Patterns are transformed and repeated.
-
-Recursive composition systems can generate music algorithmically.
-
-The same logic appears in art.
-
-## Recursion in Art
-
-Fractal art makes recursion explicit.
-
-A shape contains smaller versions of itself.
-
-Escher's works often play with nested worlds and self-reference.
-
-Recursion turns finite canvas into an illusion of endless depth.
-
-## Why Recursion Is Powerful
-
-Recursion allows a compact rule to describe arbitrarily large structures.
-
-Instead of listing every element:
-
-define how one level generates the next.
-
-This creates enormous descriptive compression.
-
-## The Danger of Mistaking Rule for Result
-
-Knowing a recursive rule does not mean we instantly know every consequence.
-
-A recursive definition can produce hard-to-predict structure.
-
-The Mandelbrot set showed this vividly.
-
-Simple recursion can hide computational depth.
-
-## The Next Question
-
-Recursion reveals a profound asymmetry.
-
-The rule can be finite.
-
-The generated world can be unbounded.
-
-A finite alphabet can define infinitely many strings.
-
-A finite grammar can define infinitely many sentences.
-
-A finite program can keep producing new structure.
-
-The next question is:
-
-**How can finite rules create infinite worlds?**
+Compression has a price, though. Knowing a recursive rule is not the same as knowing all its consequences. The rule for the Mandelbrot set is one line long and its boundary is still being explored. A recursive definition tells us exactly how to build something, step by step. It does not tell us in advance what we will find when we do.

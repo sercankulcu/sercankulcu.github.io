@@ -9,46 +9,10 @@ tags:
    - work
 ---
 
-I became interested in the phrase “mechanical thinking” because it gave a respectable name to something much simpler.
+"I am not really thinking" sounds like an admission. "I am thinking mechanically" sounds like a method. I enjoyed that difference far more than it deserved, because both sentences describe the same three steps: read the instructions, apply them, do not ask why.
 
-Read the instructions.
+That was the joke. A respectable phrase could give a bad habit some professional dignity without changing the habit at all, and I could recognise myself in it.
 
-Apply them.
+The longer I used it, the less it felt like only a joke. Tying shoes, making tea and driving a familiar route should be mechanical; nobody wants to reason from first principles every morning. A checklist is useful because someone did the thinking earlier. The trouble starts when the procedure no longer fits the situation and you keep following it anyway, with three sentences ready: the rule says so, the instructions say so, this is how we always do it. At that point the routine is no longer a skill. It is a place to hide, and the responsibility has moved quietly from the person to the process.
 
-Do not ask why.
-
-Instead of saying, “I am not really thinking,” you could say, “I am thinking mechanically.” The second version sounds almost professional.
-
-The joke worked because language can improve the dignity of a bad habit without changing the habit itself.
-
-Still, the phrase described a real mental mode. We spend much of life turning repeated decisions into procedures. That is necessary. Nobody wants to reason from first principles every time they tie their shoes, make tea, or follow a familiar route.
-
-The problem begins when the procedure stops matching the situation.
-
-A checklist is useful because someone thought earlier so you do not have to rethink everything now. But the person following it still needs enough awareness to notice when the assumptions have failed.
-
-Otherwise, procedure becomes shelter.
-
-“The rule says so.”
-
-“The instructions say so.”
-
-“This is how we always do it.”
-
-At that point, responsibility has been transferred from the person to the process.
-
-Sometimes that is exactly what people want.
-
-I still like the phrase because it contains both possibilities. Mechanical thinking can mean useful automatic skill, or it can mean refusing to wake up while following a routine.
-
-The important part is not avoiding it completely.
-
-It is noticing when the machine inside your head is still running after the road has changed.
-
-## Inside Mechanical Thinking
-
-I like the memory most where it refuses to explain itself completely. A minor detail can be more faithful than a grand summary.
-
-Mekanik düşünmenin cazibesi hâlâ anlaşılır geliyor bana. Parçaları ayır, sıraya koy, neden-sonuç ilişkisini bul, sonra sistem çalışsın. Gençken bu yöntem neredeyse ahlaki bir güven veriyordu.
-
-Sonra insan, bazı sistemlerin parçalara ayrılınca anlaşılmadığını görüyor. Özellikle içinde insan varsa. Yine de o mekanik arzu kötü değildi; yalnızca dünyayı olduğundan daha itaatkâr sanıyordu.
+I kept the phrase because it holds both meanings, and from the outside the skill and the hiding place look exactly the same. The only difference is whether I notice that the road has changed while the machine in my head keeps running.

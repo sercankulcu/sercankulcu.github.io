@@ -10,18 +10,12 @@ tags:
    - humor
 ---
 
-My old theory about scientists and engineers was simple: the scientist drinks tea while the engineer works. There was another version too. The scientist discovers something, and the engineer turns it into money. These were not serious definitions; they were professional jokes produced by someone who was already tired enough to believe that engineering had received the harder part of the bargain.
+The scientist drinks tea while the engineer works. That was my theory at the time, and it had a second version for harder weeks: the scientist discovers something, and the engineer turns it into money. Neither was meant as a definition. They were the kind of line you say at the office when you are tired enough to believe you got the worse half of the deal.
 
-Engineering felt full of unfinished things. Design it, build it, test it, fix it, make it cheaper, make it faster, make sure someone else can maintain it, then explain why it still cannot be ready by Friday. From inside that rhythm, science could look wonderfully peaceful: think, research, drink tea, discover something.
+I can still feel the rhythm that produced the joke. Design it, build it, test it, fix it, make it cheaper, make it faster, make sure somebody else can maintain it, and then explain why it will still not be ready by Friday. Nothing in that list ever ends; it only gets handed on to the next item. From inside it, science looked like a room with a window and a kettle: read, think, drink tea, discover something.
 
-Of course, this was nonsense. Scientists also spend nights with failed experiments, bad data, broken equipment, rejected papers, and questions that refuse to become answers. Every profession sees the polished output of the other one and misses most of the failed attempts behind it. The engineer sees the paper; the scientist sees the finished product.
+What I find interesting now is that the joke says almost nothing about scientists. It describes my week. Scientists have their own nights of failed experiments, broken equipment and rejected papers, and they probably look at engineers and see only the product that works. Each side sees the finished thing the other makes and none of the failed attempts behind it.
 
-Over time, I also stopped believing that the boundary was very sharp. An engineer facing a strange bug becomes a scientist for an hour: observe, form a hypothesis, change one thing, test again. A scientist building an instrument becomes an engineer: design, choose materials, make it reliable. The roles move according to the problem.
+The line between the two jobs also turned out to be thinner than the joke needed. When I chased a strange bug, I was doing science for an hour: watch, guess a cause, change one thing, try again. A scientist who builds a measuring device spends weeks doing engineering. The problem decides which one you are, not the title on the door.
 
-Maybe that was the better answer all along. The scientist drinks tea. The engineer drinks tea too. Then both go back to work.
-
-## After Tea and Engineering
-
-Looking back, I trust the ordinary detail more than the tidy conclusion. Hunger makes ordinary scenes less abstract; suddenly everyone has a role.
-
-Taste is only part of it. Timing and company do most of the remembering. I think the truth of the memory lives exactly in that uneven size.
+So I kept the joke and changed the ending. The scientist drinks tea. The engineer drinks tea too. Then both of them go back to the thing that is not working yet.

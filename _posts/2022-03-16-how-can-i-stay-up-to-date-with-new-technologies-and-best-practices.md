@@ -9,61 +9,49 @@ tags:
   - self-improvement
 ---
 
-Software development changes quickly enough to make almost everyone feel behind sometimes. In early 2022, there is Rust gaining serious traction for systems work, TypeScript becoming the default for large JavaScript projects, Kubernetes appearing in most deployment discussions, and a growing set of AI-assisted coding tools that did not exist two years ago. Meanwhile, fundamentals like data structures, networking, and operating systems are unchanged.
+Three months ago, many developers learned the name of a library they had never knowingly used. On 9 December 2021 a vulnerability in Log4j, a Java logging library, was disclosed, and teams everywhere spent the holidays searching their systems for it. The people who reacted fastest were not the ones who read the most tech news. They were the ones who already knew what their software depended on and where its security notices were published.
 
-Trying to follow everything is impossible and counterproductive. I think the better goal is to build a reliable, low-stress way of staying informed — and to develop a clear sense of what you actually need to know.
+That is a useful way to think about "staying up to date". Following everything is impossible: in early 2022 Rust is growing in systems work, TypeScript is becoming the default for large JavaScript projects, Kubernetes is in every deployment discussion, and GitHub Copilot is still in technical preview. I think the goal is narrower: know your own tools deeply, keep a light awareness of the rest, and have a way of deciding what to ignore.
 
-## Start with official documentation
+## Start with what you already use
 
-When I need accurate information about a specific technology, official documentation is my first stop. Tutorials and blog posts are easier to read, but they age quickly and sometimes describe behavior from an older version. Documentation tells me what the tool actually supports, and reading it closely often reveals capabilities or warnings that summaries omit.
+For a tool I use every day, the most valuable sources are its official documentation, its release notes and its security advisories. Tutorials are easier to read, but they age quickly and often describe an older version. Release notes tell me what changed and what will be removed next. Deprecation warnings and known problems tend to live there, not in blog posts.
 
-This is especially true for security-related topics. Configuration options, deprecated features, and known caveats tend to live in documentation rather than tutorials.
+For dependencies, I let tools do the watching. GitHub's Dependabot can open an alert or a pull request when a library in a repository has a known vulnerability or a new version. It is not perfect, but it turns "I should check my dependencies sometime" into a list that arrives by itself.
 
-## Use newsletters for signal scanning
+## A small, fixed set of newsletters
 
-A good newsletter curates the week's developments so I do not have to watch every source myself. A few I have found consistently worthwhile for different areas:
+For everything outside my daily tools, I want awareness, not depth: knowing that something exists, so that when I meet it later it is not completely new. A few newsletters do that well:
 
-- **TLDR** — short summaries of developer news across multiple areas
-- **Hacker Newsletter** — curated links from Hacker News discussions
-- **Java Weekly** (Baeldung) — focused on the Java ecosystem, conferences, and library releases
-- **Last Week in AWS** — surprisingly useful even if AWS is not your main platform, because it shows how large cloud providers think
+- **TLDR**, short daily summaries of technology and developer news
+- **Hacker Newsletter**, a weekly selection from Hacker News
+- **Java Weekly** from Baeldung, for the Java ecosystem
+- **Last Week in AWS**, which explains cloud news with some humour, even if AWS is not your platform
 
-The goal is not to read deeply every item. Newsletters are for awareness — knowing something exists so that when you encounter it later, it is not completely new.
+The important word is *fixed*. I would rather skim four sources every week than subscribe to twenty and feel guilty about the unread pile.
 
-## Read engineering blogs from companies building at scale
+## Read how others failed
 
-Engineering blogs from companies operating at scale often describe problems and solutions that have been tested under real conditions. Entries from Cloudflare, Stripe, Netflix, Spotify, and similar organizations tend to discuss tradeoffs honestly rather than simply promoting a technology.
+Engineering blogs from companies such as Cloudflare, Stripe, Netflix and Spotify describe real problems under real load. The best posts are incident reports: what broke, how long it took to notice, and what they changed afterwards. Cloudflare in particular publishes detailed write-ups of its own outages. Your system will probably never see that traffic, but the reasoning carries over, and a post-mortem teaches more than a success story.
 
-These are useful not because your system will face the same scale, but because the reasoning about tradeoffs translates. Understanding why a company chose a particular approach — and what it cost — is often more educational than a how-to tutorial.
+GitHub issues serve a similar purpose on a smaller scale. The open issues of a library show how it behaves outside its polished documentation, and the closed ones often contain the workaround you need.
 
-## Follow GitHub actively
+## Books for what does not change
 
-GitHub is underused as a learning resource. Watching a repository's release notes shows how a project evolves and what problems its maintainers are solving. Reading issues and pull request discussions shows how technologies behave outside polished documentation. Looking at how well-maintained open-source projects structure their code reveals conventions that do not appear in tutorials.
+An article about a framework version is outdated within months. A good book on networks, operating systems or data systems stays useful for years. *Designing Data-Intensive Applications* by Martin Kleppmann, *The Pragmatic Programmer*, and Kurose and Ross's *Computer Networking: A Top-Down Approach* are examples. Their specific products may date, but their explanations of replication, trade-offs and protocols do not.
 
-GitHub Copilot, now available as a preview in 2022, also represents a real change in how some developers work — worth experiencing directly rather than only reading about.
+## Build something small
 
-## Keep books for fundamentals
+Reading creates familiarity. A small project shows where the documentation is wrong, where the tutorial skipped a step, and which questions you did not know to ask. It only needs to be real enough to break. When I want to judge a new tool, a weekend experiment tells me more than a month of opinions about it.
 
-Books remain the most reliable source for foundational topics. An article about a specific framework version becomes outdated in months. A book about operating systems, distributed systems, algorithms, or software design stays useful for years. *Designing Data-Intensive Applications* by Martin Kleppmann, *The Pragmatic Programmer*, and *Computer Networking: A Top-Down Approach* are examples of books that reward reading even if parts of their specific examples date.
+## Choosing what not to learn
 
-When a book covers a foundational idea, the specific implementation examples matter less than the underlying reasoning. That reasoning does not expire.
+This is the hardest part. Web3, the metaverse and a steady flow of JavaScript frameworks are everywhere this year, and most of it will not affect your work.
 
-## Attend conferences — for the conversations, not only the talks
+One tool I find helpful is the Thoughtworks Technology Radar, published twice a year. It sorts tools and techniques into four rings: Adopt, Trial, Assess and Hold. The labels are one company's opinion, but the habit behind them is worth copying. For each new thing, decide whether you will use it now, try it on something small, keep an eye on it, or deliberately avoid it. Most things belong in "keep an eye on it", which costs almost nothing.
 
-Conference talks are useful, but the recorded versions are often available afterward. The part of a conference that is harder to replicate is the conversation in the hallway or at lunch. Hearing what problems other developers are actually facing — not what they post publicly — helps separate real trends from internet excitement.
+Another rough rule: technology that has been useful for a long time tends to stay useful. SQL, Unix tools and HTTP are older than most of my students, Git turns seventeen this year, and all four are still central to the job. A framework that appeared last year may be gone in two.
 
-Local meetups provide a smaller version of this. The people at a local meetup are typically working on problems similar to yours, in environments similar to yours, which makes the conversation more directly applicable.
+## My routine, briefly
 
-## Learn by building, not only reading
-
-Reading about a technology creates familiarity. Building something with it reveals where the documentation is wrong, where the tutorial skipped something important, and what questions you did not know to ask.
-
-A small project using an unfamiliar tool teaches more in a few hours than a week of reading articles about it. The project does not need to be finished or impressive. It needs to be real enough to break.
-
-## The most important skill: choosing what not to learn
-
-The industry produces more new frameworks, tools, and platforms than anyone can follow seriously. In 2022, there is enormous noise around Web3, metaverse platforms, and various new JavaScript frameworks. Much of this will not be relevant to your work and will not look the same in two years.
-
-The difficult skill is distinguishing between things that are temporarily fashionable and things that are quietly becoming normal. Cloud-native deployment, infrastructure as code, and automated testing were all discussed as trends years before they became expected. Conversely, many frameworks that seemed essential during their peak of attention disappeared without much trace.
-
-My approach: maintain awareness of most things, invest depth in the tools that directly affect my work, and revisit the awareness layer periodically rather than continuously. Staying current is not a race against the whole industry. It is a habit of remaining curious without becoming exhausted.
+Daily, nothing beyond my own tools. Weekly, the newsletters and anything Dependabot flags. Every few months, a look at the Radar and one small experiment with something new. Staying current, for me, is a matter of deciding where attention goes, and accepting that most of the industry will move on without my noticing.

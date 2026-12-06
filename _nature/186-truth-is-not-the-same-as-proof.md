@@ -13,398 +13,48 @@ tags:
    - logic
 ---
 
-A statement may be true.
+A statement may be true, and a statement may be provable, but these are not the same property. The difference between them is one of the most important distinctions in logic. It is the difference between semantics and syntax: truth concerns what holds in an interpretation or structure, while proof concerns what can be derived inside a formal system by following rules. Much of twentieth-century logic is the story of how these two ideas line up, and where they come apart.
 
-A statement may be provable.
+## Two Kinds of Consequence
 
-These are not the same property.
+Take arithmetic interpreted in the ordinary natural numbers $$0,1,2,3,\ldots$$. A statement is true if it correctly describes that structure; $$2+2=4$$ is true there. Truth depends on interpretation. A statement such as "every element has an inverse" is true in the integers under addition and false in the natural numbers, because $$3$$ has no natural-number partner that adds to $$0$$. Until we fix an intended interpretation, truth is relative to a model.
 
-This distinction is one of the most important in logic.
+A proof, by contrast, is a sequence of formal expressions produced according to rules. It depends only on the axioms, the inference rules and the formal language. A **model** gives meaning to symbols; a **proof system** gives rules for manipulating them. The branch of logic that studies how the two relate is called metalogic.
 
-It separates:
-
-- semantics,
-- syntax.
-
-Truth concerns what holds in an interpretation or structure.
-
-Proof concerns what can be derived inside a formal system.
-
-## Truth Is Semantic
-
-Suppose we interpret arithmetic in the ordinary natural numbers:
-
-$$
-0,1,2,3,\ldots
-$$
-
-A statement is true if it correctly describes that structure.
-
-For example:
-
-$$
-2+2=4
-$$
-
-is true in the standard natural numbers.
-
-Truth depends on interpretation.
-
-## Proof Is Syntactic
-
-A proof is a sequence of formal expressions generated according to rules.
-
-It depends on:
-
-- axioms,
-- inference rules,
-- formal language.
-
-Provability is a property inside a system.
-
-## Model vs Proof System
-
-A **model** gives meaning to symbols.
-
-A **proof system** gives rules for deriving formulas.
-
-These are conceptually different.
-
-One is semantic.
-
-The other is syntactic.
-
-Metalogic studies the relationship between them.
-
-## Semantic Consequence
-
-We write:
+Logicians use two different symbols for the two relations. We write
 
 $$
 \Gamma \models \varphi
 $$
 
-to mean:
-
-In every model where all statements in $$\Gamma$$ are true, $$\varphi$$ is also true.
-
-This is semantic consequence.
-
-## Syntactic Derivability
-
-We write:
+to mean that in every model where all the statements in $$\Gamma$$ are true, $$\varphi$$ is also true. This is semantic consequence. We write
 
 $$
 \Gamma \vdash \varphi
 $$
 
-to mean:
+to mean that there is a formal proof of $$\varphi$$ from the assumptions $$\Gamma$$. This is syntactic derivability. The two symbols look similar, but one talks about all possible interpretations and the other about strings of symbols and rules.
 
-There exists a formal proof of $$\varphi$$ from assumptions $$\Gamma$$.
+## Soundness and Completeness
 
-This is derivability.
+The two relations are connected by two properties that point in opposite directions. A proof system is **sound** if $$\Gamma \vdash \varphi$$ implies $$\Gamma \models \varphi$$: everything provable is semantically valid, so the system never derives a false conclusion from true premises. A system is **complete** if $$\Gamma \models \varphi$$ implies $$\Gamma \vdash \varphi$$: everything that follows semantically can actually be proved.
 
-The symbols:
+Classical first-order logic has both properties. In his 1929 doctoral dissertation, Kurt Gödel proved that every semantically valid first-order formula is provable in a suitable proof system. This is **Gödel's completeness theorem**, and it is easily confused with his famous incompleteness theorems of 1931. The names sound contradictory, but they answer different questions. The completeness theorem is about the proof system of first-order logic measured against *all* models. The incompleteness theorems are about particular formal theories, strong enough to express arithmetic, measured against one *intended* model.
 
-$$
-\models
-$$
+That intended model is the standard natural numbers. When mathematicians speak of "arithmetic truth", they usually mean truth there. A theory such as Peano Arithmetic tries to capture those truths with a finite stock of axioms and rules, and the natural question is whether it proves every true statement about the numbers. As a later essay shows, Gödel proved that it does not.
 
-and:
+## When Proof and Truth Come Apart
 
-$$
-\vdash
-$$
+If a statement cannot be derived from your current axioms, that does not make it false. The axioms may simply be too weak, or the statement may be independent of them, true in some models of the axioms and false in others. The continuum hypothesis is the standard example: Gödel (1940) and Paul Cohen (1963) showed that, if ZFC set theory is consistent, the hypothesis can be neither proved nor refuted from it. This is not ignorance that more cleverness could remove. The axioms themselves leave the question open.
 
-represent different relations.
+The surprises run in both directions. Can a statement be provable and false? In a sound system, no. But an unsound or inconsistent system can prove falsehoods, so provability alone guarantees truth only if we have reason to trust the system. Can a statement be true and unprovable? For sufficiently rich theories of arithmetic, yes, and this is exactly what Gödel's incompleteness theorem establishes. There is a related asymmetry: a theory of arithmetic can express claims about which of its own sentences are provable, but Alfred Tarski showed in the 1930s that it cannot define its own full truth predicate. Provability and truth behave differently even inside the formal language.
 
-## Soundness
+Many mathematicians also distinguish truth from *known* proof for a simpler reason. Fermat's Last Theorem was stated in the 1630s and proved by Andrew Wiles only in 1994–95. Most people would say the statement was true all along and that the proof changed our knowledge, not the numbers. Not everyone agrees, though. A Platonist holds that mathematical truths exist independently of any proof. A formalist puts the weight on derivability within formal systems. An intuitionist, in the tradition of Brouwer, ties truth closely to constructive proof: to assert a statement is to have a method for establishing it. Even then, "proof" means a construction, not just any formal derivation. Different logics encode these different philosophies, and the relation between truth and proof remains contested.
 
-A proof system is **sound** if:
+## Outside Mathematics
 
-$$
-\Gamma \vdash \varphi
-$$
+Outside mathematics the distinction is even clearer. "The Earth has one natural satellite" is true because of how the world is, not because it follows from axioms. What supports it is observation. Scientific claims in general are not proved in the mathematical sense; they are supported by observation, experiment and inference, and they remain open to revision. Science uses mathematical proofs inside its theories, but calling an empirical result "proven" hides an important difference.
 
-implies:
+Software verification shows the same gap in practical form. A program can be formally proved correct with respect to its specification, and still fail in the real world because the specification itself was wrong. A proof guarantees a relation between conclusions and assumptions. It cannot guarantee that the assumptions match reality, and for its symbols to say anything substantive at all, they must be interpreted.
 
-$$
-\Gamma \models \varphi
-$$
-
-In words:
-
-everything provable is semantically valid.
-
-A sound system does not prove false consequences of true premises.
-
-## Completeness
-
-A proof system is **complete** if:
-
-$$
-\Gamma \models \varphi
-$$
-
-implies:
-
-$$
-\Gamma \vdash \varphi
-$$
-
-In words:
-
-everything semantically entailed is provable.
-
-Soundness and completeness connect syntax and semantics in opposite directions.
-
-## First-Order Logic
-
-Classical first-order logic has a celebrated completeness theorem.
-
-Gödel proved that every semantically valid first-order formula is formally provable in an appropriate proof system.
-
-This is **Gödel's completeness theorem**.
-
-It should not be confused with his incompleteness theorems.
-
-## Completeness vs Incompleteness
-
-The words sound contradictory.
-
-They are not.
-
-### Completeness theorem
-Concerns the proof system of first-order logic relative to all models.
-
-### Incompleteness theorems
-Concern sufficiently strong formal theories of arithmetic.
-
-Different question.
-
-Different level.
-
-## Truth in a Particular Structure
-
-A statement can be true in one model and false in another.
-
-For example:
-
-"Every element has an inverse"
-
-may be true in one algebraic structure and false in another.
-
-Truth is model-relative until an intended interpretation is specified.
-
-## Arithmetic's Intended Model
-
-When mathematicians talk about arithmetic truth, they often mean truth in the **standard natural numbers**.
-
-A formal theory such as Peano Arithmetic attempts to capture those truths with axioms and rules.
-
-The crucial question is:
-
-Does the formal theory prove every true arithmetic statement?
-
-Gödel will later show deep limits.
-
-## Proof Depends on Axioms
-
-Suppose a proposition is not derivable from your current axioms.
-
-That does not automatically make it false.
-
-Perhaps:
-
-- the axioms are too weak,
-- the statement is independent.
-
-Provability is system-relative.
-
-## Truth Does Not Depend on Our Discovery
-
-A theorem may be true long before anyone finds a proof.
-
-Mathematical discovery changes our knowledge.
-
-It does not obviously change the mathematical structure.
-
-This is one reason many mathematicians distinguish truth from known proof.
-
-## But Philosophies Differ
-
-A Platonist may say mathematical truths exist independently of proof.
-
-A formalist may emphasize derivability within formal systems.
-
-An intuitionist may tie mathematical truth more closely to constructive proof.
-
-The relationship between truth and proof is philosophically contested.
-
-## Intuitionism
-
-In intuitionistic mathematics, asserting a proposition generally requires constructive evidence.
-
-Truth is closely linked to provability.
-
-Even there, "proof" is not simply any formal derivation.
-
-It is tied to construction.
-
-Different logics encode different philosophies.
-
-## Empirical Truth
-
-Outside mathematics, the distinction is even clearer.
-
-"The Earth has one natural satellite."
-
-This can be true because of the world.
-
-A formal proof from axioms alone is not what establishes the fact.
-
-Evidence and observation matter.
-
-## Proof of a Scientific Claim?
-
-Science sometimes uses mathematical proofs inside theories.
-
-But empirical claims are not normally proved in the mathematical sense.
-
-They are supported by:
-
-- observation,
-- experiment,
-- inference.
-
-Calling scientific results "proven" can hide this difference.
-
-## Computer Verification
-
-A program may be formally proved correct relative to a specification.
-
-But if the specification is wrong, the software can still fail its real-world purpose.
-
-Proof guarantees relation to assumptions.
-
-It cannot guarantee assumptions match reality.
-
-## Proof and Meaning
-
-A formal derivation manipulates symbols.
-
-For it to tell us something substantive, those symbols must be interpreted.
-
-Syntax gives proof.
-
-Semantics gives truth conditions.
-
-Neither should be confused with the other.
-
-## False but Provable?
-
-In a sound system, a false statement is not provable relative to the intended semantics.
-
-But an unsound or inconsistent system may prove falsehoods.
-
-So provability alone does not guarantee truth unless we trust the system.
-
-## True but Unprovable?
-
-This is the more surprising possibility.
-
-Can a statement be true in the intended interpretation but unprovable from the axioms?
-
-For sufficiently rich arithmetic systems, yes.
-
-That is the territory of Gödel's incompleteness theorem.
-
-We will reach it later.
-
-## Independence
-
-An independent statement cannot be proved or refuted from a given axiom set.
-
-Its truth may vary across models of those axioms.
-
-This shows that axioms can underdetermine some questions.
-
-## Continuum Hypothesis
-
-A famous example is the **Continuum Hypothesis** relative to standard set-theoretic axioms.
-
-Gödel and Cohen showed that, assuming consistency, it can neither be proved nor disproved from ZFC.
-
-This is independence, not simple ignorance.
-
-## Truth Predicate vs Provability Predicate
-
-Truth and provability behave differently.
-
-A theory may be able to represent claims about which statements are provable.
-
-Defining its own full truth predicate is much harder.
-
-Tarski's undefinability theorem will later make this precise.
-
-## Proof Is Public
-
-One advantage of proof is that it can be checked.
-
-A proof externalizes justification.
-
-It does not ask us to trust private intuition.
-
-This public character makes mathematics cumulative.
-
-## Truth Can Exceed Method
-
-The deeper philosophical possibility is that a fixed formal method may not capture every truth in its intended domain.
-
-If so, formalization has limits.
-
-This does not make reasoning useless.
-
-It tells us what kind of power formal reasoning has.
-
-## The Philosophical Lesson
-
-Truth asks:
-
-**What is the case?**
-
-Proof asks:
-
-**What follows from these axioms by these rules?**
-
-The two can align beautifully.
-
-They are not identical.
-
-Keeping them separate is essential for understanding:
-
-- completeness,
-- incompleteness,
-- decidability.
-
-## The Next Question
-
-Logic aims to preserve consistency.
-
-But what happens when a system contains both:
-
-$$
-P
-$$
-
-and:
-
-$$
-\neg P
-$$
-
-What exactly is a contradiction, and why is it so dangerous in classical logic?
-
-That is the next topic:
-
-**contradictions.**
+None of this makes proof less valuable. Its great advantage is that it is public: it puts justification on paper where anyone can check it, instead of asking us to trust someone's private intuition, and that is what allows mathematics to build on itself across centuries. Truth asks what is the case; proof asks what follows from these axioms by these rules. The two often align, and soundness and completeness describe when they do. But the possibility that a fixed formal method cannot reach every truth in its intended domain does not show that reasoning is useless. It shows what kind of power formal reasoning has, and where that power stops. Keeping the two ideas apart is the only way to make sense of completeness, incompleteness and decidability, which come later in this chapter.

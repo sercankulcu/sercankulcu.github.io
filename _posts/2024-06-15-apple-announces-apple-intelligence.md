@@ -9,14 +9,43 @@ tags:
   - history
 ---
 
-Apple announced Apple Intelligence at WWDC on June 10, 2024, as a set of generative AI capabilities built into iOS 18, iPadOS 18, and macOS Sequoia. Initial features included Writing Tools (rewrite, proofread, and summarize text in any app), Image Playground (generating images from text prompts in three styles), Genmoji (custom emoji generated from descriptions), a redesigned Siri with conversational context and screen awareness, and a summarized notification inbox using on-device language models. Apple Intelligence was to arrive in beta later in 2024, initially for US English only, with language expansion planned through 2025.
+For a year and a half, the question about Apple and generative AI was simply "where is it?". Microsoft had Copilot, Google had Gemini, and Apple had said very little. At WWDC on June 10, 2024, Apple gave its answer, and it chose a name that lets it avoid the phrase "artificial intelligence": Apple Intelligence.
 
-Apple's architecture routed requests through three layers: an on-device language model (approximately 3 billion parameters, running on the Neural Engine) handled the majority of tasks; a Private Cloud Compute tier — Apple silicon servers running a larger model in a hardware-verified secure enclave — handled tasks requiring more capability than the on-device model, with Apple claiming the servers were architecturally incapable of retaining user data; and an optional ChatGPT integration (via OpenAI's API) for user-initiated requests where the user explicitly consented to sending data to OpenAI. The choice of routing level was transparent to users, with a privacy indicator showing when a request left the device.
+Now that the keynote has had a few days to settle, here is what was announced and what I think of it.
 
-Apple Intelligence required an iPhone 15 Pro or iPhone 15 Pro Max (A17 Pro chip), as well as iPad and Mac models with Apple silicon. The A17 Pro requirement — excluding the standard iPhone 15 (A16) — meant Apple Intelligence was hardware-gated by Neural Engine performance, effectively making it a premium feature initially.
+## The features
+
+Apple Intelligence is a set of features built into iOS 18, iPadOS 18 and macOS Sequoia, not a separate chatbot app.
+
+- **Writing Tools** rewrite, proofread and summarize text in almost any app where you can type.
+- **Image Playground** generates images from a description in three styles (animation, illustration and sketch), and **Genmoji** creates custom emoji.
+- **Notification summaries** and priority messages use a language model to decide what you should see first.
+- **Siri** gets a new design, better understanding when you stumble over words, the option to type instead of speak, and, Apple says, awareness of your personal context and of what is on screen, so it can act inside apps.
+
+Apple was open that not all of this will arrive at once. The first features come in beta this autumn, in US English only, and other languages and some Siri abilities are planned over the next year.
+
+## Three places a request can go
+
+The most interesting part is not the features but where the computation happens.
+
+First, an **on-device model** of about 3 billion parameters, described in Apple's machine learning blog, handles most requests. It is small enough to run on the Neural Engine, and Apple uses small task-specific adapters on top of it for jobs like summarizing or proofreading.
+
+Second, when a request needs a larger model, it goes to **Private Cloud Compute**: Apple's own servers built on Apple silicon. Apple says these servers process the request and do not keep the data, that Apple staff have no privileged access to it, and, unusually, that the software images running on them will be published so that independent security researchers can check these claims. The device is supposed to send data only to servers whose software has been publicly logged. Apple decides automatically when to use the cloud; there is no switch for each request.
+
+Third, there is **ChatGPT**. Siri and Writing Tools can pass a request to OpenAI's GPT-4o, free and without an account. Here Apple does ask: before any question, document or photo is sent to ChatGPT, the user has to agree. Apple said other models may be added later.
+
+The three tiers are a sensible engineering answer to a real problem. A phone cannot run a frontier model, but sending everything to a cloud undermines the privacy message Apple has built its marketing on. Apple's solution keeps the cloud, but tries to make it verifiable rather than just trusted.
+
+## The hardware line
+
+Apple Intelligence needs an iPhone 15 Pro or 15 Pro Max, or an iPad or Mac with an M1 chip or later. The standard iPhone 15, launched only nine months ago, is excluded. Speaking on John Gruber's The Talk Show during WWDC week, Apple's executives said the limit was not a sales trick: John Giannandrea pointed to the larger Neural Engine in the A17 Pro, and Craig Federighi said RAM was "one of the pieces". The 15 Pro has 8 GB of RAM while the iPhone 15 has 6 GB, and a 3-billion-parameter model needs that memory. Whatever the exact reason, it means most iPhones in use today will not get these features, and it gives people a reason to buy a new phone this autumn.
+
+## My view
+
+Apple is late, and the features themselves are mostly things competitors already offer. What I find worth attention is Private Cloud Compute. If the published images and the logging really work as described, it would be a new standard for how cloud AI handles personal data, and I hope others are pushed to match it. The ChatGPT deal, by contrast, looks like a stopgap: Apple admitting that, for now, it does not have a model of its own at that level.
 
 ## Afterwards
 
-Apple Intelligence launched in beta with iOS 18.1 in October 2024, initially for US English only. It was extended to iPhone 16 as well as the iPad and Mac models with Apple silicon as updates arrived. The EU launch was delayed until April 2025 due to regulatory uncertainty under the Digital Markets Act; Apple cited interoperability obligations as complicating the private cloud compute architecture's legal status in the EU.
+Apple Intelligence launched in beta with iOS 18.1 in October 2024, initially for US English only, and the iPhone 16 models released that autumn supported it as well. In the EU, Apple delayed the features on iPhone and iPad because of the Digital Markets Act, saying its interoperability requirements could force it to compromise user privacy and data security. They arrived there in April 2025.
 
-**Sources:** [Introducing Apple Intelligence for iPhone, iPad, and Mac (Apple Newsroom)](https://www.apple.com/newsroom/2024/06/introducing-apple-intelligence-for-iphone-ipad-and-mac/)
+**Sources:** [Introducing Apple Intelligence for iPhone, iPad, and Mac (Apple Newsroom)](https://www.apple.com/newsroom/2024/06/introducing-apple-intelligence-for-iphone-ipad-and-mac/), [MacRumors on the iPhone 15 Pro requirement](https://www.macrumors.com/2024/06/19/apple-iphone-15-pro-requirement-apple-intelligence), [Introducing Apple's On-Device and Server Foundation Models (Apple Machine Learning Research)](https://machinelearning.apple.com/research/introducing-apple-foundation-models), [Private Cloud Compute (Apple Security Research)](https://security.apple.com/blog/private-cloud-compute/)

@@ -12,300 +12,38 @@ tags:
    - self-reference
 ---
 
-Language can talk about the world.
+The last two essays introduced the idea that language can talk about the world and can also talk about language. The language under discussion is the **object language**; the language used to discuss it is the **metalanguage**. *Snow is white* belongs to the first level, and *"Snow is white" is true* belongs to the second. When both sentences are in English, the difference is easy to miss, because it lies in what a sentence does, not in its vocabulary. This essay follows the distinction into the places where it does real work: Alfred Tarski's theory of truth, Kurt Gödel's arithmetic of formulas, and the way programming languages handle code as data.
 
-It can also talk about language.
+## Syntax, semantics and the T-schema
 
-That second ability creates a hierarchy.
-
-The language being discussed is the **object language**.
-
-The language used to discuss it is the **metalanguage**.
-
-This distinction is central to logic, semantics, programming, and self-reference.
-
-## Ordinary Example
-
-Suppose the object-language sentence is:
-
-Snow is white.
-
-Now consider:
-
-"'Snow is white' is true."
-
-The second sentence talks about the first.
-
-It belongs to a meta level.
-
-## Same Natural Language, Different Role
-
-We can use English as both object language and metalanguage.
-
-That can hide the distinction.
-
-The level depends on function, not vocabulary.
-
-One sentence describes snow.
-
-Another describes a sentence about snow.
-
-## Why Levels Matter
-
-Without levels, expressions can become entangled with claims about their own truth, provability, or meaning.
-
-This creates semantic loops.
-
-Some are harmless.
-
-Some generate paradox.
-
-## Syntax in the Metalanguage
-
-A metalanguage can describe formal properties of expressions.
-
-For example:
-
-"'P ∧ Q' contains a conjunction."
-
-This statement is about syntax.
-
-It treats the formula as an object.
-
-## Semantics in the Metalanguage
-
-A metalanguage can also assign meaning.
-
-For example:
-
-"'Snow is white' is true if and only if snow is white."
-
-This kind of structure became famous in Alfred Tarski's work on truth.
-
-## T-Schema
-
-Tarski used instances of a form like:
+A metalanguage can describe the form of expressions. "The formula $$P \land Q$$ contains a conjunction" is a statement about syntax: it treats the formula as an object made of symbols and says nothing about whether $$P$$ or $$Q$$ is true. A metalanguage can also assign meanings. The most famous example comes from Tarski's long paper "The Concept of Truth in Formalized Languages", first published in Polish in 1933. Tarski asked what any adequate definition of truth must deliver, and his answer was that it must imply every instance of a simple pattern, now called the **T-schema**:
 
 "Snow is white" is true if and only if snow is white.
 
-The quoted expression occurs on one side.
+On the left, the sentence is mentioned inside quotation marks and the predicate "is true" is applied to it. On the right, the same sentence is used to state a condition about the world. The schema looks almost empty, but it pins down exactly how truth connects a sentence to what the sentence says.
 
-Its interpreted condition occurs on the other.
+## Why truth needs a hierarchy
 
-This separates sentence from statement about its truth.
+Trouble starts when a language contains an unrestricted truth predicate that applies to its own sentences. Then it can form a sentence that says, in effect, "this sentence is not true". Apply the T-schema to it and you get a sentence that is true if and only if it is not true. The boundary between object and meta level has collapsed, and the Liar paradox appears. Tarski called a language that can name its own expressions and apply its own truth predicate to them **semantically closed**, and he concluded that such a language, if it obeys ordinary logic, is inconsistent. A related result, now known as Tarski's undefinability theorem, shows that a sufficiently rich formal language such as arithmetic cannot define its own truth predicate.
 
-## Truth Predicates
+His solution was to separate levels. A language $$L_0$$ talks about ordinary objects. A metalanguage $$L_1$$ can name the sentences of $$L_0$$ and say which of them are true. A further metalanguage $$L_2$$ can do the same for $$L_1$$, and so on. No language contains a truth predicate for itself, so the Liar cannot be built. The price is an open-ended tower: each level needs a higher one for its own notion of truth, and there is no final language in the scheme that can speak about truth everywhere at once. Later philosophers, notably Saul Kripke in 1975, proposed theories that let a language contain its own truth predicate in a more limited way, but Tarski's hierarchy remains the standard starting point.
 
-A language becomes dangerous when it contains an unrestricted truth predicate applying to its own sentences.
+"Meta" is a relative label, not a fixed kind of language. A metalanguage at one stage becomes the object language when we study it from one step higher. The relation is like that between floors of a building: whether a floor counts as "upstairs" depends on where you stand.
 
-Then it can construct sentences like:
+## Gödel's internal metalanguage
 
-"This sentence is not true."
+Formulas can be represented as strings, as trees, or as numbers. Once they are represented, claims about syntax become ordinary mathematical claims. Gödel exploited this in 1931. He gave every symbol, formula and proof of a formal system a code number, so that statements such as "this sequence of formulas is a proof of that formula" turned into statements about numbers. Arithmetic, the object of study, could now express facts about its own formulas and about provability. In effect, the system acquired an internal metalanguage, and that is what made his precise self-referential sentence possible. Gödel's sentence talks about provability rather than truth, which is why it produces incompleteness instead of a contradiction.
 
-The object/meta boundary collapses.
+## Code as data
 
-The Liar paradox appears.
+Programming languages have their own meta-level tools. A compiler takes a program as input, so the source language is its object language; a debugger inspects the state of a running program; and a reflection system lets code ask questions about code, such as which methods a class has. **Metaprogramming**, writing programs that generate or transform programs, includes macros, code generators and template systems. Here the use–mention distinction stops being a philosophical point and becomes an engineering decision.
 
-## Tarski's Hierarchy
+Lisp, designed by John McCarthy in 1958, makes the point especially clearly because its programs are written as the same lists it uses for data. The `quote` operator tells the interpreter not to evaluate an expression but to hand it over as a list. `(+ 1 2)` evaluates to 3, while `(quote (+ 1 2))` evaluates to the three-element list itself. The `eval` function reverses the move and runs a list as code. Quoting moves up towards mention; evaluation moves down towards use. Languages that move freely between the levels gain great flexibility, and they also open the door to bugs and security holes when data is evaluated that should only have been stored.
 
-Tarski's strategy was to stratify languages.
+Compilers show how levels can loop back. A compiler for a language can be written in that same language and then compiled by an earlier version of itself, a process called bootstrapping. Reflective and self-modifying programs go further, placing object language and metalanguage inside one running system. At that point careful control of levels is no longer optional.
 
-A language `L0` talks about ordinary objects.
+## Levels everywhere
 
-A metalanguage `L1` can talk about sentences of `L0`, including their truth.
+Natural language mixes levels freely. We say "that statement is false", "this sentence is confusing" and "the word 'word' is a word", and context usually tells us what is meant. Formal logic cannot rely on that kind of rescue. Yet we cannot simply ban self-reference, because it is too useful. Mathematics needs metatheory to study its own proofs, programs need reflection, and people need to reflect on their own thinking. Science has the same structure: a theory describes a system, the philosophy of science analyses theories, and studies of scientific practice analyse how theories are produced. A mind, too, can hold the belief "it is raining", the further belief "I believe that it is raining", and the doubt "I am not sure my belief is justified".
 
-A higher metalanguage `L2` can then discuss `L1`.
-
-This blocks some self-referential loops.
-
-## The Cost of Hierarchy
-
-The hierarchy avoids paradox by forbidding one level from containing its own fully general truth predicate.
-
-But the strategy creates an open-ended tower.
-
-Each level requires a higher level for its truth concept.
-
-There is no single final all-inclusive truth language inside the same scheme.
-
-## Formal Syntax as Mathematics
-
-In logic, formulas can be represented as strings, trees, or numbers.
-
-Once represented, statements about syntax become ordinary mathematics.
-
-This is crucial for Gödel.
-
-Mathematics can then talk about mathematical expressions.
-
-## Gödel's Move
-
-Gödel encoded formulas and proofs using numbers.
-
-Arithmetic could thereby express claims about formulas and provability.
-
-A formal system acquired a kind of internal metalanguage through arithmetic coding.
-
-Self-reference became mathematically precise.
-
-## Programming Analogy
-
-Programming languages also have meta-level tools.
-
-A program can analyze source code.
-
-A compiler takes a program as input.
-
-A debugger inspects runtime state.
-
-A reflection system allows code to query code.
-
-These are computational analogues of metalanguage.
-
-## Compiler as Meta-System
-
-Consider:
-
-source program → compiler → machine program.
-
-The compiler treats the source language as an object.
-
-Its own implementation exists at another level.
-
-Then a compiler can itself be compiled.
-
-Levels can loop through bootstrapping.
-
-## Metaprogramming
-
-**Metaprogramming** means writing programs that generate or manipulate programs.
-
-Examples include macros, code generators, and template systems.
-
-Code becomes data.
-
-The distinction between use and mention becomes operational.
-
-## Quotation in Programming
-
-Lisp famously makes code and data structurally similar.
-
-Quotation tells the interpreter:
-
-do not execute this expression; treat it as data.
-
-This is a direct computational form of the use–mention distinction.
-
-## Evaluation
-
-An evaluation operation can reverse the move:
-
-data → executable expression.
-
-Quoting moves upward toward mention.
-
-Evaluation moves downward toward use.
-
-Systems that move between these levels gain great flexibility.
-
-They also gain risk.
-
-## Reflection and Self-Modification
-
-A reflective program may inspect itself.
-
-A self-modifying program may alter its own code.
-
-Now object language and metalanguage can inhabit one running system.
-
-Careful control becomes essential.
-
-## Natural Language Is Less Disciplined
-
-Human language freely mixes levels.
-
-We say:
-
-"That statement is false."
-
-"This sentence is confusing."
-
-"The word 'word' is a word."
-
-Usually context saves us.
-
-Formal logic cannot always rely on contextual rescue.
-
-## Semantic Closure
-
-A language is **semantically closed** if it can express claims about its own expressions and semantic predicates such as truth applying to them.
-
-This expressive power is attractive.
-
-It is also a source of paradox.
-
-## Why Not Ban Self-Reference Entirely?
-
-Because self-reference is useful.
-
-Mathematics needs metatheory.
-
-Programs need reflection.
-
-Humans need introspection.
-
-The goal is not to eliminate self-reference.
-
-It is to understand which forms are safe.
-
-## Object and Meta Are Relative
-
-"Meta" is not an absolute category.
-
-A metalanguage at one stage can become the object language of a higher-level analysis.
-
-The relation is hierarchical, not metaphysical.
-
-## Levels in Science
-
-Science also uses object/meta distinctions.
-
-A scientific theory describes a system.
-
-Philosophy of science may analyze the theory.
-
-Metascience may analyze scientific practice.
-
-Higher levels study representations produced at lower levels.
-
-## Levels in Mind
-
-A belief can be:
-
-"It is raining."
-
-A metabelief can be:
-
-"I believe that it is raining."
-
-A higher belief can be:
-
-"I am unsure whether my belief is justified."
-
-Cognition can form recursive representational layers.
-
-## The Philosophical Lesson
-
-Object language and metalanguage let us separate talking about things from talking about representations of things.
-
-The distinction protects reasoning from category confusion.
-
-But once a system becomes expressive enough to represent its own expressions, the levels can fold back together.
-
-## The Next Question
-
-What happens when a sentence uses that expressive power to deny its own truth?
-
-The result is one of philosophy's oldest and deepest puzzles:
-
-**the Liar paradox.**
+The object–meta distinction lets us separate talking about things from talking about our representations of things, and it protects reasoning from category mistakes. Its weakness is that any system rich enough to represent its own expressions can fold the levels back together. The clearest and oldest example of what happens then, a sentence that denies its own truth, is the Liar paradox, which comes next.

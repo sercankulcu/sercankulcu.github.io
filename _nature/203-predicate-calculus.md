@@ -13,508 +13,92 @@ tags:
    - formal-systems
 ---
 
-Propositional logic treats entire statements as atoms.
+Propositional logic treats whole statements as atoms. That is useful, and it is also limiting. Take the oldest example in logic: all humans are mortal; Socrates is human; therefore Socrates is mortal. In propositional logic these are three unrelated letters, $$P$$, $$Q$$ and $$R$$, and nothing connects them. The argument is obviously valid, but its validity lives inside the sentences, in the way "human" and "mortal" are shared between them. To see it, logic has to talk about objects, properties, relations and quantities such as "all" and "some". This is the job of **predicate calculus**, and its most important form is **first-order logic**, worked out by Frege in 1879 and given its modern shape in the 1910s and 1920s.
 
-That is useful.
+## The language
 
-It is also limiting.
+First-order logic adds several kinds of symbols to the connectives of propositional logic. **Constants** such as $$a,\ b,\ c$$, or more suggestively $$Socrates$$, name particular objects. **Variables** such as $$x,\ y,\ z$$ range over objects and make general statements possible. **Function symbols** map objects to objects: $$FatherOf(x)$$ or $$x+1$$. Constants, variables and function applications together form **terms**, expressions that refer to an object; $$FatherOf(Socrates)$$ is a term, and so is $$x+1$$.
 
-Consider:
+**Predicates** are different from functions because they produce truth values, not objects. A one-place predicate expresses a property, as in $$Human(x)$$; a two-place predicate expresses a relation, as in $$Loves(x,y)$$. Applying a predicate to terms gives an atomic formula, such as $$Human(Socrates)$$ or $$GreaterThan(x,y)$$, and complex formulas are built from these with connectives and quantifiers.
 
-All humans are mortal.
-
-Socrates is human.
-
-Therefore Socrates is mortal.
-
-To represent the structure properly, logic must talk about:
-
-- objects,
-- properties,
-- relations,
-- quantifiers.
-
-This is the domain of **predicate calculus**.
-
-## First-Order Logic
-
-The most important form is **first-order logic**.
-
-It extends propositional logic with:
-
-- variables,
-- predicates,
-- functions,
-- constants,
-- quantifiers.
-
-Its expressive power is dramatically greater.
-
-## Constants
-
-A constant symbol names a particular object.
-
-Examples:
-
-$$
-a,\ b,\ c
-$$
-
-or more suggestively:
-
-$$
-Socrates
-$$
-
-The symbol need not resemble the object.
-
-It is part of the formal language.
-
-## Variables
-
-Variables such as:
-
-$$
-x,\ y,\ z
-$$
-
-range over objects in the domain.
-
-They allow general statements.
-
-## Predicates
-
-A one-place predicate expresses a property:
-
-$$
-Human(x)
-$$
-
-A two-place predicate expresses a relation:
-
-$$
-Loves(x,y)
-$$
-
-Predicates expose internal logical structure.
-
-## Functions
-
-Function symbols map objects to objects.
-
-Example:
-
-$$
-FatherOf(x)
-$$
-
-or:
-
-$$
-x+1
-$$
-
-Functions create terms.
-
-They are distinct from predicates because they denote objects rather than truth values.
-
-## Terms
-
-A **term** refers to an object.
-
-Terms can be:
-
-- constants,
-- variables,
-- function applications.
-
-For example:
-
-$$
-FatherOf(Socrates)
-$$
-
-is a term.
-
-## Atomic Formulas
-
-An atomic formula applies a predicate to terms.
-
-Example:
-
-$$
-Human(Socrates)
-$$
-
-or:
-
-$$
-GreaterThan(x,y)
-$$
-
-Complex formulas are built from atomic formulas.
-
-## Quantifiers
-
-The universal quantifier:
-
-$$
-\forall
-$$
-
-means:
-
-for all.
-
-The existential quantifier:
-
-$$
-\exists
-$$
-
-means:
-
-there exists.
-
-These create generality.
-
-## Universal Example
-
-All humans are mortal:
+The two quantifiers are the heart of the system. The universal quantifier $$\forall$$ means "for all", and the existential quantifier $$\exists$$ means "there exists". "All humans are mortal" becomes
 
 $$
 \forall x\,(Human(x)\rightarrow Mortal(x))
 $$
 
-This says:
-
-for every object x, if x is human, then x is mortal.
-
-## Existential Example
-
-Some humans are philosophers:
+which says that for every object $$x$$, if $$x$$ is human then $$x$$ is mortal. "Some humans are philosophers" becomes
 
 $$
 \exists x\,(Human(x)\land Philosopher(x))
 $$
 
-This says:
+which says that at least one object has both properties. Notice that the universal statement uses $$\rightarrow$$ and the existential one uses $$\land$$. Swapping them is a classic beginner's error: $$\exists x\,(Human(x)\rightarrow Philosopher(x))$$ is true as soon as there is any non-human object at all.
 
-at least one object satisfies both predicates.
-
-## Free and Bound Variables
-
-A variable is **bound** if governed by a quantifier.
-
-Example:
-
-$$
-\forall x\,Human(x)
-$$
-
-The x is bound.
-
-In:
-
-$$
-Human(x)
-$$
-
-x is free.
-
-Free variables require an assignment for interpretation.
-
-## Scope
-
-Quantifiers have scope.
-
-Compare:
+A variable governed by a quantifier is **bound**; in $$\forall x\,Human(x)$$ the $$x$$ is bound. In $$Human(x)$$ alone it is **free**, and the formula has no truth value until we say which object $$x$$ stands for. The order of quantifiers also matters a great deal. Compare
 
 $$
 \forall x\,\exists y\,Loves(x,y)
 $$
 
-with:
+with
 
 $$
 \exists y\,\forall x\,Loves(x,y)
 $$
 
-The first says:
+The first says that everyone loves someone, possibly a different person each time. The second says that there is one person whom everyone loves. The same symbols in a different order make a much stronger claim. The same distinction separates continuity from uniform continuity in analysis, which is one reason students find those definitions hard.
 
-everyone loves someone.
+## Models, truth and proof
 
-The second says:
+Formulas are only strings of symbols until we interpret them. A **model** supplies a **domain of discourse**, the collection of objects the variables range over, such as the natural numbers, the people in a city, or the planets. It also assigns meanings to the symbols: $$Socrates$$ to a particular person, $$Human$$ to a subset of the domain, $$Loves$$ to a set of pairs. A formula can be true in one model and false in another. $$\forall x\,\exists y\,(y > x)$$ is true about the natural numbers and false about the set $$\{1, 2, 3\}$$.
 
-there is someone everyone loves.
-
-Quantifier order matters.
-
-## Domain
-
-Every model includes a **domain of discourse**.
-
-This is the collection of objects variables may range over.
-
-Possible domains include:
-
-- natural numbers,
-- people,
-- planets.
-
-Truth depends on the domain.
-
-## Interpretation
-
-A model assigns meanings to:
-
-- constants,
-- predicates,
-- functions.
-
-For example:
-
-`Socrates` → a particular person.
-
-`Human` → a subset of the domain.
-
-The formal symbols acquire semantics through interpretation.
-
-## Models
-
-A formula can be true in one model and false in another.
-
-First-order logic therefore studies:
-
-- formulas,
-- structures,
-- satisfaction.
-
-Model theory grows from this perspective.
-
-## Satisfaction
-
-A model **satisfies** a formula if the formula is true under that interpretation.
-
-We write:
+When a model $$\mathcal{M}$$ makes a formula $$\varphi$$ true, we say it **satisfies** it and write
 
 $$
 \mathcal{M}\models \varphi
 $$
 
-to say:
-
-model $$\mathcal{M}$$ satisfies $$\varphi$$.
-
-## Logical Validity
-
-A formula is logically valid if it is true in every model.
-
-This is stronger than being true in one intended interpretation.
-
-Validity is structural.
-
-## Logical Consequence
-
-If every model satisfying premises $$\Gamma$$ also satisfies conclusion $$\varphi$$, then:
+A formula is **logically valid** if it is true in every model, which is much stronger than being true in the one interpretation we have in mind. And if every model of a set of premises $$\Gamma$$ also satisfies $$\varphi$$, then $$\varphi$$ is a semantic consequence of $$\Gamma$$:
 
 $$
 \Gamma \models \varphi
 $$
 
-This is semantic consequence.
-
-## Proof
-
-A formal proof system provides syntactic derivability:
+On the other side stands proof. A formal proof system gives a purely syntactic notion of derivability, written
 
 $$
 \Gamma \vdash \varphi
 $$
 
-The distinction between:
-
-$$
-\models
-$$
-
-and:
-
-$$
-\vdash
-$$
-
-returns.
-
-## Gödel's Completeness Theorem
-
-Gödel proved that first-order logic is complete in the following sense:
-
-If:
+The same question we asked for propositional logic returns: do $$\models$$ and $$\vdash$$ agree? In his 1929 doctoral thesis, Kurt Gödel showed that they do. His **completeness theorem** says that if
 
 $$
 \Gamma \models \varphi
 $$
 
-then:
+then
 
 $$
 \Gamma \vdash \varphi
 $$
 
-Every semantically valid first-order consequence is formally derivable.
+Every consequence that holds in all models can be reached by a formal proof. This sounds as if it conflicts with Gödel's more famous incompleteness theorems of 1931, but the two results are about different things. Completeness concerns logical consequence, what follows in every model of the premises. Incompleteness concerns particular theories, such as arithmetic, and says that some statements are true in the intended model, the ordinary natural numbers, without following from the axioms, because they fail in some other, unintended model.
 
-## Why This Does Not Contradict Incompleteness
+Completeness does not make first-order logic decidable. In 1936 Alonzo Church and Alan Turing independently showed that no algorithm can decide, for every first-order formula, whether it is valid. If a formula is valid, a systematic search will eventually find its proof; if it is not, the search may run forever.
 
-Gödel's incompleteness theorems concern particular sufficiently strong theories, such as arithmetic.
+## Surprising theorems about models
 
-The completeness theorem concerns first-order logical validity across all models.
+Two further results show how much, and how little, first-order axioms can control. The **compactness theorem** says that if every finite subset of a set of sentences has a model, then the whole set has a model. Its consequences are striking. Take all the true sentences of arithmetic, add a new constant $$c$$, and add the infinitely many sentences $$c > 0$$, $$c > 1$$, $$c > 2$$, and so on. Any finite part of this collection mentions only finitely many numbers, so it can be satisfied by letting $$c$$ be a large enough ordinary number. By compactness the whole collection has a model, and in that model $$c$$ is larger than every standard natural number. This is a **nonstandard model** of arithmetic. From the inside it obeys every first-order truth about numbers, yet it contains elements beyond $$0, 1, 2, \ldots$$. Thoralf Skolem first constructed such models in 1934.
 
-Different level.
+The **Löwenheim–Skolem theorem**, which goes back to Leopold Löwenheim in 1915 and Skolem in 1920 and was later extended upwards by Alfred Tarski, adds that a first-order theory with an infinite model in a countable language has models of every infinite size. In particular, the axioms of set theory, which prove that uncountable sets exist, have a countable model if they have any model at all. This is the **Skolem paradox**. It is not a contradiction: inside the countable model, the function that would count a "large" set is simply missing. But it shows that first-order axioms cannot pin down the size of their own domain.
 
-Different claim.
+So first-order theories of infinite structures are usually not **categorical**: their models are not all isomorphic, not even the models of arithmetic, where we might hope for exactly one. A gap opens between formal axioms and the interpretation we intend.
 
-## Compactness
+## Expressive power and its price
 
-First-order logic has the **compactness theorem**.
+First-order logic can express a huge range of mathematics, including arithmetic, algebra and graph theory, and with set theory nearly all of it. Still, some natural properties are out of reach. No first-order sentence is true exactly in the finite structures, and on finite graphs no first-order formula expresses "there is a path from $$x$$ to $$y$$" for paths of any length. This limitation matters in database theory, and it is one reason the SQL standard added recursive queries in 1999.
 
-Roughly:
+**Second-order logic** removes these limits by letting quantifiers range over properties, relations and sets. With it, the natural numbers can be described up to isomorphism. But the price is high: under standard semantics there is no sound and complete proof system for second-order logic, so the elegant agreement between $$\models$$ and $$\vdash$$ is lost. More expressive systems can describe more, but they may give up effective axiomatisation, completeness or decidability. Every formalisation is a trade-off.
 
-If every finite subset of a theory has a model, then the entire theory has a model.
-
-This has surprising consequences.
-
-Infinite behavior can be constrained by finite consistency conditions.
-
-## Löwenheim–Skolem
-
-Another remarkable result is the Löwenheim–Skolem theorem.
-
-If a first-order theory has an infinite model, under standard conditions it also has models of different infinite cardinalities.
-
-This leads to the so-called Skolem paradox.
-
-Formal expressiveness has unexpected limits.
-
-## Categoricity
-
-A theory is **categorical** if all its models of a certain size are isomorphic.
-
-First-order arithmetic is not categorical in the unrestricted sense mathematicians might initially hope.
-
-It has nonstandard models.
-
-## Nonstandard Models
-
-A first-order theory of arithmetic can have models containing elements beyond the standard natural numbers.
-
-From inside the model, these elements behave arithmetically.
-
-This reveals a gap between:
-
-formal axioms
-
-and
-
-intended interpretation.
-
-## Expressive Power
-
-First-order logic can express an enormous range of mathematics.
-
-It is strong enough for:
-
-- arithmetic,
-- algebra,
-- graph theory.
-
-Yet it cannot express every mathematically natural property.
-
-## What First-Order Logic Cannot Express Easily
-
-Some global properties are not first-order definable in standard settings.
-
-Examples include certain forms of:
-
-- finiteness,
-- reachability.
-
-This matters in logic and database theory.
-
-## Second-Order Logic
-
-Second-order logic allows quantification over:
-
-- properties,
-- relations,
-- sets.
-
-This increases expressive power.
-
-But it changes metatheoretic behavior.
-
-The elegant completeness theorem no longer carries over in the same way under standard semantics.
-
-## Tradeoff
-
-More expressive systems can describe more.
-
-But they may lose desirable properties such as:
-
-- effective axiomatizability,
-- completeness,
-- decidability.
-
-Formalization is always a tradeoff.
-
-## Predicate Logic and Databases
-
-Relational databases are closely related to first-order logic.
-
-A query can ask:
-
-Find every student x such that there exists a course y with specified properties.
-
-Quantification becomes data retrieval.
-
-## Predicate Logic and AI
-
-Knowledge representation systems have long used:
-
-- predicates,
-- relations,
-- quantifiers.
-
-They allow machines to represent structured facts.
-
-But full first-order inference can be computationally expensive.
-
-## The Philosophical Lesson
-
-Predicate calculus exposes the internal structure hidden inside propositions.
-
-It lets logic speak about:
-
-- objects,
-- properties,
-- relations,
-- existence,
-- universality.
-
-This expressive leap made modern logic possible.
-
-## The Next Question
-
-But logic is not only about truth.
-
-Computation is also about applying functions.
-
-Can the essence of computation be reduced to:
-
-- variables,
-- abstraction,
-- application?
-
-One of the most elegant answers is:
-
-**lambda calculus.**
+First-order logic also became practical. Edgar Codd's relational model of 1970 based databases on it directly, and a query such as "find every student $$x$$ for whom there exists a course $$y$$ with these properties" is a first-order formula evaluated over a finite model. Knowledge representation in artificial intelligence has long used predicates, relations and quantifiers to store structured facts, though full first-order inference quickly becomes expensive. In all these uses, the gain over propositional logic is the same: the inside of a statement, its objects and its "all" and "some", is finally visible to formal rules. Logic, however, is about truth, and computation is also about applying functions, which raises the question of whether computation itself has an equally simple formal core.

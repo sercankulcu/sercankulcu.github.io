@@ -8,42 +8,14 @@ tags:
    - humor
 ---
 
-Three people were in a car leaving a parking lot. The driver had one hand on the wheel and the other in a pocket, searching for coins.
+"I have change," one passenger said, while the driver kept one hand on the wheel and searched a pocket with the other. Nothing happened.
 
-“I have change,” one passenger said.
+"I have change too," said the other passenger.
 
-Good.
+Still nobody moved. Three people in a car at the exit of a parking lot, apparently plenty of coins on board, and the only person trying to produce any of them was still the driver.
 
-Nothing happened.
+After a few seconds the driver made the obvious request, in words a little less polite than these: "Then take the coins out."
 
-“I have change too,” the other passenger added.
+I still laugh when I think of those few seconds. Announcing that a solution exists is not quite the same as providing one, and I am not sure I would always have known the difference myself.
 
-Still nobody moved.
-
-The car now contained several people and, apparently, a healthy supply of coins. Unfortunately, the only person trying to make any of them appear was still the driver.
-
-After a few seconds came the obvious question, expressed with less politeness than I will preserve here.
-
-“Then take the coins out.”
-
-That was the entire event.
-
-I like memories like this because nothing important happened. Nobody was harmed. No decision changed a life. The problem consisted of small money, a parking exit, and two people who believed announcing the existence of a solution was almost the same as providing it.
-
-Friendship is full of this kind of practical uselessness. “I have a charger.” “I know the address.” “There is one in my bag.” Excellent information.
-
-The next step is movement.
-
-The passengers had completed the intellectual part.
-
-The driver was waiting for implementation.
-
-There is a special embarrassment in discovering that the smallest practical problem can control the whole scene. Not love, not pride, not destiny. Coins.
-
-I used to think adulthood meant solving large questions. Often it means having the right change at the right moment and not making everyone wait while you search your pockets with theatrical despair.
-
-The sentence stayed with me because it was so modest.
-
-I have change.
-
-Sometimes that is enough to move the day forward.
+What I remember is the exit, two helpful sentences, and a driver still searching his own pocket for coins that were already in the car.

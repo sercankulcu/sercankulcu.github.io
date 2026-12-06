@@ -9,32 +9,14 @@ tags:
    - office-life
 ---
 
-By 2020, I was no longer new. I knew the corridors, the rooms, the habits, and some of the people well enough to speak without measuring every sentence.
+"He urinates into a bottle in the room," the cleaning man said, in the tone you might use to report a broken chair or a leaking radiator. He was talking about my roommate.
 
-There was a man responsible for cleaning the offices. We had become friendly over time. He knew the building in a way none of us did. We knew our own rooms. He knew what remained after we left them.
+By 2020 I was no longer new. I knew the corridors, the rooms, the habits, and some of the people well enough to speak without weighing every sentence. The man who cleaned the offices was one of them; over time we had become friendly. He knew the building in a way none of us did. We knew our own rooms. He knew what was left in them after we went home.
 
-One day, while we were talking, he mentioned my roommate very casually, as if he were telling me that a chair was broken or that the radiator was leaking.
+I thought I had misheard. "What?" He repeated it. The toilet, apparently, was three floors away. That was the whole explanation.
 
-“He urinates into a bottle in the room,” he said.
+Three floors had defeated civilization. The building had stairs, plumbing, computers, degrees and committees, and somewhere among all of it a plastic bottle had been chosen as the easier option. I did not know whether to laugh. The cleaning man did not laugh, and that made it worse. For him this was not a story. It was simply information about one of the rooms he cleaned.
 
-I thought I had misunderstood. “What?” He repeated it. Apparently, the toilet was three floors away.
+After that conversation I looked at the room differently. The same desks, the same computers, the same piles of paper were there, and nothing had changed except what I knew. I think the moment stayed with me less because of the bottle than because of who told me. I shared that room and had noticed nothing. The person who knew was the one whose work began after we left.
 
-Three floors. This was the explanation.
-
-I stood there trying to understand the distance between the sentence and the world I thought I lived in. Three floors had defeated civilization.
-
-There were elevators. There were stairs. There were toilets. There was plumbing, electricity, internet access, computers, books, degrees, titles, meetings, reports, committees. And somewhere in the middle of all this infrastructure, a plastic bottle had become a personal sewage system.
-
-What disturbed me was not only the act itself. It was the logic behind it. A person had looked at three floors and decided that dignity was more tiring.
-
-I did not know whether to laugh. The cleaning man did not laugh. That made it worse. For him, this was not a story. It was information.
-
-Perhaps buildings are understood best by the people who clean them. The rest of us see doors with names on them. We see titles, positions, offices, bookshelves. They see what people leave behind.
-
-After that conversation, I looked at the room differently. Nothing had changed. The same desks were there. The same computers. The same papers. But once you know something, the room is never innocent again.
-
-For years, I had thought institutions revealed themselves through decisions, meetings, promotions, and official language. Sometimes they do.
-
-Sometimes all you need is a bottle.
-
-It was a small detail. But small details are often where the truth becomes impossible to decorate.
+The rest of us saw doors with names on them, titles and bookshelves. He saw what people left behind when nobody was watching.

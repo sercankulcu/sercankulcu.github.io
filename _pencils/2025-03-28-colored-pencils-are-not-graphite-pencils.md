@@ -11,358 +11,44 @@ tags:
 
 Colored pencils share the wooden form of graphite pencils, but the resemblance can be misleading. A graphite pencil and a colored pencil may use similar slats, similar lacquer, and similar sharpening geometry, yet the material inside is solving a different problem.
 
-Graphite pencils rely on a core built around graphite and mineral components such as clay, with binders and lubricants helping control hardness, smoothness, and wear. Colored pencils replace that graphite-centered system with pigments, binders, fillers, waxes, oils, and other ingredients chosen to deliver color.
+Graphite pencils rely on a core of graphite and clay, the mixture Nicolas-Jacques Conté patented in France in 1795, with binders and lubricants helping to control hardness, smoothness and wear. Colored pencils replace that system with pigments, binders, fillers, waxes and oils chosen to deliver color. That change affects almost every useful property of the pencil, starting with the way it is graded.
 
-That change affects almost every useful property of the pencil.
+## No H and B Scale for Color
 
-## Grading Does Not Transfer
+Graphite pencils can be arranged along the familiar H and B scale because hardness and darkness are the heart of the system. Colored pencils have no universal equivalent. A red pencil is not meaningfully "2B" or "3H"; its behavior depends on pigment load, binder, core diameter, opacity and how it layers with other colors. Even within one range, colors can feel different. A dark blue may be firmer than a pale yellow, and two reds made from different pigment families may lay down with different density. This is why professional colored-pencil ranges feel less mechanically uniform than graphite ranges: the manufacturer is trying to make dozens or even hundreds of different pigments behave like members of one family.
 
-The first difference is grading. Graphite pencils can be arranged along familiar H and B scales because hardness and darkness are central to the system. Colored pencils have no universal equivalent.
+The ingredients compete with each other. A colored core needs enough pigment for saturation, enough binder to hold together, enough lubricant to glide and enough strength to survive sharpening. More pigment can intensify the color but weaken the core. More wax or oil improves glide and blending but changes hardness and transparency. More filler can give control or lower the cost, but too much makes a color pale or chalky. Labels such as "wax-based" and "oil-based" describe real tendencies, for example Prismacolor Premier is usually described as wax-based and Faber-Castell Polychromos as oil-based, but most cores are mixtures, and the proportions vary widely between ranges.
 
-A red colored pencil is not meaningfully “2B” or “3H.” Its behavior depends on pigment load, binder formulation, core diameter, pressure response, opacity, and how it layers with other colors.
+On paper, the result is a spectrum from soft, creamy pencils that deposit a dense layer quickly to firmer ones that build color slowly. Softness is not automatically better. A very soft core is excellent for broad coverage and frustrating for small details; a firmer one needs more layers but holds a point and gives cleaner edges.
 
-Even within one colored-pencil range, two colors can feel different.
+## Opacity, Layers and Blending
 
-A dark blue may feel firmer than a pale yellow. A red containing one pigment family may lay down more densely than another red in the same set.
+Opacity has no real graphite equivalent. Some colored pencils cover the paper and hide earlier layers, while others are transparent and let the paper or the colors underneath show through. Artists use both deliberately: transparent colors for glazing, where thin layers combine optically, and opaque ones for covering marks or adding highlights. White pencils show the difference clearly, since a weak white does almost nothing on dark paper while a strongly opaque one becomes a major drawing tool. Black is different too. A black pigment core can give a deep matte black without graphite's metallic shine, which is useful in dark passages where reflection would distract.
 
-This is one reason professional colored-pencil ranges can feel less mechanically uniform than graphite ranges. The manufacturer is trying to make dozens or hundreds of different pigments behave like members of one family.
+Most colored-pencil drawing is built from many light layers rather than one heavy one. Each pass deposits pigment in the tooth of the paper, and later passes fill more of the surface and mix optically with what is below. The order matters, so blue over yellow does not look quite the same as yellow over blue. Pressure matters as well. Light pressure leaves tooth for later layers, while heavy pressure flattens the surface. At the extreme is burnishing, in which a light pencil, a colorless blender or heavy pressure compresses the layers into a smooth, saturated finish that accepts little more pigment afterward. Graphite can be burnished too, but it simply becomes shinier; with colored pencil the aim is to smooth the pigment and fill the paper.
 
-## What Is Inside a Colored Core
+Blending can be mechanical or optical. Mechanical blending mixes the layers physically on the surface. Optical blending leaves small marks of different colors visible, as in cross-hatching or stippling, so that the eye combines them at normal viewing distance. Some artists also use solvents to soften the binder and move pigment around like paint. The results can be striking, but ventilation, paper and long-term stability need thought, and not every range responds the same way.
 
-Pigment is the obvious ingredient, but it is not the only one that matters.
+## Paper Matters More
 
-A colored core needs enough pigment to produce useful saturation, enough binder to hold the core together, enough lubricant to move across paper, and enough structural strength to survive sharpening.
-
-These requirements compete.
-
-Increasing pigment concentration can improve color intensity but may weaken the core.
-
-Increasing wax or oil content can improve glide and blending but may change hardness, transparency, and surface build-up.
-
-Increasing fillers can improve control or reduce cost, but excessive filler may make a color feel pale or chalky.
-
-This is why “wax-based” and “oil-based” are useful but incomplete labels.
-
-Most colored-pencil cores are more complicated than a single binder word suggests.
-
-Manufacturers use mixtures of waxes, oils, resins, fillers, pigments, and other ingredients, and the proportions can vary substantially between ranges.
-
-The practical difference appears on paper.
-
-Some colored pencils feel soft and creamy, depositing a dense layer quickly.
-
-Others feel firmer and build color more slowly.
-
-Softness is not automatically better.
-
-A very soft core can be excellent for broad coverage but difficult for tiny details.
-
-A firmer core may require more layers but hold a point longer and produce cleaner edges.
-
-## Opacity and Transparency
-
-Opacity is another property that has no direct graphite equivalent.
-
-Some colored pencils cover paper strongly and obscure previous layers.
-
-Others are more transparent and depend on the paper color or underlying layers.
-
-Artists use both behaviors deliberately.
-
-Transparent colors are useful for glazing, where several thin layers combine optically.
-
-Opaque colors can cover earlier marks or create highlights more effectively.
-
-White pencils reveal the difference especially well.
-
-A weak white may do very little on dark paper.
-
-A highly opaque white can become a major drawing tool.
-
-Black colored pencils are also different from graphite.
-
-A black pigment core can produce a deep matte black without graphite's metallic sheen.
-
-This makes black colored pencil useful for dark passages where reflective graphite would be distracting.
-
-## Layering, Pressure and Burnishing
-
-Layering is central to colored-pencil technique.
-
-Instead of pressing hard immediately, many artists build several light layers.
-
-Each pass deposits pigment into the tooth of the paper.
-
-Additional layers fill more of the surface and combine optically with earlier colors.
-
-The order of layers matters.
-
-Blue over yellow does not always look identical to yellow over blue because the upper layer changes both surface coverage and reflected light.
-
-Pressure matters too.
-
-Light pressure preserves paper tooth and leaves room for later layers.
-
-Heavy pressure compresses the surface and can reduce the paper's ability to accept more pigment.
-
-At the extreme, burnishing can create a dense, polished layer.
-
-Burnishing is one of the classic colored-pencil techniques.
-
-A light pencil, colorless blender, or heavily applied colored pencil is used to compress and blend existing layers.
-
-The result can be smooth and saturated, but the paper surface becomes less receptive afterward.
-
-This makes planning important.
-
-Graphite can also burnish, but the visual effect is different because graphite becomes more reflective.
-
-Colored-pencil burnishing is usually about smoothing pigment and filling tooth.
-
-## Blending and Solvents
-
-Blending can happen mechanically or optically.
-
-Mechanical blending physically mixes layers on the surface.
-
-Optical blending leaves small marks of different colors visible so that the eye combines them at normal viewing distance.
-
-Crosshatching, stippling, and broken color can all exploit optical mixing.
-
-Solvent blending adds another category.
-
-Some artists use compatible solvents to soften binder and redistribute pigment.
-
-This can produce painterly results, but compatibility, ventilation, paper, and archival concerns need to be considered.
-
-Not every colored-pencil range responds the same way.
-
-## Paper Tooth and Paper Color
-
-Paper tooth is critical.
-
-A smooth paper supports detail but limits the number of heavy layers it can hold.
-
-A toothier paper accepts more pigment and creates richer texture, but very fine details become more difficult.
-
-The ideal paper depends on technique.
-
-Artists working in many translucent layers often prefer a surface with enough tooth to accept repeated applications.
-
-Illustrators working in small details may prefer a smoother sheet.
-
-Paper color also changes results much more dramatically than it does with ordinary graphite.
-
-Graphite remains gray-black on most papers.
-
-Colored pencils interact optically with the paper underneath.
-
-A warm cream sheet shifts the entire palette.
-
-Gray or tan paper can reduce the amount of background that needs to be filled.
-
-Black paper rewards opaque colors and makes weak pigments immediately obvious.
+Paper affects colored pencil much more than graphite. A smooth sheet supports fine detail but holds only a few heavy layers; a toothier sheet accepts more pigment and gives richer texture at the cost of precision. Paper color has an even bigger effect. Graphite stays gray-black on almost anything, but colored pencils interact with what lies underneath. A warm cream sheet shifts the whole palette, gray or tan paper reduces the amount of background that needs filling, and black paper rewards opaque colors while exposing weak pigments at once.
 
 ## Lightfastness
 
-Lightfastness is one of the most important colored-pencil properties and one of the least relevant to ordinary graphite.
+The property that matters most for finished work, and hardly at all for graphite, is lightfastness. Graphite is chemically stable and does not fade, but many pigments do, some barely and some quickly. For work that will be displayed or sold, permanence can matter more than how bright a color looks on the first day. Many manufacturers publish ratings for each color, often based on the Blue Wool Scale or on ASTM D6901, the American standard for artists' colored pencils. These ratings should be checked color by color, because a single set can contain very durable pigments alongside fugitive ones.
 
-Pigments can fade when exposed to light.
+## Sharpening and Correcting
 
-Some are extremely durable.
+Colored cores are often thicker than standard writing cores, which gives more pigment and easier coverage but makes a soft core more likely to break. A sharp blade is essential, because a dull sharpener tears the wood and twists the core. Long points suit detail but are fragile; shorter ones give the core more support, and a rounded point or the side of the core is better for broad layering. Wood quality, bonding and centering still matter. A thick core that sits off-center leaves very little wood on one side, so the sharpener exposes it early, the point becomes lopsided and breakage increases.
 
-Others change noticeably over time.
+Some wax-rich formulations develop a cloudy, whitish film over heavy layers, known as wax bloom, as wax migrates to the surface. It can often be wiped away gently or controlled with a fixative, though fixatives can also deepen values or change gloss, so they should be tried on scrap paper first. Erasing is harder than with graphite. Light graphite lifts fairly cleanly, but colored pencil can stain the paper fibers even after much of the binder has gone, and burnished areas hardly erase at all. Artists therefore treat erasers as tools for lifting and lightening: a kneaded eraser to reduce intensity, a vinyl one to remove more, an electric eraser or a blade for small highlights, as long as the paper survives.
 
-For work intended to be displayed or sold, lightfastness can be more important than initial color intensity.
+Even photography differs. Graphite's shine changes with the angle of the light, while colored work depends on white balance and color temperature, so documenting a colored-pencil drawing, or for that matter a red-lacquered pencil barrel, accurately needs more care and sometimes a color reference card.
 
-Professional manufacturers often publish lightfastness ratings for individual colors.
+## Collecting Them on Their Own Terms
 
-The rating should be checked color by color rather than assumed for the entire set.
+Both kinds of pencil are sharpened, get shorter, can be round or hexagonal and come lacquered, printed and boxed. But graphite is judged mainly by hardness, darkness, point retention and friction, while colored pencils add hue, saturation, opacity, layering, blending and pigment stability. A simple test shows the difference: draw a pressure gradient, a shaded square, a few fine lines and a burnished patch with an HB and with a dark colored pencil of similar core size, erase part of each, tilt the paper toward the light and add a second color over the colored patch. The two materials respond in completely different ways.
 
-A range can contain both very durable and relatively fugitive pigments.
+For that reason I catalog them as related but separate systems. For graphite I note grade, formulation, imprint, core diameter and writing behavior. For colored pencils I add the color number and name, the set it belongs to, lightfastness information, opacity and whether the shade has been discontinued. Color numbers are especially helpful, because many long-running ranges keep stable numbers, while names such as "scarlet", "crimson" or "carmine" can mean different formulations across brands and decades. Complete vintage sets are particularly valuable: missing colors can be identified from the tray or the printed chart, and the palette itself shows how a manufacturer thought about color at the time. A children's set of twelve with bright pictures reflects a different idea of color than a professional range of more than a hundred numbered, rated shades.
 
-This is another major difference from graphite, where the mark itself is generally much less vulnerable to fading.
-
-The paper and fixatives can still age, but graphite does not present the same pigment-by-pigment lightfastness problem.
-
-Colored-pencil collectors therefore have different questions.
-
-With graphite, grade range, core formulation, wood, centering, and imprint history may dominate.
-
-With colored pencils, set composition, pigment names or numbers, discontinued colors, lightfast ratings, binder behavior, and packaging become equally important.
-
-Color numbering systems are especially useful.
-
-Many long-running ranges assign stable numbers to individual colors.
-
-A collector can use those numbers to identify discontinued shades, renamed colors, or changes in set composition.
-
-Names alone can be misleading.
-
-“Scarlet,” “crimson,” “vermilion,” and “carmine” may refer to different formulations across brands and eras.
-
-The printed swatch on the barrel or box is not a reliable substitute for the actual mark.
-
-Packaging can preserve information that individual pencils lose.
-
-A vintage tin or box may list color numbers, names, recommended techniques, manufacturer addresses, or grade groupings.
-
-Complete sets are therefore particularly valuable for research.
-
-Missing pencils can be identified from the original tray arrangement or printed color chart.
-
-## Sharpening a Thick Core
-
-Sharpening behavior also changes.
-
-Colored cores are often thicker than standard writing graphite cores.
-
-This gives more pigment and makes broad coverage easier.
-
-The thicker core can also be more vulnerable to breakage if the binder is soft.
-
-A sharp blade is essential.
-
-A dull sharpener can tear wood and place unnecessary rotational stress on the core.
-
-Long points are useful for detail but may be fragile.
-
-Shorter points provide more wood support.
-
-Artists often choose point geometry according to task.
-
-A needle point is useful for fine texture.
-
-A rounded point is better for broad layering.
-
-A long exposed side can cover larger areas.
-
-Wood quality remains important.
-
-A colored pencil with excellent pigment can still be frustrating if the casing splinters or the core is badly centered.
-
-Core bonding matters too.
-
-A broken core that slides inside the barrel is just as irritating in colored pencil as in graphite.
-
-Centering is particularly important when the core is thick.
-
-An off-center thick core may leave very little wood on one side.
-
-The sharpener can then expose the core prematurely.
-
-This can create asymmetrical points and increase breakage.
-
-## Bloom, Fixatives and Erasing
-
-Colored pencils can also have wax-related surface effects.
-
-Heavy layers in some formulations may develop a cloudy or whitish film over time, often called wax bloom.
-
-The effect is associated with wax migrating toward the surface.
-
-It can often be reduced by gentle wiping or managed through technique and finishing, but it is a phenomenon graphite artists do not normally encounter in the same way.
-
-Fixatives can alter colored-pencil surfaces.
-
-They may deepen values, reduce bloom, change gloss, or affect the paper.
-
-Testing on scrap material is safer than spraying a finished work without knowing how the product behaves.
-
-Erasing is different too.
-
-Graphite can often be lifted relatively cleanly, especially when lightly applied.
-
-Colored pencil may stain paper fibers because pigment remains even after much of the binder is removed.
-
-Some colors erase better than others.
-
-Soft layers applied with light pressure are easier to lift than burnished areas.
-
-This changes how mistakes are handled.
-
-Colored-pencil artists often treat erasers as lifting tools rather than complete correction tools.
-
-A kneaded eraser can reduce intensity.
-
-A vinyl eraser can remove more material but may damage heavily worked paper.
-
-Electric erasers can create small highlights.
-
-Scraping tools can remove tiny areas from dense layers.
-
-All of these techniques depend on the paper surviving the process.
-
-Graphite and colored pencils also behave differently under reproduction.
-
-Graphite can create metallic reflection that changes with lighting angle.
-
-Colored pencils produce pigment-based color that depends on color temperature, camera profiling, and white balance.
-
-Photographing a colored-pencil drawing accurately requires much more attention to color management than photographing ordinary graphite.
-
-Collectors face the same problem when documenting pencil barrels.
-
-A red lacquered colored pencil may photograph differently under warm and cool light.
-
-Color-reference cards can help when exact shade documentation matters.
-
-## The Shared Platform, Different Engineering
-
-The physical similarity between graphite and colored pencils can hide these differences.
-
-Both are sharpened.
-
-Both get shorter.
-
-Both can be hexagonal or round.
-
-Both can use cedar or other woods.
-
-Both can be lacquered, printed, boxed, and collected.
-
-But their performance criteria are different.
-
-Graphite is organized largely around hardness, darkness, point retention, and friction.
-
-Colored pencil adds hue, saturation, opacity, transparency, pigment stability, blending, layering capacity, and color interaction.
-
-A useful side-by-side test makes this obvious.
-
-Take an HB graphite pencil and a dark colored pencil with similar core diameter.
-
-Make a pressure gradient, a shaded square, several fine lines, and a heavily burnished patch.
-
-Then erase both.
-
-Tilt the paper under light.
-
-Layer another color over the colored pencil.
-
-The two materials respond in fundamentally different ways.
-
-For collecting, I would catalog graphite and colored pencils as related but separate systems.
-
-For graphite I care about grade, formulation, imprint, core diameter, and writing behavior.
-
-For colored pencils I add color number, color name, set membership, pigment behavior, lightfastness information, opacity, and whether the shade has been discontinued.
-
-Complete vintage colored-pencil sets can be especially revealing because they show how manufacturers organized color at a particular time.
-
-The palette itself becomes historical evidence.
-
-A school set with twelve basic colors represents a different idea of color education from a professional range with dozens or hundreds of shades.
-
-Packaging design also reveals target audience.
-
-Children's sets often emphasize color names and imagery.
-
-Professional sets emphasize numbering, lightfastness, blending, and material quality.
-
-This is why colored pencils deserve to be collected on their own terms.
-
-They are not graphite pencils with color added.
-
-The wooden barrel is only the shared platform.
-
-Inside, the manufacturer is solving a different engineering problem: how to place controlled, durable, blendable pigment onto paper while keeping the core strong enough to survive inside a sharpenable wooden shell.
+The wooden barrel is only the shared platform. Inside it, the colored-pencil maker is trying to put controlled, durable, blendable pigment onto paper while keeping the core strong enough to survive a sharpener, which is a different engineering problem from making a good line of gray.

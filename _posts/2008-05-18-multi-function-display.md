@@ -1,6 +1,6 @@
 ---
 title: 'Multi-Function Display'
-excerpt: "How multi-function displays replaced cockpit gauges, from the F-16 to glass cockpits, what they show, and the human-factors problems of reconfigurable screens."
+excerpt: "How multi-function displays replaced cockpit gauges, from the F/A-18 to the A380 and the Garmin G1000, what they show, and the human-factors problems of reconfigurable screens."
 date: 2008-05-18
 permalink: /posts/2008/05/multi-function-display/
 tags:
@@ -9,30 +9,34 @@ tags:
   - engineering
 ---
 
-A Multi-Function Display, usually called an MFD, is one of the cockpit systems that interests me because it brings many different kinds of information onto a single screen. Instead of giving every function its own instrument, the display can change according to what the pilot needs at that moment.
+Singapore Airlines has now been flying the Airbus A380 between Singapore and Sydney for seven months; the first commercial flight was on October 25, 2007. Most of the coverage has been about the size of the aircraft and the suites in the cabin. What caught my attention was the flight deck, and in particular two screens in the middle of it.
+
+The A380 cockpit has eight nearly identical LCDs, each about 15 by 20 centimetres. Two show primary flight data, two show navigation, one shows the engines and one the aircraft systems. The last two are multi-function displays, or MFDs, and they work differently from anything in earlier Airbus cockpits. Each pilot has a keyboard and cursor control unit, made by Thales, with a QWERTY keypad and a trackball. The pilot moves a cursor across the MFD and types into it, much like using a desktop computer. These screens are the main way to talk to the flight management system, a job that older aircraft give to small text terminals with a keypad.
 
 <img width="200" height="200" alt="mfd" src="/images/posts/multi-function-display.webp" style="float: left; margin-right: 10px;" />
 
-## Where the idea came from
+## How we got here
 
-Military aviation adopted the concept first. The F/A-18 Hornet, which entered service in 1983, was among the earliest production aircraft to replace a set of dedicated analogue gauges with cathode-ray tube displays that could show different information depending on the mode selected. The capability was limited by early CRT technology, but the principle proved itself: a reconfigurable display could show what the mission currently required rather than showing everything all the time.
+The basic idea of an MFD is older than the A380. Instead of giving every function its own instrument, one screen changes its content according to what the pilot needs at that moment.
 
-Commercial aviation followed with the Boeing 737 Classic series in 1984, which introduced an Electronic Flight Instrument System (EFIS) using CRT screens for the primary flight display and navigation display. The Boeing 777 (1995) extended this further with a fully glass cockpit — six large LCD screens replacing the hundreds of individual round instruments that had filled earlier widebody flight decks.
+Military aircraft used it first. The F/A-18 Hornet, which entered service in 1983, was among the earliest production aircraft to replace many dedicated analogue gauges with cathode-ray tube displays that changed with the selected mode. Early CRTs were heavy and limited, but the principle worked.
 
-General aviation reached the same capability more recently. The Garmin G1000 integrated avionics suite, introduced in 2003, brought a full glass cockpit with primary and multifunction displays to light aircraft at a price that made it practical for training fleets and private owners. For a student pilot in 2008, it is increasingly likely that training will happen in an aircraft equipped with this kind of display rather than round-gauge analogue instruments.
+Airliners followed. The Boeing 767 and 757, which entered service in 1982 and 1983, had an Electronic Flight Instrument System with CRT screens for attitude and navigation, while many round gauges stayed. The Boeing 777 (1995) went much further with six large LCD panels that replaced dozens of separate instruments and warning lights.
 
-## What the MFD shows
+Small aircraft caught up in this decade. The Garmin G1000 began reaching customers in Diamond and Cessna single-engine aircraft in 2004 and brought a full glass cockpit, with a primary flight display and an MFD, to light aircraft at a price that flight schools and private owners can accept. Someone learning to fly in 2008 has a good chance of training behind screens rather than round gauges.
 
-Navigation is one of its most important roles. An MFD can show a moving map, the aircraft's position, waypoints, routes, airports, terrain, and airspace boundaries. When these elements are shown together, the pilot can understand the flight visually. A route becomes something that can be seen in relation to terrain and traffic rather than read as a sequence of headings and distances.
+## What goes on the screen
 
-Weather radar is another valuable function. The display can overlay precipitation intensity from airborne radar on the map, showing which areas along the planned route should be avoided. For a pilot, the important question is not simply "What is the weather?" but "How does this weather affect my route and my next decision?" Integrating the answer with the navigation picture makes that question much easier to answer.
+On most aircraft the MFD's main job is navigation. It shows a moving map with the aircraft's position, the planned route, airports, terrain and airspace boundaries. A route stops being a list of headings and distances and becomes a picture the pilot can check at a glance.
 
-Aircraft systems information — engine parameters, fuel levels, electrical bus status, hydraulic pressures — can appear on separate pages. A single screen becomes a systems panel when needed and a navigation display when not. This is the key advantage: the same hardware serves multiple roles without requiring additional panel space.
+Weather radar returns can be drawn on top of the same map, so the pilot sees where heavy precipitation lies relative to the route, not just that it exists somewhere ahead. Other pages show engine data, fuel, electrical and hydraulic status. One piece of hardware does the work of several panels, which saves space and weight.
 
-## The human factors problem
+## The cost of flexibility
 
-The multiple-page design saves space but creates a challenge: the pilot must be able to reach the needed information quickly under pressure. Major avionics manufacturers — Garmin, Honeywell, and Rockwell Collins (whose Pro Line systems are standard in business aviation) — invest significant effort in cockpit human factors, determining which information must always be visible, which can be buried in a submenu, and what the reversionary mode should look like when a display fails.
+Pages and menus have a price. A round gauge is always in the same place; information on a page has to be called up. If the pilot needs it during an engine failure at night, the number of button presses matters. Garmin, Honeywell and Rockwell Collins spend a lot of design effort on deciding what must always be visible, what can sit one level down, and what happens when a screen fails. Declutter modes strip the map back when workload is high, and reversionary modes put the essential flight data on whichever screen still works.
 
-Declutter modes reduce the map to only the most essential elements when the pilot is busy. Reversionary modes display critical flight information on a single remaining screen if others fail. The design must work for a pilot who is tired, distracted, or dealing with an abnormal situation — not just for demonstration in a simulator.
+The A380's trackball adds a new question. Cursor control is natural on a desk. In turbulence, with a gloved or tired hand, it is less obvious that it will be faster than pressing a dedicated key. Airbus and its test pilots seem satisfied, and I would like to see what line pilots say after a year or two of daily use.
 
-That is why I think the MFD is more than a screen. It is a meeting point between electronics, software, aircraft systems, and human factors. The technology is impressive, but the real goal is simple: help the pilot understand the aircraft and the situation more quickly and clearly.
+My own interest is the software side. An MFD is an embedded system where a menu design mistake is not an annoyance but a safety issue, and where the system has to keep working when parts of it fail. That combination of interface design and fault tolerance is rarer than it should be in the systems we build on the ground.
+
+**Sources:** [Pilots give thumbs up to A380 flightdeck design (Flight International)](https://www.flightglobal.com/pilots-give-thumbs-up-to-a380-flightdeck-design/51849.article), [Airbus A380 cockpit explained (Key.Aero)](https://key.aero/article/airbus-a380-cockpit-explained), [Garmin Celebrates the Tenth Anniversary of G1000 (Garmin)](https://www.garmin.com/en-US/newsroom/press-release/aviation/2014-garmin-celebrates-the-tenth-anniversary-of-g1000/)

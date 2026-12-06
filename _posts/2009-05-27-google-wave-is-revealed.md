@@ -9,12 +9,32 @@ tags:
   - history
 ---
 
-Google revealed Wave at Google I/O on May 27–28, 2009, in an 80-minute live demo by Lars Rasmussen — the same engineer who had previously co-created Google Maps with his brother Jens at Where 2 Technologies before Google acquired it in 2004. A “wave” was a hybrid object combining a shared document, a conversation thread, and a live collaboration session. Every participant saw other users' keystrokes appear character by character in real time as they typed, rather than waiting for messages to be sent. Waves were nested: sub-conversations (wavelets) could branch inside a parent wave, and any participant could edit any message in the conversation's history, unlike email's immutable sent-message model.
+Google is presenting Wave at its I/O developer conference in San Francisco this week, with a long live demo of about 80 minutes led by Lars Rasmussen. Rasmussen and his brother Jens co-founded Where 2 Technologies, the company Google bought in 2004 and turned into Google Maps. The Wave team in Sydney has apparently been working on the project for about two years, and the question they started from is simple: what would email look like if it were invented today?
 
-The technical core was Operational Transformation (OT), an algorithm for merging concurrent document edits from multiple clients into a consistent shared state. OT resolves conflicts by transforming each incoming operation against all operations that have been applied since the branching point — for example, if two users insert characters at position 5 simultaneously, OT adjusts one insertion's position to account for the other. Google published the Wave protocol as an open federation specification, intended to allow organizations to run their own Wave servers that interoperated with Google's (similar to email's SMTP federation model). The Wave client was built entirely in GWT (Google Web Toolkit), compiling Java to JavaScript, and used a custom XMPP-based protocol for server communication.
+## What a wave is
+
+A wave is a mix of three things we normally keep apart: a conversation, a shared document and a live chat. It lives on a server rather than being copied into each person's inbox, and participants are added to it rather than sent a copy.
+
+Because everyone works on the same object, everyone sees changes as they happen. Other people's keystrokes appear character by character while they type, not when they press Send. Replies can be placed anywhere in the conversation, not only at the bottom, and a reply can open its own small thread inside the wave. Any participant can also edit earlier messages, which is the opposite of email, where a sent message never changes. A "playback" feature lets latecomers replay how a wave developed, step by step.
+
+Google is also opening the platform to developers. Small programs called robots can join a wave as participants, for example to translate text or post updates, and gadgets can embed small interactive pieces such as maps or polls inside a wave.
+
+## The algorithm underneath
+
+The interesting part for an engineer is how many people can edit the same text at the same moment without breaking it. Wave uses Operational Transformation (OT), an idea from collaborative-editing research that goes back to the late 1980s.
+
+Every edit is sent as an operation, such as "insert 'x' at position 5". If two users insert characters at position 5 at the same time, the server cannot simply apply both. OT transforms each incoming operation against the operations already applied since the client last synchronised. So one insertion is shifted by one position to make room for the other, and every participant ends up with the same document.
+
+Google says it will publish the Wave protocol as an open federation standard, so that companies and universities can run their own Wave servers that talk to Google's, much as mail servers do today. It also plans to open-source most of the code. The web client itself is written with the Google Web Toolkit, which compiles Java into JavaScript, and it is a strong demonstration of how far a browser application can be pushed.
+
+## What I think
+
+The demo is impressive, and the engineering behind it is serious. My doubt is about people rather than technology. Email works partly because it is slow. I can write a careful reply, delete half of it and send it tomorrow. Seeing every typo appear live on someone else's screen may feel more like being watched than collaborating. Wave also asks users to leave a tool that everyone already has, for one that only works if their colleagues move too.
+
+For shared documents and meeting notes, real-time editing looks clearly better than mailing attachments back and forth. Whether it can replace email itself is a much bigger claim. Wave is only available to developers for now, and a wider release is promised for later this year, so we will see soon enough.
 
 ## Afterwards
 
-Approximately 100,000 developer invitations went out in September 2009. Google had already brought the EtherPad team on board through the AppJet acquisition in late 2009, just months after Wave's debut. A public preview followed in May 2010. Google discontinued Wave on August 4, 2010, citing insufficient user adoption, about 14 months after the I/O announcement. The explanation was consistent with user feedback: Wave was technically sophisticated but conceptually difficult. Existing email users had established habits for asynchronous communication, and Wave's real-time character-by-character visibility required both parties to be present simultaneously, creating anxiety about being “watched” while composing. The open-source Apache Wave project continued development after Google shut down Wave servers on April 30, 2012. Operational Transformation itself survived and expanded: real-time collaborative editing became standard in Google Docs, Microsoft Office 365, and Notion, the Wave vision realized in products that didn't try to replace email entirely.
+In September 2009 Google sent invitations to about 100,000 users. In December 2009 Google bought AppJet, the company behind the EtherPad real-time editor, and its team joined the Wave project. In May 2010 Wave opened to everyone without an invitation. Google discontinued Wave on August 4, 2010, about 14 months after the I/O demo, citing insufficient user adoption. The explanation was consistent with user feedback: Wave was technically sophisticated but conceptually difficult, and many people felt uneasy about others watching them type. The open-source Apache Wave project continued after Google shut down its Wave servers on April 30, 2012. Operational Transformation survived and spread: real-time collaborative editing became standard in Google Docs and Microsoft Office, in products that did not try to replace email.
 
 **Sources:** [Update on Google Wave (Official Google Blog)](https://googleblog.blogspot.com/2010/08/update-on-google-wave.html), [Status of Google Wave (Google Help)](https://support.google.com/answer/1083134?hl=en)

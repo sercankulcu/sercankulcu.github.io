@@ -9,30 +9,12 @@ tags:
    - humor
 ---
 
-Fitness gloves looked ridiculous to me at first. They seemed like the gym version of wearing sunglasses at night: an accessory designed to make an ordinary activity look more serious than it was.
+My hands developed blisters, and an argument I had been quite pleased with ended quickly. The argument was about fitness gloves.
 
-Then my hands developed blisters.
+They had looked ridiculous to me, the gym version of wearing sunglasses at night: an accessory meant to make an ordinary activity look more serious than it was. Real effort, I had decided, did not need equipment. I had formed that opinion without ever meeting the problem the gloves were made for.
 
-The argument ended quickly.
+Then the problem arrived in my palms. The gloves had not changed, and neither had the gym. Only my hands had changed, and that was enough to turn decoration into equipment.
 
-The gloves had not changed. The gym had not changed. Only my experience had changed enough for the object to make sense. What had looked like decoration now had a clear purpose.
+What surprises me is how little resistance I put up. Advice from other people I could have ignored. A blister did not need to convince me of anything; it simply made the old opinion impossible to hold.
 
-This happens with specialized equipment in many fields. From the outside, a strange tool can look excessive because the observer has never encountered the problem it solves. Once the problem arrives, the tool becomes much less theatrical.
-
-Pain is especially persuasive. Advice can be ignored, explanations can be doubted, but a blister presents its case directly. The body has little interest in maintaining an opinion for the sake of consistency.
-
-I still think there is something funny about beginners buying every possible accessory before they know whether they will continue an activity. But the opposite mistake exists too: rejecting useful equipment simply because it looks unnecessary from a distance.
-
-My hands settled the question.
-
-They did not care how the gloves looked.
-
-Blisters are funny after they stop hurting. During the walk, they are not symbolic. They are just small private disasters inside your shoes.
-
-Only later does the body turn them into evidence. You went farther than comfort allowed. You kept walking after the sensible point. You paid for distance in skin.
-
-There are memories like that: unimpressive from outside, very specific from within.
-
-A map would show only the route.
-
-My feet kept better records.
+I still smile at beginners who buy every accessory before they know whether they will keep going. I had made the opposite mistake, and my hands paid for it. They settled the question without any interest in how the gloves looked.

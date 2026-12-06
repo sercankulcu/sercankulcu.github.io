@@ -11,54 +11,16 @@ tags:
    - agriculture
 ---
 
-Humans domesticated wheat. That is the standard story.
+The standard story says that humans domesticated wheat. In *Sapiens*, Yuval Noah Harari turned this around and suggested that wheat domesticated us. Ten thousand years ago, he points out, wheat was a wild grass growing in a small area of the Middle East. Today it covers more than two million square kilometres of the planet, and billions of people spend their days clearing land for it, watering it, protecting it from pests and storing its seeds. From the plant's point of view, it is hard to imagine a better deal.
 
-But there is another way to describe what happened. Wheat domesticated humans too.
+The claim is a metaphor, since wheat has no intentions. But it is a useful one, because the biology of domestication really did work in both directions. A wild wheat ear is built to fall apart when ripe. The joint between each seed and the stalk, called the rachis, breaks easily, so the seeds scatter on the ground and plant themselves. Now and then a plant appears with a tough rachis that holds its seeds. In the wild such a plant is a failure, because its seeds never reach the soil. In a human field it is a success, because people harvesting by hand collect the seeds that stay on the ear and sow them the next year.
 
-The claim is metaphorical, but useful.
+Over generations, human harvesting selected for plants that cannot reproduce without humans. Modern wheat is completely dependent on us. Studies of plant remains from early sites, such as a 2006 study by Ken-ichi Tanno and George Willcox, show that this change was slow: for perhaps two thousand years after people began cultivating cereals, their fields still contained many wild-type, shattering ears. No one planned to create a new species. It happened as a side effect of the way people gathered seed.
 
-Wild grasses once occupied limited ecological niches. After humans began cultivating them, wheat spread across enormous areas of the planet. Humans cleared competing vegetation. Carried seeds. Protected fields. Irrigated land. Killed pests. Stored grain. Defended harvests.
+Humans also changed to fit the crop. Farming required clearing fields, digging, weeding and grinding grain every day, and it tied people to one place because fields and stores could not be carried. The rhythm of the year began to follow the needs of the plant: sowing in autumn, guarding the young shoots, harvesting at the right moment before rain or birds took the crop. Bodies and diets adjusted too, a story with its own chapter. Once a population had grown around fields, abandoning them meant famine. Economists call this kind of situation path dependence: an early choice, sensible at the time, closes off alternatives for everyone who comes after.
 
-From the perspective of evolutionary success, wheat did extremely well. Its range expanded because humans reorganized life around it.
+Wheat's physical properties also shaped politics. In *Against the Grain* (2017), the political scientist James C. Scott asks why almost every early state was built on cereals such as wheat, barley, rice and maize, and not on crops such as cassava, sweet potatoes or lentils. His answer is that grain is easy for a state to tax. It ripens at the same time across a whole region, so officials know when to arrive. It grows above ground in visible fields that can be measured. It can be dried, stored for years and carried to a central granary. A tuber that stays in the ground until it is needed, and can be dug up a little at a time, is much harder for a tax collector to count or seize. Scott does not say that wheat created states. He argues that states arose more easily where the main food was the kind of food a ruler could measure.
 
-This reversal challenges the assumption that domestication is one-directional control. Humans changed crops. Crops changed humans.
+Mesopotamian records support this picture. Many of the earliest written tablets from Uruk, from around 3200 BCE, are accounts of barley: rations issued to workers, quantities stored and owed. Writing itself developed partly as a way of keeping track of grain.
 
-Farming altered diet. Daily labor. Settlement patterns. Property. Population density. Disease. Political organization. A plant became part of the architecture of society.
-
-The same is true of rice, maize, potatoes, and other staple crops in different regions.
-
-Agriculture creates dependency. Once a population grows around reliable harvests, abandoning farming becomes difficult. A small foraging group can move. A large agricultural population cannot simply return to hunting and gathering without severe population loss.
-
-This is path dependence. A decision that produces short-term advantages can create long-term constraints. Individuals born later inherit the system. They did not choose agriculture. They live inside its consequences.
-
-Modern life contains many similar structures. Cities depend on electricity. Economies depend on digital networks. Transportation systems depend on fuel and infrastructure. A technology can begin as optional and become necessary after society reorganizes around it.
-
-The trap is not that the technology is bad. The trap is dependency.
-
-Wheat also changed the human body. Agricultural populations often consumed more carbohydrates and less dietary diversity than earlier foragers. Dental problems increased. Some skeletal evidence suggests declines in stature and health in certain early farming populations. Labor changed posture and repetitive strain.
-
-Human biology adapted partly in response to new diets. Lactase persistence in some populations later evolved alongside dairying. Agriculture did not simply provide food. It created new selective pressures.
-
-This makes domestication reciprocal at a deep level. Humans selected plants. Agricultural systems selected humans.
-
-Wheat also created administrative problems. Fields have boundaries. Harvests can be measured. Grain can be stored. Stored grain can be taxed. This makes cereal agriculture especially compatible with states.
-
-A tuber hidden underground is harder for an official to count than grain harvested visibly and stored in bulk. Food systems therefore influence political systems.
-
-This does not mean wheat caused states by itself. But the material properties of crops matter. Civilization is built not only from ideas but from logistics.
-
-What can be counted? Stored? Transported? Seized? Redistributed?
-
-These physical questions shape institutions.
-
-The metaphor of wheat domesticating humans therefore points toward a larger philosophical insight. Human beings create systems that then constrain their creators.
-
-We invent money. Then organize life around earning it. We invent schedules. Then become governed by clocks. We invent digital networks. Then become anxious when disconnected. We create institutions. Then institutions shape behavior.
-
-Agency becomes circular. Humans are powerful, but rarely fully in control.
-
-Every major invention enters a feedback loop. We alter the environment. The altered environment changes us.
-
-Agriculture was one of the first transformations large enough to make that loop visible. We planted wheat. Then generations of humans woke up to lives structured by planting wheat.
-
-Domestication had become mutual.
+This is the real point of Harari's reversal. Humans did make choices, and wheat did not plan anything. But each choice altered the conditions for the next one, until people were living in ways no one had chosen: settled, crowded, taxed and dependent on a single grass. The farmers who first selected seeds with a tough rachis could not see where it would lead. Their descendants inherited a world organised around wheat.

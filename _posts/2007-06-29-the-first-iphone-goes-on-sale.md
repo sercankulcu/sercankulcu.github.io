@@ -9,14 +9,30 @@ tags:
   - technology-history
 ---
 
-The first iPhone went on sale in the United States on June 29, 2007 at 6 PM local time in each timezone. Steve Jobs had introduced it at Macworld on January 9, 2007, describing it as "an iPod, a phone, and an internet communicator" — three products in one. The original iPhone had a 3.5-inch 320×480 capacitive multi-touch screen (163 PPI), a 2MP camera, Samsung-manufactured ARM 11 processor running at 412 MHz, 128MB RAM, and either 4GB or 8GB of storage, priced at $499 and $599 respectively on a two-year AT&T exclusive contract. AT&T was the only US carrier; GSM-only, operating on EDGE (2.5G) data rather than 3G.
+After six months of waiting, the iPhone went on sale in the United States today, June 29, 2007, at 6 PM local time in each time zone, at Apple and AT&T stores. Steve Jobs introduced it at Macworld on January 9 as "an iPod, a phone, and an internet communicator", three products in one device. The first detailed reviews appeared this week, and the queues outside the shops show how much attention it has received.
 
-The device ran a stripped-down OS X on a ARM processor using the same WebKit rendering engine as Safari on Mac. Safari on iPhone rendered full desktop web pages at smartphone scale — users pinched to zoom rather than viewing a separate WAP-formatted mobile site. Competitors including BlackBerry, Nokia (N95), and Palm Treo used physical keyboards, and mobile web access meant WAP-formatted sites with text-only content or limited graphics. Apple's capacitive multi-touch screen — which required no stylus and responded to bare fingers — replaced the resistive touchscreens used on Windows Mobile phones of the period, which required a fingernail or stylus to register precisely.
+## The hardware
 
-The limitations were significant: AT&T EDGE data averaged 100–200 Kbps rather than the 3G speeds available on competing phones; there was no App Store, no MMS, no copy/paste, no video recording, and no GPS at launch.
+The iPhone has a 3.5-inch, 320×480 capacitive multi-touch screen, a 2-megapixel camera, a Samsung-made ARM11 processor running at 412 MHz, and 128 MB of RAM. There are two models: 4 GB for $499 and 8 GB for $599, both with a two-year contract on AT&T, the only US carrier. The phone uses GSM and EDGE for data. There is Wi-Fi, but no 3G, which in practice means mobile web pages at a fraction of 3G speed when you are away from a Wi-Fi network.
+
+AT&T's plans start at $59.99 a month and all include unlimited data. Activation is also unusual: you do not set up the phone in the shop but at home, through iTunes, the same way you set up an iPod.
+
+## Why the screen and the browser matter
+
+The software is the real story. The iPhone runs a version of Mac OS X, and its Safari browser uses the same WebKit engine as Safari on the Mac. It shows full web pages, not the cut-down WAP pages most phones receive. You see the whole page at a small size and then double-tap or spread two fingers to zoom in. This sounds like a small trick, but it changes what a phone browser is for.
+
+The capacitive screen is part of this. Windows Mobile phones use resistive touchscreens that work best with a stylus or a fingernail. The iPhone is designed for bare fingers, and the whole interface follows from that: large buttons, scrolling with a flick, and an on-screen keyboard instead of physical keys. BlackBerry and Palm Treo phones have full keyboards, and Nokia's N95 has a numeric keypad, 3G and GPS. On paper the N95 is the more capable phone. In use, the iPhone makes the others feel old.
+
+Visual voicemail is a good example of the thinking behind it. Instead of calling a number and listening to messages in order, you see a list and play the one you want. It needed AT&T to change its network systems, which shows how much control Apple asked for in this deal.
+
+## What is missing
+
+The list of limitations is long for a $599 phone. There are no third-party applications: Apple says developers should write web applications that run in Safari. There is no MMS, no copy and paste, no video recording, no GPS and no 3G. The battery cannot be replaced by the user. And outside the United States, you cannot buy it at all yet.
+
+My view is that the first iPhone is less important for what it does today than for the direction it sets. Its hardware will be beaten soon, and some of the missing features are obvious and will surely come. But the idea that a phone is a small computer with a large screen and a real browser, controlled by fingers, will be hard for other manufacturers to ignore. The question I am most curious about is whether Apple will open it to outside developers. Web applications are a start, but I doubt they will be enough.
 
 ## Afterwards
 
-Apple sold 270,000 iPhones in the first 30 hours and 1.4 million by the end of fiscal 2007. The operating system was later named iPhone OS, then iOS. In November 2007, Google announced Android, ten months after the January announcement, so every major technology company saw the iPhone coming and could not stop it anyway. The App Store launched on July 10, 2008 with iPhone OS 2.0 and transformed the hardware into a software platform. iPhone 3G (July 11, 2008, $199 on contract) addressed the carrier speed limitation.
+Apple sold 270,000 iPhones in the first 30 hours and about 1.4 million by the end of fiscal 2007. The operating system was later named iPhone OS, then iOS. In November 2007, ten months after the iPhone was first shown, Google announced Android, its own open mobile phone platform. The App Store opened on July 10, 2008 with iPhone OS 2.0 and turned the phone into a software platform, and the iPhone 3G (July 11, 2008, $199 on contract) added 3G data.
 
-**Sources:** [Apple Reports Fourth Quarter Results (Apple Newsroom, 2007)](https://www.apple.com/newsroom/2007/10/22Apple-Reports-Fourth-Quarter-Results/)
+**Sources:** [Apple Reports Fourth Quarter Results (Apple Newsroom, 2007)](https://www.apple.com/newsroom/2007/10/22Apple-Reports-Fourth-Quarter-Results/), [Apple Reinvents the Phone with iPhone (Apple Newsroom, 2007)](https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/)

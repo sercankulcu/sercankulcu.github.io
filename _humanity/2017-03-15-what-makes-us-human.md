@@ -10,64 +10,18 @@ tags:
    - philosophy
 ---
 
-What makes us human?
+People have been trying to define the human being for a very long time, and the attempts have a way of going wrong. According to an old story told by Diogenes Laertius, Plato once defined man as a featherless animal that walks on two legs. The philosopher Diogenes the Cynic plucked a chicken, brought it into Plato's school and announced, "Here is Plato's man." The academy is said to have added "with broad, flat nails" to the definition. The story is probably a joke, but it captures a real problem. Every simple definition either lets in things that are clearly not human or leaves out people who clearly are.
 
-Every simple answer fails.
+Modern biology has made the problem harder rather than easier. Language, tool use, culture, empathy and self-recognition have all been found, in some form, in other animals. The next chapter looks at that evidence in detail. Here the more interesting point is how cautious the founder of scientific classification was. When Carl Linnaeus gave our species the name Homo sapiens in 1758, he described other animals by their teeth, bones and fur. For our own species he began instead with an old Greek instruction put into Latin: "Nosce te ipsum", know yourself. It reads almost like an admission that he could not say what made us different. Unfortunately, he then went on to divide humans into varieties by skin color and supposed temperament, which shows how quickly the question of what we are turned into a ranking of who is better.
 
-Language? Other animals communicate. Tools? Other animals use them. Culture? Other species learn socially. Empathy? Not uniquely human. Violence? Certainly not. Intelligence? Difficult to define and distributed in different forms across species. Self-awareness? Likely a matter of degree.
+One reasonable answer is that humanity is not a single trait but a combination. Humans have an unusually flexible language, a long childhood, culture that builds on itself over generations, and cooperation among large numbers of unrelated strangers. We also have symbolic institutions such as law and money, and a strong sense of history. None of these alone defines us, but together they produce a very distinctive way of life. Even then, "human nature" is not a fixed program. Humans can be generous or selfish, peaceful or violent, attached to hierarchy or committed to equality. Biology sets the range of possibilities, and culture chooses among them, which is why societies differ so much. Yet they all have to deal with birth, death, kinship, status and conflict. The problems are universal even when the solutions are not.
 
-Perhaps humanity is not one trait. Perhaps it is a combination.
+The question becomes more urgent when we notice that "what makes us human" really contains two questions. One is biological: what distinguishes our species from others? The other is moral: what gives a being the kind of worth that we must respect? The two are easily confused. If moral worth depended on intelligence, a newborn baby or a person with severe dementia would count for less, and almost nobody accepts that. In his Essay Concerning Human Understanding, John Locke separated the idea of a "man", a biological organism, from that of a "person", whom he described as a thinking, intelligent being that can consider itself as the same self at different times and places. That distinction still shapes debates in medical ethics, animal ethics and, increasingly, discussions about artificial intelligence.
 
-Humans possess unusually powerful language. Cumulative culture. Long childhoods. Cooperation among large numbers of nonrelatives. Symbolic institutions. Complex technology. Moral systems. Historical memory. Abstract imagination.
+History shows why the moral question matters so much. Before people do terrible things to a group, they often begin by moving that group outside the category of the fully human. In 1550 and 1551 the Spanish crown held a formal debate at Valladolid on whether the native peoples of the Americas could be treated as "natural slaves". The scholar Juan Ginés de Sepúlveda used Aristotle to argue that they were inferior by nature. The Dominican friar Bartolomé de las Casas, who had seen colonial brutality himself, insisted that they were fully rational human beings. In Rwanda in 1994, the radio station RTLM spent months calling Tutsi people inyenzi, "cockroaches", before and during a genocide that killed hundreds of thousands. Dehumanizing language is rarely just insult. It prepares the ground for violence.
 
-None alone defines us. Together, they create a distinctive mode of life.
+For that reason "human" is not only a biological word. It marks a moral boundary, and people have repeatedly tried to move that boundary to suit their interests. The Universal Declaration of Human Rights, adopted in 1948 after the Second World War, was in part a response to this. Its first article states that all human beings are born free and equal in dignity and rights. The word "all" is the important one. It refuses to let anyone redraw the line.
 
-The phrase "human nature" can also mislead. It suggests a fixed essence. Evolution gives us capacities with ranges. Humans can be cooperative and selfish. Violent and compassionate. Conservative and exploratory. Hierarchical and egalitarian.
+The future may test that line again. If genetic engineering changes human abilities, if brain implants become common, or if artificial systems one day show signs of experience, species membership alone may not be enough to decide who deserves moral concern. A being that can suffer, remember, prefer and form relationships may have a claim on us whether or not it is Homo sapiens. This does not make the old question meaningless. It means the moral answer has to be argued for, not simply read from biology.
 
-Biology constrains behavior but does not dictate one social order. Culture selects among possibilities. This is why human societies differ so dramatically. If one rigid nature controlled us, variation would be smaller.
-
-Yet variation is not unlimited. Every culture deals with birth, death, kinship, status, conflict, cooperation, and communication. The solutions differ. The underlying problems recur.
-
-Humanity may therefore be defined less by one answer than by a common set of tensions.
-
-We need others but seek autonomy. We desire status but resent domination. We know we will die but behave as though daily life will continue indefinitely. We are biological animals capable of judging biological impulses morally. We construct identities and then forget that we constructed them. We seek truth while preferring stories that protect us. We want freedom and certainty at the same time.
-
-These contradictions are deeply human.
-
-Technology adds another layer. A beaver builds dams. Humans build environments that reshape future generations. Cities. Schools. Legal systems. Media. Markets. Digital networks.
-
-We inherit not just genes and customs but artificial worlds. A child born today is biologically similar to a child born thousands of years ago, yet develops inside radically different informational environments. Human nature interacts with designed environments.
-
-This makes humanity a moving target.
-
-If genetic engineering alters cognition, are modified descendants still human? If neural implants become common? If minds can be copied? If artificial systems become conscious?
-
-Our current definition may become ethically inadequate. This is why biological species membership alone may not be enough for future morality. We may need a broader concept such as personhood.
-
-A being capable of consciousness, suffering, memory, preference, and social relationship may deserve moral concern even if it is not Homo sapiens.
-
-This possibility reveals something important. When we ask what makes us human, we may actually be asking two questions.
-
-What distinguishes our species biologically? And what gives a being moral worth?
-
-Those questions overlap but are not identical.
-
-An infant has moral worth despite limited rationality. A person with severe cognitive disability remains fully within moral community. So intelligence cannot be the sole foundation of dignity.
-
-Perhaps vulnerability matters. Capacity for experience. Relationship. Belonging. Continuity of self. No single criterion is perfect.
-
-Humanity has historically failed when it narrowed the category of the fully human. Slaves were dehumanized. Colonized peoples were dehumanized. Enemies were described as animals. Minorities were treated as biologically inferior.
-
-The pattern is morally revealing. Before harming a group, societies often redefine who counts.
-
-This means "human" is not only a biological term. It is a moral boundary people manipulate. A mature civilization should therefore be suspicious whenever language reduces persons to categories that make suffering easier to ignore.
-
-What makes us human may finally be less important than what we choose to do with human capacities.
-
-Intelligence is not virtue. Creativity is not virtue. Power is not virtue. Language can lie. Cooperation can support oppression. Technology can destroy.
-
-Perhaps the most meaningful human trait is the ability to reflect on our own capacities and ask whether they should be used. We can examine instinct. Revise tradition. Expand moral concern. Admit error. Imagine better institutions.
-
-This ability is imperfect. But it creates possibility.
-
-Humanity is not merely what evolution made. It is also what humans continue making of themselves.
+In the end, what makes us human may matter less than what we do with our human abilities. Intelligence can serve cruelty, language can deceive, and cooperation can support oppression. What stands out is our ability to look at those abilities and ask whether they are being used well, which also lets us examine instinct, admit error and widen the circle of concern. Linnaeus's two words may still be the best definition we have, because a being that has to keep asking what it is has not finished deciding what it will become.

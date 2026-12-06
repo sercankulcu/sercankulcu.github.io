@@ -12,450 +12,63 @@ tags:
    - ethics
 ---
 
-Logic can describe what is true.
+Logic describes what is true, and modal logic describes what is possible or necessary. Human life also contains norms: some actions are obligatory, some are permitted and some are forbidden. The formal study of these notions is called **deontic logic**, from the Greek *deon*, "what is binding". Its modern form begins with a 1951 paper by the Finnish philosopher Georg Henrik von Wright, who noticed that "obligatory", "permitted" and "forbidden" relate to one another much as "necessary", "possible" and "impossible" do.
 
-Modal logic can describe what is possible.
+## Operators and Ideal Worlds
 
-But human life also contains norms.
+The obligation operator is usually written $$O P$$, for "$$P$$ is obligatory". Many textbooks write permission with a capital P as well, which collides with $$P$$ used as a proposition and produces unreadable formulas, so here permission is written $$Perm(P)$$ and prohibition $$F P$$, for "$$P$$ is forbidden".
 
-Some actions are:
+Obligation is not truth. From $$O P$$ it does not follow that $$P$$ happens. "You must submit the form" does not imply "You submitted the form". Norms can be violated, and much of the interest of deontic logic lies in what happens when they are.
 
-- obligatory,
-- permitted,
-- forbidden.
-
-The formal study of such normative notions is called **deontic logic**.
-
-## Basic Operators
-
-A common notation uses:
+The three notions can be defined from one another. Permission is the absence of an obligation to the contrary, and prohibition is an obligation to refrain:
 
 $$
-O P
+Perm(P) \equiv \neg O(\neg P), \qquad F(P) \equiv O(\neg P).
 $$
 
-for:
+So $$P$$ is permitted if and only if $$\neg P$$ is not obligatory. These are the same dualities that link box and diamond in modal logic. The semantics follows the same pattern too, except that the accessible worlds are not merely possible worlds but **normatively ideal** ones, where every obligation is met. Then $$O P$$ means that $$P$$ holds in all ideal worlds, and $$Perm(P)$$ means that $$P$$ holds in at least one. The actual world may not be ideal at all, so deontic logic is always comparing actual behaviour with a standard. The usual starting system, called Standard Deontic Logic, is the modal logic KD. It deliberately leaves out the T axiom, since what ought to be need not be, and keeps D, which says that whatever is obligatory is also permitted: there must be at least one ideal world.
 
-P is obligatory.
+The logic describes the structure of norms, not their content or their authority. An obligation may come from law, a contract, morality or the rules of an institution. "Contracts must be honoured", "taxes must be paid" and "you must not lie" all have the same logical form, and the logic cannot tell us which moral principles are true. The same formal grammar of obligatory, permitted and forbidden stays fixed while the content of norms varies from one society or institution to another.
 
-$$
-P P
-$$
+## The Paradoxes
 
-is sometimes used for permission, though notation varies.
+Deontic logic is famous for its paradoxes, and they are the best way to see why norms do not behave like ordinary truths.
 
-To avoid ambiguity, we can also write:
+**Ross's paradox**, from the Danish legal philosopher Alf Ross in 1941, starts with an innocent rule of classical logic, $$P \vdash P \lor Q$$: if something is true, then it or anything else is true. In Standard Deontic Logic this carries over to obligation, so from "you ought to mail the letter" we can derive "you ought to mail the letter or burn it". The second sentence sounds as if burning the letter would satisfy the obligation, which is absurd. The problem is that logical closure ignores relevance: an obligation to do one thing does not make every broader disjunction containing it an equally good norm. A related puzzle concerns permission. "You may have coffee or tea" seems to mean you may have coffee and you may have tea, but the standard logic does not deliver this "free choice" reading.
 
-$$
-Perm(P)
-$$
+**Contrary-to-duty obligations** are norms that say what to do after another norm has been broken. You ought not to steal; but if you steal, you ought to return the property. The second obligation only applies because the first was violated. Roderick Chisholm showed in 1963 that such structures are hard to formalize. His example has four sentences:
 
-for:
+1. A person ought to help a neighbour.
+2. It ought to be that if he helps, he tells the neighbour he is coming.
+3. If he does not help, he ought not to tell.
+4. He does not help.
 
-P is permitted.
+The four seem consistent and independent. Yet in Standard Deontic Logic the natural formalization either derives both that he ought to tell and that he ought not to tell, or makes one sentence follow from another. Since real legal and moral codes are full of contrary-to-duty rules (fines for late payment, compensation for damage), this paradox pushed logicians toward conditional and dyadic deontic logics, where obligations are always relative to circumstances.
 
-And:
+## Conflicts, Exceptions and Priorities
 
-$$
-F P
-$$
+What if two rules demand incompatible actions? If we have both $$O(P)$$ and $$O(\neg P)$$, then Standard Deontic Logic, with its D axiom, becomes inconsistent. Real normative systems do not collapse when this happens. They resolve conflicts through priorities, exceptions and context.
 
-for:
+The British philosopher W. D. Ross (no relation to Alf Ross) described this side of moral life in *The Right and the Good* (1930). He argued that we have several **prima facie duties**, such as keeping promises, not harming others and helping those in need. Each counts in favour of an action without being decisive, and when they conflict, judgment must weigh them. This is more realistic than a flat list of absolute rules.
 
-P is forbidden.
+Law works through defaults and exceptions. The general rule says vehicles may not enter the park; an exception says emergency vehicles may. **Defeasible logic** allows a conclusion to be withdrawn when a stronger rule applies, which fits legal and commonsense reasoning well. Legal systems also have meta-rules for ranking norms, traditionally given Latin names: a higher norm such as a constitution overrides ordinary legislation (*lex superior*), a specific rule overrides a general one (*lex specialis*), and a later rule overrides an earlier one (*lex posterior*).
 
-## Obligation Is Not Truth
+## Norms, Time, Knowledge and Ability
 
-If:
-
-$$
-O P
-$$
-
-it does not follow that P actually occurs.
-
-"You must submit the form"
-
-does not imply:
-
-"You submitted the form."
-
-Norms can be violated.
-
-## Permission
-
-Permission is often defined through absence of prohibition.
-
-For example:
-
-$$
-Perm(P) \equiv \neg O(\neg P)
-$$
-
-This says:
-
-P is permitted iff not-P is not obligatory.
-
-Different deontic systems formalize this differently.
-
-## Prohibition
-
-Similarly, prohibition can be represented as:
-
-$$
-F(P) \equiv O(\neg P)
-$$
-
-P is forbidden if not-P is obligatory.
-
-These dualities resemble modal logic.
-
-## Possible-World Interpretation
-
-Deontic logic can use possible worlds too.
-
-The accessible worlds are not merely possible worlds.
-
-They are **normatively ideal** worlds.
-
-Then:
-
-$$
-O P
-$$
-
-means:
-
-P holds in all ideal worlds.
-
-This explains the modal structure.
-
-## Ideal vs Actual
-
-The actual world may violate obligations.
-
-An ideal world represents compliance.
-
-This makes deontic logic inherently comparative:
-
-actual behavior
-
-vs
-
-normative standard.
-
-## Legal Reasoning
-
-Law is an obvious application.
-
-Rules may state:
-
-- contracts must be honored,
-- taxes must be paid,
-- some actions are prohibited.
-
-Legal systems contain structured obligations and permissions.
-
-## Ethical Reasoning
-
-Moral reasoning also uses deontic concepts.
-
-Questions include:
-
-- What ought I do?
-- What may I do?
-- What must I not do?
-
-Formal logic can represent structure.
-
-It cannot by itself determine which moral principles are true.
-
-## Norm Source
-
-An obligation needs a source.
-
-Possibilities include:
-
-- law,
-- contract,
-- morality,
-- institutional rule.
-
-The logic of obligation is separate from the authority generating it.
-
-## Contrary-to-Duty Obligations
-
-A major challenge occurs when norms specify what should happen after a violation.
-
-Example:
-
-You ought not steal.
-
-But if you steal, you ought to return the property.
-
-The second obligation applies only because the first was violated.
-
-This creates **contrary-to-duty** structures.
-
-## Chisholm's Paradox
-
-A famous deontic puzzle concerns statements like:
-
-1. A person ought to help a neighbor.
-2. If they help, they ought to announce it.
-3. If they do not help, they ought not announce it.
-4. They do not help.
-
-Naive formalization can generate conflicting obligations.
-
-Deontic logic must handle conditional norms carefully.
-
-## Ross's Paradox
-
-Suppose:
-
-You ought to mail the letter.
-
-In standard modal logic, from P we can infer:
-
-P or Q.
-
-So one might derive:
-
-You ought to mail the letter or burn it.
-
-That sounds wrong.
-
-This is **Ross's paradox**.
-
-It shows that ordinary logical closure can distort normative meaning.
-
-## Why Ross's Paradox Matters
-
-In classical logic:
-
-$$
-P \vdash P \lor Q
-$$
-
-But obligation is not simple truth.
-
-From an obligation to do one action, it does not follow that any broader disjunction containing that action is an equally good norm.
-
-Normative relevance matters.
-
-## Conflicting Obligations
-
-What if two rules require incompatible actions?
-
-For example:
-
-$$
-O(P)
-$$
-
-and:
-
-$$
-O(\neg P)
-$$
-
-A strict system becomes inconsistent.
-
-Real legal and moral systems handle conflicts through:
-
-- priority,
-- exceptions,
-- context.
-
-## Prima Facie Obligations
-
-W. D. Ross introduced the idea of **prima facie duties**.
-
-A duty may count in favor of an action without being decisive.
-
-Several obligations may compete.
-
-Final judgment weighs them.
-
-This is more realistic than one flat rule set.
-
-## Permissions as Exceptions
-
-Legal systems often work through defaults and exceptions.
-
-General rule:
-
-Vehicles may not enter.
-
-Exception:
-
-Emergency vehicles may enter.
-
-Normative systems require structured override.
-
-## Defeasible Logic
-
-**Defeasible logic** allows conclusions to be withdrawn when stronger contrary information appears.
-
-This fits legal and commonsense reasoning.
-
-Not every rule is absolute.
-
-## Norm Hierarchies
-
-Legal systems often rank rules.
-
-A constitution may override ordinary legislation.
-
-A specific rule may override a general one.
-
-Earlier rules may be superseded by later ones.
-
-Norm conflict needs meta-rules.
-
-## Obligation and Time
-
-Norms are often temporal.
-
-"You must pay by Friday."
-
-The obligation exists within a time window.
-
-This connects deontic logic with temporal logic.
-
-## Obligation and Knowledge
-
-Can someone be obligated to do something they cannot know about?
-
-Legal and moral theory often considers:
-
-- ignorance,
-- foreseeability,
-- notice.
-
-This links deontic logic to epistemic logic.
-
-## Ought Implies Can
-
-A famous principle says:
-
-**ought implies can.**
-
-If someone is obligated to do P, then P must be possible for them.
-
-Symbolically:
+Norms connect deontic logic with the other logics in this chapter. They are often temporal: "you must pay by Friday" creates an obligation that exists within a window and is violated only when the window closes. They involve knowledge: can someone be obliged to do something they could not have known about? Law and ethics answer with ideas such as notice and foreseeability. And they involve ability. The principle **ought implies can**, usually traced to Kant, says that if someone is obliged to do P, then P must be possible for them:
 
 $$
 O(P) \rightarrow \Diamond P
 $$
 
-The principle is plausible but debated.
+The principle is plausible but debated. A rule requiring the impossible seems defective, yet real institutions sometimes impose requirements that cannot all be met, and logic can help expose such failures. Questions of responsibility follow naturally: if someone breaks a rule, we ask whether they could have complied, whether they knew, and whether they were forced. These questions will come back when the series turns to free will.
 
-## Impossible Obligations
+## Machines That Follow Rules
 
-A rule requiring the impossible seems defective.
+Deontic ideas are now practical engineering, and the clearest case is access control. A security policy is a set of deontic statements: administrators may change this file, guests may not, auditors may read the logs but not edit them. Written formally, such a policy can be checked by a program for exactly the problem described above, a rule that permits what another rule forbids. Autonomous systems need the same kind of statement: a robot must obey safety constraints, respect permissions and avoid forbidden actions, and deontic logic is one way to write these requirements down.
 
-But real institutions can accidentally impose incompatible or impossible requirements.
+Here is a small example of how that goes. A hospital system has two rules: nurses on a ward may read the records of patients on that ward, and no one may read the record of a patient who has asked for it to be restricted. For a nurse and a restricted patient on her ward, the first rule gives $$Perm(read)$$ and the second gives $$F(read)$$, which is $$O(\neg read)$$. Since $$Perm(read)$$ is by definition $$\neg O(\neg read)$$, the two rules assert a formula and its negation. No special axiom is needed to see the clash: the policy as written is plainly inconsistent. The XACML policy language, standardized by OASIS in 2003, does not leave this to chance. Each policy must name a **combining algorithm**, such as "deny-overrides", under which any applicable prohibition wins, or "permit-overrides", under which any applicable permission wins. These are the legal meta-rules again, written for machines: a declared priority that decides the conflict before it arises. Under deny-overrides the nurse is refused, and if the hospital wants an emergency exception, it must write one as a more specific rule, much like the emergency vehicles in the park.
 
-Logic helps expose such failures.
+The example also shows the difference between norms and goals. The system's goal might be to give staff the information they need as quickly as possible, but its obligations include protecting the restricted record, and the two can pull apart. A goal says "achieve $$P$$"; an obligation says "you ought to ensure $$P$$", and it remains in force even when it gets in the way.
 
-## Responsibility
-
-Obligation connects to responsibility.
-
-If someone violates a rule, we may ask:
-
-- Could they comply?
-- Did they know?
-- Were they coerced?
-
-Normative reasoning depends on agency.
-
-This foreshadows the later free-will section.
-
-## Machine Ethics
-
-Autonomous systems also face norms.
-
-A robot may be required to:
-
-- obey safety constraints,
-- respect permissions,
-- avoid forbidden actions.
-
-Deontic logic can encode such policies.
-
-## Policy Verification
-
-A security system may specify:
-
-- admins may access resource X,
-- guests may not,
-- auditors may access logs.
-
-Formal logic can detect policy conflicts.
-
-Norms become machine-checkable.
-
-## Norms vs Goals
-
-A goal says:
-
-achieve P.
-
-An obligation says:
-
-you ought to ensure P.
-
-The two can overlap.
-
-But a rational agent may have goals that conflict with obligations.
-
-Decision theory and ethics then interact.
-
-## Norms and Culture
-
-Norms vary across societies and institutions.
-
-The formal structure:
-
-obligatory,
-permitted,
-forbidden
-
-can remain stable while content changes.
-
-Logic abstracts from normative source.
-
-## The Philosophical Lesson
-
-Deontic logic formalizes the grammar of norms.
-
-It helps distinguish:
-
-- what is true,
-- what is possible,
-- what ought to be.
-
-But real normative systems contain:
-
-- conflicts,
-- exceptions,
-- priorities.
-
-Formal clarity does not eliminate moral complexity.
-
-## The Next Question
-
-So far, many logics have treated uncertainty qualitatively.
-
-But real reasoning often needs numbers.
-
-How likely is an event?
-
-How strongly should evidence change belief?
-
-To answer that, we turn to:
-
-**probability and probabilistic reasoning.**
+To my mind this is where deontic logic proves its worth. It cannot tell us whether the patient's request should outweigh a nurse's need, which is a moral and legal decision. What it does is force that decision into the open. A policy that never states which rule wins has already made a choice, only an accidental one, and the formal version makes such hidden choices visible before they matter.

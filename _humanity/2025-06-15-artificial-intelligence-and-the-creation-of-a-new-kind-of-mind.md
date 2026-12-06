@@ -11,66 +11,18 @@ tags:
    - intelligence
 ---
 
-For most of history, intelligence was biological. Brains learned, animals adapted, humans reasoned, and machines followed fixed mechanisms.
+In the summer of 1956 a small group of researchers met at Dartmouth College in New Hampshire for a workshop. The proposal for it, written the year before by John McCarthy, Marvin Minsky, Nathaniel Rochester and Claude Shannon, introduced the term "artificial intelligence" and suggested that a carefully chosen group could make significant progress in one summer. They were wrong about the timescale by many decades. For most of the following sixty years, AI meant programs that followed rules written by hand, and they broke as soon as the world became messier than their rules.
 
-Artificial intelligence complicates that division.
+The approach that finally worked was different. Instead of telling the machine what to do step by step, researchers let it adjust millions, and later billions, of internal numbers until its outputs matched examples. In 2012 a neural network called AlexNet won the ImageNet image-recognition competition by a wide margin, and within a few years such systems could transcribe speech, translate between languages and recognise faces. In March 2016 DeepMind's AlphaGo beat Lee Sedol, one of the strongest Go players in the world, four games to one. In 2020 AlphaFold predicted the three-dimensional shapes of proteins with an accuracy close to laboratory methods, and in 2024 two of its creators, Demis Hassabis and John Jumper, shared the Nobel Prize in Chemistry. On November 30, 2022, OpenAI released ChatGPT, and within two months it had an estimated 100 million users.
 
-A machine-learning system can improve behavior from data rather than relying only on explicitly written rules. It can recognize patterns, translate languages, generate images, predict structures, play games, write code, and produce text.
+What makes these systems historically unusual is how they come into being. A bridge does what its engineers calculated. A large language model is trained on enormous amounts of text with a simple objective, predicting the next word, and its abilities are then discovered by testing it. Its builders understand the method of training very well but cannot fully explain what the trained system has learned. Humans have built powerful machines before, but rarely ones whose capabilities had to be found out after they were built.
 
-This creates a new category of artifact: a tool that behaves as though it possesses parts of cognition.
+AI also exposes how unclear our idea of intelligence is. For decades, chess was treated as a test of real thinking. When IBM's Deep Blue defeated Garry Kasparov in 1997, many people concluded that chess had only required fast searching after all. The same thing happened with translation, image recognition and fluent writing. The computer scientist Larry Tesler summed up the pattern by saying that AI is whatever has not been done yet. Each time a machine succeeds, the boundary of "real" intelligence moves. This suggests that intelligence is not one thing but a collection of abilities, including memory, perception, planning, language and learning, which can appear in different combinations and in different kinds of systems.
 
-The phrase "artificial intelligence" covers many different systems. Some optimize narrow tasks, while others operate across broader domains. None should be treated as magical.
+The economic effects follow from this. Earlier waves of automation replaced muscle; this one reaches into work that people do with words, numbers and images. Writing, translation, customer support, programming, design and parts of research can all be done faster with AI tools, and some of these jobs will shrink while new ones appear. History offers some comfort here, since photography did not end painting and calculators did not make mathematics pointless. It also offers a warning, because such transitions move income and prestige from one group to another, and those who lose rarely gain first.
 
-They depend on mathematics, data, hardware, training methods, energy, software, and human-designed objectives. But the resulting behavior can exceed what individual developers can predict in detail.
+The most immediate problem is trust. Generated text can sound authoritative while being false, and synthetic images and voices can be made to show events that never happened. Printing and the internet each made information cheaper and created new problems of verification. AI lowers the cost again, almost to zero, and so checking sources, labelling synthetic media and maintaining reliable institutions become a kind of public infrastructure.
 
-This is historically unusual. Humans build a system, then discover capabilities through testing.
+Power is the other open question. Training the largest models requires huge amounts of computing hardware, electricity, data and money, and only a few companies and states can afford it. At the same time, openly released models allow universities and small firms to build their own systems. Who controls the most capable models, who audits them, who is liable when they cause harm, and who owns the writing and art they were trained on are all unsettled questions. They will shape what AI becomes far more than any single technical breakthrough.
 
-AI also forces us to reconsider intelligence. For centuries, humans defined intelligence partly by tasks machines could not do: chess, translation, image recognition, language generation.
-
-When machines perform a task, people often decide the task was never evidence of "real" intelligence.
-
-The boundary retreats.
-
-This suggests that intelligence may be a collection of capacities rather than one essence: memory, planning, reasoning, language, perception, learning, creativity. Different systems can possess different combinations.
-
-AI also changes labor. If machines automate physical work, industrialization changes the body. If machines automate cognitive work, AI changes the social value of expertise.
-
-Writing, analysis, customer support, programming, design, and research assistance can all be accelerated. Some roles may shrink, while new roles may appear.
-
-The historical pattern resembles earlier automation, but the symbolic domain is different. Humans often defined themselves through mental labor.
-
-AI enters that territory.
-
-This creates identity anxiety. If a machine can write a poem, what does creativity mean? If it can solve a problem, what does expertise mean?
-
-The answer may be that human value was never identical to exclusive task performance. Calculators did not make mathematics meaningless. Photography did not eliminate painting.
-
-But transitions redistribute prestige and work. Some people benefit sooner than others.
-
-AI also creates epistemic problems. Generated content can be persuasive without being true, synthetic images can blur evidence, and automated systems can produce errors at enormous scale.
-
-The cost of producing information falls again. As with printing and the internet, abundance creates a verification problem.
-
-Trust becomes infrastructure.
-
-AI also concentrates power. Training large systems can require enormous computational resources, data, specialized hardware, and capital. This can place advanced capabilities in relatively few organizations.
-
-But open research and smaller models can distribute capability too. The political structure remains unsettled.
-
-Who controls powerful models? Who audits them? Who is liable for harm? Who benefits from productivity gains? Who owns training data?
-
-These questions are not secondary. They determine what AI becomes socially.
-
-Artificial intelligence also raises a philosophical possibility. Could a non-biological system ever possess genuine understanding or consciousness?
-
-Current capability does not settle that question. Behavior can resemble thought without proving inner experience.
-
-Humans infer minds through behavior. Machines make that inference harder.
-
-The creation of AI therefore may be historically important even if machines never become conscious. It already changes how humans think about intelligence.
-
-For the first time, we share intellectual space with artifacts capable of producing outputs once associated almost entirely with trained human minds.
-
-We built mirrors that answer.
-
-The next question is whether anything is looking back.
+Underneath all of this lies a philosophical question: could such a system ever understand anything, or feel anything? Its behaviour cannot settle the matter, because fluent language is evidence of capability, not of inner experience. But even if the answer turns out to be no, something has already changed. For the first time, people share the work of writing, reasoning and explaining with artifacts that produce what once came only from trained human minds, and we will have to decide which of those tasks we still want to do ourselves.

@@ -12,298 +12,44 @@ tags:
    - particle-physics
 ---
 
-The early universe did not begin with atoms.
+The early universe did not begin with atoms. It was far too hot. At high temperatures, electrons are torn away from nuclei; at higher temperatures nuclei break apart; and at higher temperatures still, even protons and neutrons stop being separate objects. The history of matter is therefore a history of cooling. As the universe expanded and its temperature fell, new kinds of stable structure became possible one after another: quarks were confined, protons and neutrons formed, light nuclei were built, and much later electrons settled around those nuclei to make atoms.
 
-It was far too hot.
+The general rule is simple. A bound structure survives only if the thermal energy around it is smaller than the energy holding it together. Cooling was not just a drop in temperature. It changed which objects could exist at all.
 
-At high temperatures, stable atoms cannot exist.
+## From Quark Soup to Protons and Neutrons
 
-Go earlier and even atomic nuclei cannot survive.
+In the first few microseconds, quarks and gluons existed as a **quark-gluon plasma**. At these energies the strong interaction does not lock quarks inside individual particles. This state is not only theory. Since the early 2000s, the Relativistic Heavy Ion Collider at Brookhaven and later the Large Hadron Collider at CERN have created tiny drops of quark-gluon plasma by smashing gold or lead nuclei together. To the surprise of many physicists, it behaves less like a gas and more like a nearly perfect liquid.
 
-Earlier still, protons and neutrons themselves are not stable composite objects in the familiar sense.
+When the universe cooled through the QCD transition, at a temperature of roughly 150 to 160 MeV about ten microseconds after the beginning, quarks became confined into hadrons: protons, neutrons, mesons and many short-lived particles. Most of the unstable hadrons decayed quickly. Protons and neutrons remained, and they would later build every nucleus.
 
-The history of matter is therefore a history of cooling.
+A proton contains two up quarks and one down quark; a neutron contains one up and two down. It is tempting to think that their masses come from adding up the quark masses, but this is far from true. The rest masses of the three quarks make up only about one per cent of a proton's mass. The rest is energy of the strong field: the motion of the quarks and the gluons that bind them, through the relation $$E = mc^2$$. Most of the mass of ordinary matter, including your body, is stored field energy of this kind.
 
-As the universe expanded and cooled, new kinds of stable structure became possible.
+## The Neutron Clock
 
-Quarks became confined.
+For the first second or so, weak interactions turned neutrons into protons and protons into neutrons fast enough to keep their numbers in equilibrium. Because the neutron is slightly heavier, the balance favoured protons more and more as the temperature fell. At about one second the reactions became too slow to keep up with expansion, and the ratio froze at roughly one neutron for every six protons.
 
-Protons and neutrons formed.
+Free neutrons, however, are unstable. A free neutron decays into a proton, an electron and an antineutrino, with a mean lifetime of about 880 seconds, a little under fifteen minutes. From the moment of freeze-out, a clock was running. Any neutron that did not get into a nucleus soon would decay. By the time nucleosynthesis began, the ratio had fallen to about one neutron for every seven protons. The competition between expansion, weak reactions and neutron decay set the chemical make-up of the universe.
 
-Light nuclei appeared.
+## The Deuterium Bottleneck
 
-Much later, electrons bound to nuclei.
+Protons and neutrons were present long before nuclei could form. The first step in building any nucleus is deuterium, one proton bound to one neutron, with a binding energy of about 2.2 MeV. The trouble is that photons outnumbered protons and neutrons by more than a billion to one. Even when the average photon energy fell below 2.2 MeV, there were still enough high-energy photons in the tail of the distribution to break every new deuterium nucleus apart. This delay is called the **deuterium bottleneck**. The universe had to cool to about a billion kelvin, a few minutes after the beginning, before deuterium could survive.
 
-Atoms emerged.
+Once it could, nuclear reactions ran quickly. Almost every remaining neutron ended up in helium-4, the most tightly bound light nucleus. The products of **Big Bang nucleosynthesis** were mainly hydrogen nuclei (single protons) and helium-4, with small amounts of deuterium and helium-3 and a trace of lithium-7. The whole process was essentially over within about twenty minutes.
 
-## Temperature Determines Structure
+A simple count shows why helium ended up at about a quarter of the mass. With one neutron for every seven protons, take 2 neutrons and 14 protons. The 2 neutrons join 2 protons to make one helium-4 nucleus, leaving 12 lone protons. The helium carries 4 of the 16 mass units, so its mass fraction is
 
-A structure survives only if the surrounding thermal energy is low enough.
+$$Y = \frac{2\,(n/p)}{1 + n/p} = \frac{2/7}{8/7} = 0.25$$
 
-Heat an atom strongly enough and electrons are stripped away.
+This matches the observed primordial helium fraction of about 24 to 25 per cent, one of the great successes of the theory. The measured abundance of deuterium also agrees with the density of ordinary matter inferred independently from the CMB. Lithium is the exception: the theory predicts about three times more lithium-7 than is seen in old stars, a discrepancy known as the cosmological lithium problem that is still not settled.
 
-Heat nuclei enough and nuclear binding breaks.
+Why did the Big Bang stop at such light elements? Partly because expansion cooled and diluted matter too quickly. But there is also a structural reason: there are no stable nuclei with mass number 5 or 8. Adding a proton or neutron to helium-4, or joining two helium-4 nuclei, gives something that falls apart almost at once. Without these stepping stones the reaction chains could not climb higher. Heavier elements would have to wait for stars, which can bridge the gap by joining three helium nuclei into carbon. Until stars had done this work, there could be no rocky planets and no chemistry of life.
 
-At still higher energies, hadrons no longer behave as isolated bound states in the ordinary way.
+## Atoms at Last
 
-The early universe passed through exactly these regimes.
+After nucleosynthesis the universe contained nuclei and free electrons, but it was still far too hot for atoms. A proton next to a free electron is not yet a hydrogen atom. The universe stayed ionized for hundreds of thousands of years.
 
-Cooling was not merely a decrease in temperature.
+At about 380,000 years, the temperature fell to around 3,000 K and electrons could finally remain bound to nuclei. Hydrogen and helium atoms formed, free electrons disappeared, and photons stopped scattering. This is **recombination**, the same transition that released the cosmic microwave background described in the previous piece. It marks the change from a plasma universe to an atomic one.
 
-It changed what kinds of objects could exist.
+Atoms are quantum systems from the start. The electron in hydrogen does not orbit like a small planet; it occupies quantized states, and moving between them emits or absorbs photons of exact energies. These spectral fingerprints later became one of astronomy's most powerful tools. Helium, for example, was first identified in 1868 as an unknown yellow line in the spectrum of the Sun, decades before it was found on Earth. The 21-centimetre line of hydrogen now lets radio astronomers map cold gas across galaxies. Quantum physics was shaping matter long before any star existed.
 
-## The Quark-Gluon Plasma
-
-At extremely high temperatures, quarks and gluons existed in a state known as a **quark-gluon plasma**.
-
-The strong interaction behaves differently at these energies.
-
-Quarks are not confined into individual protons and neutrons in the same way as at low temperatures.
-
-Modern heavy-ion collisions can briefly recreate related conditions in laboratories.
-
-This gives physicists an experimental window into matter resembling the early universe.
-
-## Confinement
-
-As the universe cooled through the QCD transition, quarks became confined into hadrons.
-
-These included:
-
-- protons,
-- neutrons,
-- mesons,
-- other short-lived composite particles.
-
-Most unstable hadrons decayed.
-
-Protons and neutrons became especially important because they would later build nuclei.
-
-This was a major structural transition.
-
-## Protons and Neutrons
-
-A proton contains two up quarks and one down quark.
-
-A neutron contains one up quark and two down quarks.
-
-The strong interaction binds these quarks through gluon dynamics.
-
-Their masses arise mostly from QCD energy rather than simply from adding the rest masses of the constituent quarks.
-
-The early universe's ordinary matter therefore already depended on highly nontrivial field dynamics.
-
-## Neutron-Proton Interconversion
-
-At sufficiently high temperatures, weak interactions continually converted neutrons and protons into one another.
-
-As the universe cooled, reaction rates became too slow to maintain full equilibrium.
-
-The neutron-to-proton ratio began to freeze out.
-
-This ratio later helped determine how much helium could form during Big Bang nucleosynthesis.
-
-Weak interaction physics therefore shaped the chemical composition of the universe.
-
-## Neutrons Decay
-
-Free neutrons are unstable.
-
-A neutron can beta decay into:
-
-- a proton,
-- an electron,
-- an antineutrino.
-
-Some neutrons decayed before becoming bound into nuclei.
-
-The competition between expansion, weak reactions, and neutron decay influenced primordial element abundances.
-
-Cosmology and particle physics were tightly coupled from the beginning.
-
-## Why Nuclei Did Not Form Immediately
-
-Protons and neutrons existed before stable nuclei could form efficiently.
-
-The universe was still filled with energetic photons.
-
-Even if a proton and neutron combined into deuterium, high-energy photons could break the deuterium apart.
-
-This delayed nucleosynthesis.
-
-The bottleneck is often called the **deuterium bottleneck**.
-
-The universe had to cool further before deuterium could survive.
-
-## Big Bang Nucleosynthesis
-
-Once deuterium became stable against photodissociation, nuclear reactions proceeded rapidly.
-
-Protons and neutrons combined into light nuclei.
-
-The main products were:
-
-- hydrogen nuclei,
-- helium-4,
-- deuterium,
-- helium-3,
-- traces of lithium.
-
-The process lasted only a short cosmological time.
-
-The universe did not build the full periodic table in the Big Bang.
-
-## Why Mostly Hydrogen and Helium?
-
-Expansion cooled and diluted the universe too quickly for extensive heavy-element production.
-
-There were also no stable nuclei with mass numbers 5 and 8 that could provide easy stepping stones in primordial reaction chains.
-
-As a result, nucleosynthesis largely stopped at light elements.
-
-Heavier elements would need stars.
-
-The chemistry of planets and life was therefore impossible until stellar evolution enriched the universe.
-
-## Hydrogen Dominates
-
-Most ordinary baryonic matter emerged from Big Bang nucleosynthesis as hydrogen nuclei—single protons.
-
-A substantial fraction became helium.
-
-Only small amounts became other light nuclei.
-
-This primordial mixture became the raw material from which the first stars later formed.
-
-Cosmic chemistry began simple.
-
-## Nuclei Are Not Yet Atoms
-
-After nucleosynthesis, the universe contained nuclei and free electrons.
-
-It was still too hot for electrons to remain bound to nuclei for long.
-
-A hydrogen nucleus plus a free electron is not yet a neutral hydrogen atom.
-
-The universe remained ionized.
-
-Atoms required much more cooling.
-
-## Hundreds of Thousands of Years Later
-
-The next major transition occurred roughly 380,000 years after the hot Big Bang began evolving.
-
-By then, the cosmic temperature had dropped enough for electrons to bind efficiently to nuclei.
-
-Hydrogen and helium atoms formed.
-
-The free-electron population decreased sharply.
-
-Photons stopped scattering so frequently.
-
-The universe became transparent.
-
-This is the same transition that released the CMB photons to travel freely.
-
-## Recombination
-
-The process is called **recombination**.
-
-The name is historically awkward because the particles were not necessarily being reunited after a previous stable atomic phase.
-
-But the term remains standard.
-
-Recombination marks the emergence of neutral atoms on cosmic scales.
-
-It is a turning point between a plasma universe and an atomic universe.
-
-## Atomic Structure
-
-Atoms are quantum systems.
-
-Electrons do not orbit nuclei like miniature planets.
-
-They occupy quantum states described by orbitals and probability amplitudes.
-
-The formation of atoms therefore depended on quantum mechanics from the beginning.
-
-Cosmic history cannot be separated into "astronomy first, quantum physics later."
-
-Quantum laws shaped matter before stars existed.
-
-## Why Hydrogen Has the Structure It Does
-
-Hydrogen consists of one proton and one electron bound electromagnetically.
-
-Its allowed energy levels are quantized.
-
-Transitions between levels produce or absorb photons of specific energies.
-
-These spectral fingerprints later become one of astronomy's most important tools.
-
-By reading atomic spectra, we can infer the composition, temperature, and motion of distant matter.
-
-Atoms become both material and information sources.
-
-## Helium
-
-Helium-4 contains two protons and two neutrons in its nucleus, with two electrons when neutral.
-
-Its high binding energy makes it especially stable.
-
-The large primordial abundance of helium is one of the strongest observational successes of Big Bang nucleosynthesis.
-
-The universe's earliest nuclear chemistry is still visible in cosmic composition.
-
-## Matter Was Built in Stages
-
-The sequence matters:
-
-1. elementary fields and particles,
-2. quark-gluon plasma,
-3. hadrons,
-4. protons and neutrons,
-5. light nuclei,
-6. neutral atoms.
-
-Each stage required lower temperature and different physical conditions.
-
-Cosmic structure is therefore historical.
-
-What exists depends on when in the universe's evolution we look.
-
-## The Universe Was Still Dark
-
-Once atoms formed, the universe became transparent.
-
-But stars did not appear instantly.
-
-For a period, there were no luminous stellar sources comparable to those we see today.
-
-Cosmologists call this interval the **cosmic dark ages**.
-
-Gravity slowly amplified density variations.
-
-Gas collected into denser regions.
-
-Eventually the first stars ignited.
-
-## Atoms Are Only the Beginning
-
-Hydrogen and helium are chemically simple.
-
-They cannot by themselves create the full diversity of rocky planets, biology, or technology.
-
-Carbon, oxygen, silicon, iron, phosphorus, and many other elements had not yet been produced in significant abundance.
-
-Those elements would be forged inside stars and stellar explosions.
-
-The universe needed a second great act of construction.
-
-First it built atoms.
-
-Then it built stars.
-
-The next step is therefore:
-
-**How did atoms become stars and galaxies?**
+The sequence, then, runs from a quark-gluon plasma to hadrons, then to protons and neutrons, then to light nuclei, and finally to neutral atoms. Each step needed a lower temperature, so what exists depends on when in cosmic history we look. Even after atoms formed, the universe was still dark: there were no stars yet, only slowly clumping gas, in the period cosmologists call the cosmic dark ages. Hydrogen and helium alone cannot make planets, bones or circuits. Carbon, oxygen, silicon, iron and phosphorus had not yet been made in any significant amount. The universe had built atoms; building stars, and with them the rest of the periodic table, was the next stage.

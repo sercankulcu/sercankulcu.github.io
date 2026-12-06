@@ -9,30 +9,12 @@ tags:
    - turkey
 ---
 
-The town had been praised for being slow.
+The town was officially praised for being slow, and for us that was bad news. The "slow city" idea, spread by the Cittaslow movement that began in Italy in 1999, is meant as a compliment: quiet streets, long meals, no rush. For a soldier already counting days, slowness was the one thing that needed no encouragement. Time was doing perfectly well on its own.
 
-That was unfortunate.
+When we were finally allowed out for a few hours, the town center felt very small. Choices that would have meant nothing in civilian life suddenly mattered: where to eat, where to sit, which way to walk, and how long we could stay before going back.
 
-For a civilian, a slow coastal town could mean quiet streets, long meals, and relief from traffic. For a soldier already counting days, “slow” described the one thing that needed no encouragement.
+The town itself was not the problem. Military service changes geography. A civilian looks at a place and asks whether it is beautiful. A soldier on leave asks how many hours there are, what can be reached in them, and how soon the return time will come. The same quiet street can feel peaceful to one person and almost frozen to another.
 
-Time was doing perfectly well on its own.
+Even the calendar became a measuring tool. National days, religious holidays and weekends turned into markers on the way to the end, and a few months could hold an unreasonable number of breakfasts when you counted them one by one.
 
-When we were finally allowed outside for a few hours, the town center felt very small. Choices that would have been ordinary in civilian life suddenly mattered: where to eat, where to sit, which direction to walk, how long we could stay before returning.
-
-The problem was not really the town.
-
-It was the way military service changed geography.
-
-A civilian looks at a place and asks whether it is beautiful. A soldier on leave asks how many hours are available, what can be reached, and how quickly the return time will arrive. The same quiet street can feel peaceful to one person and almost stationary to another.
-
-Even holidays became units of measurement. National days, religious holidays, weekends, birthdays — the calendar filled with markers because counting time had become part of daily life. A few months could contain an unreasonable number of breakfasts when you looked at them one by one.
-
-The irony amused me even then.
-
-We had been sent to a place officially proud of resisting speed.
-
-We were already living inside a system where the clock moved slowly enough.
-
-The town did not need to hurry for us.
-
-We needed it to provide evidence that the outside world was still moving.
+The irony amused me even then. We had been sent to a place proud of resisting speed, while we were living inside a system where the clock already crawled. We did not need the town to hurry. We only needed it to show us that the world outside was still moving.

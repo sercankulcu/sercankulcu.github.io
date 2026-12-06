@@ -11,58 +11,20 @@ tags:
    - institutions
 ---
 
-Rome was not powerful because of one emperor. It was powerful because it built systems: roads, law, taxation, citizenship, military organization, urban infrastructure, provincial administration, and political symbolism.
+Rome's power did not rest on any one emperor. It rested on systems: roads, law, taxation, citizenship, a professional army, cities and provincial government. Plenty of peoples won great battles. What made Rome unusual was its ability to turn conquest into lasting administration, so that a territory captured in one generation was still paying taxes and sending recruits several generations later.
 
-Rome turned conquest into institution.
+Roads are the obvious symbol. In 312 BCE the censor Appius Claudius began the Via Appia, the first great Roman road, running south from Rome toward Capua; it was later extended to Brundisium on the Adriatic coast. By the height of the empire, tens of thousands of kilometres of paved roads connected Britain to Syria, with milestones marking distances and inns and relay stations along the way. The roads were built for armies, but they also carried officials, tax collectors, merchants, letters and new religions. A province was easier to govern, and harder to lose, when the centre could reach it quickly. Modern states still depend on the same principle, with railways, motorways and data cables in place of paved roads.
 
-This is harder than winning battles. An army can capture territory, but an empire must keep it. Rome became exceptionally good at converting military success into durable administration.
+Rome also used citizenship as a tool. Most ancient cities guarded their citizenship closely; Athens, at the height of its democracy, limited it to men with two Athenian parents. Rome extended it gradually to outsiders. After the Social War of 91 to 88 BCE, in which Rome's Italian allies rebelled partly to win citizenship, it was granted to almost all free people in Italy. In 48 CE the emperor Claudius persuaded a reluctant Senate to admit nobles from Gaul, reminding the senators that Rome had always grown by absorbing former enemies; a bronze tablet with his speech was found at Lyon. Within a century emperors themselves came from the provinces: Trajan from Spain, and later Septimius Severus from Leptis Magna in North Africa. In 212 CE Caracalla granted citizenship to almost all free inhabitants of the empire. Pure domination creates permanent enemies, whereas inclusion gives conquered elites a stake in the system's survival.
 
-Roads are the obvious symbol. They moved soldiers, but they also moved merchants, officials, messages, and ideas. Infrastructure shortened political distance because a province became easier to govern when the center could reach it faster.
+The inclusion had firm limits. Slavery was fundamental to the Roman economy, from the mines to the great estates to the households of the rich. When the gladiator Spartacus led a slave revolt that lasted from 73 to 71 BCE, the victors crucified six thousand captured rebels along the Via Appia, the same road that symbolised Roman order. Provinces were often plundered by their governors, and the gap between rich and poor was enormous. A society can develop sophisticated law while treating people as property, and produce philosophy while filling its arenas with killing. Rome's achievements and its cruelties belonged to the same system.
 
-Modern states still depend on this principle.
+Rome also understood that power must be seen. A general who won a great victory could be granted a triumph, a procession through the city with captives, loot and painted scenes of the campaign. The Arch of Titus, near the Forum, still shows Roman soldiers carrying the seven-branched lampstand taken from the Temple in Jerusalem in 70 CE. The Colosseum, opened by Titus in 80 CE with a hundred days of games, was partly paid for with the spoils of the same war. The poet Juvenal complained that the Roman people, who had once handed out commands and consulships, now longed for only two things, bread and circuses. Architecture turned politics into the environment people lived in, and modern capitals still do the same with parliament buildings, memorials and grand avenues.
 
-Power follows networks.
+The army was equally a product of organisation. Roman legions were long-service professionals, drilled, paid and equipped in a standard way. On campaign, a legion built a fortified camp with a ditch and rampart at the end of each day's march, laid out to the same plan every time, so that every soldier knew where to go. Legionaries were also engineers who built roads, bridges and walls. Julius Caesar's men bridged the Rhine in about ten days in 55 BCE. The lesson goes well beyond warfare: well-organised average people can outperform a disorganised group of talented individuals.
 
-Rome also used citizenship strategically. Citizenship was not always restricted permanently to a tiny ethnic core; it could expand, allowing conquered peoples to become participants in the imperial order. Inclusion became a tool of stability.
+Rome was also good at absorbing other cultures. It borrowed heavily from the Greeks in literature, philosophy and art, adopted foreign gods such as Isis and Mithras, and governed through local elites who learned Latin or Greek and built Roman-style towns with baths, forums and theatres. This flexibility helped the empire hold together for centuries.
 
-This is politically sophisticated. Pure domination creates permanent enemies, while partial incorporation can create stakeholders.
+It did not last forever. By the third century, civil wars, invasions, plague and inflation were straining the system, and the empire was eventually divided for administrative purposes into eastern and western halves. The western half collapsed in the fifth century; the last western emperor, Romulus Augustulus, was deposed in 476. The eastern half, centred on Constantinople, survived until 1453. The causes of the western collapse belong to the next chapter. What matters here is how much of Rome outlived it. Roman law, collected under the eastern emperor Justinian in the 530s, became the basis of legal systems across continental Europe. Latin developed into Italian, Spanish, French, Portuguese and Romanian. The church organised its dioceses along the lines of Roman provinces, and the idea of Rome was claimed for centuries by German emperors, Russian tsars and Ottoman sultans.
 
-But inclusion remained unequal. Slavery was fundamental to Roman society, provincial exploitation occurred, class hierarchy was severe, and citizenship itself had layers. Rome's legal and political achievements coexisted with institutions modern morality rejects.
-
-This is an important historical discipline.
-
-Civilizations are not morally coherent.
-
-A society can develop advanced law while treating humans as property, produce philosophy while enjoying violent spectacle, and build public baths while conducting brutal warfare.
-
-Progress is uneven.
-
-Rome also understood spectacle. Triumphs, games, monuments, and public architecture made power visible. A palace hidden from view has less symbolic effect than an arch celebrating victory, because architecture turns politics into environment and a citizen walks through reminders of state power.
-
-Modern capitals do the same through parliament buildings, memorials, courthouses, and military monuments.
-
-Space teaches authority.
-
-Rome's military system was equally institutional, built on discipline, logistics, engineering, standardization, and training. The Roman army was not simply a collection of brave fighters; it was organization embodied.
-
-This is another recurring lesson.
-
-Systems defeat individuals.
-
-A highly organized average force can outperform a disorganized collection of talented people. Civilization scales through procedure.
-
-Rome also became culturally absorptive. It borrowed from Greeks, integrated local gods, used provincial elites, and adapted. Roman identity became flexible enough to include enormous diversity, which helped its longevity.
-
-But flexibility has limits. When political crisis, economic strain, military pressure, and internal conflict intensified, the system became harder to maintain.
-
-Rome eventually split politically. The western imperial structure collapsed, while the eastern empire continued for centuries. This already complicates the phrase "fall of Rome."
-
-Rome did not vanish one morning; its institutions transformed. Roman law survived, Latin evolved into new languages, Christianity inherited imperial structures, cities changed, and the idea of Rome remained politically powerful long after Roman emperors disappeared in the West.
-
-This may be Rome's deepest lesson. Power becomes durable when it enters institutions and memory.
-
-A ruler dies, but an institution can survive. An empire collapses, but an idea of empire can continue.
-
-Rome built more than territory.
-
-It built templates.
+That may be Rome's deepest lesson. Power lasts when it is built into institutions and into memory. Rulers die and borders change, but laws, languages, roads and the idea of an empire can continue long after the state that created them. Rome left behind a territory, and with it a set of models for organising power that others have copied ever since.

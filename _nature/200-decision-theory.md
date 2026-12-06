@@ -12,501 +12,70 @@ tags:
    - probability
 ---
 
-Reasoning often ends with a decision.
+Reasoning often ends with a decision: which action to take, which risk to accept, which outcome matters more. **Decision theory** studies rational choice when the outcome of an action depends on facts we do not control. It draws on logic, probability, economics, psychology and artificial intelligence. The previous piece introduced expected value and the difference between risk and uncertainty; this one looks at how those ideas become rules for choosing, where the rules disagree, and how real people depart from all of them.
 
-Which action should be chosen?
+## The Shape of a Decision
 
-Which risk should be accepted?
+A decision problem has four parts: the actions available, the possible states of the world, the outcome each action produces in each state, and the agent's preferences over outcomes. These can be laid out in a table. Suppose you have money to place for a year and three choices: stocks, bonds or cash. The economy may boom or slip into a bust. Measuring outcomes in units of gain, the table might look like this:
 
-Which outcome matters more?
+| | Boom | Bust |
+|---|---|---|
+| Stocks | 100 | −40 |
+| Bonds | 45 | 10 |
+| Cash | 20 | 20 |
 
-**Decision theory** studies rational choice under:
+Decision theory asks how to choose a row when you do not know which column you are in. Different rules give different answers, and the example is chosen so that they do.
 
-- uncertainty,
-- competing outcomes,
-- preferences.
+## Rules Without Probabilities
 
-It connects logic, probability, economics, psychology, and artificial intelligence.
+Some rules need no probabilities at all. The first is **dominance**: if one action is at least as good as another in every state and better in at least one, the worse action should be rejected. Here no row dominates another, so dominance does not settle the question.
 
-## Decisions Have Structure
+**Maximin** looks at each action's worst outcome and picks the action whose worst case is best. The worst cases are −40, 10 and 20, so maximin chooses cash. It protects against disaster, but it would also refuse a gamble with a tiny chance of a small loss and a huge chance of a large gain, which is overly cautious. **Maximax** is the opposite: it picks the best possible upside, here stocks with 100, and ignores the downside completely.
 
-A decision problem usually contains:
-
-- possible actions,
-- possible states of the world,
-- possible outcomes,
-- preferences over outcomes.
-
-Uncertainty connects actions to consequences.
-
-## Decision Matrix
-
-Suppose you can choose:
-
-Action A.
-
-Action B.
-
-The world may be in:
-
-State 1.
-
-State 2.
-
-Each action-state pair produces an outcome.
-
-This can be represented as a decision table.
-
-Decision theory asks how to choose among actions.
-
-## Utility
-
-A **utility function** assigns numbers to outcomes according to preference.
-
-Higher utility means:
-
-the outcome is preferred.
-
-Utility is not necessarily:
-
-- money,
-- happiness.
-
-It is a formal representation of preference.
+**Minimax regret**, proposed by Leonard Savage in 1951, measures the regret of an outcome as the gap between what you got and the best you could have got in that state. In a boom the best is 100, so the regret is 0 for stocks, 55 for bonds and 80 for cash. In a bust the best is 20, so the regret is 60 for stocks, 10 for bonds and 0 for cash. The largest regrets are 60, 55 and 80, and the rule picks the smallest: bonds. Three reasonable rules have chosen three different actions. Without probabilities, "rational choice" in this table has no single answer.
 
 ## Expected Utility
 
-If action $$A$$ can produce outcomes $$o_i$$ with probabilities $$p_i$$, expected utility is:
+If the agent can attach probabilities, the standard rule is to maximize **expected utility**. If action $$A$$ can produce outcomes $$o_i$$ with probabilities $$p_i$$, then
 
 $$
 EU(A)=\sum_i p_i U(o_i)
 $$
 
-A standard decision rule is:
+A utility function assigns numbers to outcomes according to preference. Utility is not money and not happiness; it is a formal representation of what the agent prefers. If we treat the table's numbers as utilities and give boom and bust equal probability, stocks score 30, bonds 27.5 and cash 20, so expected utility chooses stocks.
 
-choose the action with maximum expected utility.
+The difference between money and utility matters. A gamble with a 50% chance of 100 dollars and a 50% chance of nothing has an expected value of 50 dollars, but many people would rather have 50 dollars for certain. A **risk-averse** agent like this has a concave utility function: each extra dollar adds less utility than the one before, so 100 dollars is worth less than twice 50 dollars. A risk-seeking agent has the opposite shape. Utility lets decision theory separate the objective outcomes from the agent's attitude toward risk.
 
-## Why Expected Value Is Not Enough
+Why should a rational agent maximize expected utility at all? John von Neumann and Oskar Morgenstern answered in the 1947 edition of *Theory of Games and Economic Behavior*. If an agent's preferences over gambles satisfy a few axioms (completeness, transitivity, continuity and independence), then there is a utility function such that the agent always prefers the gamble with higher expected utility. Completeness means any two options can be compared. Transitivity means that if A is preferred to B and B to C, then A is preferred to C. An agent with cyclic preferences, A over B, B over C and C over A, can be led around the cycle and charged a small fee at each step, the so-called money pump. Leonard Savage's *The Foundations of Statistics* (1954) went further: from coherent preferences alone one can derive both a utility function and subjective probabilities, which ties Bayesian belief to rational choice.
 
-Suppose a gamble offers:
+The axioms have been challenged. In 1953 Maurice Allais described pairs of gambles where most people's choices violate the independence axiom, and in 1961 Daniel Ellsberg showed that people prefer bets with known probabilities to bets with unknown ones, even when this cannot be squared with any single probability assignment. Ellsberg's result gives Knight's distinction between risk and uncertainty a sharp form. When probabilities are unclear, as in long-term climate or technology planning, agents often fall back on robust strategies, ranges of probabilities and scenarios rather than a single expected value.
 
-50% chance of $100.
+## What Information Is Worth
 
-50% chance of $0.
+Decision theory can put a price on information. Go back to the table with equal probabilities. Without further information the best choice is stocks, with expected utility 30. Now imagine a perfectly reliable forecast that reveals the state before you choose. In a boom you would pick stocks and get 100; in a bust you would pick cash and get 20. Since each forecast is equally likely, your expected utility with the forecast is 60. The **expected value of perfect information** is the difference, 60 − 30 = 30. You should pay up to 30 units for the forecast and no more.
 
-Expected monetary value:
-
-$50.
-
-But people may value money nonlinearly.
-
-The utility of $100 may not be twice the utility of $50.
-
-## Risk Aversion
-
-A risk-averse person prefers a certain moderate outcome over a gamble with the same expected monetary value.
-
-This can be represented by a concave utility function.
-
-Utility captures attitude toward risk.
-
-## Risk Seeking
-
-A risk-seeking agent may prefer variability.
-
-The utility function can reflect that too.
-
-Decision theory separates:
-
-objective outcomes
-
-from
-
-subjective preferences.
-
-## Preferences
-
-Classical decision theory often assumes preference relations are:
-
-- complete,
-- transitive.
-
-Completeness means the agent can compare any two options.
-
-Transitivity means:
-
-if A is preferred to B,
-
-and B to C,
-
-then A should be preferred to C.
-
-## Preference Cycles
-
-If preferences form:
-
-A > B,
-
-B > C,
-
-C > A,
-
-the agent has a cycle.
-
-Such preferences can create exploitable or unstable choices.
-
-Rational-choice theory tries to rule these out.
-
-## Von Neumann–Morgenstern Utility
-
-Under certain axioms about rational preferences over lotteries, preferences can be represented by an expected utility function.
-
-This is the **von Neumann–Morgenstern utility theorem**.
-
-It provides a formal foundation for expected utility.
-
-## Savage's Framework
-
-Leonard Savage developed a theory of decision under subjective uncertainty.
-
-Probabilities and utilities can both be derived from coherent preference behavior under suitable axioms.
-
-This links Bayesian belief and rational choice.
-
-## Decision Under Risk
-
-When probabilities are known, we speak of **decision under risk**.
-
-Example:
-
-insurance pricing using known probability models.
-
-The uncertainty is quantified.
-
-## Decision Under Uncertainty
-
-When probabilities are themselves unclear, the situation is harder.
-
-This is sometimes called **decision under uncertainty** in the Knightian sense.
-
-The agent may need:
-
-- robust strategies,
-- ranges,
-- scenarios.
-
-## Maximin
-
-A conservative rule is **maximin**.
-
-For each action, look at its worst possible outcome.
-
-Choose the action whose worst outcome is best.
-
-This protects against catastrophe.
-
-But it can be overly cautious.
-
-## Maximax
-
-The opposite rule is **maximax**.
-
-Choose the action with the best possible upside.
-
-This is extremely optimistic.
-
-It ignores downside risk.
-
-## Minimax Regret
-
-Another strategy minimizes the worst regret.
-
-For each state, compare the chosen action with the best action that could have been chosen.
-
-Then choose to minimize maximum lost opportunity.
-
-This models anticipated regret.
-
-## Dominance
-
-Action A **dominates** B if A is at least as good in every relevant state and better in at least one.
-
-A dominated action should normally be rejected.
-
-Dominance reasoning requires no probability estimates.
+Real information is imperfect. A diagnostic test or an economic indicator changes probabilities instead of revealing the state, and its value depends on its accuracy, its cost, and above all on whether it could change your action. A test whose result would not change what you do is worth nothing for that decision, however interesting it is. This is where Bayesian updating and utility meet: update the probabilities for each possible result, choose the best action for each, and compare the average with what you would have done anyway.
 
 ## Newcomb's Problem
 
-Newcomb's problem creates a conflict between:
+The deepest disagreement in decision theory comes from a puzzle invented by the physicist William Newcomb and published by the philosopher Robert Nozick in 1969. There are two boxes. Box A is transparent and contains 1000 dollars. Box B is opaque and contains either one million dollars or nothing. You may take both boxes or only box B. A predictor, who has been right in almost every past case, has already filled the boxes: if it predicted you would take only B, it put in the million; if it predicted you would take both, it left B empty.
 
-- dominance reasoning,
-- expected-value reasoning tied to prediction.
+Dominance says take both boxes. The money is already there or not; whatever B contains, taking A as well adds 1000 dollars. Expected utility, calculated in the obvious way, says take only B, because people who take one box almost always find a million in it, and people who take two almost always find it empty.
 
-Different decision theories recommend different actions.
+The two answers correspond to two theories. **Evidential decision theory** asks what your choice tells you about the world. Taking one box is strong evidence that the million is there, so it recommends one box. **Causal decision theory**, developed in the 1970s and 1980s by Allan Gibbard, William Harper, David Lewis and others, asks what your choice would cause. Your choice cannot change what is already in the box, so it recommends taking both. Each side accuses the other of irrationality: one-boxers point out that two-boxers end up poorer, and two-boxers reply that the predictor simply rewards a certain kind of person. More recent proposals try to model the counterfactual dependence between an agent's decision procedure and a predictor's model of it. The puzzle shows that decision theory depends on modal and causal reasoning: what would happen if I chose otherwise is not a simple question.
 
-The puzzle shows that "rational choice" is not always uniquely defined.
+## Many Agents, Many Goals
 
-## Causal Decision Theory
+When outcomes depend on other decision-makers, decision theory becomes game theory. The **Prisoner's Dilemma**, first studied at the RAND Corporation in 1950 by Merrill Flood and Melvin Dresher and named by Albert Tucker, shows two players who each do better by defecting whatever the other does, yet both do worse together than if both had cooperated. Defection dominates, but mutual defection is worse for both. Individual rationality and collective welfare can come apart.
 
-**Causal Decision Theory** asks:
+Real decisions also involve several criteria, such as cost, safety, speed and fairness, and reducing them all to one number can hide real trade-offs. An outcome is a **Pareto improvement** if it makes at least one person better off and nobody worse off, and **Pareto optimal** if no such improvement remains. A distribution where one person has everything can be Pareto optimal, so the idea says nothing about fairness. More generally, maximizing utility is not the same as acting ethically. The utility function decides what counts, whether profit, welfare or power. Decision theory formalizes choice; ethics evaluates the goals.
 
-What consequences would my action cause?
+## How People Actually Decide
 
-It evaluates interventions.
+Psychology shows systematic departures from the theory. The **sunk cost fallacy** keeps people in failing projects because "we have already invested so much", although only future consequences should matter. Daniel Kahneman and Amos Tversky's **prospect theory** (1979) describes choices relative to a reference point, with losses weighing roughly twice as much as equal gains (**loss aversion**) and small probabilities over-weighted. **Framing effects** show that the description alone can change a choice: a treatment with "90% survival" is more attractive than one with "10% mortality", though they are the same. Kahneman received the Nobel Prize in economics in 2002 for this work; Tversky had died in 1996.
 
-This aligns decision-making with causal structure.
+Herbert Simon argued from the 1950s that real agents have limited time, memory and computing power, so they **satisfice**: they search until they find an option that is good enough. This is not necessarily irrational. When searching costs more than the improvement it is likely to bring, stopping early is the rational choice. Bounded rationality turns optimization itself into a decision with costs.
 
-## Evidential Decision Theory
+Artificial agents need all of these parts: beliefs, goals, a utility or reward signal, and a way to choose actions. Decision theory provides the formal core, and reinforcement learning builds on it. The same theory carries a warning. A system that optimizes the wrong objective very well can do more harm than one that optimizes poorly, because the quality of reasoning does not guarantee the quality of goals. This concern is at the centre of AI alignment.
 
-**Evidential Decision Theory** asks:
-
-What does choosing this action tell me about the likely state of the world?
-
-An action can be evidence even when it does not cause the relevant outcome.
-
-This difference drives Newcomb-style disputes.
-
-## Counterfactual Decision Theory
-
-More recent approaches try to reason about counterfactual dependence in richer ways.
-
-They ask:
-
-What would happen if the agent chose differently?
-
-Decision theory therefore connects to modal and causal logic.
-
-## Prisoner's Dilemma
-
-Two rational agents may each have an incentive to defect.
-
-Yet mutual cooperation produces a better joint outcome.
-
-The **Prisoner's Dilemma** shows that individual rationality and collective welfare can diverge.
-
-Decision theory becomes strategic.
-
-## Game Theory
-
-When outcomes depend on other decision-makers, we enter **game theory**.
-
-Each agent reasons about:
-
-- actions,
-- beliefs,
-- incentives.
-
-Decision theory is the single-agent foundation beneath strategic interaction.
-
-## Utility Is Not Morality
-
-Maximizing utility does not automatically mean acting ethically.
-
-The utility function determines what is valued.
-
-An agent could maximize:
-
-- profit,
-- welfare,
-- power.
-
-Decision theory formalizes choice.
-
-Ethics evaluates goals.
-
-## Multi-Objective Decisions
-
-Real decisions often involve multiple criteria:
-
-- cost,
-- safety,
-- speed,
-- fairness.
-
-Reducing all of them to one utility number can be difficult.
-
-Multi-criteria decision methods preserve several dimensions.
-
-## Pareto Improvement
-
-An outcome is a **Pareto improvement** if at least one person becomes better off and nobody becomes worse off.
-
-An outcome is **Pareto optimal** if no further Pareto improvement exists.
-
-Pareto optimality does not imply fairness.
-
-## Decision Trees
-
-A **decision tree** represents:
-
-- choices,
-- chance events,
-- outcomes.
-
-Expected utilities can be propagated backward.
-
-This makes complex sequential decisions easier to analyze.
-
-## Value of Information
-
-Information can improve decisions.
-
-The **value of information** asks:
-
-How much would it be worth to learn something before acting?
-
-An expensive test may be worthwhile if it changes action enough to improve expected outcomes.
-
-## Perfect Information
-
-Perfect information reveals the relevant state before decision.
-
-Its value is the difference between:
-
-expected utility with information
-
-and
-
-without it.
-
-Information acquires decision-theoretic value.
-
-## Partial Information
-
-Most information is imperfect.
-
-A diagnostic test changes probabilities rather than revealing certainty.
-
-The value depends on:
-
-- accuracy,
-- cost,
-- consequences.
-
-Bayesian updating and utility combine naturally.
-
-## Sunk Cost Fallacy
-
-Past costs that cannot be recovered should not determine future choices.
-
-Yet humans often continue bad projects because:
-
-"We have already invested so much."
-
-This is the **sunk cost fallacy**.
-
-Rational decisions should focus on future consequences.
-
-## Loss Aversion
-
-Behavioral economics shows people often weight losses more heavily than equivalent gains.
-
-This is **loss aversion**.
-
-Human decision-making systematically departs from simple expected utility.
-
-## Prospect Theory
-
-Daniel Kahneman and Amos Tversky developed **prospect theory**.
-
-It models:
-
-- loss aversion,
-- nonlinear probability weighting,
-- reference dependence.
-
-Descriptive decision-making differs from normative rational-choice models.
-
-## Framing Effects
-
-Choices can change depending on how identical outcomes are described.
-
-"90% survival"
-
-may feel different from:
-
-"10% mortality."
-
-This is a framing effect.
-
-Representation changes decision.
-
-## Bounded Rationality
-
-Herbert Simon argued that real agents have limited:
-
-- time,
-- memory,
-- computation.
-
-They often **satisfice** rather than optimize.
-
-A good-enough choice may be rational under resource constraints.
-
-## Satisficing
-
-Instead of searching for the absolute best option, an agent searches until an acceptable threshold is reached.
-
-This can be computationally rational.
-
-Perfect optimization may cost more than it is worth.
-
-## Decision Theory and AI
-
-AI agents require:
-
-- beliefs,
-- goals,
-- utility or reward structure,
-- action selection.
-
-Decision theory provides the formal core.
-
-Reinforcement learning later builds on related ideas.
-
-## Decision Theory and Alignment
-
-If an intelligent system optimizes the wrong objective, excellent decision-making can produce harmful outcomes.
-
-The quality of reasoning does not guarantee the quality of goals.
-
-This becomes central in AI alignment.
-
-## The Philosophical Lesson
-
-Decision theory combines:
-
-- belief about what may happen,
-- value of what may happen,
-- choice among actions.
-
-Rationality is not merely logical validity.
-
-It is action under uncertainty.
-
-## The End of Part XI
-
-This section began with:
-
-What is logic?
-
-It moved through:
-
-- arguments,
-- validity,
-- quantifiers,
-- proof,
-- paradox,
-- modal logics,
-- probability,
-- decision.
-
-We now have the tools needed to examine something deeper.
-
-What happens when logic itself becomes an object of formal study?
-
-The next part turns from reasoning inside systems to reasoning about systems.
-
-That is the beginning of:
-
-**formal systems and metalogic.**
+With decision theory this part of the series closes. It began with the question of what logic is and moved through arguments, validity, quantifiers, proof, paradox, the modal logics, probability and now choice, where belief about what may happen and the value of what may happen meet in action. The next part steps outside these systems and asks what happens when logic itself becomes the object of formal study.

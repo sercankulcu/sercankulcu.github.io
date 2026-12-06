@@ -10,48 +10,18 @@ tags:
    - civilization
 ---
 
-Alexander the Great conquered astonishing territory in a short life. From Macedonia, his armies moved through the Persian Empire and reached as far as parts of the Indian subcontinent.
+Alexander became king of Macedon in 336 BCE, at the age of twenty, after his father Philip II was assassinated. Two years later he crossed into Asia with an army of perhaps forty thousand men. He beat the Persians at the Granicus river in 334, defeated the Persian king Darius III himself at Issus in 333, and won the decisive battle at Gaugamela, in what is now northern Iraq, in 331. He then pushed on through Iran and Central Asia and into the Punjab, where he defeated the Indian king Porus at the Hydaspes river in 326. A little further east, at the Hyphasis, his exhausted soldiers refused to go further, and he turned back. In June 323 he died in Babylon, at thirty-two, with no adult heir and no clear plan of succession.
 
-He died young, and his empire fragmented. Yet the world he helped create lasted much longer than his political unity.
+His generals spent the next forty years fighting over the empire. By the end, it had settled into a few large kingdoms: the Ptolemies in Egypt, the Seleucids in Syria, Mesopotamia and Iran, and the Antigonids in Macedonia. Alexander's political creation lasted barely longer than his life, yet the world it opened up lasted for centuries. Historians call the period from his death to the Roman conquest of Egypt in 30 BCE the Hellenistic age.
 
-The Hellenistic age connected Greek, Egyptian, Persian, Central Asian, and other cultural worlds in new ways. Cities became centers of exchange, Greek language spread widely, local traditions persisted, religions mixed, and ideas traveled.
+That world came out of great violence. Alexander razed Thebes in 335 when it rebelled, and sold its surviving inhabitants into slavery. After a seven-month siege of Tyre in 332, thousands of its people were killed and many more enslaved. In 330 the palace at Persepolis, the ceremonial heart of the Persian empire, was burned. In Zoroastrian tradition he is remembered as "Alexander the accursed", the destroyer of sacred texts and fire temples. Any account of the cosmopolitan world that followed has to begin by admitting this. Later cultural benefits do not justify conquest after the fact, but history does produce mixed results, and good things can grow from bad actions just as bad results can follow good intentions. Judging an event morally and explaining its consequences are two separate tasks, and both are needed.
 
-This was not the first cultural exchange in history, but its scale was remarkable.
+The consequences were remarkable. Greek settlers and soldiers founded or refounded cities from Egypt to Afghanistan, and a simplified common Greek, the koine, became the language of trade and government across the eastern Mediterranean and the Near East. Local traditions did not disappear. In Egypt the Ptolemies ruled as pharaohs, built temples to Egyptian gods and issued decrees in Greek and Egyptian; the Rosetta Stone, carved in 196 BCE, is one of those decrees. Far to the east, archaeologists at Ai-Khanoum, on the Oxus river in northern Afghanistan, found a Greek city with a theatre and a gymnasium, and an inscription recording that a man named Clearchus had copied moral maxims from Delphi and set them up there. A few centuries later, in Gandhara, in what is now Pakistan and Afghanistan, sculptors working in a style influenced by Greek art made some of the earliest images of the Buddha in human form.
 
-Alexander himself later became a legend larger than the historical man. Different cultures remembered him differently: conqueror, hero, destroyer, civilizer, mythic king.
+The greatest centre of this new world was Alexandria, the city Alexander founded in Egypt in 331. The Ptolemies built the Museum, an institute for scholars, and the great Library, which tried to collect every book in Greek. Euclid worked there, and so did Eratosthenes, who estimated the circumference of the Earth by comparing the angle of the Sun's shadow at Alexandria and at Syene, far to the south, at noon on the same day. The city's Jewish community, which no longer spoke Hebrew in daily life, translated its scriptures into Greek, the version known as the Septuagint. Cities where many traditions meet have often been intellectually productive, because ideas from different places collide and combine.
 
-This demonstrates how empire becomes narrative. Military success is reinterpreted by later generations until the historical person begins to disappear inside cultural memory.
+Mixing also unsettled people. When Greeks encountered Egyptian, Babylonian, Persian and Indian gods and customs, inherited certainties weakened. The small, self-governing city-state, which had given Greeks their identity, now lived under the shadow of great kings. Philosophies that addressed the individual directly, such as Stoicism, Epicureanism and Cynicism, flourished in this setting, and the Stoic idea that every person is a citizen of the world suited an age in which many people no longer belonged clearly to one city.
 
-Alexander's conquests also create a paradox: cosmopolitanism can emerge from violence. The campaigns killed, displaced, and subordinated people, yet the political landscape that followed supported intellectual and commercial exchange across large regions.
+Alexander himself turned into a legend. A collection of fantastic stories, the Alexander Romance, circulated in dozens of languages, from Greek and Syriac to Ethiopian and Malay. In Persian literature he became Iskandar, and Ferdowsi's Shahnameh made him a half-Persian prince, the son of a Persian king. Many Muslim commentators identified him with Dhu al-Qarnayn, the "two-horned" ruler mentioned in the Qur'an, although this identification is debated. Different cultures turned the same man into a hero, a destroyer or a wise king, and the historical person gradually disappeared behind the stories.
 
-We should resist using later cultural benefits to justify conquest retrospectively, but we should also recognize that historical processes can have mixed consequences. Good outcomes can emerge from bad actions, just as bad outcomes can emerge from good intentions.
-
-Moral evaluation and causal analysis are different tasks.
-
-The Hellenistic world produced famous intellectual centers. Alexandria became associated with scholarship, libraries, science, and philosophy, including mathematics, astronomy, medicine, geography, and textual criticism.
-
-Knowledge benefited from connection. When different traditions meet, ideas can combine, which is one reason cosmopolitan cities become intellectually productive.
-
-Difference creates friction, and friction can produce innovation.
-
-But cosmopolitanism also creates identity anxiety. If people encounter multiple gods, languages, and customs, inherited certainty weakens. Which tradition is true? Who am I outside my local community?
-
-Philosophical schools such as Stoicism gained importance partly in a world where old city-state identities were no longer sufficient. The individual needed a larger moral framework, and the Stoic idea of world citizenship fit this environment.
-
-Empire expands geography. Philosophy expands identity.
-
-Alexander also demonstrates the fragility of personal power. An enormous empire depended heavily on one ruler; when he died, succession became unstable and his generals divided territories.
-
-This is a classic institutional lesson. Charisma can create scale, but institutions preserve it. A system that depends on one extraordinary person is structurally weak.
-
-Modern organizations repeatedly rediscover this through founders, revolutionary leaders, military rulers, and charismatic politicians. If succession is not institutionalized, success can become vulnerability.
-
-Alexander conquered faster than his empire could stabilize. The political structure fragmented, but the cultural consequences did not.
-
-This distinction is important. States disappear, while networks, languages, cities, and ideas can remain. Human history often survives political collapse through culture.
-
-Alexander's greatest legacy may therefore not be the borders he drew, which changed quickly, but the intensified contact among worlds that previously felt more distant.
-
-Conquest created a larger stage, and people then filled that stage with trade, philosophy, science, religion, and new identities.
-
-Power built the road. Culture decided where it led.
+Alexander's career also shows how fragile personal power is. An empire that depends on one extraordinary individual has no structure to fall back on when he dies. Charisma can create something enormous quickly, but only institutions can keep it, and the same lesson has been learned again by states, revolutionary movements and companies whose founders never planned for succession. Alexander conquered faster than any government could be built behind him, and his empire broke apart almost at once. The cities, the common language and the habits of exchange remained, and the people who lived in them made that larger world their own through trade, philosophy, science and religion. Power built the road. Culture decided where it led.

@@ -11,112 +11,22 @@ tags:
    - humanity
 ---
 
-Evolution is often summarized in a few words: variation, inheritance, and natural selection.
+Evolution is often summarized in three words: variation, inheritance and selection. The summary is so short that it hides how much it explains: how populations change across generations, how adaptations appear without anyone planning them, how lineages split apart, and how the whole diversity of life could build up through history.
 
-The simplicity of the summary hides the scale of the idea.
+The idea reached the world in an unusual way. Charles Darwin had been collecting evidence for it since his voyage on the *Beagle* between 1831 and 1836, but he kept delaying publication. In 1858 he received a letter from Alfred Russel Wallace, a younger naturalist working in what is now Indonesia, describing almost the same theory. Darwin's friends arranged for both men's papers to be read together at the Linnean Society in London on 1 July 1858. The meeting caused little stir. *On the Origin of Species* appeared the following year, on 24 November 1859, and that book changed the debate. In 1871 *The Descent of Man* applied the theory directly to us. Humans did not merely live among animals. We were animals with ancestors.
 
-Evolution explains how populations change across generations, how adaptation can emerge without foresight, how lineages diverge, and how the diversity of life can arise through cumulative historical processes.
+The most famous phrase attached to the theory is not Darwin's. The philosopher Herbert Spencer coined "survival of the fittest" in 1864, and Darwin adopted it in later editions of the *Origin*. It has caused confusion ever since, because "fit" sounds like "strong". In biology, fitness means reproductive success in a particular environment, nothing more. A trait that helps in one setting can be harmful in another. A whale is superbly suited to a place where a human would drown, and a bacterium can thrive where both would die. There is no universally best organism, only better or worse matches between organisms and their circumstances.
 
-It also changed humanity's image of itself.
+For a long time, people assumed that evolution was too slow to watch. Two long studies showed otherwise. Since 1973 Peter and Rosemary Grant have studied Darwin's finches on Daphne Major, a tiny island in the Galápagos. In 1977 a severe drought left mostly large, hard seeds. Most of the medium ground finches died, and the survivors were disproportionately birds with deeper beaks that could crack those seeds. Their offspring had measurably deeper beaks than the generation before the drought. Selection had happened within a single generation, in front of the researchers.
 
-Before evolutionary thinking became scientifically established, many people in European intellectual traditions treated species as fixed categories. Humans could be imagined as fundamentally separate from the rest of living nature.
+The second study is an experiment in the literal sense. On 24 February 1988 Richard Lenski at Michigan State University started twelve populations of the bacterium *E. coli* from a single ancestor and has kept them growing ever since, with samples frozen every 500 generations. The populations have now passed 50,000 generations. Around generation 31,500, one of them evolved the ability to feed on citrate, a compound that *E. coli* normally cannot use when oxygen is present. Because the frozen samples are still alive, Zachary Blount and Lenski could restart the population from earlier points and watch whether the trait appeared again. It reappeared only when they restarted from later samples, which suggests that earlier, unremarkable mutations had first made the change possible.
 
-Darwin and other evolutionary thinkers placed humans inside the same branching history as other organisms.
+That result speaks to an old question. The palaeontologist Stephen Jay Gould argued in 1989 that if we could rewind "the tape of life" and play it again, we would almost certainly get a different world, and probably no humans. Others point to convergence: eyes, flight and echolocation have each evolved more than once, which suggests that some solutions keep being found. Lenski's flasks show both forces at a small scale. The populations improved in similar ways under the same conditions, yet the most dramatic innovation depended on a particular history that happened in only one of twelve. Evolution is shaped by both contingency and constraint, and the exact form of *Homo sapiens* depends on a long chain of events that could have gone otherwise.
 
-We did not merely live among animals.
+History also leaves marks on bodies. The recurrent laryngeal nerve, which controls the voice box, does not run straight from the brain to the throat. It travels down into the chest, loops around a major blood vessel near the heart, and climbs back up. In fish ancestors this route was short and direct, but as necks grew longer the loop was stretched, and in a giraffe the detour is several metres long. Our spines, eyes and difficult childbirth show similar compromises. We are not optimized machines but historical organisms, and the useful question is often not "Why was this designed this way?" but "What sequence of changes produced it?"
 
-We were animals with ancestors.
+Evolution also demands a moral distinction. What is natural is not automatically good. David Hume warned that we cannot move directly from how things are to how they ought to be, and G. E. Moore later named a related mistake the "naturalistic fallacy". In the late nineteenth and early twentieth centuries, many people ignored that warning and used "Social Darwinism" to justify poverty, colonial rule and eugenics. Nature contains competition, but also cooperation, parental care, symbiosis, deception and disease. Biology describes how traits arise and spread. It does not hand us a moral constitution.
 
-The phrase "survival of the fittest" has caused endless confusion because fitness does not simply mean physical strength.
+Our ability to examine inherited impulses is itself a product of evolution, and we use it. We adopt unrelated children, give our lives for abstract causes, write laws that protect the weak, and choose art, mathematics or principle over reproductive advantage. Evolution explains how a brain capable of such choices became possible. It does not reduce every motive to a hidden desire to reproduce.
 
-In evolutionary biology, fitness concerns reproductive success in a particular environment. A trait can be advantageous in one context and harmful in another.
-
-There is no universally best organism.
-
-A whale is superbly adapted to an environment in which a human would drown. A bacterium can thrive in conditions that would kill both.
-
-Evolution produces fit between organisms and circumstances, not movement toward a universal ideal.
-
-This is why evolution should not be imagined as a staircase leading upward to Homo sapiens.
-
-A branching tree is a better metaphor.
-
-Lineages split. Some branches end. Others continue. Modern species occupy tips of the tree at the same present moment.
-
-A chimpanzee is not an unfinished human. Humans and chimpanzees share ancestral populations and then followed different evolutionary paths.
-
-The distinction seems obvious once stated, but the ladder metaphor remains culturally powerful because humans like stories with progress.
-
-We want history to move somewhere.
-
-Evolution offers a more unsettling narrative.
-
-Complexity can increase in some lineages, but evolution has no demonstrated intention. Extinction is common. Adaptations are compromises. Bodies contain historical leftovers and imperfect solutions.
-
-The human spine is not what an engineer would design from scratch for a fully upright animal. Our eyes contain structural compromises inherited from vertebrate history. Childbirth is difficult partly because of competing evolutionary pressures involving locomotion, pelvis shape, and large-brained infants.
-
-We are not optimized machines.
-
-We are historical organisms.
-
-This insight can be liberating because it replaces the question "Why was this designed this way?" with "What sequence of constraints and changes produced this outcome?"
-
-The same habit of thought becomes useful later when examining societies.
-
-Institutions also inherit structures. Languages carry traces of earlier forms. Technologies accumulate conventions. Political systems often contain features that make sense only historically.
-
-Not everything that exists was designed as a coherent whole.
-
-Some things evolved.
-
-Biological evolution also clarifies the relationship between chance and necessity.
-
-Mutations are not generated because organisms need particular improvements. Yet natural selection is not random in the same sense: variants affecting survival and reproduction can become more or less common depending on environmental conditions.
-
-History emerges from an interaction between contingency and constraint.
-
-If we replayed life's history, would humans appear again?
-
-We do not know.
-
-Some evolutionary solutions have appeared independently multiple times: eyes, flight, echolocation, social behavior, and complex forms of intelligence have different evolutionary examples.
-
-This suggests that certain environmental challenges can repeatedly favor similar solutions.
-
-But the exact form of Homo sapiens depends on an enormous chain of contingent events.
-
-Mass extinctions, climate changes, migrations, mutations, ecological interactions, and demographic accidents all shaped our lineage.
-
-Human beings may therefore be neither inevitable nor miraculous in the supernatural sense.
-
-We may be one historically contingent way that intelligence can arise.
-
-Evolution also forces a moral distinction.
-
-What is natural is not automatically good.
-
-Competition occurs in nature, but so do cooperation, parental care, symbiosis, deception, infanticide, and disease. Biology describes how traits arise and persist; it does not provide a moral constitution for civilization.
-
-Humans frequently commit the naturalistic fallacy by turning descriptions of nature into rules for how society should be organized.
-
-"Evolution produced competition" does not imply that ruthless competition is ethically correct.
-
-Our ability to reflect on inherited impulses is itself part of our evolved cognitive capacity.
-
-We can understand tendencies without obeying them.
-
-That may become one of the defining features of humanity: evolution produced a species capable of examining evolution and sometimes resisting immediate biological incentives.
-
-We use contraception. We adopt unrelated children. We sacrifice for abstract causes. We create legal systems that protect vulnerable people. We choose celibacy, art, mathematics, exploration, or principles over direct reproductive advantage.
-
-Evolution explains how such a brain became possible; it does not reduce every human motive to a simple conscious desire to reproduce.
-
-The greatest experiment in history had no laboratory and no director.
-
-It ran across billions of years, using variation, inheritance, environment, death, and reproduction.
-
-We are one of its current results.
-
-Understanding that does not answer what humans ought to become.
-
-It tells us what kind of creatures are asking the question.
+The greatest experiment in history had no laboratory and no director. It ran for billions of years with variation, inheritance, environment, death and reproduction as its only tools, and we are one of its current results. Knowing that does not tell us what humans ought to become, but it tells us what kind of creatures are asking.

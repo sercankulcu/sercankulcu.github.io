@@ -1,6 +1,6 @@
 ---
 title: Windows Vista Launches for Business Customers
-excerpt: "Windows Vista reached business customers in November 2006: WDDM, a rewritten TCP/IP stack, BitLocker, and why compatibility problems slowed enterprise rollouts."
+excerpt: "Windows Vista reached business customers on November 30, 2006: image-based deployment, volume activation, UAC and BitLocker, and the testing bill IT departments now face."
 date: 2006-11-30
 permalink: /posts/2006/11/windows-vista-launches-for-business-customers/
 tags:
@@ -9,14 +9,36 @@ tags:
   - computing-history
 ---
 
-Microsoft released Windows Vista to volume-license business customers on November 30, 2006 (build 6000.16386 RTM), allowing enterprises to begin testing and deployment before the January 30, 2007 retail consumer launch. The release concluded a five-year development cycle that began as "Longhorn" in 2001 and was reset in August 2004 after the WinFS transactional filesystem — intended to make all Windows data addressable through a unified query interface — proved undeliverable. The reset moved Vista's codebase onto Windows Server 2003 SP1, trading the ambitious WinFS vision for a more conservative but shippable release.
+Microsoft made Windows Vista available to business customers with volume licences today, November 30, 2006. At an event in New York, Steve Ballmer launched it together with Office 2007 and Exchange Server 2007. Home users will have to wait until January 30, 2007 for the retail launch, but companies can start testing now. The final build, 6000.16386, was signed off at the beginning of November.
 
-Vista's architectural changes were substantial. The Windows Display Driver Model (WDDM) relocated GPU driver code from kernel mode to user mode, allowing the OS to preempt GPU operations (enabling multitasking between graphics workloads) and making GPU driver crashes recoverable without a system restart — a significant reliability improvement over the Windows XP XPDM model. The Desktop Window Manager (DWM) composited all window rendering through a GPU-backed surface, enabling Aero Glass transparency, live taskbar thumbnails, and Flip 3D (Win+Tab). The audio subsystem moved from kernel-mode WDM to user-mode WASAPI, adding per-application volume control but breaking audio software that had bypassed the audio stack entirely. The TCP/IP stack was completely rewritten (tcpip.sys) with native dual-stack IPv6, RFC-compliant auto-tuning for receive window scaling, and improved support for high-bandwidth WAN links. Service isolation changes ran Windows services under dedicated low-privilege accounts (LocalService, NetworkService) rather than the SYSTEM account, reducing the attack surface from compromised services. BitLocker full-disk encryption shipped in Enterprise and Ultimate editions, using a TPM chip to bind decryption to the hardware configuration.
+Vista has taken more than five years since Windows XP, mostly because the "Longhorn" project was restarted in 2004. For an IT department, though, the history matters less than a simpler question: what does it cost to move a few thousand desks to this system, and what do we get back?
 
-Enterprise application compatibility testing revealed that Vista's privilege model changes (UAC requiring standard-user tokens) broke line-of-business applications that had been written assuming administrative privileges, requiring software vendor patches or Windows Vista compatibility mode — a weeks-long qualification process for large software portfolios. Printer, scanner, and specialty hardware drivers were delayed by the WDDM requirement; many vendors had not written WDDM drivers when Vista shipped.
+## Deployment: one image for many machines
+
+The change I find most useful for administrators is barely visible to users. Vista is installed from a file-based disk image in the new Windows Imaging Format (WIM), and Microsoft gives companies a tool called ImageX to create and edit such images. Under XP, many companies kept a separate disk image for each hardware model because the image depended on the machine's HAL. With Vista one image can, in principle, serve many different PCs, and drivers or updates can be added to the image without rebuilding it. The setup environment is also new: it runs on Windows PE 2.0, a small Windows that boots from CD or the network.
+
+## Activation reaches the corporate network
+
+Volume licence customers did not have to activate Windows XP. With Vista this changes. Microsoft calls the new scheme Volume Activation 2.0, and it offers two options. A company can run a Key Management Service (KMS) on its own network; client PCs activate against it and must check in again every 180 days, and the service only starts working once at least 25 Vista machines have contacted it. Smaller companies, or PCs that rarely see the office network, can use a Multiple Activation Key (MAK), which activates each machine once with Microsoft. The aim is to stop leaked corporate keys, which spread widely in the XP years. For administrators it is one more server to run and one more thing to explain when a laptop has been away for six months.
+
+## Security as a management problem
+
+User Account Control (UAC) is the feature that will create the most help desk calls. Even administrators now run with standard rights and must approve tasks that need more. For older programs that write to protected folders or registry keys, Vista quietly redirects those writes into a per-user location, so many of them keep working without changes. That "virtualization" is a temporary bridge, not a fix, and every internal application still has to be tested.
+
+BitLocker, in the Enterprise and Ultimate editions, encrypts the whole system disk and can keep the key in a TPM chip on the motherboard. For companies whose laptops carry customer data, this is the strongest argument for Vista I have seen. Group Policy also gains many new settings, including control over which devices users may install (for example, blocking USB memory sticks) and central power management settings, something administrators previously needed third-party tools for.
+
+## The bill
+
+Many business applications were written in the XP era with the assumption that the user is an administrator. Printers, scanners and special hardware need new drivers, because Vista uses new driver models for graphics and sound, and many vendors are not ready. Hardware is a question too. Microsoft says a "Vista Capable" PC needs at least 512 MB of RAM, while a "Premium Ready" machine for the Aero interface needs 1 GB and a modern graphics card. Many office PCs bought two or three years ago do not meet the second level.
+
+Microsoft offers the Business edition through normal volume channels, while Enterprise, with BitLocker and support for several interface languages in one image, is available only to companies with a Software Assurance agreement. Office 2007, launched on the same day, brings its own retraining cost with the new ribbon interface.
+
+## My view
+
+Technically, I think Vista is a better system to manage than XP. Image-based deployment, BitLocker and the privilege separation fix real problems that XP could not fix without breaking things. But "better foundation" is a hard thing to sell to a company whose XP machines work fine today. I expect most businesses to wait for the first service pack and buy Vista with new hardware rather than upgrade existing PCs. The companies that move early will probably be those with many laptops and strict data rules, where BitLocker alone pays for the testing.
 
 ## Afterwards
 
-Business deployments were slower than Microsoft projected. Major enterprises including Dell (which sold PCs with Windows XP "downgrade rights" through 2008) and Pfizer deployed Vista on limited new hardware while maintaining XP on the existing fleet. The difficult business deployment experience later informed Windows 7's development priority: compatibility with Vista's mature driver ecosystem rather than new architectural changes.
+Business deployments were slower than Microsoft had projected. Many companies kept Windows XP on their existing PCs, and PC makers sold new machines with XP "downgrade rights" well into 2008. The difficult rollout shaped Windows 7, which kept Vista's driver model so that existing drivers continued to work, rather than adding new architectural changes.
 
 **Sources:** [WDDM Overview (Microsoft Learn)](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/windows-vista-display-driver-model-design-guide)

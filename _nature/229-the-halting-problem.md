@@ -12,117 +12,56 @@ tags:
    - computability
 ---
 
-One of the most important questions in computer science sounds almost trivial:
-
-Given a program and its input, will the program eventually stop?
-
-For many particular programs, we can answer.
-
-But Alan Turing proved that there is no single algorithm that answers correctly for every possible program and input.
-
-This is the **halting problem**.
+One of the most important questions in computer science sounds almost trivial: given a program and its input, will the program eventually stop? For many particular programs we can answer easily. But Alan Turing showed in 1936 that no single algorithm can answer correctly for every possible program and input. Turing's own paper phrased the result in terms of machines that keep printing digits forever; the name **halting problem** and its modern form came later, in the 1950s, through writers such as Martin Davis. The idea, and the proof below, are Turing's.
 
 ## The Question
 
-Imagine a hypothetical procedure:
+Imagine a procedure
 
 $$
 HALTS(P,x)
 $$
 
-It receives:
+that receives a program $$P$$ and an input $$x$$. It returns YES if $$P$$ eventually halts on $$x$$ and NO if $$P$$ runs forever on $$x$$. Crucially, it must always halt itself and always give the right answer. Can such a universal procedure exist?
 
-- program P,
-- input x.
-
-It returns:
-
-- YES if P eventually halts on x,
-- NO if P runs forever on x.
-
-And it always halts itself.
-
-Can such a universal procedure exist?
-
-## Particular Cases Are Easy
-
-Consider:
+Particular cases are easy. This program obviously halts:
 
 ```text
 print("hello")
 ```
 
-It halts.
-
-Now consider:
+and this one obviously does not:
 
 ```text
 while true:
     do nothing
 ```
 
-It does not.
+The difficulty is never a single example. The question is whether one algorithm can decide **all** programs.
 
-The difficulty is not individual examples.
+What makes the question bite is that programs are themselves data. Any program can be written as a finite string of symbols, so a program can receive another program as input, including its own description. Compilers, interpreters and virus scanners do this every day. Universal computation turns code into data, and that is exactly what the proof exploits.
 
-The question is whether one algorithm can decide **all** programs.
+## The Proof
 
-## Programs as Data
-
-A crucial fact makes the problem possible:
-
-programs can be encoded as finite strings.
-
-Therefore a program can receive:
-
-- another program,
-- even its own description
-
-as input.
-
-Universal computation turns code into data.
-
-## Assume HALTS Exists
-
-Suppose, for contradiction, that the perfect procedure exists.
-
-It always tells us whether:
+Suppose, for contradiction, that the perfect procedure exists, so that for any program and input it tells us whether
 
 $$
 P(x)
 $$
 
-halts.
-
-Now construct a new program.
-
-Call it:
+halts. Using it, we build a new program, which we call
 
 $$
 D
 $$
 
-for "diagonal."
-
-## Define D
-
-D takes a program P as input.
-
-It asks:
+for "diagonal". $$D$$ takes a program $$P$$ as input and asks
 
 $$
 HALTS(P,P)
 $$
 
-In other words:
-
-Does P halt when run on its own description?
-
-Then D does the opposite.
-
-## D's Behavior
-
-Define:
+In other words: does $$P$$ halt when it is run on its own description? Then $$D$$ does the opposite:
 
 ```text
 D(P):
@@ -132,334 +71,56 @@ D(P):
         halt
 ```
 
-So:
+So if $$P$$ halts on itself, $$D$$ loops, and if $$P$$ does not halt on itself, $$D$$ halts. Nothing here is mysterious; $$D$$ is a short program that calls the assumed procedure once.
 
-- if P halts on itself, D loops;
-- if P does not halt on itself, D halts.
-
-## Now Run D on D
-
-Ask:
+Now run $$D$$ on its own description and ask what happens with
 
 $$
 D(D)
 $$
 
-What happens?
-
-There are only two possibilities.
-
-## Case 1: HALTS Says YES
-
-Suppose:
+There are only two possibilities. Suppose first that
 
 $$
 HALTS(D,D)=YES
 $$
 
-Then D's definition says:
-
-loop forever.
-
-So D does not halt.
-
-HALTS was wrong.
-
-## Case 2: HALTS Says NO
-
-Suppose:
+Then, by its definition, $$D$$ loops forever, so $$D$$ does not halt on itself and HALTS was wrong. Suppose instead that
 
 $$
 HALTS(D,D)=NO
 $$
 
-Then D's definition says:
+Then $$D$$ halts, so again HALTS was wrong. Both possible answers make the supposed decider fail, so the assumption was false. No universal HALTS procedure exists, and the halting problem is undecidable.
 
-halt.
+The construction is an instance of **diagonalization**, the same strategy Georg Cantor used in 1891 to show that the real numbers cannot be listed. One builds an object that differs from every candidate on a list at one carefully chosen place, here the place where a program is run on itself. The proof resembles the Liar paradox ("this sentence is false") and Gödel's self-referring sentences, but it is not a paradox. It is an ordinary proof by contradiction that a certain algorithm cannot exist.
 
-So D halts.
+## Why Waiting Does Not Help
 
-Again HALTS was wrong.
+The natural objection is to just run $$P$$ on $$x$$ and see. If $$P$$ halts, this works. But if it is still running after a second, a year or a billion years, we still cannot conclude that it will never stop. Simulation can confirm halting, but it cannot confirm non-halting. A timeout is useful engineering, but it only tells us "not finished within this limit", never "will never finish".
 
-## Contradiction
-
-Both possible answers make the hypothetical decider fail.
-
-Therefore no such universal HALTS procedure exists.
-
-The halting problem is undecidable.
-
-## Why Self-Reference Matters
-
-The proof depends on feeding a program its own description.
-
-This resembles:
-
-- Gödel sentences,
-- the Liar paradox,
-- Cantor diagonalization.
-
-But the result is not a semantic paradox.
-
-It is a proof that a certain algorithm cannot exist.
-
-## Diagonalization
-
-The construction systematically creates an object that differs from every candidate in a critical self-referential way.
-
-This is **diagonalization**.
-
-The same deep strategy appears across:
-
-- set theory,
-- logic,
-- computability.
-
-## Why Simulation Does Not Solve It
-
-A natural idea is:
-
-Just run P on x and see.
-
-If P halts, this works.
-
-But if it keeps running, how long should we wait?
-
-After:
-
-- one second,
-- one year,
-- one billion years
-
-we still cannot conclude it will never halt.
-
-Simulation recognizes halting.
-
-It does not decide nonhalting.
-
-## Halting Is Recursively Enumerable
-
-The set:
+This asymmetry has a precise form. The set
 
 $$
 K=\{\langle P,x\rangle : P\text{ halts on }x\}
 $$
 
-is recursively enumerable.
+is recursively enumerable: simulate $$P$$ on $$x$$ and accept if it halts. Its complement, the set of non-halting pairs, is not. If both were recognizable, we could run the two recognizers side by side, a step of one and then a step of the other, and one of them would eventually answer, which would give us a decider and contradict Turing's theorem.
 
-Simulate.
+The theorem also does not say that we can never prove a particular program runs forever. We often can, and an obvious infinite loop is the simplest example. What fails is a universal method that covers every program.
 
-If P halts, accept.
+## Consequences in Practice
 
-If not, run forever.
+Much of practical software engineering lives in the shadow of this result. Static analyzers ask questions closely tied to halting: Is this code reachable? Will this loop terminate? Can this function return? Is this line dead code? In general each of these can encode the halting problem, so perfect answers for arbitrary programs are impossible. The same goes for malware detection. By Rice's theorem, every nontrivial question about what a program does is undecidable, so no scanner can decide for arbitrary code whether it will ever do something malicious. Program equivalence, the question whether two programs always produce the same output, is undecidable for the same reason.
 
-## Nonhalting Is Not Recursively Enumerable
+Tools respond by choosing which error to accept. A sound safety analyzer reports "possible bug" whenever it cannot rule one out, which means some false alarms. Other tools miss some real problems in exchange for fewer warnings. Another response is to restrict the programs themselves. For limited classes of programs, termination can be proved using ranking functions, structural recursion or well-founded orders. Proof assistants such as Agda and Rocq (formerly Coq) demand a termination argument for every recursive definition, typically showing that each call decreases some measure. Some languages go further and are *total*: every program in them terminates. They give up full Turing completeness, and in return many properties become easy to reason about. This is a concrete trade-off between expressiveness and control.
 
-There is no general recognizer that eventually confirms every nonhalting program.
+None of this means that a hung program is an undecidable mystery. Most real bugs can be found and fixed. The theorem concerns the absence of one perfect algorithm for all programs, not the hopelessness of debugging a particular one.
 
-If both halting and nonhalting were recursively enumerable, we could dovetail both recognizers and obtain a decider.
+## Halting and Mathematics
 
-That would contradict Turing's theorem.
+Halting questions can also hide deep mathematics. Consider a program that checks every even number from 4 upward and halts when it finds one that is not the sum of two primes. If Goldbach's conjecture, stated in 1742, is true, the program never halts; if it is false, the program eventually stops. A perfect halting decider would therefore settle Goldbach's conjecture, and with similar programs many other open problems. The same link produces the **Busy Beaver** function: knowing the longest running time of all halting machines of a given size would let us decide halting for those machines, so that function cannot be computable either. The next essay looks at it more closely.
 
-## A Program Can Prove Some Nonhalting Cases
+A last objection concerns real hardware. A physical computer has finite memory, so it has finitely many states and must eventually either halt or repeat a state. For one fixed finite machine, halting is therefore decidable in principle, although the number of states is astronomically large. Turing's theorem is about something else: one general algorithm that handles an unbounded class of programs and inputs. That idealization is what theoretical computer science studies, because it captures what it means for a method to scale.
 
-The theorem does not say we can never prove a program loops forever.
-
-We can.
-
-Example:
-
-an obvious infinite loop.
-
-What fails is a universal method covering all programs.
-
-## Static Analysis
-
-Program analyzers often ask questions related to halting:
-
-- Is this code reachable?
-- Will this loop terminate?
-- Can this function return?
-
-Perfect answers for arbitrary programs are impossible.
-
-Tools must restrict the problem or approximate.
-
-## Termination Analysis
-
-For limited program classes, termination can be proved.
-
-Techniques include:
-
-- ranking functions,
-- structural recursion,
-- well-founded orders.
-
-Undecidability in general does not prevent useful special methods.
-
-## Proof Assistants
-
-Proof assistants can require explicit termination arguments.
-
-For recursive definitions, one may need to show every call decreases according to a well-founded measure.
-
-Restricting programs restores guarantees.
-
-## Total Programming Languages
-
-Some languages are designed so every program terminates.
-
-They sacrifice general Turing completeness.
-
-In return, many properties become easier to reason about.
-
-This is a concrete expressiveness-vs-control tradeoff.
-
-## Halting and Bugs
-
-A hung program is not automatically an instance of an undecidable mystery.
-
-Most real bugs can be diagnosed.
-
-The theorem concerns the absence of one perfect universal algorithm.
-
-Practical debugging remains meaningful.
-
-## Malware Detection
-
-Could a perfect scanner determine whether arbitrary code will eventually perform a malicious action?
-
-General semantic properties of programs are affected by Rice's theorem.
-
-Perfect detection of arbitrary behavior is impossible in the unrestricted case.
-
-## Rice's Theorem
-
-Rice's theorem generalizes the lesson.
-
-Any nontrivial semantic property of the function computed by an arbitrary program is undecidable.
-
-Halting is only the most famous example.
-
-## Program Equivalence
-
-Suppose we ask:
-
-Do programs A and B always produce the same output for every input?
-
-This is also undecidable in general.
-
-Semantic comparison is fundamentally hard.
-
-## Dead Code
-
-Can an algorithm determine whether a line of arbitrary code is ever executed?
-
-In the general case, this can encode halting.
-
-So perfect dead-code analysis is undecidable too.
-
-## Verification and Approximation
-
-Static analyzers often choose one of two errors.
-
-A conservative safety analyzer may report:
-
-"possible bug"
-
-even when none exists.
-
-This preserves soundness at the cost of false positives.
-
-Undecidability forces tradeoffs.
-
-## Halting and Mathematical Proof
-
-A program's behavior can encode mathematical questions.
-
-A program might search for a counterexample to a conjecture and halt if one is found.
-
-Then whether it halts can depend on the truth of the conjecture.
-
-Program behavior and mathematics intertwine.
-
-## Example: Goldbach Search
-
-Imagine a program that checks every even integer and halts when it finds one that is not the sum of two primes.
-
-If Goldbach's conjecture is true, the program never halts.
-
-If false, it eventually halts.
-
-A termination question can hide a deep mathematical question.
-
-## Busy Beaver
-
-The halting problem also creates the Busy Beaver function.
-
-To know the exact maximum runtime of all halting n-state machines, we would need to distinguish halting from nonhalting.
-
-Therefore Busy Beaver is uncomputable.
-
-## No Timeout Solves the Theorem
-
-A timeout is useful engineering.
-
-But it only says:
-
-"not finished within this limit."
-
-It does not say:
-
-"will never finish."
-
-Resource policy is not logical decision.
-
-## The Physical Computer Objection
-
-Real computers have finite memory.
-
-So any specific physical machine has finitely many states and must eventually:
-
-- halt,
-- repeat a state.
-
-Does this make halting decidable?
-
-For one fixed finite machine, yes in principle.
-
-Turing's theorem concerns an unbounded class of programs and inputs under the mathematical model of general computation.
-
-## Why the Idealization Matters
-
-Theoretical computer science studies scalable procedures.
-
-The unbounded model captures the question:
-
-Can one general algorithm solve arbitrary instances?
-
-Finite physical limits do not erase that abstraction.
-
-## The Philosophical Lesson
-
-The halting problem proves that computation cannot fully predict computation.
-
-A universal machine can simulate any program.
-
-It cannot always decide whether that simulation will terminate.
-
-Self-representation creates a boundary.
-
-## The Next Question
-
-The halting problem is one undecidable problem.
-
-But there are also functions whose values no algorithm can compute at all.
-
-What do such functions look like?
-
-How can we prove they exist?
-
-The next topic is:
-
-**uncomputable functions.**
+The lasting lesson is that computation cannot fully predict computation. A universal machine can simulate any program, but it cannot always decide whether that simulation will end. The halting problem is one undecidable question; the next step is to look at functions whose values no algorithm can compute at all, and to see how we can prove they exist.

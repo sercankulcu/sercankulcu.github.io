@@ -10,36 +10,14 @@ tags:
    - legacy
 ---
 
-Some people make a house feel warmer just by being there. The table is the same, the tea is the same, and the rooms are the same, but everything feels different when that person is around. Then one day they are gone, and you understand that a home is not made only of walls and furniture.
+Some people make a house warmer just by being in it. The table, the tea and the rooms are the same, but everything feels different when that person is around. Then one day they are gone, and you understand that a home is not made only of walls and furniture. *Gülpembe* always makes me think of this kind of absence. Barış Manço recorded it on his 1981 album *Sözüm Meclisten Dışarı*, and it is generally known as a song for his grandmother. Perhaps that is why it sounds less like a love song than like a family remembering someone.
 
-*Gülpembe* always makes me think about this kind of absence.
+As a child, I believed that older people would always be there. Grandmothers stay in the kitchen, grandfathers sit in the same chair, and family gatherings have the same faces every year. Then one chair becomes empty. At first everyone notices it; later people try not to look at it. New dinners are cooked, children grow up, the walls are painted, and life goes on. Yet the chair never quite disappears. Maybe this is what missing someone means: keeping a place for a person who is no longer there.
 
-When I was a child, I believed that older people would always be there. Grandmothers stay in the kitchen, grandfathers sit in the same chair, family gatherings have the same faces every year.
+Not everyone leaves the same mark. Some people are like spring. They bring warmth, stories, familiar smells, food, laughter and a feeling of safety, and losing them can feel like losing a whole season. Spring returns, of course, and the trees bloom again, but some springs belong only to the past. I rarely understood the value of ordinary moments while I was living them: a Sunday breakfast, the sound of plates in the kitchen, an older relative telling the same story again. Sometimes I was even bored. Years later I would give a lot to hear that story once more. Memory does not work like a camera. It keeps what the heart decides is important, which is usually not dates or long conversations but how someone stirred their tea, or the special word they used when they called my name.
 
-Then life changes.
+When I was younger I thought death was simple: a person was here, and then they were not. Later I saw that people leave in a more complicated way, because their habits and words stay behind. A son suddenly uses his father's expression. A granddaughter sets the table exactly as her grandmother did. Someone who died many years ago can still be present in a family in these small ways. Perhaps this is one of the best things a person can leave: not a name on a building, but a small part of themselves living on in other people.
 
-One chair becomes empty.
+One day, without noticing, I moved to the other side of the table. I was no longer the child. A child was looking at me, and I heard myself say something an older person had once said to me. For a moment the past and the future were sitting in the same room.
 
-At first, everyone notices it. Later, people try not to look at it. New dinners are prepared, children grow up, walls are painted, and life continues. Yet that chair never completely disappears. It remains somewhere inside us. Maybe this is what missing someone means: keeping a place for a person who is no longer there.
-
-Not everyone leaves the same mark. Some people are like spring. They bring warmth, stories, familiar smells, food, laughter, and a feeling of safety. Losing such a person can feel like losing an entire season. Spring comes again, of course. Trees bloom and birds return. But some springs belong only to the past.
-
-I rarely understood the value of ordinary moments while living them. A Sunday breakfast. The sound of plates in the kitchen. An older relative telling the same story again. Sometimes I even became bored. Years later, I wish I could hear that same story one more time. Memory does not work like a camera. It seems to save what the heart considers important: not important dates and long conversations, but how someone stirred their tea, or the special word they used when they called me.
-
-When I was younger, I thought death was simple. A person was here, and then they were not. Later I understood that people leave in a much more complicated way. Their habits remain. Their words remain. A son suddenly uses the same expression as his father. A granddaughter prepares the table exactly as her grandmother did. Someone who left many years ago can still be present in a family. Perhaps this is one of the greatest things we can leave behind: not a name on a building, but a small part of ourselves living inside other people.
-
-One day, without noticing, I moved to the other side of the table. I was no longer the child. A child looked at me, and I heard myself saying something an older person once said to me. At that moment, the past and the future met in the same room.
-
-I cannot hear *Gülpembe* only as a song about loss. There is also gratitude inside it.
-
-If I miss someone deeply, it means that person once existed in my life. There was a voice, a hand, a table, a season.
-
-Now it is gone.
-
-But it happened.
-
-As the years pass, sadness slowly makes room for another feeling. I still think, "I wish they had not gone," but another sentence appears beside it: "I am glad they were here." That sentence does not remove the pain, but it changes it.
-
-Some people leave the house.
-
-But they never completely leave us.
+That is why I cannot hear *Gülpembe* only as a song about loss. There is gratitude in it too. If I miss someone deeply, it means they were once really there: a voice, a hand, a table, a season. It is gone now, but it happened. As the years pass, the sadness slowly makes room for something else. I still think, "I wish they had not gone," but another sentence now appears beside it: "I am glad they were here." It does not remove the pain, but it changes it. Some people leave the house and never completely leave us.

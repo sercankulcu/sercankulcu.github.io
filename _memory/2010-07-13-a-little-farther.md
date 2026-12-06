@@ -8,58 +8,12 @@ tags:
    - humor
 ---
 
-At first, giving someone a ride seemed simple.
+"Could you take me a little farther?" We had already reached the place we agreed on, and I said yes.
 
-They were going somewhere along my route. I had an empty seat. I stopped.
+Until then, giving someone a ride had seemed simple. They were going somewhere along my route, I had an empty seat, so I stopped. But "a little farther" changed the route, and then it changed it again. Somewhere along the way, helping someone on my way turned into driving someone on theirs. That would have been fine if I had decided it clearly at the start. Instead, each extra kilometre arrived as a request too small to refuse, and by the end I was annoyed mostly with myself.
 
-Then one passenger taught me about the phrase “a little farther.”
+Nothing dramatic happened. There was no danger and nothing was stolen. What stayed with me was the ending. The door opened, the passenger got out, and that was all, without the kind of thanks I had privately decided the extra distance deserved. In that moment generosity turned into accounting. I had stopped, I had changed my route, I had driven farther, and therefore I was owed something. The passenger had never agreed to this invoice. It existed only in my head.
 
-We reached the place we had agreed on.
+I think that is why I remember it. The passenger did nothing wrong; I simply discovered that my kindness had a price list I had never shown anyone, including myself.
 
-“Could you take me a little farther?”
-
-I said yes.
-
-The route changed.
-
-After a while, helping someone on my way had become driving someone on theirs.
-
-That would have been fine if I had decided it clearly. Instead, each extra kilometer arrived as a small request that felt too minor to refuse.
-
-By the end, I was annoyed mostly with myself.
-
-There had been no danger. No theft. No dramatic event.
-
-Just a favor that had expanded.
-
-What stayed with me was the small absence of courtesy at the end. The door opened. The passenger left. The whole thing ended without enough acknowledgment to justify the extra distance I had privately decided should matter.
-
-That was when generosity became accounting.
-
-I had stopped.
-
-I had changed my route.
-
-I had driven farther.
-
-Therefore I expected gratitude.
-
-The passenger had never agreed to this emotional invoice.
-
-After that, I became more hesitant about stopping for strangers.
-
-It was not fear.
-
-It was memory.
-
-Experience sometimes enters the car before the next passenger does.
-
-And once it is sitting beside you, even “a little farther” sounds longer.
-
-## Past A Little Farther
-
-The day probably looked forgettable from outside, which makes its survival more interesting. A minor detail can be more faithful than a grand summary.
-
-Biraz daha ileri gitmek çoğu zaman karar gibi görünmez. Büyük bir irade yoktur; yalnızca yürüyüşün devam eden ivmesi, merakın küçük itmesi, dönmek için henüz çok erken olduğu hissi vardır.
-
-Ama hatırlanan şey tam da bu eşiğin kendisi olabilir. Geri dönmekle devam etmek arasındaki o masum mesafe. İnsan bazen hayatının küçük sapmalarını böyle başlatır.
+After that I stopped less often for strangers. It was not fear so much as memory. Experience gets into the car before the next passenger does, and with it sitting beside you, even "a little farther" sounds like a long way.

@@ -12,285 +12,36 @@ tags:
    - philosophy-of-science
 ---
 
-A successful theory becomes dangerous when people ask it to explain more than it actually does.
+A successful theory becomes dangerous when people ask it to explain more than it actually does. The Big Bang model is a clear example. It explains a great deal about how the universe expanded and cooled, how the light elements formed, and why a faint microwave glow fills the sky. It does not, by itself, explain why there is a universe, whether time had a first moment, or why the universe started in the particular state it did. Drawing these limits does not weaken the model. It makes our knowledge more precise, and it shows where the interesting open problems are.
 
-The Big Bang model is one of the clearest examples.
+It helps to sort the gaps into three groups. Some are puzzles about initial conditions that the model simply inherits. Some are places where the model's own numbers do not quite add up. And some are questions that may lie beyond physics altogether.
 
-It explains a great deal about the thermal and expansion history of the universe.
+## Initial Conditions the Model Inherits
 
-It does not, by itself, explain why there is a universe.
+The hot Big Bang model takes a starting state and tells us how it evolves. It does not say why the starting state was so special. Two puzzles became famous in the 1970s. The first is the **horizon problem**: the microwave background has the same temperature to about one part in 100,000 across the whole sky, yet in the simple model, opposite sides of the sky were never close enough in time to exchange light and settle to a common temperature. The second is the **flatness problem**: space today is very close to geometrically flat, and in the basic equations this requires the early density to have been tuned to an extraordinary precision. A third puzzle concerns the tiny density ripples that later grew into galaxies. The model explains how gravity amplified them, but not where they came from. Cosmic inflation was proposed largely to deal with these three questions, and it gets its own piece later in this series. The point here is only that the original hot Big Bang does not solve them.
 
-It does not automatically establish an absolute beginning.
+The deepest initial-condition puzzle is less well known. The universe has a clear direction in time: eggs break and do not reassemble, and entropy grows toward what we call the future. This only works if the past had very low entropy. At first glance the early universe looks like the opposite, since it was a hot, nearly uniform gas, which is what a box of gas looks like when it has reached equilibrium. But gravity reverses the usual rule. For a gravitating system, a smooth spread of matter is the unusual, ordered state; clumping into stars, galaxies and eventually black holes increases entropy. So the smooth early universe was, in gravitational terms, extremely special. Roger Penrose estimated in *The Emperor's New Mind* (1989) that the odds of such a state arising by chance are about one in $$10^{10^{123}}$$. Whatever one thinks of that number, the model describes this low-entropy start far more easily than it explains it.
 
-It does not explain every initial condition.
+## Where the Numbers Do Not Add Up
 
-And it does not eliminate deeper questions.
+The second group is more concrete, and in a way more interesting, because these are not deep philosophical questions but measurements that the model gets wrong or cannot account for.
 
-Understanding these limits does not weaken the model.
+The best-known items are the unknown contents of the universe. The standard model needs about five times more dark matter than ordinary matter and a dark energy whose observed size is wildly smaller than naive quantum estimates, by the factor of about $$10^{120}$$ discussed in the piece on the quantum vacuum. The evidence for both was laid out in the piece on what the universe is made of, so here one sentence is enough: the Big Bang model can carry them as numbers in its equations, but it cannot say what they are.
 
-It makes our knowledge more precise.
+Less familiar is the **lithium problem**, which is a failure of the model on its home ground. The theory of Big Bang nucleosynthesis, the nuclear reactions of the first few minutes, is one of the model's great successes. Given one input, the density of ordinary matter, it predicts how much hydrogen, deuterium, helium-3, helium-4 and lithium-7 the early universe made, and for most of these the predictions agree with observation. Since the microwave background now fixes that density independently, there is no free parameter left. Lithium-7 does not fit. In 1982 François and Monique Spite found that old, metal-poor stars in the halo of our galaxy all show about the same lithium abundance, which should reflect the primordial value. That value is roughly three times lower than the theory predicts. Stars might destroy some of their lithium, or nuclear reaction rates might be slightly off, or there might be new physics in the first minutes; none of these explanations has been confirmed.
 
-## It Does Not Explain Why There Is Something
+The third item is the **Hubble tension**. The expansion rate of the universe today, the Hubble constant, can be measured in two ways. One works outward from nearby objects: Cepheid variable stars calibrate distances to galaxies with type Ia supernovae, and the SH0ES team led by Adam Riess obtains about 73 kilometres per second per megaparsec. The other works forward from the early universe: the Planck satellite's map of the microwave background, combined with the standard model, gives about 67. The error bars no longer overlap, and the gap has survived years of checks, including new Cepheid observations with the James Webb Space Telescope, although a team led by Wendy Freedman, using other kinds of stars as distance markers, finds a value closer to 70. It may still turn out to be a hidden measurement error, but if it is real, the standard model's account of cosmic history is missing something.
 
-The Big Bang begins with a physical universe already described by some mathematical framework.
+The fourth item is **matter itself**. In the hot early universe, energy turned into particles and antiparticles in equal numbers, as far as our laws suggest, and when they meet they annihilate. Yet the universe is made almost entirely of matter: for roughly every billion matter–antimatter pairs there was one extra particle of matter, and everything we see is made from that surplus. In 1967 Andrei Sakharov listed the conditions any process must meet to create such an imbalance: it must break the conservation of baryon number, treat matter and antimatter differently, and happen out of thermal equilibrium. The Standard Model of particle physics contains all three in principle, but the effect it predicts is far too small. This problem, **baryogenesis**, returns in more detail in the piece on matter and antimatter.
 
-Even if we extrapolate toward earlier and earlier states, we are still working within a theory.
+## Questions That May Lie Beyond the Model
 
-The model does not answer the metaphysical question:
+The third group is more philosophical. The Big Bang model uses general relativity, quantum field theory, thermodynamics and particle physics. It does not explain why those laws hold or why they have their mathematical form. It takes the mass of the electron and the strengths of the forces from measurement; it does not derive them. Some inflationary and string-theory scenarios suggest these values might differ between regions of a larger multiverse, but that idea is not part of what the Big Bang itself claims. Nor does the model tell us whether the universe as a whole is finite or infinite. The region we can see is close to flat, but the total size and shape of space could be anything consistent with this.
 
-Why is there any reality at all?
+It does not settle whether time began. Pushed back far enough, the classical equations produce a singularity, a point where density and curvature become infinite and the theory stops giving answers. Most physicists read this as a signpost that says "our theory ends here," not as a description of a real object. Whether a beginning, a bounce or something stranger lies beyond it is the subject of the next two pieces. And most basically, the model does not explain why there is anything at all. Saying "the Big Bang caused the universe" is misleading for this reason: the Big Bang is not an agent but the name of an early stage and of the theory that describes it.
 
-A physical history of the universe is not automatically an explanation of existence itself.
+## A Theory Has a Domain
 
-## It Does Not Necessarily Explain a First Cause
+None of this is unusual in science. Newtonian mechanics was hugely successful without explaining atomic structure, and evolution by natural selection explains the diversity of life without explaining why chemistry exists. A theory can be excellent inside its domain while taking its starting conditions and foundations from outside.
 
-The phrase "Big Bang caused the universe" is misleading.
-
-The Big Bang is not an external agent.
-
-It is a name for an early cosmological regime and the framework describing its evolution.
-
-Asking what caused the Big Bang may also be ambiguous.
-
-Do we mean the hot dense state, inflation, spacetime, laws, or existence itself?
-
-Those are different questions.
-
-## It Does Not Prove Time Had a Beginning
-
-Classical cosmological models can become past-incomplete.
-
-But this does not automatically mean physics has established a literal first moment.
-
-Near regimes where curvature and density become extreme, classical general relativity is expected to be incomplete.
-
-A future quantum theory of gravity may change the description.
-
-Possible scenarios include a beginning, a bounce, a pre-Big-Bang phase, emergent time, cyclic behavior, or no-boundary structures.
-
-None is yet established as the final answer.
-
-## It Does Not Explain the Singularity
-
-A singularity is often treated in popular accounts as though it were a known physical object.
-
-It is not.
-
-In general relativity, singular behavior usually indicates that the classical spacetime description becomes incomplete.
-
-The equations may stop giving a physically meaningful continuation.
-
-That is not the same as understanding a point of infinite density.
-
-A singularity is often a signpost saying:
-
-**our theory has reached a boundary.**
-
-## It Does Not Explain Why the Universe Was So Uniform
-
-The cosmic microwave background shows that the early universe was extremely uniform across large regions.
-
-But widely separated regions in a simple non-inflationary Big Bang model may not have had enough time to exchange signals and reach thermal equilibrium.
-
-This is the **horizon problem**.
-
-Why do causally disconnected regions look so similar?
-
-Inflation was partly developed to address this.
-
-The original hot Big Bang framework does not solve the problem by itself.
-
-## It Does Not Explain Why the Universe Is So Close to Spatially Flat
-
-The observed universe is very close to spatial flatness on large scales.
-
-In basic Friedmann cosmology, present-day near-flatness appears to require very special early conditions.
-
-This is the **flatness problem**.
-
-Inflation provides a mechanism that can drive observable geometry toward flatness.
-
-Again, the simple Big Bang model alone does not explain the condition.
-
-## It Does Not Explain the Origin of Primordial Fluctuations by Itself
-
-The Big Bang framework describes how density differences can grow gravitationally.
-
-But where did the initial tiny fluctuations come from?
-
-Inflationary cosmology offers a famous answer: quantum fluctuations during inflation can be stretched to cosmic scales and later seed structure.
-
-Whether inflation is exactly correct in detail remains a research question.
-
-Structure growth and fluctuation origin are separate problems.
-
-## It Does Not Explain Why Matter Dominates Antimatter
-
-The early hot universe should have produced matter and antimatter abundantly.
-
-Yet today's observable universe is overwhelmingly matter-dominated.
-
-Some physical process must have generated a small asymmetry.
-
-This problem is called **baryogenesis**.
-
-The Standard Model contains relevant ingredients, but it does not appear sufficient to explain the observed asymmetry completely.
-
-The origin remains an active research problem.
-
-## It Does Not Explain Dark Matter's Identity
-
-The standard cosmological model includes dark matter because multiple observations indicate additional gravitating matter beyond visible baryonic matter.
-
-But Big Bang cosmology does not tell us exactly what dark matter is microscopically.
-
-The cosmological role is clearer than the particle identity.
-
-## It Does Not Explain Dark Energy's Nature
-
-Accelerated cosmic expansion is well supported observationally.
-
-The simplest model uses a cosmological constant.
-
-But why the cosmological constant has the observed value—or whether dark energy is something more complex—remains unresolved.
-
-Modern cosmology can describe accelerated expansion without fully explaining its underlying nature.
-
-## It Does Not Explain Why the Constants Have Their Values
-
-Why does the electron have its particular mass?
-
-Why do interaction strengths have their measured values?
-
-Why is the cosmological constant so small in natural theoretical units?
-
-Why are particle masses arranged as they are?
-
-The Big Bang framework takes many parameters from deeper physical theories or observations.
-
-It does not derive all of them.
-
-## It Does Not Explain Why the Laws Are What They Are
-
-Cosmology assumes physical laws:
-
-general relativity,
-quantum field theory,
-thermodynamics,
-particle physics.
-
-The Big Bang model uses these laws to reconstruct cosmic evolution.
-
-It does not automatically explain why those laws exist or why they have their mathematical form.
-
-## It Does Not Fully Explain the Arrow of Time
-
-The universe exhibits a strong thermodynamic arrow.
-
-Entropy increases toward what we call the future.
-
-Why did the universe begin in such a low-entropy macrostate?
-
-This is one of the deepest questions in statistical mechanics and cosmology.
-
-A hot early universe is not automatically a high-entropy universe once gravity is considered.
-
-The initial gravitational state appears unusually special.
-
-The Big Bang model describes that early state more readily than it explains why it had such low entropy.
-
-## It Does Not Tell Us Whether the Universe Is Finite
-
-Observations constrain the geometry of the observable universe.
-
-They do not yet determine the total global size or topology of the entire universe.
-
-The universe could be finite and much larger than the observable region.
-
-It could be infinite.
-
-The Big Bang model is compatible with multiple global possibilities.
-
-## It Does Not Tell Us Whether There Are Other Universes
-
-Some inflationary or quantum cosmological frameworks motivate multiverse scenarios.
-
-But the standard Big Bang model alone does not require one unique multiverse interpretation.
-
-Questions about other universes depend on extensions of the basic framework.
-
-## It Does Not Tell Us What "Before" Means
-
-If time extends earlier than the hot Big Bang phase, then "before" may be meaningful.
-
-If time itself emerges, it may not be.
-
-If the universe undergoes a bounce, there may be a previous contracting phase.
-
-If a no-boundary model applies, ordinary temporal language may fail near the origin.
-
-The Big Bang model does not settle this by itself.
-
-## A Model Has a Domain
-
-This is a general lesson in science.
-
-A theory can be spectacularly successful inside a domain without explaining its own boundary conditions or deeper foundations.
-
-Newtonian mechanics did not explain atomic structure.
-
-Quantum mechanics does not yet explain gravity completely.
-
-Evolution explains biological diversification without explaining the existence of chemistry.
-
-The Big Bang model explains cosmic evolution without answering every metaphysical origin question.
-
-That is normal science.
-
-## Inflation as an Extension
-
-Inflation was developed partly because the basic hot Big Bang picture left certain initial-condition puzzles unresolved.
-
-It can explain large-scale uniformity, near-flatness, and possible origins of primordial fluctuations.
-
-But inflation creates its own questions.
-
-What field drove it?
-
-How did it begin?
-
-How did it end?
-
-Was it eternal?
-
-Does it imply a multiverse?
-
-An explanation can solve one layer while opening another.
-
-## Deeper Physics May Rewrite the Earliest Story
-
-Quantum gravity could change our description of the earliest universe.
-
-General relativity treats spacetime classically.
-
-Quantum mechanics treats matter and fields quantum mechanically.
-
-At sufficiently extreme scales, both must participate.
-
-Until that synthesis is experimentally established, claims about the ultimate first moment should remain cautious.
-
-## Scientific Humility
-
-The phrase "science does not know yet" is often misunderstood as weakness.
-
-It is actually a sign of disciplined knowledge.
-
-We know a great deal about the universe after its earliest accessible phases.
-
-We know less about the regime where our current theories become incomplete.
-
-Marking that boundary honestly is more scientific than filling it with confident speculation.
-
-The most immediate unanswered question is this:
-
-If the hot Big Bang is not necessarily the absolute beginning, **was there a beginning at all?**
+What I take from this list is that the gaps are not all of the same kind, and they deserve different attitudes. The lithium problem and the Hubble tension are the ones I would watch most closely, because they are sharp, measurable disagreements inside the model's own territory, and historically that is how theories get revised: Mercury's orbit was a small, stubborn number before it became evidence for general relativity. The questions about laws and existence are of a different kind, and no improvement in telescopes may ever settle them. Saying "we do not know yet" about either group is not a weakness. It is more honest than filling the gaps with confident speculation. If the hot Big Bang need not be an absolute beginning, the obvious next step is to ask what the word "beginning" could mean at all.

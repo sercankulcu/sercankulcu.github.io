@@ -9,42 +9,12 @@ tags:
    - sleep
 ---
 
-After midnight, the computer became a different machine.
+It was always supposed to be one more attempt. The house had gone silent, the screen was the brightest object in the room, and a program that did not work, or something half understood from a forum, seemed only a few minutes away from being settled.
 
-During the day it was a tool for studying, writing code, searching for information, or finishing whatever needed to be finished. At night, when the house became silent and the screen was the brightest object in the room, it seemed to contain much more than that.
+During the day the computer was a tool for studying, writing code and finishing whatever had to be finished. After midnight it became a different machine. The attempt produced an error, the error produced a search, the search led to a forum, and the forum held a link that led somewhere else. Somewhere along that chain the original problem stopped being the point of the night, and I was wandering through pages, messages, code and music I had never planned to look at.
 
-I would sit down to solve one problem.
+The clock kept its own count. At two I could still believe that sleep was close. At three the idea was less convincing. By four, morning had started to feel like another technical problem approaching from outside, one I had no fix for.
 
-Perhaps a program did not work. Perhaps I wanted to understand something I had seen on a forum. I would tell myself that I only needed one more attempt.
+Some nights ended well. A mistake that had resisted me for hours would suddenly become obvious, and the fix would be one character, one setting, one idea I should have seen much earlier. On other nights morning won. I would look away from the screen and find the darkness near the window thinner and the birds already making noise, and the private world of the night closing.
 
-The attempt produced an error.
-
-The error produced a search.
-
-The search produced a forum.
-
-The forum contained a link.
-
-The link led somewhere else.
-
-At some point, the original problem was no longer the center of the night. I had entered a small labyrinth built from pages, messages, code, music, and things I had not planned to learn.
-
-The clock continued its ordinary work behind me.
-
-At two in the morning, I might still believe that sleep was close. At three, the idea became less convincing. By four, morning had begun to feel like another technical problem approaching from outside.
-
-Sometimes I solved what I had started.
-
-Those were satisfying nights. A mistake that had resisted me for hours would suddenly become obvious, and the computer would do exactly what I had wanted from the beginning. The solution could be one character, one setting, one idea I should have seen much earlier.
-
-Other nights, morning won.
-
-I would look away from the screen and notice that the room had changed. The darkness near the window was thinner. Birds had started making noise. The private world of the night was closing.
-
-There was something unhealthy in those hours, of course. Coffee could not replace sleep, and curiosity was not a medical excuse. But I remember the nights with affection because nobody had ordered me to stay awake.
-
-I stayed because the next answer always seemed close.
-
-The computer offered an almost endless promise: one more attempt, one more page, one more link.
-
-And somewhere inside that promise, morning waited.
+Coffee could not replace sleep, and curiosity is not a medical excuse. What surprises me now is that even the nights morning won do not feel wasted in memory. Nobody had asked me to stay awake. I stayed because I wanted to see what came next, and I think that was the real lesson of those hours, more than any single answer: I could follow a question until dawn without anyone grading the result. The next link was always the promise. Morning was always the price.

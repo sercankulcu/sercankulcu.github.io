@@ -12,312 +12,44 @@ tags:
    - interactions
 ---
 
-Particle physics often looks surprisingly simple on paper.
+On paper, particle physics can look surprisingly simple. Two lines come in, meet at a point, and two lines go out, perhaps with a wavy line running between them. It looks like a tiny sketch of particles flying towards each other, exchanging something, and flying apart. These pictures are **Feynman diagrams**, among the most famous tools in theoretical physics and among the most misunderstood. A Feynman diagram is not a film of invisible particles. It is a compact way of writing down one term in a quantum field theory calculation. Knowing the difference makes the diagrams more impressive, not less.
 
-A line enters.
+## A bookkeeping trick that became a way of thinking
 
-Another line enters.
+In the late 1940s, quantum electrodynamics was in trouble. Calculations of how electrons and light interact produced pages of algebra, and the more precise the calculation, the more often it gave infinite answers. Richard Feynman, then at Cornell, developed a private shorthand in which each piece of the calculation corresponded to a simple drawing. He first showed it at a small conference in the Pocono Mountains in 1948, where the audience, including Niels Bohr, found it hard to follow. It was Freeman Dyson who, in 1949, proved that Feynman's pictures gave the same results as the formal methods of Julian Schwinger and Sin-Itiro Tomonaga, and who explained how to use them. Within a few years they had spread through physics departments around the world, as the historian David Kaiser describes in *Drawing Theories Apart* (2005). Feynman liked them enough to have them painted on the side of his van.
 
-They meet at a vertex.
+The rules are simple to state. **External lines** stand for the particles that come in and go out, the ones that can in principle be prepared in an experiment or caught in a detector. A **vertex**, where lines meet, stands for an interaction the theory allows. In QED there is essentially one basic vertex: an electron line meets a photon line. Other theories have other vertices, and in quantum chromodynamics gluon lines can meet other gluon lines, because gluons carry colour charge themselves. **Internal lines** connect vertices inside the diagram. Each theory comes with a set of **Feynman rules** that turn every element of the picture into a mathematical factor: one for each external line, one for each vertex, a "propagator" for each internal line, a requirement that energy and momentum balance at every vertex, and an integration over any momentum that is not fixed. Without the rules, the drawing predicts nothing. With them, it is a precise instruction for building a formula.
 
-New lines leave.
+The visual details are partly convention. Some physicists draw time running upwards, others from left to right, and redrawing the same diagram at a different angle does not change the term it represents. In this notation an antiparticle moving forwards in time is mathematically equivalent to a particle line pointing backwards, an idea that Ernst Stueckelberg and Feynman both used. It is elegant and it makes calculations easier, but it is not evidence that positrons literally travel into the past.
 
-It resembles a tiny diagram of particles flying toward one another, exchanging something, and departing.
+## What virtual particles are not
 
-These pictures are **Feynman diagrams**.
+Internal lines are usually called **virtual particles**, and this is where most of the confusion begins. Take two electrons repelling each other. The standard cartoon says they exchange a virtual photon. That captures something true about QED, but read literally it invites questions with no answer. Which path did the photon take? When exactly did it exist? Could a detector halfway between the electrons catch it? An internal line is a propagator, a mathematical function in an expansion. It is not a detector event, and nothing in the theory says it is a particle travelling from one place to another.
 
-They are among the most famous tools in theoretical physics.
+One technical difference makes this clear. A real, free particle of mass $$m$$ always satisfies the relation
 
-They are also among the most misunderstood.
+$$E^2 = p^2c^2 + m^2c^4$$
 
-A Feynman diagram is not a literal movie of invisible particles.
+between its energy $$E$$ and momentum $$p$$; physicists say it is "on shell". The quantities carried by internal lines do not have to satisfy this relation, and in loop diagrams they take every possible value inside an integral. A "virtual photon" exchanged between two electrons can have a mass-like value that no real photon could have. That is a strong reason not to think of it as an ordinary particle that happens to be short-lived.
 
-It is a compact representation of terms in a quantum field theory calculation.
+It also shows what is wrong with a popular explanation. Many books say virtual particles briefly violate energy conservation by "borrowing" energy from the vacuum, which the uncertainty principle allows as long as the loan is repaid quickly. This is a poor story. In the standard formulation energy and momentum are conserved exactly at every vertex, and the energy-time uncertainty relation is not a licence to break conservation laws for short periods. What departs from the usual rules is the on-shell relation of the internal line, not conservation itself.
 
-## Why Diagrams Were Invented
+## Many diagrams, one prediction
 
-Quantum electrodynamics calculations can become extremely complicated.
+Quantum field theory calculates **amplitudes**, not probabilities, and amplitudes from different diagrams add together and interfere before being squared into a probability. Several different diagrams can describe the same process, with the same particles coming in and going out. It makes no sense to ask which one "really happened". You cannot say nature chose diagram number three. All of them are pieces of one calculation, not rival classical histories.
 
-Richard Feynman developed a diagrammatic method that made perturbative calculations easier to organize.
+The diagrams are organised by **perturbation theory**. When an interaction is weak, the amplitude can be written as a series in powers of the coupling constant. In QED that constant is the fine-structure constant, $$\alpha \approx 1/137$$, and each extra pair of vertices multiplies a diagram by roughly another factor of $$\alpha$$. The simplest diagrams, with no closed loops, are called **tree-level** diagrams and usually give the main part of the answer. Diagrams with loops add smaller and smaller quantum corrections, and they shift masses, magnetic strengths, scattering rates and the effective strength of the interaction itself.
 
-Instead of manipulating enormous expressions without visual structure, physicists could associate mathematical terms with diagrams.
+The best example is the magnetic strength of the electron. A simple theory predicts a value called $$g = 2$$. In 1947 experiments at Columbia found it slightly larger, and in 1948 Schwinger calculated the first loop correction, an extra amount of
 
-The diagrams became a language for bookkeeping.
+$$\frac{\alpha}{2\pi} \approx 0.00116,$$
 
-Their visual power was so strong that they also became a way to think.
+in close agreement with the measurement. Since then the calculation has been extended order by order. The most recent stage, carried out by Toichiro Kinoshita and his collaborators, involved 12,672 separate diagrams at the fifth order of the expansion. Theory and experiment now agree to better than one part in a billion, which makes this one of the most precise comparisons between prediction and measurement in all of science.
 
-## External Lines
+The method has limits. Diagrams are also used for the weak interaction, where W and Z lines describe decays, and for quarks and gluons at very high energies, where asymptotic freedom makes the strong coupling small. But at the low energies inside a proton, the strong coupling is close to one, and adding more loops no longer makes the answer better. There physicists use other tools, above all lattice QCD, introduced by Kenneth Wilson in 1974, which solves the theory numerically on a grid of points in spacetime. Feynman diagrams are a method for calculating with quantum field theory, not its definition.
 
-In a simple scattering calculation, external lines represent incoming and outgoing particle states.
+## From diagrams to detectors
 
-For example:
+At the Large Hadron Collider, diagrams link theory with the data. The Higgs boson discovered in 2012 is produced mostly through a diagram called gluon fusion, in which two gluons from the colliding protons create a loop of top quarks, which then produces the Higgs. One of its key decays, into two photons, also goes through a loop. Neither the gluons nor the top quarks in those loops are seen. What the ATLAS and CMS detectors record are tracks, energy deposits and timings. Physicists use the diagrams to calculate the expected rates and distributions, use detailed simulations of the detectors to predict what those distributions would look like in the data, and then compare. The diagram lives in the theory, not in the detector.
 
-an electron enters,
-another electron enters,
-two electrons leave.
-
-The diagram helps specify the process being calculated.
-
-These external states correspond to particles that can, in principle, be prepared or detected.
-
-## Vertices
-
-A **vertex** represents an interaction term allowed by the theory.
-
-In QED, an electron line can meet a photon line at a vertex.
-
-The mathematical rules assign a factor to that vertex.
-
-Which vertices are allowed depends on the field theory.
-
-The diagram therefore encodes the interaction structure of the theory.
-
-It is not arbitrary artwork.
-
-## Internal Lines
-
-Internal lines connect vertices.
-
-They are often described as **virtual particles**.
-
-This language is useful but dangerous.
-
-An internal line corresponds mathematically to a propagator inside a perturbative calculation.
-
-It should not automatically be interpreted as a directly observable particle briefly flying between two points.
-
-Virtual particles are not detector events.
-
-They are elements of the computational expansion.
-
-## The Famous Photon Exchange Picture
-
-Two electrons repel.
-
-A common cartoon says:
-
-the electrons exchange a virtual photon.
-
-This captures something useful about QED.
-
-But if interpreted too literally, it creates bad questions.
-
-Which photon path did the exchange particle take?
-
-When exactly did it exist?
-
-Could we detect it halfway?
-
-Those questions misunderstand the role of the internal line.
-
-The diagram represents a contribution to an amplitude.
-
-It is not a microscopic surveillance video.
-
-## Amplitudes, Not Classical Probabilities
-
-Quantum field theory calculates **amplitudes**.
-
-Amplitudes can add and interfere.
-
-Only after combining relevant amplitudes do we obtain probabilities for measurable outcomes.
-
-Different Feynman diagrams can contribute to the same physical process.
-
-You generally cannot say:
-
-"Nature chose diagram number three."
-
-The diagrams are components of the calculation, not mutually exclusive classical histories.
-
-## Perturbation Theory
-
-Feynman diagrams are especially associated with **perturbation theory**.
-
-If an interaction is sufficiently weak, a calculation can be expanded in powers of a coupling constant.
-
-Simple diagrams contribute at lower order.
-
-More complicated diagrams contribute at higher order.
-
-The expansion can be extraordinarily accurate when the coupling is small enough.
-
-QED is the classic example.
-
-## Tree-Level Diagrams
-
-The simplest diagrams often contain no closed loops.
-
-These are called **tree-level** diagrams.
-
-They usually give the leading approximation to a process.
-
-For many questions, tree-level calculations capture the dominant behavior.
-
-But precision physics requires more.
-
-## Loop Diagrams
-
-More complicated diagrams contain loops.
-
-Loop diagrams represent higher-order quantum corrections.
-
-They can modify particle masses, magnetic moments, scattering rates, and effective couplings.
-
-Loop calculations are essential to the extraordinary precision of modern particle physics.
-
-## One Process, Many Diagrams
-
-Consider electron-electron scattering.
-
-At lowest order, a simple photon-exchange diagram contributes.
-
-At higher orders, many more diagrams appear.
-
-Loops.
-
-Additional internal lines.
-
-Alternative interaction structures.
-
-The physical prediction comes from combining them according to the theory's rules.
-
-No single picture is "the event."
-
-## Feynman Rules
-
-A field theory defines **Feynman rules**.
-
-These tell us how to translate each diagrammatic element into mathematics.
-
-Rules specify factors for external lines, vertices, propagators, momentum conservation, and integration over internal variables.
-
-The diagram is valuable because it organizes an expression systematically.
-
-Without the rules, the picture has no predictive meaning.
-
-## Momentum Conservation
-
-At each vertex, energy and momentum are conserved according to the theory.
-
-The diagram helps track this.
-
-But internal virtual lines need not satisfy the same on-shell relation as directly observable free particles.
-
-This is one reason calling them ordinary temporary particles is misleading.
-
-They play a different mathematical role.
-
-## "Borrowing Energy" Is Misleading
-
-A popular explanation says virtual particles briefly violate energy conservation by "borrowing energy from the vacuum" as long as they pay it back quickly through the uncertainty principle.
-
-This is a poor explanation.
-
-Energy conservation is not casually suspended at Feynman vertices in the way the story suggests.
-
-The time-energy uncertainty relation does not grant permission to violate conservation laws temporarily.
-
-Virtual particles are better understood through propagators and internal lines in perturbative quantum field theory.
-
-## Time Direction in Diagrams
-
-Feynman diagrams are often drawn with time increasing upward or sideways.
-
-But the visual layout is partly conventional.
-
-Rotating or redrawing a diagram does not necessarily change the underlying mathematical contribution.
-
-The picture should not be read with the same literal spatial geometry as a photograph.
-
-It is symbolic notation.
-
-## Antiparticles and Reverse Lines
-
-In some diagrammatic conventions, antiparticles can be represented in ways suggestive of particles moving backward in time.
-
-This is mathematically elegant and useful.
-
-It should not be interpreted casually as proof that antimatter literally travels backward through everyday time.
-
-The diagrammatic language compresses algebraic relationships into visual form.
-
-## Feynman Diagrams in QED
-
-QED provides some of the cleanest examples.
-
-Processes include electron-electron scattering, electron-positron annihilation, pair production, and photon emission.
-
-Feynman diagrams organize contributions to these amplitudes.
-
-The theory's precision is remarkable.
-
-## Strong and Weak Interactions
-
-Feynman diagrams are also used in QCD and weak-interaction calculations.
-
-Quarks exchange gluons.
-
-Gluons interact with one another.
-
-Weak decays can be represented using W and Z bosons.
-
-But when couplings become strong, straightforward perturbation theory becomes less useful.
-
-Other tools, including lattice methods, become important.
-
-Feynman diagrams are a method, not the definition of quantum field theory.
-
-## Higgs Processes
-
-At particle colliders, Higgs production and decay channels are often represented using Feynman diagrams.
-
-Different production mechanisms contribute with different probabilities.
-
-Experimentalists compare predicted rates with observed events.
-
-The diagrams become bridges between field theory and detector statistics.
-
-## Diagrams and Experimental Events
-
-A particle detector records tracks, energy deposits, timing, and reconstructed objects.
-
-A Feynman diagram is not what the detector sees.
-
-Researchers use theory to calculate expected distributions.
-
-They use detector models to predict what those distributions would look like experimentally.
-
-Then data are compared with predictions.
-
-The diagram lives in the theoretical layer.
-
-## Why the Pictures Are So Powerful
-
-Even though they are not literal, Feynman diagrams reveal structure at a glance.
-
-They show which particles interact, which vertices are allowed, how perturbative orders grow, and which conservation rules apply.
-
-A good representation does not have to resemble reality visually to be useful.
-
-This will become a recurring theme when we study information, language, and models.
-
-## The Map Is Not the Territory
-
-Feynman diagrams are a perfect example of a broader principle.
-
-A representation can be extraordinarily predictive without being a photograph of the thing represented.
-
-Confusing model with reality creates category errors.
-
-The mathematical object and the physical process are related, but they are not identical.
-
-Physics repeatedly succeeds by using representations that are less intuitive than the world they predict.
-
-The next major cosmological question is historical.
-
-How did the universe move from its early hot dense state toward the structured cosmos we observe?
-
-That story begins with a name almost everyone knows and many people misunderstand:
-
-**the Big Bang.**
+Feynman diagrams are a good example of a broader point about science. A representation can be extremely accurate in its predictions without looking anything like the thing it represents. The diagrams show at a glance which particles interact, which vertices the theory allows, how the expansion grows and which conservation laws apply, and that is why they became the shared language of particle physics. Treating them as photographs leads to category errors, such as asking where a virtual photon was halfway through its trip. The skill they demand is the one most of modern physics demands: taking a picture seriously as a tool while keeping clear that the calculation, not the cartoon, carries the meaning.

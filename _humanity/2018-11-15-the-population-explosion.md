@@ -10,66 +10,18 @@ tags:
    - agriculture
 ---
 
-Agriculture did not necessarily make each person healthier. It made more people possible.
+Agriculture did not make each person healthier. It made more people possible. Around 10,000 BCE, before farming, the whole human population of the world was probably a few million people, roughly the size of a single large city today. Estimates vary widely, but by the first century CE there were perhaps 200 to 300 million. Farming made that increase possible, and it is probably the most important single consequence of the agricultural revolution.
 
-This may be its greatest historical consequence.
+The first reason is simple: farming concentrates food. Foragers need large territories because edible plants and animals are spread thinly across the landscape and the seasons. A field of wheat or rice puts a large amount of food into a small area, and stored grain stretches it through the year. Under many conditions the same land can feed many times as many farmers as foragers.
 
-Foraging populations require large territories. Food exists across landscapes and seasons. Agriculture concentrates calories. A field can support more people per unit area than hunting and gathering under many conditions.
+The second reason concerns births, and it is less obvious. Among the !Kung San of the Kalahari, studied by the demographer Nancy Howell and the anthropologist Richard Lee in the 1960s and 1970s, women usually had children about four years apart. A mother on the move had to carry her youngest child, often for many kilometres a day while gathering, and could not easily carry two. Children were breastfed for years, often several times an hour, which suppresses ovulation, and the women were lean and active, which also lowers fertility. Settled farming women did not have to carry their children across the landscape, and soft foods such as porridge and, later, animal milk allowed earlier weaning. Birth intervals shortened, sometimes to two years or less. Even if more children died, more survived to adulthood than before.
 
-That changes demography.
+Archaeologists can see this change in cemeteries. The French demographer Jean-Pierre Bocquet-Appel compared the proportion of children and young people in burial grounds from many parts of the world before and after the start of farming. Wherever farming arrived, the share of young people rose within a few centuries, a sign of higher birth rates. He called this the Neolithic Demographic Transition, and found the same pattern in Europe, the Middle East, North Africa and North America.
 
-Settled women may also have shorter intervals between births than highly mobile foragers because carrying multiple young children becomes less limiting. Population grows. More children survive to reproduce. Villages expand. New villages form. Farming spreads.
+Growing villages sent out new settlers, and farming spread with them. In the 1970s the archaeologist Albert Ammerman and the geneticist Luca Cavalli-Sforza used radiocarbon dates to show that farming spread from the Middle East into and across Europe at an average rate of about one kilometre a year. They called it a "wave of advance": each generation, a few families moved slightly beyond the frontier and founded new farms. Ancient DNA has since confirmed that early European farmers were largely descended from migrants whose ancestors came from Anatolia, not from local foragers who simply adopted crops.
 
-This creates a demographic engine.
+Numbers became a form of power. A larger population meant more workers, more soldiers and more people to tax, and over time farming societies absorbed or pushed aside foraging peoples almost everywhere their crops could grow. Large populations also needed new ways of governing. A band of thirty can settle matters by talking around the fire; a town of ten thousand needs officials, records and rules. Many of the institutions described in later chapters, from writing to law to the state, began as ways of managing large numbers of people who did not know one another.
 
-Even if individual quality of life declines in some respects, a population system can expand. This distinction is essential. Evolutionary and historical success do not equal happiness.
+Growth was still slow by modern standards. Famine, war and above all disease kept death rates high, and for thousands of years population rose and fell with harvests and epidemics. In 1798 Thomas Malthus argued that population would always tend to outgrow the food supply until misery or vice brought it back down. For most of history he was not far wrong. The world reached its first billion people only around 1804. Then improved farming, sanitation and medicine cut death rates, and the second billion came by 1927. Today there are more than seven and a half billion.
 
-A society with more births can outnumber a society with fewer. Numbers become power. More workers. More soldiers. More farmers. More tax base.
-
-Population growth eventually supports states.
-
-This is why agriculture spread so widely. A farming population can occupy territory densely enough that returning to foraging becomes impossible without major population loss. The system locks in.
-
-Population also creates specialization. Ten people must each do many tasks. Ten thousand people can divide labor. Specialists emerge. Potters. Metalworkers. Builders. Priests. Administrators. Soldiers. Traders.
-
-Division of labor increases skill. It also increases interdependence. A specialist cannot survive alone. The more complex society becomes, the more individuals depend on strangers.
-
-Population therefore creates both capability and fragility. A large society can build irrigation systems. It can also collapse if food distribution fails.
-
-Scale magnifies everything.
-
-Population growth changes politics too. Face-to-face consensus becomes difficult. A village can discuss. A city needs administration. Records. Officials. Rules. Hierarchies.
-
-The number of people becomes an institutional problem. Civilization is partly the technology of coordinating strangers at scale.
-
-Population also alters environment. More fields. More wood. More water use. More waste. More hunting around settlements. Human ecological impact grows.
-
-The agricultural revolution therefore begins a long trend toward planetary transformation.
-
-For thousands of years, growth remained relatively slow by modern standards. Disease, famine, war, and high child mortality limited population. Then industrialization changed the balance dramatically.
-
-Agricultural productivity improved. Sanitation improved. Medicine improved. Mortality declined. World population accelerated.
-
-This modern explosion is far later than the first farming transition, but its foundation lies in the agricultural ability to generate surplus.
-
-Population growth creates a philosophical problem. Is more humanity automatically better?
-
-A world with more people contains more possible joy, creativity, knowledge, and relationships. It also requires more resources and can contain more suffering. Ethics becomes complicated when quantity enters.
-
-Is the goal to maximize number of lives? Average quality of life? Freedom? Sustainability?
-
-There is no simple answer. Demography forces moral systems to confront trade-offs.
-
-Population also changes individual anonymity. In a small group, everyone matters socially because everyone is known. In a large society, most people are strangers. Institutions replace personal recognition.
-
-A number can represent thousands. Casualty statistics. Tax records. Census categories. Human beings become administratively abstract.
-
-This creates efficiency. It also creates moral distance.
-
-One death is a tragedy. A million can become a statistic.
-
-Large societies require us to care about people we cannot personally imagine. That is psychologically difficult.
-
-Agriculture increased human numbers. Civilization then had to invent moral and political systems capable of treating strangers as persons.
-
-We are still learning how to do that.
+Malthus did not foresee the second half of the story. As societies grew richer, more urban and better educated, and as child mortality fell, families began to choose to have fewer children. In much of Europe and East Asia, birth rates are now below the level needed to keep populations stable. The agricultural revolution began by loosening the limits that mobile life placed on births. The modern world has brought a new limit, this time chosen by parents.

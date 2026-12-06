@@ -11,23 +11,23 @@ tags:
   - technology
 ---
 
-In 2018 you cannot plan a PC without first looking at prices. Cryptocurrency mining pushed graphics cards well above list price through 2017 and into this year, and memory has been just as painful: DDR4 prices roughly doubled between mid-2016 and mid-2017 and are still far above where they were two years ago. Things are easing, but slowly. On top of that, the fastest graphics card on the market is more than a year old and everyone is waiting for NVIDIA's next step. With all that, here is the machine I would build on July 1, 2018, gaming first and reliability close behind.
+Graphics cards are finally back on the shelves. After a winter in which miners bought almost anything with a GPU on it, cryptocurrency prices fell in the spring and card prices have been sliding toward list ever since. Memory is the new pain: DDR4 roughly doubled in price between mid-2016 and mid-2017, and a 16 GB kit still costs far more than it did two years ago. So the build I would put together on July 1, 2018 is shaped as much by the price lists as by the benchmarks. As usual, it is meant for games first, with parts I would trust to last.
 
-### The situation
+### Where things stand
 
-NVIDIA's Pascal architecture, launched in 2016, is still the only real choice for enthusiasts. AMD's Vega (2017) cannot match the GTX 1080 Ti at the top. Rumors of a new NVIDIA architecture called Turing are everywhere, but nothing has been announced as of today. The honest advice is to buy now or wait for an unknown date.
+The graphics market has not moved in a year. NVIDIA's Pascal cards from 2016 still own the top end, and AMD's Vega 64, which arrived last August, competes with the GTX 1080 but not with the 1080 Ti. Everyone expects NVIDIA's next generation, and the name Turing is in every rumor, but at Computex in early June Jensen Huang answered the question of a launch date with "It's a long time from now." Nobody knows whether he meant two months or ten.
 
-Mining profits have fallen, so GPU prices have partly come back toward normal, but stock is still uneven from shop to shop.
+Processors are another story. Intel's 8th-generation Core chips (Coffee Lake) finally brought six cores to the mainstream desktop last October. They use the same LGA 1151 socket as before but need a new 300-series motherboard, which annoyed many owners of Z270 boards. In June Intel added the i7-8086K, a limited anniversary edition that reaches 5 GHz on one core. AMD answered in April with the Ryzen 2000 series on a 12 nm process. The Ryzen 7 2700X has eight cores, sixteen threads, a better boost algorithm than last year's 1800X, and a decent Wraith Prism cooler in the box. AMD has also promised to support the AM4 socket until 2020, which matters if you plan to upgrade the CPU later.
 
-The CPU side is much more lively. Intel's Coffee Lake (8th generation) brought six cores to the mainstream platform after years of four. AMD's Ryzen 2000 series launched in April, with the Ryzen 7 2700X at the top, and it is genuinely competitive.
+There is one more 2018 factor: Spectre and Meltdown. The microcode and operating system patches released since January cost little in games but can slow down storage-heavy and system-call-heavy work. Both vendors are affected by Spectre; Meltdown mainly hits Intel.
 
-People are playing Far Cry 5, God of War (a PS4 exclusive, but discussed everywhere) and the console version of Monster Hunter: World, with PC players still waiting for their port. The Witcher 3 remains a standard GPU benchmark.
+On screens, this summer means Far Cry 5, the newly released Vampyr, and a lot of waiting for the PC version of Monster Hunter: World. The Witcher 3 is still the standard stress test.
 
-### The build
+### The parts
 
 - **CPU:** Intel Core i7-8700K
 - **GPU:** NVIDIA GeForce GTX 1080 Ti 11 GB
-- **Motherboard:** ASUS ROG Maximus X Hero
+- **Motherboard:** ASUS ROG Maximus X Hero (Z370)
 - **Memory:** 16 GB DDR4-3200
 - **Storage:** Samsung 970 EVO 1 TB NVMe
 - **Power supply:** Seasonic Focus Plus Gold 750 W
@@ -35,25 +35,25 @@ People are playing Far Cry 5, God of War (a PS4 exclusive, but discussed everywh
 - **CPU cooling:** Noctua NH-D15
 - **Gaming target:** 1440p/144 Hz or 4K/60
 
-### The hardest choice: Intel or AMD
+### i7-8700K or Ryzen 7 2700X
 
-This is the most interesting CPU decision in the series so far. The Ryzen 7 2700X has eight cores and sixteen threads at a similar price to the i7-8700K. For a gaming-first machine, the 8700K is ahead in most gaming benchmarks thanks to Intel's higher single-core performance and lower memory latency. For streaming, content creation or video encoding alongside games, the 2700X's extra cores make it a sensible alternative. I am building for gaming first.
+This is the closest CPU decision in years. The two chips cost about the same. The 2700X has two more cores and a cooler included; the 8700K has six cores, twelve threads and a 4.7 GHz turbo. In most games at 1440p the difference is small, because the graphics card sets the limit. At high refresh rates, where the CPU has to prepare 144 frames a second, Intel's higher clocks and lower memory latency still give it a lead of roughly ten percent in many titles. If I streamed my games or edited video on the same machine, I would choose the 2700X without much thought. For a pure gaming box, I give the 8700K a narrow win. The 8086K is a nice collector's item, but it is essentially a hand-picked 8700K for more money.
 
 ### The graphics card
 
-No successor to Pascal has been announced. The GTX 1080 Ti, with 11 GB of GDDR5X, 3584 CUDA cores and 484 GB/s of memory bandwidth, is still the fastest gaming GPU you can buy. Without knowing when the next generation will come or what it will be, waiting is pure guesswork. I would buy the 1080 Ti.
+The GTX 1080 Ti has 3584 CUDA cores, 11 GB of GDDR5X and 484 GB/s of memory bandwidth, and it is still the fastest gaming card on sale. With prices back near normal it is easier to justify than it was in the winter. The risk is clear: whatever NVIDIA announces next will make it look old.
 
-### What it costs
+### Cost
 
-About **$1,850–2,100** for the whole system at U.S. prices. The 16 GB memory kit costs noticeably more than it would have two years ago, and the GPU price is worth checking in more than one shop.
+Around **$1,850–2,100** in the US. Compared with the same class of machine a year ago, the graphics card is easier to find and the memory is more expensive.
 
 ### Weak point
 
-The graphics card is the same choice as in the 2017 build. A year of Pascal at the top has brought no competitor and no upgrade. Anyone who bought a 1080 Ti last summer has no reason to replace it now, and anyone buying today gets a card that is already a year old, with a new generation possibly months away.
+Buying a two-year-old architecture at full price. It is still the fastest choice, but the money goes into a design whose replacement is clearly on the way.
 
-### My verdict
+### Verdict
 
-I would rather have six months of excellent gaming than six months of waiting for a product nobody has announced. The six-core 8700K finally gives the 1080 Ti a processor that does not hold it back, and the Meshify C's strong airflow suits the card's heat. I am judging only what was on sale by July 1, and in 2018 that means paying a little extra for memory and putting up with an old GPU.
+Waiting for an unannounced card can last forever, and the 1080 Ti will run every current game well at 1440p for years. What makes this year's build different is the processor: for the first time in a long while, both companies offer a chip I would be happy with, and the choice depends on how you use the machine rather than on which brand is simply better.
 
 ## Afterwards
 

@@ -13,418 +13,46 @@ tags:
    - limits
 ---
 
-Gödel showed that sufficiently strong formal theories are incomplete.
+Gödel showed that sufficiently strong formal theories are incomplete. Incompleteness, however, is only one kind of limit. In the same few years of the 1930s, two other results changed the picture. Alonzo Church showed that not every formal question can be decided mechanically, and Alfred Tarski showed that a rich enough language cannot define its own truth. It is worth keeping the three apart, because they are often blurred into one vague claim about "the limits of logic."
 
-But incompleteness is only one kind of limit.
-
-Two other major results reshape the picture:
-
-- Church's undecidability theorem,
-- Tarski's undefinability theorem.
-
-Together they show that:
-
-- not every formal question can be decided mechanically,
-- not every truth predicate can be safely defined inside the language it describes.
-
-## Three Different Limits
-
-It helps to separate them.
-
-### Gödel
-Limits what sufficiently strong effective theories can prove.
-
-### Church
-Limits what algorithms can decide.
-
-### Tarski
-Limits how truth can be defined inside sufficiently expressive languages.
-
-The results interact.
-
-They are not identical.
+Put briefly, Gödel limits what an effective theory can **prove**, Church limits what an algorithm can **decide**, and Tarski limits how **truth** can be defined inside a language. One concerns proof, one computation, one meaning. The results are connected, and the proofs share a family resemblance, but they are not the same theorem told three times.
 
 ## Church and the Decision Problem
 
-Hilbert's Entscheidungsproblem asked:
+In 1928 Hilbert and Ackermann posed the *Entscheidungsproblem*: is there a mechanical procedure that takes any formula of first-order logic and decides, in finitely many steps, whether it is logically valid? In 1936 Church answered no, and Alan Turing reached the same answer independently a few months later.
 
-Is there a mechanical procedure that determines whether any first-order formula is logically valid?
+This can look strange at first, because first-order logic is complete. Gödel proved in 1929 that every valid first-order formula has a proof. So why not simply list all possible proofs, one after another, until a proof of the formula appears? The trouble is the other side. If the formula is valid, the search eventually stops. If it is not valid, the search may run forever, and at no point can we tell whether a proof is still coming or will never come. Completeness gives a procedure that *recognizes* validity, not one that always *decides* it.
 
-Alonzo Church proved:
-
-No.
-
-First-order validity is undecidable.
-
-## Why Completeness Does Not Save Decidability
-
-First-order logic is complete.
-
-Every valid formula has a proof.
-
-Therefore we can enumerate proofs until a proof appears.
-
-But for an invalid formula, proof search may run forever.
-
-Completeness gives recognition of validity.
-
-Not a terminating decision procedure.
-
-## Church's Lambda Calculus
-
-Church formalized effective computation using lambda calculus.
-
-He showed that certain decision problems cannot be solved by any lambda-definable procedure.
-
-This gave a rigorous negative answer to Hilbert's dream.
-
-## Turing's Independent Route
-
-Alan Turing developed Turing machines and reached an equivalent boundary.
-
-His halting problem made undecidability computationally vivid.
-
-Different formalisms converged.
-
-This convergence supports the Church–Turing thesis.
-
-## Effective Procedure Becomes Formal
-
-Before Church and Turing, "mechanical method" was intuitive.
-
-After them, effective computation had precise mathematical models.
-
-That made impossibility provable.
-
-We could finally prove that no algorithm exists for some tasks.
+To prove that no procedure exists at all, Church first needed a precise definition of "procedure." He used his lambda calculus and showed that no lambda-definable function solves the problem. Turing used his machines and the halting problem. The two models turned out to compute exactly the same functions, and this agreement between quite different formalisms is a large part of the evidence for the Church–Turing thesis: that these models capture everything we would intuitively call an effective method. Before 1936, "mechanical method" was an informal idea, and one could only fail to find an algorithm. Afterwards it was possible to prove that none exists.
 
 ## Tarski and Truth
 
-Alfred Tarski studied another dangerous concept:
+Tarski took up a different and older troublemaker: truth. His starting point was the T-schema, the idea that
 
-**truth**.
+"Snow is white" is true if and only if snow is white.
 
-Can a sufficiently expressive formal language contain a predicate:
-
-$$
-True(x)
-$$
-
-that correctly applies to exactly the codes of its own true sentences?
-
-For arithmetic-like languages, Tarski's answer is no under standard assumptions.
-
-## Undefinability of Truth
-
-Very roughly, Tarski's theorem says:
-
-The set of true sentences of arithmetic cannot be defined within arithmetic itself in the required full way.
-
-A sufficiently rich language cannot contain its own unrestricted truth predicate while satisfying the expected truth conditions.
-
-## T-Schema
-
-Tarski captured ordinary truth through patterns such as:
-
-"Snow is white" is true iff snow is white.
-
-Formally:
+In a formal language with a truth predicate, this becomes
 
 $$
 True(\ulcorner P\urcorner)\leftrightarrow P
 $$
 
-for sentences P.
+for each sentence $$P$$. The question is whether a language like arithmetic can contain a formula $$True(x)$$ that satisfies this for *all* of its own sentences.
 
-The problem arises if a language can apply such a truth predicate to all of its own sentences.
+Tarski's theorem (1933, published in German in 1936) says it cannot. The reason is the Liar paradox in formal dress. Using the same diagonal method as Gödel, one can build a sentence $$L$$ that says "$$L$$ is not true." Plug $$L$$ into the T-schema and you get $$L$$ true if and only if $$L$$ is not true, a contradiction. So the set of true sentences of arithmetic cannot be defined within arithmetic.
 
-## The Liar Returns
+Tarski's way out was a hierarchy. An object language $$L_0$$ cannot define its own truth, but a richer metalanguage $$L_1$$ can define truth for $$L_0$$, a still richer $$L_2$$ can define truth for $$L_1$$, and so on. Natural languages such as English do not respect this separation. We can say "This English sentence is false," and that freedom is exactly what makes the Liar possible. Formal languages avoid the paradox by giving up that kind of closure. So Tarski does not deny truth; he gives rigorous definitions of it, but always from one level up.
 
-Suppose the language can define unrestricted truth for itself.
+## Provability and Truth Pull Apart
 
-Then diagonalization can produce a sentence L saying:
+Set beside Gödel, Tarski's theorem sharpens an important contrast. Gödel works with a *provability* predicate, and provability can be expressed inside arithmetic, because checking a proof is a mechanical matter. Truth cannot. For an effectively axiomatized theory the theorems can be listed one by one by a machine, so the theorem set is computably (recursively) enumerable. The set of all true sentences of arithmetic is not. If it were, we could take it as the theorem set of a complete, consistent, effective theory, and Gödel's first theorem says no such theory exists. Arithmetic truth outruns anything a machine can list.
 
-"L is not true."
+This is a useful way to see all three results as one triangle. Church: no general decider for first-order validity. Gödel: no complete, consistent, effective theory of sufficiently strong arithmetic. Tarski: no full internal definition of arithmetic truth. In each case something tries to represent itself at its own level, and the boundary between object and meta, or syntax and semantics, refuses to collapse.
 
-We recover the Liar structure.
+## Power, Control, and Misreadings
 
-Self-reference plus an unrestricted truth predicate creates contradiction.
+None of this means formal logic is weak. Only a powerful system can express and prove such limits about itself; a ruler that measures its own length is not broken but calibrated. Weaker systems often escape the limits altogether. Propositional logic is decidable, and so is Presburger arithmetic (Mojżesz Presburger, 1929), which has addition but no multiplication. The limits appear only once a system can express enough arithmetic to talk about its own syntax.
 
-## Tarski's Hierarchy
+That trade-off between expressive power and control shows up well beyond logic. Type systems block certain kinds of self-application in much the way Tarski's hierarchy blocks a language from talking about its own truth. Database query languages without general recursion can promise that every query terminates and can be optimized; adding unrestricted recursion buys power and loses those guarantees. Program verifiers cannot decide every interesting property of arbitrary programs, so practical tools restrict the language, the specifications, or the kind of analysis they perform. In each case success comes from deliberately limited expressiveness.
 
-One solution is a hierarchy of languages.
-
-Object language:
-
-$$
-L_0
-$$
-
-cannot define its own truth predicate.
-
-A metalanguage:
-
-$$
-L_1
-$$
-
-can define truth for $$L_0$$.
-
-A still higher language:
-
-$$
-L_2
-$$
-
-can discuss truth in $$L_1$$.
-
-And so on.
-
-## Semantic Closure Has a Price
-
-Natural languages like English seem semantically closed.
-
-We can say:
-
-"This English sentence is false."
-
-That flexibility generates paradox.
-
-Formal languages can avoid paradox by controlling expressive closure.
-
-Precision requires restrictions.
-
-## Truth vs Provability Again
-
-Gödel uses a predicate for:
-
-provability.
-
-Tarski restricts:
-
-truth.
-
-This difference is fundamental.
-
-Provability is syntactic and effectively representable.
-
-Full arithmetic truth is semantically richer.
-
-## Arithmetic Truth Is Not Computably Enumerable
-
-The set of all true sentences of standard arithmetic is not recursively enumerable.
-
-If it were effectively enumerable, it could serve as the theorem set of a complete effective theory.
-
-Gödel prevents that.
-
-Truth outruns effective theorem enumeration.
-
-## Provability Is Computably Enumerable
-
-For an effectively axiomatized theory, proofs can be enumerated.
-
-Therefore its theorem set is recursively enumerable.
-
-This contrast is central:
-
-provability is mechanically enumerable.
-
-Arithmetic truth is not.
-
-## Church, Gödel, Tarski as a Triangle
-
-We can summarize:
-
-### Church
-No general decider for first-order validity.
-
-### Gödel
-No complete effective consistent theory of sufficient arithmetic strength.
-
-### Tarski
-No full internal truth definition for arithmetic.
-
-The limits concern:
-
-- algorithm,
-- proof,
-- semantics.
-
-## Why These Results Were Surprising
-
-Formalization began as a project of control.
-
-Make reasoning precise.
-
-Make proof mechanical.
-
-Remove ambiguity.
-
-The surprising outcome was that formalization made limits visible.
-
-The stronger the formal tools became, the more precisely they could prove where they fail.
-
-## Limits Are Not Defects
-
-A limitation theorem is not evidence that formal logic is weak.
-
-Quite the opposite.
-
-Only a powerful formal system can express and establish such limits.
-
-A ruler that reveals its own finite length is not useless.
-
-It is calibrated.
-
-## Restricted Systems Can Escape
-
-Not every formal system is incomplete or undecidable.
-
-Propositional logic is decidable.
-
-Presburger arithmetic is decidable.
-
-Weak systems can have strong metatheoretic properties.
-
-The limits emerge when expressive power crosses certain thresholds.
-
-## Expressiveness vs Control
-
-There is a recurring tradeoff:
-
-more expressive language
-
-→ more things can be represented,
-
-but often:
-
-→ less decidability,
-→ less completeness,
-→ more self-reference.
-
-Power has formal costs.
-
-## Type Systems as Control
-
-Type systems can prevent dangerous self-application.
-
-Tarski-style hierarchies prevent unrestricted self-truth.
-
-Restricted languages often sacrifice expressive freedom to gain safety.
-
-This pattern appears across logic and computing.
-
-## Databases
-
-Database query languages illustrate the tradeoff too.
-
-Restricting expressive power can guarantee:
-
-- termination,
-- optimization,
-- decidability.
-
-Adding unrestricted recursion may increase power while complicating analysis.
-
-Formal design is balancing expressiveness and tractability.
-
-## Verification
-
-A verifier cannot decide every interesting semantic property of arbitrary programs.
-
-So verification systems restrict:
-
-- programming language,
-- specification language,
-- analysis domain.
-
-Again, practical success comes from controlled expressiveness.
-
-## Does Tarski Mean Truth Is Impossible?
-
-No.
-
-Tarski does not deny truth.
-
-He provides rigorous semantic definitions of truth for formal languages from suitably stronger metalanguages.
-
-The limitation concerns self-contained unrestricted truth definition.
-
-## Does Church Mean Reasoning Is Impossible?
-
-No.
-
-Church does not say no logical questions are decidable.
-
-Many are.
-
-The theorem says no one algorithm solves all first-order validity instances.
-
-## Does Gödel Mean Proof Is Futile?
-
-No.
-
-Most mathematics remains provable.
-
-Gödel shows that no suitable fixed effective formal system captures all arithmetic truth.
-
-Mathematics becomes open-ended, not meaningless.
-
-## A Shared Structural Theme
-
-All three results involve boundaries between levels:
-
-- object and meta,
-- syntax and semantics,
-- program and description.
-
-Self-representation pushes against these boundaries.
-
-The resulting limitations are not accidental.
-
-## Formal Systems Cannot Contain Everything at Once
-
-We often want a system that is simultaneously:
-
-- expressive,
-- complete,
-- consistent,
-- decidable,
-- self-verifying,
-- semantically closed.
-
-The great limit theorems show that these goals cannot all be combined freely.
-
-Formal architecture requires tradeoffs.
-
-## The Philosophical Lesson
-
-Church, Gödel, and Tarski replaced vague claims about "the limits of reason" with precise mathematical theorems.
-
-They showed specific limits of:
-
-- algorithms,
-- proof systems,
-- truth definitions.
-
-The lesson is not that reason fails.
-
-It is that reason can map some of its own boundaries.
-
-## The Next Question
-
-But how far should we generalize from these theorems?
-
-Do formal limits imply limits to:
-
-- human thought,
-- science,
-- explanation,
-- knowledge itself?
-
-That broader question is much harder.
-
-The next essay asks:
-
-**Are there limits to reason?**
+The theorems are also easy to overstate. Church does not say logical questions are undecidable; many classes of them are decidable, and no single algorithm handles all of them. Gödel does not make proof futile; most mathematics is proved in the usual way, and the theorem says only that no fixed effective system captures all arithmetic truth. Tarski does not abolish truth. What the three results show together is that we cannot have everything at once: a system that is expressive, complete, consistent, decidable, self-verifying and semantically closed. Formalization started as a project of control, an effort to make reasoning precise and mechanical. Its surprising outcome was that the sharper the tools became, the more exactly they could map their own edges. How far that map extends beyond formal systems, to science or human thought, is a much harder question.

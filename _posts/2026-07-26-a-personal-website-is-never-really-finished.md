@@ -36,4 +36,10 @@ The practical reality of an unfinished site is that links break, dependencies ag
 
 My current approach: fix broken links and clear factual errors when I notice them; mark older posts with their original date prominently so readers can calibrate; leave old work otherwise intact unless it is actively misleading. The site is a record of what I thought when I wrote, not a claim that I still think it.
 
-In 2026, AI-generated content is everywhere and growing. A site that has been consistently maintained by a person, changing over time in ways that reflect genuine thought rather than generated text, is its own kind of signal. The unfinished quality — the posts that trail off, the sections that were started and stopped, the old pages with visual styles no one would choose today — is evidence of something real. I would rather have that than a polished surface over nothing particular.
+## Why it still makes sense in 2026
+
+There is an obvious argument against all this effort. Fewer people reach small websites through search than a few years ago. Search engines now answer many questions with an AI summary at the top of the page, and a Pew Research Center study published in July 2025 found that Google users clicked a normal search result in 8% of visits when such a summary appeared, against 15% when it did not. At the same time, generated articles fill the results for almost any common question. A personal site is not going to win that competition for traffic.
+
+I think it competes on something else. A generated article has no history: it was produced in one go and will never be corrected by the person who wrote it, because there is no such person. A site that one person has kept for years carries its own evidence. The dates, the old styles, the posts that were later updated with a note, even the sections that were started and never finished show that someone was here, thinking and changing their mind. A reader who lands on such a page can judge the writer, not only the paragraph. I would rather offer that, with all its rough edges, than a polished surface that could have come from anywhere.
+
+**Sources:** [Pew Research Center on clicks when Google shows an AI summary](https://www.pewresearch.org/short-reads/2025/07/22/google-users-are-less-likely-to-click-on-links-when-an-ai-summary-appears-in-the-results/)

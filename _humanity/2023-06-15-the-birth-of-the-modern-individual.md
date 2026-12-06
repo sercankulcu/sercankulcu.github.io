@@ -11,60 +11,26 @@ tags:
    - identity
 ---
 
-The individual did not suddenly appear in modern Europe. Humans always had personal desires, conflicts, identities, and inner lives. What changed was the social importance given to individual autonomy.
+The individual did not suddenly appear in modern Europe. People have always had private desires, quarrels and inner lives, and ancient literature is full of them. What changed between roughly 1500 and 1800 was the weight that a society gave to the single person's judgment. Who decides your religion, your occupation, your spouse, your political loyalty? For most of history the honest answer was: mostly your family, your village, your guild, your church and the status you were born into. Over these three centuries, in parts of Europe, the sphere in which a person was expected to choose for themselves slowly grew.
 
-Who decides your religion, occupation, marriage, beliefs, political loyalty, or place in society?
+## Conscience, print and the essay
 
-For much of history, many of these answers were heavily shaped by family, class, village, guild, religion, and inherited status. Modernity gradually expands the sphere in which the person is expected to choose.
+One famous scene marks the change. In April 1521 Martin Luther stood before the Holy Roman Emperor at the Diet of Worms and was ordered to withdraw his writings. He refused unless he could be shown his error from scripture and plain reason, saying that his conscience was captive to the word of God and that it was neither safe nor right to act against conscience. The words "Here I stand, I can do no other" were probably added in later printed versions, but the claim itself was new enough. A monk set the authority of his own reading against the emperor and the pope.
 
-This is liberating. And psychologically demanding.
+Printing made that kind of private judgment ordinary. Once Bibles, pamphlets and books could be owned cheaply, reading moved from the church and the lecture hall into the home, and readers could compare, disagree and form opinions alone. Protestant regions in particular encouraged ordinary people to read scripture for themselves.
 
-The Protestant Reformation contributed to this shift in some regions by emphasizing personal engagement with scripture and conscience. Print culture expanded private reading, markets expanded occupational mobility, cities weakened some traditional community controls, and political philosophy increasingly treated individuals as bearers of rights.
+Sixty years after Worms, Michel de Montaigne published the first edition of his *Essays* (1580). In the note to the reader he explained that he himself was the subject of his book. Nobody had quite done this before: a whole book about one man's changing moods, habits, illnesses and doubts, written not as a saint's confession or a ruler's chronicle but simply because the self seemed worth examining. In 1637 René Descartes went further and made the thinking self the starting point of all certain knowledge. When everything else could be doubted, "I think, therefore I am" remained.
 
-The modern self becomes morally prior to some inherited roles.
+## The self as owner of itself
 
-This is a profound transformation. A person can say: my family expects this, but I choose otherwise; my ruler commands this, but I have rights; my community believes this, but my conscience disagrees.
+Political philosophy turned this inner independence into a legal idea. In his *Second Treatise of Government* (1689), John Locke wrote that every man has a property in his own person, to which nobody else has any right. From that starting point, government needed the consent of individuals, and a person's body, labour and conscience were not simply at the disposal of a lord or king. The idea was applied very unequally in Locke's own time, but it gave later movements a principle to appeal to.
 
-Autonomy becomes virtue.
+Families changed more slowly than philosophy. The historian Lawrence Stone argued in 1977 that English marriages moved over these centuries from arrangements between families towards "affective individualism," marriages chosen for personal affection. Other historians think he exaggerated the change and underestimated love in earlier marriages. Still, by the late eighteenth century the novel, with its heroines who resist their parents' choice of husband, had made personal choice in love a central moral theme. When Jean-Jacques Rousseau began his *Confessions*, published in 1782, he claimed that he was made unlike anyone he had ever seen. Being different had become something to declare rather than hide.
 
-But choice creates responsibility. If identity is inherited, failure can be explained through fate or role. If identity is chosen, failure feels personal.
+## The word arrives with a warning
 
-Modern freedom therefore produces new forms of anxiety. What career should I choose? Who should I become? What do I believe? What lifestyle is authentic?
+The word "individualism" arrived later, and with a warning attached. In the second volume of *Democracy in America* (1840), Alexis de Tocqueville described individualism as a calm feeling that leads each citizen to withdraw into a small circle of family and friends and leave the larger society to look after itself. He distinguished it from selfishness, which is an old vice. Individualism, he thought, was a new habit created by democratic equality: when nobody is tied to a lord or a guild, each person can come to believe that they owe nothing to anyone and expect nothing from anyone.
 
-The traditional world can feel restrictive. The modern world can feel directionless.
+Tocqueville saw both sides of the same change. The freedom that allowed Luther to defy an emperor and Locke to deny a king's ownership of his subjects also loosened the bonds that had once given people help and direction. A world of inherited roles can feel like a cage, but it at least tells people what to do. A world of choice opens the cage and leaves them to work out the rest alone.
 
-This is the paradox of individualism. Freedom removes cages. It also removes instructions.
-
-Markets intensify the individual. The worker sells labor, the consumer chooses products, the owner holds property, and contracts assume autonomous parties. Legal systems increasingly treat persons as independent units.
-
-This creates flexibility, but it can also hide dependence. No individual is actually self-sufficient. Every modern person relies on infrastructure, institutions, family, strangers, and inherited knowledge.
-
-The ideal of the autonomous individual can therefore become myth.
-
-We are independent in some decisions and interdependent in survival.
-
-Modern political philosophy struggles with this balance. Too much collectivism can crush freedom, while too much individualism can dissolve solidarity.
-
-Who cares for children, the elderly, the poor, or the disabled? Who maintains public goods?
-
-A society cannot be only contracts among self-sufficient adults because humans are dependent at many stages of life.
-
-The modern individual is therefore a useful legal fiction and a real moral achievement. People should not be reduced to family status, caste, gender role, religious category, class, or tribe.
-
-The person has claims independent of group membership. This idea becomes foundational for human rights.
-
-But the individual also needs community: belonging, care, shared meaning, and institutions. Modern loneliness may partly emerge from a culture that celebrates autonomy more successfully than connection.
-
-The question is not whether individualism is good or bad. It is what kind.
-
-An individualism of dignity says: no person should be owned, no conscience forced, and no life assigned entirely by birth.
-
-An individualism of isolation says: you owe nothing to anyone, your success is entirely yours, and your failure entirely yours.
-
-The first expands freedom. The second can erase social reality.
-
-The birth of the modern individual gave humanity one of its strongest moral ideas.
-
-A person belongs partly to themselves.
-
-Civilization has spent centuries working out what that sentence requires.
+The lasting achievement is the moral claim underneath. A person should not be reduced to caste, sex, religion or birth, and certain things belong to them simply because they are a person. Human rights grew out of that claim. The lasting problem is that people are dependent at many stages of life, as children, when ill and when old, and a society cannot consist only of contracts among self-sufficient adults. The modern individual was born with that tension already in place, and Europe has been trying to resolve it ever since.

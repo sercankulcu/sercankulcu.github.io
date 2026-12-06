@@ -9,44 +9,12 @@ tags:
    - humor
 ---
 
-During one month, I found four used cars I genuinely wanted to see.
+In one month I found four used cars that I really wanted to see, and every one of them was sold the day before I got there. The first time it was ordinary bad luck. The second time it was annoying. By the third, the coincidence was starting to look organised, and after the fourth I was ready to accuse the universe of taking a personal interest in my transport.
 
-Each one was sold the day before I arrived.
+Each time it went the same way. You start picturing the car before you have even seen it. The price is right, the colour is fine, maybe this is finally the one. Then you call, and the answer is "sold yesterday." You tell yourself the next one will be better, and the next one is sold yesterday too. By the fourth time, probability has become rude.
 
-The first time was ordinary bad luck. The second was annoying. By the third, coincidence had begun to look organized. After the fourth, I was prepared to accuse the universe of taking an active interest in my transportation.
+At around the same time there was someone I had met through friends. I liked her, kept putting off doing anything about it, and finally decided that the next time we met I would actually talk to her. Then I did not see her for five months. This felt like supporting evidence.
 
-Around the same period, there was someone I had met through friends. I liked her, delayed doing anything useful about it, and eventually decided that the next time we met I would actually talk to her.
+Of course the two things had nothing in common. A car advert and a person in your circle of friends do not belong to the same system. With the cars, sold listings had meant nothing to me before I wanted one. With her, I had postponed the conversation for so long that I assumed the chance would always be there, and the moment I decided to use it, she disappeared from my usual routes. Wanting something is what made unrelated delays look coordinated. Nothing mystical had to be going on, but "bad timing" was far less satisfying than believing that someone, somewhere, was enjoying the joke.
 
-Then I did not see her for five months.
-
-This seemed like supporting evidence.
-
-The two problems had nothing practical in common. A used car listing and a person in a social circle do not belong to the same system. But desire has a way of making unrelated delays look coordinated.
-
-Before I wanted the cars, sold listings meant nothing.
-
-Before I decided to speak, not seeing someone meant nothing.
-
-Once I wanted the next step, timing became personal.
-
-That is how coincidence acquires a face.
-
-You begin imagining the car before buying it. The price works, the color works, perhaps this is finally the one. Then the phone call comes: sold yesterday.
-
-You tell yourself the next one will be better.
-
-Sold yesterday.
-
-Again.
-
-By the fourth time, probability has become rude.
-
-The romantic version was even simpler. I had spent enough time postponing a conversation to assume the opportunity would remain available. The moment I decided to use it, the person disappeared from my normal routes.
-
-Nothing mystical had to be happening.
-
-But “bad timing” was much less satisfying than believing somebody, somewhere, was enjoying the joke.
-
-Four days after writing that complaint, I had bought a car.
-
-The universe, apparently, had a very short attention span.
+Four days after I wrote that complaint, I had bought a car. The universe, it seems, has a very short attention span.

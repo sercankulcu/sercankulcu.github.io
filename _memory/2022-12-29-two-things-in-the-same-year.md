@@ -11,30 +11,12 @@ tags:
 
 In 2022, I reached the end of my doctorate.
 
-For years, the work had existed as files, corrections, paragraphs I read too many times, feedback I waited for, and sentences that seemed finished until I opened them again. Near the end, the project had become so familiar that progress was difficult to see. Then one day there was no next chapter waiting for me.
+For years the work had existed as files, corrections, paragraphs I had read too many times, feedback I waited for, and sentences that seemed finished until I opened them again. Near the end, the project had become so familiar that progress was hard to see. Then one day there was no next chapter waiting for me. Relief came before pride.
 
-Relief came before pride.
+People congratulated me, and I thanked them. The exchange was simple. Years of work had reached a clear result, exactly the kind of event that fits neatly into one sentence.
 
-People congratulated me, and I thanked them. The exchange was simple: years of work had reached a clear result, exactly the kind of event that fits neatly into a sentence.
+The same year also brought a serious loss close to the family. That part did not sit beside the doctorate so neatly. Celebration and grief did not wait for separate months or take turns politely. One part of life had reached a long-awaited finish while another had become permanently emptier.
 
-The same year also contained a serious loss close to the family.
+For a while, congratulations felt strange because they were completely correct and still incomplete. "You finished." Yes. "Wonderful." Yes. There was nothing false in either answer. They simply belonged to only one part of the year, and I had to hold the other part quietly while I said thank you.
 
-That part did not fit beside the doctorate as neatly. Celebration and grief did not wait for separate months or take turns politely. One part of life had reached a long-awaited finish while another had become permanently emptier.
-
-For a while, congratulations felt strange because they were completely correct and still incomplete. “You finished.” Yes. “Wonderful.” Yes. There was nothing false in either answer. They simply belonged to only one part of the year.
-
-I do not remember 2022 as a balance sheet in which one event compensated for another. They did not cancel each other, and I do not want them to.
-
-One long piece of work reached its last page.
-
-Someone important was missing from what came after.
-
-Both happened in the same year. That is the only connection they need.
-
-## Near Two Things in the Same Year
-
-This is the kind of moment that survives by being oddly specific. A minor detail can be more faithful than a grand summary.
-
-Aynı yıl içinde iki şey olunca takvim adil davranmamış gibi gelir. İnsan bir olayın ağırlığını yerleştirmeye çalışırken diğeri gelir ve aynı rafı ister.
-
-Bu yüzden bazı yıllar tek cümleyle kapanmaz. Birbirine değen iki ayrı ağırlık taşırlar. Yılı hatırlatan şey olaylardan biri değil, ikisinin aynı kutuya sığmaya zorlanmasıdır.
+I do not remember 2022 as a balance sheet in which one event made up for the other. They did not cancel each other out, and I do not want them to. One long piece of work reached its last page, and someone important was missing from everything that came after it. Both happened in the same year, and that is the only connection they need.

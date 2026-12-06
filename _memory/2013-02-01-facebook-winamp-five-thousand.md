@@ -9,40 +9,12 @@ tags:
    - laptops
 ---
 
-We were looking for a laptop, and the requirements were impressively modest.
+The technical specification fitted in one sentence: the laptop had to open Facebook and play music in Winamp. The budget we had somehow arrived at was five thousand lira. At that point I felt that everyone working at a premium computer company deserved customers like us.
 
-It needed to open Facebook.
+Neither task asked much of a computer. A web page with photos and a small music player that had been running happily on ordinary machines for years were not reasons to look at the top of the price list. Yet the conversation had moved to processors, memory, storage and build quality, and to the hope that spending a little more now would protect us from every technological change to come.
 
-It needed to play music.
+I do not think wanting a nice laptop was the silly part. A computer is something you touch every day, carry around and perhaps keep for years, so weight, screen and materials are fair things to care about. The funny part was the distance between the official requirements and the machine we were considering. Each step felt reasonable on its own: a better screen appeared and soon seemed necessary, more storage appeared and life without it began to look irresponsible, and the original two tasks stayed on the list as though they were still doing the deciding.
 
-That was more or less the complete technical specification.
+The moment stayed with me because I was part of it. I knew exactly what the machine had to do, and I still went along with the budget as it grew. Knowing the requirements did not protect me. It only made the gap easier to see afterwards.
 
-Somehow, we had still reached a budget of five thousand lira.
-
-At that point, I felt that everyone working at a premium computer company deserved customers like us.
-
-The absurdity was not that anyone wanted a nice laptop. A computer is also an object you touch every day, carry around, look at, and perhaps keep for years. Design, weight, screen quality, materials, and simple pleasure all matter.
-
-The funny part was the distance between the official requirements and the purchase we were considering.
-
-“Must open Facebook” had somehow evolved into discussions about processors, memory, storage, build quality, and whether spending a little more now would somehow protect us from every technological development in the future.
-
-Shopping is very good at expanding requirements after the shopping begins.
-
-A better screen appears.
-
-Then the better screen becomes necessary.
-
-More storage appears.
-
-Then life without more storage begins to look irresponsible.
-
-By the end, the product is no longer solving the problem you arrived with. It is solving problems created by the product catalog.
-
-I still think there is value in writing the real requirements first.
-
-Facebook.
-
-Music.
-
-Everything after that should at least have the honesty to call itself preference.
+I still think there is value in writing the real requirements down first, in plain words, before looking at any product. Everything added after that is allowed, but it has to call itself preference. In this case the honest list would have had two lines on it, and the five thousand lira would have needed a third: "because I like it."

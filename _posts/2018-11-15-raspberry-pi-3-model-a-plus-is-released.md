@@ -26,7 +26,7 @@ The specification:
 - dual-band 802.11ac Wi-Fi and Bluetooth 4.2 with Bluetooth Low Energy
 - one USB 2.0 port instead of four, and no Ethernet
 - full-size HDMI, a CSI camera connector, a DSI display connector and the 40-pin GPIO header
-- a 65×56 mm board, the same outline as the 2014 Model A+
+- a 65×56 mm board, which is also the size of a standard HAT add-on board
 
 Because the GPIO header and the camera and display connectors are the same, almost every HAT, camera module and add-on made for other Pi boards fits. The Foundation also mentions improved USB mass-storage booting and better thermal management, both inherited from the B+ work.
 
@@ -36,7 +36,13 @@ A detail that sounds boring but matters for small companies: the whole board is 
 
 Today the Pi family has three clear points. The Pi Zero W, at $10, is tiny and cheap but has a single-core processor and only 2.4 GHz Wi-Fi. The Pi 3 B+, at $35, has 1 GB of RAM, four USB ports and Ethernet. The 3A+ sits between them: the full quad-core performance of the B+ without the connectors that many projects never use.
 
-That combination makes sense for projects where the board is built into something and left alone. A robot needs computing power and wireless, but rarely four USB ports. A camera trap, a weather station or a home sensor connects over Wi-Fi and does not need a network cable. In these cases a smaller board is easier to fit into a case, and the missing USB hub and Ethernet controller mean lower power use when running from a battery. The Zero W would be cheaper still, but a single core becomes a limit quickly if you want to process images or run several services at once.
+That combination makes sense for projects where the board is built into something and left alone. Three examples show the difference from the other two boards:
+
+- **A small wheeled robot.** It needs Wi-Fi for remote control and enough CPU to read a camera and a few sensors at the same time. It does not need Ethernet, and one USB port is enough for a gamepad receiver. A Zero W would struggle with the camera; a B+ would waste space and battery on a USB hub and an Ethernet chip.
+- **A wildlife camera or a doorbell camera.** The camera module connects to the CSI port, motion detection runs on the four cores, and pictures are uploaded over 5 GHz Wi-Fi, which is often less crowded than 2.4 GHz in a block of flats.
+- **A weather station in the garden.** Sensors connect to the GPIO pins, the board sits in a small waterproof box, and a dashboard is served over Wi-Fi. Here the 3A+ is more than enough, and the Zero W would also do the job for less money.
+
+In all three cases the smaller board is easier to fit into a case. The Zero W stays cheaper, but a single core becomes a limit quickly if you want to process images or run several services at once.
 
 The 512 MB of memory is the clear limit. For a desktop with a web browser it is tight. For a headless device running one Python program or a small server, it is usually enough.
 

@@ -13,72 +13,25 @@ tags:
    - fractals
 ---
 
-A tree does not grow by drawing itself from the outside.
+A tree does not grow by drawing itself from the outside. It grows by applying local rules again and again: tips extend, buds form new branches, and the pattern spreads through development without any part of the plant holding a picture of the whole. This idea inspired a mathematical framework called an **L-system**, short for **Lindenmayer system**. L-systems show how simple rules for rewriting symbols can generate complex forms, and they connect recursion, formal languages, biology and computer graphics.
 
-It grows by applying local rules repeatedly.
+## Rewriting Symbols
 
-Branches extend.
+The Hungarian biologist Aristid Lindenmayer introduced L-systems in 1968, while studying how simple multicellular organisms such as algae grow. His goal was biological rather than graphical: he wanted a precise way to describe development as a sequence of local changes, cell by cell. Only later did the framework become famous for drawing plants.
 
-New branches form.
-
-Patterns propagate through development.
-
-This idea inspired a mathematical framework called an **L-system**, short for **Lindenmayer system**.
-
-L-systems show how symbolic rewriting rules can generate complex forms.
-
-They connect:
-
-- recursion,
-- formal language,
-- biology,
-- computer graphics.
-
-## Aristid Lindenmayer
-
-Aristid Lindenmayer introduced L-systems in the 1960s while studying the growth of simple organisms.
-
-His goal was biological.
-
-He wanted to model development through repeated local transformations.
-
-Later, the framework became famous for generating plant-like geometry.
-
-## Symbols Before Shapes
-
-An L-system begins with symbols.
-
-For example:
+An L-system begins with symbols that need not mean anything spatial, for example:
 
 $$
 A,\ B,\ +,\ -
 $$
 
-At first, these symbols need not mean anything spatial.
-
-They belong to a formal language.
-
-The system evolves by rewriting them according to rules.
-
-## The Axiom
-
-An L-system starts with an initial string called the **axiom**.
-
-For example:
+They belong to a formal language, and the system evolves by rewriting them according to rules. It starts from an initial string called the **axiom**, which plays the role of a seed. Suppose the axiom is
 
 $$
 A
 $$
 
-This is generation zero.
-
-The axiom acts like the seed of the construction.
-
-## Production Rules
-
-A production rule tells us how each symbol changes.
-
-For example:
+and the production rules say how each symbol changes:
 
 $$
 A \rightarrow AB
@@ -88,7 +41,7 @@ $$
 B \rightarrow A
 $$
 
-Starting from $$A$$:
+In Lindenmayer's reading, $$A$$ might be a mature cell that divides into a mature cell and a young one, and $$B$$ a young cell that matures. Starting from $$A$$, the generations are:
 
 Generation 0:
 
@@ -114,52 +67,24 @@ $$
 ABAAB
 $$
 
-A complex string grows through repeated rewriting.
+The string lengths are 1, 2, 3, 5, and the next generation, ABAABABA, has 8 symbols. These are the Fibonacci numbers, because each generation is the previous one followed by the one before that. A two-line rule already hides a famous sequence.
 
-## Parallel Rewriting
+The defining feature of classical L-systems is **parallel rewriting**: every symbol is replaced at the same time in each generation. Ordinary formal grammars, like those used to describe the syntax of programming languages, usually apply one rule at a time. Parallelism is what makes L-systems natural models of growth, since all parts of an organism develop at once.
 
-One defining feature of classical L-systems is **parallel rewriting**.
+## From Strings to Plants
 
-Every applicable symbol is replaced simultaneously in each generation.
-
-This differs from many ordinary formal grammars, where one production may be applied at a time.
-
-Parallelism makes L-systems natural models of growth.
-
-Many parts of an organism develop at once.
-
-## From Strings to Drawings
-
-How does a string become a plant-like picture?
-
-We interpret symbols as drawing instructions.
-
-A common system uses **turtle graphics**.
-
-For example:
+A string becomes a picture when its symbols are read as drawing instructions. The usual method is **turtle graphics**, borrowed from the Logo programming language: an imaginary turtle carries a pen across the page and obeys commands such as:
 
 - $$F$$: move forward and draw,
 - $$+$$: turn right,
 - $$-$$: turn left.
 
-Now a symbolic string becomes geometry.
-
-## Branching
-
-Special symbols can represent branching.
-
-A common convention uses:
+To draw branches, two more symbols are needed:
 
 - $$[ $$: save current position and direction,
 - $$] $$: return to saved state.
 
-This allows one string to describe a branching tree.
-
-The grammar becomes a growth program.
-
-## A Simple Plant Rule
-
-Suppose the rule is:
+The opening bracket lets the turtle go off and draw a side branch, and the closing bracket brings it back to where the branch started. With these symbols one string can describe a whole branching tree. Consider the rule:
 
 $$
 F \rightarrow F[+F]F[-F]F
@@ -171,68 +96,13 @@ $$
 F
 $$
 
-After one iteration, one branch becomes several.
+After one rewriting, a single straight segment becomes a stem with one branch to the right and one to the left. Since each $$F$$ becomes five, the next generation has 25 segments, the one after that 125, and with every step the picture looks more like a plant, with branches carrying smaller branches. The final image is not stored anywhere. It grows from the rule, and the same rule acts on the results of its own earlier applications. This is recursion in a very visible form: a finite rule produces a form that can be extended indefinitely.
 
-Repeat the rewriting.
+An L-system therefore describes how to generate a form rather than what the form looks like. The description is procedural; it encodes development. This is why L-systems are more than tools for decorative fractals. They are models of the processes that produce form, and the final shape is a record of its history, since the picture after ten generations depends on everything that happened in the nine before.
 
-The pattern becomes increasingly tree-like.
+## Closer to Real Growth
 
-The final image is not stored explicitly.
-
-It grows from the rule.
-
-## Generative Geometry
-
-This is different from drawing an image point by point.
-
-An L-system describes **how to generate the form**.
-
-The description is procedural.
-
-It encodes development.
-
-This is why L-systems are more than decorative fractal tools.
-
-They are models of form-producing processes.
-
-## Recursion
-
-L-systems are deeply recursive.
-
-A branch produces smaller branch structures.
-
-Those structures produce more.
-
-The same rule acts on the results of previous applications.
-
-Finite rules create indefinitely extensible form.
-
-This is one of the central themes of the Nature project.
-
-## Exact vs Biological Growth
-
-A mathematical L-system can produce exact repeated structure.
-
-Real plants do not grow with perfect repetition.
-
-Biological development depends on:
-
-- light,
-- gravity,
-- nutrients,
-- hormones,
-- damage,
-- competition.
-
-So deterministic L-systems are idealizations.
-
-## Stochastic L-Systems
-
-To model variation, rules can be probabilistic.
-
-Instead of one fixed replacement, a symbol may have several possible productions.
-
-For example:
+Real plants do not grow with perfect repetition. Light, gravity, nutrients, hormones, damage and competition all change how they develop, so a deterministic L-system is an idealization. The framework has been extended in several directions to come closer to biology. In **stochastic L-systems**, a symbol can have several possible productions, for example:
 
 $$
 F \rightarrow F[+F]F
@@ -244,212 +114,14 @@ $$
 F \rightarrow F[-F]F
 $$
 
-chosen with certain probabilities.
+chosen with certain probabilities. Each run then produces a different plant of the same species, which looks far more natural. In **context-sensitive L-systems**, the rewriting of a symbol depends on its neighbors, so the same unit can behave differently depending on its surroundings, much as a cell responds to signals from neighboring cells. This allows signals to travel along a stem, for instance to trigger flowering. In **parametric L-systems**, symbols carry numbers such as length, age or thickness, and the rules change these values, so that growth can be continuous and geometry realistic.
 
-This generates more natural variation.
+With these extensions, Przemysław Prusinkiewicz and Lindenmayer modelled stems, leaves, branching patterns and flowers in their book *The Algorithmic Beauty of Plants* (1990). Computer graphics adopted the method because a short grammar can produce convincing organic forms, and L-systems and their descendants are still used to generate plants in films and games.
 
-## Context-Sensitive L-Systems
+## Development as Computation
 
-Some systems let a symbol's rewriting depend on neighboring symbols.
+An L-system can be read as a small computer. The input is an initial string, the program is a set of rewriting rules, and the output is a growing structure. This view challenges the popular picture of genes as a blueprint. A blueprint specifies the final geometry directly. Developmental rules do something different: they generate structure through growth and interaction, so biology works more like a program than like a drawing. Even that analogy has limits. DNA influences proteins, regulation and development, but it does not contain a geometric picture of the organism, and form emerges from networks of rules interacting with the cell and its environment.
 
-This creates **context-sensitive** development.
+L-systems also model only one family of developmental mechanisms, growth through repeated local rules. Others include chemical gradients, mechanical forces, cell migration and reaction–diffusion patterns, and no single formalism explains all of morphogenesis. What L-systems capture well is the link between grammar and form. The same idea, symbols transformed by rules, appears in linguistics, programming languages, mathematical logic and biological growth, and more general **picture grammars** describe images in the same way, through rules about how parts relate rather than lists of pixels.
 
-Now local environment matters.
-
-The same cell-like unit can behave differently depending on surrounding state.
-
-This is closer to biological regulation.
-
-## Parametric L-Systems
-
-Symbols can also carry parameters.
-
-A branch may have:
-
-- length,
-- age,
-- thickness.
-
-Rules can modify these values mathematically.
-
-This allows continuous growth and more realistic geometry.
-
-## Growth as Computation
-
-An L-system can be viewed as a computer.
-
-Input:
-
-an initial symbolic state.
-
-Program:
-
-rewriting rules.
-
-Output:
-
-an evolving structure.
-
-The system computes form through iteration.
-
-This connects biological development with computation.
-
-## Development Is Not a Blueprint
-
-The L-system perspective challenges a simplistic idea of genes as blueprints.
-
-A blueprint explicitly specifies final geometry.
-
-Developmental rules do something different.
-
-They generate structure through interaction and growth.
-
-Biology often works more like a program than a static drawing.
-
-Even that analogy has limits.
-
-## DNA and Rules
-
-DNA contains sequences that influence:
-
-- proteins,
-- regulation,
-- development.
-
-But DNA alone does not encode a literal geometric picture of the organism.
-
-Form emerges through networks of rules interacting with cellular context.
-
-L-systems provide a conceptual bridge to this idea.
-
-## Morphogenesis
-
-Morphogenesis asks how biological shape develops.
-
-L-systems model one family of mechanisms:
-
-growth through repeated local rules.
-
-Other mechanisms include:
-
-- chemical gradients,
-- mechanical forces,
-- cell migration,
-- reaction-diffusion.
-
-No single formalism explains all development.
-
-## Plant Architecture
-
-L-systems have been used to model:
-
-- stems,
-- leaves,
-- branching,
-- flowers.
-
-Computer graphics adopted them because a short grammar can produce convincing organic forms.
-
-A small rule set can generate enormous visual complexity.
-
-## Formal Grammar Connection
-
-L-systems are grammars.
-
-This creates an important conceptual link.
-
-The same basic idea appears in:
-
-- language,
-- programming,
-- mathematics,
-- biological growth.
-
-Symbols are transformed by rules.
-
-Structure emerges from syntax.
-
-Later, Nature will return to formal languages in detail.
-
-## Picture Grammars
-
-More generally, **picture grammars** describe images through symbolic rules.
-
-Instead of storing every pixel, they describe how components relate and transform.
-
-This is another form of generative representation.
-
-Images can have syntax.
-
-## Rule vs Result
-
-A rule can be tiny.
-
-Its result can be enormous.
-
-This is one of the deepest lessons of recursive systems.
-
-Description length and output complexity are not the same thing.
-
-A short grammar can generate a forest of structure.
-
-## Natural Forms Are Historical
-
-The form produced after ten iterations depends on all earlier rewriting.
-
-Growth has memory through state.
-
-The final shape is a record of recursive history.
-
-This parallels:
-
-- evolution,
-- river growth,
-- branching networks.
-
-Form is process made visible.
-
-## Deterministic and Random Growth
-
-Real growth combines:
-
-- deterministic constraints,
-- environmental variation,
-- stochastic events.
-
-L-systems can model both.
-
-The important point is not whether the rules are perfectly deterministic.
-
-It is that local generative rules can create global form.
-
-## Why L-Systems Matter
-
-L-systems reveal a general principle:
-
-**Complex structure can be generated through repeated symbolic transformations rather than explicitly specified detail.**
-
-This principle connects:
-
-- biology,
-- computation,
-- recursion,
-- representation.
-
-## The Next Question
-
-L-systems generate branching form through rewriting.
-
-The next object generates complexity through repeated arithmetic.
-
-One equation.
-
-One complex number.
-
-One question:
-
-Does the sequence remain bounded?
-
-From that simple test emerges one of mathematics' most famous objects.
-
-**The Mandelbrot set.**
+The deepest lesson is the gap between rule and result. A rule can be tiny and its result enormous, so the length of a description and the complexity of what it produces are different things. Whether the rules are deterministic or random matters less than the fact that local rewriting can create global form. A short grammar can grow a forest. The next essay finds the same gap in pure arithmetic, in a single equation about complex numbers whose answer to one question, whether a sequence stays bounded, draws the Mandelbrot set.

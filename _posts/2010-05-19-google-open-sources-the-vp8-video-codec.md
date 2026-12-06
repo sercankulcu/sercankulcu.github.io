@@ -9,12 +9,36 @@ tags:
   - history
 ---
 
-Google open-sourced the VP8 video codec on May 19, 2010 at Google I/O (May 19–20, 2010), alongside the announcement of the WebM media format, approximately three months after completing its $124.6 million acquisition of On2 Technologies (February 19, 2010). On2's VP8 was the eighth-generation codec from the company; VP7 had been the video codec used in Skype calls. Google published the VP8 specification and reference encoder/decoder (libvpx) under a BSD-style license with an irrevocable royalty-free patent grant, making both the standard and the implementation free to use and implement without licensing fees or formal negotiations. WebM combined VP8 video with Vorbis audio (the royalty-free audio codec from Xiph.org) in a container derived from the Matroska (.mkv) container format, all under open, royalty-free terms. Mozilla, Google, and Opera committed immediately; Apple did not add WebM to Safari; Microsoft announced it would support WebM in Internet Explorer 9 only if users installed the codec separately.
+Today, on the first day of Google I/O, Google released the VP8 video codec as open source and announced WebM, a new open media format for the web. This is the move many people expected when Google bought On2 Technologies, the company that created VP8. The purchase, worth about $124.6 million, closed on February 19, three months ago.
 
-The context was the HTML5 video codec war: browser vendors had been debating which video codec to specify for the `<video>` element since 2007. H.264 (MPEG-4 AVC, maintained by the MPEG-LA patent pool) was the industry standard — used in Blu-ray, HDTV broadcast, iPhone video, YouTube, and Flash video — but its patent licensing (administered by MPEG-LA, covering encoders, decoders, and end-to-end video services above a royalty threshold) was incompatible with the open-web principles behind HTML5. Ogg Theora (the Xiph.org codec, derived from On2's VP3) was royalty-free but considered inferior in compression efficiency to H.264. The HTML5 specification draft had been unable to name a single required codec precisely because of this H.264 vs. Theora impasse. VP8's open-sourcing was Google's intervention: a codec with quality competitive with H.264 (Google and On2 claimed) and a patent grant that eliminated licensing risk. YouTube immediately announced it would begin encoding videos in VP8/WebM alongside H.264.
+## What Google released
+
+WebM combines three pieces. Video is encoded with VP8. Audio uses Vorbis, the royalty-free codec from Xiph.org. Both go into a container based on Matroska, the format behind .mkv files. Google has published the VP8 specification and its reference encoder and decoder, called libvpx, under a BSD-style licence, with an irrevocable royalty-free patent grant. In plain words, anyone may use, change and ship VP8 without paying Google or asking permission.
+
+VP8 is the eighth generation of On2's codecs. Earlier versions are not new to the industry: VP6 is widely used in Flash video, and VP7 has been used for Skype video calls.
+
+The support announced today is broad. Mozilla and Opera will support WebM in their browsers, as will Chrome. Adobe says Flash Player will add VP8. Microsoft says Internet Explorer 9 will play VP8 video if the user installs the codec. Chip makers such as AMD, ARM, NVIDIA and Qualcomm are listed among more than forty partners. YouTube is already serving some videos in WebM in its HTML5 test. Apple has said nothing.
+
+## The problem it tries to solve
+
+Since 2007 the HTML5 `<video>` element has had a hole in the middle: nobody can agree on which codec all browsers should support.
+
+H.264 is the industry standard. It is used on Blu-ray discs, in HD television, on the iPhone, on YouTube and in Flash. It compresses well and has hardware decoders in almost every new device. But it is covered by patents licensed through the MPEG LA pool. MPEG LA said in February that it will not charge royalties for internet video that is free to end users until the end of 2015, but after that the terms are unknown. For Mozilla, which gives its browser away and cannot pay per-copy licences, H.264 is not an option at all.
+
+Ogg Theora, from Xiph.org, is royalty-free. Interestingly, it is based on On2's much older VP3. But most people consider its compression clearly worse than H.264's. Safari supports only H.264, Firefox and Opera only Theora, and Chrome supports both. As a result, the HTML5 specification currently names no required codec.
+
+VP8 is Google's attempt to break this deadlock with a codec that Google and On2 say is competitive with H.264 in quality, and free of licence fees.
+
+## The open question: patents
+
+The big uncertainty is legal, not technical. Just a few weeks ago, in an email that was widely reported, Steve Jobs wrote that all video codecs are covered by patents and that a patent pool was being assembled to go after Theora and other open-source codecs. Google says it has examined VP8 carefully and stands behind its patent grant. But a grant only covers Google's own patents. If other companies believe VP8 uses their inventions, the "royalty-free" label could be challenged.
+
+## My view
+
+I think this is good news for the open web, whatever happens next. A free, reasonably modern codec backed by YouTube's traffic and three major browsers is a much stronger position than Theora ever had. The weaknesses are hardware and patents. Today almost every phone decodes H.264 in hardware and almost none decodes VP8, which matters a lot for battery life. And until the patent question is tested, some companies will stay cautious. The codec war is not over, but for the first time it is a real contest.
 
 ## Afterwards
 
-MPEG-LA assembled a VP8 patent pool and announced it was investigating whether VP8 infringed patents held by its members. This created uncertainty about the royalty-free claim and slowed VP8 adoption in hardware decoders and mobile browsers. In March 2013, Google and MPEG-LA reached an agreement: MPEG-LA licensed its VP8 patent claims to Google royalty-free, which effectively cleared the VP8 patent cloud. VP9, released in 2013, improved compression efficiency by about 50% compared with VP8 at equivalent quality, and by 2015 it was a major codec on YouTube, used for much of its web delivery alongside H.264. AV1 was developed in 2015–2018 by the Alliance for Open Media, a consortium including Google, Mozilla, Microsoft, Apple, Intel, ARM, Amazon, and Netflix. It drew heavily on VP9's design and in 2018 delivered about 30% better compression than VP9 at equivalent quality, becoming the successor royalty-free video codec for streaming services and browsers.
+MPEG LA announced that it was looking for patents that might be essential to VP8, with a view to forming a pool. This created uncertainty about the royalty-free claim and slowed VP8 adoption in hardware decoders and mobile browsers. In March 2013, Google and MPEG LA reached an agreement under which Google licensed the relevant patents and could sublicense them to VP8 users, which effectively cleared the patent cloud. VP9, released in 2013, improved compression by about 50% compared with VP8, and by 2015 it was a major codec on YouTube. AV1 was developed in 2015–2018 by the Alliance for Open Media, a consortium including Google, Mozilla, Microsoft, Apple, Intel, ARM, Amazon and Netflix. It drew heavily on VP9's design, delivered about 30% better compression than VP9, and became the royalty-free successor for streaming services and browsers.
 
 **Sources:** [About WebM (The WebM Project)](https://www.webmproject.org/about/), [Google and MPEG LA sign licensing agreement covering VP8 (TechCrunch)](https://techcrunch.com/2013/03/07/google-and-mpeg-la-sign-licensing-agreement-covering-googles-vp8-video-codec-clearing-the-way-for-wider-adoption)

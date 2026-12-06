@@ -44,4 +44,16 @@ These variations are the core engineering challenge. A system calibrated for one
 
 This is why image acquisition — controlled, repeatable, stable lighting — matters as much as the algorithm. A clever model cannot repair poor and inconsistent image quality. The accuracy of the vision system is bounded by the quality of the input it receives.
 
+## Two kinds of mistake
+
+A sorting machine can make two different errors, and they do not cost the same. If it rejects a good apple, the producer loses money: the fruit goes to juice or waste instead of the shop. If it accepts a bad one, the cost lands on the customer, and in the case of a bone fragment or a piece of glass it becomes a safety problem. The threshold on the classifier is therefore a business and safety decision, not only a technical one. A line sorting premium cherries for export may accept a high false-reject rate to protect its brand, while a line producing juice concentrate can be far more tolerant.
+
+This is also why a single accuracy figure says little about a food inspection system. A model that is "98% accurate" on a dataset where only 1% of items are defective could be missing most of the defects. The useful questions are how many defective items slip through per ton and how much good product is thrown away to achieve that.
+
+## Where deep learning fits
+
+Convolutional networks have made it practical to detect defects that are hard to describe with rules, such as early bruising or subtle discoloration. They also bring new costs. A network needs thousands of labeled images, and labeling food defects requires trained graders whose own judgments are not perfectly consistent. A defect that appears only a few times per season gives the network very few examples. And when a customer or an auditor asks why a batch was rejected, "the network said so" is a weaker answer than "the bruised area exceeded 2 cm²". In my view, the systems that work best in practice combine both: hand-designed measurements where the rule is clear, learned models where it is not.
+
 What I find valuable about this application is that it connects abstract machine-learning techniques to immediate physical consequences. A misclassification does not increment an error counter somewhere — it affects a product that a person will eat. That accountability changes how carefully the system must be designed, validated, and maintained.
+
+**Sources:** Da-Wen Sun (ed.), *Computer Vision Technology for Food Quality Evaluation*, Academic Press (2008; 2nd edition 2016)

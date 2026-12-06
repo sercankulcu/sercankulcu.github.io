@@ -13,651 +13,72 @@ tags:
    - reinforcement-learning
 ---
 
-Traditional programming tells a machine exactly what procedure to follow.
+Traditional programming tells a machine exactly which procedure to follow. Machine learning changes the relationship. Instead of writing every rule, we provide data, an objective and some form of feedback, and the system finds useful patterns by itself. The expert systems of the previous pieces failed largely because rules had to be written by hand; machine learning is the field's answer to that bottleneck. It works best for patterns that people use effortlessly but cannot describe, such as recognising a face or understanding speech, where no one could write down the rules even if they tried.
 
-Machine learning changes the relationship.
+Tom Mitchell gave the most quoted definition in his 1997 textbook: a program learns from experience E with respect to some class of tasks T and performance measure P if its performance at tasks in T, as measured by P, improves with experience E. The value of this definition is its structure. It makes us say what the task is, how success is measured and what counts as experience, and it insists that learning means measurable improvement.
 
-Instead of writing every rule, we provide:
+## Fitting a Model to Data
 
-- data,
-- objectives,
-- feedback.
+In **supervised learning**, each training example contains an input and the correct output, and the model learns a mapping $$x\rightarrow y$$. When the output is a category, such as spam or not spam, the task is classification; when it is a number, such as a house price or tomorrow's temperature, it is regression. Inputs are described by features, measurable properties such as pixel intensities, word frequencies or a person's age. Older systems relied on features designed by hand, while deep learning largely learns its own internal representations, which is why it reduced the need for manual feature engineering.
 
-The system discovers useful patterns.
-
-This is **machine learning**.
-
-## Learning from Experience
-
-A machine-learning system improves performance using experience.
-
-The exact meaning of:
-
-- task,
-- performance,
-- experience
-
-depends on the problem.
-
-## A Classic Definition
-
-Tom Mitchell gave an influential formulation:
-
-A program learns from experience E with respect to tasks T and performance measure P if its performance at T, as measured by P, improves with E.
-
-The value of the definition is structural.
-
-Learning requires measurable improvement.
-
-## Why Learning Matters
-
-Hand-coded rules are expensive.
-
-Some patterns are too complex to specify manually.
-
-Examples:
-
-- recognizing faces,
-- understanding speech.
-
-Learning lets data shape the model.
-
-## Training Data
-
-A model learns from examples called **training data**.
-
-The data represents experience.
-
-If the data is poor, learning may be poor.
-
-## Features
-
-A **feature** is a measurable representation used by a model.
-
-Examples:
-
-- pixel intensity,
-- word frequency,
-- age.
-
-Older machine learning relied heavily on handcrafted features.
-
-## Representation Learning
-
-Modern systems often learn features automatically.
-
-Deep learning is largely about learning useful internal representations.
-
-This reduces manual feature engineering.
-
-## Supervised Learning
-
-In supervised learning, examples include:
-
-- input,
-- target output.
-
-The model learns a mapping:
+Training needs a measure of error. A **loss function** quantifies how wrong a prediction is. For regression a common choice is the mean squared error,
 
 $$
-x\rightarrow y
+L=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2,
 $$
 
-## Classification
-
-Classification predicts discrete categories.
-
-Examples:
-
-- spam vs not spam,
-- cat vs dog.
-
-The output is a class label.
-
-## Regression
-
-Regression predicts continuous values.
-
-Examples:
-
-- house price,
-- temperature.
-
-The output is numerical.
-
-## Loss Function
-
-Training requires a measure of error.
-
-A **loss function** quantifies how wrong a prediction is.
-
-The learning algorithm tries to minimize loss.
-
-## Mean Squared Error
-
-For regression, a common loss is:
+which penalises large errors heavily because they are squared. Classification usually uses cross-entropy, which compares the probabilities the model predicts with the correct labels. The model's adjustable numbers, its parameters $$\theta$$, might be the coefficients of a linear model or the millions of weights of a neural network, and learning becomes an optimisation problem:
 
 $$
-L=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2
+\theta^*=\arg\min_{\theta} L(\theta).
 $$
 
-Large errors are penalized strongly.
-
-## Cross-Entropy
-
-Classification often uses cross-entropy loss.
-
-It compares predicted probability distributions with correct labels.
-
-Probability becomes part of learning.
-
-## Parameters
-
-A model contains parameters.
-
-Training adjusts them.
-
-Examples include:
-
-- linear coefficients,
-- neural-network weights.
-
-Learning is parameter adaptation.
-
-## Optimization
-
-Training often becomes:
+The workhorse method for this is gradient descent, which repeatedly moves the parameters a small step in the direction that reduces the loss:
 
 $$
-\theta^*=\arg\min_{\theta} L(\theta)
+\theta_{t+1}=\theta_t-\eta\nabla_\theta L.
 $$
 
-The goal is to find parameter values minimizing loss.
+Here $$\eta$$ is the learning rate, which controls how large each step is. Too small a rate makes training slow; too large a rate makes it overshoot and diverge.
 
-## Gradient Descent
+## Generalisation Is the Real Goal
 
-Gradient descent updates parameters in the direction reducing loss:
+Low error on the training data is not the aim. A model that has memorised its examples can score perfectly on them and still fail on the next case it sees. What we want is **generalisation**: learning the underlying pattern rather than the particular examples. For this reason data is split into a training set, used to fit the parameters, a validation set, used to choose settings such as model size, and a test set, kept aside to estimate performance on unseen cases. If information from the test set leaks into training, for example because the same patient appears in both, the evaluation becomes invalid and impressive results may be an artefact.
+
+A model **overfits** when it fits the training data so closely that it captures noise and accidental details, and **underfits** when it is too simple to capture the real structure. In the language of the bias–variance trade-off, a high-bias model is too rigid and a high-variance model is too sensitive to the particular sample it was trained on. Regularisation methods such as weight penalties, dropout and early stopping push the model towards simpler solutions. This is Occam's razor turned into an engineering tool, with the caveat that what counts as "simple" depends on the representation.
+
+No learner can generalise without assumptions. Every method has an **inductive bias**, a built-in preference for certain kinds of pattern, such as smooth functions, local structure or sparse explanations. The no-free-lunch theorems make the point formally: averaged over all possible data-generating processes, no algorithm beats any other, so success depends on matching the bias to the structure of the real problem.
+
+## Learning Without Labels
+
+In **unsupervised learning** the data has no target labels, and the system looks for structure on its own. Clustering groups similar points, but what "similar" means depends on the chosen distance measure and representation, so the algorithm does not discover the "true" categories automatically. Dimensionality reduction looks for lower-dimensional structure in high-dimensional data. The classic example is principal component analysis, which finds the directions of greatest variance and projects the data onto a few of them.
+
+**Self-supervised learning** creates its training targets from the data itself, for example by hiding a word in a sentence and asking the model to predict it. Large language models rely on this idea. A model is first pretrained on a huge general dataset, learning broad structure, and then fine-tuned on a smaller dataset for a specific task. This transfer of knowledge from one task to another sharply reduces the amount of labelled data needed and is central to modern AI.
+
+A third paradigm, **reinforcement learning**, has its own piece later in this chapter, so a brief sketch is enough here. An agent in state $$s$$ takes action $$a$$, receives reward $$r$$ and tries to maximise the discounted return
 
 $$
-\theta_{t+1}=\theta_t-\eta\nabla_\theta L
+G_t=\sum_{k=0}^{\infty}\gamma^k r_{t+k+1}.
 $$
 
-where $$\eta$$ is the learning rate.
-
-## Training Is Not the Goal
-
-Low training error alone is not enough.
-
-A model should perform well on unseen data.
-
-This is **generalization**.
-
-## Generalization
-
-Generalization means learning the underlying pattern rather than memorizing examples.
-
-This is one of machine learning's central problems.
-
-## Training Set and Test Set
-
-Data is usually separated into:
-
-- training set,
-- test set.
-
-The test set estimates performance on unseen cases.
-
-It should not influence training directly.
-
-## Validation Set
-
-A validation set helps choose:
-
-- hyperparameters,
-- model architecture.
-
-It sits between training and final testing.
-
-## Overfitting
-
-A model **overfits** when it fits training data too closely and performs poorly on new data.
-
-It learns noise or accidental detail.
-
-## Underfitting
-
-A model **underfits** when it is too simple to capture important structure.
-
-It performs poorly even on training data.
-
-## Bias–Variance Tradeoff
-
-Simplified language:
-
-high bias → model too rigid.
-
-high variance → model too sensitive to training sample.
-
-Good generalization balances them.
-
-## Regularization
-
-Regularization discourages overly complex solutions.
-
-Examples:
-
-- weight penalties,
-- dropout,
-- early stopping.
-
-The goal is better generalization.
-
-## Occam's Razor Returns
-
-Simpler models often generalize better.
-
-But "simple" depends on representation.
-
-Machine learning operationalizes an old philosophical idea.
-
-## Inductive Bias
-
-No learner can generalize without assumptions.
-
-An **inductive bias** determines which patterns are preferred.
-
-Examples include:
-
-- smoothness,
-- locality,
-- sparsity.
-
-Learning is never assumption-free.
-
-## No Free Lunch Again
-
-No algorithm is best across all possible data-generating processes.
-
-Success requires matching bias to structure.
-
-This is a fundamental limit.
-
-## Unsupervised Learning
-
-In unsupervised learning, data has no explicit target labels.
-
-The system tries to discover structure.
-
-Examples include:
-
-- clustering,
-- dimensionality reduction.
-
-## Clustering
-
-Clustering groups similar data points.
-
-The meaning of a cluster depends on:
-
-- distance measure,
-- representation.
-
-The algorithm does not automatically discover "true" categories.
-
-## Dimensionality Reduction
-
-High-dimensional data may contain lower-dimensional structure.
-
-Techniques compress data while preserving important relationships.
-
-This connects to representation learning.
-
-## Principal Component Analysis
-
-PCA finds directions of maximum variance.
-
-It creates a lower-dimensional linear representation.
-
-This is a classical example.
-
-## Self-Supervised Learning
-
-Self-supervised learning creates prediction targets from the data itself.
-
-Example:
-
-predict a missing word.
-
-Large language models rely heavily on this idea.
-
-## Pretraining
-
-A model can learn broad structure from huge datasets before being adapted to a specific task.
-
-This is **pretraining**.
-
-It enables transfer.
-
-## Fine-Tuning
-
-Fine-tuning adjusts a pretrained model on a narrower dataset or objective.
-
-General knowledge becomes specialized.
-
-## Transfer Learning
-
-Transfer learning reuses knowledge from one task for another.
-
-This reduces required data.
-
-It is central to modern AI.
-
-## Reinforcement Learning
-
-Reinforcement learning differs from supervised learning.
-
-An agent acts.
-
-It receives reward.
-
-It learns which actions produce good long-term outcomes.
-
-## State, Action, Reward
-
-The basic elements are:
-
-- state $$s$$,
-- action $$a$$,
-- reward $$r$$.
-
-The agent learns a policy.
-
-## Return
-
-The agent often maximizes discounted cumulative reward:
+It learns value functions such as $$V(s)$$ and $$Q(s,a)$$, for example with the Q-learning update
 
 $$
-G_t=\sum_{k=0}^{\infty}\gamma^k r_{t+k+1}
+Q(s,a)\leftarrow Q(s,a)+\alpha[r+\gamma\max_{a'}Q(s',a')-Q(s,a)],
 $$
 
-Future reward matters.
+while balancing the exploitation of known good actions against the exploration of uncertain ones. Because it optimises exactly the reward it is given, a badly specified reward can produce undesirable behaviour, which connects reinforcement learning directly to questions of alignment.
 
-## Value Function
+## When Learned Models Go Wrong
 
-A value function estimates expected future return from a state:
+Machine learning overlaps heavily with statistics; both study inference, prediction and uncertainty, though machine learning tends to emphasise large-scale computation and predictive accuracy. One lesson it shares with statistics is that a model performs well only when future data resembles its training data. When the world changes, performance drops. This is **distribution shift**. In covariate shift the inputs change while the relation between input and output stays the same, as when a medical image classifier is moved to a hospital with different scanners; other kinds of shift change the labels or the causal structure itself. Inputs unlike anything seen in training are especially dangerous, because the model may still give confident answers.
 
-$$
-V(s)
-$$
+Evaluation needs care too. If 99 per cent of transactions are legitimate, a model that never flags fraud is 99 per cent accurate and useless. Better measures are **precision**, the share of predicted positives that are correct, and **recall**, the share of real positives that are found. Many classifiers output a score, and moving the decision threshold trades false positives against false negatives; a cancer screening test and a spam filter should choose differently. A probabilistic model should also be calibrated: when it says 80 per cent, it should be right about 80 per cent of the time.
 
-This supports planning and learning.
+More data is not automatically better. Wrong labels, duplicates and sampling bias all damage models, and training data reflects the world that produced it, including historical inequality and choices about what was measured, so learning can reproduce social bias. Most models learn predictive associations rather than causes, and they may take shortcuts. In a well-known 2016 experiment, Marco Ribeiro and colleagues trained a classifier to tell huskies from wolves and showed that it relied mainly on snow in the background; the prediction was often right for the wrong reason. Interpretability methods try to expose which features and internal mechanisms drive a prediction, but none offers perfect transparency. Small, carefully designed changes to an input, invisible to a human, can also flip a model's output. These adversarial examples show that machine representations differ from human ones in important ways.
 
-## Q-Function
+## What Learning Can and Cannot Do
 
-An action-value function estimates return for taking action $$a$$ in state $$s$$:
+Learning curves, which plot performance against the amount of data or computation, help diagnose underfitting and overfitting, and they also revealed the scaling behaviour of modern models: many improve fairly predictably as data, parameters and computation grow. Scaling does not solve everything, though; architecture and objectives still matter. Large models can both memorise examples and generalise patterns, which are not mutually exclusive, so evaluations must be designed to tell the two apart.
 
-$$
-Q(s,a)
-$$
-
-The policy can choose high-value actions.
-
-## Q-Learning
-
-Q-learning updates estimates using:
-
-$$
-Q(s,a)\leftarrow Q(s,a)+\alpha[r+\gamma\max_{a'}Q(s',a')-Q(s,a)]
-$$
-
-This is a temporal-difference rule.
-
-## Exploration vs Exploitation
-
-The agent must balance:
-
-- trying known good actions,
-- exploring uncertain ones.
-
-This is a central learning dilemma.
-
-## Reward Design
-
-A reinforcement learner optimizes the reward it receives.
-
-If the reward is poorly specified, behavior may be undesirable.
-
-This connects to alignment.
-
-## Machine Learning and Statistics
-
-Machine learning overlaps strongly with statistics.
-
-Both study:
-
-- inference,
-- prediction,
-- uncertainty.
-
-Machine learning often emphasizes scalable computation and predictive performance.
-
-## Data Distribution
-
-Training data is sampled from some distribution.
-
-A model performs best when future data resembles it.
-
-If the distribution changes, performance may degrade.
-
-## Distribution Shift
-
-A model trained on one environment may encounter another.
-
-This is **distribution shift**.
-
-Robust intelligence requires adaptation.
-
-## Covariate Shift
-
-One kind occurs when input distribution changes while the underlying relation remains similar.
-
-Other shifts alter labels or causal structure.
-
-The distinctions matter.
-
-## Out-of-Distribution Data
-
-A system may face examples unlike anything in training.
-
-Confidence can become misleading.
-
-Detecting novelty is difficult.
-
-## Data Leakage
-
-If information from the test set enters training, evaluation becomes invalid.
-
-This is **data leakage**.
-
-Apparently strong performance may be an artifact.
-
-## Class Imbalance
-
-If one category dominates the dataset, accuracy can be misleading.
-
-A model may ignore rare but important cases.
-
-Evaluation metrics must match goals.
-
-## Precision and Recall
-
-For classification:
-
-**precision** asks:
-
-Of predicted positives, how many were correct?
-
-**recall** asks:
-
-Of real positives, how many were found?
-
-Different applications value them differently.
-
-## ROC and Thresholds
-
-Many classifiers output scores rather than fixed labels.
-
-Choosing a threshold changes:
-
-- false positives,
-- false negatives.
-
-There is no universally optimal threshold.
-
-## Data Quality
-
-More data is not automatically better.
-
-Bad labels, duplication, and bias can degrade models.
-
-Quality matters as much as quantity.
-
-## Dataset Bias
-
-Training data reflects the world that produced it.
-
-Historical inequality and measurement choices can enter the model.
-
-Learning can reproduce social bias.
-
-## Correlation vs Causation
-
-Most machine learning learns predictive associations.
-
-A model may predict well without understanding causes.
-
-Causal inference requires stronger assumptions and designs.
-
-## Shortcut Learning
-
-A model may exploit an easy correlation.
-
-For example, it identifies wolves by snowy backgrounds.
-
-The prediction is correct for the wrong reason.
-
-Generalization then fails.
-
-## Interpretability
-
-We may want to know:
-
-Why did the model predict this?
-
-Interpretability methods attempt to expose:
-
-- features,
-- patterns,
-- internal mechanisms.
-
-No method provides perfect transparency.
-
-## Calibration
-
-A probabilistic model should be calibrated.
-
-If it predicts 80% confidence repeatedly, it should be correct about 80% of the time.
-
-Confidence quality matters.
-
-## Robustness
-
-Small input changes can sometimes cause large output changes.
-
-Robustness asks whether predictions remain stable under reasonable perturbations.
-
-## Adversarial Examples
-
-Specially designed perturbations can fool some models while remaining nearly invisible to humans.
-
-This reveals differences between machine and human representations.
-
-## Learning Curves
-
-Performance as a function of data or computation can reveal:
-
-- underfitting,
-- overfitting,
-- scaling behavior.
-
-Learning is empirical.
-
-## Scaling
-
-Many modern models improve predictably as:
-
-- data,
-- parameters,
-- computation
-
-increase.
-
-But scaling does not solve every problem.
-
-Architecture and objectives still matter.
-
-## Memorization vs Generalization
-
-Large models can both:
-
-- memorize examples,
-- generalize patterns.
-
-These are not mutually exclusive.
-
-Evaluation must distinguish them.
-
-## Machine Learning Is Not Magic
-
-A model cannot extract information that is absent from:
-
-- data,
-- objective,
-- inductive bias.
-
-Learning transforms structure.
-
-It does not create truth from nothing.
-
-## Human Learning
-
-Humans learn from:
-
-- few examples,
-- instruction,
-- social interaction,
-- embodied experience.
-
-Machine learning captures some mechanisms.
-
-It does not yet reproduce human learning as a whole.
-
-## The Philosophical Lesson
-
-Machine learning replaces explicit programming with adaptation from experience.
-
-Its central challenge is not fitting data.
-
-It is learning patterns that remain useful beyond the data already seen.
-
-Generalization is the heart of learning.
-
-## The Next Question
-
-One family of machine-learning models has become especially influential.
-
-Inspired loosely by biological nervous systems, these models learn through networks of weighted units.
-
-The next essay examines:
-
-**Neural Networks and Deep Learning.**
+A model also cannot extract information that is not present in its data, its objective or its inductive bias. Learning transforms the structure it is given; it does not create truth from nothing. Humans learn from a few examples, from instruction, from other people and from bodily experience in the world, and machine learning captures only some of these mechanisms. Its central challenge is not fitting the data already seen, which is comparatively easy, but finding patterns that stay useful on the data that has not yet arrived.

@@ -8,24 +8,12 @@ tags:
    - home
 ---
 
-My headphones had a cable so long that I could leave the computer and continue walking through the house.
+I could stand in the kitchen making tea with the song still playing in my ears, while the cable ran back through the house to the computer on my desk. It was about ten meters long.
 
-Ten meters, more or less.
+That length turned an ordinary pair of wired headphones into a small transport system. I could open a window, cross the room, or disappear into another part of the house without taking them off. The computer stayed where it was, and I moved around inside a circle drawn by the wire. It was a primitive solution, and an excellent one.
 
-That length turned an ordinary pair of wired headphones into a small transportation system. I could go to the kitchen and make tea, open a window, cross the room, or briefly disappear into another part of the house without removing them.
+The headphones had already lasted for years. I no longer remembered when I had bought them, and I took that as a good sign. They were not perfect: in summer they made my ears hot, and the cable was still a cable. But they never needed charging or pairing. I plugged them in and the music was there.
 
-The solution was primitive and excellent.
+These days freedom in headphones means having no cable at all. Back then it meant having far more cable than any reasonable person would expect.
 
-Today, freedom from headphones usually means no cable at all. Back then, freedom could mean simply having far more cable than a reasonable person expected. The source stayed fixed on the desk while I moved inside a circle drawn by wire.
-
-The headphones themselves had already lasted for years. I no longer remembered exactly when I had bought them, which was a good sign. Objects that remain useful long enough eventually lose their purchase date and become part of the room.
-
-They were not perfect. In summer they could make my ears hot, and the cable was obviously still a cable. But they did not need charging, pairing, or negotiation. Plug them in and the private world appeared.
-
-Specifications usually say things like cable length.
-
-Memory translates them.
-
-Ten meters meant I could make tea without stopping the song.
-
-For me, that was the real measurement.
+A product description would list the cable length as a number. For me the number meant something simpler: I could make tea without stopping the song.

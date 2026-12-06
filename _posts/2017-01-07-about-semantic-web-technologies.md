@@ -8,41 +8,45 @@ tags:
   - software
 ---
 
-Tim Berners-Lee proposed the Semantic Web in a 2001 Scientific American article written with James Hendler and Ora Lassila. The vision was compelling: an extension of the existing web in which information would have explicit meaning, allowing software agents to reason across data from different sources, make connections automatically, and perform tasks that currently require human judgment to navigate.
+In 2001 Tim Berners-Lee, James Hendler and Ora Lassila described the Semantic Web in Scientific American. Their idea was an extension of the existing web in which data would carry explicit meaning, so that software agents could combine facts from different sites and do tasks that today need a person to read several pages and connect them.
 
-Fifteen years later, the Semantic Web as originally envisioned has not arrived. But several of its technologies have become practically important in more specific contexts, and understanding the gap between the vision and the reality is itself instructive.
+Fifteen years later, that web has not arrived. Some of its technologies, however, are now used every day in narrower settings. I have been reading about this again while preparing material on data models, and the gap between the plan and the result is more interesting to me than either the original hype or the usual dismissal.
 
 ## The core technology stack
 
-**RDF (Resource Description Framework)** is the foundational data model. Information is represented as triples: subject — predicate — object. Each element is identified by a URI or is a literal value.
+**RDF (Resource Description Framework)** is the data model. Every statement is a triple of subject, predicate and object. Each part is either a URI or a literal value such as a number or a string. In DBpedia, the fact that Ankara is the capital of Turkey looks like this:
 
 ```
-<http://dbpedia.org/resource/Ankara> 
-  <http://dbpedia.org/ontology/isCapitalOf> 
-  <http://dbpedia.org/resource/Turkey>
+<http://dbpedia.org/resource/Turkey>
+  <http://dbpedia.org/ontology/capital>
+  <http://dbpedia.org/resource/Ankara> .
 ```
 
-This triple asserts a relationship between two identified resources using a named predicate. Unlike a relational database row, the triple is self-describing — the predicate is a dereferenceable URI that can carry its own definition.
+A row in a relational table only makes sense together with the table's schema. A triple is more self-contained: the predicate is itself a URI, and in principle you can look it up to find out what it means.
 
-**SPARQL** is the query language for RDF data. A query that asks for the capital of all EU member states:
+**SPARQL** is the query language for RDF. The query below, which can be run against the public DBpedia endpoint, asks for countries, their capitals and the population of each capital:
 
 ```sparql
-SELECT ?country ?capital WHERE {
-  ?country rdf:type dbo:Country ;
-           dbo:isMemberOf dbr:European_Union .
-  ?capital dbo:isCapitalOf ?country .
+PREFIX dbo: <http://dbpedia.org/ontology/>
+
+SELECT ?country ?capital ?population WHERE {
+  ?country a dbo:Country ;
+           dbo:capital ?capital .
+  ?capital dbo:populationTotal ?population .
 }
+ORDER BY DESC(?population)
+LIMIT 20
 ```
 
-This returns structured results from graph-shaped data, combining information from multiple subjects and predicates.
+The query is a pattern over a graph. The variable `?capital` joins two triples, much as a foreign key joins two tables in SQL. Running it also shows a weakness: `dbo:Country` includes historical states, so the results contain entries a geography teacher would not call countries today. The data is only as clean as the Wikipedia infoboxes it came from.
 
-**OWL (Web Ontology Language)** allows specifying class hierarchies, property restrictions, and logical relationships. An OWL ontology can assert that "every person has exactly two biological parents" or "if A isPartOf B and B isPartOf C, then A isPartOf C" — reasoning that software can then apply automatically to data.
+**OWL (Web Ontology Language)** adds logic on top of RDF. With OWL you can declare class hierarchies, say that a property is transitive, or say that two classes have no members in common. A reasoner can then derive new facts: if a part of a machine is part of an engine, and the engine is part of a car, a transitive "part of" property lets software conclude that the part belongs to the car.
 
 ## Where it has worked
 
-**DBpedia** extracts structured information from Wikipedia's infoboxes and publishes it as RDF. As of 2017, it covers approximately 4.58 million resources described with hundreds of millions of RDF triples. It is one of the most linked datasets in the Linked Open Data cloud and has been used as a knowledge base for question-answering systems.
+**DBpedia** extracts structured data from Wikipedia infoboxes and publishes it as RDF. The 2016-04 release, published last October, describes about 6 million entities in the English edition, and the whole release across all languages contains about 9.5 billion triples. It sits at the centre of the Linked Open Data cloud, and many research systems for question answering and entity linking use it as their background knowledge.
 
-**Schema.org** is the most practically successful outcome of Semantic Web thinking, though it operates differently from the original vision. It was launched in 2011 by Google, Microsoft, Yahoo, and Yandex as a shared vocabulary for structured markup. Web pages can include Schema.org annotations (in RDFa, Microdata, or JSON-LD format) that tell search engines what the page is about:
+**Schema.org** is the most visible success, although it works differently from the 2001 vision. Google, Microsoft (Bing) and Yahoo launched it in June 2011 as a shared vocabulary for marking up web pages; Yandex joined in November of the same year. A page can describe itself in RDFa, Microdata or JSON-LD:
 
 ```html
 <script type="application/ld+json">
@@ -55,16 +59,22 @@ This returns structured results from graph-shaped data, combining information fr
 </script>
 ```
 
-Google uses these annotations to generate rich search results — event listings, product prices, recipe information — directly in search. This is Semantic Web technology succeeding because it produces immediate business value for the publishers and for Google.
+Search engines use this markup for rich results such as event dates, product prices, star ratings and recipe cards. Publishers add it because it can bring more clicks, not because they care about machine reasoning. That direct benefit is the reason it spread.
 
-**Knowledge graphs** at Google, Bing, and Wikidata use RDF-like structures to organize entities and relationships. Google's Knowledge Graph, which powers the information panels in search results, began largely from Freebase data and schema.org markup.
+**Knowledge graphs** are the third success. Google's Knowledge Graph, introduced in 2012, drew heavily on Freebase, the community database Google acquired with Metaweb in 2010, together with Wikipedia. Google closed Freebase last year and offered its data to Wikidata, which is now the main open, editable knowledge base of this kind. The internal graphs at Google and Microsoft are not public RDF, but the idea of entities connected by typed relations comes straight from this tradition.
 
 ## Why the broader vision struggled
 
-The original Semantic Web vision assumed that websites would add structured metadata describing what their content means — that publishers would annotate their data with ontologies and interoperable vocabularies. The incentive problem is that adding semantic markup takes effort, and the benefit accrues largely to the aggregators, not to the publisher.
+The original plan expected every publisher to describe their content with careful ontologies. Writing that markup costs time, and most of the benefit goes to whoever aggregates the data, not to the publisher. Schema.org worked because it reversed this: the search engines defined one vocabulary and offered something visible in return.
 
-RDF's flexibility also produced a proliferation of vocabularies. The same concept — "author of a document" — might be expressed using Dublin Core, FOAF, Schema.org, or a custom vocabulary. Data integration required reconciling these differences manually, which was expensive precisely at the scale where it mattered most.
+Vocabulary overlap was the second problem. The author of a document can be written with Dublin Core, FOAF, Schema.org or a home-made property. Mapping these to each other is manual work, and it gets more expensive as the number of sources grows, which is exactly where the Semantic Web was supposed to help.
 
-JSON-LD, which can embed structured data inside regular JSON (familiar to web developers) rather than requiring separate RDF files, has substantially lowered the barrier to adoption. It is currently the recommended format for Schema.org markup and is supported by all major search engines. It represents a pragmatic convergence: the structured-data goal of the Semantic Web, achieved through a format that developers already understand.
+The third problem was usability. RDF/XML was hard to read and the tools felt academic to ordinary web developers. JSON-LD, a W3C Recommendation since 2014, lowers that barrier by putting linked data inside plain JSON. Google now recommends it for Schema.org markup, and it is the first format many developers meet.
 
-The web does not have the universal machine-readable meaning layer that Berners-Lee imagined. It does have pockets of explicit structure where the value is clear and the implementation is practical. That narrower success has already changed what search engines can do.
+## My view
+
+I think the Semantic Web failed as a single grand design and succeeded as a set of parts. RDF and SPARQL are worth learning because they make you think about data as a graph of identified things rather than as tables, and that way of thinking shows up in knowledge graphs, linked data in libraries and the life sciences, and search engine markup. What I would not expect is the old picture of agents that read the whole web and reason over it. Wherever structure has spread, a clear and immediate reward came first, and the technology followed.
+
+The web does not have the universal layer of meaning that Berners-Lee described. It does have islands of explicit structure, and those islands have already changed what search engines can show.
+
+**Sources:** [DBpedia version 2016-04 (DBpedia)](https://downloads.dbpedia.org/wiki-archive/dbpedia-version-2016-04.html), [Yandex now supports schema.org markup (schema.org blog)](https://blog.schema.org/2011/11/04/yandex-now-supports-schema-org-markup/)

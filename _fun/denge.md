@@ -9,50 +9,16 @@ tags:
    - freedom
 ---
 
-There are songs about finding balance. *Denge* makes me think that perhaps balance is not something we find at all. Perhaps it is the small private arrangement we build inside ourselves and then spend half our lives protecting from other people.
+There are many songs about finding balance. *Denge* makes me think that perhaps balance is not something we find at all. Perhaps it is a small private arrangement we build inside ourselves and then spend half our lives protecting from other people.
 
-I love the attitude of this song. It does not shout at the world. It does not try to win an argument. It almost smiles and says: all right, your red is red, your purple is purple, your truth may be true. I have no energy to fight you about it. Just do not come too close and reorganize my inner furniture.
+I love the attitude of this song. It does not shout at the world and it does not try to win an argument. It almost smiles and says: all right, your red is red, your purple is purple, your truth may well be true. I have no energy to fight you about it. Just do not come too close and rearrange my inner furniture.
 
-That feeling becomes more familiar as I get older.
+That feeling becomes more familiar as I get older. When I was younger, I thought every disagreement needed an answer. If somebody misunderstood me, I wanted to explain. If someone had a ridiculous opinion, I wanted to correct it. If something was unfair, I wanted the universe to stop so we could discuss the matter properly. The universe has never shown much interest in proper discussion. Eventually you discover the luxury of saying "fine", not because the other person is right, but because your afternoon is worth more than the argument. Let them think what they think and keep their red and their purple. You have coffee getting cold somewhere.
 
-When I was younger, I thought every disagreement required an answer. If somebody misunderstood me, I wanted to explain. If someone had a ridiculous opinion, I wanted to correct it. If something was unfair, I wanted the universe to stop immediately so we could discuss the matter properly.
+What attracts me most is that the peace in *Denge* is not passive. The singer has not surrendered. She simply knows that some battles are too unimportant to deserve her attention. We often confuse strength with resistance and picture a strong person always defending boundaries, answering criticism and proving something. Another kind of strength is knowing when not to move at all. Someone throws a stone into your water; you are not required to become the storm.
 
-The universe, unfortunately, has never shown much interest in proper discussion.
+The song also accepts, almost shockingly calmly, that love can change and that even truth can change. We are usually ashamed of changing our minds and treat consistency as proof of character, as if the opinion I held ten years ago must either be carried forever or confessed as foolishness. I hope some of my truths change. If nothing I believe changes in thirty years, I have probably not been paying attention. Love is harder, because we like to describe real love as permanent. Yet people and their needs change. Sometimes love deepens, sometimes it becomes friendship or memory, and sometimes it leaves so quietly that nobody can say on which day it went. That does not make the earlier feeling false. A flower is not fake because it does not survive the winter.
 
-Eventually you discover the luxury of saying: fine.
+There is one more idea in the song that I keep: a kind of private knowledge that does not need to be explained to anyone. We live in an age of explanation, where everybody has a position, a biography and a public version of happiness. But some things become smaller when they are explained too much. Why does a particular song or street make me happy? Sometimes I simply know that I know, and that should be allowed.
 
-Not because the other person is right.
-
-Because your afternoon is worth more than the argument.
-
-There is enormous freedom in no longer needing to correct every person who has misunderstood you. Let them think what they think. Let them have their red and their purple. You have coffee getting cold somewhere.
-
-What attracts me most in *Denge* is that its peace is not passive. The speaker has not surrendered. She simply knows there are battles too unimportant to deserve her disturbance. That is a very different thing. We often confuse strength with resistance. We imagine a strong person constantly defending boundaries, answering criticism, proving something, standing firmly against the world. But perhaps another kind of strength is knowing when not to move at all.
-
-Someone throws a stone into your water.
-
-You are not required to become the storm.
-
-One of the ideas in the song that I find almost shockingly healthy is the acceptance that love can change and even truth can change. We are usually ashamed of changing our minds. We treat consistency as proof of character. If I believed something ten years ago, apparently I must continue carrying it forever or admit that the earlier version of me was foolish. But why? I hope some of my truths change. If nothing I believe changes over thirty years, perhaps I have not been paying attention.
-
-Love changes too. This is harder to accept because we like to describe real love as permanent. Yet human beings change, circumstances change, needs change. Sometimes love grows deeper. Sometimes it becomes friendship. Sometimes it becomes memory. Sometimes it disappears so quietly that nobody can identify the exact day it left. This does not necessarily mean the earlier feeling was false. A flower is not fake because it does not survive winter.
-
-The most attractive idea in *Denge* may be the existence of a private knowledge that does not need to be explained to anyone. We live in an age of explanation. Everybody has a position, a biography, an opinion, a public version of happiness. But some things become smaller when explained too much. Why do I love a particular song? Why does a particular street make me happy? Sometimes I simply know that I know. That should be allowed. Not every inner truth needs evidence.
-
-The image I keep from this song is someone sitting near a bright, moving sea and smiling at everybody with good intentions because fighting has become unnecessary. I would like to become better at this. Not indifferent. Not weak. Just selective. There are people worth arguing with because the relationship matters. There are injustices worth resisting because silence would be cowardice. But then there are hundreds of small conflicts produced by ego, pride, misunderstanding, boredom, and the terrible human need to have the final sentence. Winning these arguments rarely improves life. Sometimes victory is walking away with your mood intact.
-
-Perhaps this is what balance really means. Not reaching some perfect point where nothing disturbs us, but deciding what is allowed to disturb us.
-
-The world will continue being noisy. People will continue having opinions about us. Love will change. Some of our truths will collapse. Streets will remain strange, trees will continue being trees, and somebody somewhere will certainly insist that we are living incorrectly.
-
-Fine.
-
-I increasingly understand the desire to smile politely and continue.
-
-Because there are days when protecting your inner peace is more important than being understood.
-
-And there are moments when the most intelligent thing you can say to the entire noisy world is very simple:
-
-Believe whatever you like.
-
-Just please do not disturb my balance.
+The picture I take from *Denge* is of someone sitting by a bright, moving sea, smiling at everyone with good intentions because fighting has become unnecessary. I would like to get better at this. Not indifferent and not weak, just selective. Some people are worth arguing with because the relationship matters, and some injustices are worth resisting because silence would be cowardice. But hundreds of small conflicts come only from pride, boredom and the need to have the last word, and winning them rarely improves anything. So perhaps balance is not a perfect point where nothing disturbs us. It is deciding what is allowed to disturb us. The world will stay noisy, and somebody will always insist that I am living incorrectly. Fine. They can believe whatever they like, as long as they leave my balance where it is.

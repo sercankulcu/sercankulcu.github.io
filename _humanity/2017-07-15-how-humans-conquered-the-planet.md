@@ -10,60 +10,20 @@ tags:
    - prehistory
 ---
 
-Humans are tropical primates. Yet we live in deserts, mountains, rainforests, islands, tundra, and cities near the polar regions.
+Humans are tropical primates. Our bodies sweat freely, carry little fur and handle heat far better than cold. Yet people live in deserts, rainforests, high mountains, small islands and the Arctic. Most species occupy a limited range of habitats, and polar bears do not live in jungles. Homo sapiens somehow became able to live almost everywhere. The way we did it explains a great deal about what kind of animal we are.
 
-This is biologically extraordinary. Most species occupy limited ecological ranges. Homo sapiens became capable of living almost everywhere.
+Our bodies did change in some places. Skin color, for example, adjusted to different levels of sunlight, and some populations adapted to high altitude. But genetic change is slow, taking many generations, and humans moved into new environments far faster than their bodies could adapt. What moved with them was knowledge. Fire gave warmth and made new foods edible. Shelters cut the wind. Bone needles with eyes, which appear in the archaeological record by around forty thousand years ago, made tailored, close-fitting clothing possible, and with it survival in places where winter temperatures fall far below freezing. A new landscape became, above all, a learning problem. What can we eat here? What can we build with? When should we move, and which animals are dangerous?
 
-How?
+The anthropologists Robert Boyd and Peter Richerson have described culture as a second system of inheritance. Genes tell a body how to grow. Culture, passed on through teaching and imitation, tells people how to live in a particular place. A single person dropped into an unfamiliar landscape will probably fail, while a group that has gathered and handed down local knowledge for generations can thrive there. The knowledge belongs to no single head; it lives in the community.
 
-Not because our bodies adapted genetically to each environment quickly. Culture moved faster.
+Two tragic expeditions show how much this matters. In 1845 the British explorer John Franklin sailed into the Canadian Arctic with two ships and 129 men, well supplied by the standards of the most powerful navy of the time. The ships became trapped in ice, and over the following years every man died. Yet the same region had been home to Inuit families for centuries. They hunted seals through breathing holes in the ice, built snow houses and made clothing from caribou skin, using skills no individual could have invented alone. In Australia in 1861, the explorers Robert Burke and William Wills died near Cooper Creek in country where the Yandruwandha people lived. The explorers had learned to eat nardoo, a seed the local people used, but not the careful washing and preparation that made it safe. Weakened, they starved with food around them, while the one survivor of the party, John King, lived because the Yandruwandha took him in. In both cases, what separated life from death was not intelligence or courage but inherited know-how.
 
-Clothing allowed humans to survive cold. Fire created warmth. Shelters reduced exposure. Tools expanded hunting and gathering possibilities. Social knowledge identified edible plants, migration routes, water sources, and seasonal risks.
+With culture as its main tool, human expansion happened in waves rather than one heroic march. Groups split, moved, stopped, mixed with other people and sometimes died out. Climate kept changing the map, as sea levels rose and fell and deserts spread and retreated. People reached Australia across open water at least fifty thousand years ago, and much later entered the Americas and spread from the Arctic to Tierra del Fuego. Each of these journeys has its own chapter. What they share is the pattern: a human population arriving somewhere new and building a local way of life to suit it.
 
-Humans carried environments in culture.
+This is also why there is no single natural human lifestyle. A child born into an Arctic community and a child born in the Amazon rainforest have essentially the same brain, but they learn very different ways of surviving. Our flexibility is part of our nature.
 
-This is the key to planetary expansion. Instead of waiting for bodies to evolve, humans built behavioral solutions. A new environment became a learning problem.
+Expansion had a cost for other species. Humans became a new kind of predator wherever they arrived, and fire changed vegetation. In many regions, the arrival of humans was followed by the disappearance of large animals, although climate change also played a part and the balance between the two causes is still argued over. The idea that people only began reshaping the environment with factories is wrong. Biologists use the term niche construction for the way organisms change their own surroundings, and humans were doing it long before agriculture, through burning, hunting and selective harvesting.
 
-What can we eat? What materials are available? How should we build? When should we move? Which animals are dangerous?
+What changed later was scale. A band of foragers might alter one valley. Industrial civilization has raised the amount of carbon dioxide in the whole atmosphere from about 280 parts per million before the Industrial Revolution to more than 400 today.
 
-Knowledge was the adaptation.
-
-Language allowed that knowledge to accumulate. A single individual entering an unfamiliar landscape might fail. A community transmitting information across generations could become highly effective.
-
-This is why culture acts like a second inheritance system. Genes tell bodies how to develop. Culture tells people how to live here.
-
-Human migration was not one heroic march across a map. It occurred in waves. Groups split. Moved. Stopped. Interbred. Returned. Adapted. Some populations disappeared. Others expanded.
-
-Climate repeatedly changed routes and opportunities. Sea levels rose and fell. Land bridges appeared and vanished. Coastlines shifted. The map itself was unstable.
-
-Humans eventually reached Australia tens of thousands of years ago. This required crossing open water somewhere along the route. Even modest sea crossings imply planning, technology, and cooperation.
-
-Later populations entered the Americas and spread rapidly across enormous ecological ranges. From tropical regions to cold environments, humans repeatedly developed local cultures suited to place.
-
-This is why there is no single "natural human lifestyle." Human nature includes cultural flexibility.
-
-A child born into an Arctic community can learn one set of survival skills. A child born into a rainforest another. The biological brain is similar. The cultural program differs.
-
-Planetary expansion also had ecological consequences. Humans became new predators. Fire altered vegetation. Hunting pressure changed animal populations. In many regions, the arrival of humans coincided with major declines in large animals, although climate changes also played important roles and the balance differed by region.
-
-Humans were not ecologically invisible. Even before agriculture, we changed environments.
-
-This challenges the myth that environmental transformation began with factories. Industrialization massively increased scale. But niche construction is much older. Humans have long managed landscapes through burning, hunting, selective harvesting, and movement.
-
-The difference is power and speed. A small foraging population may alter a local ecosystem. Industrial civilization alters atmospheric chemistry globally.
-
-Scale changes responsibility.
-
-The phrase "conquered the planet" is therefore double-edged. Humans succeeded in occupying almost every major terrestrial environment. But conquest language can hide dependence.
-
-We never escaped ecology.
-
-Every settlement still depended on water, food, climate, materials, and energy. Modern cities can make those dependencies invisible. A skyscraper appears independent of nature. It is not. Its steel, concrete, electricity, food, water, and waste systems connect it to enormous ecological networks.
-
-Human expansion is therefore better described as adaptive penetration than true independence. We entered more environments because culture helped us survive within them. We remained dependent on planetary systems.
-
-This distinction becomes crucial later. A species that mistakes adaptability for invulnerability can become dangerous to itself.
-
-Humans conquered geography. We did not conquer physics. We did not conquer disease. We did not conquer climate. We did not conquer mortality.
-
-Our success came from flexibility. That same flexibility may be the trait we need most in the future.
+The word "conquered" in this chapter's title should therefore be read carefully. Humans succeeded in occupying almost every land environment on Earth. But conquest language hides how dependent we stayed. Every settlement needed water, food, materials and a tolerable climate. A modern city seems independent of nature, yet its steel, electricity, food and water all depend on vast natural systems, just as the Inuit depended on seals. We spread across the planet by learning to live inside each environment, not by escaping it. The flexibility that carried us that far is the trait we will need most as our own actions change the planet around us.

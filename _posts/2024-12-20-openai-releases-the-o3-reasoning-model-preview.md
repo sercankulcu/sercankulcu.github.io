@@ -9,11 +9,41 @@ tags:
   - computing-history
 ---
 
-OpenAI previewed o3 on December 20, 2024 in a "12 Days of OpenAI" event, releasing benchmark results before the model was publicly available. The headline number was 87.5% on ARC-AGI (Abstraction and Reasoning Corpus for Artificial General Intelligence), a benchmark of visual pattern-recognition puzzles that had been specifically designed to resist language models through its emphasis on systematic generalization rather than pattern matching from training data. GPT-4o had scored 5% on the same benchmark. ARC-AGI creator François Chollet had explicitly stated that the benchmark could not be gamed by scale alone, making o3's score the most discussed AI capability result of 2024.
+OpenAI ended its "12 Days of OpenAI" event today, December 20, 2024, with an announcement rather than a product. It showed results for o3, the successor to o1, which was released in full only two weeks ago. (OpenAI skipped the name "o2", reportedly to avoid a clash with the British mobile operator O2.) Nobody outside OpenAI can use o3 yet. Safety researchers can apply for early access, and OpenAI said a smaller o3-mini should arrive around the end of January, with the full model after that.
 
-o3 used substantially more inference-time compute than o1: the "high compute" setting that achieved the ARC-AGI score spent about $4,560 per task in inference compute at then-current API pricing. A "low compute" setting achieved 75.7% on the same benchmark at about $26 per task. This compute-performance trade-off at inference time (separate from training cost) became the defining characteristic of the o-series: unlike scaling training, which required a one-time expense, inference scaling meant every request could consume variable resources, making cost per query a first-class concern for deployers. On AIME 2024, o3 solved 96.7% of problems (vs. o1's 83.3%); on SWE-bench Verified (real software engineering tasks from GitHub issues), o3 achieved 71.7%.
+So all we have today are numbers. But some of them are striking.
 
-The preview generated significant discussion about benchmark contamination — whether o3's training data had included examples similar to ARC-AGI tasks — and about whether impressive scores on curated benchmarks translated to reliable performance on open-ended real-world problems. Both concerns reflected the broader difficulty of evaluating reasoning capability as opposed to pattern completion, a distinction that became more pressing as the community debated what o3's scores actually implied for AI progress.
+## The ARC-AGI result
+
+The number everyone is talking about comes from ARC-AGI, a benchmark created by François Chollet in 2019. Each task shows a few small coloured grids with a hidden rule, and the solver has to apply the rule to a new grid. Humans find most tasks easy. Language models have found them very hard, because each task needs a new rule rather than something remembered from training data. The ARC Prize team notes that it took four years to go from 0% with GPT-3 in 2020 to 5% with GPT-4o in 2024.
+
+On the semi-private test set, o3 scored **75.7%** in a high-efficiency setting, at about $26 of compute per task. In a low-efficiency setting, using about 172 times more compute, it scored **87.5%**, at roughly $4,560 per task. For comparison, the ARC Prize team estimates that a smart person could score over 95% without training, and that you could pay a human about $5 per task.
+
+Chollet, who has long argued that scaling up language models alone would not solve ARC, called the result "a genuine breakthrough", not just an incremental improvement. He also wrote that he does not think o3 is AGI, that passing ARC-AGI does not equal achieving AGI, and that o3 still fails some very easy tasks. Early tests on the coming ARC-AGI-2 suggest o3 might score under 30% there.
+
+## Other benchmarks
+
+OpenAI showed a series of other results:
+
+- **SWE-bench Verified** (real GitHub issues): 71.7%, against 48.9% for o1.
+- **Codeforces**: a rating of 2727, which would place it among the best few hundred human competitors.
+- **AIME 2024**: 96.7%, against 83.3% for o1.
+- **GPQA Diamond**: 87.7% on PhD-level science questions.
+- **FrontierMath**, a new set of very hard research-level problems: 25.2%, where earlier models had stayed around 2%.
+
+## The cost question
+
+The ARC numbers show the main trade-off of the o-series more clearly than anything before. With o1, the idea was that a model can get better by thinking longer. With o3, we see the price of that: the best score costs thousands of dollars per task, and even the cheaper setting costs about five times what a human would charge.
+
+Training cost is paid once. Inference cost is paid on every request. If the best answers require this much compute, then deciding how much thinking a question deserves becomes a central engineering and business problem, not a detail.
+
+## What to be careful about
+
+There are also reasons for caution. The o3 version tested on ARC was trained on 75% of the public ARC training set, which is allowed by the rules but means the model had seen many examples of this kind of task. We do not know how the model behaves outside benchmarks. And all of these results come from a model no one outside OpenAI can test yet. The usual question about contamination, whether training data included problems close to the test, will only be answered when others can examine it.
+
+## My view
+
+I think this is an important result, and I also think the cost numbers are the real story. A system that solves hard puzzles for thousands of dollars each is a research milestone, not yet a practical tool. What I take from today is that reasoning-by-compute keeps working much further than many people expected, including some of its strongest critics. The next question is how fast that cost falls.
 
 ## Afterwards
 

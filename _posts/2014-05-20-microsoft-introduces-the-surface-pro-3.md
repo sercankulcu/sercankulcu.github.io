@@ -9,12 +9,30 @@ tags:
   - technology-history
 ---
 
-Microsoft announced the Surface Pro 3 on May 20, 2014, with retail availability beginning June 20, 2014 at prices from $799 (Intel Core i3, 64GB) through $1,949 (Core i7, 512GB). The device used a 12-inch display at 2160×1440 resolution (216 PPI, 3:2 aspect ratio) — a change from the 10.6-inch 16:9 display used on Surface Pro 1 and 2, motivated by the observation that 16:9 screens waste vertical space when displaying documents, making them awkward for productivity work while they're optimized for video. The Surface Pen (256 pressure levels, AAA battery, carried in an adhesive loop on the Type Cover) and the redesigned kickstand (adjustable to any angle from 22° to 150°, versus the Surface Pro 2's two fixed positions) were positioned to make the device genuinely viable for handwriting, annotation, and note-taking workflows.
+Microsoft announced the Surface Pro 3 today, May 20, 2014, in New York. Its marketing line is simple: "the tablet that can replace your laptop." Panos Panay, who leads the Surface team, spent part of the presentation comparing it directly with a MacBook Air, which shows which buyers Microsoft is now after.
 
-Microsoft's explicit marketing position was "the tablet that can replace your laptop." Surface Pro 1 (February 2013) and Pro 2 (October 2013) had failed this claim: both used 16:9 screens suited to video consumption, both weighed over 900 grams without the Type Cover, and both ran hot under sustained CPU load with inadequate cooling for Ivy Bridge and Haswell processors respectively. Surface Pro 3 weighed 800 grams (versus the Pro 2's 907 grams) at 9.1mm thin, used Haswell Core i3, i5, and i7 processors with better thermal management, and introduced a Type Cover 3 that lay flat against the screen when closed. The keyboard covered the bottom third of the screen when attached in tablet position.
+The Core i5 models go on sale on June 20, with Core i3 and Core i7 models following later in the summer. Prices run from $799 (Core i3, 64GB) to $1,949 (Core i7, 512GB). The Type Cover keyboard is still sold separately, at $129.99, so a usable laptop replacement starts closer to $930.
+
+## What changed from the first two
+
+The display is the biggest change. The Pro 3 has a 12-inch screen at 2160×1440 (216 PPI) with a 3:2 aspect ratio, replacing the 10.6-inch 16:9 screen of the Surface Pro and Surface Pro 2. A 16:9 screen is good for video but wastes vertical space for documents and web pages, and in portrait mode it becomes a tall, narrow strip. A 3:2 screen is closer to a sheet of paper, which matters for a device that wants to be written on.
+
+The body is lighter and thinner: 800 grams and 9.1mm, against 907 grams and 13.5mm for the Pro 2. It uses fourth-generation Intel Core (Haswell) processors, and here the range splits in an interesting way. The Core i3 model has no fan at all, so it is silent but will slow down under long heavy loads. The Core i5 and i7 models keep a fan, which Microsoft says is quieter and spreads air more evenly than the Pro 2's. That choice tells buyers something: the cheapest model is really a premium tablet, while the i5 and i7 are meant to be worked hard like laptops.
+
+The kickstand now opens to any angle up to 150 degrees, instead of the Pro 2's two fixed positions. The Pro 1 and Pro 2 were awkward on a lap: the kickstand needed a deep, flat surface and the keyboard cover flexed. The new Type Cover tries to fix that with a second magnetic fold that attaches to the lower edge of the screen, tilting the keyboard up and making the whole unit more rigid.
+
+## The pen
+
+The Surface Pen is the other half of the pitch. It uses N-trig technology with 256 pressure levels and runs on a small AAAA battery plus button cells. Clicking its top button opens OneNote, even when the tablet is locked, so a note can be started in a second. An adhesive loop on the Type Cover holds the pen when it is not in use. It replaces the Wacom pen of the earlier models, which offered more pressure levels; for handwriting and annotation, 256 levels should be enough.
+
+## Can it replace a laptop?
+
+The first two Surface Pros were good tablets for people who wanted Windows and poor laptops for everyone else, and sales were modest. The Surface story so far has been expensive for Microsoft: in July 2013 it took a $900 million charge on unsold Surface RT stock. A third Pro is therefore partly a test of whether the line deserves to continue. The Pro 3 addresses the specific complaints: the screen shape, the weight, the kickstand angles and the lap. What it cannot change is the basic compromise of the form. A keyboard that attaches by magnets is never as stable as a hinged one, and the full price with the cover is MacBook Air territory.
+
+My view is that this is the first Surface that makes sense as someone's only computer, especially for people who read and mark up documents all day. Whether that group is large enough to make Surface profitable is a separate question, and Microsoft has not yet shown that it is.
 
 ## Afterwards
 
-The Surface Pro 3 generated meaningful revenue: Microsoft's Surface division reported $908 million in revenue for fiscal Q1 2015, the first quarter that included Pro 3 sales. The design established the "modern detachable" laptop category that competitors subsequently matched. Apple announced the iPad Pro with Smart Keyboard in September 2015, and Samsung, Lenovo, and HP introduced their own 12-inch productivity tablets with full x86 Windows through 2015–2016. Surface Pro 4 (October 2015) refined the formula, with a thinner 8.4mm body, a lighter 786g weight, Intel Skylake processors up to Core i7, and a redesigned Type Cover 4 with a glass trackpad that addressed the keyboard compromise. It extended the product into a sustained Microsoft franchise that continued through Surface Pro 11 (2024).
+The Pro 3 sold better than the first two. In the July–September 2014 quarter, its first full quarter on sale, Surface revenue reached $908 million. Other companies copied the shape: Apple announced the iPad Pro with a keyboard cover in September 2015, and Samsung, Lenovo and HP brought out 12-inch Windows tablets of their own. The Surface Pro 4 followed in October 2015 with a thinner body, Skylake processors and a better Type Cover, and the line was still going with the Surface Pro 11 in 2024.
 
-**Sources:** [Microsoft sees Surface revenue soar to $908M in Q1 2015 (GamesBeat)](https://gamesbeat.com/microsoft-sees-surface-revenue-soar-to-908m-in-q1-2015-xbox-console-sales-grow-102/)
+**Sources:** [Microsoft introduces Surface Pro 3 (Microsoft News Center)](https://news.microsoft.com/source/2014/05/20/microsoft-introduces-surface-pro-3-the-tablet-that-can-replace-your-laptop-2/), [Microsoft sees Surface revenue soar to $908M in Q1 2015 (GamesBeat)](https://gamesbeat.com/microsoft-sees-surface-revenue-soar-to-908m-in-q1-2015-xbox-console-sales-grow-102/)

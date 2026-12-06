@@ -11,68 +11,18 @@ tags:
    - dignity
 ---
 
-In 1948, the United Nations adopted the Universal Declaration of Human Rights. The document begins from a radical premise: human dignity does not depend on government permission.
+On December 10, 1948, at the Palais de Chaillot in Paris, the United Nations General Assembly adopted the Universal Declaration of Human Rights. Forty-eight countries voted in favour, none voted against, and eight abstained: the Soviet Union and five other Eastern bloc states, South Africa and Saudi Arabia. The document starts from a bold idea. People have rights because they are human, and those rights do not depend on permission from any government.
 
-People possess rights because they are human.
+The timing explains the ambition. The world had just lived through a war that killed tens of millions, the Holocaust, mass deportations, the bombing of cities and the first use of atomic weapons. Above all, it had seen that national law could not protect people from their own state, because some of the worst crimes had been legal where they were committed. The declaration tried to place moral limits above sovereignty. States remained sovereign, but a government could no longer claim that whatever it did to its own citizens was nobody else's business.
 
-The timing matters. The world had just witnessed world war, the Holocaust, mass displacement, bombing of cities, atomic weapons, and the failure of national law to protect people from their own states.
+The text was written by a small and unusually varied group. The drafting committee was chaired by Eleanor Roosevelt, the widow of the American president. John Humphrey, a Canadian lawyer at the UN secretariat, produced the first draft; the French jurist René Cassin reshaped it; the Chinese philosopher and diplomat Peng Chun Chang drew on Confucian ideas and often worked to find wording that different traditions could accept; and the Lebanese philosopher Charles Malik pressed hard on the dignity of the individual person. Hansa Mehta of India argued successfully that the first article should not say "all men are born free" but "all human beings are born free and equal in dignity and rights." The result was a compromise, and it should not be read as one civilization simply exporting its morality. Its claim to universality came out of real disagreement.
 
-The declaration was an attempt to place moral limits above sovereignty. A government could no longer claim that whatever it did internally was automatically nobody else's concern.
+Its thirty articles cover two kinds of rights. There are civil and political rights: life, liberty and security, freedom from slavery and torture, fair trial, freedom of thought, religion and expression, and the right to take part in government. There are also social and economic rights, such as the right to work, to education, to social security and, in Article 25, to a standard of living adequate for health and well-being, including food, housing and medical care. This breadth was deliberate. A starving person may have legal liberty but has very little practical freedom, and the drafters understood that dignity needs both protection from the state and some basic provision.
 
-This was philosophically revolutionary. States remained sovereign, but sovereignty was no longer morally absolute.
+The declaration is not a treaty, and in 1948 it created no court and no enforcement. Its influence came more slowly, through other channels. It became the basis of the two international covenants of 1966, one on civil and political rights and one on economic, social and cultural rights, which came into force in 1976. Its language entered many post-colonial constitutions, regional systems such as the European Convention on Human Rights, court judgments and the campaigns of activists. It has been translated into more languages than almost any other document. Words gained force because institutions and people gathered around them.
 
-The declaration includes civil and political rights: life, liberty, security, freedom from torture, freedom of thought, religion, expression, and participation in government.
+Human rights have never been uncontested. Some governments call them foreign values; others put national security, religion, tradition or development first. The rights themselves can also conflict: freedom of expression with protection from incitement, religious freedom with equality law, privacy with security. None of these conflicts can be solved by reading the text mechanically. They require interpretation, and therefore politics.
 
-It also includes social and economic rights such as education, work, social security, and an adequate standard of living.
+Enforcement is also selective. Powerful states criticise the abuses of their rivals and stay quiet about those of their allies, and rights language can turn into a weapon of foreign policy. This hypocrisy damages trust, yet it also shows something important. Governments hide torture, deny massacres and invent excuses for censorship because they know a standard exists against which they will be judged. Hypocrisy is evidence of a norm, not proof that the norm is empty.
 
-This broad structure matters. Human freedom is not only freedom from state interference. Material conditions shape whether freedom can be used.
-
-A starving person has legal liberty. Very little practical autonomy.
-
-The declaration therefore connects dignity to both protection and provision.
-
-It is not a treaty by itself, and it did not instantly create enforceable global law. Its power came through norm formation, later treaties, constitutions, courts, activism, and political language.
-
-People could point to a shared standard.
-
-This is another example of symbolic reality becoming institutional force. Words matter when institutions gather around them.
-
-The declaration was also produced through international negotiation involving people from different cultural and political backgrounds. It should not be understood simply as one civilization exporting morality.
-
-Debates included representatives from many countries and traditions. Disagreement remained. The final document was a compromise.
-
-This is part of its strength. Universal principles emerged through political plurality.
-
-But human rights remain contested. Some governments argue that rights language reflects foreign values. Others invoke national security, religion, tradition, development, or social order.
-
-Rights also conflict with one another. Freedom of expression can collide with protection from incitement, religious freedom with equality law, and privacy with security.
-
-There is no automatic application. Rights require interpretation.
-
-The declaration also suffers from selective enforcement. Powerful states criticize enemies while ignoring allies. Human rights can become geopolitical language.
-
-This hypocrisy weakens legitimacy. But hypocrisy is evidence of a standard, not evidence that the standard is meaningless.
-
-People hide violations because the norm matters.
-
-The deeper question is whether humanity can maintain universal moral commitments without universal government.
-
-The declaration tries. It creates shared language rather than one world state.
-
-This is historically significant. For most of human history, moral obligation was strongest inside tribe, religion, city, or nation. The declaration says every person is inside the moral community.
-
-This is one of humanity's boldest expansions of "we."
-
-It remains incomplete. Rights are violated daily. Refugees remain vulnerable. Torture persists. Discrimination persists. War persists.
-
-But failure to realize an ideal does not erase the ideal. The declaration matters because it gives failure a name.
-
-A government can no longer easily say: these people do not count.
-
-The answer is: they count because they are human.
-
-The next part of our story will ask what happens when human institutions become digital.
-
-The modern individual gained rights. The digital individual will gain networks, algorithms, data, and artificial minds.
-
-Power will move again.
+For most of history, moral obligation was strongest inside the tribe, the faith, the city or the nation. The declaration claims that every person belongs to the moral community, which makes it one of the boldest expansions of "we" that humanity has attempted. It is also very far from fulfilled. Refugees are turned back at borders, torture continues in many prisons, and discrimination and war are part of daily news. But the gap between the ideal and the reality does not cancel the ideal. What the declaration gives the victims of these failures is a shared language in which to describe them. A government that treats some people as if they do not count now has to answer a simple claim written in 1948: they count because they are human.

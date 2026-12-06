@@ -8,40 +8,40 @@ tags:
   - career
 ---
 
-Artificial intelligence in 2021 is surrounded by excitement that sometimes makes it difficult to see clearly. The same conversation that includes genuine technical milestones also includes cryptocurrency speculation, NFT marketplaces, and metaverse announcements. The noise makes it harder to identify what is real and durable.
+The word "revolution" is cheap this spring. In March a digital artwork by Beeple sold at Christie's for $69 million as an NFT, cryptocurrency prices fill the news, and almost every new app calls itself "AI-powered". With that much noise it is hard to tell which results will still matter in five years. I want to look at three that I think will, and at what each one actually shows.
 
-I think several recent developments in AI deserve serious attention precisely because they are already changing specific fields in verifiable ways — not as promises, but as accomplished results.
+## AlphaFold 2: a problem with a scoreboard
 
-## AlphaFold and what it demonstrates
+In November 2020, at CASP14, the blind competition for protein structure prediction held every two years, DeepMind's AlphaFold 2 predicted the 3D shapes of proteins from their amino acid sequences with accuracy close to laboratory methods. Its median score across all targets was 92.4 on the GDT scale, where around 90 is considered comparable to experimental results. John Moult, one of CASP's founders, said that in a sense the problem had been solved. The field had been used to small gains from one round to the next; this was a jump.
 
-The most significant AI development of the past year may not be the one that received the most public attention. In November 2020, DeepMind published AlphaFold 2, a system that predicts the three-dimensional structure of proteins from their amino acid sequences with accuracy comparable to experimental methods.
+A protein's shape largely decides what it does, so better predictions matter for drug design and for basic biology. The full paper has not been published yet, and outside researchers know only the outline of the method. Even so, AlphaFold shows the kind of problem where deep learning does best: decades of carefully collected data (known sequences and structures), a clear numerical measure of success, and patterns too complex for hand-written rules. The model did not need to "understand" chemistry. It needed data, a target and a fair test, and CASP supplied the test.
 
-Protein structure determines function. Understanding how a protein folds has implications for drug discovery, disease research, and our understanding of biology at the molecular level. For fifty years, predicting protein structure was considered one of the hardest open problems in computational biology. AlphaFold did not partially improve on existing methods — it largely solved the problem.
+## GPT-3, one year on: who gets to look inside?
 
-This matters beyond the specific application. AlphaFold demonstrates something important about where deep learning is effective: problems with vast amounts of training data (protein sequences and known structures), a clear and measurable evaluation criterion, and high-dimensional pattern recognition that is too complex for human-designed rules. It did not require that the model "understand" biology. It required that the model learn to recognize structural patterns in data at a scale humans cannot process.
+A year after OpenAI described GPT-3, its abilities are familiar. The more interesting story in 2021 is about access. OpenAI never released the model's weights. Developers reach it through a paid API, after an application, and in September 2020 Microsoft took an exclusive licence to the underlying model. So the most discussed language model in the world is something most researchers can query but cannot inspect, retrain or test freely.
 
-## GPT-3 and the language question
+A response came from an unusual place. EleutherAI, a volunteer group that organised itself on Discord, assembled an open 800 GB text dataset called the Pile and in March released GPT-Neo, a GPT-3-style model in sizes of 1.3 and 2.7 billion parameters, with the weights free to download. That is far smaller than GPT-3's 175 billion, but it means a university group can now study a model of this kind on its own hardware, look for bias in its outputs, and publish results that others can repeat.
 
-OpenAI released GPT-3 in mid-2020, and its capabilities with text — writing, summarization, translation, question answering, and even simple coding — were far beyond previous language models. In 2021, applications built on GPT-3 are appearing in writing assistance, customer support, search, and content generation.
+I think this split between models behind an API and models anyone can download will shape the next few years more than any single benchmark. Today Google showed LaMDA, a dialogue model, at I/O, and it too is available only inside Google for now.
 
-GPT-3 also illustrates the limitations clearly. The model produces text that sounds confident and plausible. It does not distinguish between what it knows and what it is confabulating. Asked a factual question, it may produce a false answer in a tone indistinguishable from a correct one. The system has no model of the world — it has learned statistical patterns over text and generates outputs that are consistent with those patterns.
+## The transformer as shared infrastructure
 
-This is not a minor limitation. It is a fundamental characteristic of how these models work. The applications that handle this limitation well constrain the model to domains where generated text can be verified or where plausibility is sufficient. Applications that ignore this limitation can cause real harm.
+GPT-3 and GPT-Neo are both transformers, the architecture introduced in the 2017 paper "Attention Is All You Need", and DeepMind has said that AlphaFold 2 also relies on an attention-based network. Attention lets a model decide, for each part of its output, which parts of the input are most relevant. The idea turned out to work for almost any sequence: words, amino acids, image patches, audio, source code.
 
-## The transformer architecture as infrastructure
+In 2021, nearly every leading result in natural language processing uses a transformer, and the architecture is spreading into vision and biology. Machine learning has usually had different favourite methods for different kinds of data, so this convergence is unusual. It also has a practical consequence: tools, hardware and tricks developed for one field now transfer quickly to the others.
 
-Both AlphaFold and GPT-3 are built on the transformer architecture, introduced in the 2017 paper "Attention Is All You Need." The transformer's attention mechanism — which allows the model to weigh the relevance of different parts of an input when producing each part of the output — has proved applicable to sequences of almost any kind: text, protein sequences, images, audio, code.
+## Reading the results carefully
 
-In 2021, nearly every state-of-the-art result in natural language processing, and an increasing number of results in other domains, uses transformer-based models. This convergence toward a common architecture is unusual in the history of machine learning. It suggests that the research community has found an approach that generalizes across problems in a way that previous approaches did not.
+Three cautions help me keep these results in proportion.
 
-## What the caution looks like in practice
+**A benchmark is not the world.** A model with high accuracy on a standard test set can fail on inputs that differ slightly in vocabulary, format or domain. CASP is unusually strict, because the structures are unknown to competitors in advance. Most benchmarks are not.
 
-At the same time, some important caveats:
+**Scale concentrates power.** Training a model with 175 billion parameters needs computing budgets that only a few companies have. "On the Dangers of Stochastic Parrots" by Emily Bender, Timnit Gebru and colleagues, presented at the FAccT conference in March, argued that this race also has costs in energy and in training data nobody has fully checked. The dispute around the paper at Google, which led to the departure of both leaders of its Ethical AI team, showed how sensitive the topic has become.
 
-**Benchmark performance does not equal real-world reliability.** A model that achieves high accuracy on a standard dataset may perform poorly on inputs from a slightly different distribution — different vocabulary, different formatting, different domain. The gap between benchmark and deployment is often larger than papers describe.
+**Bias is learned, not coded.** A model trained on text that reflects old inequalities will repeat them. There is no single line to fix, because the bias comes from the data.
 
-**Scale has costs.** Large language models require enormous amounts of compute and energy to train. GPT-3 has 175 billion parameters. The resources required to train and run these models are available to a small number of organizations, which raises questions about concentration of capability.
+## My view
 
-**Bias in, bias out.** A model trained on data that reflects historical inequalities will reflect those inequalities in its outputs. This is not a solvable problem in the same sense that a bug in code can be fixed — it is a consequence of what the model learned from.
+The useful question in 2021 is narrow: for which problems does this approach work, and where does it fail? For protein structure, AlphaFold gives a clear answer. For language, the answer is still partial, and it will stay partial as long as the largest models can only be tested through someone else's API. The open models are small, but they are where outside checking can begin.
 
-The useful question in 2021 is not whether AI is revolutionary in general. It is specific: for which problems does this approach work, and for which problems does it fail? AlphaFold answers that question clearly for protein folding. The answers for language, vision, and other domains are more qualified — impressive in many settings, unreliable in specific ways that matter. The work of the next years is making those qualifications more precise.
+**Sources:** [DeepMind, "AlphaFold: a solution to a 50-year-old grand challenge in biology" (November 30, 2020)](https://deepmind.google/discover/blog/alphafold-a-solution-to-a-50-year-old-grand-challenge-in-biology/); [EleutherAI, GPT-Neo repository and v1.0 release (March 21, 2021)](https://github.com/EleutherAI/gpt-neo); [Google, "LaMDA: our breakthrough conversation technology" (May 18, 2021)](https://blog.google/technology/ai/lamda/); [Bender, Gebru et al., "On the Dangers of Stochastic Parrots" (FAccT 2021)](https://dl.acm.org/doi/10.1145/3442188.3445922)

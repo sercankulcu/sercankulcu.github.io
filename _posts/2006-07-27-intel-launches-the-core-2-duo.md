@@ -9,14 +9,43 @@ tags:
   - history
 ---
 
-Intel launched the Core 2 Duo desktop processor family on July 27, 2006 under the codename Conroe, simultaneously releasing the Core 2 Extreme X6800 ($999, 2.93 GHz), Core 2 Duo E6700 ($530, 2.66 GHz), E6600 ($316, 2.4 GHz), and E6400 ($224, 2.13 GHz). The launch ended Intel's four-year pursuit of the NetBurst microarchitecture that had defined Pentium 4 (launched November 2000) and Pentium D (launched May 2005). NetBurst had relied on very long pipeline stages — up to 31 stages in Prescott (2004) — to achieve high clock frequencies, reaching 3.8 GHz, but the deep pipeline imposed penalties on branch mispredictions, reduced instructions-per-clock efficiency, and generated substantial heat: Prescott-based Pentium 4 chips at 3.6–3.8 GHz consumed 84–115W TDP and required elaborate cooling solutions. The Core microarchitecture Intel introduced in Core 2 derived instead from the Pentium M (Banias/Dothan) lineage — the laptop processor Intel Israel had designed in 2003 based on the P6 architecture of the Pentium Pro (1995) and Pentium III. Core used a 14-stage pipeline (versus Prescott's 31), executed up to 4 instructions per clock cycle (versus Pentium 4's 3-wide issue), and shared a single 4 MB L2 cache between both cores (versus the Pentium D's two separate L2 caches with no direct inter-core communication path). The 65nm manufacturing process (Intel P1264 node) allowed higher transistor density and lower leakage versus the previous 90nm Prescott.
+Intel launched its Core 2 Duo desktop processors, codenamed Conroe, on July 27, 2006. The range starts with the E6300 at 1.86 GHz for $183 and goes up through the E6400 (2.13 GHz, $224), E6600 (2.4 GHz, $316) and E6700 (2.67 GHz, $530) to the Core 2 Extreme X6800 at 2.93 GHz for $999.
 
-The benchmark results from Core 2 Duo's launch were decisive. The E6600 (2.4 GHz, $316) consistently outperformed the Pentium D 960 (3.6 GHz, $350) by 20–40 percent in application benchmarks while consuming approximately 65W TDP versus the Pentium D's 130W — half the power at substantially better performance. The Core 2 Extreme X6800 (2.93 GHz) outperformed AMD's Athlon 64 FX-62 (2.8 GHz, $999) in the majority of gaming and application benchmarks, ending AMD's performance leadership position that had been established with the original Athlon 64 in September 2003. The Athlon 64's architectural advantage — 64-bit extensions, integrated memory controller, HyperTransport — had allowed AMD to compete effectively against NetBurst for three years, growing AMD's x86 market share from under 20 percent to roughly 40 percent by 2006. Mobile Core 2 chips (Merom, T5000/T7000 series) and server Xeon versions (Woodcrest) launched simultaneously, making the Core architecture Intel's unified platform across laptop, desktop, and server segments for the first time.
+The clock speeds look modest. The fastest Pentium 4 already runs at 3.8 GHz. Yet early reviews agree that these slower-clocked chips are the fastest desktop processors you can buy. That tells you most of what you need to know about the last six years of Intel's design.
 
-For developers, Core 2's wide-issue 4-instruction-per-clock pipeline and shared L2 cache rewarded compilers that could exploit instruction-level parallelism and cache locality, motivating investment in branch prediction-friendly code, cache-oblivious algorithms, and profile-guided optimization tools that compiler vendors accelerated during this period.
+## The end of NetBurst
+
+Since the Pentium 4 appeared in November 2000, Intel has followed the NetBurst microarchitecture. The idea was to split work into many small pipeline stages so the chip could reach very high clock speeds. Prescott, introduced in 2004, had 31 stages.
+
+The cost of a long pipeline is easy to explain. Every time the processor guesses a branch wrong, it has to throw away the work in all those stages and start again. So each clock cycle does less useful work, and to make up for it the clock must go higher, which means more power and heat. Prescott chips at 3.6 to 3.8 GHz have power ratings above 100 watts and need big coolers. The planned 4 GHz Pentium 4 was cancelled, and Intel's dual-core Pentium D, two such cores on one package, made the heat problem worse.
+
+## Where Core 2 comes from
+
+Core 2 comes from a different family. Intel's design team in Israel built the Pentium M for laptops in 2003, starting from the P6 design of the Pentium Pro and Pentium III. It ran at lower clocks but did a lot of work per cycle and used little power. The Core microarchitecture continues that line:
+
+- a 14-stage pipeline instead of Prescott's 31
+- up to four instructions issued per clock, where the Pentium 4 managed three
+- a single 4 MB L2 cache shared by both cores (2 MB on the E6300 and E6400), instead of the Pentium D's two separate caches that can only talk through the front-side bus
+- Intel's 65 nm process, which allows more transistors and less leakage than the old 90 nm Prescott
+
+The shared cache deserves a note. When one core needs data that the other core just used, it can find it in the same cache. On the Pentium D, that data has to travel out of one chip and back into the other.
+
+## The benchmark picture
+
+The early reviews are clear. The E6600, a $316 chip with a 65 watt power rating, beats the Pentium D 960 at 3.6 GHz in most application tests, while the Pentium D is rated at 130 watts. Roughly the same performance class for half the power is not a small step.
+
+At the top, the X6800 wins most gaming and application benchmarks against AMD's Athlon 64 FX-62, which also costs about $1,000. AMD has led on performance since the Athlon 64 arrived in September 2003, thanks to its 64-bit extensions, its integrated memory controller and HyperTransport. During the NetBurst years AMD won real market share, especially in servers. That lead is now gone, at least until AMD's next design.
+
+Core is also Intel's first common design across all segments: the Xeon 5100 server chips (Woodcrest) came out in June, and the mobile Core 2 Duo (Merom) for laptops follows soon after Conroe.
+
+## What it means
+
+For programmers, the lesson is not new but it is now louder: performance comes from doing more per cycle and from using more cores, not from waiting for the clock to rise. Code that keeps data in cache and avoids unpredictable branches benefits most, and multithreaded code finally has a cheap dual-core target on ordinary desktops.
+
+My own view is that this is the most important Intel launch since the Pentium Pro. It is also a reminder that a company can admit a strategic mistake and recover, if it has a good design waiting in another building.
 
 ## Afterwards
 
-Within 12 months, Core 2 had reversed AMD's lead as Intel's manufacturing scale and Core's architectural efficiency became apparent. AMD's Phenom (codename Agena, 65nm, November 2007) had a TLB erratum that required a BIOS workaround reducing performance, which delayed AMD's competitive recovery until the Phenom II (45nm, January 2009). In January 2008, Intel introduced Penryn, the 45nm die shrink of the Core architecture, with the Core 2 Duo E8000 series and Core 2 Quad Q9000 series. It added SSE4.1 instructions, higher clock speeds (up to 3.0 GHz for the E8400), and a 6 MB L2 cache on the higher-end models. In November 2008, Nehalem (the first Core i7 desktop) became Core 2's true successor. It reintegrated the memory controller on-die, as AMD's Athlon 64 had done in 2003, introduced HyperThreading, and established the on-die "uncore" that Intel developed through Sandy Bridge (which added the ring bus), Ivy Bridge, Haswell, and Broadwell. The Core 2 generation established that IPC and power efficiency were the primary axes of CPU competition, a framework that remained valid through the following decade as clock frequencies plateaued below 4 GHz and the industry moved toward multi-core and heterogeneous architectures.
+Within a year, Core 2 had become the reference point for desktop CPUs. AMD's Phenom (codename Agena, 65 nm, November 2007) had a TLB erratum that required a BIOS workaround that reduced performance, which delayed AMD's recovery until the Phenom II (45 nm, January 2009). In January 2008, Intel brought Penryn, the 45 nm shrink of Core, to desktops with the Core 2 Duo E8000 and Core 2 Quad Q9000 series, adding SSE4.1, higher clocks (3.0 GHz for the E8400) and a 6 MB L2 cache on higher models. In November 2008, Nehalem (the first Core i7) became Core 2's true successor. It moved the memory controller on-die, as AMD's Athlon 64 had done in 2003, and brought back Hyper-Threading. The Core 2 generation established that work per clock and power efficiency, not clock speed alone, were the main axes of CPU competition, and the industry kept moving toward more cores.
 
 **Sources:** [Intel Unveils World's Best Processor](https://www.intel.com/pressroom/archive/releases/2006/20060727comp.htm)

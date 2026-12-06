@@ -9,11 +9,39 @@ tags:
   - history
 ---
 
-AMD launched Ryzen on March 2, 2017, with three models: Ryzen 7 1800X (8 cores/16 threads, 3.6 GHz base/4.0 GHz boost, $499), Ryzen 7 1700X ($399), and Ryzen 7 1700 ($329). All used AMD's new AM4 socket and the X370 or B350 chipset. The Ryzen 7 1800X was positioned directly against Intel's Core i7-6900K (8 cores, $1,089) — AMD offered the same core count at less than half the price. In multi-threaded rendering tests the 1800X was competitive with the i7-6900K while costing $590 less.
+AMD's Ryzen processors went on sale on March 2, 2017, and after two weeks of reviews and arguments it is clear that AMD is competitive in desktop CPUs again for the first time in about ten years.
 
-Zen replaced AMD's Bulldozer microarchitecture, which had shipped from 2011 to 2017 and consistently underperformed Intel's equivalent-generation cores in IPC (instructions per clock). Zen introduced simultaneous multithreading (AMD's equivalent of Intel's Hyper-Threading), a larger out-of-order execution window (192-entry reorder buffer), improved branch prediction, and a redesigned cache hierarchy with 512KB L2 and 8MB shared L3 per core complex. AMD manufactured Zen on GlobalFoundries' 14nm FinFET process, the same node Intel had been on since 2014 (Broadwell/Skylake), closing the manufacturing gap that had partly explained Bulldozer's efficiency deficit.
+## The lineup
 
-AMD said the same Zen core would also be used in chips for HEDT and servers.
+The first three chips are all Ryzen 7 parts with 8 cores and 16 threads:
+
+- Ryzen 7 1800X: 3.6 GHz base, 4.0 GHz boost, $499
+- Ryzen 7 1700X: 3.4 GHz base, 3.8 GHz boost, $399
+- Ryzen 7 1700: 3.0 GHz base, 3.7 GHz boost, 65 W, $329, with a cooler in the box
+
+All use the new AM4 socket with X370 or B350 motherboards and DDR4 memory, and all have unlocked multipliers. AMD says six-core Ryzen 5 and four-core Ryzen 3 chips will follow later this year.
+
+The comparison AMD chose for the 1800X is Intel's Core i7-6900K, also 8 cores and 16 threads, at $1,089. In multi-threaded work such as rendering, video encoding and compiling, the 1800X is close to the 6900K at less than half the price. For people who do that kind of work, the price of an 8-core desktop has just been cut in half.
+
+## Zen replaces Bulldozer
+
+Behind Ryzen is Zen, a new microarchitecture designed by a team that included Jim Keller, who returned to AMD in 2012. It replaces the Bulldozer family, which AMD shipped from 2011. Bulldozer paired two integer cores with one shared floating-point unit in a "module". The idea was more cores for the same area, but single-thread performance was poor and power use was high, and AMD has spent years selling cheap chips because of it.
+
+Zen goes back to a more conventional, wider core. It adds simultaneous multithreading (two threads per core, like Intel's Hyper-Threading), a 192-entry reorder buffer, better branch prediction and a micro-op cache. Each core has 512KB of L2 cache. Cores are grouped in four-core complexes (CCX), each with 8MB of shared L3; a Ryzen 7 has two of them, linked by AMD's Infinity Fabric. AMD's target was 40% more instructions per clock than its previous core, Excavator. It says it reached about 52%.
+
+Manufacturing helps too. Zen is made on GlobalFoundries' 14nm FinFET process, licensed from Samsung. Bulldozer was on 32nm while Intel was already on 22nm. For the first time in years AMD is not a full process generation behind.
+
+## The arguments of the first two weeks
+
+The launch has not been free of controversy. In games at 1080p, where the CPU matters most, Ryzen often trails Intel's four-core Core i7-7700K, which has fewer cores but higher clocks and a single-thread advantage. Some reviewers suspected the Windows 10 scheduler of placing threads badly across the two CCXs; AMD said this week that it had investigated and that the scheduler is working correctly. The split L3 and the speed of the link between the CCXs, which depends on memory speed, seem to explain part of the gap. Early motherboards also had BIOS and memory compatibility problems, and fast DDR4 kits do not always run at their rated speed yet.
+
+These are real issues, but they are the kind that firmware updates and game patches can partly fix. The basic result is not in doubt: AMD now has a core within reach of Intel's best, with more of them per dollar.
+
+## What comes next
+
+AMD has said Zen will also be used in server chips. In early March it previewed Naples, a 32-core, 64-thread server processor with eight DDR4 memory channels, due in the second quarter. If that chip performs like the desktop parts, Intel's very profitable server business will face real competition too.
+
+My view: Ryzen is the most important CPU launch in years, not because it beats Intel everywhere, which it does not, but because it ends a period in which Intel had no reason to add cores or cut prices. Buyers of any brand will benefit from that.
 
 ## Afterwards
 

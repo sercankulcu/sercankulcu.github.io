@@ -8,38 +8,12 @@ tags:
    - technology
 ---
 
-The man assembling the computer asked me what password I wanted.
+"What password do you want?" The repairman who was putting my computer together asked it as if it were a simple question. I had no idea. At that age I assumed that anyone who could open a computer case, connect the cables and make Windows appear on the screen also knew the right answer to every other computer question. "You choose," I told him. "Make it a good one." He thought for a moment and gave me five digits.
 
-I had no idea.
+That was my first password. There was no talk of security: no capital letters, no symbols, no recovery codes, no second device. It was short enough to remember at once, and that seemed to be its whole job.
 
-At that age, I assumed that anyone who knew how to open a computer case, connect cables, and make Windows appear on the screen also knew the correct answer to every other computer question.
+The computer ran Windows 98. I remember the thick monitor, the startup screens, and the feeling that the machine held more possibilities than I could understand. I could install a game, change a setting, break something, and sometimes learn enough to fix it again. The five digits stood at the entrance to all of that.
 
-“You choose,” I told him. “Make it a good one.”
+I have had many passwords since, longer and uglier, and I could not tell you when most of them were created or why. None of them came with a person attached. The first one did. I think that is why I still remember the moment: I had asked a stranger to give me something good, and he took the request seriously, even if what he chose would not survive a minute today.
 
-He thought for a moment and gave me five digits.
-
-That was my password.
-
-There was no discussion about security. No capital letters, symbols, recovery codes, password managers, or second devices. The password was short enough to remember immediately, and that seemed to be its main purpose.
-
-The computer ran Windows 98. I remember the thick monitor, the startup screens, and the feeling that the machine contained more possibilities than I could understand. I could install a game, change something, break something, and sometimes learn enough to fix it again.
-
-The password stood at the entrance to that world.
-
-Later, websites began demanding stronger passwords. Five digits were no longer enough. A password needed letters, numbers, symbols, and rules that changed from one site to another.
-
-Like many people, I did not immediately become wise. I simply began modifying familiar patterns.
-
-But the first password remained different in memory. It belonged to a time when there were very few passwords to remember and when having one at all felt strangely important.
-
-Today, passwords are mostly infrastructure. They protect email, banking, phones, work accounts, shopping, cloud storage, and services I barely remember joining. A password is something to manage rather than something to admire.
-
-The first one was not like that.
-
-It was part of the computer.
-
-I can still imagine the machine starting, the screen appearing, and someone beside me giving me those five digits as if he were handing over a small key.
-
-By modern standards, it was a terrible password.
-
-As a beginning, it was perfect.
+By modern standards it was a terrible password. As a beginning, it was perfect.

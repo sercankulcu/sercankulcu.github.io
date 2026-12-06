@@ -13,479 +13,117 @@ tags:
    - metalogic
 ---
 
-A formal system is a world built from rules.
+A formal system is a world built from rules. It has symbols, rules for forming expressions from them, starting statements, and rules for deriving new statements from old ones. Once these are fixed, reasoning becomes mechanical, at least in principle. The system no longer asks what the author meant. It asks only two questions: is this string well formed, and can it be derived? This part of the series is about such systems, what they can do, and what they cannot.
 
-It contains:
+Why formalize at all? Natural language is flexible, but it is also ambiguous, dependent on context and often incomplete. A sentence like "every student read a book" can mean one book for all or a different book for each. Formal systems remove most of that ambiguity. They give up expressive richness in exchange for precision, and that exchange turned out to be worth a great deal.
 
-- symbols,
-- rules for forming expressions,
-- starting statements,
-- rules for deriving new statements.
+## Building Blocks
 
-Once these are fixed, reasoning becomes mechanical in principle.
-
-The system no longer asks:
-
-"What did the author intend?"
-
-It asks:
-
-"Is this string well formed?"
-
-"Can this expression be derived?"
-
-## Why Formalize?
-
-Natural language is flexible.
-
-It is also:
-
-- ambiguous,
-- context-sensitive,
-- incomplete.
-
-Formal systems remove much of that ambiguity.
-
-They trade expressive richness for precision.
-
-## Alphabet
-
-A formal system begins with an **alphabet**.
-
-This is a finite or specified set of symbols.
-
-For example:
+A formal system begins with an **alphabet**, a specified set of symbols, for example
 
 $$
 \{0,1,+,=,(,)\}
 $$
 
-The symbols themselves need not have meaning.
-
-They are marks governed by rules.
-
-## Strings
-
-Symbols can be combined into **strings**.
-
-Some strings are legal.
-
-Others are not.
-
-The system needs syntax to distinguish them.
-
-## Well-Formed Formulas
-
-A legal expression is often called a **well-formed formula**, or WFF.
-
-For example:
+The symbols need not mean anything. They are marks governed by rules. Combined in sequence, they form **strings**, and the system needs a syntax to tell legal strings from illegal ones. A legal expression is usually called a **well-formed formula**. In propositional logic,
 
 $$
 P \rightarrow Q
 $$
 
-may be well formed.
-
-But:
+is well formed, while
 
 $$
 \rightarrow P Q )
 $$
 
-may not be.
+is not.
 
-Syntax determines legality.
-
-## Formation Rules
-
-Formation rules define how valid expressions are built.
-
-Example:
-
-If P and Q are formulas, then:
+**Formation rules** say how legal expressions are built. A typical rule says that if P and Q are formulas, then
 
 $$
 (P \land Q)
 $$
 
-is also a formula.
+is also a formula. Because rules like this can be applied to their own results, a finite list of rules generates infinitely many expressions. The important point is that all of this happens at the level of form. The rules check shapes, not meanings; meaning can be added later. This separation of **syntax** from **semantics** is the foundation of everything that follows.
 
-Recursive rules generate infinitely many expressions from finite instructions.
-
-## Syntax First
-
-A formal system can manipulate expressions without interpreting them.
-
-This is crucial.
-
-The rules operate on form.
-
-Meaning can be added later.
-
-Formal systems separate:
-
-- syntax,
-- semantics.
-
-## Axioms
-
-Some well-formed formulas are selected as **axioms**.
-
-They are starting points.
-
-Example:
+Some well-formed formulas are chosen as **axioms**, the starting points. For example,
 
 $$
 P \rightarrow (Q \rightarrow P)
 $$
 
-might be an axiom schema in a logical calculus.
+is an axiom schema in a standard calculus for propositional logic. An **axiom schema** is a pattern: any formulas may be substituted for P and Q, so one line of notation describes an infinite family of axioms. Different systems choose different axioms.
 
-Different systems choose different axioms.
-
-## Axiom Schemas
-
-An **axiom schema** represents infinitely many axioms through one pattern.
-
-Variables in the schema can be replaced by formulas.
-
-Finite notation describes an infinite family.
-
-## Inference Rules
-
-Inference rules tell us how to derive new formulas.
-
-A classic rule is modus ponens:
-
-From:
+**Inference rules** say how to derive new formulas. The classic one is modus ponens: from
 
 $$
 P
 $$
 
-and:
+and
 
 $$
 P \rightarrow Q
 $$
 
-infer:
+infer
 
 $$
 Q
 $$
 
-The rule is purely structural.
+The rule is purely structural. It looks at the shapes of two lines and produces a third. A **derivation** is a finite sequence of formulas in which each line is an axiom, an assumption, or the result of applying a rule to earlier lines. A **theorem** is a formula that can be derived from the axioms alone, with no further assumptions. It belongs to the system because a legal derivation of it exists, whether or not anyone has found it.
 
-## Derivations
+At this level, proof is symbol manipulation. A proof checker needs no philosophical understanding, only the ability to check syntax and rule applications. Someone who has no idea what the symbols mean can still follow the rules correctly, and the derivations remain valid. This is why formal systems do not depend on what carries them out: a person with pencil and paper, a mechanical device and a computer all produce the same theorems. In this respect a formal system resembles a game like chess, with legal positions, legal moves and a starting position, except that it may be designed to represent mathematics. It is also why modern proof assistants such as Lean and Coq can check long mathematical proofs line by line.
 
-A **derivation** is a finite sequence of formulas where each line is:
+## A Toy System: MIU
 
-- an axiom,
-- an assumption,
-- derived by an inference rule.
+Douglas Hofstadter's book *Gödel, Escher, Bach* (1979) opens with a small formal system that shows all of this in miniature. Its alphabet has three letters, M, I and U. There is one axiom, the string MI. There are four rules, where x and y stand for any strings:
 
-If the final line is Q, we have derived Q.
+1. If a string ends in I, you may add a U at the end: xI becomes xIU.
+2. From Mx you may produce Mxx, doubling everything after the M.
+3. Three I's in a row, III, may be replaced by a U.
+4. Two U's in a row, UU, may be deleted.
 
-## Theorems
+Starting from MI, you can derive MII, then MIIII, then MUI, and so on. Hofstadter's puzzle asks: can you derive MU?
 
-A **theorem** is a formula derivable from the axioms without additional assumptions.
+People who try usually spend a long time producing strings and never reach it. The answer comes from stepping outside the system. Count the I's. The axiom has one. Rules 1 and 4 do not change the count; rule 2 doubles it; rule 3 reduces it by three. Starting from 1, doubling and subtracting three can never produce a multiple of three, because if a number is not divisible by 3, neither is twice it, nor that number minus 3. But MU has zero I's, and zero is a multiple of three. So MU is not a theorem.
 
-The theorem belongs to the formal system because a legal derivation exists.
+The puzzle shows two different activities. Working inside the system means applying rules to strings. Reasoning about the system means proving something about all possible derivations at once, here with a simple invariant. The second kind of reasoning is not a move in the game; it is a statement about the game. Simple rules can raise surprisingly hard questions, and answering them may require looking at the system from above.
 
-## Proof as Symbol Manipulation
+## Meaning, Models and Metalogic
 
-At the formal level, proof is symbol manipulation.
-
-A proof checker does not need philosophical understanding.
-
-It only needs to verify:
-
-- syntax,
-- rule application.
-
-This makes proof mechanizable.
-
-## Mechanical Reasoning
-
-A formal system is attractive because a machine can, in principle, check every step.
-
-This was one dream of twentieth-century logic:
-
-turn reasoning into explicit procedure.
-
-But formalization would later reveal its own limits.
-
-## Semantics
-
-A formal system can also be given an interpretation.
-
-Suppose:
+A formal system can be given an interpretation. If we decide that
 
 $$
 P
 $$
 
-means:
+means "it is raining", formulas acquire truth conditions. A **model** assigns meanings to the non-logical symbols and so determines which formulas are true. The same syntax can have many models, which separates two questions: what can be proved in the system, and what is true under a given interpretation. The best results in logic connect the two. A system is **sound** if everything it proves is true in every model, and **complete**, in one sense of the word, if every formula true in every model can be proved. Gödel proved in 1929 that first-order logic is complete in this sense.
 
-It is raining.
-
-Now formulas have truth conditions.
-
-Semantics connects symbolic structure to a model.
-
-## Model
-
-A **model** assigns meaning to nonlogical symbols and determines which formulas are true.
-
-The same syntax can have different models.
-
-This separates:
-
-- what can be proved,
-- what is true under an interpretation.
-
-## Object System and Metasystem
-
-We can reason **inside** the formal system.
-
-Or we can study the system from outside.
-
-Questions like:
-
-- Is it consistent?
-- Is it complete?
-- Is it decidable?
-
-belong to the **metatheory**.
-
-## Metalogic
-
-**Metalogic** studies formal systems themselves.
-
-It asks about properties such as:
-
-- soundness,
-- completeness,
-- consistency,
-- decidability.
-
-Logic becomes its own object.
-
-This is a new level.
-
-## Strings About Strings
-
-A formal system manipulates symbols.
-
-Metalogic talks about those manipulations.
-
-The move resembles:
-
-object language → metalanguage.
-
-Self-reference is approaching again.
-
-## Formalization of Mathematics
-
-Mathematics can be encoded into formal systems.
-
-Arithmetic can be represented using symbols and axioms.
-
-Proofs become finite strings.
-
-Once proofs are symbolic objects, mathematics can talk about mathematical proofs.
-
-This is the doorway to Gödel.
-
-## Hilbert's Program
-
-David Hilbert sought secure foundations for mathematics.
-
-A major goal was to formalize mathematics and prove properties such as:
-
-- consistency,
-- completeness
-
-using rigorous finitary methods.
-
-The ambition was enormous.
-
-## "We Must Know"
-
-Hilbert's optimism is often associated with the idea that mathematical problems should, in principle, be solvable.
-
-Formalization seemed capable of turning mathematical truth into systematic procedure.
-
-Gödel and Turing later showed fundamental limits.
-
-## Rules Do Not Need Meaning
-
-Imagine a person manipulating symbols according to rules without knowing what the symbols mean.
-
-If the rules are followed correctly, formal derivations remain valid.
-
-This is why formal systems are substrate-independent.
-
-## MU Puzzle
-
-Hofstadter's **MIU system** is a famous toy formal system.
-
-It uses strings and transformation rules.
-
-The challenge is not to understand English meaning.
-
-It is to determine which strings are reachable.
-
-Simple rules can create surprisingly difficult questions.
-
-## Formal Games
-
-A formal system resembles a game.
-
-It has:
-
-- legal positions,
-- legal moves,
-- starting conditions.
-
-Chess pieces have symbolic roles.
-
-But unlike ordinary games, formal systems may be designed to represent mathematics.
-
-## Syntax Can Become Extremely Powerful
-
-Even simple symbolic rules can encode:
-
-- arithmetic,
-- computation,
-- proof.
-
-Complex meaning can emerge from formal structure once interpretation is added.
-
-This is one of the central themes of logic.
-
-## Formal Systems and Computers
-
-Computers execute formal rules.
-
-Programming languages define:
-
-- syntax,
-- operational semantics.
-
-Compilers and interpreters implement them.
-
-A computer is a natural environment for formal systems.
-
-## Formal Systems and AI
-
-Automated theorem provers search formal derivations.
-
-Expert systems manipulate rules.
-
-Symbolic AI grew directly from the idea that reasoning could be formalized.
-
-Later AI would add statistical methods.
-
-## Formal Systems Are Not Reality
-
-A formal system is a representation.
-
-Its theorems are consequences of:
-
-- axioms,
-- rules.
-
-Whether the system describes reality depends on interpretation.
-
-The map is not the territory returns again.
-
-## Strength of a System
-
-Some formal systems are weak.
-
-They can express only simple relations.
-
-Others are strong enough to represent arithmetic and computation.
-
-Strength brings expressive power.
-
-It also brings self-referential risk.
-
-## Consistency
-
-A system is consistent if it does not derive both:
+The word "complete" has a second meaning that must be kept apart from the first: a theory is complete if, for every statement in its language, it proves either the statement or its negation. Gödel's famous incompleteness theorem of 1931 is about this second sense. A system is **consistent** if it never derives both
 
 $$
 P
 $$
 
-and:
+and
 
 $$
 \neg P
 $$
 
-for the same proposition.
+for the same proposition; in classical logic an inconsistent system proves everything and so says nothing. A system is **decidable** if some algorithm can determine, for any formula, whether it is a theorem. Propositional logic is decidable, since truth tables settle every case. First-order logic is not, as Alonzo Church and Alan Turing showed independently in 1936.
 
-Consistency prevents collapse.
+Questions like these belong to the **metatheory**. We can reason inside a formal system, or we can study it from outside, and **metalogic** is the study of formal systems themselves. The move is the same as the one from an object language to a metalanguage: the system manipulates strings, and metalogic makes claims about those manipulations. The MIU invariant was a tiny example of a metatheorem.
 
-Later we will ask whether a system can prove its own consistency.
+## Hilbert's Program and the Road to Gödel
 
-## Completeness
+Mathematics itself can be encoded in formal systems. Arithmetic can be written with symbols and axioms, and proofs become finite strings. Once proofs are symbolic objects, mathematics can, in principle, talk about mathematical proofs. This is the doorway to Gödel.
 
-A system may be complete in different senses.
+In the 1920s David Hilbert proposed a program to secure the foundations of mathematics after the paradoxes of set theory had shaken them. Mathematics would be fully formalized, and the resulting systems would be proved consistent using only "finitary" methods, simple reasoning about finite strings that no one could doubt. Hilbert also hoped for completeness and for a decision procedure for mathematical truth. His optimism is captured in the words he spoke in a radio address in Königsberg in 1930: "We must know. We will know." On the day before, at a conference in the same city, the young Kurt Gödel had briefly announced the first of the results that would show the program could not succeed as Hilbert intended.
 
-One question is whether every semantically valid formula is provable.
+How strong a system is matters here. Some formal systems are weak and can express only simple relations. Others are strong enough to represent arithmetic, and once a system can represent arithmetic it can encode statements about its own strings, and therefore about its own proofs. Expressive power brings the possibility of self-reference, and with it the limits that Gödel and Turing found. One question the coming pieces will ask is whether such a system can prove its own consistency.
 
-Another is whether every relevant statement or its negation is decidable within a theory.
-
-Terminology must be handled carefully.
-
-## Decidability
-
-A formal system is **decidable** if there is an algorithm that can determine, for every relevant expression, whether it has the specified property.
-
-For example:
-
-Is this formula a theorem?
-
-Some systems allow such algorithms.
-
-Others do not.
-
-## Formal System as Universe
-
-Once rules are fixed, the system defines a space of possible expressions and derivations.
-
-We can explore that space.
-
-The system becomes a mathematical universe.
-
-Then we can ask:
-
-What can this universe say about itself?
-
-## The Philosophical Lesson
-
-A formal system turns reasoning into explicit structure:
-
-symbols,
-syntax,
-axioms,
-rules.
-
-This precision enables mechanical proof.
-
-It also makes the limits of formal reasoning mathematically visible.
-
-The very act of formalization prepares the stage for incompleteness.
-
-## The Next Question
-
-Before reaching Gödel, we need to examine several formal languages more closely.
-
-We begin with the simplest major one:
-
-**propositional calculus.**
+Formal systems are now everywhere. Programming languages are defined by a syntax and a semantics, and compilers and interpreters implement them; a computer is a natural home for a formal system. Automated theorem provers search through derivations, and symbolic AI grew directly from the hope that reasoning could be formalized, before statistical methods joined it. Yet a formal system remains a representation. Its theorems are consequences of its axioms and rules, and whether it describes anything real depends on how it is interpreted, the old point that the map is not the territory. Fixing the rules creates a space of expressions and derivations that can be explored like a mathematical universe, and the most interesting question about such a universe is what it can say about itself. Before reaching that question, the series looks more closely at the simplest of the major formal languages, propositional calculus.

@@ -11,38 +11,61 @@ tags:
    - debugging
 ---
 
-There are programming mistakes you make once and remember forever. For me, one of them involved a `for` loop and a floating-point variable. Years ago, I wrote a very simple warning: do not use `double` or `float` as the loop variable, otherwise arithmetic may not behave the way you expect, and you may find yourself stuck halfway through the problem. The exact wording was a little dramatic. The lesson was not.
+There are programming mistakes you make once and remember forever. For me, one of them involved a `for` loop and a floating-point variable. Years ago, I wrote a very simple warning: do not use `double` or `float` as the loop variable, otherwise the arithmetic may not behave the way you expect, and you may find yourself stuck halfway through the problem. The wording was a little dramatic. The lesson was not.
 
 ## When decimals stop being exact
 
-Computers have a talent for taking perfectly reasonable human assumptions and turning them into bugs. To us, numbers look simple: 0.1 is 0.1, 0.2 is 0.2, add them, compare them, continue — what could possibly go wrong? Quite a lot, apparently. When you first learn programming, numbers often feel interchangeable: an integer is a number, a float is a number, a double is a number with more room. At the beginning, the differences can feel like implementation details. Then one day a loop does not terminate when you expect it to, or a comparison fails, or a value that should be exactly equal to another value is only almost equal. That is when the abstraction cracks. You discover that the computer is not storing "the number" in the philosophical sense — it is storing a representation. That distinction matters, a lot.
+To us, 0.1 is just 0.1. To the computer it is not. A `double` stores numbers in binary, and most decimal fractions, including 0.1, 0.2 and 0.3, have no exact binary form, just as 1/3 has no exact decimal form. The machine stores the nearest value it can represent. The error is tiny, around one part in 10^16 for a `double`, so usually nobody notices. But when you add that value again and again, the small errors add up, and when you compare the result with `==`, "almost equal" counts as "not equal".
 
-This is one of the first moments in programming where mathematical intuition and machine behavior stop being the same thing. At school, arithmetic is exact unless the teacher tells you otherwise. In a computer, representation is part of the calculation: some decimal fractions cannot be represented exactly in binary floating point, and the computer stores the nearest available approximation. Usually that approximation is close enough. Sometimes "close enough" is exactly how a bug begins.
+This is one of the first places where mathematical intuition and machine behaviour stop being the same thing. The computer is not storing "the number" in the philosophical sense. It is storing a representation.
 
-## The loop that never ends
+## Three lines that do not work
 
-Imagine a loop that starts at zero and repeatedly adds a decimal step. The code looks harmless. The intention is obvious. The programmer sees a clean sequence in their head, while the machine sees binary approximations accumulating one step at a time. Eventually the number may not be exactly what the comparison expects, and now the loop that looked like elementary mathematics has become a debugging exercise.
+Here is the classic version in C:
 
-This is the kind of bug that feels insulting. A complicated algorithm failing is understandable — you respect it, there are many moving parts, many places to make a mistake. But when three lines of code refuse to behave, the computer begins to feel personally hostile. You stare at the loop. There is nowhere for the error to hide: initialization, condition, increment. That is it. Still wrong.
+```c
+for (double x = 0.0; x != 1.0; x += 0.1) {
+    printf("%f\n", x);
+}
+```
+
+It looks like it should print ten values and stop. It never stops. After ten additions, `x` is 0.9999999999999999, not 1.0, so the condition `x != 1.0` stays true, and the loop runs past 1.0 forever.
+
+Changing `!=` to `<` stops the infinite loop but brings a quieter bug:
+
+```c
+int count = 0;
+for (double x = 0.0; x < 1.0; x += 0.1) {
+    count++;
+}
+/* count is 11, not 10 */
+```
+
+Because the tenth value is slightly less than 1.0, the loop runs one extra time. Nothing crashes; the result is just wrong, which is worse.
+
+With `float` there is a third trap. A `float` has only 24 bits of precision, so above 16,777,216 (2^24) adding 1.0 no longer changes the value. A loop like `for (float f = 0; f < 20000000.0f; f++)` reaches 16,777,216 and then stays there forever.
 
 ## Debugging the wrong suspect
 
-The first instinct of a beginner is often to distrust everything except the obvious thing. Maybe the compiler is broken. Maybe the IDE is broken. Maybe the operating system is broken. Maybe there is something strange in memory. The possibility that the number itself is not represented the way you imagined arrives later. Programming is full of these small humiliations. They are useful — every one of them removes a little confidence in intuition and replaces it with a better habit: check, do not assume, print the value, inspect the state, read the documentation, understand the representation.
+This kind of bug feels insulting. A complicated algorithm failing is understandable. But when three lines refuse to work, you stare at the initialisation, the condition and the increment, and there is nowhere for the error to hide.
 
-A good programmer is not someone who never makes wrong assumptions — that person does not exist. A good programmer learns which assumptions are dangerous enough to verify. Floating-point arithmetic belongs high on that list. Comparisons belong there too. So do time calculations, character encodings, array boundaries, concurrency — anything that looks obvious until the machine demonstrates otherwise.
+The beginner's first instinct is to suspect everything except the obvious thing: the compiler, the IDE, the operating system. The idea that the number itself is not what you imagined comes later. That small humiliation is useful. It replaces trust in intuition with a better habit: print the value, count the iterations, check the representation.
 
-I think this is one reason debugging teaches more than programming itself. Writing code is often an act of confidence: you have an idea, you express it, you expect it to work. Debugging begins when reality refuses the idea. Now you have to replace intention with evidence. What is the value actually? How many times did the loop execute? Which branch was taken? Where did the assumption fail? The machine does not care what you meant. That sentence should probably be printed above every programming laboratory: the machine does not care what you meant. It executes what you wrote, according to rules that existed before your program and will continue existing after it.
-
-## What machines demand of us
-
-There is something almost unfair about this when you are learning. Humans communicate with tolerance — if somebody says something slightly wrong, we often infer the intended meaning. A computer is much less charitable. One character can change everything. One boundary condition, one type, one comparison, one increment — the result can be completely different from what the programmer imagined. At first, this feels like a weakness of computers. Later, you realize it is one of their strengths. Precision forces discipline. A program does not accept "you know what I mean." It requires you to know what you mean.
-
-That is a valuable habit outside programming too. Vague ideas survive easily in conversation. Code has to become concrete: what exactly should happen? Under which condition? How many times? What happens at the boundary? What happens when the value is missing? What happens when the input is larger than expected? What does "equal" really mean here? The innocent `for` loop contains all of these questions in miniature.
-
-That is why small bugs can be memorable — they reveal large principles. A student may forget the exact program, may forget the assignment, may forget the room where they were sitting, but they remember the afternoon a loop refused to stop. Or the first segmentation fault. Or the first time integer division quietly destroyed a calculation. Or the first time an array index went one element too far. These become professional folklore. Every programmer accumulates a private museum of mistakes — some embarrassing, some expensive, some funny only after enough time has passed. But the best ones become rules: do not do this, always check that, never assume this, be careful when you see that pattern.
+A good programmer is not someone who never makes wrong assumptions. A good programmer knows which assumptions are dangerous enough to verify. Floating-point arithmetic is high on that list, together with array boundaries, integer division, character encodings, time calculations and concurrency. Debugging starts exactly where the code meets reality and reality says no. The machine does not care what you meant. It executes what you wrote.
 
 ## The rule: count with integers
 
-My old rule was simple: do not use a floating-point value as the loop counter when an integer count will do. Count with integers. Calculate with floating point when you need floating point. Separate the number of iterations from the approximate numeric value. The rule is not universal law — programming rarely gives us rules that simple — but as a default, it is a good way to avoid a class of problems that has annoyed generations of programmers.
+My old rule was simple: do not use a floating-point value as the loop counter when an integer count will do. Count with integers, and calculate the floating-point value from the counter:
 
-What I like most about that old entry is how confidently it compresses the lesson: a few lines, a warning, a small technical scar. That is how practical knowledge often looks. A textbook explains why. Experience says: trust me, don't do that. The best engineers eventually have both — the theory that explains the behavior, and the memory of the night they learned it the hard way.
+```c
+for (int i = 0; i <= 10; i++) {
+    double x = i * 0.1;
+    printf("%f\n", x);
+}
+```
+
+This loop runs exactly eleven times, from 0.0 to 1.0, because the number of iterations is decided by an integer. Each `x` is computed fresh from `i`, so errors do not pile up from step to step. When you really must compare two floating-point results, compare them with a small tolerance, such as `fabs(a - b) < 1e-9`, rather than with `==`. The right tolerance depends on the size of the numbers and on the problem.
+
+The rule is not a universal law, but as a default it avoids a whole class of problems that has annoyed generations of programmers.
+
+What I like most about that old entry is how it compresses the lesson into a few lines: a warning and a small technical scar. A textbook explains why. Experience says: trust me, don't do that. The best engineers eventually have both, the theory that explains the behaviour and the memory of the day they learned it the hard way.

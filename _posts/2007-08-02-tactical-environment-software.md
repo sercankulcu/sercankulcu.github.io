@@ -8,36 +8,36 @@ tags:
    - software
 ---
 
-Tactical environment software is an interesting example of software that must work with a large amount of changing information. In a military or operational environment, a user may need maps, weather data, positions, communication information, surveillance reports, and mission plans at the same time. The important problem is not only collecting this information. It is presenting the right part of it clearly enough to support a decision.
+Digital maps have had a remarkable couple of years. Google Earth put satellite imagery on ordinary home PCs in 2005, and in May this year Google Maps started showing street-level photographs of a few American cities. Earlier this year Google also offered KML, the file format behind Google Earth, to the Open Geospatial Consortium (OGC) as a candidate open standard. Layers of geographic data that once needed expensive workstations are now something anyone can open in a browser.
+
+I work as a software engineer at a defence technology company, so I see the other side of this trend: software that has to build a map-based picture of a military operation. From the outside it looks like the same kind of product as Google Earth. Inside, the requirements are very different.
 
 <img width="200" height="111" alt="war" src="/images/posts/tactical-environment-software.webp" style="float: left; margin-right: 10px;" />
 
-## The geographic foundation
+## A map that has to be trusted
 
-This kind of software depends heavily on geographic information systems. Maps, terrain data, satellite imagery, roads, elevation models, and position data can become layers of the same operational picture. A map is no longer only a background image. It becomes a working surface where different kinds of information meet.
+In tactical software the map is the working surface. Terrain, elevation models, roads and imagery come first, often served through OGC interfaces such as Web Map Service (WMS) and Web Feature Service (WFS). On top of them come the symbols. In NATO and the US these follow common rules, APP-6A and MIL-STD-2525B, which define how a friendly armoured unit, a suspected enemy position or a minefield is drawn. The point is that an officer trained on one system can read a screen produced by another.
 
-In military systems, these layers are often built on standards developed by organizations like the Open Geospatial Consortium (OGC), which publishes specifications for Web Map Service (WMS), Web Feature Service (WFS), and geospatial data interchange formats. Military-specific standards such as MIL-STD-2525 define the symbology used to represent friendly forces, enemy forces, and other tactical symbols on maps — so that a map produced by one system can be read by users trained on another.
+Then there are positions. The US Army's Blue Force Tracking system puts a GPS receiver and a satellite transceiver in each vehicle and shows friendly units on a digital map in near real time. It was used widely during the 2003 invasion of Iraq, and its main selling point is simple: fewer cases of units mistaking each other for the enemy.
 
-Systems like Blue Force Tracker (BFT), fielded by the US Army, use GPS transponders in vehicles to report their positions through a satellite communication network, overlaying friendly unit locations on a digital map in near real time. This turns a static map into a live picture of where everyone is, reducing the probability of fratricide and improving coordination.
+A consumer map can be a little wrong or a little old without serious harm. A tactical map cannot. Every object on it needs to carry not only a position but also a time and a source.
 
-## Weather, surveillance, and timeliness
+## The age of information
 
-Weather is another important part of the picture. Wind, visibility, temperature, and cloud conditions influence both planning and execution. A route that looks simple on a map may become difficult in poor visibility or high winds. Software like the Tactical Automated Weather System (TAWS) aggregates meteorological data from sensors and forecasting services and integrates it with mission planning tools.
+This is where the engineering becomes interesting. A report about a moving vehicle is accurate for a few seconds or minutes and then slowly turns into a guess. A good display shows that ageing clearly, for example by fading or changing the symbol, so that a five-minute-old report is not read as current. Old data that looks fresh gives false confidence, which is worse than an empty map.
 
-Surveillance data creates the hardest real-time challenge. Aircraft, vehicles, and units can move continuously, and their reported positions become stale quickly. A useful system must make explicit which information is current, which is recent, and which is old enough to be unreliable. Information that is five minutes old in a fast-moving situation may be worse than no information because it creates false confidence.
+Weather adds another layer. Wind, cloud and visibility affect routes, and they also affect sensors. Decision aids such as the Target Acquisition Weather Software (TAWS), used by US military weather teams, take a forecast, a target and a sensor type and estimate the range at which an infrared or night-vision sensor will detect that target. The forecast becomes a number a planner can use.
 
-## Interoperability and communication
+## Many systems, one picture
 
-A tactical system rarely lives alone. It exchanges data with command centers, artillery fire control systems, sensor networks, and other software systems. The US Army's Advanced Field Artillery Tactical Data System (AFATDS) coordinates fire support planning and execution, passing target data to weapon systems and receiving battle damage reports back. Each of these systems must share a common data format or translate between formats reliably.
+No tactical system works alone. A fire support system such as the US Army's AFATDS passes target data to artillery and receives reports back. In the air and at sea, Link 16 shares tracks and mission assignments between aircraft, ships and ground stations over a time-division radio network, so that coalition forces see a common air picture. Each link has its own message formats, update rates and bandwidth limits. Much of the real work in this field is translation: taking a track from one network and representing it correctly in another, without duplicates and without losing who reported it and when.
 
-Link 16 is the primary NATO tactical data link for sharing air tracks, surface tracks, and mission assignments between aircraft, ships, and ground stations. It operates over a time-division multiple-access radio network and provides a common recognised air picture across coalition forces. The engineering challenge is significant: many systems, varying levels of hardware capability, and the requirement that every participant sees consistent information.
+## The screen and the person
 
-## Decision support and human factors
+Software can filter, sort and raise alerts much faster than a person can watch a screen. Some systems also suggest likely enemy courses of action using rules. I am cautious about that last part. The data is incomplete, the other side is trying to deceive, and the person at the screen remains responsible for the decision.
 
-Decision support is the part that interests me most. A computer can process more data simultaneously than any person can watch. It can filter information, detect patterns, calculate routes, compare alternatives, or issue warnings when a threshold is crossed. In some systems, rule-based methods estimate possible enemy courses of action and display the most likely options.
+So interface design is not decoration here. If every symbol has the same visual weight, the one that matters is lost. Alert thresholds that are too sensitive teach users to ignore alerts. The operator may be tired, in a moving vehicle, and interrupted every few minutes.
 
-Still, I do not think the software should be imagined as an automatic commander. Tactical situations contain uncertainty, incomplete information, and time pressure. The computer supports a decision; the person using the system still carries responsibility for understanding the context and acting on judgement that no software yet replicates.
+What I like about this field is that it uses almost everything a computer engineering degree covers: networks, databases, graphics, real-time processing and human-computer interaction. Google is making maps easy for everyone. The tactical version has to make them reliable under pressure, and that is a harder problem.
 
-This makes interface design critical. Too much information can be almost as dangerous as too little. If every object is shown with equal visual weight, the user misses the one thing that matters. Good tactical software must think carefully about layers, symbol priorities, alert thresholds, and interaction under stress — often used by people who are tired, interrupted, and operating in physically difficult conditions.
-
-For me, the interesting part is that many areas of computer science converge in one system: networking, databases, graphics, geographic information systems, real-time processing, human-computer interaction, and decision support. The software may look like a map on a screen, but behind that map there is a substantial engineering problem.
+**Sources:** [Target Acquisition Weather Software (TAWS), AMS Annual Meeting 2000](https://ams.confex.com/ams/annual2000/webprogram/Paper6148.html), [OGC moves Google's KML closer to a standard (Route Fifty, June 2007)](https://www.route-fifty.com/infrastructure/2007/06/ogc-moves-googles-kml-closer-to-a-standard/310645/)

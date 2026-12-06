@@ -9,30 +9,12 @@ tags:
    - humor
 ---
 
-A man entered a building.
+A man entered a building. It took him three minutes to reach the second floor. Then two people looked at each other near a door for several more minutes. The door closed slowly enough to deserve its own credit sequence, and eventually the man walked back downstairs.
 
-It took him three minutes to reach the second floor. Then two people looked at each other near a door for several more minutes. The door closed slowly enough to deserve its own credit sequence, and the man eventually walked back downstairs.
+I remember thinking that if the episode repeated that sequence twice, forty minutes would already be gone. It was only half a joke.
 
-I remember thinking that if television repeated the same sequence twice, forty minutes would already be gone.
+Nothing was technically wrong with the scene. The actors were acting, the camera was filming, the music was doing its best, and the hallway had clearly been asked to contribute emotionally. Slow scenes can be powerful. A face can hold tension, silence can carry more than dialogue, and a hallway can become frightening if the story has earned it. But once I started wondering why the man was still on the stairs, the spell was broken, and the scene turned into a sum: three minutes up, five minutes looking, two minutes at the door, five minutes down.
 
-That was my complaint.
+What I noticed afterwards was that I had stopped watching the story and started watching the clock. That is a strange position for a viewer, and an uncomfortable one, because it is hard to go back. Once you have counted the minutes on one staircase, you start counting them on the next one too. A scene does not only lose its own tension when that happens; it lends some of its suspicion to everything that follows.
 
-Nothing was technically wrong with the scene. The actors were acting, the camera was filming, music was helping, and the hallway had clearly been asked to contribute emotionally. The problem was that ordinary human actions had been inflated until time itself became visible.
-
-Slow scenes can be powerful. A face can hold tension, silence can carry more than dialogue, and a hallway can become frightening if the story earns it. But once I began wondering why the man was still on the stairs, the spell had ended.
-
-The scene stopped being drama and became arithmetic.
-
-Three minutes up.
-
-Five minutes looking.
-
-Two minutes at the door.
-
-Five minutes down.
-
-The absurdity was useful because it showed me what bothered me about long episodes. Length was not the problem by itself. Unused length was.
-
-A story can take ninety minutes if it needs ninety minutes.
-
-It should not need five extra minutes because a staircase is available.
+I think the moment stayed with me because it named something I had felt for a long time without putting it into words. Length itself was never the problem. Unused length was. A story can take ninety minutes if it needs ninety minutes. It should not take five extra minutes just because a staircase happens to be available.

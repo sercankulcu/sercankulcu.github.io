@@ -10,52 +10,34 @@ tags:
    - mind
 ---
 
-Sigmund Freud made the mind suspicious of itself.
+Sigmund Freud made the mind suspicious of itself. In a short essay of 1917, he described three great blows to human self-love. Copernicus had shown that the Earth is not the centre of the universe, and Darwin that humans are not separate from the animals. The third blow, Freud claimed with little modesty, was his own: psychoanalysis showed that the ego "is not master in its own house." Much of what moves us happens where we cannot see it.
 
-Before Freud, people already knew that motives could be hidden. Dreams, impulses, temptation, and self-deception were ancient themes. Freud turned hidden mental life into a systematic theory.
+People had always known that motives can be hidden. Dreams, temptation and self-deception are old themes in literature and religion. What Freud did, working as a neurologist in Vienna from his consulting room at Berggasse 19, was to turn hidden mental life into a systematic theory and a method of treatment.
 
-The conscious self, he argued, is not master of the house. Much of mental activity occurs outside awareness: desires, conflicts, memories, and defenses. A person can sincerely believe one explanation while deeper motives operate elsewhere.
+## The talking cure
 
-This idea transformed modern culture. The unconscious became part of ordinary language.
+The method grew out of a case treated by his older colleague Josef Breuer in the early 1880s. A young woman known in the literature as "Anna O." found that her symptoms eased when she talked freely about her memories; she called it the "talking cure." Freud developed this into free association: the patient lies on a couch and says whatever comes to mind, while the analyst listens for patterns, slips and resistances. In *The Interpretation of Dreams*, published in late 1899 though dated 1900, he argued that dreams disguise wishes the waking mind will not admit.
 
-Freudian theory in its original form contains many claims that modern psychology does not accept or cannot confirm scientifically. Some specific developmental theories lack strong evidence, certain universal sexual interpretations are overly broad, and psychoanalysis is not synonymous with contemporary psychology.
+A new institution grew from this. A person could now speak privately to a professional about thoughts that had once been kept for family, a priest, or nobody. The modern self became something to be analysed, and words like "repression," "denial" and "the unconscious" entered everyday language.
 
-But Freud's cultural importance remains enormous. He popularized a central truth: introspection is unreliable.
+## What survived and what did not
 
-We do not always know why we do what we do.
+Much of Freud's specific theory has not survived scientific testing. The Oedipus complex, the fixed stages of psychosexual development and the idea that most neurosis has sexual roots are not accepted by most psychologists today, and psychoanalysis is a separate tradition from contemporary experimental psychology. Freud also tended to treat any disagreement from a patient as further proof that he was right, which made his claims hard to test.
 
-Modern cognitive science supports this general insight through very different models. Decisions can be influenced by processes outside awareness. Memory is reconstructive. Attention is selective. People rationalize, biases operate automatically, and the mind generates explanations after the fact.
+The general insight, however, has held up through very different research. In a well-known 1977 paper, the psychologists Richard Nisbett and Timothy Wilson reviewed experiments showing that people often cannot report the real causes of their choices. In one study, shoppers asked to judge identical pairs of stockings laid out in a row tended to pick the ones on the right, then explained their choice by the quality of the material. None mentioned the position. Memory research shows that recollections are rebuilt each time they are recalled. Studies of split-brain patients found that the speaking half of the brain will confidently invent a reason for an action that the other half started. Freud's map of the mind is outdated, but the stranger within us remains.
 
-Freud's architecture may not be modern neuroscience. The stranger within us remains.
+## Civilisation and its price
 
-Freud also treats civilization as repression. Human beings possess impulses that cannot all be expressed freely: aggression, sexual desire, and self-interest. Civilization requires restraint, and rules make social life possible. But restraint creates psychological cost.
+In *Civilization and Its Discontents* (1930), Freud turned from the patient to society. Humans, he argued, have aggressive and sexual drives that cannot all be expressed if people are to live together. Civilisation requires restraint. The rules are taken inside the person, where conscience, the "superego," judges and punishes, and the result is guilt. Social order is bought at a psychological price, and the price never fully disappears.
 
-The person internalizes authority. Guilt appears. The superego judges. This produces a permanent tension between instinct and social order.
+The book appeared as Europe moved towards catastrophe. In 1938, after Germany annexed Austria, the Nazis searched Freud's apartment and briefly detained his daughter Anna. With help from friends abroad, the family left for London, where Freud died in September 1939. Four of his sisters, who stayed behind, were later murdered in the Holocaust. His pessimism about the thin layer of civilisation over human aggression was not merely theoretical.
 
-Modern societies manage the tension differently from Victorian Vienna. The basic problem remains: how much desire should society permit? How much must be controlled? Who decides what is normal?
+Modern societies manage the tension between desire and order very differently from Freud's Vienna, but the questions remain. How much should be permitted? How much must be controlled? And who decides what counts as normal? Psychology quickly becomes politics.
 
-Psychology quickly becomes politics.
+## The self with a history
 
-Freud also changed the meaning of childhood. Early experiences became psychologically consequential, and family relationships mattered to adult identity. This intensified modern interest in parenting—perhaps too much. Parents can begin to imagine that every mistake permanently shapes a child.
+Freud also changed how people think about childhood. Early experiences became psychologically important, and family relationships came to seem decisive for adult character. This sometimes went too far. Parents can start to believe that every mistake will permanently mark a child, and adults can spend years searching their past for the hidden cause of present unhappiness. Not every emotion needs archaeology. Sometimes sadness is simply sadness, and sometimes a bad situation should be changed rather than interpreted.
 
-Still, the broader recognition is important. The self has a history. Personality does not appear fully formed.
+Still, the broader recognition is valuable: personality has a history and does not appear fully formed. Questions like "Why do I keep repeating this pattern?" are, for better or worse, Freud's legacy.
 
-The therapeutic relationship also becomes a new institution. A person speaks privately to a professional about thoughts previously reserved for family, clergy, or nobody. The modern self becomes analyzable.
-
-This contributes to a culture of interiority. We search ourselves for hidden causes: why am I anxious? Why do I repeat this pattern? Why do I choose these relationships?
-
-The self becomes both subject and investigation.
-
-This has benefits. It can increase self-understanding, but it can also create endless introspection.
-
-Not every emotion needs archaeology. Sometimes sadness is sadness. Sometimes a bad situation should be changed rather than interpreted.
-
-Freud's legacy therefore contains both liberation and excess. He weakened the idea of the rational, transparent self.
-
-The modern individual had just become politically important. Freud now says: the individual does not fully know themselves.
-
-This is a profound complication.
-
-Freedom requires self-government. Self-government becomes harder if the self is partly hidden.
-
-The challenge becomes not only to be free from external domination. It is to understand the internal forces that may be governing us without permission.
+Freud's influence came at an awkward moment for the modern individual. The previous centuries had built politics on the idea of a rational person who could govern themselves and give consent. Freud now argued that the same person does not fully know their own motives. Freedom needs self-government, and self-government is harder if part of the self is hidden. To be free, it is not enough to escape outside domination. One also has to understand, as far as possible, the inner forces that act on us without asking permission.

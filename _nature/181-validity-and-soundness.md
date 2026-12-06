@@ -13,164 +13,21 @@ tags:
    - logic
 ---
 
-Two arguments can reach the same conclusion for completely different reasons.
+Two arguments can reach the same conclusion for completely different reasons. One may be logically impeccable; the other may arrive there by accident. Logic separates these cases with two ideas that answer two different questions. **Validity** asks whether the conclusion follows from the premises. **Soundness** asks whether it follows from premises that are actually true. Much confused reasoning comes from treating these as one question.
 
-One may be logically impeccable.
+## Validity: A Claim About Every Possible Case
 
-The other may arrive there by accident.
+A deductive argument is **valid** if it is impossible for all its premises to be true while its conclusion is false. Validity does not ask whether the premises are true. It asks what would have to be the case if they were. Consider: all mammals are animals; all whales are mammals; therefore all whales are animals. Strip the content away and the pattern remains: all A are B; all C are A; therefore all C are B. Whatever we put in place of the letters, true premises will never lead to a false conclusion. That is why validity survives any change of subject matter.
 
-This is why logic distinguishes two ideas:
+The same structure works with absurd content. "All moons are made of cheese; Europa is a moon; therefore Europa is made of cheese" is perfectly valid. The first premise is false, and so is the conclusion, but the inference itself is flawless. An argument is **sound** when it is valid *and* all its premises are true: all mammals are warm-blooded; dolphins are mammals; therefore dolphins are warm-blooded. A sound argument guarantees a true conclusion. The cheese argument is valid but unsound, and the difference shows something important: formal reasoning alone can never establish its own premises. Those have to come from observation, definition or other arguments.
 
-- **validity**,
-- **soundness**.
+Validity can also fail when every statement is true. "All dogs are animals; cats are animals; therefore cats are dogs" has true premises and a false conclusion, so it is invalid; sharing a category does not imply identity. And an invalid argument can even have a true conclusion. "Paris is in France; 2 + 2 = 4; therefore the Earth orbits the Sun" contains only true claims, yet the premises give no support to the conclusion. True statements do not rescue bad inference.
 
-They answer different questions.
+These examples point to an asymmetry. To show that an argument is valid, we must show that *no* interpretation makes the premises true and the conclusion false. To show that it is invalid, one such interpretation is enough. This is called a **countermodel**. The dogs-and-cats argument is easy to refute because the actual world already provides one. In harder cases the logician's job is to invent a situation, real or imagined, in which the premises hold and the conclusion fails.
 
-## Validity Is About Structure
+## Valid Forms and Their Imitations
 
-A deductive argument is **valid** if it is impossible for all its premises to be true while its conclusion is false.
-
-Validity does not ask whether the premises actually are true.
-
-It asks whether the conclusion follows from them.
-
-## A Valid Argument
-
-Consider:
-
-All mammals are animals.
-
-All whales are mammals.
-
-Therefore all whales are animals.
-
-If both premises are true, the conclusion must be true.
-
-The structure guarantees it.
-
-## Abstracting the Form
-
-We can remove the content:
-
-All A are B.
-
-All C are A.
-
-Therefore all C are B.
-
-Now the logical pattern is visible.
-
-Validity survives substitution of subject matter.
-
-## Validity Is Not Actual Truth
-
-Consider:
-
-All moons are made of cheese.
-
-Europa is a moon.
-
-Therefore Europa is made of cheese.
-
-This argument is valid.
-
-The first premise is false.
-
-The conclusion is false.
-
-Validity concerns inference, not factual accuracy.
-
-## Soundness Adds Truth
-
-A deductive argument is **sound** if:
-
-1. it is valid,
-2. all its premises are true.
-
-A sound argument guarantees a true conclusion.
-
-Soundness combines logic and fact.
-
-## Sound Argument
-
-All mammals are warm-blooded.
-
-Dolphins are mammals.
-
-Therefore dolphins are warm-blooded.
-
-If the premises are true and the form is valid, the argument is sound.
-
-## Unsound but Valid
-
-All planets are cubes.
-
-Earth is a planet.
-
-Therefore Earth is a cube.
-
-Valid structure.
-
-False premise.
-
-Unsound argument.
-
-This distinction matters because formal reasoning alone cannot establish factual premises.
-
-## Invalid Argument with True Premises
-
-All dogs are animals.
-
-Cats are animals.
-
-Therefore cats are dogs.
-
-The premises are true.
-
-The conclusion is false.
-
-The argument is invalid.
-
-True statements do not rescue bad inference.
-
-## Invalid Argument with a True Conclusion
-
-Paris is in France.
-
-2 + 2 = 4.
-
-Therefore Earth orbits the Sun.
-
-All three claims are true.
-
-The conclusion is still not supported by the premises.
-
-Logical support is not the same as shared truth.
-
-## Countermodels
-
-To show an argument is invalid, we need only one possible interpretation where:
-
-- premises are true,
-- conclusion is false.
-
-Such a case is a **countermodel**.
-
-Validity is universal.
-
-Invalidity needs only one counterexample.
-
-## Modus Ponens
-
-A classic valid pattern is:
-
-If P, then Q.
-
-P.
-
-Therefore Q.
-
-Symbolically:
+The most common errors involve "if... then". The classic valid pattern is **modus ponens**:
 
 $$
 P \rightarrow Q
@@ -184,228 +41,31 @@ $$
 \therefore Q
 $$
 
-This is **modus ponens**.
+Its partner **modus tollens** runs from the conditional and the denial of $$Q$$ to the denial of $$P$$. For example: if the server is online, its status page responds; the status page does not respond; therefore the server is not online. This is valid, but notice that it is only as good as the conditional premise. If the status page can fail while the server is running, the conclusion is not guaranteed, because the argument is then unsound, not invalid.
 
-## Affirming the Consequent
+Each valid form has an invalid imitation. **Affirming the consequent** concludes $$P$$ from $$P \rightarrow Q$$ and $$Q$$: if it rains, the street is wet; the street is wet; therefore it rained. A sprinkler or a burst pipe would make the premises true and the conclusion false, which is a countermodel. **Denying the antecedent** concludes $$\neg Q$$ from $$P \rightarrow Q$$ and $$\neg P$$: it did not rain, so the street is not wet. The same sprinkler refutes it. Both errors come from reversing a condition. If $$P$$ is sufficient for $$Q$$, then $$Q$$ is necessary for $$P$$, but nothing says $$Q$$ is sufficient for $$P$$; the direction of a conditional matters.
 
-Now compare:
+## When Formal and Ordinary Meanings Part Ways
 
-If P, then Q.
+Formal validity depends on reading the logical words, "all", "some", "not", "if", "and", "or", in a fixed way. When ordinary language shifts their meaning, an argument that looks valid may not be. The conditional is the clearest case. In classical propositional logic, $$P \rightarrow Q$$ is the **material conditional**, defined only by truth values: it is false in exactly one case, when $$P$$ is true and $$Q$$ is false, and true in the other three.
 
-Q.
+| $$P$$ | $$Q$$ | $$P \rightarrow Q$$ |
+|---|---|---|
+| true | true | true |
+| true | false | false |
+| false | true | true |
+| false | false | true |
 
-Therefore P.
+Everyday "if" usually carries more: a causal link, relevance, or an order in time. "If the Moon is made of cheese, then 2 + 2 = 4" is true as a material conditional, because the consequent is true, but it sounds wrong in conversation because the two parts have nothing to do with each other. A related surprise is **vacuous truth**. "All square circles are blue" counts as true in classical logic, since there are no square circles to serve as exceptions. The result feels strange because ordinary speech expects a universal claim to be about something. Logicians have built relevance logics and other systems to capture the richer everyday meaning, but the classical definition remains the standard because it is simple and fully precise.
 
-This is invalid.
+The gap works in both directions. An argument can be formally valid and still misleading in practice, and an argument can be reasonable even when it resists neat formalization. Logic provides one layer of evaluation; real reasoning also needs evidence, relevance and context.
 
-If it rains, the street is wet.
+## All or Nothing, More or Less
 
-The street is wet.
+For a given formalization, deductive validity is all-or-nothing. An argument is valid or invalid; there is no "mostly valid" in classical logic. Inductive arguments are judged differently, on a scale from weak to very strong, because their premises make the conclusion probable rather than certain. For that reason "valid" and "sound" are normally reserved for deduction. The inductive counterparts are **strong**, for an argument whose premises give high probability to its conclusion, and **cogent**, for a strong argument whose premises are also acceptable. Keeping the vocabulary separate stops people from calling a good generalization "valid" or dismissing it for not being so.
 
-Therefore it rained.
+## Soundness One Level Up
 
-A sprinkler may have caused the wet street.
+The words reappear at a higher level, in metalogic. If a conclusion is true in every model in which the premises are true, it is a semantic consequence of them. A proof system offers a different notion, derivability by rules. A proof system is called **sound** if everything it can derive is semantically valid, so that it never proves a falsehood from truths; it is **complete** if every semantically valid conclusion can be derived. Kurt Gödel proved in 1929, in his doctoral dissertation, that first-order logic has a complete proof system. Calling a whole proof system sound is related to, but different from, calling one argument sound, and later pieces will return to it.
 
-## Modus Tollens
-
-Another valid pattern:
-
-If P, then Q.
-
-Not Q.
-
-Therefore not P.
-
-For example:
-
-If the server is online, the status page responds.
-
-The status page does not respond.
-
-Therefore the server is not online.
-
-This remains valid only if the conditional premise itself is true as stated.
-
-## Denying the Antecedent
-
-An invalid form is:
-
-If P, then Q.
-
-Not P.
-
-Therefore not Q.
-
-Example:
-
-If it rains, the street is wet.
-
-It did not rain.
-
-Therefore the street is not wet.
-
-Again, other causes may exist.
-
-## Necessary and Sufficient Conditions
-
-Many validity errors come from confusing conditions.
-
-If P is sufficient for Q:
-
-P → Q.
-
-Then Q is necessary for P.
-
-But the reverse does not automatically follow.
-
-Logical direction matters.
-
-## Validity and Meaning
-
-Formal validity depends on interpreting logical vocabulary consistently.
-
-Words such as:
-
-- all,
-- some,
-- not,
-- if,
-- and,
-- or
-
-carry structural roles.
-
-If ordinary-language ambiguity changes their meaning, apparent validity can disappear.
-
-## Material Implication
-
-In classical propositional logic, `P → Q` has a precise truth-functional definition.
-
-This differs from everyday uses of "if."
-
-Natural language may imply:
-
-- causation,
-- relevance,
-- temporal order.
-
-Formal logic strips these extras away.
-
-## Vacuous Truth
-
-A universal conditional may be true even when its antecedent never occurs.
-
-For example:
-
-"All square circles are blue."
-
-If there are no square circles, classical logic treats the universal statement as true.
-
-This is **vacuous truth**.
-
-The result can feel strange because ordinary language expects relevance.
-
-## Formal Validity vs Informal Reasonableness
-
-An argument may be formally valid but pragmatically misleading.
-
-Conversely, an argument may be impossible to formalize neatly while still being reasonable.
-
-Logic provides one layer of evaluation.
-
-Real reasoning includes:
-
-- evidence,
-- relevance,
-- context.
-
-## Deductive Strength Is Binary
-
-For a given formalization, deductive validity is all-or-nothing.
-
-An argument is:
-
-valid
-
-or
-
-invalid.
-
-There is no "mostly valid" in classical deductive logic.
-
-## Inductive Strength Is Graded
-
-Inductive reasoning is different.
-
-An argument may be:
-
-- strong,
-- weak,
-- very strong.
-
-Its conclusion is supported probabilistically rather than guaranteed.
-
-This distinction prevents misuse of the word "valid."
-
-## Soundness Belongs to Deduction
-
-Strictly speaking, **soundness** is normally used for deductive arguments.
-
-For induction we more often ask whether the argument is:
-
-- strong,
-- cogent.
-
-A **cogent** inductive argument is strong and has acceptable premises.
-
-## Validity and Formal Systems
-
-Later, validity will connect to semantic consequence.
-
-If a conclusion is true in every model where the premises are true, it is semantically valid.
-
-Proof systems provide a different notion:
-
-derivability.
-
-The relationship between them leads to soundness and completeness theorems.
-
-## Soundness of a Proof System
-
-The word **soundness** also appears at a higher level.
-
-A proof system is sound if everything it proves is semantically valid.
-
-This is related to, but distinct from, calling one particular argument sound.
-
-Metalogic studies such system-level properties.
-
-## The Philosophical Lesson
-
-Validity asks:
-
-**Does the conclusion follow?**
-
-Soundness asks:
-
-**Does it follow from true premises?**
-
-Confusing these questions causes endless mistakes.
-
-Good reasoning requires both structure and truth.
-
-## The Next Question
-
-Deductive validity gives certainty when its premises are granted.
-
-But much of science and everyday reasoning works without certainty.
-
-We generalize.
-
-We predict.
-
-We search for explanations.
-
-That leads to three major forms of reasoning:
-
-**deduction, induction, and abduction.**
+All of this rests on keeping two questions apart: does the conclusion follow, and are the premises true? A valid deduction guarantees its conclusion only when the premises are granted. Much of science and daily life, however, has to go further than its premises, generalizing from cases or guessing at causes, and that is where deduction meets its two companions, induction and abduction.

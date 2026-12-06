@@ -11,62 +11,16 @@ tags:
    - humanity
 ---
 
-For most of history, humans experienced the sky from the ground. The Sun moved, the stars moved, and Earth felt still. A geocentric universe matched ordinary perception.
+For most of history, people experienced the sky from the ground. The Sun rose and set, the stars turned overhead, and the Earth felt completely still. A universe with the Earth at its centre matched ordinary perception, and Ptolemy's second-century system turned that perception into precise geometry that astronomers used for more than a thousand years. Copernicus, Kepler and Galileo broke this picture in the sixteenth and seventeenth centuries, a story I have told in the piece on the Scientific Revolution. Here I am more interested in what came after, because the move away from the centre did not stop with the Sun.
 
-Then astronomy changed the frame.
+The demotions came one after another. In 1838 Friedrich Bessel measured the parallax of a star for the first time and showed that even a nearby star was more than ten light-years away. In 1918 Harlow Shapley used the distribution of star clusters to show that the Sun lies far out in the disc of the Milky Way, not at its middle. Shapley still believed the Milky Way was more or less the whole universe, and in 1920 he defended that view in a public debate with Heber Curtis. Within a few years Edwin Hubble settled the question. He found Cepheid variable stars in the Andromeda nebula and showed it was far outside our galaxy, a galaxy in its own right, and by 1929 he had evidence that the galaxies are moving apart. The universe is now estimated to be about 13.8 billion years old and to contain hundreds of billions of galaxies. The astronomer Hermann Bondi later gave a name to the lesson of this sequence, the Copernican principle: do not assume our position is special unless the evidence says so.
 
-Copernicus placed the Sun near the center of the planetary system, Kepler reshaped planetary motion, and Galileo's observations undermined older cosmological assumptions. Later astronomy expanded the universe far beyond anything early modern thinkers imagined.
+In 1917 Sigmund Freud counted Copernicus as the first of three great blows to human self-love, followed by Darwin and then, he claimed, his own psychoanalysis. The emotional effect he described is real. Ancient cosmologies placed human life inside a visible and ordered cosmos, while modern astronomy deals in distances that intuition cannot hold. The light from Andromeda that reaches us tonight left it about two and a half million years ago, long before our species existed. On 14 February 1990 the Voyager 1 probe, about six billion kilometres away, turned its camera back and photographed the Earth as a single pale dot less than a pixel wide. Carl Sagan, who had pushed for the photograph, wrote a whole book around that image.
 
-The Earth was not central. Then the Sun was not central. Then the Milky Way was not the entire universe. Then the Milky Way itself became one galaxy among vast numbers.
+But does any of this make humans less important? Only if importance depends on location. A child is not worth less because her house is not in the centre of the city. Meaning and geometry belong to different categories, and confusing them produces a false sense of loss. Our smallness can also produce awe. A human body is tiny compared with a galaxy, yet a human mind can hold a model of that galaxy, calculate its mass and estimate its age. It still seems strange to me that a mind can understand things so much larger than itself.
 
-Humanity experienced a sequence of demotions.
+The shift also tested religion and philosophy. Galileo was tried in Rome in 1633 and spent his last years under house arrest. Some traditions later read their scriptures more metaphorically, while others resisted. The deeper conflict was between authority and changing models of the world, more than between science and faith as such. Any worldview tied too closely to one picture of the physical universe becomes fragile when the evidence changes. A meaning system worth keeping should be able to survive correction on matters of fact.
 
-This is sometimes described as the Copernican principle: do not assume our location is cosmically privileged without evidence. The principle is scientific, but its psychological effect is philosophical.
+The Copernican principle has a moral side as well. We all interpret the world from where we stand, literally and socially. My culture feels central, my country feels central, my generation and my problems feel central. Astronomy offers a useful discipline here: there is no reason to think a viewpoint is privileged just because it is our own. Other people experience themselves as the centre of the world too, since every mind looks out from inside one place. Recognising that may be where empathy begins.
 
-If Earth is not the center, are humans less important?
-
-Only if importance depends on location. A child is not less valuable because their house is not at the center of the city.
-
-Meaning and geometry are different categories.
-
-Still, the emotional impact is real. Ancient cosmologies often placed human life inside a visible cosmic order, while modern astronomy reveals scale beyond intuition. Light travels for years, thousands of years, millions, billions. Stars are born and die. Galaxies collide. The universe existed for billions of years before humans, and human civilization occupies a microscopic fraction of cosmic time.
-
-This can feel like insignificance. It can also produce awe.
-
-Smallness does not have to mean meaninglessness.
-
-A conscious mind can understand scales vastly larger than itself. The human body is tiny compared with a galaxy, yet the human mind can represent a galaxy.
-
-This is one of consciousness's strangest powers.
-
-Cosmology also changes religion and philosophy. Some traditions reinterpret scripture metaphorically, while others resist. The conflict is not simply science versus faith; it is authority versus changing models.
-
-Any worldview tied too tightly to one empirical cosmology becomes vulnerable when evidence changes.
-
-This is a general lesson. Meaning systems should be capable of surviving factual correction.
-
-The Copernican shift also encourages humility about perspective. Humans naturally interpret the world from where they stand, literally and socially. My culture feels central. My nation feels central. My generation feels central. My problems feel central.
-
-Astronomy teaches perspective.
-
-There is no reason to assume our viewpoint is privileged simply because it is ours.
-
-This is intellectually valuable beyond science because it supports moral imagination. Other people experience themselves as centers too. Every consciousness sees the world from inside one location.
-
-Understanding this may be the beginning of empathy.
-
-The loss of cosmic centrality also creates a new human mission. If the universe does not place us at the center, meaning may have to come from what conscious beings do rather than where they are located.
-
-We become responsible for significance.
-
-This can be frightening. It can also be liberating.
-
-The universe does not have to orbit us for love to matter. A galaxy does not need to notice a child for the child's suffering to be real.
-
-Cosmic scale does not cancel local value.
-
-The Scientific Revolution therefore removed humanity from the physical center. It did not answer whether humans matter.
-
-That question moved from astronomy to philosophy.
-
-And it is still ours.
+If the universe does not place us at the centre, significance has to come from what conscious beings do rather than from where they are. That can feel frightening, but it can also be freeing. The universe does not need to orbit us for love to matter, and a galaxy does not need to notice a child for that child's suffering to be real. Astronomy removed humanity from the physical centre, and it never claimed to answer whether we matter. That question passed from astronomers to the rest of us, and it is still ours to answer.

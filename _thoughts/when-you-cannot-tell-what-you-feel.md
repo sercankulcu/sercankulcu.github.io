@@ -10,44 +10,20 @@ tags:
   - reflection
 ---
 
-In April 2010, I wrote about a woman whose place in my life I could not quite name. She had a boyfriend. We had become close, she trusted me, and I felt that she gave me more attention than she gave many of the other men around us.
+In April 2010 I wrote about a woman whose place in my life I could not quite name. She had a boyfriend. We had become close, she trusted me, and I felt that she gave me more attention than she gave most of the other men around us. I kept trying to decide what I felt. Friendship? Attraction? Something protective, almost brotherly? Each answer explained part of the experience and left something else out. The clearest sentence came at the very end of the entry: I wanted her attention never to end.
 
-I kept trying to decide what I felt. Friendship? Attraction? Something protective, almost brotherly? Each answer explained part of the experience and left something else out.
+Looking back, that wish tells me more than any of the categories did. I valued the closeness and was afraid of losing it. I did not yet know whether I wanted a different relationship or simply wanted the existing one to stay exactly as it was. Those are different wishes, although they feel similar from the inside. A familiar conversation becomes part of the day. A private joke gives a friendship a small history. Being trusted makes you feel you have a particular place in someone's life. None of this has to be dramatic to become important, and then the person's absence changes a day, and the mind starts sorting.
 
-The clearest sentence came at the end: I wanted her attention never to end.
+At the time I treated the uncertainty as a problem to solve. I think about her, so perhaps it is love. We talk easily, so perhaps it is friendship. I want to protect her, but I also find her attractive. I could keep arranging the evidence without coming any closer to an answer that would help me behave well. Part of the difficulty was the question itself. Feelings do not always arrive one at a time. Attraction can exist alongside affection, habit, admiration and the plain pleasure of being important to someone, and finding one name does not make that mixture any clearer.
 
-Looking back, that wish tells me more than the categories did. I valued the closeness and feared losing it. I did not yet know whether I wanted a different relationship or simply wanted the existing one to remain exactly as it was.
+There was, however, a practical boundary that did not depend on solving anything: she was already in a relationship. Her trust did not oblige her to return my feelings, and the attention I enjoyed was not a promise that something romantic would follow. That seems obvious written calmly years later. At the time, every sign of attention felt full of meaning. Why does she tell me this? Why does she seem so comfortable with me? The temptation was to read every answer as evidence for the outcome I hoped for. But closeness has more than one form. A friendship can hold real trust and remain a friendship, and its value does not depend on becoming one stage in a romantic story. Treating it that way risked missing what was already there while I waited for something else.
 
-Those are different wishes, although they can feel similar from inside them. A familiar conversation becomes part of a day. A private joke gives the friendship a small history. Being trusted makes you feel that you have a particular place in someone's life. None of this needs to be dramatic to become important.
+This is why the wish for permanent attention seems so revealing now. Once someone's attention becomes the measure of your own importance, small changes start to feel large. A shorter conversation, a late reply or a new close friend begins to look like a loss of position. You start keeping accounts that the other person never agreed to keep, and a living relationship is made to answer to an impossible standard. People get busy, fall in love, change jobs, move and make new friends. No friendship, however close, can promise the same amount of attention forever.
 
-Then the person's absence changes the day, and the mind begins classifying.
+Being trusted can also turn into a role we are reluctant to give up: the listener, the reliable one, the person who understands. These can be generous ways of caring for someone. They become harder to keep generous when we need to remain the one the other person cannot do without. The uncomfortable question is whether we want the other person to do well, or need their life to keep confirming our place in it. Usually our motives are mixed, and admitting the mixture is more useful than giving it a flattering name.
 
-I used to approach that uncertainty as a problem to solve. I think about her, so perhaps it is love. We talk easily, so perhaps it is friendship. I want to protect her, but I also find her attractive. I could keep organizing the evidence without getting any closer to an answer that helped me behave well.
+I do not want to mock my younger self for being confused. The friendship mattered, and the possibility of losing it frightened him. He was trying to understand an experience his familiar categories could not hold. What I would change is the direction of his questions. Instead of decoding her behaviour for clues about his future, I would ask what he actually wanted: a relationship, reassurance, exclusivity, or simply more time together. Each of those would call for a different response, and none could be settled by treating her choices as a puzzle designed for him.
 
-The difficulty was partly in the question. Feelings do not always arrive separately. Attraction can exist alongside affection, habit, admiration, and the pleasure of being important to someone. Finding one name does not necessarily make that mixture clearer.
+A feeling can be real before it is understood, and we can choose not to act on it. Jealousy may reveal attachment without giving us any right to more. Longing may tell us that someone matters without telling them what to do about it. Sometimes clarity needs an honest conversation, and sometimes it needs distance, because one person wants more than the friendship can give. The aim is not to keep things vague forever, but to avoid making someone else responsible for settling every uncertainty inside us.
 
-There was, however, a practical boundary that did not depend on solving it: she was already in a relationship. Her trust did not create an obligation to return my feelings. The attention I enjoyed was not a promise that something romantic would follow.
-
-That seems obvious when written calmly years later. At the time, selective attention could feel full of meaning. Why does she tell me this? Why does she seem comfortable with me? The temptation was to treat every answer as evidence for the outcome I hoped to find.
-
-But intimacy has more than one form. A friendship can contain real trust and remain a friendship. Its value does not depend on becoming a stage in a romantic story. If I treated it that way, I risked missing what was already there while waiting for something else.
-
-This is why I find the wish for permanent attention revealing. Once someone's attention becomes a measure of your own importance, small changes can feel large. A shorter conversation, a delayed message, or a new close friend begins to look like a loss of position. You start keeping accounts that the other person never agreed to keep.
-
-That makes a living relationship answer to an impossible standard. People become busy, fall in love, change jobs, move, and find new friends. Even a close friendship cannot promise an identical amount of attention forever.
-
-Being trusted can also become a role we are reluctant to release. The listener. The reliable one. The person who understands. Those can be generous ways to care for someone. They become harder to keep generous when we need to remain someone the other person cannot do without.
-
-The uncomfortable question is whether we want the other person to do well or need their life to keep confirming our place in it. Usually our motives are mixed. Recognizing that mixture is more useful than giving it a flattering name.
-
-I do not want to mock my younger self for being confused. The friendship mattered, and the possibility of losing it frightened him. He was trying to understand an experience that his familiar categories could not explain. There is nothing unusual about that.
-
-What I would change is the direction of my questions. Instead of decoding her behavior for an answer about my future, I would ask what I actually wanted: a relationship, reassurance, exclusivity, or simply more time together. Each desire would require a different response. None could be settled by treating her choices as clues in a puzzle designed for me.
-
-A feeling can be real before it is fully understood. We can also choose not to act on it. Jealousy may reveal attachment without giving us any right to more. Longing may tell us that someone matters without telling us what they should do about it.
-
-Sometimes clarity does require a conversation. Sometimes distance is needed because one person wants more than the friendship can offer. The point is not to keep things unclear forever. It is to avoid making another person responsible for resolving every uncertainty inside us.
-
-I can now leave the old question partly open. There was care, attraction, trust, habit, and a fear of losing closeness. A single label would make the account shorter, but perhaps less accurate.
-
-I would ask less of that friendship's future. Whatever it was, I would want to appreciate it without requiring it to stay unchanged.
+I can now leave the old question partly open. There was care, attraction, trust, habit and a fear of losing closeness. A single label would make the account shorter and probably less true. If I could say one thing to the person who wrote that entry, it would be to ask less of the friendship's future and to value it while it was still the way it was.

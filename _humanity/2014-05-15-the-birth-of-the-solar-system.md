@@ -11,80 +11,20 @@ tags:
    - origins
 ---
 
-The Solar System began as a cloud.
+The Solar System began as a cloud. Long before there was an Earth, gas and dust enriched by earlier generations of stars drifted in the Milky Way. Part of such a cloud collapsed under its own gravity. Most of the material fell toward the centre, where the young Sun formed, and the rest flattened into a spinning disk. The planets grew out of that disk.
 
-Long before there was an Earth, matter enriched by earlier generations of stars existed in the Milky Way as gas and dust. Under the influence of gravity, part of such a cloud collapsed. Most of the material accumulated toward the center, where the young Sun formed. The remaining material flattened into a rotating disk.
+The basic idea is old. Immanuel Kant proposed it in 1755 and Pierre-Simon Laplace developed it in 1796, both reasoning from a simple pattern: the planets all orbit in nearly the same plane and in the same direction, as if they had formed from one rotating sheet of material. Two centuries later, telescopes began to show flattened disks of dust around young stars in other parts of the galaxy, so we can now watch other systems at the stage ours passed through. The Sun, Earth, asteroids and comets are not independent objects that happen to share a neighbourhood. They are different outcomes of the same process.
 
-Planets emerged from that disk.
+Within the disk, tiny grains collided and stuck together. Larger clumps formed, and once they reached a certain size, gravity began to pull in more material. Bodies a few kilometres across, called planetesimals, grew into planetary embryos the size of the Moon or Mars. This stage was anything but peaceful. Objects crashed into each other again and again. Some merged, some shattered, and some were thrown into new orbits or out of the system entirely. The planets grew through impacts that would look like the end of the world on a human scale.
 
-This origin is important because it replaces an intuitive image of planets as independent objects with a picture of family resemblance. The Sun, Earth, asteroids, comets, and other Solar System bodies share a connected history.
+Earth carries a reminder of that violence in its sky. The six Apollo landings between 1969 and 1972 brought back about 382 kilograms of lunar rock, and those samples reshaped the debate about where the Moon came from. In the mid-1970s two groups of researchers, William Hartmann and Donald Davis, and Alastair Cameron and William Ward, proposed that a body roughly the size of Mars struck the young Earth. Debris from the collision went into orbit and gathered into the Moon. The idea won wide support at a conference in Kona, Hawaii, in 1984, and it remains the leading model. It still has puzzles: lunar rocks have oxygen isotope ratios almost identical to Earth's, which is hard to explain if much of the Moon came from the impactor. If the broad picture is right, one of the most familiar objects in our sky is the result of a planetary catastrophe.
 
-They are different outcomes of the same broad formation process.
+The arrangement of the other planets also shaped Earth's history. Jupiter's enormous mass affected which asteroids and comets reached the inner Solar System. It is often described as a shield that protects us, but some calculations suggest it also sends objects our way, and the question is still open. This is a good example of how easily such facts turn into a tidy story. Looking back from our own existence creates a selection effect. We will of course find ourselves in a system that allowed us to exist, because otherwise nobody would be here to notice. That does not make the conditions dull, but it should make us careful about calling them lucky or designed.
 
-Tiny particles collided and stuck. Larger aggregates formed. Gravity became increasingly important. Over time, planetesimals and planetary embryos developed.
+The birth of the Solar System also left archives. Some meteorites are almost unchanged leftovers from the disk. The Allende meteorite, which fell in northern Mexico in February 1969 and scattered more than two tonnes of fragments, contains small white grains rich in calcium and aluminium. They are among the first solids to condense around the young Sun. By measuring the decay of uranium into lead inside such grains, scientists have dated them to about 4.567 billion years ago, which is the best figure we have for the age of the Solar System.
 
-The early Solar System was not peaceful.
+Reading stones as documents is one of our species' most impressive habits. Nature writes no history books, but physical systems keep traces of earlier states. A crater records an impact, an isotope ratio records a process, a layer of rock records an environment. The universe leaves evidence even where it left no witness.
 
-Objects collided repeatedly. Some merged. Some shattered. Some were thrown into new orbits or expelled entirely. Planets grew through impacts that would look catastrophic on a human scale.
+Against that timeline, human civilization occupies only a thin final slice. Every war, love story, religion, language, migration and death in human history took place on one small world built from the debris around a young star. That perspective can make human conflicts look absurdly small. But small does not mean unreal. A family argument still hurts even though galaxies exist, and a human life is still precious even if Earth is one planet among billions. Cosmic perspective should not erase local meaning. It should only discipline our arrogance.
 
-Earth itself was shaped by this violence.
-
-The leading model for the Moon's formation involves a giant impact between the young Earth and another planetary body. Material from the collision entered orbit and eventually assembled into the Moon.
-
-If this broad picture is correct, one of the most familiar objects in our sky is a consequence of an ancient planetary catastrophe.
-
-That fact captures a recurring pattern in natural history: conditions that later become stable can emerge from periods of extreme instability.
-
-The arrangement of the Solar System also influenced Earth's fate. Jupiter's enormous mass, the distribution of smaller bodies, and the dynamics of planetary orbits affected which objects collided with Earth and which were redirected.
-
-But it is easy to turn such observations into an overly tidy story.
-
-Looking backward from human existence creates a selection effect. Of course we find ourselves in a system compatible with our existence; otherwise we would not be here to notice it.
-
-This does not make the conditions uninteresting. It makes our interpretation more careful.
-
-Earth's position matters. Its size matters. Its chemical composition matters. The Sun's properties matter. The Moon may have influenced important aspects of Earth's long-term environment. But habitability is not a single magic distance from a star.
-
-A living planet is the outcome of interacting systems.
-
-The birth of the Solar System also created archives.
-
-Meteorites preserve ancient material and can reveal information about conditions near the beginning of planetary formation. By studying isotopes and minerals, scientists can estimate ages and reconstruct processes billions of years old.
-
-Human beings have learned to read stones as documents.
-
-This is one of our species' most impressive intellectual habits. Nature does not provide history books, but physical systems retain traces of earlier states.
-
-A crater records an impact. An isotope ratio records a process. A layer of rock records an environment. Light records distant events.
-
-The universe leaves evidence even when it leaves no witness.
-
-The Solar System formed roughly 4.6 billion years ago. Human civilization occupies only the thinnest final portion of that timeline.
-
-Yet almost everything we have ever cared about happened on one planet produced during that ancient process.
-
-Every human war, love story, religion, language, discovery, migration, and death occurred on a small world assembled from the debris of a young star.
-
-That perspective can be emotionally destabilizing. It can make human conflicts look absurdly small.
-
-But small does not mean unreal.
-
-A family argument remains painful even if galaxies exist. A human life remains precious even if Earth is one planet among billions.
-
-Cosmic perspective should not erase local meaning. It should discipline arrogance.
-
-The Solar System existed before humanity and will continue changing after us. The Sun itself will not remain as it is forever. Planetary systems have histories, not permanent arrangements.
-
-Our home is temporary on geological and astronomical timescales.
-
-Humanity therefore inherits no guarantee of permanence.
-
-What we inherited is an opportunity: a planet that remained suitable long enough for life to emerge, diversify, and eventually become capable of understanding some of its own planetary origin.
-
-The Solar System did not begin as a stage built for humans.
-
-Humans emerged from one small part of its history.
-
-That distinction will matter as we move from astronomy to life. The universe gave us ingredients and environments.
-
-The next step required matter to begin doing something new: reproducing, evolving, and becoming alive.
+The Solar System existed long before us and will go on changing after us. In about five billion years the Sun will swell into a red giant, and the planets will have very different fates. Our home is temporary on astronomical timescales, and humanity inherited no guarantee of permanence. What we did inherit is a planet that stayed suitable long enough for life to appear, spread and eventually wonder about its own origins. The Solar System was not built as a stage for humans. Humans grew out of one small part of its history, and the next part of that history is about how a hot, battered planet became a place where anything could live.

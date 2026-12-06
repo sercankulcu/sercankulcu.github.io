@@ -10,46 +10,20 @@ tags:
   - life
 ---
 
-There are sentences that sound more complicated than they really are. One of them is: **"I'm not looking for a serious relationship right now."** At first, it sounds reasonable. Maybe the timing is bad. Maybe work is difficult. Maybe life is complicated. Maybe the person genuinely needs space.
+A girl I liked told me she was not thinking about a serious relationship right now. It sounded reasonable. Maybe the timing was bad, maybe her life was busy, maybe she really needed some space. I was somewhere between accepting the answer and quietly hoping it might change. Then I found out that she had started seeing someone else. Suddenly the sentence needed translating. The important part was never "I'm not looking for a serious relationship." It was "with you", which is a shorter sentence and a more painful one.
 
-The problem begins when, while you are still wondering whether things might change, you discover that the same person has started dating someone else. Suddenly the sentence needs translation. Apparently the important part was not "I'm not looking for a serious relationship." It was "with you."
+Nothing unfair happened. Nobody promised to wait for anyone. A person is allowed to change her mind, meet someone, turn one person down and choose another. Knowing this did not make my first reaction very wise. The mind does not immediately write a balanced essay about everyone's right to choose. It says something closer to: *Oh. So that is what you meant.*
 
-That is a shorter sentence and a more painful one.
+What makes it hard is not the rejection itself but its form. "I don't feel the same way" hurts, but it is clean. There is nothing to decode and no reason to keep checking whether the answer has changed. "I'm not ready", "I need time" and "Let's see what happens" are different. They may be completely sincere, but they can also be softer ways of saying no. For the person saying them they feel kinder. For the person hearing them they turn a rejection into a delay. You think you have heard "not yet", so you stay available to a possibility that may not exist, until somebody else appears and you understand that it was "no" all along.
 
-Years ago, I wrote about exactly this situation. A girl I liked told me she was not seriously considering a relationship at the time. I was somewhere between accepting the answer and wondering whether there might eventually be a chance. Then I learned she had started seeing someone else.
+I do not think this is usually manipulation. People give the answer they can say comfortably, out of politeness, fear or simple uncertainty about what they want. Someone can honestly believe she does not want a relationship and then meet a person who changes her mind. Desire does not follow plans very well.
 
-Nothing technically unfair had happened. Nobody promised to wait. A person is allowed to change their mind, meet someone, reject one person, and choose another. Knowing that does not make the first reaction especially wise. The brain does not immediately produce a balanced essay about everyone's right to choose. It produces something closer to: *Oh. So that is what you meant.*
+My own mistake was a different one: I treated her reason as a problem to solve. If the problem is work, I can be patient. If it is timing, I can wait. If it is fear, I can show that I am trustworthy. Engineers are especially good at this. Identify the problem, find the fix, try again. But a person is not a bug report, and sometimes the reason given is not the real reason at all. The real reason may simply be that she does not want the same thing, and there is nothing to fix.
 
-Rejection is often easier when it is direct. "I don't feel the same way" hurts, but it is clean. There is little to decode, no imaginary future date when conditions might improve, and no reason to keep checking whether the answer has changed.
+Seeing it this way is unpleasant, but it also brings some relief. I do not have to become more persuasive or wait for the right moment. I do not have to compare myself with the man she chose either, although the mind wants to: is he funnier, taller, more confident? It wants a ranking, because a ranking would at least be an explanation. Attraction does not work like a spreadsheet.
 
-Indirect rejection creates more work. "I'm not ready." "I need time." "My life is complicated." "Let's see what happens." These sentences may be completely sincere, but they can also be softer versions of no. For the person saying them, they may feel kinder. For the person hearing them, they can create hope.
+The lesson I am trying to keep is to take answers more literally and to watch what happens rather than what is said. When someone wants to be with you, it usually shows. If I have to spend weeks working out whether a person wants me in her life, I am probably putting in far more than she is, and that is already an answer.
 
-Hope is where the trouble starts. You begin treating rejection like delay: not now, maybe later. So you remain emotionally available to a possibility that may not exist. Then somebody else appears, and you realize you misunderstood the category of the answer. You thought you received "not yet." What you actually received was "no."
+There is also an uncomfortable mirror here. I have probably used soft language myself. "I'm not ready" is much easier to say than "I don't want this with you", because it sounds less personal. But kindness that creates false hope can turn into a slow kind of cruelty. A plain "I don't think this will become a relationship" may hurt more today and still save someone months of guessing.
 
-People often give the answer they can comfortably give, not the answer that would be most useful to you. This is not always manipulation; it can come from politeness, fear, uncertainty, or incomplete self-knowledge. A person can genuinely believe they do not want a relationship and then meet someone who changes what they thought they wanted.
-
-Human desire does not follow policy very well.
-
-That is why I now treat explanations after rejection carefully. The outcome usually matters more than the explanation. Does this person want to be with me? If the answer is no, the exact reasoning may matter less than I want it to.
-
-We have a bad habit of negotiating with reasons. If the problem is work, I can be patient. If it is distance, I can travel. If it is timing, I can wait. If it is fear, I can prove that I am trustworthy. Every explanation becomes a technical problem waiting for a solution.
-
-Engineers are especially vulnerable to this kind of thinking: problem identified, find solution, try again. Unfortunately, people are not debugging tasks. Sometimes the reason is simply that the other person does not want the same thing. There is nothing to fix.
-
-Accepting that can be strangely freeing. You do not need to become more persuasive, wait for the perfect moment, analyze every message, or compare yourself with the person they eventually choose.
-
-That comparison is one of the ugliest parts of rejection. What does he have that I don't? Is he funnier, taller, more confident, more successful? Did he say something I should have said? The mind wants a ranking because rankings feel explainable. But attraction does not behave like a spreadsheet.
-
-The most useful thing I learned later was to take rejection more literally: to look at the outcome, not the explanation. If someone wants to be with you, that desire usually becomes visible over time. People can be shy and confused, but uncertainty that lasts for weeks is information in itself. If you spend weeks trying to determine whether someone wants you in their life, you may already be investing far more energy than they are.
-
-There is another side to this. I have probably used soft language too. Most of us have. It is easier to say "I'm not ready" than "I don't want this with you." We protect ourselves from the discomfort of rejecting someone by giving an explanation that sounds less personal.
-
-Perhaps we should be more careful with that kindness. Kindness that creates false hope can become delayed cruelty. You do not need to be brutal, but clarity has value: "I don't think this is going to become a relationship" may hurt today and still save months of interpretation.
-
-Back in 2009, I was not thinking this calmly. I had heard one thing and then reality appeared to say another. What hurt was not only being rejected, but realizing that I had continued hoping after the answer had effectively been given.
-
-Years later, I think the answer was useful. Not the one I wanted. Useful anyway.
-
-There is freedom in learning that not every rejection needs a complete explanation. Sometimes a person does not choose you. That does not make them wrong, and it does not make you inadequate. It simply closes one possibility.
-
-Once a possibility is actually closed, you can stop standing in front of it waiting for the door to open.
+So what hurts most is not that she chose someone else. It is that I kept hoping after the answer had, in fact, already been given. The door was closed when she spoke; I only noticed later. Now that I have noticed, I can stop standing in front of it.

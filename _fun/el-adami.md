@@ -10,86 +10,14 @@ tags:
    - separation
 ---
 
-Some people leave your life quietly. Others have to be cut out.
+Some people leave your life quietly. Others have to be cut out. *El Adamı* makes me think about the second kind. The phrase means something like "a stranger", a man who belongs to others rather than to us, and the song is one of the less famous tracks on Yıldız Tilbe's album *Aşkperest*. Tilbe has a voice that can sound broken and stubborn in the same breath, and this song needs both.
 
-*El Adamı* makes me think about the second kind.
+Some relationships become so mixed with your identity that ending them feels almost physical. You do not lose only the person. You lose routines, places, a version of yourself, even the way you used to picture the future. That is why a small action can carry so much weight after an ending: deleting a number, returning a key, cutting your hair. These things do not erase the past, but they tell the body what the mind has finally accepted.
 
-There are relationships that become so mixed with your identity that ending them feels almost physical. You do not only lose the person. You lose routines, habits, places, versions of yourself, and even the way you used to look at the future. That is why sometimes a small action can feel bigger than it really is.
+The song's image of cutting hair is a very old one, and the oldest version I know explains it better than any modern one. In Book 23 of the *Iliad*, Achilles stands at the funeral pyre of his friend Patroclus and cuts off a lock of his hair. He had been growing it for years as an offering to the river Spercheios in his homeland, a promise to be kept when he came home safely from Troy. Now he places it in the dead man's hands instead, because he knows he will not go home. The cut is not only grief. It is the moment he stops waiting for a future that is no longer coming. I understand that need. There have been times when I wanted a visible sign that a part of my life had ended, something simple enough to do with my hands because the emotional part was so much harder to control.
 
-Cutting your hair. Changing a room. Throwing away something you kept for years.
+The woman in *El Adamı* does something similar, but with pride rather than despair. Her loneliness is not a person sitting in an empty room begging someone to come back. It is chosen: sad, of course, but also a decision not to belong to someone just because he wants her. Being left and choosing to leave are different experiences, even when the empty evenings look the same from outside. The first feels like a punishment. The second slowly shows that the silence has room in it.
 
-These actions do not erase the past, but they tell the body what the mind has finally accepted: something is over.
+The song also makes love sound dangerous, full of cliffs and deep places, and I like that honesty. Loving someone seriously means giving him access to the parts of you he could hurt. The trouble starts when the danger becomes the relationship itself, when taking a risk for love turns into being damaged in its name. The end of that, in the song as in life, does not come with a big scene. It comes when she sees clearly what the title has been saying all along: he was always someone else's, a stranger she happened to love.
 
-I understand that need.
-
-There have been times when I wanted a visible sign that a period of my life had ended. Something simple enough to do with my hands because the emotional part was much harder to control.
-
-Maybe this is why the image of cutting hair feels so strong to me. Hair grows slowly, stays with us for years, carries time without asking questions. Cutting it can feel like taking control of something after spending too long feeling powerless.
-
-But *El Adamı* is not only about pain.
-
-There is pride in it too.
-
-The loneliness here does not feel like a person sitting in an empty room and begging somebody to return. It feels almost chosen. There is sadness, of course, but also a decision not to belong to someone simply because they want you.
-
-I think that difference matters.
-
-Being alone and choosing solitude are not the same thing.
-
-When somebody leaves us, loneliness can initially feel like punishment. The evenings become longer. The phone becomes quieter. Places that once belonged to two people suddenly seem unnecessarily large.
-
-Then, slowly, something changes.
-
-You begin to discover that silence also has space in it.
-
-You can decide where to go. You can change your mind without explaining yourself. You can spend an evening doing absolutely nothing and nobody needs to approve of it.
-
-Freedom is not always exciting.
-
-Sometimes it is simply peaceful.
-
-The song also makes love feel dangerous. There are cliffs and deep places in its emotional world. I like that, because love has never seemed completely safe to me.
-
-To love someone seriously is to accept risk.
-
-You give another person access to parts of yourself they could hurt. You trust them with insecurities they could use against you. You allow their presence to become important enough that their absence may one day cause pain.
-
-Yet we still do it.
-
-Maybe that is because a life without risk is not necessarily a full life.
-
-The problem begins when danger becomes the relationship itself.
-
-There is a difference between taking an emotional risk for love and constantly being damaged in the name of love. I think most of us learn this distinction later than we should.
-
-Patience can also become dangerous.
-
-We are taught that patience is a virtue, especially with people we love. Give them time. Try to understand. Forgive. Wait.
-
-Sometimes that is exactly what love needs.
-
-But patience has an end.
-
-There comes a moment when something inside you finally breaks, and strangely, that breaking can feel like freedom.
-
-You no longer need another explanation.
-
-You no longer need to win.
-
-You simply know.
-
-I have come to respect that moment.
-
-Not because endings are easy, but because there is dignity in recognizing when enough is enough.
-
-Perhaps that is what stays with me most in *El Adamı*. The person in the song is wounded, but she is not powerless. She can love deeply and still leave. She can walk close to the edge without allowing somebody else to decide where she goes.
-
-That is a kind of strength I admire.
-
-Maybe we all need to learn it eventually.
-
-To love without becoming owned.
-
-To stay while staying is honest.
-
-And when the time comes, to cut what needs to be cut and recognize ourselves in the mirror again.
+Like Achilles at the pyre, she stops waiting for the future the hair was meant for. She cuts what needs cutting, looks in the mirror, and recognises her own face again.

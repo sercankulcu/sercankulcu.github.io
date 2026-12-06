@@ -10,98 +10,20 @@ tags:
    - evolution
 ---
 
-For most of life's history, there were no animals, plants, or fungi visible to the naked human eye.
+For most of life's history, there was nothing alive that a human eye could have seen without help. Life was microbial for roughly three billion years. This is easy to underestimate, because our attention goes to large organisms. Dinosaurs seem dramatic, forests seem complex, and a single cell seems simple. But a cell is already an astonishing system. It keeps a boundary, uses energy, regulates thousands of chemical reactions, stores information, repairs itself and reproduces. When we call a cell "simple", we usually mean only that it is small.
 
-Life was microbial.
+The microbes changed the planet long before anything larger existed. Some learned to capture energy from sunlight, and one group, the ancestors of today's cyanobacteria, began splitting water and releasing oxygen as waste. When that oxygen built up in the air around 2.4 billion years ago, it was not a gift waiting for animals. Oxygen is chemically aggressive, and for many organisms of the time it was a poison. They died out or retreated to mud, deep water and other places without it, where their descendants still live. What was a disaster for some lineages became an opportunity for others. Cells that could use oxygen to break down food got more than ten times as much usable energy from each sugar molecule as cells that could not.
 
-This fact is easy to underestimate because human attention naturally gravitates toward large organisms. Dinosaurs seem dramatic. Forests seem complex. A single cell seems simple.
+The most important event in this chapter happened inside a cell. Animals, plants, fungi and many single-celled organisms are eukaryotes: their cells have a nucleus and other internal compartments. Among those compartments are mitochondria, which produce most of the cell's energy. In 1967 the American biologist Lynn Margulis published a paper arguing that mitochondria were once free-living bacteria that had been taken inside another cell and never left. The Russian botanist Konstantin Mereschkowski had suggested something similar for the chloroplasts of plants as early as 1905, but the idea was widely dismissed. Margulis's paper was rejected by many journals before it was accepted.
 
-But the cell is already an astonishing system.
+The evidence eventually came down on her side. Mitochondria divide on their own, like bacteria. They have their own small circle of DNA, separate from the DNA in the nucleus. In humans it holds just 37 genes, and its sequence most closely resembles that of a particular group of bacteria. Every cell in your body that contains mitochondria carries the remains of that ancient partnership, which probably began somewhere between one and a half and two billion years ago. One organism became the environment of another, and the partnership became permanent.
 
-It maintains boundaries, uses energy, regulates chemical reactions, stores information, repairs structures, and reproduces. Calling a cell "simple" usually means only that it is smaller and less internally differentiated than a multicellular organism.
+This complicates the popular image of evolution as pure competition. Competition matters, but some of the largest steps in the history of life came from cooperation and merging. The same is true of the next step. Multicellular life did not evolve once. It arose independently many times, in animals, land plants, fungi, red algae and brown seaweeds, among others. Each time, cells that could have lived alone became parts of a larger body.
 
-The earliest life transformed over immense spans of time.
+That move created a new set of problems. Cells in a body have to specialize, so that most of them give up reproducing in order to serve as skin, muscle or nerve, while only a few pass on their genes. Growth has to be controlled. And cells that break the rules have to be stopped. Cancer can be understood partly as a breakdown of this old agreement: some cells start dividing for themselves and ignore the limits that keep the whole organism alive. Every multicellular body is a cooperative arrangement that must defend itself against cheating from within. Human societies face a loosely similar problem when they build institutions, although the comparison should not be pushed too far.
 
-One of the most consequential innovations was photosynthesis. Some organisms learned to capture energy from light. Later, oxygen-producing photosynthesis changed Earth's chemistry on a planetary scale.
+For a long time, multicellular life stayed small and soft. The first large, complex organisms appear in rocks from the Ediacaran period, around 575 million years ago: strange flat, frond-like and quilted forms whose relationships to later animals are still argued about. Then, from about 541 million years ago, the Cambrian period brings a rapid appearance of most of the major animal body plans, with shells, legs, guts, eyes and nervous systems. The Burgess Shale in the Canadian Rockies, discovered by Charles Walcott in 1909, preserves this world in remarkable detail, down to the soft tissues.
 
-Oxygen was not simply a gift waiting for animals. For many existing organisms, rising oxygen levels were dangerous because oxygen is chemically reactive.
+None of this means that complex life replaced the microbes. Bacteria and archaea still make up much of the diversity of life, recycle the elements that every ecosystem depends on, and live in large numbers in and on our bodies, where they help with digestion and immunity. Our cells run on molecular machinery far older than animals. A philosophical idea can be elegant, but the philosopher still needs mitochondria.
 
-Environmental progress is always relative to the organism experiencing it.
-
-What was catastrophe for some lineages became opportunity for others.
-
-Oxygen eventually made high-yield aerobic metabolism possible, supporting forms of complexity that would have been much harder under earlier conditions.
-
-Another major transition was the emergence of eukaryotic cells, the kind of cells found in animals, plants, fungi, and many other organisms.
-
-Eukaryotic cells contain internal structures including a nucleus and mitochondria. The origin of mitochondria is especially striking because they descend from bacteria that entered into a long-term symbiotic relationship with ancestral host cells.
-
-In broad terms, one cell took up residence inside another, and the partnership became permanent over evolutionary time.
-
-Every human cell containing mitochondria carries evidence of that ancient merger.
-
-This complicates the popular image of evolution as pure competition.
-
-Competition matters, but cooperation, symbiosis, and integration can also generate major evolutionary innovations.
-
-The history of life is full of organisms becoming environments for other organisms.
-
-Multicellularity evolved more than once. Cells that once lived independently became coordinated parts of larger bodies.
-
-That transition required new solutions to old problems.
-
-How should cells cooperate? How should they specialize? How should growth be regulated? How should cheating cells be controlled?
-
-Cancer can be understood partly as a breakdown of multicellular cooperation: cells within a body stop obeying constraints that make the larger organism possible.
-
-This creates an unexpected bridge from early evolution to human society.
-
-Complex systems depend on local units giving up some immediate freedom in exchange for benefits at a higher level of organization.
-
-Cells do it. Social insects do it in different ways. Humans build institutions that attempt something analogous.
-
-The analogy should not be pushed too far, but the pattern is worth noticing.
-
-Complexity is often a problem of cooperation and control.
-
-Multicellular organisms eventually diversified into many forms. Specialized tissues appeared. Nervous systems allowed rapid communication. Bodies became capable of coordinated movement and increasingly sophisticated responses to environments.
-
-None of this happened because evolution had a destination called "human."
-
-Evolution does not work like an engineer with a final blueprint.
-
-Mutations arise without regard to future need. Selection operates within local environments. Lineages branch. Most disappear. Some persist.
-
-Humans are one surviving twig on an enormous evolutionary tree, not the inevitable top rung of a ladder.
-
-That image matters philosophically.
-
-The ladder suggests that bacteria are primitive attempts at becoming us. The tree shows that bacteria are extraordinarily successful forms of life following their own histories.
-
-Indeed, microbial life remains fundamental to Earth's ecosystems and to human bodies.
-
-We are not independent monuments standing above simpler life.
-
-We are ecosystems built upon ancient biological machinery.
-
-Our cells use molecular systems with deep evolutionary origins. Our metabolism belongs to a history far older than animals. Our bodies contain microbial communities that influence digestion, immunity, and other processes.
-
-The transition from single cells to complex organisms therefore did not erase the microbial world.
-
-It built upon it.
-
-Human consciousness may feel separated from this ancient biological foundation, but every thought depends on cells performing functions inherited from billions of years of evolution.
-
-A philosophical idea can be elegant, but the philosopher still requires mitochondria.
-
-This is one of the central themes of the human story: higher-level complexity never completely escapes its foundations.
-
-Civilization depends on biology. Biology depends on chemistry. Chemistry depends on physics.
-
-At each level, genuinely new patterns appear, but the older layers remain.
-
-The path from cells to humans was not a march toward destiny.
-
-It was a history of experiments, extinctions, mergers, competitions, and cooperation.
-
-We are here because some of those experiments endured.
+This may be the main lesson of the passage from single cells to complex organisms. Higher levels of complexity never leave their foundations behind. Civilization depends on biology, biology on chemistry, chemistry on physics, and at each level new patterns appear while the older layers keep working underneath. We are here because a few ancient cells managed to live inside one another, and later to live together.

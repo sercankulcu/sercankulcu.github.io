@@ -9,38 +9,38 @@ tags:
   - life
 ---
 
-Backups are one of the least exciting parts of using a computer. Nothing new appears when a backup works. There is no faster program, no new feature, no visual change at all. We only create another copy of something we already have.
-
-That is probably why most people understand backups properly only after losing data.
+Backups are one of the least exciting parts of using a computer. When a backup works, nothing changes on the screen. No program gets faster and no feature appears. You only get another copy of something you already have, which is probably why most people take backups seriously only after losing data.
 
 ## What actually fails
 
-The causes of data loss are mundane and varied. Hard drives have a mechanical failure rate that increases with age — most consumer drives are designed for three to five years of use, but failures can occur at any point. A laptop that is dropped can damage a drive immediately. A power surge can corrupt a drive's file system. A theft removes both the computer and everything stored on it simultaneously. A file deleted by mistake — yours or a piece of malware's — is gone unless another copy exists.
+The causes of data loss are ordinary. Hard drives wear out. A dropped laptop can kill its drive in a second. A power surge can corrupt a file system. A thief takes the computer and everything on it. A file deleted by mistake, by you or by malware, is gone unless another copy exists.
 
-The worst aspect of each of these scenarios is that you cannot know when one will happen. A hard drive that has worked reliably for four years gives no warning before failing. Data loss is not gradual; it is sudden, and it happens at random moments that are never convenient.
+The best numbers I know on drive failure come from Google. In 2007 its engineers published a study of more than one hundred thousand consumer-grade disks in Google's data centres. The annual failure rate was 1.7% for drives in their first year and over 8.6% for three-year-old drives. That sounds small until you count the drives in a normal home: a desktop, a laptop and an external disk, all kept for several years.
 
-## Why one copy is not safe
+The finding that worried me more was about warnings. Disks report their health through a system called SMART, and many people trust it to tell them when a disk is dying. In the study, more than a third of the drives that failed had shown no warning sign in any of the SMART values the authors examined. A disk can work on Friday and be dead on Monday.
 
-The most common backup mistake is treating a single copy as a backup. A document that exists only on a laptop is not backed up. If the laptop's hard drive fails, the document is gone. A document that exists on the laptop and on a USB drive plugged into the laptop is barely better — if the laptop is stolen, both are taken together. If there is a fire, both are in the same room.
+## One copy is not a backup
 
-The principle that addresses this is often called the 3-2-1 rule: three copies of any important data, on at least two different types of media, with one copy stored off-site. Three copies because one will be the original and two will be backups — if one backup fails during a restore, you have another. Two media types because failures often affect similar media simultaneously (a power surge can damage both a computer and an attached external drive). Off-site because physical disasters — fire, flood, theft — can destroy everything in one location.
+The most common mistake is to treat a single extra copy as enough. A document that exists only on a laptop is not backed up. A document on the laptop and on a USB stick kept in the same bag is only a little better, because a thief takes both and a fire burns both.
 
-In December 2010, the practical options are:
+A useful rule of thumb is often called 3-2-1: keep three copies of important data, on at least two different kinds of storage, with one copy in another place. With three copies, one restore can fail and you still have a way back. Two kinds of storage matter because the same event, such as a power surge, can damage a computer and the external disk attached to it. The off-site copy is for fire, flood and theft.
 
-- **External hard drives** for a second local copy, preferably on an automated schedule using software like Windows Backup or Time Machine on a Mac
-- **Online backup services** — Mozy and Carbonite are the established options — which upload files continuously in the background. Upload speed is the limitation; a first backup of a large drive can take weeks. The privacy question is real for sensitive files
-- **A second computer** in a different location running scheduled synchronization
+In December 2010 the practical choices for a home user look like this:
 
-## Automation matters more than intention
+- An external hard disk for a second local copy. Windows 7 has Backup and Restore built in, and Time Machine on a Mac keeps hourly backups for the last day, daily ones for the last month and weekly ones until the disk is full.
+- An online backup service such as Mozy or Carbonite, which uploads changed files in the background. The weak point is upload speed: on a home connection the first backup of a large disk can take weeks. Sending private files to a company's servers is also a real decision, not a detail.
+- A second computer at another address, such as a relative's house, that receives copies on a schedule.
 
-A backup plan that depends on memory will fail. People follow a manual routine for a while and then miss it during a busy period, and then miss it again. Software running on a schedule is more reliable than intention.
+Dropbox is excellent for keeping files the same on two machines, but sync is not backup. If you delete or damage a file on one computer, Dropbox deletes or damages it on the others too. It keeps old versions for a limited time, which helps, but a real backup should let you go back months.
 
-Time Machine on a Mac, once configured, backs up to an attached drive every hour with no further action required. Mozy and Carbonite run in the background and upload changed files continuously. The configuration is a one-time effort; the protection is continuous.
+## Automation beats good intentions
 
-## The part most people skip
+A plan that depends on remembering will fail. People follow a manual routine for a few weeks, skip it during a busy week, then skip it again. I know this from my own habits more than from any study. Time Machine and the online services avoid this because once they are set up they run without you. The setup takes an evening; after that the copies keep coming.
 
-The final piece — the hardest lesson — is testing whether the backup can actually be restored. A backup is not confirmed until something has been restored from it. Software can report "backup completed" after writing to a disk that has developed read errors. An online service can show green checkmarks while the account is in a state that prevents downloads.
+## Testing the restore
 
-Restoring a sample of files from the backup once a year takes twenty minutes and confirms that the system is actually working. Without this test, a backup is something closer to a hope.
+The step most people skip is checking that the backup can be read back. Backup software can report success after writing to a disk that has started to develop read errors, and nobody notices until the day the copy is needed. Once or twice a year, pick an old photo folder, restore it to a different location and open some of the files. It takes about twenty minutes. Until you have done it, you do not really know whether you have a backup.
 
-I like backups as a metaphor for quiet preparation. Much of good engineering is invisible when it works — the fallback that never activates, the safety margin that is never needed, the documentation that sits unread until the person who wrote it is unavailable. These things look unnecessary on normal days. Their value appears on the abnormal day, which is the only day when it is too late to begin.
+I find this the most useful habit of the whole topic, and it applies far beyond home computers. A server backup, a spare part on a shelf, or an emergency procedure written in a binder are all claims until somebody tries them. They feel like wasted effort on every normal day, and on the one bad day there is no time left to set them up.
+
+**Sources:** [Failure Trends in a Large Disk Drive Population (Pinheiro, Weber and Barroso, USENIX FAST 2007)](https://www.usenix.org/legacy/events/fast07/tech/full_papers/pinheiro/pinheiro_html/)

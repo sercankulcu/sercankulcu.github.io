@@ -13,7 +13,7 @@ But difficulty does not automatically improve us. It can make a person more capa
 
 So the useful lesson is usually specific, and a little boring. A failed project can show me that failure is survivable. A difficult conversation can teach me that postponing conflict is often worse than having it. A period of uncertainty can reveal which routines calm me and which habits quietly make anxiety larger. When I look for what actually stays with me after a hard time, it rarely sounds heroic. It sounds more like a short list:
 
-I handled this before. I know whom to call. I know which part is under my control. I know when action helps and when there is nothing intelligent to do except wait.
+*I have handled this before. I know whom to call. I know which part is under my control. I know when action helps and when there is nothing intelligent to do except wait.*
 
 That list is closer to resilience, in my view, than the image of becoming emotionally harder. I do not want every disappointment to leave another layer of armor. A person can become very difficult to hurt by becoming equally difficult to reach. We all know someone like this: nothing seems to touch them, and after a while you notice that nothing reaches them either, including kindness. Armor protects, but it also makes you heavy and slow, and it keeps other people at a distance they did not choose.
 
@@ -23,6 +23,6 @@ Still, I am careful with this idea, because it can be turned into a kind of blam
 
 So resilience, as I understand it now, means recovering the ability to choose our next action after something has affected us. Proving that nothing affects us is a different project, and a lonely one. The recovery may take a day or a year. It may be partial. It may need other people.
 
-And when the next difficult period arrives, memory can offer something valuable. It cannot honestly promise that everything will be fine. It can offer evidence: confusion was temporary last time, and we found our way through uncertainty before. That evidence is modest, but it is real, which is more than most comforting stories can say.
+Memory has a modest role to play here. When the next hard period arrives, it cannot honestly promise that everything will be fine, and I distrust anyone who says it can. What it can offer is evidence: last time the confusion did not last forever, last time I found a way through, last time someone answered when I called. That is not much, but it is true, which is more than most comforting stories can claim.
 
-Strength is not the absence of damage. Sometimes it is knowing what to do after the damage is done.
+So I no longer ask whether a bad year made me stronger. I ask what I can do now that I could not do before, and whether I am still reachable by the people around me. If the answers are "a little more" and "yes", the year was not wasted, even if it left marks that will not fade.

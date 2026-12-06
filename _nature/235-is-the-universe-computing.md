@@ -13,420 +13,54 @@ tags:
    - information
 ---
 
-The universe changes.
+The universe changes. Its state evolves, and physical laws constrain how. A computer also changes state according to rules. The similarity invites a provocative question: is the universe itself computing? The answer depends almost entirely on what we mean by "computing", so the most useful thing we can do is separate the question into versions of different strength and ask what each one would take to be true.
 
-Its state evolves.
+## Three Strengths of the Claim
 
-Physical laws constrain that evolution.
+The weakest version says that the universe evolves according to laws, and if those laws can be simulated, then its evolution can be described computationally. This is modest and nearly uncontroversial. It is a claim about our descriptions, not about what the universe is.
 
-A computer also changes state according to rules.
+A stronger version says that physical evolution does not merely admit a computational description but actually is computation. On this view the causal transitions of physical systems instantiate computational structure, in the same sense that the transistors in a laptop do. This is a metaphysical claim, and it needs an account of what makes a physical process count as computing.
 
-This similarity invites a provocative question:
+The strongest version says that reality is fundamentally computational: matter, space and time emerge from information, discrete states and update rules. This family of views overlaps with digital physics, which the next essay treats on its own. Here the interest is in the step from the first version to the others, and in why that step is harder than it looks.
 
-**Is the universe itself computing?**
-
-The answer depends almost entirely on what we mean by "computing."
-
-## A Weak Interpretation
-
-At the weakest level, we might say:
-
-The universe evolves according to physical laws.
-
-If those laws can be simulated computationally, then the universe's evolution can be described computationally.
-
-This is modest.
-
-It does not claim the universe literally is a computer.
-
-## A Stronger Interpretation
-
-A stronger claim says:
-
-Physical evolution itself constitutes computation.
-
-The universe is not merely describable by computation.
-
-Its causal transitions instantiate computational structure.
-
-This is a metaphysical claim.
-
-## The Strongest Interpretation
-
-The strongest version says:
-
-Reality is fundamentally computational.
-
-Matter, space, and time emerge from:
-
-- information,
-- discrete states,
-- update rules.
-
-This family of views overlaps with **digital physics**.
-
-## Physical Law as State Transition
-
-Suppose a physical state at time t is:
-
-$$
-S_t
-$$
-
-and laws of nature define:
+The temptation is easy to see. Write the state of the world at time t as $$S_t$$, and let the laws of nature give
 
 $$
 S_{t+1}=F(S_t)
 $$
 
-This resembles a computational transition function.
-
-But resemblance alone does not prove identity.
-
-Many mathematical descriptions have similar form.
-
-## Differential Equations
-
-Classical physics often represents evolution through differential equations:
+This looks like the transition function of a program. But many mathematical descriptions have this form, and resemblance is not identity. Classical physics usually uses differential equations instead,
 
 $$
 \frac{dS}{dt}=F(S)
 $$
 
-This is continuous rather than discrete.
+which describe continuous rather than discrete change. That does not rule out a computational reading, since analog computation exists too, but it shows that "the universe runs a program" is an interpretation laid over the equations, not something they say.
 
-A computational interpretation does not require the universe to be digital.
+## Description Is Not Identity
 
-Analog computation also exists.
+A computer can simulate a hurricane, and the hurricane does not thereby become software. In the same way, if a computer can simulate the equations of the universe, that does not show the universe is executing a program. The map and the territory are different things.
 
-## Simulation Is Not Identity
+What would count as evidence for the stronger claims? We would want more than "physics can be simulated". We might look for fundamental discreteness, laws that are best stated in information-theoretic terms, computational limits appearing as physical limits, or transition structures in nature that look specifically like computation and not just like change. Even these findings would still need interpretation.
 
-A computer can simulate a hurricane.
+Modern physics does use information concepts more and more: thermodynamic entropy, quantum information, the black-hole information problem. John Archibald Wheeler summed up one hope in his 1989 phrase **"it from bit"**, the idea that physical reality might arise from answers to elementary yes-or-no questions. The phrase became influential, but it names a research direction, not a settled theory. Rolf Landauer pushed from the other side with the slogan **"information is physical"**: every bit must be stored in some physical state, and erasing one has a minimum thermodynamic cost. This dependence is uncontroversial. Finite signal speed, thermodynamics and quantum mechanics all limit what any real computer can do. But "computation is physical" does not imply "physics is computation". The controversial claim reverses the direction of dependence, and the reversal needs its own argument.
 
-The hurricane is not thereby software.
+## Universality and the Limits of Prediction
 
-Likewise, if a computer simulates the universe's equations, that does not show the universe is literally executing a program.
+One argument points to universality. Many simple systems, including some cellular automata, mechanical devices and chemical reaction systems, can support universal computation if they are set up the right way. Universal computation can emerge from simple local dynamics. But being capable of encoding any computation is a property of a system, not proof that the system is "really" a computer. A pile of billiard balls can in principle implement logic gates without computing anything in ordinary conditions.
 
-Representation and ontology differ.
+Universality does have one consequence that is not just a matter of words. If a physical system can simulate a universal Turing machine, then some questions about its long-term behaviour encode the halting problem, and no general algorithm can answer them for all setups. Physical prediction can run into the same limits as computation. Stephen Wolfram called the stronger, informal version of this computational irreducibility: for some systems, there may be no shortcut faster than letting them run. For particular formal systems this can be proved. As a sweeping principle about nature it remains speculative. Either way it repeats an older lesson of this series: determinism does not guarantee predictability, and a computational universe need not be an easily predicted one.
 
-## What Would Count as Evidence?
+## Physics Pushes Back
 
-To support a strong computational ontology, we would want more than:
+The more literal the claim becomes, the more it must match actual physics. The popular picture of space as a grid of cells updated by local rules runs into trouble at once. A fixed grid picks out a preferred rest frame and preferred directions, while special relativity requires Lorentz symmetry, which experiments confirm to very high precision. Quantum mechanics adds superposition, entanglement and complex amplitudes, none of which a simple classical cellular automaton reproduces automatically.
 
-"physics can be simulated."
+A version closer to current physics treats the universe as a quantum information processor, since unitary quantum evolution looks like a quantum circuit. Seth Lloyd developed this view and used it to estimate a number: in a 2002 paper he calculated that the observable universe could have performed about $$10^{120}$$ elementary operations on about $$10^{90}$$ bits since the Big Bang. The figure is an upper bound set by physical law and is useful for thinking about the limits of computation. Whether it describes what the universe "is" or only what it could support is still a philosophical question, and once again description is not necessarily ontology.
 
-We might look for:
+## Where the Metaphor Strains
 
-- fundamental discreteness,
-- information-theoretic laws,
-- computational constraints appearing physically,
-- natural transition structures resembling computation.
+Ordinary computers take input from outside and produce output for someone. The universe, by definition, has no outside. If it computes, its input can only be its initial conditions, or nothing at all, and its output is not read by anyone. A computer also usually serves a purpose set by a user. The universe need not. Computation in the technical sense does not require purpose, but everyday computing language carries that association, and it has to be removed before the claim makes sense.
 
-Even these would require interpretation.
+Once it is removed, a further danger appears. If "the universe computes its next state" only means "the universe causally becomes its next state", the claim adds nothing. It must pick out some distinctive computational organisation. Here the implementation problem, discussed earlier in this chapter, returns in its largest form. With arbitrary mappings, any sufficiently complex physical history can be read as running almost any computation, so a strong computational ontology needs non-trivial criteria, such as the requirement that a system would also have behaved correctly on inputs it never actually received. Applied to the whole universe, which has only one history and no alternative inputs, that requirement is hard even to state.
 
-## Information in Physics
-
-Modern physics increasingly uses information concepts.
-
-Examples include:
-
-- entropy,
-- quantum information,
-- black-hole information.
-
-This makes computational language attractive.
-
-But information-theoretic description does not automatically imply digital computation.
-
-## Wheeler's "It from Bit"
-
-John Archibald Wheeler suggested that physical reality might arise from elementary informational distinctions.
-
-The phrase:
-
-**it from bit**
-
-became influential.
-
-It is a philosophical research direction, not a settled physical theory.
-
-## Landauer
-
-Rolf Landauer emphasized:
-
-**information is physical.**
-
-Information must be instantiated in physical states.
-
-This connects computation to thermodynamics.
-
-But "information is physical" does not entail:
-
-"physics is computation."
-
-## Physical Limits on Computation
-
-Nature constrains computation through:
-
-- finite signal speed,
-- thermodynamics,
-- quantum mechanics.
-
-A physical computer cannot ignore the universe's laws.
-
-This direction of dependence is uncontroversial:
-
-computation is physical.
-
-## The Reverse Direction
-
-The controversial claim reverses it:
-
-physics is computational.
-
-That requires an ontology of reality in which computational structure is fundamental.
-
-The inference is not automatic.
-
-## Universal Computation in Physical Systems
-
-Many physical or mathematical systems can support universal computation.
-
-Examples include some:
-
-- cellular automata,
-- mechanical systems,
-- reaction-diffusion systems.
-
-Universal computation can emerge from simple local dynamics.
-
-## Does Universality Mean the System Is a Computer?
-
-Not necessarily.
-
-A physical system may be capable of encoding universal computation without naturally computing arbitrary programs in ordinary conditions.
-
-Computational universality is a property.
-
-It does not by itself determine ontology.
-
-## Computational Embedding
-
-If a system's dynamics can simulate a universal Turing machine, then questions about that system may inherit computational undecidability.
-
-This has important implications.
-
-Physics can contain computationally irreducible behavior.
-
-## Prediction Limits
-
-Suppose a physical setup encodes a universal computer.
-
-Asking whether it eventually reaches a certain state may encode the halting problem.
-
-Then there can be no universal algorithm predicting that property for all such setups.
-
-Physical prediction may encounter computability limits.
-
-## Laws Can Be Simple, Outcomes Hard
-
-A rule can be simple.
-
-Its long-term consequences can be computationally difficult.
-
-This matches earlier themes:
-
-determinism ≠ predictability.
-
-A computational universe need not be easily predictable.
-
-## Wolfram's Computational Universe
-
-Stephen Wolfram argues that simple computational rules can generate extraordinary complexity.
-
-His work emphasizes:
-
-- cellular automata,
-- computational irreducibility,
-- rule spaces.
-
-Some broader claims remain controversial.
-
-## Computational Irreducibility
-
-The idea is that some systems have no substantially faster predictive shortcut than simulating their evolution step by step.
-
-If true for a system, knowing the rule does not give effortless foresight.
-
-Explanation and prediction separate.
-
-## Is Computational Irreducibility a Theorem?
-
-For some specific formal systems, related lower bounds or undecidability results can be proved.
-
-As a sweeping principle about nature, computational irreducibility is broader and more speculative.
-
-The distinction matters.
-
-## Universe as Cellular Automaton
-
-One popular idea is that spacetime consists of discrete cells updated by local rules.
-
-This resembles a cellular automaton.
-
-Such models are conceptually elegant.
-
-But established physics does not currently require this specific architecture.
-
-## Lorentz Symmetry Challenge
-
-A naive fixed grid can select a preferred frame.
-
-Special relativity requires Lorentz symmetry.
-
-Any discrete computational model of spacetime must recover observed relativistic behavior.
-
-This is a major constraint.
-
-## Quantum Challenge
-
-Quantum mechanics includes:
-
-- superposition,
-- entanglement,
-- complex amplitudes.
-
-A simple classical cellular automaton does not automatically reproduce these.
-
-Computational ontology must match actual physics, not only intuition.
-
-## Quantum Computation as Fundamental?
-
-Perhaps the universe is better viewed as a quantum information processor.
-
-Quantum circuits resemble unitary physical evolution.
-
-This is closer to contemporary physics.
-
-But again, description is not necessarily ontology.
-
-## Seth Lloyd
-
-Physicist Seth Lloyd has explored the idea that the universe can be viewed as a quantum computer processing information through its physical evolution.
-
-This provides quantitative ways to estimate possible operations in the observable universe.
-
-The interpretation remains philosophical as well as physical.
-
-## The Universe Has No External Input
-
-Ordinary computers receive inputs from outside.
-
-The universe, by definition, has no external environment in the usual sense.
-
-If the universe computes, what is its input?
-
-Possibilities include:
-
-- initial conditions,
-- no input at all.
-
-This shows the metaphor needs adjustment.
-
-## No External User
-
-A computer usually computes for a purpose defined by a user.
-
-The universe need not.
-
-Computation does not logically require purpose.
-
-But ordinary computing language carries teleological associations.
-
-We should strip those away.
-
-## Is the Universe Computing Its Future?
-
-One slogan says:
-
-the universe computes its next state.
-
-But if "compute" merely means:
-
-causally becomes,
-
-then the claim may add nothing.
-
-A useful theory must identify distinctive computational organization.
-
-## The Implementation Problem Returns
-
-What makes one physical evolution implement one computation rather than another?
-
-If arbitrary mappings are allowed, any sufficiently complex physical history can be interpreted as many computations.
-
-A strong computational ontology needs nontrivial implementation criteria.
-
-## Counterfactuals
-
-One proposal requires correct behavior across possible alternative inputs.
-
-A computer must not merely match one observed trace.
-
-Its causal organization must support a family of counterfactual transitions.
-
-This prevents trivial interpretations.
-
-## Structural Realism
-
-A more moderate view is that computational structure captures something objectively real about nature's organization without claiming computation is the ultimate substance.
-
-Reality may instantiate patterns describable at multiple levels.
-
-Computation can be one such level.
-
-## Computation as an Explanatory Lens
-
-This may be the most defensible position.
-
-Ask whether computational concepts clarify:
-
-- state,
-- information flow,
-- complexity,
-- universality,
-- prediction limits.
-
-If yes, the lens is valuable.
-
-We do not need to declare the universe literally a laptop.
-
-## The Philosophical Lesson
-
-The question "Is the universe computing?" has several answers depending on strength.
-
-Weakly:
-
-the universe can often be described computationally.
-
-More strongly:
-
-some physical systems genuinely instantiate computational organization.
-
-Strongest:
-
-reality itself is fundamentally computation.
-
-Only the first two are relatively modest.
-
-The strongest remains speculative.
-
-## The Next Question
-
-What if we take the strongest possibility seriously?
-
-What if space, matter, and physical law emerge from discrete informational rules?
-
-That is the ambition of:
-
-**digital physics.**
+The most defensible position may be a moderate one. Computational structure can capture something real about nature's organisation without being its ultimate substance, just as reality may have patterns that can be described at several levels, with computation as one of them. The practical test is whether computational ideas clarify state, information flow, complexity, universality and the limits of prediction. Often they do, and then the lens is worth using. So the weak answer to our question is yes: the universe can usually be described computationally. The stronger answer, that some physical systems genuinely implement computations, is also reasonable. The strongest answer, that reality is computation all the way down, remains speculative. We do not need to call the universe a laptop to learn from looking at it as one, and the next essay takes up digital physics, the view that tries to go all the way.

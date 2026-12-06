@@ -11,68 +11,20 @@ tags:
    - modernity
 ---
 
-An algorithm is a procedure: a sequence of steps for transforming input into output. Humans used algorithms long before computers. Long division is an algorithm. A recipe resembles one.
+The word "algorithm" comes from the name of Muhammad ibn Musa al-Khwarizmi, a mathematician who worked in Baghdad in the ninth century and whose book on Hindu–Arabic numerals taught Europe how to calculate with them. An algorithm is simply a procedure: a fixed sequence of steps that turns an input into an output. Long division is an algorithm, and Euclid described one for finding the greatest common divisor more than two thousand years ago. What the digital age changed was not the idea but the scale at which it is applied.
 
-What changed in the digital age is scale.
+Today algorithms decide, or strongly influence, what billions of people see, buy and hear, and sometimes whether they are judged risky, suspicious, eligible or worth hiring. Search rankings, credit scores, insurance prices, fraud detection, hiring filters, content moderation and navigation apps all shape daily life. In practice they function as a kind of government, though they are seldom described as one.
 
-Algorithms now decide or influence what billions of people see, buy, hear, receive, and sometimes whether they are considered risky, relevant, suspicious, or valuable. Search results, credit scoring, recommendation systems, advertising, hiring filters, fraud detection, navigation, insurance, content moderation, and scheduling all shape ordinary life.
+They differ from law in an important way. A law is public, at least in principle, and any citizen can read it. An algorithm is often a trade secret, and the person affected by it may have no way of seeing how it works. With modern machine-learning systems the problem goes deeper, because even their developers may be unable to explain in simple terms why a particular decision came out as it did. Opacity can be a technical fact, not only a business choice.
 
-Algorithms became invisible governors of ordinary life.
+Algorithms also look neutral. A score feels more objective than a human judgement. Yet such systems learn from past data, and past data records past decisions, including unfair ones. In 2018 Reuters reported that Amazon had abandoned an experimental tool for ranking job applicants after discovering that it marked down CVs containing the word "women's", as in "women's chess club captain". Nobody had told it to discriminate. It had learned from ten years of applications to a company that had mostly hired men. Bias can enter through statistics without anyone intending it, and the outcome matters even when the intent was innocent.
 
-This governance differs from law. A law is usually public in principle, while an algorithm may be proprietary. A citizen can read legislation. A user often cannot inspect a ranking system, even when the ranking may shape opportunity.
+Every algorithm also optimises for something, and every target leaves something out. A navigation app that minimises travel time may send heavy traffic through quiet residential streets; the small town of Leonia in New Jersey closed many of its streets to through traffic in 2018 for exactly this reason. A hiring system that looks for people similar to past successful employees will reproduce the past. The machine does what it was asked to do. The real question is what it was asked, who decided, and who carries the side effects.
 
-This creates a transparency problem. When a decision affects someone significantly, should they understand how it was made?
+The most striking recent example came from England in August 2020. School exams had been cancelled because of the pandemic, and the regulator Ofqual used a statistical model to adjust teachers' predicted grades for A-levels. About 40 percent of grades were lowered, and students from schools that had performed poorly in previous years were hit hardest, whatever their own record. Students protested in the streets, and within days the government abandoned the results and used teachers' assessments instead. In the Netherlands, an automated system for detecting fraud in childcare benefits wrongly labelled thousands of families as fraudsters and demanded huge repayments; the scandal led the Dutch government to resign in January 2021.
 
-The answer becomes difficult with complex machine-learning systems. Even developers may not be able to summarize every internal mechanism simply.
+Cases like these show how algorithms can blur responsibility. A person refused a loan or a benefit may simply be told that "the system decided". The phrase hides the people who chose the data, selected the variables, set the thresholds and decided to rely on the result. Responsibility is spread out, but it does not disappear. "Computer says no", the catchphrase from a British comedy sketch, is not a moral defence.
 
-Opacity can emerge technically, not only politically.
+Societies are slowly building tools for accountability: independent audits, the right to appeal, testing before deployment, and human review of important decisions. The European Union's data protection rules already give people some rights against decisions made solely by automated processing, and its AI Act, which entered into force in 2024, sets stricter obligations for high-risk uses such as hiring, credit and policing. The level of control should match the stakes. A song recommendation and a parole decision should not have the same safeguards.
 
-Algorithms also create the appearance of neutrality. A score feels objective. A number feels less biased than a person.
-
-But algorithms learn from data, and data reflects history. If historical decisions contain bias, automated systems can reproduce it. A system can discriminate without containing an explicit discriminatory rule.
-
-This is important. Bias can be statistical and structural, not intentional.
-
-Intent still matters morally. Outcome matters too.
-
-Algorithms also optimize, and optimization requires a target: engagement, profit, accuracy, speed, risk reduction. But every target excludes something.
-
-A navigation system optimizing travel time may route traffic through residential streets. A platform optimizing engagement may amplify outrage. A hiring system optimizing resemblance to past successful employees may reproduce past demographic patterns.
-
-The algorithm does what was asked. The deeper problem is what was asked.
-
-This creates a political question disguised as engineering: what should the system optimize, who decides, and who bears the side effects?
-
-Algorithmic governance also changes responsibility. A person denied a loan may hear: the system decided.
-
-This language can erase agency. Humans built the system, selected variables, defined thresholds, chose data, and deployed outputs.
-
-Responsibility becomes distributed but not absent.
-
-"Computer says no" is not a moral defense.
-
-The digital age requires new forms of accountability: audits, appeals, transparency, testing, human oversight, and regulation. The specific mix depends on risk.
-
-A music recommendation and a criminal-justice decision should not require identical safeguards.
-
-Algorithms also personalize reality. Two people can search the same topic and encounter different information. Recommendation systems learn preference. This increases relevance, but it can narrow exposure.
-
-A person becomes surrounded by predicted interests. The future is shaped by the past.
-
-This can become a subtle prison. If the system only shows what you already like, discovery decreases. Prediction can reinforce identity.
-
-Humans need surprise.
-
-Algorithmic systems also create power asymmetry. The platform knows much about the user, while the user knows little about the platform. Data flows one way. Influence flows back.
-
-This is not traditional dictatorship. It is softer: recommendation, default, nudge, ranking, visibility.
-
-The power works by shaping options rather than issuing commands. That makes it harder to notice.
-
-Algorithms do not govern because they are conscious. They govern because humans increasingly organize life through them.
-
-The most important political institutions of the future may therefore include systems that never appear on a ballot.
-
-Civilization once asked: who rules?
-
-The digital age adds another question: what rules?
+Algorithmic power is also softer than older forms of power. It rarely gives orders. It works through defaults, rankings, recommendations and what is made visible or hidden, by shaping the options in front of us rather than forbidding anything. That makes it hard to notice and harder to resist. The platform knows a great deal about the user, while the user knows almost nothing about the platform. These systems govern not because they are intelligent or conscious, but because more and more of our lives pass through them. Political thought has long asked who rules. The digital age has to ask what rules as well, and who is answerable for it.

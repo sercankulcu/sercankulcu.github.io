@@ -12,419 +12,128 @@ tags:
    - godel
 ---
 
-Arithmetic feels semantic.
+Arithmetic feels like a subject about meaning. When we write that two plus one is three, we think about numbers, about adding, about two quantities being equal. A formal system does not need to think about any of this. It only needs symbols and rules for moving them around. Douglas Hofstadter built **Typographical Number Theory**, or **TNT**, to make this idea concrete for readers of *Gödel, Escher, Bach* (1979), the book that won him the Pulitzer Prize. TNT is a complete formal language for the arithmetic of the natural numbers, small enough to hold in your head and strong enough to be subject to Gödel's theorem.
 
-We think about:
+The word "typographical" is the key. Hofstadter wanted readers to see formulas as shapes on a page, the way a printer sees them. A theorem of TNT is a string of characters that can be produced by applying certain rules to certain starting strings. Whether the string says something true about numbers is a separate question, asked later and from outside the system.
 
-- numbers,
-- addition,
-- multiplication,
-- equality.
+## Meaning from isomorphism
 
-But a formal system does not need to "think about" numbers.
+Before TNT, Hofstadter prepares the reader with a much smaller toy, the pq-system. Its strings look like `--p---q-----`, and its single axiom pattern and single rule produce some strings and not others. After playing with it for a while, the reader notices that the theorems are exactly the strings in which the number of hyphens before `p`, plus the number between `p` and `q`, equals the number after `q`. The string above can be read as "2 plus 3 equals 5", and every theorem is a true sum. Nobody put this meaning into the rules. It appears because the rules and addition have the same structure; in Hofstadter's language, meaning arises from an isomorphism between a formal system and some part of the world.
 
-It can manipulate symbols according to rules.
+TNT is the full-scale version of the same trick. Its rules know nothing about numbers, but they are designed so that, under the intended reading, every theorem is a true statement of arithmetic. The formula has two lives: a formal life as a string transformed by rules, and a semantic life as a claim about natural numbers. Gödel's argument lives in the space between the two.
 
-Douglas Hofstadter's **Typographical Number Theory**, usually abbreviated **TNT**, was designed as an accessible example of this idea.
+## The language
 
-It is a formal language for arithmetic.
-
-## Why "Typographical"?
-
-The word matters.
-
-TNT treats arithmetic expressions as typographical objects:
-
-- strings,
-- symbols,
-- formulas.
-
-A proof is a sequence of symbol strings.
-
-At the formal level, the system manipulates shapes.
-
-Interpretation comes later.
-
-## Arithmetic as a Formal Language
-
-A TNT-style system contains symbols for ideas such as:
-
-- zero,
-- successor,
-- addition,
-- multiplication,
-- equality,
-- logical connectives,
-- quantifiers.
-
-From a finite alphabet, infinitely many formulas can be built.
-
-## Numerals
-
-One can represent natural numbers using a successor operation.
-
-For example, if `0` means zero and `S` means successor:
-
-`0`
-
-represents zero.
-
-`S0`
-
-represents one.
-
-`SS0`
-
-represents two.
-
-And so on.
-
-The notation is intentionally mechanical.
-
-## Successor
-
-The successor function formalizes the step:
+TNT has a small alphabet. There is one constant, `0`, and a successor symbol, `S`, which stands for the step
 
 $$
 n \mapsto n+1
 $$
 
-Natural numbers can be generated recursively:
+So `0` is zero, `S0` is one, `SS0` is two, and so on. These are deliberately clumsy numerals: the number one hundred is written with a hundred `S`s. The clumsiness is the point, because it leaves nothing to interpretation. Variables are written `a`, `b`, `c`, `d`, `e`, with primes added when more are needed (`a'`, `a''`), so that even the supply of variables comes from a finite alphabet. There are symbols for addition, multiplication and equality, the logical connectives, and the two quantifiers.
 
-0,
-S0,
-SS0,
-SSS0,
-...
-
-A simple symbol creates an infinite sequence.
-
-## Equality
-
-A formula might express:
-
-$$
-SS0 + S0 = SSS0
-$$
-
-Interpreted arithmetically:
-
-2 + 1 = 3.
-
-But formally, the expression is first only a string satisfying grammatical rules.
-
-## Well-Formed Formulas
-
-Not every string is legal.
-
-For example:
-
-`+ = S 0 )`
-
-may be meaningless in the grammar.
-
-A formal syntax determines which expressions count as formulas.
-
-This is the same principle we saw in programming languages.
-
-## Terms and Formulas
-
-A **term** denotes a number under the intended interpretation.
-
-Examples:
-
-- 0,
-- S0,
-- x,
-- x + S0.
-
-A **formula** makes a claim.
-
-Example:
+From these pieces we build **terms**, which stand for numbers, and **formulas**, which make claims. `0`, `S0`, `a` and `(a+S0)` are terms. A formula such as
 
 $$
 x+0=x
 $$
 
-The distinction between term and proposition is structural.
-
-## Variables
-
-Variables such as:
-
-$$
-a,\ b,\ c
-$$
-
-can stand for numbers.
-
-Without quantifiers, a formula containing a free variable is open.
-
-With quantifiers, it can make a complete general claim.
-
-## Universal Quantification
-
-A formula such as:
+makes a claim, and it is open as long as the variable is free, because its truth depends on what the variable stands for. A quantifier closes it.
 
 $$
 \forall a\,(a+0=a)
 $$
 
-means:
-
-for every natural number a, adding zero changes nothing.
-
-The system can express general arithmetic laws.
-
-## Existential Quantification
-
-Likewise:
+says that adding zero to any natural number leaves it unchanged, and
 
 $$
 \exists a\,(a+a=SSSS0)
 $$
 
-asks whether some natural number added to itself equals four.
+says that some number added to itself gives four, which is true, since two works. (Hofstadter writes these as `∀a:(a+0)=a` and `∃a:(a+a)=SSSS0`, with a colon after each quantifier; the notation in this essay is the more common textbook form.) A formula such as
 
-The intended answer is yes.
+$$
+SS0 + S0 = SSS0
+$$
 
-## Formal vs Intended Meaning
+means that two plus one is three, but to the system it is first of all a string that satisfies the grammar. A string such as `+ = S 0 )` does not satisfy it, and the rules simply never produce it.
 
-A TNT formula has two lives.
+## Axioms and rules
 
-### Formal life
-It is a string transformed by rules.
-
-### Semantic life
-It expresses a claim about natural numbers.
-
-This duality is the heart of formal arithmetic.
-
-## Axioms
-
-A formal arithmetic system begins from axioms.
-
-Typical Peano-style ideas include:
-
-- zero is a natural number,
-- successors are natural numbers,
-- different numbers have different successors,
-- addition and multiplication obey recursive rules.
-
-Exact axiom sets vary.
-
-## Recursive Definition of Addition
-
-Addition can be specified through rules such as:
+TNT starts from five axioms, Hofstadter's version of the Peano axioms. The first says that zero is not the successor of any number, so the sequence of numbers never loops back. The others define addition and multiplication by recursion:
 
 $$
 a+0=a
 $$
 
-and:
-
 $$
 a+S(b)=S(a+b)
 $$
-
-These rules define addition recursively.
-
-No intuition about "combining piles" is required.
-
-## Recursive Definition of Multiplication
-
-Similarly:
 
 $$
 a\cdot 0=0
 $$
 
-and:
-
 $$
 a\cdot S(b)=a\cdot b+a
 $$
 
-Multiplication becomes symbolically definable from simpler operations.
+each prefixed by universal quantifiers. Addition is defined by saying what adding zero does and how adding one more relates to what came before; multiplication is then defined through addition. There is no picture of combining piles of stones anywhere. The recursion alone fixes every sum and product.
 
-## Proofs
-
-A proof is a finite sequence of formulas.
-
-Each line must be:
-
-- an axiom,
-- obtained from earlier lines by a legal rule.
-
-The proof checker needs no arithmetic intuition.
-
-It verifies typographical legality.
-
-## Rules of Inference
-
-A rule might allow:
-
-from:
+The rules of inference are just as mechanical. The propositional rules include modus ponens: from
 
 $$
 P
 $$
 
-and:
+and
 
 $$
 P\rightarrow Q
 $$
 
-infer:
+infer
 
 $$
 Q
 $$
 
-This is modus ponens.
-
-Arithmetic content is irrelevant to the rule.
-
-## Substitution
-
-A general formula may permit substitution of one term for a variable.
-
-For example, from:
+whatever $$P$$ and $$Q$$ are about. The rule of **specification** lets us replace a universally quantified variable by any term, so from
 
 $$
 \forall a\,(a+0=a)
 $$
 
-we can obtain:
+we may write
 
 $$
 SS0+0=SS0
 $$
 
-Substitution turns general structure into instances.
+A rule of generalisation goes the other way under suitable conditions, and there are rules for equality, such as symmetry and transitivity, and rules for adding or removing an `S` on both sides of an equation.
 
-## Induction
+With these rules, here is a complete derivation of "one plus one is two", essentially as Hofstadter gives it:
 
-Arithmetic needs induction to express reasoning over all natural numbers.
+1. $$\forall a\,\forall b\,(a+Sb=S(a+b))$$ (axiom)
+2. $$\forall b\,(S0+Sb=S(S0+b))$$ (specification, $$a$$ becomes $$S0$$)
+3. $$S0+S0=S(S0+0)$$ (specification, $$b$$ becomes $$0$$)
+4. $$\forall a\,(a+0=a)$$ (axiom)
+5. $$S0+0=S0$$ (specification)
+6. $$S(S0+0)=SS0$$ (add $$S$$ to both sides of line 5)
+7. $$S0+S0=SS0$$ (transitivity, lines 3 and 6)
 
-A formal induction principle can say, roughly:
+Seven lines for a fact any child knows. But each line is either an axiom or follows from earlier lines by a rule that can be checked by matching shapes. A proof, in TNT, is exactly such a finite list, and a proof checker needs no arithmetic intuition at all.
 
-If property P holds for 0,
+## Induction and its limits
 
-and whenever it holds for n it holds for S(n),
+The rules so far can prove each particular sum, but they struggle with general laws. Using only specification and the equality rules, TNT can prove $$0+0=0$$, $$0+S0=S0$$, $$0+SS0=SS0$$, and every other instance of "zero plus $$n$$ equals $$n$$", one at a time, but it cannot prove the general statement that $$0+a=a$$ for all $$a$$. Hofstadter calls a system in this condition **ω-incomplete**: it proves every instance of a pattern without proving the pattern itself.
 
-then it holds for every natural number.
+The cure is the rule of **induction**. If a property holds for `0`, and whenever it holds for some number it also holds for that number's successor, then it holds for every natural number. Induction lets a finite proof establish a claim about infinitely many numbers, and with it $$0+a=a$$ becomes provable. TNT with induction is essentially Peano Arithmetic, the system at the centre of Gödel's theorems. One of Hofstadter's main lessons is that adding induction does not cure ω-incompleteness for good: Gödel's construction produces a new pattern whose instances are all provable while the general statement is not.
 
-This creates finite proofs of infinite generality.
+## A game that mirrors arithmetic
 
-## TNT as a Toy and a Serious Idea
+TNT can be seen as a game. It has legal strings, starting positions and legal moves, and a machine could play it perfectly, producing theorem after theorem without understanding number, addition or equality. Whether such a machine is reasoning is a philosophical question that Hofstadter returns to again and again in the book.
 
-Hofstadter's presentation is pedagogical.
+What gives the game its importance is that its theorems are supposed to be true when read as arithmetic. Derivation is purely formal; truth depends on interpretation. And the interpretation is not unique. The same axioms are also true in nonstandard models, which contain extra "numbers" beyond all the ordinary ones, so the string-game mirrors the natural numbers well but not perfectly.
 
-But the underlying structure is serious mathematical logic.
-
-Formal arithmetic systems such as Peano Arithmetic are central to Gödel's theorems.
-
-TNT makes that architecture visible.
-
-## Meaning Is Not Needed for Derivation
-
-Suppose a machine follows every formal rule correctly.
-
-It can derive theorems without understanding:
-
-- number,
-- addition,
-- equality.
-
-This raises philosophical questions about whether formal reasoning requires semantic understanding.
-
-## But Meaning Matters for Truth
-
-A formally derived string matters mathematically because we interpret it as arithmetic.
-
-Without interpretation, we have only symbol transformations.
-
-Proof and truth remain distinct.
-
-## Isomorphic Interpretations
-
-The same formal syntax can sometimes receive different interpretations.
-
-A formal system does not force one intuitive picture.
-
-Models determine semantic realization.
-
-This becomes important when arithmetic has nonstandard models.
-
-## Arithmetic Can Talk About Arithmetic
-
-The most surprising next step is that formulas and proofs themselves are finite strings.
-
-Finite strings can be encoded as numbers.
-
-Then arithmetic can express properties of:
-
-- formulas,
-- proofs.
-
-The object system begins to represent its own syntax.
-
-## From Meta-Level to Object-Level
-
-Normally we say from outside:
-
-"This string is a proof."
-
-Gödel's insight was to encode this metamathematical statement inside arithmetic.
-
-Arithmetic gains an internalized meta-language.
-
-This is where self-reference becomes possible.
-
-## TNT and Self-Reference
-
-TNT by itself is not paradoxical.
-
-But once expressions are encoded numerically, the system can construct arithmetic statements corresponding to claims about its own provability.
-
-This is the road toward incompleteness.
-
-## Formal Systems as Games
-
-TNT resembles a symbolic game.
-
-It has:
-
-- legal strings,
-- starting positions,
-- legal moves.
-
-But unlike an arbitrary game, its intended interpretation is arithmetic.
-
-The game mirrors mathematical truth imperfectly.
-
-## The Philosophical Lesson
-
-Typographical Number Theory shows how arithmetic can be converted into a formal symbolic world.
-
-Numbers become terms.
-
-Claims become strings.
-
-Proof becomes legal transformation.
-
-This mechanization is precisely what makes arithmetic analyzable from the outside—and eventually from within.
-
-## The Next Question
-
-How exactly does arithmetic become pure symbol manipulation?
-
-What is lost when meaning is stripped away?
-
-What is gained?
-
-The next essay examines:
-
-**how arithmetic becomes symbol manipulation.**
+The deepest feature of TNT is that its own formulas and proofs are finite strings over a finite alphabet, and finite strings can be coded as numbers. Once that is done, a TNT formula about numbers can also be read as a statement about TNT strings. A sentence such as "this string is a proof of that string", which normally belongs to a metalanguage outside the system, gets a counterpart inside arithmetic. TNT itself is not paradoxical, but through this coding it can build a formula that speaks about its own provability, and that formula is where incompleteness comes from. The next pieces follow that path, starting with what it means for arithmetic to become pure symbol manipulation.

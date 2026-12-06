@@ -11,54 +11,22 @@ tags:
    - cosmology
 ---
 
-The universe did not begin with stars, planets, or empty black space. It began in a state so hot and dense that the structures we now take for granted could not yet exist.
+The universe did not begin with stars, planets or empty black space. It began in a state so hot and dense that none of the structures we take for granted could yet exist.
 
-The phrase "Big Bang" often creates the wrong picture. It sounds like an explosion occurring at one point inside a preexisting emptiness. Modern cosmology describes something different: space itself expanded. There is no known central point from which all matter flew outward into an already prepared universe.
+Even the name of the theory gives the wrong picture. Fred Hoyle used the phrase "Big Bang" on BBC radio in 1949. He preferred a universe without a beginning, and many listeners heard the name as a joke at the theory's expense, although Hoyle later said he only wanted a vivid image. The name stuck, and with it the image of an explosion at one point inside an empty space that was already waiting. Modern cosmology describes something different. Space itself expanded, and it expanded everywhere at once. There is no centre from which matter flew outward, just as there is no centre on the surface of an inflating balloon.
 
-If we run the cosmic expansion backward, galaxies move closer together. Earlier still, matter becomes hotter and denser. Go far enough and our present physical theories reach conditions where they can describe much, but not everything.
+The idea grew from observation. In 1927 the Belgian priest and physicist Georges Lemaître argued that the equations of general relativity allowed an expanding universe, and in 1929 Edwin Hubble showed that more distant galaxies are moving away from us faster. If we run that expansion backward, galaxies come closer together and matter becomes hotter and denser. Go far enough and our present theories reach conditions they can describe only in part. The very first fraction of a second remains one of the open frontiers of physics.
 
-The earliest fraction of cosmic history remains one of the great frontiers of physics. We can reconstruct later stages with impressive confidence because those stages left evidence: the expansion of the universe, the abundance of light elements, and the cosmic microwave background.
+Later stages can be reconstructed with real confidence, because they left evidence we can measure. The most striking piece was found almost by accident. In 1964 Arno Penzias and Robert Wilson, working with a large horn antenna at Bell Labs in New Jersey, could not get rid of a faint, steady hiss that came from every direction in the sky. They checked the electronics and even cleaned pigeon droppings out of the antenna. The noise stayed. It turned out to be the cosmic microwave background, and it earned them the Nobel Prize in 1978.
 
-The cosmic microwave background is especially important. It is ancient light released when the universe cooled enough for electrons and nuclei to combine into neutral atoms. Before that transition, light repeatedly scattered from charged particles. After it, photons could travel much more freely.
+That radiation is ancient light. For roughly the first 380,000 years, the universe was a hot plasma in which light kept scattering off free electrons, like light in a thick fog. When the temperature dropped enough for electrons and nuclei to join into neutral atoms, the fog cleared and light could travel freely. Those photons are still arriving. Expansion has stretched their wavelengths into microwaves and cooled them to about 2.7 degrees above absolute zero. When a satellite maps this radiation, it is detecting real light that has travelled for almost the entire age of the cosmos. In March 2013 the Planck mission used it to put that age at about 13.8 billion years.
 
-Those photons still reach us. Expansion has stretched their wavelengths into the microwave part of the spectrum. When instruments map that radiation, they are not producing a metaphorical baby picture of the universe. They are detecting physical light that has traveled across almost the entire age of the cosmos.
+The map is remarkably smooth, but not perfectly so. The COBE satellite announced in 1992 that the temperature varies by about one part in a hundred thousand from place to place. Those tiny differences mark slightly denser regions. Over hundreds of millions of years, gravity pulled more matter into them, and they grew into the galaxies and clusters we see today. A perfectly even universe would have stayed an even, thin gas. Everything with a shape, including us, grew out of these small irregularities.
 
-The image is remarkably smooth, but not perfectly smooth. Tiny variations in density were present. Gravity amplified them over immense periods of time. Slightly denser regions attracted more matter, eventually helping produce stars, galaxies, clusters, and the large-scale structure visible today.
+The chemistry of the young universe was simple. In the first few minutes, nuclear reactions turned the hot soup of protons and neutrons into roughly three parts hydrogen to one part helium by mass, with traces of lithium and other light nuclei. Measurements of the oldest gas match these predictions well, which is one of the strongest tests of the theory. Carbon, oxygen, silicon and iron would have to wait for stars, and for a long time there were none. The universe held matter and radiation, but no suns, no planets and no one to see it.
 
-This is one of the deepest connections in our story. Everything familiar depends on ancient irregularities.
+It is tempting to read this history backward, as if the early universe were aiming at us because we eventually appeared. Nothing in cosmology requires that conclusion. A humbler reading fits the evidence better: humanity is one possible result of conditions that allowed complexity to build up slowly, and we depend on a chain of events far older than our species.
 
-A perfectly uniform universe would have been very different. The small imperfections of the early cosmos became the architecture of later complexity.
+Cosmic scale can make us feel small. Human civilization covers a tiny fraction of those 13.8 billion years, and a single life is almost invisible against it. But scale does something more useful than humiliate us. It separates size from importance. A sentence can matter although it lasts a few seconds, and a friendship can matter although both people will die. Stars are vastly larger than we are, yet as far as we know they do not wonder what they are. A human being takes up very little space and can still work out what happened billions of years ago from a faint hiss in an antenna.
 
-As expansion continued, the universe cooled. Protons and neutrons formed. In the first minutes, nuclear reactions produced mostly hydrogen and helium, with small amounts of other light nuclei. Heavier elements such as carbon, oxygen, silicon, and iron would largely have to wait for stars.
-
-For a long period, there were no stars at all. The universe contained matter and radiation but no suns, no planets, no biological chemistry, and no observers.
-
-That darkness is easy to forget because human intuition imagines a universe full of objects. But complexity had to be built gradually.
-
-Cosmic history is therefore a history of emergence. Simple ingredients, governed by physical laws, produced structures that had not existed before.
-
-There is a temptation to read destiny backward into this process. Because humans eventually appeared, we may imagine that the early universe was somehow aiming toward us. Nothing in cosmology requires that conclusion.
-
-The same history can be read more humbly. Humanity is one possible consequence of conditions that allowed complexity to develop. We are dependent on a chain of events vastly older than our species.
-
-The universe also forces us to confront scale. Human civilization has existed for only a tiny fraction of cosmic time. Recorded history is smaller still. An individual human life is almost invisible on that scale.
-
-Yet significance does not have to be measured by duration.
-
-A sentence can matter although it lasts seconds. A human relationship can matter although both people are mortal. A civilization can create meaning without existing forever.
-
-Cosmic scale does something more interesting than simply make us feel small. It separates size from importance.
-
-We are physically tiny compared with stars. But stars do not appear to wonder what they are. A human being occupies little space, yet can understand processes occurring billions of light-years away.
-
-That contrast will return throughout the history of humanity. Our species is neither obviously central nor simply insignificant.
-
-The birth of the universe gave us no instructions. It did, however, establish the conditions from which everything else became possible.
-
-Space expanded. Matter cooled. Small differences grew. The universe became structured.
-
-Much later, one of those structures would contain a planet on which living organisms looked upward and reconstructed part of the story.
-
-The universe did not begin with us.
-
-Our first intellectual achievement is learning to accept that.
+The birth of the universe gave us no instructions. It set up the conditions from which everything else became possible: space expanded, matter cooled, small differences grew. Much later, one of the structures that grew from those differences held a planet on which living things looked up and pieced the story together. The universe did not begin with us, and accepting that may be the first real step in understanding where we came from.

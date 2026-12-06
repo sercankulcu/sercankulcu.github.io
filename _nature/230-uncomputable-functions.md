@@ -12,79 +12,39 @@ tags:
    - turing
 ---
 
-A computable function has an algorithm.
+A computable function has an algorithm: give it an input, and the algorithm eventually returns the correct output. An **uncomputable function** has no such algorithm. Not a slow one, not one we have failed to find, but none at all within the standard model of computation. The earlier essays showed that such limits exist; this one looks at the functions themselves, how we know they exist, what explicit examples look like, and what can still be known about them.
 
-Give it an input.
+## Counting and the Diagonal
 
-The algorithm eventually returns the correct output.
-
-An **uncomputable function** has no such algorithm.
-
-Not a slow algorithm.
-
-Not an unknown algorithm.
-
-No algorithm at all, within the standard model of effective computation.
-
-## Count Programs
-
-Every program has a finite description.
-
-Finite strings over a finite alphabet are countable.
-
-Therefore all programs can, in principle, be listed:
+The quickest proof is a count. Every program has a finite description, and finite strings over a finite alphabet can be listed:
 
 $$
 P_1,P_2,P_3,\ldots
 $$
 
-So there are only countably many programs.
-
-## Count Computable Functions
-
-Each program computes at most one partial function under a fixed interpretation.
-
-Therefore there are only countably many computable functions.
-
-But how many functions are there from:
+Each program computes at most one function, so there are only countably many computable functions. Now consider all functions
 
 $$
-\mathbb{N}\rightarrow\{0,1\}?
+\mathbb{N}\rightarrow\{0,1\}
 $$
 
-Uncountably many.
+Each one corresponds to an infinite sequence of bits, and the set of such sequences is uncountable. So most functions from natural numbers to bits are uncomputable. The same count applies to real numbers: a few, like $$\sqrt2$$, $$\pi$$ and $$e$$, can be approximated by programs, but almost all cannot.
 
-## Cardinality Argument
+The counting argument is powerful, but it does not point to any particular function. To get an explicit one, we can use Cantor's diagonal idea directly. Suppose we list the computable binary functions:
 
-Every such function corresponds to an infinite binary sequence.
+$$
+f_1,f_2,f_3,\ldots
+$$
 
-The set of infinite binary sequences is uncountable.
+and define
 
-Therefore:
+$$
+g(n)=1-f_n(n)
+$$
 
-most functions from natural numbers to bits are uncomputable.
+Then $$g$$ differs from each $$f_n$$ at input $$n$$, so $$g$$ is not on the list. The construction does not search randomly outside the list; it builds a function that is guaranteed to disagree with each listed function at one chosen position. Cantor used this structure for the real numbers, and Gödel and Turing adapted it to self-reference.
 
-This proves uncomputable functions exist without identifying a specific one.
-
-## Existence vs Explicit Example
-
-The counting argument is powerful.
-
-But it is nonconstructive in spirit.
-
-It says:
-
-there must be uncomputable functions.
-
-A more satisfying question is:
-
-Can we define one explicitly?
-
-Yes.
-
-## Halting Function
-
-Define:
+The most natural explicit example is the halting function from the previous essay:
 
 $$
 H(P,x)=
@@ -94,312 +54,50 @@ H(P,x)=
 \end{cases}
 $$
 
-If H were computable, the halting problem would be decidable.
-
-It is not.
-
-Therefore H is uncomputable.
-
-## Diagonal Function
-
-Suppose we enumerate computable binary functions:
-
-$$
-f_1,f_2,f_3,\ldots
-$$
-
-Define:
-
-$$
-g(n)=1-f_n(n)
-$$
-
-Then g differs from each $$f_n$$ at input n.
-
-So g is not on the list.
-
-This is another diagonal argument.
-
-## Why the Diagonal Method Is So Powerful
-
-The construction does not search outside the list randomly.
-
-It creates a function guaranteed to disagree with each listed function in a designated position.
-
-Cantor used the same structural idea for real numbers.
-
-Gödel and Turing adapted it to self-reference.
+If $$H$$ were computable, the halting problem would be decidable, so $$H$$ is uncomputable. Notice that $$H$$ is a perfectly well-defined *total* function: every program either halts or does not, so $$H$$ has a definite value for every input. What is missing is not the value but a method of finding it. This is the central lesson of the subject. Mathematical definition is broader than algorithmic access, and "definable" does not mean "algorithmically generable".
 
 ## Busy Beaver
 
-One of the most fascinating explicit uncomputable functions is **Busy Beaver**.
-
-Informally, for machines of size n, ask:
-
-Among all n-state machines that eventually halt, what is the maximum number of steps performed before halting?
-
-Call this:
+The most vivid uncomputable function is the **Busy Beaver**, introduced by the Hungarian mathematician Tibor Radó in 1962. Consider all Turing machines with $$n$$ states and two tape symbols, started on a blank tape. Some of them run forever; among those that eventually halt, find the one that runs longest. The number of steps it takes is
 
 $$
 BB(n)
 $$
 
-Exact definitions vary by machine convention.
+(Radó also defined a version that counts the 1s left on the tape; the conventions differ, but the behaviour is the same.)
 
-## Busy Beaver Grows Enormously
+The argument that $$BB$$ is uncomputable is short. Suppose we could compute $$BB(n)$$. Then for any $$n$$-state machine, we could simulate it for $$BB(n)$$ steps. If it has not halted by then, it never will, because no halting $$n$$-state machine runs longer. That would decide the halting problem on a blank tape, which is also undecidable. So $$BB$$ cannot be computable.
 
-Busy Beaver eventually grows faster than every computable function.
-
-No algorithm can compute all its values.
-
-Even modest input sizes become extraordinarily difficult.
-
-## Why BB Is Uncomputable
-
-Suppose we could compute:
-
-$$
-BB(n)
-$$
-
-Then for any n-state machine, simulate it for BB(n) steps.
-
-If it has not halted by then, it never will.
-
-That would decide halting for those machines.
-
-Extending this gives a contradiction.
-
-## Growth Beyond Algorithms
-
-For every computable function f, eventually:
+A stronger statement follows: for every computable function $$f$$, eventually
 
 $$
 BB(n)>f(n)
 $$
 
-Busy Beaver outruns:
+Busy Beaver outgrows polynomials, exponentials, towers of exponentials and every other computable growth rate. Its growth is not just very fast; it lies on the far side of the computability boundary.
 
-- polynomials,
-- exponentials,
-- towers of exponentials,
-- every computable growth function.
+What makes the function so instructive is that its first few values are known. With the step-count convention, $$BB(1)=1$$, $$BB(2)=6$$, $$BB(3)=21$$ and $$BB(4)=107$$; the last was settled by Allen Brady in 1983. The fifth value resisted for decades. In 1989 Heiner Marxen and Jürgen Buntrock found a five-state machine that halts after 47,176,870 steps, and in 2024 an online collaboration called the Busy Beaver Challenge announced a computer-checked proof that no five-state machine that halts runs longer, so $$BB(5)=47{,}176{,}870$$. Proving this meant classifying many millions of machines, some of which needed individual, hand-made arguments. The sixth value is far beyond reach: some six-state machines behave like unsolved problems in number theory of the Collatz type.
 
-Its growth is not merely "very fast."
-
-It crosses the computability boundary.
+There is also a limit from the side of logic. In 2016 Adam Yedidia and Scott Aaronson constructed a Turing machine with 7,918 states whose halting cannot be proved or disproved from the standard axioms of set theory (ZFC), assuming those axioms are consistent. So ZFC cannot determine the value of $$BB(7918)$$, and later work has lowered that number to a few hundred states. An uncomputable function can therefore have specific values that are provable, a frontier where values are found only with great effort, and beyond that values that our usual axioms cannot determine. What fails is a single algorithm for all of them.
 
 ## Chaitin's Omega
 
-Another famous uncomputable object is **Chaitin's constant**, often written:
+Another famous uncomputable object is **Chaitin's constant**, introduced by Gregory Chaitin in 1975 and usually written
 
 $$
 \Omega
 $$
 
-It encodes the halting probability of a universal prefix-free machine.
+Fix a universal machine whose valid programs are "prefix-free", meaning no program is the beginning of another. Feed it random bits, one coin flip at a time, until it has read a complete program; $$\Omega$$ is the probability that this program halts. It is a real number between 0 and 1, perfectly well defined, yet uncomputable.
 
-Its binary digits contain highly compressed information about halting.
+$$\Omega$$ packs halting information extremely densely. Knowing its first $$n$$ bits would let us decide the halting of every program up to $$n$$ bits long. Its digits are also algorithmically random: no program much shorter than $$n$$ bits can produce the first $$n$$ digits. Here uncomputability meets information theory. The exact value of $$\Omega$$ depends on the chosen universal machine, so there is no single constant with machine-independent digits, but the phenomenon is the same for every choice.
 
-## Omega and Algorithmic Randomness
+## Understanding Without Computing
 
-The digits of $$\Omega$$ are algorithmically random in a strong formal sense.
+Uncomputable does not mean incomprehensible. We know that Busy Beaver is defined, that it is uncomputable, that it dominates every computable function, and we know its first five values. We know that $$\Omega$$ is random and lies between 0 and 1. Computability theory works with these objects precisely and proves things about them, even though no program can produce all their values. It also studies partial functions, those computed by programs that fail to halt on some inputs, because non-termination is itself a basic feature of computation.
 
-No program significantly shorter than the relevant prefix can generate arbitrarily long initial segments.
+Nor is there a simple final escape. An oracle that answered halting questions would let us compute $$H$$ and $$BB$$, but relative to that stronger machine a new halting problem appears. The **Turing jump** formalizes this step from a problem to its harder halting problem, and repeating it produces an endless hierarchy of uncomputability. Uncomputable functions also turn up far from computer science: in number theory, as Hilbert's tenth problem showed; in tilings; in group theory; and in dynamical systems that are rich enough to simulate a computer.
 
-Uncomputability connects to information theory.
+The last point has consequences for physics. If a physical system can encode universal computation, some questions about its long-term behaviour become undecidable, so even perfect knowledge of its local laws need not give a general method of prediction. The reverse question is whether nature could *compute* an uncomputable function. Some mathematical models of physics use exact real numbers that carry infinitely much information, but a device would need to prepare, preserve and measure infinite precision, which seems impossible in practice, and there is no accepted evidence of such hypercomputation.
 
-## Machine Dependence
-
-The exact value of $$\Omega$$ depends on the chosen universal machine.
-
-So there is no single universal numerical constant with machine-independent digits.
-
-The structural phenomenon is what matters.
-
-## Computable Real Numbers
-
-A real number is computable if an algorithm can approximate it to arbitrary precision.
-
-Examples:
-
-$$
-\sqrt2,\ \pi,\ e
-$$
-
-These numbers may have infinitely many digits.
-
-Infinite length does not imply uncomputability.
-
-## Definable but Uncomputable
-
-A number or function can have a finite mathematical definition and still be uncomputable.
-
-This distinction is important.
-
-"Definable" does not mean:
-
-algorithmically generable.
-
-## Most Reals Are Undefinable Too
-
-There are only countably many finite descriptions in any fixed countable language.
-
-There are uncountably many real numbers.
-
-Therefore most real numbers cannot even be uniquely described by finite expressions in that language.
-
-The mathematical continuum vastly exceeds explicit naming.
-
-## Computable vs Recursive
-
-Historically, computable functions are closely tied to:
-
-- recursive functions,
-- Turing-computable functions,
-- lambda-definable functions.
-
-Different formalisms converge on the same class.
-
-## Partial Functions
-
-Some programs fail to halt on certain inputs.
-
-They compute **partial functions**.
-
-Computability theory often studies partial computable functions because nontermination is itself fundamental.
-
-## Total Uncomputable Functions
-
-A function may have a mathematically defined output for every input and still be uncomputable.
-
-The halting characteristic function is total:
-
-every program either halts or does not.
-
-Yet no algorithm computes that bit for all cases.
-
-## Mathematical Existence Exceeds Algorithmic Access
-
-This reveals a conceptual gap.
-
-A function can be perfectly well-defined mathematically.
-
-But there may be no effective method to calculate its values.
-
-Definition is broader than computation.
-
-## Uncomputable Does Not Mean Incomprehensible
-
-We can prove properties of uncomputable functions.
-
-For Busy Beaver, we know:
-
-- it is defined,
-- it is uncomputable,
-- it dominates computable functions.
-
-We can understand structure without being able to calculate every value.
-
-## Individual Values May Be Knowable
-
-Some early values of Busy Beaver are known.
-
-An uncomputable function can have specific values that are provable.
-
-What fails is one algorithm computing all values.
-
-Again, universal limitation does not erase local knowledge.
-
-## Oracles
-
-Imagine a hypothetical oracle that answers halting questions.
-
-With it, we could compute functions ordinary Turing machines cannot.
-
-But relative to that stronger machine, new uncomputable functions appear.
-
-There is no simple final escape.
-
-## Turing Jump
-
-The **Turing jump** takes a computational problem and forms a harder halting problem relative to it.
-
-This generates hierarchies of uncomputability.
-
-The landscape beyond computability is structured.
-
-## Uncomputable Functions in Mathematics
-
-Many mathematical objects can encode undecidable information.
-
-Examples arise in:
-
-- number theory,
-- dynamical systems,
-- tilings,
-- group theory.
-
-Uncomputability is not confined to artificial computer puzzles.
-
-## Physical Meaning
-
-Can an uncomputable function be physically realized by nature?
-
-If physical processes could reliably compute one, they would exceed Turing computation.
-
-No accepted empirical evidence currently establishes such hypercomputation.
-
-## Analog Precision
-
-Some mathematical physical models appear to manipulate exact real numbers containing infinite information.
-
-But a physical device would need to:
-
-- prepare,
-- preserve,
-- measure
-
-infinite precision.
-
-That is a severe obstacle.
-
-## Prediction and Uncomputability
-
-If a physical system can encode universal computation, some prediction questions about it can become undecidable.
-
-Then even perfect knowledge of local laws may not yield a universal predictive algorithm.
-
-Computability can limit scientific prediction.
-
-## The Universe and Uncomputable Structure
-
-Whether fundamental physics itself contains uncomputable quantities is a deep question.
-
-Mathematical models may include arbitrary real-valued parameters.
-
-But physical measurability may restrict operational access.
-
-## The Philosophical Lesson
-
-Uncomputable functions show that mathematical definition is larger than algorithmic procedure.
-
-There are precise input-output relations that no general program can calculate.
-
-Computation occupies a vast but bounded region of mathematical possibility.
-
-## The Next Question
-
-Most everyday computer science lives inside the computable region.
-
-There, the question changes from:
-
-Can it be computed?
-
-to:
-
-Can it be computed efficiently?
-
-That is the subject of:
-
-**computational complexity.**
+Uncomputable functions show that mathematical possibility is much larger than algorithmic procedure. There are precise input-output relations that no general program can follow, and computation occupies a vast but bounded region inside them. Most everyday computer science lives well inside that region, where the question changes from whether something can be computed to whether it can be computed efficiently. That is the subject of computational complexity.

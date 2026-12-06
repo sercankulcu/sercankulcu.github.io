@@ -11,46 +11,16 @@ tags:
    - art
 ---
 
-The Renaissance is often described as the rebirth of classical civilization. The phrase is useful, but it is also too simple.
+The Renaissance is usually described as the rebirth of classical civilisation. The phrase is useful but too simple. Greek and Roman learning had never disappeared: medieval scholars copied and argued over Aristotle, Arabic scholars had translated and extended much of Greek science, and Byzantine scholars still read Plato in the original. What changed in Italy in the fourteenth and fifteenth centuries was the intensity of the interest and the cultural prestige it gained. In 1397 the Byzantine scholar Manuel Chrysoloras began teaching Greek in Florence, and within a generation a small circle of Italians could read Greek texts that western Europe had known only in fragments or not at all. Half a century later the Medici were paying Marsilio Ficino to translate the complete works of Plato into Latin.
 
-Greek and Roman knowledge had never disappeared completely. Medieval scholars preserved, interpreted, and debated ancient texts; Islamic scholars translated and extended many classical traditions; and Byzantine scholars carried Greek learning. The Renaissance intensified these exchanges and gave them new cultural force.
+The movement that grew from this is called humanism, but the word did not mean a rejection of religion. Most humanists were sincere Christians. It referred to the *studia humanitatis*, the study of grammar, rhetoric, history, poetry and moral philosophy through classical models. What was new was the attention paid to human beings as creators, citizens and individuals, and not only as sinners waiting for judgment. In 1486 the young philosopher Giovanni Pico della Mirandola wrote a speech, later known as the *Oration on the Dignity of Man*, in which God tells Adam that he alone among creatures has no fixed place and must shape his own nature.
 
-Humanism became central. The term did not originally mean rejection of religion, and many humanists were deeply religious. It referred partly to renewed emphasis on classical languages, rhetoric, history, poetry, and moral philosophy.
+Art shows the shift most clearly. Around 1420 the architect Filippo Brunelleschi demonstrated linear perspective with a painted panel of the Florence Baptistery, and in 1435 Leon Battista Alberti explained the method in writing. Painters studied anatomy, light and movement, and the human body became worth representing in close detail. Artists also became famous as individuals. In 1550 Giorgio Vasari published his *Lives of the Artists*, which told the history of art as a series of biographies building up to Michelangelo. Much medieval art had been anonymous and served shared religious purposes. The Renaissance began to celebrate named genius, and much of our modern idea of the author as a recognisable creator starts here.
 
-Human beings became objects of intense study, not only as sinners awaiting salvation, but as creators, citizens, thinkers, bodies, and individuals.
+All of this cost money. Florence, Venice and Milan were rich from trade, textiles and banking, and families such as the Medici used patronage to display their power and piety. Beauty needed materials, workshops, apprentices, time and buyers. The ideal of pure creativity always rested on a very practical economy.
 
-Art reveals the shift visibly. Painters studied perspective, anatomy, light, and movement, while the human body became worthy of detailed representation. Artists signed works, individual reputation grew, and the creator became more visible.
+Two habits of mind from this period matter well beyond art. The first is philology, the historical study of language and texts. In 1440 Lorenzo Valla showed that the Donation of Constantine, a document in which the emperor supposedly gave the pope authority over the western empire, could not be genuine. Its Latin contained words and expressions that did not exist in the fourth century. An old text could be wrong, and tradition could contain forgeries; the evidence itself had to be examined. The second habit is political realism. In 1513 Niccolò Machiavelli wrote *The Prince*, which describes what rulers actually do to gain and keep power instead of what moralists say they ought to do. Both habits taught readers to look at inherited authority with a colder eye, and that attitude later helped scientific inquiry.
 
-This matters because medieval art often emphasized collective and sacred functions. Renaissance culture increasingly celebrated identifiable genius: Leonardo, Michelangelo, Raphael.
+The Renaissance had clear limits. It was an elite culture supported by a small number of patrons, and most Italians never read a humanist text. Women were largely kept out of it. Isotta Nogarola, a learned Veronese woman of the fifteenth century, was publicly mocked when she corresponded with male scholars, and she withdrew into private study. Wars between Italian states and foreign invasions continued throughout the period, and religious conflict soon split Europe. When people of the time praised "man", they usually meant a narrow group of men.
 
-The individual emerges as cultural hero.
-
-This prepares part of the modern idea of authorship.
-
-The Renaissance also benefited from wealth. Italian city-states were commercially powerful, patrons funded artists and scholars, and banking families financed culture. This is another reminder that art depends on economics.
-
-Beauty requires materials, time, workshops, customers, and patronage. The ideal of pure creativity floats above a material infrastructure.
-
-The period also revived ancient political thought: republican ideas, civic virtue, and Roman history. Machiavelli later examined power without disguising it as morality. Politics became a field for realistic analysis.
-
-What do rulers actually do, not only what should they do?
-
-This marks another modern tendency: observe systems as they are.
-
-The Renaissance also deepened interest in philology. Scholars compared manuscripts, studied language historically, and identified errors. This kind of textual criticism matters far beyond literature because it teaches skepticism toward inherited authority.
-
-A text can be old and still corrupted. Tradition can contain mistakes. Evidence must be examined.
-
-This attitude will later support scientific inquiry.
-
-The Renaissance also had limits. It remained elite in many ways. Women had restricted access to education and public life, class hierarchy remained strong, war continued, and religious conflict intensified later. The celebration of "man" often meant a narrow category of men.
-
-Universal humanism was still incomplete.
-
-Yet the intellectual shift mattered. Humanity became more self-conscious. The world was not only a stage for divine drama; it was also a field of human action through history, politics, art, language, and individual achievement.
-
-The Renaissance did not create modernity by itself. It changed what educated Europeans thought humans could be.
-
-That was enough to matter.
-
-Once humanity becomes an object of admiration as well as judgment, ambition changes. People begin asking not only what has been inherited, but what can we create?
+Yet the change was real. In 1860 the Swiss historian Jacob Burckhardt summed up the period as the discovery of the world and of man, and the phrase has stayed with us because it captures something true. Educated Europeans began to see history, politics, art and language as fields of human action that could be studied and improved. The Renaissance did not create modernity alone, but it changed what people thought humans could be. Once people admire human ability as well as judge it, they start asking not only what they have inherited but what they might make.

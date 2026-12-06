@@ -9,14 +9,30 @@ tags:
   - technology-history
 ---
 
-Google announced Android Studio at Google I/O on May 15, 2013 as a replacement for the Eclipse + ADT (Android Development Tools) plugin combination that had been the official Android development environment since Android's first SDK release in 2008. The preview (version 0.1) was available immediately for download. The choice of JetBrains' IntelliJ IDEA Community Edition as the base was a departure from Eclipse, which Google had promoted since 2008 but which suffered well-known performance problems under heavy Android project loads — long startup times, memory pressure on projects with many modules, and frequent crashes under refactoring operations.
+The most interesting announcement at today's Google I/O keynote, at least for developers, was not a device. Google introduced Android Studio, a new development environment for Android, and released an early preview, version 0.1, for download the same day. It is free, and it is meant to replace the combination of Eclipse and the ADT (Android Development Tools) plugin that has been the official way to build Android apps since the first SDK in 2008.
 
-Android Studio replaced Eclipse's Ant-based build system with Gradle (developed by Gradleware). Gradle's build scripts, written in Groovy DSL, allowed declarative definition of product flavors (different app variants with different resources, package IDs, or API integrations), build types (debug builds with test keys and logging, release builds with ProGuard shrinking and signing), and dependency management through Maven coordinates (compile 'com.google.code.gson:gson:2.2.4') rather than manually managed JAR files. The Gradle Android plugin introduced the concept that a single Android project could produce dozens of distinct APK variants (free/paid × debug/release × phone/tablet resource sets) from a shared codebase — a significant developer productivity improvement over the Eclipse ADT model where each variant required a separate project configuration.
+## Why leave Eclipse
 
-The integrated development environment quality improvements from IntelliJ IDEA included context-aware code completion (understanding XML resource references, Android API deprecations, and Android-specific patterns), real-time lint analysis (Android Lint checks for performance, security, and internationalization issues displayed inline as code was typed), and a layout editor with interactive WYSIWYG preview of Android XML layouts across multiple screen configurations simultaneously. Google's Visual Layout Editor rendered the same XML file at phone, tablet, and specific device screen sizes in split panels.
+Eclipse has served Android well, but many developers have complained about it for years. Large Android projects make it slow to start and hungry for memory, and the ADT plugin always felt like a layer added on top of a general Java tool. Google did not build a new IDE from scratch. It took IntelliJ IDEA Community Edition, the open-source edition of JetBrains' Java IDE, and built Android Studio on it. IntelliJ is known for very good code completion and refactoring, and many Java developers already prefer it.
+
+## Gradle instead of Ant
+
+The bigger change is the build system. Eclipse projects used Ant, and the project setup lived partly inside the IDE. Android Studio uses Gradle, with build scripts written in a Groovy-based language. The build is described in a file, so it works the same in the IDE, on the command line and on a build server.
+
+Gradle brings two ideas that Android projects badly needed. The first is dependency management: instead of copying JAR files into a libs folder, you write one line that names the library's group, artifact and version (for Google's Gson library: group com.google.code.gson, artifact gson, version 2.2.4), and Gradle downloads the library from a Maven repository. The second is build variants. Build types separate a debug build, signed with a test key and full of logging, from a release build that is shrunk with ProGuard and signed for the store. Product flavors describe versions of the same app, such as free and paid, with different resources or package names. One project can then produce every combination, which in Eclipse needed separate projects or manual work.
+
+## A better editor for Android
+
+On top of IntelliJ's general strengths, Android Studio understands Android. Code completion knows about XML resources and API levels. Android Lint runs while you type and marks performance, usability and translation problems in the editor, instead of in a separate report. The layout editor can preview one XML layout on several screen sizes side by side, which matters on a platform with so many different phones and tablets.
+
+## Is it ready?
+
+Not yet, and Google says so. Version 0.1 is an early access preview with known bugs and missing features. Eclipse with ADT is still supported, and moving a large project means rewriting its build.
+
+My view: this is the right direction. An IDE that knows the platform, together with a build that does not depend on the IDE, is what serious Android work needs. I would try Android Studio on a new, small project now, and keep important apps on Eclipse until the tools settle.
 
 ## Afterwards
 
-Android Studio 1.0 stable shipped on December 8, 2014. Google deprecated Eclipse ADT officially in December 2015. Android Studio 2.0 (April 2016) added Instant Run (hot-patching code changes to a running device without a full rebuild), and the majority of Android developers had migrated to Android Studio by 2016. Android Studio 3.0 (October 2017) added first-class Kotlin support as Google announced Kotlin as a first-class Android language. Gradle also added a Kotlin DSL from Gradle 5.0 in 2018.
+Android Studio 1.0 stable shipped on December 8, 2014. Google ended support for Eclipse ADT in December 2015. Android Studio 2.0 (April 2016) added Instant Run, which pushed code changes to a running device without a full rebuild, and by 2016 most Android developers had moved to Android Studio. Android Studio 3.0 (October 2017) added first-class Kotlin support after Google made Kotlin an official Android language. Gradle added a Kotlin DSL for build scripts, which became stable with Gradle 5.0 in 2018.
 
 **Sources:** [Android Studio: An IDE built for Android (Android Developers Blog)](https://android-developers.googleblog.com/2013/05/android-studio-ide-built-for-android.html)

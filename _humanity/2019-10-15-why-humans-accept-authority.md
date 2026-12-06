@@ -11,56 +11,20 @@ tags:
    - psychology
 ---
 
-Why do people obey?
+Why do people obey? Fear explains some of it, but not most of it. No society could function if every rule needed a soldier standing behind it. Most of the time people obey because authority seems legitimate, useful, normal or simply unavoidable, and because they expect everyone else to obey as well.
 
-Fear explains some obedience, but not all of it. Most societies could not function if every rule required immediate force. People usually obey because authority appears legitimate, normal, useful, sacred, inevitable, or socially expected.
+The habit begins early. Children survive by trusting parents and elders who know more than they do, and groups that can follow a leader in a crisis do better than groups that argue until the danger arrives. Deference is often sensible. But the same habit can be exploited, and it can carry people much further than they would ever choose on reflection.
 
-Authority begins in ordinary life through parents, elders, experts, and leaders. Humans are social learners, and we benefit from trusting people who know more. A child who ignores every warning is vulnerable, while a group that cannot coordinate around leadership may fail in crisis.
+The most famous demonstration came from Stanley Milgram at Yale University in the early 1960s. Volunteers were told they were helping with a study of learning and were asked to give electric shocks to a "learner" in another room whenever he answered wrongly, raising the voltage each time. The learner was an actor and the shocks were fake, but the volunteers did not know that. As the learner cried out and then fell silent, a calm man in a grey laboratory coat told them that the experiment required them to continue. In the best-known version, twenty-six of forty participants went all the way to the maximum of 450 volts. Many were sweating, trembling and protesting as they did it. They were not cruel people; they had accepted that responsibility lay with the man in charge. Later researchers have questioned some of Milgram's methods, but the basic finding has been repeated in many variations.
 
-Deference can therefore be adaptive. But the same psychology can be exploited.
+The sociologist Max Weber distinguished three sources of legitimate authority. Traditional authority rests on custom: things have always been done this way. Charismatic authority rests on an extraordinary person whom followers trust. Legal-rational authority rests on offices and rules, so people obey the judge or the tax inspector because of the position, not the individual. Modern states rely mostly on the third kind. The person in the office changes but the office remains, which makes government more stable, though also more impersonal.
 
-Once people become accustomed to authority, they may obey beyond reasonable limits. This is why political power is not merely external; it becomes internalized. People learn what is permitted, who may speak, who deserves respect, and what questions are dangerous.
+Authority also works through symbols. A judge's robe, a police badge and a crown have no physical power of their own. They tell people that an institution stands behind the person wearing them. Since a ruler cannot be everywhere, symbols carry his authority to places he will never visit.
 
-Power enters expectation.
+In the end, much authority rests on everyone expecting everyone else to comply. In the sixteenth century the young French writer Étienne de La Boétie made this point in his Discourse on Voluntary Servitude: a tyrant has only two eyes and two hands, and he is powerful only because thousands of people lend him theirs. If they simply stopped serving him, he would fall without a battle. Four centuries later, Václav Havel described a greengrocer in communist Czechoslovakia who puts a sign in his shop window saying "Workers of the world, unite!" He does not believe it and nobody reads it, but he displays it because everyone does, and not displaying it might cause trouble. Each small act of compliance helps keep the system standing. The day the greengrocer takes down the sign, Havel wrote, he begins to live in truth, and the whole system is threatened. In 1989 that system collapsed in a few weeks once enough people stopped acting as if they believed in it.
 
-Sociologist Max Weber later described different sources of legitimate authority: traditional, charismatic, and legal-rational. The categories are useful because they show that obedience has different foundations.
+None of this means authority is bad in itself. Traffic rules prevent collisions, medical expertise helps people make decisions they could not make alone, and an emergency needs someone in command. The problem is authority that cannot be questioned. Constitutions, courts, elections and a free press exist because trust is necessary but dangerous, and power becomes safer when it has to answer to someone.
 
-Traditional authority says, "This is how it has always been." Charismatic authority says, "Follow this extraordinary person." Legal-rational authority says, "Obey the office and rules."
+Questioning is psychologically hard, especially in frightening times. A confident leader feels reassuring when the world seems chaotic, and slow institutions look weak by comparison. History repeatedly shows people trading freedom for a promise of security, sometimes for a short time and sometimes for generations. The trade becomes even easier when obedience is presented as a virtue, because then dissent starts to look like betrayal.
 
-Modern states rely heavily on the third. The person changes, but the institution remains. This is politically stabilizing, although it can also become bureaucratically impersonal.
-
-Authority works through symbols such as uniforms, titles, architecture, ceremony, and language. A judge's robe has no physical power; it signals institutional power. A crown does the same, and so does a badge.
-
-Humans respond to representation, which makes authority scalable. A ruler cannot stand everywhere, but symbols can.
-
-Authority also depends on collective belief. If everyone stops obeying simultaneously, many forms of power collapse. This is why regimes care about legitimacy.
-
-Obedience is partly coordinated expectation: I obey because I expect others to obey. This creates self-reinforcing order.
-
-The same mechanism supports money and law. Civilization repeatedly works through shared expectations.
-
-Authority can be useful. Traffic rules reduce collision, scientific expertise helps nonexperts act on knowledge, and emergency command can coordinate response. The problem is not authority itself; the problem is unaccountable authority.
-
-Humans need coordination, but they also need protection from coordinators.
-
-This tension creates constitutional government, checks and balances, elections, independent courts, free press, and professional standards. These institutions exist because trust is necessary but dangerous.
-
-Authority becomes safer when it can be questioned.
-
-This sounds simple, but psychologically it is hard. People often prefer certainty, and a confident leader feels reassuring during disorder. Complex institutions feel slow, while strong authority promises clarity.
-
-This is especially attractive when fear is high. History repeatedly shows the trade: freedom is exchanged for perceived security. Sometimes the exchange is temporary; sometimes it becomes permanent.
-
-Authority also gains power through moralization. If obedience becomes virtue, dissent becomes sin. This can happen in religion, politics, family, and organizations.
-
-The danger appears whenever loyalty is valued above truth.
-
-A mature society must distinguish respect from submission. Expertise deserves attention, but no person deserves immunity from evidence. Law deserves stability, but no law deserves immunity from moral criticism. Leadership deserves cooperation, but no leader deserves permanent exemption from accountability.
-
-Why do humans accept authority? Because coordination is valuable, fear is powerful, habit is strong, legitimacy works, groups punish dissent, and institutions become normal.
-
-The more important question is: when should we stop?
-
-Civilization depends on obedience. Freedom depends on limits to obedience.
-
-Human history unfolds between those two needs.
+A mature society has to tell the difference between respect and submission. Expertise deserves attention but not immunity from evidence, and leaders deserve cooperation but not freedom from accountability. People accept authority because coordination is valuable, habit is strong and disobedience is costly. The harder question, the one Milgram's volunteers faced in that laboratory, is when to stop. Civilization depends on obedience, but freedom depends on knowing where obedience ends.

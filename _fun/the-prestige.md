@@ -10,64 +10,18 @@ tags:
    - sacrifice
 ---
 
-I watched *The Prestige* because I thought I was going to see a film about magicians.
+I watched *The Prestige* because I thought I was going to see a film about magicians. I came away thinking about people who let comparison become their profession.
 
-I came away thinking about people who allow comparison to become a profession.
+Early on, the film explains a magic trick in three stages: the pledge, the turn and the prestige. Something ordinary is shown, something impossible seems to happen to it, and then the impossible is brought back, because, as Michael Caine's character says, making something disappear is not enough. We say we want to know how the trick works. Usually we want two incompatible things: the explanation, and the magic surviving the explanation.
 
-The film explains a magic trick in three stages: the pledge, the turn and the prestige. Something ordinary is presented, something impossible appears to happen, and the audience demands that the impossible be returned to order.
+Technical people are especially bad at leaving boxes closed. Open it, trace the mechanism, find the hidden dependency, discover what the apparatus is really doing. There is real pleasure in explanation, and there is also a loss. Once you understand the trick, you can never feel exactly the same impossibility again. The film plays with this in an early scene where a canary vanishes in a folding cage and a small boy in the audience realizes, correctly, that the bird has been crushed and a different one brought back.
 
-We say we want to know how the trick works.
+Angier and Borden turn this desire for knowledge into rivalry. At first the competition is professional: a better illusion, a stronger reaction from the audience, a secret worth stealing. Then a death on stage makes it personal, and the competitor becomes the unit of measurement. That is the dangerous transition. Neither man is asking any longer what would make a good show. Each is asking what would beat the other.
 
-Usually we want two incompatible things.
+I once worked with two people who were both excellent programmers and, separately, very pleasant. Put them on neighbouring solutions to the same problem and every design discussion became a contest. Features nobody needed appeared because the other version had something similar. Performance optimizations were written for loads the system would never see. The work stopped asking, "What does the project need?" and started asking, "Who wins?" *The Prestige* takes that disease to an operatic extreme. The sacrifices pile up: time, bodies, relationships, finally identity itself. Angier pays for a machine built by Nikola Tesla; Borden pays with a double life that his wife never understands. The public sees the successful illusion for a few minutes. The magician lives inside its cost for years.
 
-We want the explanation, and we want the magic to survive it.
+The difference applies far beyond the stage. A paper, a company, a program, a career: the audience sees the prestige, while the maker remembers the pledge and the turn. Finished work hides its discarded versions.
 
-Technical people are especially bad at leaving boxes closed. Open it. Trace the mechanism. Find the hidden dependency. Discover what the apparatus is actually doing.
+The film is also about secrecy. A secret gives power because someone else lacks it, but keeping it changes the life of the person who carries it. Schedules, relationships and explanations all have to bend around what cannot be said. Borden's wife senses that on some days he loves her and on others he does not, and she is right in a way she can never be told. Eventually the secret occupies real space inside the self.
 
-There is pleasure in explanation.
-
-There is also loss.
-
-Once you understand the trick, you cannot experience precisely the same impossibility again.
-
-Angier and Borden turn this desire for knowledge into rivalry. At first the competition is professional: a better illusion, a stronger audience reaction, a secret worth discovering.
-
-Then the competitor becomes the unit of measurement.
-
-That is the dangerous transition.
-
-I once worked with two people who were both excellent programmers and, separately, pleasant. Put them on neighboring solutions to the same problem and every design discussion became a contest. Features nobody needed appeared because the other version had something similar. Performance optimizations were produced for loads the system would never experience.
-
-The work stopped asking, “What does the project need?”
-
-It began asking, “Who wins?”
-
-*The Prestige* takes that pathology to an operatic extreme.
-
-The sacrifices accumulate: time, bodies, relationships, identity. The public sees the successful illusion for a few minutes. The magician lives inside the cost for years.
-
-This difference applies far beyond performance.
-
-A paper, a company, a program, a career—the audience sees the prestige. The creator remembers the pledge and the turn.
-
-Finished work hides its discarded versions.
-
-The film is also about secrecy. A secret gives power because another person lacks it, but maintaining secrecy changes the life of the person carrying it. Schedules, relationships and explanations must bend around what cannot be revealed.
-
-Eventually the secret owns real estate inside the self.
-
-When the final answers arrive, the film becomes less magical and more disturbing.
-
-That is fair.
-
-We insisted on knowing.
-
-The cost of the trick becomes visible.
-
-The audience inside the film applauds and goes home. They are not responsible for the machinery backstage.
-
-We often enjoy achievement the same way.
-
-Talent is what can be seen from the seats.
-
-Obsession is usually behind the curtain.
+When the final answers arrive, the film becomes less magical and more disturbing. That is fair. We insisted on knowing, and now the cost of the trick is visible. The audience inside the film applauds and goes home; they are not responsible for the machinery backstage. We often enjoy other people's achievements the same way. Talent is what can be seen from the seats. Obsession is usually behind the curtain.

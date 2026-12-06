@@ -13,231 +13,44 @@ tags:
    - formal-languages
 ---
 
-Programming languages are designed languages.
+Programming languages are designed languages. They have to be precise enough for a machine to process, and this makes them a good laboratory for a distinction that is blurry in human speech: the difference between **syntax**, the form of an expression, and **semantics**, what it means. A program can be perfectly well formed and still do the wrong thing. Even in a fully formal system, structure and meaning stay separate.
 
-They must be precise enough for machines to process.
+## From Characters to Trees
 
-This makes them ideal for examining the difference between:
-
-- syntax,
-- semantics.
-
-A program can be syntactically valid and still behave incorrectly.
-
-Structure and meaning remain distinct even in formal systems.
-
-## Syntax
-
-**Syntax** specifies which symbol sequences are legal programs.
-
-For example:
+Syntax specifies which sequences of symbols count as legal programs. In Python,
 
 ```text
 if x > 0:
     print(x)
 ```
 
-may be syntactically valid in one language.
+is valid, while the same lines without the colon produce a syntax error. Checking this is the job of the parser, and it happens in stages.
 
-A missing delimiter or malformed expression may cause a syntax error.
-
-The parser checks form.
-
-## Grammar
-
-Programming-language syntax is often described formally using grammars.
-
-A grammar can specify categories such as:
-
-- expression,
-- statement,
-- identifier,
-- literal.
-
-This allows a parser to construct a structured representation of the program.
-
-## Tokens
-
-Before parsing, source code is usually broken into **tokens**.
-
-For example:
+First, a lexical analyser breaks the source text into **tokens**, the basic units of the language. The line
 
 ```text
 x = y + 1
 ```
 
-may become:
-
-identifier,
-assignment,
-identifier,
-plus,
-integer literal.
-
-Lexical analysis identifies basic units.
-
-## Parse Trees
-
-The parser groups tokens into hierarchical structure.
-
-For:
+becomes an identifier, an assignment symbol, another identifier, a plus sign and an integer literal. Next, the parser groups the tokens according to a grammar, usually written in a notation such as Backus–Naur Form, which defines categories like expression, statement, identifier and literal. The result is a tree. For
 
 ```text
 a + b * c
 ```
 
-the parse tree captures operator precedence.
-
-Usually multiplication groups more tightly:
+the tree records that multiplication binds more tightly, so the expression is grouped as
 
 ```text
 a + (b * c)
 ```
 
-The structure determines later meaning.
+and this grouping determines what the program will compute. Compilers usually simplify the parse tree into an **abstract syntax tree** (AST), which keeps the computational structure and drops punctuation such as brackets and semicolons. At that point the program has become a recursive data structure that other parts of the compiler can analyse.
 
-## Abstract Syntax Trees
+## Rules Beyond Grammar
 
-Compilers often simplify parse trees into **abstract syntax trees**, or ASTs.
+Some requirements cannot be expressed in a grammar but can still be checked before the program runs. Has this variable been declared? Are these types compatible? Is this function called with the right number of arguments? Such rules are often called **static semantics**. A **type system** is the main example. It rules out whole classes of nonsensical operations, such as dividing a string by a list, and acts as a guard on meaning. Statically typed languages such as Java check most type constraints at compile time; dynamically typed languages such as Python make many of these decisions at run time. Both give expressions meaning through types. They differ in when the checking happens.
 
-An AST keeps computational structure while discarding unnecessary punctuation.
-
-The source program becomes a recursive data structure.
-
-## Static Semantics
-
-Some languages check constraints before execution.
-
-Examples:
-
-- variable declared?
-- type compatible?
-- function called with right number of arguments?
-
-These rules are sometimes called **static semantics**.
-
-They go beyond grammar but can still be checked without running the program.
-
-## Dynamic Semantics
-
-**Dynamic semantics** describes what happens during execution.
-
-What does:
-
-```text
-x = x + 1
-```
-
-do to machine state?
-
-Which memory location changes?
-
-What value results?
-
-Semantics connects syntax to behavior.
-
-## Operational Semantics
-
-One approach is **operational semantics**.
-
-It defines meaning through execution steps.
-
-A statement means, roughly, the state transitions it causes.
-
-This is close to an interpreter or abstract machine.
-
-## Denotational Semantics
-
-**Denotational semantics** assigns mathematical objects to program constructs.
-
-An expression may denote a function.
-
-A command may denote a transformation of state.
-
-Meaning becomes a mathematical mapping.
-
-## Axiomatic Semantics
-
-**Axiomatic semantics** describes program meaning through logical assertions.
-
-Hoare logic uses forms such as:
-
-$$
-\{P\}\ C\ \{Q\}
-$$
-
-meaning:
-
-if precondition $$P$$ holds and command $$C$$ executes correctly, then postcondition $$Q$$ holds.
-
-Semantics becomes reasoning about correctness.
-
-## Same Syntax, Different Language
-
-The symbol:
-
-```text
-+
-```
-
-may mean:
-
-- integer addition,
-- floating-point addition,
-- string concatenation,
-- overloaded custom operation.
-
-The visible token is not enough.
-
-Type and language context determine semantics.
-
-## Undefined Behavior
-
-Some languages leave certain operations without defined semantics.
-
-A program may be syntactically valid yet have **undefined behavior**.
-
-This is stronger than "wrong answer."
-
-The language specification may place no requirements on the outcome.
-
-## Type Systems
-
-Types constrain meaning.
-
-An expression may be legal only for certain operand types.
-
-Type systems prevent classes of nonsensical operations.
-
-They act as semantic guards.
-
-## Static vs Dynamic Typing
-
-In statically typed languages, many type constraints are checked before execution.
-
-In dynamically typed languages, type decisions may occur at runtime.
-
-Both approaches assign meaning through type information.
-
-They differ in when constraints are enforced.
-
-## Variables
-
-A variable name is a symbol.
-
-Its meaning depends on:
-
-- scope,
-- binding,
-- environment.
-
-The same name can refer to different storage locations in different scopes.
-
-Formal languages contain context-sensitive interpretation.
-
-## Scope
-
-Consider:
+Names are a quieter source of context. A variable's meaning depends on its scope and on the **binding** that connects the name to a value, function, type or memory location. In
 
 ```text
 x = 10
@@ -246,151 +59,38 @@ def f():
     x = 3
 ```
 
-The two occurrences of `x` may refer to different bindings.
+the two occurrences of `x` refer to different bindings: the assignment inside `f` creates a new local variable and leaves the global one untouched. The symbol is identical, but the environment changes what it denotes. So even formal languages contain context-sensitive interpretation, only the context is defined by explicit rules rather than left to a listener's judgement.
 
-The symbol is identical.
+The same is true of operators. The token `+` may mean integer addition, floating-point addition, string concatenation or a user-defined operation. In JavaScript, `1 + 1` gives `2` but `"1" + 1` gives the string `"11"`. The visible symbol is not enough; types and language rules decide.
 
-The environment changes its meaning.
+## Three Ways to Say What a Program Means
 
-## Binding
+Dynamic semantics describes what actually happens when a program runs. What does `x = x + 1` do to the state of the machine, which memory location changes, and what value results? Computer scientists have developed three main styles of answer.
 
-A **binding** connects a name to something:
+**Operational semantics** defines meaning through execution steps: a statement means, roughly, the sequence of state transitions it causes. Gordon Plotkin's structural operational semantics, set out in 1981, made this approach rigorous, and it is close in spirit to writing an interpreter for an abstract machine.
 
-- value,
-- function,
-- type,
-- memory location.
+**Denotational semantics**, developed by Dana Scott and Christopher Strachey around 1970, assigns mathematical objects to program constructs. An expression denotes a value or a function; a command denotes a transformation from one state to another. Meaning becomes a mathematical mapping, which makes it possible to prove that two programs are equivalent.
 
-Programming semantics depends heavily on binding structure.
+**Axiomatic semantics** describes meaning through logical assertions about what is true before and after a command. In his 1969 paper "An Axiomatic Basis for Computer Programming," Tony Hoare introduced triples of the form
 
-## Functions
+$$
+\{P\}\ C\ \{Q\}
+$$
 
-A function definition creates a mapping from inputs to outputs or effects.
+meaning that if precondition $$P$$ holds and command $$C$$ executes and terminates, then postcondition $$Q$$ holds afterwards. Here semantics becomes a tool for reasoning about correctness.
 
-Its syntax may be short.
+Some languages deliberately leave certain operations without any defined meaning. In C, overflowing a signed integer or reading past the end of an array is **undefined behaviour**. This is stronger than a wrong answer: the standard places no requirement at all on what happens, and optimising compilers may assume such situations never occur and transform the code accordingly. A syntactically valid program can therefore have no meaning in the official sense.
 
-Its semantics can involve:
+## Programs That Act
 
-- control flow,
-- state,
-- exceptions,
-- side effects.
+Programming semantics is also about action. A function definition may look short, yet its meaning can involve control flow, changing state, exceptions and side effects. A command can modify memory, write a file or send a message across a network. Unlike most sentences in a natural language, the meaning of a program includes its effects on the world around it.
 
-Meaning in programming is operationally rich.
+Translation between programming representations has to preserve this meaning. A compiler turns source code into an intermediate representation and then into machine code, and an optimiser may rearrange instructions completely, as long as observable behaviour stays the same. Different syntax can carry equivalent semantics. The CompCert C compiler, developed by Xavier Leroy's team, goes as far as a machine-checked mathematical proof that its translation preserves the meaning of the source program. An interpreter, instead of translating, carries out the operational meaning directly, and two interpreters for the same language should agree wherever behaviour is defined.
 
-## Side Effects
+## Correct Syntax, Wrong Program
 
-Not all expressions merely return values.
+Programming languages are far less ambiguous than natural ones because machines cannot infer missing intention the way people do, so the language pushes structure into explicit syntax and formal semantics. But this precision has a limit. A sorting routine that accidentally sorts in descending order is accepted by the parser, passes the type checker and runs without error. Its result simply violates what the programmer wanted.
 
-A command can:
+A well-known real case is the first flight of the Ariane 5 rocket on 4 June 1996. About forty seconds after launch, guidance software reused from Ariane 4 tried to convert a 64-bit floating-point value into a 16-bit integer. The value was larger than Ariane 4 had ever produced, the conversion raised an unhandled exception, and the rocket broke up. The code was syntactically valid and had worked for years; the error lay in an assumption about the world that no longer held.
 
-- modify memory,
-- write a file,
-- send a message.
-
-Semantics includes effects on the surrounding world.
-
-Programming languages are languages of action.
-
-## Programs Can Be Syntactically Correct but Wrong
-
-Consider a sorting program that accidentally sorts descending instead of ascending.
-
-The parser accepts it.
-
-The program runs.
-
-The result violates intention.
-
-Syntactic validity is not correctness.
-
-## Specification
-
-Correctness requires a specification.
-
-What was the program supposed to do?
-
-Without a specification, "correct" is incomplete.
-
-Programming meaning ultimately includes relation to intended behavior.
-
-## Compiler
-
-A compiler translates one formal representation into another.
-
-Source code becomes:
-
-- intermediate representation,
-- machine code.
-
-If the compiler is correct, semantics should be preserved.
-
-Translation is not merely textual substitution.
-
-## Semantic Preservation
-
-A compiler optimization may completely change machine instructions while preserving observable behavior.
-
-This resembles translation between representations.
-
-Different syntax can carry equivalent semantics.
-
-## Interpreter
-
-An interpreter executes source or intermediate code directly.
-
-It implements the language's operational meaning.
-
-The same source language can have multiple interpreters.
-
-They should agree on defined behavior.
-
-## Programming Languages and Natural Languages
-
-Programming languages are far less ambiguous.
-
-Machines cannot routinely infer missing intention the way humans do.
-
-Therefore programming languages push more structure into explicit syntax and formal semantics.
-
-## Error Messages
-
-A compiler can often detect syntax errors.
-
-It may detect type errors.
-
-It cannot always detect:
-
-- wrong algorithm,
-- misunderstood requirement,
-- bad assumption.
-
-Higher-level meaning remains a human problem.
-
-## Formal Precision Has Limits
-
-Even a perfectly defined programming language cannot guarantee a correct program.
-
-The program may encode the wrong specification.
-
-Formal language solves ambiguity in execution.
-
-It does not solve ambiguity in human goals.
-
-## The Next Question
-
-Programming languages make symbol manipulation precise.
-
-But human language evolved in biological organisms.
-
-Are humans unique?
-
-Other animals communicate richly.
-
-Some learn symbols.
-
-Some combine signals.
-
-So the next question is:
-
-**Can animals have language?**
+Compilers can detect syntax errors and many type errors, but not a wrong algorithm, a misunderstood requirement or a false assumption. Correctness only makes sense relative to a **specification**, a statement of what the program is supposed to do, and the specification comes from people. Formal languages remove ambiguity in how a program is executed. They do not remove ambiguity in human goals, and the gap between what we wrote and what we meant remains a human problem.

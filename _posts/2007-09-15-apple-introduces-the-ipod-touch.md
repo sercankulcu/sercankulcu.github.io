@@ -9,14 +9,34 @@ tags:
   - history
 ---
 
-Apple announced the iPod touch at “The Beat Goes On” event on September 5, 2007, with availability later that month at $299 (8 GB) and $399 (16 GB). The iPod touch used the same Samsung S5L8900 ARM1176JZF-S processor at 412 MHz, the same 3.5-inch 320×480 multi-touch display, and the same Safari mobile browser as the original iPhone (launched June 29, 2007), but omitted the cellular radio, built-in microphone, earpiece speaker, camera, and GPS. Wi-Fi (802.11b/g) was retained, enabling Safari, YouTube, Google Maps, and the iTunes Wi-Fi Music Store — Apple's feature allowing direct music purchase over Wi-Fi without connecting to a computer, first enabled on iPod touch at launch. The device was thinner than the iPhone at 8.0 mm versus 11.6 mm, because the cellular hardware occupied a significant portion of the iPhone's internal volume. The iPod classic (announced the same day) continued as a hard drive-based music player, and a new thinner iPod nano was also announced, but the iPod touch represented Apple's bet that the touchscreen interface would replace the click-wheel-and-physical-button paradigm for the premium iPod.
+The simplest way to describe the new iPod touch is "an iPhone without the phone". Apple announced it at its "The Beat Goes On" event on September 5, 2007, and it is now reaching shops at $299 for 8 GB and $399 for 16 GB.
 
-The strategic importance of the iPod touch was platform expansion: the iPhone was available only on AT&T in the United States at $399 (8 GB, cut from $599 at the same event) with a 2-year contract, excluding customers on other carriers, in other countries (iPhone international launch hadn't yet occurred), or those unwilling to sign a carrier contract. The iPod touch reached any customer with Wi-Fi access and Apple's existing iPod retail distribution — iTunes, Apple Stores, Best Buy, Walmart — at a much lower upfront price without a carrier relationship.
+## Same core, fewer parts
 
-The iPod touch's launch coincided with a fundamental shift in what a portable music player meant. The original iPod (2001) was defined by music storage — 1,000 songs in your pocket. The iPod touch added a browser, maps, YouTube, and Wi-Fi, making “music player” an incomplete description of the product.
+Inside, the iPod touch is very close to the iPhone that went on sale in June. It has the same Samsung ARM processor at 412 MHz, the same 3.5-inch 320×480 multi-touch screen and the same Safari browser. What Apple removed is the cellular radio, the microphone, the earpiece speaker and the camera. Wi-Fi (802.11b/g) stays, and that is what makes the device more than a music player.
+
+Without the phone parts, the iPod touch is only 8 mm thick, compared with 11.6 mm for the iPhone. At launch it comes with Safari, YouTube, a photo viewer, contacts and a calendar you can view but not edit. It does not have the iPhone's Mail, Maps, Notes or Weather applications, which is a strange choice for a device that can already go online. I expect people to ask Apple to add them.
+
+The new feature that Apple put at the centre of the event is the iTunes Wi-Fi Music Store. You can browse and buy songs directly on the device over Wi-Fi, without a computer, and they are copied back to iTunes the next time you sync.
+
+## The other iPods
+
+The same event also brought a thinner iPod nano that can play video, and the hard-disk iPod, now renamed iPod classic, with up to 160 GB. For people with very large music libraries the classic is still the sensible choice, since the touch holds at most 16 GB. But the touch is clearly Apple's direction for the top of the range. The click wheel, which defined the iPod for six years, is no longer the premium interface.
+
+## Why this matters more than it looks
+
+The iPhone has a narrow door. In the United States it is sold only with a two-year AT&T contract, and it is not yet sold anywhere else. At the same event Apple cut the price of the 8 GB iPhone from $599 to $399 and dropped the 4 GB model, but the contract is still required. Many people use another carrier, live outside the US, or simply do not want a new phone contract.
+
+The iPod touch goes through a much wider door. It is sold wherever iPods are sold, in Apple Stores, electronics chains and supermarkets, with no carrier and no monthly bill. Every buyer learns the same touch interface and the same browser. In effect, Apple is growing the number of people who use its new mobile software much faster than phone sales alone would allow.
+
+## My view
+
+I think the iPod touch is a more interesting product than it first appears. The original iPod's promise in 2001 was "1,000 songs in your pocket". This device is a small, always-connected computer that happens to play music. "Music player" no longer describes it well.
+
+What it still lacks is software. Like the iPhone, it does not run third-party applications. If Apple ever opens the platform to developers, the iPod touch could become the cheapest way into it and possibly a serious handheld game device. Until then, it is a very good iPod with a very good browser, and a hint of something larger.
 
 ## Afterwards
 
-On July 11, 2008, Apple launched the App Store and iPhone OS 2.0. Both iPhone and iPod touch ran the same OS, but iPod touch users were charged $9.95 for the 2.0 software update (due to accounting rules for subscription revenue recognition that applied differently to the iPod touch than to the iPhone's subsidized contract model). This created a divided developer market: apps had to work on both devices, which meant the shared platform benefited from a larger combined installed base but also required apps to handle the absence of cellular data, location, and microphone on the iPod touch. By 2008–2010, the iPod touch was marketed as a "game console", a "learning device" for education, and a "pocket computer". This positioning foreshadowed the iPad's January 2010 announcement and accelerated the decline of standalone digital music players, a market that shrank sharply after 2008 as smartphones and iPod touches served the same purpose with additional capabilities. In September 2010, the 4th generation iPod touch added a microphone and a camera, and later generations added location through Wi-Fi triangulation, without GPS. Apple discontinued all iPod models on May 10, 2022, when the iPod touch 7th generation (May 2019) was retired without a successor, ending the iPod product line after 21 years.
+The App Store opened on July 10, 2008 with iPhone OS 2.0. iPhone and iPod touch ran the same OS, but iPod touch owners were charged $9.95 for the 2.0 update because of accounting rules for revenue recognition that treated the two devices differently. The shared platform gave developers a larger combined audience, but apps had to cope with the iPod touch having no cellular data, camera or microphone. Over the next years Apple marketed the iPod touch as a game device and a pocket computer, which foreshadowed the iPad, announced in January 2010. The fourth-generation iPod touch (September 2010) added a microphone and a camera. Apple discontinued the iPod line on May 10, 2022, when the seventh-generation iPod touch (2019) was retired without a successor, after 21 years.
 
 **Sources:** [Apple Unveils iPod touch](https://www.apple.com/newsroom/2007/09/05Apple-Unveils-iPod-touch/), [The music lives on](https://www.apple.com/newsroom/2022/05/the-music-lives-on/), [Apple Introduces iPod touch, Wi-Fi iTunes Store and New iPods (TidBITS)](https://tidbits.com/2007/09/10/apple-introduces-ipod-touch-wi-fi-itunes-store-and-new-ipods/)

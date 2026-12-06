@@ -11,48 +11,18 @@ tags:
    - civilization
 ---
 
-Small groups can regulate behavior through reputation, but large societies need something more formal.
+Small groups can control behaviour through reputation. If you cheat your neighbour in a village of two hundred people, everyone will know by evening, and you will pay for it in lost help and lost respect. In a city of thirty thousand, that is no longer enough. Large societies need rules that are known in advance, applied by someone other than the injured party, and backed by force. That is what law provides: a kind of social memory with authority behind it.
 
-Law is social memory backed by authority. It tells people what is expected, what is forbidden, and what happens when rules are broken.
+The earliest law was custom, passed on by elders and remembered rather than written. Writing changed it by making rules durable and visible. The oldest law code we have comes from Ur-Nammu, king of Ur, around 2100 BCE. Its surviving clauses are surprisingly mild in one respect: for many injuries the guilty party paid a fixed amount of silver. Cutting off someone's foot, for example, cost ten shekels.
 
-The earliest legal systems were not necessarily written; custom can function as law. But writing changes law by making rules more durable and visible. A judgment can become precedent, a code can travel, and an official can point to a text.
+The most famous early code came about three and a half centuries later. Around 1754 BCE, Hammurabi of Babylon had his laws carved on a black basalt stele more than two metres tall. At the top, the king stands before Shamash, the sun god of justice. Below are about 280 laws dealing with theft, trade, marriage, inheritance, wages, debts, irrigation and medical fees. In the prologue Hammurabi says he was called to bring justice to the land so that the strong would not oppress the weak. Centuries later an Elamite king carried the stele off as war booty to Susa in Iran, where French archaeologists found it in 1901. It is now in the Louvre.
 
-This reduces some forms of arbitrariness, but it can also institutionalize injustice.
+Read closely, the code shows both what law could do and what it did not try to do. Its penalties were fixed by the victim's rank. A group of laws on assaults against pregnant women makes the scale plain: if a man struck the daughter of a free man of the upper class and caused her to miscarry, he paid ten shekels of silver; for the daughter of a commoner the fine was five shekels; for a slave woman, two. If the woman died, the punishment could fall on someone who had done nothing at all, because in the highest case the striker's own daughter was to be put to death. The same simple harshness held professionals responsible: if a builder's badly made house fell and killed the owner, the builder was to be executed. The law was public and predictable, but it also wrote social rank and collective punishment into stone. Formal law and justice are not the same thing, and a well-organised legal system can enforce inequality very efficiently.
 
-Early legal codes often treated people differently according to status: free person or dependent, slave or commoner, man or woman, elite or non-elite. The law reflected hierarchy.
+Even so, law was a major step forward because it took disputes away from private revenge. If every injury invites retaliation, a single killing can start a feud that lasts generations. Law puts a third party, the court, the king or the community, between the injured and the guilty, and sets a limit on the penalty. Seen this way, even the code's famous "eye for an eye" was a restriction: one eye, not a life. The price is that the state or the community now holds great power over violence, and everything depends on who writes the rules, who interprets them and who enforces them.
 
-This is an important correction to a common assumption. Formal law is not automatically justice. Law is a technology, while justice is a moral evaluation of how that technology is used.
+Public, written law also created a tool that could later be used against rulers. In Rome, around 450 BCE, ordinary citizens pressed the ruling families to set down the laws on the Twelve Tables, which were displayed in the Forum so that patrician judges could not simply invent the rules. Cicero later recalled learning them by heart as a boy. In England in 1215, rebel barons forced King John to accept Magna Carta, which promised that no free man would be imprisoned or deprived of his rights except by the lawful judgment of his peers or the law of the land. John soon ignored it, but the text survived and was cited for centuries. A rule written by the powerful can, in time, be turned against them.
 
-A perfectly organized legal system can enforce oppression efficiently.
+Legality and morality still diverge. Slavery, the persecution of minorities and the denial of votes to women were all legal in many places. Citizens therefore need moral judgment as well as obedience, and a healthy legal culture accepts criticism from ethics. But private conscience cannot replace law in a large society, because people disagree about what is right. Law offers a common procedure even when values differ.
 
-Yet law still represents a major civilizational advance because it separates dispute resolution from immediate revenge. If every injury produces private retaliation, conflict can spiral. Law creates third-party judgment, allowing the community or state to intervene.
-
-Violence becomes monopolized or regulated. This can reduce cycles of vengeance, but it also gives enormous power to institutions.
-
-Who writes the law? Who interprets it? Who enforces it? These questions determine whether law protects or dominates.
-
-Law also creates predictability. People can plan when rules are stable, contracts become meaningful, property becomes secure, and trade expands. Political authority becomes less dependent on personal whim.
-
-This is the beginning of rule by institutions rather than individuals. The ideal of rule of law grows from this principle: even rulers should be constrained by rules.
-
-Historically, this ideal was often violated. But once expressed, it becomes a powerful political weapon. If law is supposed to apply consistently, people can criticize arbitrary privilege.
-
-Law creates standards against which power can be judged.
-
-This is one of institutions' paradoxes: a system created by rulers can later constrain rulers. Written constitutions do this explicitly.
-
-Law also shapes morality. People often assume what is legal is right, but legality and morality diverge. Slavery was legal. Discrimination was legal. Persecution was legal.
-
-This means citizens require moral judgment beyond obedience. A mature legal culture must accept criticism from ethics.
-
-At the same time, purely personal morality cannot replace law in large societies because people disagree. Law creates common procedure despite disagreement.
-
-Civilization therefore depends on tension. Law must be stable enough to coordinate society, yet flexible enough to change when unjust. Too much rigidity produces oppression, while too much instability produces unpredictability.
-
-Every legal system balances continuity and revision.
-
-The birth of law is therefore the birth of institutionalized normativity. Humans no longer merely say, "I dislike what you did." They say, "There is a rule."
-
-That shift is enormous. It creates a world where behavior can be judged against abstract standards.
-
-Civilization becomes governable by ideas.
+Every legal system lives with this tension. It must be stable enough that people can plan their lives, and open enough to change when it is unjust. Since Hammurabi's stele, people have been able to say, "There is a rule, and it applies to you too." Many have learned that the rule can also be pointed back at whoever wrote it.

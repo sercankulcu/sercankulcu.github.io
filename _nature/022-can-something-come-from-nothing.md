@@ -13,343 +13,51 @@ tags:
    - origins
 ---
 
-"Can something come from nothing?"
-
-The question is ancient.
-
-It appears in philosophy, theology, cosmology, and popular science.
-
-It is also one of the easiest questions to answer badly because the word **nothing** changes meaning from one argument to another.
-
-Sometimes it means empty space.
-
-Sometimes a quantum vacuum.
-
-Sometimes the absence of classical spacetime.
-
-Sometimes the absence of matter.
-
-And sometimes it means absolute non-being.
-
-These are not equivalent.
-
-Before answering the question, we must ask:
-
-**What kind of nothing are we talking about?**
+"Can something come from nothing?" The question is ancient, and it appears in philosophy, theology, cosmology and popular science. It is also one of the easiest questions to answer badly, because the word **nothing** changes meaning from one argument to another. Sometimes it means empty space. Sometimes it means a quantum vacuum, or the absence of classical spacetime, or simply the absence of matter. And sometimes it means absolute non-being: no space, no time, no fields, no laws, no possibilities. These are not the same, and an answer that is true for one of them can be false for another. So before answering the question, we have to ask what kind of nothing we are talking about.
 
 ## Nothing Comes from Nothing
 
-The principle often expressed as *ex nihilo nihil fit*—nothing comes from nothing—has a long philosophical history.
+The principle usually given in Latin as *ex nihilo nihil fit*, nothing comes from nothing, is very old. Parmenides argued in the fifth century BCE that what is cannot come from what is not, and the Roman poet Lucretius made the same principle the first law of his atomist poem *On the Nature of Things*: nothing is ever created out of nothing. The intuition is easy to state. If absolutely nothing exists, then there are no causes, no laws, no powers or tendencies, no probabilities, no time and therefore no possible transitions. How could anything happen? A transition needs something that changes. A cause needs something able to cause. An instability needs a state that can be unstable. If absolute nothingness really is the absence of all reality, then saying that it produced something seems incoherent, because nothing has no mechanism.
 
-The intuition is straightforward.
+Theological creation *ex nihilo* is often misunderstood on this point. It does not usually claim that nothing produced the universe. It claims that the universe was not shaped from pre-existing independent material, and it still posits a creator. The causal picture is not "nothing, then universe" but "creator, then universe, without prior created matter". Whether one accepts this view is a separate question from understanding it correctly. In this tradition "from nothing" describes the absence of raw material, not the presence of a strange substance called nothing.
 
-If absolutely nothing exists, then there are:
+## The Physicist's Nothing
 
-- no causes,
-- no laws,
-- no powers,
-- no tendencies,
-- no probabilities,
-- no time,
-- no possible transitions.
+Modern physics adds a new source of confusion. As the previous pieces showed, a quantum vacuum has fields, a ground state, correlations, symmetries, allowed transitions and laws. It can take part in physical processes precisely because it is already a physical state. If a theory describes particles emerging from a vacuum, it has not shown that something came from absolute nothingness. It has shown that one physical configuration can turn into another. That is scientifically interesting, but it is a different claim.
 
-How could anything happen?
+The difference became the centre of a public argument in 2012. The physicist Lawrence Krauss published *A Universe from Nothing*, arguing that quantum physics can explain how a universe arises without any cause. In a review in *The New York Times*, the philosopher of physics David Albert replied that the vacuum states and quantum fields Krauss described are not nothing at all, but particular arrangements of physical stuff governed by particular laws. The disagreement was less about the physics, which both accepted, than about what the word "nothing" was being asked to do.
 
-A transition requires structure.
+The phrase **quantum fluctuation** causes similar trouble. Popular accounts sometimes give the impression that "nothing randomly fluctuated into a universe". As early as 1973 Edward Tryon asked in *Nature* whether the universe might be a vacuum fluctuation, a bold and influential idea. But fluctuations are features of quantum states. They presuppose a framework in which states, observables and amplitudes are already defined. A fluctuation is not something non-being does. So the question simply moves back a step: why is there a quantum framework at all?
 
-A cause requires something capable of causing.
+Some approaches to quantum gravity go further and suggest that spacetime itself is not fundamental but emerges from a deeper structure. Even then, "the universe came from nothing" would be misleading unless the deeper structure were literally absent. A theory beneath spacetime might contain quantum states, mathematical relations, causal structures or combinatorial objects. The absence of classical space would not mean that nothing exists. It would mean that classical space is not the bottom level.
 
-An instability requires a state that can be unstable.
+## When There Is No "Before"
 
-So if **absolute nothingness** is genuinely the absence of all reality, then saying that it produces something appears incoherent.
+Origin language becomes slippery when time itself is in question. Augustine already saw this in the fifth century, when he wrote in *The City of God* that the world was made not in time but together with time. Asking what happened before the beginning of time may be like asking what lies north of the North Pole, an analogy Stephen Hawking liked to use. The grammar of the question suggests a relation that may not exist. If time begins with the universe, there may be no earlier moment from which the universe made a transition, and a beginning need not be an event preceded by nothing. It could be a boundary of temporal description, in the way the North Pole is a boundary of "north" without being the edge of the Earth.
 
-Nothing has no mechanism.
+This is exactly where some of the best-known cosmological proposals work. In 1983 James Hartle and Stephen Hawking published their **no-boundary proposal**. Very roughly, it describes the earliest universe with a geometry in which the distinction between time and space behaves differently near what classical cosmology would call the beginning, so that there is no sharp first instant and no edge where laws break down. This does not show creation from absolute nothing. It changes the meaning of "beginning": a universe may lack a classical first moment without needing an earlier time.
 
-## Creation ex Nihilo Is Different
+A year earlier, Alexander Vilenkin had published a paper titled "Creation of universes from nothing", in which a small closed universe appears by quantum tunnelling. The title is memorable, but the technical meaning of "nothing" in such models is very specific. It refers to the absence of classical space and time, not metaphysical non-being, since the model still assumes quantum mechanics, a law of tunnelling and a field that drives inflation. The terminology is controversial precisely because philosophical readers can take it more strongly than the mathematics supports. Scientific models should be read through their equations, not their headlines.
 
-Theological creation *ex nihilo* is often misunderstood as saying that "nothing" produced the universe.
+## Laws, Chance and the Limits of Explanation
 
-That is not the usual claim.
+Suppose a model says that a universe can appear according to a probability law. A philosopher can then ask where the law comes from. Does it exist on its own, before any universe? Is it only a description of what universes do? Is it necessary, or could it have been different? These questions mark a recurring boundary. Physics can often explain how one physical regime emerges from another, but it may not explain why the whole framework exists. That is not a defect in physics. It is a difference in the level of explanation being asked for.
 
-The idea is that the universe was not formed from pre-existing independent material.
+The same point applies to chance. "Maybe a universe just appeared by chance" sounds like an explanation, but chance needs a framework. A probability requires a space of possible outcomes and a rule for giving them weights. When we say a fair die lands on six one time in six, the die, its six faces and the laws of mechanics are all already in place. If there is literally nothing, what defines the alternatives, and what makes one outcome more likely than another? Absolute nothingness cannot behave randomly unless randomness is already part of some structure.
 
-A creator is still posited.
+Seen this way, the question "Can something come from nothing?" often carries a hidden error. It assumes a sequence: first nothing, then something. But "first" and "then" are words about time. If nothing includes no time, the imagined sequence is impossible by definition. Absolute nothingness cannot be a phase that lasts for a while before something happens, because there is no while.
 
-So the causal picture is not:
-
-nothing → universe
-
-but rather:
-
-creator → universe without pre-existing created matter.
-
-Whether one accepts this view is separate from understanding it correctly.
-
-The phrase "from nothing" describes the absence of prior material, not the presence of a substance called nothing.
-
-## Quantum Vacuum Is Not Nothing
-
-Modern physics introduces another source of confusion.
-
-Quantum field theory contains vacuum states.
-
-These can have:
-
-- fields,
-- ground-state structure,
-- correlations,
-- symmetries,
-- allowed transitions,
-- physical laws.
-
-A quantum vacuum can participate in physical processes because it is already a physical state.
-
-So if a theory describes particles emerging from a vacuum state, it has not shown that something emerged from absolute nothingness.
-
-It has shown that one physical configuration can evolve into another.
-
-That is scientifically interesting.
-
-It is metaphysically different.
-
-## Quantum Fluctuations
-
-The phrase **quantum fluctuation** often appears in popular explanations of cosmic origins.
-
-It can create the impression that "nothing randomly fluctuated into a universe."
-
-This is too loose.
-
-Quantum fluctuations are features of quantum states.
-
-They presuppose a theoretical framework in which observables, amplitudes, and states are defined.
-
-A fluctuation is not an event performed by non-being.
-
-So the question shifts:
-
-Why is there a quantum framework at all?
-
-## Could Spacetime Emerge?
-
-Some approaches to quantum gravity suggest that spacetime itself may not be fundamental.
-
-It could emerge from a deeper structure.
-
-If so, saying "the universe came from nothing" would still be misleading unless the deeper structure were literally absent.
-
-A pre-spacetime theory might contain:
-
-- mathematical relations,
-- quantum states,
-- causal structures,
-- informational constraints,
-- combinatorial objects.
-
-No classical space does not mean nothing exists.
-
-It means classical space is not fundamental.
-
-## No Time Before Time
-
-Origin language also becomes dangerous when time itself is under discussion.
-
-"What happened before the beginning of time?"
-
-may be like asking:
-
-"What is north of the North Pole?"
-
-The grammar invites a relation that may not exist.
-
-If time emerges with the universe, then there may be no earlier moment from which the universe transitioned.
-
-This complicates ordinary causal narratives.
-
-A beginning need not be an event preceded by nothing.
-
-It could be a boundary of temporal description.
-
-## The Hartle-Hawking Idea
-
-Some cosmological proposals model the early universe in ways that remove an ordinary temporal boundary.
-
-The Hartle-Hawking no-boundary proposal is one famous example.
-
-Very roughly, it explores a quantum cosmological description in which the distinction between time and space behaves differently near what classical cosmology would call the beginning.
-
-This does not establish creation from absolute nothing.
-
-It modifies the meaning of "beginning."
-
-The lesson is conceptual:
-
-a universe may avoid a classical first instant without requiring an earlier time.
-
-## Vilenkin and "Nothing"
-
-Other quantum cosmological proposals have used language such as tunneling "from nothing."
-
-But the technical meaning of nothing in such models is highly specific.
-
-It may refer to the absence of a classical spacetime geometry rather than metaphysical non-being.
-
-The terminology is controversial precisely because philosophical readers can interpret it more strongly than the formalism warrants.
-
-Scientific models should be read through their mathematics, not their headlines.
-
-## Laws Without a Universe?
-
-Suppose a model says that a universe can appear according to a probability law.
-
-Then a philosopher can ask:
-
-Where does the law come from?
-
-Does the law exist independently?
-
-Is it merely descriptive?
-
-Is it necessary?
-
-This reveals a recurring boundary.
-
-Physics can sometimes explain how one physical regime emerges from another.
-
-It may not explain why the total framework exists.
-
-That is not a defect in physics.
-
-It is a difference in explanatory level.
-
-## Probability Requires a Framework
-
-"Maybe a universe appeared by chance."
-
-Chance is not an explanation by itself.
-
-Probability requires a space of possibilities and a rule for assigning weights.
-
-If there is literally nothing, what generates the probability?
-
-What defines the alternatives?
-
-What makes one outcome more likely than another?
-
-Absolute nothingness cannot behave randomly unless "randomness" is already part of a structure.
-
-## Could Nothing Be Impossible?
-
-A very different answer says that something does not need to come from nothing because nothingness was never possible.
-
-Perhaps reality exists necessarily.
-
-Perhaps some structure must exist.
-
-If so, the correct question is not:
-
-"How did something emerge from nothing?"
-
-but:
-
-"Why did we assume nothing was an available alternative?"
-
-This possibility cannot be ruled out merely because existence feels contingent.
-
-## Could Existence Be Self-Explanatory?
-
-Another possibility is that the existence of reality follows from its own structure.
-
-Perhaps any coherent totality must instantiate itself.
-
-Perhaps mathematical existence and physical existence are related more deeply than we currently understand.
-
-Such ideas are speculative.
-
-But they show that the space of answers is broader than ordinary causation.
-
-Not every explanation must be a temporal event in which a prior object produces a later one.
-
-## Brute Existence Again
-
-We must also keep the least satisfying possibility available.
-
-Reality may simply exist.
-
-There may have been no transition from nothing.
-
-No external cause.
-
-No necessary theorem.
-
-No deeper explanation.
-
-The universe may be a brute fact.
-
-This answer feels incomplete because our minds seek reasons.
-
-But reality is not obligated to provide reasons in the form we prefer.
-
-## Why the Question Is Often Misframed
-
-The question "Can something come from nothing?" usually assumes a sequence:
-
-first nothing,
-then something.
-
-But "first" and "then" introduce time.
-
-If nothing includes no time, the imagined sequence is impossible by definition.
-
-The question may therefore contain its own conceptual error.
-
-Absolute nothingness cannot be a temporal phase lasting for a while before something happens.
-
-There is no while.
+That leaves several possible answers, none of them comfortable. One is that something never needed to come from nothing because nothingness was never possible: perhaps some reality exists necessarily, and the real question is why we assumed nothing was an available alternative. The fact that existence feels contingent does not prove that it is. A second possibility is that reality explains itself, perhaps because any coherent totality must exist, or because mathematical and physical existence are related more deeply than we now understand. Such ideas are speculative, but they show that not every explanation has to be an event in which an earlier thing produces a later one. The third possibility is the least satisfying: reality may simply exist, as a brute fact, with no transition from nothing, no external cause and no deeper reason. Our minds look for reasons, but reality is not obliged to supply them in the form we prefer.
 
 ## A Better Set of Questions
 
-Instead of one vague question, we can separate several precise ones:
+Instead of one vague question, we can ask several precise ones, and they have different answers:
 
-- Can particles emerge from a quantum vacuum? Yes, in appropriate physical processes and descriptions.
-- Can a classical spacetime emerge from a deeper non-classical structure? Possibly; this is an active research question.
-- Can a universe have a boundary without an earlier time? Some models suggest so.
-- Can absolute non-being cause being? It is difficult to make that idea coherent.
+- Can particles emerge from a quantum vacuum? Yes, in suitable physical processes and descriptions.
+- Can classical spacetime emerge from a deeper non-classical structure? Possibly; this is an active research question.
+- Can a universe have a beginning without an earlier time? Some models suggest so.
+- Can absolute non-being cause being? It is very hard to make that idea coherent.
 - Is absolute nothingness even possible? Unknown.
-- Must reality have an explanation? Also unknown.
+- Must reality have an explanation at all? Also unknown.
 
-The distinctions are more valuable than a dramatic one-line answer.
-
-## The End of Nothing
-
-We have followed nothing through philosophy, theology, mathematics, and physics.
-
-At every stage, we found that most forms of "nothing" are actually structured forms of something.
-
-The void has space.
-
-Zero is a number.
-
-The empty set is a set.
-
-Vacuum is a physical state.
-
-Quantum vacuum contains fields and structure.
-
-The Higgs field has a nonzero vacuum value.
-
-Absolute nothingness remains conceptually elusive.
-
-Now the direction changes.
-
-Instead of asking how little reality can contain, we ask how reality becomes organized.
-
-The ancient Greeks had a word for ordered totality:
-
-**cosmos**.
-
-And before cosmos, myths and philosophies often imagined **chaos**.
-
-So we leave nothing behind and enter the problem of order.
-
-**How does cosmos emerge from chaos?**
+These distinctions are worth more than a dramatic one-line answer. They also close this chapter's long search through philosophy, theology, mathematics and physics, in which nearly every form of "nothing" turned out to be a structured form of something: the void has space, zero is a number, the empty set is a set, the vacuum is a physical state with fields, and the Higgs field has a value even there. Absolute nothingness remains hard even to describe. So the direction now changes. Instead of asking how little reality can contain, the next chapter asks how reality becomes organised, beginning with the word the Greeks used for an ordered whole, *cosmos*, and the *chaos* that so many myths placed before it.

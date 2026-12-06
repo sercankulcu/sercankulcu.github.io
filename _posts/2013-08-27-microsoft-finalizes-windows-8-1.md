@@ -9,14 +9,30 @@ tags:
   - computing-history
 ---
 
-Microsoft released Windows 8.1 to manufacturing (RTM) on August 27, 2013, completing the build that would go to device makers and enterprise customers before the October 17 public release. RTM meant the code was final and ready for hardware certification — OEMs needed this lead time to preinstall 8.1 on new PCs shipped around the holiday season. The August milestone arrived about ten months after Windows 8 launched on October 26, 2012, signaling how seriously Microsoft was treating user complaints.
+Microsoft released Windows 8.1 to manufacturing (RTM) today, August 27, 2013. The code is final and goes to PC makers first, so that new machines for the holiday season can ship with it. Everyone else gets it on October 17, as a free update through the Windows Store for Windows 8 users. That is less than a year after Windows 8 itself went on sale on October 26, 2012.
 
-Windows 8.1 added a visible Start button on the desktop taskbar, direct-to-desktop boot as an option, four tile sizes, flexible snap multitasking, unified search via Bing, deeper SkyDrive integration exposing cloud files in File Explorer, and Internet Explorer 11 with improved JavaScript engine performance and better rendering compatibility. High-DPI scaling improved to support the 1920×1080 and higher-resolution displays beginning to appear on premium ultrabooks. Settings previously buried in Control Panel moved progressively into the touch-friendly PC Settings app.
+The timing is awkward in one way. Developers and IT staff with MSDN and TechNet subscriptions, who usually get RTM builds early, will have to wait until October this time. Many developers who want to test their apps on the final build are not happy.
 
-The August RTM also confirmed Microsoft's shift to a faster Windows update pace. Windows Vista to Windows 7 was roughly three years; Windows 7 to Windows 8 was another three years. Responding to Windows 8 criticism within twelve months more closely resembled a web-service update cycle, where user feedback could drive visible product changes before the next major version.
+## What RTM means this time
+
+"Release to manufacturing" is an old phrase from the days when the final build was literally pressed onto discs. Today it means the code is frozen and handed to PC makers such as Dell, HP and Lenovo, who need several weeks to put it on their factory images, test drivers and prepare new devices. Windows RT 8.1, the version for ARM tablets like Microsoft's own Surface RT, reached the same stage today.
+
+The gap between RTM and general availability is unusually long. Microsoft says only that the Windows team will keep putting "finishing touches" on the release with its partners until October. Because most people will get 8.1 through the Store, it is easy to imagine that day-one updates will sit on top of today's build, and that may be part of the reason for holding back MSDN and TechNet: a company does not want developers to judge, and write about, a build that will be patched before most people see it. I understand that, but it weakens the main argument for an MSDN subscription, which is early access to final code.
+
+## A response to feedback
+
+The feature list has been public since the preview at Build in June, so I will not repeat it here. What is worth saying is who the main changes are for. The Start button and the option to boot straight to the desktop are for people who never wanted to leave the desktop in the first place. But the button opens the Start Screen, not the old menu, so the two-world design of Windows 8 stays. Microsoft is making the desktop easier to reach without bringing back the Windows 7 way of working, and it is clearly not ready to admit that the full-screen Start Screen was a mistake.
+
+## A faster Windows
+
+The more important news may be the speed of the release. Windows Vista to Windows 7 took almost three years, and Windows 7 to Windows 8 took three more. A major update within twelve months is closer to how web services work, where user feedback can change the product before the next big version. At the Build conference in June, Steve Ballmer described it as a new "rapid release" rhythm for Windows.
+
+It also comes at a turbulent moment. Last Friday, August 23, Steve Ballmer announced that he will retire as CEO within twelve months. Windows 8.1 is one of the last major products of his time, and his successor will decide whether the faster pace continues.
+
+My view: Windows 8.1 is what Windows 8 should have been at launch. The Start button is mostly symbolic, but symbols matter when users feel ignored. I would recommend the update to every Windows 8 user. For companies still on Windows 7, I doubt it is enough to make them move.
 
 ## Afterwards
 
-Windows 8.1 Update, a further set of fixes targeted at keyboard-and-mouse users, followed in April 2014, and Windows 10 was announced in September 2014.
+Windows 8.1 Update, a further set of fixes aimed at keyboard-and-mouse users, followed in April 2014, and Windows 10 was announced in September 2014.
 
 **Sources:** [Windows 8.1 and Windows RT 8.1 head to manufacturing partners (Microsoft)](https://blogs.microsoft.com/blog/2013/08/27/windows-8-1-and-windows-rt-8-1-head-to-manufacturing-partners/)

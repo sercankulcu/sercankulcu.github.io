@@ -1,6 +1,6 @@
 ---
 title: Windows Vista Reaches Consumers
-excerpt: "Windows Vista's January 2007 retail launch: editions and prices, WDDM, UAC and BitLocker, why enterprises skipped it, and how Windows 7 reused its foundations."
+excerpt: "Windows Vista's retail launch on January 30, 2007: editions and prices, hardware needs, the features a home user will actually see, and why UAC and drivers are the weak points."
 date: 2007-01-30
 permalink: /posts/2007/01/windows-vista-reaches-consumers/
 tags:
@@ -9,14 +9,37 @@ tags:
   - computing-history
 ---
 
-Windows Vista launched at retail for consumers on January 30, 2007, following a November 30, 2006 release for volume-license business customers. Retail editions: Home Basic ($199 full), Home Premium ($239 full), Business ($299 full), and Ultimate ($399 full; upgrade versions cost $100, $160, $200, and $260). Vista "Premium Ready" hardware required a 1 GHz CPU, 1 GB RAM, 128 MB dedicated VRAM, and a DirectX 9-capable GPU with WDDM driver support for Aero Glass transparency effects — specifications that exceeded the average PC sold in 2005–2006, when many machines shipped with 512 MB RAM and integrated graphics.
+Windows Vista went on sale to consumers today, January 30, 2007. Business customers with volume licences have had it since November 30, 2006, so today is really the day the general public meets it, mostly on new PCs and in boxes on shop shelves.
 
-Vista's development stretched from 2001 (starting as "Longhorn") through August 2004, when Microsoft reset the entire codebase onto the Windows Server 2003 SP1 foundation after the ambitious WinFS transactional filesystem proved undeliverable. The five-year development cycle produced genuine architectural advances: the WDDM (Windows Display Driver Model) moved GPU driver execution to user mode and allowed the scheduler to preempt GPU operations, enabling the Aero Glass compositing and making display driver crashes recoverable without rebooting; the audio stack moved from kernel mode to WASAPI (Windows Audio Session API) enabling per-application volume control but breaking many audio applications that depended on kernel-mode WDM; BitLocker full-disk encryption in Enterprise and Ultimate editions added hardware-backed data protection using a TPM chip; the TCP/IP stack was completely rewritten with native dual IPv4/IPv6 support and auto-tuning receive window scaling. User Account Control (UAC) limited applications to standard user privilege by default and displayed consent prompts for administrative operations — an approach correct in principle but calibrated too aggressively, generating 4–6 elevation prompts in a typical 15-minute session.
+## Editions, prices and hardware
 
-Enterprise adoption faced obstacles: corporations that had deployed XP on stable hardware had no compelling reason to upgrade, and Vista's driver requirements meant hardware replacement costs alongside software licensing. Apple's "Get a Mac" advertising campaign (launched June 2006) specifically attacked Vista's compatibility problems and UAC prompts.
+There are four main retail editions. Home Basic costs $199 for a full licence, Home Premium $239, Business $299 and Ultimate $399. Upgrade versions are cheaper: about $100, $160, $200 and $260. That is a lot of choice for a home user, and I expect many people to be confused about which features (Aero, Media Center, BitLocker) are in which box.
+
+The hardware question matters even more. A "Premium Ready" PC needs a 1 GHz processor, 1 GB of RAM, 128 MB of graphics memory and a DirectX 9 graphics card with a WDDM driver for the Aero Glass look. Many PCs sold in 2005 and 2006 came with 512 MB of RAM and integrated graphics. Those machines can run Vista, but often without Aero and not very comfortably. For a lot of people, Vista will really mean buying a new computer.
+
+## What a home user actually sees
+
+Most of the deep changes in Vista, such as the new driver model, are invisible at home. What people will notice is on the screen and in the bundled programs:
+
+- **Aero and search.** On capable hardware, windows are see-through, the taskbar shows live thumbnails, and Windows+Tab flips through open windows in 3D. More useful in daily life is the search box in the Start menu: type a few letters and Vista finds programs, documents and e-mails from an index it builds in the background.
+- **Sidebar and gadgets.** A column on the side of the desktop holds small gadgets such as a clock, weather, notes and RSS headlines.
+- **Family and safety.** The home editions include Parental Controls, which let parents limit web sites, games and computer time for a child's account. Windows Defender, Microsoft's anti-spyware tool, is now built in.
+- **Media.** Home Premium and Ultimate include Media Center, which until now was a separate edition of XP, and a DVD maker. Windows Photo Gallery replaces the old picture viewer in every edition.
+- **ReadyBoost.** A USB memory stick can be used as an extra cache for the disk. On a PC with 512 MB of RAM this can make a noticeable difference, which says something about how much memory Vista wants.
+- **Games.** DirectX 10 is available only on Vista. There are no DirectX 10 games in the shops yet, and the first DirectX 10 graphics cards are expensive, but gamers know that future titles will push them towards Vista.
+
+Business users had Vista for two months before today, but for them the story was deployment and management. For a family, the question is simpler: is this worth a new PC?
+
+## Where it will hurt
+
+UAC is right in principle. Windows users have run everything as administrator for too long, and that is a big reason why malware spreads so easily. But the prompts appear often in the first days of setting up a machine, and reviewers already complain about them. If users learn to click "Continue" without reading, the protection is weakened.
+
+Compatibility is the other risk. Vista has new driver models for graphics and sound, so drivers written for XP do not work, and some antivirus, CD-burning and audio software needs new versions. Older games that used hardware-accelerated 3D sound lose those effects, because the sound system no longer passes it to the card. Companies that run Windows XP on stable hardware have little reason to move quickly: they would pay for new licences, new drivers, testing and often new machines. Apple has been using exactly these weak points in its "Get a Mac" adverts since mid-2006.
+
+My own view is mixed. The home features are more polished than XP's, and the search box and Parental Controls are genuinely useful. Underneath, the security model is a real step forward. But a first release this large usually needs time. For most people, my advice is to wait for the first service pack and for drivers to mature, and to get Vista with a new PC rather than as an upgrade for an old one.
 
 ## Afterwards
 
-Vista sold 100 million copies in its first year, a faster pace than Windows XP in 2001, but enterprise adoption was dramatically slower. Windows 7, released on October 22, 2009, kept Vista's NT 6.x kernel, WDDM driver model, BitLocker, and rewritten audio and network stacks, and it benefited from Vista's two years of driver and ecosystem maturation. It also reduced UAC frequency and improved performance. Most major enterprises deployed Windows 7 directly, skipping Vista entirely.
+Vista sold about 100 million copies in its first year, a faster pace than Windows XP in 2001, but enterprise adoption was much slower. Windows 7, released on October 22, 2009, kept Vista's NT 6.x kernel, WDDM driver model, BitLocker, and rewritten audio and network stacks, and it benefited from two years of driver and ecosystem maturation. It also reduced UAC prompts and improved performance. Most large enterprises moved from XP directly to Windows 7, skipping Vista.
 
 **Sources:** [Microsoft Unveils New Ways for Consumers to Get Windows Vista](https://news.microsoft.com/source/2007/01/17/microsoft-unveils-new-ways-for-consumers-to-get-windows-vista/), [Microsoft announces Vista prices (for real this time) - Engadget](https://www.engadget.com/2006/09/05/microsoft-announces-vista-prices-for-real-this-time/)

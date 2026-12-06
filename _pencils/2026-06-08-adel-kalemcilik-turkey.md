@@ -11,40 +11,26 @@ tags:
    - stationery
 ---
 
-A pencil collection can become international while still circling the same familiar countries. Germany, Japan, Switzerland, and the United States dominate many collections. Turkey deserves a place on that map as well, and Adel Kalemcilik provides the clearest entry point.
+A pencil collection can become international and still circle the same few countries. Germany, Japan, Switzerland and the United States fill most drawers, and most books on pencil history barely leave them. Turkey rarely appears on that map, even though millions of Turkish children have learned to write with pencils made at home. Adel Kalemcilik is the obvious place to start, but it is also a good example of how hard it can be to say what "a Turkish pencil" actually means.
 
-## A Manufacturer, Not a Distributor
+## A Factory in Kartal, Then Çayırova
 
-Adel was founded in 1969 in Kartal, Istanbul. Today the company describes itself as Turkey’s largest stationery manufacturer outside the paper category. Its production includes wood-cased graphite pencils, colored pencils, copying pencils, erasers, sharpeners, markers, paints, and other school and office products.
+The dates are the first small puzzle. Company and stock-market profiles give 1967 as the year the firm was incorporated, while Adel's own history starts with its first factory in Kartal, on the Asian side of Istanbul, in 1969. The difference is not a contradiction: one date marks the company on paper, the other the start of production. For a collector it is a reminder that founding dates printed on anniversary packaging may refer to either.
 
-That manufacturing role matters. Adel is not simply a distributor placing a Turkish name on imported stationery. In 2015 the company moved production to a 36,000-square-meter facility in Çayırova, Kocaeli. A Turkish-made Adel pencil is therefore connected to a domestic industrial system rather than only to a local sales network.
+Adel is a manufacturer rather than a trading house. In 2015 it moved production from Kartal, which had long since been swallowed by the city, to a much larger site in Çayırova, Kocaeli, in the industrial belt east of Istanbul. Its range today covers graphite, coloured and copying pencils, erasers, sharpeners, markers and paints, and its shares trade on Borsa Istanbul under the ticker ADEL. That listing is useful to anyone curious about the company, because it means the ownership is published rather than guessed.
 
-## The Faber-Castell Partnership
+## Who Owns a Turkish Pencil?
 
-The other important name in the story is Faber-Castell. Adel says it has cooperated with the German company since its early years and that the relationship became a formal partnership in 1995. Faber-Castell remains a shareholder alongside Anadolu Group.
+According to the company's filings on the Public Disclosure Platform (KAP), AG Anadolu Grubu Holding, the Istanbul group best known for Efes beer, holds about 57 per cent of Adel, Faber-Castell AG holds about 15 per cent, and the rest is mostly in public hands. The German connection is older than the shareholding suggests. Adel says it worked with Faber-Castell from its early years and formalised the partnership in 1995, and in 2011 the two companies set up a fifty-fifty joint venture in Moscow, Faber-Castell Anadolu, to sell into Russia. So the relationship runs in both directions: Faber-Castell owns part of the Turkish firm, and the Turkish firm helps carry the German brand into a third market.
 
-That arrangement creates an interesting bridge between two pencil traditions. Faber-Castell brings a manufacturing history that reaches back to eighteenth-century Germany. Adel brings local production, distribution, and knowledge of the Turkish school and office market. Some Faber-Castell products are manufactured locally by Adel, while Adel also produces products under its own name.
+For a collector this produces a real tangle. A pencil can carry the Faber-Castell name and still have been made in Çayırova, while another pencil from the same building carries the Adel name and belongs to a separate domestic history. A third may be a Faber-Castell product made elsewhere and only distributed by Adel. The barrel imprint is the first place to look: the country marking, the exact company wording and the model number tell these cases apart better than the logo does. Boxes add more, because Turkish-language safety text or an export address shows which market a pencil was meant for.
 
-For collectors, this is a useful reminder that brand origin and manufacturing country are not the same thing. A pencil can carry a German brand while being made in Turkey. Another pencil from the same industrial company can carry the Adel name and belong to a separate domestic brand history. The barrel imprint deserves careful attention.
+The three kinds of pencil Adel makes also show how much variety hides inside one plain format. Graphite, coloured and copying pencils go through the same slats, grooves, gluing, shaping and lacquering, but their cores are different materials. Graphite cores are clay and graphite fired at high temperature; coloured cores are pigment held together with wax and binders and are not fired; copying cores add a water-soluble dye, which is why a copying pencil turns purple when wet. A factory that makes all three is running several recipes around one wooden architecture, and the copying pencil in particular is a reminder of an older office and school world that has almost disappeared.
 
-Country markings, company wording, model numbers, grade designations, and typography can all help identify a version. Packaging may add factory information, safety marks, distributor details, or clues about whether the pencil was intended for the Turkish market or for export.
+## Why a Young Maker Belongs in a Collection
 
-The export side is significant. Current Adel material says the company sells to more than 30 countries. Turkish-made pencils can therefore appear in collections outside Turkey without being recognized immediately as part of a Turkish manufacturing story.
+Next to the Nuremberg firms, which count their history in centuries, Adel is young, and that is exactly its value. It represents a later chapter of pencil history: post-war industrial growth, mass schooling and local production in a country that had largely imported its pencils before. Adel did not invent anything about the graphite-clay pencil. What it did was make an already global object part of a Turkish factory system, inside a Turkish business group, with a German partner holding a minority stake.
 
-Adel’s product range also shows how much variation can exist inside the familiar wooden-pencil format. Graphite pencils, colored pencils, and copying pencils may share slats, grooves, bonding, shaping, coating, and printing steps, but their cores require different formulations. A factory producing all three is managing several material systems around the same basic wood-cased architecture.
+That is why an ordinary Adel HB school pencil, ideally still in its box, is a better historical object than its price suggests. A run of such boxes across the decades records changes in Turkish graphic design, school culture, safety rules and the Faber-Castell relationship. In my own notes I keep four questions separate for every pencil: who owns the brand, who made it, where it was made, and which market the box was meant for. With Adel, those answers do not always point to the same place, and working them out is half the pleasure of collecting it.
 
-Quality control is especially important because much of this output is school stationery. Adel states that it performs roughly 10,000 product-safety tests and 30,000 product-quality tests each year across its portfolio. A modern pencil is judged not only by how it writes but also by the safety of coatings, pigments, erasers, and other materials used around it.
-
-## Why a Young Manufacturer Belongs in a Collection
-
-Adel is historically younger than the great Nuremberg or Geneva manufacturers, but that is precisely why it is worth collecting. Its story represents a later chapter of pencil history: postwar industrial growth, mass education, local manufacturing, international partnership, and regional export.
-
-The company did not invent the graphite-clay pencil. It helped make an already global object part of a Turkish manufacturing system.
-
-That distinction makes ordinary Adel school pencils surprisingly useful historical objects. With original packaging, they can preserve changes in Turkish graphic design, educational culture, factory markings, safety requirements, and the relationship with Faber-Castell. A simple No. 2-style or HB school pencil may document more than its price suggests.
-
-For a collection database, I would separate four questions: who owns the brand, who manufactured the pencil, where it was manufactured, and which market the packaging targeted. Adel is a good example of why those answers do not always point to the same country.
-
-Pencil history did not end when graphite, clay, and wood-cased construction became standardized. It continued wherever factories learned to make that technology local.
-
-Adel Kalemcilik is part of that history.
+**Sources:** Adel Kalemcilik corporate information; Public Disclosure Platform (KAP) company profile and shareholder table for Adel Kalemcilik Ticaret ve Sanayi A.Ş.

@@ -11,62 +11,32 @@ tags:
    - economy
 ---
 
-For most of human history, economic production depended on human and animal muscle, along with wind and water. Fire provided heat, but not large-scale mechanical power in the modern sense.
+For almost all of history, the energy available to a society came from the land. Food fed people and draught animals, wood provided heat, and wind and water turned a limited number of mills. The economic historian E. A. Wrigley called this an "organic economy": growth was capped by how much sunlight a country's fields and forests could capture each year. A richer society needed more land, and land was finite.
 
-The Industrial Revolution changed the energy basis of civilization through coal, steam, machines, factories, and later electricity and oil. Humanity learned to convert stored energy into mechanical work at unprecedented scale.
+The Industrial Revolution broke that limit by tapping a store of ancient sunlight. Coal is the remains of forests that grew hundreds of millions of years ago, and a ton of it holds far more usable energy than any amount of muscle a farm could feed. This piece follows that change in energy. Two neighbouring pieces in this series deal with its other sides: the new discipline of clock time, and capitalism as a system.
 
-This changed everything.
+## From pumping mines to driving the world
 
-Production increased, transportation accelerated, cities expanded, goods became cheaper, population grew, and over the long run life expectancy and material abundance increased dramatically.
+The first steam engines were built for a narrow problem. As English coal mines went deeper, they filled with water. In 1712 Thomas Newcomen installed an engine near Dudley Castle in the West Midlands that used steam and air pressure to work a pump. It was very inefficient, but at a coal mine fuel was almost free, so efficiency hardly mattered. Around the same time, in 1709, Abraham Darby began smelting iron with coke instead of charcoal at Coalbrookdale, freeing iron production from the shrinking forests. In 1779 the world's first large iron bridge was raised over the River Severn nearby.
 
-But industrialization also created brutal working conditions: long hours, dangerous factories, child labor, pollution, urban crowding, and class conflict.
+James Watt, an instrument maker at the University of Glasgow, realised while repairing a model Newcomen engine that heating and cooling the same cylinder wasted most of the fuel. His separate condenser, patented in 1769, cut coal use dramatically. With the Birmingham manufacturer Matthew Boulton he began selling engines from 1775, and later versions produced rotary motion that could drive machinery anywhere, not only beside a river. Meanwhile Richard Arkwright had opened a water-powered cotton-spinning mill at Cromford in Derbyshire in 1771, with workers in shifts around the clock. When steam replaced water wheels, factories could move into towns. Manchester grew several times over in the first half of the nineteenth century and became the symbol of the new world.
 
-Technological progress and human suffering arrived together. This is not contradiction. It is transition.
+Transport followed. George Stephenson's *Rocket* won the Rainhill trials in 1829, and the Liverpool and Manchester Railway, opened in 1830, was the first intercity line to carry both passengers and goods on a timetable entirely by steam. Distances that had taken days now took hours.
 
-A system can increase total wealth while distributing early costs severely.
+## Why Britain?
 
-Industrialization also changed time. Agricultural work follows seasons and daylight, while factories follow clocks. The machine does not care about sunrise.
+Historians still argue about why this happened first in Britain rather than in China, India or the Netherlands, which also had sophisticated economies. Robert Allen has argued that Britain combined unusually high wages with unusually cheap coal, so it paid to invent machines that replaced labour with fuel. Elsewhere, where labour was cheap and coal was expensive or far from industry, the same machines would not have paid. Kenneth Pomeranz, in *The Great Divergence* (2000), stressed the luck of coal deposits located near population centres and the land and resources that colonies in the Americas supplied. Joel Mokyr points instead to a culture of practical science in which craftsmen, engineers and natural philosophers exchanged knowledge. These explanations are not exclusive, and most historians now combine several of them.
 
-Work becomes scheduled, measured, and standardized. Human labor is synchronized to industrial rhythm.
+## The human cost
 
-This creates modern discipline: arrive at nine, leave at five, shift begins, shift ends.
+The gains came slowly, and early costs fell heavily on the poor. Workers, including young children, laboured twelve hours or more in hot, loud and dangerous mills. In 1845 Friedrich Engels, who worked in his family's cotton business in Manchester, published *The Condition of the Working Class in England*, describing streets of sewage, overcrowded cellars and diseases that killed working-class children at shocking rates. Parliament responded gradually. The Factory Act of 1833 banned children under nine from textile mills, limited the hours of older children and, for the first time, appointed inspectors to enforce the rules. Real wages for ordinary workers rose only slowly in the early decades, and much faster after the middle of the century.
 
-Time becomes economically priced. The worker sells hours.
+Over the long run the change was enormous. Population, life expectancy and material comfort rose to levels no earlier society had reached. A system can increase total wealth while distributing its early costs harshly, and the Industrial Revolution did both.
 
-This is a profound transformation of consciousness. A day is no longer merely lived; it is budgeted.
+## Coal, efficiency and the atmosphere
 
-The factory also changes skill. Some crafts required years of training, while industrial machinery could divide production into repeatable tasks. This increased efficiency, but it could also reduce worker autonomy.
+In 1865 the economist William Stanley Jevons published *The Coal Question*. He noticed that more efficient steam engines did not reduce Britain's coal consumption. They increased it, because cheaper power made new uses profitable. This "Jevons paradox" still appears in debates about energy: efficiency alone does not guarantee lower total use.
 
-The laborer becomes part of a process designed elsewhere.
+Jevons worried that Britain would run out of coal. The deeper problem turned out to be the opposite: the carbon released by burning it. Pre-industrial societies changed their local environments, but industrial civilisation began to change the composition of the atmosphere. In 2000 the chemist Paul Crutzen and the biologist Eugene Stoermer proposed the term "Anthropocene" for an age in which humans act as a geological force, and they suggested the late eighteenth century, the time of Watt's engine, as its starting point. The exact definition is still debated among geologists.
 
-Marx later focuses on this alienation. The worker produces an object but does not own it, and performs a task but does not control the system.
-
-Industrialization therefore creates a new class politics: capital owners, wage laborers, managers, industrialists, and urban working classes. Old aristocratic hierarchies do not simply disappear; they are joined by new economic structures.
-
-The Industrial Revolution also transforms nature into input. Coal becomes energy reserve, rivers become power sources, land becomes industrial site, and minerals become strategic resources.
-
-The scale of extraction grows.
-
-This begins the modern environmental problem. Preindustrial societies altered ecosystems; industrial civilization alters planetary systems.
-
-Carbon dioxide accumulates, air pollution increases, and landscapes transform. Technological power becomes geological force.
-
-Humanity enters what later scholars describe through concepts such as the Anthropocene, though exact definitions and boundaries remain debated.
-
-The important point is scale. We become capable of changing conditions no individual intends to change.
-
-Industrialization also shrinks distance through railways, steamships, and telegraph. Markets integrate, news travels faster, and migration accelerates.
-
-The world becomes economically compressed.
-
-Again, connectivity creates wealth and vulnerability. A financial crisis can travel, and a supply disruption can spread.
-
-Industrial civilization becomes network civilization.
-
-The Industrial Revolution is often praised as the engine of modern prosperity. That is correct. It is also the origin of many modern risks: climate change, mass industrial warfare, urban alienation, fossil-fuel dependence, and technological unemployment.
-
-The same engine creates both.
-
-This is the central moral problem of technology. Power does not arrive pre-labeled as progress.
-
-Progress depends on how power is governed.
+The Industrial Revolution is rightly praised as the engine of modern prosperity. The same engine produced industrial warfare, fossil-fuel dependence and climate change. Power does not arrive labelled as progress; whether it becomes progress depends on how societies govern it, and that question is still open two centuries after Watt.

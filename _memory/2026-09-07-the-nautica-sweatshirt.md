@@ -9,56 +9,12 @@ tags:
    - youth
 ---
 
-It was the year after maNga released **Cambaz**.
+Somewhere after midnight, in a house so crowded that nobody had a proper place to sit, Özem gave me a Nautica sweatshirt. She had sprayed perfume on it. Of everything that happened that New Year's Eve, the smell is what I remember most clearly.
 
-That song was everywhere for us. It belonged to that period so completely that even now, when I hear it, I do not only remember the music. I remember a certain kind of night, a certain kind of crowd, and the strange confidence of being young enough to believe that every New Year's Eve might become unforgettable.
+It was the year after maNga released **Cambaz**, and that song was everywhere for us. It belonged to those years so completely that when I hear it now I do not only hear the music. I remember a kind of night and a kind of crowd, and the confidence of being young enough to believe that every New Year's Eve might be the unforgettable one.
 
-That year, we celebrated at an entertainment place.
+We started the night at an entertainment place. I could not tell you what we ate, when we arrived or who chose it. What remains is the noise, the smoke, the laughter and the waiting for midnight. Afterwards we went on to the house of a student from one of the upper years. People sat on the floor, others tried to find a corner of the sofa, someone talked loudly over the music. Nobody had enough space and nobody minded. At that age a roof, some friends, music and somewhere to lie down for a few hours were enough for a night to count as a success.
 
-I do not remember every detail of the night. Memory is unfair like that. It removes the important things and keeps small ones. I cannot clearly remember what we ate, what time we arrived, or who chose the place. But I remember the feeling of being surrounded by people, music, noise, smoke, laughter, and the excitement of waiting for midnight.
+I still do not know what the perfume meant. Maybe she sprayed it casually. Maybe it meant something. Maybe I gave it more weight later, the way memory enlarges small gestures. I have stopped trying to decide, and I think that is part of why the moment has lasted: it was never explained, so it never closed.
 
-Later, we went to the house of someone from an upper class.
-
-The house was incredibly crowded.
-
-There were people everywhere. Someone was sitting on the floor, someone was trying to find a place on a sofa, someone was talking loudly over the music. Nobody really had enough space, but nobody seemed to care. At that age, comfort was not an important condition for happiness. If there was a roof, some friends, music, and somewhere to lie down for a few hours, the night was considered a success.
-
-Özem gave me a Nautica sweatshirt.
-
-I still remember that detail much more clearly than many larger things from the night.
-
-She had sprayed perfume on it.
-
-Maybe she did it casually. Maybe it meant something. Maybe I gave it more meaning later. Memory has a habit of changing the importance of small gestures.
-
-But I remember the smell.
-
-That is the strange thing.
-
-Years pass and faces become less clear. Rooms disappear. Buildings change. You forget conversations that once seemed very important. But sometimes a smell survives everything.
-
-For a while, that sweatshirt was not just a sweatshirt.
-
-It carried the night with it.
-
-The crowd, the cold outside, the music, the New Year, the feeling of being young, and Özem's perfume were all somehow trapped in the fabric.
-
-I think youth is often remembered through things like this.
-
-Not through great achievements.
-
-Not through important decisions.
-
-Through a song.
-
-A borrowed sweatshirt.
-
-A crowded apartment.
-
-A perfume that stays on the fabric longer than the night itself.
-
-And perhaps that is why **Cambaz** still belongs to that winter for me.
-
-Some songs do not become old.
-
-They simply become doors.
+For a while afterwards the sweatshirt was not just a sweatshirt. The crowd, the cold outside, the music and Özem's perfume were all caught in the fabric, and they stayed there longer than the night did. The faces from that house have blurred and the rooms are gone. But when **Cambaz** plays, I do not think of the band first. I think of that crowded house after midnight, and of Özem's perfume on a Nautica sweatshirt.

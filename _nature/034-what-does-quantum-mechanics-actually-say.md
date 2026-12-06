@@ -12,342 +12,42 @@ tags:
    - physics
 ---
 
-Quantum mechanics is one of the most successful theories ever created.
+Quantum mechanics is one of the most successful theories ever created. It predicts atomic spectra, explains chemical bonding, and underlies semiconductors, lasers, MRI scanners and much of particle physics. Some of its predictions agree with experiment to better than one part in a billion. Yet a strange gap remains. Physicists know extremely well how to use the theory, and they do not agree on what it says reality is. That gap is old enough to have its own folklore: the physicist David Mermin summed up a common attitude in 1989 as "shut up and calculate". This piece takes the opposite attitude for a while, and asks what the theory itself commits us to and what it leaves open.
 
-It predicts atomic spectra, explains chemical bonding, and underlies semiconductors, lasers, MRI technology, and much of particle physics. Its mathematical predictions have survived extraordinary experimental tests.
+## Two layers of a theory
 
-Yet a strange gap remains.
+Every physical theory has at least two layers. One tells us how to calculate what we will observe. The other asks what kind of world produces those observations. For Newton's mechanics the two layers sit comfortably together: the equations describe bodies with definite positions moving along definite paths, and that is also the picture of reality. Quantum mechanics is outstanding at the first layer, while the second remains contested. Many popular claims about the quantum world go wrong precisely because they present one interpretation as if it were an experimental result.
 
-We know extremely well how to use quantum mechanics.
+The operational core is fairly short. A system is described by a quantum state, often written as a wave function, which changes smoothly over time according to the Schrödinger equation. The Born rule, proposed by Max Born in 1926, turns that state into probabilities: the squared size of the amplitude for each outcome gives the chance of getting it. A state can be a **superposition** of several outcomes, and this is not the same as the system secretly having one of them while we do not know which, because superpositions interfere, and the interference shows up in experiments. Finally, measurements give single, definite results. A detector clicks here; a spin is recorded as up; a photon lands on one pixel.
 
-We do not all agree on what the formalism says reality is.
+The trouble lies in putting the last item next to the others. The Schrödinger equation never produces a single result; it only ever turns one superposition into another. Yet the laboratory notebook contains one result. Textbooks bridge the gap with **wave-function collapse**, a rule that during measurement the state jumps to the outcome observed. As a calculating rule this works perfectly. But the theory does not say what counts as a measurement, why the ordinary equation should be suspended during one, or whether collapse is a physical event at all. Erwin Schrödinger made the problem vivid in 1935 with his imaginary cat, sealed in a box with a device that kills it if a radioactive atom decays. If the atom is in a superposition, the equations suggest the cat is too, and no one has ever seen a cat that way. This is the **measurement problem**.
 
-That distinction is essential.
+## The main interpretations
 
-## Prediction vs Interpretation
+The oldest family of answers is usually called the **Copenhagen interpretation**, though it was never a single agreed doctrine. It grew from the views of Niels Bohr, Werner Heisenberg and others in the late 1920s. The common thread is caution: physics should talk about what can be said of experimental arrangements and their outcomes, not about a hidden classical picture behind them. Bohr's idea of **complementarity** belongs here. Wave-like and particle-like descriptions are both needed, he argued, but they apply to different, mutually exclusive experimental setups, and no single classical image covers both. Einstein never accepted this. At the 1927 Solvay conference in Brussels and for years afterwards, he and Bohr argued over whether the theory was complete, and Bohr generally won the individual arguments without convincing Einstein of the larger point.
 
-A physical theory has at least two layers.
+In 1957 Hugh Everett, then a graduate student at Princeton, proposed removing collapse altogether. In what became known as the **many-worlds interpretation**, the quantum state of the whole universe always follows the Schrödinger equation. A measurement entangles the system with the instrument, the environment and the observer, and each possible outcome continues in its own effectively separate branch. The theory is deterministic and mathematically economical. Its critics ask how probabilities can mean anything if every outcome happens, and what exactly a "world" is.
 
-One layer tells us how to calculate observable outcomes.
+David Bohm took a different route in 1952, reviving an idea Louis de Broglie had sketched in 1927. In **Bohmian mechanics**, particles always have definite positions, and a wave function guides how they move. The theory reproduces all the standard predictions. It shows that quantum mechanics does not force us to say particles lack positions before measurement, but it pays for that with a guiding wave that acts instantly across any distance.
 
-Another asks what kind of reality produces those outcomes.
+**Objective-collapse theories** treat collapse as a real physical process. In the model Giancarlo Ghirardi, Alberto Rimini and Tullio Weber proposed in 1986, each particle has a tiny random chance of collapsing spontaneously, so rarely that a single atom almost never does, but a cat made of more than $$10^{26}$$ atoms would collapse almost immediately. Roger Penrose has suggested that gravity triggers collapse instead. These ideas are attractive to experimenters because they predict small departures from standard quantum mechanics, such as faint heating or radiation, and searches have already ruled out some versions.
 
-Quantum mechanics is exceptionally strong at the first. The second remains contested.
+More recent proposals change what the quantum state is taken to describe. In Carlo Rovelli's **relational quantum mechanics** (1996), properties exist only relative to other physical systems, and an "observer" can be any physical system, not a conscious person. **QBism**, developed by Christopher Fuchs, Rüdiger Schack and Carlton Caves in the early 2000s, treats the quantum state as an agent's expectations about future experiences, so collapse is simply an agent updating beliefs. Both keep the full predictive machinery and change its meaning.
 
-So we should separate **the formalism** from **the interpretation of the formalism**.
+## What experiments have ruled out
 
-Many popular arguments fail because an interpretation is presented as if it were an experimental fact.
+Interpretation is not a free-for-all, because some broad pictures of reality have been tested and rejected. In 1935 Einstein, Boris Podolsky and Nathan Rosen argued that quantum mechanics must be incomplete. Two particles prepared together can be **entangled**, sharing a joint state that cannot be split into separate states for each, and measuring one seems to fix the result for the other however far away it is. Einstein preferred to think the results were set in advance by hidden variables carried by each particle. In 1964 John Bell showed that this question could be tested. Any theory in which each particle carries its own local instructions must obey certain limits on the correlations between distant measurements, now called Bell inequalities, while quantum mechanics predicts that these limits can be broken.
 
-## The Quantum State
+Experiments by John Clauser in the 1970s and Alain Aspect in Paris in the early 1980s found the quantum correlations, and in 2015 three groups, in Delft, Vienna and at NIST in Colorado, closed the main remaining loopholes. Clauser, Aspect and Anton Zeilinger shared the 2022 Nobel Prize in Physics for this work. The word that matters is **local**. Bell's theorem rules out local hidden-variable theories, not hidden variables of every kind; Bohmian mechanics survives because it is openly non-local. Entanglement also does not allow faster-than-light messages, since each side's results look random until they are compared. What it shows is that a whole system can contain structure that is not the sum of separate properties of its parts.
 
-A quantum system is represented by a state.
+Related results narrow the options further. The Kochen-Specker theorem of 1967 shows that measurement results cannot always be pre-existing values that are independent of which other compatible measurements are made alongside them, a feature called **contextuality**. The uncertainty principle, often misdescribed as clumsy measurement disturbing a particle, is built into the theory itself: position and momentum are represented by operators that do not commute, so no state gives both sharp values. And in 2012 Matthew Pusey, Jonathan Barrett and Terry Rudolph proved that, under certain assumptions, the quantum state cannot be merely a summary of our ignorance about a deeper reality. Those who think the state is real, the **psi-ontic** camp, took this as support; those who think it represents knowledge, the **psi-epistemic** camp, questioned the assumptions. The argument continues.
 
-In nonrelativistic quantum mechanics, that state may be written as a wave function.
+**Decoherence**, studied from the 1970s by Dieter Zeh and later Wojciech Zurek, explains a great deal. A large object is constantly bumping into air molecules and photons, and these interactions spread its superpositions into the environment so quickly that interference between, say, "cat alive" and "cat dead" becomes practically impossible to detect. That is why everyday objects look classical. But decoherence by itself turns a superposition into something that behaves like a list of alternatives; it does not pick which alternative actually happens. It narrows the measurement problem without solving it.
 
-The state evolves according to a dynamical law such as the Schrödinger equation.
+## Common misreadings
 
-The theory lets us calculate probabilities for measurement outcomes.
+Two claims appear constantly in popular writing, and neither follows from the theory. The first is that consciousness collapses the wave function. Eugene Wigner did once consider this, but nothing in quantum mechanics requires it. Detectors work with no one in the room, data can be stored for years before anyone looks, and the results agree with the predictions either way. The second is that nothing is real until it is observed. Quantum mechanics does limit the classical idea that every property has a definite value independent of how it is measured, but that is a long way from saying reality is created by human attention.
 
-This is the operational core.
+Nor does quantum mechanics mean that anything can happen. Its outcomes are probabilistic but tightly constrained: conservation laws still hold, symmetries still matter, and amplitudes combine according to exact rules. The theory predicts the magnetic moment of the electron to more than ten significant figures. Uncertainty in individual results goes together with extraordinary precision in their statistics.
 
-The mystery begins when we ask:
-
-What is the quantum state physically?
-
-A real field?
-
-Information?
-
-Knowledge?
-
-A bookkeeping tool?
-
-A branch structure?
-
-Something relational?
-
-Different interpretations answer differently.
-
-## The Born Rule
-
-Quantum mechanics connects the mathematical state to probabilities through the **Born rule**.
-
-Roughly, amplitudes in the wave function determine probabilities for possible measurement results.
-
-The rule is central because quantum theory does not generally predict one deterministic outcome for every individual measurement.
-
-It predicts statistical distributions.
-
-Repeated experiments confirm those distributions with remarkable accuracy.
-
-## Superposition
-
-Suppose a system can produce outcomes A and B.
-
-Quantum theory may allow a state that is a **superposition** of the alternatives.
-
-This is not equivalent to saying the system secretly has A or B and we merely do not know which.
-
-Superpositions can interfere.
-
-That interference is experimentally observable.
-
-So the quantum state contains structure beyond classical ignorance.
-
-## Measurement Produces Definite Records
-
-Before measurement, the theory may represent several possible outcomes in superposition.
-
-After measurement, the laboratory record contains one definite result.
-
-A detector clicked here.
-
-A spin was recorded up.
-
-A photon reached this pixel.
-
-The transition from quantum possibilities to definite records is the source of the **measurement problem**.
-
-The equations and observed outcomes seem to invite different descriptions.
-
-How they fit together depends on interpretation.
-
-## Collapse
-
-Traditional presentations often introduce **wave-function collapse**.
-
-Before measurement, the system evolves according to the Schrödinger equation.
-
-During measurement, the state appears to jump to one outcome.
-
-But what is collapse?
-
-A real physical process?
-
-An update in knowledge?
-
-An effective description?
-
-A boundary between quantum and classical systems?
-
-Different interpretations answer differently.
-
-The textbook rule works operationally.
-
-Its ontology is less clear.
-
-## Copenhagen Interpretations
-
-There is no single perfectly uniform "Copenhagen interpretation."
-
-The term refers to a family of views historically associated with Bohr, Heisenberg, and related approaches.
-
-Common themes include caution about assigning classical properties outside measurement contexts and emphasis on what can be meaningfully said about experimental outcomes.
-
-Copenhagen-style views often resist the demand for a hidden classical picture behind the formalism.
-
-But the exact role of measurement remains philosophically debated.
-
-## Many-Worlds
-
-The many-worlds interpretation removes collapse.
-
-The universal quantum state always evolves according to quantum dynamics.
-
-Measurement produces entanglement among system, apparatus, environment, and observer.
-
-Different outcomes correspond to effectively branching components of the total state.
-
-The interpretation is deterministic at the level of universal evolution.
-
-But it raises questions about probability, branch ontology, and what exactly counts as a world.
-
-## Bohmian Mechanics
-
-Bohmian mechanics gives particles definite configurations guided by a wave function.
-
-The theory reproduces standard quantum predictions under appropriate conditions.
-
-It is nonlocal in an important technical sense.
-
-Bohmian mechanics shows that quantum predictions do not uniquely force the claim that particles lack definite positions before measurement.
-
-But the price is a different ontology and dynamics.
-
-## Objective Collapse
-
-Objective-collapse theories treat collapse as a real physical process.
-
-Quantum superpositions evolve normally until a stochastic collapse mechanism becomes significant.
-
-Different models specify different triggers or rates.
-
-These theories are experimentally interesting because some collapse models can in principle produce observable deviations from standard quantum predictions.
-
-## Relational Quantum Mechanics
-
-Relational approaches emphasize that quantum states and properties may be defined relative to interactions between physical systems.
-
-A property need not exist as an absolute observer-independent value in every context.
-
-This does not mean human consciousness creates reality.
-
-"Observer" can be any physical system entering into the relevant relation.
-
-The view shifts emphasis from isolated properties to relational structure.
-
-## QBism
-
-QBism interprets quantum probabilities in terms of an agent's expectations about future experiences.
-
-The quantum state is not treated as a literal objective physical wave spread through the world.
-
-Instead, it encodes an agent's probabilistic commitments.
-
-This is a strongly epistemic interpretation.
-
-It preserves the formal predictive machinery while changing what the state is taken to represent.
-
-## Hidden Variables and Bell's Theorem
-
-Could quantum probabilities reflect hidden underlying variables?
-
-Bell's theorem transformed this question.
-
-Certain classes of **local hidden-variable theories** cannot reproduce all quantum predictions.
-
-Experiments violating Bell inequalities strongly support the quantum correlations predicted by the theory.
-
-The key word is local.
-
-Bell's theorem does not prove that every conceivable hidden-variable theory is impossible.
-
-Bohmian mechanics is a famous counterexample because it is explicitly nonlocal.
-
-## Entanglement
-
-Entangled systems have joint quantum states that cannot be reduced to independent states of the parts.
-
-Measurements can reveal correlations stronger than any local classical hidden-variable model allows.
-
-Entanglement does not permit ordinary faster-than-light communication.
-
-But it shows that quantum systems cannot always be understood as collections of separately possessed local properties.
-
-The whole can contain structure not decomposable into independent descriptions of each part.
-
-## Contextuality
-
-Quantum mechanics also exhibits **contextuality**.
-
-The value assigned to a measurement outcome cannot always be thought of as a pre-existing property independent of which compatible measurements are performed alongside it.
-
-The Kochen-Specker theorem formalizes this difficulty under certain assumptions.
-
-Again, the theory constrains classical realism more than it dictates one unique metaphysics.
-
-## Uncertainty Is Structural
-
-The uncertainty principle is often misdescribed as measurement disturbance.
-
-That is not the deepest point.
-
-Quantum observables such as position and momentum are represented by noncommuting operators.
-
-The structure of the state prevents arbitrarily sharp simultaneous distributions for certain pairs of quantities.
-
-The limitation is built into the theory.
-
-Better instruments cannot remove it.
-
-## Complementarity
-
-Bohr introduced **complementarity** to express how different experimental arrangements reveal mutually exclusive aspects of quantum systems.
-
-Wave-like and particle-like descriptions can both be necessary while resisting simultaneous classical visualization.
-
-The concept challenged the assumption that one classical image must underlie every experiment.
-
-## Decoherence
-
-Decoherence explains how interactions with the environment suppress observable interference between certain components of a quantum state.
-
-A macroscopic object becomes entangled with enormous numbers of environmental degrees of freedom.
-
-This makes certain alternatives behave effectively like classical probabilistic outcomes.
-
-Decoherence is essential to understanding the quantum-to-classical transition.
-
-But by itself, it does not automatically select one unique actual outcome in every interpretation.
-
-So it does not settle the entire measurement problem.
-
-## Does Consciousness Collapse the Wave Function?
-
-Nothing in the basic predictive success of quantum mechanics requires human consciousness to cause collapse.
-
-Measurement can occur through ordinary physical interactions that leave stable records.
-
-A detector can operate while no one watches.
-
-Data can be stored and examined later.
-
-The slogan "consciousness creates reality" is therefore not established by quantum mechanics.
-
-## Does Observation Create Properties?
-
-This question needs precision.
-
-Some quantum properties are not represented as simultaneously definite classical values independent of measurement context.
-
-That is different from saying nothing is real until a human looks.
-
-Quantum theory limits the classical picture of pre-existing properties.
-
-It does not turn reality into personal imagination.
-
-## Is the Wave Function Real?
-
-This is one of the central ontological questions.
-
-A **psi-ontic** view treats the quantum state as representing something physically real.
-
-A **psi-epistemic** view treats it more like information or knowledge about underlying reality.
-
-Results such as the Pusey-Barrett-Rudolph theorem constrain broad classes of psi-epistemic models under specific assumptions.
-
-But philosophical debate continues.
-
-The formalism alone does not end the argument.
-
-## Quantum Mechanics Is Not "Anything Can Happen"
-
-Quantum outcomes are probabilistic, but tightly constrained.
-
-The theory predicts specific distributions.
-
-Conservation laws still apply.
-
-Symmetries still matter.
-
-Amplitudes interfere according to mathematical rules.
-
-Quantum mechanics is not a license for arbitrary possibility.
-
-It is one of the most precise theories ever created.
-
-## What Quantum Mechanics Actually Says
-
-A careful minimum statement is:
-
-**Quantum mechanics provides a mathematical framework for predicting probabilities of measurement outcomes from quantum states, with experimentally confirmed phenomena including superposition, interference, uncertainty, entanglement, and contextual structure.**
-
-Beyond that operational core, multiple interpretations remain viable.
-
-This may feel unsatisfying.
-
-But intellectual honesty requires distinguishing what experiments establish from what philosophy infers.
-
-The next question is structural.
-
-**What are the four fundamental interactions of nature?**
+So what does quantum mechanics actually say? At a minimum, it is a mathematical framework that predicts the probabilities of measurement outcomes from quantum states, and the phenomena it describes, including superposition, interference, uncertainty, entanglement and contextuality, are confirmed by experiment. Experiments have also ruled out the comfortable picture of local, pre-set properties. Beyond that, several interpretations remain possible, and each buys clarity in one place by paying in another: extra worlds, a non-local guiding wave, new physics of collapse, or a less objective state. That may feel unsatisfying, but it is an honest place to stand. Keeping clear what experiments establish and what philosophy adds is the best protection against most of the nonsense written about the quantum world, and it leaves the real puzzle visible rather than hidden behind a slogan.

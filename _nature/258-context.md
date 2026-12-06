@@ -13,529 +13,60 @@ tags:
    - reasoning
 ---
 
-Nothing is interpreted in isolation.
+Nothing is interpreted in isolation. A word gets its meaning from a sentence, a sentence from a situation, and an action from the goals and history behind it. **Context** is the background structure that changes what a signal, an event or a representation means. Most of the time we do not notice it, because it works silently. We notice it when it changes, or when two people turn out to have been assuming different ones.
 
-A word gets meaning from a sentence.
+Take the sentence "It's cold." It might report a low room temperature, comment on unusual weather, or describe someone's distant behaviour. The words stay the same; the context selects the meaning. The rest of this essay follows that simple observation through language, perception, memory, decision, the brain, machines and science.
 
-A sentence gets meaning from a situation.
+## Context in language
 
-An action gets meaning from goals and history.
+At the simplest level, neighbouring words disambiguate each other. "Bank" means something different in "she deposited money at the bank" and "they fished from the bank", and readers usually pick the right sense without being aware of any choice.
 
-**Context** is the background structure that changes what a signal, event, or representation means.
+Meaning also depends on the situation in which something is said. "Can you pass the salt?" is literally a question about ability, but at a dinner table nobody answers "yes" and keeps eating. John Searle called such utterances **indirect speech acts**: the speaker performs one act (a request) by means of another (a question). Words such as "I", "here", "now" and "this", which philosophers call **indexicals**, cannot be understood at all without context, because their reference changes with the speaker, the place and the time. A note on a door reading "Back in ten minutes" is useless if you do not know when it was written.
 
-## Context Is Invisible Until It Changes
+Conversation rests on **common ground**, the information that speakers believe they share, a notion developed by the psychologist Herbert Clark. We leave most of it unsaid. The philosopher Paul Grice explained how listeners fill the gaps. He argued that conversation follows a cooperative principle: we assume speakers are trying to be informative, truthful, relevant and clear. When an answer seems to break these expectations, we infer an extra meaning, which Grice called an **implicature**. If someone is asked "Did you like the presentation?" and replies "The slides were colourful", the answer is technically relevant but strangely limited, and the listener concludes that the talk itself was not very good. Nothing negative was said; the context created the message.
 
-Consider:
+## Context in perception and memory
 
-"It's cold."
+Perception is relational. How bright a surface looks depends on the brightness around it, and its colour depends on the illumination and the colours nearby. Edward Adelson's checker-shadow illusion (1995) shows a checkerboard with a cylinder casting a shadow across it. One square in the shadow looks clearly lighter than a square outside it, although both are printed in exactly the same grey. The visual system is not measuring light; it is estimating surface properties, and it uses the shadow as context to do so. In the Müller-Lyer illusion, two equal lines look different in length because of the arrowheads at their ends. In both cases the visual system interprets rather than records, and the surrounding figure-ground organization, discussed earlier in this series, shapes what we see.
 
-This could mean:
+Hearing works the same way. Speech perception relies on expectations about sounds, words and grammar, and the brain fills in gaps. In 1970 Richard Warren played listeners the sentence "The state governors met with their respective legislatures convening in the capital city", with the first "s" of "legislatures" replaced by a cough. Almost no one noticed that a sound was missing, and most could not say where the cough had occurred. This **phonemic restoration** shows context predicting what should be there.
 
-- the room temperature is low,
-- the weather is unusual,
-- a person's emotional behavior feels distant.
+Memory, too, stores context along with content. In a well-known 1975 study, Duncan Godden and Alan Baddeley had divers learn lists of words either on a beach or about six metres underwater. Recall was better when divers were tested in the same environment where they had learned. Internal states can act as context as well: mood or physiological condition can influence what is retrieved, a phenomenon called **state-dependent memory**. Memory is indexed not only by what happened but by the circumstances in which it was learned.
 
-The words stay the same.
+Concepts can be relational in a similar way. A "tall child" may be shorter than a "short adult", because "tall" is judged against a comparison class that the context supplies.
 
-Context changes interpretation.
+## Context in choice and social life
 
-## Linguistic Context
+The essay on reasoning showed that the same logical problem becomes easier when it is set in a familiar social context, and that the same outcome feels different when described as a gain or a loss. Both effects belong here too: content and wording act as context that activates particular knowledge and particular values.
 
-Words are disambiguated by neighboring language.
+Preferences themselves shift with the set of options. In the **decoy effect**, first studied by Joel Huber, John Payne and Christopher Puto in 1982, adding an option that nobody wants can change which of two other options people choose. Dan Ariely described a striking example from a magazine advertisement offering a web-only subscription for 59 dollars, a print-only subscription for 125 dollars, and print plus web for 125 dollars. Almost nobody chooses print-only, but its presence makes the combined offer look like a bargain. When Ariely removed the decoy in a class experiment, far more students chose the cheaper web-only option. Simple economic models assume that the preference between A and B should not depend on whether C is on the menu; human valuation does not work that way.
 
-"Bank" can mean:
+Emotion depends on context in the same way. A pounding heart during a run means something very different from the same sensation in a dark alley, because bodily signals are interpreted through appraisal of the situation. Social meaning depends on it even more. A gesture that is friendly in one culture can be offensive in another, so meaning is not carried by the movement alone. Behaviour is judged against roles, institutions and expectations: shouting is normal at a stadium and rude in a library. One person acts differently as a parent, a teacher and a friend, because each role activates different expectations and goals, so even the self is partly sensitive to context.
 
-- financial institution,
-- river bank.
+The mind switches between such contexts constantly, and switching has a price. Cognitive psychologists use the term **task set** for the configuration of rules and goals that a task requires. In experiments such as those of Robert Rogers and Stephen Monsell in 1995, people respond more slowly on trials where the task changes than on trials where it repeats, even when they know the switch is coming. Reconfiguring the mind takes measurable time.
 
-The sentence selects the likely meaning.
+## Context in brains and machines
 
-## Pragmatic Context
+Neural responses also depend on context. A neuron's firing can vary with the stimulus, the current task, the expected reward and the activity around it, so there is rarely one fixed meaning for one firing pattern. The mixed selectivity discussed in an earlier essay, in which single neurons respond to combinations of stimulus, rule and context, is one way the brain builds this dependence into its code. Attention adds another layer: it can amplify one signal and suppress another while the physical input stays the same, changing the gain of processing.
 
-Meaning also depends on situation.
-
-If someone asks:
-
-"Can you pass the salt?"
-
-The literal question concerns ability.
-
-The pragmatic meaning is a request.
-
-Understanding exceeds syntax.
-
-## Indexicals
-
-Words such as:
-
-- I,
-- here,
-- now,
-- this
-
-cannot be interpreted without context.
-
-Their reference changes with speaker, place, and time.
-
-## Common Ground
-
-Conversation depends on shared assumptions.
-
-Speakers rely on information they believe is mutually known.
-
-This shared background is called **common ground**.
-
-## Implicature
-
-People often communicate more than they say explicitly.
-
-If asked:
-
-"Did you like the presentation?"
-
-and someone replies:
-
-"The slides were colorful,"
-
-the likely meaning depends on conversational expectations.
-
-Context creates implicature.
-
-## Perceptual Context
-
-The same sensory input can look different depending on surroundings.
-
-Brightness perception depends on neighboring luminance.
-
-Color depends on illumination and contrast.
-
-Perception is relational.
-
-## Visual Illusions
-
-Many visual illusions exploit context.
-
-A line appears longer because of surrounding geometry.
-
-A patch appears lighter because of its background.
-
-The visual system interprets, not merely records.
-
-## Figure and Ground
-
-Context is often the ground against which a figure appears.
-
-The same shape can change meaning when foreground/background organization shifts.
-
-Earlier themes return.
-
-## Auditory Context
-
-A sound can be interpreted differently depending on preceding sounds.
-
-Speech perception uses expectations about:
-
-- phonemes,
-- words,
-- syntax.
-
-The brain fills gaps.
-
-## Phonemic Restoration
-
-When part of a speech sound is masked by noise, listeners may perceptually restore the missing phoneme.
-
-Context predicts what should be there.
-
-Perception is constructive.
-
-## Memory Context
-
-Retrieval depends on cues.
-
-A memory formed in one context may be easier to recall when similar conditions return.
-
-Context is part of the memory trace.
-
-## State-Dependent Memory
-
-Internal state can also act as context.
-
-Mood or physiological condition can influence retrieval.
-
-Memory is not indexed only by content.
-
-## Context and Concepts
-
-Category membership can depend on comparison class.
-
-A "tall child" may be shorter than a "short adult."
-
-Concepts are often relational.
-
-## Context and Reasoning
-
-A logical form may be constant while human performance changes dramatically with content.
-
-Familiar social contexts often make reasoning easier.
-
-Cognition uses domain knowledge.
-
-## Wason Task Again
-
-Abstract conditional reasoning is difficult for many people.
-
-Put the same logic into a rule about:
-
-permissions,
-social contracts,
-
-and performance often improves.
-
-Context activates relevant schemas.
-
-## Context and Decision
-
-A choice depends on:
-
-- available alternatives,
-- framing,
-- current goals.
-
-Preference is not always stable across contexts.
-
-## Decoy Effect
-
-Adding an inferior option can change preference between two existing options.
-
-This violates simple context-independent choice models.
-
-Human valuation is relational.
-
-## Framing
-
-The description of an outcome changes decision.
-
-Gain frame:
-
-"200 people will be saved."
-
-Loss frame:
-
-"400 people will die."
-
-Equivalent expected outcomes can feel different.
-
-## Context and Emotion
-
-An elevated heartbeat during exercise means something different from the same sensation in a dark alley.
-
-Bodily state is interpreted through context.
-
-Emotion requires appraisal.
-
-## Context and Social Meaning
-
-A gesture acceptable in one culture may be offensive in another.
-
-Social context determines interpretation.
-
-Meaning is not carried by action alone.
-
-## Norms
-
-Behavior is evaluated relative to:
-
-- role,
-- institution,
-- expectation.
-
-Speaking loudly may be appropriate at a stadium and inappropriate in a library.
-
-Context defines norms.
-
-## Role
-
-The same person behaves differently as:
-
-- parent,
-- teacher,
-- friend.
-
-Roles activate different expectations and goals.
-
-Selfhood is context-sensitive.
-
-## Context Switching
-
-Humans rapidly switch between cognitive contexts.
-
-A word used in a technical lecture may activate a different meaning than in casual conversation.
-
-The mind reconfigures interpretation.
-
-## Task Set
-
-Cognitive psychology uses **task set** for the configuration of rules and goals relevant to a task.
-
-Switching tasks requires reconfiguration.
-
-This has measurable costs.
-
-## Context in Neural Activity
-
-A neuron's response can depend on:
-
-- stimulus,
-- task,
-- reward,
-- surrounding activity.
-
-Neural coding is context-dependent.
-
-There is rarely one fixed meaning for one firing pattern.
-
-## Mixed Selectivity
-
-Some neurons encode combinations of:
-
-- context,
-- stimulus,
-- rule.
-
-This allows flexible behavior.
-
-High-dimensional neural representations integrate background conditions.
-
-## Contextual Modulation
-
-Attention can amplify one signal and suppress another.
-
-The physical input may be unchanged.
-
-Context changes processing gain.
-
-## Predictive Processing
-
-Prior expectations provide contextual constraints.
-
-Ambiguous input is interpreted according to what the system expects.
-
-Context enters perception as prior structure.
-
-## Bayesian Interpretation
-
-If two hypotheses explain the same data, context changes their priors.
-
-Thus:
+In predictive processing accounts, context enters perception as prior expectation. Ambiguous input is interpreted in light of what the system expects. In Bayesian terms, context changes the priors of competing hypotheses, so the probability of a hypothesis given the data,
 
 $$
 P(H\mid D,C)
 $$
 
-depends on context C.
+depends on the context $$C$$ as well as on the data $$D$$. Evidence is never evaluated in a vacuum.
 
-Evidence is never evaluated in a vacuum.
+Artificial systems face the same problem. A language model interprets each token using the tokens before it; a vision system uses the layout of a scene; a planner uses the current state and goals. Many language models have an explicit **context window**, a limited number of tokens that can influence the current output, and information outside it no longer has any direct effect, a technical cousin of limited working memory. Retrieval-augmented systems fetch relevant documents and add them to this window, so the same question can receive a different answer because the available background has changed.
 
-## Context in AI
+Programming languages formalize context very precisely. The same identifier can mean different things in different scopes, and languages manage this through namespaces, environments and bindings, so meaning depends on where an expression occurs. Runtime state adds dynamic context: the same function call can behave differently depending on configuration, permissions or locale. Anyone who has seen a program that works on one machine and fails on another has met context as an operational fact.
 
-AI systems also depend on context.
+## Context in science, ethics and identity
 
-A language model interprets a token using preceding tokens.
+An observation becomes significant only inside a theory. A spectral line is just a coloured mark until atomic theory turns it into evidence about energy transitions in atoms. In *Patterns of Discovery* (1958) Norwood Russell Hanson called observations **theory-laden**: background concepts shape what counts as a relevant observation. This does not make evidence arbitrary; it means that seeing scientifically requires a framework. Context also limits how far results travel. A drug that works in one population may behave differently in another, and an intervention can have different effects in different environments. Researchers call the question of whether a finding transfers to other people and conditions **external validity**.
 
-A vision system may use scene structure.
+Ethics and law have always recognized context. The same physical act, one person pushing another, can be an accident, self-defence or assault, depending on intention and circumstances. Identity is similar: a person has stable traits, but different settings bring out different roles and capacities. Social media has made this visible. Alice Marwick and danah boyd described **context collapse**, in which online platforms merge audiences that used to be separate, so that a joke written for friends is read by employers or strangers who lack the context to interpret it.
 
-A planning system uses current state and goals.
+None of this means that anything can mean anything. Context narrows possibilities; it does not make them unlimited. Interpretation remains constrained by structure, convention, evidence and causal history. Many misunderstandings arise because each person assumes the context is shared when it is not, and making assumptions explicit often resolves the conflict.
 
-## Context Window
-
-Some computational systems explicitly maintain a limited context window.
-
-Information outside it may no longer influence current processing directly.
-
-This creates a technical analogue of bounded memory.
-
-## Retrieval-Augmented Systems
-
-External retrieval can supply relevant context dynamically.
-
-The system's answer changes because its accessible background changes.
-
-Representation and context interact.
-
-## Context in Programming
-
-The same identifier can mean different things in different scopes.
-
-Programming languages formalize context through:
-
-- namespaces,
-- environments,
-- bindings.
-
-Meaning depends on where an expression occurs.
-
-## Dynamic Context
-
-Runtime state can change interpretation.
-
-A function call may behave differently depending on:
-
-- configuration,
-- permissions,
-- locale.
-
-Context is operational.
-
-## Context in Science
-
-An observation gains significance inside a theory.
-
-A spectral line is not just a colored mark.
-
-Within atomic theory, it becomes evidence about energy transitions.
-
-Scientific facts are interpreted through conceptual context.
-
-## Theory-Ladenness
-
-Philosophers speak of observations as **theory-laden**.
-
-Background concepts influence what counts as relevant observation.
-
-This does not imply evidence is arbitrary.
-
-It means seeing scientifically requires a framework.
-
-## Context and Causality
-
-An intervention may have different effects in different environments.
-
-A drug effective in one population may behave differently in another.
-
-Causal relations can be context-sensitive.
-
-## External Validity
-
-A result established in one setting may not generalize.
-
-Researchers ask:
-
-Does this finding transfer to other populations and conditions?
-
-Context limits generalization.
-
-## Context and Ethics
-
-Actions are evaluated partly through circumstances.
-
-The same physical act can be:
-
-- accident,
-- self-defense,
-- aggression.
-
-Intent and context matter morally and legally.
-
-## Context and Identity
-
-A person is not exactly the same behavioral system in every environment.
-
-Different contexts reveal:
-
-- roles,
-- capacities,
-- traits.
-
-Identity has stability, but expression is conditional.
-
-## Context Collapse
-
-Online platforms can merge audiences that were previously separate.
-
-A message intended for one social group reaches another.
-
-This is called **context collapse**.
-
-Interpretation problems follow.
-
-## Context Is Not Unlimited Relativism
-
-Context matters.
-
-But it does not mean:
-
-anything can mean anything.
-
-Interpretation is constrained by:
-
-- structure,
-- convention,
-- evidence,
-- causal history.
-
-Context narrows possibilities.
-
-## Hidden Context
-
-Many misunderstandings occur because people assume different background information.
-
-Each speaker thinks the context is shared.
-
-It is not.
-
-Making assumptions explicit often resolves conflict.
-
-## Context as Model Selection
-
-At a computational level, context helps choose:
-
-which model applies now?
-
-The same input may require different processing under different tasks.
-
-Context is a control signal for interpretation.
-
-## Context as Compression
-
-We do not state every assumption every time.
-
-Context allows communication to be efficient.
-
-Shared background compresses messages.
-
-Without context, every sentence would need enormous explanation.
-
-## The Cost of Context Dependence
-
-Context makes cognition flexible.
-
-It also makes systems harder to predict.
-
-A rule that works in one environment may fail in another.
-
-Generalization becomes difficult.
-
-## The Philosophical Lesson
-
-Context is not decoration around meaning.
-
-It is part of the machinery that creates meaning.
-
-Perception, memory, reasoning, emotion, and language all depend on background structure.
-
-The same signal can become a different message in a different world.
-
-## The Next Question
-
-Context helps organize interpretation.
-
-But minds also use larger structured packages of knowledge:
-
-- stereotyped situations,
-- expected roles,
-- default assumptions.
-
-In cognitive science and AI, these structures are often called:
-
-**frames.**
+At a computational level, context acts as a control signal that selects which model applies now, so the same input can be processed differently under different tasks. It also works as compression: because speakers share background, they do not need to state every assumption, and without that sharing every sentence would need an enormous explanation. The price of this flexibility is unpredictability. A rule that works in one setting may fail in another, which makes generalization difficult for people and machines alike. Context, then, is not decoration around meaning. It is part of the machinery that produces meaning, and the same signal, placed in a different world, becomes a different message.

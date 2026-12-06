@@ -11,427 +11,124 @@ tags:
    - mathematics
 ---
 
-Number theory studies integers.
-
-That sounds narrow.
-
-It is not.
-
-From the simple sequence:
+Number theory studies the integers, which sounds like a narrow subject. It is not. From the plain sequence
 
 $$
 0,1,2,3,\ldots
 $$
 
-emerge questions involving:
+come questions about primes, divisibility, equations, infinity and computation, some of them easy to state and still unanswered after two thousand years. Number theory was long praised as the purest branch of mathematics, the one with no practical use. Today it protects online banking. And for the story of this chapter it matters for a third reason: arithmetic is rich enough to describe formal systems, including itself, which is exactly what Gödel needed.
 
-- primes,
-- divisibility,
-- equations,
-- infinity,
-- computation.
+## Primes and factorisation
 
-Number theory became central to both pure mathematics and modern cryptography.
-
-## Integers
-
-The integers are:
+The integers
 
 $$
 \mathbb{Z}=\{\ldots,-2,-1,0,1,2,\ldots\}
 $$
 
-Their basic operations are:
-
-- addition,
-- subtraction,
-- multiplication.
-
-Division introduces complications.
-
-## Divisibility
-
-We say:
+can be added, subtracted and multiplied freely, but division does not always work, and that is where the interesting structure begins. We write
 
 $$
 a\mid b
 $$
 
-if there exists an integer k such that:
+when $$a$$ divides $$b$$, that is, when there is an integer $$k$$ with
 
 $$
 b=ak
 $$
 
-Divisibility organizes arithmetic structure.
-
-## Prime Numbers
-
-A positive integer greater than 1 is **prime** if its only positive divisors are:
-
-- 1,
-- itself.
-
-Examples:
-
-$$
-2,3,5,7,11,\ldots
-$$
-
-Primes are the building blocks of integers.
-
-## Fundamental Theorem of Arithmetic
-
-Every integer greater than 1 can be factored uniquely into primes, apart from order.
-
-For example:
+A positive integer greater than 1 is **prime** if its only positive divisors are 1 and itself: $$2,3,5,7,11,\ldots$$ The **Fundamental Theorem of Arithmetic** says that every integer greater than 1 can be written as a product of primes in exactly one way, apart from the order of the factors. For example,
 
 $$
 60=2^2\cdot3\cdot5
 $$
 
-This is the **Fundamental Theorem of Arithmetic**.
+Primes are therefore the atoms of multiplication, and the uniqueness of factorisation is what makes many later arguments work, including Gödel's coding of formulas as numbers.
 
-It gives integers a unique multiplicative structure.
-
-## Infinitely Many Primes
-
-Euclid proved there are infinitely many primes.
-
-Suppose there were only finitely many:
+Around 300 BC, Euclid's *Elements* proved that there are infinitely many primes. Suppose the primes were only
 
 $$
 p_1,p_2,\ldots,p_n
 $$
 
-Consider:
+and consider
 
 $$
 N=p_1p_2\cdots p_n+1
 $$
 
-N is not divisible by any listed prime.
+Dividing $$N$$ by any of the listed primes leaves remainder 1, so $$N$$ has a prime factor that is not on the list. The list was not complete after all. The proof is two lines long and has never needed improvement.
 
-So another prime must exist.
-
-## Distribution of Primes
-
-Primes become less frequent as numbers grow.
-
-But they never disappear.
-
-Their distribution is irregular enough to appear mysterious and regular enough to admit deep theorems.
-
-## Prime Number Theorem
-
-The Prime Number Theorem says the number of primes up to x is approximately:
+Primes thin out as numbers grow, but they never stop. Their exact positions look irregular, yet their overall density follows a law. The **Prime Number Theorem**, proved independently by Jacques Hadamard and Charles de la Vallée Poussin in 1896, says that the number of primes up to $$x$$ is approximately
 
 $$
 \frac{x}{\ln x}
 $$
 
-for large x.
+for large $$x$$. Up to one million, for example, the formula gives about 72,000, and the true count is 78,498; the ratio of the two tends to 1 as $$x$$ grows. Primes are completely determined by a simple definition, yet locally they behave almost like random numbers. Deterministic does not mean simple or predictable.
 
-A seemingly chaotic sequence has asymptotic structure.
+## Algorithms and remainders
 
-## Greatest Common Divisor
+Number theory and computation have been linked from the start. The **greatest common divisor** $$\gcd(a,b)$$ is the largest positive integer that divides both $$a$$ and $$b$$. Euclid's *Elements* also gives the method for finding it: replace the pair $$(a,b)$$ with $$(b, r)$$, where $$r$$ is the remainder when $$a$$ is divided by $$b$$, and repeat until the remainder is zero. For 252 and 105 the steps are $$(252,105)$$, $$(105,42)$$, $$(42,21)$$, $$(21,0)$$, so the answer is 21. The Euclidean algorithm is one of the oldest algorithms still in daily use, and it is fast: the number of steps grows only with the number of digits.
 
-The **greatest common divisor** of a and b is the largest positive integer dividing both.
-
-It is written:
-
-$$
-\gcd(a,b)
-$$
-
-The Euclidean algorithm computes it efficiently.
-
-## Euclidean Algorithm
-
-Repeated division with remainder gives:
-
-$$
-\gcd(a,b)
-$$
-
-This is one of the oldest algorithms in mathematics.
-
-Number theory and computation have been linked for millennia.
-
-## Modular Arithmetic
-
-In modular arithmetic, numbers are considered according to their remainder.
-
-We write:
+Remainders lead to **modular arithmetic**. We write
 
 $$
 a\equiv b \pmod n
 $$
 
-if n divides $$a-b$$.
-
-This creates a cyclic arithmetic.
-
-## Clock Arithmetic
-
-Modulo 12:
+when $$n$$ divides $$a-b$$, so that numbers with the same remainder are treated as equal. A clock is the familiar example:
 
 $$
 10+5\equiv3\pmod{12}
 $$
 
-This resembles a clock.
-
-Modular arithmetic is fundamental in cryptography and computer science.
-
-## Congruence Classes
-
-Modulo n, integers are partitioned into equivalence classes.
-
-Numbers with the same remainder are treated as equivalent.
-
-This connects arithmetic to the broader concept of equivalence relations.
-
-## Fermat's Little Theorem
-
-If p is prime and a is not divisible by p, then:
+Five hours after ten o'clock it is three o'clock. Modulo $$n$$ the integers fall into $$n$$ classes, an example of the general idea of an equivalence relation, and arithmetic becomes cyclic. Pierre de Fermat noticed in 1640 a striking regularity: if $$p$$ is prime and $$a$$ is not divisible by $$p$$, then
 
 $$
 a^{p-1}\equiv1\pmod p
 $$
 
-This theorem is important in modular arithmetic and cryptographic algorithms.
-
-## Euler's Theorem
-
-A generalization uses Euler's totient function $$\varphi(n)$$:
+Leonhard Euler generalised this using his totient function $$\varphi(n)$$, the count of numbers up to $$n$$ that share no factor with $$n$$:
 
 $$
 a^{\varphi(n)}\equiv1\pmod n
 $$
 
-when a and n are coprime.
+whenever $$a$$ and $$n$$ are coprime. For two centuries this was a beautiful but useless fact. In 1977 Ron Rivest, Adi Shamir and Leonard Adleman built the RSA public-key cryptosystem on it. A public key contains the product of two large primes; encryption raises a message to a power modulo that product, and Euler's theorem guarantees that the right second power undoes the first. Finding that second power requires knowing the two primes, and nobody knows a fast way to recover them from their product. Other public-key systems rest on the difficulty of discrete logarithms instead. Pure mathematics became infrastructure.
 
-This sits behind RSA-style reasoning.
+RSA's security rests on computational difficulty, not on logical impossibility. Factoring is perfectly decidable: try every possible divisor and you will finish. You just will not finish in the lifetime of the universe for numbers with hundreds of digits. This is the difference between complexity and computability, and number theory supplies examples of both.
 
-## Diophantine Equations
+## Equations and open questions
 
-A **Diophantine equation** seeks integer solutions to polynomial equations.
-
-Example:
+A **Diophantine equation** asks for integer solutions of a polynomial equation. Some have rich families of solutions. The equation
 
 $$
 x^2+y^2=z^2
 $$
 
-Integer solutions form Pythagorean triples.
-
-## Fermat's Last Theorem
-
-Fermat claimed that for integers $$n>2$$:
-
-$$
-x^n+y^n=z^n
-$$
-
-has no positive integer solutions.
-
-The theorem resisted proof for centuries.
-
-Andrew Wiles finally proved it in the 1990s using deep modern mathematics.
-
-A simple statement can require enormous theory.
-
-## Pell's Equation
-
-Another classical form is:
+has the Pythagorean triples, such as $$(3,4,5)$$ and $$(5,12,13)$$. Pell's equation
 
 $$
 x^2-Dy^2=1
 $$
 
-for nonsquare D.
-
-It has rich infinite families of integer solutions.
-
-Number theory repeatedly turns simple equations into deep structure.
-
-## Perfect Numbers
-
-A perfect number equals the sum of its proper positive divisors.
-
-For example:
+with $$D$$ not a perfect square, always has infinitely many solutions; for $$D=2$$ they begin $$(3,2)$$, $$(17,12)$$, $$(99,70)$$. Others have none. Around 1637 Fermat wrote in the margin of a book that for every $$n>2$$ the equation
 
 $$
-6=1+2+3
+x^n+y^n=z^n
 $$
 
-The concept connects to Mersenne primes.
+has no solutions in positive integers, and that the margin was too small for his proof. The statement resisted every attempt for more than 350 years. Andrew Wiles finally proved it, with a gap repaired together with Richard Taylor, in work published in 1995. It needed elliptic curves and modular forms, theories that did not exist in Fermat's time. A simple statement can require enormous machinery.
 
-Ancient arithmetic questions remain active today.
+Other ancient questions remain open. A perfect number equals the sum of its proper divisors, like $$6=1+2+3$$ or $$28=1+2+4+7+14$$. Euclid and Euler together showed that the even perfect numbers correspond exactly to Mersenne primes, primes of the form $$2^p-1$$, but nobody knows whether there are infinitely many of them, or whether any odd perfect number exists. Twin primes, pairs that differ by 2 such as $$(3,5)$$, $$(5,7)$$ and $$(11,13)$$, may or may not go on forever. In 2013 Yitang Zhang proved that infinitely many pairs of primes lie within 70 million of each other, and later collaborative work brought that bound down to 246, but 2 is still out of reach. Goldbach's conjecture, from a 1742 letter to Euler, says that every even number greater than 2 is the sum of two primes. It has been checked by computer for every even number up to $$4 \times 10^{18}$$, and there is still no proof.
 
-## Twin Primes
+These examples show the difference between evidence and proof very clearly. Checking finitely many cases, however many, cannot establish a claim about all integers, while a single counterexample can destroy one. History has warnings. George Pólya conjectured in 1919 that, up to any number, at least half of the numbers have an odd number of prime factors. The conjecture held for every case anyone checked, until it was disproved in 1958, and the smallest counterexample, found in 1980, is 906,150,257.
 
-Twin primes differ by 2:
+## Arithmetic that talks about itself
 
-$$
-(3,5), (5,7), (11,13)
-$$
+The most important fact about number theory for this chapter is that arithmetic can encode things that are not obviously numbers: finite sequences, strings of symbols, proofs and computations. Unique factorisation makes this possible. A sequence of numbers can be stored as the exponents of successive primes, and a formula is a sequence of symbols. This is the idea behind Gödel numbering, which later pieces describe in detail. Through it, statements about formulas and proofs become statements about numbers, and number theory becomes a language in which mathematics can talk about mathematics.
 
-Are there infinitely many?
-
-This remains unproved.
-
-Number theory contains elementary questions beyond current knowledge.
-
-## Goldbach's Conjecture
-
-Goldbach's conjecture says every even integer greater than 2 is the sum of two primes.
-
-It has been checked computationally for huge ranges.
-
-No general proof is known.
-
-Evidence is not proof.
-
-## Patterns and Proof
-
-Number theory vividly separates:
-
-- observed regularity,
-- deductive theorem.
-
-A conjecture can survive trillions of tests and still lack proof.
-
-Finite computation cannot automatically establish a universal claim over all integers.
-
-## Counterexamples
-
-One counterexample can destroy a universal conjecture.
-
-This asymmetry is central.
-
-Verification may require infinite coverage.
-
-Refutation may require one case.
-
-## Number Theory and Logic
-
-Arithmetic is expressive enough to encode:
-
-- sequences,
-- proofs,
-- computations.
-
-This fact becomes crucial for Gödel.
-
-Number theory is not just about numbers.
-
-It can encode syntax.
-
-## Gödel Numbering Preview
-
-Gödel assigned numbers to:
-
-- symbols,
-- formulas,
-- proofs.
-
-Arithmetic could then represent metamathematical statements.
-
-Number theory became a language in which mathematics could talk about mathematics.
-
-## Recursive Functions
-
-Many number-theoretic functions are computable.
-
-Examples include:
-
-- addition,
-- multiplication,
-- gcd.
-
-But not every arithmetically definable relation is decidable by an algorithm.
-
-This will matter later.
-
-## Hilbert's Tenth Problem
-
-Hilbert asked for a general algorithm to decide whether any Diophantine equation has an integer solution.
-
-Matiyasevich, building on work by Davis, Putnam, and Robinson, showed that no such algorithm exists.
-
-Number theory contains undecidable questions.
-
-## Cryptography
-
-Modern public-key cryptography relies on number-theoretic problems.
-
-Examples include:
-
-- integer factorization,
-- discrete logarithms.
-
-Pure mathematics became infrastructure.
-
-## RSA
-
-RSA uses properties of modular arithmetic and large primes.
-
-Its security depends on computational difficulty, not logical impossibility.
-
-A problem can be decidable but practically hard.
-
-## Complexity vs Computability
-
-This distinction is essential.
-
-Some questions are:
-
-- computable but expensive.
-
-Others are:
-
-- uncomputable in principle.
-
-Number theory contains examples relevant to both.
-
-## Random-Looking Determinism
-
-Prime numbers are completely deterministic.
-
-Yet their local distribution often appears irregular.
-
-This reminds us that:
-
-deterministic
-
-does not mean:
-
-simple or predictable.
-
-## The Philosophical Lesson
-
-Number theory reveals how much complexity can emerge from elementary arithmetic.
-
-Integers are simple to define.
-
-Their global structure is not.
-
-This makes arithmetic the perfect testing ground for formal reasoning.
-
-## The Next Question
-
-If arithmetic can be formalized, perhaps mathematics can become mechanical.
-
-Could a procedure:
-
-- generate proofs,
-- settle every theorem,
-- replace mathematical insight?
-
-That was one of the great dreams of modern logic.
-
-The next question is:
-
-**Can mathematics be mechanized?**
+The same expressive power brings undecidability. Addition, multiplication and the gcd are all computable, but not every relation that can be defined in arithmetic can be decided by an algorithm. In 1900 Hilbert's tenth problem asked for a general method to decide whether any Diophantine equation has an integer solution. Building on decades of work by Martin Davis, Hilary Putnam and Julia Robinson, Yuri Matiyasevich showed in 1970 that no such method exists. The question that Fermat asked about one equation cannot be answered mechanically for all of them. Integers are simple to define, but their global structure is not, and that combination makes arithmetic the natural testing ground for the hope that mathematics itself could be reduced to a mechanical procedure.

@@ -9,34 +9,14 @@ tags:
    - memory
 ---
 
-I was watching a film when the father character began speaking to his son, and for a few seconds I stopped hearing the actor.
+I was watching a film when the father character began speaking to his son, and for a few seconds I stopped hearing the actor. I heard my father.
 
-I heard my father.
+The words were not identical to anything I can remember him saying. It was the tone that felt familiar: the insistence that an opportunity was right in front of you and that you should not be careless enough to let it pass. The fictional father was speaking inside another family, but the sentence crossed into mine.
 
-The words were not identical to anything I can remember him saying. It was the tone that felt familiar: the insistence that an opportunity was in front of you and that you should not be careless enough to let it pass. The fictional father was speaking inside another family, but the sentence crossed into mine.
+At that time I had also started running to reduce stress, so the running scenes in the film felt closer than they otherwise might have. It was one of those periods when something enters your own life and suddenly seems to be everywhere. Still, it was the father scene that stayed with me.
 
-At that time, I had also started running to reduce stress. That made the running scenes in the film feel closer than they otherwise might have. It was one of those periods when something enters your own life and suddenly becomes more visible everywhere else.
+Parents repeat themselves. Advice becomes so familiar that it loses its edges, especially when it comes from someone who has been advising you since childhood. The same sentence, spoken by a stranger on a screen, can sound new because the history around it is gone. Then recognition arrives: I have heard this before. And the story suddenly has a layer the director never put there.
 
-The father scene stayed with me more strongly.
+Years later I do not remember most of what I wrote about the movie. I had opinions about the plot and the performances, as people usually do. What remained was smaller. A father on a screen began talking, and for a moment mine answered.
 
-Parents repeat themselves. Advice becomes familiar enough to lose its edges, especially when it comes from someone who has been advising you since childhood. The same sentence, spoken by a stranger in a film, can suddenly sound new because the history around it is gone.
-
-Then recognition arrives.
-
-I have heard this before.
-
-Years later, I do not remember most of what I wrote about the movie. I had opinions about the plot and the performances, as people usually do after watching something.
-
-What remained was smaller.
-
-A father on a screen began talking.
-
-For a moment, mine answered.
-
-A familiar voice inside a film can disturb the boundary between fiction and life. The screen is doing one thing, memory another. Suddenly the story has an extra layer the director did not put there.
-
-Voices are especially good at this. A face can be forgotten slowly, but a voice returns with frightening precision.
-
-For a moment, the film is no longer only a film.
-
-Someone from outside it has entered the room.
+A face fades slowly, but a voice can come back with frightening precision. For those few seconds the film was no longer only a film. Someone from outside it had entered the room.

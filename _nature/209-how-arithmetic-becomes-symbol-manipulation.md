@@ -13,451 +13,69 @@ tags:
    - proof
 ---
 
-When a child learns:
+When a child learns that $$2+3=5$$, the symbols carry a picture: two apples and three apples make five apples. Formal mathematics deliberately removes that picture. The expression becomes a string of five tokens, `2`, `+`, `3`, `=` and `5`, and what can be done with it is decided by grammar and rules, not by imagining apples. Arithmetic becomes **symbol manipulation**. My claim in this piece is that this is less strange than it sounds: we have been calculating without meaning since primary school, and formal arithmetic only makes the habit explicit and checkable.
 
-$$
-2+3=5
-$$
+The reason for stripping away meaning is that meaning, though powerful, is slippery. Two people can have different intuitions about what follows from what, and a famous mathematician's "obviously" has hidden more than one error. Formalisation asks for something stricter: can each step be checked without guessing what the symbols mean? If it can, then disagreements about a proof become disagreements about whether a rule was applied correctly, and those can be settled by looking.
 
-the symbols usually carry meaning.
+## The numeral is not the number
 
-Two apples plus three apples make five apples.
+The first step is to separate a number from the marks that represent it. The symbol `5` is not the number five. The same number is `V` in Roman numerals, `101` in binary and `SSSSS0` in the successor notation of formal arithmetic. Just as the word "tree" is not a tree, a numeral is not a number. A formal system works only with numerals; semantics is the separate story that connects numerals to numbers.
 
-Formal mathematics can remove that intuitive picture.
-
-The expression becomes a string governed by rules.
-
-Arithmetic becomes **symbol manipulation**.
-
-## Why Strip Away Meaning?
-
-Meaning is powerful.
-
-It is also slippery.
-
-People may disagree about intuition.
-
-Formalization asks for something stricter:
-
-Can each step be checked without guessing what the symbols mean?
-
-That is the appeal of syntax.
-
-## Symbol Tokens
-
-Consider:
-
-$$
-2+3=5
-$$
-
-At one level, this contains tokens:
-
-- `2`,
-- `+`,
-- `3`,
-- `=`,
-- `5`.
-
-A formal system treats these according to grammar and rules.
-
-## Numerals Are Representations
-
-The symbol:
-
-`5`
-
-is not the number five itself.
-
-Other representations include:
-
-`V`
-
-in Roman numerals.
-
-`101`
-
-in binary.
-
-`SSSSS0`
-
-in successor notation.
-
-One abstract number can have many symbolic forms.
-
-## Representation vs Object
-
-This repeats a central lesson:
-
-the word is not the thing.
-
-Likewise:
-
-the numeral is not the number.
-
-Formal systems manipulate numerals.
-
-Semantics relates them to mathematical objects.
-
-## Syntax
-
-Syntax says which strings are legal.
-
-For example:
-
-$$
-(2+3)=5
-$$
-
-may be legal.
-
-A malformed string may not be.
-
-Formal correctness begins with grammar.
-
-## Rewriting
-
-Arithmetic can be viewed through rewriting rules.
-
-Example:
-
-$$
-a+0 \rightarrow a
-$$
-
-and:
-
-$$
-a+S(b)\rightarrow S(a+b)
-$$
-
-Repeated rewrites compute sums.
-
-Calculation becomes transformation of strings.
-
-## Example: 2 + 1
-
-Using successor notation:
-
-$$
-SS0+S0
-$$
-
-Apply:
-
-$$
-a+S(b)\rightarrow S(a+b)
-$$
-
-giving:
-
-$$
-S(SS0+0)
-$$
-
-Then:
-
-$$
-a+0\rightarrow a
-$$
-
-giving:
-
-$$
-SSS0
-$$
-
-The result corresponds to 3.
-
-## Computation as Normalization
-
-A calculation can be seen as reducing an expression to a **normal form**.
-
-The starting expression is transformed until no rule applies.
-
-Lambda calculus used the same idea.
-
-Computation and proof share structural themes.
-
-## Algebraic Manipulation
-
-Consider:
-
-$$
-x+2=5
-$$
-
-Subtracting 2 from both sides yields:
-
-$$
-x=3
-$$
-
-Formally, this is not "moving the 2."
-
-It is applying equality-preserving transformations justified by rules.
-
-School shortcuts hide formal structure.
-
-## Equality Rules
-
-Equality supports principles such as substitution:
-
-if:
-
-$$
-a=b
-$$
-
-then expressions containing a can often replace it with b under suitable conditions.
-
-This is one reason equality is so powerful.
-
-## Proof as Rewriting
-
-Many proofs can be viewed as sequences of transformations preserving truth or derivability.
-
-The mathematician sees meaning.
-
-The formal checker sees legal steps.
-
-Both operate on the same symbolic object at different levels.
-
-## Algorithms Are Symbol Rules
-
-Long addition is mechanical.
-
-So is long multiplication.
-
-An algorithm specifies:
-
-- local transformations,
-- control order.
-
-Arithmetic procedures are formal symbol-processing systems.
-
-## Carrying Digits
-
-When we add:
+Choosing a representation is not a neutral act, because good notation does part of the work. Consider adding
 
 ```
   58
 + 67
 ```
 
-we manipulate decimal digits according to place-value rules.
+We add 8 and 7, write 5 and carry 1, then add 5, 6 and the carried 1 to get 12, and read off 125. Nowhere did we think about 125 objects. We followed rules about digits, and the rules work because place-value notation encodes powers of ten. Try the same sum in Roman numerals, LVIII plus LXVII, and the lack of structure in the notation becomes painful; this is one reason European merchants gradually switched to Hindu–Arabic numerals after Fibonacci's *Liber Abaci* of 1202 described them. The digit rules change from base to base, while the relations between the numbers stay the same.
 
-The carry operation encodes base-10 arithmetic.
+Computers take this layering to an extreme. At the mathematical level a computer adds integers. At the software level it combines bit patterns. At the hardware level, voltages pass through logic gates that implement the carry rule for base 2. One addition spans several layers of representation, and only the top layer is about numbers at all.
 
-The algorithm works because the notation has structure.
+## Calculation as rewriting
 
-## Different Bases
-
-The same arithmetic works in:
-
-- binary,
-- decimal,
-- hexadecimal.
-
-The symbol rules change.
-
-The underlying number relations do not.
-
-Representation and arithmetic must be distinguished.
-
-## Machines Exploit Representation
-
-Computers usually represent integers in binary.
-
-Addition is implemented through digital circuits.
-
-At the hardware level:
-
-- voltages,
-- logic gates.
-
-At the software level:
-
-- bit patterns.
-
-At the mathematical level:
-
-- integers.
-
-One computation spans multiple representational layers.
-
-## Formal Derivation vs Calculation
-
-A **calculation** transforms an expression to a value.
-
-A **proof** establishes that a proposition follows.
-
-The distinction can blur.
-
-For example, evaluating both sides of an equation may prove equality for a concrete case.
-
-## Proof Checking Can Ignore Meaning
-
-Suppose a proof is fully formalized.
-
-A checker only asks:
-
-- is line 7 legal?
-- does it follow from lines 3 and 5?
-
-It does not need to know what multiplication "really means."
-
-This is the dream of mechanical verification.
-
-## Semantic Interpretation Returns
-
-But why care whether the final string is derivable?
-
-Because the formal system is interpreted as mathematics.
-
-Syntax produces consequence.
-
-Semantics gives consequence significance.
-
-## Formalization Creates Distance
-
-When arithmetic becomes symbol manipulation, we gain:
-
-- rigor,
-- mechanization,
-- reproducibility.
-
-We lose some immediate intuitive meaning.
-
-The formal layer is deliberately austere.
-
-## Multiple Models
-
-A formal arithmetic theory can have models beyond the intended natural numbers.
-
-So the same symbolic derivations may be true in multiple structures.
-
-Formal syntax cannot by itself force the intended interpretation completely.
-
-## Meta-Mathematics
-
-Once proofs are strings, they can be studied mathematically.
-
-We can ask:
-
-- How long is this proof?
-- Does this sequence obey the rules?
-- Is this formula derivable?
-
-Proofs become data.
-
-## Encoding Strings
-
-Any finite string over a finite alphabet can be encoded as a natural number.
-
-This is straightforward in principle.
-
-For example, assign each symbol a number and encode the sequence systematically.
-
-Now syntax becomes arithmetic.
-
-## Prime-Power Encoding
-
-One classic encoding method uses prime numbers.
-
-Suppose symbols have codes:
+Formal arithmetic replaces school algorithms with even simpler rules that rewrite strings. Two rules are enough for addition in successor notation:
 
 $$
-a_1,a_2,\ldots,a_n
+a+0 \rightarrow a \qquad\qquad a+S(b)\rightarrow S(a+b)
 $$
 
-Then encode the sequence as:
+The first says that adding zero changes nothing; the second, that adding the successor of $$b$$ is the same as adding $$b$$ and then taking one successor. To compute two plus one, the second rule applies to $$SS0+S0$$ with $$b=0$$, and then the first rule applies to the inner sum:
 
 $$
-2^{a_1}3^{a_2}5^{a_3}\cdots p_n^{a_n}
+SS0+S0 \;\rightarrow\; S(SS0+0) \;\rightarrow\; SSS0
 $$
 
-Unique prime factorization lets us recover the sequence.
+No rule applies to $$SSS0$$, and read back as a number it is 3. A calculation in this view reduces an expression to a **normal form**, a string to which no rule applies.
 
-## Why Unique Factorization Matters
+For this to deserve the name "calculation", two things must be true, and they are the real content of the idea. The first is **termination**: every sequence of rewrites must stop. Here it does, because each use of the second rule pushes the addition one step further into the second argument, which gets shorter. The second is **confluence**: if more than one rule applies, the choice must not change the final answer. Take $$(0+S0)+S0$$. Working from the outside first gives
 
-The Fundamental Theorem of Arithmetic guarantees a unique prime decomposition.
+$$
+(0+S0)+S0 \;\rightarrow\; S((0+S0)+0) \;\rightarrow\; S(0+S0) \;\rightarrow\; SS(0+0) \;\rightarrow\; SS0
+$$
 
-So one natural number can unambiguously encode one finite symbol sequence under the scheme.
+while working from the inside first gives
 
-Number theory becomes a storage medium.
+$$
+(0+S0)+S0 \;\rightarrow\; S(0+0)+S0 \;\rightarrow\; S0+S0 \;\rightarrow\; S(S0+0) \;\rightarrow\; SS0
+$$
 
-## Syntax Becomes Arithmetic Property
+Different paths, same normal form. Only because both properties hold can we speak of *the* value of an expression. For the lambda calculus, discussed earlier in the series, Alonzo Church and J. Barkley Rosser proved the corresponding confluence result in 1936, and it is still called the Church–Rosser property.
 
-Once formulas are numbers, the property:
+This is not only a textbook exercise. The proof assistant Lean defines addition on its natural numbers by exactly these two equations, recursing on the second argument, and in principle it can confirm a fact such as $$2+2=4$$ by unfolding these definitions on both sides until they agree. (In practice the kernel speeds up large numerals with fast binary arithmetic, but the definition it trusts is the successor one.) The rules never need to know what four is.
 
-"x encodes a valid formula"
+School algebra hides the same structure. To solve $$x+2=5$$ we "move the 2 to the other side" and get $$x=3$$. Formally nothing moves. We apply a rule that preserves equality, subtracting 2 from both sides, and then simplify. Equality comes with its own rules, above all substitution: if $$a=b$$, then $$b$$ may replace $$a$$ inside a larger expression, under suitable conditions about variables. This one rule does a large share of the work in algebra, and the familiar shortcuts are compressed versions of it.
 
-can itself be represented arithmetically.
+## Calculation and proof
 
-Likewise:
+A calculation transforms an expression into a value; a proof shows that a statement follows from axioms. The line between them is thin. Evaluating both sides of $$2+1=3$$ to the same normal form proves that particular equation. More generally, a fully formal proof is a sequence of lines in which each line is an axiom or follows from earlier lines by a rule. A checker asks only whether line 7 is legal and whether it really follows from lines 3 and 5. It does not need to know what multiplication "really means". The mathematician who wrote the proof sees meaning in it; the checker sees legal moves. Both look at the same object at different levels.
 
-"x encodes a proof of formula y."
+This is what made mechanical verification possible, and the gains are clear: every step is visible, machines can check the steps, and anyone running the same check gets the same answer. The cost is distance from intuition. A formal proof of a simple fact can be long and nearly unreadable, as the seven-line TNT derivation of one plus one in the previous piece showed. My own judgement is that this cost is worth paying only at the bottom layer. Nobody should read formal proofs for pleasure, but it is a great comfort that they can exist, and that a machine can stand behind the readable proofs we actually write.
 
-This is the crucial transition.
+Meaning does return at the end. Nobody cares whether a string is derivable unless the system is read as being about numbers. Syntax produces consequences; semantics makes them matter. And syntax alone cannot fix the meaning completely: the axioms of arithmetic are also true in nonstandard models with extra elements beyond the ordinary numbers, so every derivation is equally valid there. The formal layer constrains the interpretation without determining it.
 
-## A System Talking About Its Own Strings
+## Proofs as data
 
-Normally, statements about formulas belong to a metalanguage.
+Once proofs are strings, they become objects that mathematics can study. We can ask how long a proof is, whether a sequence of lines obeys the rules, or whether a formula is derivable at all. This is metamathematics, and it treats proofs as data. Because strings over a finite alphabet can be packed into single numbers, these questions can even be turned into questions of arithmetic; the next piece shows Gödel's way of doing the packing.
 
-Encoding moves those statements into arithmetic.
-
-Arithmetic can now represent metamathematical claims about arithmetic syntax.
-
-The object/meta distinction folds inward.
-
-## Formal Self-Reference Approaches
-
-Self-reference no longer requires the phrase:
-
-"This sentence."
-
-A statement can refer to the number encoding itself.
-
-Indirect self-reference becomes precise.
-
-This is far more powerful than linguistic trickery.
-
-## Mechanization Creates Its Own Limits
-
-The irony is profound.
-
-Formalizing mathematics makes it mechanical.
-
-That mechanization allows formulas and proofs to be encoded.
-
-That encoding allows self-reference.
-
-Self-reference then reveals limits of the formal system.
-
-The path to incompleteness begins with successful formalization.
-
-## The Philosophical Lesson
-
-Arithmetic becomes symbol manipulation when we separate:
-
-- formal representation,
-- semantic interpretation.
-
-This separation allows machines to calculate and verify.
-
-It also allows mathematics to treat its own expressions as mathematical objects.
-
-## The Next Question
-
-To make that step precise, we need a systematic encoding.
-
-Gödel's great technical move was to assign numbers to:
-
-- symbols,
-- formulas,
-- proofs.
-
-This is called:
-
-**Gödel numbering.**
+That is where the story turns. Formalising arithmetic was meant to make it secure by making it mechanical, and in the sense described here it succeeded: calculation and proof checking really are rule-following on strings. But rule-following on strings is itself something arithmetic can describe, and a system that can describe its own rules can be made to describe itself. Gödel used exactly that to show that no such system captures every arithmetic truth. The success of formalisation is what made its limits visible.

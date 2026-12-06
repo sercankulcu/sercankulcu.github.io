@@ -9,26 +9,12 @@ tags:
    - humor
 ---
 
-I had a simple theory about okey: the game needed more than tiles and four players.
+Someone suggested playing okey in a modern coffee shop, and I looked at the table and knew it would not work. It was too small.
 
-It needed a large table. It needed tea in the familiar glass and saucer. In my memory, it also came with the smoky air of the places where I had learned to play it, even if that part is better left in the past.
+I had a simple theory about okey: the game needed more than a set of tiles and four players. It needed a large table. It needed tea in the familiar tulip glass on its small saucer. In my memory it also came with the smoky air of the places where I had learned to play, although that part is better left in the past.
 
-This created a problem when someone suggested playing in a modern coffee shop.
+Okey takes up space. Each player has a rack of fourteen or fifteen tiles standing in front of them, discarded tiles collect at every corner, and the draw pile sits in the middle. Add four cups, four pairs of elbows, hands reaching across, and conversation that needs room to lean back. On a small café table, a relaxed game turns into a negotiation over square centimetres.
 
-The table was too small.
+Nothing in the rules forbade the place. The game does not ask for a particular chair, glass or room. But through repetition the setting had become part of the game for me. The click of the tiles belonged with certain sounds, the tea belonged with certain objects, and the table belonged with enough space to forget that it was there.
 
-That was enough to make the whole idea feel wrong. Four racks, discarded tiles, cups, hands, elbows, and conversation all needed territory. A small café table turned a relaxed game into a negotiation over square centimeters.
-
-The rules of okey did not forbid the place. Nothing in the game demanded a particular chair, tea glass, or room. Yet the setting had become part of the game through repetition.
-
-The click of tiles belonged with certain sounds.
-
-The tea belonged with certain objects.
-
-The table belonged with enough space to forget the table existed.
-
-A game can travel, of course. Traditions survive because people carry them into new places and allow some things to change.
-
-But geometry is less flexible than culture.
-
-Four people still need room.
+What surprised me was how strongly I felt about it. It was not simple nostalgia, since I was happy to see the smoke go. Yet a table that was too narrow was enough to make the whole idea feel wrong. I think the moment stayed with me because it showed me which part of the old habit I actually cared about. It was not the place or the atmosphere. It was the space to play without thinking about the space.

@@ -11,52 +11,18 @@ tags:
    - economy
 ---
 
-Money is one of humanity's most successful shared beliefs. A coin has material value, but usually less than its purchasing power. A banknote is paper, and a digital balance may have no physical form at all. Yet people exchange labor, food, houses, and years of life for numbers in accounts.
+Money is one of the most successful shared beliefs humans have ever created. A coin contains some metal, but usually less than it can buy. A banknote is printed paper, and a bank balance is only a number in a computer. Yet people exchange food, houses and years of their working lives for these numbers. They do so because they are confident that everyone else will accept them too.
 
-Why? Because others believe too.
+The textbook story of money begins with barter. In The Wealth of Nations (1776), Adam Smith imagined a butcher who has more meat than he needs and a baker who would like some, but who has nothing the butcher wants. Barter requires a "double coincidence of wants", and money solves the problem: I sell my grain for money and later use the money to buy shoes from someone who has no interest in grain.
 
-Money solves problems of exchange. Direct barter requires coincidence: I have grain, you have shoes, I want shoes, and you must want grain. This is inefficient.
+The logic is sound, but the history is more complicated. Anthropologists have looked hard for societies that ran on barter and have found almost none. Barter appears mostly between strangers or when a money system breaks down. In Mesopotamia, credit and accounting came first. Temples and palaces recorded what people owed in barley or silver long before coins existed, and silver was measured by weight, in shekels of about eight grams. Most people rarely handled the metal itself; the shekel was above all a unit of account written on clay tablets. The anthropologist David Graeber built a whole history around this point in Debt: The First 5000 Years (2011), arguing that money grew out of obligations rather than out of swapping goods.
 
-A commonly accepted medium separates the two transactions. I sell grain for money, and later I use money to buy shoes. Exchange becomes more flexible.
+Coins came much later. Around 600 BCE, the kingdom of Lydia in western Anatolia began stamping lumps of electrum, a natural mix of gold and silver, with a lion's head. The stamp guaranteed the weight and purity, so a trader did not need to test the metal each time. Coinage spread quickly through the Greek cities, and later the Lydian king Croesus became a byword for wealth. Paper money appeared in China: merchants in Sichuan issued notes called jiaozi, and in the 1020s the Song government took over their issue. Each new form, from weighed silver to coins to paper to bank deposits, asked people to trust something further removed from the goods it represented.
 
-But early economies were not simply barter systems waiting for coins. Credit, obligation, redistribution, and accounting existed before standardized currency in many societies. Money emerged through multiple historical forms: grain, silver by weight, coins, paper, bank deposits, and digital records.
+What unites all these forms is a claim on other people. Money says that I gave something of value to someone, and society now owes me value in return, from someone I may never meet. That is how it lets strangers cooperate across distance and time. It also makes very different things comparable. A cow, a day of labour, a piece of land and an hour of a doctor's time can all be given a price. This flexibility is enormously useful, but it raises an old moral question: what should never be for sale? A vote, a kidney, a child or a person's freedom? Money cannot answer that. Each society has to draw the line itself, and it often redraws it.
 
-What unites them is social acceptability. Money is generalized claim. It says: I gave value before, so society owes me value later.
+Debt deserves special attention, because money is also what people owe. A loan lets someone use future income today, which can make investment possible but can also trap people. In the ancient world, unpaid debts often ended in slavery for the debtor or his children. The laws of Hammurabi set limits on interest, about twenty percent a year on silver and a third on grain, and Babylonian kings sometimes issued edicts cancelling certain debts to prevent unrest. In Athens in 594 BCE, Solon cancelled many debts and banned the practice of enslaving Athenians for debt. Debt turns time into obligation, and rulers have always had to stop it from tearing society apart.
 
-This is astonishing.
+Money also changes how people think about having enough. A granary has walls, and you cannot eat more than a certain amount of bread. A bank account has no natural limit, so accumulation can grow far beyond any need. And money is tied to political power. States demand taxes in their own currency, pay soldiers and officials with it, and decide how much of it exists. Inflation, interest rates and public debt therefore look technical, but they decide who carries the costs.
 
-Money stores trust across strangers and time. A person can work for someone they do not know personally because payment can later be used elsewhere. Money therefore scales cooperation.
-
-It also abstracts value. A cow and a day of labor become comparable through price, as can land, food, art, time, and risk. This creates enormous economic flexibility, but it also creates moral discomfort.
-
-Not everything should be priced.
-
-Can a friendship be bought? A vote? A kidney? A person's freedom? The existence of money forces societies to decide which things may enter markets. This boundary is moral; money itself does not decide.
-
-Money also stores power. Wealth becomes portable. Land is fixed, but money moves. A merchant can carry claims across regions, while credit can multiply future possibilities. Financial systems emerge.
-
-This increases economic dynamism, but it also increases inequality and instability.
-
-Debt deserves special attention. Money is not only what people possess; it is also what they owe. Debt creates relationships between present and future. A loan allows someone to use future income today, which can enable investment but can also create dependency.
-
-Debt therefore converts time into obligation.
-
-Money changes psychology too. Once value becomes numerical, comparison intensifies. How much is enough? There is no natural answer. A granary has physical limits, but a bank account does not.
-
-Accumulation becomes abstract, and this can detach wealth from immediate need.
-
-Money also changes political power. States tax in money, pay soldiers, fund administration, and build infrastructure. Currency becomes tied to sovereignty, so control of money becomes control of economic coordination.
-
-Inflation, debt, taxation, and monetary policy are therefore political as well as technical.
-
-At a deeper level, money reveals something essential about civilization. Humans can create realities that exist because everyone acts as though they exist.
-
-Money is not imaginary in the sense of unreal; its effects are extremely real. It is imaginary in the sense that its power depends on shared representation. A banknote cannot enforce itself. The network of belief does.
-
-This is the same mechanism behind law, citizenship, and institutions. Civilization runs on coordinated abstractions.
-
-Money may be the most efficient of them. It allows millions of strangers to cooperate without agreeing on religion, language, or personal values. Two enemies may still accept the same currency.
-
-That is a remarkable achievement. It is also a reminder.
-
-Humanity is powerful because we believe together.
+None of this means that money is unreal. Its effects are as real as hunger. Its power, however, comes from shared expectation, since a banknote cannot enforce itself. Law and citizenship work the same way. Money may be the most efficient of these shared fictions, because it lets millions of people cooperate without agreeing on religion, language or values. Two enemies can still accept the same currency, and that is both its strength and the reason it so easily goes beyond the limits a society meant to set for it.

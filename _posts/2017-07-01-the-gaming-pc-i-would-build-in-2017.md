@@ -41,6 +41,18 @@ The Ryzen 7 1800X has eight cores at a competitive price and is very attractive 
 
 It launched on March 10 at $699 with 11 GB of GDDR5X and Pascal's GP102 chip. NVIDIA calls it up to 35% faster than the GTX 1080 and ahead of the $1,200 Titan X in many games, which makes the Titan impossible to justify. Since no gaming Vega card has shipped, AMD is not a real option here whatever the paper specs say.
 
+### Memory and the monitor
+
+Graphics cards are not the only part that costs more than it did a year ago. DRAM prices have risen steadily since the second half of 2016, and a 16 GB DDR4 kit now costs far more than the same kit did last summer. I would still buy 16 GB, because 8 GB is already tight with a browser open next to a modern game, but I would not pay extra for 32 GB on a gaming machine this year.
+
+Fast memory matters more on Ryzen than on Intel, since AMD's Infinity Fabric between the two core complexes runs at the memory clock. On the 7700K, DDR4-3200 is a small gain, not a requirement.
+
+The monitor deserves its own budget. A 1440p panel at 144 Hz with G-Sync is the natural partner for a 1080 Ti, and G-Sync removes most tearing and stutter when frame rates fall below the refresh rate. The catch is price: G-Sync monitors cost noticeably more than FreeSync models, and FreeSync only helps with AMD cards. Choosing NVIDIA today also means choosing the more expensive monitor.
+
+### A cheaper route
+
+If the budget is closer to half of this, I would change the plan rather than shrink every part. The Ryzen 5 1600, a six-core chip at $219, is the best value processor on sale this summer and comes with a usable cooler in the box. Paired with a B350 board, 16 GB of memory and whatever GTX 1070 or 1060 can be found near list price, it makes a good 1080p or entry 1440p machine. The problem is again the card, not the CPU.
+
 ### Cost
 
 Roughly **$1,900–2,150** for the complete system at U.S. prices, as a range rather than an exact sum. With miners emptying the shelves, I would check the card's price and stock before ordering anything else.

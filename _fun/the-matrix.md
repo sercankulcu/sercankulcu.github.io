@@ -10,58 +10,16 @@ tags:
    - philosophy
 ---
 
-I watched *The Matrix* on a computer.
+I watched *The Matrix* on a computer. That is almost too neat a memory, but it is true to the way the film entered my life. The monitor was small, the speakers were ordinary, and the image was not good enough to deserve cinematic reverence. Yet by the end I was looking at the machine differently. Not because I believed reality might be a simulation, but because the film had taken things I already knew, such as code, screens, networks, programs and interfaces, and turned them into metaphors for the world outside the computer.
 
-That is almost too neat a memory, but it is true to the way the film entered my life. The monitor was small, the speakers were ordinary, and the image was not good enough to justify cinematic reverence. Yet by the end I was looking at the machine differently.
+The red pill and the blue pill are famous because they reduce a philosophical problem to a choice small enough to hold in one hand: comfort or truth. Truth is attractive when we discuss it in the abstract. The film becomes more interesting after Neo discovers that the truth is cold, unpleasant and irreversible. He wakes up in a pod, his muscles never used, in a ruined world where people eat grey porridge on a hovercraft. Knowledge does not make him happy. It makes him responsible. The film even gives the opposite choice a voice: Cypher, tired of the real world, agrees to betray his friends if the machines will put him back in the dream and let him forget. "Ignorance is bliss," he says over a steak he knows is not real.
 
-Not because I believed reality might be a simulation.
+There are small versions of this in ordinary learning. Once you understand how software works, it stops looking entirely natural. Once you understand how a network is organized, the internet looks less like magic. Once you see how an institution makes its decisions, its official language becomes hard to hear innocently again. Knowledge removes some kinds of comfort.
 
-Because the film had taken things I already knew—code, screens, networks, programs, interfaces—and made them metaphors for the world outside the computer.
+I remember the first time I opened the source code of a program I had used for months. The interface had always seemed fixed, as if the buttons sat in their places by natural law. Seeing the code produced a ridiculous but important realization: someone decided this. Users experience systems as environments; makers see decisions. That difference is at the centre of *The Matrix*. Morpheus wants Neo to stop treating the rules as physics and start seeing the structure that produces them. Programmers know the excitement of that moment. An interface says, "This is what is possible." The code says, "This is what someone implemented."
 
-The red pill and blue pill are famous because they reduce a philosophical problem to a choice simple enough to hold in one hand.
+Agent Smith is frightening partly because he is less a person than a privilege level. He uses the environment more completely than the people living inside it, and he can appear wherever the system allows him to appear, taking over any body nearby. Some problems outside computers work the same way. They are not caused by one bad individual; they are properties of a structure. Arguing with one instance does not remove the system that keeps producing new instances.
 
-Comfort or truth.
+Years after first seeing the film, I watched someone struggle with a badly designed form on a government website. After several failed attempts he said, "It won't let me." The phrase reminded me of *The Matrix*, because it describes software the way people describe weather. Interfaces quietly define what action is possible, and after a while we stop noticing that a person drew those limits.
 
-But truth is attractive when discussed abstractly. The film is more interesting after Neo discovers that truth is cold, unpleasant and irreversible. Knowledge does not make him happy.
-
-It makes him responsible.
-
-There are smaller versions of this in ordinary learning. Once you understand how software works, software stops appearing entirely natural. Once you understand how a network is organized, the internet looks less like magic. Once you see how an institution makes decisions, its official language can become difficult to hear innocently again.
-
-Knowledge removes some kinds of comfort.
-
-I remember the first time I opened the source code of a program I had used for months. The interface had always seemed fixed, as if the buttons occupied their places by natural law. Seeing the code produced a ridiculous but important realization.
-
-Someone decided this.
-
-Users experience systems as environments. Makers see decisions.
-
-That difference is at the center of *The Matrix*. Morpheus wants Neo to stop seeing the rules as physics and start seeing the structure producing the rules.
-
-Programmers know the intoxication of that moment.
-
-An interface says: this is what is possible.
-
-Code says: this is what someone implemented.
-
-Agent Smith is frightening partly because he is less a person than a privilege level. He uses the environment more completely than the people living inside it. He can appear where the system permits him to appear.
-
-Some problems work that way outside computers too. They are not one bad individual. They are properties of a structure.
-
-Arguing with one instance does not remove the system that keeps producing instances.
-
-Years after first seeing the film, I watched someone struggle with a badly designed form on a government website. After several failed attempts he said, “It won't let me.”
-
-That phrase reminded me of *The Matrix*.
-
-Interfaces quietly define action.
-
-When the film ended that first time, my desktop returned. Icons, folders, a taskbar. Nothing had changed.
-
-For a while, though, every element looked contingent.
-
-Every system has rules.
-
-Some rules belong to reality.
-
-Others were written by someone.
+When the film ended that first time, my desktop came back: icons, folders, a taskbar. Nothing had changed, and yet for a while every element looked contingent. Every system has rules. Some of them belong to reality. Others were written by someone, and could have been written differently.

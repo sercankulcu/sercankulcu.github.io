@@ -11,64 +11,20 @@ tags:
    - modernity
 ---
 
-Humanity has never been easier to contact. That does not mean humanity has never been lonelier.
+In January 2018 the British government appointed a minister for loneliness. In May 2023 the Surgeon General of the United States, Vivek Murthy, published an official advisory describing loneliness and social isolation as a public health problem, and compared the health risk of severe social disconnection to smoking up to fifteen cigarettes a day. Both came at a time when it had never been easier to reach another person. Contact is cheaper than ever, yet many governments now treat isolation as a matter for health policy.
 
-Connection and belonging are different. A message creates contact. Belonging requires relationship. A follower is not necessarily a friend, and a group chat is not necessarily community.
+Part of the explanation is that contact and belonging are different things. A message creates contact. Belonging needs a relationship that continues over time, with obligations on both sides. A follower is not necessarily a friend, and a group chat is not automatically a community. The psychologist Robin Dunbar has argued that people can maintain only about 150 meaningful relationships, and only a handful of really close ones, because such relationships take time and attention to keep alive. A network of two thousand contacts does not change that limit; it only surrounds it with many weaker links.
 
-Digital networks collapse distance. A person can speak with family across continents. This is a genuine good. Migration no longer means the same social severance it once did, friendships can survive geography, rare interests can create communities, and people isolated by disability, stigma, location, or minority status can find others like themselves.
+Those weaker links have real value. In a famous 1973 paper, the sociologist Mark Granovetter showed that people often find jobs through acquaintances rather than close friends, because acquaintances move in different circles and hear different news. Digital networks are excellent at keeping such "weak ties" alive. They also help people whom physical community has failed: someone with a rare illness, a teenager who is the only one of their kind in a small town, a migrant far from family. For them, the internet can reduce loneliness in a way nothing else could.
 
-The internet can reduce loneliness. It can also intensify it.
+The difficulty is that weak ties cannot replace strong ones. Intimacy depends on things that are hard to speed up: shared time, memory, trust, and the willingness to be vulnerable. Much of it also depends on the body. Human social understanding developed through faces, gestures, tone of voice, touch and silence, and a great deal of this information is lost in text and reduced on video. That is one reason why a long exchange of messages and an hour spent walking with someone can feel so different, even when the words are similar.
 
-Why? Because social comparison scales.
+Phones are often blamed for modern loneliness, but the causes are older and wider. In *Bowling Alone* (2000), the political scientist Robert Putnam showed that Americans had been leaving clubs, unions, churches and neighbourhood associations since the 1960s, long before smartphones. He took his title from a small but telling fact: more Americans were bowling than before, but fewer were bowling in leagues. Smaller households, long commutes, frequent moves for work and economic insecurity all reduce the regular, unplanned meetings from which friendships grow. Technology interacts with these trends; it did not start them.
 
-A person once compared life mainly with nearby peers. Now they see curated highlights from thousands: vacation, career, romance, body, home, achievement.
+Behind these trends lies a trade that modern societies made willingly. Traditional villages and extended families gave people belonging automatically, but they also demanded conformity and allowed little privacy. Modern life offers the freedom to live alone, to move for opportunity and to choose one's own associations. These are real gains, especially for people whom traditional communities treated badly. The cost is that belonging is no longer given. It has to be built and maintained on purpose, and people who lack time, money or confidence often find that hard.
 
-Everyone appears to be living during the moment you are merely existing.
+Digital life adds its own strange effect on top of this. People can be interrupted by others all day and still feel that nobody really sees them. The psychologist Sherry Turkle called this condition being "alone together": sitting at a table with friends while each person half-attends to someone who is not there. The absent become present, and the present become partly absent.
 
-This creates distorted comparison. You compare your internal life with someone else's published surface. The result can be inadequacy even when nothing objectively changed.
+Pessimism about technology can also be lazy. Many friendships now begin online and continue in person, and people form lasting bonds through games, forums and creative projects. New habits develop, such as phone-free dinners or video calls with distant grandparents every Sunday. The useful question is not whether online connection is "real", but what it does well and what it does badly. It is excellent at quick coordination and at keeping weak ties alive. It can support deep trust, but usually slowly. It is poor at physical care, at sitting with someone who is ill, at bringing food to a neighbour.
 
-Digital communication also removes some information. Text lacks tone, video reduces physical presence, and emoji approximates facial expression.
-
-Remote communication is useful. But human social cognition evolved through bodies: gesture, touch, smell, shared environment, timing, silence.
-
-Physical presence contains information difficult to digitize fully. This may be why a long online conversation and an hour walking with someone can feel different.
-
-Connection quality matters.
-
-The architecture of urban and working life matters too. Loneliness cannot be blamed solely on phones. Smaller households, migration, long commutes, remote work, economic insecurity, and decline of some civic institutions can all weaken recurring face-to-face contact.
-
-Technology interacts with these trends rather than causing them alone.
-
-The modern individual also values independence: live alone, choose freely, move for opportunity, protect privacy. These are real freedoms.
-
-But independence can reduce embeddedness. Traditional communities often provided belonging automatically, though they also imposed conformity. Modernity traded some compulsory belonging for voluntary association.
-
-The result is more freedom and more social uncertainty.
-
-Community must be built intentionally. This is harder.
-
-Digital life creates another paradox. People can be constantly interrupted by others while feeling emotionally unseen.
-
-Quantity of contact is not intimacy. Intimacy requires vulnerability, attention, memory, trust, and time. These cannot be fully accelerated.
-
-A friendship does not become deep merely because messages are instant.
-
-Some human processes resist optimization.
-
-Digital connection can even interfere with physical connection. A phone on the table signals possible interruption. Conversation competes with distant people. The absent become present, while the present become partially absent.
-
-This is a new social geometry.
-
-But technological pessimism can be lazy. People adapt. New norms develop. Online communities become real communities. Relationships begin digitally and continue physically. Shared games, forums, and creative spaces can produce genuine friendship.
-
-The medium changes forms of belonging rather than simply destroying them.
-
-The important question is not whether digital connection is fake. It is what kinds of connection it supports well.
-
-Fast coordination? Excellent. Maintaining weak ties? Powerful. Deep trust? Possible, but often slower. Embodied care? Still difficult to replace.
-
-Humans are more connected in network terms. Whether we are less alone depends on how those networks are used and what offline institutions survive.
-
-Civilization solved distance technologically. It has not solved loneliness.
-
-That problem belongs to relationships, not bandwidth.
+In network terms, humans are more connected than ever. Whether we are less alone depends on whether the places and habits that produce strong ties survive alongside the network: the clubs, the shared meals, the neighbours we see without arranging it. Engineers solved the problem of distance. Loneliness is a problem of relationships, and bandwidth alone does not solve it.

@@ -8,36 +8,38 @@ tags:
   - self-improvement
 ---
 
-Writing in public is different from writing for yourself, and that difference is where the value comes from.
+Most of us have spent the last three weeks at home. Schools in Turkey closed in the middle of March, offices emptied, and a lot of people suddenly have evenings without a commute. Some will use them to start a blog. I think that is a good idea, but not for the reasons usually given, such as building a "personal brand".
 
-A résumé says what you have done. A blog can show how you think. A software developer who writes a clear explanation of a problem they solved — what they tried, why it failed, what eventually worked — is demonstrating reasoning, not just credentials. A teacher who writes about a concept they struggled to explain is doing something similar. Over many posts, a blog becomes a record of intellectual development that a CV cannot convey.
+A CV lists what you have done. A blog shows how you think. A developer who explains a problem they solved, what they tried, why it failed and what finally worked, is showing reasoning that no list of skills can show. Over many posts the blog becomes a record of how your thinking changed, and that record is useful mainly to you.
 
-## The writing discipline
+## Writing finds the gaps
 
-Writing forces an honest reckoning with your own understanding. A concept that feels clear in your head often becomes less clear when you try to turn it into sentences. That difficulty is diagnostic, not a sign that you are bad at writing. It means your understanding has gaps that speech can paper over but prose cannot.
+A topic that feels clear in your head often falls apart when you try to put it into sentences. That is not a sign that you write badly. It means your understanding has a gap that talking can hide and written prose cannot.
 
-This is why I write about things I want to understand, not things I have already mastered. The act of explaining a subject in clear language is part of how I finish understanding it. Paul Graham, Derek Sivers, and Joel Spolsky are three writers whose blogs influenced how many developers think about software, and Graham in particular has argued that writing is thinking, not just recording thought.
+This is why I prefer to write about things I am still trying to understand, rather than things I have already mastered. Paul Graham makes the same argument in "The Age of the Essay" (2004): an essay is an attempt to work something out, not a report of conclusions reached somewhere else. Julia Evans's blog is a good model of this in programming. Many of her posts simply describe something she has just learned about networking, Linux or debugging tools, in plain language and with her questions left in. Those posts are useful precisely because she did not wait until she was an expert.
 
-## The compounding nature of a public archive
+## An archive keeps working
 
-A blog has a property that a conversation does not: it persists. A post explaining how to debug a specific error, written in April 2020, can keep being found via search and solve the same problem for someone who is not yet searching for it. Technical writing compounds in a way that most professional output does not.
+A conversation ends; a post stays. A note on how you fixed a particular error can be found through search for years and solve the same problem for someone you will never meet.
 
-Scott Hanselman, a developer at Microsoft who has written publicly since 2002, has described his blog as the reason he got job opportunities he could not have predicted. A post works like a talk that lasts forever — you give the explanation once and it keeps working. One post read by ten people who all needed exactly that information is more valuable than one post read by a thousand people who immediately forget it.
+Scott Hanselman, who has blogged since 2002, puts it in terms of keystrokes. Each of us has a limited number of them left. A long explanation typed into a private email reaches one person; the same explanation in a blog post reaches everyone who ever asks the question. The next time a colleague or student asks you something you have already explained, you can send a link.
 
-## Platform and setup
+## A few practical habits
 
-The platform matters less than consistency. WordPress.com is the easiest start; self-hosted WordPress gives more control; Jekyll (which this site runs on) generates static HTML from Markdown and requires more setup but has essentially zero ongoing cost or security maintenance. Substack, which launched in 2017, has made newsletter publishing easier and added an email subscription layer automatically, which helps with distribution.
+- **Write it down the same day.** A week later you will not remember the exact error message or the order in which you tried things, and those details are what make a technical note useful.
+- **Paste the exact error text.** People search for the message they see on their screen. A post that contains it will be found; a post that paraphrases it will not.
+- **Name versions and dates.** "This works with Python 3.8 on Ubuntu 18.04" lets a reader in 2023 decide whether to trust it.
+- **Correct, do not delete.** You will publish mistakes. Add an "Update" note that explains what was wrong. Readers trust a blog more when they can see it being corrected.
+- **Keep the pace modest.** One careful post a month is more sustainable than a burst of daily posts that stops in May.
 
-Using your own domain name — even just `yourname.com` — is worth the minor cost. Platforms change their terms, features, or disappear entirely. A domain is something you own and can point at a different host later.
+## Platform and domain
+
+The platform matters less than whether you keep writing. WordPress.com is the easiest way to begin, and self-hosted WordPress gives more control. Jekyll, which this site uses, turns Markdown files into static HTML; with GitHub Pages it costs nothing to host and there is no database or plugin to keep patched. Substack, launched in 2017, adds an email subscription to every post, which helps people actually see what you write.
+
+Whatever you choose, a domain of your own is worth its small yearly cost. Platforms change their rules or close. A domain lets you move to a different host later without breaking every link to your posts.
 
 ## What to write about
 
-The most durable technical posts answer a specific question: how to do one thing, why something works the way it does, what you tried before the thing that worked. These are findable via search and they age reasonably well if the underlying technology is stable.
+Technical posts last longest when they answer one specific question: how to do one thing, why something behaves as it does, what you tried before the thing that worked. Personal posts age differently. They tend to become more interesting with time, because the distance shows how your view has changed. A plain account of how you saw something in April 2020 may say more in 2030 than it does today.
 
-Personal posts and observations age differently — they become more interesting over time, not less. An honest account of how you thought about something in 2020 will be more interesting in 2030 than it is now, when the distance makes the perspective visible.
-
-Traffic is not the right measure of value for a personal blog. A post read by ten people who each needed exactly that information is successful. The strange thing about blogging is that old posts sometimes matter more than recent ones. A technical note from three years ago keeps solving the same problem. A personal paragraph from five years ago reminds you who you were, which turns out to be worth something.
-
-## Afterwards
-
-A post explaining how to debug a specific error, written in April 2020, could still be found via search in 2025 and solve the same problem for someone who was not yet searching for it in 2020.
+I do not think traffic is the right way to judge a personal blog. Ten readers who needed exactly that note are worth more than a thousand who forget it in a minute. For me, the main reader of this blog is the person I will be in a few years, who will have forgotten how I solved a problem, and what I believed, at the time I wrote it down.

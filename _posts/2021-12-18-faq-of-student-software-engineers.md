@@ -9,54 +9,52 @@ tags:
   - software
 ---
 
-Students who want to become software engineers ask many of the same questions. Here are the ones I hear most often, answered as directly as I can.
+The weeks before the autumn exams bring the same questions every year, by e-mail and after class. This term they came with two new ones attached: is it still worth learning to code now that GitHub Copilot can write code, and what was that Log4j thing everyone panicked about last week? I have tried to answer the usual questions directly, and to fold the two new ones in where they belong.
 
 ## Which programming language should I learn first?
 
-Pick one general-purpose language and learn it well enough to build something real. Python is a reasonable starting point because the syntax is readable and the ecosystem is large. Java is a good choice if you want to learn object-oriented design carefully. JavaScript is worth knowing if you are interested in web development, though it has some peculiarities that can confuse beginners.
+Pick one general-purpose language and learn it well enough to build something real. Python is a reasonable start because the syntax is readable and the libraries cover almost everything. Java is a good choice if you want to learn object-oriented design carefully; Java 17, released in September, is the new long-term support version, so material written for it will stay current for years. JavaScript is worth knowing for web development, though its quirks confuse beginners.
 
-The choice matters less than you might think. The concepts you will need — variables, control flow, functions, data structures, recursion — exist in all of these languages. Once you understand them in one language, moving to a second is a matter of learning new syntax, not learning to think differently.
+The choice matters less than students think. Variables, control flow, functions, data structures and recursion exist in all of these languages. Once you understand them in one, a second language is mostly new syntax.
 
-Do not try to learn several languages at once in the early stages. Depth in one language is more useful than shallow familiarity with five.
+A test for when you are ready to move on: can you write a program of a few hundred lines, split into functions or classes, that reads input from a file, and can you find your own bugs with a debugger? If not, a second language will not help yet.
+
+## Will tools like Copilot make this unnecessary?
+
+GitHub Copilot, in technical preview since June, suggests whole functions as you type, and it is often right. It is also wrong in ways that look right: an off-by-one loop, a deprecated function, a missing check for empty input. Judging a suggestion requires knowing what correct code would look like. A tool that writes the first draft makes the ability to read and test code more valuable, not less. My advice is to learn without it first, then try it once you can tell its good suggestions from its bad ones.
 
 ## Do I need to be good at mathematics?
 
-It depends on what you want to build. Every developer needs logical thinking and some comfort with discrete mathematics — sets, logic, basic combinatorics. These appear in algorithms, database design, and any reasoning about correctness.
+Every developer needs logical thinking and some discrete mathematics. A SQL query is set theory, a loop invariant is logic, and counting how many times a nested loop runs is basic combinatorics.
 
-Beyond that, the requirement varies significantly. Application developers building web services or mobile apps rarely need calculus or linear algebra in their daily work. Developers working in machine learning, computer graphics, signal processing, scientific computing, or cryptography use advanced mathematics regularly. The field is wide enough that you can find a place in it with or without deep mathematical background.
+Beyond that it depends on the work. Web and mobile developers rarely use calculus or linear algebra day to day. People in machine learning, graphics, signal processing, scientific computing or cryptography use advanced mathematics constantly. The field is wide enough to have a place for both.
 
-Study data structures and algorithms carefully regardless of your other interests. They appear in job interviews, but more importantly they shape how you reason about efficiency and correctness. The [Data Structures course](/teaching/data-structures/?lang=en) and the [Algorithms course](/teaching/algorithms/?lang=en) on this site are a place to start.
+Whatever your interests, study data structures and algorithms carefully. They appear in interviews, but more importantly they shape how you think about efficiency. The [Data Structures course](/teaching/data-structures/?lang=en) and the [Algorithms course](/teaching/algorithms/?lang=en) on this site are a place to start.
 
 ## Do grades matter?
 
-Grades are one signal among several, and their importance varies by employer and situation. Some organizations filter applications by GPA in initial screening. Others care more about projects, contributions, or demonstrated problem-solving ability.
+They are one signal among several. Some employers filter applications by GPA; many care more about projects and how you solve problems in an interview. A strong transcript with no projects is weaker than students expect, and real projects with average grades are often competitive. One bad semester followed by a solid record is rarely held against anyone.
 
-A strong transcript with no projects or practical experience is a weaker profile than you might expect. The reverse — real projects and skills, mediocre grades — is often competitive. If you had a difficult semester for personal reasons, a strong subsequent record and solid projects matter more than that one bad semester.
-
-The honest advice: do not sacrifice deep understanding to optimize for grades. Understanding compound data structures because you worked through the problems is worth more than memorizing definitions for an exam.
+Do not trade understanding for grades. Knowing why a hash table is usually fast and when it becomes slow, because you implemented one and measured it, is worth more than a memorised definition.
 
 ## How many projects should I build?
 
-One project you understand completely is worth more than five you copied from tutorials without fully following. The goal of building projects as a student is not primarily to fill a portfolio — it is to encounter real decisions and real problems.
+One project you understand completely is worth more than five copied from tutorials. Build something you actually want to use: a script that sorts your phone photos by date, an expense tracker for shared flat costs, a tool that watches a course page and tells you when a new announcement appears. Each of these forces you to deal with files, dates, network errors and messy data, which tutorials avoid.
 
-Start small. A to-do application is clichéd but teaches more than you might expect: data modeling, state management, persistence, and UI all in one place. Build something you actually want to use. Fix a problem that bothers you.
-
-When a project is finished (or close enough), write down what you would do differently. That reflection is often where the actual learning happens.
+Put it on GitHub with a short README that says what it does and how to run it. Writing that README is harder than it sounds, and it is the first thing an interviewer reads. When the project is done, write down what you would do differently.
 
 ## Is an internship important?
 
-Yes, but not only because of what it adds to a resume. An internship shows you what professional software development actually looks like — and it is different from university assignments in ways that are hard to explain in advance.
+Yes, and mostly for what it shows you. Professional code is older and larger than anything you have written. It has tests, build pipelines, code review and years of history, and it depends on dozens of libraries written by other people.
 
-Professional code is older and larger than any project you built yourself. It has tests, continuous integration pipelines, review processes, and history. There are conversations about requirements. There are deadlines. There are decisions made for reasons that no longer apply but that nobody has changed yet. Encountering all of this in a structured environment where you have mentors is valuable.
+Log4Shell made that last point very concrete. On 9 December a vulnerability was disclosed in Log4j, a small Java logging library that sits inside a huge number of applications, often several layers deep, where nobody remembered adding it. Teams around the world spent the following days just finding out where they used it. You will not learn that kind of problem from a course assignment, but you will meet it in your first job.
+
+Most engineering programs in Turkey require summer internships, and many students treat them as paperwork. The last two summers, some of them were done remotely, which made it even easier to drift. Ask for a real ticket, however small, ask how code gets reviewed and deployed, and keep notes. A small company where you touch real code can teach more than a famous one where you only watch.
 
 ## Should I specialize in web, mobile, AI, or something else?
 
-In the first year or two, the answer is almost certainly: build foundations first, then specialize. Data structures, algorithms, basic operating systems concepts, databases, networking — these transfer across every specialization. A developer who understands them can learn the specifics of web frameworks, mobile platforms, or machine learning libraries relatively quickly. A developer who knows one framework deeply but lacks foundations struggles when that framework changes.
-
-After you have the foundations, follow your genuine interest. Motivation matters for learning difficult things, and software development is full of difficult things.
+In the first two years, build foundations first: data structures, algorithms, operating systems, databases, networking. They transfer to every specialization, and someone who knows them can pick up a framework quickly. Someone who knows one framework without the foundations struggles when it changes. After that, follow your real interest; motivation matters when the material gets hard.
 
 ## What matters most in the long run?
 
-The most important habit is learning how to learn. The technology you study today will not be the last technology you need. New languages appear. Frameworks are replaced. Platforms come and go.
-
-Developers who build a habit of reading documentation carefully, working through problems systematically, and understanding why something works rather than just that it works can adapt to new tools reasonably quickly. That adaptability is the skill that compounds over a career. The specific language or framework you learn first will matter less than whether you developed genuine curiosity and the discipline to follow it.
+Learning how to learn. Java 17, Python 3.10, React 17 and Copilot will all be old news before you graduate. What lasts is the habit of reading documentation and error messages carefully, working through a problem step by step, and asking why something works instead of stopping when it does. In my experience of answering these questions, the students who do best are not the ones who picked the right first language. They are the ones who kept asking the next question.

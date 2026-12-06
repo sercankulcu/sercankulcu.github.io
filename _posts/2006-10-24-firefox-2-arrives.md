@@ -9,14 +9,41 @@ tags:
   - computing-history
 ---
 
-Mozilla released Firefox 2 on October 24, 2006, approximately two years after Firefox 1.0 (November 9, 2004) and one year after Firefox 1.5 (November 29, 2005). Firefox 2 ran on the Gecko 1.8.1 rendering engine and introduced features that addressed the practical experience of heavy browser users: session restore (automatically recovering all open tabs after a browser crash), inline spell checking for text fields and text areas using the same red-underline convention as desktop word processors (checking as users typed in web forms and comment boxes), a redesigned tab bar with a close button on each individual tab (earlier Firefox versions had a single close button at the far right of the tab bar, requiring users to select a tab before closing it), a search plugins list in the search box dropdown allowing one-click installation of new search engines from any website, and enhanced phishing protection using Google's Safe Browsing API to warn users before loading known phishing URLs. The anti-phishing feature was significant: IE 7 (released October 18, 2006, just six days before Firefox 2) also added phishing filtering as a response to the same threat, revealing that both browsers were tracking the same security problem simultaneously.
+Mozilla released Firefox 2 on October 24, 2006, about two years after Firefox 1.0 (November 9, 2004) and eleven months after Firefox 1.5. It arrives just six days after Microsoft's Internet Explorer 7, so for the first time in years two major browsers have shipped new versions in the same week.
 
-The browser landscape in October 2006 made Firefox 2's release significant beyond its specific features. Internet Explorer 6, released August 27, 2001 — over five years earlier — had accumulated 85-90 percent browser market share through bundling with Windows XP. Microsoft had effectively halted IE development after winning the first browser war against Netscape in the late 1990s, leading to a period of web development stagnation: IE6's CSS box model implemented incorrectly (applying padding and border inside the declared element width rather than outside, contrary to the W3C specification), its lack of PNG transparency support (requiring JavaScript-based CSS filters as workarounds), and its proprietary JavaScript quirks had created an entire discipline of browser-specific CSS hacks that web developers were expected to master. Firefox 1.0's launch in November 2004 had demonstrated that browser competition was possible: by 2006 Firefox had reached approximately 13-15 percent global browser market share, entirely from user-initiated downloads rather than OS bundling — proving that users cared enough about speed, security, and the extension ecosystem to actively switch browsers. Mozilla's extension architecture (XUL/XPCOM-based in Firefox 2) allowed third-party developers to build powerful browser modifications: Adblock (content blocking), Greasemonkey (user scripts to modify any web page), Firebug (the first modern browser developer tool, released 2006 — predating Chrome DevTools), and thousands of other extensions built a developer and power-user ecosystem that drove further Firefox adoption.
+## What is new
 
-IE7, which launched six days before Firefox 2, was Microsoft's direct response to Firefox's competitive pressure — the first major IE update in five years, adding tabbed browsing, an RSS reader, a phishing filter, an improved address bar security indicator, and some CSS2 improvements. IE7 did not fully fix the box model or address many legacy IE6 compatibility issues (sites continued to require IE6 hacks), and it did not run on Windows XP SP1 or earlier (requiring SP2 or later). The simultaneous release of Firefox 2 and IE7 in October 2006 represented the browser competition's return after its post-Netscape dormancy, with both browsers now advancing their standards compliance, security features, and user experience in parallel. For web developers in 2006, Firefox 2 and Firebug together provided the first practical environment for debugging HTML, CSS, and JavaScript in a live browser.
+Firefox 2 still uses the Gecko rendering engine, in version 1.8.1, so web pages look much the same as in 1.5. The changes are mostly about daily use, and they are aimed at people who keep many tabs open all day:
+
+- **Session restore.** If Firefox or the computer crashes, the browser offers to reopen every window and tab you had. There is also "Undo Close Tab" for the tab you closed by mistake.
+- **Spell checking** in text boxes, with the familiar red underline from word processors. For anyone who writes in web forums, blogs or webmail, this is probably the most useful feature in the release.
+- **Close buttons on each tab.** Earlier versions had one close button at the end of the tab bar, so you had to select a tab before closing it.
+- **Phishing protection.** Firefox checks pages against a list of known fraudulent sites, downloaded regularly from Google by default, and shows a warning before loading one.
+- **Search improvements**, including suggestions as you type and the ability to add new search engines that a website offers.
+- **JavaScript 1.7**, with new language features such as generators and `let`, which matter to developers more than to ordinary users.
+
+None of these is revolutionary, and some exist in other browsers already. Opera has had session saving for a long time. Together, though, they make Firefox feel more finished.
+
+## Why the timing matters
+
+The background is five years of stagnation. Internet Explorer 6 came out in August 2001 with Windows XP, and because it was bundled with Windows, it reached most of the market. After that, Microsoft largely stopped improving it. Web developers have lived with its bugs ever since: broken float layouts, the old box model in quirks mode, no support for transparent PNG images, and many small differences in CSS and JavaScript. A whole collection of "IE hacks" exists only to work around them.
+
+Firefox 1.0 showed that people would actually download a different browser if it was faster and safer. Firefox's share of the market is still modest, roughly 10 to 15 percent depending on who counts and where, and much higher in parts of Europe. But every one of those users chose to switch, which is not something you can say about IE's share.
+
+Extensions are a big part of that story. Adblock removes ads, Greasemonkey lets users run their own scripts on any page, and Firebug lets developers inspect HTML, CSS and JavaScript inside the running page. For web development, Firefox with Firebug is simply the best environment available today.
+
+## IE7 as an answer
+
+IE7 is the first major Internet Explorer release in five years, and it is clearly a response to Firefox. It adds tabs, an RSS reader, its own phishing filter, a cleaner interface and many CSS fixes, including support for transparent PNGs. It only runs on Windows XP with Service Pack 2 or later, and it does not fix everything: developers will need to test against IE6, IE7 and Firefox for years.
+
+The fact that both browsers added phishing protection in the same month says a lot about where the threats are now. Fake bank login pages have become a bigger everyday danger than many traditional viruses.
+
+## My view
+
+As a user, I welcome Firefox 2 because session restore and spell checking solve problems I actually have. As a developer, I welcome IE7 even more, because it means Microsoft is working on its browser again. Competition is what improved the web in the late 1990s, and after a long pause it seems to be back. I hope both teams keep their release cycles shorter than five years.
 
 ## Afterwards
 
-In September 2008, Chrome launched and accelerated the browser improvement cycle further by introducing a multi-process architecture, the V8 JavaScript engine (dramatically faster than Gecko's SpiderMonkey in 2008), and an auto-update mechanism that delivered improvements to users weekly rather than in annual release cycles. Firefox's XUL/XPCOM extension architecture was later redesigned for WebExtensions, and the debugging tools of Firefox 2 and Firebug prefigured the comprehensive DevTools later shipped in every major browser.
+In September 2008, Google launched Chrome with a multi-process architecture, the fast V8 JavaScript engine and silent automatic updates, which sped up the browser release cycle again. Firefox's XUL/XPCOM extension system was later replaced by WebExtensions, and the in-page debugging that Firebug made popular became a standard set of developer tools built into every major browser.
 
 **Sources:** [Firefox 2.0 Release Notes (Mozilla)](http://website-archive.mozilla.org/www.mozilla.org/firefox_releasenotes/en-US/firefox/2.0/releasenotes/)

@@ -9,10 +9,38 @@ tags:
   - computing-history
 ---
 
-OpenAI released o1 on September 12, 2024 — initially called “o1-preview” for ChatGPT Plus and Team subscribers at $20/month, with API access at $15 per million input tokens and $60 per million output tokens. A smaller, faster variant called o1-mini launched the same day at $3/$12 per million tokens, designed for coding and STEM tasks on a tighter budget. The full o1 model (removing the “preview” label) launched December 5, 2024.
+For most of the summer there were reports about a secret OpenAI project called "Strawberry", said to be a model that could reason through hard problems. On September 12, 2024 it arrived under a less playful name: o1. It is a different kind of release from the GPT-4 updates of the past year.
 
-o1 used reinforcement learning to train the model to “think” before answering — generating an internal chain-of-thought scratch pad that was visible to the model but summarized for users. On the AIME 2024 mathematics competition, o1 scored 74% where GPT-4o scored 12%. On Codeforces competitive programming problems, o1 reached the 89th percentile. On a set of PhD-level science questions (GPQA Diamond), o1 scored 78% vs. GPT-4o's 56%. The model reasoned through problems by generating hypotheses, checking them, backtracking on failed approaches, and building up multi-step solutions in ways that single-pass generation could not replicate.
+## What was released
 
-The release reframed how the field thought about scaling. From 2018 to 2023, the dominant paradigm was that more parameters and more training tokens produced smarter models (pretraining scaling). o1 demonstrated that spending more computation at inference time — generating more tokens of internal reasoning before producing a final answer — could yield comparable or larger capability gains without growing the model. OpenAI announced o3 in December 2024 at significantly higher test-time compute, scoring 87.5% on ARC-AGI compared to 5% for GPT-4o, establishing test-time compute scaling as a second major axis of AI progress alongside pretraining.
+Two models went out on the same day. **o1-preview** is an early version of the full o1 model, and **o1-mini** is a smaller, faster and cheaper model aimed at coding and STEM tasks. Both are available to ChatGPT Plus and Team subscribers, with tight weekly message limits at first, and to developers in the highest API usage tier.
 
-**Sources:** [Learning to Reason with LLMs (OpenAI)](https://openai.com/index/learning-to-reason-with-llms/), [OpenAI o3 Breakthrough High Score on ARC-AGI-Pub (ARC Prize)](https://arcprize.org/blog/oai-o3-pub-breakthrough)
+API prices show that this is not a cheap model. o1-preview costs $15 per million input tokens and $60 per million output tokens, against $2.50 and $10 for the latest GPT-4o. o1-mini costs $3 and $12. And the output count includes the model's hidden reasoning tokens, so a short answer can be billed for thousands of tokens you never see.
+
+## Thinking before answering
+
+The new idea is that the model is trained with reinforcement learning to work through a problem before it gives an answer. It produces a long internal chain of thought: it tries an approach, checks it, notices mistakes, backtracks and tries something else. Users only see a summary of this reasoning, not the raw text. OpenAI says it hides the raw chain of thought partly for competitive reasons and partly so that it can monitor the model's reasoning without training it to look acceptable.
+
+The results on reasoning-heavy tasks are large. The numbers OpenAI published are mostly for the full o1 model, which has not been released yet:
+
+- On the AIME 2024 mathematics competition, GPT-4o solved 12% of problems; o1 averaged 74% with a single attempt per problem.
+- On Codeforces programming contests, o1 reached the 89th percentile, while o1-preview reached the 62nd.
+- On GPQA Diamond, a set of PhD-level science questions, o1 scored 78% against GPT-4o's 56%.
+
+The model available today is weaker than these headline numbers, but still clearly better than GPT-4o on maths and code. It is also slower: a hard question can take tens of seconds of "thinking" before any answer appears. And it is not better at everything. OpenAI's own evaluation found that people did not prefer o1-preview over GPT-4o for writing and editing tasks.
+
+## A second way to scale
+
+The more important point is in OpenAI's charts, not in any single benchmark. From 2018 to 2023, progress in language models came mainly from pretraining scale: more parameters, more data, more training compute. o1 shows a second curve. Performance improves smoothly both with more reinforcement-learning training and with more time spent thinking at inference. In other words, you can buy capability at the moment of answering, by letting the model use more compute on a harder question.
+
+If this holds, it changes the economics of AI. Training cost is paid once; inference cost is paid on every request. A model whose quality depends on how long it thinks makes cost per question a real design decision, and it gives providers a way to improve results without waiting for the next giant pretraining run.
+
+## My view
+
+For multi-step problems in maths and programming, o1 looks like a real step forward. For everyday questions I would not use it; it is slow, expensive and no better at simple tasks. What impresses me more is the direction. If test-time compute really is a second scaling axis, the next year of AI progress may look quite different from the last five.
+
+## Afterwards
+
+The full o1 model, without the "preview" label, launched on December 5, 2024. In December 2024 OpenAI also announced o3, which used much more test-time compute and scored 87.5% on ARC-AGI compared with 5% for GPT-4o, establishing test-time compute scaling as a second major axis of AI progress alongside pretraining.
+
+**Sources:** [Learning to Reason with LLMs (OpenAI)](https://openai.com/index/learning-to-reason-with-llms/), [Introducing OpenAI o1-preview (OpenAI)](https://openai.com/index/introducing-openai-o1-preview/), [OpenAI o3 Breakthrough High Score on ARC-AGI-Pub (ARC Prize)](https://arcprize.org/blog/oai-o3-pub-breakthrough)

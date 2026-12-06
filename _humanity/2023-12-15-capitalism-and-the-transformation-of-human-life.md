@@ -11,78 +11,32 @@ tags:
    - modernity
 ---
 
-Capitalism is not simply trade; humans traded long before capitalism. It is not simply money either, because money is ancient.
+Humans traded long before capitalism, and money is thousands of years old. What makes capitalism distinct is that private capital, markets, wage labour, investment and competition become the main ways a society organises production. Its early institutions appeared in places like Amsterdam, where the Dutch East India Company, founded in 1602, sold shares to the public and let investors trade them on an exchange. People who would never sail to Asia could own a piece of a voyage and share in its profit or loss. Capital had become something that could be pooled, divided and moved.
 
-It is a system in which private capital, markets, wage labor, investment, profit, and competition become central mechanisms for organizing production.
+## Why it is so productive
 
-This system transformed human life.
+Adam Smith opened *The Wealth of Nations* (1776) with a pin factory. One worker alone, he wrote, could hardly make twenty pins a day; ten workers dividing the job into eighteen separate operations could make about forty-eight thousand. Specialisation, exchange and the reinvestment of profit could multiply output in ways no earlier economy had seen. Competition pressured firms to find cheaper methods, and those who failed to adapt went out of business.
 
-Its greatest strength is dynamism. Capital can be invested, investment can increase production, profit creates incentive for innovation, competition pressures firms to improve efficiency, and markets coordinate enormous amounts of information through prices.
+In 1945 Friedrich Hayek added an argument about information in an essay called "The Use of Knowledge in Society." No central planner can know the local facts that millions of people know about their own needs, skills and circumstances. Prices compress that scattered knowledge into a single signal. If tin becomes scarce, its price rises, and users everywhere economise without needing to know why. Joseph Schumpeter later called the constant replacement of old products and firms by new ones "creative destruction." Much of modern abundance, from cheap clothing to antibiotics to smartphones, grew inside this system.
 
-No central planner needs to know every consumer preference.
+## Profit and value
 
-This creates extraordinary productive power. Modern medicine, transportation, communication, consumer goods, housing, energy, and technology all expanded dramatically inside capitalist economies.
+Still, profit and social value are different things. A product can be profitable and harmful, and a useful public good can be unprofitable. Markets respond to purchasing power, not to need, so a wealthy person's preference for a second home can shape production more than a poor family's need for medicine. Nobody has to act wickedly for this to happen; it follows from the way the mechanism works.
 
-Much of modern abundance developed inside this system. This is a real achievement.
+Karl Polanyi, in *The Great Transformation* (1944), argued that the market economy rested on three "fictitious commodities": land, labour and money. None of them was produced to be sold, and treating them purely as goods could tear apart communities and landscapes, which is why societies kept fighting back with regulation. The question today reaches further: attention, personal data, care for the old and admission to universities have all been drawn into markets. Markets are effective tools, but they are not a complete moral system, and a society has to decide politically what should not be for sale.
 
-But capitalism also creates structural tensions.
+## Free but dependent
 
-Profit is not the same as social value. A product can be profitable and harmful, while a useful public good can be unprofitable. Markets respond to purchasing power, not need alone.
+Wage labour changed the meaning of freedom. A wage worker, unlike a slave or a serf, can leave an employer, negotiate and own property. That is a real moral advance. But a person without savings cannot refuse work for long, so formal freedom and practical power are not the same. That gap became the starting point for labour movements and for socialist critiques of the system.
 
-A wealthy person's preference can influence production more than a poor person's survival requirement.
+Inequality is another built-in tension. Investment compounds, ownership produces returns, and inheritance passes advantage to children. Thomas Piketty's *Capital in the Twenty-First Century* (2013) argued, using tax records from several countries, that when the return on capital exceeds the growth rate of the economy, wealth tends to concentrate. Yet capitalist growth has also raised living standards very broadly. Both things can be true together: a society can become richer overall while the gap between top and bottom widens. The useful question is how much inequality remains compatible with dignity, mobility, democracy and trust.
 
-This is not moral failure by individual participants. It is a property of the coordination mechanism.
+## Credit, bubbles and desire
 
-Capitalism also turns more parts of life into markets: land, labor, housing, information, attention, personal data, care, and education.
+Capitalism also points people towards the future. Saving, borrowing and investing let tomorrow's expected production influence today's decisions. This makes the system dynamic and also fragile. In 1720 the South Sea Company's shares soared and collapsed in London, ruining many investors, and similar booms and crashes have recurred ever since, most recently in the global financial crisis of 2008, when losses on American mortgages spread through banks around the world.
 
-The question becomes: what should not be for sale?
+The system shapes personality too. Max Weber argued in 1905 that a Protestant ethic of disciplined work and saving had helped create the spirit of capitalism, though he feared that the religious meaning would fade and leave only an "iron cage" of rational routine. Advertising later linked products to identity, so that buying became a way of saying who one is. A satisfied customer buys less, and the economy benefits when contentment is temporary, which sets economic growth against psychological peace.
 
-Markets are effective tools. They are not complete moral systems.
+Politics is shaped as well. Wealth can give citizens independence from the state, which helped democracy grow in many countries. It can also buy influence over the state, which threatens democracy. Whether political equality can survive extreme economic inequality is a question every capitalist democracy faces.
 
-A society must decide boundaries politically and ethically.
-
-Wage labor also changes freedom. A worker is legally free compared with a slave or serf. They can change employers, negotiate, and own property.
-
-This is a major moral advance.
-
-But economic dependence remains. A person without savings cannot refuse work indefinitely. Formal freedom and practical power differ.
-
-This becomes central to socialist and labor critiques.
-
-Capitalism also produces inequality. Successful investment compounds, ownership generates returns, wealth creates access to better opportunities, and inheritance transfers advantage.
-
-At the same time, capitalist growth can raise living standards broadly.
-
-These facts can coexist. A society can become richer overall while inequality increases.
-
-The moral question is not merely: is there inequality?
-
-It is: how much inequality is compatible with dignity, mobility, democracy, and social trust?
-
-Capitalism also transforms personality. Competition becomes normalized, career becomes identity, consumption becomes expression, and advertising links products to selfhood.
-
-Buy this because it says who you are.
-
-Markets become cultural systems. The consumer is not merely purchasing usefulness; they are purchasing symbols.
-
-This accelerates desire. The economy benefits when satisfaction is temporary because a permanently satisfied customer buys less.
-
-This creates tension between economic growth and psychological contentment.
-
-Capitalism also rewards future orientation: save, invest, borrow, build, expand. The future becomes financially active.
-
-Credit allows tomorrow's production to influence today. This increases dynamism, but it also creates fragility through debt crises, speculative bubbles, and financial contagion.
-
-Again, networks create power and risk together.
-
-The system also transformed politics. Property owners, workers, corporations, unions, consumers, and investors became distinct classes and interests.
-
-Democracy and capitalism developed alongside each other in many societies, sometimes reinforcing and sometimes constraining one another. Wealth can support independence from the state, but it can also buy political influence.
-
-This creates a permanent question: can political equality survive extreme economic inequality?
-
-Capitalism transformed humanity because it became more than an economic mechanism. It changed time, work, identity, desire, risk, innovation, class, and environment.
-
-It gave humanity unprecedented productive power.
-
-The next stage of history will ask what that power does to the human mind itself.
+Capitalism changed work, time, identity, desire, risk and the natural environment, and it gave humanity productive power on an unprecedented scale. It did not settle what that power is for. That decision belongs to the institutions societies build around markets, and each generation has to make it again.

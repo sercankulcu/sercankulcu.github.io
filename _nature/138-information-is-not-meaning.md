@@ -13,431 +13,56 @@ tags:
    - communication
 ---
 
-A random string can contain a great deal of Shannon information.
-
-It may mean nothing.
-
-A short sentence can contain fewer bits.
-
-It may change a life.
-
-This is the central distinction:
-
-**information is not meaning.**
-
-The two concepts interact.
-
-They should not be collapsed.
+A random string of characters can contain a great deal of Shannon information and mean nothing at all. A short sentence can contain far fewer bits and change a person's life. That contrast is the subject of this piece: **information is not meaning**. The two ideas interact constantly, but when they are collapsed into one, a lot of confused reasoning follows.
 
 ## Shannon's Deliberate Abstraction
 
-Claude Shannon designed information theory to solve a communication problem.
+Claude Shannon built information theory in 1948 to solve an engineering problem: how can messages be sent reliably through noisy channels? For that purpose, meaning could be left out on purpose. Shannon said so himself near the start of his paper, noting that the semantic aspects of communication are irrelevant to the engineering problem. His theory measures uncertainty and the probabilities of symbols. It never asks what a message is about.
 
-How can messages be transmitted reliably through noisy channels?
+This abstraction explains a result that often feels backwards. In Shannon's sense, a predictable source carries little information per symbol and a random source carries a lot. If we think of "information" as useful knowledge, this sounds absurd. The paradox disappears once we see that the technical word measures surprise, not usefulness. Everyday "information" is a semantic notion; Shannon information is a statistical one. Both uses are legitimate. Problems begin only when conclusions from one are carried over to the other.
 
-For this purpose, meaning could be ignored.
+## Entropy Is Not Significance
 
-The theory measures uncertainty and symbol probabilities.
+Consider a long sequence of random bits. Each symbol is unpredictable, so the Shannon entropy is high, yet the sequence may have no semantic content whatsoever. A receiver who gets pure noise has received plenty of variation and nothing that anyone intended to say. The channel sees distinctions; the interpreter sees irrelevance.
 
-It does not ask what the message is about.
-
-## High Entropy, No Meaning
-
-Consider a long sequence of random bits.
-
-Its symbols are unpredictable.
-
-Shannon entropy is high.
-
-But the sequence may have no semantic content at all.
-
-Unpredictability is not significance.
-
-## Low Entropy, High Meaning
-
-Now consider:
-
-`I love you.`
-
-The phrase is short.
-
-Its symbol structure is not maximally unpredictable.
-
-Yet its meaning can be enormous for a particular person.
-
-Semantic importance and Shannon information are different dimensions.
-
-## Meaning Requires Reference
-
-Meaning often involves reference.
-
-A symbol points to:
-
-- object,
-- action,
-- concept,
-- possibility.
-
-Shannon information does not require reference.
-
-A channel can transmit symbols perfectly without knowing what they denote.
-
-## Meaning Requires Context
-
-The sentence:
-
-"It's ready."
-
-Ready for what?
-
-Without context, the meaning is incomplete.
-
-Semantic interpretation depends on:
-
-- speaker,
-- situation,
-- shared knowledge.
-
-Information theory abstracts away from these.
-
-## Meaning Requires Conventions
-
-Words work because communities share conventions.
-
-A signal becomes meaningful through learned mappings.
-
-Different languages assign different forms to similar concepts.
-
-Meaning is partly social.
-
-## Meaning Can Be False
-
-A meaningful sentence can be false.
-
-"Paris is in Japan."
-
-This sentence has clear semantics.
-
-Its proposition is wrong.
-
-Therefore meaning is not truth.
-
-Information, meaning, and truth form separate dimensions.
-
-## Meaning Can Be Ambiguous
-
-"The chicken is ready to eat."
-
-Does the chicken eat?
-
-Or will someone eat the chicken?
-
-The string is the same.
-
-Interpretation differs.
-
-Meaning cannot be read from symbol count alone.
-
-## Meaning Can Depend on Intention
-
-Human communication often includes intended meaning beyond literal words.
-
-"Nice job."
-
-It can be sincere.
-
-Or sarcastic.
-
-The acoustic signal may be similar.
-
-Intention changes interpretation.
-
-## Syntax Is Not Semantics
-
-A sentence can be grammatically correct but meaningless.
-
-Noam Chomsky's famous example:
-
-"Colorless green ideas sleep furiously."
-
-The sentence obeys syntax.
-
-Its ordinary semantics is strange.
-
-Formal structure does not guarantee coherent meaning.
-
-## Semantics Is Not Pragmatics
-
-Even literal semantic meaning may not capture communicative meaning.
-
-"Can you pass the salt?"
-
-Semantically, it asks about ability.
-
-Pragmatically, it is usually a request.
-
-Human meaning operates at multiple levels.
-
-## Randomness and Information
-
-In Shannon theory, a predictable source carries less information per symbol.
-
-A random source carries more.
-
-This can seem backwards if we think information means usefulness.
-
-The apparent paradox disappears once the technical definition is understood.
-
-## Useful Information
-
-In everyday language, "information" often means useful knowledge.
-
-This is a semantic notion.
-
-Shannon information is different.
-
-Both uses are legitimate.
-
-Problems arise when conclusions from one definition are transferred to the other.
-
-## Compression and Meaning
-
-Meaningful texts often contain redundancy.
-
-Grammar.
-
-Repeated words.
-
-Predictable structure.
-
-That redundancy helps communication.
-
-It allows error correction.
-
-Meaning does not require maximal information density.
-
-## Poetry
-
-Poetry can be highly structured and repetitive.
-
-Rhyme.
-
-Meter.
-
-Parallelism.
-
-These reduce raw unpredictability.
-
-Yet they can increase aesthetic and semantic richness.
-
-Meaning is not measured by entropy alone.
-
-## Scientific Equations
-
-Einstein's equation:
+Now consider the phrase "I love you." It is short, and its letters are far from maximally unpredictable. For a particular person at a particular moment, its meaning can be enormous. Einstein's equation
 
 $$
 E=mc^2
 $$
 
-is extremely short.
+makes the same point. As a string of five symbols its Shannon content is modest, but its scientific meaning is vast, because it connects to a whole framework of physics. The depth comes from the context the reader brings, not from the number of bits.
 
-Its Shannon content as a symbol string is modest.
+Redundancy shows the gap from another side. Meaningful texts are full of it: grammar, repeated words, predictable structure. That redundancy lowers the information density, but it helps communication, because it lets a listener recover from errors. Poetry goes further. Rhyme, meter and parallelism make a poem more predictable as a string of sounds, yet they can make it richer in sense and feeling. Meaning does not need maximal information density, and entropy alone cannot measure it.
 
-Its scientific meaning is vast because it connects to a rich theoretical framework.
+## What Meaning Needs
 
-Context supplies depth.
+Meaning usually involves reference: a symbol points to an object, an action, a concept or a possibility. Shannon information needs no reference at all. A channel can transmit symbols perfectly without knowing what any of them denote.
 
-## A Genome
+Meaning also needs context. If someone says "It's ready," we have to ask: ready for what? The answer depends on the speaker, the situation and the knowledge the two people share. It needs conventions too. Words work because a community has learned the same mappings between forms and ideas, and different languages assign different forms to similar concepts. In this sense meaning is partly social.
 
-A genome contains enormous sequence information.
+Meaning is also separate from truth. "Paris is in Japan" has perfectly clear semantics; it is simply false. So information, meaning and truth are three different dimensions, and a sentence can score high on one and low on another.
 
-But biological meaning depends on:
+## Layers of Interpretation
 
-- cellular machinery,
-- regulatory context,
-- developmental history.
+Even when we restrict ourselves to language, meaning works at several levels. Syntax is not semantics: Noam Chomsky's example "Colorless green ideas sleep furiously" (1957) is grammatically correct, but its ordinary sense is strange. Formal structure does not guarantee coherent meaning.
 
-Counting bits does not tell us which sequences matter functionally.
+The same string can also carry more than one meaning. "The chicken is ready to eat" can mean that the chicken is hungry or that dinner is served. The symbols are identical; the interpretations differ. Intention adds another layer. "Nice job" can be sincere or sarcastic, and the sound may be almost the same in both cases.
 
-## Functional Information
+Finally, semantics is not pragmatics. "Can you pass the salt?" literally asks about ability, but in practice it is almost always a request. Nobody answers "yes" and keeps eating. Human meaning depends on all of these levels at once, which is why it cannot be read off a symbol count.
 
-Researchers sometimes use terms such as **functional information** to measure how rare sequences achieving a specified function are.
+## Other Kinds of Information
 
-This adds a task or function to the definition.
+A genome contains an enormous amount of sequence information, but its biological meaning depends on cellular machinery, regulatory context and developmental history. Counting bits does not tell us which stretches of DNA matter. For this reason researchers such as Jack Szostak and Robert Hazen have proposed **functional information**, which measures how rare a sequence is among all those that could perform a specified function. This adds a task to the definition, so it is no longer Shannon information.
 
-It is not the same as Shannon information.
+Philosophers have also proposed theories of **semantic information** that tie information to truth, reference and meaning. Luciano Floridi, for example, argues that semantic information must be true to count as information at all. No single formal theory of this kind is universally accepted, largely because meaning is richer than probability.
 
-Different informational concepts answer different questions.
+Some everyday facts point the same way. A paragraph can be summarised: most of its words disappear, but much of its meaning remains. An idea can move from English to Turkish, or into mathematics or a diagram, while the surface symbols change completely. And the reverse also happens: a stored file can stay bit-for-bit identical while its meaning shifts. An old political slogan picks up new associations; a joke becomes offensive in a new setting. Meaning seems to live in higher-level structure and in its relations to people and the world, not in the raw symbols.
 
-## Semantic Information
+## Meaning Beyond the Symbol
 
-Philosophers have proposed theories of **semantic information** linking information to:
+A useful, informal summary is: **meaning = representation + context + interpreter + relation to the world or to use**. It is not a mathematical equation, only a reminder that meaning does not sit entirely inside the symbol. The **semantic gap** names the same problem in computing: pixels are not faces, audio samples are not melodies, and word embeddings are not automatically understanding. Something has to connect low-level structure to concepts.
 
-- truth,
-- reference,
-- meaning.
+This raises questions that the series will return to. A computer can manipulate symbols correctly, but does it understand them? The difference between syntactic processing and semantic understanding is at the heart of the Chinese Room debate and of current arguments about language models. Biologists rightly speak of cellular signals; whether those count as genuine semantics, or only as functional mappings, depends on one's criteria. Some theories allow a thermostat to represent temperature in an operational sense, while others reserve real meaning for organisms with intentional states. The debate is open.
 
-There is no single universally accepted formal theory.
-
-The difficulty is that meaning is richer than probability.
-
-## Information Can Be Meaningless Noise
-
-A receiver may get a high-entropy signal that is simply noise.
-
-Technically, the signal contains variation.
-
-Semantically, it may communicate nothing intended.
-
-The channel sees distinctions.
-
-The interpreter sees irrelevance.
-
-## Meaning Can Survive Compression
-
-A paragraph can be summarized.
-
-Many words disappear.
-
-Much meaning remains.
-
-This suggests semantic content can be preserved under substantial reduction of raw symbol information.
-
-Meaning often lives in higher-level structure.
-
-## Meaning Can Survive Translation
-
-The same idea can be expressed in:
-
-- English,
-- Turkish,
-- mathematics,
-- diagram.
-
-The surface symbols change.
-
-The meaning can remain approximately stable.
-
-Semantic identity can cross representational forms.
-
-## Meaning Can Change Without Changing Bits?
-
-Within one fixed digital file, the bits can remain identical while context changes.
-
-An old political slogan may acquire new associations.
-
-A joke may become offensive in a new setting.
-
-Human meaning evolves socially.
-
-The stored signal remains the same.
-
-## Meaning Is Relational
-
-A useful formula is:
-
-**meaning = representation + context + interpreter + relation to world/use**
-
-This is not a strict mathematical equation.
-
-It is a conceptual reminder.
-
-Meaning does not reside solely inside the symbol.
-
-## Do Machines Have Meaning?
-
-A computer can manipulate symbols correctly.
-
-Does it understand them?
-
-That question becomes central later in artificial intelligence.
-
-The distinction between:
-
-- syntactic processing,
-- semantic understanding
-
-will return in the Chinese Room debate and discussions of language models.
-
-## Do Cells Have Meaning?
-
-Biologists legitimately speak of signals and information.
-
-Whether this counts as genuine semantics depends on philosophical criteria.
-
-At minimum, cells implement functional mappings.
-
-Calling that "meaning" may be useful or controversial depending on definition.
-
-## Meaning and Consciousness
-
-Must meaning require conscious experience?
-
-Some theories say no.
-
-A thermostat can represent temperature operationally.
-
-Other theories reserve genuine meaning for organisms with intentional states.
-
-The debate remains open.
-
-## The Semantic Gap
-
-The **semantic gap** is the distance between low-level representation and high-level meaning.
-
-Pixels are not faces.
-
-Audio samples are not melodies.
-
-Word embeddings are not automatically understanding.
-
-Higher-level interpretation must connect structure to concepts.
-
-## Information Theory Remains Powerful
-
-None of this weakens Shannon's achievement.
-
-By ignoring meaning, information theory became universal.
-
-The same mathematics applies to:
-
-- telephones,
-- DNA,
-- computers,
-- quantum channels.
-
-Abstraction created power.
-
-But abstraction must not be mistaken for completeness.
-
-## The Philosophical Lesson
-
-When someone says:
-
-"Everything is information,"
-
-we should ask:
-
-What kind of information?
-
-If they mean distinguishable physical states, the claim may be technical.
-
-If they mean semantic meaning, far more explanation is required.
-
-One word can hide several theories.
-
-## The Next Question
-
-If information does not automatically contain meaning, then perhaps meaning must arise somewhere else.
-
-Does meaning live in:
-
-- the message,
-- the sender,
-- the receiver,
-- the relation among them?
-
-The next question is:
-
-**Does meaning exist inside a message?**
+None of this weakens Shannon's achievement. By ignoring meaning, information theory became universal: the same mathematics applies to telephones, DNA, computers and quantum channels. The abstraction created the power, but it should not be mistaken for a complete account. So when someone says that "everything is information," it is worth asking which kind they mean. If they mean distinguishable physical states, the claim is technical and may well be defensible. If they mean meaning, far more explanation is needed, and the next step is to ask where meaning actually lives.

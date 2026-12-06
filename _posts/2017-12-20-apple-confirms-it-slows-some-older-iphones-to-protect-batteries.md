@@ -9,9 +9,29 @@ tags:
   - technology-history
 ---
 
-Apple confirmed on December 20, 2017 that iOS implemented "performance management" — dynamic CPU and GPU frequency limiting — on older iPhones with chemically degraded batteries, following a Reddit post by user "TeckFire" in December 2017 claiming that replacing an iPhone 6S battery had restored its performance, and a detailed benchmark analysis published December 18, 2017 by John Poole of Primate Labs (makers of Geekbench). Poole compared Geekbench 4 single-core scores from thousands of iPhone 6S devices running different iOS versions and found a distinctive bimodal distribution in iOS 10.2.1 and later: devices clustered into two groups, one with the expected scores and one with markedly lower scores, with the lower cluster growing larger in iOS versions released in 2017. Apple's statement confirmed that iOS 10.2.1 (released January 23, 2017) had introduced performance management for iPhone 6, 6 Plus, 6s, 6s Plus, and SE, and that iOS 11.2 extended it to iPhone 7 and iPhone 7 Plus. The feature had not been disclosed in any iOS release notes, developer documentation, or user-facing settings.
+Apple confirmed on December 20, 2017 that iOS includes "performance management" for older iPhones with worn batteries. In plain words, the phone lowers the maximum speed of its CPU and GPU when the battery can no longer supply enough power. The feature had never been mentioned in iOS release notes, developer documentation or the Settings app.
 
-The technical rationale Apple provided was accurate and grounded in lithium-ion battery chemistry. Lithium-ion cells lose capacity over charge cycles through electrolyte decomposition, lithium plating on the anode, and structural changes in the cathode material — processes that increase the battery's internal resistance. A high-resistance battery can deliver its rated nominal voltage at low current draw but suffers a larger voltage sag under peak current demand. Apple's A-series SoCs could draw high peak currents during intensive tasks; an aged battery providing insufficient current would cause the voltage to drop below the minimum required for stable processor operation, triggering an unexpected shutdown rather than a graceful low-battery warning. Apple had documented a higher-than-expected rate of unexpected shutdowns on iPhone 6s devices in 2016, which had prompted a battery replacement program for a specific battery production batch. The iOS 10.2.1 performance management was Apple's systematic solution: dynamically throttling the peak CPU and GPU clocks to reduce maximum current draw to within what the degraded battery could sustain, preventing shutdowns at the cost of measurable performance reductions in CPU-intensive tasks.
+## How it came out
+
+The story started on Reddit. Earlier this month a user called "TeckFire" wrote that their iPhone 6s had become slow, and that replacing the battery made it fast again. That is an anecdote, but it invited a proper test.
+
+On December 18, John Poole of Primate Labs, the company behind the Geekbench benchmark, published one. He compared Geekbench 4 single-core scores from thousands of iPhone 6s devices on different iOS versions. On iOS 10.2.1 and later, the scores no longer formed one group. They split into two: one at the expected level and one clearly lower, and the lower group grew in the versions released through 2017. Poole's conclusion was careful. The pattern pointed to a deliberate change linked to battery condition, not to random variation.
+
+Two days later Apple confirmed it. According to its statement, iOS 10.2.1 (released January 23, 2017) introduced performance management for the iPhone 6, 6 Plus, 6s, 6s Plus and SE, and iOS 11.2 extended it to the iPhone 7 and 7 Plus.
+
+## Why a battery can make a phone slow
+
+Apple's technical explanation holds up. A lithium-ion battery wears with every charge cycle. The electrolyte slowly breaks down, lithium builds up on the anode, and the cathode's structure changes. All of this raises the battery's internal resistance.
+
+Resistance matters most under sudden load. When the processor needs a burst of current, a worn battery's voltage drops further than a new one's. If it drops below the level the chip needs to run safely, the phone does not show a low-battery warning. It simply switches off, even with 30% or 40% charge left on the screen. Cold weather and low charge make this more likely.
+
+This is not hypothetical. In 2016 many iPhone 6s owners reported unexpected shutdowns, and in November 2016 Apple started a free battery replacement programme for a batch of iPhone 6s phones made in late 2015. The iOS 10.2.1 change was Apple's general fix: cap peak clock speeds so the phone never asks for more current than the battery can give. Shutdowns fall, and in exchange heavy tasks run slower.
+
+## Right fix, wrong way
+
+I think the engineering decision was defensible. A phone that runs slower is better than a phone that turns off when you open the camera. The problem is that Apple chose for its users and told no one.
+
+A user with a slow iPhone 6s had no way to know that a $79 battery would fix it. Many would reasonably conclude the phone was simply old and buy a new one. Apple says its goal is to prolong the life of devices, and that may be true, but hiding the trade-off makes the most cynical explanation look plausible. A notice in Settings, with the option to choose speed or stability, would have avoided most of this anger. Lawyers and regulators will now ask whether Apple's silence misled customers, and I expect that question to be expensive.
 
 ## Afterwards
 

@@ -11,66 +11,30 @@ tags:
    - modernity
 ---
 
-Modern societies tell people to become themselves. The instruction sounds liberating, but it would have sounded strange in many earlier social worlds.
+Modern societies tell people to become themselves. The instruction appears on posters, in advertisements and in graduation speeches, and it sounds liberating. It would have puzzled most people in history, whose answer to "Who am I?" was largely given by family, village, religion, trade and sex before they could ask the question. An earlier piece in this series followed how Europe came to value individual conscience and choice between Luther and Tocqueville. This one asks what happened to the individual in the twentieth century, when the idea stopped being a philosophical claim and became a mass way of life.
 
-For much of history, identity was heavily inherited through family, village, religion, occupation, gender role, class, and local custom. The question "Who am I?" had many answers before the individual supplied one.
+## From inner compass to radar
 
-Modernity weakens some of these inherited structures. Cities increase anonymity, markets increase mobility, education expands options, religious pluralism increases choice, states recognize individual rights, careers become less hereditary, and marriage becomes more personal.
+In 1950 the sociologist David Riesman and his colleagues published *The Lonely Crowd*, a book that became an unexpected bestseller in the United States. Riesman described an older "inner-directed" type of person, who absorbed firm values in childhood and steered by them like a gyroscope. He contrasted this with a newer "other-directed" type, typical of the American suburban middle class, who steered by constant attention to what peers, colleagues and the media expected. The inner-directed person had a compass; the other-directed person had radar.
 
-Identity becomes a project.
+Riesman's point was subtle. The more people were freed from fixed tradition, the more they looked sideways for guidance. Independence from the village did not produce independence from everyone; it moved the pressure to a new place. A few years later Erving Goffman's *The Presentation of Self in Everyday Life* (1956) described social life as a series of performances, with a front stage where we manage impressions and a back stage where we relax. Goffman did not think this was fake. He thought it was how a self is made in the company of others.
 
-This creates freedom. A person can leave the village, change profession, change belief, choose relationships, and invent a lifestyle. The modern individual can resist inherited expectations.
+## Choosing a self from a catalogue
 
-This is a profound gain.
+Consumer culture made the performance easier and more commercial. In the decades after the Second World War, clothes, cars, music and food became ways of announcing who one was. The market offered selves ready-made, and authenticity itself became a selling point. People looked for a unique identity among mass-produced options, which is one of modernity's quieter ironies. The psychologist Barry Schwartz later argued in *The Paradox of Choice* (2004) that an excess of options can leave people less satisfied, because every choice made carries the shadow of all the choices not made.
 
-But every gain has cost. If identity is chosen, the individual becomes responsible for choosing well.
+The philosopher Charles Taylor gave this situation a fair hearing in *The Ethics of Authenticity* (1991). He accepted that the ideal of being true to oneself is a real moral achievement, not just vanity. But he warned that authenticity becomes empty when it is cut off from "horizons of significance" such as history, nature, other people and shared obligations. Choosing for oneself only means something if some choices matter more than others, and that cannot be decided by the self alone.
 
-The old question was: what is my role?
+## The self as brand
 
-The modern question becomes: what should I become?
+In 1997 the management writer Tom Peters published an article in *Fast Company* called "The Brand Called You," telling readers to market themselves like products. At the time it read as business advice. Within a decade it described ordinary life. Facebook introduced its News Feed in 2006 and the "Like" button in 2009, and suddenly the old human concern with reputation had a running score. People now build profiles, curate feeds and measure their own popularity in followers and views. In Goffman's terms the back stage has shrunk, since almost any moment can become a public performance.
 
-This can produce anxiety because there are too many possibilities: career, city, partner, belief, style, values, and social identity. The self becomes continuous decision.
+This gives people real freedom of expression, and it lets them find communities that their towns could never offer. It also creates pressure to present a consistent, attractive self at all times. The person becomes both self and advertisement. Riesman's radar now runs all day, in our pockets.
 
-Consumer culture intensifies this. Products become identity signals: what you wear, drive, watch, eat, listen to, and purchase. The market offers selves.
+## Who gets the credit and who gets the blame
 
-Choice feels personal. It is also commercially structured.
+Mass individualism also changed how success and failure are explained. If everyone is an autonomous chooser, a good life looks like personal achievement and a bad one looks like a personal mistake. Poverty can be read as poor choices rather than unequal chances, and loneliness as a personal failing rather than a social pattern. Robert Putnam documented the decline of American clubs, unions, churches and bowling leagues in *Bowling Alone* (2000), but the people who sat alone at home rarely experienced it as a social trend. It felt private.
 
-Authenticity becomes a product category.
+No one is self-made. Language, education, roads, medicine and the knowledge in every textbook were built by others, often by strangers long dead. The individual is real, but self-sufficiency is mostly a story we tell about ourselves.
 
-This is one of modernity's ironies. People seek unique identity through mass-produced options.
-
-Individualism also changes responsibility. Success becomes personal achievement, while failure becomes personal deficiency. Structural conditions disappear from the story.
-
-If everyone is an autonomous individual, poverty can be interpreted as bad choice rather than unequal opportunity. Loneliness can be treated as personal failure rather than social structure.
-
-The ideology of individualism can therefore hide dependence.
-
-No person is self-made. Language is inherited, education received, roads built by others, knowledge accumulated by strangers, care provided in childhood, and institutions maintained collectively.
-
-The individual is real. Self-sufficiency is largely myth.
-
-Modern societies therefore need a balance. People should have space to choose, but they also need communities that make choice meaningful.
-
-Freedom without belonging can become isolation. Belonging without freedom can become suffocation.
-
-This tension appears in family life, work, politics, religion, and digital culture.
-
-Social media creates a particularly strange form of individualism. People build personal profiles, personal brands, and personal feeds. The self becomes a public object.
-
-Individuality is displayed continuously to others. This creates freedom of expression, but it also creates pressure to perform identity.
-
-The person becomes both self and advertisement.
-
-The ancient concern with reputation becomes quantified through followers, likes, views, and metrics.
-
-Modern individuality therefore can become more socially dependent than it appears. We construct ourselves in front of crowds.
-
-This raises a philosophical question: is there an authentic self beneath all roles?
-
-Perhaps not in the simple sense. The self may be partly constructed through relationships. We become different with parents, friends, colleagues, children, and strangers.
-
-Identity is plural. Modernity asks us to unify it into one coherent person. That may be impossible.
-
-The modern human became more individual because institutions gave people more choice. The next challenge is learning how to use freedom without turning the self into a permanent optimization project.
-
-Being a person should be more than managing a personal brand.
+The self may also be more plural than the modern instruction to "be yourself" allows. We are different with parents, friends, colleagues and strangers, and each version is genuine. Perhaps there is no single hidden self waiting to be found, only a person who becomes coherent through relationships kept over time. The modern human became an individual because institutions gave people more room to choose. The task now is to use that room without turning the self into a permanent project of optimisation and display. A person should be more than the manager of a personal brand.

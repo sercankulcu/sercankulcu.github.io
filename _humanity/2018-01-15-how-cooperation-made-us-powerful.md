@@ -11,78 +11,18 @@ tags:
    - human-evolution
 ---
 
-A single human is physically unimpressive. We are not especially fast. We have no claws. Our teeth are weak compared with large predators. Our skin offers little protection.
+A single human is physically unimpressive. We are slow runners over short distances, we have no claws, our teeth are small, and our skin offers almost no protection. Yet groups of humans have changed the surface of the planet. The difference is not individual strength or even individual intelligence. It is the ability to work together, and above all to work together with strangers.
 
-Yet groups of humans transformed the planet.
+Other animals cooperate, sometimes in enormous numbers. A colony of ants or honeybees can contain tens of thousands of individuals, but its members are close relatives and their roles are largely fixed by instinct. Chimpanzees hunt monkeys together and form political alliances, but they rarely help an unfamiliar chimpanzee, and two groups that meet are more likely to fight than trade. Humans do something stranger. We cooperate flexibly, with people we have never met and will never meet again, because we share a language, a currency, a law or a goal.
 
-The difference is cooperation.
+The roots of this show up very early in life. In a 2006 study, the psychologists Felix Warneken and Michael Tomasello showed that children only eighteen months old would spontaneously help an adult who dropped a clothespin or could not open a cupboard because his hands were full, without being asked or rewarded. Young chimpanzees also helped in some simple situations, but much less consistently. Tomasello argues that humans have an unusual capacity for "shared intentionality": we can form a joint goal with someone else, understand our own part and theirs, and expect each of us to play it. Language, pointing and even the white of the human eye, which makes our gaze easy to follow, all support this.
 
-Humans cooperate at scales unmatched by other primates. Ants and bees cooperate in enormous numbers, but their social systems depend heavily on genetic relatedness and instinctive organization. Humans cooperate flexibly with unrelated strangers.
+Shared goals become powerful when they can be stretched across large numbers of people. In 1958 the American writer Leonard Read published a short essay called "I, Pencil", narrated by an ordinary wooden pencil. The pencil points out that no single person on earth knows how to make it. The cedar comes from forests in one place, the graphite from mines in another, the eraser from rubber and other materials grown or made elsewhere, and the brass ferrule from yet another industry. Thousands of people contribute, almost none of them know each other, and none of them sees the whole process. Yet the pencil appears in a shop for a small price.
 
-That flexibility is extraordinary.
+The same is true of a supermarket, a hospital or the water supply of a city. Most of the trust involved is not personal. We do not know the farmer or the pharmacist who prepared our food or medicine. We trust labels, licences, inspections, contracts and money, which carry trust between people who have no relationship. Knowledge is distributed in the same way. No living person knows enough to rebuild modern medicine or electronics alone, but a network of specialists, connected by schools, journals and markets, can maintain and extend them.
 
-Two people who have never met can work together because they share a language, currency, profession, law, religion, company, or goal.
+None of this makes cooperation good in itself. In his study *The Destruction of the European Jews*, first published in 1961, the historian Raul Hilberg showed how much of the Holocaust depended on ordinary administrative work: officials who drew up definitions and lists, railway clerks who scheduled trains and charged fares, firms that supplied materials. Most of these people never killed anyone directly. Their contribution was cooperation, efficiently organised. An army, a criminal network and a well-run dictatorship all depend on people working well together. Coordination increases a group's power; what that power is used for depends on the goal it serves.
 
-This ability rests on several layers.
+Human cooperation is also often limited to "our people". The same loyalty that makes a group generous inside can make it hostile to outsiders. The political scientist Elinor Ostrom, who received the Nobel Prize in economics in 2009, studied how communities manage shared resources such as Swiss alpine pastures, Japanese village forests and irrigation systems in Spain. She found that local groups often succeed for centuries when members can monitor each other, punish cheaters gradually and take part in making the rules. These conditions are much harder to meet between nations.
 
-First, humans understand intentions. We can infer what others are trying to do. This supports coordination.
-
-Second, we remember reputations. Trust can extend through social networks.
-
-Third, we punish cheaters. This makes cooperation more stable.
-
-Fourth, we communicate norms. People can explain not only what happened but what should happen.
-
-Fifth, we create shared identities. Strangers become "us."
-
-These capacities transform cooperation from local behavior into institution. A hunter can cooperate with three companions. A modern city coordinates millions.
-
-Water arrives. Food is transported. Electricity flows. Waste is removed. Hospitals operate. No individual controls the whole system.
-
-Civilization is distributed cooperation among strangers.
-
-This is so normal that its improbability becomes invisible.
-
-Imagine explaining a supermarket to a prehistoric human. Thousands of products from multiple continents. Manufactured by people the customer will never meet. Transported through systems coordinated by contracts, money, standards, roads, ports, software, and law. The customer exchanges symbolic value and leaves.
-
-Almost no direct personal trust is required. Institutions carry trust.
-
-This may be humanity's greatest invention after language.
-
-Cooperation also multiplies intelligence. One brain is limited. A network of specialized brains can solve problems beyond individual capacity.
-
-Science is collective. Engineering is collective. Medicine is collective. No modern person knows enough to recreate civilization alone. Knowledge is distributed.
-
-This means human intelligence is partly social. A society can become more capable without individual brains changing biologically. Better institutions connect minds more effectively.
-
-Cooperation, however, is not automatically moral. An army cooperates. A criminal organization cooperates. A dictatorship can coordinate efficiently. The Holocaust required bureaucratic cooperation.
-
-Human power comes from cooperation. Human morality depends on what cooperation serves.
-
-This distinction is crucial.
-
-We often praise teamwork as though coordination itself were good. It is not. Coordination amplifies intention. A compassionate group can help thousands. A destructive group can kill thousands. The same social machinery serves both.
-
-This is why ethical systems must operate at the level of collective action, not only individual virtue. A good person inside a harmful institution can still contribute to harmful outcomes. Modern moral responsibility therefore requires understanding systems.
-
-Early communities already faced smaller versions of this. A hunting group could coordinate. So could a raiding group. Shared identity could support generosity within the group and violence outside it.
-
-Human cooperation is often parochial. We help "our people."
-
-The challenge of civilization is scaling cooperation while reducing exclusion.
-
-Markets solve part of this by allowing exchange among strangers. States solve part through common law. Religions solve part through shared moral communities. Universalist philosophies solve part by arguing that moral worth extends beyond tribe.
-
-None solves it completely. The tension remains.
-
-Humanity is powerful because we cooperate. Humanity is dangerous because we cooperate selectively.
-
-The future may depend on whether cooperation can scale to truly global problems. Climate change. Pandemics. Artificial intelligence. Nuclear weapons.
-
-These problems do not respect national borders. They require coordination among people who disagree, compete, and distrust one another.
-
-In this sense, the deepest challenge of modern civilization is ancient.
-
-Can humans expand "we" far enough?
-
-Our ancestors learned to cooperate in small groups. Civilization asks whether the same species can cooperate as one planetary community.
+Still, there are encouraging examples. In 1987 governments signed the Montreal Protocol to phase out the chemicals that were destroying the ozone layer, and in 2009 it became the first treaty of its kind ratified by every member of the United Nations. Climate change, pandemics and nuclear weapons pose a similar problem on a larger scale: people who compete and distrust each other must coordinate anyway. Our ancestors learned to cooperate in bands of a few dozen. The question now is how far that ability can stretch.

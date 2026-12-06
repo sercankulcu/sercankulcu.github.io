@@ -9,374 +9,55 @@ tags:
    - tools
 ---
 
-Few pencil problems are more frustrating than a point that breaks every time it emerges from the sharpener. The visible break happens at the tip, but the actual cause may be somewhere else: inside the core, in the wood, at the glue line, in the sharpener, or in the user's technique.
+Few pencil problems are more frustrating than a point that breaks every time it comes out of the sharpener. The break happens at the tip, but the cause may be somewhere else entirely: inside the core, in the wood, at the glue line, in the sharpener, or in the way the pencil is being turned. Sharpening often does not create the failure. It simply reveals it.
 
-## Internal Core Fracture
+## A Core Broken Inside the Wood
 
-The first possibility is internal core fracture.
+The most common hidden cause is a fractured core. A pencil dropped onto a hard floor can crack inside while the wooden barrel stays perfectly intact, so it looks like new. When the sharpener reaches the first crack, the freshly exposed segment simply falls away. If the core is broken in several places, the cycle repeats: sharpen, see a point, watch it snap, sharpen again. Several centimetres of pencil can disappear before a sound section appears.
 
-A pencil dropped onto a hard floor can develop cracks inside the graphite core while the wooden barrel remains completely intact.
+Shipping does the same thing. A box of pencils thrown around in transport can take repeated impacts without a mark on the outside, and vintage pencils may carry decades of unknown handling. Repeated breakage is therefore not always proof of poor manufacturing. Sometimes the pencil has just had a hard life.
 
-The pencil may look perfect from the outside.
+Good bonding limits the damage. In a wood-cased pencil the core sits in grooves between two slats, and the adhesive that joins the halves also supports the core along its length. When the bond is strong, a cracked segment is held in place and may survive sharpening; when it is weak, the piece slides out at the first touch of the blade. Even so, no wooden pencil is drop-proof.
 
-When sharpening eventually reaches one of those fractures, the newly exposed segment separates and falls away.
+## The Sharpener
 
-If the core is broken at several points along the barrel, the process repeats.
+The second major cause is a dull blade. A sharp blade slices wood fibres cleanly, while a dull one scrapes, crushes and tears them, which takes more force and puts more stress on the point. Most people react to a dull sharpener by pushing harder, which makes things worse. The right response is a fresh blade and lighter pressure. Damage can also be subtle: a small nick in the edge leaves a rough, torn strip in the same place on every cone.
 
-The user sharpens.
+Geometry matters as much as sharpness. Long-point sharpeners expose more unsupported graphite, which gives beautiful fine points but asks a soft core to resist a large bending force. A 6B sharpened to an extreme long point can break even when the core is healthy. Shorter cones leave more wood near the tip and are safer for soft or fragile leads. Two-stage sharpeners help by separating the jobs: the first stage removes wood, and the second shapes the graphite with much less stress.
 
-The point appears.
+Crank sharpeners with helical cutters produce very even points when they are well maintained, but tight clamping or a worn cutter can still damage a fragile core. Electric sharpeners add speed, which is exactly the problem with a damaged pencil: they can eat through several broken segments before the user notices. If a valuable pencil starts breaking, stop using the electric machine and switch to a knife. Because a knife removes wood gradually, you can often see a crack in the exposed graphite before the point snaps. That does not repair anything, but it confirms the diagnosis.
 
-It snaps.
+## The Pencil Itself
 
-The pencil is sharpened again.
+Core centring is the next thing to check. A centred core stays surrounded by an even wall of wood as the cone forms. An off-centre core reaches the surface early on one side, leaving part of the graphite without support, and the point may break under normal force. It also produces a lopsided cone, which can look as if the sharpener is biting harder on one side. Look at the cone: if the graphite sits clearly closer to one edge, centring is involved. Some pencils start centred and then wander, so the core drifts from side to side over repeated sharpenings, a sign of poor alignment during manufacture.
 
-Another fracture is reached.
+The wood can fail too. Straight, fine-grained wood cuts predictably, while coarse or twisted grain can split, and a split that runs towards the core removes its support suddenly. Dry, brittle wood from pencils stored badly for decades is especially prone to this. A thick, brittle lacquer can chip back from the blade; it rarely breaks the graphite directly, but the extra resistance tempts the user to push harder.
 
-The result can consume several centimeters of pencil before a stable section appears.
+Core type changes the risk. Thin, hard writing cores are stiff but have little cross-section; thick, soft art cores have more material but bend easily, and soft graphite is particularly weak against sideways loads. Coloured-pencil cores vary widely: some break if you look at them, others are engineered to survive drops. Charcoal pencils are the most fragile of all, and many artists sharpen them only with a knife and sandpaper.
 
-Shipping can create the same problem.
+## Technique and Use
 
-A box of pencils thrown repeatedly during transport may experience impacts without visible exterior damage.
+A handheld sharpener is not a drill. Gentle, steady rotation is enough with a sharp blade, and the pencil should stay in line with the hole. Tilting it creates an uneven cone and pushes sideways on the core. Whether you turn the pencil or the sharpener matters less than keeping the motion controlled. If the pencil visibly bends, something is wrong.
 
-Vintage pencils may have accumulated decades of unknown handling.
+When a perfect point comes out and then snaps on the first stroke, the cause is different. The exposed point may be too long for the grade, there may be a crack near the tip, or the writing pressure may be too high. A hard writing pencil usually holds a fine point well; a very soft drawing pencil may not. Rough paper catches soft graphite and can snag a long point, and a low drawing angle puts much more side force on the tip than an upright writing grip. If breakage happens only on paper, try a shorter point before blaming the pencil.
 
-Repeated breakage is therefore not always evidence of poor manufacturing.
+## Diagnosing the Problem
 
-The pencil may simply have had a hard life.
+Repeated breakage is best handled in a fixed order, so that you isolate the cause instead of wasting the pencil:
 
-Core bonding can reduce the severity of damage.
+1. Inspect the sharpener blade.
+2. Sharpen a pencil you know is good in the same sharpener.
+3. Try the problem pencil in a different, good sharpener.
+4. Check the core centring on the cone.
+5. Shorten the point.
+6. If the pencil is valuable or still suspicious, continue with a knife.
 
-In a wood-cased pencil, the core sits in grooves between two slats.
+If every pencil fails in one sharpener, blame the sharpener. If one pencil fails in several good sharpeners, suspect the pencil. The shavings are evidence as well: long, continuous curls mean the blade is cutting cleanly, while ragged chips point to dullness, difficult grain or too much force. A smooth slicing sound is normal; clicking, grabbing or chatter suggests a damaged blade or broken material. A sudden drop in resistance often means a loose core segment has just released, and that is the moment to stop.
 
-Adhesive bonds the wooden halves together and can also help support the core along its length.
-
-Good bonding limits how freely fractured core segments can move.
-
-Poor bonding allows a broken segment to slide or separate more easily during sharpening.
-
-Still, even a well-bonded core can break under sufficient impact.
-
-No wooden pencil is drop-proof.
-
-## A Dull Sharpener Blade
-
-The second major cause is a dull sharpener blade.
-
-A sharp blade slices wood fibers.
-
-A dull blade scrapes, compresses, and tears them.
-
-That requires more force.
-
-More force means greater stress on the point and core.
-
-Users often respond to a dull blade by pushing the pencil farther into the sharpener.
-
-That makes the problem worse.
-
-The correct response is usually less pressure and a sharper blade.
-
-Blade damage can be subtle.
-
-A small nick in the cutting edge may create a rough strip around the cone.
-
-The wood looks torn in the same place each rotation.
-
-If several good pencils show the same defect, the sharpener is the likely cause.
-
-This is one of the easiest diagnostic tests.
-
-Try another pencil in the same sharpener.
-
-Then try the problem pencil in a different sharpener.
-
-If every pencil fails in one sharpener, blame the sharpener.
-
-If one pencil fails in several good sharpeners, suspect the pencil.
-
-## Sharpener Geometry
-
-Sharpener geometry also matters.
-
-Long-point sharpeners expose more unsupported graphite.
-
-That creates beautiful fine points, but soft cores become more vulnerable.
-
-A 6B pencil sharpened to an extreme long point can break even when the core is healthy.
-
-The geometry is simply asking a soft material to survive a large bending moment.
-
-Shorter cones leave more wood support near the tip.
-
-For fragile pencils, they are often safer.
-
-Two-stage sharpeners can help because they separate wood removal from graphite shaping.
-
-The first stage exposes the core.
-
-The second refines it with less stress.
-
-This can be useful for soft graphite and some colored pencils.
-
-Crank sharpeners distribute cutting around the barrel through helical cutters.
-
-When properly maintained, they can create very even points.
-
-But excessive clamping or a worn cutter can still damage fragile cores.
-
-Electric sharpeners add speed.
-
-Speed is convenient, but aggressive cutting can consume a damaged pencil rapidly before the user realizes what is happening.
-
-If a rare or vintage pencil begins to break repeatedly, stop using the electric sharpener.
-
-Switch to a slower method that reveals more information.
-
-Knife sharpening is useful diagnostically.
-
-Because wood is removed gradually, the user can expose the core without forcing it through a fixed cone.
-
-A fracture may become visible before the point snaps.
-
-This does not repair the damage, but it can confirm the diagnosis.
-
-## Core Centering and Straightness
-
-Core centering is another important factor.
-
-A centered core remains surrounded by roughly even wood during sharpening.
-
-An off-center core reaches the surface early on one side.
-
-That leaves less support around part of the graphite.
-
-The point may then break under normal sharpening force.
-
-An off-center core also creates asymmetrical geometry.
-
-The sharpener may appear to “bite” one side more heavily.
-
-This can be mistaken for a blade problem.
-
-Inspect the cone.
-
-If the graphite sits noticeably closer to one edge of the wood, centering is likely involved.
-
-Core straightness matters beyond the first point.
-
-A pencil can start centered and then wander.
-
-Repeated sharpening may reveal the core moving from side to side.
-
-This suggests longitudinal alignment problems during manufacture.
-
-## Wood, Lacquer and Core Diameter
-
-Wood quality can create another failure path.
-
-Straight, fine-grained wood cuts predictably.
-
-Coarse, twisted, or irregular grain can split.
-
-If a split propagates toward the core, it can remove support abruptly.
-
-The graphite may break even though the core itself was not previously fractured.
-
-Dry brittle wood is more vulnerable.
-
-Vintage pencils stored for decades in poor conditions may sharpen differently from new stock.
-
-Moisture history can affect the casing.
-
-Lacquer can influence the first part of the cut.
-
-A thick brittle coating may chip backward from the sharpening edge.
-
-This does not necessarily break the graphite, but the extra resistance can encourage the user to push harder.
-
-Again, excessive force becomes the secondary cause.
-
-Core diameter changes the risk.
-
-Thin hard writing cores are mechanically strong in one sense because they are firm.
-
-But they have little cross-sectional area.
-
-Thick soft artist cores have more material but lower stiffness.
-
-Both can fail, for different reasons.
-
-Soft graphite is especially vulnerable to lateral loads.
-
-Colored-pencil cores introduce additional variability.
-
-Pigment and binder formulations can be more fragile than ordinary graphite.
-
-Some colored pencils break easily if dropped.
-
-Others are engineered to be highly resistant.
-
-The wooden casing can hide both behaviors.
-
-Charcoal pencils are more fragile again.
-
-Their cores are designed for dark, friable marks.
-
-Conventional sharpeners may place too much rotational stress on them.
-
-Knife sharpening and sandpaper are often safer.
-
-## Technique
-
-The user's technique matters.
-
-A handheld sharpener should not be treated like a drill.
-
-Pushing hard while twisting aggressively increases stress.
-
-Gentle rotational motion is enough when the blade is sharp.
-
-Keep the pencil aligned with the hole.
-
-Tilting during sharpening creates an uneven cone and lateral forces on the core.
-
-Some users rotate the sharpener around the pencil.
-
-Others rotate the pencil inside the sharpener.
-
-Either can work, but the motion should remain controlled.
-
-If the pencil bends visibly, something is wrong.
-
-Point breakage immediately after sharpening can have a different cause.
-
-A perfect point may emerge and then snap on the first stroke.
-
-This suggests the exposed geometry is too fragile, the core contains a crack near the tip, or the user applies too much pressure.
-
-A hard writing pencil normally tolerates a fine point well.
-
-A very soft drawing pencil may not.
-
-If breakage occurs only on paper, test a shorter point.
-
-The paper itself can matter.
-
-Very rough paper catches soft graphite more strongly.
-
-A long fragile point can snag in the tooth and break.
-
-The same pencil may survive perfectly on smoother paper.
-
-Writing angle changes lateral loading too.
-
-An upright grip pushes more directly down the point.
-
-A low drawing angle can place greater side force on long exposed graphite.
-
-This is useful for shading but mechanically riskier.
-
-Temperature can affect some materials indirectly.
-
-Cold brittle coatings and aged adhesives may behave differently from room-temperature materials.
-
-It is sensible to let stored pencils acclimate before aggressive sharpening.
-
-## Diagnose Methodically
-
-Repeated breakage should be diagnosed methodically.
-
-First, inspect the sharpener blade.
-
-Second, try a known good pencil.
-
-Third, try the problem pencil in another sharpener.
-
-Fourth, inspect core centering.
-
-Fifth, shorten the point geometry.
-
-Sixth, use knife sharpening if the pencil is valuable or still suspicious.
-
-This sequence isolates causes rather than wasting the pencil.
-
-The shavings provide evidence too.
-
-Clean continuous shavings suggest the blade is cutting well.
-
-Ragged chips suggest dullness, difficult grain, or excessive force.
-
-If the wood breaks into irregular fragments while other pencils sharpen cleanly, the casing may be part of the problem.
-
-Listen to the sharpening sound.
-
-A smooth slicing sound is normal.
-
-Repeated clicking, grabbing, or chatter can indicate a damaged blade, uneven barrel contact, or fractured material.
-
-Feel matters as well.
-
-A sudden drop in resistance can occur when a broken core segment releases.
-
-A collector should stop immediately rather than continue automatically.
-
-## A Lower-Risk Approach for Valuable Pencils
-
-Valuable pencils deserve a lower-risk approach.
-
-If an unsharpened vintage pencil is rare, do not use repeated trial-and-error sharpening to diagnose it.
-
-Photograph the original condition first.
-
-If a duplicate exists, test the duplicate.
-
-If only one example exists, decide whether performance information is worth the irreversible material loss.
-
-A short conservative first point removes less wood.
-
-That can reveal core centering, wood quality, and basic writing behavior while preserving more of the object.
-
-If breakage begins, stop before several centimeters disappear.
-
-This is especially important with discontinued pencils where replacement is impossible.
-
-Repair options are limited.
-
-Some users warm damaged pencils gently in hopes that softened internal adhesive will rebond fractured cores.
-
-Results are inconsistent, and excessive heat can damage lacquer, erasers, ferrules, or wood.
-
-It is not a method I would use casually on a collectible pencil.
+For a rare vintage pencil, trial-and-error sharpening is the wrong way to find out. Photograph it first, test a duplicate if you have one, and if you do not, decide whether learning how it writes is worth losing part of an object that cannot be replaced. A short, conservative first point removes little wood but still shows centring, wood quality and basic writing feel. If it starts to break, stop long before several centimetres are gone. Some people warm damaged pencils in the hope that the glue will soften and rebond the core, but results are inconsistent and heat can harm lacquer, erasers and ferrules. I would not try it casually on a collectible.
 
 ## Prevention
 
-The more reliable approach is prevention.
+Most breakage is avoidable. Store pencils where they cannot fall, carry them in a rigid case, replace sharpener blades before they are obviously dull, match the point length to the softness of the core, and use light pressure. Good manufacturing still matters, of course: centred cores, strong bonding, straight wood and consistent dimensions all make a pencil easier to sharpen. A pencil that keeps breaking despite careful handling in several good sharpeners may really have a construction defect.
 
-Store pencils where they will not fall.
-
-Transport them in rigid cases.
-
-Keep sharpener blades fresh.
-
-Match point geometry to core softness.
-
-Use gentle pressure.
-
-Those simple practices prevent most avoidable failures.
-
-Manufacturing quality still matters.
-
-Well-centered cores, good bonding, straight wood, and consistent dimensions all improve sharpening reliability.
-
-A pencil that repeatedly breaks despite careful handling and multiple good sharpeners may genuinely have a construction defect.
-
-But diagnosis should come before judgment.
-
-The broken point is only the final symptom.
-
-The cause may have occurred seconds earlier in a dull blade, years earlier in a factory alignment error, or decades earlier when someone dropped the pencil onto a concrete floor.
-
-Sharpening does not always create the failure.
-
-Sometimes it merely reveals it.
+But it is worth diagnosing before judging. The broken point is only the last symptom of a cause that may have happened seconds earlier in a dull blade, years earlier at a misaligned machine in a factory, or decades earlier when someone dropped the pencil on a concrete floor.

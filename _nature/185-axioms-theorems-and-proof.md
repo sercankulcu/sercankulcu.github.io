@@ -12,413 +12,56 @@ tags:
    - formal-systems
 ---
 
-Mathematics does not usually begin from nothing.
+Mathematics does not usually begin from nothing. It begins from assumptions. A few statements are accepted as starting points, rules of inference are applied to them, and new statements are derived. The starting points are called axioms, the derived statements are theorems, and the chains of reasoning that connect them are proofs. Together these three ideas form the architecture of formal reasoning, and almost everything else in this chapter depends on them.
 
-It begins from assumptions.
+## Axioms and the Worlds They Define
 
-Some statements are accepted as starting points.
+An **axiom** is a statement accepted as a starting point within a formal system. It is not proved inside that system from earlier statements; it is where derivation begins. Calling something an axiom does not mean "this is obviously true in every possible sense". It means something more modest: within this system, we start here. Different systems can choose different axioms, and they will then prove different things.
 
-Rules of inference are applied.
+Euclid's *Elements*, written around 300 BCE, is the classic example. From a short list of definitions, common notions and five postulates, Euclid derived hundreds of geometric results. For more than two thousand years the book was the model of what a proof should look like: a small set of assumptions generating a large and reliable theory.
 
-New statements are derived.
+The fifth postulate, the parallel postulate, never looked as simple as the others. For centuries mathematicians tried to derive it from the first four and failed. In the nineteenth century Nikolai Lobachevsky (1829) and János Bolyai (1832), with Gauss working privately along the same lines, showed that one can replace it and still obtain a consistent geometry, now called hyperbolic geometry. Bernhard Riemann's work in the 1850s led to elliptic geometry, where there are no parallel lines at all. The lesson was striking. The parallel postulate is *independent* of the other axioms: neither it nor its negation follows from them. An axiom, in this sense, can define a whole mathematical world.
 
-This gives us:
+The same thing happened later in set theory. Kurt Gödel showed in 1940 that the continuum hypothesis cannot be disproved from the standard axioms of set theory (ZFC), and Paul Cohen showed in 1963 that it cannot be proved from them either. Change the axioms and you change the theorems; a statement can be provable in one system and unprovable in another. Mathematical truth therefore has to be stated carefully, relative to an axiom system and its models.
 
-- axioms,
-- theorems,
-- proofs.
+## Theorems, Lemmas and Proofs
 
-These concepts form the architecture of formal reasoning.
+A **theorem** is a statement proved from axioms, definitions and earlier theorems using accepted inference rules. It is not merely believed; it is derivable. A **lemma** is a theorem used mainly as a step toward another theorem, and a **corollary** is one that follows quickly from a theorem already proved. These labels describe the role a result plays in an exposition, not its logical strength. A lemma is no weaker than a theorem because of its name.
 
-## Axioms
+Definitions matter as much as axioms. A definition does not report a fact about the world; it fixes meaning within a context. "An even integer is an integer divisible by 2" creates the vocabulary that later proofs will use.
 
-An **axiom** is a statement accepted as a starting point within a formal system.
+A **proof** is a finite sequence of steps leading from accepted premises to a conclusion, where each step is justified by a definition, an axiom, an inference rule or a previously proved result. This is what separates a proof from a persuasive explanation. An argument can feel convincing and still contain a gap; a proof must meet explicit standards, and every inference in it must be checkable. The goal is not just confidence but necessity relative to the assumptions. Proof turns intuition into an accountable structure.
 
-It is not proved inside that system from earlier statements.
+## Kinds of Proof
 
-The axiom provides a foundation for derivation.
-
-## Axioms Are System-Relative
-
-Calling a statement an axiom does not mean:
-
-"this is obviously true in every possible sense."
-
-It means:
-
-within this system, we begin here.
-
-Different formal systems can choose different axioms.
-
-## Euclid
-
-Euclidean geometry famously begins from axioms and postulates.
-
-From them, geometric results are derived.
-
-For centuries, Euclid shaped the ideal of mathematical proof.
-
-A small set of assumptions generates a large theory.
-
-## The Parallel Postulate
-
-Euclid's parallel postulate became especially important.
-
-Mathematicians tried for centuries to derive it from other axioms.
-
-Eventually they discovered consistent geometries in which it is replaced.
-
-This led to:
-
-- hyperbolic geometry,
-- elliptic geometry.
-
-An axiom can define a mathematical world.
-
-## Theorem
-
-A **theorem** is a statement proved from:
-
-- axioms,
-- definitions,
-- earlier theorems
-
-using accepted inference rules.
-
-The theorem is not merely believed.
-
-It is derivable.
-
-## Lemma
-
-A **lemma** is a theorem used mainly to help prove another theorem.
-
-The distinction is pragmatic.
-
-A lemma is not logically weaker because of its name.
-
-It is a supporting result.
-
-## Corollary
-
-A **corollary** follows relatively directly from a theorem.
-
-Again, the label describes role.
-
-Formal status remains theorem-like.
-
-## Proof
-
-A **proof** is a finite sequence of justified steps leading from accepted premises to a conclusion.
-
-Each step must follow by:
-
-- definition,
-- axiom,
-- inference rule,
-- previously proved result.
-
-Proof turns intuition into accountable structure.
-
-## Proof Is More Than Persuasion
-
-A persuasive explanation may feel convincing.
-
-A proof must satisfy explicit standards.
-
-Mathematical culture demands that each inference be checkable.
-
-The goal is not merely confidence.
-
-It is necessity relative to assumptions.
-
-## Direct Proof
-
-A **direct proof** begins from assumptions and derives the target conclusion straightforwardly.
-
-For example, to prove that the sum of two even integers is even:
-
-Let:
-
-$$
-a=2m
-$$
-
-and:
-
-$$
-b=2n
-$$
-
-Then:
+The simplest kind is the **direct proof**, which starts from the assumptions and works straight toward the conclusion. To show that the sum of two even integers is even, let $$a=2m$$ and $$b=2n$$. Then
 
 $$
 a+b=2m+2n=2(m+n)
 $$
 
-Therefore the sum is even.
+so the sum is twice an integer, and therefore even.
 
-## Proof by Contradiction
-
-In **proof by contradiction**, we assume the negation of what we want to prove.
-
-If that assumption leads to contradiction, we reject it.
-
-This method is powerful in classical logic.
-
-It relies on specific logical principles.
-
-## Example: Irrationality of $$\sqrt{2}$$
-
-The classical proof assumes:
+In a **proof by contradiction**, we assume the negation of what we want to prove and show that this assumption leads to a contradiction. The classic example is the irrationality of $$\sqrt{2}$$. Suppose
 
 $$
 \sqrt{2}=\frac{p}{q}
 $$
 
-in lowest terms.
+with the fraction in lowest terms. Squaring gives $$p^2=2q^2$$, so $$p^2$$ is even and hence $$p$$ is even. Writing $$p=2k$$ gives $$q^2=2k^2$$, so $$q$$ is even too. But then the fraction was not in lowest terms after all, which contradicts the assumption. Therefore $$\sqrt{2}$$ is irrational. The method is powerful, but it relies on specific principles of classical logic, as we will see below.
 
-Algebra then implies both p and q are even.
+A **contrapositive proof** uses the fact that, in classical logic, $$P \rightarrow Q$$ is equivalent to $$\neg Q \rightarrow \neg P$$. Sometimes the second form is much easier to prove. For example, to show "if $$n^2$$ is even, then $$n$$ is even", it is simpler to show that if $$n$$ is odd, then $$n^2$$ is odd.
 
-That contradicts the assumption that the fraction was reduced.
+**Mathematical induction** proves a statement for all natural numbers in two steps: prove a base case, then prove that whenever the statement holds for $$n$$ it also holds for $$n+1$$. Despite its name, it is a deductive method and has nothing to do with empirical induction, where we generalise from observed cases. The same idea extends to recursively defined objects such as trees, lists or logical formulas. In **structural induction** we prove the property for the basic structures and show that every way of building a larger structure preserves it. Recursion and proof mirror one another.
 
-Therefore $$\sqrt{2}$$ is irrational.
+Finally, proofs of existence come in two styles. A **constructive proof** shows that an object exists by building one. A **nonconstructive proof** shows that it must exist without saying which one it is. A well-known example: there exist irrational numbers $$a$$ and $$b$$ such that $$a^b$$ is rational. Consider $$\sqrt{2}^{\sqrt{2}}$$. If it is rational, we are done. If it is irrational, take $$a=\sqrt{2}^{\sqrt{2}}$$ and $$b=\sqrt{2}$$; then $$a^b=\sqrt{2}^2=2$$. Either way the claim holds, but the proof does not tell us which case is true. Classical mathematics accepts this argument because it uses the law of excluded middle freely. Intuitionistic mathematics, following L. E. J. Brouwer, restricts that law and asks for a construction. Here logic and philosophy meet inside everyday proof practice.
 
-## Contrapositive Proof
+## Proofs and Machines
 
-To prove:
+Informal proofs can quietly rely on assumptions nobody wrote down. Formalisation exposes them, and this is one reason proof assistants such as Lean, Coq (renamed Rocq in 2025) and Isabelle have become important. In these systems a proof is written in a machine-checkable form, and the computer verifies that each step follows from the accepted rules. Georges Gonthier's team, for instance, completed a fully formal Coq proof of the four colour theorem in 2005, and the Flyspeck project finished a formal proof of the Kepler conjecture in 2014. Mathematical rigour becomes, in a literal sense, computational.
 
-$$
-P \rightarrow Q
-$$
+Automated theorem provers go a step further: given axioms and a conjecture, they search for a derivation on their own. This links logic directly to artificial intelligence, but it also shows an important asymmetry. Checking a proof is usually easy; finding one can be very hard, even when a short proof exists. A system may know how to verify a proof without knowing how to discover one efficiently.
 
-we may instead prove:
+A fully formal proof may contain thousands of tiny steps, while a human proof compresses them into a few conceptual moves. Both describe the same derivation at different levels of detail. Humans value insight, structure and elegance; machines value explicit validity. This difference raises a real question about what proofs are for. A proof is a kind of compression: a few lines can establish a statement about infinitely many numbers without checking any of them one by one. Yet a proof can be valid without being illuminating. A long machine-generated proof may settle a question while leaving people with little understanding of why the answer is what it is. Mathematics values both proof and explanation, and they are not always the same thing.
 
-$$
-\neg Q \rightarrow \neg P
-$$
-
-These are logically equivalent in classical logic.
-
-Sometimes the contrapositive is easier.
-
-## Mathematical Induction
-
-**Mathematical induction** is a deductive proof method.
-
-It should not be confused with empirical induction.
-
-To prove a statement for all natural numbers:
-
-1. prove a base case,
-2. prove that if it holds for n, it holds for n+1.
-
-Then the statement holds for all natural numbers under the induction principle.
-
-## Structural Induction
-
-The same idea applies to recursively defined structures.
-
-To prove a property for all trees or formulas:
-
-- prove base structures,
-- show constructors preserve the property.
-
-Recursion and proof mirror one another.
-
-## Constructive Proof
-
-A constructive proof may show existence by explicitly building an example.
-
-To prove:
-
-There exists an object with property P,
-
-we construct one.
-
-This provides more information than a purely nonconstructive proof.
-
-## Nonconstructive Proof
-
-A nonconstructive proof may establish that something exists without exhibiting it.
-
-Classical mathematics permits many such arguments.
-
-Constructivist traditions place stricter requirements on existence proofs.
-
-## Existence and Proof Style
-
-Different philosophies of mathematics disagree about what counts as acceptable proof.
-
-For example:
-
-- classical mathematics accepts excluded middle broadly,
-- intuitionistic mathematics restricts some uses.
-
-Logic and philosophy meet inside proof practice.
-
-## Definitions
-
-Proofs also depend on definitions.
-
-A definition does not normally assert an empirical fact.
-
-It fixes meaning within a formal context.
-
-For example:
-
-An even integer is an integer divisible by 2.
-
-Definitions create the vocabulary of proof.
-
-## Hidden Assumptions
-
-Informal proofs can accidentally rely on unstated assumptions.
-
-Formalization helps expose them.
-
-This is one reason proof assistants are valuable.
-
-They force every dependency to be explicit.
-
-## Proof Assistants
-
-Modern systems such as Lean, Coq, and Isabelle can verify formal proofs.
-
-A proof is represented in machine-checkable form.
-
-The computer checks whether each step follows from accepted rules.
-
-Mathematical rigor becomes computational.
-
-## Automated Theorem Proving
-
-Some systems search for proofs automatically.
-
-Given:
-
-- axioms,
-- conjecture,
-
-the program explores possible derivations.
-
-This connects logic directly to artificial intelligence.
-
-## Proof Search Can Be Hard
-
-Even when a theorem has a short proof, finding it may be difficult.
-
-Verification and discovery are different tasks.
-
-Proof complexity matters.
-
-A system may know how to check a proof without knowing how to find one efficiently.
-
-## Formal Proof vs Human Proof
-
-A formal proof may contain thousands of tiny steps.
-
-A human proof compresses them into conceptual moves.
-
-Humans value:
-
-- insight,
-- structure,
-- elegance.
-
-Machines value explicit validity.
-
-Both represent the same underlying derivation at different levels.
-
-## Theorem Depends on Axioms
-
-A statement can be provable in one system and not another.
-
-Change the axioms.
-
-Change the theorems.
-
-For example, geometric propositions vary across Euclidean and non-Euclidean systems.
-
-Mathematical truth must be related carefully to model and axiom system.
-
-## Consistency
-
-A formal system should ideally be **consistent**.
-
-It should not prove both:
-
-$$
-P
-$$
-
-and:
-
-$$
-\neg P
-$$
-
-for the same proposition.
-
-In classical logic, inconsistency threatens triviality through explosion.
-
-## Independence
-
-A statement is **independent** of a set of axioms if neither it nor its negation can be proved from those axioms.
-
-The parallel postulate provides a historical geometric example.
-
-Set theory later produced profound independence results.
-
-## Proof as Compression
-
-A proof can be viewed as a compressed explanation of why a theorem follows.
-
-Instead of checking every possible case, we exploit structure.
-
-A short proof can establish infinitely many instances.
-
-This is one of mathematics' deepest efficiencies.
-
-## Proof and Understanding
-
-A proof can be valid without being illuminating.
-
-A long machine-generated proof may establish truth without giving human insight.
-
-This creates a distinction between:
-
-- proof,
-- explanation.
-
-Mathematics values both.
-
-## The Philosophical Lesson
-
-Axioms define starting points.
-
-Inference rules define permitted moves.
-
-Proof connects them.
-
-Theorems are what becomes derivable.
-
-Formal mathematics is therefore not a collection of isolated truths.
-
-It is a structured consequence system.
-
-## The Next Question
-
-But now a subtle problem appears.
-
-If a statement is true, must there always be a proof?
-
-And if there is a proof, does that make the statement true?
-
-These questions sound similar.
-
-They are not.
-
-The next essay asks:
-
-**Why is truth not the same as proof?**
+One more property should be required of any formal system: **consistency**. A consistent system never proves both $$P$$ and $$\neg P$$ for the same proposition. In classical logic, an inconsistent system proves everything, so consistency is the minimum condition for its theorems to mean anything at all. Axioms give the starting points, inference rules give the permitted moves, and proofs connect them; what we get is not a heap of isolated truths but a structured system of consequences. Whether everything true in such a system can actually be reached by proof is a separate and much harder question.

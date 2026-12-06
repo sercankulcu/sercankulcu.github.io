@@ -11,56 +11,18 @@ tags:
    - philosophy
 ---
 
-We ask what life is for because tools are for things. A knife is for cutting, a bridge is for crossing, and a clock is for measuring time.
+We ask what life is for partly because we spend our days among tools. A knife is for cutting, a bridge is for crossing, and a clock is for telling the time. Each of them exists because someone wanted a job done, and each can be judged by how well it does that job. When we turn the same question on our own lives, we quietly assume that a life is also an instrument, made to produce some result. That assumption deserves to be questioned.
 
-Purpose often implies design. Something exists because someone intended a function. Does life require the same structure?
+Aristotle drew a distinction that helps here. Some activities, he observed in the *Metaphysics*, are processes aimed at an end outside themselves. Building a house is incomplete until the house stands, and once it stands the building is over. Other activities are complete at every moment: seeing, understanding, living well. You do not see in order to finish seeing. A walk with a friend, listening to music or a long conversation belongs to this second kind. Its value is present while it happens and is not cancelled when it ends. A tree grows without a mission, and a child laughs without a theory of why.
 
-Perhaps not.
+This suggests that purpose and meaning are different things. Purpose asks what something is for. Meaning asks what matters within it. A life can be full of meaning without any externally assigned function: love, friendship, curiosity, good work, care for others and the making of things can all matter without the universe issuing a mission statement. The philosopher Susan Wolf has described meaning as what happens when a person is drawn to something that is actually worth being drawn to, so that subjective attraction meets objective value. On this view, meaning is found in engagement, not handed down as an assignment.
 
-A tree does not need a cosmic mission to grow. A bird does not need a philosophical theory to sing. A child can laugh without knowing what existence means.
+Much modern anxiety comes from confusing significance with productivity. What have you achieved? What are your goals for next year? How have you grown? Even rest is turned into a project, with sleep scores, step counts and hobbies that are expected to earn money. An afternoon spent doing nothing in particular can leave people feeling guilty. In 1932 Bertrand Russell published an essay called *In Praise of Idleness*, arguing that the belief in work as a virtue had done great harm and that modern technology should be used to give everyone more leisure. Almost a century later, the technology arrived, and the guilt mostly stayed.
 
-This suggests that meaning and purpose may be different. Purpose asks, what is this for? Meaning asks, what matters within this life?
+Of course, a human life needs practical aims: food, shelter, education, projects and obligations to other people. Without goals, nothing gets coordinated. But practical purposes do not answer the larger question. A person can complete every task on a list and still wonder why any of it matters. Perhaps the answer is that a life is not a task. Tasks have completion conditions, and life has none. There is no final score accepted by everyone and no moment at which a person can prove that their existence was successfully completed. That removes a kind of certainty, but it also removes a great deal of unnecessary judgement.
 
-A life may have meaning without an externally assigned function. Love, friendship, curiosity, work, care, and creation can all matter without the universe issuing a mission statement.
+Religious traditions usually resist this view, and they have good reasons. Belonging to a larger order can make suffering bearable, duties clear and death less final. The secular view gives up some of that comfort. In return it offers a different kind of honesty. In *The Myth of Sisyphus* (1942), Albert Camus described the "absurd" as the clash between our need for meaning and the silence of the universe. His answer was neither despair nor a borrowed faith, but a decision to go on living fully without a guarantee. He ended with the image of Sisyphus pushing his rock up the hill forever, and wrote that "one must imagine Sisyphus happy."
 
-This is one of secular philosophy's most important possibilities: existence can be valuable without being instrumental.
+There is also a practical reason to be wary of insisting on one purpose for everybody: when a society decides what life is for, individuals tend to be fitted into the roles the answer requires. A plural society, in which one person's life centres on children, another's on science, another's on art, prayer or service, is not a failure to agree. It may be the most humane arrangement we have found.
 
-A sunset does not need to accomplish anything. Music can matter even after it ends. A conversation can matter without changing history.
-
-Perhaps human beings become anxious because we confuse significance with productivity. Modern societies intensify this. What did you achieve? What did you build? How did you grow? What is your goal?
-
-Even leisure becomes optimized: exercise tracked, sleep measured, hobbies monetized. Purpose becomes constant performance, and a purposeless afternoon can feel guilty.
-
-This may be culturally learned.
-
-Human life does require practical aims: food, shelter, education, care, projects. Without goals, coordination becomes difficult. But practical purpose does not answer existential purpose.
-
-A person can complete every task and still ask why any of it matters. The answer may be that life is not a task.
-
-This idea can be frightening because tasks have completion conditions. Life does not. There is no final score accepted by everyone, no universal ranking, and no point at which a person can prove existence was successfully completed.
-
-This removes certainty. It may also remove unnecessary judgment.
-
-A good life does not have to be maximally productive.
-
-Religious traditions often resist the idea that purpose is optional. Life belongs to a larger order. This can make suffering intelligible, duty clearer, and death less final.
-
-The secular view sacrifices some of that certainty, but it gains another kind of humility. Perhaps the universe does not owe us explanation. Perhaps consciousness appeared inside reality and began asking a question reality never promised to answer.
-
-This does not make the question foolish. It makes it human.
-
-There is also a political danger in requiring one universal purpose. If society decides the purpose of life, individuals may be forced into roles: serve the nation, serve production, serve religion, serve family, serve revolution.
-
-A plural society may be safer precisely because it allows different conceptions of the good. One person's life may center on children, another on science, another on art, another on contemplation, another on service. No single pattern must dominate.
-
-Perhaps life needs direction without needing cosmic assignment. Commitment without certainty. Meaning without metaphysical guarantee.
-
-This may be enough.
-
-A finite conscious being can care. The caring itself creates significance. If someone suffers, reducing that suffering matters to them. If someone loves, the relationship matters to them.
-
-Meaning appears locally.
-
-That may sound small compared with the universe. But the universe does not experience size. Conscious beings do.
-
-A life does not need to justify itself to galaxies. It only needs to be lived.
+What remains, then, is something smaller than a cosmic mission but not smaller than a life. A finite conscious being can care about things, and the caring itself creates significance. When someone suffers, relieving that suffering matters to them. When two people love each other, the relationship matters to them, whether or not it changes history. Meaning appears locally, in particular lives and particular moments. Compared with the size of the universe this may look small, but the universe does not experience its size; only conscious beings experience anything at all. A life does not need to justify itself to the galaxies. It only needs to be lived.

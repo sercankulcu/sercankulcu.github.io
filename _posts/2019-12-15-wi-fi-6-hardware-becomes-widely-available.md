@@ -9,14 +9,36 @@ tags:
   - computing-history
 ---
 
-The Wi-Fi Alliance certified the 802.11ax standard as "Wi-Fi 6" in September 2019, after three years of IEEE standardization work beginning with the 802.11ax task group formation in 2014. The standard's peak theoretical throughput reached 9.6 Gbps (vs 3.5 Gbps for Wi-Fi 5/802.11ac) using a combination of 1024-QAM modulation (25% more data per symbol than Wi-Fi 5's 256-QAM) and wider 160 MHz channels, but the more consequential improvements were in multi-device efficiency. Intel shipped the Wi-Fi 6-certified AX200 M.2 adapter in July 2019 (the first mainstream PC Wi-Fi 6 card), Samsung's Galaxy S10 (March 2019) was the first Wi-Fi 6 smartphone, and Apple's iPhone 11 (September 2019) added Wi-Fi 6 — establishing it in flagship hardware before Christmas 2019. Router availability was wider: the Netgear Nighthawk AX12 (RAX200) launched at ~$500, Asus ROG Rapture GT-AX11000 at ~$450, and TP-Link Archer AX6000 at ~$300, all in 2019.
+This Christmas is the first one where a Wi-Fi 6 router is an ordinary thing to find on a shop shelf. The Wi-Fi Alliance started its Wi-Fi CERTIFIED 6 program on September 16, 2019, for devices based on IEEE 802.11ax, a standard that the IEEE task group had been working on since 2014. Phones and laptops followed quickly. Samsung's Galaxy S10, released in March, already supported 802.11ax, and the Galaxy Note10 was the first smartphone to receive the new certification. Apple's iPhone 11 added Wi-Fi 6 in September, and Intel's AX200 card brought it to many new laptops. Netgear, Asus and TP-Link all sell Wi-Fi 6 routers, although most of them still cost several hundred dollars.
 
-OFDMA (Orthogonal Frequency-Division Multiple Access) was the central architectural innovation distinguishing Wi-Fi 6 from previous generations. In Wi-Fi 5 and earlier, each transmission occupied the full channel width and served one device at a time (multiple clients shared the medium through CSMA/CA collision avoidance, taking turns). OFDMA subdivided a 20, 40, 80, or 160 MHz channel into Resource Units (RUs) as small as 2 MHz, allowing the access point to serve multiple clients in a single OFDM symbol — a client needing to acknowledge a ping could receive its 2 MHz RU while a streaming client received its 106-tone RU in the same transmission interval. This fundamentally reduced latency and air-time waste in dense environments (apartment buildings, offices, airports, stadiums) where dozens to hundreds of devices competed for channel access. BSS Coloring addressed adjacent-network interference: frames from neighboring networks were marked with a color identifier, allowing clients to distinguish interference from a distant network (to which they could transmit simultaneously) from a true collision.
+## The headline number is not the point
 
-Target Wake Time (TWT) allowed IoT and battery-powered devices to negotiate scheduled wake intervals with the access point — a smart home sensor checking in every 10 minutes could sleep between intervals rather than staying associated and retransmitting beacons, extending battery life by a factor of 3–5× in optimized implementations. Uplink MU-MIMO (UL MU-MIMO) extended the MU-MIMO concept (multiple clients simultaneously in space-division multiple access) to uploads, not just downloads — Wi-Fi 5 added 4×4 DL MU-MIMO, Wi-Fi 6 supported 8×8 UL and DL MU-MIMO. Wi-Fi 6 operated in both 2.4 GHz and 5 GHz bands (Wi-Fi 5 was 5 GHz only), improving coverage for IoT devices relying on 2.4 GHz's better range.
+The marketing figure is a peak of 9.6 Gbps, against 3.5 Gbps for Wi-Fi 5 (802.11ac). Part of this comes from 1024-QAM, which packs 10 bits into each symbol instead of 8, so about 25 percent more data. The rest comes from wide 160 MHz channels and many antennas. Almost no home will see these speeds, because the internet connection behind the router is much slower.
+
+The more useful changes are about sharing the air between many devices. A typical home now has phones, laptops, a TV, a speaker, a few smart plugs and maybe a camera, all on the same network. Wi-Fi 6 was designed for that situation.
+
+## OFDMA: sharing one transmission
+
+In Wi-Fi 5 and earlier, one transmission used the whole channel and went to one device. Devices took turns, using a "listen before you talk" rule called CSMA/CA. When a device had only a tiny packet to send, such as an acknowledgement, it still held the whole channel for its turn.
+
+OFDMA (Orthogonal Frequency-Division Multiple Access) splits a channel into smaller pieces called Resource Units. The smallest one is about 2 MHz wide. The access point can now send to several devices in the same transmission: a phone receives a small acknowledgement in one piece while a laptop receives video data in a larger piece. Mobile networks have used the same idea since LTE. For Wi-Fi it means less waiting and less wasted airtime in busy places such as apartment buildings, offices and airports.
+
+## Neighbours and batteries
+
+**BSS Coloring** deals with neighbouring networks. Each network marks its frames with a small "colour" number. When a device hears a weak frame with a different colour, it knows the frame belongs to another network and can decide to transmit anyway instead of waiting. In a block of flats where every apartment has its own router, this matters a lot.
+
+**Target Wake Time (TWT)** lets a device agree with the access point when it will wake up next. A sensor that reports once every few minutes can sleep in between, instead of waking regularly to check for traffic. Battery life should improve, but the real gain depends on how well each device and router implement it, and there is little hard data yet.
+
+**Uplink MU-MIMO** extends multi-user MIMO, where the access point uses its antennas to talk to several devices at the same moment, to the upload direction. Wi-Fi 5 Wave 2 could do this only for downloads and for up to four users. Wi-Fi 6 allows up to eight streams in both directions.
+
+Finally, Wi-Fi 6 works in both the 2.4 GHz and 5 GHz bands, while Wi-Fi 5 was defined only for 5 GHz. Many small home devices still use 2.4 GHz because of its better range, so they can also benefit.
+
+## Should you upgrade?
+
+My own view: not yet, unless your router is old or your home is crowded with devices. Wi-Fi 6 helps only when both ends support it, and most of the devices in a typical home today are still Wi-Fi 5 or older. The benefits grow slowly, as each phone and laptop is replaced. In a year or two it will simply be the default, which is how most Wi-Fi generations have arrived.
 
 ## Afterwards
 
-Wi-Fi 6E extended the standard into the 6 GHz band (1.2 GHz of uncongested spectrum). It was approved by the FCC in April 2020 and certified by the Wi-Fi Alliance in January 2021, adding a congestion-free spectrum tier for the highest-performance applications.
+Wi-Fi 6E extended the standard into the 6 GHz band, adding 1.2 GHz of new spectrum. The FCC opened the band in April 2020, and the Wi-Fi Alliance started certifying Wi-Fi 6E devices in January 2021.
 
-**Sources:** [Wi-Fi Alliance delivers Wi-Fi 6E certification program (Wi-Fi Alliance, 7 January 2021)](https://www.wi-fi.org/news-events/newsroom/wi-fi-alliance-delivers-wi-fi-6e-certification-program), [Wi-Fi Alliance introduces Wi-Fi 6 (Wi-Fi Alliance, 3 October 2018)](https://www.wi-fi.org/news-events/newsroom/wi-fi-alliance-introduces-wi-fi-6)
+**Sources:** [Wi-Fi CERTIFIED 6 delivers new Wi-Fi era (Wi-Fi Alliance, 16 September 2019)](https://www.wi-fi.org/news-events/newsroom/wi-fi-certified-6-delivers-new-wi-fi-era), [Wi-Fi 6 Is Officially Here: Certification Program Begins (AnandTech)](https://www.anandtech.com/show/14875), [Wi-Fi Alliance delivers Wi-Fi 6E certification program (Wi-Fi Alliance, 7 January 2021)](https://www.wi-fi.org/news-events/newsroom/wi-fi-alliance-delivers-wi-fi-6e-certification-program), [Wi-Fi Alliance introduces Wi-Fi 6 (Wi-Fi Alliance, 3 October 2018)](https://www.wi-fi.org/news-events/newsroom/wi-fi-alliance-introduces-wi-fi-6)

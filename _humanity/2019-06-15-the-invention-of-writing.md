@@ -11,50 +11,18 @@ tags:
    - civilization
 ---
 
-Writing is memory that no longer needs a living brain. That makes it one of humanity's most important inventions.
+Writing is memory that no longer needs a living brain. Before it, cultures preserved an enormous amount of knowledge through stories, songs, genealogies, rituals and the teaching of crafts. Oral memory can be remarkably accurate, but it depends on an unbroken chain of people. If the chain breaks, through war, plague or simple neglect, the knowledge is gone. Writing changed that. A mark stays after the speaker leaves, and a record can outlive the person who made it.
 
-Before writing, cultures could preserve enormous knowledge through oral tradition: stories, songs, ritual, genealogy, and technique. But oral memory depends on continuous transmission; if the chain breaks, information disappears.
+As far as we can tell, writing was invented independently at least three or four times: in Mesopotamia around 3200 BCE, in China by about 1200 BCE, and in Mesoamerica in the first millennium BCE. Egypt developed hieroglyphs at almost the same time as Mesopotamia, and scholars still debate whether the idea travelled or arose separately. In each case, writing grew from practical needs as well as sacred ones.
 
-Writing changes that. A mark remains after the speaker leaves, a record can outlive the writer, and information becomes material.
+The Mesopotamian path is the best documented. The archaeologist Denise Schmandt-Besserat argued that it began with small clay tokens, cones, spheres and discs, used for thousands of years to stand for measures of grain or heads of livestock. Accountants sealed tokens inside hollow clay balls as a kind of receipt, and pressed them on the outside so the contents could be seen without breaking the ball. At some point people realised the marks on the surface were enough, and the tokens became unnecessary. Not every detail of her theory is accepted, but the general direction is clear: the first written signs were about quantities and goods. A similar thing happened in Bronze Age Greece. When Michael Ventris deciphered the Linear B script in 1952, the tablets from Knossos and Pylos turned out not to contain epic poems but inventories of sheep, wool, chariot wheels and bronze.
 
-Writing emerged independently in more than one region. Its early uses often involved administration: goods, accounts, ownership, taxation, and ritual. The first written texts were not necessarily philosophy; they were often bookkeeping.
+Then the tool outgrew its purpose. Writing became law, letters, history, prayer, mathematics, insults and love poetry. It also changed how people could think. A spoken argument disappears as it unfolds, but a written one can be read again, compared with another, corrected and criticised. Lists, tables, long proofs and complex narratives become possible when the page holds what working memory cannot. Writing is not just speech in another form; it gives reasoning a place to stand.
 
-This is fitting. Complexity creates memory problems, and writing solves them. A state needs to know who owes what, a merchant needs to track exchange, and a temple needs records. The written symbol becomes infrastructure.
+Not everyone welcomed this. In Plato's dialogue Phaedrus, Socrates tells the story of the Egyptian god Theuth, who offers writing to King Thamus as a medicine for memory. The king refuses to be impressed. People who rely on writing, he says, will stop exercising their memory and will seem wise without being so. It is a strange argument to find in a written book, and it shows that people worried about outsourcing memory long before search engines. Socrates himself wrote nothing; we know his ideas only because Plato and others wrote them down.
 
-Then something extraordinary happens: the tool expands beyond its original purpose.
+Writing also changed authority. A spoken promise can be disputed from memory, but a written contract, a law code or a scripture becomes a fixed reference. That can limit arbitrary power, since an official can be held to what the text says. It can also create rigid authority, because once words are fixed, the fight moves to who may interpret them. For most of history, reading and writing belonged to small groups of specialists. A Mesopotamian scribe spent years in a scribal school copying sign lists and model texts, and an Egyptian text known as the Satire of the Trades tells a boy that every other job is miserable compared with the scribe's. Literacy was a career and a source of privilege. The alphabet, developed by Semitic speakers in the second millennium BCE and later adapted by the Phoenicians and Greeks, reduced the number of signs to a few dozen and made reading easier to learn, but mass literacy came only with printing and public schooling, many centuries later.
 
-Writing becomes law, literature, history, prayer, science, love letter, insult, poetry, and mathematics. A technology built partly for administration becomes a technology for consciousness.
+Today our memory is stored in databases, archives and servers. The individual remembers less because systems remember more, and if those systems are lost or controlled, part of our memory goes with them. The old question that writing raised is still with us: who owns the record?
 
-Writing also changes time. A reader can receive a thought from someone dead, creating intellectual immortality of a limited kind. Socrates wrote little himself, yet survives through others' texts. Ancient mathematicians still teach through notation.
-
-A person's brain dies, but the arrangement of ideas can continue. This is not personal survival; it is survival of structure.
-
-Writing also changes authority. Oral statements can be disputed through memory, while written texts acquire durability. "This is what the law says." "This is what the contract says." "This is what the scripture says."
-
-Text can restrain arbitrary power, but it can also create rigid authority. Once words become fixed, interpretation becomes political.
-
-Who can read? Who can write? Who decides what the text means?
-
-Literacy becomes power.
-
-For much of history, writing was controlled by specialists such as scribes, priests, and officials. The written world was not democratic, and knowledge could be monopolized. This changes gradually with education and later printing.
-
-Writing also transforms thought. A spoken argument disappears as it unfolds, but a written argument can be revisited, compared, edited, indexed, and criticized. Complex reasoning becomes easier to stabilize.
-
-Lists, tables, archives, formal proofs, and long narratives become possible. Writing externalizes working memory, and the page becomes cognitive space.
-
-This is why writing is not simply speech recorded. It reorganizes reasoning.
-
-Modern digital systems extend the same principle through search engines, databases, code repositories, and cloud storage. Human memory becomes increasingly external. The individual remembers less because systems remember more.
-
-This creates power, but it also creates dependency. If the archive disappears, part of culture disappears. If access is controlled, memory is controlled.
-
-Writing therefore raises a political question that remains urgent: who owns the record?
-
-Empires kept archives, religions kept scriptures, states kept censuses, and companies now keep data. The technology changes, but the principle persists.
-
-Memory is power.
-
-The invention of writing allowed civilization to remember itself. Once humanity could store its past outside the brain, history became something more than memory.
-
-It became an archive.
+Empires kept archives, temples kept scriptures, states kept censuses, and companies now keep our data. Writing allowed civilization to remember itself outside the human brain. Since then, history has rested on the record as well as on memory, and whoever keeps the record has a great deal of power over what is remembered.

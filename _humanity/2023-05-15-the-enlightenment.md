@@ -11,58 +11,28 @@ tags:
    - politics
 ---
 
-The Enlightenment was not one movement with one doctrine. It was a family of arguments about reason, liberty, authority, religion, science, and human improvement.
+The Enlightenment was a family of arguments rather than one movement with one doctrine. Voltaire, Rousseau, Hume, Kant, Diderot and Adam Smith disagreed about religion, about property, about whether people are good by nature, and about one another. What they shared was a growing suspicion of any power that could not explain itself. Why should a king rule because of his birth, a church decide what may be printed, or a law punish a man more harshly because he was born a commoner?
 
-Its thinkers disagreed often, but they shared a growing suspicion of inherited power that could not justify itself.
+In 1784 Immanuel Kant answered a Berlin journal's question, "What is Enlightenment?", with a short essay. Enlightenment, he wrote, is humanity's way out of a self-imposed immaturity, the habit of letting others think for us. His motto was the Latin *sapere aude*, "dare to know." The demand sounds modest, but it is radical. Tradition says that something is right because it has always been done. The Enlightenment answered that age alone is no justification.
 
-Why should a king rule by birth? Why should a church control thought? Why should tradition be obeyed merely because it is old? Why should people be punished for belief? Why should law differ by inherited status?
+## Arguments with consequences
 
-These questions became politically explosive.
+These ideas mattered because they were attached to real cases. In 1762 Jean Calas, a Protestant merchant in Toulouse, was tortured and broken on the wheel after being accused, on almost no evidence, of killing his son to stop him converting to Catholicism. Voltaire took up the case, published his *Treatise on Toleration* in 1763, and campaigned until the judgment was overturned in 1765. Two years after Calas died, the young Milanese jurist Cesare Beccaria published *On Crimes and Punishments*, which argued that torture was useless for finding the truth and that the death penalty was neither necessary nor effective. The book was read across Europe, and several rulers, including Leopold of Tuscany in 1786, abolished capital punishment or limited torture partly under its influence.
 
-Reason acquired moral prestige. A legitimate institution should be able to explain itself.
+Montesquieu's *The Spirit of the Laws* (1748) gave the American founders the idea of separating legislative, executive and judicial power. Diderot and d'Alembert's *Encyclopédie*, published from 1751, tried to collect practical and scientific knowledge in one place, including detailed plates of crafts and machines. The French authorities banned it in 1759, and the remaining volumes were printed with the government quietly looking the other way. Knowledge itself had become a political issue.
 
-This is a radical demand.
+The arguments also travelled through new public spaces: London coffeehouses, Parisian salons, reading societies, cheap pamphlets and newspapers. Jürgen Habermas later called this the "public sphere," a space where private people met to discuss public matters. A ruler could still censor, but he could no longer control meaning entirely from the palace. The same networks that spread philosophy also spread slander and rumour, a reminder that more information does not automatically mean better judgment.
 
-Tradition says: it has always been this way. The Enlightenment replies: that is not enough.
+## The gap between words and practice
 
-This shift helped weaken absolute monarchy and inherited privilege. It strengthened ideas of religious toleration, freedom of expression, legal reform, constitutional government, and individual rights.
+Enlightenment universalism was incomplete, and the contradiction sits at its centre. John Locke, who defended natural rights to life, liberty and property, was an investor in the Royal African Company, which traded in enslaved Africans. David Hume added a footnote to one of his essays claiming that non-white peoples were naturally inferior. Rousseau argued in *Emile* that a girl's education should be designed around pleasing men. Many of those who wrote most eloquently about liberty lived comfortably in empires built partly on slavery.
 
-But Enlightenment universalism was incomplete. Many thinkers who spoke of liberty lived in societies built partly on slavery and colonialism. Women were excluded from political equality, and racial hierarchies persisted.
+Yet the logic of an idea can go further than the intentions of its authors. In 1791 Olympe de Gouges answered the French declaration of rights with a *Declaration of the Rights of Woman and of the Female Citizen*; she was guillotined two years later. In 1792 Mary Wollstonecraft argued in *A Vindication of the Rights of Woman* that if reason is what gives humans dignity, then denying women education contradicts the whole philosophy. Enslaved people in Saint-Domingue took the language of liberty more literally than the Parisians who had written it. Moral progress often happens this way: a principle is announced narrowly, and those left out demand that it be applied consistently.
 
-This contradiction is central. Universal language can emerge before universal practice, and the gap becomes a source of later criticism.
+## Reason and its temptations
 
-If all humans possess reason, why exclude women? If liberty is natural, why tolerate slavery? If rights are universal, why deny them to colonized peoples?
+The Enlightenment also changed the idea of history. The past no longer had to be seen as a decline from a golden age. Education could reduce ignorance, science could reduce suffering, and law could become more rational. Society became a project. That optimism produced real reforms, but it also carried a danger. If society can be redesigned, someone must hold the plan, and a reformer who believes that disagreement proves irrationality may conclude that resistance should be removed rather than answered.
 
-The logic of an idea can exceed the intentions of its authors.
+Religion was not simply abolished. Voltaire was a deist who attacked the church but believed in a creator; Hume was a sceptic; Rousseau wrote with deep religious feeling; many Scottish and German Enlightenment thinkers remained practising Christians. The decisive change was that religious claims now had to take part in public argument. Faith no longer ended a debate automatically.
 
-This is one way moral progress occurs: a principle is declared narrowly, and others demand that it be applied consistently.
-
-The Enlightenment also changed the concept of progress. History no longer had to be viewed primarily as decline from a sacred past. Human institutions could improve: education could reduce ignorance, science could reduce suffering, law could become more rational.
-
-Society itself became a project.
-
-This optimism powered reform, but it also created danger. If humanity can be redesigned, who decides the design? Revolutionary movements sometimes treated society as material to be remade by force.
-
-Reason can become authoritarian when it believes disagreement proves irrationality.
-
-The Enlightenment therefore contains both liberty and technocratic temptation.
-
-Reason also became more public. Coffeehouses, pamphlets, salons, books, and newspapers created spaces where ideas could circulate outside traditional institutions. Public opinion became political force.
-
-A ruler could no longer control meaning entirely from the palace.
-
-This is an information revolution with political consequences. Modern democracy depends on a public capable of debate, but public debate also depends on information quality. The same print networks spreading philosophy spread rumor.
-
-The problem remains digital today.
-
-The Enlightenment also challenged religion without simply eliminating it. Some thinkers defended deism, some remained Christian, some were skeptical, and some became openly irreligious.
-
-The key shift was that religious claims became more subject to public reasoning. Faith no longer automatically ended argument. This altered the relationship between sacred authority and political legitimacy.
-
-The Enlightenment's deepest legacy may be a principle of accountability.
-
-No institution should be immune from question: not monarchy, not church, not custom, not even reason itself.
-
-This last point matters. The Enlightenment becomes most faithful to its own spirit when it permits criticism of the Enlightenment.
-
-Reason must examine its own blind spots. Otherwise it becomes another authority demanding obedience.
+In 1944, while the Second World War was still being fought, Max Horkheimer and Theodor Adorno wrote *Dialectic of Enlightenment*, arguing that the reason which had freed Europe from myth had also produced new forms of domination, from industrial propaganda to bureaucratic control. Whether one accepts their case or not, the book shows the Enlightenment's most durable habit at work. It insisted that no institution should be beyond question, and that rule eventually had to include reason itself. The movement is most faithful to its own spirit when it allows its blind spots to be named and corrected.

@@ -11,68 +11,20 @@ tags:
    - algorithms
 ---
 
-Social media began with a simple promise: connect people.
+Social media began with a modest promise: to help people keep in touch. When Facebook opened at Harvard in February 2004, it was a directory of profiles that you had to visit one by one. Nothing came to you. The history of the next fifteen years is largely the story of how that changed, through a series of design decisions that each seemed small at the time.
 
-The promise was real. Old friends could reconnect, communities could organize, creators could publish without traditional gatekeepers, political movements could spread quickly, and minority voices could find audiences.
+In September 2006 Facebook introduced the News Feed, which collected friends' updates into a single stream. Many users protested that it felt like surveillance, but they also used the site far more than before. In 2009 Facebook added the Like button and Twitter added the retweet button. Approval could now be given with one tap and counted, and a post could travel far beyond its author's circle in minutes. Around 2016 the major platforms, including Instagram and Twitter, moved from showing posts in time order to ranking them by what their systems predicted each user would engage with. From then on, what you saw depended less on what your friends posted and more on what a model expected would keep you scrolling.
 
-But a second system developed underneath the first. Attention became business.
+The business logic behind these choices was simple. Most platforms earn money from advertising, so they earn more when people stay longer and return more often. Engineers therefore built systems that measure engagement and try to increase it. The quantity such a system tries to maximise is called its objective function, and choosing it decides almost everything else. Engagement is not the same as wellbeing or understanding. Outrage, fear, envy, novelty and tribal loyalty all hold attention very well, and a ranking system does not need anyone to write "make people angry" in order to learn that anger works.
 
-Many platforms earn revenue by keeping users engaged long enough to show advertising or deepen participation in the platform ecosystem. This creates an optimization problem: what makes people stay?
+There is documented evidence of this effect. In January 2018 Facebook changed its ranking to favour "meaningful social interactions", meaning posts that produced many comments and reshares. In 2021 the former employee Frances Haugen gave thousands of internal documents to journalists and regulators. According to the reporting in The Wall Street Journal, the company's own researchers had found that the change rewarded divisive and sensational content, and that some political parties in Europe told Facebook they had made their messages more negative in order to reach people. Nobody had planned to make politics angrier; it was a side effect of optimisation.
 
-Not necessarily what makes them wiser.
+Counting approval also changed how people present themselves. Humans have always cared about reputation, but reputation used to be a vague feeling. On social media it arrives as a number beside every photo and opinion. Numbers invite comparison, comparison invites strategy, and people gradually learn which version of themselves performs best. All social life involves some performance, but here the performance is permanent, measured and judged by an audience that may be enormous.
 
-What holds attention can be outrage, fear, novelty, status, conflict, beauty, humor, or tribal identity. The algorithm does not need hatred. It needs measurable engagement.
+The researchers Alice Marwick and danah boyd described another problem as "context collapse". In ordinary life we speak differently to friends, parents, colleagues and strangers, and these audiences rarely meet. Online they are merged into one. A joke written for friends can be read by an employer, and a political comment can reach relatives who will never forget it. People respond either by censoring themselves or by being exposed by accident, and managing several identities in one public space is tiring.
 
-If anger produces engagement, anger can be amplified without anyone explicitly programming "make society angry."
+The same mechanics changed public argument. A careful explanation needs time and attention, while an accusation fits in one sentence and spreads faster. Old posts can be found years later, and a screenshot can preserve a mistake forever. Sometimes this produces real accountability, as when ordinary people film abuses that would once have been denied. Sometimes it produces punishment by crowd, without the procedures that courts use to establish context, proportion and the right to reply.
 
-This is a crucial systems lesson. Harm can emerge from optimization.
+None of this means the original promise was false. Social media still lets a witness show the world what is happening, a scientist explain research directly to the public, and a small musician find listeners on another continent. The same infrastructure that spreads rumours also spreads corrections. The question is less about the technology itself than about what it is designed to reward. If attention is what pays, people and organisations will learn to manufacture attention, and outrage will become an industry.
 
-The objective function matters.
-
-Social media also quantifies social approval through likes, shares, followers, and views. Human beings have always cared about reputation. Now reputation arrives as numbers.
-
-This changes psychology. A vague sense of social acceptance becomes metric. Metrics invite comparison, comparison invites optimization, and people learn which version of themselves performs best.
-
-Identity becomes partially shaped by feedback.
-
-This is not entirely fake. All social life involves performance. But digital performance is unusually persistent and measurable. The platform remembers, the audience can be enormous, and the response arrives immediately.
-
-Social media also collapses contexts. A joke intended for friends can be seen by employers, a political opinion by relatives, and a photograph by strangers. Human social behavior evolved with separate audiences. Digital networks merge them.
-
-This creates self-censorship or accidental exposure. The individual must manage incompatible identities in one public space.
-
-This is cognitively expensive.
-
-The medium also rewards compression. Complex issues become short posts, nuance competes poorly with certainty, and a careful argument requires attention while an accusation can fit in one sentence.
-
-This does not make thoughtful communication impossible. It changes incentives.
-
-Political discourse becomes vulnerable to emotional simplification. Tribalism thrives, and an opposing group can be represented by its worst example.
-
-Algorithms personalize information. This is useful because nobody can read everything. But personalization creates invisible editing.
-
-Two citizens may inhabit different informational worlds while believing they are seeing reality. This weakens shared factual ground.
-
-Democracy becomes difficult when disagreement concerns not values but basic events.
-
-Social media also enables surveillance by peers. People police one another, old statements are rediscovered, and screenshots preserve mistakes. Moral accountability can improve. So can mob punishment.
-
-The legal system has procedures. Online crowds often do not. Context can vanish, and punishment can exceed offense.
-
-This reveals a tension between justice and spectacle.
-
-Platforms also gave individuals unprecedented broadcasting power. A witness can document abuse instantly, a scientist can explain research directly, and a small artist can reach global audiences. The same infrastructure that spreads misinformation spreads correction.
-
-Technology does not choose a moral side. It magnifies human behavior.
-
-The deeper issue is incentive design. If the system rewards attention, people will learn to manufacture attention. If outrage is profitable, outrage becomes industry.
-
-This does not mean users are helpless. Norms can change, platforms can redesign, regulation can alter incentives, and individuals can curate behavior.
-
-But the battle is unequal. A person brings one brain. A platform can test billions of interactions.
-
-The digital age therefore creates a new political question: who has the right to engineer attention?
-
-Earlier states competed for obedience. Markets competed for money. Social platforms compete for minutes of consciousness.
-
-The scarce resource is no longer information. It is the human mind.
+Users are not helpless. Norms can change, platforms can be redesigned, and regulation such as the European Union's Digital Services Act can force companies to assess the risks of their systems. But the contest is unequal. Each person brings one brain and a few hours a day, while a platform can run experiments on billions of interactions. That raises a political question earlier generations never faced: who should be allowed to engineer human attention, and towards what end?

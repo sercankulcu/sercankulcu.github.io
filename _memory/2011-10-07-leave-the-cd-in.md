@@ -9,42 +9,12 @@ tags:
    - 2010s
 ---
 
-For about a month, one CD stayed in my car.
+"No, leave this. I love this song." I had only asked whether my passenger wanted the radio instead, and the answer came at once.
 
-I did not plan it as an experiment, but it became one.
+That month I heard some version of it so often that I stopped asking. One CD had stayed in my car for about a month, and almost everyone who got in recognised something on it and told me to leave it. It happened with people I knew well and with people I hardly knew. With the second group the disc did part of the talking for us: someone would recognise a song, say so, and the conversation started from there.
 
-Whenever someone got in, I would sometimes ask whether they wanted the radio instead.
+By the end of the month the first track belonged to starting the engine, and the later ones to particular roads. The disc was no longer something I was playing. It had become part of the car.
 
-The answer often came immediately.
-
-“No, leave this. I love this song.”
-
-It happened often enough that I stopped asking.
-
-The CD had become part of the car.
-
-That is something physical music did very well. A disc could remain in the player for weeks until the first track became connected to starting the engine and the later tracks became attached to particular roads.
-
-There was no algorithm deciding what came next. There was no endless library.
-
-There was the CD.
-
-And apparently almost everyone who entered the car was happy with it.
-
-That included people I knew well and people I barely knew. The music did some of the social work for us. Recognition came first, conversation second.
-
-A song can make a small space easier.
-
-A car is already an awkward kind of room. Two people sit close together, facing the same direction, sharing silence, temperature, traffic, and whatever is playing through the speakers.
-
-The right music removes one decision.
-
-After enough positive reactions, I reached a practical conclusion.
+I never planned any of this, and I never meant to keep one CD in for a month. What I remember is how little I had to decide. The passengers decided for me, one after another, and I followed their advice.
 
 Do not take the CD out.
-
-It was not a theory about music. It was not research.
-
-It was simply something that kept working.
-
-Sometimes that is enough reason to leave a thing alone.

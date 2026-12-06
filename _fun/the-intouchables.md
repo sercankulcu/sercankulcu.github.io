@@ -9,82 +9,18 @@ tags:
    - care
 ---
 
-I watched *The Intouchables* on an evening when I wanted something light.
+I watched *The Intouchables* on an evening when I wanted something light. The film made me laugh, which I expected. What I did not expect was to leave thinking about dignity.
 
-The film made me laugh, which was expected.
+Philippe, a wealthy Parisian paralysed from the neck down after a paragliding accident, needs help with almost every physical part of daily life. That fact organizes the people around him. They become professional, careful and courteous, sometimes too courteous. Driss arrives at the job interview only because he needs a signature to keep receiving unemployment benefits. He has no training and, more importantly, none of the expected reverence. He jokes, argues, gets impatient and treats Philippe as a man whose disability is real but not the whole of him.
 
-What I did not expect was to leave thinking about dignity.
+That distinction is the heart of the film for me. Care can accidentally shrink a person into the list of care they require: medication, schedule, mobility, risk, procedure. All of it is necessary, and none of it is a personality.
 
-Philippe requires assistance with almost every physical part of daily life. That fact organizes the people around him. They become professional, careful and courteous.
+I once visited an elderly relative in hospital and noticed how the conversation changed when a nurse came in. Everyone began talking about him while standing beside him: his medication, his appetite, his sleep, his discharge. Eventually he said, "I'm still here." Nobody had meant to exclude him. That was exactly what made the sentence so uncomfortable. *The Intouchables* brought that moment back to me.
 
-Sometimes too courteous.
+Driss gives Philippe back ordinary social risk. Philippe is allowed to be teased, annoyed and contradicted. He is pushed toward experiences other people consider impractical, from a late-night drive at dangerous speed to finally meeting the woman he has only written letters to. This does not mean pretending his limitation does not exist. It means refusing to let limitation become his biography.
 
-Driss arrives without the correct training and, more importantly, without the correct reverence. He jokes, argues, becomes impatient and treats Philippe as a man whose disability is real but not exhaustive.
+The friendship works because neither man becomes the other's inspirational device. Philippe is not there to teach Driss about culture, and Driss is not there to teach Philippe how to live. Both can be selfish, funny, difficult and wrong, and that is a form of equality. When Driss laughs out loud at the opera because a tree has started singing, the joke is shared rather than corrected. People often become overly gentle around vulnerability, as if an ordinary joke might break something. The intention is kindness, but the result can be distance. Laughter can bring a person back into the room.
 
-That distinction is the heart of the film for me.
+The paragliding sequence states the film's idea most clearly. Philippe's body sets real limits, and the sport that injured him is still a risk. Driss does not answer by making the world smaller than those limits require. He looks for another way into the experience. Adaptation is different from surrender.
 
-Care can accidentally shrink a person into the list of care they require.
-
-Medication.
-
-Schedule.
-
-Mobility.
-
-Risk.
-
-Procedure.
-
-All necessary.
-
-None a personality.
-
-I once visited an elderly relative in a hospital and noticed how conversations changed when a nurse entered. Everyone began speaking about him while standing beside him: medication, appetite, sleep, discharge.
-
-Eventually he said, “I'm still here.”
-
-Nobody had intended to exclude him.
-
-That was what made the sentence uncomfortable.
-
-*The Intouchables* reminded me of that moment.
-
-Driss restores ordinary social risk. Philippe is allowed to be teased, annoyed, contradicted and encouraged toward experiences other people consider impractical.
-
-This does not mean pretending limitation does not exist.
-
-It means refusing to let limitation become biography.
-
-The friendship works because neither man is transformed into the other's inspirational device. They can be selfish, funny, difficult and wrong.
-
-That is a form of equality.
-
-People sometimes become overly gentle around vulnerability, as if ordinary humor might break something. The intention is kindness. The result can be distance.
-
-Laughter can restore participation.
-
-The paragliding sequence expresses the film's idea clearly. Philippe's physical condition creates real constraints. Driss does not respond by making the world smaller than those constraints require.
-
-He looks for another route into experience.
-
-Adaptation is different from surrender.
-
-When the film ended, my immediate reaction was uncomplicated: I felt better than when it began.
-
-The later effect was more useful.
-
-Helping someone is not only doing tasks they cannot do.
-
-It may also mean protecting the parts of life that are easy to erase once care becomes professional.
-
-Choice.
-
-Embarrassment.
-
-Desire.
-
-Bad jokes.
-
-Risk.
-
-The right to remain more complicated than the problem everyone can see.
+When the film ended, my first reaction was simple: I felt better than when it began. The later effect was more useful. Helping someone is not only doing the tasks they cannot do. It can also mean protecting the parts of life that are easy to erase once care becomes a profession: choice, embarrassment, desire, bad jokes, risk, and the right to remain more complicated than the problem everyone can see.

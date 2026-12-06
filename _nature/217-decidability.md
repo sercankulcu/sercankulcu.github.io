@@ -13,50 +13,11 @@ tags:
    - decision-problem
 ---
 
-A mathematical problem may have a correct answer for every input.
+A mathematical problem may have a correct answer for every input without there being any algorithm that can always find it. That gap is the subject of **decidability**. A problem is decidable when some mechanical procedure accepts any valid input, always halts, and returns the correct yes-or-no answer. The previous pieces built the tools; here we look at where the line between decidable and undecidable actually falls, and it falls in some unexpected places.
 
-That does not mean there is an algorithm that can always find it.
+## Decision problems and deciders
 
-This distinction is the heart of **decidability**.
-
-A problem is decidable when there exists a mechanical procedure that:
-
-- receives any valid input,
-- eventually halts,
-- returns the correct yes-or-no answer.
-
-## Decision Problems
-
-A **decision problem** asks a binary question.
-
-Examples:
-
-- Is this integer prime?
-- Is this Boolean formula satisfiable?
-- Does this program halt?
-- Is this first-order formula logically valid?
-
-Each input must receive:
-
-yes
-
-or:
-
-no.
-
-## Decider
-
-A **decider** is an algorithm that always halts.
-
-If input belongs to the target set, it says yes.
-
-If not, it says no.
-
-Termination on every input is essential.
-
-## Decidable Set
-
-A set $$A$$ is decidable if there is an algorithm computing its characteristic function:
+A **decision problem** asks a yes-or-no question about each input. Is this integer prime? Is this Boolean formula satisfiable? Does this program halt? Is this first-order formula logically valid? A **decider** is an algorithm that always halts, answering yes for the inputs in the target set and no for the rest. In other words, a set $$A$$ is decidable when its characteristic function
 
 $$
 \chi_A(x)=
@@ -66,373 +27,78 @@ $$
 \end{cases}
 $$
 
-The algorithm always finishes.
-
-## Example: Even Numbers
-
-Given n, test:
+is computable by an algorithm that always finishes. Even numbers are the simplest example: compute
 
 $$
 n\bmod 2
 $$
 
-If the remainder is 0, answer yes.
+and answer yes if the remainder is 0. Primality is decidable too, since trial division always terminates, even if it is slow for large numbers.
 
-Otherwise, no.
-
-The set of even numbers is decidable.
-
-## Example: Prime Numbers
-
-Primality is also decidable.
-
-There are algorithms that always determine whether a finite integer is prime.
-
-The computation may vary in efficiency.
-
-But it terminates.
-
-## Decidability Is Not Efficiency
-
-A decidable problem may require enormous resources.
-
-A procedure can be:
-
-- exponential,
-- impractical,
-- astronomically slow.
-
-It is still decidable if it eventually halts.
-
-Complexity asks:
-
-How costly?
-
-Computability asks:
-
-Possible at all?
-
-## SAT
-
-Boolean satisfiability, SAT, asks whether a propositional formula has at least one satisfying assignment.
-
-SAT is decidable.
-
-A brute-force algorithm can test all assignments.
-
-For n variables, there are:
+Decidability says nothing about cost. Boolean satisfiability (SAT) asks whether a propositional formula has a satisfying assignment, and a brute-force algorithm settles it by trying all
 
 $$
 2^n
 $$
 
-possibilities.
+assignments of $$n$$ variables. That may be astronomically slow, and SAT is the classic NP-complete problem, yet it is decidable. Propositional validity is decidable for the same reason: a truth table has finitely many rows. Complexity asks how costly a problem is; computability asks whether it can be solved at all.
 
-The problem may be hard, but it is decidable.
+## Where logic becomes undecidable
 
-## Propositional Validity
+First-order logic is different. Gödel's completeness theorem guarantees that every valid first-order formula has a proof, so systematic proof search recognises the valid formulas. But in 1928 David Hilbert and Wilhelm Ackermann posed the *Entscheidungsproblem*, the "decision problem": find a method that always decides whether a first-order formula is valid. In 1936 Alonzo Church showed that no such method exists, and Alan Turing reached the same conclusion independently by proving that the **halting problem** is unsolvable.
 
-Propositional validity is also decidable.
-
-Build a truth table.
-
-Check every assignment.
-
-Finite structure guarantees termination.
-
-## First-Order Validity
-
-First-order logic is different.
-
-Gödel's completeness theorem guarantees:
-
-every valid first-order formula has a formal proof.
-
-So valid formulas can be recognized by systematic proof search.
-
-But this does not provide a decider.
-
-## Church's Theorem
-
-Church showed that first-order validity is undecidable.
-
-There is no algorithm that always halts and correctly determines whether an arbitrary first-order formula is valid.
-
-This was a negative solution to the Entscheidungsproblem.
-
-## Turing's Route
-
-Turing reached a related result through computation.
-
-He proved that there is no general solution to the **halting problem**.
-
-The undecidability of logical validity and computation became deeply connected.
-
-## Halting Problem
-
-The halting problem asks:
-
-Given program P and input x, will P eventually halt on x?
-
-Suppose we had:
+Turing's argument is a diagonal one. Suppose a program
 
 $$
 H(P,x)
 $$
 
-that always returns the correct answer.
+always correctly answered whether program $$P$$ halts on input $$x$$. Build a new program that takes $$P$$, asks $$H$$ what $$P$$ does on its own code, and then does the opposite: loops forever if $$H$$ says it halts, halts if $$H$$ says it loops. Running this program on its own code produces a contradiction whichever answer $$H$$ gives, so $$H$$ cannot exist. The structure is the same as Cantor's diagonal argument and Gödel's self-referential sentence, which is why the three results are so often taught together.
 
-Turing showed such a universal algorithm cannot exist.
+As the previous piece on recursively enumerable sets showed, the halting problem and first-order validity are still semi-decidable: a yes can always be confirmed eventually, while a no may never be. The same holds for theoremhood in any effectively axiomatized theory, since we can list all proofs and wait.
 
-## The Diagonal Idea
-
-The proof constructs a program that behaves contrary to what the hypothetical halting decider predicts about itself.
-
-Self-reference enters computation.
-
-The structure resembles:
-
-- Cantor diagonalization,
-- Gödel self-reference.
-
-Different fields meet at the same pattern.
-
-## Recognizable but Not Decidable
-
-The halting set is recognizable.
-
-Simulate P on x.
-
-If it halts, eventually observe that fact.
-
-If it does not halt, the simulation never confirms nonhalting.
-
-So:
-
-yes is detectable.
-
-no may not be.
-
-## Semi-Decidability
-
-This leads to **semi-decidable** problems.
-
-A recognizer may halt on yes instances but run forever on no instances.
-
-Decidability requires both sides to be computationally confirmable.
-
-## Theoremhood
-
-In many effectively axiomatized theories, theoremhood is recursively enumerable.
-
-Enumerate all proofs.
-
-If formula F has a proof, eventually find it.
-
-If F has no proof, search may continue forever.
-
-## Complete Theory Does Not Automatically Mean Decidable
-
-Suppose a theory proves either:
+There is one important situation in which the waiting must end. Suppose a consistent, effectively axiomatized theory is complete, so that for every sentence $$P$$ it proves either
 
 $$
 P
 $$
 
-or:
+or
 
 $$
 \neg P
 $$
 
-for every sentence P.
+Then we can search for a proof of $$P$$ and a proof of $$\neg P$$ at the same time, and one of the searches is guaranteed to succeed. Such a theory is decidable. Read backwards, this is a powerful tool: if we can show that a theory is undecidable, it cannot be both complete and effectively axiomatized. This connection is one route to Gödel's first incompleteness theorem.
 
-If proofs are effectively enumerable, then one might run searches for both in parallel.
+## Unexpected islands of decidability
 
-Under suitable assumptions, one will terminate.
+Where exactly does undecidability begin in arithmetic? In 1929 Mojżesz Presburger showed that the first-order theory of the natural numbers with addition alone, now called **Presburger arithmetic**, is complete and decidable. Add multiplication, and everything changes: the theory of the natural numbers with both addition and multiplication is undecidable, and no effectively axiomatized consistent theory captures all of its truths. A small increase in expressive power crosses a major boundary.
 
-So an effectively axiomatized complete consistent theory can often yield decidability of its theorem set.
+Mathematical sophistication alone does not cause undecidability, though. Alfred Tarski proved around 1930, and published in 1948, that the first-order theory of real closed fields, which covers the algebra of the real numbers with addition, multiplication and order, is decidable. Since the integers cannot be defined inside it, the halting problem cannot be encoded there. As a consequence, elementary Euclidean geometry, suitably formalised, is decidable too. The reals are in this sense tamer than the integers.
 
-This connection becomes important for Gödel.
+The integers produce undecidability even in very concrete questions. Hilbert's tenth problem asked for an algorithm to decide whether a polynomial equation with integer coefficients has an integer solution. The work of Martin Davis, Hilary Putnam, Julia Robinson and finally Yuri Matiyasevich in 1970 showed that no such algorithm exists. Undecidability is not only about strange self-referential programs; it lives in ordinary-looking equations.
 
-## Decidability of Arithmetic Fragments
+## Living with undecidability
 
-Some restricted arithmetic theories are decidable.
+The same limits shape computing. The syntax of a programming language is decidable, since a parser always finishes, but semantic questions about what programs do usually are not. **Rice's theorem**, proved by Henry Rice in his 1951 doctoral work, says that every non-trivial property of the behaviour of programs, as opposed to their text, is undecidable. "Will this variable ever be null here?" cannot be answered perfectly for all programs.
 
-For example, **Presburger arithmetic**, which uses natural numbers with addition but not full multiplication, is decidable.
+Language designers respond by limiting power. Type systems are usually designed so that type checking is decidable, because a compiler must finish. Type inference in ML-style languages, based on the Hindley–Milner system, always terminates, while full type inference for more expressive systems such as System F is known to be undecidable. Static analysers, verifiers and model checkers use conservative approximations, time limits, restricted languages and heuristics. A problem can be undecidable in general and still tractable in the cases that matter in practice.
 
-Restrict expressive power, and decision procedures may become possible.
+None of this shows that humans can decide what machines cannot. If no algorithm decides a problem, people have no guarantee of deciding it either; they also fail, disagree and give up. Undecidability is a limit on uniform effective procedures, not evidence of special human powers.
 
-## Multiplication Changes the Landscape
-
-Once sufficiently rich arithmetic with multiplication is available, undecidability appears.
-
-A small increase in expressive power can cross a major computational boundary.
-
-Formal strength has costs.
-
-## Tarski's Result for Real Numbers
-
-Interestingly, the first-order theory of real closed fields is decidable.
-
-This includes much algebra over the reals.
-
-So "more mathematically sophisticated" does not simply mean "undecidable."
-
-Structure matters.
-
-## Geometry
-
-Tarski's decision procedure implies decidability of elementary Euclidean geometry in a suitable formalization.
-
-Some infinite mathematical domains remain algorithmically manageable.
-
-## Hilbert's Tenth Problem
-
-Hilbert asked for an algorithm deciding whether arbitrary polynomial equations with integer coefficients have integer solutions.
-
-The final answer was negative.
-
-No universal algorithm exists.
-
-Arithmetic undecidability appears in concrete equations.
-
-## Decidability and Formal Languages
-
-A formal language may have decidable syntax.
-
-Given a string, a parser can decide:
-
-Is this well formed?
-
-But semantic questions about what formulas imply may be undecidable.
-
-Syntax can be easy while meaning is hard.
-
-## Type Checking
-
-Many programming languages deliberately design type systems so that type checking is decidable.
-
-A compiler must finish.
-
-More expressive type systems can make inference or verification harder or even undecidable.
-
-Language design trades power against mechanization.
-
-## Static Analysis
-
-A static analyzer asks questions such as:
-
-Will this variable ever be null here?
-
-Perfectly answering all interesting semantic program properties is impossible in general.
-
-Undecidability forces approximations.
-
-## Rice's Theorem Preview
-
-A broad result in computability says that essentially every nontrivial semantic property of arbitrary programs is undecidable.
-
-This is Rice's theorem.
-
-The message is severe:
-
-general program behavior resists perfect automatic classification.
-
-## Approximation
-
-Undecidability does not stop engineering.
-
-Tools use:
-
-- conservative approximations,
-- time limits,
-- restricted languages,
-- heuristics.
-
-A problem can be undecidable in general yet tractable in useful special cases.
-
-## Humans Do Not Escape the Theorem Automatically
-
-If no algorithm decides a problem, this does not mean humans can always decide it.
-
-Humans also fail, disagree, and stop.
-
-Undecidability is not evidence of magical human capability.
-
-It is a limit on uniform effective procedure.
-
-## The Entscheidungsproblem Dream
-
-Hilbert hoped for a systematic method settling formal logical questions.
-
-Church and Turing showed that no general method exists.
-
-Formalization succeeded so well that it allowed mathematics to prove:
-
-some formal questions cannot be mechanically settled.
-
-## Decidable vs Provable
-
-These notions must be separated.
-
-A sentence can be:
-
-- provable,
-- disprovable,
-- undecidable in a theory.
-
-A decision problem can be:
-
-- algorithmically decidable,
-- undecidable.
-
-The word "undecidable" is used in both proof theory and computability, and context matters.
-
-## Independence vs Algorithmic Undecidability
-
-If statement P is independent of theory T, then:
+One last point concerns words. "Undecidable" is used in two related but different senses. A sentence $$P$$ is undecidable in a theory $$T$$, or independent of it, when
 
 $$
 T\nvdash P
 $$
 
-and:
+and
 
 $$
 T\nvdash\neg P
 $$
 
-That is theory-relative undecidability.
+That is a property of one sentence relative to one theory. A problem is algorithmically undecidable when no single algorithm answers all of its instances correctly. The halting problem is undecidable in the second sense; the Continuum Hypothesis is undecidable in ZFC in the first.
 
-Algorithmic undecidability says:
-
-no single algorithm solves every instance of a problem class.
-
-Related ideas, but not identical.
-
-## The Philosophical Lesson
-
-Decidability asks whether truth can be converted into a terminating procedure.
-
-For some domains, yes.
-
-For sufficiently expressive domains, no.
-
-There are questions whose answers are mathematically definite while no universal algorithm can always determine them.
-
-## The Next Question
-
-Decidability already limits mechanical reasoning.
-
-Gödel found another boundary.
-
-Even before asking whether an algorithm can find every proof, we can ask:
-
-Can one sufficiently strong consistent formal theory prove every arithmetic truth expressible in its own language?
-
-The answer is no.
-
-That is:
-
-**Gödel's First Incompleteness Theorem.**
+Decidability asks whether truth in a domain can be turned into a procedure that always stops. For propositional logic, Presburger arithmetic and the real numbers, it can. For first-order logic in general, for full arithmetic and for program behaviour, it cannot, even though the answers to individual questions are perfectly definite. Hilbert's hope for a general decision method failed, but the failure was itself a precise mathematical theorem. In the next piece, Gödel's first incompleteness theorem shows a related limit from the side of proof: no single consistent, effectively axiomatized theory proves every arithmetic truth.

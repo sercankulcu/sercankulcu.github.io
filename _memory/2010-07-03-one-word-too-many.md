@@ -8,24 +8,12 @@ tags:
    - rules
 ---
 
-There was a rule on an online community I used: if a title was written as a question, you were not supposed to write an entry that merely answered it.
+Ekşi Sözlük, the online community I wrote for, works in an unusual way. Anyone with an account can open a title on any subject, and other writers add short entries under it. One of its rules was about titles written as questions: you were not supposed to add an entry that did nothing but answer the question. If the title asked what someone would say in a certain situation, and your entry only supplied the line, it added very little to the page.
 
-The principle was easy enough to understand. If the title asked what someone would say and the entry only supplied the answer, the result added almost nothing. I had already been punished once under this rule, and I accepted that my own entry had not been especially valuable.
+I understood the principle. I had already been punished once under this rule, and to be honest my entry had not been especially valuable. I did not feel badly treated. What caught my attention was something else: where exactly the line between allowed and not allowed had been drawn.
 
-Then I noticed the boundary.
+An entry could be unacceptable because it ended with the words "would say," which made it a direct reply to the title. Remove those two words and almost the same entry could survive, because now it read like a statement rather than an answer. The meaning hardly changed. Only the grammar had moved to the safe side of the rule.
 
-One version of an entry could be unacceptable because it ended with the words “would say.” Remove those words, and nearly the same entry could survive. The meaning remained almost unchanged; only the grammatical surface had moved to the safe side of the rule.
+That was when the rule became interesting to me. Once people discover that punishment depends on wording rather than purpose, they stop asking what the community wants and start asking which exact sentence will pass moderation. The writer turns into a small lawyer. One word disappears, one phrase is rearranged, and technically the rule has been obeyed. Most communities begin with simple expectations, such as no spam, no insults and something useful to say. Then real users arrive, the edge cases multiply, and before long the place has an unofficial legal tradition. I had just become part of it.
 
-That was when the rule became interesting.
-
-Once people discover that punishment depends on wording rather than purpose, they stop asking what the community wants and begin asking what exact sentence will survive moderation. The user becomes a small lawyer. One word disappears, one phrase changes, and technically the rule has been obeyed.
-
-Online communities often begin with simple expectations. Do not spam. Do not insult people. Write something useful. Then real users arrive, edge cases multiply, and eventually the community needs an unofficial legal tradition.
-
-I had become part of that tradition.
-
-The strange part was that the original intention still made sense to me. I was not arguing that every bad entry deserved protection. I only wanted the rule to admit what language makes difficult: two sentences can be grammatically different and functionally identical.
-
-A single word stood between punishment and permission.
-
-Naturally, I began paying very close attention to that word.
+The original intention still made sense to me. I was not asking for every weak entry to be protected. I only wished the rule could admit something that language makes difficult: two sentences can be different in grammar and identical in function. Two words stood between punishment and permission, and from then on I paid very close attention to them.

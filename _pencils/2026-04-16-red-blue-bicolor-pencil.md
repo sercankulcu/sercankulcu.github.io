@@ -11,146 +11,30 @@ tags:
    - collecting
 ---
 
-A normal colored pencil asks the user to choose one color.
+A normal coloured pencil asks the user to choose one colour. A red-and-blue bicolour pencil makes a different promise: two functions are always at hand, without opening a box, changing tools or carrying a second pencil. That small change in design produces a surprisingly different object.
 
-A red-and-blue bicolor pencil makes a different promise: two functions are always available without opening a box, changing tools, or carrying a second pencil.
+## Two Colours That Already Had Jobs
 
-That small change in architecture creates a surprisingly different object.
+Red and blue were not chosen at random. Long before anyone put them in one barrel, both colours had settled meanings on paper. Red was the colour of the teacher's correction and of the warning in the margin. Blue had its own career as the editor's mark, so strongly that "to blue-pencil" became an English verb for cutting a text, a story told in the piece on [blue-pencil editing](/pencils/2026/05/blue-pencil-editing/). Both colours stand out clearly against black handwriting and print, and they are easy to tell apart from each other. A pencil that joined them simply packaged two habits that offices, schools and newsrooms already had.
 
-## One Barrel, Two Ends
-
-The familiar form is simple. One end contains a red lead, the other a blue lead, and both ends can be sharpened independently. The barrel is usually divided visually so the user can identify each side before touching the point to paper.
-
-Faber-Castell still makes several versions of this idea. The Castell Color 873 is a red/blue pencil with a thick lead intended for writing, marking, and drawing. The Castell Document 9608 uses the same two-color arrangement for document-proof marking and is supplied sharpened at both ends. The Janus red/blue pencil is also double-ended, while the Jumbo Grip Bicolor adapts the concept for school correction and syllable-separation exercises.
-
-Those products show that “red/blue pencil” is not one narrow category.
-
-The same architecture can serve office marking, document work, classroom correction, language exercises, and general annotation.
+Japanese makers keep a trace of that history in their names. Mitsubishi, Tombow and Kita-Boshi sell their red/blue pencils as "vermilion and Prussian blue", the names of two traditional pigments. Vermilion is the old red made from mercury sulphide, and Prussian blue was the first modern synthetic pigment, discovered in Berlin in the early eighteenth century. The leads in a modern school pencil are not made from those historic materials, but the labels still describe the colours in the language of painters and printers.
 
 ## The Advantage Is Speed
 
-The advantage is not color variety.
+The real advantage is not colour variety but speed. Someone working through a pile of pages with red for errors and blue for comments would, with two pencils, put one down and pick the other up at every switch. With a bicolour pencil, the hand simply turns the barrel. The motion is quicker, and it keeps the two functions physically joined, so the pencil works almost like a switch with two positions. The meaning of each position belongs to the user, not the pencil: red can mean an error, a deletion or a warning, blue an approval, a second category or a note to come back to. The design does not dictate the system, but it makes a two-state system easy to keep up.
 
-It is speed.
+That is also why the barrel paint matters. Some models split the lacquer into two halves; others keep a plain body and let the coloured ends do the work. If the user has to read small print to find the right end, the design has failed, because the whole point of the tool is instant choice.
 
-Imagine reading a stack of pages and using red for errors and blue for comments. With two separate pencils, every switch requires putting one tool down and picking up another. With a bicolor pencil, the hand rotates the barrel.
+## A Boundary in the Middle
 
-That motion takes less time and keeps the two functions physically connected.
+The construction raises a problem a single-colour pencil never has. A conventional pencil has one core running the full length of the barrel. A bicolour pencil needs two different cores meeting inside it, and the maker has to decide where they meet while keeping the barrel strong enough to be sharpened from both directions.
 
-The pencil therefore acts almost like a mechanical toggle.
+Most makers put the boundary in the middle, but not all. Mitsubishi's 2637 and Tombow's 8900 VP 7/3 are red/blue pencils in which the red core takes about 70 percent of the length and the blue only 30 percent. The proportion is a small piece of user research made physical: whoever designed it noticed that people correcting work reach for red far more often than for blue. An ordinary pencil gets shorter from one end, but a bicolour pencil shortens from both, often unevenly, and a stub whose red half is worn far down while the blue half is nearly full records how its owner worked. The 7/3 pencil anticipates that record before the first sharpening.
 
-One end means one operation.
+The double point also makes storage harder. A pencil sharpened at both ends has two fragile tips, either of which can break in a pencil case or when the pencil is dropped. Some collectors therefore keep bicolour pencils unsharpened, but for users the object only makes full sense when both ends are working.
 
-The other end means another.
+## One Layout, Many Markets
 
-This is why bicolor pencils fit so naturally into systems of correction and classification. Red can signal stop, error, deletion, or emphasis. Blue can signal approval, secondary notes, structure, or another category entirely.
+Faber-Castell's range shows how far the same layout can travel. Its Jumbo Grip Bicolor has a thick triangular body with a grip zone, because it is sold to children for correction and for splitting words into syllables; the triangle deals with grip, the two colours with sorting. The Castell Document 9608 comes sharpened at both ends and is described by the company as document-proof, suitable for cheques, certificates and contracts. One bicolour pencil helps a child learning to read, and another marks legal papers. What they share is not age group, market or pigment, but the decision to put two fixed functions in one wooden body.
 
-The exact meaning changes with the user.
-
-The two-ended design does not prescribe the system.
-
-It makes a two-state system easy to maintain.
-
-## A Manufacturing Problem in the Middle
-
-The construction also creates an interesting manufacturing problem.
-
-A conventional wooden pencil has one core running almost the full length of the barrel. A bicolor pencil must contain two separate colored cores approaching from opposite ends without behaving like one continuous lead.
-
-That means the central region becomes important.
-
-The manufacturer has to control how the two cores terminate inside the wood while keeping the barrel strong enough to survive sharpening from both directions.
-
-The user rarely sees that internal boundary.
-
-It only becomes visible when the pencil is used almost to destruction.
-
-This makes heavily used bicolor pencils interesting specimens. A normal pencil becomes shorter from one end. A bicolor pencil can become shorter from both ends, often producing an asymmetrical stub that records which color the owner used more frequently.
-
-Wear becomes data.
-
-If the red side is half the length of the blue side, the pencil has preserved part of its working history.
-
-That is an unusual quality for a disposable tool.
-
-Sharpening is different too.
-
-A fresh single-ended pencil has one protected end and one working end. A double-ended pencil has two vulnerable points once both sides are sharpened.
-
-That makes storage more difficult.
-
-A pencil case can damage either end.
-
-A dropped pencil can strike either point.
-
-Caps become more useful, but two caps are needed if both points are to remain protected.
-
-Some collectors therefore prefer to keep bicolor pencils unsharpened, especially when the factory finish clearly identifies which half is red and which is blue.
-
-For users, however, the object only makes complete sense when both ends are active.
-
-## Barrel Graphics Do the Selecting
-
-The barrel graphics usually reinforce the internal division.
-
-Some models divide the lacquer into two colors.
-
-Others keep a mostly uniform body and identify the ends through colored sections, printing, or exposed cores.
-
-This visual coding matters because the whole point of the tool is immediate selection.
-
-If the user has to inspect tiny text to find the correct side, the design has failed.
-
-The Jumbo Grip Bicolor makes the functional idea especially obvious. Faber-Castell describes it as a red/blue pencil for correction and syllable-separation exercises. It uses a triangular body and grip zone because the target user is often a child learning to write.
-
-The architecture is therefore doing two jobs at once.
-
-The triangular barrel addresses grip.
-
-The two colors address classification.
-
-The product is not simply a colored pencil with an unusual paint scheme.
-
-Its geometry and lead arrangement are tied to a specific workflow.
-
-The Castell Document 9608 moves the same principle into a very different environment. Faber-Castell describes it as document-proof and suitable for cheques, certificates, and contracts. It is also red/blue and sharpened at both ends.
-
-The contrast is useful.
-
-One bicolor pencil can help a child separate syllables.
-
-Another can mark formal documents.
-
-The shared idea is not age, market, or pigment.
-
-It is the decision to place two permanent functions in one wooden body.
-
-## What to Record
-
-Collectors should record bicolor pencils differently from ordinary colored pencils.
-
-The exact color pairing matters.
-
-So does whether both ends were factory sharpened, how the barrel is divided, whether the two halves have different printed labels, and whether the pencil was intended for school, office, document, or artistic use.
-
-Packaging is especially valuable because the barrel alone may not explain the intended workflow.
-
-A red/blue pencil outside its box can look self-explanatory.
-
-It is not.
-
-One model may be sold for marking rough surfaces.
-
-Another for correcting spelling.
-
-Another for document work.
-
-The physical object remains similar while the surrounding use case changes.
-
-That is precisely what makes the category worth collecting.
-
-The bicolor pencil is a reminder that pencil design is not only about graphite formulas, wood species, lacquer, or brand prestige.
-
-Sometimes the most important design decision is simply where the second point goes.
-
-Put it on the opposite end, and one pencil becomes two tools sharing the same piece of wood.
+For the same reason, the box is worth more than usual with these pencils. Out of its packaging a red/blue pencil looks self-explanatory when it is not, and two almost identical sticks may have been sold for spelling correction and for documents. Pencil design is usually discussed in terms of graphite recipes, wood species and lacquer. The bicolour pencil is a reminder that sometimes the key decision is simply where the second point goes, and, as the 7/3 pencils show, how much room it is given.

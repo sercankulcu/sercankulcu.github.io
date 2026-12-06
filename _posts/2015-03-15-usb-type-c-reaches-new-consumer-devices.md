@@ -9,9 +9,31 @@ tags:
   - history
 ---
 
-USB Type-C arrived on major consumer devices in early 2015: the 12-inch MacBook (announced March 9, released April 10, $1,299) shipped with a single USB-C port as its only connector, and the second-generation Chromebook Pixel (announced March 11, $999) added two USB-C ports alongside standard USB-A. Both used USB 3.1 Gen 1 (5 Gbps) over the new connector. The MacBook's single-port approach drew significant criticism because users needed a $19 USB-C to USB Adapter or a USB-C Digital AV Multiport Adapter to connect legacy accessories.
+For twenty years, plugging in a USB cable has meant trying one way, failing, turning it over and trying again. This month Apple and Google announced laptops with a connector that ends that: USB Type-C. It is small, it is reversible, and it is meant to replace almost every other port on a laptop. It also brings a new kind of confusion.
 
-USB-C as a physical shape was distinct from what it could carry. The connector spec supported USB 2.0 (480 Mbps) and faster USB 3.x speeds, plus USB Power Delivery, DisplayPort Alternate Mode, and HDMI Alternate Mode — but any given cable and port combination only supported the subset of protocols both ends implemented. A USB-C cable rated for 5V/3A (15W) charging would not carry the 20V/5A (100W) USB PD profile a laptop needed. A cable without signal pairs would carry power but not data. Nothing on the cable's exterior indicated which protocols it supported.
+### Where it came from
+
+The USB Implementers Forum published the USB Type-C specification in August 2014. The plug is about the size of a micro-USB plug, has 24 pins, and works either way up, much like Apple's Lightning connector from 2012. Unlike Lightning, it is an open industry standard. The first consumer device with the new port was Nokia's N1 tablet, announced in November 2014 and sold first in China. But a Chinese tablet does not make a standard popular. Laptops from Apple and Google might.
+
+### The MacBook and the Pixel
+
+On March 9, Apple announced a new 12-inch MacBook, which starts at $1,299 and goes on sale on April 10. It has exactly one USB-C port, plus a headphone jack. That one port is used for charging, data and video. To connect an ordinary USB stick you need a $19 USB-C to USB adapter. To charge the laptop and use a monitor and a USB device at the same time, you need the $79 Digital AV Multiport Adapter. Many commentators have already complained about the single port.
+
+Two days later, Google announced a new Chromebook Pixel for $999. It has two USB-C ports, either of which can charge the machine, and also keeps two ordinary USB-A ports. Both laptops use USB 3.1 Gen 1 over the new connector, at 5 Gbps. I think Google made the more practical choice for 2015, while Apple made the bolder bet on where things are going.
+
+### One shape, many jobs
+
+The important thing to understand is that USB-C describes the shape of the connector, not what travels through it. A USB-C port can carry:
+
+- USB 2.0 data at 480 Mbps, or USB 3.1 at 5 or 10 Gbps;
+- power through USB Power Delivery, up to 20 V at 5 A, which is 100 W, enough for a laptop;
+- video, through "Alternate Modes" that send DisplayPort or other signals over the same wires.
+
+A given port or cable supports only some of these. A cheap cable may have no high-speed data wires at all and carry only USB 2.0. A cable rated for 3 A cannot safely carry the 5 A a large laptop may ask for, and the spec requires 5 A cables to contain a small chip that tells the charger what they can handle. A phone port may carry data but no video. From the outside, all of these look the same.
+
+### My view
+
+I welcome the connector. One reversible port for charging, data and displays is a real improvement, and an open standard is better for everyone than a different plug from every manufacturer. My worry is the cables. When identical-looking cables behave differently, ordinary users will blame the laptop, and badly made cables could even damage devices. The industry needs clear labels, and so far it has not offered them. For the next year or two, I expect most of us to carry a small bag of adapters.
 
 ## Afterwards
 

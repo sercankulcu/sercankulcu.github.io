@@ -10,16 +10,26 @@ tags:
   - turkey
 ---
 
-On 23 April 1920, a new assembly met in a modest building in Ankara. It called itself the Grand National Assembly. Istanbul was under occupation, the Ottoman parliament there had been closed, and Mustafa Kemal and his colleagues decided that the nation needed a representative body of its own. The Assembly elected him as its president a day later.
+This morning at 09:05 the sirens sounded, and many of us stood alone. Eighty-two years after Atatürk's death, gathering in a school hall or a town square has become something to avoid. Universities are teaching online and schools are only partly open. Yet the silence still happened at the same minute across the country, and that shared minute felt more important this year than in most.
 
-That opening was a hundred years ago this year. The building still stands in Ulus and is now a museum. Every 23 April, Turkey celebrates National Sovereignty and Children's Day, a holiday that Atatürk dedicated to children.
+Yesterday brought a piece of news that has been discussed everywhere today. Pfizer and BioNTech announced that their coronavirus vaccine appeared to be more than 90 percent effective in its first analysis. BioNTech was founded by Uğur Şahin and Özlem Türeci, both children of families who moved from Turkey to Germany. The results are preliminary and the vaccine is not approved yet, but after eight months of bad news it was the first real sign that science might find a way out.
 
-The idea behind the Assembly was simple to say and very hard to carry out: sovereignty belongs to the nation. Decisions about war, peace and the future of the country were to be made by elected representatives, debated openly and written into law. During the War of Independence the Assembly raised armies, passed laws and argued fiercely, sometimes against Mustafa Kemal himself. That argument was part of its strength.
+## An institute for public health
 
-The centenary came in an unusual year. In April 2020 the pandemic had already closed schools and emptied streets, so the hundredth 23 April was celebrated mostly at home. This November we are still living with the same uncertainty. Many decisions now depend on evidence, expert advice and the willingness of millions of people to follow shared rules.
+That news made me think of a building in Ankara. On 27 May 1928, the Assembly passed a law founding the Central Institute of Hygiene, the Merkez Hıfzıssıhha Enstitüsü, under the health minister Refik Saydam. Its building, designed by foreign architects and finished in the early 1930s, became the centre of public health work in the young Republic. The institute trained health staff, ran laboratories, and produced vaccines and sera. By the end of the century it was making eighteen different vaccines.
 
-I see a connection between these two things. An assembly works only when people accept that a decision reached together, through reasons and evidence, deserves respect even when it is not their own preference. A society facing a disease needs the same habit. Trust in common institutions and in knowledge is not blind obedience. It is a form of responsibility toward other people.
+It is worth remembering the conditions. The country had come out of a decade of war. Malaria, typhus, tuberculosis and smallpox were everyday dangers, doctors were few, and much of Anatolia had no hospital at all. A government with very little money decided that a laboratory producing vaccines was worth building anyway. Vaccine production stopped in 1998, and the institute itself was closed in 2011. This year, as countries compete for access to vaccines that do not exist yet, its name has come up again and again in Turkish newspapers.
 
-Eighty-two years after Atatürk's death, the silence at 09:05 took place in a year when gathering itself has become difficult. Many of us stood alone, at home or at work.
+## A century of the Assembly
 
-Even so, we stood at the same moment. I remember him today with respect, and with thanks for the idea that a nation can govern itself.
+The institute was created by a law, and that law came from an assembly that turned one hundred this year. The Grand National Assembly opened in Ankara on 23 April 1920, while Istanbul was under occupation. The centenary in April fell in the first weeks of the pandemic, so the planned public celebrations were postponed, and in the evening people sang the national anthem from their balconies instead.
+
+I see the two anniversaries as connected. The Assembly was built on the idea that a nation can decide its own future by debate and law. The hygiene institute was built on the idea that such decisions should rest on knowledge: on laboratories, trained people and measured results rather than habit or rumour. Atatürk returned to this point many times in his speeches about education. A republic needed citizens who could read, and institutions that could find things out.
+
+## Trust in knowledge
+
+That is the lesson of this year for me. Fighting a disease depends on scientists doing careful work, on institutions that people trust, and on millions of people following rules that are inconvenient for each of them and useful for everyone. Trust in knowledge does not mean believing every expert without question. It means accepting that evidence, checked and argued over in public, is a better guide than whatever we would prefer to be true.
+
+The generation that built the Republic had far fewer resources than we do, and still chose to invest in schools, universities and laboratories. I remember Atatürk today with respect, and with gratitude for that choice.
+
+**Sources:** [Atatürk Ansiklopedisi, "Refik Saydam Hıfzıssıhha Enstitüsü"](https://ataturkansiklopedisi.gov.tr/bilgi/refik-saydam-hifzissihha-enstitusu/); [Pfizer and BioNTech, vaccine candidate efficacy announcement (9 November 2020)](https://www.pfizer.com/news/press-release/press-release-detail/pfizer-and-biontech-announce-vaccine-candidate-against); [TBMM, 100th anniversary of the opening of the Assembly (23 April 2020)](https://www.tbmm.gov.tr/Haber/tbmm-nin-acilisinin-100-yil-donumu-20221130163551); [Bianet, "23 Nisan balkonlardan kutlandı" (2020)](https://bianet.org/1/27/223372-23-nisan-balkonlardan-kutlandi)

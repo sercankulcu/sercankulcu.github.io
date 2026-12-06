@@ -13,428 +13,46 @@ tags:
    - representation
 ---
 
-A signal arrives.
+A signal arrives. What does it say? The question already assumes that someone or something will interpret it. The previous essay showed that the same bits can mean different things depending on the system that reads them. This essay asks about the reader. What counts as interpreting a signal? Does it require a mind, or can a thermostat, a processor or a cell interpret too? The answer depends on which sense of "interpretation" we mean, and keeping those senses apart removes much of the mystery.
 
-What does it say?
+## Measuring Without Understanding
 
-That question already assumes interpretation.
+Shannon's theory, introduced at the start of this chapter, measures information without any interpretation in the rich sense. A receiver must be able to tell which of the possible messages arrived, and probabilities determine how much information that choice carries. No one needs to know what the messages mean. This is a strength, not a weakness: it is why the same mathematics applies to telephone lines, hard drives and genomes.
 
-The same pattern can mean different things in different systems.
+Semantic interpretation asks different questions. What does the signal refer to? What does it imply? What should be done about it? These questions need a mapping between the signal and something beyond the sequence of symbols, a temperature, a danger, a request. Shannon information and semantic information are related, but they are not the same thing.
 
-So information is not only about signals.
+## Two Senses of Interpretation
 
-It is also about relationships among:
+It helps to separate two senses. In the **operational** sense, a system interprets a signal when it maps different inputs systematically to different internal states or actions. In the sense of **semantic understanding**, an agent grasps what the signal means, can reason about it and could explain it. The first is everywhere in machines and living things. The second is philosophically much harder and may be limited to minds like ours.
 
-- signal,
-- receiver,
-- context,
-- possible response.
+A smoke alarm interprets in the operational sense. It reacts to particles in the air and its alarm can be read as "possible fire", but it does not understand fire. A thermometer reading carries information about temperature because three things hold together: the instrument responds systematically to heat, the scale has been calibrated, and users know the mapping. The first two are operational; the third involves human understanding.
 
-Interpretation turns differences into usable structure.
+A processor is a more elaborate operational interpreter. For one bit pattern it adds, for another it jumps to a different part of the program. It implements a stable mapping from code to operation without understanding anything. Meaning builds up in layers above it: bits represent instructions, instructions manipulate values, and values represent application data such as text, images, bank accounts or locations on a map. At each higher level, the "meaning" is richer, but at no level does the processor need to know what a bank account is.
 
-## Shannon Information Does Not Require Interpretation
+## Interpretation in Cells
 
-In Shannon's mathematical theory, information can be measured without semantic understanding.
+Living cells offer a striking case of interpretation without a mind. When adrenaline is released into the blood, it binds to receptors on many kinds of cells. In liver cells, the binding starts a chain of chemical reactions inside the cell that ends with glucose being released into the blood; in heart muscle, a similar receptor makes the heart beat faster and more strongly. The same molecule produces different responses because different cells are organised to respond differently. The molecule functions as a signal only because the cellular machinery reacts to it selectively. No tiny reader sits inside the cell; the interpretation is distributed through the mechanism.
 
-A receiver distinguishes among possible messages.
+The genetic code is the classic case. A codon is matched by a transfer RNA, which carries a specific amino acid to the ribosome. The mapping exists only because these molecular structures implement it, so the genetic code is best seen as a convention-like regularity built into chemistry. How could such a system arise without a designer? Evolution can stabilise any signal-response relation that helps an organism survive and reproduce. Over many generations, responses that happen to be useful become fixed, and interpretation-like behaviour appears through selection rather than intention.
 
-Probability determines information content.
+## Where Do the Rules Come From?
 
-No one needs to understand what the messages mean.
+Every decoder needs prior rules. To read UTF-8, a program needs the standard; to understand English, a speaker needs years of learning; to use a map, a reader needs to know its conventions. But this raises a puzzle. If interpreting one code requires another code, and that code requires yet another, we face an infinite regress. Somewhere the chain must end in something that is not itself a code waiting to be interpreted.
 
-This is one reason Shannon's theory is so general.
+The usual answer is that interpretation is anchored in physical interaction, learned practice, biological function and bodily action. This is the symbol grounding problem from an earlier essay seen from the reader's side. A child does not learn "red" from a dictionary definition but from seeing red things while hearing the word, in the company of other speakers. Theories of embodied cognition go further and argue that even abstract concepts such as "up", "heavy" or "near" are rooted in sensorimotor experience; we speak of prices rising and arguments having weight. Meaning is also social. A word means what a community of speakers uses it to mean, legal documents have force because institutions stand behind them, and money works only through shared expectations.
 
-## Semantic Interpretation Is Different
+Human communication adds another layer still. What a speaker intends often goes beyond the literal words, and context, shared knowledge and conversational norms fill the gap. That topic, pragmatics, is treated in detail later in this chapter. Here the important point is simply that decoding the words is only part of understanding the message.
 
-Semantic interpretation asks:
+## Interpretation as Inference
 
-What does the signal refer to?
+An effective interpreter does more than look up a mapping; it infers. A doctor interprets symptoms by asking which illness best explains them. A scientist interprets data by comparing them with competing hypotheses. A machine-learning model classifies an image by finding the category that best matches statistical patterns it has learned. One general way to describe this is as matching an incoming pattern against internal models and asking, explicitly or implicitly, which model best explains the signal. Some neuroscientists believe the brain does this continuously, an idea known as predictive processing that a later chapter returns to.
 
-What does it imply?
-
-How should it be understood?
-
-These questions require a mapping between representation and something beyond the raw symbol sequence.
-
-Shannon information and semantic information are related but distinct.
-
-## A Thermometer
-
-A thermometer reading carries information about temperature because:
-
-- the instrument responds systematically,
-- the scale has been calibrated,
-- users know the mapping.
-
-The reading becomes meaningful through a causal and interpretive system.
-
-## A Smoke Alarm
-
-A smoke alarm responds to physical conditions.
-
-Its signal can be interpreted as:
-
-possible fire.
-
-The alarm does not need consciousness.
-
-The device participates in a designed information-processing relation.
-
-Interpretation can be operational.
-
-## Does Interpretation Require a Mind?
-
-Not necessarily.
-
-A cell can respond differently to different chemical signals.
-
-A computer can decode a file.
-
-A receptor can distinguish molecular states.
-
-If interpretation means:
-
-systematic mapping from signal to state or action,
-
-then nonconscious systems can interpret.
-
-If interpretation means conscious understanding, the answer changes.
-
-## Weak Interpretation
-
-We can distinguish two senses.
-
-### Operational interpretation
-A system maps input differences to appropriate internal states or actions.
-
-### Semantic understanding
-A conscious or cognitively rich agent grasps meaning.
-
-The first is common in machines and biology.
-
-The second is philosophically harder.
-
-## Cellular Interpretation
-
-A hormone binds a receptor.
-
-The receptor triggers a signaling cascade.
-
-The cell changes gene expression.
-
-The molecule functions as information because the cellular system responds selectively.
-
-No tiny reader inside the cell is needed.
-
-The interpretation is distributed through mechanism.
-
-## Genetic Translation
-
-The genetic code is interpreted through molecular machinery.
-
-Codon.
-
-Transfer RNA.
-
-Ribosome.
-
-Amino acid.
-
-The mapping exists because biochemical structures implement it.
-
-Biological interpretation is physicalized convention-like regularity.
-
-## Evolutionary Origin of Interpretation
-
-How can such mappings arise without a designer?
-
-Evolution can stabilize systems where certain signals trigger useful responses.
-
-Over generations, signal-response relations become functional.
-
-Interpretation-like behavior can emerge through selection.
-
-## Machine Interpretation
-
-A processor interprets an instruction according to architecture.
-
-For one bit pattern:
-
-perform addition.
-
-For another:
-
-jump.
-
-The processor does not consciously understand.
-
-But it implements a stable semantic mapping between code and operation.
-
-## Layers of Machine Meaning
-
-Machine meaning often exists at several levels.
-
-Bits represent instructions.
-
-Instructions manipulate values.
-
-Values represent application data.
-
-Application data represent:
-
-- text,
-- images,
-- accounts,
-- locations.
-
-Meaning becomes progressively richer at higher levels.
-
-## Interpretation Depends on Prior Structure
-
-A decoder must already have rules.
-
-To interpret UTF-8, a system needs the encoding standard.
-
-To interpret English, a speaker needs language competence.
-
-To interpret a map, a user needs conventions.
-
-Interpretation always presupposes some structure.
-
-## The Regress Problem
-
-But where did the interpreting rules get their meaning?
-
-If one code requires another code to interpret it, do we get an infinite regress?
-
-Eventually, interpretation must connect to:
-
-- physical interaction,
-- learned practice,
-- biological function,
-- embodied action.
-
-This is one reason symbol grounding matters.
-
-## Grounding
-
-A child's understanding of "red" does not come only from dictionary definitions.
-
-It connects to visual experience.
-
-The word becomes grounded in perception and social practice.
-
-Grounding links symbols to the world.
-
-## Embodied Interpretation
-
-Some theories argue meaning depends heavily on bodily interaction.
-
-Concepts such as:
-
-- up,
-- heavy,
-- near
-
-are connected to sensorimotor experience.
-
-Interpretation is not purely abstract symbol manipulation.
-
-The body participates.
-
-## Social Interpretation
-
-Meaning also depends on communities.
-
-A word means what speakers collectively use it to mean.
-
-Legal symbols gain authority through institutions.
-
-Money functions through shared expectations.
-
-Interpretation can be distributed socially.
-
-## Context
-
-The sentence:
-
-"It's cold."
-
-could mean:
-
-- a literal temperature report,
-- a request to close a window,
-- a complaint,
-- a warning.
-
-Words alone underdetermine intended meaning.
-
-Context completes interpretation.
-
-## Pragmatics
-
-**Pragmatics** studies how meaning depends on:
-
-- speaker intention,
-- context,
-- shared knowledge,
-- conversational norms.
-
-Literal encoding is only part of communication.
-
-Human interpretation goes beyond decoding words.
-
-## Ambiguity
-
-A signal can support multiple interpretations.
-
-"The bank is closed."
-
-Which bank?
-
-Financial institution?
-
-Riverbank?
-
-Context resolves ambiguity.
-
-Meaning is constrained, not always mechanically determined.
-
-## Interpretation and Prediction
-
-An effective interpreter often predicts what a signal implies.
-
-A doctor interprets symptoms.
-
-A scientist interprets data.
-
-A machine-learning model interprets input statistically.
-
-Interpretation can be understood partly as inference.
-
-## Interpretation Can Fail
-
-Mistakes occur when:
-
-- code is wrong,
-- context is missing,
-- assumptions are false,
-- signal is noisy.
-
-Understanding is fallible.
-
-Interpretation is an active process, not passive extraction.
-
-## Overinterpretation
-
-Humans often see more meaning than evidence supports.
-
-Faces in clouds.
-
-Patterns in coincidence.
-
-Hidden messages in noise.
-
-Interpretive ability is powerful.
-
-It can also generate false structure.
-
-Later we will examine patternicity and cognitive bias.
-
-## Underinterpretation
-
-The opposite failure also exists.
-
-A signal may be meaningful but ignored.
-
-A subtle warning may be dismissed as noise.
-
-Interpretation requires deciding which differences matter.
-
-This is a problem of relevance.
+Because interpretation is inference, it can fail. The code may be wrong, context may be missing, assumptions may be false, or the signal may be buried in noise. It can fail in two opposite directions. Humans readily see faces in clouds, patterns in coincidences and hidden messages in noise; the writer Michael Shermer called this tendency "patternicity", and later essays examine it as a source of bias. The opposite failure is to ignore a meaningful signal, dismissing a faint warning as noise. Good interpretation is largely a matter of deciding which differences matter, a problem of relevance.
 
 ## Information for Whom?
 
-The same signal can carry different information for different receivers.
+The same signal carries different information for different receivers. A medical scan tells a radiologist much more than an untrained viewer. Classic experiments by William Chase and Herbert Simon in 1973 showed that chess masters could reconstruct a position from a real game after looking at it for only five seconds, far better than beginners. With pieces placed at random, the masters' advantage almost disappeared. The masters were not better at remembering in general; their knowledge let them see meaningful structure that the novices could not. Information always interacts with what the receiver already knows.
 
-A medical scan tells a radiologist more than an untrained viewer.
+This suggests that information has both objective and relational aspects. Some informational relations can be measured objectively: one variable predicts another regardless of who is looking. But whether a signal is useful or meaningful depends on a system that can decode and act on it. A forgotten hard drive in a drawer still contains structured bits, and in Shannon's sense it still contains information. Whether it contains meaning depends on whether some system could ever read and use it, and different definitions answer that differently.
 
-A chess position tells a grandmaster more than a novice.
-
-Information interacts with prior knowledge.
-
-## Objective and Relative Information
-
-Some informational relations can be objectively measured.
-
-A variable statistically predicts another.
-
-But semantic usefulness can be relative to a system.
-
-Information has both objective and relational aspects.
-
-## Interpretation as Model Matching
-
-One way to think about interpretation is:
-
-incoming pattern → internal model.
-
-The system asks, implicitly or explicitly:
-
-Which model best explains this signal?
-
-Brains may do something like this continuously.
-
-This will later connect to predictive processing.
-
-## Interpretation Changes Action
-
-Meaning matters because it changes behavior.
-
-A red traffic light stops a driver.
-
-A warning message triggers evacuation.
-
-A hormone changes metabolism.
-
-Information becomes causally relevant through interpretation.
-
-## Information Without Use
-
-Can unused data still be information?
-
-Yes in some technical senses.
-
-A forgotten hard drive still contains structured bits.
-
-But semantic significance may depend on whether some system could decode or use them.
-
-Different definitions answer differently.
-
-## Interpretation Without Consciousness
-
-The safest conclusion is layered.
-
-Low-level systems can implement signal mappings without consciousness.
-
-Complex organisms can interpret through learned models.
-
-Humans add explicit semantics, intention, and reflection.
-
-"Interpretation" therefore spans several levels.
-
-## The Next Question
-
-This leads to a crucial distinction.
-
-A message may contain many bits of information and still be meaningless.
-
-A random string can have high Shannon entropy.
-
-A profound sentence can be highly compressible.
-
-Therefore:
-
-**information is not meaning.**
-
-That is the next question.
+Interpretation matters, in the end, because it changes behaviour. A red light stops a driver, an evacuation warning empties a building, adrenaline speeds up a heart. The safest conclusion is that "interpretation" names a range of processes rather than one thing. Simple mechanisms map signals to responses without any awareness. Organisms with nervous systems interpret through learned models of their world. Humans add explicit meanings, intentions and the ability to reflect on their own interpretations. Confusing these levels makes cells seem like little readers and people seem like mere decoders, and both pictures are wrong. Keeping them apart also prepares the next step: a message can carry many bits and still mean nothing, and a short message can mean a great deal.

@@ -10,54 +10,34 @@ tags:
    - collecting
 ---
 
-The colored surface of a wooden pencil is easy to dismiss as decoration, but lacquer is part of the pencil’s construction. It changes how the barrel feels in the hand, how easily the wood absorbs moisture and dirt, how well printed markings adhere, how the pencil survives repeated handling, and how the object ages in a collection. Two pencils made from similar wood and graphite can feel surprisingly different because their finishes were built in different ways.
+The coloured surface of a wooden pencil looks like decoration, and partly it is. Some of the best-known pencils are recognised by their paint before anyone reads the imprint: the yellow of the Koh-i-Noor 1500, shown at the Paris Exposition of 1889 and widely credited with making yellow the standard pencil colour; the green of Faber-Castell's Castell 9000, introduced in 1905; the blue of Staedtler's Mars pencils, which the company named "Mars blue" in 1925. But the finish is also part of the pencil's construction. It affects how the barrel feels, how the wood ages, how the imprint survives, and what happens in the sharpener.
 
-## Protection and Grip
+## What the Coating Does
 
-A bare wooden barrel is porous. It can absorb oils from the hand, pick up dirt, and respond quickly to changes in humidity. A lacquered surface slows that interaction by sealing the exterior. The coating does not make the pencil waterproof, because moisture can still move through exposed end grain, sharpened wood, ferrule joints, and microscopic defects, but it reduces direct contact between the environment and most of the barrel.
+Bare wood is porous. It soaks up oil from the hand, picks up dirt, and swells or shrinks with humidity. A lacquered surface slows all of this by sealing the outside of the barrel. It does not make the pencil waterproof, since moisture still moves through the exposed ends, the sharpened cone and small flaws in the coating, but it protects most of the surface most of the time.
 
-The finish also changes grip. A high-gloss lacquer can feel smooth and almost slippery when new, while a matte or satin finish creates more friction. Some manufacturers deliberately leave wood partially or completely unfinished to create a warmer, more tactile surface. Others build a thick, polished coating that makes the pencil feel more like a small lacquered object than a piece of wood.
+The finish also decides the grip. A new high-gloss lacquer can feel smooth, even slippery, while a matte or satin finish gives more friction. A few makers leave the wood bare or only lightly sealed for a warmer feel; others build a thick, polished coat that makes the pencil feel closer to a lacquered object than a piece of cedar. The imprint depends on the finish too. Foil stamping and printed lettering need a surface smooth enough to take the letters cleanly and stable enough to hold them, so a change in lacquer can make the same stamping process give poorer results.
 
-## Applying It Evenly
+## Putting It On Evenly
 
-Applying lacquer evenly to a pencil is more difficult than it appears. A pencil is narrow, long, and often faceted. The coating must cover flat faces and edges without creating heavy ridges, drips, or thin spots. Hexagonal pencils are especially revealing because lacquer can accumulate along corners or leave different gloss levels on adjacent faces if the application is inconsistent.
+Coating a pencil well is harder than it looks. The barrel is long and narrow, and on a hexagonal pencil the lacquer tends to collect along the corners or leave adjacent faces with slightly different gloss. Good finishes are usually built from several thin coats, each allowed to dry before the next, rather than one thick layer that would round the edges and pool. Light colours often need an opaque base coat so that the wood grain does not show through. When the lacquer chips on an old pencil, the layers underneath can show whether such a primer was used.
 
-Manufacturers can build a finish through multiple coats rather than one heavy layer. Each coat must dry or cure sufficiently before the next is applied, and the surface may be smoothed between stages depending on the finishing system. Several thin coats can create depth and uniformity without obscuring the geometry of the barrel, while one thick application may round edges or produce visible pooling.
+The chemistry has changed over time. Older finishes used solvent-based lacquers and, in many countries, pigments containing lead. In the United States, paint with more than a trace of lead was banned on consumer products from 1978. Since then, safety and environmental rules have pushed manufacturers toward water-based and low-solvent coatings. The surface of a vintage pencil therefore reflects both the fashion of its time and the industrial chemistry that was available.
 
-The exact chemistry varies by manufacturer and period. Older pencils may use lacquer systems that behave differently from modern water-based or low-solvent coatings. Environmental regulations, worker-safety requirements, drying technology, and factory equipment have all influenced how pencil finishes are formulated. For collectors, this means that the surface of a vintage pencil may reflect both design fashion and the industrial chemistry available when it was made.
+Colour matching is another challenge. Wood colour, primer coverage, coat thickness and drying conditions all affect the final shade, so slight differences between pencils in an old box are normal and do not necessarily mean the pencils came from different batches.
 
-Color consistency is another manufacturing challenge. A dozen pencils in one box should ideally match, but wood color, primer coverage, pigment concentration, coat thickness, and drying conditions can all affect the final appearance. Slight shade differences can be normal within older production runs, especially when finishes were less standardized than they are today.
+## In the Sharpener
 
-Primer or undercoat can matter as much as the visible color. Light-colored lacquers may need an opaque base to prevent darker wood grain from showing through. Dark finishes can sometimes hide more variation in the substrate. When lacquer chips on a vintage pencil, the exposed layers can reveal whether a separate base coat was used beneath the decorative color.
+Lacquer shows its quality at the sharpened end. A brittle coating chips along the freshly cut edge, especially with a dull blade. A more flexible one cuts cleanly together with the wood and comes off as part of a continuous shaving. A ragged edge near the point is often blamed on poor wood, but sometimes it is the finish that fails. Old pencils can be worse here, because lacquer becomes less flexible as it ages.
 
-Foil stamping and printed imprints depend on the finish beneath them. The surface needs to be smooth enough for letters to transfer cleanly and stable enough that the imprint does not flake away immediately. If a manufacturer changes lacquer chemistry, the same foil or printing process may behave differently. This is why typography, lacquer, and finishing should be considered together rather than as unrelated features.
+## How Finishes Age
 
-## How Lacquer Behaves in the Sharpener
+Wear follows the shape of the pencil. On a hexagonal barrel the corners lose their lacquer first, because they touch the hand, the pocket and the case. Gold foil usually disappears before the paint around it. Glossy finishes turn dull where fingers rest, while matte finishes can become polished with use. The back end suffers too: untipped pencils knock against the bottom of cups and boxes, so dipped ends and painted caps often show chips even when the rest of the barrel looks new.
 
-The lacquer also affects sharpening. A brittle coating can chip along the freshly cut edge, especially with a dull blade or aggressive sharpener. A more flexible finish may cut cleanly with the wood. Chipping near the point is not always a sign of poor wood; sometimes it is the finish that is failing under the cutter.
+Unused pencils age as well. Heat can soften some coatings until pencils packed tightly together stick to each other. Plasticisers can migrate into the finish from plastic sleeves or nearby objects. Sunlight fades pigments and yellows clear coats, and long cycles of humidity can make the wood and the lacquer expand at different rates until a fine network of cracks appears. Collectors sometimes find this crazing attractive, but it is a sign of age, not of the original design.
 
-Collectors can learn a great deal from this behavior. A pencil whose lacquer consistently fractures during sharpening may have a hard, brittle coating or may have aged in a way that reduced flexibility. Another pencil may produce a clean spiral of lacquer and wood with almost no edge damage. These differences are part of the physical character of the model.
+## The Finish as Evidence
 
-## Wear Patterns and Storage
+For collectors, the finish is one of the clearest ways to tell versions of the same model apart. Manufacturers move from gloss to matte, adjust a shade, change the end treatment or the printing method while keeping the model name the same. Compared with boxes and dated catalogues, these changes help place a pencil in time. Photographs of the finish should be taken under the same lighting each time, because a glossy dark green barrel can look nearly black from one angle and bright green from another.
 
-Wear patterns are equally informative. High points on a hexagonal barrel often lose lacquer first because they receive the most contact in a pocket, case, or hand. Gold foil may disappear before the surrounding paint. Glossy finishes can become matte where fingers repeatedly touch them, while matte finishes can become polished through use.
-
-The rear end of the pencil is another common wear zone. Untipped pencils may strike the bottom of cups and cases, producing chips around the end grain. Painted dips and decorative end caps can therefore age faster than the central barrel. A pencil that looks nearly unused along its length may still show significant finish loss at the back.
-
-Storage conditions can alter lacquer even when a pencil has never been used. Heat can soften some coatings, causing pencils packed tightly together to stick. Plasticizers from nearby materials can migrate into finishes. High humidity can encourage swelling of the wood beneath the coating, while very dry conditions can contribute to cracking. Light exposure can fade pigments or yellow clear layers.
-
-Vintage pencils sometimes develop a fine network of cracks in the finish. This can happen when the coating and wooden substrate respond differently to decades of temperature and humidity changes. The result may look attractive to a collector, but it is also evidence of material aging rather than intentional design.
-
-Smell can occasionally provide another clue, although it should be treated cautiously. Fresh lacquer, cedar, adhesives, and erasers can all contribute to the scent of a new pencil, while old coatings may lose volatile components over time. A strong chemical odor in a vintage pencil can indicate later contamination or storage rather than original manufacture.
-
-## Documenting the Finish
-
-From a collecting perspective, lacquer should be documented as carefully as the imprint. Note whether the surface is glossy, satin, matte, unfinished, metallic, translucent, or opaque. Look for visible primer, edge pooling, chips, cracks, fading, discoloration, and differences between pencils from the same box.
-
-Color photographs should be made under consistent lighting because lacquer can change dramatically with reflection. A dark green glossy pencil may appear almost black under one angle and bright emerald under another. Metallic or pearlescent finishes are even more sensitive. A single photograph may not capture the way the pencil actually looks in hand.
-
-The finish can also help separate generations of the same model. Manufacturers sometimes change from gloss to matte, alter the shade slightly, reduce the number of coats, modify end treatments, or switch printing methods while keeping the model name unchanged. When these changes are compared with boxes and dated catalogs, lacquer becomes a useful dating feature.
-
-Price and finish quality are related, but not perfectly. Some inexpensive pencils have remarkably clean, durable coatings because automated finishing is efficient at scale. Some premium pencils deliberately use thin or natural-looking finishes because that suits the design. A thick glossy surface is not automatically better; the relevant question is whether the finish matches the purpose of the pencil and is applied consistently.
-
-Lacquer therefore deserves attention because it sits at the boundary between engineering and appearance. It protects the wood, influences grip, supports printing, affects sharpening, records wear, and provides clues about production history. The graphite core determines how the pencil writes, but the lacquer determines much of how the pencil is handled, seen, and remembered before the point ever touches paper.
+A thick, glossy coat does not automatically mean a better pencil. Some cheap pencils have very clean, durable finishes because automated lines apply them consistently, and some expensive ones use a thin or natural finish on purpose. What matters is whether the finish suits the pencil and is applied evenly. The core decides how a pencil writes; the lacquer decides much of how it is held, how it wears, and how it is recognised across a room.

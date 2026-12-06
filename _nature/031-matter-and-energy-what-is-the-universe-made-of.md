@@ -13,393 +13,48 @@ tags:
    - cosmology
 ---
 
-What is the universe made of?
+What is the universe made of? The oldest answers named substances: earth, water, air and fire. Modern physics gives a much stranger answer. Matter is not simply solid stuff, and energy is not a substance stored inside objects. Mass and energy are related, particles can be created and destroyed, and fields exist even where there is no ordinary matter at all. Most of the universe's energy budget is not even in the kind of matter that makes stars, planets and people. The question sounds simple, but the answer depends on what we mean by "made of".
 
-The oldest answers named substances:
+## From stuff to fields
 
-earth,
-water,
-air,
-fire.
+In everyday language, matter is whatever takes up space. Wood, water, air and a human body are matter; light is usually treated as something else. This division works perfectly well in a kitchen or a workshop. Physics complicates it by looking inside. Ordinary matter is made of atoms, atoms of electrons and nuclei, nuclei of protons and neutrons, and protons and neutrons of quarks bound together by gluons. At each step the picture changes, and at the bottom we do not find a final layer of tiny solid balls. The deepest description we have is quantum field theory, in which each kind of elementary particle is a localised excitation of a field that fills space. That already suggests that "matter" is a useful category at our scale rather than the final word on what exists.
 
-Modern physics gives a much stranger answer.
+The Standard Model sorts its particles into two families that roughly match the old split between stuff and force, though not exactly. The **fermions**, including quarks, electrons and neutrinos and their heavier cousins in the second and third generations, are the matter particles. They obey the exclusion principle that Wolfgang Pauli proposed in 1925: no two identical fermions can occupy the same quantum state. This single rule does an enormous amount of work. Because electrons cannot all crowd into the lowest energy level, atoms have shells, chemistry has a periodic table, and solid objects resist being squeezed. The **bosons**, including photons, gluons, the W and Z bosons and the Higgs boson, carry interactions or arise as excitations of fields with different quantum properties. Many bosons can share a state, which is why a laser can produce a beam of identical photons. Even this division, though, is organised by fields and symmetries rather than by an ancient idea of substance.
 
-Matter is not simply solid stuff.
+## Energy is a property, not an ingredient
 
-Energy is not a substance stored inside objects.
+Energy is often defined as "the ability to do work". That is fine in elementary mechanics but too narrow. A deeper definition came from the mathematician Emmy Noether, who proved in 1918 that every continuous symmetry of a physical system corresponds to a conserved quantity. If the laws of physics are the same today as they were yesterday, a quantity is conserved, and that quantity is energy. It can appear as kinetic, potential, thermal, chemical, radiant or rest energy, or as energy stored in a field, but in every case it is a number that describes a state of a system, not a fluid that sits inside it.
 
-Mass and energy are related.
+Our language hides this. We say a battery "contains" energy, that energy "flows" through a wire, that a star "releases" energy. These are useful ways of speaking, but a charged battery is not an empty battery with an extra ingredient added. It is a different arrangement of the same atoms and electrons, one whose chemistry can do more work. A moving ball has kinetic energy because of its motion relative to a chosen frame; in a frame moving alongside it, that energy is zero. Energy is real and measurable, but it is bookkeeping about states and their changes.
 
-Particles can be created and destroyed.
+The bookkeeping is extremely reliable. Within a laboratory, total energy stays constant while it changes form: chemical energy becomes motion, motion becomes heat, and nuclear reactions turn rest energy into radiation and fast particles. Cosmology adds a subtlety that is easy to miss. In general relativity, energy is still conserved locally, at every point, but in an expanding universe there is no single, well-defined total energy for the whole cosmos. The light from the early universe has been stretched to longer, lower-energy wavelengths as space expanded, and there is no cosmic account where that "lost" energy has been deposited. Noether's theorem explains why: an expanding universe is not the same at all times, so the symmetry behind global energy conservation does not hold.
 
-Fields can exist where no ordinary matter is present.
+## Mass, rest energy and the famous equation
 
-Most of the universe's cosmic energy budget is not even in the familiar matter from which stars, planets, and people are made.
+Mass is not a synonym for matter either. It is a property, and relativity shows that it measures the total energy of a system at rest. A single photon has no rest mass, yet a sealed, mirrored box filled with bouncing light has slightly more mass than the same box empty, because the system as a whole contains more energy. A hot cup of tea is, in principle, heavier than the same tea cold, although the difference is far too small to weigh.
 
-The question sounds simple.
-
-The answer depends on what we mean by *made of*.
-
-## Matter in Everyday Life
-
-In ordinary language, matter is the stuff that occupies space.
-
-Wood is matter.
-
-Water is matter.
-
-Air is matter.
-
-A person is matter.
-
-Light, by contrast, is often treated as something different.
-
-This division works well enough for everyday purposes.
-
-Physics complicates it.
-
-Atoms are made of smaller constituents.
-
-Some of those constituents are elementary as far as we currently know.
-
-Those elementary entities are described by quantum fields.
-
-And energy is not another material ingredient sitting beside matter.
-
-## Matter Is Not One Fundamental Substance
-
-Ordinary matter is composed largely of atoms.
-
-Atoms contain:
-
-- electrons,
-- atomic nuclei.
-
-Nuclei contain:
-
-- protons,
-- neutrons.
-
-Protons and neutrons contain:
-
-- quarks,
-- gluons.
-
-At each step, the picture changes.
-
-The deepest known description is not a pile of smaller and smaller solid spheres.
-
-It is quantum field theory.
-
-That already suggests that "matter" may be a useful macroscopic category rather than the final ontology of physics.
-
-## Fermions and Matter
-
-In the Standard Model, particles associated with matter are largely fermions.
-
-These include:
-
-- quarks,
-- electrons,
-- neutrinos,
-- related particles in other generations.
-
-Fermions obey the Pauli exclusion principle.
-
-For certain fermions, identical particles cannot occupy the same quantum state.
-
-This principle contributes enormously to the structure and stability of ordinary matter.
-
-Atoms do not collapse into featureless blobs partly because quantum rules prevent electrons from all occupying the same state.
-
-## Bosons
-
-Other particles are bosons.
-
-Examples include:
-
-- photons,
-- gluons,
-- W and Z bosons,
-- the Higgs boson.
-
-Bosons often mediate interactions or appear as excitations of fields with different quantum properties from fermionic matter fields.
-
-The matter/boson distinction is useful, but even it is not identical to the everyday division between "stuff" and "force."
-
-Modern particle physics is organized by fields and symmetries rather than by ancient categories of substance.
-
-## What Is Energy?
-
-Energy is often described as "the ability to do work."
-
-That definition is useful in elementary physics but incomplete.
-
-More generally, energy is a conserved quantity associated deeply with time-translation symmetry in many physical systems.
-
-It can appear as:
-
-- kinetic energy,
-- potential energy,
-- thermal energy,
-- chemical energy,
-- rest energy,
-- radiation energy,
-- field energy.
-
-Energy is not a material fluid.
-
-It is a property of physical states and systems.
-
-## Energy Is Not Stuff
-
-Language makes energy sound substance-like.
-
-We say:
-
-"the battery contains energy."
-
-"energy flows."
-
-"the star releases energy."
-
-These expressions are useful.
-
-But energy is not a separate material ingredient poured into matter.
-
-A battery stores energy in its physical and chemical configuration.
-
-A moving object has kinetic energy because of its state of motion relative to a frame.
-
-A field can carry energy.
-
-The concept describes a quantitative feature of states and transformations.
-
-## Conservation of Energy
-
-One of the most powerful principles in physics is energy conservation.
-
-In many systems, total energy remains constant even while it changes form.
-
-Kinetic energy can become thermal energy.
-
-Chemical energy can become motion.
-
-Nuclear processes can convert rest mass into other energy forms.
-
-But cosmology introduces subtleties.
-
-In general relativity, defining a single globally conserved total energy for an expanding universe is not always straightforward.
-
-Local conservation remains encoded in the theory, but the familiar global bookkeeping intuition can fail in curved dynamic spacetime.
-
-## Mass Is Not the Same as Matter
-
-Mass is a property, not a synonym for matter.
-
-Particles have invariant mass.
-
-Composite systems can have mass arising from internal energies.
-
-Radiation has no rest mass but carries energy and momentum.
-
-A box containing photons can have greater total mass than the same box without them because the total energy of the system is greater.
-
-This is one of the consequences of relativity.
-
-## E = mc²
-
-Einstein's famous relation:
+Einstein's relation
 
 $$E = mc^2$$
 
-is often summarized as "mass can be converted into energy."
+is usually summarised as "mass can be converted into energy". That is a convenient shorthand but slightly misleading. Mass already is a form of energy: a particle with rest mass $$m$$ has rest energy $$mc^2$$ whether or not anything happens to it. In a reaction, the rest mass of the system can go down while its kinetic energy or radiation goes up, and the total stays the same. The Sun works this way. Fusing hydrogen into helium, it turns about four million tonnes of rest mass into sunlight and neutrinos every second, not by destroying matter, but because a helium nucleus has slightly less mass than the four protons that went into it.
 
-That is useful but can be misleading.
+The same idea explains something surprising about our own bodies. The Higgs field gives elementary particles such as electrons and quarks their rest masses, so it is often described as the origin of mass. But a proton weighs about 938 MeV in energy units, while the rest masses of its three valence quarks add up to only about 9 MeV, roughly one per cent. Almost all the rest comes from the energy of the strong interaction inside it: the gluon field and the rapid motion of quarks that can never escape. Through $$E = mc^2$$, that trapped energy shows up as mass. Most of what a bathroom scale measures is therefore the energy of the strong force, not the Higgs field.
 
-Mass is already associated with rest energy.
+## Matter is not permanent
 
-A particle with rest mass $$m$$ has rest energy $$mc^2$$.
+Almost every matter particle has an antiparticle with the same mass and opposite charge. Paul Dirac's 1928 equation for the electron led him to propose an "anti-electron" in 1931, and Carl Anderson found it in cosmic-ray tracks in 1932: the positron. When an electron meets a positron, both cease to exist as particles and their energy reappears, usually as two gamma-ray photons. Hospitals use exactly this process in PET scans, which detect the paired photons from positrons emitted by a tracer in the body. The reverse also happens: a sufficiently energetic photon passing near a nucleus can produce an electron and a positron. The number of particles is therefore not fixed. What is fixed are deeper quantities, including energy, momentum, electric charge and certain particle-number balances, that every such process must respect. So the universe is not built from two separate, permanent substances called matter and energy. It is built from states that can transform into one another within strict rules.
 
-In reactions, the invariant mass of a system can decrease while other forms of energy such as kinetic energy or radiation increase.
+## The cosmic inventory
 
-Mass and energy are deeply connected, but they are not simply two interchangeable substances.
+When astronomers add up everything in the universe, ordinary atoms turn out to be a minority. The first clue came in 1933, when Fritz Zwicky found that galaxies in the Coma Cluster moved too fast to be held together by the gravity of their visible matter. In the 1970s Vera Rubin and Kent Ford measured how fast stars orbit in spiral galaxies and found that the outer stars move about as fast as the inner ones, which requires far more mass than we can see. Since then the evidence for **dark matter** has come from many directions: gravitational lensing, the Bullet Cluster collision, the growth of large-scale structure and the detailed pattern of the cosmic microwave background. We know dark matter through its gravity. What it is made of remains unknown.
 
-## Where the Mass of Ordinary Matter Comes From
+**Dark energy** is a different thing despite the similar name. In 1998 two teams studying distant supernovae, led by Saul Perlmutter and by Brian Schmidt and Adam Riess, found that the expansion of the universe is speeding up. In the standard model of cosmology, this is described by a dark-energy component, most simply Einstein's cosmological constant. Dark matter clumps together under gravity and helps build galaxies; dark energy is spread smoothly and drives the acceleration. According to the Planck satellite's 2018 results, ordinary matter makes up about 5 per cent of the universe's energy density today, dark matter about 27 per cent and dark energy about 68 per cent.
 
-One of the most surprising facts in modern physics is that most of the mass of ordinary visible matter does not come directly from the Higgs field.
+The inventory also changes with time. Radiation, meaning photons and other particles moving close to light speed, is a tiny share today, but it dominated the universe for its first tens of thousands of years. Neutrinos sit in between: they are extremely abundant, interact very weakly and have small but non-zero masses, first established by neutrino oscillation experiments in 1998. In the early universe they behaved like radiation; now their mass slightly affects how cosmic structure forms. The universe has eras, and its main ingredient has not always been the same.
 
-The Higgs field gives elementary quarks and electrons their rest masses.
+## What "made of" really means
 
-But protons and neutrons are much heavier than the sum of their constituent quark rest masses.
+So the question has several honest answers depending on what we ask. We can ask about composition: which smaller parts make up a thing. We can ask which quantum fields are involved, how the total energy is divided, what structure organises the parts, or which variables best describe the system at the scale we care about. A living organism is made of atoms, and it is also made of cells, and both statements are true without either being complete. In the same way, matter is a real and indispensable category at human scale even if it emerges from fields at a deeper level. A chair does not become less real because its ultimate description involves quantum fields.
 
-Most nucleon mass comes from the energy of the strong interaction:
-
-- gluon fields,
-- quark motion,
-- confinement dynamics.
-
-Through relativity, that internal energy contributes to mass.
-
-The mass of a human body is therefore largely the mass of strongly interacting composite systems.
-
-## Antimatter
-
-For many matter particles, corresponding antiparticles exist.
-
-The electron has the positron.
-
-Quarks have antiquarks.
-
-Matter and antimatter can annihilate into other particles, often radiation, while conserving the relevant quantities.
-
-Likewise, sufficiently energetic interactions can create particle-antiparticle pairs.
-
-This makes it impossible to treat matter as indestructible substance in the old sense.
-
-Particle number can change.
-
-More fundamental conservation laws remain.
-
-## Matter Can Become Radiation
-
-In electron-positron annihilation, matter-like particles can disappear as those particles and produce photons.
-
-In pair production, energetic photons can participate in processes that produce matter-antimatter pairs under appropriate conditions.
-
-So the universe is not made from two permanently separate substances called matter and energy.
-
-Physical states can transform while energy, momentum, charge, and other conserved quantities constrain the process.
-
-## What About Dark Matter?
-
-Astronomical observations show gravitational effects that ordinary visible matter cannot explain under the standard framework.
-
-The term **dark matter** refers to whatever accounts for this missing gravitational component in the prevailing cosmological model.
-
-Evidence comes from phenomena including:
-
-- galaxy rotation,
-- gravitational lensing,
-- cluster dynamics,
-- large-scale structure,
-- cosmic microwave background patterns.
-
-We know dark matter through its gravitational effects.
-
-Its microscopic identity remains unknown.
-
-## What About Dark Energy?
-
-Dark energy is even stranger.
-
-The universe's expansion is accelerating.
-
-In the standard cosmological model, this behavior is represented by a dark-energy component, often modeled most simply as a cosmological constant.
-
-Dark energy is not "dark matter with more energy."
-
-The names sound similar but refer to very different phenomena.
-
-Dark matter clusters gravitationally.
-
-Dark energy is associated with the large-scale accelerated expansion.
-
-## The Cosmic Inventory
-
-In current standard cosmology, ordinary baryonic matter makes up only a small fraction of the total cosmic energy density.
-
-Dark matter contributes a larger share.
-
-Dark energy contributes the largest share.
-
-This means stars, planets, gas, dust, people, and everything built from ordinary atoms represent only a minority of the universe's inferred total energy budget.
-
-The familiar universe is not the dominant cosmic component.
-
-## Radiation
-
-Photons and other relativistic particles also contribute to the universe's energy density.
-
-Today, radiation is a small fraction of the total cosmic energy budget.
-
-In the early universe, it was much more important.
-
-This reminds us that the dominant physical ingredients of the universe can change with cosmic time.
-
-The universe has eras.
-
-## Neutrinos
-
-Neutrinos occupy an interesting intermediate role.
-
-They interact weakly.
-
-They are extremely abundant.
-
-They have small but nonzero masses.
-
-In the early universe, they contributed significantly to radiation-like behavior, while later their mass affects cosmic structure.
-
-A complete cosmic inventory requires more than simply counting atoms.
-
-## Matter Is a Scale-Dependent Category
-
-At human scale, "matter" remains extremely useful.
-
-At the level of fundamental physics, fields and quantum states become more central.
-
-This does not make matter unreal.
-
-It means matter may be emergent from deeper structure.
-
-A chair is real even if its ultimate description involves fields.
-
-A galaxy is real even if its constituents are not little classical pieces.
-
-Useful categories need not be fundamental categories.
-
-## What Does "Made Of" Mean?
-
-There are several ways to answer:
-
-### Composition
-What smaller constituents form the object?
-
-### Field content
-What quantum fields participate?
-
-### Energy budget
-How is total energy distributed?
-
-### Structure
-What relations organize the system?
-
-### Effective description
-What variables best describe the system at the scale of interest?
-
-The answer depends on the question.
-
-A biological organism is made of atoms.
-
-It is also made of cells.
-
-Both are true.
-
-Neither alone is complete.
-
-## Beyond Matter and Energy
-
-Modern physics increasingly suggests that "matter and energy" may not be the deepest conceptual pair.
-
-Fields, symmetries, quantum states, spacetime, and information-like structures may be more fundamental in our best theories.
-
-Energy remains essential.
-
-Matter remains useful.
-
-But the architecture beneath them is richer.
-
-The next step is therefore to focus on the concept that quietly fills modern physics:
-
-**What is a field?**
+What modern physics suggests is that "matter and energy" may not be the deepest pair of ideas. Fields, symmetries, quantum states and spacetime itself do more of the foundational work in our best theories. Energy remains the most reliable quantity in all of physics, and matter remains the right word for almost everything we touch. But underneath both lies the structure that fills every corner of modern physics without being seen directly, which is the field.

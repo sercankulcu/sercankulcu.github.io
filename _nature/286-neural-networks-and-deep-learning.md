@@ -12,690 +12,74 @@ tags:
    - artificial-intelligence
 ---
 
-Neural networks are among the most influential ideas in modern artificial intelligence.
+Neural networks are among the most influential ideas in modern artificial intelligence. Their name comes from biology, but they are not digital brains. They are mathematical models built from many simple connected units, and their power comes from one thing above all: they learn their own internal representations from data. The previous piece described machine learning in general; this one follows the family of models that came to dominate it, from a single artificial neuron to the transformers behind today's language models.
 
-Their name comes from biology.
+## From the Perceptron to Hidden Layers
 
-But artificial neural networks are not literal digital brains.
-
-They are mathematical models built from interconnected computational units.
-
-Their power comes from learning internal representations from data.
-
-## The Artificial Neuron
-
-A simple artificial neuron receives inputs:
+An artificial neuron receives inputs $$x_1,x_2,\ldots,x_n$$, each with a weight $$w_1,w_2,\ldots,w_n$$, and computes a weighted sum with a bias term,
 
 $$
-x_1,x_2,\ldots,x_n
+z=\sum_i w_i x_i+b,
 $$
 
-Each input has a weight:
+to which it then applies an activation function such as the sigmoid, tanh or the rectified linear unit (ReLU). The nonlinearity is essential. Without it, any stack of layers would collapse into a single linear transformation, and depth would add nothing.
+
+Frank Rosenblatt's perceptron of 1958 was the first well-known trainable neural model. It learns a linear decision boundary, a hyperplane that separates two classes, and it works whenever such a boundary exists. Many problems are not linearly separable, however, and the standard example is exclusive or (XOR):
 
 $$
-w_1,w_2,\ldots,w_n
+0\oplus0=0,\quad 0\oplus1=1,\quad 1\oplus0=1,\quad 1\oplus1=0.
 $$
 
-The unit computes something like:
+If the four input pairs are drawn as points on a plane, no single straight line separates the two cases that give 1 from the two that give 0. In their 1969 book *Perceptrons*, Marvin Minsky and Seymour Papert analysed such limitations of single-layer networks with mathematical care. The book is often said to have "killed" neural network research for a decade, but the real story is more complicated: funding was shifting for several reasons, and Minsky and Papert never claimed that multilayer networks were useless. The problem was that nobody yet knew how to train them well.
+
+A multilayer network adds hidden layers between input and output. In a forward pass, each layer transforms the representation it receives, and the last layer produces a prediction. A network with one hidden layer solves XOR easily, because the hidden units can create a new representation in which the classes become separable. The hard question was how to assign credit or blame to each of the weights when the prediction is wrong.
+
+## Learning by Backpropagation
+
+The answer was **backpropagation**, made widely known by David Rumelhart, Geoffrey Hinton and Ronald Williams in 1986. It computes the gradient of the loss with respect to every weight by applying the chain rule of calculus backwards from the output. For a composed function $$y=f(g(x))$$,
 
 $$
-z=\sum_i w_i x_i+b
+\frac{dy}{dx}=\frac{df}{dg}\frac{dg}{dx},
 $$
 
-and then applies an activation function.
-
-## Activation
-
-The activation function transforms the weighted sum.
-
-Examples include:
-
-- sigmoid,
-- tanh,
-- ReLU.
-
-Without nonlinearity, stacking many layers would collapse into one linear transformation.
-
-## Perceptron
-
-The perceptron is an early trainable neural model associated with Frank Rosenblatt.
-
-It can learn a linear decision boundary.
-
-For suitable problems, it separates classes using a hyperplane.
-
-## Linear Separability
-
-Some classification problems are linearly separable.
-
-Others are not.
-
-The XOR problem became a famous demonstration that a single-layer perceptron cannot solve every simple logical relation.
-
-## XOR
-
-For XOR:
+and backpropagation applies this idea systematically across the whole computational graph, so each parameter learns how changing it would affect the loss. The weights are then updated by gradient descent,
 
 $$
-0\oplus0=0
-$$
-$$
-0\oplus1=1
-$$
-$$
-1\oplus0=1
-$$
-$$
-1\oplus1=0
+\theta\leftarrow\theta-\eta\nabla_\theta L,
 $$
 
-No single straight line separates the positive from negative cases.
+usually in its stochastic or mini-batch form, which estimates the gradient from a small random subset of examples. This makes each step cheap and adds a little noise that often helps. The learning rate $$\eta$$ must be chosen carefully: too large and training becomes unstable, too small and it crawls.
 
-Hidden layers solve this limitation.
+What makes the result interesting is not just that the outputs fit. The hidden layers discover representations that are useful for the task, with earlier layers tending to capture simple structure and later layers more abstract combinations. Instead of telling the model which features matter, we let training find them.
 
-## Minsky and Papert
+## Architectures with Built-In Assumptions
 
-Marvin Minsky and Seymour Papert analyzed limitations of perceptrons in their 1969 book.
+Much of the progress in deep learning came from architectures whose structure matches the data. **Convolutional neural networks** (CNNs), developed by Yann LeCun and others from the late 1980s for reading handwritten digits, slide a small filter across an image and apply the same detector at every position. Local receptive fields and shared weights give the network an inductive bias suited to images: a cat's ear is the same pattern wherever it appears. Early layers come to respond to edges and textures, and deeper layers combine them into shapes, object parts and whole categories, which resembles hierarchical processing in the visual cortex only loosely. Pooling layers reduce resolution while keeping the strongest signals. The turning point came in 2012, when AlexNet, a deep CNN trained on graphics processors by Alex Krizhevsky, Ilya Sutskever and Hinton, won the ImageNet competition by a wide margin and convinced much of the field to switch to deep learning.
 
-Their work was mathematically important.
+For sequences such as language, speech and time series, **recurrent neural networks** (RNNs) carry an internal state from step to step. Training them over long sequences suffers from vanishing gradients: the error signal shrinks as it passes backwards through many steps, so long-range dependencies are hard to learn. Long Short-Term Memory networks, introduced by Sepp Hochreiter and Jürgen Schmidhuber in 1997, added gates that decide what to keep and what to forget, and they became the standard sequence model for two decades.
 
-It is sometimes oversimplified as having "killed neural networks."
-
-The historical story is more complicated.
-
-## Multilayer Networks
-
-A multilayer network contains:
-
-- input layer,
-- hidden layers,
-- output layer.
-
-Hidden units learn intermediate representations.
-
-This dramatically expands expressive power.
-
-## Forward Pass
-
-During a forward pass, information moves through successive layers.
-
-Each layer transforms the representation.
-
-The final layer produces a prediction.
-
-## Loss
-
-The prediction is compared with a target through a loss function.
-
-Training aims to reduce this loss.
-
-The challenge is assigning responsibility to millions or billions of parameters.
-
-## Backpropagation
-
-**Backpropagation** efficiently computes gradients through a layered network.
-
-It applies the chain rule of calculus repeatedly from output toward input.
-
-This tells each parameter how changing it would affect the loss.
-
-## Chain Rule
-
-If:
+**Attention** changed this picture. Instead of squeezing a whole sequence into one fixed state, an attention mechanism lets the model look back at all inputs and retrieve whatever is relevant. The 2017 paper "Attention Is All You Need" by Ashish Vaswani and colleagues introduced the transformer, which drops recurrence altogether and is built from self-attention layers, feed-forward layers and normalisation. Each token is mapped to a query, a key and a value; the similarity between one token's query and the other tokens' keys decides how their values are mixed:
 
 $$
-y=f(g(x))
+Attention(Q,K,V)=softmax\left(\frac{QK^T}{\sqrt{d_k}}\right)V.
 $$
 
-then:
+Multiple attention heads can learn different patterns of relation, some local and some long-range, although interpreting individual heads needs caution. Because attention by itself ignores word order, transformers add positional information through fixed encodings, learned embeddings or relative schemes.
 
-$$
-\frac{dy}{dx}=\frac{df}{dg}\frac{dg}{dx}
-$$
+Two further ideas made very deep networks trainable. Residual connections, introduced in the ResNet architecture by Kaiming He and colleagues in 2015, let a block learn a change to its input rather than a whole new function: instead of learning $$H(x)$$ directly, the block computes $$F(x)+x$$. Normalisation methods such as batch and layer normalisation keep the scale of activations stable during training. Depth lets networks build complex functions by composition, and width increases capacity, but neither is automatically better; performance depends on how depth, width, data and computation interact.
 
-Backpropagation applies this idea across computational graphs.
+## What the Representations Look Like
 
-## Gradient Descent
+Discrete items such as words are mapped to dense vectors called embeddings, turning symbols into geometry in which related items lie near each other. Knowledge in such a network is distributed: a concept is spread across many dimensions, and each dimension takes part in many concepts. Research on **superposition** suggests that models can store more features than they have dimensions by sharing directions between them, which increases capacity but makes interpretation harder.
 
-After gradients are computed, parameters are updated:
+Theory explains only part of the success. Universal approximation theorems show that networks with enough capacity can approximate very broad classes of functions, but they say nothing about how much data is needed, whether training will find a good solution or whether it will generalise. Expressive power is not the same as learnability. Training means navigating a loss landscape with millions of dimensions, full of saddle points and flat regions, and it succeeds far more often than early intuition predicted. Large networks also generalise well despite having many more parameters than training examples, which classical statistics would expect to cause severe overfitting. In 2019 Mikhail Belkin and colleagues described **double descent**: as capacity grows, test error first falls, then rises, then falls again, a pattern that does not fit the simple bias–variance story. Part of the explanation seems to be implicit regularisation from the optimiser, the architecture and data augmentation, in addition to explicit methods such as weight decay and dropout. Augmentation, which crops, rotates or perturbs examples without changing their labels, teaches invariances, but the choice of transformations is itself an assumption about the world.
 
-$$
-\theta\leftarrow\theta-\eta\nabla_\theta L
-$$
+## Scale and Its Limits
 
-This process repeats across data.
+Features learned on a large dataset can be reused for many downstream tasks, and this made pretrained models valuable infrastructure. Today's foundation models are adapted through prompting, fine-tuning or small adapter modules. Empirical scaling laws found fairly smooth relationships between model size, data, compute and loss over wide ranges, so improvements became predictable to some degree. Some abilities seem to appear suddenly at a certain scale, but a 2023 analysis by Rylan Schaeffer and colleagues argued that many such jumps come from the use of all-or-nothing benchmark metrics, so claims of emergence need careful checking.
 
-Learning emerges from optimization.
+The results across fields have been remarkable. Deep networks transformed image classification, object detection and segmentation, replaced hand-engineered components in speech recognition and synthesis, and made possible language models that translate, summarise and write code. In science, AlphaFold 2 predicted protein structures with near-experimental accuracy in the 2020 CASP assessment, and neural models now compete with traditional numerical weather forecasting.
 
-## Stochastic Gradient Descent
+The weaknesses are just as real. Deep models predict through correlations and do not by themselves learn causes. They can fail when the data distribution shifts, and scale reduces but does not remove this problem. Adversarial examples show that their decision boundaries can differ sharply from human perception. Generative models produce fluent but false statements, because they are trained to predict plausible text, not to guarantee truth. Interpretability research studies activations, features and circuits, and mechanistic interpretability tries to reverse-engineer the internal mechanisms that implement copying, arithmetic or factual recall, treating trained networks as objects of scientific study.
 
-Rather than compute the gradient over an entire dataset for every update, stochastic or mini-batch gradient descent uses subsets of examples.
-
-This reduces computational cost.
-
-It also introduces useful noise.
-
-## Learning Rate
-
-The learning rate $$\eta$$ controls update size.
-
-Too large:
-
-training may become unstable.
-
-Too small:
-
-learning may be painfully slow.
-
-Optimization itself has hyperparameters.
-
-## Hidden Representations
-
-The central achievement of deep learning is not merely fitting outputs.
-
-Hidden layers discover representations useful for prediction.
-
-Earlier layers may encode simpler structure.
-
-Later layers may encode more abstract combinations.
-
-## Representation Learning
-
-This replaces some manual feature engineering.
-
-Instead of telling the model exactly which features matter, we let training discover them.
-
-The representation becomes learned.
-
-## Convolutional Neural Networks
-
-Convolutional neural networks, or CNNs, became especially influential in vision.
-
-They exploit:
-
-- local receptive fields,
-- shared weights,
-- spatial structure.
-
-This gives an inductive bias appropriate for images.
-
-## Convolution
-
-A small filter slides across the image.
-
-The same detector is applied at many positions.
-
-This creates translation-related efficiency.
-
-## Hierarchical Vision Features
-
-Early CNN layers may respond to:
-
-- edges,
-- textures.
-
-Deeper layers combine them into:
-
-- shapes,
-- object parts,
-- categories.
-
-This resembles, only loosely, hierarchical visual processing in brains.
-
-## Pooling
-
-Pooling reduces spatial resolution while retaining salient information.
-
-It can increase invariance.
-
-Modern architectures vary in how much explicit pooling they use.
-
-## Recurrent Neural Networks
-
-Recurrent neural networks, or RNNs, process sequences through internal state.
-
-They were widely used for:
-
-- language,
-- speech,
-- time series.
-
-The state carries information across steps.
-
-## Vanishing Gradient
-
-Training long recurrent sequences can suffer from vanishing gradients.
-
-Signals shrink as they propagate backward through many steps.
-
-This makes long-term dependency learning difficult.
-
-## LSTM
-
-Long Short-Term Memory networks introduced gated mechanisms helping preserve relevant information over longer times.
-
-LSTMs became a standard sequence model before transformers dominated many domains.
-
-## Attention
-
-Attention mechanisms allow models to focus selectively on different input elements.
-
-Instead of compressing an entire sequence into one fixed state, attention dynamically retrieves relevant information.
-
-## Transformer
-
-The transformer architecture made attention central.
-
-It processes tokens through:
-
-- self-attention,
-- feed-forward layers,
-- normalization.
-
-It reduced dependence on recurrence.
-
-## Self-Attention
-
-Each token computes relationships with other tokens.
-
-A simplified attention formula is:
-
-$$
-Attention(Q,K,V)=softmax\left(\frac{QK^T}{\sqrt{d_k}}\right)V
-$$
-
-The model learns which elements should influence each other.
-
-## Queries, Keys, and Values
-
-Each token is transformed into:
-
-- query,
-- key,
-- value.
-
-Similarity between queries and keys determines how values are combined.
-
-This creates context-sensitive representations.
-
-## Multi-Head Attention
-
-Multiple attention heads learn different relation patterns.
-
-One head may focus on local syntax.
-
-Another may capture longer-range dependencies.
-
-Interpretation of specific heads should be cautious.
-
-## Positional Information
-
-Attention alone is largely permutation-invariant.
-
-Sequence models therefore need positional information.
-
-Transformers incorporate position through:
-
-- explicit encodings,
-- learned embeddings,
-- relative schemes.
-
-## Depth
-
-A deep network stacks many transformations.
-
-Depth allows complex functions to be represented compositionally.
-
-But deeper is not automatically better.
-
-Optimization and architecture matter.
-
-## Width
-
-Wider layers increase representational capacity.
-
-Modern scaling involves choices about:
-
-- width,
-- depth,
-- data,
-- computation.
-
-Performance emerges from their interaction.
-
-## Residual Connections
-
-Residual connections let layers learn modifications to existing representations.
-
-They improve optimization in deep networks.
-
-Instead of learning:
-
-$$
-H(x)
-$$
-
-directly, a block may learn:
-
-$$
-F(x)+x
-$$
-
-## Normalization
-
-Normalization methods stabilize training.
-
-Examples include:
-
-- batch normalization,
-- layer normalization.
-
-They shape optimization dynamics.
-
-## Embeddings
-
-Discrete items such as words can be mapped to dense vectors.
-
-These vectors capture statistical relationships.
-
-Embeddings transform symbolic inputs into geometry.
-
-## Distributed Representation
-
-A concept is not stored in one unit.
-
-It is encoded across many dimensions.
-
-Likewise, each dimension contributes to many concepts.
-
-Knowledge is distributed.
-
-## Feature Superposition
-
-A model may encode more features than available explicit dimensions by sharing representational directions.
-
-This is sometimes called **superposition**.
-
-It increases capacity but complicates interpretation.
-
-## Nonlinear Feature Learning
-
-Deep networks construct features by repeated nonlinear transformations.
-
-The result is a hierarchy of latent spaces.
-
-This is one reason they can model highly complex patterns.
-
-## Universal Approximation
-
-Certain neural networks can approximate broad classes of functions given sufficient capacity.
-
-But existence theorems do not tell us:
-
-- how much data is needed,
-- whether training will succeed,
-- whether generalization will be good.
-
-Expressiveness is not learnability.
-
-## Optimization Landscape
-
-Training deep networks means navigating a high-dimensional loss landscape.
-
-The surface may contain:
-
-- saddle points,
-- flat regions,
-- many good minima.
-
-Modern optimization succeeds more often than early intuition suggested.
-
-## Generalization Puzzle
-
-Large neural networks can have far more parameters than training examples.
-
-Classical intuition might predict severe overfitting.
-
-Yet large models often generalize well.
-
-Understanding why remains an active theoretical topic.
-
-## Double Descent
-
-In some regimes, test error can:
-
-- decrease,
-- increase,
-- then decrease again
-
-as model capacity grows.
-
-This is called **double descent**.
-
-It challenges simple bias–variance stories.
-
-## Regularization
-
-Regularization can arise explicitly through:
-
-- weight decay,
-- dropout.
-
-It can also arise implicitly through:
-
-- optimization,
-- architecture,
-- data augmentation.
-
-Generalization is a system property.
-
-## Data Augmentation
-
-Training examples can be transformed while preserving label.
-
-Examples:
-
-- crop,
-- rotate,
-- perturb.
-
-This teaches invariances.
-
-The augmentation itself encodes assumptions.
-
-## Transfer Learning
-
-Features learned on one large dataset can support many downstream tasks.
-
-This made pretrained deep models extremely valuable.
-
-Representation becomes reusable infrastructure.
-
-## Foundation Models
-
-Large pretrained models can support many applications through:
-
-- prompting,
-- fine-tuning,
-- adapters.
-
-The model becomes a general representation engine.
-
-## Scaling Laws
-
-Empirical work has found relatively smooth relationships among:
-
-- model size,
-- data,
-- compute,
-- loss
-
-over significant ranges.
-
-Scaling can produce predictable improvements.
-
-It is not a guarantee of every desired capability.
-
-## Emergent-Looking Abilities
-
-Some abilities appear to improve abruptly when measured with thresholded benchmarks.
-
-Whether this represents true phase transitions or measurement effects depends on the case.
-
-Claims of emergence require careful analysis.
-
-## Deep Learning and Vision
-
-Deep networks transformed:
-
-- image classification,
-- object detection,
-- segmentation.
-
-They learned visual features more effectively than many hand-engineered pipelines.
-
-## Deep Learning and Speech
-
-Neural models improved:
-
-- speech recognition,
-- synthesis.
-
-Sequence modeling reduced dependence on manually designed components.
-
-## Deep Learning and Language
-
-Transformers enabled large language models capable of:
-
-- generation,
-- translation,
-- summarization,
-- coding.
-
-Language became one of deep learning's most visible domains.
-
-## Deep Learning and Science
-
-Neural systems are used in:
-
-- protein structure prediction,
-- weather forecasting,
-- materials science.
-
-They can learn complex relationships from high-dimensional data.
-
-## Correlation and Causation Again
-
-A deep model can predict extremely well using correlations.
-
-Prediction does not guarantee causal understanding.
-
-This remains a fundamental limitation.
-
-## Distribution Shift
-
-Deep models can fail when the world changes.
-
-A model trained on one distribution may behave unexpectedly on another.
-
-Scale reduces some failures.
-
-It does not eliminate the problem.
-
-## Adversarial Examples
-
-Small carefully designed perturbations can cause misclassification.
-
-This reveals that learned decision boundaries may differ from human perception.
-
-Robustness is not automatic.
-
-## Hallucination-Like Errors
-
-Generative models can produce plausible but incorrect outputs.
-
-The model optimizes sequence prediction, not guaranteed truth.
-
-Fluency and factual reliability are distinct.
-
-## Interpretability
-
-Deep networks contain many internal features.
-
-Understanding what they represent is difficult.
-
-Interpretability research studies:
-
-- activations,
-- circuits,
-- features,
-- causal interventions.
-
-## Mechanistic Interpretability
-
-One ambitious goal is to reverse-engineer learned computation.
-
-Which internal mechanisms implement:
-
-- copying,
-- induction,
-- arithmetic,
-- factual recall?
-
-This treats neural models as scientific objects.
-
-## Biological Similarity
-
-Artificial neural networks were inspired by brains.
-
-But they differ in:
-
-- learning rule,
-- architecture,
-- timing,
-- embodiment,
-- energy.
-
-The analogy should not be taken literally.
-
-## Backpropagation and the Brain
-
-Whether biological brains implement something functionally equivalent to backpropagation remains debated.
-
-There are proposed approximations.
-
-No consensus says cortical learning is ordinary backpropagation.
-
-## Deep Learning as Engineering
-
-Its success does not require biological realism.
-
-Aircraft fly without flapping like birds.
-
-An artificial system can solve a function differently from nature.
-
-## The Philosophical Lesson
-
-Neural networks show how complex behavior can emerge from:
-
-- simple local operations,
-- learned weights,
-- distributed representations.
-
-Deep learning's central power is representation learning.
-
-Its central weakness is that powerful internal structure can remain opaque and brittle.
-
-## The Next Question
-
-Learning from labeled examples is only one form of intelligence.
-
-An agent can also learn through:
-
-action,
-consequence,
-reward.
-
-This is the domain of:
-
-**Reinforcement Learning.**
+The biological analogy should not be taken literally. Real neurons differ from artificial units in their learning rules, architecture, timing, embodiment and energy use, and whether the brain implements anything functionally equivalent to backpropagation is still debated, with several proposed approximations and no consensus. Deep learning does not need biological realism to succeed, just as aircraft fly without flapping their wings. What it does show is that complex behaviour can arise from simple local operations, learned weights and distributed representations. Its great strength is learning representations nobody designed, and its great weakness is that those same representations can remain opaque and fail in ways that are hard to predict.

@@ -11,52 +11,14 @@ tags:
    - civilization
 ---
 
-India has never been one simple civilization. Its history contains multiple languages, kingdoms, religions, philosophical schools, trade networks, and social systems.
+India has never been one simple civilisation. Its history contains many languages, kingdoms, religions, philosophical schools and trade networks, and much of its global importance comes from the way ideas moved outward from the subcontinent and sometimes returned changed. Hindu traditions took shape over a very long period. Buddhism and Jainism both emerged in the Ganges plain around the fifth century BCE, and both began as arguments with the religious practice around them. Questions about the self, duty, suffering, liberation and knowledge became shared problems that rival schools worked on for centuries.
 
-What gives the region extraordinary global importance is not only what developed there, but how ideas moved outward and returned transformed.
+What impresses me most is the scale of the disagreement. The Buddhists denied that there is a permanent self at all, while the Vedanta schools made the self the centre of their thought. The Nyaya school wrote careful theories of valid knowledge, setting out which sources, such as perception, inference and testimony, a person could trust. The Charvaka materialists rejected rebirth and karma completely. These schools did not simply ignore each other. They wrote commentaries on their opponents, stated the other side's view before attacking it, and held public debates, and monastic universities such as Nalanda trained students in this style for centuries. Philosophy in India was organised disagreement, and a civilisation is intellectually strong when disagreement can produce traditions rather than only enemies.
 
-Religious traditions associated with Hinduism developed through long and complex histories. Buddhism emerged in northern India and later spread across much of Asia, while Jainism developed distinctive ethical and philosophical traditions. Debates about self, liberation, duty, reality, suffering, and knowledge became central intellectual projects.
+Mathematics travelled even further. The decimal place-value system, with a symbol for zero, developed in South Asia over several centuries. In 628 the astronomer Brahmagupta set out rules for calculating with zero and with negative numbers, treating zero as a number in its own right rather than an empty space. Around 825 the Baghdad scholar al-Khwarizmi wrote a book on calculating with the Indian numerals. Its Latin translation began with the words "Algoritmi de numero Indorum", which is where our word "algorithm" comes from. In 1202 Fibonacci's *Liber Abaci* introduced the system to Italian merchants. Zero is easy to take for granted, but positional notation turned slow calculation into a routine procedure. Accounting, engineering and computing all stand on it.
 
-This was philosophical pluralism at civilizational scale. Different schools disagreed radically: is there a permanent self? What is ultimate reality? How does karma operate? What produces liberation? What counts as valid knowledge?
+Political history produced its own ideas. Around 261 BCE the Maurya emperor Ashoka conquered Kalinga, on the east coast. In his Thirteenth Rock Edict he describes the result himself: a hundred and fifty thousand people deported, a hundred thousand killed, and many more dead afterwards. He says he felt deep regret, and the later edicts speak of dhamma, a moral rule based on restraint, tolerance between religious groups and care for people and animals. The edicts were carved across the empire in local Prakrit, and near Kandahar in Greek and Aramaic, so that different subjects could read them. Later Buddhist writers certainly idealised Ashoka, but the inscriptions are his own words. A conqueror publicly counting the cost of his conquest is rare enough to matter.
 
-Philosophy was not one doctrine. It was organized disagreement.
+Trade carried these ideas across the sea. Indian ports connected the Roman world, Arabia, East Africa and Southeast Asia, and religious teachers travelled with merchants. In Southeast Asia, local rulers adopted Sanskrit, Hindu gods and Buddhist teaching, and they shaped them to their own needs. Borobudur in Java, built in the ninth century, is a Buddhist monument with no exact parallel in India. Angkor Wat, built in the twelfth century as a temple to Vishnu, is a Khmer building in a Khmer style. Ideas travel successfully when they become local.
 
-This is one of humanity's most productive intellectual structures. A civilization becomes intellectually strong when disagreement can generate traditions rather than merely enemies.
-
-India also influenced mathematics profoundly. The decimal place-value system and the concept of zero developed through long mathematical histories in South Asia and later spread through Islamic scholarly networks into Europe.
-
-This transformed calculation. Zero is easy to take for granted, but positional notation changes what mathematics can do efficiently.
-
-Again, an abstract idea becomes infrastructure. Modern science, accounting, engineering, and computing all depend on numerical systems shaped by this history.
-
-Trade connected India to the Roman world, Southeast Asia, Central Asia, Arabia, and East Africa. Ports became cultural contact zones where religious ideas traveled with merchants, art styles moved, languages borrowed, and political models spread.
-
-Indian cultural influence became especially significant in parts of Southeast Asia, where local societies adapted religious and political concepts rather than simply copying them.
-
-This is how ideas travel successfully: they become local.
-
-The region also developed powerful empires, including the Maurya and Gupta periods, among many others. Ashoka became especially important after the brutal Kalinga War. According to inscriptions, he later emphasized moral governance and support for Buddhist principles.
-
-The story is significant because it presents a ruler confronting the human cost of conquest.
-
-Empire becomes self-critical.
-
-Whether later memory idealized aspects of his reign does not erase the larger point: power can encounter moral reflection.
-
-This is rare enough to matter.
-
-India also illustrates the danger of treating civilization as a single national story. Modern borders encourage retrospective simplification, but ancient and medieval intellectual worlds were porous. Persian and Greek influences entered, Central Asian dynasties arrived, Islamic traditions later became deeply rooted, and European colonialism transformed institutions again.
-
-Civilization is layered.
-
-Purity is historically unrealistic.
-
-The exchange of ideas matters because humanity progresses through borrowing. A philosophy crosses language, a numeral crosses empire, a religious tradition crosses mountains, and a medical technique crosses trade routes. Each changes in transit, and no culture remains untouched.
-
-This is not cultural loss. It is often cultural life.
-
-Isolation preserves some things, while exchange creates others.
-
-India's history shows that civilizations become globally influential not only by conquering territory.
-
-Ideas can travel farther than armies.
+India also shows why it is a mistake to tell any civilisation's history as a single national story. Persian and Greek influences entered in antiquity, Central Asian dynasties arrived again and again, Islam became deeply rooted in the medieval period, and British rule reshaped law and administration. Each layer changed the ones beneath it. Purity is not a realistic way to describe any of this, and the exchange was usually a sign of life rather than a loss. Some things survive only in isolation, but most of what spread from India spread because others took it and made it their own. Armies left the subcontinent rarely. Its numerals, its philosophies and its monks went almost everywhere.

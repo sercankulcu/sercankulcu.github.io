@@ -10,38 +10,12 @@ tags:
    - identity
 ---
 
-At work, a master's degree could be made very visible.
+Not a relevant field. That is how the next institution in my life read my master's degree.
 
-It appeared in introductions, conversations, résumés, and the quiet ranking systems offices build around people. The degree had weight because the workplace had decided that this particular line in a biography meant something.
+At work, the same degree had been very visible. It appeared in introductions, in conversations, on my résumé, and in the quiet ranking every office builds around its people. It had weight because the workplace had decided that this line in a biography meant something.
 
-Then I entered another institution.
+Then came military service, and the degree seemed to become almost invisible. Nothing had happened to the education itself. No course had vanished, no thesis had been unwritten, and no knowledge had left my head. Only the system reading the information had changed. One institution underlined the degree; the other seemed to wonder why I had mentioned it at all.
 
-The same degree seemed to become almost invisible.
+I had always thought of qualifications as permanent additions. You earn something, place it on the stack, and assume the stack is now taller everywhere. Those three words showed me that every institution brings its own measuring tape. A university sees one person, a company sees another, and the military sees whatever its own system needs. You stay the same person while your official importance changes from room to room.
 
-Nothing had happened to the education itself. No course had vanished, no thesis had been unwritten, and no knowledge had been removed from my head. Only the system reading the information had changed.
-
-That was the joke.
-
-One institution looked at the degree and underlined it.
-
-Another seemed to ask why I had mentioned it.
-
-I had grown used to thinking of qualifications as permanent additions. You earn something, place it on the stack, and assume the stack is now taller everywhere. Adult life is less tidy. Every institution brings its own measuring tape.
-
-A university sees one person. A company sees another. A bureaucracy sees categories. The military sees whatever its own system needs to see.
-
-You remain the same person while your official importance changes from room to room.
-
-The degree did not become meaningless.
-
-It had simply reached a place where nobody was using that field.
-
-Forms have a strange power to decide which parts of us are official. If there is no box for something, the institution behaves as if that part of life is decorative.
-
-But people do not live in relevant fields. They live in interruptions, side stories, awkward explanations, and details that do not fit the template.
-
-Maybe that is why the phrase stayed with me.
-
-Not a relevant field.
-
-A bureaucratic sentence with the emotional range of a locked door.
+The degree was not worthless. It had simply reached a place with no box for it, and an institution treats whatever has no box as decoration. I think the phrase stayed with me because it was so calm. Nobody was trying to hurt me; a form had made a decision. A bureaucratic sentence with the emotional range of a locked door.

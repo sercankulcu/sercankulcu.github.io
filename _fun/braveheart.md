@@ -9,34 +9,16 @@ tags:
    - courage
 ---
 
-I first saw *Braveheart* on television on an evening that seemed to grow longer with the film. Dinner ended, tea arrived, somebody left the room and returned, the windows turned black, and still the story continued across hills, castles and battlefields. By the final scenes, the room had the peculiar silence produced when several people have watched the same thing for so long that talking would feel like breaking a spell.
+I first saw *Braveheart* on television on an evening that seemed to grow longer with the film. Dinner ended, tea arrived, somebody left the room and came back, the windows turned black, and still the story went on across hills, castles and battlefields. By the final scenes the room had that particular silence that comes when several people have watched the same thing for so long that talking would feel like breaking a spell.
 
-I knew almost nothing about medieval Scotland then. Later I learned that the film treats historical accuracy with the freedom of a man galloping across an open field. That did not surprise me. Even on first viewing, *Braveheart* felt less like a history lesson than a legend telling itself.
+I knew almost nothing about medieval Scotland then. Later I learned that the film treats history with great freedom. Its famous Battle of Stirling Bridge, for example, is fought on an open field with no bridge at all, although the real Scottish victory in 1297 depended on catching the English army as it crossed a narrow bridge. That did not surprise me. Even the first time, *Braveheart* felt less like a history lesson than a legend telling itself, and legends prefer large words. The largest one here is freedom.
 
-Legends prefer large words.
+What interested me later was not the word but the price the film puts beside it. Freedom is easy to admire in the abstract. In ordinary life it usually means modest things: choosing where to live, whom to love, what to believe, what work to accept, what to say out loud. Because these freedoms are part of the daily routine, they become almost invisible. The film makes power physical instead. Authority takes land, enters homes, punishes bodies and demands loyalty. Under those conditions, the question of resistance cannot stay philosophical for long.
 
-The largest one here is freedom.
+I think it matters that Wallace's rebellion begins with a personal loss rather than an idea. Large causes often reach people through small doors. A law becomes real when it affects someone we know; an injustice gains force when it enters the kitchen, the street, the family. Politics is rarely abstract to the person who pays for it. The film also understands that leadership is partly an act of imagination. Wallace does not only persuade men to fight. He changes what they believe is possible for people like them. Before him, caution can be called realism; after him, the same caution starts to look like surrender. That is a dangerous power, even when it serves a good cause.
 
-What interested me later was not the word itself but the price placed beside it. Freedom is easy to admire in the abstract. In ordinary life it often means modest things: choosing where to live, whom to love, what to believe, what work to accept, what opinion to express. Because these freedoms are woven into routine, they can become nearly invisible.
+This is why Robert the Bruce interests me more now than he did on that first evening. He wants principle without catastrophe, freedom without losing the means to win it, courage without the finality of martyrdom. He compromises, regrets, hesitates and tries again. The real Bruce also changed sides more than once before he became king, and it was he, not Wallace, who won at Bannockburn in 1314, nine years after Wallace was executed in London. None of this fits into a heroic speech, which is exactly why it feels human.
 
-The film makes power physical. Authority can take land, enter a home, punish a body, demand loyalty. Under those conditions, the question of resistance becomes impossible to keep philosophical.
+A few years after first seeing the film, I visited an old fortress while travelling. There was nothing cinematic about it. The stones were smaller than I expected, the rooms were damp and the staircases narrow. I remember thinking that history, when you actually touch it, feels less magnificent than cinema and more tiring. People had lived there without background music. That visit changed the film for me. I still respond to its scale and its speeches, but I no longer trust the ease with which films turn people into symbols. A symbol can stand for freedom, nation, betrayal or courage, while the person underneath is much harder to keep. Real people are inconsistent; symbols cannot afford to be.
 
-Wallace's rebellion begins personally rather than ideologically, and I think that is important. Large causes often reach people through small doors. A law becomes real when it affects someone we know. An injustice acquires force when it enters the kitchen, the street, the family. Politics is rarely abstract to the person paying the cost.
-
-The film also understands that leadership is partly an act of imagination. Wallace does not merely persuade men to fight; he changes what they think is possible for men like them. Before him, caution can be described as realism. After him, the same caution begins to feel like surrender.
-
-That is a dangerous power, even when directed toward a noble goal.
-
-Robert the Bruce is therefore more interesting to me now than he was when I first watched the film. He wants principle without catastrophe, freedom without losing the means to achieve it, courage without the finality of martyrdom. He compromises, regrets, hesitates and tries again. None of this fits comfortably into a heroic speech, which is why it feels human.
-
-A few years after first seeing the film, I visited an old fortress while travelling. There was nothing cinematic about it. The stones were smaller than expected, the rooms damp, the staircases narrow. I remember thinking that history, when physically encountered, often feels less magnificent than cinema and more exhausting. People had lived there without background music.
-
-That memory changed *Braveheart* for me. I still respond to its scale and its speeches, but I distrust the ease with which films turn people into symbols.
-
-A symbol can become freedom, nation, betrayal or courage. The person underneath is harder to preserve. Real people are inconsistent; symbols cannot afford to be.
-
-Perhaps that is why the final cry works even after one learns how freely the film has rearranged history. It no longer sounds to me like a factual statement about one medieval man.
-
-It sounds like the oldest political question there is:
-
-At what point does obedience cost more than resistance?
+Perhaps that is why the final cry still works, even after you learn how freely the film has rearranged the facts. It no longer sounds to me like a statement about one medieval man. It sounds like a question every generation has to answer for itself: at what point does obedience cost more than resistance?

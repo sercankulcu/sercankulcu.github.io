@@ -13,7 +13,7 @@ tags:
 
 The word I have heard most from PC players this year is "VRAM." When The Last of Us Part I came to PC in March, cards with 8 GB of video memory struggled at high texture settings, and the argument about how much memory a graphics card needs has not stopped since. Add Diablo IV in June and Starfield coming on September 6, and many people are looking at their machines and asking whether they are ready. Here is what I would build on **July 1, 2023** if the answer were no.
 
-## Build list
+## The parts
 
 - **CPU:** AMD Ryzen 7 7800X3D
 - **GPU:** NVIDIA GeForce RTX 4090 24 GB
@@ -37,14 +37,20 @@ NVIDIA's RTX 40 series (Ada Lovelace, TSMC 4N) started in October 2022 and has f
 
 NVIDIA built the 4090 for maximum-settings 4K at high frame rates, and no other part changes the experience as much.
 
-## Things to be careful about
+## You do not need a 4090 to escape the VRAM problem
 
-The card is physically enormous and power hungry. Some 4090 owners reported melted 12VHPWR power connectors, so the cable has to sit fully in its socket without a sharp bend near the plug. Case clearance, that cable and the quality of the power supply are engineering questions, not details.
+To be fair, the memory argument alone does not lead to a $1,599 card. The real fault line this year is 8 GB. The RTX 4060 Ti launched on May 24 at $399 with only 8 GB, and reviewers were harsh about it; a 16 GB version is due later this month at $499. Above that, the RTX 4070 (April, $599) has 12 GB, the RTX 4080 ($1,199) has 16 GB, and AMD offers 20 GB on the RX 7900 XT and 24 GB on the $999 RX 7900 XTX. For 1440p, a 4070 or a 7900 XT is the sensible answer to the VRAM worry.
 
-## The bill
+I choose the 4090 for a different reason: the target here is 4K at high refresh rates with ray tracing turned on, and at that level the 4090 is far ahead of everything else. If your target is lower, spend less on the card, and this build still works around a 4080 or a 7900 XTX.
 
-Roughly **$2,700–3,100** in the U.S. market, as an estimate for the full system rather than a promise of list prices at every shop.
+## The catch: size, power and price
 
-## How I feel about it
+The 4090 is physically enormous and draws up to 450 W. Some owners have reported melted 12VHPWR power connectors, so the cable has to sit fully in its socket without a sharp bend near the plug. That is why the list has a large, airy case and a 1000 W supply with a native cable: case clearance and power quality are engineering questions here, not details.
 
-This is one of the best-balanced extreme builds in the series. The processor is chosen for games, not for the bigger number on the box, and almost all of the extravagance sits where it matters: the RTX 4090. If Starfield is the game that sends you shopping this summer, this machine should be waiting for it with room to spare.
+All together I estimate **$2,700–3,100** in the U.S., and $1,599 of that is the 4090 at list price. Shop prices move every week, so treat this as a range, not a quote.
+
+## Where I would cut, and what lasts
+
+If the budget is the problem, I would not touch the processor. A 7800X3D with a 4080 or a 7900 XTX is still a very fast 4K machine and saves around $400–600, while a 4070 turns it into an excellent 1440p system for about $1,000 less. The 32 GB of memory is also the right amount this year; 64 GB would mostly sit unused in games.
+
+The part I expect to last longest is the platform. AMD has said it will support the AM5 socket at least through 2025, so a later X3D chip should drop into this board with a BIOS update. The part that will age first is, as always, the graphics card, even this one.

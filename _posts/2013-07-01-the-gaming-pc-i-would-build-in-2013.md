@@ -45,6 +45,14 @@ It costs $649 and has 3 GB of GDDR5 on NVIDIA's GK110 chip, the same die as the 
 
 The full machine comes to about **$1,850–2,100** in U.S. shops. The weak point is value. The GTX 770 at $399 gives much more performance per dollar at 1080p. I am paying extra for 1440p headroom, and above all for the 3 GB frame buffer, which matters at high resolutions with high-quality textures. The 16 GB of system memory follows the same logic.
 
+### Why not two cheaper cards
+
+Two GTX 770s in SLI cost more than one 780 and win in many average-FPS charts. I still prefer a single card. This spring, frame-time testing with tools such as NVIDIA's FCAT showed what many players had felt for years: dual-card setups, and AMD's CrossFire in particular, often deliver frames at uneven intervals, so a high average can still feel choppy. One strong GPU also means less heat, less noise and no waiting for multi-GPU profiles in new games. It fits a quiet case much better.
+
+### What the total leaves out
+
+The price above is for the box only. A 27-inch 1440p monitor adds another $350–400, and a Windows licence, keyboard and mouse come on top of that. For someone starting from nothing, this is closer to a $2,500 project. If that is too much, the honest advice is a GTX 770 and a good 1080p screen, which will still run every current game well.
+
 ### Summing up
 
 I want a quiet, serious 1440p machine, not a flashy benchmark rig. The Define R4, the NH-D14 and the 840 Pro are chosen for quality and long life, and the 4770K and GTX 780 fit that plan. The new consoles arrive later this year; I would like a PC that is ready for their games before they do. As always, I am only counting parts already on sale by July 1.

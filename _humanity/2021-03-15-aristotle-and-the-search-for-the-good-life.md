@@ -10,68 +10,20 @@ tags:
    - ethics
 ---
 
-Aristotle asks a practical question: what is the highest human good?
+Aristotle was born in 384 BCE in Stagira, in northern Greece, the son of a doctor at the Macedonian court. At seventeen he went to Athens and studied at Plato's Academy for twenty years. After Plato's death he spent time on the island of Lesbos, where he studied marine animals, and later served as tutor to the young Alexander of Macedon. In 335 BCE he returned to Athens and opened his own school, the Lyceum. Where Plato looked past the visible world toward perfect Forms, Aristotle started with the world in front of him, and his ethics begins with an ordinary, practical question: what is the highest good for a human being?
 
-His answer is often translated as happiness, but eudaimonia means something richer: flourishing, living well, and becoming the kind of person whose life works as a whole.
+His answer, eudaimonia, is usually translated as happiness, but it means something closer to flourishing or living well. It describes a whole life going well rather than a pleasant feeling. To find out what it consists of, Aristotle uses what is often called the function argument. A good flute player is one who plays the flute well, and a good knife is one that cuts well. Humans share growth with plants and sensation with animals, but what is distinctive to us is reason. A good human life, then, is one of activity in accordance with reason and virtue, carried on over a complete life. In a famous line of the Nicomachean Ethics, he adds that one swallow does not make a spring, and neither does one day or a short time make a person happy.
 
-This is different from pleasure. A pleasant moment can be good without making a good life, while a meaningful achievement can involve years of difficulty.
+That is why Aristotle judges lives as wholes. He mentions Priam, the king of Troy, who was prosperous for most of his life and then saw his sons killed and his city destroyed in old age. No one, Aristotle says, would call such a man happy. The good life is a pattern over years, built from character, habits, relationships and purpose, and to some extent it depends on luck.
 
-Aristotle therefore evaluates life across time. Character, habits, relationships, and purpose all matter.
+Virtues are the traits of character that make such a life possible: courage, moderation, justice, generosity and others. We do not get them from nature or from reading about them. We become just by doing just acts and brave by doing brave acts, just as people become builders by building and lyre players by playing the lyre. This sounds circular, but it describes how character develops. Repeated action becomes habit, and habit becomes disposition, until the brave person no longer has to force himself.
 
-The good life is a pattern, not a mood.
+The doctrine of the mean is often summarised as "always choose the middle", which misses Aristotle's point. Courage lies between cowardice and recklessness, and generosity between stinginess and extravagance, but the right point is relative to us and to the situation, not fixed. His example is food. If ten pounds is too much for a person to eat and two pounds too little, a trainer will not simply prescribe six, because that might be too little for Milo, the most famous wrestler of the day, and too much for a beginner. Finding the mean in a particular case requires judgment.
 
-Virtue is central. Courage, temperance, justice, generosity, and practical wisdom are not merely rules; they are character traits developed through practice.
+Aristotle calls that judgment phronesis, practical wisdom: the ability to see what a particular situation calls for and act on it. Modern life depends on this capacity everywhere. Rules and policies are general, while cases are always particular. A doctor follows clinical guidelines but has to interpret the patient in front of her. A judge applies the law but weighs the circumstances, and a parent holds steady values while responding to a particular child. No rulebook can replace this kind of wisdom, because someone always has to decide how the rule applies.
 
-A person becomes courageous by acting courageously. This seems circular, but it is actually developmental: character is trained, and repeated action shapes disposition.
+Aristotle also called humans political animals. We can only develop many of our capacities, such as language, friendship, justice and citizenship, in a community. He gave two full books of the Ethics to friendship, distinguishing friendships of usefulness and of pleasure from the friendship between good people who wish each other well for their own sake, which he considered the most lasting kind. The good life is social, and so ethics leads into politics: a corrupt city damages the character of its citizens, while a well-ordered one helps them flourish. He also recognised that virtue is not enough on its own. Severe poverty, isolation or disaster can block flourishing whatever a person's character, so a society cannot simply tell its poorest members to become virtuous.
 
-This anticipates modern ideas about habit.
+His vision also had serious blind spots. In the first book of the Politics he argued that some people are slaves by nature, suited only to be ruled, and that women's reasoning lacks authority. These arguments were not harmless antiquarian errors. In 1550 and 1551, at the Valladolid debate in Spain, the scholar Juan Ginés de Sepúlveda used Aristotle's theory of natural slavery to justify the subjection of the native peoples of the Americas, while the friar Bartolomé de las Casas argued against him. A thinker can see deeply into human character and still be blind to the injustice around him. Admiring Aristotle should not mean defending all of him.
 
-We become what we repeatedly do.
-
-Aristotle's doctrine of the mean is often misunderstood as "always choose the middle." It is subtler. Virtue often lies between extremes relative to circumstance: courage between cowardice and recklessness, generosity between stinginess and waste.
-
-The correct balance requires judgment. There is no universal formula, which makes ethics practical rather than mechanical.
-
-A rulebook cannot replace wisdom.
-
-Aristotle calls this phronesis: practical wisdom, or knowing what to do in a particular situation.
-
-Modern moral life still depends on it. Policies are general, but cases are specific. A doctor follows guidelines but must interpret the patient, a judge follows law but weighs context, and a parent follows values but responds to a particular child.
-
-Good judgment cannot be automated completely by simple rules.
-
-Aristotle also sees humans as political animals. We flourish inside communities because a completely isolated person cannot realize many human capacities: language, friendship, justice, education, and citizenship.
-
-The good life is social.
-
-This contrasts with modern individualism. We often imagine happiness as personal achievement, but Aristotle would ask whether the surrounding community makes virtue possible.
-
-A corrupt political system damages character, while a good society helps citizens flourish.
-
-This makes ethics political.
-
-Aristotle's philosophy also has serious limitations. He defended social hierarchies that modern ethics rejects, including ideas used to justify slavery and unequal gender roles.
-
-This matters.
-
-Great thinkers are not beyond their time. A person can develop profound insights while remaining blind to injustice.
-
-This is a lesson in intellectual humility. Admiration should not become worship, and we can inherit ideas critically.
-
-Aristotle's broader method also shaped science. He observed, categorized, compared, and reasoned systematically across biology, politics, logic, ethics, and metaphysics.
-
-Many conclusions were later corrected, but the ambition mattered: reality could be studied through organized inquiry, and the world was intelligible.
-
-The good life, for Aristotle, requires both virtue and favorable conditions.
-
-This is important because he does not pretend character makes circumstances irrelevant. Extreme poverty, isolation, or catastrophe can limit flourishing.
-
-Ethics must therefore care about institutions and material life. A society cannot simply tell disadvantaged people to become virtuous.
-
-Conditions matter.
-
-The search for the good life is therefore both personal and political.
-
-What should I become?
-
-And what kind of society makes becoming possible?
+His other great contribution was a method. He observed, classified and compared across biology, logic, physics, ethics and politics, and his work on animals contains careful observations. He described the specialised arm that a male octopus uses in mating, a claim naturalists dismissed for centuries until it was confirmed in the nineteenth century. Many of his conclusions in physics and astronomy were later overturned, but his conviction that the world could be understood through patient, organised inquiry outlasted them. His ethics leaves two questions that still belong together: what kind of person should I become, and what kind of society makes that possible?

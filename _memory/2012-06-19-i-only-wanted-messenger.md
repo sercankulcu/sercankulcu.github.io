@@ -9,46 +9,16 @@ tags:
    - technology
 ---
 
-I needed Messenger again and started installing it.
+I needed Messenger again and started installing it. The process seemed to take longer than installing the operating system.
 
-The process felt longer than installing the operating system.
+That was probably not literally true, but by then accuracy was not the main issue. I only wanted a chat program. The installer behaved as if I had asked for an ecosystem. There were screens, components, progress bars and more waiting, and slowly I got the sense that a small tool had come back after several years away carrying a pile of administrative duties.
 
-This was probably not literally true, but truth was no longer the main issue. I only wanted a chat program. The software appeared to believe I had requested an ecosystem.
+I considered two explanations. Maybe I had got old. Maybe they had overdone it. Both seemed possible.
 
-There were screens, components, waiting, and the slow sense that a small tool had returned from several years away carrying administrative responsibilities.
+Successful software has a way of growing around its original purpose. A simple program gains an installer, then an updater, an account system, links to other services and a collection of optional extras. In the end, the thing you came for is still somewhere inside, if you are patient enough to find it. Each addition probably had a sensible reason behind it. That is exactly how the whole becomes unreasonable.
 
-I considered two explanations.
+The user still arrives with one sentence: I want to talk to someone. The software replies, in effect: excellent, but first let us prepare the environment.
 
-Maybe I had become old.
+Perhaps age had lowered my tolerance for ceremony. Perhaps the program really had become more complicated. Either way, I had reached the point where simplicity no longer felt like a missing feature. It felt like a feature that nobody had remembered to keep.
 
-Maybe they had overdone it.
-
-Both were possible.
-
-Successful software has a strange tendency to grow around its original purpose. A simple application becomes an installer, updater, account system, integration layer, optional feature collection, and finally a place where the original function is somewhere inside if the user remains patient.
-
-Every individual addition probably has a reason.
-
-That is how the final result becomes unreasonable.
-
-The user still arrives with one sentence:
-
-I want to talk to someone.
-
-Software answers:
-
-Excellent. First, let us prepare the environment.
-
-Perhaps age had reduced my tolerance for ceremony. Perhaps the program had genuinely become more complicated. Either way, I had reached the point where simplicity felt less like a missing feature and more like a feature nobody remembered to preserve.
-
-I only wanted Messenger.
-
-Messenger wanted a relationship.
-
-It is strange how a tool can carry a whole period of life. Messenger was not only software. It was the sound of someone becoming available, the small green sign of possibility, the feeling that a conversation could begin without ceremony.
-
-Wanting Messenger was probably not only wanting Messenger.
-
-It was wanting the world in which Messenger mattered.
-
-A world where presence could be reduced to a status icon, and somehow that felt enough.
+Part of my impatience had nothing to do with the installer. In its best years, Messenger had meant a name turning green in a list, a sign that someone was there and a conversation could start at any moment. I was not only waiting for a program. I was waiting for that.

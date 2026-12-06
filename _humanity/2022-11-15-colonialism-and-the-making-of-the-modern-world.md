@@ -10,60 +10,18 @@ tags:
    - modernity
 ---
 
-Colonialism is not a side story of modern history. It is one of its foundations.
+It is tempting to treat colonialism as a side story of modern history, a regrettable chapter next to the main events of science, industry and revolution. I think it belongs much closer to the centre. Between the sixteenth and the twentieth centuries European powers conquered most of the Americas, Africa, South and Southeast Asia and Oceania, and by 1914 Europe and its settler offshoots controlled most of the world's land. Rather than list every empire, I want to follow one thread through this history, because a single example shows the mechanism better than a survey. The thread is cotton cloth.
 
-European powers conquered territories across the Americas, Africa, Asia, and Oceania. They extracted resources, reorganized economies, redrew borders, imposed institutions, moved populations, spread languages and religions, and destroyed or transformed local systems.
+In the early eighteenth century the most desirable cloth in Europe came from India. Painted and printed calicoes and fine Bengal muslins were so popular in Britain that wool and silk weavers protested, and Parliament restricted their import with the Calico Acts of 1700 and 1721. A hundred and fifty years later the direction of trade had reversed. Lancashire mills, driven by new machines and protected markets, turned raw cotton into cheap cloth, and India had become a supplier of raw cotton and a buyer of British textiles. Political control helped make that reversal. After its victory at Plassey in 1757 the East India Company took control of Bengal, from 1765 it collected the province's land revenue, and in 1858 the British Crown took over its territories directly.
 
-The effects remain visible.
+Colonial rule built real infrastructure along the way. India's first passenger railway opened between Bombay and Thane in 1853, and by the end of the century the country had one of the largest rail networks in the world. But a railway that mainly carries raw cotton to the port and finished cloth inland serves the colonial economy before it serves the colonised. In 1901 the Indian economist Dadabhai Naoroji gave this a name in *Poverty and Un-British Rule in India*. He argued that taxes, pensions and salaries paid to British officials, and profits sent home, amounted to a "drain" of wealth out of the country year after year. Historians still argue about how large the drain was, but Naoroji's point was about who decided and who benefited, and on that his evidence was strong.
 
-Colonialism had different forms. Settler colonies displaced indigenous peoples, plantation colonies organized forced labor around export crops, commercial empires controlled ports and trade, and administrative colonies governed large populations through relatively small foreign elites.
+The cloth thread also leads to resistance. In the 1920s Gandhi asked Indians to boycott foreign cloth and to spin and wear *khadi*, homespun cotton, turning the spinning wheel into a political symbol. In 1930 his Salt March to the sea at Dandi used another everyday product, salt, to make a British tax monopoly stand for the whole system. Both campaigns worked because they connected ordinary household goods to the question of who ruled.
 
-No single model explains everything, but unequal power connects them. The colonizer claimed authority over people who did not possess equal political choice.
+India was an administrative colony, where a few thousand British officials governed hundreds of millions with the help of local intermediaries. Elsewhere the forms were harsher. In settler colonies such as Australia the newcomers took the land itself, and Britain treated the continent as if it belonged to no one. The worst case of extraction was the Congo Free State, which King Leopold II of Belgium ran as his private property from 1885. Villages were given rubber quotas and punished with hostage-taking, mutilation and killing when they failed to meet them, until the report of the British consul Roger Casement in 1904 helped force an international outcry. What joins these cases is unequal power: people were governed by others whom they had not chosen and could not remove, and racial theories dressed in scientific language were used to make that look natural.
 
-Economic extraction was central. Colonies often produced raw materials for distant markets: sugar, cotton, rubber, minerals, tea, coffee, and timber. The local economy became oriented toward imperial demand.
+From where I live, colonialism can seem like someone else's history, since Turkey was never a colony. Its own past shows the softer edge of the same system, though. After the Ottoman government defaulted on its debts, the Decree of Muharrem in 1881 created the Ottoman Public Debt Administration, run by representatives of European creditors, which collected the revenues from salt, tobacco, silk, stamps and other sources directly. Foreign merchants also enjoyed legal privileges under the capitulations, which were finally ended at Lausanne in 1923. And the map just to the south was drawn by outsiders. The secret Sykes–Picot agreement of 1916 divided Ottoman Arab lands into British and French zones, just as the Berlin Conference of 1884–1885 had set rules for claiming Africa without a single African in the room. Most of the new states kept those frontiers after independence, together with colonial legal codes, languages and land registers.
 
-This could create infrastructure such as roads, railways, and ports, but infrastructure served extraction first. A railway is not automatically development if its purpose is moving resources outward efficiently.
+Colonised people never simply accepted this. The revolution of enslaved people in Saint-Domingue, which began in 1791, created independent Haiti in 1804, and in 1857 Indian soldiers rose against the East India Company. People also negotiated, adapted and built new identities, which colonial archives, written by administrators, tend to hide. Some of the results were mixed cultures that no one planned. Chinua Achebe wrote *Things Fall Apart* (1958), about the arrival of colonial rule among the Igbo, in the English that colonialism had brought to Nigeria.
 
-This distinction matters in evaluating imperial legacies.
-
-Colonialism also needed ideology. Conquest rarely presents itself honestly as self-interest. European empires developed civilizing narratives, racial theories, religious missions, and claims of progress. Colonized peoples were portrayed as backward and therefore governable.
-
-Power turned difference into hierarchy.
-
-Modern racism became deeply entangled with imperial expansion, and scientific language was sometimes misused to justify inequality. This is one of modernity's darkest contradictions: the age of reason also produced elaborate theories of racial domination.
-
-Knowledge does not automatically generate morality.
-
-Colonial rule also transformed identity. Borders grouped different communities into single administrative units or split related communities across new frontiers. After independence, many states inherited these boundaries.
-
-The colonial map survived colonial government.
-
-This is a common pattern. Institutions outlive rulers: legal systems, languages, educational structures, property arrangements, and administrative categories can persist long after political authority changes.
-
-Colonialism continues partly through institutional inertia.
-
-Resistance was constant. Rebellions, intellectual critique, religious movements, labor resistance, and nationalism all challenged colonial rule. Colonized people were not passive victims; they negotiated, adapted, collaborated, resisted, and built new identities.
-
-History becomes misleading when imperial archives make colonizers appear as the only actors. Power produces more documents, but documentation is not the same as agency.
-
-Colonialism also created hybrid cultures. Languages mixed, cuisines changed, religions adapted, literatures emerged, and people formed identities impossible before contact.
-
-This does not justify domination. It demonstrates that cultural consequences exceed political intention.
-
-Violence can create new cultures without making the violence good.
-
-Modern wealth is also connected to colonial history in complex ways. Industrialization, trade, plantation production, resource extraction, and slavery interacted. Different historians debate exact magnitudes and causal weight, but the larger fact is clear.
-
-Global economic inequality did not emerge in a neutral marketplace. It developed inside histories of conquest and unequal exchange.
-
-This matters because present inequality inherits past structure.
-
-The philosophical challenge is not inherited guilt. People today are not personally responsible for acts committed before they were born. The challenge is inherited consequence.
-
-If an institution or distribution was shaped by past injustice, present societies must decide whether to preserve, reform, or repair it.
-
-History creates responsibility not through ancestry alone. It creates responsibility through continuing effects.
-
-Colonialism made the modern world.
-
-Understanding modernity requires remembering the price.
+What I take from the story of cotton is that today's global inequality did not grow in a neutral marketplace. The cloth that once came from Bengal and later came from Lancashire changed direction because of power as much as invention. Nobody alive now is personally guilty of what was done before they were born, but we all live with its results in borders, property, languages and the distribution of wealth. When a present arrangement was shaped by past injustice, a society has to decide whether to keep it, reform it or repair it, and it cannot make that decision honestly without first remembering how the arrangement came about.

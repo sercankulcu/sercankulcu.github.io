@@ -10,42 +10,20 @@ tags:
    - society
 ---
 
-A city is more than a large village. It is a new social machine.
+A city is more than a large village. The difference is not only size but the kind of life people live inside it. In a village, most people know one another, and trust rests on reputation: you know whose son is honest and whose bread is short. In a city, strangers are normal. That single fact changes trade, crime, politics and identity, and it forces people to invent new ways of living together.
 
-In a village, most people may know one another directly. In a city, strangers become normal, and that changes trust, exchange, administration, crime, politics, and identity.
+Çatalhöyük in central Anatolia shows how large a settlement could become without turning into a city in this sense. Between roughly 7100 and 5700 BCE, several thousand people lived there in mud-brick houses packed so tightly that they entered through the roofs. Yet the houses are strikingly similar, there is no obvious palace or temple, and most households seem to have farmed, made tools and held rituals for themselves. It was big, but it was still organised like a village.
 
-The earliest cities emerged where agricultural surplus, trade, water management, craft specialization, and political organization could support large permanent populations. Mesopotamia became one of the most famous early centers of urban life, but urbanization also developed in other regions through different historical paths.
+Uruk, in southern Iraq, is different. By about 3100 BCE it covered more than two square kilometres and may have held tens of thousands of people. At its centre stood large temple complexes, especially the Eanna precinct dedicated to the goddess Inanna. Archaeologists have found huge numbers of rough, mass-produced "bevelled-rim bowls", which many believe were used to hand out rations of grain to workers. Among the earliest texts from the city is a list of professions and official titles, copied by scribes for centuries. A society that writes down a ranked list of jobs has clearly stopped being a community where everyone does a bit of everything.
 
-Cities did not appear because humans suddenly wanted crowds. They appeared because scale created advantages. A large settlement could support specialists such as potters, metalworkers, priests, merchants, builders, soldiers, and administrators. Someone who does not grow food can still eat if surplus moves through institutions.
+The reason is scale. A large settlement can support people who do not grow their own food: potters, metalworkers, priests, builders, soldiers and record keepers. They can eat only if grain moves from fields to storerooms and from storerooms to them, so the city depends on redistribution. Water has to be brought in and waste carried out, quarrels between neighbours who are not relatives have to be settled, and someone has to keep track of it all. In this way rules, records and infrastructure become part of daily life, and whoever controls them gains power.
 
-The city therefore depends on redistribution and exchange. Food must come in, waste must go out, water must be managed, and conflict must be controlled. Records become useful, rules become necessary, and infrastructure becomes political.
+The city also had to replace personal knowledge with something else. If you buy from a stranger, you need a standard weight to check the grain and an official who will hear your complaint if you are cheated. If you obey a man you have never met, you need a sign of his office, such as a seal, a title or a building he works in. Cities produced this kind of abstract trust, and with it cooperation grew far beyond the circle of people anyone could know personally.
 
-This is one of the first great transformations of human anonymity. A person can live among people they do not know, which requires substitutes for personal reputation: markets, law, weights, contracts, officials, symbols, and uniforms. Money later intensifies this.
+Architecture made the new order visible. Large houses and small houses, a walled temple district, storerooms and later palaces told every resident who mattered and who did not. In the later epic, Gilgamesh boasts of the wall of Uruk, which ran for about nine kilometres around the city. A wall promised safety, but it also announced that the city was a target worth attacking.
 
-The city creates abstract trust. You buy from someone whose family you have never met, obey an official you do not personally know, and enter a temple whose authority depends on a larger institution. Human cooperation scales beyond intimacy.
+Density brought both benefits and dangers. It let skills and ideas meet, and it gave a craftsman enough customers to specialise and improve. But fire and disease spread more easily too, and a city of thousands could starve if the harvest or the supply route failed. The same closeness that made the city creative also made it fragile.
 
-Cities also create inequality more visibly. Large houses, small houses, monuments, palaces, workshops, storerooms, and walls reveal social hierarchy through architecture. The built environment teaches people who matters. A palace says power lives here, a wall says danger exists outside, and a temple says this place is sacred.
+The deepest invention of the city may be the office. In a small group, leadership depends on a particular person, and it ends when that person dies or loses respect. In a city, authority attaches to roles such as priest, judge, scribe or tax collector, and the role continues when its holder is replaced. Children are born into a system of canals, temples, calendars and rules that was built before them, and they learn its procedures rather than inventing their own.
 
-Cities make ideology visible, but they also generate innovation. Density brings people together, skills interact, ideas travel, and specialization deepens. A craftsperson can improve because enough customers exist to support narrow expertise, so knowledge accumulates faster.
-
-This remains true today. Cities are engines of exchange partly because proximity reduces friction.
-
-But density creates costs. Disease and fire spread, waste accumulates, conflict intensifies, and food dependence increases. The city is vulnerable to supply disruption, so urban life concentrates both opportunity and risk.
-
-This pattern defines civilization repeatedly: the same network that creates wealth creates fragility, the same density that creates culture creates epidemics, and the same walls that provide security create siege.
-
-The city also changes identity. A person may begin to identify not only with kin or tribe but with place: citizen, resident, urban elite, outsider. Political belonging becomes territorial and institutional.
-
-This prepares the way for the state.
-
-The city must answer questions small groups could solve informally. Who owns land? Who settles disputes? Who organizes defense, maintains canals, measures grain, speaks for the gods, or commands labor?
-
-The answers become offices, offices become institutions, and institutions outlive individuals. That may be the city's deepest invention.
-
-In a small group, leadership may depend heavily on a person. In a city, authority becomes attached to roles such as priest, judge, king, scribe, or tax collector.
-
-Human society becomes structurally recursive. People are born into systems built before them; they learn procedures, obey rules, and inherit infrastructure. Civilization begins to possess memory independent of any one mind.
-
-The first cities therefore mark a threshold. Humanity stops being only communities of people and becomes communities of institutions.
-
-And institutions will prove harder to kill than individuals.
+With the first cities, a community came to be made of institutions as well as people. The institutions had a memory that no single resident held, and they usually outlived the people who served them.

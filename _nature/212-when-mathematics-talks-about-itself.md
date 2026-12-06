@@ -13,345 +13,42 @@ tags:
    - formal-systems
 ---
 
-Mathematics normally talks about:
+Mathematics normally talks about numbers, sets, functions and spaces. After Gödel numbering, it can also talk about formulas, proofs and provability. The formal system becomes one of its own subjects. The previous piece built the tools for this: the provability predicate $$Prov(y)\equiv \exists x\,Proof(x,y)$$, the diagonal lemma, and the Gödel sentence that says of itself "I am not provable", which a consistent system cannot prove. This piece takes those tools as given and asks a different question. Once arithmetic can talk about its own proofs, what exactly can it say about them, and what can it never say? I think the answers are more interesting than the famous slogan "true but unprovable".
 
-- numbers,
-- sets,
-- functions,
-- spaces.
+## What arithmetic knows about its own proofs
 
-But after Gödel numbering, mathematics can also talk about:
+Standing outside a formal system, we can say: "This sequence of formulas is a valid proof." That is a claim about the system, not in it. Gödel's coding gives the claim a twin inside arithmetic, but the twin is only useful if the system can reason with it. Can it? Partly. In 1939 David Hilbert and Paul Bernays isolated the properties of $$Prov$$ that the system itself can prove, and Martin Löb simplified them in 1955. For a theory $$T$$ such as Peano Arithmetic, writing $$\ulcorner P\urcorner$$ for the numeral of the code of $$P$$, they are:
 
-- formulas,
-- proofs,
-- provability.
+1. If $$T$$ proves $$P$$, then $$T$$ proves $$Prov(\ulcorner P\urcorner)$$.
+2. $$T$$ proves $$Prov(\ulcorner P\rightarrow Q\urcorner) \rightarrow (Prov(\ulcorner P\urcorner)\rightarrow Prov(\ulcorner Q\urcorner))$$.
+3. $$T$$ proves $$Prov(\ulcorner P\urcorner)\rightarrow Prov(\ulcorner Prov(\ulcorner P\urcorner)\urcorner)$$.
 
-The formal system becomes one of its own subjects.
+In words: the system can recognise its own theorems as theorems, it knows that provability is closed under modus ponens, and it knows the first fact about itself. That is a lot of self-knowledge. What is missing is the step from "provable" back to "true".
 
-This is **metamathematics internalized**.
+The clearest case is consistency. "This system never proves $$0=1$$" can be written as an arithmetic sentence, usually called $$Con(T)$$, namely $$\neg Prov(\ulcorner 0=1\urcorner)$$. Gödel's second incompleteness theorem says that if $$T$$ is consistent, it does not prove $$Con(T)$$. A strong system can check any given proof, describe its own rules and prove a great deal about its own provability, yet it cannot certify, by its own means, that it never contradicts itself. This was the result that hurt David Hilbert's programme most, because the programme hoped to prove the consistency of mathematics using a small, safe part of mathematics.
 
-## Outside and Inside
+## Henkin's question and Löb's answer
 
-From outside a formal system, we can say:
+The Gödel sentence says "I am not provable". In 1952 Leon Henkin asked about its mirror image: what about a sentence that says "I am provable"? The diagonal lemma guarantees that such a sentence $$H$$ exists, with $$T$$ proving $$H\leftrightarrow Prov(\ulcorner H\urcorner)$$. It is not obvious whether $$H$$ is provable. Either answer seems consistent: if it is provable, it is true; if it is not, it is false, and nothing breaks.
 
-"This sequence is a valid proof."
+Löb settled the question in 1955 with a theorem that goes further. **Löb's theorem** says that if $$T$$ proves $$Prov(\ulcorner P\urcorner)\rightarrow P$$, then $$T$$ already proves $$P$$. In other words, the system can affirm "if I prove $$P$$, then $$P$$" only for sentences it proves anyway. For Henkin's sentence, $$T$$ proves $$Prov(\ulcorner H\urcorner)\rightarrow H$$ by the equivalence above, so by Löb's theorem $$T$$ proves $$H$$. The sentence that claims its own provability is provable.
 
-That is a metamathematical statement.
+The second incompleteness theorem now falls out as a short worked example. Take $$P$$ to be $$0=1$$. The sentence $$Prov(\ulcorner 0=1\urcorner)\rightarrow 0=1$$ is logically equivalent to $$\neg Prov(\ulcorner 0=1\urcorner)$$, which is $$Con(T)$$. So if $$T$$ proved its own consistency, it would prove the hypothesis of Löb's theorem for $$0=1$$, and Löb's theorem would hand it a proof of $$0=1$$. A system that proves it is consistent is, for that very reason, inconsistent.
 
-Gödel's technique translates it into an arithmetic statement inside the system.
+This is also why **reflection principles** are delicate. A reflection principle says, in effect, "whatever the system proves is true." From outside it seems reasonable if we trust the system, and we can add it as a new axiom. But Löb's theorem shows that no consistent system can prove it of itself for every sentence. Provability does not behave like ordinary necessity, where "if necessarily $$P$$, then $$P$$" is harmless.
 
-The distinction between object and meta level remains.
+Mathematicians later turned these laws into a field of their own. **Provability logic** treats "it is provable that $$P$$" as a modal operator and asks which of its laws hold in general. In 1976 Robert Solovay proved that a short modal system, now called GL after Gödel and Löb, captures exactly the laws of provability that Peano Arithmetic can prove about itself. The self-knowledge of arithmetic, in this respect, has been mapped completely.
 
-But a coded bridge now connects them.
+## Chasing the horizon
 
-## Arithmetic as a Mirror
+An obvious repair for incompleteness is to add the missing sentence as a new axiom, either the Gödel sentence or $$Con(T)$$. The new system proves it, but the new system is still effectively axiomatized and strong enough, so it has its own unprovable consistency statement. We can repeat the process: System 0, then System 1 with $$Con$$ of System 0 added, then System 2, and on into the transfinite. Alan Turing studied such towers in his 1939 Princeton thesis on "ordinal logics". He found a striking result: every true statement of a simple form, "every number passes this mechanical test", is proved at some stage of such a tower. But there was a catch. To reach the right stage one must choose the right notation for it, and recognising the right notation is no easier than knowing the truth in the first place. The horizon moves as we approach it, or more precisely, finding the way to it needs exactly the insight the tower was meant to replace.
 
-Suppose proof relation is represented as:
+## Minds and machines
 
-$$
-Proof(x,y)
-$$
+Does Gödel show that humans can always see truths that machines cannot? The philosopher J. R. Lucas argued this in his 1961 paper "Minds, Machines and Gödel", and Roger Penrose developed a similar argument in *The Emperor's New Mind* (1989) and *Shadows of the Mind* (1994). Their idea is that for any machine we can recognise its Gödel sentence as true, so the mind must be more than any machine.
 
-Then arithmetic can express:
+Most logicians reject these arguments, and the material above shows why. To see that a system's Gödel sentence is true, we must know that the system is consistent, and the second theorem shows that this is exactly the kind of knowledge a system cannot generate from inside. Lucas and Penrose need us to have that knowledge about ourselves, and nothing guarantees it; people routinely make mistakes in mathematics. Gödel himself was more careful. In his Gibbs Lecture of 1951 he argued only for a disjunction: either the human mind surpasses every machine, or there are mathematical questions that no human mind can ever decide. He found both options philosophically significant and did not claim to know which holds. That seems to me the honest position. The theorem limits formal systems in principle; it does not rank humans above computers in practice.
 
-"There exists a number x encoding a proof of formula y."
+## A strange loop
 
-That is:
-
-$$
-\exists x\,Proof(x,y)
-$$
-
-Arithmetic mirrors statements about its own proof machinery.
-
-## Provability Is Representable
-
-Define:
-
-$$
-Prov(y)\equiv \exists x\,Proof(x,y)
-$$
-
-Now a formula can say:
-
-"The formula with code y is provable."
-
-This is a formal predicate inside arithmetic.
-
-## Self-Application
-
-The next step is to construct a sentence that applies this provability predicate to its own code.
-
-The diagonal lemma guarantees such fixed points.
-
-The sentence can talk about itself indirectly.
-
-## Gödel's Sentence
-
-A Gödel sentence G is constructed so that, informally:
-
-$$
-G \leftrightarrow \neg Prov(\ulcorner G\urcorner)
-$$
-
-G says:
-
-"G is not provable."
-
-Or more naturally:
-
-"I am not provable in this system."
-
-## Suppose G Were Provable
-
-If the system proves G, then the system proves a statement asserting:
-
-G is not provable.
-
-If the provability predicate correctly represents proof and the system is suitably consistent, trouble follows.
-
-A consistent system cannot prove G in the ordinary Gödel construction.
-
-## Suppose G Is Not Provable
-
-Then what G says is correct.
-
-So, under appropriate soundness assumptions, G is true in the intended arithmetic interpretation.
-
-We obtain:
-
-true but unprovable.
-
-This is the core intuition behind the first incompleteness theorem.
-
-## Not Every Detail Fits in the Slogan
-
-The exact theorem depends on technical assumptions.
-
-We need conditions such as:
-
-- effective axiomatizability,
-- sufficient arithmetic strength,
-- consistency or related stronger hypotheses depending on formulation.
-
-The informal slogan is useful.
-
-The theorem itself is precise.
-
-## Truth Is Outside the Proof Relation
-
-This is why our earlier distinction mattered:
-
-truth ≠ proof.
-
-If truth and provability were identical, the Gödel construction would collapse into contradiction.
-
-Instead, it exposes a gap.
-
-## The System Cannot Capture All Arithmetic Truth
-
-A sufficiently strong consistent formal theory cannot prove every true arithmetic sentence.
-
-No finite or recursively enumerable axiom system of the relevant kind captures all truths of standard arithmetic.
-
-There will always be sentences outside its provable reach.
-
-## Add the Gödel Sentence as an Axiom?
-
-Perhaps we can repair the system.
-
-Add G as a new axiom.
-
-Now G becomes provable.
-
-But the strengthened system can generate a new Gödel sentence.
-
-The horizon moves.
-
-No one fixed effective system closes the gap completely.
-
-## An Endless Extension
-
-We can create:
-
-System 0.
-
-Add its Gödel sentence.
-
-Get System 1.
-
-Add the next Gödel sentence.
-
-Get System 2.
-
-And so on.
-
-Each extension may prove more.
-
-But no single effectively axiomatized sufficiently strong consistent system captures all arithmetic truth.
-
-## Formal Truth vs Mathematical Insight
-
-Does Gödel show that humans can always see truths machines cannot?
-
-Not so quickly.
-
-The theorem applies to fixed formal systems.
-
-Humans are not obviously one consistent formal system.
-
-Nor are humans guaranteed infallible access to Gödel sentences.
-
-Overstating the theorem creates mythology.
-
-## Lucas–Penrose Arguments
-
-Some philosophers, including J. R. Lucas and Roger Penrose, have argued that Gödel shows human minds cannot be purely algorithmic.
-
-These arguments remain controversial.
-
-Critics point out that human consistency and formal characterization cannot simply be assumed.
-
-Gödel does not straightforwardly prove mind exceeds computation.
-
-## Formal Systems Can Be Stronger Than Us
-
-Humans routinely fail at mathematics.
-
-Formal systems can verify proofs too long for any person to inspect manually.
-
-The incompleteness theorem limits formal systems in principle.
-
-It does not rank humans above computers in practice.
-
-## Self-Reference Without Paradox
-
-The Gödel sentence is a beautiful case of stable self-reference.
-
-It does not say:
-
-"I am false."
-
-It says:
-
-"I am not provable."
-
-The result is not semantic collapse.
-
-It is incompleteness.
-
-## Provability Logic
-
-Mathematicians later developed **provability logic** to study formal principles governing statements like:
-
-"It is provable that P."
-
-The provability predicate itself has a rich logical structure.
-
-Self-reference becomes an entire mathematical field.
-
-## Löb's Theorem Preview
-
-One remarkable result, Löb's theorem, says roughly that if a suitable theory proves:
-
-"If P is provable, then P,"
-
-then under appropriate conditions the theory already proves P.
-
-Provability behaves differently from ordinary necessity.
-
-We will not develop this in detail here.
-
-## Reflection Principles
-
-A **reflection principle** says, in effect:
-
-Whatever the system proves is true.
-
-From outside, this may seem reasonable if we trust the system.
-
-But internalizing reflection without restriction can create problems.
-
-A system cannot casually certify all of its own reliability.
-
-## Consistency as Self-Knowledge
-
-The statement:
-
-"This system is consistent"
-
-can itself be represented arithmetically.
-
-Gödel's second incompleteness theorem will show a major limit:
-
-a sufficiently strong consistent system cannot prove its own consistency by its ordinary internal means.
-
-Formal self-knowledge has boundaries.
-
-## Mathematics as Self-Model
-
-Earlier we asked whether a system can contain a model of itself.
-
-Gödel gives a precise logical case.
-
-Arithmetic can encode substantial information about its own proofs.
-
-But complete self-certification is impossible under the relevant assumptions.
-
-Self-modeling is powerful and incomplete.
-
-## Strange Loops Return
-
-The formal system:
-
-- generates statements,
-- numbers those statements,
-- talks about those numbers,
-- thereby talks about itself.
-
-This is a strange loop.
-
-Levels remain conceptually distinct.
-
-Encoding closes the loop.
-
-## Hofstadter's Central Fascination
-
-This structure fascinated Hofstadter because it connects:
-
-- Gödel,
-- self-reference,
-- symbols,
-- mind.
-
-A system becomes rich enough to represent its own activity.
-
-Self-reference then produces unexpected emergent limits.
-
-## The Philosophical Lesson
-
-When mathematics talks about itself, it discovers boundaries that cannot be seen from ordinary arithmetic alone.
-
-Formalization creates self-reflection.
-
-Self-reflection reveals incompleteness.
-
-The system's greatest power exposes its own limits.
-
-## The Next Question
-
-Self-reference often depends on what stands out as the object of attention and what recedes into context.
-
-A drawing can switch between:
-
-- figure,
-- background.
-
-A statement can shift between:
-
-- object,
-- meta-level.
-
-This leads to a broader conceptual theme:
-
-**figure and ground.**
+Earlier we asked whether a system can contain a model of itself. For arithmetic the answer is now precise. The system generates statements, numbers them, talks about those numbers, and can prove much about its own provability. Douglas Hofstadter called this kind of closed circuit a strange loop and put it at the centre of *Gödel, Escher, Bach* (1979). What Löb's theorem adds is the shape of the loop's limit: a system can describe its own proofs in detail, but it cannot vouch for them. The power that lets arithmetic describe itself is the same power that shows where its self-trust must stop. In the next piece we look at a related idea from perception: what stands out as the object of attention and what recedes into the background.

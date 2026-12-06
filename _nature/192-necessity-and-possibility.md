@@ -12,481 +12,72 @@ tags:
    - possible-worlds
 ---
 
-Some things are true.
+Some things are true. Some things could have been true but are not. Some things must be true, and some could not possibly be true. These distinctions concern **modality**, and its two basic notions are necessity and possibility. They take logic beyond the question of what is actually the case. "Istanbul is in Türkiye" is actually true, but we can also ask whether the city could have had a different name, or whether the borders of countries could have developed differently. Actuality is only one of the categories that reasoning needs.
 
-Some things could have been true.
+## Four Modal Categories
 
-Some things must be true.
+A proposition is **possible** if it could be true in at least one relevant way things might have been. Before a coin is tossed, "it lands heads" is possible. This does not mean it has a 50% chance; possibility only means that it is not ruled out. A proposition is **necessary** if it could not have been false. Standard examples are $$2+2=4$$ and "no bachelor is married", given the ordinary meaning of the words. A proposition is **contingent** if it is true but could have been false. "Paris is the capital of France" is true, but history could easily have gone differently, so its truth seems contingent. Finally, a proposition is **impossible** if it cannot be true, like "a square circle exists". Impossibility is stronger than falsity, just as necessity is stronger than truth: a false statement may simply happen to fail in the actual world, while an impossible one fails in every way the world could be.
 
-Some things could not possibly be true.
-
-These distinctions concern **modality**.
-
-The two basic modal notions are:
-
-- necessity,
-- possibility.
-
-They expand logic beyond what is actually the case.
-
-## Actuality
-
-Consider:
-
-Istanbul is in Türkiye.
-
-This is actually true.
-
-But logic can ask more:
-
-Could Istanbul have had a different name?
-
-Could the borders of countries have developed differently?
-
-Actuality is only one modal category.
-
-## Possibility
-
-A proposition is **possible** if it could be true in at least one relevant way things might have been.
-
-For example:
-
-"This coin lands heads."
-
-Before the toss, heads is possible.
-
-Possibility does not mean probability 50%.
-
-It means non-impossibility.
-
-## Necessity
-
-A proposition is **necessary** if it could not have been false.
-
-Examples often include:
-
-$$
-2+2=4
-$$
-
-or:
-
-No bachelor is married,
-
-given ordinary definitions.
-
-Necessity is stronger than truth.
-
-## Contingency
-
-A proposition is **contingent** if:
-
-- it is true,
-- but could have been false.
-
-For example:
-
-"Paris is the capital of France."
-
-This is true.
-
-Historical institutions could have developed differently.
-
-So the truth appears contingent.
-
-## Impossible Propositions
-
-A proposition is **impossible** if it cannot be true.
-
-For example:
-
-A square circle exists,
-
-under ordinary Euclidean concepts.
-
-Impossibility is stronger than falsity.
-
-A false statement may merely fail in the actual world.
-
-## Modal Operators
-
-Modal logic introduces operators.
-
-Necessarily:
-
-$$
-\Box P
-$$
-
-Possibly:
-
-$$
-\Diamond P
-$$
-
-These enrich ordinary propositional logic.
-
-## Duality
-
-In standard modal logic:
+Modal logic writes necessity as $$\Box P$$ and possibility as $$\Diamond P$$, and in standard systems each can be defined from the other:
 
 $$
 \Diamond P \equiv \neg \Box \neg P
 $$
 
-Meaning:
-
-P is possible
-
-iff
-
-it is not necessary that P is false.
-
-Similarly:
-
 $$
 \Box P \equiv \neg \Diamond \neg P
 $$
 
-Necessity and possibility are dual notions.
-
-## Truth Does Not Imply Necessity
-
-If P is true, that does not mean:
-
-$$
-\Box P
-$$
-
-For example:
-
-It is raining now.
-
-may be true.
-
-It need not be necessary.
-
-Reality contains contingent facts.
-
-## Necessity Implies Truth?
-
-In standard modal systems with reflexive accessibility, if P is necessary, then P is true in the actual world.
-
-This principle is formalized in system T:
+Something is possible exactly when it is not necessary that it is false. A common way to read these operators uses **possible worlds**, complete ways things might have been, which need not be thought of as other physical universes. $$\Box P$$ is then true when $$P$$ holds in all relevant worlds, and $$\Diamond P$$ when it holds in at least one; an accessibility relation says which worlds count as relevant from a given world. The next essay, on modal logic, develops this machinery in detail. Here two simple points are enough. Truth does not imply necessity: "it is raining now" may be true without being necessary, because reality is full of contingent facts. In the other direction, most systems accept that what is necessary is true,
 
 $$
 \Box P \rightarrow P
 $$
 
-But modal systems can differ depending on what "necessity" is meant to represent.
+the principle known as axiom T, although some readings of "necessity", such as moral obligation, do not satisfy it.
 
-## Logical Necessity
+## Kinds of Necessity
 
-Some statements are necessary because denying them violates logic.
-
-Example:
+"Necessary" is not one idea. Some statements are **logically necessary**, because denying them violates the laws of logic, such as
 
 $$
 P \lor \neg P
 $$
 
-in classical logic.
-
-Such necessity is logical.
-
-## Mathematical Necessity
-
-Mathematical truths are often treated as necessary.
-
-If:
+in classical logic. Mathematical truths such as
 
 $$
 7+5=12
 $$
 
-then perhaps it is true in every possible world where standard arithmetic applies.
+are usually treated as necessary too, true however the world might have been, although philosophers disagree about why. Logicists hoped to reduce mathematics to logic, Kant thought such truths were known a priori yet not merely true by definition, and formalists locate their necessity in the rules of a formal system.
 
-But philosophical accounts differ on why.
+**Physical** or **nomological necessity** is necessity relative to the laws of nature. Given the laws and the initial conditions, some outcomes follow necessarily; nothing can travel faster than light in a vacuum, for instance, if relativity is correct. This is weaker than logical necessity, since there is no contradiction in imagining different laws. Whether the laws themselves could have been different is a further modal question.
 
-## Physical Necessity
+Philosophers also speak of **metaphysical necessity**, which depends on the nature of things rather than on logic or physical law. This is the most controversial kind, and much of the modern debate about it comes from one source.
 
-Physical laws introduce another kind of necessity.
+## Kripke and the Necessary A Posteriori
 
-If the laws of nature are fixed, certain events may follow necessarily from conditions.
+Before the 1970s, many philosophers assumed that three distinctions lined up: necessary truths were known a priori and true by meaning, while contingent truths were known by experience. Saul Kripke challenged this in lectures given at Princeton in 1970 and published as *Naming and Necessity* (1972, expanded as a book in 1980). His central idea was that proper names are **rigid designators**: they refer to the same object in every possible world in which that object exists. A description such as "the brightest object in the evening sky" can pick out different things in different worlds, but the name "Venus" always picks out Venus.
 
-But could the laws themselves have been different?
+The ancient Greeks called the morning star Phosphorus and the evening star Hesperus, and it was an astronomical discovery that both are the planet Venus. If both names are rigid, then "Hesperus is Phosphorus" says of one object that it is itself, so it is true in every world where Venus exists, and therefore necessary. Yet it was learned by observation, not by thought alone. Kripke argued that the same holds for natural kinds. If "water" rigidly picks out the substance actually found in rivers and rain, and that substance is H₂O, then water is necessarily H₂O, even though chemists had to discover this in the late eighteenth and nineteenth centuries. The result is a class of **necessary a posteriori** truths.
 
-That is a separate modal question.
+Kripke also argued for the reverse case, the **contingent a priori**. His example was the standard metre bar once kept near Paris. If someone fixes the meaning of "one metre" by saying "one metre is the length of this bar at this time", then they know without measuring that the bar is one metre long. Yet the bar could have been longer or shorter, if it had been heated, for example, while "one metre" would still have meant the length the bar actually has. So the statement is known a priori but contingent. Whether this example works is still debated, but the lesson is widely accepted: how we know something (the epistemic question) and how things could have been (the modal question) are separate dimensions. Being certain of something does not make it necessary, and a necessary truth need not be knowable without evidence.
 
-## Nomological Necessity
-
-Necessity relative to laws of nature is called **nomological necessity**.
-
-For example:
-
-Given certain laws and initial conditions, an outcome may be physically necessary.
-
-This is weaker than logical necessity.
-
-## Metaphysical Necessity
-
-Philosophers also discuss **metaphysical necessity**.
-
-Some truths may be necessary not merely by definition or logic but because of the nature of things.
-
-Examples often involve identity and essence.
-
-This is controversial territory.
-
-## Kripke and Necessary A Posteriori
-
-Saul Kripke famously argued that some truths can be:
-
-- discovered empirically,
-- yet necessary.
-
-For example:
-
-Water is H₂O.
-
-If "water" rigidly designates the substance H₂O, then once discovered, the identity may hold necessarily.
-
-This challenged older assumptions.
-
-## Contingent A Priori?
-
-Kripke also discussed cases suggesting some propositions can be knowable a priori yet contingent.
-
-This separates two dimensions:
-
-- epistemic: how we know,
-- modal: how things could have been.
-
-Necessity is not the same as certainty.
-
-## Epistemic vs Modal
-
-"I am certain P"
-
-does not mean:
-
-"P is necessary."
-
-And:
-
-"P is necessary"
-
-does not mean:
-
-"I can know it without evidence."
-
-Knowledge and modality are distinct axes.
-
-## Possible Worlds
-
-One influential way to model modality uses **possible worlds**.
-
-A possible world is not necessarily another physical universe.
-
-It can be understood as a complete way things might have been.
-
-Then:
-
-$$
-\Box P
-$$
-
-means P is true in all relevant possible worlds.
-
-And:
-
-$$
-\Diamond P
-$$
-
-means P is true in at least one.
-
-## Accessibility
-
-Modal logics often include an **accessibility relation** between worlds.
-
-One world may count as possible relative to another.
-
-Different constraints on accessibility produce different modal systems.
-
-This will be the focus of the next essay.
+This view also gives a precise form to the old question of **essential** properties, the properties an object must have to be what it is, as opposed to **accidental** properties it could lack. A person could have had different hair colour, but could not have been a triangle. Kripke went further and suggested that origin is essential: a particular person could not have been born to different parents, because a child of other parents would have been a different person. Logic supplies the tools for asking such questions, but deciding what is essential to a thing is a metaphysical task that logic alone cannot settle.
 
 ## Counterfactuals
 
-We constantly reason about possibilities that did not occur.
+Much of our everyday modal reasoning concerns things that did not happen. "If I had left earlier, I would have caught the train" is a **counterfactual**: a conditional whose antecedent is false. It cannot be treated as an ordinary material conditional, because a material conditional with a false antecedent is automatically true, which would make "if I had left earlier, I would have missed the train" true as well.
 
-"If I had left earlier, I would have caught the train."
+The standard analysis comes from Robert Stalnaker (1968) and David Lewis, whose book *Counterfactuals* appeared in 1973. On Lewis's account, "if A had happened, C would have happened" is true when, among the possible worlds where A is true, those most similar to the actual world are all worlds where C is true. We do not consider bizarre worlds where I left earlier and the train was then cancelled by an earthquake; we hold fixed as much as we can of the actual world and change only what the antecedent requires. Much of the difficulty, of course, lies in saying what makes one world more similar to ours than another.
 
-This is a **counterfactual**.
+Counterfactuals are closely tied to causation. Saying that A caused B often implies that if A had not occurred, B would not have occurred, under the relevant conditions. Lewis built a theory of causation on this idea in 1973. It faces well-known difficulties, such as cases of preemption: if two assassins both aim at a victim and the first shot kills him, the first shot caused the death even though, without it, the second would have done so. Still, counterfactual dependence remains central to how scientists, historians and courts think about causes.
 
-Counterfactual reasoning requires comparing actuality with alternatives.
+The same habit of comparing alternatives underlies planning and science. An agent choosing between two actions imagines the outcome of each, so planning is a kind of reasoning over unrealised futures, and a scientific simulation asks what could happen given certain laws and conditions. Risk analysis depends on keeping possibility and probability apart. Probability assigns weights to possibilities, while modal logic asks whether a possibility exists at all. A catastrophic event may be possible with a probability close to zero, and that difference matters for decisions about safety.
 
-## Causation and Possibility
+## Two Modal Mistakes
 
-Causal claims often have modal content.
+The first common mistake confuses actuality with necessity: "it happened, so it had to happen." The inference is invalid, since events can be actual without being inevitable. A related error has occupied philosophers since Aristotle's discussion of tomorrow's sea battle in *On Interpretation*: from the fact that a statement about the future is already true or false, it seems to follow that the future is fixed.
 
-To say:
-
-A caused B
-
-may imply:
-
-if A had not occurred, B would not have occurred,
-
-under relevant conditions.
-
-Causation and counterfactual dependence are closely related.
-
-## Planning
-
-Intelligence depends on possibility.
-
-An agent imagines:
-
-- action A,
-- action B,
-- possible outcomes.
-
-Planning is modal simulation.
-
-The mind reasons over unrealized futures.
-
-## Science
-
-Scientific models explore possible states.
-
-A simulation asks:
-
-Given these laws and conditions, what could happen?
-
-Prediction and explanation are deeply modal.
-
-## Risk
-
-Risk analysis distinguishes:
-
-- possible,
-- probable,
-- catastrophic.
-
-A low-probability event can still be possible.
-
-Possibility is not probability.
-
-This distinction matters in decision making.
-
-## Probability vs Modality
-
-Probability assigns weights to possibilities.
-
-Modal logic asks whether a possibility is available at all.
-
-A proposition may be:
-
-possible with probability near zero.
-
-Or impossible with probability exactly zero under the model.
-
-The concepts should not be collapsed.
-
-## Necessity and Identity
-
-Identity creates modal puzzles.
-
-If:
-
-Hesperus = Phosphorus,
-
-and both names rigidly designate Venus, Kripke argues the identity is necessary.
-
-Yet humans discovered it empirically.
-
-Modal structure can differ from epistemic discovery.
-
-## Essence
-
-What properties could an object lose and still remain the same object?
-
-Could a person have had different hair color?
-
-Probably.
-
-Could they have been a triangle?
-
-Probably not.
-
-Questions like this concern **essential** vs accidental properties.
-
-## Essential Properties
-
-An essential property is one an object must have to be what it is.
-
-An accidental property can change without destroying identity.
-
-Determining essence is a metaphysical task.
-
-Logic provides tools but not all answers.
-
-## Modal Fallacy
-
-People sometimes confuse actuality with necessity.
-
-"This happened, therefore it had to happen."
-
-That inference is invalid.
-
-Events can be actual without being inevitable.
-
-## Another Modal Fallacy
-
-From:
-
-Necessarily, if P then Q
-
-it does not always follow that:
-
-If P, then necessarily Q.
-
-Scope matters.
-
-Modal operators interact subtly with conditionals and quantifiers.
-
-## The Philosophical Lesson
-
-Necessity and possibility let logic speak not only about the actual world but about alternatives.
-
-They distinguish:
-
-- what is,
-- what could be,
-- what must be,
-- what cannot be.
-
-This creates a richer logic of reality.
-
-## The Next Question
-
-How can these modal ideas be formalized?
-
-What rules should govern:
-
-$$
-\Box
-$$
-
-and:
-
-$$
-\Diamond
-$$
-
-And why do different notions of necessity require different formal systems?
-
-The next topic is:
-
-**modal logic.**
+The second mistake is about scope. "Necessarily, if P then Q" does not imply "if P, then necessarily Q". It is necessarily true that if I know something, it is true; it does not follow that whatever I know is a necessary truth. Medieval logicians called this the difference between the necessity of the consequence and the necessity of the consequent, and it explains how a conditional can be necessary while the facts it connects remain contingent. Modal words interact subtly with conditionals and quantifiers, and many arguments for fatalism and determinism turn out to depend on placing "necessarily" in the wrong part of a sentence. Keeping track of what is, what could be, what must be and what cannot be lets logic describe not only the actual world but the alternatives around it.

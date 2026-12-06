@@ -9,30 +9,12 @@ tags:
    - communication
 ---
 
-During my student years, I had eaten enough questionable food to develop an unreasonable confidence in my stomach.
+I used to claim I could eat a hundred mussels and stay perfectly fine.
 
-This confidence had no medical basis. It came from sandwiches bought late, places inspected with very forgiving standards, and the simple fact that I had survived all previous experiments. Survival, when you are young, can easily be mistaken for immunity.
+My student years had given me an unreasonable confidence in my stomach. It had no medical basis. It came from sandwiches bought late at night, places judged by very forgiving standards, and the simple fact that I had survived every earlier experiment. When you are young, survival is easily mistaken for immunity. So mussels did not frighten me, and I talked as if cheap student food had turned my stomach into specialised equipment.
 
-So mussels did not frighten me much. I joked that I could eat a hundred of them and remain perfectly fine, as if years of cheap student food had turned my stomach into specialized equipment.
+That boast is not the part I remember best. The better memory is smaller. Someone would take a mussel, open it, squeeze lemon over it and hand it to me. If the hand belonged to a woman I liked, I was ready to declare that particular mussel better than all the others. The food had not changed, and the shellfish did not know who was holding it, yet the gesture improved the whole bite.
 
-The claim was nonsense.
+Memory has kept the ridiculous detail and dropped the heroic one. The hundred mussels are only a number in a joke; what remains is the lemon, the open shell, and the small ceremony of being handed food in the street. For a second someone had chosen to do something for me, and I was young enough to read a great deal into it.
 
-The better memory was smaller.
-
-Someone would take a mussel, open it, add lemon, and hand it to me. If the hand belonged to a woman I liked, I was prepared to declare that particular mussel better than all the others.
-
-The food had not changed. The shellfish did not know who was holding it. Yet a small gesture was enough to improve the entire bite.
-
-That is probably the only part of my old theory I still trust.
-
-Not the invincible stomach.
-
-The hand.
-
-The older I get, the more I distrust the heroic version of memory. We like to pretend that important things announce themselves clearly. In reality, memory often keeps the ridiculous detail: the lemon, the shell, the small ceremony of someone handing you food in the street.
-
-Maybe that is why the mussel stayed. It was not about appetite. It was about being chosen for one small second, about receiving something ordinary as if it had briefly become personal.
-
-A hundred mussels would have been only a number.
-
-One handed with care became a memory.
+Of all my theories from that time, it is the only one I still believe. The stomach was never invincible. The hand made the difference.

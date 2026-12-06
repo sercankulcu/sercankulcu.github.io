@@ -9,14 +9,32 @@ tags:
   - computing-history
 ---
 
-GitHub Actions reached general availability on November 13, 2019, extending a beta period that began in August 2019. The feature added a built-in CI/CD system to GitHub repositories, letting developers define automated workflows in YAML files stored at `.github/workflows/`. A workflow specified triggers (push to a branch, pull request opened, release created, scheduled cron, or manual dispatch), jobs (each running in an isolated virtual machine), and steps (shell commands or reusable “actions” from the GitHub Marketplace). GitHub provided hosted runners on Ubuntu (2-core, 7GB RAM), Windows, and macOS at no cost for public repositories, with paid minutes for private repositories starting at $0.008 per minute for Linux.
+GitHub announced the general availability of GitHub Actions at its Universe conference on November 13, 2019. The name was already familiar. Actions had first appeared in a limited beta in October 2018 as a general automation tool, and in August 2019 GitHub added CI/CD to it and opened a wider beta. What changed this week is that the feature is now a supported product, with prices, limits and a promise that it is here to stay.
 
-The GitHub Marketplace launched simultaneously with thousands of community-contributed actions for common steps: `actions/checkout` to clone a repository, `actions/setup-node` or `actions/setup-python` to configure a language runtime, deployment actions for AWS, Azure, and Google Cloud, and security scanning integrations. Because actions were just Docker containers or JavaScript modules, any team could publish a reusable step. The self-hosted runner option (launched November 2019) allowed jobs to run on a team's own hardware, addressing compliance requirements or performance needs that GitHub-hosted runners couldn't meet.
+## What it is
 
-Before GitHub Actions, the dominant CI/CD tools in open-source projects were Travis CI (which had long offered free pipelines for GitHub repositories) and CircleCI. The integration of CI directly into the platform reduced the friction of setting up a pipeline from authorizing an external OAuth app and configuring webhooks to adding a YAML file.
+In plain words, Actions is a build server that lives inside the repository. A workflow is a YAML file stored under `.github/workflows/`. It says when to run (a push to a branch, a new pull request, a release, a cron schedule or a manual trigger), which jobs to run, and which steps each job contains. Each job runs on a fresh virtual machine. A step is either a shell command or a reusable "action" written by someone else.
+
+GitHub provides hosted runners on Ubuntu, Windows and macOS. A Linux runner is a 2-core virtual machine with 7 GB of RAM. A matrix build can run the same tests on several operating systems and language versions in parallel, which used to need a lot of configuration work on other services.
+
+The price model is simple. Public repositories run for free. Private repositories get an included number of minutes on every plan (2,000 a month on the free plan) and then pay per minute, starting at $0.008 for Linux; Windows and macOS minutes cost more. Teams that need their own hardware, for compliance or for speed, can register self-hosted runners, which also became generally available at Universe and cost nothing to use.
+
+## The Marketplace is the real idea
+
+Every action is a Docker container or a JavaScript module, so anyone can publish one. The GitHub Marketplace already lists actions for the common steps: `actions/checkout` clones the repository, `actions/setup-node` and `actions/setup-python` install a runtime, and vendors publish their own actions for deploying to AWS, Azure or Google Cloud and for security scanning. A workflow becomes a list of small building blocks instead of a long shell script copied from project to project.
+
+This is also the main risk. A third-party action runs with access to the job, and sometimes to its secrets. Pinning an action to a specific version or commit, rather than to a moving branch, is going to matter.
+
+## Why this matters now
+
+For years the default CI service for open-source projects on GitHub was Travis CI, which gave free builds to public repositories. CircleCI was the other common choice. Both work well, but both sit outside GitHub: you authorize an OAuth app, the service receives webhooks, and the build status comes back to the pull request. With Actions, setting up a pipeline is reduced to adding one file.
+
+The timing is also interesting. Travis CI was bought by Idera in January 2019, and reports of layoffs among its engineering staff followed a few weeks later. Many maintainers have been wondering how long the generous free tier will last. GitHub, owned by Microsoft since 2018, is now offering the same thing built in, with Microsoft's Azure capacity behind it.
+
+My view is that convenience will win here more than features. Jenkins is more flexible and GitLab CI has been integrated with its own platform for years, but most open-source projects already live on GitHub, and a CI system that needs no extra account is hard to argue with. The cost is more dependence on one platform: the workflow files, the Marketplace actions and the runners are all GitHub-specific, and moving a project away will now mean rewriting its pipeline too.
 
 ## Afterwards
 
-In November 2020, Travis CI deprecated its free tiers for open-source projects, which accelerated migration to GitHub Actions. By 2021, GitHub Actions had become the most commonly used CI platform for new open-source projects on GitHub, with Jenkins, GitLab CI, and CircleCI as primary alternatives in enterprise contexts.
+In November 2020, Travis CI ended its unlimited free builds for open-source projects, which pushed many projects to move to GitHub Actions. In the following years Actions became one of the most common CI choices for new open-source projects on GitHub, while Jenkins, GitLab CI and CircleCI remained common in company settings.
 
-**Sources:** [GitHub Actions now supports CI/CD (GitHub Blog)](https://github.blog/news-insights/product-news/github-actions-now-supports-ci-cd/)
+**Sources:** [GitHub Actions now supports CI/CD (GitHub Blog)](https://github.blog/news-insights/product-news/github-actions-now-supports-ci-cd/), [New from Universe 2019 (GitHub Blog)](https://github.blog/news-insights/product-news/universe-day-one/), [Idera acquires Travis CI (TechCrunch)](https://techcrunch.com/2019/01/23/idera-acquires-travis-ci/)

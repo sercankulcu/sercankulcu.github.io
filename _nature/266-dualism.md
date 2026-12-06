@@ -13,387 +13,44 @@ tags:
    - consciousness
 ---
 
-You can measure a brain.
+You can weigh a brain, measure its temperature and record its electrical activity. Can you measure a thought in the same way? A brain occupies space; a belief does not seem to be anywhere in particular. This difference inspired one of philosophy's most lasting views, **dualism**: the claim that mind and matter are not simply the same kind of thing.
 
-Can you measure a thought in the same way?
+The idea is far older than modern philosophy. Many religious and philosophical traditions distinguish body from soul, although they mean quite different things by these words. Plato's *Phaedo* argues for a soul that survives the body; Aristotle, by contrast, treated the soul as the form of a living body rather than a separate thing. The version that shaped modern debate came later, from René Descartes.
 
-A brain occupies space.
+## Descartes' Arguments
 
-A belief does not seem to.
+Descartes divided reality into two kinds of substance: *res extensa*, extended substance that occupies space, and *res cogitans*, thinking substance. Matter has size and shape; mind thinks. His route to this view began with doubt. In the *Meditations on First Philosophy* (1641) he tried to doubt everything he could, including the existence of his own body, and found that the act of doubting could not itself be doubted. The conclusion he had stated earlier in the *Discourse on Method* (1637), "I think, therefore I am", made the thinking self seem more certain than anything physical.
 
-This difference inspired one of philosophy's most enduring views:
+From this he built two arguments. The first is from conceivability: he could clearly conceive of his mind existing without his body, so the two must be distinct. Modern critics doubt whether being able to conceive something shows that it is really possible, and this objection runs through the whole debate. The second is from divisibility. A body can be divided into parts, Descartes argued in the Sixth Meditation, but the mind cannot; one cannot have half a mind that wills and half that understands. So they must have different natures. Contemporary neuroscience weakens this argument considerably, since memory, language, perception and emotion turn out to depend on separable systems that can be damaged one at a time.
 
-**dualism**.
+## Kinds of Dualism
 
-Mind and matter, dualists argue, are not simply the same kind of thing.
+Dualism is not one position. **Substance dualism**, the strongest form, says the mind is a distinct nonphysical substance joined to a physical body. **Property dualism** says there is only one kind of substance, physical, but some of its properties, especially conscious experiences, are not physical properties. David Chalmers defended a version in *The Conscious Mind* (1996), calling it "naturalistic dualism" because it sees consciousness as lawfully tied to physical processes. **Predicate dualism**, the weakest form, claims only that mental vocabulary cannot be cleanly translated into physical vocabulary, which is a claim about descriptions rather than about what exists. Criticisms of one form often do not apply to the others.
 
-## Historical Roots
-
-Dualistic ideas are much older than modern philosophy.
-
-Many traditions distinguish:
-
-- body,
-- soul.
-
-But different religious and philosophical traditions mean different things by these terms.
-
-## Cartesian Dualism
-
-René Descartes gave the most famous modern formulation.
-
-He distinguished:
-
-**res extensa** — extended substance,
-
-from:
-
-**res cogitans** — thinking substance.
-
-Matter occupies space.
-
-Mind thinks.
-
-## Cogito
-
-Descartes' famous argument begins with doubt.
-
-Even if everything else is doubted, the act of doubting itself seems undeniable.
-
-Hence:
-
-I think, therefore I am.
-
-The thinking self appeared more certain than the external body.
-
-## Conceivability
-
-Descartes argued that he could clearly conceive mind without body.
-
-Therefore they seemed distinct.
-
-Modern philosophers dispute whether conceivability establishes metaphysical separability.
-
-## Divisibility Argument
-
-Bodies appear divisible.
-
-A mind, Descartes argued, seems indivisible.
-
-This suggested they have different natures.
-
-But contemporary neuroscience reveals extensive functional decomposition of mind.
-
-## Substance Dualism
-
-The strongest form says:
-
-mind is a distinct nonphysical substance.
-
-The brain and body are physical.
-
-The person contains both.
-
-## Property Dualism
-
-A weaker form says there is only physical substance, but some mental properties are irreducibly nonphysical.
-
-Consciousness is often the focus.
-
-This preserves much of physical ontology while resisting reduction.
-
-## Predicate Dualism
-
-An even weaker distinction says mental vocabulary cannot be translated cleanly into physical vocabulary.
-
-This is primarily about descriptions rather than substances.
-
-## Why Dualism Feels Intuitive
-
-Pain does not feel like an electrical signal.
-
-A thought about infinity does not seem spatially located.
-
-First-person experience looks unlike third-person physics.
-
-Dualism takes this appearance seriously.
-
-## First-Person vs Third-Person
-
-Science describes brains publicly.
-
-Experience is privately lived.
-
-This epistemic asymmetry can motivate ontological dualism.
-
-But different ways of knowing do not necessarily imply different kinds of substance.
+The view feels natural for good reasons. Pain does not feel like an electrical signal, and a thought about infinity does not seem to have a location. Science describes brains from the outside, publicly; experience is lived from the inside, privately. Dualism takes this contrast seriously. Its critics answer that two different ways of knowing something do not prove that there are two different things to know, but the contrast remains the main source of dualism's appeal.
 
 ## The Interaction Problem
 
-If mind is nonphysical, how does it affect the body?
+The great difficulty for substance dualism is interaction. An intention seems to cause an arm to move; an injury seems to cause pain. If the mind is nonphysical, how can these causal links work in both directions?
 
-An intention seems to cause:
+The objection was put most sharply by Princess Elisabeth of Bohemia, who wrote to Descartes in May 1643 asking how a thinking substance without extension could move the body. Movement, as the physics of the time understood it, required contact and pushing, and something without extension can neither touch nor push. Descartes' replies did not satisfy her, and the correspondence is now seen as one of the clearest early statements of the problem. In *The Passions of the Soul* (1649) Descartes named the pineal gland, a small structure deep in the brain, as the main site where mind and body meet. Modern neuroscience gives the pineal gland no such role, and in any case choosing a location does not explain how two different substances could affect each other there.
 
-an arm movement.
+Modern physics sharpens the difficulty. As the previous essay noted, if every neural event already has a sufficient physical cause, there seems to be no place for a nonphysical mind to act, and a nonphysical push on neurons might also seem to violate conservation of energy. Some dualists reply that a mind might select among physically possible outcomes without adding energy. Others, such as the neuroscientist John Eccles, looked to quantum indeterminacy for that opening. But randomness is not the same as control, and quantum mechanics by itself gives no support to dualism. Any such proposal needs a precise mechanism and evidence, and neither has been provided.
 
-A physical injury causes:
+## Escape Routes
 
-pain.
+Dualists have long tried to avoid the problem rather than solve it. Gottfried Leibniz proposed **pre-established harmony**: mind and body never interact but run in perfect parallel, like two clocks set by God to keep the same time. Nicolas Malebranche's **occasionalism** said that God brings about the bodily event on the occasion of each mental one. Both views depend on a larger theological framework and are not scientific explanations.
 
-Dualism must explain two-way interaction.
+Property dualists more often accept **epiphenomenalism**: brain processes cause conscious experiences, but experiences cause nothing. This keeps physics intact at a high price. Natural selection works only on differences that have effects, so if consciousness has no effects, the epiphenomenalist must explain why it so reliably accompanies the brain processes that help organisms survive.
 
-## Princess Elisabeth's Challenge
+## Dualism and the Brain
 
-Princess Elisabeth of Bohemia famously pressed Descartes on this point.
+The strongest pressure on dualism comes from the brain sciences. Strokes and injuries can remove the ability to speak, to recognise faces or to form new memories. Anaesthesia can switch consciousness off and on. In split-brain patients, cutting the connection between the hemispheres divides access to information, which is odd if thought belongs to one indivisible soul. In dementia, memory, judgment and personality fade as brain tissue is lost.
 
-How can an unextended mind causally move an extended body?
+A dualist can always reply that the brain is the instrument through which the mind acts, so damaging the instrument damages the performance. This is logically consistent. But the more closely every aspect of mental life tracks the brain, the less work a separate substance seems to do. If memory, personality and reasoning all depend on tissue, it becomes unclear what the nonphysical mind contributes.
 
-The objection remains central.
+Near-death and out-of-body experiences are sometimes offered as evidence in the other direction. The reports are psychologically and culturally significant, but they do not show mental activity independent of the brain. Out-of-body experiences can even be produced by stimulating particular brain regions, which suggests they arise from disturbed processing of bodily signals. Substance dualism makes survival after death conceptually possible, but conceptual possibility is not evidence.
 
-## Pineal Gland
+Modern property dualism rests less on these cases than on arguments about consciousness. Frank Jackson's Mary, who knows every physical fact about colour but has never seen red, and the conceivable zombie, physically identical to us but without experience, are both used to argue that physical facts do not exhaust all facts. The physicalist replies to them belong to the next essay. Here the important point is that these arguments concern what is metaphysically possible, which ties the philosophy of mind to modal logic, and that is why experiments alone cannot settle them. Some philosophers try a middle path, treating the mental and the physical as two aspects of one underlying reality, a view that goes back to Spinoza and is not Cartesian dualism at all.
 
-Descartes proposed the pineal gland as an important interaction site.
-
-Modern neuroscience rejects this as a solution.
-
-Choosing a location does not explain cross-substance causation.
-
-## Physical Causal Closure
-
-Modern physics appears to explain physical events through physical interactions.
-
-If every neural event has sufficient physical causes, where does a nonphysical mind enter?
-
-This creates pressure on interactionist dualism.
-
-## Conservation Laws
-
-A nonphysical influence might seem to alter physical trajectories.
-
-Would this conflict with:
-
-- energy conservation,
-- momentum conservation?
-
-The issue is complex, but dualism needs a coherent interaction account.
-
-## Epiphenomenalism
-
-Property dualists sometimes avoid interaction by saying:
-
-physical brain processes cause conscious experience,
-
-but experience does not cause physical behavior.
-
-This is **epiphenomenalism**.
-
-## The Evolution Problem
-
-If consciousness has no causal effect, why would natural selection favor it?
-
-Selection acts on causal differences.
-
-An epiphenomenalist needs an account of why consciousness systematically accompanies adaptive processing.
-
-## Parallelism
-
-Another historical solution says mind and body do not directly interact.
-
-They unfold in coordinated parallel.
-
-Leibniz's pre-established harmony is a famous version.
-
-This requires a larger metaphysical framework.
-
-## Occasionalism
-
-Occasionalist theories historically proposed divine intervention coordinating mental and physical events.
-
-Such views are theological rather than standard scientific explanations.
-
-## Dualism and Neuroscience
-
-Brain lesions alter:
-
-- language,
-- memory,
-- personality,
-- consciousness.
-
-Anesthesia can eliminate conscious experience.
-
-These findings show extraordinarily tight mind–brain dependence.
-
-## Can Dualism Accommodate This?
-
-Yes, logically.
-
-A dualist can say the brain is the interface required for mental expression.
-
-But the tighter the dependence, the less explanatory work a separate substance appears to do.
-
-## Split-Brain Cases
-
-If one indivisible soul underlies thought, why can neural disconnection divide access to information?
-
-Dualism can propose answers.
-
-But distributed brain organization fits such evidence more naturally.
-
-## Dementia
-
-Neurodegeneration can change:
-
-- memory,
-- judgment,
-- personality.
-
-If a nonphysical mind stores all these independently, why do they degrade with brain tissue?
-
-Again, dualism can accommodate dependence but must explain it.
-
-## Near-Death Experiences
-
-Near-death experiences are sometimes offered as evidence for dualism.
-
-Reports are psychologically and culturally important.
-
-But they do not currently establish mental function independent of the brain.
-
-Extraordinary ontological conclusions require strong evidence.
-
-## Out-of-Body Experiences
-
-People can experience being located outside their body.
-
-Neuroscience can induce or associate similar distortions with multisensory processing.
-
-The experience itself does not prove literal separation.
-
-## Survival After Death
-
-Substance dualism makes survival after bodily death conceptually possible.
-
-But possibility is not evidence.
-
-Whether personal consciousness survives death is an empirical and metaphysical question not settled by dualism alone.
-
-## The Knowledge Argument
-
-Mary's room is often used to support property dualism.
-
-Mary knows every physical fact about color vision but has never seen color.
-
-When she sees red, does she learn a new fact?
-
-If yes, physical facts may not exhaust all facts.
-
-## Ability Reply
-
-One physicalist response says Mary gains:
-
-- a new ability,
-- a new form of acquaintance,
-
-not a new nonphysical fact.
-
-The debate remains influential.
-
-## Zombie Argument
-
-If a physically identical being without consciousness is conceivable, property dualists argue consciousness is not identical to physical structure.
-
-Physicalists challenge the conceivability-to-possibility step.
-
-## Modal Dualism
-
-These arguments rely heavily on what is metaphysically possible.
-
-They connect philosophy of mind to modal logic.
-
-Empirical evidence alone does not resolve them.
-
-## Dual-Aspect Views
-
-Some theories say mental and physical are two aspects of one underlying reality.
-
-These are not standard Cartesian dualism.
-
-They attempt to preserve difference without separate substances.
-
-## Interaction Without Energy Transfer?
-
-Some dualists argue causation need not involve energy addition.
-
-A nonphysical cause might select among physically possible outcomes.
-
-But such proposals need precise mechanisms and evidence.
-
-## Quantum Appeals
-
-Quantum indeterminacy is sometimes invoked to create "space" for mind–body interaction.
-
-Randomness does not automatically provide a causal channel for nonphysical minds.
-
-Quantum mechanics does not by itself support dualism.
-
-## Explanatory Motivation
-
-Dualism remains attractive because subjective experience seems qualitatively unlike physical description.
-
-Even a complete neural model appears to leave:
-
-what-it-is-like.
-
-This intuition drives modern property dualism.
-
-## Cost of Dualism
-
-Dualism introduces additional ontology.
-
-Ockham's razor asks:
-
-Do we need it?
-
-If physical theories explain behavior and cognition, adding nonphysical substance may be explanatorily expensive.
-
-## Benefit of Dualism
-
-Its strength is that it refuses to explain away the apparent uniqueness of conscious experience.
-
-It takes first-person reality seriously.
-
-The challenge is integration with physical causation.
-
-## Dualism Is Not One Position
-
-We should distinguish:
-
-- substance dualism,
-- property dualism,
-- interactionism,
-- epiphenomenalism.
-
-Criticisms do not apply equally to all.
-
-## The Philosophical Lesson
-
-Dualism captures a genuine intuition:
-
-mind seems unlike matter.
-
-But the theory must explain why mental life tracks brain function so closely and how mental states participate in a physically described world.
-
-The interaction problem remains its greatest burden.
-
-## The Next Question
-
-The dominant scientific alternative rejects a separate mental substance.
-
-Perhaps mind is entirely physical.
-
-But what exactly does **physicalism** claim?
-
-That is the next topic:
-
-**Physicalism and Materialism.**
+Gilbert Ryle mocked Cartesian dualism in *The Concept of Mind* (1949) as the doctrine of "the ghost in the machine", and Ockham's razor asks whether we need the ghost: if physical theories can explain behaviour and cognition, an extra substance is expensive. Yet dualism's lasting merit is that it refuses to explain away what makes conscious experience seem unique. Even a complete neural model appears to leave out what it is like to be the person having the experience. The burden that dualism has never put down is to show how something so unlike matter could track the brain so closely and still take part in a world that physics describes as closed.

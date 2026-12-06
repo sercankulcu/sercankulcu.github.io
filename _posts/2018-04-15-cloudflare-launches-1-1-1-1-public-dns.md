@@ -9,11 +9,33 @@ tags:
   - technology-history
 ---
 
-Cloudflare launched its public DNS resolver at the IP address 1.1.1.1 on April 1, 2018 — deliberately choosing April Fool's Day for a memorable launch date — in partnership with APNIC (Asia-Pacific Network Information Centre). APNIC had owned the 1.1.1.1 address for years but had been unable to use it productively because router firmware worldwide had hardcoded it as a test address, flooding it with junk traffic; the partnership gave Cloudflare access to the memorable address while APNIC gained research data on global DNS query patterns. Cloudflare's anycast network (servers in 150+ cities at that time) delivered median global response times of ~14 ms according to independent tracking by DNSPerf.com, compared to ~34 ms for Google's 8.8.8.8 (launched December 2009) and ~20 ms for OpenDNS's 208.67.222.222 (launched 2006) — making Cloudflare's claim of "the world's fastest DNS resolver" defensible at launch. The secondary resolver address was 1.0.0.1.
+Cloudflare launched its public DNS resolver at 1.1.1.1 on April 1, 2018. The date was a small joke: written the American way, April 1 is 4/1, and the launch went ahead on April Fool's Day so that nobody would forget it. The secondary address is 1.0.0.1. Two weeks on, it is worth writing down what it actually is and why it got so much attention.
 
-The privacy commitments were more detailed than previous public resolvers: Cloudflare published a policy promising not to sell DNS query data to advertisers or use it for ad targeting, to purge all logs of IP addresses within 24 hours, and to retain only aggregate statistics. KPMG was contracted to audit Cloudflare's actual practices against the stated policy. This was a direct response to the context of the launch: the US Congress had repealed FCC broadband privacy rules in March 2017, legally permitting ISPs to sell customers' browsing histories (which DNS queries effectively reveal — every domain you visit generates a DNS lookup). By using a third-party resolver instead of the ISP-assigned default, users could prevent ISP-level logging of domain queries, though Cloudflare itself then became the logging party under its stated privacy constraints.
+## What a resolver does
 
-DNS over HTTPS (DoH) support was available from launch at https://cloudflare-dns.com/dns-query, and DNS over TLS (DoT) at port 853 on cloudflare-dns.com — both protocols wrapping DNS queries in encrypted transport to prevent observation or modification by network intermediaries (eavesdroppers, ISPs, or rogue routers). Traditional DNS operated on UDP port 53 in plaintext since 1983, meaning that even when a website used HTTPS, the domain name lookup that preceded the connection was visible to any network observer.
+Every time you type a domain name, your device asks a resolver to turn that name into an IP address. Most people never choose a resolver; they use whatever their ISP hands out automatically. That resolver therefore sees a list of every site the household visits, with timestamps. Public alternatives existed long before Cloudflare: OpenDNS since 2006 and Google Public DNS at 8.8.8.8 since December 2009. Cloudflare's pitch was that its service would be both faster and more private than these.
+
+## The address
+
+The address itself has a story. 1.1.1.1 belongs to APNIC, the regional internet registry for the Asia-Pacific region. APNIC had held it for years but could not use it, because many devices and networks had used 1.1.1.1 as a placeholder or test address, so it received a constant flood of junk traffic. Cloudflare offered its network to absorb and study that traffic, and in exchange it could run the resolver on the address. APNIC gets research data on the garbage; Cloudflare gets an address that anyone can remember. The same history also means that 1.1.1.1 does not work on some networks yet, where a router or a hotspot portal still treats it as its own internal address.
+
+## Speed
+
+Cloudflare runs an anycast network in more than 150 cities, so a query is usually answered by a nearby data centre. Its launch post cited DNSPerf, an independent monitoring service, which put 1.1.1.1 at around 14 ms average response time worldwide. On DNSPerf's public rankings at the time, OpenDNS was at about 20 ms and Google's 8.8.8.8 at about 34 ms. These are averages across many test locations, and what you feel at home depends on your own distance to the nearest server, but the claim of "the fastest resolver" was defensible.
+
+## Privacy
+
+The more interesting part is the privacy promise. Cloudflare said it would never write the querying IP address to disk, would wipe all logs within 24 hours, and would not use the data for advertising. It also retained KPMG to audit these practices every year, which is more than earlier public resolvers had offered.
+
+The timing explains why this mattered. In March 2017 the US Congress repealed the FCC's broadband privacy rules before they took effect, which left American ISPs free to use and sell customers' browsing data. DNS queries are a cheap way to collect exactly that, because nearly every connection starts with a lookup. Moving to a third-party resolver takes that view away from the ISP, although it hands it to the resolver operator instead. With 1.1.1.1 you are trusting Cloudflare and its auditor rather than your ISP.
+
+## Encryption
+
+Classic DNS has run in plain text over UDP port 53 since the 1980s. Even when a website uses HTTPS, the lookup before the connection can be read, and even changed, by anyone on the path. 1.1.1.1 supports both newer fixes from launch: DNS over TLS on port 853 and DNS over HTTPS at https://cloudflare-dns.com/dns-query. Both are open standards, though support in operating systems and browsers is still thin, so most users today get the speed and the logging policy but not yet the encryption.
+
+## My view
+
+I like the service and I like that the privacy policy comes with an audit. My hesitation is about concentration. Cloudflare already sits in front of a large share of the web, and if many people move their DNS to it, more of the internet's traffic data passes through one company. A resolver is a decision about whom you trust, and I would rather people made that decision knowingly than by default.
 
 ## Afterwards
 

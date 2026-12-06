@@ -10,64 +10,16 @@ tags:
    - chance
 ---
 
-I watched *Pulp Fiction* on a night when I was too tired for a complicated film.
+Chronology gives events sequence; editing gives them meaning. I learned the difference from *Pulp Fiction*, on a night when I was too tired for a complicated film, which was bad planning. A friend had given me the DVD and said only, "Watch it." I started without knowing anything about its structure, and half an hour later I was convinced that either I had missed something or the film had.
 
-This was bad planning.
+Then I realised the confusion was part of the entertainment. Tarantino does not arrange events in the order they happened. Once I stopped demanding that courtesy, a different question became more interesting than "what happens next?" The question was: why am I being shown this now? Vincent Vega is shot dead in Butch's story, and then, in the final section, he walks into a diner alive and eats breakfast. Nobody has been resurrected. The film has simply moved us to an earlier morning. But the knowledge of his death travels backward with us and changes every ordinary thing he does. The event is the same; only our position has changed.
 
-A friend had given me the DVD and said only, “Watch it.” I began without knowing the structure. Half an hour later, I was convinced either I had missed something or the movie had.
+The dialogue surprised me even more. We expect criminals to talk about crime. The people in *Pulp Fiction* talk about what a hamburger is called in France, foot massages, television pilots and coffee, then commit terrible violence and go back to the conversation. The effect is unsettling because villains usually help us by behaving like villains. These people behave like people, and that makes it harder to keep them at a comfortable distance.
 
-Then I realized the confusion was part of the entertainment.
+Jules was the character I carried away. A man bursts out of a bathroom and empties a gun at him and Vincent from a few metres away, and every bullet misses. The two men live through exactly the same physical event. Vincent calls it luck. Jules decides it was a message and resolves to leave his life behind. Whether a miracle really happened hardly matters; the interpretation creates the consequence. Two people can survive the same accident, and one goes on exactly as before while the other changes his work, his habits or his direction. The event does not contain the future. The meaning we give it helps to produce the future.
 
-The film does not arrange events in the order they happened. Once I stopped demanding that courtesy, another question became more interesting than “what happens next?”
+Years later I had a minor car accident. Nobody was hurt, the damage was repairable, and objectively it was not an important event. Still, for several weeks I drove differently. A friend who heard the story said, "You were lucky." He was right, and at the same time I understood Jules a little better. What mattered was not what had happened on the road but what I decided it meant.
 
-Why am I seeing this now?
+Objects carry unusual weight in the film as well: a gold watch passed down through a family, a briefcase whose contents we never see, a wallet with a rude word on it. None of them means anything by itself. People attach memory, danger, honour or desire to them, and we do the same all the time. An old ticket is just paper to everyone except the person who kept it.
 
-That question changed the way I watched stories.
-
-Chronology gives events sequence. Editing gives them meaning.
-
-A character can die and later walk into a room alive without resurrection, simply because the storyteller has moved us to an earlier point. The knowledge of the death follows us backward, changing every ordinary gesture the character makes.
-
-The event is the same.
-
-Our position is different.
-
-The dialogue surprised me even more. Criminals are expected to discuss crime. The people in *Pulp Fiction* discuss hamburgers, foot massages, television pilots, coffee and names, then commit acts of terrible violence and return to conversation.
-
-The effect is unsettling because villains usually help us by behaving like villains.
-
-These people behave like people.
-
-Jules became the character I carried away from the film. Bullets miss him and Vincent, and the two men experience the same physical event. Vincent calls it luck. Jules decides it is a message.
-
-Whether a miracle objectively occurred is almost irrelevant.
-
-Interpretation creates the consequence.
-
-Two people can survive the same accident. One continues exactly as before. The other changes careers, relationships, religion, habits or direction.
-
-The event does not contain the future.
-
-The meaning assigned to it helps produce the future.
-
-Years later I had a minor car accident. Nobody was hurt, the damage was repairable, and objectively the event was not important. Still, for several weeks I drove differently. A friend who heard the story said, “You were lucky.”
-
-He was right.
-
-I also understood Jules.
-
-Objects acquire unusual gravity in the film: a watch, a briefcase, a wallet. None has meaning by itself. People attach memory, danger, honor or desire to them.
-
-We do this constantly.
-
-An old ticket is paper to everyone except the person who kept it.
-
-When the film ended that first night, I immediately replayed the opening.
-
-Nothing in the scene had changed.
-
-But it was no longer the beginning.
-
-The movie had rearranged my understanding without altering a frame.
-
-That was the trick I admired most.
+When the film ended that first night, I immediately played the opening scene again. Nothing in it had changed, yet it no longer felt like the beginning, because I now knew where it sat in the story. The film had rearranged my understanding without altering a single frame, and that was the trick I admired most.

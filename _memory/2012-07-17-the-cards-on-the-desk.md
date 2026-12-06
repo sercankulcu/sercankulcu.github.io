@@ -8,34 +8,14 @@ tags:
    - humor
 ---
 
-The intern had brought a deck of playing cards to work.
+The intern spread a deck of playing cards across the desk and began telling fortunes. Solitaire on the computer would at least have looked like the normal kind of office boredom. This was something else: the intern had brought real cards to work, and the fortunes were being read in the middle of a working day.
 
-This was already unusual. Instead of playing Solitaire on the computer, which would at least have looked like a conventional form of office boredom, the intern spread the cards on the desk and began telling fortunes.
+I did not expect an intern to behave like an experienced employee. Internships exist partly because people are still learning what work looks like, and I was ready for unfinished tasks, basic questions and long stretches of uncertainty. I had not realised that preventing fortune-telling might also be part of my job.
 
-I did not expect an intern to behave like an experienced employee. Internships exist partly because people are still learning what work looks like, and I was prepared for unfinished tasks, basic questions, and long periods of uncertainty. I had not realized that one of my responsibilities might include preventing fortune-telling.
+Then the manager saw the cards. The manager did not say anything to the intern. The manager came to me.
 
-Then the manager saw the cards.
+Nothing needed investigating. The evidence was on the desk, neatly arranged, and the person responsible was sitting right behind it. A direct word would have taken ten seconds. Instead, the problem went up the hierarchy and came back down to me, as if I had dealt the cards myself.
 
-The manager did not speak to the intern.
+I think the day stayed with me because it showed me plainly how responsibility moves in an office. It does not go to the person who did something. It goes to the person who is easiest to hold accountable, and that is usually whoever sits one step above the problem. I had not agreed to that role. I found out that I had it when the manager came to me instead of the intern.
 
-The manager spoke to me.
-
-That was when I discovered that responsibility in an office can travel faster than information. The cards were on someone else’s desk, the fortune belonged to someone else, and somehow I had become the person who should have prevented the event.
-
-The strange thing was that the intern’s mistake was not even hidden. There was no complicated investigation required. The evidence was physical, visible, and arranged neatly on the desk. Direct communication seemed possible.
-
-Instead, the problem moved through hierarchy and arrived at me.
-
-Afterward I wrote that interns should be selected the way people select watermelons. Examine carefully. Tap the surface. Listen. Hope for the best.
-
-It was not a serious hiring method, but neither was the day.
-
-## Under The Cards on the Desk
-
-The scene becomes clearer to me now because it stayed small. The map would miss the important part, because the important part is the mood of being there.
-
-A location can hold the feeling better than a full explanation can. That small resistance to disappearance is enough.
-
-Masadaki kartlar açıklık vaat eder. Ne varsa ortadadır, herkes görür, kimse bilinmeyene sığınamaz. Fakat insan ilişkilerinde kartları açmak bile bazen yalnızca başka bir saklanma biçimidir.
-
-Çünkü görünen şey her zaman niyet değildir. Masanın üzeri düzenli olabilir; asıl karışıklık hâlâ bakanların içinde durur.
+Afterwards I wrote that interns should be chosen the way people choose watermelons: look carefully, tap the surface, listen, and hope for the best. It was not a serious hiring method, but it was not a serious day either. Still, there was something honest in it. With a watermelon, you only know what you have once it is open on the table, and by then it is yours.

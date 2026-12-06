@@ -9,48 +9,14 @@ tags:
    - humor
 ---
 
-There was an older man near a metro exit who sold meatballs late at night.
+It was after ten, the evening was ending, and someone said they were hungry. That was usually how it started. We would walk toward a metro exit in Ankara, and there he would be: an older man selling meatballs late at night. I believed his meatballs were among the best in the city.
 
-I remember the hours roughly: after ten, before the night was completely over.
+There was one problem with this review. I had usually been drinking before I ate them, which made the evidence unreliable.
 
-I also remember believing that his meatballs were among the best in Ankara.
+The place had its own logic all the same. There was no reservation, no menu worth discussing, and no reason to compare sauces. There was hot food at exactly the moment hot food seemed necessary, and late-night hunger is very generous to cooks. Maybe the meatballs really were excellent. Maybe the cold air, the tiredness, the alcohol and the feeling that the night was nearly over had improved them. I never settled the question, and it never seemed important.
 
-There was one problem with the review.
+What mattered was that the man became part of the route home. I knew the city's landmarks, but when I think of those years, it is this kind of place that comes back first: one seller outside a station, waiting at the point where the evening had already happened.
 
-I had usually been drinking before I ate them.
+Years later I could not describe the recipe or tell you the price, and I could not point to the exact spot where he stood. I remember the hour, the metro exit, and eating there more than once. I remember thinking the meatballs were very good.
 
-This made the evidence unreliable.
-
-Still, the place had its own logic. The evening would be ending, the streets quieter, and someone would say they were hungry. We would walk toward the metro, and there he would be.
-
-No reservation.
-
-No menu worth discussing.
-
-No reason to compare sauces.
-
-Just hot food at exactly the moment hot food seemed necessary.
-
-Late-night hunger is generous to cooks.
-
-The meatballs tasted excellent. Maybe they truly were excellent. Maybe cold air, tiredness, alcohol, and the knowledge that the night was nearly finished had improved them.
-
-I never solved the question.
-
-That was not important.
-
-The man became part of the route home. A city often enters memory through places like that: not landmarks, but useful corners. A seller outside a station. A shop open late. A place that appears when the rest of the evening has already happened.
-
-Years later, I could not describe the recipe. I could not tell you the price. I do not remember the exact stand.
-
-I remember the hour.
-
-I remember the metro.
-
-I remember eating there more than once.
-
-And I remember thinking the meatballs were very good.
-
-For a food critic, this is weak evidence.
-
-For a memory, it is enough.
+For a food critic, that is weak evidence. For a memory, it is enough.

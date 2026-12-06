@@ -9,12 +9,28 @@ tags:
   - computing-history
 ---
 
-Windows RT devices went on sale October 26, 2012 alongside Windows 8, led by Microsoft's Surface RT ($499 for 32GB, $699 for 64GB bundled with a Touch Cover, with the Type Cover keyboard sold separately at $129). ASUS, Dell, Lenovo, and Samsung also announced Windows RT tablets. All ran on ARM processors — primarily the NVIDIA Tegra 3 quad-core at 1.3 GHz in most devices including Surface RT — rather than the x86 CPUs that had defined Windows PCs since the early 1980s. The ARM chips offered better power efficiency: Surface RT promised up to eight hours of battery life vs. roughly five to six hours on contemporary x86 Windows 8 ultrabooks.
+Three weeks ago, on October 26, 2012, the first Windows RT devices went on sale together with Windows 8. The best known is Microsoft's own Surface RT: $499 for 32 GB, $599 with a black Touch Cover, and $699 for 64 GB with a Touch Cover. The Type Cover, with real moving keys, costs $129.99 on its own. ASUS, Dell, Lenovo and Samsung have announced Windows RT devices as well.
 
-Windows RT included a touch-optimized version of Office 2013 Home & Student (Word, Excel, PowerPoint, OneNote) — a significant inclusion — and a locked desktop that ran only Microsoft-signed software. Third-party developers could ship applications through the Windows Store as WinRT apps compiled for ARM, but the existing catalog of hundreds of thousands of x86 Windows applications would not install or run. This was not a limitation Microsoft communicated clearly in retail stores: the Surface RT looked almost identical to the Surface Pro (announced alongside it in 2012 but not shipped until February 2013), which ran full Windows 8 on an Intel Core i5 and could run any existing Windows software.
+## Windows on a phone chip
+
+What makes these machines different is the processor. Windows PCs have used x86 chips from Intel and AMD since the early 1980s. Windows RT runs on ARM, the kind of chip found in phones and the iPad. Surface RT, the ASUS VivoTab RT and the Lenovo IdeaPad Yoga 11 use NVIDIA's quad-core Tegra 3, while Dell's XPS 10 and Samsung's Ativ Tab use Qualcomm Snapdragon chips.
+
+The reason is power. ARM chips use little energy and stay cool without fans, so the tablets can be thin and silent. Microsoft promises up to eight hours of battery life for Surface RT, more than most x86 Windows 8 ultrabooks manage today.
+
+## What runs, and what does not
+
+Windows RT comes with Office 2013 Home & Student (Word, Excel, PowerPoint and OneNote) adapted for ARM. The first devices ship with a preview version, and the final version is promised as a free update. For many buyers, Office on a tablet is the main attraction.
+
+There is also a desktop, which is where the confusion starts. It looks like the Windows desktop everyone knows, with File Explorer and Internet Explorer, but it only runs software signed by Microsoft. Everything else must come from the Windows Store as a new-style app built for ARM. The huge catalogue of existing Windows programs, from Photoshop to small utilities and old games, will not install. Neither will most printer and device drivers written for x86. The store itself is still young, and many well-known apps are not there yet.
+
+Microsoft has not explained this clearly in shops. Surface RT looks almost the same as the Surface Pro, which was announced at the same June event and is expected early next year. The Pro will run full Windows 8 on an Intel Core i5 and run any Windows program. A buyer who sees "Windows" on both may reasonably expect the same software to work on both.
+
+## My view
+
+Windows RT makes sense on paper. ARM gives battery life and low cost, and a locked system is harder to infect with malware. But Windows has always been valued for one thing above all: it runs your programs. A Windows tablet that does not run Windows programs gives up that advantage and has to compete with the iPad and Android tablets on their own terms, with far fewer apps. I expect many returned units from people who did not understand the difference.
 
 ## Afterwards
 
-In July 2013, Microsoft took a $900 million inventory write-down on unsold Surface RT tablets, acknowledged poor sales, and dropped the price from $499 to $349 the same month. Windows RT 8.1 shipped in October 2013, but Windows RT devices could not be upgraded to full Windows 8.1, a logistical problem that further alienated early buyers. Microsoft discontinued Windows RT with no successor. The platform's successor was Windows 10 on ARM, not launched until 2017 on Qualcomm Snapdragon hardware. The episode presaged Apple's M1 transition in 2020, which succeeded where Windows RT had failed by maintaining full x86 application compatibility through the Rosetta 2 translation layer.
+The Surface Pro shipped in February 2013. In July 2013, Microsoft took a $900 million write-down on unsold Surface RT inventory, admitted poor sales, and cut the price from $499 to $349. Windows RT 8.1 arrived as an update in October 2013, but the application gap remained. Windows RT never got a Windows 10 version and was quietly dropped. Microsoft's next attempt, Windows 10 on ARM, did not arrive until 2017, on Qualcomm Snapdragon hardware. Apple's move to its own M1 chips in 2020 succeeded where Windows RT had failed, because Rosetta 2 let existing x86 applications keep running.
 
 **Sources:** [Microsoft announces Surface availability (Microsoft News Center)](https://news.microsoft.com/pt-pt/2012/10/22/microsoftannouncesne/), [Microsoft writes off nearly $1B to account for Surface RT bomb (Computerworld)](https://www.computerworld.com/article/1409993/microsoft-writes-off-nearly-1b-to-account-for-surface-rt-bomb.html), [Microsoft OEMs Windows 8 RT Devices (Redmond)](https://rcpmag.com/articles/2012/10/25/microsoft-oems-windows-8-rt-devices.aspx)

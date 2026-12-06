@@ -13,589 +13,84 @@ tags:
    - decision-making
 ---
 
-Reasoning connects what we know to what we conclude.
+Reasoning connects what we know to what we conclude. We reason whenever we ask what follows from something, what probably happened, what we should do, or which explanation best fits the evidence. Formal logic and probability theory give standards for these moves; human cognition supplies the actual machinery that carries them out. The two are related, but they are not the same thing, and much of the psychology of reasoning is the study of the gap between them.
 
-We reason when we ask:
+## Kinds of inference
 
-- What follows?
-- What probably happened?
-- What should I do?
-- What explanation best fits the evidence?
+An inference moves from premises to a conclusion, and the move can take several forms. **Deduction** aims at necessity: if the premises are true and the argument is valid, the conclusion must be true. All mammals are warm-blooded; whales are mammals; therefore whales are warm-blooded. **Induction** generalizes from evidence: every sample of this metal we have tested expanded when heated, so this metal probably expands when heated in general. The conclusion is likely, but not logically guaranteed. **Abduction**, a term from Charles Sanders Peirce, looks for a plausible explanation: the ground is wet, so perhaps it rained. Abduction drives diagnosis, scientific hypothesis and most everyday thinking, and it is always open to rival explanations; a sprinkler also wets the ground. When uncertainty can be measured, **probabilistic reasoning** gives a formal framework, and Bayesian reasoning in particular describes how beliefs should be updated as evidence arrives.
 
-Formal logic gives standards.
+It is important to keep two kinds of theory apart. A **normative** theory says how reasoning ought to work; logic and probability are normative. A **descriptive** theory says how people actually reason, which is the job of psychology. Mixing the two produces errors in both directions: assuming people must think logically because logic is correct, or concluding that logic is irrelevant because people often ignore it.
 
-Human cognition supplies the actual machinery.
+People are not theorem provers. We rarely derive conclusions by applying formal rules step by step. Instead we use heuristics, examples, analogies and, as Philip Johnson-Laird's theory proposes, mental models: we imagine situations in which the premises are true and accept a conclusion if it holds in all of them. This is efficient, but when we fail to imagine an alternative possibility, we accept conclusions that do not follow.
 
-The two are related but not identical.
+## Where reasoning goes wrong
 
-## Inference
+A good example is the **Wason selection task**, introduced by Peter Wason in 1966. Four cards show E, K, 4 and 7. Each has a letter on one side and a number on the other. Which cards must you turn over to test the rule "If a card has a vowel on one side, it has an even number on the other"? Most people choose E, or E and 4. The correct answer is E and 7, because only a vowel behind the 7 could break the rule. Yet when the same logical structure is put into a familiar social rule, such as "If a person is drinking beer, they must be over 18", with cards showing "beer", "cola", "25" and "16", most people correctly check the beer drinker and the 16-year-old. Reasoning depends heavily on content.
 
-An inference moves from:
-
-premises
-
-to:
-
-a conclusion.
-
-The move may be:
-
-- deductive,
-- inductive,
-- abductive,
-- probabilistic.
-
-Reasoning is broader than deduction.
-
-## Deduction
-
-Deductive reasoning aims at necessity.
-
-If the premises are true and the argument valid, the conclusion must be true.
-
-Example:
-
-All mammals are warm-blooded.
-
-Whales are mammals.
-
-Therefore:
-
-whales are warm-blooded.
-
-## Induction
-
-Induction generalizes from evidence.
-
-Example:
-
-Every observed sample of this metal expanded when heated.
-
-Therefore:
-
-this metal probably expands when heated in general.
-
-The conclusion is not logically guaranteed.
-
-## Abduction
-
-Abduction seeks a plausible explanation.
-
-Observation:
-
-the ground is wet.
-
-Possible explanation:
-
-it rained.
-
-Abduction is central to:
-
-- diagnosis,
-- science,
-- everyday reasoning.
-
-## Probabilistic Reasoning
-
-When uncertainty can be quantified, probability provides a formal framework.
-
-Bayesian reasoning updates beliefs as evidence arrives.
-
-Human reasoning often approximates this imperfectly.
-
-## Normative vs Descriptive
-
-A **normative** theory says how reasoning should work.
-
-A **descriptive** theory asks how people actually reason.
-
-Logic is normative.
-
-Psychology studies descriptive behavior.
-
-Confusing the two creates mistakes.
-
-## Humans Are Not Theorem Provers
-
-People do not usually derive every conclusion through explicit formal rules.
-
-We use:
-
-- heuristics,
-- examples,
-- mental models,
-- analogy.
-
-This can be efficient.
-
-It can also create bias.
-
-## Mental Models
-
-One theory proposes that people reason by constructing possible situations satisfying the premises.
-
-If a conclusion holds across the represented possibilities, we accept it.
-
-Failure to consider alternatives produces error.
-
-## Confirmation Bias
-
-People preferentially seek or interpret evidence supporting existing beliefs.
-
-This is **confirmation bias**.
-
-Reasoning is shaped by motivation and prior models.
-
-## Wason Selection Task
-
-The Wason selection task shows that people often struggle with abstract conditional logic.
-
-Performance improves when the same logical structure is embedded in familiar social or practical contexts.
-
-Reasoning is context-sensitive.
-
-## Conditional Reasoning
-
-From:
+The underlying logic is the conditional. From
 
 $$
 P\rightarrow Q
 $$
 
-and P,
+and $$P$$, we may infer $$Q$$; this is **modus ponens**. From $$P\rightarrow Q$$ and $$\neg Q$$, we may infer $$\neg P$$ (modus tollens), which is exactly the step most people miss with the 7 card. A common invalid move is **affirming the consequent**: from $$P\rightarrow Q$$ and $$Q$$, concluding $$P$$. If it rained, the ground is wet; the ground is wet; so it rained. The sprinkler shows why this fails.
 
-we may infer Q.
+Several other biases are well documented. **Confirmation bias** is the tendency to seek and interpret evidence in ways that support existing beliefs. **Belief bias** is judging an argument by whether its conclusion seems believable rather than whether it is valid: "All flowers need water; roses need water; therefore roses are flowers" sounds fine but is invalid, while a valid argument with an odd conclusion feels wrong. People do better on syllogisms when the content is familiar and when the problem places little load on working memory, which must hold premises, intermediate steps and alternatives at once. Add time pressure or distraction, and reasoning becomes more heuristic. Rationality, in other words, depends on resources, which is the core of Herbert Simon's idea of bounded rationality, already met in the essay on goals.
 
-This is modus ponens.
+In the 1970s Amos Tversky and Daniel Kahneman catalogued the shortcuts people use when judging probability. With the **availability heuristic**, events that come easily to mind seem more likely, so dramatic accidents are overestimated and common but quiet risks are underestimated. With **representativeness**, people judge probability by similarity to a stereotype, neglecting base rates and sample size. With **anchoring**, an initial number pulls later estimates toward it even when it is irrelevant: in one of their experiments, participants who saw a wheel of fortune stop at 10 gave a median estimate of 25 percent for the share of African countries in the United Nations, while those who saw 65 gave 45 percent.
 
-But people often make invalid moves such as:
-
-affirming the consequent.
-
-## Belief Bias
-
-People may judge an argument by whether its conclusion seems believable rather than whether the inference is valid.
-
-A valid argument with an implausible conclusion can feel wrong.
-
-Belief and logic interact.
-
-## Syllogistic Reasoning
-
-Classic syllogisms test relations among categories.
-
-Humans perform better when:
-
-- content is familiar,
-- working-memory demands are low.
-
-Formal competence is constrained by cognition.
-
-## Working Memory
-
-Complex reasoning requires maintaining:
-
-- premises,
-- intermediate steps,
-- alternatives.
-
-Limited working memory can explain many errors.
-
-Logical capacity depends on cognitive resources.
-
-## Cognitive Load
-
-Add distraction or time pressure.
-
-Reasoning often becomes more heuristic.
-
-This suggests rationality is resource-dependent.
-
-## Bounded Rationality
-
-Herbert Simon argued that real agents have limited:
-
-- information,
-- time,
-- computation.
-
-They cannot optimize globally.
-
-They **satisfice**.
-
-## Satisficing
-
-A satisficing agent seeks an option good enough.
-
-This can be rational when exhaustive search is too expensive.
-
-Perfect optimization is often irrational under resource constraints.
-
-## Heuristics
-
-Heuristics are shortcuts.
-
-Examples include:
-
-- availability,
-- representativeness,
-- anchoring.
-
-They reduce effort.
-
-They can systematically fail.
-
-## Availability Heuristic
-
-Events easier to recall feel more probable.
-
-Dramatic accidents may be overestimated.
-
-Common but invisible risks may be underestimated.
-
-Memory accessibility influences judgment.
-
-## Representativeness
-
-People may judge probability by similarity to a stereotype.
-
-This can neglect:
-
-- base rates,
-- sample size.
-
-Similarity is not probability.
-
-## Anchoring
-
-An initial number can influence later estimates even when irrelevant.
-
-Reasoning is path-dependent.
-
-## Base-Rate Neglect
-
-People often underuse prior probabilities.
-
-A vivid case can dominate statistical background.
-
-This creates errors in:
-
-- medicine,
-- law,
-- diagnosis.
-
-## Conjunction Fallacy
-
-People may judge:
+Their most famous problem describes Linda, a 31-year-old philosophy graduate who was deeply concerned with discrimination and social justice. Asked which is more probable, that Linda is a bank teller or that she is a bank teller and active in the feminist movement, most people chose the second. But a conjunction can never be more probable than either of its parts:
 
 $$
-P(A\land B)>P(A)
+P(A\land B)\leq P(A)
 $$
 
-even though this is impossible by probability rules.
+Judging $$P(A\land B)>P(A)$$ is the **conjunction fallacy**. A coherent story overpowered the rules of probability.
 
-Narrative coherence can overpower formal probability.
-
-## Framing Effects
-
-Equivalent choices can produce different decisions depending on wording.
-
-"90% survival"
-
-may feel different from:
-
-"10% mortality."
-
-Representation shapes reasoning.
-
-## Loss Aversion
-
-Losses often influence choice more strongly than equivalent gains.
-
-Prospect theory models this asymmetry.
-
-Human decision making deviates systematically from expected-utility ideals.
-
-## Motivated Reasoning
-
-Reasoning can serve goals other than truth.
-
-A person may unconsciously defend:
-
-- identity,
-- status,
-- prior commitments.
-
-Intelligence can become a tool for rationalization.
-
-## Intelligence Does Not Eliminate Bias
-
-Greater reasoning capacity can sometimes produce more sophisticated justifications for preferred conclusions.
-
-Ability and epistemic virtue are different.
-
-## Open-Mindedness
-
-Good reasoning requires willingness to revise beliefs.
-
-This includes:
-
-- seeking disconfirming evidence,
-- considering alternatives.
-
-Reasoning quality is partly a disposition.
-
-## Steelmanning
-
-To evaluate an opposing view, construct its strongest reasonable version.
-
-This reduces straw-man reasoning.
-
-It improves comparison.
-
-## Falsification
-
-Ask:
-
-What evidence would change my mind?
-
-If no possible observation counts against a belief, reasoning has become insulated.
-
-This connects individual reasoning to scientific method.
-
-## Bayesian Updating
-
-A rational agent should update beliefs in proportion to evidence.
-
-Bayes' theorem gives:
+**Base-rate neglect** is especially costly in medicine and law. Suppose a disease affects 1 percent of people, a test detects it 90 percent of the time, and it gives a false positive for 9 percent of healthy people. If you test positive, what is the chance that you are ill? Many people, including many doctors in studies by Gerd Gigerenzer and others, answer around 90 percent. Bayes' theorem gives the answer:
 
 $$
 P(H\mid D)=\frac{P(D\mid H)P(H)}{P(D)}
 $$
 
-The challenge is assigning realistic probabilities.
+Here
 
-## Likelihood Ratios
+$$
+P(\text{ill}\mid +)=\frac{0.9\times 0.01}{0.9\times 0.01+0.09\times 0.99}\approx 0.09
+$$
 
-Evidence is informative when it is more expected under one hypothesis than another.
+so the chance is only about 9 percent. Among 1,000 people, about 9 of the 10 who are ill test positive, but so do about 89 of the 990 who are healthy. The vivid positive result overwhelms the quiet background fact that the disease is rare. The difficulty in real life is usually not the formula but assigning realistic probabilities.
 
-The likelihood ratio:
+How a choice is described also matters. A treatment with "90% survival" feels better than one with "10% mortality", though they say the same thing. Kahneman and Tversky's **prospect theory** (1979) models one source of such effects, **loss aversion**: losses weigh more heavily than equal gains, so people deviate systematically from the ideal of maximizing expected utility.
+
+## Reasoning in the service of other goals
+
+Reasoning does not always aim at truth. In **motivated reasoning**, people defend their identity, status or earlier commitments, often without noticing, and intelligence can then become a tool for rationalization. In a 2013 study, Dan Kahan and colleagues gave people a tricky table of data. When it described a skin cream, the most numerate participants interpreted it best. When the same numbers described gun control, the most numerate participants were the most polarized, interpreting the data correctly mainly when it supported their political views. Reasoning ability and intellectual honesty are different things.
+
+Good reasoning is therefore partly a disposition. It includes seeking evidence that could disconfirm a belief, considering alternatives, and evaluating the strongest version of an opposing view rather than a weak caricature, a habit sometimes called steelmanning. Karl Popper's question for scientific theories works for personal beliefs too: what evidence would change my mind? If the honest answer is "nothing", the belief has become insulated from evidence.
+
+Probability gives a precise sense of what counts as evidence. An observation $$D$$ supports hypothesis $$H_1$$ over $$H_2$$ when it is more expected under $$H_1$$, and the **likelihood ratio**
 
 $$
 \frac{P(D\mid H_1)}{P(D\mid H_2)}
 $$
 
-captures comparative support.
+measures how strongly. A cough is weak evidence for flu over a cold, however common coughing is among flu patients, because colds usually cause coughing too. Comparing hypotheses this way is often more useful than looking at one probability in isolation.
 
-This is often more useful than raw probability.
+Causal reasoning needs more than association. Correlation does not imply causation, because a third variable can produce an apparent link between two others, a problem called **confounding**. Ice cream sales and drownings rise together because both rise in hot weather. Judea Pearl's work formalized the key question: what would happen if we intervened and changed one variable while holding the others fixed? Counterfactual and interventional reasoning are at the centre of modern causal inference.
 
-## Causal Reasoning
+## Analogy, expertise and self-monitoring
 
-Correlation does not imply causation.
+Analogy transfers structure from a familiar domain to a new one. Teachers often explain electric circuits as water flowing through pipes, with voltage as pressure and current as flow. Dedre Gentner's structure-mapping theory holds that good analogies preserve relations between elements rather than surface features, which is why the same mathematics can describe heat flow and the spread of a rumour. Analogies drive discovery, but they mislead when irrelevant similarities take over. Experts in medicine and law often reason from cases, retrieving similar past problems, so memory becomes a reasoning engine. Experts do not simply know more facts; they organize knowledge differently, which supports faster recognition and better inference.
 
-Reasoning about cause requires questions such as:
+Good reasoners also watch their own thinking. **Metacognition** means monitoring confidence, uncertainty and error, and asking how sure one is and what one is assuming. A **calibrated** reasoner is right about as often as their confidence suggests: of all the statements they hold with 80 percent confidence, about 80 percent should turn out true. Most people are overconfident, and strong feeling is not strong evidence. Philip Tetlock's long-running forecasting tournaments found that a small group of "superforecasters" achieved much better calibration than others, largely through habits such as breaking questions into parts and updating often in small steps.
 
-What would happen under intervention?
+## Reasoning together, and with machines
 
-Counterfactual models are important.
+Groups can reason better than individuals when they combine diverse knowledge and independent judgments. In 1906 Francis Galton examined about 800 guesses of the weight of an ox at a country fair and found that the middle estimate was within about one percent of the true weight. Prediction markets and similar mechanisms try to aggregate scattered beliefs in the same way. But groups can also amplify conformity and polarization. Irving Janis coined "groupthink" for groups that converge too early because disagreement is socially punished, and he used the planning of the 1961 Bay of Pigs invasion as a central example. Consensus can be evidence, or it can be the product of pressure; the structure of the group decides which.
 
-## Confounding
+Science is the most successful attempt to design such a structure. It does not rely on individual scientists being unbiased. It builds correction into its institutions through replication, peer review and public criticism, so that the process can succeed even when individuals are fallible.
 
-A third variable can create an apparent relation between two others.
+Machines reason too. AI systems prove theorems, perform probabilistic inference and plan, yet they inherit biases from their training data, objectives and architecture; formal machinery does not guarantee good judgment. Humans and machines can complement each other, with machines offering speed, consistency and search, and humans supplying goals, context and new ways of representing a problem, though the division of labour keeps shifting.
 
-Causal reasoning must identify alternative paths.
-
-Statistical association alone is insufficient.
-
-## Analogical Reasoning
-
-Analogy transfers structure from a familiar domain.
-
-Example:
-
-electric circuit
-
-as analogous to:
-
-fluid flow.
-
-Analogies aid discovery.
-
-They can also mislead when irrelevant similarities dominate.
-
-## Structural Similarity
-
-A good analogy preserves relational structure.
-
-Surface similarity is less important.
-
-This is why mathematics can apply across different domains.
-
-## Case-Based Reasoning
-
-Experts often solve new problems by retrieving similar past cases.
-
-Medicine and law rely heavily on this.
-
-Memory becomes a reasoning engine.
-
-## Expertise
-
-Experts do not simply know more facts.
-
-They organize knowledge differently.
-
-Their mental models support:
-
-- faster recognition,
-- better inference.
-
-Representation shapes reasoning quality.
-
-## Metacognition
-
-Good reasoners monitor:
-
-- confidence,
-- uncertainty,
-- error.
-
-They ask:
-
-How sure am I?
-
-What assumption am I making?
-
-Metacognition regulates inference.
-
-## Calibration
-
-A calibrated reasoner is correct about as often as their confidence predicts.
-
-Statements assigned 80% confidence should be right roughly 80% of the time across many cases.
-
-Calibration connects belief to probability.
-
-## Overconfidence
-
-Humans are often too confident.
-
-Confidence can exceed accuracy.
-
-Strong feeling is not strong evidence.
-
-## Collective Reasoning
-
-Groups can outperform individuals by combining:
-
-- diverse knowledge,
-- independent perspectives.
-
-But groups can also amplify:
-
-- conformity,
-- polarization.
-
-Collective intelligence depends on structure.
-
-## Groupthink
-
-If disagreement is socially punished, groups may converge prematurely.
-
-Consensus can be evidence.
-
-It can also be a product of pressure.
-
-## Markets and Aggregation
-
-Prediction markets and other mechanisms can aggregate dispersed beliefs.
-
-Under some conditions, collective estimates become accurate.
-
-Institution design influences reasoning quality.
-
-## Scientific Reasoning
-
-Science institutionalizes correction through:
-
-- replication,
-- peer review,
-- public criticism.
-
-It does not rely on scientists being unbiased individually.
-
-It builds processes around human fallibility.
-
-## Machine Reasoning
-
-AI systems can perform:
-
-- theorem proving,
-- probabilistic inference,
-- planning.
-
-They also inherit biases from:
-
-- training data,
-- objectives,
-- model structure.
-
-Formal machinery does not guarantee epistemic virtue.
-
-## Hybrid Reasoning
-
-Humans and machines can complement one another.
-
-Machines provide:
-
-- speed,
-- consistency,
-- search.
-
-Humans provide:
-
-- goals,
-- context,
-- representation changes.
-
-The division is evolving.
-
-## Rationality as Resource Management
-
-A mature view treats reasoning as allocation of limited cognitive resources.
-
-The agent must decide:
-
-- what to think about,
-- how deeply,
-- when to stop.
-
-Meta-reasoning becomes part of rationality.
-
-## The Philosophical Lesson
-
-Reasoning is not one formal procedure.
-
-It is a family of inference processes operating under:
-
-- limited memory,
-- incomplete information,
-- goals,
-- emotion,
-- context.
-
-Logic gives standards.
-
-Human cognition negotiates reality.
-
-## The Next Question
-
-The same sentence can mean different things in different situations.
-
-The same action can be rational in one environment and foolish in another.
-
-What changes?
-
-**Context.**
-
-That is the next topic.
+A mature view treats reasoning as the management of limited cognitive resources. An agent has to decide what to think about, how deeply, and when to stop, and these decisions about thinking are part of rationality itself. Reasoning is not one formal procedure but a family of inference processes that run on limited memory and incomplete information, under the influence of goals, emotions and context. Logic tells us what a perfect reasoner would conclude; studying real reasoning tells us how fallible minds can get closer to that standard.

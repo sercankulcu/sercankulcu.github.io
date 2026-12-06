@@ -13,415 +13,48 @@ tags:
    - control
 ---
 
-A message can do more than describe.
-
-It can trigger.
-
-A traffic light turns red.
-
-Drivers stop.
-
-A hormone binds a receptor.
-
-A cell changes behavior.
-
-A bit changes.
-
-A processor jumps to another instruction.
-
-Information becomes causally important when a system is organized to respond differently to different signals.
+A message can do more than describe; it can trigger. A traffic light turns red and drivers stop. A hormone binds a receptor and a cell changes its behaviour. A bit flips and a processor jumps to a different instruction. In each case information becomes causally important because a system is organised to respond differently to different signals. This piece looks at how that happens, and at what a trigger does and does not contribute.
 
 ## Signal and Response
 
-A trigger has at least two parts:
+A trigger has at least two parts: a distinguishable input and a system that responds selectively to it. Without the response mechanism the signal has no functional effect, which is why the same physical event can matter enormously in one system and not at all in another. A red light makes drivers stop only because people perceive it, traffic rules assign it a meaning, drivers have learned the convention and enforcement backs it up. The photons themselves do not contain "stop." The causal effect belongs to the whole system.
 
-- a distinguishable input,
-- a system that responds selectively.
+Other triggers involve much less interpretation. Touch a hot stove and your hand pulls back before you have consciously noticed the pain, because a spinal reflex turns a signal of possible damage directly into movement. Cells work through receptors that change shape when a particular molecule binds to them, and that change sets off a cascade of chemical reactions inside the cell. Here information becomes action through molecular structure alone.
 
-Without the response mechanism, the signal may have no functional effect.
-
-The same physical event can matter in one system and be irrelevant in another.
-
-## Traffic Lights
-
-Red light causes drivers to stop only because:
-
-- people perceive it,
-- rules assign meaning,
-- drivers have learned the convention,
-- enforcement supports it.
-
-The photons alone do not contain "stop."
-
-The causal effect depends on the whole system.
-
-## Reflexes
-
-Some biological responses are faster and less interpretively rich.
-
-Touch a hot surface.
-
-Sensory signals trigger withdrawal.
-
-The system converts information about damage risk into action.
-
-The response can occur before conscious reflection.
-
-## Receptors
-
-Cells contain receptors that respond selectively to molecules.
-
-A receptor may change shape when a ligand binds.
-
-That change initiates a signaling cascade.
-
-Information becomes action through molecular structure.
-
-## Specificity
-
-The power of a trigger comes from selective response.
-
-If every signal caused the same action, little information would be used.
-
-A system becomes informationally rich when different inputs lead to different consequences.
-
-## Logic Gates
-
-A digital logic gate illustrates this cleanly.
-
-An AND gate responds to two binary inputs.
-
-Only one combination yields output 1:
+What makes a trigger informative is specificity. If every input produced the same action, the system would be using almost no information. A system becomes informationally rich when different inputs lead to different consequences. A digital logic gate shows this in its simplest form. An AND gate gives an output of 1 for only one combination of inputs:
 
 $$
 1 \land 1 = 1
 $$
 
-Different input patterns cause different electrical outcomes.
+while every other combination gives 0. A logical distinction is implemented as a difference in voltage. A processor extends the idea: it reads an instruction's bit pattern and, depending on that pattern, adds, loads, compares or jumps. The bits are causally effective because the architecture maps codes to operations, so the "meaning" of an instruction is simply what it makes the machine do.
 
-Logical distinction is physically implemented.
+## Triggers and Energy
 
-## Machine Instructions
+A trigger is often not the whole cause. A match starts a fire, but the energy comes from the fuel. A small disturbance can release an avalanche, but the energy comes from gravity acting on accumulated snow. The trigger decides when stored potential is released; it does not provide the potential.
 
-A processor reads an instruction bit pattern.
+This is why information can have such large causal leverage. A one-bit signal can switch on a machine that uses megawatts of power without supplying any of that power itself. A light switch is the everyday example: a tiny movement redirects a much larger flow of energy. The control signal selects among possible actions, and the energy comes from elsewhere. Information and energy play different roles, and many information-processing systems, from relays to transistors to nerve cells, are built on exactly this separation.
 
-The pattern may cause it to:
+## Thresholds, Feedback and Noise
 
-- add,
-- load,
-- compare,
-- jump.
+Many triggers depend on thresholds. Below the threshold nothing happens; above it a response follows. Threshold behaviour turns a continuous signal into a discrete action. Neurons are the most important example. A neuron adds up its incoming signals, and if its membrane potential crosses a threshold it fires an action potential, an all-or-nothing spike that passes the signal on to other neurons.
 
-The bits become causally effective because the processor architecture maps codes to operations.
+When responses feed back into the conditions that caused them, we get control. A thermostat switches the heater on when the temperature falls below a set point and off when it rises far enough above it. The loop runs from the state of the system to a measurement, a control signal, an action and a new state. Control theory, developed from Norbert Wiener's cybernetics in the 1940s onward, formalises how information steers a system in this way.
 
-The instruction's "meaning" is operational.
+Biology is full of such switches. In gene regulatory networks, a transcription factor binds DNA, a gene turns on, the protein it codes for appears, and that protein may in turn regulate other genes. During embryonic development cells read concentration gradients of signalling molecules, signals from their neighbours and their own history, and they take different paths as a result. Small molecular differences can redirect whole developmental programmes. Signals are often amplified along the way: one activated receptor can set off a cascade that affects thousands of molecules. Amplification gives sensitivity, but it also means the system needs regulation.
 
-## Control Systems
+Sensitivity has a cost. A smoke detector that reacts to every wisp of steam from the shower produces false alarms; a cell can misread a signal; a brain can see patterns that are not there. Every trigger involves a trade-off between sensitivity and specificity. Statistics and machine learning face the same problem explicitly. Set the decision threshold too low and you get many false positives; set it too high and you miss real cases. Information turns into action through a decision criterion, and choosing that criterion is part of the design.
 
-A thermostat measures temperature.
+## Words That Act
 
-If temperature falls below a threshold:
+Human language can cause action directly. "Run," "Stop" and "Evacuate" move people, but only if the listener understands, trusts the speaker and is willing or trained to respond. Meaning sits between the signal and the effect.
 
-heater on.
+Some utterances go further and perform an act simply by being said. The philosopher J. L. Austin called them *performatives* in *How to Do Things with Words* (1962). "I promise," "I apologise" and "I now pronounce you married" do not describe an act; under the right social conditions, saying them is the act. Institutions extend this power. A signature can transfer ownership of a house, a court order can change someone's legal status, and votes can change a government. The physical marks are tiny, and their force comes entirely from shared rules.
 
-If it rises sufficiently:
+Representations in general work this way. A map guides movement, a plan guides construction and a memory guides a decision. A predator spots prey, a trader reads a price, a robot receives a sensor reading, and each narrows the range of possible actions. Representations matter causally because systems use them to choose among alternatives, not because they are physically present.
 
-heater off.
+## Organisation, Not Magic
 
-Information about temperature regulates behavior.
+It is helpful to think of information as a constraint rather than a force. A signal does not usually push matter around; it changes which of the physically possible actions the system takes. This is sometimes described as downward causation, as when a software command changes transistor states or a social rule changes how bodies move. Nothing here violates physics. Higher-level organisation selects which physically allowed pathway occurs. Two identical computers obey the same physical laws, yet they behave differently when they run different programs, because their internal states differ.
 
-This is feedback control.
-
-## Feedback
-
-In a feedback loop:
-
-system state
-→ measurement
-→ control signal
-→ action
-→ new state.
-
-Information participates in causation by guiding intervention.
-
-Control theory formalizes this relationship.
-
-## Trigger vs Cause
-
-A trigger is not always the whole cause.
-
-A match triggers combustion.
-
-But the energy comes from chemical fuel.
-
-A signal can initiate a process whose energy and structure already exist in the system.
-
-This distinction matters.
-
-## Stored Potential
-
-An avalanche may be triggered by a small disturbance.
-
-The disturbance does not provide the energy of the avalanche.
-
-Gravity and accumulated snow do.
-
-The trigger selects when stored potential is released.
-
-Information and energy play different roles.
-
-## Information Is Not Energy
-
-A one-bit signal can control a machine that consumes enormous energy.
-
-The signal does not supply that energy.
-
-It selects among possible actions.
-
-This is one reason information can have large causal leverage without being a large energetic input.
-
-## Switches
-
-A switch is a simple example.
-
-A tiny control motion redirects a larger power flow.
-
-The control signal determines state.
-
-The main energy comes from elsewhere.
-
-Many information-processing systems work this way.
-
-## Genes as Triggers
-
-Gene regulatory networks contain switches.
-
-A transcription factor binds DNA.
-
-A gene turns on.
-
-Protein production changes.
-
-That protein may regulate other genes.
-
-Small molecular differences can redirect developmental pathways.
-
-## Development
-
-Embryonic development relies on signal-sensitive gene regulation.
-
-Cells respond differently depending on:
-
-- concentration gradients,
-- neighboring cells,
-- developmental history.
-
-Information guides form through conditional action.
-
-## Thresholds
-
-Many triggers depend on thresholds.
-
-Below threshold:
-
-no response.
-
-Above threshold:
-
-response.
-
-Threshold behavior converts continuous signals into discrete actions.
-
-Neurons provide an important example.
-
-## Neurons
-
-A neuron integrates incoming signals.
-
-If membrane potential crosses threshold, it can generate an action potential.
-
-The spike influences downstream neurons.
-
-Neural information processing is built from causal signal transformations.
-
-## Signal Amplification
-
-A weak signal can trigger a large response.
-
-In cells, one activated receptor can initiate cascades affecting many molecules.
-
-Amplification allows sensitivity.
-
-But it also creates the need for regulation.
-
-## Noise and False Triggers
-
-A sensitive system risks responding to noise.
-
-Smoke detectors may produce false alarms.
-
-Cells may misread signals.
-
-Brains may detect patterns that are not real.
-
-Information processing requires balancing:
-
-sensitivity and specificity.
-
-## Decision Thresholds
-
-Statistics and machine learning face the same problem.
-
-Set a threshold too low:
-
-many false positives.
-
-Too high:
-
-many missed detections.
-
-Information becomes action through decision criteria.
-
-## Commands
-
-Human language can directly cause action.
-
-"Run."
-
-"Stop."
-
-"Evacuate."
-
-But only if the receiver:
-
-- understands,
-- trusts,
-- chooses or is conditioned to respond.
-
-Meaning mediates causation.
-
-## Performative Speech
-
-Some utterances do more than describe.
-
-"I promise."
-
-"I apologize."
-
-"I pronounce..."
-
-Under the right social conditions, saying the words performs an act.
-
-Language can alter social reality.
-
-## Institutions
-
-A signature can transfer ownership.
-
-A court order can change legal status.
-
-A vote can change governance.
-
-The physical mark is tiny.
-
-Its causal power comes from institutions.
-
-Information can have social force through shared rules.
-
-## Causal Role of Representation
-
-A map guides movement.
-
-A plan guides construction.
-
-A memory guides decision.
-
-Representations matter causally because systems use them to choose among alternatives.
-
-Their physical presence alone is not enough.
-
-Functional integration matters.
-
-## Information and Agency
-
-Agents act differently depending on information.
-
-A predator sees prey.
-
-A trader reads a price.
-
-A robot receives sensor input.
-
-Information narrows possible actions.
-
-Action selection links representation to causation.
-
-## Information as Constraint
-
-One useful perspective is that information constrains possibilities.
-
-A signal does not necessarily push matter like a force.
-
-It changes which action the system selects.
-
-Causal influence can occur through organization and control.
-
-## Downward Causation?
-
-Higher-level information sometimes appears to influence lower-level physical behavior.
-
-A software command changes transistor states.
-
-A social rule changes bodily action.
-
-This need not violate physics.
-
-Higher-level organization constrains which physically allowed pathway occurs.
-
-## Same Physics, Different Program
-
-Two identical computers can run different software.
-
-Their physical laws are the same.
-
-Their behavior differs because internal state and program differ.
-
-Information changes trajectories within physical possibility.
-
-## Does Information "Cause" Anything by Itself?
-
-Probably not as an independent substance.
-
-Information is realized in physical states.
-
-Its causal power comes from systems that are sensitive to structured differences.
-
-The pattern matters because organization makes it matter.
-
-## The Philosophical Lesson
-
-Information becomes causally significant when:
-
-- differences are detectable,
-- a system maps them to different responses,
-- those responses alter future state.
-
-This is neither mystical nor trivial.
-
-Organization turns signal into control.
-
-## The Next Question
-
-But why does one signal matter rather than another?
-
-Is meaning somehow inherent in certain patterns?
-
-Does smoke intrinsically mean fire?
-
-Does a red light intrinsically mean stop?
-
-Does DNA intrinsically mean protein?
-
-This brings us to:
-
-**Is meaning intrinsic or assigned?**
+Information, then, does not cause anything as an independent substance. It is always realised in physical states, and its causal power comes from systems that are sensitive to structured differences. Information becomes causally significant when differences can be detected, a system maps them to different responses, and those responses change what happens next. That account is neither mystical nor trivial: it is how organisation turns a signal into control. What it leaves open is why a particular signal should be linked to a particular response in the first place.

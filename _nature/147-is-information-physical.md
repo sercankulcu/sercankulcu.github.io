@@ -12,358 +12,48 @@ tags:
    - thermodynamics
 ---
 
-Rolf Landauer famously argued:
+Rolf Landauer, a physicist at IBM, spent much of his career repeating one short sentence: **information is physical.** He used it as the title of a 1991 article in *Physics Today*, and it has since become a slogan. Like most slogans, it is easy to misread. It does not mean that information is a new substance floating alongside matter and energy. It means that whenever information is stored, sent or processed in the real world, some physical system has to be in a particular state, and some physical process has to change that state. An abstract bit needs a body.
 
-**information is physical.**
+The previous essay followed one side of this idea, the thermodynamic one: entropy, Maxwell's demon and Landauer's erasure cost. This essay asks the more basic question of what kind of thing information is, if it is physical but not a substance.
 
-The phrase is powerful.
+## A Bit Needs a Carrier, but Not a Particular One
 
-It is also easy to misunderstand.
+A bit can be a high or low voltage on a wire, a charge trapped in a flash memory cell, the direction of magnetization on a disk, a pit on a DVD, or the polarization of a photon. The logical distinction between 0 and 1 is abstract; its implementation is always concrete. No computer anywhere stores a disembodied bit.
 
-It does not mean information is a new substance floating alongside matter and energy.
+At the same time, the same bit can live in any of these media. This gives information a strange double character: it is always physically instantiated, yet it is multiply realizable. Copy a file from an SSD over a network into RAM and then onto another drive. At each step the physical states are completely different: trapped electrons, then electromagnetic signals, then charged capacitors, then magnetic domains. Not one atom travels the whole way. Yet the file at the end is, bit for bit, the file at the start. What survived was not matter but organization.
 
-It means that storing, transmitting, and processing information in the physical world always requires physical states and physical transformations.
+Many everyday things behave this way. A melody survives when it moves from a piano to a guitar. A sentence survives a change of font. A program survives migration from one machine to another. In each case the identity of the thing depends on a pattern of distinctions, not on the stuff that carries it. A useful way to put this is that information is physically realized but pattern-level. It resembles other higher-level scientific objects: a water wave is physical, but it is not tied to any one molecule, which only bob up and down while the wave moves on.
 
-Abstract bits need physical embodiment.
+## What Physics Constrains
 
-## A Bit Needs a Carrier
+Patterns cannot exist without a medium, and every medium has limits. Signals pick up noise, storage is finite, energy is finite, and at any temperature above absolute zero thermal fluctuations try to flip stored states. Engineering is in large part the art of keeping distinctions stable against these forces. At the most basic level, information requires distinguishable states. If two physical states cannot be told apart even in principle, they cannot carry two different classical messages.
 
-A bit can be represented by:
-
-- voltage,
-- charge,
-- magnetization,
-- photon polarization.
-
-The logical distinction:
-
-0 / 1
-
-is abstract.
-
-Its physical implementation is concrete.
-
-No actual computer stores a disembodied bit.
-
-## Substrate Independence
-
-At the same time, one bit can be realized in many media.
-
-This gives information a strange dual character.
-
-It is:
-
-- physically instantiated,
-- multiply realizable.
-
-The same logical pattern can move from one substrate to another.
-
-## Copying a File
-
-Copy a file from:
-
-SSD → network → RAM → another drive.
-
-The physical states change completely.
-
-The informational pattern can remain invariant.
-
-This suggests that information is about organization, not particular matter.
-
-## Pattern vs Substance
-
-Information behaves more like a pattern than a material.
-
-A melody survives when played on different instruments.
-
-A sentence survives when printed in different fonts.
-
-A program survives migration to new storage.
-
-Pattern persists across substance.
-
-## Physical Constraints
-
-But patterns cannot exist in the physical world without a medium.
-
-Every implementation has limits:
-
-- noise,
-- finite energy,
-- finite storage,
-- thermal fluctuations.
-
-Physical law constrains information processing.
-
-## Landauer's Principle
-
-Landauer's principle links information erasure to heat dissipation.
-
-Erasing one logical bit in an idealized setting has a minimum thermodynamic cost:
+Thermodynamics adds a sharper limit. As the previous essay explained, Landauer showed in 1961 that erasing one bit in an environment at temperature $$T$$ must release at least
 
 $$
 k_B T\ln 2
 $$
 
-This demonstrates that logical operations can have unavoidable physical consequences.
+of heat, about $$2.9 \times 10^{-21}$$ joules at room temperature. A 2012 experiment by Antoine Bérut and colleagues, using a tiny bead held in a laser trap, measured heat close to this bound. The principle is often misquoted, so it is worth being exact. It does not say that every bit costs energy simply by existing; a stable stored bit need not pay anything. It applies to logically irreversible operations, where information about the previous state is thrown away. Charles Bennett showed in 1973 that reversible computation can in principle avoid this specific cost. Real chips dissipate many thousands of times more energy per operation than the Landauer limit for engineering reasons.
 
-## Does Every Bit Cost Energy?
+The principle also shows what information is not. It is not energy: a single bit in a control system can decide whether a machine using megajoules starts or stops, but the bit does not supply those megajoules. It selects which physical pathway is taken. Nor is information matter, since a message can move between carriers while its logical identity stays the same.
 
-Not in the simplistic sense.
+## Quantum Information: When the Carrier Changes the Rules
 
-Storing a stable bit need not continuously consume the Landauer minimum.
+The strongest evidence that information is physical comes from quantum mechanics. If information were purely abstract, the rules for handling it would be the same whatever the carrier. They are not.
 
-Reversible logical operations can, in principle, avoid that specific erasure cost.
+Classical bits can be copied freely; copying is what computers do all day. But in 1982 William Wootters and Wojciech Zurek, and independently Dennis Dieks, proved the **no-cloning theorem**: there is no physical process that makes a perfect copy of an arbitrary unknown quantum state. The reason lies in the linearity of quantum mechanics, not in any engineering weakness. A qubit, the quantum unit of information, therefore obeys different rules from a bit, simply because of the physics of its carrier. Quantum cryptography uses exactly this: an eavesdropper cannot copy the signal without disturbing it.
 
-Real devices dissipate much more due to engineering limitations.
+Quantum teleportation, proposed by Charles Bennett and five colleagues in 1993 and first demonstrated in 1997 by groups in Innsbruck and Rome, makes the same point from another side. An unknown quantum state can be transferred from one particle to another far away, using a pair of entangled particles plus an ordinary classical message. Nothing material travels in the science-fiction sense, and because the classical message is needed, nothing goes faster than light. The original state is destroyed in the process, as no-cloning demands. The protocol shows that moving quantum information requires specific physical resources, entanglement and communication, and cannot be done with anything less.
 
-Landauer's result concerns a lower bound on logically irreversible operations.
+Black holes push the question to its limit. If quantum evolution is unitary, information about the past of a closed system is never truly destroyed, only scrambled. Stephen Hawking's discovery that black holes radiate and slowly evaporate seemed to break this rule, and the resulting information paradox, discussed in the previous essay, remains a test of how gravity, quantum theory and thermodynamics fit together. In everyday Shannon terms, by contrast, information is not conserved at all: it can be copied, compressed, erased or lost from access. The word "information" carries different meanings in different theories, and arguments often go wrong by sliding between them.
 
-## Information and Energy Are Not the Same
+## Information as Relation, and the Question of Meaning
 
-Information is not energy.
+Another way to understand physical information is as a relation. A physical state carries information about something else when the two are correlated. A thermometer reading carries information about the temperature of the room. A fossil carries information about an animal that died millions of years ago. Tree rings carry information about past rainfall. On this view, information is not a property of a single object but of the connection between objects. Measurement fits this picture well: a detector interacts with a system, and afterwards the state of the detector is correlated with the state of the system. Observation is a physical interaction that leaves a record.
 
-One bit can control a machine that uses megajoules.
+The same holds for computation and for life. Algorithms can be studied on paper without any hardware, but running them means transforming physical states, which is why some researchers ask, under the name of a physical Church-Turing thesis, which computations the laws of physics actually allow. The exact formulation is still debated. DNA, similarly, is a physical arrangement of molecules that cells copy and read through chemistry. Biological information does not float above matter; its role is carried out by physical organization.
 
-The bit does not supply the energy.
+None of this explains meaning. A bit pattern can be fully physical and still leave open what it means. Physics can describe the carrier and how it changes; meaning requires further relations to users, purposes and contexts, as earlier essays in this series argued. There is also a risk in the slogan itself. Calling information physical can tempt us to picture it as a kind of fluid that flows and accumulates. It is better understood through states, distinctions, correlations and representations.
 
-It changes which physical pathway is taken.
-
-Information can guide energy without being identical to it.
-
-## Information and Matter Are Not the Same
-
-Likewise, information is not matter.
-
-A message can move between physical carriers while its semantic or logical identity persists.
-
-Matter realizes information.
-
-It is not identical to the abstract pattern.
-
-## Wheeler's "It from Bit"
-
-Physicist John Archibald Wheeler popularized the phrase:
-
-"it from bit."
-
-He suggested that information-like distinctions may play a foundational role in physical reality.
-
-The slogan has inspired digital-physics ideas.
-
-It remains philosophical and interpretive rather than an established final theory of nature.
-
-## Digital Physics
-
-Some thinkers propose that the universe is fundamentally computational or discrete.
-
-Perhaps spacetime and matter emerge from informational processes.
-
-These ideas are provocative.
-
-They are not settled physics.
-
-Information language can illuminate without proving ontology.
-
-## Quantum Information
-
-Quantum theory gives information a central technical role.
-
-Quantum states can encode qubits.
-
-Entanglement creates nonclassical correlations.
-
-No-cloning limits copying of unknown quantum states.
-
-Information becomes constrained by physical law in ways classical intuition does not anticipate.
-
-## No-Cloning Theorem
-
-The **no-cloning theorem** says an arbitrary unknown quantum state cannot be perfectly copied.
-
-Classical bits can be copied freely in principle.
-
-Quantum information obeys different rules.
-
-The nature of the carrier changes informational possibilities.
-
-## Quantum Teleportation
-
-Quantum teleportation transfers an unknown quantum state using:
-
-- entanglement,
-- classical communication.
-
-No matter is teleported in the science-fiction sense.
-
-The protocol demonstrates that quantum information can be relocated through physical resources.
-
-## Black-Hole Information
-
-Black holes forced physicists to ask whether information can disappear from the universe.
-
-If quantum evolution is unitary, information should be preserved.
-
-The black-hole information problem therefore becomes a test of consistency among:
-
-- gravity,
-- quantum mechanics,
-- thermodynamics.
-
-## Is Information Conserved?
-
-Classical Shannon information is not universally conserved like energy.
-
-Depending on definition, information can be:
-
-- copied,
-- erased,
-- compressed,
-- lost from access.
-
-In quantum mechanics, unitarity provides a stronger sense of information preservation in closed systems.
-
-The word must be used carefully.
-
-## Entropy as Physical Information
-
-Statistical mechanics connects entropy to multiplicity and probability.
-
-Thermodynamic constraints can therefore be expressed partly in informational language.
-
-But thermodynamic entropy remains a physical quantity.
-
-It should not be reduced casually to subjective knowledge.
-
-## Information as Relation
-
-Another view says information is fundamentally relational.
-
-A physical state carries information about another state when correlations exist.
-
-A thermometer reading carries information about temperature.
-
-A fossil carries information about the past.
-
-Information may therefore be a property of relations, not standalone objects.
-
-## Information as Difference
-
-At minimum, physical information requires distinguishable states.
-
-If two states cannot be distinguished even in principle, they cannot encode different classical messages.
-
-Physical information begins with stable difference.
-
-## Measurement
-
-Measurement converts physical differences into records.
-
-A detector state becomes correlated with a system state.
-
-Information about the measured system is stored in the apparatus.
-
-Observation is a physical interaction.
-
-## Information and Computation
-
-Every real computation transforms physical states.
-
-Abstract algorithms can be studied independently of hardware.
-
-But executing them requires a physical computer.
-
-Complexity theory and thermodynamics meet when resource limits matter.
-
-## Physical Church-Turing Thesis
-
-The Church-Turing thesis concerns effective computability in an abstract sense.
-
-A stronger idea, sometimes called a physical Church-Turing thesis, asks what computations can be performed by physically realizable systems.
-
-Physics constrains computation.
-
-The exact formulation is debated.
-
-## Biological Information Is Physical Too
-
-DNA sequences are physical molecular arrangements.
-
-Cells copy and interpret them through chemistry.
-
-Biological information is not floating above matter.
-
-Its informational role is implemented by physical organization.
-
-## Meaning Is Another Question
-
-Even if information is physical, semantic meaning is not thereby explained.
-
-A bit pattern can be physically instantiated without answering:
-
-what does it mean?
-
-Physics can explain the carrier and transformation.
-
-Semantics requires additional relations.
-
-## The Pattern-Level View
-
-A useful synthesis is:
-
-information is physically realized but pattern-level.
-
-Its identity depends on distinctions that can survive changes of substrate.
-
-This resembles many higher-level scientific entities.
-
-A wave is physical but not tied to one molecule.
-
-A program is physical when executed but abstract in description.
-
-## Information as Constraint
-
-Information can also be viewed as constraint on possibilities.
-
-Knowing a bit value rules out one alternative.
-
-A physical memory state constrains which logical state is represented.
-
-This connects information with state-space structure.
-
-## The Risk of Reification
-
-Calling information physical can tempt us to imagine it as a substance.
-
-That is usually a mistake.
-
-Information does not behave like a fluid.
-
-It is better understood through:
-
-- states,
-- distinctions,
-- correlations,
-- representations.
-
-## The Philosophical Lesson
-
-The strongest defensible claim is:
-
-**Information in the physical world always requires physical realization, and physical laws constrain how information can be stored, transmitted, erased, and transformed.**
-
-That is profound enough.
-
-We do not need to claim that matter itself is "nothing but information."
-
-## The Next Question
-
-Physical systems store and process information.
-
-Living systems do something more:
-
-they copy, regulate, interpret, and use information in reproduction and survival.
-
-This raises the next question:
-
-**What is information in living systems?**
+So the defensible claim is narrower than the slogan suggests, but still remarkable. Information in the physical world always needs a physical body, and the laws of physics limit how it can be stored, copied, erased and moved. We do not need to go further and say that matter is "nothing but information." Living systems, however, do something that thermometers and hard drives do not: they copy, regulate and use information to keep themselves alive, which is the subject of the next essay.

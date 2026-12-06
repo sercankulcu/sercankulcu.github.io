@@ -13,405 +13,82 @@ tags:
    - metalogic
 ---
 
-How can arithmetic talk about formulas?
+How can arithmetic talk about formulas? Formulas are strings of symbols; numbers are numbers. They seem to belong to different worlds. Kurt Gödel's answer, in his 1931 paper "On Formally Undecidable Propositions of *Principia Mathematica* and Related Systems I", was simple in principle: **give every finite symbolic object a natural number**, in a way that a mechanical procedure can compute and undo. Then statements about syntax can be translated into statements about arithmetic. This is **Gödel numbering**, and this piece looks at how the coding actually works, using Gödel's own scheme and a small worked example.
 
-Formulas are strings.
+## Numbering symbols and strings
 
-Numbers are numbers.
+The first step is to give each symbol of the formal language its own number. Gödel's system, which he called P, was a version of the logic of *Principia Mathematica* with the Peano axioms added. It had only seven basic constant signs, and he numbered them with odd numbers: `0` got 1, the successor sign `f` got 3, negation 5, "or" 7, the universal quantifier 9, and the left and right parentheses 11 and 13. Variables got powers of primes larger than 13, so that the supply of codes would never run out. The exact choice does not matter. Any assignment works as long as different symbols get different codes and both directions can be computed mechanically.
 
-They seem to belong to different worlds.
-
-Gödel's key insight was simple in principle:
-
-**encode every finite symbolic object as a natural number.**
-
-Then statements about syntax can become statements about arithmetic.
-
-This is **Gödel numbering**.
-
-## Step 1: Number the Symbols
-
-Suppose our formal language contains symbols such as:
-
-- 0,
-- S,
-- +,
-- ×,
-- =,
-- (,
-- ),
-- variables,
-- logical operators.
-
-Assign each symbol a unique natural number.
-
-For illustration:
-
-`0 → 1`
-
-`S → 2`
-
-`+ → 3`
-
-`= → 4`
-
-The exact assignment is arbitrary.
-
-What matters is uniqueness and effective recoverability.
-
-## Step 2: Encode Sequences
-
-A formula is not one symbol.
-
-It is a sequence.
-
-So we need a way to encode:
+A formula is a sequence of symbols, so the second step is to code a sequence
 
 $$
 a_1,a_2,\ldots,a_n
 $$
 
-as one natural number.
-
-Prime factorization provides one elegant method.
-
-## Prime-Power Encoding
-
-Let the first primes be:
+as a single number. Gödel used the primes
 
 $$
 2,3,5,7,11,\ldots
 $$
 
-Encode the sequence as:
+as positions, and the symbol codes as exponents:
 
 $$
 2^{a_1}3^{a_2}5^{a_3}\cdots p_n^{a_n}
 $$
 
-Because prime factorization is unique, the original sequence can be recovered.
+The first prime carries the first symbol, the second prime the second symbol, and so on. Because every number has exactly one factorisation into primes, the sequence can always be read back.
 
-## Example
-
-Suppose the symbol codes are:
-
-A → 1
-
-B → 2
-
-C → 3
-
-Then the string:
-
-ABC
-
-could be encoded as:
+A tiny example shows the idea. Let the codes be A for 1, B for 2 and C for 3. The string ABC then becomes
 
 $$
 2^1\cdot3^2\cdot5^3
 $$
 
-That number uniquely carries the sequence under the chosen scheme.
+which is 2250. To decode, divide 2250 by 2 as often as possible (once), then by 3 (twice), then by 5 (three times), and the exponents 1, 2, 3 give back A, B, C.
 
-## The Encoding Need Not Be This One
+With a toy code for arithmetic, say `0` for 1, `S` for 2, `+` for 3 and `=` for 4, the true formula `S0=S0` becomes $$2^2 \cdot 3^1 \cdot 5^4 \cdot 7^2 \cdot 11^1$$, which is 4,042,500. Real formulas give much larger numbers, and proofs give larger numbers still, because a proof is a sequence of formulas and is coded by the same method a second time: the exponents are now the Gödel numbers of whole formulas. Nobody ever writes these numbers down. What matters is that they exist and that the coding and decoding are mechanical. Many other encodings would serve equally well, such as writing the symbol codes as digits in a large base, and modern textbooks often use these instead.
 
-Gödel numbering is not one sacred numerical assignment.
+## Syntax becomes arithmetic
 
-Many effective encodings work.
+Once every formula has a number, syntactic questions become questions about numbers. "Is $$x$$ the Gödel number of a well-formed formula?" can be answered by factoring $$x$$, reading off the symbols, and checking the grammar. Because each of these steps is mechanical, the whole property corresponds to an arithmetic relation on $$x$$. The same holds for "is $$x$$ the code of an axiom?" and for "does the formula coded by $$z$$ follow from those coded by $$x$$ and $$y$$ by modus ponens?"
 
-The important property is that:
-
-- encoding is mechanical,
-- decoding is mechanical.
-
-Syntax becomes arithmetic data.
-
-## Formulas Become Numbers
-
-Every well-formed formula receives a Gödel number.
-
-We can now say:
-
-number n encodes formula F.
-
-A syntactic object has been arithmetized.
-
-## Proofs Become Numbers
-
-A proof is a finite sequence of formulas.
-
-So proofs can also be encoded as numbers.
-
-Now we can represent:
-
-- formulas,
-- derivations,
-- proof sequences
-
-inside arithmetic.
-
-## "Is a Formula"
-
-The property:
-
-"x is the Gödel number of a well-formed formula"
-
-can be translated into an arithmetic relation.
-
-Because grammar checking is mechanical, the encoding of syntax can be represented arithmetically.
-
-## "Is a Proof"
-
-Likewise:
-
-"x is the Gödel number of a valid proof of formula y"
-
-can be represented by an arithmetic relation.
-
-Call it informally:
+Gödel worked this out in detail. His paper defines a chain of 45 functions and relations, each built from earlier ones by simple recursion, so that each is what we now call **primitive recursive**. The chain begins with elementary ideas such as divisibility and primality, moves on to "the $$n$$-th symbol of the string coded by $$x$$" and "$$x$$ codes a formula", and near the end reaches relation 45, "$$x$$ is a proof of the formula $$y$$". Call it, informally,
 
 $$
 Proof(x,y)
 $$
 
-This says:
+meaning that $$x$$ codes a valid proof whose last line is the formula with code $$y$$. It is an ordinary relation between two natural numbers, as concrete as "$$x$$ divides $$y$$", only far longer to write out. It is not mysterious; it simply repeats, in arithmetic, the finite checks that a proof checker performs on strings.
 
-x codes a valid proof whose final formula has code y.
-
-## Provability
-
-Then we can define a provability predicate:
+The next item in Gödel's list, number 46, is provability, which he called *Bew*, from the German *beweisbar*:
 
 $$
 Provable(y)\equiv \exists x\,Proof(x,y)
 $$
 
-In words:
+A formula is provable if some number codes a proof of it. Notice the change in kind. $$Proof(x,y)$$ can be checked mechanically for given numbers. $$Provable(y)$$ adds an unbounded search, "there exists some $$x$$", and that is why provability is only semi-decidable: if a proof exists we will find it, but if none exists the search never ends.
 
-formula y is provable if there exists a number x encoding a proof of it.
+## Why this changes everything
 
-Provability becomes an arithmetic property.
+Before Gödel numbering, "the formula $$F$$ is provable" is a metamathematical statement. It talks about the formal system from outside, in a metalanguage. After the coding, the system itself contains a formula, $$Provable$$ applied to the numeral for the code of $$F$$, that says the corresponding thing about numbers. Arithmetic can now express claims such as "this number codes a formula", "this number codes a proof" and "the formula with this code has no proof". It can describe its own machinery.
 
-## Why This Is Extraordinary
+Two points need care. First, a formula is not a number; it is coded by one, in the same way that a book is not its catalogue number. The coding is a bridge between the object language and the metalanguage, not a merger of the two, but a reliable bridge is enough for formal reasoning. Second, nothing special was added to arithmetic to make this possible. Ordinary addition and multiplication are strong enough to express the primitive recursive relations that describe syntax and proof checking. The broader technique is called the **arithmetisation of syntax**, and it is one of the great conceptual moves in logic.
 
-Before Gödel numbering, the statement:
+The same idea runs through computer science. In 1936 Turing coded each of his machines as a number, its "description number", and built a universal machine that takes such a description together with an input and simulates the described machine. Every stored-program computer follows this design: programs are data that other programs read, compile and run. Quines, programs that print their own source code, which appeared earlier in this series, rely on the same principle. Descriptions can describe descriptions.
 
-"Formula F is provable"
+## Toward self-reference
 
-seems metamathematical.
-
-It talks about the formal system from outside.
-
-After encoding, the system can represent a corresponding numerical statement internally.
-
-Meta-language enters the object language.
-
-## Arithmetic About Syntax
-
-The system can express claims equivalent to:
-
-- this number encodes a formula,
-- this number encodes a proof,
-- this formula has no proof.
-
-Arithmetic becomes capable of describing its own formal machinery.
-
-## Self-Reference Without Names
-
-A formula does not need to contain its own text literally.
-
-It can refer indirectly to its Gödel number.
-
-This makes formal self-reference finite and exact.
-
-## Diagonalization
-
-The remaining challenge is:
-
-How can a formula be constructed to refer to its own Gödel number?
-
-The answer uses a technique related to **diagonalization**.
-
-A formula with a free variable is made to receive its own code as input.
-
-## Diagonal Lemma Preview
-
-A central result called the **diagonal lemma** says, roughly:
-
-For suitable formula $$F(x)$$, there exists a sentence $$G$$ such that:
+Coding gives arithmetic the means to talk about formulas, including, in principle, itself. A formula does not need to contain its own text, which would be impossible for a finite string; it can mention its own Gödel number instead. What remains is to construct such a formula, and the tool for this is **diagonalisation**: a formula with one free variable is given its own code as input. The result is the **diagonal lemma**, which says that for a suitable formula $$F(x)$$ there is a sentence $$G$$ such that
 
 $$
 G \leftrightarrow F(\ulcorner G\urcorner)
 $$
 
-is provable in the system.
-
-Here:
+is provable in the system, where
 
 $$
 \ulcorner G\urcorner
 $$
 
-means the Gödel number of G.
-
-This is formal self-reference.
-
-## "This Sentence Is Not Provable"
-
-Choose $$F(x)$$ to express:
-
-"x is not provable."
-
-Then the diagonal construction yields a sentence G that says, in effect:
-
-**G is not provable in this system.**
-
-This is the famous Gödel sentence.
-
-## Not the Liar Paradox
-
-The Gödel sentence resembles:
-
-"This sentence is false."
-
-But the structure is different.
-
-The Liar talks about:
-
-truth.
-
-The Gödel sentence talks about:
-
-provability.
-
-Under suitable consistency assumptions, no contradiction follows.
-
-Instead, incompleteness emerges.
-
-## Why Number Theory Is Sufficient
-
-Arithmetic can represent primitive recursive operations rich enough to encode:
-
-- syntax,
-- sequences,
-- proof checking.
-
-The system does not need a special "self-reference" primitive.
-
-Ordinary arithmetic is expressive enough.
-
-## Arithmetization of Syntax
-
-The broader technique is called **arithmetization of syntax**.
-
-Syntactic questions are converted into number-theoretic questions.
-
-This is one of the great conceptual moves in logic.
-
-## Representation vs Identity
-
-A formula is not literally a number in the ordinary typographical sense.
-
-It is **encoded** by a number.
-
-Again:
-
-representation is not identity.
-
-But a reliable encoding is enough for formal reasoning.
-
-## Computability Connection
-
-Encoding programs as numbers later becomes central in computability theory.
-
-A Turing machine can be encoded.
-
-A program can receive the code of another program.
-
-Universal computation depends on this idea.
-
-## Universal Machines
-
-A universal Turing machine takes as input:
-
-- description of a machine,
-- input for that machine.
-
-It simulates the encoded machine.
-
-Programs become data.
-
-Gödel numbering and universal computation share the same structural principle.
-
-## Quines Return
-
-Quines also rely on code-as-data.
-
-A program represents its own source and reconstructs it.
-
-Gödel numbering is the mathematical version of a broader computational idea:
-
-descriptions can describe descriptions.
-
-## Proof Checking Is Arithmetic
-
-Because proof checking is mechanical, arithmetic can encode each verification step.
-
-The relation:
-
-Proof(x,y)
-
-is not mystical.
-
-It represents a finite combinatorial procedure.
-
-Self-reference is built from ordinary computation.
-
-## The Object/Meta Boundary Folds
-
-We began with:
-
-object language,
-metalanguage.
-
-Gödel numbering does not abolish the distinction.
-
-It creates a coded bridge.
-
-The object language can represent aspects of the metatheory numerically.
-
-That bridge is enough to produce deep limits.
-
-## The Philosophical Lesson
-
-Gödel numbering turns symbolic structure into arithmetic structure.
-
-Symbols become numbers.
-
-Formulas become numbers.
-
-Proofs become numbers.
-
-Then arithmetic can make statements about its own proofs.
-
-Formal self-reference is no longer metaphor.
-
-It is mathematics.
-
-## The Next Question
-
-Once statements become numbers, a new question appears.
-
-How exactly can a sentence use that encoding to talk about itself?
-
-How does mathematics move from:
-
-"this number represents a formula"
-
-to:
-
-"a formula about its own code"?
-
-The next essay is:
-
-**How Statements Become Numbers.**
+stands for the numeral of the Gödel number of $$G$$. Taking $$F(x)$$ to be "$$x$$ is not provable" gives a sentence that says, in effect, that it is not provable in the system. It resembles the liar sentence, "this sentence is false", but it speaks about provability rather than truth, and under the assumption of consistency it leads not to a contradiction but to incompleteness. How the diagonal construction actually works is the subject of the next piece. Everything in it depends on the plain, mechanical coding described here, which turns symbols, formulas and proofs into numbers that arithmetic can reason about.

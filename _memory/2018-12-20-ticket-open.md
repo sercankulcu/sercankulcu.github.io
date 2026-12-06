@@ -10,16 +10,12 @@ tags:
 
 The task should have taken a few minutes. I wanted a domain name to point somewhere else. The site was ready, the destination was ready, and only the address needed to be told where to go.
 
-I opened a support ticket. The first day passed, and the domain continued pointing in the wrong direction. On the second day, I wrote again. The system informed me that support was busy, which was useful in roughly the same way that being told a locked door was locked was useful.
+I opened a support ticket. The first day passed, and the domain kept pointing in the wrong direction. On the second day I wrote again. The system informed me that support was busy, which was about as useful as being told that a locked door was locked. On the third day I called, and nobody answered. By the fourth, the original problem had almost disappeared from my mind. I was no longer thinking about DNS records or redirects. I was thinking about the ticket.
 
-On the third day, I called. No answer. By the fourth, the original technical problem had almost disappeared from my mind. I was no longer thinking about DNS or redirects; I was thinking about the ticket.
+The ticket had become the project. I checked it in the morning, after lunch and again in the evening. Open. Still open. Somewhere there was probably a person with the power to perform the tiny action that would release me. Perhaps my request was buried under bigger ones. Perhaps nobody had seen it at all. The longer I waited, the easier it was to imagine an administrative afterlife where tickets stayed open forever.
 
-The ticket had become the project. I checked it in the morning, after lunch, and again in the evening. Open. Still open. Somewhere there was probably a person with the power to perform the tiny action that would release me. Perhaps the request was hidden beneath a larger request. Perhaps nobody had seen it. The longer I waited, the easier it became to imagine an administrative afterlife where tickets remained open forever.
+I sent another message, and the system thanked me for my patience. I had not offered any patience. That was what made the sentence interesting: it described a feeling I did not have and turned my complaint into a virtue I had never claimed.
 
-I sent another message, and the system thanked me for my patience. I had not offered any patience. That was what made the sentence interesting.
+If they had told me at the start that the change would take five days, I could have accepted it or found another solution. Instead each day arrived without an answer, and a small delay grew larger simply because nobody would give it a size. Everything important was finished and waiting behind one instruction: change this, point that there, done.
 
-If they had told me at the beginning that the operation would take five days, I could have accepted it or found another solution. Instead, each day arrived without an answer, making a small delay feel much larger. Everything important was already finished and waiting behind one small instruction: change this, point that there, done.
-
-Technical work often contains genuinely difficult problems—bugs that take hours to understand, systems that fail for reasons nobody expects, code that behaves differently in production. This was not one of those problems, which was precisely why it was so irritating.
-
-The technical problem was easy. The waiting had become complex.
+Some technical problems are genuinely hard, and I can be patient with those. This was not one of them, which was exactly why it was so irritating. The technical problem was easy. The waiting had become complex.

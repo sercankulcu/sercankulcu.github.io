@@ -10,52 +10,16 @@ tags:
    - prehistory
 ---
 
-For most of human history, people did not farm. Then, in several parts of the world, agriculture emerged independently.
+For about 290,000 of the last 300,000 years, every human being lived on wild food. Then, within a few thousand years of each other, people in several unconnected parts of the world began to farm. In the Fertile Crescent of the Middle East, einkorn and emmer wheat, barley, lentils and peas were domesticated from about 11,500 years ago. Rice was cultivated along the Yangtze in China, millet in northern China, maize in Mexico, squash and beans in the Americas, potatoes in the Andes, and taro and bananas in the highlands of New Guinea. Because these inventions were independent, the question of why farming began has no single local answer.
 
-Why?
+Climate set the stage. The last Ice Age was not only cold but unstable, with sharp swings in temperature and rainfall over a few decades. After a final cold snap known as the Younger Dryas, roughly 12,900 to 11,700 years ago, the world entered the Holocene, a period of unusually stable and warm climate. Under Ice Age conditions, planting a crop and waiting for it to ripen would often have been a losing bet. In the Holocene the bet started to pay off.
 
-There was no single cause. Climate became more stable after the last Ice Age in many regions. Wild grains and other useful species became abundant in some environments. Population pressures may have encouraged more intensive food production. Sedentary life made cultivation easier. Social competition may have played a role.
+Wild cereals were already very productive. In 1966 the American botanist Jack Harlan went to the slopes of Karacadağ, a volcanic mountain in southeastern Turkey, where wild einkorn still grows in dense stands. Using a flint-bladed sickle like those found at prehistoric sites, he harvested it by hand, and he calculated that a family working for about three weeks could gather more grain than it would eat in a year. Decades later, a genetic study published in 1997 traced domesticated einkorn back to wild populations in that same area. People did not need agriculture to eat grain. They needed it to keep eating grain in greater amounts, in the same place, year after year.
 
-Once communities began modifying landscapes and favoring useful plants, small changes could accumulate into domestication.
+The Natufians of the Levant show what the transition looked like before farming. From around 15,000 years ago these foragers harvested wild cereals with sickles, ground them with heavy stone mortars and lived for much of the year in small villages of round stone houses, such as Ain Mallaha in northern Israel. They were settled before they were farmers. Once people lived in one place and relied on wild grain, small habits, such as replanting seeds near the village, weeding a good patch or storing the best grain, could gradually turn harvesting into cultivation.
 
-Agriculture was not one invention made once. It was a long transition. People who gathered wild cereals could begin harvesting selectively. They might return to productive areas. Clear competing plants. Scatter seeds. Store grain. Protect useful patches.
+Some archaeologists think religion and social life may have driven the change as much as diet. At Göbekli Tepe, near Şanlıurfa, the German archaeologist Klaus Schmidt began excavating in 1995 a set of circular enclosures with massive carved T-shaped stone pillars, built around 11,600 years ago by people who were still hunter-gatherers. Feeding hundreds of workers and visitors would have required large amounts of food, perhaps beer as well, and Schmidt argued that the need to supply such gatherings encouraged more intensive use of wild cereals nearby. The idea is debated, but it shows that social motives could matter as well as hunger.
 
-Over generations, human behavior altered which plants reproduced. Plants changed genetically. Humans changed behaviorally.
+Farming did not spread because it made life easier. Early farmers often worked longer hours than foragers, ate a narrower diet and suffered more disease. What farming did offer was more food from the same area of land, food that could be stored, and therefore more people. A farming village could grow faster than a foraging band, send out new settlers and eventually outnumber its neighbours. Once a population had grown around fields, it could not easily go back to foraging, because the wild landscape could no longer feed that many people.
 
-Domestication is coevolution.
-
-The same applies to animals. People initially hunted wild populations. Later, some species were controlled, bred, and integrated into human settlements. The relationship changed from pursuit to management.
-
-This created enormous advantages. Food production could increase per unit of land. Surpluses could be stored. Settlements could become larger. Population could grow.
-
-But the transition also created costs. Diets often became narrower. Disease exposure increased in dense settlements. Work could become repetitive and physically demanding. Property disputes intensified. Famine became possible when communities depended heavily on a few crops.
-
-Agriculture therefore should not be imagined as a simple technological upgrade. It was a trade. Humanity gained scale. Individuals sometimes lost diversity, mobility, and health.
-
-Why, then, did farming spread?
-
-Because systems can spread even when they do not make every individual happier. Agriculture supports larger populations. A farming society can produce more people than a foraging society on the same land under many conditions. Even if average health is worse, population growth can make farming societies demographically powerful.
-
-This is a crucial lesson. History does not always select for happiness. It often selects for expansion. A social system that reproduces itself effectively can dominate even if many participants experience hardship.
-
-This pattern will later appear in states, markets, and empires.
-
-Agriculture also changed time. Foragers often respond to seasonal abundance. Farmers must plan. Plant now. Wait. Weed. Protect. Harvest. Store.
-
-The future becomes embedded in labor. A failed harvest months later can result from decisions made today. This intensifies delayed responsibility. It also creates anxiety.
-
-Stored food is security. It is also something that can be stolen. Fields are productive. They also tie people to place.
-
-Agriculture therefore created both stability and vulnerability.
-
-The landscape changed too. Forests were cleared. Wetlands drained. Soils altered. Animals enclosed. Human beings became ecosystem engineers at a new scale.
-
-The food system no longer depended only on finding what nature produced. Humans increasingly decided what the landscape should produce.
-
-This was revolutionary.
-
-But the revolution was slow enough that nobody living through it would have recognized a clean boundary between "before agriculture" and "after." History often works this way. A transformation becomes obvious only in retrospect. One generation changes a little. The next inherits the change as normal. Eventually, the world is different.
-
-Agriculture began as practical adaptation. It became the foundation of villages, states, taxation, armies, cities, writing, and empire.
-
-The seed in the soil would eventually produce civilization.
+Nobody living through this saw a revolution. The change took thousands of years, and each generation inherited the habits of the last with small changes, so no one would have noticed a boundary between "before" and "after". The people who harvested wild einkorn on Karacadağ were trying to secure next winter's food. Over many generations, their choices led to villages, then towns and eventually states that taxed the harvest.

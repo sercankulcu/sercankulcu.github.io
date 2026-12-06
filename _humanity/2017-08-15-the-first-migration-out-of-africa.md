@@ -10,52 +10,20 @@ tags:
    - human-origins
 ---
 
-Humanity is African in origin. This is not metaphor. Our species evolved in Africa. The deepest branches of modern human genetic diversity are found there. Every population outside Africa descends largely from ancestors who left the continent relatively recently in the history of Homo sapiens.
+Humanity is African in origin, and this is meant literally. Our species evolved in Africa, and the oldest fossils with modern-looking faces come from there. In June 2017 researchers announced that bones from Jebel Irhoud in Morocco, once thought to be much younger, are in fact around 300,000 years old. That pushed the story of Homo sapiens much further back and spread it across the whole continent. Genetics tells the same story from another direction. Africa holds more human genetic diversity than the rest of the world combined, and every population outside Africa carries only a part of that variety, the part their ancestors took with them when they left.
 
-But "the migration out of Africa" was not one event. Different human populations moved beyond Africa at different times. Some earlier dispersals left limited genetic traces in later populations. A major expansion beginning roughly tens of thousands of years ago contributed substantially to the ancestry of most people outside Africa today.
+But "the migration out of Africa" was not a single event. At Skhul and Qafzeh caves in present-day Israel, archaeologists have found skeletons of early modern humans, some buried with care, dated to roughly 90,000 to 120,000 years ago. These people seem to have reached the edge of Asia during a wetter period and then disappeared from the record, perhaps pushed back by a drier climate or by Neanderthals already living in the region. Such early dispersals left little trace in living people. The major expansion that gave rise to most people outside Africa today came later, around 50,000 to 70,000 years ago.
 
-The routes were shaped by climate and geography. Northeastern Africa connects to the Levant. The Red Sea region creates other possibilities. During colder periods, sea levels changed. Deserts expanded and contracted. Green corridors appeared and disappeared. Migration depended on windows of opportunity.
+The routes depended on climate. Northeast Africa connects to the Levant through Sinai, a path that is only usable when the desert is green enough to cross. Another possible route lies at the southern end of the Red Sea, at the strait of Bab-el-Mandeb. During cold periods, when much of the world's water was locked in ice sheets, sea levels were tens of meters lower, and that strait became a much narrower channel between Africa and Arabia. From there, people may have followed the coasts of southern Asia, where shellfish and fish offered reliable food. The deserts of Arabia and the Sahara expanded and shrank many times, opening and closing these corridors like doors.
 
-Why leave?
+Why did people leave? Probably nobody ever decided to "leave Africa". A band moved a little further along a coast to find food, and its descendants moved further still. Over thousands of years, small local moves added up to a journey across continents. Nobody stood at a border and announced the start of global human expansion. This is a useful lesson about historical scale: a process can transform the planet without any participant knowing what they are part of.
 
-Perhaps populations followed animals. Sought resources. Responded to drought. Expanded gradually as groups split.
+As people moved into Eurasia, they met other kinds of humans who were already living there. Comparison of ancient and modern genomes, published from 2010 onwards, showed that people outside Africa carry roughly two percent Neanderthal DNA. Many people in Papua New Guinea and Australia also carry several percent DNA from the Denisovans, a group first identified from a finger bone found in a Siberian cave. Some of these inherited genes were useful. Tibetans, for example, carry a version of a gene called EPAS1, inherited from Denisovans, that helps them live at high altitude. Migration did not cross empty land. It involved meetings, competition and mixing.
 
-There may have been no concept of "leaving Africa." People moved into neighboring landscapes. Their descendants moved again. What looks dramatic on a map may have felt ordinary from within.
+Over time, populations adapted to their new environments. Skin became lighter in regions with less ultraviolet light, which helped the body make vitamin D. Some groups that herded cattle evolved the ability to digest milk as adults. These changes are real, but they affect a very small part of the genome, and they do not divide people into neat groups. In 1972 the geneticist Richard Lewontin measured how human genetic variation is distributed and found that about 85 percent of it exists within any given population, between neighbors, rather than between continents. Later studies with far more data have broadly confirmed his result. Variation changes gradually across geography; it does not jump at the borders of supposed races.
 
-This is an important lesson about historical scale. A process can transform the planet without any participant understanding the final outcome. No group stood at a border and announced the beginning of global human expansion. History accumulated from local decisions.
+This carries a moral irony. Societies later built racial hierarchies based on visible traits, while all humans share recent common ancestry in Africa. Two people from different regions of Africa can be genetically more different from each other than a Norwegian is from a Korean, because the Norwegian and the Korean both descend from the same small group of migrants. The species that wandered and mixed for tens of thousands of years later invented myths of purity.
 
-Migration also reveals how identity changes with time. Modern political borders make movement seem exceptional. Prehistoric humans lived before states. There were territories and social boundaries, but no passports.
+The common modern habit of treating migration as something unusual also looks strange against this background. Prehistoric people had territories but no passports, and populations moved because of climate, food, conflict, marriage and opportunity. Archaeology and ancient DNA keep showing that the people living in a region today often descend partly from newcomers who arrived thousands of years after the first settlers. Movement and mixing have been normal for our species from the start.
 
-Human populations have always moved. Climate changes move people. Resources move people. Conflict moves people. Opportunity moves people. Marriage moves people. Curiosity moves people.
-
-Migration is not an anomaly in human history. It is one of its constants.
-
-This matters because modern societies often imagine populations as ancient fixed blocks. Genetics and archaeology reveal movement, mixture, and replacement. A population living in a region today may not descend exclusively from people who lived there thousands of years ago.
-
-Human geography is layered. Waves arrive. Intermix. Disappear. Leave descendants.
-
-Identity feels permanent because a human lifetime is short. History is longer.
-
-The out-of-Africa expansion also involved encounters with other human lineages. Neanderthals. Denisovans. Possibly others we have not yet identified clearly. Modern genomes retain traces of these meetings.
-
-Migration therefore did not occur across empty territory. It involved interaction. The result was not pure replacement everywhere. It was a complicated network of competition, coexistence, and gene flow.
-
-This should make racial essentialism scientifically difficult. Modern racial categories are recent social constructions imposed on populations whose genetic differences are gradual and overlapping. Most human genetic variation exists within populations rather than dividing humanity into clean biological races.
-
-Our species is young. We are closely related. The visible traits used historically to classify people represent a tiny fraction of human biological variation.
-
-The African origin of humanity therefore carries a moral irony. Societies later invented racial hierarchies while all humans shared recent common ancestry in Africa. The same species that migrated and mixed created myths of purity.
-
-Migration also demonstrates the strength of cultural adaptation. Leaving Africa meant entering new climates, foods, pathogens, and seasonal cycles. Knowledge had to change. Tools changed. Clothing changed. Social strategies changed.
-
-Culture became increasingly local. This produced diversity. Languages diverged. Traditions diverged. Bodies also adapted genetically to local environments over time. Skin pigmentation changed in response to different ultraviolet conditions. Other adaptations involved altitude, diet, and disease.
-
-Human diversity is real. But diversity emerged inside one interconnected species.
-
-Difference and unity are both true.
-
-That balance is difficult for political thinking. We often emphasize one at the expense of the other. Either everyone is treated as identical. Or difference is exaggerated into hierarchy.
-
-Evolution suggests a better view. Humans are variations on a very recent common theme.
-
-The first migrations out of Africa were the beginning of global humanity. They turned one regional species into a planetary one. Everything that came later would happen inside that expanding map.
+The first expansions out of Africa turned one regional species into a global one. Human diversity is real, and so is human unity, because the diversity grew inside one young and closely related species. Everything in the chapters that follow happened inside the map those early migrants began to draw.

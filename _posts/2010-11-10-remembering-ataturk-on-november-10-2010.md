@@ -10,16 +10,20 @@ tags:
   - turkey
 ---
 
-On 23 April 1920, ninety years ago this spring, the Grand National Assembly opened in Ankara. It met in a modest building in the old part of the city, while Istanbul was under occupation and the outcome of the struggle was still very uncertain. The next day, the Assembly elected Mustafa Kemal as its president.
+Seventy-two years have passed since the morning of 10 November 1938, when Mustafa Kemal Ataturk died at Dolmabahçe Palace. This year I keep thinking about another date from the same calendar. In April we marked ninety years since the Grand National Assembly first met in Ankara, in 1920, in a small building in Ulus, while Istanbul was occupied and nobody could say how the struggle would end. One day after that first sitting, the deputies chose Mustafa Kemal to lead them.
 
-The importance of that day is in a simple principle: sovereignty belongs to the nation. Decisions about the country's future would be taken by an assembly of elected representatives, not by a palace or by foreign powers. The War of Independence was fought under the authority of this Assembly, and three and a half years later the same Assembly proclaimed the Republic.
+## His last message to the Assembly
 
-In Turkey, 23 April is also National Sovereignty and Children's Day. Ataturk dedicated the day to children, and every year schools fill with songs, costumes and small ceremonies. I find this combination meaningful. The day that marks the nation's right to govern itself is also the day given to the people who will inherit that right.
+The two dates are connected in a way I did not notice until recently. Every year on 1 November, Ataturk opened the Assembly's new session with a speech. On 1 November 1938 he was already too ill to come. The speech he had prepared was read for him by the prime minister, Celal Bayar. So the institution he had opened in a time of war heard his final message ten days before his death, in someone else's voice.
 
-That gift carries a demand. Ataturk trusted young people, but not because youth is wise by default. He trusted them because a republic must be carried forward by each new generation. In 2010, many young people grow up with the internet as a normal part of life. They have more tools than any generation before them. The question is whether they use those tools to study, to question and to build, or only to repeat what they hear.
+What happened next is just as telling. On 11 November 1938, the day after his death, the Assembly met and elected İsmet İnönü as the new president. In a country that had known sultans and succession crises for centuries, the transfer of power took one day and followed the law. To me, that is one of the clearest measures of what he built: the state did not stop when its founder died.
 
-The first Assembly worked in poor conditions, with little money and a war at the door. It still met, argued and made decisions. That is a useful picture to keep in mind when our own difficulties seem large.
+## Ninety years later
 
-This morning at 09:05 we will be silent for a minute. Then the better part of remembering starts, in classrooms, libraries and workshops, wherever people try to do their work well.
+It is easy to praise institutions in general and harder to look after them. The first deputies in 1920 met with little money and a war close by, yet they argued, voted and kept records. Those minutes still exist, and anyone can read how sharply the deputies disagreed, including with their own president. That habit of open argument under rules is worth more than any statue.
 
-We honour the memory of Ataturk with gratitude for the Assembly he opened and the trust he placed in the young.
+Ataturk also gave 23 April to children. I read that as a statement about who the Assembly is finally for. In 2010 a young person in Turkey can reach more information in an hour than a deputy of 1920 could in a year. The open question is whether that information turns into judgment: reading carefully, checking a claim before sharing it, accepting a good argument from someone you disagree with.
+
+At 09:05 this morning the sirens will sound and the country will stand still for a minute. I value that minute. But I think the more lasting form of remembrance is quieter and happens the rest of the year, whenever someone does careful, honest work in a classroom, an office or a workshop and treats public institutions as something to strengthen rather than use.
+
+With respect and gratitude to his memory.

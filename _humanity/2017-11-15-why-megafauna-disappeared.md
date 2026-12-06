@@ -10,66 +10,18 @@ tags:
    - earth
 ---
 
-Imagine walking through a landscape where giant ground sloths, mammoths, mastodons, enormous marsupials, and other large animals are ordinary. For much of human prehistory, such worlds existed.
+Fifty thousand years ago the world was full of very large animals. Australia had Diprotodon, a wombat relative the size of a rhinoceros. North America had mammoths, mastodons, giant ground sloths, camels, horses and the short-faced bear. South America had armoured glyptodonts as big as small cars. By about 10,000 years ago most of these were gone. Scientists usually call animals heavier than about 44 kilograms "megafauna", and the losses among them were far heavier than among small animals.
 
-Then many large species disappeared.
+Two explanations have competed for decades. The first is climate. The end of the last Ice Age brought rapid warming, shifting rainfall and the shrinking of the cold, grassy "mammoth steppe" that once stretched across northern Eurasia and Beringia. Animals adapted to that habitat lost much of their range. The second is people. In 1967 the American geoscientist Paul Martin proposed "prehistoric overkill", and in 1973 he described a "blitzkrieg" in which skilled hunters entering the Americas wiped out naive prey within a few centuries.
 
-The pattern was not identical everywhere. Climate played major roles. Human hunting and landscape change likely contributed in many regions. The interaction between these forces remains debated.
+The strongest support for the human side comes from timing. The extinctions do not follow the climate in a single global wave; they tend to follow the arrival of people. Australia lost most of its giants roughly 45,000 years ago, long before the end of the Ice Age but not long after humans arrived. In the Americas the losses cluster in the millennia after people spread south. Africa, where large animals had lived alongside hominins for millions of years and had time to learn caution, lost comparatively few species. Islands make the clearest case. Polynesians reached New Zealand around 1300 CE, and within about two centuries all nine species of moa, flightless birds up to three metres tall, were extinct. There was no ice age to blame.
 
-The debate matters because simple stories are tempting. One story says climate did it. Another says humans did it.
+Climate still matters, and the details complicate the overkill story. On Wrangel Island, off northeastern Siberia, a small population of woolly mammoths survived until about 4,000 years ago, long after their mainland relatives had vanished, in a place people seem to have reached only late. That suggests mainland mammoths were caught by a combination of shrinking habitat and human pressure, while an isolated refuge without hunters held on. Many researchers now think the balance differed by continent and by species, and that the two forces worked together.
 
-Nature is often more complicated.
+The biology of large animals explains why even modest hunting could be decisive. An elephant gives birth to a single calf after a pregnancy of almost two years, and a female may produce only a few young in a decade. A population that loses a few extra adults each year can slide toward extinction over several generations without anyone noticing a crisis. Hunters taking one mammoth at a time would never have seen the total effect. Each decision made sense locally; the result over centuries was collapse.
 
-A species already stressed by environmental change can become vulnerable to relatively modest additional hunting. A slow-breeding large animal may not need to be hunted intensively for population decline to become irreversible. Multiple pressures can amplify one another.
+The losses also changed landscapes. Large herbivores trample shrubs, open forests, spread seeds over long distances and move nutrients in their dung. When they disappeared, vegetation in many regions changed, and fire often became more frequent as unbrowsed plant matter built up. The Russian scientist Sergey Zimov has argued that the mammoth steppe itself was maintained by grazing, and at his Pleistocene Park in Siberia he has introduced horses, bison and other grazers to test whether they can turn mossy tundra back into grassland.
 
-Megafauna are especially vulnerable because large bodies usually come with slow reproduction. A mouse population can recover quickly. An elephant population cannot.
+There is also a psychological lesson. In 1995 the fisheries biologist Daniel Pauly described what he called the shifting baseline syndrome. Each generation of scientists, he noted, takes the fish stocks it first sees as normal and measures decline only from there, so the loss over a century disappears from view. The same is true of land animals. We think of elephants, rhinos and giraffes as exotic exceptions, but for most of human history giants lived on every continent. Our idea of a "natural" landscape is already a reduced one.
 
-This creates a general ecological principle. Resilience depends on life history. The same disturbance has different consequences for different species.
-
-Human hunters also possessed unusual advantages. Planning. Cooperation. Weapons. Fire. Knowledge of animal behavior. They could target adults or use landscapes strategically.
-
-Cultural intelligence turned humans into highly effective predators.
-
-This does not mean prehistoric people were uniquely destructive. They were trying to survive. Modern moral categories cannot be projected simplistically onto ancient subsistence. But the consequences still matter.
-
-A species can alter an ecosystem without intending long-term damage.
-
-This is perhaps the deepest relevance to modern humanity. Environmental harm does not require evil. It can emerge from local rational behavior.
-
-Each hunter takes one animal. Each farmer clears one field. Each household burns fuel. Each company seeks profit. The aggregate effect can become catastrophic.
-
-Intent and outcome separate.
-
-This is why environmental problems are difficult. Moral blame alone does not solve systems. Institutions are needed to coordinate behavior at scale.
-
-Prehistoric megafaunal extinctions show an early version of this problem. Humans gained power before gaining ecological science. They could affect populations they could not model.
-
-Modern humans are different in one crucial way. We can measure. We can forecast. We can understand extinction risk.
-
-Knowledge changes responsibility.
-
-Once consequences become predictable, ignorance becomes less defensible.
-
-Megafauna loss also changed ecosystems. Large herbivores shape vegetation. Large predators influence prey behavior. Animals move nutrients. Create paths. Disturb soils. Disperse seeds.
-
-When large species disappear, ecological relationships change. Extinction is not removal of one isolated object. It reorganizes networks.
-
-This is why biodiversity matters beyond aesthetics. Species are participants in systems. The disappearance of one can alter others in ways difficult to predict.
-
-Humans often evaluate animals according to direct usefulness. Food. Labor. Tourism. Symbolism.
-
-Ecology teaches a broader view. Value can be systemic. A species may matter because of what it does inside a web.
-
-Megafaunal extinctions also changed human imagination. We live in a biologically reduced world compared with the one our ancestors knew. Many animals that seem mythical to us were once ordinary.
-
-This should change our sense of what "normal nature" means.
-
-Each generation inherits an already altered environment and treats it as baseline. Ecologists call this shifting baseline syndrome. A child thinks the biodiversity of childhood is normal. If each generation inherits less, decline becomes psychologically invisible.
-
-Prehistory expands the baseline. It reminds us that abundance can disappear.
-
-The world does not announce ecological loss with a final dramatic scene. A population declines. Sightings become rare. The last individual dies somewhere. Then memory fades. Soon the species belongs to stories.
-
-The mammoth became one such story.
-
-Modern conservation is partly an attempt to prevent more living species from becoming mythology. The question is whether humanity can learn to recognize disappearance before only bones remain.
+The last moa and the last mainland mammoth did not die in a dramatic scene. Their numbers fell, sightings became rare, and one day the final animal died somewhere unrecorded. The people who lived through those centuries could not count populations or estimate extinction risk. We can, which means that when a species slips away today, we usually see it happening.

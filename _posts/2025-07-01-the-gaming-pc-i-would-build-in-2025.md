@@ -39,12 +39,16 @@ For ray tracing, high-resolution textures and AI-assisted rendering, the 5090 is
 
 ### Rough cost
 
-About **$3,800–4,500 at normal retail pricing** in the U.S., as an estimate for the full system. If the GPU has to be bought above MSRP, add the difference.
+About **$3,800–4,500 at normal retail pricing** in the U.S., as an estimate for the full system. If the GPU has to be bought above MSRP, add the difference. About half of the total is the graphics card, which says a lot about where gaming performance comes from in 2025.
 
 ### Weak spots
 
-Power draw and cost are uncomfortable again, and the real price of the GPU can be far above its list price. The 64 GB of system RAM is a generous choice rather than a necessity for most games.
+Power draw is uncomfortable again. The RTX 5090 is rated at 575 W, all of it through a single 16-pin 12V-2x6 connector, and since February there have been reports of melted connectors on 5090s. Some cases involved old or third-party cables, and the cause is still argued about, but tests that measured the current in each wire found one wire carrying far more than its share. That is why I chose a 1,200 W power supply with a native cable, and I would check that the plug is fully seated before closing the case.
+
+Cost is the other problem. The real price of the GPU can be far above its list price, and the tariff situation can change the U.S. numbers again before the end of the summer. The 64 GB of system RAM is a generous choice rather than a necessity; 32 GB is still enough for nearly every game, and the money could go back into the graphics card fund.
 
 ### My take
 
 The philosophy for 2025 is simple: buy the gaming-focused X3D processor and put the serious money into the 5090. I would not spread the budget onto a workstation CPU. It is also interesting to compare this machine with [the 2015 build](/posts/2015/07/the-gaming-pc-i-would-build-in-2015/): ten years later, the graphics card alone costs about as much as that whole PC did.
+
+**Sources:** [NVIDIA GeForce RTX 5090](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/), [PC Gamer on der8auer's RTX 5090 connector analysis](https://www.pcgamer.com/hardware/graphics-cards/surely-not-again-worrying-analysis-shows-nvidias-rtx-5090-founders-edition-graphics-card-may-be-prone-to-melting-power-connectors)

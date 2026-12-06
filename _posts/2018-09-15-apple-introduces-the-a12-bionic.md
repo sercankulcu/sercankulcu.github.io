@@ -9,11 +9,31 @@ tags:
   - history
 ---
 
-Apple announced the A12 Bionic on September 12, 2018 alongside the iPhone XS ($999), XS Max ($1099), and XR ($749 — releasing October 26). Manufactured on TSMC's first-generation 7nm process (N7, not yet EUV-based) with approximately 6.9 billion transistors, the A12 was one of the first mass-production chips built at 7nm. The A12's CPU used two Vortex high-performance cores (2.49 GHz) and four Tempest efficiency cores — a heterogeneous big.LITTLE-style CPU arrangement, following ARM's own design pattern, that Apple had used since the A10 Fusion — plus a four-core GPU that Apple claimed was 50% faster than the A11's GPU.
+On September 12, Apple introduced three new iPhones: the iPhone XS ($999), the XS Max ($1,099) and the cheaper iPhone XR ($749, shipping on October 26). The phones look much like last year's iPhone X. The more interesting part is the chip inside all three, the A12 Bionic.
 
-The A12's second-generation Neural Engine had eight dedicated cores capable of 5 trillion operations per second, compared to the A11 Bionic's two-core, 600 GOPS Neural Engine introduced in 2017 (one of the first production smartphone neural processing units, alongside Huawei's Kirin 970). Apple exposed the Neural Engine through Core ML (released at WWDC 2017), allowing third-party applications to run on-device inference for image recognition, NLP, and augmented reality without sending data to external APIs. Core ML 2 (shipped with iOS 12 in September 2018) added batch processing, weight quantization down to as few as 1 bit, and Create ML for training custom models on a Mac. The iPhone XS camera used the Neural Engine for Smart HDR — capturing multiple frames at different exposures and using neural semantic segmentation to identify sky, foliage, skin tones, and shadows, merging them with different tonal adjustments applied per-region rather than globally.
+## A 7 nm chip in a phone
 
-The A12 Bionic's die illustrated the architectural direction that smartphone SoC design had been taking since Apple's A7 (2013): a heterogeneous collection of specialized silicon blocks rather than a single fast CPU. The A12 die included Vortex/Tempest CPU clusters, the four-core GPU, the Neural Engine, a dedicated image signal processor (ISP), a video encode/decode block (H.264/HEVC hardware acceleration), the Secure Enclave (hardware cryptographic processor for Face ID and key storage), a display engine, and memory controller — all on a single 7nm die. Software accessed each block through Apple's frameworks (AVFoundation for video, Core Image for ISP, ARKit for AR, Core ML for Neural Engine) without requiring developers to manage hardware scheduling.
+The A12 is made by TSMC on its first-generation 7 nm process and contains about 6.9 billion transistors. Huawei announced its own 7 nm chip, the Kirin 980, at IFA in Berlin two weeks earlier and called it the first, but the iPhone XS goes on sale on September 21, so Apple's chip will be in customers' hands first. A smaller process allows more transistors in the same area and lower power at the same speed, and on a phone the second point matters more.
+
+The CPU keeps the arrangement Apple has used since the A10 Fusion: two high-performance cores (Vortex, up to 2.49 GHz) and four efficiency cores (Tempest). It is the same idea as ARM's big.LITTLE. Light work, such as scrolling a page, runs on the small cores, and the large cores wake up only when needed. Apple says the performance cores are up to 15% faster than last year's and the efficiency cores use up to 50% less power. The four-core GPU, Apple's own design, is said to be up to 50% faster than the A11's.
+
+## The Neural Engine
+
+The biggest jump is in the Neural Engine, the block designed for neural-network calculations. Last year's A11 had a two-core version rated at 600 billion operations per second, one of the first such units in a phone, alongside Huawei's Kirin 970. The A12's version has eight cores and is rated at 5 trillion operations per second. Apple says Core ML models run up to nine times faster than on the A11, using as little as one-tenth of the energy.
+
+Core ML, introduced at WWDC 2017, is how apps reach this hardware. Developers bring a trained model, and the framework decides whether to run it on the CPU, the GPU or the Neural Engine. Core ML 2, part of iOS 12, adds batch prediction and model quantization down to as little as one bit per weight, which makes models much smaller. Alongside it, Apple released Create ML, a separate tool for training simple models on a Mac. The point of all this is on-device inference: recognizing an image or a phrase without sending it to a server, which is faster and keeps the data on the phone.
+
+The camera is the clearest example. The new Smart HDR feature captures several frames at different exposures and merges them. The Neural Engine helps by recognizing parts of the scene, such as faces, sky and dark areas, so that each can be treated differently instead of applying one adjustment to the whole picture.
+
+## A collection of specialists
+
+Looking at the A12 as a list of parts tells you where phone chips are going. Besides the CPU, GPU and Neural Engine, the die holds an image signal processor, video encode and decode hardware for H.264 and HEVC, the Secure Enclave that protects Face ID data and keys, a display engine and the memory controllers. Apple's frameworks (AVFoundation for video, ARKit for augmented reality, Core ML for models) decide which block does the work, so developers rarely deal with the hardware directly.
+
+For many tasks, the speed of the CPU is no longer the main question. The question is whether there is a dedicated block for the job and whether software can use it.
+
+## My view
+
+Apple's numbers are its own and will need independent tests. Still, I find the direction convincing. The phone is turning into a small heterogeneous computer, and the company that designs both the chip and the operating system can move faster here than anyone who has to coordinate between separate companies. The weakness is that this hardware is reachable only through Apple's frameworks, so its usefulness depends on how open Apple chooses to make them.
 
 ## Afterwards
 

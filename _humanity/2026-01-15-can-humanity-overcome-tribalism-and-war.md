@@ -10,70 +10,34 @@ tags:
    - war
 ---
 
-Human beings divide the world into us and them with disturbing ease: family, clan, religion, class, race, nation, party, ideology.
+Human beings divide the world into "us" and "them" with disturbing ease. The categories change over time, from family and clan to religion, class, race, nation, party, and ideology, but the mechanism behind them stays the same. Civilization did not leave tribalism behind; it gave it a larger scale. A modern nation can mobilize millions around a shared identity, and online networks can build tribes with no territory at all.
 
-The categories change. The mechanism remains.
+## How little it takes
 
-Tribalism is not simply primitive behavior left behind by civilization. Civilization scales it. A modern nation can mobilize millions around shared identity, and digital networks can create tribes with no geography at all.
+In the early 1970s the social psychologist Henri Tajfel ran a set of experiments with schoolboys in Bristol. The boys were split into groups on trivial grounds, in one version by whether they preferred paintings by Klee or by Kandinsky, and then asked to share out small rewards among other boys they could identify only by group. They favored their own group consistently, and often chose arrangements that maximized the gap between the groups even when that meant less for their own side. Nothing was at stake: no history, no conflict, no contact. A label was enough.
 
-Why is tribalism so persistent?
+This is why belonging is so hard to separate from rivalry. Groups give people protection, status, trust, meaning, and identity, and humans cannot live without them. The trouble starts when belonging requires an enemy. Political leaders have long understood that fear unifies: a threatened group tolerates hierarchy, compromise begins to look like betrayal, and opponents become dangerous rather than merely wrong. In Rwanda in 1994, the radio station RTLM spent months calling Tutsi neighbors "cockroaches" before and during a genocide in which several hundred thousand people were killed in about a hundred days, often by people who knew their victims.
 
-Group belonging offers protection, meaning, status, trust, and identity. Humans depend on groups.
+## Contact, under conditions
 
-The problem begins when belonging requires enemies.
+Identity itself cannot be removed, and it should not be. The more realistic goal is layered identity. A person can be Turkish, European, a believer or not, an engineer, a parent, and a human being at once. Conflict becomes dangerous when one of these layers swallows all the others and every issue turns into a test of loyalty.
 
-A strong "we" can coexist with a humane "they." Often it does not.
+The best-studied remedy is contact. In *The Nature of Prejudice* (1954), Gordon Allport proposed that meeting members of another group reduces prejudice, but only under certain conditions: equal status within the situation, common goals, cooperation rather than competition, and support from authorities or custom. The same year, Muzafer Sherif's Robbers Cave experiment in Oklahoma showed both sides of this. Two groups of eleven-year-old boys at a summer camp quickly became hostile when set against each other in competitions. Simply bringing them together for meals made things worse. What reduced the hostility were tasks neither group could solve alone, such as restoring the camp's water supply.
 
-Political entrepreneurs understand this. Fear unifies. A threatened group tolerates hierarchy. Compromise becomes betrayal. Opponents become dangerous. War becomes morally easier.
+Later research supports the general idea. A 2006 meta-analysis by Thomas Pettigrew and Linda Tropp, combining 515 studies, found that contact usually reduces prejudice, and more strongly when Allport's conditions are met. More recent reviews urge caution, because few studies follow people for long. Rwanda is the grim warning here: Hutu and Tutsi lived side by side and intermarried, yet contact did not protect them once fear and propaganda took over. Contact helps most when institutions support it and political leaders do not work against it.
 
-Can this be overcome?
+## The security dilemma
 
-Not by eliminating identity. People need belonging. The more realistic goal is layered identity.
+War is a harder problem, because it is not only a matter of attitudes. There is no world government above states, so each must look after its own security. In 1950 the political scientist John Herz named the result the "security dilemma": when one state arms to feel safer, its neighbor reads the move as a threat and arms in turn, and both end up less secure. Thucydides had described something similar in the fifth century BCE, tracing the Peloponnesian War to Athens' growing power and the fear it caused in Sparta. Before 1914, the naval race between Britain and Germany followed the same pattern. Each step made sense locally, and together they made a catastrophe more likely.
 
-A person can be Turkish, European, Muslim or secular, scientist, parent, human. These identities need not cancel one another.
+Nuclear weapons changed this logic without escaping it. No nuclear weapon has been used in war since Nagasaki in 1945, and the fear of escalation probably helped keep the Cold War cold. Yet during the Cuban Missile Crisis of 1962 the world came close to nuclear war. A peace that depends on fear is real, but it is restraint, not reconciliation.
 
-Conflict becomes dangerous when one category consumes all others. Then every issue becomes tribal.
+## Can war become unthinkable?
 
-Institutions can reduce this through shared schools, markets, law, cross-group organizations, mixed neighborhoods, professional communities, and common projects. Repeated cooperation weakens caricature.
+Some practices once considered normal have been pushed out of respectable life. Alexander Hamilton was killed in a duel by Aaron Burr in 1804; within a few generations duelling was widely seen as absurd. Treaties have tried the same with war. The Kellogg–Briand Pact of 1928 renounced war as an instrument of national policy, and failed within a decade. The United Nations Charter of 1945 went further and prohibited the threat or use of force against other states. Violations continue, but aggression now needs excuses that conquerors of earlier centuries never bothered to offer.
 
-A person becomes harder to hate after becoming colleague, neighbor, or friend.
+The most convincing example is Western Europe. France and Germany fought three wars between 1870 and 1945. In May 1950 the French foreign minister Robert Schuman proposed pooling the two countries' coal and steel production, to make another war between them "materially impossible." The European Coal and Steel Community followed in 1951, and the Élysée Treaty of 1963 set up, among other things, a youth exchange office that has since sent millions of young French and Germans to each other's countries. Today a war between them is hard even to imagine. Interests, institutions, and repeated contact worked together.
 
-But contact alone is not enough. It can increase conflict when competition is severe. Conditions matter: equality, shared goals, norms, political leadership.
+Duelling was easier to abolish than war will be, because war is tied to territory, resources, and the survival of states. A deeper limit is moral scale. Democracies answer mainly to their own citizens, while human rights ask them to weigh the lives of foreigners equally. Shared threats such as pandemics, climate change, or an asteroid might widen the sense of "us," but crises can just as easily harden national borders.
 
-War presents an even harder problem. States exist partly because they can use force, while international politics lacks a fully sovereign authority above states. This creates insecurity.
-
-One state arms because another might. The other interprets arming as threat. Both become less safe.
-
-The security dilemma mirrors the dynamics before the First World War. Rational local choices can create collective danger.
-
-Nuclear weapons made this worse and better simultaneously. They made major war potentially catastrophic, which may deter it.
-
-Peace becomes dependent on fear.
-
-This is not moral transcendence. It is strategic restraint.
-
-Could humanity eventually make war culturally obsolete?
-
-Practices once considered normal have disappeared or been delegitimized in many places: dueling, public execution as entertainment, legal slavery. Perhaps interstate war could become similarly stigmatized.
-
-But unlike dueling, war is connected to security, territory, resources, and state survival. The incentives are stronger.
-
-Global institutions help through diplomacy, trade, international law, arms control, economic interdependence, and peacekeeping. None eliminates war. They raise its costs and create alternatives.
-
-The deeper challenge is moral scale. Can a citizen care enough about foreign lives for leaders to face political costs when harming them?
-
-National democracies are accountable primarily to their own populations. Human rights asks them to consider everyone.
-
-This tension remains.
-
-Climate change may force new forms of planetary identity. So may asteroid defense, pandemics, and AI risk. Problems that threaten everyone can create shared purpose.
-
-But crisis can also intensify nationalism. There is no guarantee.
-
-Humanity may never eliminate tribalism. The more realistic achievement may be civilizing it: keep local identities, forbid dehumanization, create institutions that channel competition without violence, teach history without mythology of purity, and make cooperation prestigious.
-
-The goal is not one uniform humanity. Uniformity would be another kind of domination.
-
-The goal is a species capable of difference without massacre.
-
-That would be progress enough.
+Humanity may never eliminate tribalism. The more realistic achievement is to tame it: keep local loyalties, forbid dehumanization, build institutions that turn competition into negotiation, teach history without myths of purity, and make cooperation a source of prestige. The goal is not a single uniform humanity, which would be another kind of domination. It is a world where people can stay different from one another without killing each other over it.

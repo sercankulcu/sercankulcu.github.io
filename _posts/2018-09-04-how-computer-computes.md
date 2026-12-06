@@ -11,7 +11,7 @@ tags:
 
 A computer looks complicated from the outside, but its basic operation can be described with a simple cycle repeated billions of times per second. Understanding that cycle helps explain why software behaves the way it does — why some operations are fast, others slow, and what actually happens when code runs.
 
-In January 2018, researchers published details of Spectre and Meltdown — two vulnerabilities in how modern processors speculatively execute instructions. Both attacks exploited the gap between the abstract model of computation (instructions run in order, memory is private to each process) and what processors actually do for performance (run instructions before they are needed, cache memory across process boundaries). Understanding the basic execution model helps make sense of why those optimisations existed and why removing them caused measurable performance regressions.
+This year gave a good reason to look at that cycle again. The Spectre and Meltdown attacks published in January did not exploit a bug in any program. They exploited the way processors themselves run programs, so making sense of them starts with the basics.
 
 ## The fetch-decode-execute cycle
 
@@ -50,7 +50,13 @@ RAM holds programs and data that are currently active. It is fast compared to di
 
 When the CPU needs a value, it first checks the cache. If the value is there (a cache hit), it is retrieved quickly — typically 4 cycles for L1, 12 cycles for L2, 30–40 cycles for L3. If not (a cache miss), the processor must fetch it from RAM, which takes 100–300 cycles depending on the hardware. This is why the order in which a program accesses memory can matter more than the number of operations it performs.
 
-Modern processors use **speculative execution** to hide this latency: the processor predicts which instruction will run next and executes it before the prediction is confirmed, discarding the result if the prediction was wrong. This technique is why the Spectre and Meltdown vulnerabilities published in January 2018 were so difficult to fix in hardware — the performance optimisation that created the vulnerability had been fundamental to CPU design since the 1990s.
+## Guessing ahead: speculative execution
+
+Waiting 200 cycles for memory is a long time for a processor that could finish several instructions per cycle. So modern CPUs do not wait. When they reach a branch, such as an `if` whose condition depends on a value still coming from memory, a **branch predictor** guesses which way it will go, and the processor starts executing that path straight away. If the guess was right, the work is already done. If it was wrong, the results are thrown away and the processor continues on the correct path, as if nothing had happened. Branch predictors are right well over 90% of the time on typical code, which is why this trick, common in desktop processors since the mid-1990s, gives such a large speed-up.
+
+The phrase "as if nothing had happened" is where Spectre and Meltdown come in. The discarded instructions leave no trace in registers, but they can leave a trace in the cache: a value they loaded is now cached, and loading it again is measurably faster. An attacker can arrange for the wrongly executed instructions to touch memory at an address that depends on a secret, and then time memory accesses to find out which address it was. Meltdown used this to read kernel memory from an ordinary program on many Intel processors. Spectre tricks the branch predictor into making a victim program speculatively read its own secrets.
+
+The fixes show how deep the problem goes. Operating systems now separate kernel and user memory more strictly (the Linux change is known as KPTI), which makes every system call a little more expensive. Browsers reduced the precision of their timers. Processor makers released microcode updates and promised hardware changes in future designs. None of these remove speculation, because without it processors would lose a large part of their performance. The abstract model that programmers learn, with instructions running one after another and each process seeing only its own memory, is still what the processor promises. Spectre showed that the promise holds for results but not for timing.
 
 ## Everything is binary
 

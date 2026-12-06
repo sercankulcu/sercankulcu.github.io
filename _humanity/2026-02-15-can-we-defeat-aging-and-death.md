@@ -11,66 +11,38 @@ tags:
    - death
 ---
 
-Humanity has always wanted more time. Medicine has already delivered it through sanitation, vaccination, antibiotics, surgery, public health, and better nutrition.
+The oldest surviving story in literature is partly about the fear of death. In the *Epic of Gilgamesh*, written down in Mesopotamia more than three thousand years ago, the king travels to the edge of the world to find the secret of eternal life, obtains a plant that restores youth, and loses it to a snake while he bathes. Humanity has wanted more time for as long as it has kept records. The difference today is that medicine has already delivered some of it.
 
-Many people now live decades longer than their ancestors expected.
+## What we have already gained
 
-But extending average lifespan is different from defeating aging. Aging is not one disease; it is a network of biological processes involving DNA damage, cellular senescence, protein dysfunction, mitochondrial changes, stem-cell exhaustion, immune dysregulation, and other interacting mechanisms.
+Around 1900, average life expectancy at birth across the world was roughly 32 years. Today it is above 70. Most of that gain came not from slowing aging but from keeping children and young adults alive: clean water and sewers, vaccination, antibiotics, safer childbirth, better nutrition, and surgery. A person who reaches old age today does live longer than an old person did a century ago, but the biggest change is that far more people reach old age at all.
 
-Researchers investigate whether some of these processes can be slowed, repaired, or reversed. The scientific possibilities are real. The limits remain uncertain.
+The upper limit has moved much less. The longest verified human life is still that of Jeanne Calment, who died in France in 1997 at the age of 122. Raising the average is one achievement. Defeating aging would be another of a different kind.
 
-Even if aging were dramatically slowed, death would not disappear. Accidents, violence, infection, cancer, system failure, and catastrophe would remain.
+## Why aging is hard
 
-Immortality is a much stronger claim than longevity.
+Aging is not one disease with one cause. In 2013 a widely cited review in the journal *Cell* by Carlos López-Otín and colleagues described nine "hallmarks of aging," a list the same authors expanded to twelve in 2023. They include damage to DNA, the shortening of telomeres at the ends of chromosomes, faulty protein maintenance, declining mitochondria, senescent cells that stop dividing but do not die, exhausted stem cells, and chronic inflammation. These processes interact, so fixing one may simply expose the next.
 
-Still, radical life extension would transform civilization. Retirement, inheritance, marriage, career, population, political leadership, and education would all change.
+Even so, the field is no longer pure speculation. In 2009 researchers reported in *Nature* that the drug rapamycin extended the lifespan of mice even when treatment began late in life. Calorie restriction lengthens life in many laboratory animals, and drugs called senolytics, which clear out senescent cells, have improved health in old mice. Whether any of this works as well in humans is still being tested, and the history of the field is full of promises that did not survive clinical trials.
 
-A person living two hundred healthy years might have multiple careers. Generations would overlap differently. Wealth could accumulate longer. Power could remain in the same hands.
+Even a dramatic slowing of aging would not abolish death. Accidents, violence, infections, and disasters would remain. Living much longer is a large but believable claim; immortality is a much stronger one, and nothing in current science supports it.
 
-Longevity could reduce death. It could also freeze hierarchy.
+## Who would get it?
 
-Distribution matters.
+Suppose therapies did add decades of healthy life. Retirement, inheritance, marriage, careers, and political leadership would all change. A person with two hundred healthy years might have several professions and see their great-great-grandchildren grow up. Wealth could compound for longer, and the same people could hold power for a century.
 
-If life-extension therapies are expensive, inequality could become biological. The wealthy would not merely live better. They would live longer.
+Inequality in lifespan already exists. A 2016 study led by the economist Raj Chetty found that in the United States the richest one percent of men lived almost 15 years longer than the poorest one percent, and for women the gap was about ten years. Expensive life-extension treatments could widen this into a gap of a different order. The rich would not only live better; they would live for generations longer. Who gets access would become one of the central political questions of such a society.
 
-This would create a moral divide unlike ordinary income inequality. Access would become one of politics' most important questions.
+## Would more time be better?
 
-Longer life also changes meaning. Would more time make life richer?
+Writers have long been suspicious of endless life. In *Gulliver's Travels* (1726), Jonathan Swift describes the struldbrugs, people who never die but keep aging, and who end up miserable and resented. They show why the length of a life matters less than its health. The philosopher Bernard Williams argued in 1973 that an endless life would eventually become boring, because a person would run out of the desires that give them reasons to go on. His example was the heroine of Karel Čapek's play *The Makropulos Affair*, who has lived for over three hundred years and has stopped caring about anything.
 
-Perhaps. People could learn more, love longer, create more, and see future generations.
+Not everyone accepts Williams's argument, but it points to something true: finitude gives choices weight. A project matters partly because time is limited, and a promise of almost unlimited time might make commitment weaker. This does not mean death is good. It means our values were formed by mortality, and people with far longer lives might not think like us stretched over more years. Memory, identity, risk-taking, and religion could all change.
 
-But scarcity gives choices weight. If time becomes abundant, procrastination may increase and commitment may weaken. A project matters partly because life is finite.
+There is also a philosophical shift worth noticing. Many traditions teach acceptance of death because death has always been unavoidable. If aging became partly treatable, that teaching would look different. We do not call antibiotics an unhealthy refusal to accept infection, and future generations might view our acceptance of aging in the same way. The opposite danger is real too: a hope of future rescue can become a way of avoiding the present life, almost a secular religion. Claims should stay in proportion to evidence. Seneca made a related point two thousand years ago in *On the Shortness of Life*: the problem is often not that life is short but that we waste much of it.
 
-This does not mean death is good. It means mortality shapes value.
+## The defensible goal
 
-Changing mortality would change psychology. We cannot assume people with much longer lives would think like present humans stretched across more years.
+More years, more healthy years, and more meaningful years are three different things. A long period of severe decline is not what anyone means by a longer life. The most defensible goal is therefore healthspan: delaying disease, preserving function, and shortening the time people spend frail and dependent. That goal is worth pursuing whether or not it ever leads to dramatic gains in maximum lifespan.
 
-Relationships might change. So might risk tolerance, identity, memory, and religion. Aging itself influences how people understand time.
-
-Remove aging and some cultural structures may disappear.
-
-There is also a philosophical distinction between accepting death and treating it as desirable. Ancient traditions often teach mortality acceptance because death is unavoidable.
-
-If death becomes partly preventable, moral reasoning changes. We do not call antibiotics an unhealthy refusal to accept infection. If aging becomes treatable, future people may view our acceptance differently.
-
-This is why philosophy should remain flexible toward scientific possibility.
-
-But technological hope can become denial. People may spend current life waiting for future rescue. A promised immortality can function like religion.
-
-The evidence must remain proportional to claims.
-
-Today, radical life extension is not guaranteed. Research continues.
-
-The deeper question is what we should want: more years, more healthy years, more meaningful years?
-
-These are not identical.
-
-A long period of severe decline is not the same as extended health. The most defensible goal may be healthspan: reduce suffering, delay disease, preserve function.
-
-Whether this eventually produces dramatic lifespan extension remains open.
-
-Can we defeat death? Probably not in the absolute sense implied by the phrase.
-
-Can we push it further away? Humanity has already done so.
-
-The remaining question is how far biology will let us go—and whether wisdom will keep pace if it does.
+Can we defeat death? Not in the absolute sense the phrase suggests. Can we push it further away? We already have, by about forty years in little more than a century. How much further biology allows is an open scientific question. Whether we will use the extra time wisely, and share it fairly, is a question science cannot answer for us.

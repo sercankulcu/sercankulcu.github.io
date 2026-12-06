@@ -9,14 +9,36 @@ tags:
   - technology-history
 ---
 
-Google announced first-class Kotlin support for Android at Google I/O on May 17, 2017, endorsing Kotlin as an officially supported language for Android development alongside Java. Kotlin was created by JetBrains (the company behind IntelliJ IDEA, on which Android Studio was based) and had reached version 1.0 in February 2016 after years of development that started in 2010. The announcement included immediate support in Android Studio 3.0 — Kotlin tooling was built into the IDE at the same level as Java, with full debugging support, code completion, refactoring, and a Java-to-Kotlin converter that could automatically translate existing Java files. Kotlin compiled to JVM bytecode (like Java), meaning Kotlin and Java source files in the same project compiled to interchangeable .class files, and Kotlin code could directly call Java APIs and vice versa — including the entire Android SDK (android.app.Activity, android.widget.*, android.content.*), all Jetpack libraries, and any Java library in Maven Central.
+The loudest applause in today's Google I/O keynote was not for a new phone or an AI feature. It came when Stephanie Cuthbertson, who leads product for Android developer tools, announced on May 17, 2017 that Kotlin is now an officially supported language for Android, alongside Java.
 
-Kotlin addressed the most common Java pain points in Android development: null safety (the type system distinguished ``String`` from ``String?``, preventing NullPointerException at compile time rather than runtime — NPEs were the top cause of Android app crashes), data classes (``data class User(val name: String, val age: Int)`` auto-generated ``equals()``, ``hashCode()``, ``toString()``, ``copy()``, and destructuring), extension functions (``fun String.isPalindrome(): Boolean`` added methods to existing classes without inheritance), concise lambda syntax with SAM (Single Abstract Method) conversion (``button.setOnClickListener { startActivity(intent) }`` vs Java's anonymous class), and coroutines — Kotlin's concurrency model that expressed async operations sequentially using ``suspend`` functions and ``launch``/``async`` coroutine builders, as an alternative to Android's callback-heavy AsyncTask and the RxJava reactive streams pattern.
+## What was announced
+
+The announcement has three practical parts.
+
+First, tooling. The Kotlin plugin is now bundled with Android Studio 3.0, whose first preview (Canary 1) was released today. Developers no longer need to install anything extra: a new project can be created with Kotlin enabled from the wizard, and an existing Java file can be converted with a built-in tool.
+
+Second, support. Kotlin is no longer a community experiment that happens to run on Android. Google presents it as an addition: Kotlin will be supported in the official tools, while existing Java code and tools keep working. Nobody has to move.
+
+Third, governance. Google and JetBrains, the company that created Kotlin and also makes IntelliJ IDEA, on which Android Studio is built, say they will move Kotlin into a non-profit foundation. That matters for anyone worried about betting a large codebase on a language owned by one small company. JetBrains will continue to lead its development.
+
+## Why Kotlin fits
+
+Kotlin reached version 1.0 in February 2016, and version 1.1 came out in March with experimental coroutines for asynchronous code. Its central design decision is complete interoperability with Java. It compiles to the same JVM bytecode, so Kotlin and Java classes can live in the same project and call each other directly, and the whole Android SDK and every existing Java library work without change. A team can write its next screen in Kotlin and leave the rest of the app alone.
+
+The language itself removes much of the friction of Java on Android. Nullability is part of the type: a `String` can never be null, and a `String?` must be checked before use, so many null pointer crashes become compile errors. Data classes replace long blocks of getters, `equals()` and `hashCode()`. Lambdas make click listeners and callbacks short. Extension functions let you add helpers to Android classes without utility classes full of static methods.
+
+Many Android developers were already using all of this. Kotlin has been growing for a year or more in the Android community, and Google's own announcement names Expedia, Flipboard, Pinterest and Square as companies already using it in production apps. In that sense Google is following its developers, not leading them, and the cheering in the hall showed it.
+
+## Why Google did it now
+
+Google gave the reasons you would expect: developers asked for it, and the language is modern, safe and practical. There may be other reasons too. Android has been stuck with an older Java language level for years: Java 8 features such as lambdas only recently started to become available on Android, while Java itself keeps moving. Google is also still in a long legal dispute with Oracle over the Java APIs in Android. Kotlin does not remove Java from Android, since it uses the same APIs and runtime, so it does not end that question. But it does give Google a language whose future it can influence directly, through a partner rather than a rival.
+
+## My view
+
+This is a good decision, made in the least disruptive way possible. Nothing breaks, nothing has to be rewritten, and teams can adopt Kotlin one file at a time. The risk is a period of mixed codebases, where every Android developer has to read two languages and every tutorial exists in two versions. I think that cost is worth paying. Java will stay on Android for many years, but from today, a new Android project has a real choice, and I expect most new projects to choose Kotlin within a few years.
 
 ## Afterwards
 
-Android Studio 3.0 was released in October 2017. Coroutines became stable in Kotlin 1.3 in October 2018, as a structured concurrency model that replaced AsyncTask and the RxJava pattern for most use cases. In May 2019 at I/O, Google escalated the commitment: Kotlin was declared the preferred language for Android development ("Kotlin-first"), meaning new Android API samples, documentation, and Jetpack library development would be written in Kotlin first and Java second. In January 2020, with Jetpack Lifecycle 2.2, coroutines integrated with Android's lifecycle-aware ``viewModelScope`` and ``lifecycleScope``, automatically cancelling background work when the associated lifecycle ended.
+Android Studio 3.0 was released in October 2017. Coroutines became stable in Kotlin 1.3 in October 2018 and largely replaced AsyncTask and RxJava for new code. In May 2019 at I/O, Google declared Android development "Kotlin-first": new APIs, samples, documentation and Jetpack libraries would be designed for Kotlin first. Jetpack Compose, the declarative UI toolkit that became stable in July 2021, works only with Kotlin, because it relies on a Kotlin compiler plugin. KSP (Kotlin Symbol Processing, stable in 2021) replaced the slower KAPT for code generation in libraries such as Room and Hilt.
 
-Jetpack Compose (stable July 2021), the modern declarative UI toolkit that replaced Android's XML View system, was designed exclusively in Kotlin using a Kotlin compiler plugin (the Compose compiler, which transformed ``@Composable`` functions at compile time into the Compose runtime's node tree). This made Kotlin a hard requirement for using the new UI toolkit rather than a preference. KSP (Kotlin Symbol Processing, stable 2021) replaced the slower KAPT (Kotlin Annotation Processing Tool) for compile-time code generation used by Room, Dagger/Hilt, and other annotation-based libraries, completing Kotlin's integration into Android's build and tooling ecosystem.
-
-**Sources:** [Android Announces Support for Kotlin (Android Developers Blog)](https://android-developers.googleblog.com/2017/05/android-announces-support-for-kotlin.html)
+**Sources:** [Android Announces Support for Kotlin (Android Developers Blog)](https://android-developers.googleblog.com/2017/05/android-announces-support-for-kotlin.html), [Android Studio 3.0 Canary 1 (Android Developers Blog)](https://android-developers.googleblog.com/2017/05/android-studio-3-0-canary1.html)

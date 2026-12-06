@@ -13,457 +13,60 @@ tags:
    - computation
 ---
 
-Information is everywhere.
+Information seems to be everywhere. A DNA sequence carries it, a hard drive stores it, a thermometer gives it about the temperature, and a footprint in the mud gives it about an animal that passed by. But these examples do not all use the word in the same way. A footprint is not a message, and a hard drive does not know anything. The word "information" covers several different ideas, and many confused arguments, in philosophy and in popular science, come from sliding from one meaning to another without noticing. This essay separates the main senses before the rest of the chapter builds on them.
 
-A DNA sequence carries information.
+## Information as Reduced Uncertainty
 
-A message contains information.
+At the most basic level, information depends on alternatives. A switch can be on or off, a coin can land heads or tails, a cell in memory can hold 0 or 1. If only one state were possible, observing it would tell us nothing new. Information appears when several possibilities exist and a signal tells us which one occurred. Before the message arrives we are uncertain; after it arrives, some of that uncertainty is gone.
 
-A hard drive stores information.
-
-A thermometer gives information about temperature.
-
-A footprint gives information about an animal that passed.
-
-But what exactly is information?
-
-The word is used in several different senses.
-
-Confusing them creates deep philosophical mistakes.
-
-## Information as Difference
-
-At the most basic level, information depends on distinguishable alternatives.
-
-A system can be:
-
-- on or off,
-- 0 or 1,
-- A or B.
-
-If only one state is possible, observing it tells us nothing new.
-
-Information appears when several possibilities exist and one is selected.
-
-## Uncertainty
-
-Information is closely connected to uncertainty.
-
-Before receiving a message, several outcomes may be possible.
-
-After receiving it, uncertainty decreases.
-
-In this sense, information is not the same as meaning.
-
-It is related to how much a signal narrows possibilities.
-
-## Shannon Information
-
-Claude Shannon formalized this idea in communication theory.
-
-A rare event carries more information than a predictable event.
-
-If an event has probability $$p$$, its information content is often written:
+Claude Shannon made this idea precise in his 1948 paper "A Mathematical Theory of Communication". His key insight was that a rare event tells us more than a predictable one. If an event has probability $$p$$, its information content is usually written
 
 $$
 I=-\log_2 p
 $$
 
-The less expected the event, the larger the information.
+so the less expected the event, the larger the value. When two outcomes are equally likely, $$p=1/2$$ and learning the result gives exactly one **bit**, the basic unit of binary information. Heads or tails, yes or no, 0 or 1: each answer is worth one bit if both answers were equally likely beforehand.
 
-## The Bit
-
-A **bit** is the basic unit of binary information.
-
-If two alternatives are equally likely, learning which one occurred gives one bit.
-
-For example:
-
-heads or tails.
-
-0 or 1.
-
-yes or no.
-
-A bit measures distinction, not meaning.
-
-## Shannon Entropy
-
-For a set of possible outcomes with probabilities $$p_i$$, Shannon entropy is:
+For a whole set of possible outcomes with probabilities $$p_i$$, Shannon defined the **entropy**
 
 $$
 H=-\sum_i p_i\log_2 p_i
 $$
 
-Entropy measures expected uncertainty before the outcome is known.
+which measures the expected uncertainty before the outcome is known. A fair coin has an entropy of one bit; a coin that lands heads 99 times out of 100 has much less, because we can almost always guess the result.
 
-More uncertainty means more potential information in observing the result.
-
-## Information Without Meaning
-
-Suppose a communication channel transmits:
-
-`01001101`
-
-Shannon theory can quantify the information in the sequence without knowing what it means.
-
-It might represent:
-
-- a letter,
-- a number,
-- part of an image,
-- an instruction.
-
-Meaning belongs to another level.
-
-## Syntax vs Semantics
-
-This distinction is fundamental.
-
-### Syntax
-The structure and arrangement of symbols.
-
-### Semantics
-What those symbols mean.
-
-Information theory can often operate at the syntactic level.
-
-Semantics requires interpretation.
-
-Later essays will return to this divide repeatedly.
+Notice what this theory does not mention: meaning. A channel that transmits `01001101` carries the same Shannon information whether those bits stand for a letter, a number, part of an image or a machine instruction. Shannon was explicit that the "semantic aspects of communication are irrelevant to the engineering problem." This is the distinction between **syntax**, the structure and arrangement of symbols, and **semantics**, what those symbols mean. Information theory works mostly at the syntactic level, and that is why it applies equally to telephone lines, DNA and data compression. Semantics needs interpretation, a theme the following essays return to repeatedly.
 
 ## Information as Correlation
 
-There is another sense of information.
+There is a second, relational sense. One thing carries information about another when the two are correlated. A dark cloud carries information about rain, a fossil about ancient life, a thermometer reading about temperature. Nobody has to send these signals; the connection comes from physical causes. Information theory measures this kind of dependence with **mutual information**: if knowing a variable $$X$$ reduces our uncertainty about a variable $$Y$$, then $$X$$ carries information about $$Y$$. The idea is used widely in statistics, neuroscience, genetics and machine learning, for example to ask how much a neuron's firing tells us about a stimulus.
 
-One variable carries information about another when they are correlated.
+Gregory Bateson's well-known description of information as "a difference that makes a difference" points in the same direction. The phrase captures both halves of the idea, a distinction and an effect, although it is a slogan rather than a definition. Some signals make a difference because a mechanism responds to them: a hormone binds a receptor, a control bit changes what a processor does, a traffic light changes what drivers do. In each case the information is causally effective only because a system is organised to react to that particular difference.
 
-A dark cloud gives information about possible rain.
+## Pattern and Its Carriers
 
-A fossil gives information about ancient life.
+Information always needs a physical carrier when it is stored or transmitted: voltage, light, magnetic orientation, chemical concentration, sound waves. Yet it is not identical to any one carrier. The word "hello" can exist as ink, as sound, as an electrical signal or as a digital code. The atoms change completely, but the arrangement is preserved. In this limited sense information is substrate-independent: it is a matter of pattern rather than material. That is why a file can be copied endlessly, why DNA can be replicated, and why information is central both to computing and to heredity.
 
-A thermometer reading gives information about temperature.
+DNA shows both the power and the limits of informational language. Its sequence of four bases influences protein synthesis, regulation and development, and biologists use words like "code" and "message" because sequence differences have systematic effects. But a DNA molecule placed outside a cell, without ribosomes, enzymes and regulatory networks, does nothing. The sequence is effective only inside a system that responds to it. Information is not an active substance on its own.
 
-Information can therefore be relational.
+The same point holds for meaning more generally. Information is not knowledge: a database can contain records that nobody understands, while knowledge involves interpretation, justification and connection with other beliefs. The line between "data" and "information" is also drawn differently in different fields. One common usage treats data as recorded symbols or measurements and information as structure extracted from them, but there is no universal boundary.
 
-## Mutual Information
+## Noise, Redundancy and Compression
 
-Information theory quantifies shared dependence using **mutual information**.
+Real channels are imperfect. Noise changes the received pattern, and a large part of information theory asks how to communicate reliably anyway. The answer is redundancy: structured repetition that lets errors be detected and corrected. Natural language is highly redundant, which is why you can read a sentence with a few letters missing. Error-correcting codes add redundancy deliberately and efficiently.
 
-If knowing variable $$X$$ reduces uncertainty about variable $$Y$$, then $$X$$ carries information about $$Y$$.
-
-This idea appears in:
-
-- statistics,
-- neuroscience,
-- machine learning,
-- genetics.
-
-## Physical Signals
-
-Information requires some physical carrier when it is stored or transmitted.
-
-Examples include:
-
-- voltage,
-- light,
-- magnetic orientation,
-- chemical concentration,
-- sound waves.
-
-But information is not identical to any one carrier.
-
-The same message can travel through many media.
-
-## Substrate Independence
-
-The word "hello" can be represented as:
-
-- ink,
-- sound,
-- electrical signal,
-- digital code.
-
-The physical realizations differ.
-
-The informational pattern can remain the same.
-
-This makes information partly substrate-independent.
-
-## Pattern
-
-Information often concerns pattern rather than material.
-
-A sequence can be copied from one medium to another.
-
-The physical atoms change.
-
-The arrangement or relation is preserved.
-
-This is why information becomes central to computation and biology.
-
-## Information in DNA
-
-DNA contains sequences built from four nucleotide bases.
-
-The sequence influences:
-
-- protein synthesis,
-- regulation,
-- development.
-
-Biology legitimately uses informational language because sequence differences can have systematic functional consequences.
-
-But DNA information is not identical to ordinary human language.
-
-## Genetic Information Is Contextual
-
-A DNA sequence has biological effects only inside a cellular system.
-
-The same sequence without:
-
-- ribosomes,
-- enzymes,
-- regulatory networks
-
-does nothing by itself.
-
-Information is not magically active.
-
-It requires an interpreter or mechanism.
-
-## Information and Causation
-
-Some signals trigger actions.
-
-A hormone binds a receptor.
-
-A control bit changes processor behavior.
-
-A traffic light changes driver behavior.
-
-In these systems, information is causally effective because a mechanism responds to differences.
-
-The physical signal and the system's organization work together.
-
-## Gregory Bateson's Phrase
-
-Gregory Bateson famously described information as:
-
-"a difference that makes a difference."
-
-The phrase is useful because it emphasizes both distinction and effect.
-
-But it is not a complete mathematical definition.
-
-It points toward relational and causal information.
-
-## Information and Knowledge
-
-Information is not the same as knowledge.
-
-A database can contain information nobody understands.
-
-Knowledge usually implies:
-
-- interpretation,
-- justification,
-- integration with beliefs.
-
-Information can exist without a knower in the ordinary epistemic sense.
-
-## Data vs Information
-
-The distinction between **data** and **information** is context-dependent.
-
-One common usage is:
-
-data = recorded symbols or measurements,
-
-information = structure extracted from those data.
-
-But disciplines use the terms differently.
-
-There is no universal boundary.
-
-## Information and Meaning
-
-Meaning depends on relations among:
-
-- symbols,
-- interpreters,
-- context,
-- conventions,
-- goals.
-
-The same information-bearing pattern can mean different things in different systems.
-
-This will become a major theme.
+The opposite operation is compression. If a message has predictable structure, it can be stored in fewer bits, because repeated patterns need not be written out each time. A random-looking sequence is hard to compress precisely because it has no regularity to exploit. Algorithmic information theory, developed in the 1960s by Ray Solomonoff, Andrey Kolmogorov and Gregory Chaitin, turns this into a definition: the information content of an object is the length of the shortest program that generates it. A string of a million zeros has a very short description; a truly irregular string of the same length may have none shorter than itself. Efficiency and robustness pull against each other: compression removes redundancy, error correction adds it back.
 
 ## Information in Physics
 
-Physics increasingly uses informational concepts.
+Physics also uses informational ideas: thermodynamic entropy, quantum information, the black hole information problem. A qubit can exist in superpositions, and entanglement creates correlations that no classical system can reproduce. In 1961 Rolf Landauer argued that erasing one bit of information must dissipate at least
 
-Examples include:
+$$
+k_B T\ln 2
+$$
 
-- entropy,
-- quantum information,
-- black-hole information.
+of energy as heat, where $$k_B$$ is Boltzmann's constant and $$T$$ is the temperature. This links abstract bits to thermodynamics, and later essays will ask directly whether information is physical. But in physics the word usually has a technical meaning about distinguishable states. It should not be read as semantic information; the universe does not need to understand bits.
 
-But "information" in physics usually has technical meanings.
+This is also why the popular claim that "everything is information" needs care. It may express something deep, or it may be vague. Which sense is meant: Shannon information, correlation, physical state distinctions, or meaningful content? Without that clarification, the statement explains little.
 
-It should not automatically be interpreted as semantic information.
-
-The universe does not need to "understand" bits.
-
-## Quantum Information
-
-Quantum systems carry information differently from classical systems.
-
-A qubit can exist in superpositions.
-
-Entanglement creates correlations unavailable classically.
-
-Quantum information theory studies these possibilities.
-
-This does not mean information replaces matter.
-
-It describes physical states and transformations.
-
-## Is Information Physical?
-
-Rolf Landauer famously emphasized that information processing has physical consequences.
-
-Erasing information can require energy dissipation under suitable conditions.
-
-This links abstract bits to thermodynamics.
-
-Later we will ask directly whether information is physical.
-
-## Copying Information
-
-Information can be replicated.
-
-A digital file can be copied.
-
-DNA can be copied.
-
-The physical carriers multiply.
-
-The pattern persists.
-
-This is one reason information is central to heredity and communication.
-
-## Noise
-
-Communication channels are imperfect.
-
-Signals can be corrupted.
-
-Noise changes the received pattern.
-
-Information theory studies how to transmit reliably despite such errors.
-
-This led to error-correcting codes.
-
-## Redundancy
-
-Redundancy can protect information.
-
-Repeating or structuring data allows errors to be detected and corrected.
-
-Natural language contains redundancy.
-
-Genetic systems also contain forms of redundancy.
-
-Efficiency and robustness often trade off.
-
-## Compression
-
-If a message contains predictable structure, it can often be compressed.
-
-Repeated patterns need not be stored repeatedly.
-
-Compression reveals regularity.
-
-A random-looking sequence is often harder to compress.
-
-This connects information with complexity.
-
-## Algorithmic Information
-
-Another perspective asks:
-
-How short is the shortest program that generates an object?
-
-This is related to **algorithmic information theory**.
-
-A simple repetitive string has a short description.
-
-A truly irregular string may not.
-
-Information becomes connected to description length.
-
-## Information Is Relational
-
-A pattern counts as information only relative to some distinction or system.
-
-The voltage 5V may mean:
-
-- logical 1,
-- sensor reading,
-- irrelevant noise.
-
-Context determines role.
-
-There is no universal semantic label inside the voltage itself.
-
-## The Danger of Metaphor
-
-Modern discussions sometimes say:
-
-"Everything is information."
-
-This may be profound.
-
-It may also be vague.
-
-We must ask:
-
-Which definition of information?
-
-Shannon information?
-
-Semantic content?
-
-Physical state distinction?
-
-Without clarification, the statement explains little.
-
-## A Working Definition
-
-For this series, a useful broad definition is:
-
-**Information is structured difference capable of distinguishing among possibilities, often encoded in a physical medium and interpreted or used within a system.**
-
-Different theories emphasize different parts of this definition.
-
-## The Next Question
-
-Information needs representation.
-
-A difference must be carried by something.
-
-A mark.
-
-A sound.
-
-A voltage.
-
-A nucleotide.
-
-These carriers can function as **symbols**.
-
-So the next question is:
-
-**What is a symbol?**
+A voltage of 5 volts shows the problem in miniature. In one circuit it is a logical 1, in another a sensor reading, in a third irrelevant noise. Nothing inside the voltage settles which. For this series, a useful working definition is that **information is structured difference that distinguishes among possibilities, usually carried by a physical medium and interpreted or used within a system**. Different theories stress different parts of that sentence, and the differences have to be carried by something: a mark, a sound, a voltage, a nucleotide. Those carriers, when they stand for something, are what the next essay calls symbols.

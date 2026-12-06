@@ -8,38 +8,16 @@ tags:
    - nostalgia
 ---
 
-During military service, everyone was given a whistle.
+During military service, everyone was given a whistle. I never used mine.
 
-I never used mine.
+Long after that period had ended, I found it again and did what I probably should have done on the first day: I blew into it. Nothing happened. The whistle did not work.
 
-Long after that period had ended, I found it again and did what should probably have been done on the first day: I blew into it.
-
-Nothing happened.
-
-The whistle did not work.
-
-My first thought was that I should have tested it when it was issued and returned it as defective. The idea of making a warranty complaint inside military bureaucracy pleased me far more than it should have.
+My first thought was that I should have tested it when it was issued and handed it back as defective. The idea of making a warranty complaint inside military bureaucracy pleased me much more than it should have.
 
 Then I put the whistle away again.
 
-A broken whistle has almost no practical value. If I had bought it from a shop, the problem would have been easy: return it, replace it, or throw it away. But the object had already acquired another job.
+A broken whistle has almost no practical value. If I had bought it in a shop, the decision would have been easy: return it, replace it or throw it away. But by then it had a different job. It was a reminder of that time, and reminders do not follow the normal rules. An old ticket takes you nowhere, and a badge may mean nothing any more, yet throwing them away still feels strangely final.
 
-It remembered something.
+The whistle was even better than a ticket, because it had failed at the one thing it was for. It had gone through an entire period of my life without being used, then turned up years later only to show that it may never have worked at all. Nobody had ever needed it to make a sound, and it never had.
 
-That is how souvenirs escape normal rules. An old ticket no longer gets you anywhere. A key may open nothing. A badge may have no official meaning left. Their usefulness disappears, yet throwing them away can feel strangely final.
-
-The whistle was even better because it had failed at its only real function. It had survived an entire period of my life without being used, then returned years later simply to reveal that it may never have worked at all.
-
-I kept it.
-
-It could not make a sound.
-
-It had already said enough.
-
-A silent whistle is a perfect little contradiction. It suggests a signal that exists without becoming public, a call meant for someone who already knows how to hear it.
-
-Some memories work that way too. Nothing loud happened. Nobody else would mark the moment. But inside, something answered.
-
-The world continued normally.
-
-The signal arrived anyway.
+I kept it. It cannot make a sound, but it does not need to. It only has to remind me of the years when I carried it.

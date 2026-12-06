@@ -9,14 +9,32 @@ tags:
   - history
 ---
 
-Sony's PlayStation 4 launched November 15, 2013 in North America at $399, followed by Microsoft's Xbox One on November 22, 2013 at $499. Both used AMD's "Jaguar" x86-64 CPU core architecture (8 cores at 1.6 GHz in PS4, 1.75 GHz in Xbox One) and AMD GCN (Graphics Core Next) GPU architectures, representing a sharp architectural departure from the previous generation: PS3 had used IBM's Cell processor (a heterogeneous multi-core with 7 Synergistic Processing Elements running at 3.2 GHz) and PS4 replaced it entirely with x86-64 that any developer with PC experience could program directly. Xbox 360 had used a PowerPC-based IBM Xenon CPU. The x86-64 transition eliminated the platform-specific optimization work that had defined PS3 development (where Cell's SPE parallelism required explicit task allocation), making initial multi-platform games significantly cheaper to develop and port.
+Today Microsoft's Xbox One goes on sale at $499, a week after Sony's PlayStation 4 launched in North America at $399 on November 15. Sony said it sold more than a million PS4s in the first 24 hours. For the first time in a while, the two machines are close enough in design that they can be compared almost part by part, and the differences that remain say a lot about what each company was trying to build.
 
-The memory architectures differed in ways that affected performance characteristics for developers. PS4 used a unified 8 GB GDDR5 pool (176 GB/s bandwidth) accessible to both CPU and GPU, allowing developers to allocate memory between CPU tasks and GPU framebuffers dynamically rather than managing separate CPU RAM and GPU VRAM budgets. Xbox One used 8 GB DDR3 (68.3 GB/s system bandwidth) plus 32 MB ESRAM (204 GB/s) — the ESRAM served as a high-bandwidth buffer for the GPU's most performance-critical framebuffer operations, but required developers to explicitly stage data between DDR3 and ESRAM in game engines. The GPU performance gap was significant: PS4's GPU delivered 1.84 TFLOPS versus Xbox One's 1.31 TFLOPS, a difference of about 40%.
+## Same family, different choices
 
-Xbox One launched with significant DRM controversy: Microsoft initially announced that all games would require periodic online check-in and restrict used-game sales, drawing widespread consumer backlash. Microsoft reversed both policies in June 2013 before launch. The Xbox One bundle included Kinect at launch ($499 was the Kinect-included price).
+Both consoles use an AMD chip that combines eight low-power "Jaguar" x86-64 CPU cores with a GCN (Graphics Core Next) GPU on one die. The PS4's cores run at 1.6 GHz and the Xbox One's at 1.75 GHz. This is a sharp break from the last generation. The PS3 used IBM's Cell, with one PowerPC core and seven usable Synergistic Processing Elements that had to be fed work explicitly by the programmer. The Xbox 360 used a three-core PowerPC chip, also from IBM.
+
+Cell was powerful on paper and painful in practice. Studios spent years learning to split their engines into small jobs for the SPEs, and many multi-platform games looked worse on PS3 than on Xbox 360 because of it. With x86-64 on both new consoles, a developer with PC experience can start working immediately, and code moves between PC, PS4 and Xbox One with far less rewriting. The trade-off is that Jaguar cores are designed for tablets and cheap laptops, so neither console has a strong CPU. Games that depend on heavy simulation will have to spread work across all eight cores.
+
+## Memory is where they split
+
+The bigger difference is memory. The PS4 uses a single 8 GB pool of GDDR5 with 176 GB/s of bandwidth, shared by the CPU and GPU. Developers can decide how much goes to game logic and how much to textures and frame buffers, without managing separate budgets.
+
+Microsoft chose 8 GB of DDR3 with 68.3 GB/s, plus 32 MB of fast ESRAM on the chip itself, rated at up to 204 GB/s. DDR3 was cheaper and more certain to be available in large amounts when the design was fixed; the ESRAM was there to make up the bandwidth for the most demanding GPU work. But 32 MB is small. A full set of 1080p render targets barely fits, and engines must decide what to keep in ESRAM and move data in and out. Microsoft also gave more of the chip area to ESRAM, which left room for fewer GPU compute units: the PS4's GPU is rated at 1.84 TFLOPS against the Xbox One's 1.31, about 40% more.
+
+The gap is already visible. Call of Duty: Ghosts runs at native 1080p on PS4 and at 720p upscaled on Xbox One, and Battlefield 4 runs at 900p on PS4 against 720p on Xbox One.
+
+## A launch shaped by the spring
+
+Microsoft also had a harder year before launch. When the Xbox One was revealed, Microsoft said the console would need to check in online once every 24 hours and that used-game sales would be restricted. The backlash was immediate, and Sony used it openly in its own presentation. In June Microsoft reversed both policies. It also kept Kinect in every box, which explains much of the $100 price difference: the Xbox One is designed as a living-room device for TV, voice and apps as well as games.
+
+## My view
+
+On hardware alone, Sony made the cleaner set of decisions: simpler memory, a stronger GPU and a lower price. Microsoft's design makes sense if you believe Kinect and TV integration will matter as much as raw graphics, and I am not convinced most buyers in 2013 believe that. The bigger change, though, is shared by both. With PC-like hardware in all three places, the console generation looks less like a set of separate worlds and more like one platform with three storefronts.
 
 ## Afterwards
 
-In June 2014, Microsoft introduced a Kinect-free Xbox One bundle at $399. The GPU gap showed in cross-platform comparisons throughout the generation: games running at native 1080p on PS4 often ran at 900p or upscaled on Xbox One. PS4 outsold Xbox One substantially throughout the generation, reaching 100 million units by July 2019, while Xbox One sold approximately 50 million units total. Both consoles also marked the end of optical media as the primary way to deliver games: while both included Blu-ray drives, digital downloads via PlayStation Network and Xbox Live became the majority delivery mechanism for both platforms by the end of the generation.
+In June 2014, Microsoft introduced a Kinect-free Xbox One bundle at $399. The GPU gap showed in cross-platform comparisons throughout the generation: games running at native 1080p on PS4 often ran at 900p or upscaled on Xbox One. PS4 outsold Xbox One substantially throughout the generation, reaching 100 million units by July 2019, while Xbox One sales, which Microsoft stopped reporting, were estimated at around 50 million. Both consoles also marked the end of optical media as the primary way to deliver games: while both included Blu-ray drives, digital downloads via PlayStation Network and Xbox Live became the majority delivery mechanism for both platforms by the end of the generation.
 
 **Sources:** [Sony Has Sold 100 Million PS4 Consoles - CBS News](https://www.cbsnews.com/amp/detroit/news/sony-has-sold-100-million-ps4-consoles)

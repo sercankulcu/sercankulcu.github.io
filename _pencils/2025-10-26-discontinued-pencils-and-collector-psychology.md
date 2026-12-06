@@ -8,70 +8,40 @@ tags:
    - collecting
 ---
 
-A perfectly ordinary pencil can become psychologically different the moment production stops. Before discontinuation, sharpening is routine because another dozen can be bought. After discontinuation, the same action begins to feel like consumption of a finite resource. Nothing about the graphite has changed, yet the user’s relationship with the object has.
+A perfectly ordinary pencil can become a different object the moment production stops. Before discontinuation, sharpening is routine because another dozen can always be bought. Afterwards, the same action starts to feel like using up a finite resource. Nothing about the graphite has changed, yet the user's relationship with it has.
 
-## Scarcity and Replacement Anxiety
+## Scarcity and the Fear of Loss
 
-Scarcity is the first mechanism. A pencil that once seemed common acquires a limited future supply. Collectors begin counting boxes, watching auction listings, and comparing sellers. Even users who never thought of themselves as collectors may buy extra stock because they fear losing access to a familiar writing feel.
+Scarcity is the first mechanism. A pencil that once seemed common suddenly has a limited future supply. Collectors start counting boxes, watching auctions and comparing sellers, and even people who never thought of themselves as collectors buy extra stock because they are afraid of losing a writing feel they know.
 
-This fear is not irrational. Pencil formulations, woods, lacquer systems, ferrules, erasers, and even factory locations can change over time. A replacement carrying the same model name may not reproduce every detail of the discontinued version. Once a particular production combination disappears, it may never return in exactly the same form.
+The fear is not irrational. Core formulas, woods, lacquers, ferrules, erasers and even factory locations change over time, and a product that keeps the old model name may not reproduce every detail of the version that disappeared. Once a particular combination of materials and machines is gone, it rarely returns in exactly the same form.
 
-## Blackwing, Mongol and Mirado
+The Blackwing 602 is the clearest example. Eberhard Faber introduced it in the 1930s with a soft, dark core, a flat rectangular eraser in an adjustable clip, and the slogan "Half the pressure, twice the speed". It was a working tool for writers, animators and composers, and after the brand passed through several owners it was discontinued in 1998. From then on, remaining pencils became collectibles, prices rose sharply, and using an original Blackwing meant knowing that each sharpening reduced a stock that would never grow. When Palomino revived the Blackwing name in 2010, and the 602 itself in 2012, the new pencils were judged against that legend as much as against the old pencils themselves.
 
-The Blackwing 602 is one of the clearest examples of this psychology. The original Eberhard Faber version became famous partly because of its distinctive soft, dark core and adjustable rectangular eraser, but discontinuation intensified its mythology. Remaining pencils became collectibles, prices rose sharply, and the act of using an original Blackwing became inseparable from the knowledge that each sharpening reduced a finite stock.
+Other cases follow a different pattern. Eberhard Faber's Mongol and Eagle's Mirado, later sold under the Berol name, were ordinary school and office pencils for decades. Collectors seek out older examples not because each one was special, but because changes in ownership, factories, imprints, ferrules and packaging turned small differences into dates. Discontinuation, or the slow disappearance of a particular version, converts everyday stationery into evidence of American pencil history.
 
-That case also shows why scarcity can amplify reputation. A discontinued pencil is often remembered through its best qualities. Weaknesses fade from discussion while positive traits become part of a shared narrative. This does not mean the reputation is false, but scarcity can make evaluation less neutral.
+## Stockpiles and Replacements
 
-The Eberhard Faber Mongol offers a different pattern. For decades, Mongol pencils were ordinary school and office tools. As ownership, production arrangements, branding, and markets changed, older Mongol variants acquired collector interest. A pencil that once belonged to everyday stationery culture now functions as evidence of American pencil history.
+The usual reaction to discontinuation is to stockpile. One box becomes three, then a dozen. Partly this is practical, since continued use needs reserves, but it can turn defensive: the aim shifts from enjoying the pencil to avoiding future regret. Then comes the search for "the closest modern equivalent", with comparisons of darkness, smoothness, point retention, wood, diameter, finish and even smell. No replacement matches everything. One pencil may match the core but not the balance in the hand; another may feel right but sharpen differently.
 
-Mirado pencils show the same transition from familiarity to historical object. Earlier Eagle and Berol Mirado versions are collected not simply because they are unavailable but because their imprints, ferrules, packaging, and manufacturing eras changed. Discontinuation turns those small differences into chronological markers.
+This is where a discontinued pencil becomes useful as a reference. Instead of relying on memory, a collector can test a modern pencil directly against the old one, using the same paper, the same sharpener and similar pressure. Memory needs that check, because it is unreliable. A pencil used twenty years ago may be remembered as smoother or darker than it was, simply because it is tied to school, early work or a certain period of life. Nostalgia also explains why discontinued stationery attracts people who do not normally collect anything expensive. A cheap pencil from childhood can provoke a stronger reaction than a technically better premium pencil bought yesterday; the value comes from recognition, not rarity.
 
-Collectors often react to discontinuation by stockpiling. Buying one box becomes buying three, six, or twelve. This behavior is partly practical—continued use requires reserves—but it can also become defensive. The goal shifts from enjoying the pencil to preventing future regret.
+Scarcity also bends reputation. A discontinued pencil tends to be remembered for its best qualities, while its weaknesses drop out of the conversation. Claims about "better old graphite", "lost formulas" or "superior vintage cedar" circulate without much evidence. Some are true; others come from sample variation or nostalgia. Side-by-side testing is more reliable than inherited reputation.
 
-Replacement anxiety follows quickly. Users begin searching for “the closest modern equivalent,” comparing darkness, smoothness, point retention, wood, diameter, finish, and even smell. The problem is that no replacement can reproduce every attribute at once. One pencil may match the core but not the balance; another may match the feel but sharpen differently.
+## Price, Rumour and Real Rarity
 
-That makes discontinued pencils useful reference objects. A collector can compare modern pencils directly with an older model instead of relying on memory. Writing samples, standardized paper, identical sharpeners, and controlled pressure make these comparisons more meaningful.
+Prices after discontinuation can mislead. Panic buying often produces an early spike; later, prices may keep rising, level off or even fall as interest fades. A high asking price does not prove historical importance, and a rare pencil is not automatically a valuable one.
 
-Memory itself is unreliable. A pencil used twenty years earlier may be remembered as smoother or darker than it actually was because it is associated with school, work, drawing, or a particular period of life. Nostalgia can merge the physical qualities of the pencil with memories of the context in which it was used.
+It is also easy to declare a pencil discontinued too early. A model can vanish from shops because of distribution problems, a packaging change, regional stock differences or a factory move. It may disappear in one country while continuing in another, or return under a new name with a revised imprint. Manufacturer announcements, archived catalogues, distributor lists and dated packaging are much better evidence than forum rumours.
 
-This is one reason discontinued stationery attracts collectors who do not normally collect expensive objects. The emotional value may come from recognition rather than rarity. A cheap pencil from childhood can provoke a stronger response than a technically superior premium pencil bought yesterday.
-
-## Price, Rarity and Temporary Shortage
-
-Price behavior after discontinuation can be misleading. Initial scarcity often produces a rapid spike as users panic-buy remaining stock. Later prices may stabilize, continue rising, or even fall if demand fades. A high asking price does not prove historical importance, and a rare pencil is not automatically valuable.
-
-True rarity also needs to be distinguished from temporary shortage. A model can disappear from retailers because of distribution problems, packaging changes, regional stock differences, or a factory transition. Collectors sometimes declare a pencil “discontinued” too early, causing unnecessary buying and speculation.
-
-Documentation is therefore essential. Manufacturer announcements, archived catalogs, distributor lists, packaging dates, trademark changes, and retailer history are stronger evidence than forum rumors. If a model disappears silently, comparing dated packaging and production variants may help establish when the change occurred.
-
-Regional discontinuation complicates the picture further. A pencil may vanish from one country while remaining available elsewhere. Export versions may end while domestic versions continue. A model number may survive even after the design or manufacturing source changes.
-
-Collectors should also distinguish discontinuation from rebranding. A familiar pencil may return under another name, with a revised imprint or different packaging. In some cases the underlying product remains similar; in others only the brand identity survives.
+Online communities speed all of this up. Before forums and social media, the last boxes of a discontinued pencil could sit unnoticed on shop shelves for years. Today a single announcement, or a rumour, can empty retailers within hours. When people buy far more than they can use, ordinary supply disappears faster, and fear of a shortage creates the shortage it feared.
 
 ## Preserve or Use
 
-The tension between preservation and use becomes strongest with finite stock. An untouched dozen preserves factory condition, packaging, and variant information. A sharpened example reveals writing performance, wood behavior, core centering, and point retention. Both states provide different evidence.
+The deepest tension is between preservation and use. An untouched dozen keeps factory condition, packaging and variant details. A sharpened pencil reveals how it actually writes: the wood, the centring of the core, the point retention. Both give evidence, but of different kinds. Sealed boxes sharpen the dilemma, because opening one may lower its market value while revealing manufacturing details that cannot be seen from outside. Scarcity even changes how condition is judged: off-centre cores, dented ferrules, faded lacquer and dried erasers that nobody noticed in a shop suddenly affect price.
 
-A practical compromise is the two-pencil or two-box strategy: preserve at least one unused example and use another. This approach turns consumption into documentation rather than loss. Writing samples, sharpening photographs, and measured wear can preserve information even after the usable pencil becomes a stub.
+A practical compromise is to keep at least one unused example, or one unopened box, and use another. Writing samples, photographs of the sharpened point and notes on how quickly it wears preserve information even after the working pencil has become a stub, so using it becomes a form of documentation rather than pure loss.
 
-Condition also affects collector psychology. Once a model becomes scarce, tiny defects that were ignored during normal retail life can suddenly influence value. Off-center cores, damaged ferrules, faded lacquer, dried erasers, and crushed boxes become part of market grading.
+It also helps to ask exactly what was lost. Was it a particular core formula, a cedar supply, a ferrule design, an eraser mechanism, a factory, a logo, or only a familiar name? The answer shows whether a discontinued pencil matters technically, historically or mainly emotionally. The original Blackwing 602 combines all three, which explains its reputation. Older Mongols and Mirados matter chiefly as records of long-running brands. Others matter because they stand for a local factory, a school tradition or a market that no longer exists. Keeping these distinctions in mind stops rarity from becoming the only measure, which would turn collecting into stock management.
 
-Sealed boxes create another temptation. Opening one may reduce market value but can reveal manufacturing information unavailable from the exterior. Collectors therefore have to decide whether the object is primarily an investment, a reference artifact, or a writing tool.
-
-Hoarding can distort the market. When users buy more than they can realistically use, remaining supply disappears faster from ordinary retail channels. Scarcity then becomes partly self-reinforcing: fear of shortage creates the shortage people feared.
-
-Online communities accelerate this effect. A single announcement or rumor can send collectors to retailers within hours. Before internet forums and social media, discontinued pencils might remain unnoticed in shop inventory for years. Today, information travels faster than physical stock.
-
-## Scarcity Creates Myths
-
-Scarcity can also create myths. Claims about “better old graphite,” “lost formulas,” or “superior vintage wood” may circulate without documentation. Sometimes these claims are correct; sometimes they are based on sample variation or nostalgia. Comparative testing is more reliable than inherited reputation.
-
-Collectors benefit from asking a simple question: what exactly was lost? Was it a specific core formulation, a particular cedar supply, a ferrule design, an eraser mechanism, a factory, a logo, or simply a familiar name? The answer determines whether the discontinued pencil has technical, historical, or mostly emotional significance.
-
-A discontinued pencil becomes most compelling when several forms of value overlap. The original Blackwing 602 combines distinctive design, recognizable performance, cultural history, and scarcity. Older Mongol and Mirado pencils document long-running American brands and production changes. Other discontinued pencils may matter mainly because they represent a local factory, school tradition, or vanished market.
-
-For a collector, that distinction helps prevent scarcity from becoming the only criterion. Rarity alone can turn collecting into inventory management. Historical context, manufacturing differences, and documented use make the object more meaningful.
-
-The last pencil in a box therefore raises a genuine decision. Sharpening it destroys unused condition but reveals the experience the object was designed to provide. Preserving it protects evidence but freezes the pencil before use. There is no universal correct answer.
-
-That tension is one of the defining features of pencil collecting. A pencil is both artifact and consumable. Discontinuation makes those roles collide. The more finite the supply becomes, the more every sharpening forces the collector to choose between preservation and experience.
+So the last pencil in a box poses a genuine decision. Sharpening it destroys its unused condition but gives the experience it was made for; keeping it protects the evidence but freezes it before it was ever used. There is no universal right answer. A pencil is both an artifact and a consumable, and discontinuation is what makes those two roles collide.

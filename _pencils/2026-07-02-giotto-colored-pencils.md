@@ -11,160 +11,36 @@ tags:
    - school-pencil
 ---
 
-Some pencil brands are remembered for technical specifications. Others are remembered because they were present in childhood for generations.
-
-Giotto belongs to the second group.
+Some pencil brands are remembered for their technical qualities. Others are remembered because they were simply there, in school bags and on kitchen tables, for one generation after another. In Italy, Giotto belongs firmly to the second group, and its long history makes it a more interesting object than its modest price suggests.
 
 ## F.I.L.A., Florence, 1920
 
-F.I.L.A., short for Fabbrica Italiana Lapis ed Affini, was founded in Florence on June 23, 1920. The company began with pencils and related stationery, and its early catalogues already included graphite pencils, copying pencils, shorthand pencils, carpenter pencils, and colored crayons.
+F.I.L.A., short for Fabbrica Italiana Lapis ed Affini, was founded in Florence on June 23, 1920. Its early catalogues already offered graphite, copying, shorthand and carpenter pencils as well as colored crayons, and the company registered graphite brands such as Tosca and Orion the following year. According to the company's historical archive, the Giotto name appears in catalogues from these first years, and at the start it meant one specific thing: colored pencils for schoolchildren.
 
-Giotto appeared almost immediately.
-
-F.I.L.A.'s historical archive says the name can be found in catalogues from the first years after the company was founded. At first, Giotto referred specifically to school colored pencils.
-
-That detail is important because children's colored pencils were not always sold in the same form as office pencils.
-
-Early Giotto school pencils could be only about 9 centimeters long, roughly half the length of a standard 18-centimeter pencil. Small cardboard boxes held six or twelve colors.
-
-The product was designed around children from the beginning.
+Those first Giotto pencils were built for small hands and small budgets. They could be only about 9 centimeters long, roughly half the length of a standard 18-centimeter pencil, and came in little cardboard boxes of six or twelve colors. A short pencil used less wood and pigment, fitted a child's grip, and still covered the basic palette a school lesson needed.
 
 ## The Box That Never Changed
 
-By the late 1920s, the packaging had acquired the image that would define the brand for decades: the young Giotto di Bondone drawing a sheep while being noticed by the master Cimabue.
+By the late 1920s the box had found the picture that would define the brand: the boy Giotto di Bondone drawing a sheep on a rock while the painter Cimabue stops to watch him. F.I.L.A. registered the image in April 1933. The scene comes from the story told by Giorgio Vasari in his *Lives of the Artists* (1550), in which Cimabue discovers the young shepherd's talent and takes him as a pupil. Whether or not the story is true, it suited a children's pencil perfectly. A child did not need to know anything about early Renaissance painting to understand the message on the lid: drawing could be the start of something important.
 
-F.I.L.A. registered that image in April 1933.
+That image gave the box unusual staying power. Many school products change their look every few years, with new mascots and new colors for each generation of buyers. Giotto kept the same basic picture for decades, redrawing and reprinting it but never replacing it. For collectors this continuity is useful, because a series of boxes can be compared through small changes in typography, logo, printing quality, pencil length and assortment size while still being recognizable at a glance as the same family.
 
-The scene did more than decorate the box.
+## How the Pencils Changed
 
-It connected a school pencil to one of the foundational stories of Italian art. According to the traditional account, Giotto's talent was discovered when Cimabue saw him drawing animals from life. Whether a child knew the full story or not, the message was easy to understand: drawing could be the beginning of something important.
+The pencils themselves record how school colored pencils grew up. Early sets of six or twelve gave way to larger assortments as color printing became cheaper and children's stationery more elaborate, and the short pencil eventually became a full-length one. The current Giotto Stilnovo is a hexagonal school pencil with a 3.3 mm core, sold in sets of up to several dozen colors, and each one has a small blank space on the barrel for the child's name.
 
-That gave the box unusual staying power.
+That name field says a lot about the kind of object this is. An artist's pencil assumes one owner and a private drawer. A school pencil lives in a classroom full of nearly identical tools, and a name written on the barrel solves a real problem. The hexagonal shape is equally practical: it stops the pencil rolling off a sloping desk, gives the fingers flat faces to grip and leaves room for printing. The 3.3 mm core is a compromise between a thin lead that breaks easily and a thick one that needs more wood and a different sharpener.
 
-Many pencil packages change completely every few years. Giotto retained the same basic visual idea across generations.
+## From Pencil to Group
 
-For collectors, that continuity is useful.
+After the Second World War, F.I.L.A. stretched the Giotto name over markers, paints, chalks, modeling materials, sketchbooks and sharpeners, until it stood for children's art supplies in general rather than one kind of pencil. The company grew in the same direction. Now based near Milan, it bought the American maker Dixon Ticonderoga in 2005 and the German pencil firm Lyra in 2008, and in 2016 added the art-paper maker Canson and the British artists' brand Daler-Rowney. Through all of this, Giotto has remained its best-known name at home.
 
-A Giotto box can be studied through typography, color printing, logo design, pencil length, assortment size, and small changes in the illustration while still being recognized immediately as part of the same family.
+That expansion makes early Giotto boxes worth looking for. They preserve the period when the name still meant a short colored pencil in a cardboard box of six, before it covered a whole shelf in the stationery shop.
 
-## How the Pencils Themselves Evolved
+## Collecting Giotto Through Time
 
-The pencils themselves also show how school colored pencils evolved.
+Giotto lends itself to chronological collecting, and the boxes do not need to be rare to be useful. An interwar box of short pencils shows the economics of cheap school stationery; a mid-century set shows changes in printing and color names; a current Stilnovo pack shows the standardized classroom pencil of today. Clean examples are harder to find than one might expect, because school colored pencils are used hard. They are sharpened unevenly, dropped, mixed with other brands and worn down to stubs, so a full, unused box from the 1950s has survived against the odds.
 
-Early sets were modest.
+In a collection that already holds Polychromos for professional artists, Prismalo for watercolor effects or Col-Erase for erasable working color, Giotto represents something else: the school colored pencil as a shared cultural experience. Its importance lies less in pigment load or lightfastness than in sheer repetition. For many Italian children, the first deliberate choice of a color, blue rather than green for the sea, happened with one of these pencils in hand, under the lid that showed a shepherd boy drawing a sheep. Few pencil boxes have carried the same idea for a century, and fewer have carried such a fitting one.
 
-Six or twelve colors were enough for the basic school palette.
-
-Later ranges expanded as children's stationery became more elaborate and manufacturing allowed larger standardized assortments.
-
-Modern Giotto Stilnovo pencils are available in dozens of colors. F.I.L.A. describes the current version as a hexagonal school pencil with a 3.3 mm lead, an easy-sharpen body, and a space for the child's name.
-
-That name field is a small but revealing design choice.
-
-A premium artist pencil assumes an individual owner.
-
-A school pencil assumes a classroom full of nearly identical tools.
-
-Writing a name on the barrel solves a real problem.
-
-The hexagonal shape does the same.
-
-It helps prevent rolling, gives the fingers flat surfaces to grip, and provides broad faces for printing. None of these features is dramatic, but together they make the pencil practical for desks, pencil cases, and repeated school use.
-
-The 3.3 mm colored core is also a compromise.
-
-A very thin core would provide precision but could be fragile.
-
-A very thick core would deposit more color but require more wood and change sharpening behavior.
-
-A medium core gives school users enough color while keeping the pencil familiar in size and handling.
-
-## From Pencil to Creativity Brand
-
-Giotto's history also shows how a successful pencil name can grow beyond the original product.
-
-After the Second World War, F.I.L.A. expanded the Giotto identity into markers, paints, chalks, drawing albums, sharpeners, erasers, and other school supplies.
-
-The name stopped meaning only colored pencils.
-
-It became a complete children's creativity brand.
-
-That expansion makes early Giotto pencils more interesting, because they preserve the period when the name still referred to a narrower product category.
-
-A collector looking at a modern Giotto display sees a large ecosystem.
-
-A collector holding an early box sees the seed from which that ecosystem grew.
-
-The broader F.I.L.A. timeline adds context.
-
-The company registered early graphite brands such as Tosca and Orion in 1921. By the 1930s its catalogue had expanded substantially. After the war, F.I.L.A. continued adding school and art products, and over later decades it grew into an international group with a portfolio far beyond pencils.
-
-But Giotto remained central.
-
-F.I.L.A. still describes it as the Italian brand associated with color for children.
-
-That longevity is unusual in school stationery.
-
-Children's products often change names, mascots, and visual systems rapidly because each generation is treated as a new market.
-
-Giotto did the opposite.
-
-It modernized while preserving a recognizably historical identity.
-
-## Collecting Giotto Chronologically
-
-That makes the brand useful for chronological collecting.
-
-An early short-pencil box documents the economics and dimensions of interwar school stationery.
-
-A mid-century box shows how color printing and branding changed.
-
-A later full-length set shows the transition toward the modern school pencil.
-
-A current Stilnovo pack shows how the product has been standardized for today's classroom.
-
-The collector does not need the rarest version for the comparison to be meaningful.
-
-Even common boxes can record changes in logo, pencil finish, color names, country markings, and assortment size.
-
-Used pencils add another layer.
-
-A school colored pencil is usually consumed aggressively.
-
-It is sharpened unevenly, dropped, mixed with other brands, and often reduced to a stub.
-
-That means clean surviving examples can become surprisingly informative with age.
-
-They preserve an object that was never designed to become archival.
-
-## The School Pencil as a Cultural Object
-
-This is one reason Giotto belongs in a pencil collection even if the collection already contains more technically sophisticated colored pencils.
-
-Polychromos represents the professional artist tradition.
-
-Prismalo represents water-soluble color.
-
-Col-Erase represents erasable working color.
-
-Giotto represents something different: the school colored pencil as a cultural object.
-
-Its importance comes less from maximum pigment load or archival performance and more from repetition across generations of users.
-
-Millions of children first encountered deliberate color choices through pencils like these.
-
-Red for roofs.
-
-Blue for water.
-
-Green for trees.
-
-Yellow for the sun.
-
-The objects were simple, but the habit they created was not.
-
-A Giotto pencil taught the hand that a line could carry color.
-
-The box taught the child that colors belonged together as a set.
-
-And the image of a young painter drawing a sheep quietly suggested that drawing was worth taking seriously.
+**Sources:** F.I.L.A. historical archive; F.I.L.A. product information for Giotto Stilnovo; Giorgio Vasari, *Lives of the Artists*.

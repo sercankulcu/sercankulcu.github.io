@@ -40,6 +40,6 @@ Mesh is the most convincing argument for HoloLens I have seen, because it gives 
 
 ## Afterwards
 
-The announcement preceded Facebook's October 2021 rebrand to Meta by seven months. Microsoft's March 2021 framing, enterprise and professional collaboration rather than social entertainment, aged well as Meta's consumer-metaverse bet struggled. Microsoft integrated Mesh into Microsoft Teams in 2022, allowing Teams meetings to take place in immersive 3D environments (Mesh for Teams), with the full rollout reaching enterprise customers through 2023.
+Facebook renamed itself Meta in October 2021, seven months after this announcement, and made the consumer metaverse its central bet. At Ignite in November 2021 Microsoft announced Mesh for Teams and said it would arrive in 2022, but the schedule slipped. Microsoft closed AltspaceVR in March 2023. Immersive spaces in Teams entered public preview in November 2023 and became generally available in January 2024, with custom spaces tied to a Teams Premium licence. Microsoft later retired Mesh as a standalone platform, and by December 2025 immersive meetings survived only as a Teams feature. The enterprise framing turned out to be the sensible one, but even the enterprise version took almost three years to ship and ended up much smaller than the platform shown at Ignite.
 
-**Sources:** [Microsoft Mesh: Ignite 2021 (Microsoft Source)](https://news.microsoft.com/innovation-stories/microsoft-mesh/)
+**Sources:** [Microsoft Mesh: Ignite 2021 (Microsoft Source)](https://news.microsoft.com/innovation-stories/microsoft-mesh/), [Microsoft Mesh in Teams GA (Redmond Magazine)](https://redmondmag.com/articles/2024/01/24/microsoft-mesh-in-teams-ga.aspx)

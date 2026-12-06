@@ -11,72 +11,18 @@ tags:
    - history
 ---
 
-Every empire believes it is exceptional.
+Every empire believes it is exceptional, and every empire so far has ended. Achaemenid Persia, Han China, the Abbasid caliphate, the Mongols, Spain, the Ottomans and Britain had very different sizes, institutions and endings. Rome is the case everyone reaches for first, and I have written about it separately. Here I want to look across several empires and ask whether their endings share a structure. One of the first people to ask that question seriously was Ibn Khaldun. In his *Muqaddimah*, written in North Africa in 1377, he argued that dynasties follow a cycle. A group from the margins conquers because of its strong solidarity, which he called *asabiyya*. Its descendants grow used to luxury and depend more and more on paid soldiers and officials, and after three or four generations they are pushed aside by a new group with fresher solidarity.
 
-History disagrees.
+Ibn Khaldun's cycle is too neat, but it points at real tensions. The first is distance. Orders travel outward and information travels inward, and both slow down as an empire grows. The Abbasid caliphs show what follows. In the ninth century, governors in distant provinces such as Khurasan and Egypt began founding their own hereditary dynasties while still naming the caliph in Friday prayers. By 945 a Buyid family from northern Iran had taken Baghdad itself, and the caliph kept his title while losing nearly all real power. The empire did not fall on one day. It slowly emptied out from the edges inward.
 
-Achaemenid Persia, Alexander's empire, Rome, Han China, the Abbasids, the Mongols, the Ottomans, the Spanish Empire, and the British Empire all had different scales, institutions, and endings.
+The second tension is cost. Conquest brings resources, but it also brings longer borders, larger armies and more officials to pay. Spain under Philip II controlled the silver of the Americas, yet the crown suspended payments on its debts in 1557, 1560, 1575 and 1596 because its wars cost even more than the silver could cover. The historian Paul Kennedy later called this pattern "imperial overstretch". The problem is not simply too much land. It is a gap between obligations and the means to meet them.
 
-No empire lasts forever.
+The third tension is succession. Empires concentrate great power, so the question of who receives it next is always dangerous. When the Great Khan Möngke died in 1259, the Mongol leaders could not agree on a successor. Within a few years the largest land empire in history had split into four khanates that sometimes fought each other. The Mongols did not lose a great battle to an outside power. They lost unity at the moment of transfer.
 
-Why?
+Inequality and identity are the fourth and fifth tensions. Empires spread benefits unevenly between the centre and the periphery, the conquerors and the conquered, and people tolerate this while the empire provides order. When it stops providing order, they begin to ask why they should pay. In the nineteenth century the question took a new and more dangerous form. Greek independence, recognised in 1830, was the first of many national movements that broke Ottoman territory away piece by piece, and nationalism did the same to the Habsburgs in 1918. An empire can manage diversity, but it struggles when diversity becomes political.
 
-Because empire contains structural tensions.
+The sixth tension is competition. Success teaches rivals. Weapons, administrative methods and financial techniques spread, and the leading power finds others using its own tools against it. Britain's moment of clarity came at Suez in 1956, when American financial pressure forced a British and French withdrawal from Egypt. After that there was little doubt about who now held the stronger hand.
 
-The first is distance. Power must travel: orders move outward while information moves inward. The farther the frontier, the slower and less accurate the exchange becomes, local officials gain autonomy, and the center governs through imperfect knowledge.
+Natural shocks act on all of these weaknesses. Drought, epidemics and cold decades rarely bring down a healthy state alone, but they expose a weak one. The Ming dynasty faced repeated famine during the cold mid-seventeenth century, and in 1644 the rebel Li Zicheng took Beijing and the last Ming emperor took his own life. A resilient system absorbs a shock like that. A brittle one turns it into collapse.
 
-This creates distortion.
-
-The second tension is cost. Expansion brings resources, but it also brings borders, armies, administration, roads, garrisons, subsidies, and rebellions. At some point, marginal gains can fall while costs rise.
-
-Overextension is not simply "too much land." It is a mismatch between obligations and capacity.
-
-The third tension is succession. Empires often concentrate enormous authority, which raises a recurring question: who receives it next? Hereditary systems face weak heirs, elective systems face faction, military systems face coups, and charismatic systems face vacuum.
-
-The transition between rulers repeatedly exposes institutional weakness.
-
-The fourth tension is inequality. Imperial systems distribute benefits unevenly between core and periphery, elite and subject, conqueror and conquered, tax collector and taxpayer.
-
-Inequality can be tolerated while legitimacy remains strong, but crisis changes the calculation. People begin asking why they should support a system that no longer provides stability or opportunity.
-
-The fifth tension is identity. Empires govern different peoples, and difference can be managed. But if local identities become politically mobilized, imperial unity weakens. Nationalism later turns this into a devastating anti-imperial force.
-
-The sixth tension is external competition. Empires do not exist alone: rivals learn, weapons spread, trade routes shift, and new powers emerge.
-
-Dominance produces imitation. The successful empire teaches competitors how to challenge it.
-
-There are also environmental and epidemiological shocks such as drought, plague, crop failure, and climate shifts. These rarely explain collapse alone; instead, they reveal weakness.
-
-A resilient system absorbs shock. A brittle system amplifies it.
-
-This is why collapse is usually multicausal. One problem interacts with another: fiscal pressure weakens armies, military defeat weakens legitimacy, legitimacy loss reduces tax compliance, and tax decline weakens infrastructure.
-
-Feedback accelerates.
-
-The empire falls.
-
-But "fall" can mislead. People survive, institutions transform, languages persist, law continues, religion inherits networks, and former provinces become states. Imperial culture can outlive imperial government.
-
-Rome disappeared politically in the West, but Roman ideas remained. The Ottoman Empire ended, yet its administrative and demographic legacies shaped successor states. The British Empire contracted, while English became a global language.
-
-Empires die politically. They survive culturally.
-
-This creates a final paradox. The desire for permanence helps build empire through monuments, titles, universal claims, and imperial maps. The ruler imagines history stabilized.
-
-But scale makes permanence harder. The larger the system, the more variables it must control.
-
-No institution controls time.
-
-Why does every empire fall?
-
-Because power cannot freeze complexity. Populations change, economies change, technologies change, ideas change, rivals change, and the environment changes. A political order built for one configuration eventually faces another.
-
-Survival requires adaptation. Adaptation can preserve institutions, but if it becomes deep enough, the empire may cease to be the same system.
-
-This is the hidden truth of continuity.
-
-To survive, everything must change.
-
-Empire promises permanence.
-
-History permits only transformation.
+"Fall" can still be the wrong word. People survive, languages persist, laws continue and former provinces become states. Ottoman administrative habits shaped the countries that followed it, and English spread most widely after the British Empire had already shrunk. Empires seek permanence through monuments, titles and maps that claim the whole world, yet growth makes permanence harder, because a larger system has more parts that can change. In Lampedusa's novel *The Leopard*, an aristocrat explains that if things are to stay as they are, things will have to change. That is the trap every long-lived empire faces. It can survive by adapting, but if it adapts deeply enough, it slowly becomes a different state under the same name.

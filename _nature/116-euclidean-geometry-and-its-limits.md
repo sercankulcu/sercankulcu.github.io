@@ -12,339 +12,40 @@ tags:
    - scale
 ---
 
-For more than two thousand years, Euclidean geometry defined what geometry meant.
-
-Points.
-
-Lines.
-
-Angles.
-
-Triangles.
-
-Circles.
-
-Its structure is elegant.
-
-Its influence is enormous.
-
-But nature eventually forced geometry to expand.
-
-Some limitations came from curvature.
-
-Others came from roughness.
-
-Fractal geometry belongs to the second story.
+For more than two thousand years, Euclidean geometry defined what geometry meant: points, lines, angles, triangles and circles, connected by proofs of great elegance. Eventually nature forced geometry to expand, and it did so in two quite different directions. One limit came from curvature, the other from roughness. Fractal geometry belongs to the second story, but the first one shows how such expansions happen.
 
 ## Euclid's World
 
-Euclid's *Elements* organized geometry from:
+Around 300 BCE, Euclid of Alexandria collected the geometry of his time in the *Elements* and organized it as a chain: definitions, a few axioms and postulates, and then propositions, each proved from what came before. The method became a model of rigorous reasoning far beyond mathematics. Spinoza wrote his *Ethics* "in geometrical order", and the opening of the American Declaration of Independence, with its truths "held to be self-evident", echoes the same idea of starting from axioms.
 
-- definitions,
-- axioms,
-- propositions,
-- proofs.
+The objects of this geometry are idealizations. A point has position but no size. A line has infinite length and no thickness. A plane is perfectly flat and extends forever. Nothing physical is like this: a drawn line has width, a laser beam spreads, a table top has bumps, and the Earth's surface is curved. Yet the idealizations work extremely well within their domain. In simple mechanics, a planet can be treated as a point mass. Over the size of a city, the Earth can be treated as flat. Geometry often succeeds because, at the scale of the question, the imperfections do not matter.
 
-The method itself became a model for formal reasoning.
+## The First Limit: Curvature
 
-Geometry was not only about shapes.
+Euclid's fifth postulate, the parallel postulate, says in effect that through a point outside a line there is exactly one line parallel to it. For centuries mathematicians felt it was less obvious than the others and tried to prove it from them. In the early nineteenth century, Nikolai Lobachevsky (1829) and János Bolyai (1832) published, independently, consistent geometries in which the postulate is false and infinitely many parallels exist. Carl Friedrich Gauss had reached similar ideas privately but never published them. In this hyperbolic geometry the angles of a triangle add up to less than 180 degrees. In elliptic geometry, which has no parallels at all, they add up to more; the triangles drawn on a globe are an everyday example. In 1854 Bernhard Riemann generalized these ideas to spaces whose curvature can vary from place to place. Geometry no longer meant one necessary structure, but a family of consistent ones.
 
-It became a demonstration of how knowledge could be derived systematically.
+On a curved surface the shortest path between two points is no longer a straight line but a **geodesic**, such as the great-circle routes that long-distance flights follow. In 1915 Einstein's general theory of relativity made this physical: gravity became the curvature of spacetime, and geometry itself became something that changes with the distribution of matter. This was the first major limit of Euclidean intuition.
 
-## Points
+## The Second Limit: Roughness
 
-A geometric point has position but no size.
+Fractal geometry addresses a different problem. Even in nearly flat space, many shapes are not smooth. Calculus, the great tool built on smooth geometry, assumes that a curve looks straight when magnified enough, so that it has a tangent and a well-defined length. In 1872 Karl Weierstrass presented a function that broke this assumption:
 
-No width.
+$$W(x) = \sum_{n=0}^{\infty} a^n \cos(b^n \pi x),$$
 
-No height.
+with $$0 < a < 1$$, $$b$$ an odd integer and $$ab$$ large enough. Each term adds faster and smaller wiggles. The sum is continuous everywhere, yet differentiable nowhere: at no point does it have a tangent, and magnifying the graph reveals more wiggles instead of a straight segment. Many mathematicians treated such functions as pathological curiosities; Charles Hermite famously wrote to a colleague that he turned away from them in horror. In 1890 Giuseppe Peano found another monster, a continuous curve that passes through every point of a square. A curve, an object of dimension one, could fill a region of dimension two.
 
-No volume.
+These objects turned out to be less exotic than they seemed. Brownian motion, the jittery movement of a pollen grain in water, produces paths with the same property: in the mathematical model that Norbert Wiener made rigorous in 1923, the path is continuous but nowhere differentiable. Rough curves were not rare inventions of mathematicians; physical randomness generates them naturally.
 
-Physical objects are never literal mathematical points.
+Roughness also strains the classical idea of length. For a smooth curve, measuring with shorter and shorter segments gives estimates that settle on one value. For a sufficiently rough curve, the estimates keep growing, which is the coastline problem examined later in this chapter. Roughness also strains area and boundary: the Mandelbrot set has a finite area, yet its boundary is so intricate that in 1998 Mitsuhiro Shishikura published a proof that it has dimension 2, the same as a filled region. Euclidean categories still apply to such objects, but they say little about their structure.
 
-But treating them as points can be extraordinarily useful.
+## Dimension as a Measure of Detail
 
-Planets become point masses in simplified mechanics.
+The classical dimensions seem obvious: 0 for a point, 1 for a line, 2 for a plane, 3 for a solid. But what dimension should a curve have if it is so crinkled that it covers more than a line yet less than a plane? In 1918 Felix Hausdorff defined a notion of dimension that can take any non-negative value, and Mandelbrot, who coined the word "fractal" in 1975, made it a practical tool for describing nature. A curve with dimension 1.3 does not live halfway between a line and a plane. The number says how quickly its detail grows as we look more closely. Dimension becomes a measure of roughness.
 
-## Lines
+There is an important difference in how symmetry works. A circle is exactly symmetric under rotation, and mathematical fractals such as the Weierstrass curve repeat their structure exactly or by precise rules. Natural shapes, like a coastline, show only statistical or approximate self-similarity, and only over a limited range of scales. Below that range we reach sand grains, and eventually molecules.
 
-A mathematical line has:
+## Choosing a Geometry
 
-- infinite length,
-- zero thickness.
+Euclidean geometry still wins in most practical work, because engineered things are built to be smooth and flat at the scale we use them. Buildings approximate planes and lines on purpose, and machines rely on controlled shapes. Nature is rougher because it grows and erodes under changing conditions. Often the right geometry depends on the question. A mountain can be a point on a small map, a triangle in a sketch, a grid of heights in a digital elevation model, or a fractal surface in a landscape simulation. Each is correct for its purpose.
 
-Real drawn lines have thickness.
-
-Laser beams spread.
-
-Roads curve and vary.
-
-Again, the idealization is powerful within a domain.
-
-## Planes
-
-A plane is perfectly flat and infinite.
-
-Tables are not.
-
-Earth's surface is curved.
-
-Yet over small distances, local flatness can be an excellent approximation.
-
-Geometry often works because scale makes imperfection negligible.
-
-## Euclidean Distance
-
-In a flat plane, the shortest path between two points is a straight line.
-
-The Pythagorean relation describes distance.
-
-But on curved surfaces, shortest paths become **geodesics**.
-
-The geometry changes.
-
-## Non-Euclidean Geometry
-
-In the nineteenth century, mathematicians showed that Euclid's parallel postulate could be replaced consistently.
-
-This produced:
-
-- hyperbolic geometry,
-- elliptic geometry.
-
-Geometry no longer meant one necessary structure.
-
-Multiple internally consistent geometries existed.
-
-## Geometry and Physics
-
-Einstein's general relativity made non-Euclidean geometry physical.
-
-Gravity became spacetime curvature.
-
-Geometry was no longer merely an abstract description of where matter moves.
-
-The geometry itself became dynamical.
-
-This was one major limit of Euclidean intuition.
-
-## A Different Limit: Roughness
-
-Fractal geometry addresses another limitation.
-
-Even in approximately flat space, natural shapes may not be smooth.
-
-A coastline can be irregular.
-
-A cloud boundary can be intricate.
-
-Classical geometry has difficulty summarizing such roughness compactly.
-
-## Dimension
-
-Euclidean geometry gives familiar dimensions.
-
-Point:
-
-0.
-
-Line:
-
-1.
-
-Plane:
-
-2.
-
-Volume:
-
-3.
-
-This seems obvious.
-
-But what dimension should we assign to a curve so rough that it fills space more than an ordinary line without becoming a full plane?
-
-This question leads toward fractal dimension.
-
-## Length
-
-For a smooth curve, length converges as measurement becomes finer.
-
-Approximate it with smaller segments.
-
-The estimate approaches one stable value.
-
-But for some rough curves, measured length keeps increasing as ruler size decreases.
-
-Classical intuition breaks.
-
-## Area and Boundary
-
-A shape can have finite area but an extraordinarily complicated boundary.
-
-The Mandelbrot set is a famous example.
-
-Its boundary contains endless structure.
-
-Euclidean categories remain valid, but they do not capture complexity well.
-
-## Smoothness and Differentiability
-
-Calculus works beautifully with smooth functions.
-
-A smooth curve has local tangent behavior.
-
-Some fractal curves are continuous but nowhere differentiable.
-
-They have no ordinary tangent at any point.
-
-This was once considered pathological.
-
-Fractal geometry turned pathology into a legitimate object of study.
-
-## The Weierstrass Shock
-
-Mathematicians in the nineteenth century encountered continuous functions that are nowhere differentiable.
-
-These objects challenged the idea that continuity implies smoothness.
-
-They were seen as strange exceptions.
-
-Later, roughness became central in the mathematics of nature.
-
-## Brownian Motion
-
-Brownian motion produces irregular paths.
-
-Mathematically, ideal Brownian paths are continuous but nowhere differentiable.
-
-Their geometry is fractal-like.
-
-Physical randomness generates curves outside classical smooth intuition.
-
-## Coastlines
-
-A coastline is not literally a mathematical fractal at all scales.
-
-Eventually we reach:
-
-- grains,
-- molecules,
-- atoms.
-
-But over a range of scales, coastline geometry can show approximate scaling.
-
-Fractal ideas describe this more naturally than circles and polygons.
-
-## Trees and Networks
-
-Branching forms also challenge classical shape categories.
-
-A tree is not well summarized as a cylinder plus smaller cylinders.
-
-Its organization lies in repeated branching.
-
-Fractal geometry captures patterns of repetition and scaling.
-
-## Why Euclidean Geometry Still Wins So Often
-
-Euclidean geometry remains dominant because many problems involve:
-
-- engineered structures,
-- moderate scales,
-- smooth approximations.
-
-Buildings are designed to approximate planes and lines.
-
-Machines use controlled geometry.
-
-Nature is rougher because it grows and evolves under variable conditions.
-
-## Geometry Depends on Purpose
-
-A mountain can be:
-
-- a point on a map,
-- a triangular profile,
-- a digital elevation model,
-- a fractal surface.
-
-Which geometry is correct?
-
-All may be correct for different purposes.
-
-Representation depends on scale and question.
-
-## Exact vs Statistical Self-Similarity
-
-Euclidean shapes often possess exact symmetry.
-
-A circle is exactly rotationally symmetric.
-
-Natural fractals usually show statistical or approximate self-similarity.
-
-Their repeated structure is not exact.
-
-This distinction matters.
-
-Nature rarely follows pure mathematical ideals perfectly.
-
-## Dimension Becomes a Measure of Roughness
-
-Fractal geometry generalizes dimension.
-
-Dimension can become a quantitative measure of how detail scales.
-
-A curve may have dimension:
-
-greater than 1,
-less than 2.
-
-This does not mean it literally lives halfway between line and plane.
-
-It means its measured complexity scales in an intermediate way.
-
-## Euclidean Geometry Is Not Wrong
-
-A new geometry does not refute the old one.
-
-It expands its domain.
-
-Euclidean geometry is excellent for smooth, flat structures.
-
-Non-Euclidean geometry handles curvature.
-
-Fractal geometry handles scale-dependent roughness.
-
-Mathematics grows by adding languages.
-
-## The Philosophical Lesson
-
-The history of geometry reveals a recurring scientific pattern.
-
-We mistake a successful model for the structure of reality itself.
-
-Then anomalies appear.
-
-The model expands.
-
-The old theory survives inside a larger framework.
-
-Newton inside relativity.
-
-Euclid inside differential geometry.
-
-Smooth shapes inside fractal geometry.
-
-## The Next Question
-
-What kind of geometry describes forms that repeat their structure across scale?
-
-How can an object have a non-integer dimension?
-
-Why do coastlines, clouds, trees, and chaotic attractors share similar mathematical ideas?
-
-That leads to:
-
-**fractals, self-similarity, and scale invariance.**
+A new geometry does not refute the old one; it marks the edges of its domain. Euclidean geometry describes smooth and flat structures, non-Euclidean geometry handles curvature, and fractal geometry handles roughness that persists across scales. The history repeats a pattern seen often in science: a successful model is mistaken for the structure of reality itself, anomalies accumulate, and the old theory survives as a special case inside a larger one. Newton lives on inside relativity, Euclid inside differential geometry, and smooth shapes inside a geometry that can also describe the rough ones.

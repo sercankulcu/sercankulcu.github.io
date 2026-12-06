@@ -11,64 +11,16 @@ tags:
    - agriculture
 ---
 
-Civilization brought people together. Disease benefited.
+Measles is one of the most contagious diseases known, yet it could not have existed among Ice Age hunter-gatherers. The reason is arithmetic. A person infected with measles is contagious for only a short time and then either dies or becomes immune for life. The virus must constantly find new people who have never had it, mostly newborn children. In a band of thirty people it would infect everyone within weeks and then disappear. In 1957 the epidemiologist Maurice Bartlett, studying records from towns in Britain and the United States, estimated that measles needs a population of roughly a quarter of a million people to keep circulating without dying out. Below that size, it burns out and must be brought in again from outside.
 
-A pathogen needs hosts. Small mobile groups can limit transmission because infected individuals recover or die before encountering many new people. Large permanent settlements change the mathematics. More bodies. More contact. More waste. More contaminated water. More animals living nearby.
+Diseases of this kind, which spread directly from person to person and leave survivors immune, are sometimes called "crowd diseases". Measles, smallpox, mumps and rubella belong to this group. They are diseases of farming societies, because only farming produced populations large and dense enough to sustain them. Genetic studies suggest that measles is a relatively young virus, closely related to rinderpest, a disease of cattle, and probably descended from an ancestor that jumped from animals to humans. Living close to herds, breathing the same air and handling their blood and dung gave such viruses many chances to make that jump.
 
-Disease becomes sustainable.
+Older infections also found new opportunities. At Atlit-Yam, a village about 9,000 years old now lying under the sea off the coast of Israel, researchers identified DNA of the bacterium that causes tuberculosis in the bones of a woman and a child, among the earliest confirmed cases in humans. In 2015, a genetic study of Bronze Age skeletons from across Eurasia found the plague bacterium *Yersinia pestis* in people, the oldest of whom died nearly 5,000 years ago. Crowded villages with stored grain attracted rats and mice, and with them fleas and the diseases they carried. Dirty water and human waste spread intestinal infections that mobile foragers, who left their waste behind when they moved camp, had largely escaped.
 
-Agriculture therefore created an epidemiological revolution.
+Trade then connected the disease pools of separate regions. The Black Death of 1347 to 1351 moved along the routes that linked Central Asia, the Black Sea and the Mediterranean, carried by merchants, soldiers and the rats in their ships. It killed perhaps a third or more of Europe's population. Fear searched for someone to blame. In many towns Jews were accused of poisoning wells, and on 14 February 1349, in Strasbourg, much of the city's Jewish community was burned to death, before the plague had even reached the city. When people could not understand a disaster, a false explanation often felt better than none.
 
-Domesticated animals also mattered. Humans and animals exchanged pathogens over long periods. Not every human disease came directly from livestock, and simple one-to-one origin stories can be misleading. But close, repeated contact among dense populations of humans and animals created new opportunities for transmission and evolution.
+The same epidemics forced the first public health measures. In 1377 the city of Ragusa, today Dubrovnik, ordered that ships and travellers from infected areas wait thirty days before entering. Venice and other ports later extended the period to forty days, *quaranta giorni*, which gave us the word "quarantine". These rules raised a question that every epidemic has asked since: how far may a community restrict individual freedom when one person's illness can kill others? Contagion makes health a public matter, and it also exposes inequality, because the rich can flee or isolate themselves while the poor live and work in crowded conditions.
 
-Settlements amplified them. Cities amplified them further. Trade networks then connected disease pools.
+Understanding came slowly. In 1854 the London physician John Snow mapped deaths during a cholera outbreak in Soho and traced them to a single public water pump on Broad Street, at a time when most experts blamed bad air. His work helped build the case for clean water and sewers, which saved more lives in the following century than almost any medical treatment. Vaccination, beginning with Edward Jenner's work on smallpox in 1796, eventually led to one of humanity's great achievements: in 1980 the World Health Organization declared smallpox eradicated.
 
-A merchant carries goods. A traveler carries microbes. Pathogens become invisible passengers of civilization.
-
-This is one of history's great ironies. The same network that spreads knowledge and wealth spreads disease. Connectivity is power. Connectivity is vulnerability.
-
-The pattern remains modern. Air travel allows a person to cross continents in hours. It also allows pathogens to do the same. Digital networks spread information globally. They also spread misinformation.
-
-Every network transmits more than its designers intend.
-
-Disease also shaped social institutions. Quarantine. Sanitation. Burial practices. Hospitals. Public-health rules. Urban planning.
-
-States gradually learned that individual behavior can create collective risk. This is politically important. If infection were purely private, no public intervention would be needed. Contagion makes health social.
-
-My behavior affects your probability of illness. That creates a conflict between liberty and collective protection.
-
-Humanity has never resolved this tension permanently. Epidemics revive it. Who may restrict movement? Who must report illness? Who pays for prevention? Who receives scarce treatment?
-
-Disease turns biology into politics.
-
-It also exposes inequality. The wealthy can often avoid contaminated neighborhoods, leave epidemic zones, obtain treatment, or reduce exposure. The poor cannot.
-
-Disease may be biologically indiscriminate in principle. Social conditions are not. Crowding, nutrition, occupation, sanitation, and access to care shape risk.
-
-Civilization's hidden cost is therefore distributed unequally. This becomes especially visible in cities.
-
-Disease also changes culture. Epidemics generate fear. Fear searches for causes. When scientific explanations are weak or unavailable, societies may blame outsiders, minorities, sinners, witches, foreigners, or divine punishment.
-
-Disease becomes moralized.
-
-This is dangerous because pathogens are indifferent to social narratives. A microbe does not care who deserves illness. Humans do.
-
-Our need for explanation can turn biological catastrophe into persecution.
-
-The history of epidemics therefore teaches a broader lesson about uncertainty. When people lack control, they often prefer a false explanation to no explanation. Certainty soothes anxiety. But false certainty can kill.
-
-Science improves our ability to separate mechanism from blame. It does not eliminate fear.
-
-Civilization also eventually produced powerful defenses. Clean water. Sewage systems. Vaccination. Antibiotics. Epidemiology. Public-health surveillance.
-
-These achievements dramatically reduced many forms of infectious mortality. This is genuine progress.
-
-But success creates forgetfulness. When disease control works, people stop seeing the danger that justified it. Public health becomes invisible infrastructure.
-
-Its greatest victories are events that do not happen. No outbreak. No contaminated water. No child dying of a preventable infection.
-
-Invisible success is politically fragile. People notice restrictions. They do not notice avoided catastrophes.
-
-Agriculture created the conditions for epidemic disease. Civilization later created tools to control it. The struggle continues because pathogens evolve and societies change.
-
-Disease is not a temporary flaw in civilization. It is part of the cost of living densely connected lives.
+Public health has an odd political problem. Its successes are things that do not happen: the outbreak that never starts, the water that does not make anyone sick, the child who does not die of measles. People notice the rules and the costs, but not the disasters that were avoided, and when a disease becomes rare, its prevention starts to seem unnecessary. Measles cases return wherever vaccination rates fall, as many countries have seen in recent years. The virus that first needed farming villages to survive still needs only a large enough population of people without immunity.

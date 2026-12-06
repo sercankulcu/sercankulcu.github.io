@@ -10,40 +10,14 @@ tags:
    - civilization
 ---
 
-The phrase "Dark Ages" is useful if the goal is to simplify history, but it is misleading if the goal is to understand it.
+The phrase "Dark Ages" is useful if the goal is to simplify history and misleading if the goal is to understand it. The metaphor has an author. In the 1330s and 1340s the Italian poet Petrarch, who loved classical Latin, described the centuries after Rome as a time of darkness and his own hoped-for future as a return to light. Later humanists and Enlightenment writers took the image further, and it became the standard story: Rome as light, the medieval millennium as darkness, the Renaissance as rediscovery. It is a dramatic story, but it erases a thousand years of continuity. Western Europe did fragment politically after the fifth century, many towns shrank, and literacy narrowed in places. Yet learning, technology and institutions kept developing.
 
-The centuries between the ancient world and the early modern period were not one long collapse into ignorance. Political fragmentation occurred in parts of Europe, urban life contracted in some regions, long-distance trade changed, and literacy became more restricted in certain areas. But intellectual, technological, religious, and institutional development continued.
+Look at what medieval people actually built. Farmers spread the heavy plough and three-field crop rotation across northern Europe. The Domesday Book, compiled in England in 1086, lists more than five thousand watermills. Mechanical clocks appeared in the late thirteenth century, and eyeglasses were being made in Italy by the 1280s. Gothic cathedrals such as Chartres, largely rebuilt after a fire in 1194, were some of the most ambitious engineering projects of any pre-industrial society. Around 800, scribes at Charlemagne's court developed Carolingian minuscule, a clear script that later printers used as the model for our lower-case letters. Medieval Europe was not intellectually empty, only organised differently.
 
-The problem begins with perspective. Histories written from the viewpoint of later European modernity often treated Rome as light, the medieval period as darkness, and the Renaissance as rediscovery. This creates a dramatic story, but it also erases continuity.
+The picture changes again if we widen the map. While the western empire broke up, the eastern Roman Empire continued from Constantinople for another thousand years, and Hagia Sophia was finished there in 537. Baghdad, Cairo and Córdoba were major centres of scholarship. Tang and Song China produced printing, the compass and gunpowder weapons, and India remained rich in trade and learning. To call this whole era dark is to look at one corner of one continent and mistake it for the world. Labels like this matter. If one period is described as darkness, later societies can see themselves as inevitable progress and stop looking for their own blind spots.
 
-Monasteries preserved texts, universities emerged, agricultural techniques changed, mechanical technologies spread, trade networks expanded, cathedrals became enormous engineering projects, legal systems developed, and philosophers debated logic, theology, metaphysics, and natural philosophy.
+Some of the most important institutions of the modern world are medieval. Universities appeared at Bologna, Paris and Oxford in the eleventh and twelfth centuries, and they developed a formal method of debate called the *disputatio*. Thomas Aquinas built his *Summa Theologiae* in this form: each question begins with the strongest objections to his own view, then gives his answer, then replies to each objection in turn. Authority mattered in this system, but so did argument. It was not modern science, but it trained generations of scholars to state a problem precisely and to test claims against counter-claims.
 
-Medieval Europe was not intellectually empty. It was intellectually different.
+Political life was crowded with competing powers. Kings, nobles, bishops, popes, monasteries and towns all claimed rights against each other. Towns bought charters that gave them their own courts and councils, and guilds organised trades. In 1215 English barons forced King John to accept Magna Carta, which limited the king's power over free men. A world of rival authorities was often unstable, but it also made it hard for any single institution to control everything, and some freedoms grew out of that competition almost by accident.
 
-The period also looks different if we widen geography. While western Europe fragmented politically after the Roman Empire, the Byzantine Empire continued. The Islamic world became a major center of scholarship, trade, medicine, mathematics, and philosophy; China experienced powerful dynasties and technological innovation; and India remained intellectually and commercially important.
-
-Calling the entire era dark reveals how narrow the original frame is.
-
-This matters because historical labels shape moral imagination. If one period is described as darkness, later societies can imagine themselves as inevitable progress, and modern people become less willing to see their own limitations.
-
-Every age believes it has escaped the ignorance of the past.
-
-The medieval period also produced institutions that later modernity inherited. Universities are a clear example. Scholarly communities developed procedures of debate in which authority mattered, but argument mattered too. Texts were compared, questions formalized, and reason and revelation interacted in complex ways.
-
-This was not modern science, but it helped create intellectual structures in which systematic inquiry could develop.
-
-Medieval cities also revived and expanded. Guilds organized labor, merchants connected regions, town charters created pockets of legal autonomy, and political forms diversified. Kings, nobles, churches, towns, and emerging institutions competed.
-
-This fragmented authority could be unstable, but it could also prevent one institution from controlling everything.
-
-Plural power sometimes creates freedom accidentally.
-
-The Middle Ages also contained brutality: war, persecution, famine, feudal domination, religious violence, and high mortality. We should not romanticize the period simply because earlier caricatures were unfair.
-
-The point is not that medieval life was secretly modern. It is that history does not move through simple darkness and light. Civilizations change unevenly: some capacities improve while others decline; knowledge can be preserved in one place and lost in another; innovation can coexist with oppression.
-
-This is true of every era.
-
-The modern world did not appear after a thousand-year intellectual sleep. It emerged from medieval institutions, commercial networks, religious debates, political conflicts, and accumulated knowledge.
-
-The Renaissance did not rescue humanity from nothing. It inherited a world already moving.
+None of this makes the Middle Ages gentle. The Great Famine of 1315–1317 killed perhaps a tenth of the population in parts of northern Europe. The Albigensian Crusade, launched in 1209, destroyed whole towns in southern France, and England expelled its entire Jewish population in 1290. Serfdom tied many people to the land and to a lord. The aim is not to replace one caricature with a prettier one. Every era, our own included, combines progress in some areas with loss or cruelty in others. The modern world did not wake up after a thousand-year sleep. It grew out of medieval universities, towns, trade and arguments, and the Renaissance inherited a world that was already moving.

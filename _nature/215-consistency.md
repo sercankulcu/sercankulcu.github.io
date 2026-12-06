@@ -13,415 +13,98 @@ tags:
    - metamathematics
 ---
 
-A formal system is useful only if its conclusions do not collapse into chaos.
+A formal system is useful only if its conclusions do not collapse into chaos. The most basic requirement for avoiding that collapse is **consistency**: a consistent system does not prove both a statement and its negation. The idea sounds simple, but asking how we could ever know that a system is consistent leads straight to one of Gödel's deepest results.
 
-One of the most fundamental requirements is **consistency**.
+## What consistency rules out
 
-Informally:
-
-A consistent system does not prove both a statement and its negation.
-
-## Syntactic Consistency
-
-A theory T is syntactically consistent if there is no sentence $$P$$ such that:
+A theory $$T$$ is syntactically consistent if there is no sentence $$P$$ for which both
 
 $$
 T\vdash P
 $$
 
-and:
+and
 
 $$
 T\vdash \neg P
 $$
 
-Both cannot be derivable.
-
-## Why This Matters
-
-In classical logic, contradiction can trigger explosion.
-
-If a theory proves:
+hold. The reason this matters is explosion. In classical logic, once a theory proves both
 
 $$
 P
 $$
 
-and:
+and
 
 $$
 \neg P
 $$
 
-then arbitrary formulas may become derivable.
-
-The theory becomes trivial.
-
-## Triviality
-
-A theory is **trivial** if every sentence is provable.
-
-Then:
+every formula whatsoever becomes derivable. The theory is then **trivial**: it proves
 
 $$
 2+2=4
 $$
 
-and:
+and equally
 
 $$
 2+2=5
 $$
 
-are both theorems.
-
-Proof no longer distinguishes anything.
-
-Consistency prevents this collapse.
-
-## An Equivalent Classical Form
-
-For many ordinary classical formal systems, consistency is equivalent to:
-
-not every sentence is provable.
-
-Or to:
-
-a fixed contradiction such as:
+and proof no longer distinguishes anything from anything. For ordinary classical systems, consistency is therefore equivalent to "not every sentence is provable", or to the unprovability of one fixed contradiction such as
 
 $$
 0=1
 $$
 
-is not provable.
+though the exact formulation depends on the system.
 
-The exact formulation depends on the system.
+Consistency is a property of a theory, not a statement inside it, so it belongs naturally to metamathematics. But Gödel numbering lets us encode such claims in arithmetic, and that is what makes the second incompleteness theorem possible.
 
-## Consistency Is Metatheoretic
+There is also a semantic side. A set of sentences is satisfiable if some model makes all of them true. If a first-order theory has a model, it cannot prove a contradiction with a sound proof system, because a contradiction cannot be true in that model; a model is evidence of consistency. Gödel's completeness theorem of 1929 gives the converse for first-order logic: every syntactically consistent set of sentences has a model. For first-order theories, consistency and model existence are the same thing seen from two sides.
 
-A formal theory proves statements inside itself.
+## Borrowed trust
 
-Consistency is a statement **about** the theory.
+Can we prove the consistency of arithmetic from principles nobody could doubt? That was the aim of David Hilbert's program in the 1920s, which hoped to secure mathematics with "finitary" reasoning about finite strings of symbols. The difficulty is that any consistency proof is carried out in some background system, and then we can ask why we should trust that system.
 
-So consistency naturally belongs to metamathematics.
-
-But Gödel numbering can encode such claims internally.
-
-This creates the conditions for the second incompleteness theorem.
-
-## Semantic Consistency
-
-There is also a semantic perspective.
-
-A set of sentences is satisfiable if there exists a model in which all of them are true.
-
-For first-order logic, satisfiability and syntactic consistency are closely connected by completeness.
-
-## Model Existence
-
-If a first-order theory has a model, it cannot prove a contradiction in a sound proof system.
-
-Why?
-
-A contradiction cannot be true in that model.
-
-A model provides evidence of consistency.
-
-## Completeness Connection
-
-Gödel's completeness theorem gives, for first-order logic:
-
-If a set of sentences is syntactically consistent, then it has a model.
-
-This is a major bridge between:
-
-- proof,
-- semantics.
-
-Consistency becomes model existence.
-
-## Absolute Consistency Proofs
-
-Could we prove the consistency of arithmetic using unquestionable principles?
-
-This was central to Hilbert's program.
-
-The challenge is that the proof itself must rely on some background system.
-
-Then we can ask:
-
-Why trust that background system?
-
-## Relative Consistency
-
-Often mathematics proves **relative consistency**.
-
-Example:
-
-If theory A is consistent, then theory B is consistent.
-
-Symbolically:
+In practice, mathematics mostly proves **relative consistency**: if theory $$A$$ is consistent, then so is theory $$B$$,
 
 $$
 Con(A)\rightarrow Con(B)
 $$
 
-This transfers trust rather than creating it from nothing.
+The usual method is to build a model of $$B$$ inside $$A$$. A contradiction in $$B$$ would then translate into a contradiction in $$A$$. Trust is transferred, not created from nothing.
 
-## Model-Based Relative Consistency
+Geometry provided the first famous case. In 1868 Eugenio Beltrami gave a model of hyperbolic geometry inside Euclidean geometry, and models by Felix Klein and Henri Poincaré followed. If non-Euclidean geometry contained a contradiction, so would Euclidean geometry. Set theory offers a modern example. Gödel showed in 1938 that if ZFC is consistent, it stays consistent when the Continuum Hypothesis is added, and Paul Cohen showed in 1963 that the same holds when its negation is added. Independence results are relative consistency results.
 
-To show a theory B is consistent relative to A, construct a model of B inside A.
+A stronger theory can often prove the consistency of a weaker one. Gerhard Gentzen proved the consistency of Peano Arithmetic in 1936 using transfinite induction up to the ordinal $$\varepsilon_0$$, a principle that Peano Arithmetic itself cannot prove. Comparing theories by which consistency statements they can prove gives a hierarchy of strength. In set theory, large cardinal axioms form such a ladder: each stronger axiom proves the consistency of theories lower down. Foundations do not rest on one flat layer.
 
-Then:
+## A theory vouching for itself
 
-If A is consistent,
-
-B must also be consistent.
-
-This method is common in foundations.
-
-## Non-Euclidean Geometry
-
-Historically, consistency questions arose in geometry.
-
-If non-Euclidean geometry can be modeled inside Euclidean or analytic geometry, then a contradiction in the former would imply one in the latter.
-
-This established relative consistency.
-
-## Set Theory and Independence
-
-Gödel and Cohen's work on the Continuum Hypothesis is also relative.
-
-Roughly:
-
-if ZFC is consistent, then adding CH is consistent;
-
-and if ZFC is consistent, then adding not-CH is also consistent.
-
-Independence is tied to relative consistency.
-
-## Stronger Theories
-
-A stronger theory can sometimes prove the consistency of a weaker one.
-
-For example, a system with stronger axioms may formalize enough reasoning to establish:
-
-$$
-Con(T)
-$$
-
-for weaker T.
-
-This does not violate Gödel's second theorem.
-
-## A Theory Proving Its Own Consistency
-
-The surprising question is:
-
-Can a sufficiently strong consistent theory prove:
-
-"I am consistent"?
-
-Gödel's second incompleteness theorem says, under standard conditions:
-
-no.
-
-## The Second Incompleteness Theorem Preview
-
-For a suitable effectively axiomatized consistent theory T strong enough to represent arithmetic:
+The surprising question is whether a sufficiently strong consistent theory can prove "I am consistent". Gödel's second incompleteness theorem says that, under standard conditions, it cannot. For a suitable effectively axiomatized consistent theory $$T$$ strong enough to represent arithmetic,
 
 $$
 T\nvdash Con(T)
 $$
 
-where $$Con(T)$$ is the formalized statement expressing T's own consistency.
+where $$Con(T)$$ is the arithmetic sentence expressing that no proof of a contradiction exists in $$T$$. The details matter, since $$Con(T)$$ must be formalised in a natural way for the theorem to hold.
 
-The details matter.
+This is not the claim that consistency can never be established. A stronger system can prove the consistency of a weaker one, as Gentzen's proof shows, and mathematicians can reason about formal systems from outside. What Gödel rules out is a system fully certifying itself with only its own resources. Hilbert's hope of securing all of mathematics from below by finitary means could not succeed in its original form, and foundational programs had to become more modest.
 
-The philosophical effect is profound.
+The history of the hypotheses also matters when reading older accounts. Gödel's original first incompleteness theorem assumed **$$\omega$$-consistency**, a stronger condition than plain consistency. Rosser showed in 1936 that plain consistency is enough. Logical results are sensitive to their assumptions, and slogans tend to drop them.
 
-## Why This Is Not "Nothing Can Prove Consistency"
+## Consistent is not the same as true
 
-A stronger system can prove consistency of a weaker one.
+Consistency only prevents direct contradiction. Soundness, the property that everything a theory proves is true in its intended interpretation, is much stronger, and a theory can be perfectly consistent while describing the wrong structure.
 
-Humans can also reason informally about formal systems.
+There is a clean example in arithmetic itself. Let $$T$$ be Peano Arithmetic plus the axiom $$\neg Con(PA)$$, which says that Peano Arithmetic proves a contradiction. If Peano Arithmetic is consistent, then by the second incompleteness theorem it does not prove $$Con(PA)$$, so adding $$\neg Con(PA)$$ cannot create a contradiction. The new theory is consistent. Yet it proves a false statement about the natural numbers, namely that some number codes a proof of $$0=1$$ in Peano Arithmetic. Its models are non-standard ones, containing "numbers" beyond the ordinary ones that play the role of this imaginary proof. Outside mathematics the point is more familiar: a theory about the physical world can be internally consistent and still empirically false.
 
-Gödel does not say consistency can never be established.
+Consistency and completeness are also independent. A theory can be consistent but incomplete, as every sufficiently strong arithmetic theory is. An inconsistent theory is complete in a trivial way, since it proves every sentence. Some theories of weak domains, such as the arithmetic of addition alone, are both consistent and complete. For theories strong enough to handle multiplication too, Gödel shows that the two properties cannot be combined in an effectively axiomatized system.
 
-It says a system cannot, under the relevant assumptions, fully certify itself using only its ordinary internal resources.
+## Contradictions in practice
 
-## Consistency vs Soundness
+The same idea has practical counterparts. A software specification that says both "output must always be encrypted" and "output must never be encrypted" permits no implementation, and formal methods tools can detect such inconsistent requirements before anyone writes code. Databases often contain conflicting records, and classical reasoning from all of them at once would derive anything. Practical systems therefore tolerate local inconsistency instead of letting it spread. Paraconsistent logics take this seriously as logic: they reject explosion and allow some contradictions without the whole theory becoming trivial. In such systems consistency is still desirable, but it is not a precondition for useful inference.
 
-A consistent theory can still prove false statements relative to an intended interpretation.
-
-Consistency only prevents direct contradiction.
-
-Soundness is stronger.
-
-A theory might consistently describe the wrong structure.
-
-## Example of a Consistent but False Theory
-
-Suppose a theory includes:
-
-$$
-0=1
-$$
-
-but uses a nonclassical setup or altered interpretation where this is not treated as ordinary arithmetic equality.
-
-Then labels matter.
-
-More simply, a theory about the physical world can be internally consistent and empirically false.
-
-Consistency is not truth.
-
-## Consistency vs Completeness
-
-A theory may be:
-
-- consistent but incomplete,
-- complete but inconsistent in trivial senses,
-- both consistent and complete in weak domains.
-
-For sufficiently strong arithmetic theories, Gödel constrains the combination.
-
-These are different properties.
-
-## Omega-Consistency
-
-Gödel's original first incompleteness theorem used a stronger condition called **$$\omega$$-consistency**.
-
-Later refinements weakened assumptions.
-
-Historical formulations matter when reading older accounts.
-
-## Simple Consistency
-
-Modern presentations often use ordinary consistency plus additional representability conditions, depending on theorem version.
-
-The exact hypothesis should not be reduced to slogans.
-
-Logical results are assumption-sensitive.
-
-## Proof-Theoretic Consistency
-
-Proof theory studies consistency by analyzing formal derivations.
-
-The goal is often:
-
-show no derivation of contradiction exists.
-
-Gentzen gave a famous consistency proof for arithmetic using transfinite induction up to a certain ordinal.
-
-## Gentzen
-
-Gerhard Gentzen proved the consistency of Peano Arithmetic using methods stronger than the arithmetic system itself.
-
-This is a beautiful example of relative foundational strength.
-
-Gödel's barrier is respected.
-
-## Hilbert's Dream Revisited
-
-Hilbert wanted finitary consistency proofs securing mathematics from below.
-
-Gödel showed that sufficiently strong systems cannot prove their own consistency by ordinary internal means.
-
-This forced foundational programs to become more nuanced.
-
-## Consistency Strength
-
-Theories can be compared by the consistency statements they can prove.
-
-One theory may establish:
-
-$$
-Con(T)
-$$
-
-while another cannot.
-
-This creates hierarchies of proof-theoretic strength.
-
-## Large Cardinals and Strength
-
-In set theory, stronger axioms often carry stronger consistency commitments.
-
-Large cardinal axioms illustrate this hierarchy.
-
-Foundational mathematics does not rest on one flat layer.
-
-## Trust Never Starts from Nothing
-
-Any consistency argument uses:
-
-- logic,
-- meta-theory,
-- assumptions.
-
-There is no view from nowhere.
-
-Foundational justification can be transferred, compared, and strengthened, but not magically detached from all premises.
-
-## Consistency in Software
-
-The concept has practical analogues.
-
-A specification containing incompatible requirements may permit no implementation.
-
-For example:
-
-- output must always be encrypted,
-- output must never be encrypted.
-
-Formal methods can detect inconsistent specifications.
-
-## Databases
-
-Databases may contain inconsistent records.
-
-Classical reasoning from all records can become problematic.
-
-Practical systems often tolerate local inconsistency rather than exploding globally.
-
-Consistency matters differently across domains.
-
-## Paraconsistent Alternatives
-
-Paraconsistent logics reject explosion.
-
-They allow some contradictions without triviality.
-
-In such systems, consistency remains desirable but is not always required for useful inference.
-
-The role of contradiction depends on the logic.
-
-## The Philosophical Lesson
-
-Consistency means a formal system does not defeat itself by deriving incompatible claims.
-
-It is a minimum condition for classical mathematical reliability.
-
-But proving consistency raises a deeper question:
-
-What resources may the system use to certify itself?
-
-Gödel's answer will impose a limit.
-
-## The Next Question
-
-Consistency is only one relationship between proof and truth.
-
-Two other central ideas are:
-
-- soundness,
-- completeness.
-
-Does proof ever derive something semantically invalid?
-
-Does semantic truth ever escape proof?
-
-The next topic is:
-
-**soundness and completeness.**
+In classical mathematics, though, consistency remains the minimum condition for reliability: a system must not defeat itself by deriving incompatible claims. Every argument for it rests on some logic, some metatheory and some assumptions, so there is no view from nowhere. Trust can be transferred, compared and strengthened, but it cannot be detached from all premises, and Gödel shows that a strong enough system cannot supply the final premise for itself. The next piece turns to the two other links between proof and truth, soundness and completeness.

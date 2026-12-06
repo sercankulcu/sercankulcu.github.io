@@ -12,449 +12,51 @@ tags:
    - evolution
 ---
 
-Every living organism comes from other life.
+Every living thing we know comes from other living things. Cells divide, organisms reproduce and genes are copied. But on Earth this chain cannot go back forever. The planet formed about 4.5 billion years ago, and for some period after that there was chemistry but no biology. Somewhere in that interval, nonliving matter became living. The study of this transition is called **abiogenesis**, and it is one of the deepest open problems in science. It is also the most demanding test of the idea of emergence, because life is the clearest case of a whole doing things no part can do.
 
-Cells divide.
+## What Has to Be Explained
 
-Organisms reproduce.
+Part of the difficulty is that "life" has no perfectly sharp definition. Living systems usually show metabolism, reproduction, heredity, evolution, a boundary that separates inside from outside, and response to their environment. But not every living thing has all of these on its own; viruses, which reproduce only inside cells, sit awkwardly on the boundary. This suggests that the origin of life was a gradual transition rather than a single moment when a switch was thrown.
 
-Genes are copied.
+What modern biology has not found is any special vital substance. Cells are made of ordinary atoms, and their remarkable abilities come from organization: networks of chemical reactions, membranes, stored information and a constant flow of energy. Life does not break the second law of thermodynamics either. Organisms keep local order by consuming free energy and exporting entropy, and Earth receives a steady stream of energy from the Sun and from its own interior. So the challenge is not a conflict with physics. It is explaining how self-maintaining complexity arose within it.
 
-But this chain cannot extend backward forever on Earth.
+Abiogenesis must also be kept apart from an older idea. For centuries people believed in **spontaneous generation**, the routine appearance of maggots from meat or microbes from broth. Francesco Redi's experiments with covered meat in 1668, and Louis Pasteur's swan-necked flasks around 1860, showed that under modern conditions this does not happen. But abiogenesis claims something very different: a rare series of events, under the conditions of the early Earth, over perhaps hundreds of millions of years. Rejecting spontaneous generation does not mean rejecting abiogenesis.
 
-At some point, before biology, there was chemistry.
+## From Molecules to Systems
 
-So one of the deepest scientific questions is:
+The first question is whether life's building blocks can form without life. In 1952 Stanley Miller, a graduate student working with Harold Urey at the University of Chicago, sealed water, methane, ammonia and hydrogen in glass flasks and passed electric sparks through them to imitate lightning. Within a week the water had turned brown, and analysis found several amino acids, the building blocks of proteins. The atmosphere he assumed is no longer thought to be accurate, but later experiments under other conditions have produced amino acids, sugars, components of nucleotides and lipid-like molecules. In 2009 Matthew Powner, Béatrice Gerland and John Sutherland showed a plausible chemical route to two of the nucleotides used in RNA, a step that had resisted chemists for decades.
 
-**How did living systems arise from nonliving matter?**
+Making organic molecules, however, is the easy part. Methane is organic, and amino acids have been found in meteorites. The real problem is organizing such molecules into systems that persist, carry information and evolve. Abiogenesis is a systems problem, and the central puzzle is a chicken-and-egg loop. In modern cells, DNA stores the instructions for making proteins, but proteins are needed to copy DNA and to read its instructions. Which came first?
 
-The study of this transition is called **abiogenesis**.
+The best-known answer is the **RNA world**, a term coined by Walter Gilbert in 1986. RNA can store sequence information like DNA, and in the early 1980s Thomas Cech and Sidney Altman independently discovered that some RNA molecules, now called **ribozymes**, can also catalyze chemical reactions, a finding that earned them the 1989 Nobel Prize in Chemistry. Later structural studies showed that the core of the ribosome, the machine that builds every protein in every cell, is itself made of RNA, which looks very much like a relic of an earlier stage. The hypothesis proposes that early life relied on RNA for both information and catalysis before DNA and proteins took over these roles. It remains a research programme rather than a solved history. It is still unclear how RNA's building blocks formed and joined into long chains, how copying became reliable, and how membranes were added.
 
-## What Counts as Life?
+**Metabolism-first** ideas reverse the order. They propose that self-sustaining cycles of chemical reactions, perhaps on mineral surfaces, came before any genetic molecule. Günter Wächtershäuser's "iron-sulfur world," proposed in the late 1980s, is one example. Stuart Kauffman's theory of **autocatalytic sets** gives such ideas a general form: a network of reactions in which every molecule's formation is helped by some other molecule in the network can maintain and reinforce itself, even without genes. Information storage, on this view, came later.
 
-The question is difficult partly because "life" has no perfectly sharp definition.
+Compartments were needed in any case. Simple fatty molecules called amphiphiles, which have a water-loving end and a water-avoiding end, form micelles, vesicles and bilayer membranes on their own when placed in water. This is self-organization in its purest form. Jack Szostak's laboratory has shown that such fatty-acid vesicles can grow, divide and hold RNA inside them. A **protocell**, with a membrane, a chemical network and molecules that can be copied, need not be fully alive by modern standards, but it offers a plausible bridge between chemistry and cells.
 
-Living systems often display:
+## Where and How
 
-- metabolism,
-- reproduction,
-- heredity,
-- evolution,
-- compartmentalization,
-- response to environment.
+Life needs a steady supply of usable energy, and possible sources include sunlight, chemical gradients and the heat of the planet. One favored setting is the alkaline hydrothermal vent, championed by Michael Russell and others. The Lost City vent field, discovered in the mid-Atlantic in 2000, showed that such systems really exist: porous chimneys of minerals with natural differences in acidity and chemistry across thin walls, rather like the gradients modern cells use to make energy. A competing view, defended by David Deamer and Bruce Damer among others, favors volcanic hot springs on land, where repeated cycles of drying and wetting concentrate molecules and help them join into longer chains. Different stages of abiogenesis may have happened in different places.
 
-But not every living entity has every property independently.
+Once something can copy itself, evolution can begin, and it does not need cells. If some molecular systems copy faster, last longer or use resources better, their variants become more common. But copying must strike a balance. Too many errors destroy the information being copied; too few prevent change. In 1971 Manfred Eigen formalized this as the **error threshold**, a limit on how long a genetic sequence can be for a given error rate. Early replicators would have been trapped in a difficult position: short sequences copied with poor accuracy, yet accurate copying requires the complex machinery that long sequences encode. How that trap was escaped is still debated.
 
-Viruses complicate the boundary.
+Selection also explains how biological information can accumulate without foresight: mutation produces variation, and selection keeps the sequences that help their carriers persist and reproduce. The modern **genetic code**, which maps triplets of nucleotides to amino acids, is a striking product of this process, and its origin remains a major puzzle. It probably reflects some mix of chemical affinities, evolutionary history and what Francis Crick called "frozen accidents," choices that became fixed because changing them later would have been fatal.
 
-So the origin of life may have been a gradual transition rather than one instant.
+## What We Know and What We Do Not
 
-## Life Is Organized Chemistry
+The **Last Universal Common Ancestor**, or LUCA, should not be confused with the first life. LUCA is the most recent population from which all present-day organisms descend, and by its time life was already sophisticated, with a genetic code, ribosomes and hundreds of protein families. One 2024 study placed it around 4.2 billion years ago, though such estimates are uncertain. Abiogenesis happened before LUCA, and the first cells were probably much simpler than anything alive today. Even the simplest modern bacteria are the products of billions of years of evolution, so they are poor models of the first living systems.
 
-Modern biology has found no special vital substance.
+In the laboratory, researchers have built protocell-like vesicles, RNA enzymes that copy one another, and in 2010 a bacterium running on a genome synthesized chemically by Craig Venter's team. But nobody has yet taken simple chemicals through to an open-ended, evolving living system in one continuous process. The problem remains open, and so does the question of how likely life is. One example, Earth, proves that life is possible but cannot tell us how often it happens. Discovering life elsewhere, especially life with an independent origin, would change the picture completely.
 
-Cells are made from ordinary matter.
+A plausible general outline, without any claim about the exact historical path, looks like this:
 
-Their remarkable properties come from organization.
+1. prebiotic chemistry produces a diverse set of molecules;
+2. compartments and mineral surfaces concentrate reactions;
+3. self-sustaining chemical networks form;
+4. replication and heredity appear;
+5. variation allows natural selection;
+6. evolution builds increasing complexity.
 
-Living systems maintain:
+None of these steps requires new fundamental forces or a violation of known physics. What it does require is new explanatory concepts, such as information, selection, self-maintenance and organization, that make sense only at the level of whole systems. That is emergence in its fullest form: matter that maintains itself, reproduces and evolves. And over billions of years, some of that living matter built nervous systems that can ask where they came from, which raises the hardest emergence question of all, whether consciousness too can arise from matter.
 
-- chemical networks,
-- boundaries,
-- information,
-- energy flow.
-
-This makes life a natural candidate for emergence.
-
-## The Early Earth
-
-Abiogenesis research asks what chemistry was possible on early Earth.
-
-Important factors may have included:
-
-- liquid water,
-- minerals,
-- atmospheric chemistry,
-- hydrothermal systems,
-- energy sources,
-- cycles of wetting and drying.
-
-The exact environment remains debated.
-
-There may have been several important settings.
-
-## Building Blocks
-
-Experiments have shown that biologically relevant molecules can form under plausible prebiotic conditions.
-
-Examples include precursors or components related to:
-
-- amino acids,
-- nucleobases,
-- lipids.
-
-The famous Miller-Urey experiment demonstrated that organic molecules could arise from simple chemical mixtures under certain simulated conditions.
-
-It did not create life.
-
-It showed that biological building blocks need not require biology.
-
-## Organic Does Not Mean Alive
-
-An organic molecule is not a living organism.
-
-Methane is organic.
-
-Amino acids can form abiotically.
-
-The challenge is not merely making molecules.
-
-It is organizing them into systems capable of:
-
-- persistence,
-- heredity,
-- evolution.
-
-Abiogenesis is a systems problem.
-
-## The Replication Problem
-
-Darwinian evolution requires heritable variation.
-
-So some form of replication must appear early.
-
-But modern DNA replication depends on proteins.
-
-Proteins depend on information encoded in DNA or RNA.
-
-This creates a chicken-and-egg problem.
-
-One major hypothesis is the **RNA world**.
-
-## The RNA World
-
-RNA can both:
-
-- store sequence information,
-- perform catalytic functions.
-
-This makes it a plausible bridge between information and chemistry.
-
-Some RNA molecules, called **ribozymes**, catalyze reactions.
-
-The RNA-world hypothesis proposes that early life-like systems relied heavily on RNA before modern DNA-protein biology evolved.
-
-## Limits of the RNA World
-
-The RNA-world hypothesis is promising but incomplete.
-
-Questions remain:
-
-- How did RNA precursors form?
-- How were long chains assembled?
-- How did replication become reliable?
-- How were membranes integrated?
-
-It is a research programme, not a complete solved history.
-
-## Metabolism-First Ideas
-
-Other hypotheses emphasize self-sustaining chemical networks before genetic replication.
-
-In **metabolism-first** models, cycles of reactions could emerge on mineral surfaces or in geochemical environments.
-
-Information storage may have developed later.
-
-These ideas shift focus from genes to chemical organization.
-
-## Hydrothermal Vents
-
-Alkaline hydrothermal vents are one proposed setting.
-
-They provide:
-
-- chemical gradients,
-- mineral catalysts,
-- natural compartments.
-
-Energy gradients could drive reactions.
-
-The environment resembles some features later used by cells.
-
-But whether life originated there remains uncertain.
-
-## Wet-Dry Cycles
-
-Other researchers emphasize environments with repeated drying and rehydration.
-
-These cycles can help concentrate molecules and promote polymer formation.
-
-Small ponds or volcanic environments may therefore have been important.
-
-Different stages of abiogenesis may have occurred in different settings.
-
-## Compartments
-
-Life requires some separation from environment.
-
-Modern cells use membranes.
-
-Simple lipid molecules can spontaneously form:
-
-- micelles,
-- vesicles,
-- bilayers.
-
-This is self-organization.
-
-Compartmentalization allows chemical reactions to be localized and selected.
-
-## Protocells
-
-A **protocell** is a simple cell-like system.
-
-It may contain:
-
-- membrane,
-- chemical network,
-- replicating molecules.
-
-Protocells need not be fully alive by modern standards.
-
-They provide a plausible intermediate between chemistry and cells.
-
-## Energy
-
-Living systems are far from equilibrium.
-
-They require continuous energy flow.
-
-Early life therefore needed access to usable free energy.
-
-Possible sources include:
-
-- sunlight,
-- redox gradients,
-- geothermal chemistry.
-
-Energy alone is not enough.
-
-But without it, organized chemistry cannot persist.
-
-## Autocatalysis
-
-An **autocatalytic** system contains reactions that help produce components that sustain the network.
-
-Such systems can reinforce themselves.
-
-Autocatalytic sets are important because they show how chemical organization can become self-maintaining before modern genetic machinery exists.
-
-## Replication Error
-
-Perfect copying is not ideal for evolution.
-
-If replication has some variation, populations can change.
-
-Too much error destroys information.
-
-Too little prevents innovation.
-
-Early replicators needed a balance.
-
-This introduces the concept of an **error threshold**.
-
-## Selection Before Cells
-
-Natural selection does not require modern organisms.
-
-If some molecular systems:
-
-- replicate faster,
-- persist longer,
-- exploit resources better,
-
-their variants can become more common.
-
-Darwinian dynamics may begin before full cellular life.
-
-Evolution can precede modern biology.
-
-## From Chemistry to Evolution
-
-The decisive transition may not have been:
-
-nonliving → living
-
-in one step.
-
-It may have been:
-
-chemistry → self-maintaining networks → replication → heredity → selection → cellular life.
-
-Each stage adds organization.
-
-Life becomes a process rather than a magic threshold.
-
-## Information
-
-Modern life stores information in sequences.
-
-But how did meaningful biological information arise?
-
-Mutation generates variation.
-
-Selection preserves sequences that contribute to persistence and reproduction.
-
-Information can accumulate historically.
-
-No foresight is required.
-
-## The Genetic Code
-
-The modern genetic code maps nucleotide triplets to amino acids.
-
-Its origin remains a major puzzle.
-
-The code may reflect a combination of:
-
-- chemical constraints,
-- evolutionary history,
-- frozen accidents.
-
-Abiogenesis must eventually explain how symbolic-like molecular mapping emerged.
-
-## The First Cells
-
-The first true cells were probably much simpler than modern cells.
-
-But even the simplest current organisms are products of billions of years of evolution.
-
-We should not treat today's bacteria as direct models of the first life.
-
-Early systems may have been radically different.
-
-## LUCA
-
-The **Last Universal Common Ancestor**, or LUCA, is not the first life.
-
-It is the most recent population ancestral to all current life.
-
-By LUCA's time, biology was already sophisticated.
-
-Abiogenesis happened earlier.
-
-This distinction is essential.
-
-## Life Elsewhere
-
-If life emerged naturally on Earth, how common should it be elsewhere?
-
-We do not know.
-
-One example is not enough to estimate probability reliably.
-
-If independent life is discovered elsewhere, especially with a separate origin, that would transform our understanding of abiogenesis.
-
-## Laboratory Life
-
-Can scientists create life from nonliving chemistry?
-
-Researchers have built:
-
-- protocell-like systems,
-- synthetic genomes,
-- self-replicating molecular systems.
-
-But a complete de novo transition from simple chemistry to open-ended evolving life has not yet been demonstrated in one continuous laboratory process.
-
-The problem remains open.
-
-## Abiogenesis Is Not Spontaneous Generation
-
-Historical **spontaneous generation** claimed organisms routinely arise from decaying matter.
-
-Experiments disproved that idea for ordinary modern conditions.
-
-Abiogenesis is different.
-
-It concerns rare events under early-Earth conditions over enormous timescales.
-
-Rejecting spontaneous generation does not reject abiogenesis.
-
-## Life and the Second Law
-
-Life does not violate thermodynamics.
-
-Earth receives energy.
-
-Organisms consume free energy.
-
-They maintain local order while exporting entropy.
-
-The origin of life is therefore not a conflict with the second law.
-
-The challenge is explaining how self-maintaining complexity arose.
-
-## Was Life Inevitable?
-
-Perhaps life emerges readily when chemistry has the right conditions.
-
-Perhaps it is extraordinarily rare.
-
-Current evidence cannot decide.
-
-The answer may depend on:
-
-- chemistry,
-- planetary environment,
-- stochastic history.
-
-One Earth gives us existence proof, not frequency.
-
-## Emergence or New Law?
-
-Does life require new fundamental laws?
-
-Modern evidence suggests no.
-
-Life seems to operate within physics and chemistry.
-
-But the relevant higher-level principles may include:
-
-- information,
-- selection,
-- self-maintenance,
-- organization.
-
-The emergence of life may require new explanatory concepts without new fundamental forces.
-
-## A Working Picture
-
-A plausible general picture is:
-
-1. prebiotic chemistry produces diverse molecules,
-2. compartments concentrate reactions,
-3. self-sustaining networks form,
-4. replication and heredity appear,
-5. variation allows selection,
-6. evolution increases complexity.
-
-The exact historical pathway remains unknown.
-
-But none of these steps requires violating known physics.
-
-## The Deeper Question
-
-Life shows how far emergence can go.
-
-Matter can become self-maintaining.
-
-It can reproduce.
-
-It can evolve.
-
-Eventually, living systems produce nervous systems and minds.
-
-That raises the next question:
-
-**Can consciousness emerge from matter?**
+**Sources:** S. L. Miller, "A Production of Amino Acids Under Possible Primitive Earth Conditions," *Science* 117 (1953); M. W. Powner, B. Gerland and J. D. Sutherland, *Nature* 459 (2009); M. Eigen, *Naturwissenschaften* 58 (1971).

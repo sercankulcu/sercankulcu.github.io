@@ -12,401 +12,52 @@ tags:
    - representation
 ---
 
-DNA is often called an information molecule.
+DNA is often called an information molecule, and the phrase is now so familiar that it sounds obvious. But what exactly is informational about it? A DNA molecule is a physical polymer with mass, electric charge, a shape and chemical bonds. At the same time, the order of its bases matters in a way that invites description in terms of messages, codes and instructions. The previous essays built toy systems in which strings both describe and act. This essay asks how well that picture fits the real thing, and the honest answer is that it fits in some respects and misleads in others. The challenge is to keep both the molecular and the informational level in view at once.
 
-The phrase is so familiar that it can sound obvious.
+## Sequence, memory and bits
 
-But what exactly is informational about DNA?
+DNA is built from four nucleotide bases, adenine, cytosine, guanine and thymine, which we abbreviate as $$A,\ C,\ G,\ T$$. The letters are our representation; the molecule itself is a chain of sugars and phosphates with bases attached. Still, the order of the bases is what matters biologically. Two DNA molecules with the same general chemistry can differ in sequence, and that difference can change a protein, the regulation of a gene, the course of development and, in the end, the organism. What is informational about DNA is structured variation that makes a difference.
 
-A DNA molecule is a physical polymer.
-
-It has:
-
-- mass,
-- charge,
-- shape,
-- chemical bonds.
-
-At the same time, the sequence of its bases matters in a way that invites informational description.
-
-The challenge is to understand both levels at once.
-
-## Four Bases
-
-DNA uses four nucleotide bases:
-
-- adenine,
-- cytosine,
-- guanine,
-- thymine.
-
-We abbreviate them:
-
-$$
-A,\ C,\ G,\ T
-$$
-
-A DNA molecule is not merely a string of letters.
-
-The letters are our representation of a molecular sequence.
-
-Still, sequence order is biologically crucial.
-
-## Sequence as Pattern
-
-Two DNA molecules can be chemically similar in general structure while differing in base sequence.
-
-That difference can alter:
-
-- protein sequence,
-- gene regulation,
-- development,
-- phenotype.
-
-The informational significance lies largely in structured variation.
-
-## DNA as a Physical Record
-
-DNA preserves heritable differences over time.
-
-Replication carries sequence patterns from cell to cell and generation to generation.
-
-This makes DNA a physical memory system.
-
-It stores traces of biological history.
-
-## Shannon Information
-
-DNA can be analyzed with information theory.
-
-A sequence drawn from four possible bases can, under idealized equal probabilities, carry up to:
+Because replication copies the sequence from cell to cell and from parent to offspring, DNA also works as a physical memory. Heritable differences persist across generations, and the genome accumulates traces of its own history. Information theory, founded by Claude Shannon in 1948, gives a way to measure the capacity of such a memory. If each of the four bases were equally likely and independent, each position could carry
 
 $$
 \log_2 4 = 2
 $$
 
-bits per base.
+bits. The human genome has about 3.1 billion base pairs, so its raw capacity on this idealised measure is roughly 6 billion bits, or a little under 800 megabytes. Real genomes are not random: they have biased base compositions, long repeats and correlations between positions, so the actual measure depends on the statistical model used.
 
-Real genomes have:
+The more important point is that Shannon information is not biological function. A random DNA sequence has close to the maximum entropy of 2 bits per base and does nothing at all. A short sequence that binds a crucial regulatory protein may carry little Shannon information and matter enormously. Quantity of information is not meaning, a point made earlier in this series about information in general, and biological significance always depends on context.
 
-- biases,
-- repeats,
-- correlations.
+## Genes, codons and the code
 
-So actual information measures depend on model and scale.
+The strongest reason for informational language is the **genetic code**. In protein-coding regions, the sequence is read in triplets called **codons**. There are $$4^3 = 64$$ possible codons; 61 of them specify one of the 20 standard amino acids and three are stop signals. The mapping is not a table sitting in a textbook. It is carried out by molecular machinery: transfer RNAs that carry an amino acid at one end and recognise a codon at the other, and enzymes called aminoacyl-tRNA synthetases that load each tRNA with the right amino acid. The "meaning" of a codon exists because this machinery exists.
 
-## Shannon Information Is Not Biological Function
+The code is **degenerate**: several codons can specify the same amino acid. Leucine, for example, has six codons. This redundancy means that some mutations, especially in the third position of a codon, do not change the protein at all. The code is also highly conserved across life, but not absolutely universal. In the mitochondria of vertebrates, for instance, the codon UGA codes for tryptophan instead of acting as a stop signal, and other organisms have their own small variations. The mapping was stabilised by history rather than forced uniquely by chemistry, which is why biologists sometimes describe it as a "frozen accident" with some chemical bias behind it.
 
-A random DNA sequence can have high Shannon entropy.
+What counts as a **gene** has also become more complicated. The old idea of one gene, one protein has given way to a messier picture. One stretch of DNA can produce several RNA products, and through alternative splicing one gene can give rise to several different protein forms. Genes can overlap, and their boundaries can depend on which cell type is reading them.
 
-That does not mean it has high biological significance.
+## The rest of the genome
 
-Once again:
+In humans only about 1–2 percent of the genome codes for protein, spread over roughly 20,000 protein-coding genes. The rest is not empty. It contains regulatory elements such as promoters and enhancers, which control when, where and how strongly genes are switched on; structural regions such as centromeres and telomeres; and genes for RNAs that are never translated, including the RNAs inside ribosomes. This is information about control rather than about protein sequence. Much of the remainder consists of repeated sequences and remnants of ancient viruses and mobile elements, some with known functions and much with none known.
 
-information quantity ≠ meaning.
+The term "junk DNA" has caused long arguments. In 2012 the ENCODE project reported "biochemical functions" for about 80 percent of the human genome, a claim that many evolutionary biologists criticised for counting any biochemical activity as function. The reasonable conclusion is neither that all non-coding DNA is junk nor that all DNA is functional. The evidence differs from region to region and depends on how "function" is defined.
 
-Functional biology requires context.
+## Why the program metaphor misleads
 
-## Genes
+The same genome sits in nearly every cell of a body. A neuron and a liver cell carry essentially the same DNA, yet they express very different sets of genes. The sequence is read through the state of the cell, so the same text produces different results in different contexts.
 
-A **gene** is often described as a DNA segment associated with a functional product.
+This is why the common metaphors for DNA all fail somewhere. The computer-program metaphor suggests that every detail of the organism is spelled out as explicit instructions, but development also depends on chemical gradients, interactions between cells, physical forces and the environment. The blueprint metaphor suggests a direct map from drawing to structure, but DNA works indirectly: it influences molecules that influence processes that generate structure. A recipe is a better image, because a recipe describes processes rather than final geometry, but even a recipe assumes a cook. A cell inherits its polymerases, ribosomes, membranes and energy systems from its mother cell before it reads a single gene. Naked DNA in a test tube does not become anything. As in von Neumann's automaton, the description is useless without the constructor that reads it.
 
-But modern genetics complicates the old one-gene-one-protein picture.
+## Symbols, causes and meaning
 
-Genes can produce:
+Are the bases symbols? In one sense yes, because they take part in a code-like system where a sequence stands for something else. In another sense they are simply molecules taking part in chemistry. The symbolic description is useful at one level; the molecular description is necessary at another. DNA does not merely represent. Its sequence directly affects which proteins bind to it, how it is transcribed and how it is replicated. Biological information is embodied in physical interaction.
 
-- multiple RNA products,
-- multiple protein isoforms.
+So does a gene "refer" to a protein the way a word refers to an object? Not in the human, linguistic sense. The relation runs through biochemical machinery and is causal and functional. One philosophical approach, teleosemantics, developed especially by Ruth Millikan from the 1980s, proposes that biological "meaning" comes from evolutionary function: a sequence means something because natural selection preserved it for a role. This explains why a signal can be correct or faulty in a functional sense, but the theory remains contested.
 
-Regulation matters.
+## A document written by evolution
 
-Boundaries can be context-dependent.
+A mutation changes the sequence, but its effect depends entirely on where it falls. A single base change may do nothing, alter one amino acid, destroy a protein or shift the regulation of a gene. Sickle-cell disease, for example, comes from a single base change in the beta-globin gene that replaces one amino acid. Counting bits cannot tell us which changes matter. Recombination adds another source of novelty by reshuffling existing variants into new combinations.
 
-## Coding DNA
+Genomes are not cleanly engineered archives. They are historical documents full of remnants: duplicated genes, inserted viral sequences, and the marks of past selection. Evolution writes by modifying what is already there. Gene duplication is a good example. When a gene is copied, one copy can keep the original job while the other is free to change. The globin family, which includes myoglobin and the several chains of haemoglobin, arose in this way from a common ancestral gene. Information grows through copying followed by divergence.
 
-Protein-coding regions contain sequences that are translated into amino-acid sequences.
-
-Triplets of bases called **codons** correspond to amino acids or stop signals.
-
-This code-like mapping is one of the strongest reasons informational language is useful.
-
-## Noncoding DNA
-
-Much of the genome does not directly encode protein sequence.
-
-Noncoding regions can include:
-
-- regulatory elements,
-- structural regions,
-- noncoding RNA genes.
-
-Some sequences have no known function.
-
-"Noncoding" does not mean "useless."
-
-## Regulatory Information
-
-DNA contains sites that influence:
-
-- when genes turn on,
-- where,
-- how strongly.
-
-This is information about control rather than protein sequence.
-
-The genome contains both product-related and regulatory structure.
-
-## Context Dependence
-
-The same DNA sequence can behave differently in different cells.
-
-A neuron and a liver cell share nearly the same genome.
-
-Their gene-expression profiles differ dramatically.
-
-DNA information is interpreted through cellular context.
-
-## Genome Is Not Program in a Simple Sense
-
-The computer-program metaphor is tempting.
-
-But a genome does not contain every detail of organismal structure as explicit instructions.
-
-Development depends on:
-
-- chemical gradients,
-- cell interactions,
-- physical forces,
-- environment.
-
-DNA participates in a dynamic system.
-
-## Blueprint Metaphor
-
-The blueprint metaphor also has limits.
-
-A blueprint maps explicitly to spatial structure.
-
-DNA works indirectly.
-
-It influences molecules that influence processes that generate structure.
-
-The organism is constructed through development, not read directly from a drawing.
-
-## Recipe Metaphor
-
-A recipe may be somewhat better.
-
-A recipe specifies processes rather than exact final geometry.
-
-But even this metaphor is incomplete.
-
-Cells contain inherited machinery before the genome is used.
-
-The "cook" is already present.
-
-## DNA Requires a Cell
-
-A naked DNA molecule does not become an organism by itself.
-
-It requires:
-
-- polymerases,
-- ribosomes,
-- membranes,
-- energy systems,
-- regulatory networks.
-
-Information becomes functional only inside an interpreting system.
-
-## Genetic Code
-
-The **genetic code** is specifically the mapping from codons to amino acids.
-
-For example, particular codons correspond to particular amino acids.
-
-This mapping is implemented through molecular machinery involving transfer RNA and enzymes.
-
-It is not merely a table in a textbook.
-
-## Degeneracy
-
-Several codons can specify the same amino acid.
-
-This property is called **degeneracy** of the genetic code.
-
-It creates redundancy.
-
-Some mutations therefore do not change the encoded amino acid.
-
-## Universality and Variation
-
-The genetic code is highly conserved across life.
-
-But it is not absolutely universal.
-
-Some organisms and organelles use variant mappings.
-
-This shows that the mapping is historically stabilized rather than uniquely forced by pure chemistry.
-
-## DNA as Symbol?
-
-Are bases symbols?
-
-In one sense, yes:
-
-sequence elements participate in a code-like system.
-
-In another sense, they are molecules undergoing chemistry.
-
-The symbolic description is useful at one level.
-
-The molecular description is necessary at another.
-
-## Causal Role
-
-DNA does not merely represent.
-
-It participates causally.
-
-Its sequence affects:
-
-- binding,
-- transcription,
-- replication.
-
-Information in biology is embodied in physical interaction.
-
-## Reference?
-
-Does a gene "refer" to a protein the way a word refers to an object?
-
-Not exactly.
-
-The relation is mediated by biochemical machinery.
-
-The mapping is functional and causal rather than linguistic in the human sense.
-
-Biological semantics should be used carefully.
-
-## Teleosemantic Perspective
-
-One philosophical approach says biological meaning derives from evolutionary function.
-
-A sequence has significance because selection has historically preserved its role.
-
-This can explain why biological signals can be considered correct or incorrect in a functional sense.
-
-The theory remains debated.
-
-## Mutation as Information Change
-
-A mutation changes sequence.
-
-Its consequences depend on location and context.
-
-Possible outcomes include:
-
-- no effect,
-- altered protein,
-- altered regulation.
-
-A one-base change can be trivial or profound.
-
-Bit-count alone cannot tell us which.
-
-## Recombination
-
-Recombination reshuffles inherited sequences.
-
-Evolution therefore does not only change information through mutation.
-
-It also reorganizes existing variation.
-
-New combinations can produce new phenotypes.
-
-## Evolution Stores History
-
-Genomes contain traces of:
-
-- duplication,
-- divergence,
-- viral insertion,
-- selection.
-
-DNA is not a cleanly engineered archive.
-
-It is a historical document full of remnants.
-
-Evolution writes by modification, not by starting from scratch.
-
-## Gene Duplication
-
-A gene can be copied.
-
-One copy preserves the original function.
-
-The other can accumulate changes.
-
-Duplication creates room for evolutionary novelty.
-
-Information can expand through replication and divergence.
-
-## Junk DNA Debate
-
-The term "junk DNA" has been controversial.
-
-Some noncoding DNA has important functions.
-
-Some may be largely neutral.
-
-The safe conclusion is neither:
-
-"all noncoding DNA is junk"
-
-nor:
-
-"all DNA is functional."
-
-Evidence varies by region and definition of function.
-
-## Information Beyond Sequence
-
-Biological inheritance is not exhausted by DNA sequence.
-
-Cells also inherit aspects of:
-
-- chromatin state,
-- cytoplasmic organization,
-- organelles.
-
-Developmental and environmental processes matter.
-
-DNA is central, not solitary.
-
-## The Philosophical Lesson
-
-Calling DNA information is justified because sequence differences are:
-
-- stored,
-- copied,
-- interpreted,
-- functionally consequential.
-
-But DNA is not an abstract message floating free of chemistry.
-
-Its informational role exists through a physical system.
-
-Biological information is embodied.
-
-## The Next Question
-
-How is this information preserved?
-
-How is DNA copied with high fidelity?
-
-And how does sequence information flow toward RNA and protein?
-
-The next essay turns to:
-
-**DNA replication and the central dogma.**
+Inheritance is also not limited to sequence. Cells pass on chromatin states that mark which genes are active, the organisation of their cytoplasm and whole organelles such as mitochondria. DNA is central to heredity, but it is not alone. Calling it information is justified because its sequence differences are stored, copied, interpreted and have consequences, but its informational role exists only through a physical system that reads it. How that system copies DNA with high accuracy, and how sequence information flows towards RNA and protein, is the subject of the next essay.

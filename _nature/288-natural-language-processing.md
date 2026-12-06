@@ -13,88 +13,15 @@ tags:
    - artificial-intelligence
 ---
 
-Language is one of the richest products of human intelligence.
+Language is one of the richest products of human intelligence. A single sentence combines symbols, grammar, meaning, context and social intention, and a listener handles all of them at once without effort. Teaching machines to do the same has been one of AI's oldest ambitions and one of its hardest. The field that pursues it is called **Natural Language Processing**, or NLP. Its tasks include translation, summarization, question answering, information extraction and dialogue, and each of them draws on a different part of what it means to know a language.
 
-It combines:
+## Structure: From Tokens to Trees
 
-- symbols,
-- grammar,
-- meaning,
-- context,
-- social intention.
+A sentence is not a bag of words. "Dog bites man" and "Man bites dog" use the same three words, yet they describe very different events, because word order encodes who did what. Any serious language system therefore has to recover structure, not just vocabulary.
 
-Teaching machines to process language became one of AI's oldest and hardest ambitions.
+The first step is to cut text into units called **tokens**. Tokens may be whole words, single characters, or something in between. Modern models usually choose subwords, because a fixed word list struggles with rare words, rich morphology and newly coined terms. With subwords, an unfamiliar word such as "untranslatable" can be built from reusable pieces like "un", "translat" and "able". This matters even more for languages such as Turkish or Finnish, where one word can carry what English spreads over a whole phrase.
 
-This field is called **Natural Language Processing**, or NLP.
-
-## What NLP Tries to Do
-
-NLP includes tasks such as:
-
-- translation,
-- summarization,
-- question answering,
-- information extraction,
-- dialogue.
-
-Each task requires different aspects of language competence.
-
-## Language Is Structured
-
-A sentence is not a bag of words.
-
-Word order matters.
-
-Compare:
-
-Dog bites man.
-
-Man bites dog.
-
-The words are similar.
-
-The relation changes.
-
-## Tokenization
-
-Before processing text, systems divide it into units called **tokens**.
-
-Tokens may be:
-
-- words,
-- subwords,
-- characters.
-
-Modern models often use subword units.
-
-## Why Subwords?
-
-A fixed word vocabulary struggles with:
-
-- rare words,
-- morphology,
-- new terms.
-
-Subwords let models compose unfamiliar words from reusable pieces.
-
-## Syntax
-
-Syntax concerns structural relationships among words.
-
-A parser may determine:
-
-- subject,
-- verb,
-- object,
-- modifier.
-
-Syntax supports interpretation.
-
-## Constituency Parsing
-
-A constituency parser groups words into nested phrases.
-
-Example:
+**Syntax** describes how the tokens relate to each other: which word is the subject, which the verb, which the object, and which words modify others. Linguists represent this in two main ways. A constituency parser groups words into nested phrases:
 
 ```text
 [NP The student]
@@ -102,117 +29,17 @@ Example:
     [NP the book]]
 ```
 
-This represents hierarchical grammar.
+A dependency parser instead draws direct links between words, so that "student" attaches to "read" as its subject and "book" attaches to "read" as its object. The first view shows a hierarchy of phrases; the second gives a graph of relations. Both serve the same purpose: they turn a flat string into something a system can interpret.
 
-## Dependency Parsing
+## Meaning, Context and Ambiguity
 
-Dependency parsing represents direct grammatical relations between words.
+**Semantics** is the study of meaning. A system should know that "The dog chased the cat" and "The cat chased the dog" describe different events, and structure is what tells them apart. Semantic role labelling makes this explicit by marking the agent, the patient, the instrument and the location of an event. In plain terms it asks: who did what to whom, with what, and where? Answering that question links language to a representation of events in the world.
 
-Example:
+Meaning also depends on context and intention, which is the territory of **pragmatics**. "Can you open the window?" is grammatically a question about ability, but it almost always works as a polite request. A system that answers "Yes, I can" has understood the words and missed the point. References cause similar trouble. In "Alice gave Mary the book because she had finished it", the word "she" most likely refers to Alice, but nothing in the grammar says so; the reader works it out from what usually happens with books. Resolving such links is called coreference resolution.
 
-read ← subject — student
+Ambiguity runs through every level of language. The word "bank" may mean a financial institution or the edge of a river, and only the surrounding words decide which. A sentence may have more than one valid parse. People rarely notice these choices because context resolves them quickly, but a machine has to make each one explicitly.
 
-read ← object — book
-
-This gives a relational graph.
-
-## Semantics
-
-Semantics concerns meaning.
-
-A system should distinguish:
-
-The dog chased the cat.
-
-from:
-
-The cat chased the dog.
-
-Structural relations determine semantic roles.
-
-## Semantic Role Labeling
-
-A system may identify:
-
-- agent,
-- patient,
-- instrument,
-- location.
-
-This asks:
-
-Who did what to whom?
-
-It connects language to event representation.
-
-## Pragmatics
-
-Meaning depends on context and intention.
-
-"Can you open the window?"
-
-usually functions as a request.
-
-Literal semantics is insufficient.
-
-## Coreference
-
-Consider:
-
-Alice gave Mary the book because she had finished it.
-
-Who does:
-
-she
-
-refer to?
-
-NLP systems must resolve such references.
-
-## Ambiguity
-
-Language is full of ambiguity.
-
-A word can have multiple meanings.
-
-A sentence can have multiple parses.
-
-Context selects among possibilities.
-
-## Word Sense Disambiguation
-
-The word:
-
-bank
-
-may refer to:
-
-- finance,
-- river edge.
-
-A system must infer the intended sense.
-
-This requires context.
-
-## Named Entity Recognition
-
-NLP systems identify entities such as:
-
-- people,
-- places,
-- organizations.
-
-This supports information extraction.
-
-## Information Extraction
-
-A system can convert text into structured facts.
-
-Example:
-
-"Marie Curie was born in Warsaw."
-
-becomes:
+Many practical systems use this structure to pull facts out of text. Named entity recognition finds people, places and organizations. Information extraction then turns a sentence such as "Marie Curie was born in Warsaw" into a structured record:
 
 ```text
 person: Marie Curie
@@ -220,513 +47,54 @@ relation: born-in
 place: Warsaw
 ```
 
-Text becomes knowledge representation.
+At this point text has become a knowledge representation that a database or reasoning system can use.
 
-## Machine Translation
+## From Rules to Statistics
 
-Machine translation maps text between languages.
+Machine translation shows how the field changed its methods. Translation needs more than word substitution, because meaning, grammar and context must all survive the trip from one language to another. The first systems, such as the Georgetown–IBM demonstration of 1954, used bilingual dictionaries and hand-written grammar rules. They required huge amounts of manual engineering and still covered only narrow domains.
 
-This requires more than word substitution.
+From the late 1980s, researchers at IBM and elsewhere began to learn translation patterns from large collections of aligned bilingual text. Probability replaced many handcrafted rules, and this statistical turn spread across the whole field. In the 2010s neural networks went one step further and learned end-to-end mappings between languages. Sequence-to-sequence models greatly improved fluency, and the attention mechanism helped them handle relations between words that were far apart in a sentence.
 
-It must preserve:
-
-- meaning,
-- grammar,
-- context.
-
-## Early Rule-Based Translation
-
-Early systems used:
-
-- dictionaries,
-- grammar rules.
-
-They required extensive manual engineering.
-
-Coverage was limited.
-
-## Statistical Machine Translation
-
-Later systems learned translation patterns from bilingual corpora.
-
-Probability replaced many handcrafted rules.
-
-This was a major shift.
-
-## Neural Machine Translation
-
-Neural networks learned end-to-end mappings between languages.
-
-Sequence-to-sequence models greatly improved fluency.
-
-Attention improved handling of long-range relations.
-
-## Language Models
-
-A language model estimates probability over sequences.
-
-A basic objective is:
+Underneath most of this work sits the idea of a **language model**, a system that assigns a probability to a sequence of words:
 
 $$
 P(w_1,w_2,\ldots,w_n)
 $$
 
-Using the chain rule:
+By the chain rule of probability, this can be written as a product of next-word predictions:
 
 $$
 P(w_1,\ldots,w_n)=\prod_t P(w_t|w_{<t})
 $$
 
-Prediction becomes the training task.
-
-## N-Gram Models
-
-Older language models estimated probability from short word histories.
-
-A trigram model approximates:
+So prediction becomes the training task. Older n-gram models estimated these probabilities from short histories. A trigram model, for example, approximates each prediction using only the previous two words:
 
 $$
 P(w_t|w_{t-2},w_{t-1})
 $$
 
-This captures local patterns.
+This captures local patterns well but cannot see long-range context. It also suffers from sparsity: language is so varied that most valid word sequences never appear in any training corpus, and smoothing techniques reduce the problem without solving it.
 
-Long-range context is limited.
+## Embeddings, Transformers and Large Models
 
-## Sparsity
+Neural NLP introduced a different way to represent words. Instead of treating each word as an isolated symbol, it gives every word a vector, called an **embedding**, so that words used in similar contexts end up close together. Word2Vec, published by Tomas Mikolov and colleagues at Google in 2013, learned such vectors from simple prediction tasks. Its famous vector analogies drew attention, but the deeper contribution was the idea that meaning could be represented geometrically and spread across many dimensions.
 
-Natural language has enormous combinatorial variety.
+This idea has an older root. In 1957 the linguist J. R. Firth wrote that "you shall know a word by the company it keeps". Distributional semantics turned that remark into a method, and modern language models apply it at enormous scale. A fixed vector per word still has a weakness, though: it cannot separate "bank of a river" from "bank account". Contextual models solve this by giving each occurrence of a word its own representation, shaped by the sentence around it.
 
-Many valid sequences never appear in training.
-
-N-gram models suffer from sparse data.
-
-Smoothing helps but does not solve deep structure.
-
-## Distributed Word Representations
-
-Neural NLP introduced word embeddings.
-
-Words with similar contexts acquire similar vectors.
-
-Meaning becomes geometric.
-
-## Word2Vec
-
-Methods such as Word2Vec learned embeddings from prediction objectives.
-
-Famous vector analogies attracted attention.
-
-The deeper contribution was distributed semantic representation.
-
-## Contextual Embeddings
-
-A fixed word vector cannot distinguish:
-
-bank of a river
-
-from:
-
-bank account.
-
-Contextual models assign different representations depending on sentence context.
-
-## Transformers
-
-Transformers made contextual representation dramatically more effective.
-
-Self-attention allows every token to interact with other relevant tokens.
-
-This supports long-range dependency modeling.
-
-## Pretraining
-
-Large models are trained on broad text corpora using self-supervised objectives.
-
-Then they can be adapted to many tasks.
-
-This shifted NLP from:
-
-task-specific systems
-
-to:
-
-general pretrained models.
-
-## Masked Language Modeling
-
-Some models learn by predicting hidden tokens.
-
-Example:
-
-"The cat sat on the [MASK]."
-
-The model uses context to infer likely words.
-
-## Autoregressive Modeling
-
-Autoregressive models predict the next token:
+The **transformer**, introduced in the 2017 paper "Attention Is All You Need", made contextual representation far more effective. Its self-attention mechanism lets every token interact directly with every other relevant token, which supports long-range dependencies. Transformers also made large-scale **pretraining** practical: a model is first trained on broad text with a self-supervised objective and then adapted to many tasks. Some models, such as BERT, learn by filling in hidden words, as in "The cat sat on the [MASK]." Others are autoregressive and predict the next token:
 
 $$
 P(w_t|w_1,\ldots,w_{t-1})
 $$
 
-Generation follows by repeatedly sampling or selecting next tokens.
+Next-token prediction looks like a narrow goal. Yet doing it well across billions of sentences forces a model to absorb grammar, facts, style and common patterns of reasoning. When such a model generates text, it produces one token at a time, and the decoding strategy matters. Greedy decoding always takes the most likely token; beam search keeps several promising partial sequences and favours high-probability output over variety; sampling draws tokens at random according to the model's probabilities. A temperature setting controls that randomness: lower values concentrate the choices, higher values make output more diverse, while the model itself stays unchanged.
 
-## Next-Token Prediction Looks Simple
+Scaling these models produced **large language models** (LLMs) that can write, translate, answer questions and produce code. Their range surprised many researchers. GPT-3, described in 2020, showed **in-context learning**: given a few examples in the prompt, the model could continue the pattern without any change to its parameters, so the context itself configured its behaviour. How this works internally is still an active research question. Further training on instructions turned these models into general conversational assistants, and connecting them to retrieval systems and tools such as search engines, calculators and code interpreters gave them access to current documents and exact computation. Language became a control interface for other software.
 
-The objective appears narrow.
+## What Remains Hard
 
-Yet succeeding at large scale requires learning structure about:
+The same models can produce fluent false statements, often called hallucinations. The reason follows from the objective: a model learns to generate plausible continuations, and plausibility is related to truth but not the same thing. Better factuality needs retrieval, verification and well-calibrated uncertainty, not just more fluency. Long contexts raise a similar issue, since being able to read many thousands of tokens does not guarantee that a model will remember or reason over all of them correctly.
 
-- grammar,
-- facts,
-- style,
-- reasoning patterns.
+Evaluation is also difficult. Automatic metrics such as BLEU for translation and ROUGE for summarization compare output with reference texts, but they capture only part of quality, and human judgment remains necessary. As systems improve, benchmarks saturate and stop separating strong models from weaker ones. Small changes in wording can still shift a model's behaviour, which shows how sensitive these systems are to phrasing. Performance is also uneven across languages: many of the world's languages have little digital text, and models usually do much worse on them. Training text carries human stereotypes as well, and models can reproduce them, because learning a language means learning a culture with its faults included.
 
-The training objective can induce broad internal representations.
-
-## Sequence Generation
-
-At inference time, a model generates token by token.
-
-Choices may use:
-
-- greedy decoding,
-- beam search,
-- sampling.
-
-Decoding affects output quality.
-
-## Temperature
-
-Sampling temperature changes randomness.
-
-Lower temperature:
-
-more concentrated predictions.
-
-Higher temperature:
-
-more diverse output.
-
-The underlying model is unchanged.
-
-## Beam Search
-
-Beam search keeps several promising partial sequences.
-
-It is common in structured generation tasks.
-
-It trades diversity for high-probability outputs.
-
-## Large Language Models
-
-Large language models, or LLMs, extend transformer language modeling with scale.
-
-They can perform:
-
-- writing,
-- coding,
-- question answering,
-- translation.
-
-This broad competence was surprising to many observers.
-
-## In-Context Learning
-
-A model can sometimes infer a task from examples placed directly in the prompt.
-
-Parameters need not change.
-
-The context itself configures behavior.
-
-This is **in-context learning**.
-
-## Few-Shot Prompting
-
-Provide a few examples.
-
-The model continues the pattern.
-
-This resembles rapid adaptation.
-
-The exact mechanism is an active research topic.
-
-## Instruction Following
-
-Models can be trained to respond to natural-language instructions.
-
-This transforms a language model into a more general user-facing system.
-
-Behavior becomes aligned with conversational goals.
-
-## Retrieval
-
-A model can be connected to external retrieval systems.
-
-This provides access to:
-
-- documents,
-- databases,
-- current information.
-
-Retrieval reduces dependence on fixed internal memory.
-
-## Tool Use
-
-Language models can also call:
-
-- calculators,
-- search engines,
-- code interpreters.
-
-Language becomes a control interface for external computation.
-
-## Hallucination
-
-A language model can generate fluent false statements.
-
-Why?
-
-Its core objective is to generate plausible continuations.
-
-Truth and likelihood are related but not identical.
-
-## Factuality
-
-Improving factuality may require:
-
-- retrieval,
-- verification,
-- calibrated uncertainty.
-
-Fluency alone is insufficient.
-
-## Semantic Understanding
-
-Do language models understand language?
-
-This depends on what we mean by:
-
-understand.
-
-Functional competence is clear in many domains.
-
-Phenomenal or human-like understanding is a deeper question.
-
-## Symbol Grounding Again
-
-Text-only systems learn relations among symbols produced by humans.
-
-Do they connect those symbols to the world?
-
-Multimodal and tool-using systems provide richer grounding.
-
-The philosophical issue remains.
-
-## Distributional Semantics
-
-A classic idea says:
-
-You shall know a word by the company it keeps.
-
-Meaning can be inferred partly from usage patterns.
-
-Modern language models implement this principle at enormous scale.
-
-## Is Distribution Enough?
-
-Usage captures a great deal.
-
-But critics argue meaning also depends on:
-
-- embodiment,
-- reference,
-- social practice.
-
-Distributional learning may be necessary without being sufficient.
-
-## Pragmatics and Social Meaning
-
-Conversation requires modeling:
-
-- intent,
-- politeness,
-- implication.
-
-Modern models learn many pragmatic patterns statistically.
-
-They can still fail in unusual social contexts.
-
-## Dialogue
-
-A dialogue system must maintain:
-
-- conversational history,
-- user goals,
-- references.
-
-This requires state across turns.
-
-Language is interactive.
-
-## Long Context
-
-Modern systems can process increasingly long contexts.
-
-But access to more tokens does not guarantee perfect memory or reasoning across them.
-
-Context management remains an engineering problem.
-
-## Summarization
-
-Summarization requires deciding:
-
-- what is important,
-- what can be omitted.
-
-This is not merely compression.
-
-It is relevance modeling.
-
-## Question Answering
-
-Question answering can involve:
-
-- retrieval,
-- reasoning,
-- synthesis.
-
-A system may answer from internal representation or external sources.
-
-The mechanism matters for reliability.
-
-## Information Retrieval vs Language Modeling
-
-Search retrieves existing documents.
-
-Language models generate new sequences.
-
-Modern systems increasingly combine both.
-
-This reduces the old boundary between retrieval and generation.
-
-## Evaluation
-
-NLP evaluation includes:
-
-- accuracy,
-- BLEU,
-- ROUGE,
-- human judgment.
-
-Automatic metrics capture only parts of quality.
-
-Meaning is difficult to reduce to one number.
-
-## Benchmark Saturation
-
-As systems improve, benchmarks can become too easy.
-
-Performance no longer discriminates capabilities.
-
-New evaluations must probe deeper generalization.
-
-## Adversarial Language
-
-Small wording changes can alter model behavior.
-
-This reveals sensitivity to:
-
-- phrasing,
-- context,
-- instruction hierarchy.
-
-Robust language understanding is difficult.
-
-## Multilingual NLP
-
-Language technology must handle structural diversity.
-
-Languages vary in:
-
-- morphology,
-- word order,
-- scripts.
-
-English-centric assumptions do not generalize universally.
-
-## Low-Resource Languages
-
-Many languages have limited digital data.
-
-Large models may perform much worse there.
-
-Data availability creates linguistic inequality.
-
-## Bias in Language Models
-
-Training text contains human stereotypes and prejudice.
-
-Models can reproduce them.
-
-Language learning is cultural learning.
-
-It inherits culture's problems.
-
-## NLP and Thought
-
-Language models raise an ancient question in a new form:
-
-Can sophisticated linguistic behavior exist without thought?
-
-The answer depends on how thought is defined.
-
-## NLP and Intelligence
-
-Language is an unusually broad testbed.
-
-To use it well, systems need some combination of:
-
-- memory,
-- knowledge,
-- reasoning,
-- social modeling.
-
-This is why NLP became central to modern AI.
-
-## The Philosophical Lesson
-
-Natural Language Processing attempts to mechanize the movement from:
-
-symbols
-
-to:
-
-structure,
-meaning,
-context,
-interaction.
-
-Modern neural models have achieved extraordinary fluency.
-
-But the deepest question remains:
-
-Does successful language use amount to understanding?
-
-## The Next Question
-
-Language is only one sensory domain.
-
-Intelligent systems must also interpret:
-
-- images,
-- motion,
-- physical scenes.
-
-And they must act in the world.
-
-The next essay turns to:
-
-**Computer Vision and Robotics.**
+Behind these practical problems sits the old philosophical question in a new form. Do language models understand language? Their functional competence is clear in many areas. Critics argue that meaning also depends on embodiment, reference to the world and social practice, so that learning from text alone may be necessary for understanding without being sufficient. Multimodal and tool-using systems give richer grounding, but they do not settle the issue. NLP has moved from symbols to structure, meaning, context and interaction, and modern models have reached remarkable fluency along the way. Whether successful use of language amounts to understanding it depends on what we decide understanding is, and language models have made that question more practical than it has ever been.

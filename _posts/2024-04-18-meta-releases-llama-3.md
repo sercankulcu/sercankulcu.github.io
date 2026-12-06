@@ -9,10 +9,41 @@ tags:
   - computing-history
 ---
 
-Meta released Llama 3 on April 18, 2024, with 8-billion and 70-billion parameter models in both base and instruction-tuned variants, distributed through Hugging Face, llama.meta.com, and major cloud providers (AWS Bedrock, Google Vertex AI, Azure AI). The 8B and 70B Instruct variants outperformed comparable open-weight models (Mistral 7B, Gemma 7B) on standard benchmarks and approached GPT-3.5 Turbo performance on tasks like MMLU (79.5% for Llama 3 70B vs GPT-3.5's ~70%) and coding. Meta announced that a Llama 3 model exceeding 400 billion parameters was in training.
+Meta released Llama 3 on April 18, 2024: two model sizes, 8 billion and 70 billion parameters, each as a base model and an instruction-tuned chat model. The weights can be downloaded from Hugging Face and Meta's own site, and the models arrived on the big cloud platforms on the same day. Meta also rebuilt its Meta AI assistant on Llama 3 and put it into Facebook, Instagram, WhatsApp and Messenger, which tells you how central the model is to the company's plans.
 
-The Llama 3 architecture used Grouped Query Attention (GQA) for inference efficiency, a context window of 8,192 tokens (double Llama 2's 4,096 in this release — extended in later variants), and a significantly expanded tokenizer vocabulary of 128,000 tokens (versus Llama 2's 32,000). The larger vocabulary reduced the number of tokens required to represent code, non-English text, and technical content, improving efficiency particularly for coding tasks. Meta trained the 8B model on more than 15 trillion tokens — over seven times Llama 2's 2 trillion tokens — with a filtering pipeline emphasizing data quality: web text was filtered for educational value and diversity, and the 8B model received proportionally more training compute per parameter than the 70B to compensate for its smaller capacity.
+## Why it matters
 
-The 8B model ran in 16-bit precision on a single consumer GPU with 16 GB VRAM (NVIDIA RTX 4080 or above), and in 4-bit quantized form (via llama.cpp or Ollama) on GPUs with 6–8 GB VRAM or on unified-memory Apple Silicon Macs with 8–16 GB RAM. The 70B model in 4-bit quantization required approximately 40 GB memory, fitting on a dual-GPU workstation or a high-RAM Mac Studio. Meta released the Llama 3 405B on July 23, 2024 — a model competitive with GPT-4o on MMLU and coding benchmarks — extending open-weight model capabilities to the frontier tier. The 405B required a multi-GPU server for inference but was downloadable and modifiable, establishing a precedent that frontier-scale models could be open-weight.
+Until now, the open-weight world has been one step behind. Llama 2 (July 2023) and Mistral 7B were useful, but for serious work most people still reached for GPT-3.5 or GPT-4 through an API. Llama 3 narrows that gap. On MMLU, the general-knowledge benchmark, the pretrained 70B model scores 79.5%, above the roughly 70% reported for GPT-3.5. Meta's charts put the 70B instruct model level with Gemini Pro 1.5 and Claude 3 Sonnet on several benchmarks, and the 8B model clearly ahead of Gemma 7B and Mistral 7B. In Meta's human evaluations, raters preferred the 70B instruct model over Claude Sonnet, Mistral Medium and GPT-3.5.
+
+These are Meta's own numbers, chosen by Meta. Independent tests will take a few weeks. But even with some discount, a model of this quality that anyone can download and run is a real change.
+
+## What changed under the hood
+
+The architecture itself is conservative: a standard decoder-only Transformer, close to Llama 2. The gains come mostly from data and training choices.
+
+- **Much more data.** Both models were trained on more than 15 trillion tokens, seven times the Llama 2 dataset, with four times more code. A little over 5% of the data is non-English, covering more than 30 languages.
+- **Training far past the "optimal" point.** The Chinchilla scaling rule suggests about 200 billion training tokens for an 8B model. Meta trained on 75 times that and reports that both models kept improving log-linearly up to 15 trillion. This costs more at training time, but the result is a small model that is cheap to run and stronger than its size suggests.
+- **A bigger tokenizer.** The vocabulary grows from 32,000 to 128,000 tokens, which Meta says produces up to 15% fewer tokens for the same text. Fewer tokens means faster and cheaper inference, especially for code and non-English text.
+- **Grouped Query Attention in both sizes.** Llama 2 used GQA only in its largest model. Sharing key and value heads across groups of query heads reduces the memory needed during generation.
+
+The context window is 8,192 tokens, double Llama 2's 4,096 but small next to the 128,000 or more offered by closed models. Training ran on two clusters of 24,000 GPUs each.
+
+## Running it yourself
+
+The 8B model is the interesting one for individuals. In 16-bit precision its weights alone take about 16 GB, so in practice it needs a 24 GB card, or an 8-bit version on a 16 GB card. Quantized to 4 bits, it needs roughly 5 GB and runs on an ordinary gaming GPU or an Apple Silicon Mac with 16 GB of memory. Quantized versions for llama.cpp and Ollama appeared almost immediately. The 70B model in 4-bit form needs about 40 GB, which means two consumer GPUs or a Mac with a lot of unified memory.
+
+The licence is not open source in the strict sense. Companies with more than 700 million monthly users need a separate licence from Meta, and there is an acceptable-use policy. For almost everyone else, it can be used and modified freely, including commercially.
+
+## What is still coming
+
+Meta says its largest Llama 3 models, with more than 400 billion parameters, are still in training, and that longer context, multilinguality and multimodality are planned. If a model of that size is released with open weights, it would put downloadable models close to the top tier for the first time.
+
+## My view
+
+I am happy about this release for practical reasons. A model that runs on a lab machine, can be inspected and fine-tuned, and does not send data to someone else's server is useful for teaching and research in a way that an API is not. The 8,192-token context is the clear weakness for now, but it is the kind of limit that tends to disappear quickly.
+
+## Afterwards
+
+Meta released Llama 3 405B on July 23, 2024, competitive with GPT-4o on MMLU and coding benchmarks. It needed a multi-GPU server for inference but could be downloaded and modified, showing that frontier-scale models could be open-weight.
 
 **Sources:** [Introducing Meta Llama 3 (Meta AI)](https://ai.meta.com/blog/meta-llama-3/)

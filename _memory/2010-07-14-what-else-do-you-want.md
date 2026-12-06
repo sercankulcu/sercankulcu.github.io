@@ -8,26 +8,10 @@ tags:
    - humor
 ---
 
-A large engineering company announced that it was moving to flexible working hours. I read the news and immediately ignored the important part. I did not think about productivity, policy, or company culture. I thought, very simply: please hire me.
+Team player. Flexible. Analytical. Responsible. I love you. What else do you want?
 
-At that stage of my career, job advertisements had already taught me the correct vocabulary. Team player. Analytical. Flexible. Responsible. Fast learner. Every company seemed to want the same perfect person, and every applicant was expected to become that person on paper.
+That was the application I imagined after reading that a large engineering company was moving to flexible working hours. I ignored the important part of the news. I did not think about productivity or company culture; I thought, very simply, please hire me. By then job advertisements had taught me the correct vocabulary, and every company seemed to want the same perfect person on paper. So I described that person in a few words and added the one line no cover letter allows.
 
-I opened a blank page and imagined the shortest possible application. I work well with teams. I can work flexible hours. I think analytically. I am responsible. Also, I love you. What else do you want?
+I laughed and never sent it. But the joke felt more honest than my real letters, which made me sound like a machine assembled from adjectives. The truth was simpler: I wanted interesting engineering work, I wanted to learn, and I wanted to work with people who knew more than I did.
 
-I laughed and closed the page. I never sent it, of course, but the joke felt more truthful than many real cover letters. Real applications often made me sound like a machine built from adjectives.
-
-The truth was much simpler. I wanted interesting engineering work, I wanted to learn, and I wanted to work with people who knew more than I did. Like most young engineers, I also wanted someone to open a door and say, “All right. Show us what you can do.”
-
-A few days later, I found another job advertisement with a long list of requirements. Several technologies, experience, teamwork, independence, communication, flexibility, and the usual demand for people who could apparently do everything at once. For a moment, I felt tired before even applying.
-
-Then I translated the list into normal language. Can you learn? Probably. Can you work with people? Usually. Can you solve problems? Sometimes, after complaining first. Can you arrive at work? Yes.
-
-That version sounded more like me, so I applied.
-
-Then came the familiar silence. I checked my email too often and opened every new message immediately. Advertisements, newsletters, friends, and more advertisements appeared, but not the company.
-
-Eventually I stopped checking every few minutes. There would be other applications, other interviews, and other doors. The imaginary letter, however, stayed with me.
-
-Team player. Flexible. Analytical. I love you.
-
-It was not professional, which was probably why it sounded human.
+A few days later I found another advertisement with the usual long list: several technologies, years of experience, independence, communication, someone who could do everything at once. I felt tired before I had applied. Then I translated it into normal language. Can you learn? Probably. Can you work with people? Usually. Can you solve problems? Sometimes, after complaining first. That version sounded like me, so I applied, and then checked my email far more often than any reply could justify.

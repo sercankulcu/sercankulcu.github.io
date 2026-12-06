@@ -9,32 +9,36 @@ tags:
   - learning
 ---
 
-Trying another operating system used to feel like a significant commitment. Installing it meant repartitioning a drive, potentially overwriting the existing system, configuring a bootloader, and accepting some risk that something would go wrong. For a curious user, the barrier was technical and emotional at once.
+On Tuesday Windows Vista goes on sale in the shops. Many people with a two-year-old PC are now reading the "Vista Capable" and "Premium Ready" stickers and wondering whether their machine is good enough, or whether they need a new one. This seems like a good week to mention a cheaper experiment: put a Linux CD in the drive and see what another operating system feels like, without installing anything.
 
-Live CDs remove that barrier entirely.
+Installing a second system used to mean repartitioning the disk, setting up a boot loader and hoping nothing went wrong. A live CD skips all of that.
 
 ## What a live CD is
 
-Klaus Knopper developed Knoppix in 2000 as a Debian-based Linux distribution that could boot directly from a CD without installation. The entire operating system runs from the CD, loading components into RAM as needed. The hard drive is not touched. When the computer restarts without the CD, it boots normally into whatever was already installed.
+Klaus Knopper released Knoppix in 2000. It is a Debian-based distribution that boots directly from a CD. The system runs from the disc and loads what it needs into RAM, and the hard disk is not touched unless you ask. Take the CD out, restart, and the computer boots into Windows as before.
 
-Ubuntu 6.06 LTS "Dapper Drake" — the current long-term support version as of January 2007 — ships as both a live CD and an installer. Booting from the Ubuntu CD gives you a GNOME desktop, a web browser (Firefox), an office suite (OpenOffice.org), media players, and access to the terminal — a working environment for an afternoon of exploration.
+Ubuntu has made the idea mainstream. Its desktop CD is both a live system and an installer: you boot it, try everything, and only if you like it do you click the "Install" icon on the desktop. The current long-term support version is 6.06 LTS "Dapper Drake"; the newest release is 6.10 "Edgy Eft" from last October. Either one gives you a GNOME desktop, Firefox, OpenOffice.org, media players and a terminal.
 
-## What you learn from an afternoon of exploration
+## What an afternoon teaches
 
-Linux in 2007 looks visibly different from Windows. The filesystem hierarchy uses `/home`, `/etc`, `/usr`, `/var` rather than drive letters. Applications are installed through a package manager (`apt-get` on Ubuntu) rather than downloaded and run as individual installers. Many configuration files are plain text stored in `/etc`, editable with a text editor.
+The first surprise is the file system. There are no drive letters, only one tree starting at `/`, with your files under `/home` and system settings under `/etc`. Programs are not downloaded as separate setup files; they come from a package manager such as `apt-get` or the Synaptic window on Ubuntu, which also updates them later. Most settings are plain text files you can open in an editor.
 
-Small differences prompt useful questions: why does this work differently? Why does Unix keep configuration in text files? Why is there no registry? These are questions about design decisions that have decades of history. Encountering them through a working system is a different kind of learning than reading about them.
+Each of these differences leads to a question with a long history behind it. Why does Unix keep configuration in text files instead of a registry? Why does a normal user not have the right to change system files? (Vista is trying to bring the second idea to Windows this week with User Account Control.) I find that seeing these choices in a working system is more convincing than reading about them.
 
-The live environment also demonstrates something about abstraction. The same physical hardware — keyboard, processor, memory, disk — produces an entirely different experience depending on which software starts first. This makes the operating system feel like a choice rather than an inherent property of the machine, which is a useful mental model for anyone who works with computers professionally.
+There is also a simple lesson about hardware and software. The same keyboard, processor and disk give a completely different experience depending on which software starts first. It is good to feel that at least once.
 
-## The practical limitations
+## Where it falls short
 
-Running from a CD is slower than a proper installation. The CD drive is much slower than a hard drive, and reading even simple operations requires mechanical movement. Ubuntu has extended the live CD with a casper-rw file for persistence on USB drives, but by default, anything you change disappears at restart.
+A live CD is slow. The drive has to spin up and seek for almost every new file, so opening a program for the first time can take many seconds. Machines with 256 MB of RAM or less suffer most, because little can be kept in memory.
 
-Wireless networking is the most common source of frustration. Many wireless cards in 2007 — Broadcom cards especially — require non-free firmware that Ubuntu does not include by default. Getting wireless working may require finding the firmware name, installing it through a terminal, and reloading the driver module. This is exactly the kind of problem that sends new Linux users to forums, and it is also the kind of problem that teaches you something about how drivers and firmware work.
+Nothing is kept, either. Files, settings and installed packages live in RAM and disappear at restart. Knoppix can store a persistent home directory on a USB stick or hard disk, but you have to set that up yourself.
 
-When you are not in a hurry, this kind of problem becomes educational. A small hardware compatibility issue leads to reading about kernel modules, firmware, and device drivers — subjects that a working out-of-box experience would never require engaging with.
+Wireless networking causes the most trouble. Many cards, Broadcom ones especially, need firmware that Ubuntu cannot ship for licensing reasons. With the bcm43xx driver you first extract the firmware from the vendor's Windows driver with a tool called bcm43xx-fwcutter; others use ndiswrapper to load the Windows driver directly. Either way you are looking for the right file, typing in a terminal and reloading a kernel module, often on a machine that has no network yet. That is the kind of problem that sends new users to the forums, usually from another computer.
 
-A live CD makes the first step low-stakes. Curiosity does not require a permanent decision. Sometimes the safest way to learn something unfamiliar is to make the first step reversible, and the live CD is precisely that: a complete operating environment that leaves no trace when you are done with it.
+On a quiet afternoon, though, even this has some value. A missing firmware file is a good reason to find out what firmware, kernel modules and drivers actually are.
+
+## My view
+
+I would not tell anyone to give up Windows on the basis of one afternoon with a CD. But before spending money on a new PC for Vista, it costs nothing to see what the old one can do with a different system. If the CD does not work out, you take it out of the drive and nothing on the computer has changed.
 
 The [Operating Systems course](/teaching/operating-systems/?lang=en) on this site goes deeper into how operating systems work.

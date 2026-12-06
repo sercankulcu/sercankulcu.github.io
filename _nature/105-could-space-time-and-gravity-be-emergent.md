@@ -12,359 +12,46 @@ tags:
    - quantum-gravity
 ---
 
-Space feels fundamental.
-
-Objects exist somewhere.
-
-Events happen sometime.
-
-Gravity shapes motion through spacetime.
-
-But modern physics gives us reasons to ask a radical question:
-
-**What if spacetime itself is emergent?**
-
-Perhaps space, time, and even gravity are large-scale manifestations of deeper structures.
-
-This idea is speculative.
-
-It is also one of the most important possibilities in fundamental physics.
+Space feels like the most basic thing there is. Objects exist somewhere, events happen at some time, and gravity shapes motion through spacetime. Everything else in this chapter, from fluids to minds, emerged inside that stage. Modern physics, however, gives us reasons to ask a radical question: **what if spacetime itself is emergent?** Perhaps space, time and even gravity are large-scale appearances of deeper structures, in the way that a smooth liquid is the large-scale appearance of molecules. The idea is speculative, but it is also one of the most serious possibilities in fundamental physics today.
 
 ## Why Suspect Spacetime Is Not Fundamental?
 
-General relativity treats spacetime as dynamical geometry.
+Newton treated space and time as a fixed background, an empty box in which things move. Einstein's general relativity made spacetime dynamical: it curves around mass, expands with the universe and carries gravitational waves, which LIGO first detected in 2015. Once geometry became a physical thing with its own behavior, the idea that geometry might be made of something else became less strange.
 
-Quantum theory describes matter through quantum states and fields.
+The deeper motivation is that general relativity and quantum theory do not fit together. General relativity describes spacetime as smooth geometry; quantum theory describes matter through quantum states and fields. Near the Planck length, about $$10^{-35}$$ meters, simple dimensional arguments suggest that quantum effects of gravity should become important and the classical picture of smooth spacetime may break down. This is not a confirmed smallest unit of space. It is the scale at which our two best theories stop fitting together comfortably. A theory of quantum gravity should reconcile them, and the main research programmes (string theory, loop quantum gravity, causal sets, causal dynamical triangulations and asymptotic safety) take quite different routes. They do not all make spacetime emergent, and those that do, do not do it in the same sense.
 
-Combining the two remains difficult.
+The guiding analogy is hydrodynamics. Water looks continuous, and the equations of fluid flow treat it that way, but at small scales it is molecular. Fluid dynamics is an effective theory: accurate at its own scale, silent about what lies beneath. Perhaps general relativity is the same kind of description, a large-scale summary of microscopic degrees of freedom we have not yet identified. The analogy is suggestive, not established.
 
-At extreme scales, the classical idea of smooth spacetime may break down.
+## Clues from Black Holes
 
-This motivates deeper descriptions.
+The strongest hint comes from black holes. In the early 1970s Jacob Bekenstein argued that a black hole must have entropy, and in 1974 Stephen Hawking showed that black holes also have a temperature and should emit radiation. The entropy turned out to be proportional not to the volume of the black hole but to the area $$A$$ of its horizon:
 
-## Einstein Already Changed Space
+$$S = \frac{k_B c^3 A}{4 G \hbar}$$
 
-Newton treated space and time as fixed backgrounds.
+In ordinary thermodynamics, entropy counts microscopic states, such as the arrangements of gas molecules in a box. If a black hole has entropy, its geometry may also have microscopic degrees of freedom. And the fact that the count scales with area rather than volume is deeply surprising.
 
-Einstein made spacetime dynamical.
+In 1995 Ted Jacobson showed that, under certain assumptions, Einstein's field equations can be derived from thermodynamic reasoning applied to small horizons everywhere in spacetime. He called the result "the Einstein equation of state". This does not prove that gravity is emergent, but it suggests that the equations of gravity might behave like the equation of state of a gas, a large-scale relation that holds whatever the microscopic details.
 
-It can:
+## Holography and Entanglement
 
-- curve,
-- expand,
-- carry gravitational waves.
+Black-hole entropy led Gerard 't Hooft and Leonard Susskind in the 1990s to the holographic principle: the information associated with a region containing gravity may be fully represented by degrees of freedom on its lower-dimensional boundary, like a three-dimensional image stored on a flat hologram. This challenges the natural intuition that the amount of fundamental information should grow with volume.
 
-Once geometry itself became physical, the idea that geometry might be emergent became less strange.
+A concrete example arrived in 1997 with Juan Maldacena's AdS/CFT correspondence. In certain theoretical settings, a gravitational theory in a higher-dimensional spacetime (anti-de Sitter space) is exactly equivalent to an ordinary quantum theory without gravity living on its boundary. Two descriptions that look completely different, one with curved space and gravity and one without, describe the same physics. Our universe is not anti-de Sitter space, so AdS/CFT is not a finished model of the cosmos. Its importance is that it shows, in at least some theories, that gravitational spacetime can be encoded in a non-gravitational quantum description.
 
-## The Planck Scale
+Work inspired by holography suggests that quantum entanglement may help hold space together. In 2006 Shinsei Ryu and Tadashi Takayanagi related entanglement in the boundary theory to areas in the interior geometry, and Mark Van Raamsdonk argued in 2010 that reducing the entanglement between two parts of the boundary pulls the corresponding regions of space apart. Tensor networks give mathematical toy models of how spatial structure could arise from quantum correlations, and the conjecture known as ER = EPR, proposed by Maldacena and Susskind in 2013, links wormholes (Einstein-Rosen bridges) to entangled particles (Einstein-Podolsky-Rosen pairs). These ideas are influential, and they support the provocative thought that space may be built from patterns of quantum information. They remain an active research programme, not established experimental results.
 
-Near the Planck length, about $$10^{-35}$$ meters, dimensional arguments suggest quantum-gravitational effects become important.
+## Other Routes and Other Meanings
 
-This is not a confirmed smallest unit of space.
+Holography is not the only path. Loop quantum gravity tries to quantize geometry directly; within the theory, area and volume come in discrete amounts, and smooth geometry would arise from quantum structures called spin networks. Causal-set theory, developed by Rafael Sorkin and collaborators from the late 1980s, proposes that reality at bottom is a discrete set of events ordered only by which can influence which. Continuous spacetime would appear approximately from this causal structure, so causal order would be more basic than distance.
 
-It is a scale where our present theories cease to fit together comfortably.
+Time raises its own problems. Space and time need not emerge in the same way. Some theories make spatial geometry emergent but keep a basic notion of change; others make time itself relational or approximate. In canonical approaches to quantum gravity, the central Wheeler–DeWitt equation contains no time variable at all. This is the "problem of time": if the deepest theory is in some sense timeless, the time we experience may appear only in certain approximate regimes. There is no settled solution, and asking what happened "before" time may simply be ill-formed, much like the question of what came before the Big Bang.
 
-## Quantum Gravity
+It also matters what people mean by "emergent gravity". The phrase can mean that Einstein's equations arise thermodynamically, that geometry arises from quantum information, that gravity is a collective effect of many microscopic parts, or that smooth spacetime arises from discrete pieces. Erik Verlinde's 2010 proposal that gravity is an entropic force is the best-known version of the third idea, and it remains controversial. It should not be confused with the broader and better-supported links between gravity, horizons, entropy and information. Shared vocabulary does not mean a shared mechanism.
 
-A theory of **quantum gravity** should reconcile quantum theory with gravitation.
+## What It Would Mean
 
-Major research programmes include:
+A successful theory of emergent spacetime would have to recover general relativity wherever it has been tested, fit with quantum theory, explain black-hole entropy, resolve known theoretical tensions and, ideally, make new testable predictions. No theory has yet done all of this.
 
-- string theory,
-- loop quantum gravity,
-- causal sets,
-- causal dynamical triangulations,
-- asymptotic safety.
+If such a theory does succeed, it would not make spacetime unreal. Temperature, sound waves and fluid flow are emergent and still perfectly real. General relativity would remain extremely accurate at its own scale while no longer being fundamental. But the deeper ingredients could not be tiny things sitting in ordinary space, because that would assume space already exists. They might be relations, quantum information, causal order or abstract algebraic structure, and our spatial intuition might fail completely. Even locality, the difference between near and far, could turn out to be derived from deeper relations, changing how we think about causality and the number of dimensions.
 
-They do not all make spacetime emergent in the same sense.
-
-## Emergent Geometry
-
-In some approaches, geometry is not fundamental.
-
-Deeper structures may involve:
-
-- quantum states,
-- relations,
-- networks,
-- algebraic objects,
-- entanglement.
-
-Smooth space would appear only at larger scales.
-
-This resembles how fluid behavior emerges from molecules.
-
-## The Fluid Analogy
-
-Water looks continuous.
-
-At small scales it is molecular.
-
-Hydrodynamics is an effective theory.
-
-Perhaps general relativity is similarly a large-scale description of deeper microscopic degrees of freedom.
-
-The analogy is suggestive, not established fact.
-
-## Black-Hole Thermodynamics
-
-Black holes give one of the strongest clues that geometry, information, and thermodynamics are connected.
-
-Black holes have:
-
-- entropy,
-- temperature.
-
-Their entropy scales with horizon area.
-
-This suggests spacetime geometry may have microscopic degrees of freedom, just as ordinary thermodynamic entropy does.
-
-## Einstein Equations as Thermodynamics
-
-Ted Jacobson showed that, under particular assumptions, Einstein's field equations can be related to thermodynamic reasoning.
-
-This does not prove gravity is emergent.
-
-But it suggests gravitational dynamics may behave like an equation of state.
-
-That is conceptually remarkable.
-
-## The Holographic Principle
-
-The **holographic principle** suggests that information associated with a gravitational region may be represented by degrees of freedom on a lower-dimensional boundary.
-
-The idea grew from black-hole physics.
-
-It challenges the intuition that the amount of fundamental information should scale simply with spatial volume.
-
-## AdS/CFT
-
-A concrete example is the **AdS/CFT correspondence**.
-
-In certain theoretical settings, a gravitational theory in a higher-dimensional spacetime is equivalent to a nongravitational quantum theory on its boundary.
-
-This provides a powerful example of gravity and geometry being encoded in very different variables.
-
-## Does AdS/CFT Describe Our Universe Directly?
-
-Not in its simplest form.
-
-Our observed cosmos is not ordinary anti-de Sitter spacetime.
-
-So AdS/CFT is not a finished model of our universe.
-
-Its importance is deeper:
-
-it demonstrates that gravitational spacetime can, in some theories, emerge from a nongravitational quantum description.
-
-## Entanglement and Geometry
-
-Research inspired by holography suggests quantum **entanglement** may help determine geometric connectivity.
-
-In some models, changing entanglement changes the emergent geometry.
-
-This motivates the provocative idea:
-
-space may arise from patterns of quantum information.
-
-It remains an active research programme, not an established empirical result.
-
-## Tensor Networks
-
-Tensor networks offer mathematical models linking:
-
-- entanglement,
-- scale,
-- geometry.
-
-They help researchers explore how spatial structure could emerge from quantum correlations.
-
-They are conceptual tools.
-
-They should not be mistaken for experimentally confirmed spacetime microstructure.
-
-## ER = EPR
-
-The speculative proposal **ER = EPR** links Einstein-Rosen bridges with quantum entanglement.
-
-It suggests a deep relationship between geometric connection and quantum correlation.
-
-The idea is influential.
-
-It remains conjectural.
-
-## Loop Quantum Gravity
-
-Loop quantum gravity takes another route.
-
-It attempts to quantize geometry itself.
-
-Area and volume can acquire discrete spectra within the theory.
-
-Smooth geometry may arise from quantum structures represented by spin networks.
-
-This is another way spacetime could be nonfundamental.
-
-## Causal Sets
-
-Causal-set theory proposes that fundamental reality may consist of discrete events ordered by causal relations.
-
-Continuous spacetime would emerge approximately from this deeper causal structure.
-
-Here, causal order may be more fundamental than spatial distance.
-
-## Time May Be Different from Space
-
-Space and time need not emerge in identical ways.
-
-Some theories make spatial geometry emergent while retaining a more fundamental notion of change.
-
-Others make time itself relational or approximate.
-
-Quantum gravity makes the status of time especially difficult.
-
-## The Problem of Time
-
-In canonical approaches to quantum gravity, familiar time can disappear from fundamental equations.
-
-This contributes to the **problem of time**.
-
-If a deeper theory is timeless in some sense, experienced temporal evolution may emerge only in relational or semiclassical regimes.
-
-There is no settled solution.
-
-## Entropic Gravity
-
-Some proposals attempt to interpret gravity as an entropic or statistical phenomenon.
-
-Erik Verlinde's work is a well-known example.
-
-These ideas are controversial.
-
-They should not be conflated with the broader and better-established theoretical links among gravity, horizons, entropy, and information.
-
-## "Emergent Gravity" Is Not One Theory
-
-The phrase can mean several distinct things:
-
-- Einstein equations arise thermodynamically,
-- geometry arises from quantum information,
-- gravity is an effective collective interaction,
-- smooth spacetime arises from discrete structures.
-
-Shared terminology does not imply shared mechanism.
-
-## What Would Count as Success?
-
-An emergent-spacetime theory should ultimately:
-
-- recover general relativity where tested,
-- fit quantum theory,
-- explain black-hole thermodynamics,
-- resolve known theoretical tensions,
-- ideally make new testable predictions.
-
-No universally accepted theory has completed this programme.
-
-## Emergent Does Not Mean Unreal
-
-Sound waves are emergent.
-
-Temperature is emergent.
-
-Fluid dynamics is emergent.
-
-Yet all are real.
-
-If spacetime is emergent, general relativity could remain perfectly real and extraordinarily accurate at its scale while not being fundamental.
-
-## What Would Space Emerge From?
-
-If space is not fundamental, the deeper objects cannot simply be tiny things sitting in ordinary space.
-
-That would assume space already exists.
-
-The substrate may instead be:
-
-- relations,
-- quantum information,
-- causal order,
-- algebraic structure.
-
-Our spatial intuition may fail completely.
-
-## What Would Time Emerge From?
-
-Likewise, if time is emergent, asking what happened "before" time may be ill-formed.
-
-A deeper theory might describe relational change without ordinary external time.
-
-This echoes the earlier question of what could have happened before the Big Bang.
-
-## Gravity as Collective Behavior
-
-If gravity is emergent, it may resemble a collective phenomenon.
-
-Microscopic degrees of freedom would not themselves look like curved spacetime.
-
-Their large-scale organization would.
-
-This is emergence applied at the deepest physical level.
-
-## Reduction Turned Upside Down
-
-Ordinary reductionism says:
-
-explain higher-level phenomena through fundamental physics.
-
-But if spacetime and gravity are emergent, even today's foundations may be effective.
-
-Reduction may continue below what we currently call fundamental.
-
-## Locality Could Be Emergent
-
-A radical consequence follows.
-
-If space is emergent, then locality may be emergent too.
-
-"Near" and "far" could arise from deeper relations.
-
-That would transform how we think about:
-
-- causality,
-- dimensionality,
-- connection.
-
-The stage of physics would become one of physics' products.
-
-## What We Know and What We Do Not
-
-We know that:
-
-- general relativity and quantum theory still require deeper reconciliation,
-- black-hole physics ties geometry to entropy and information,
-- holographic dualities provide powerful examples of emergent gravitational descriptions.
-
-We do **not** know that our universe's spacetime definitely emerges from one specific mechanism.
-
-That distinction matters.
-
-## Why the Idea Matters
-
-Even as a possibility, emergent spacetime transforms the philosophical picture.
-
-We began by asking how higher-level properties arise from matter.
-
-Now the same logic reaches the foundations.
-
-Perhaps emergence is not merely a feature of life or complexity.
-
-Perhaps reality organizes itself in layers all the way down.
-
-## The Next Question
-
-Particles, chemistry, life, minds, societies—and perhaps spacetime itself—can be described at different effective levels.
-
-One final question closes this section:
-
-**Is nature itself organized in layers?**
+What we know is limited but real. General relativity and quantum theory still need a deeper reconciliation; black-hole physics ties geometry to entropy and information; and holographic dualities give concrete examples in which gravity emerges from a description without it. We do not know that our own universe's spacetime emerges through any particular mechanism, and that distinction matters. Still, the possibility changes the shape of the whole chapter. We began by asking how higher-level properties arise from matter. If spacetime is emergent, the same logic reaches the foundations, and today's "fundamental" physics would itself be an effective description, with reduction continuing below the floor we thought we were standing on.

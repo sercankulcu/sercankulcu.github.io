@@ -8,30 +8,12 @@ tags:
    - productivity
 ---
 
-A document arrived, and before anyone understood what was inside it, its size had already made an impression.
+The Word file was so large that it opened slowly, and somehow even that slowness counted in its favour. It was inconvenient to use, yet it looked important, as if the waiting itself proved that somebody had worked very hard.
 
-This happened often enough to become funny. A thick report looked serious. A long book looked like value. A Word file so large that it opened slowly could almost become proof that somebody had worked very hard.
+It happened often enough to become a joke. A thick report looked serious; a long book looked like good value. The old line was that a customer should reward the author of an enormous document simply for surviving the effort of writing it.
 
-The document might even fail at being convenient and still succeed at looking important.
+The joke had an uncomfortable side. I had studied engineering believing that the job was to make difficult things clearer, and working life kept rewarding visible weight instead: pages, tables, attachments, revisions. A short answer looked suspiciously easy, while a long one arrived carrying evidence of labour. The person who fights through false starts, deletes whole sections and leaves ten clear pages gets the opposite treatment. The reader sees the clean room, not the cleaning.
 
-That contradiction bothered me.
+I recognised the temptation in myself. It is easier to add a section than to defend leaving one out.
 
-Engineering is supposed to reward making difficult things clearer. Yet professional life often rewards visible debris: pages, tables, slides, attachments, meetings, revisions, and files large enough to suggest suffering.
-
-A short answer can look suspiciously easy.
-
-A long answer arrives carrying evidence of labor.
-
-This creates an unfortunate incentive. Once people notice that quantity is mistaken for seriousness, they produce quantity. The report grows not because the reader needs more information, but because the authors need the reader to see how much work happened.
-
-The best work often has the opposite problem.
-
-Someone struggles through false starts, removes unnecessary sections, simplifies the explanation, and leaves behind ten clear pages. The reader sees the clean room, not the cleaning.
-
-That is the strange punishment of clarity.
-
-The old joke was that perhaps a customer should reward the author of an enormous document simply for surviving the effort.
-
-I would now give the reward to the person who made the document easy to use.
-
-The heavier file is not always the heavier thinking.
+If the reward were mine to give, it would not go to the author of the slow file. It would go to the person who made the document easy to use.

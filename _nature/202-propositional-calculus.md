@@ -13,161 +13,19 @@ tags:
    - logic
 ---
 
-Propositional calculus is one of the simplest formal systems in logic.
+Propositional calculus is one of the simplest formal systems in logic, and it gets its simplicity from a deliberate act of ignoring. It treats complete statements as indivisible units. Instead of analysing "Socrates is mortal" into a subject and a predicate, it gives the whole sentence a single letter, $$P$$, and stops there. Whatever the sentence is about no longer matters. What matters is only whether it is true or false, and how it combines with other sentences.
 
-It treats complete propositions as indivisible units.
+Letters such as $$P,\ Q,\ R$$ are the propositional variables. Each one receives a truth value, true or false, and the system then studies what happens when these values are joined by connectives. That is the whole game, and it turns out to be surprisingly rich.
 
-Instead of analyzing:
+## The connectives
 
-"Socrates is mortal"
+There are five standard connectives, and all of them are truth-functional: the truth value of the compound depends only on the truth values of its parts. Negation, written $$\neg P$$, reverses the value: if $$P$$ is true, $$\neg P$$ is false, and the other way round. Conjunction, $$P \land Q$$, is true only when both parts are true, which matches ordinary "and" quite well. Disjunction, $$P \lor Q$$, is inclusive in classical logic: it is true when $$P$$ is true, when $$Q$$ is true, or when both are. The biconditional, $$P \leftrightarrow Q$$, is true when the two sides have the same truth value, and reads as "P if and only if Q".
 
-into subject and predicate, it simply calls the entire statement:
+The conditional, $$P \rightarrow Q$$, is the one that causes trouble. Classical logic defines it as the **material conditional**: it is false in exactly one case, when $$P$$ is true and $$Q$$ is false, and true in every other case. In everyday speech, "if P, then Q" usually suggests that P causes Q, or is relevant to it, or comes before it. The material conditional asks for none of this. "If the Moon is made of cheese, then 2 + 2 = 4" comes out true, because the second part is true. Worse, whenever $$P$$ is false the whole conditional is true no matter what $$Q$$ says. Logicians call this a **vacuous truth**. The definition is not a mistake; it is a choice to fix the truth conditions cleanly and leave conversational meaning to other tools.
 
-$$
-P
-$$
+## Truth tables and what they reveal
 
-Then it studies how such propositions combine.
-
-## Propositional Variables
-
-Symbols such as:
-
-$$
-P,\ Q,\ R
-$$
-
-stand for propositions.
-
-Each proposition is assigned a truth value:
-
-- true,
-- false.
-
-The internal content of the proposition is ignored.
-
-## Logical Connectives
-
-Propositional calculus builds complex formulas using connectives such as:
-
-- negation,
-- conjunction,
-- disjunction,
-- conditional,
-- biconditional.
-
-These connectives are truth-functional.
-
-## Negation
-
-Negation is written:
-
-$$
-\neg P
-$$
-
-If P is true, $$\neg P$$ is false.
-
-If P is false, $$\neg P$$ is true.
-
-Negation reverses truth value.
-
-## Conjunction
-
-Conjunction is written:
-
-$$
-P \land Q
-$$
-
-It is true only when both P and Q are true.
-
-This corresponds roughly to:
-
-P and Q.
-
-## Disjunction
-
-Disjunction is written:
-
-$$
-P \lor Q
-$$
-
-In classical logic, this is usually inclusive.
-
-It is true when:
-
-- P is true,
-- Q is true,
-- both are true.
-
-## Conditional
-
-A conditional is written:
-
-$$
-P \rightarrow Q
-$$
-
-It is false only when:
-
-- P is true,
-- Q is false.
-
-This is the classical **material conditional**.
-
-## Why the Conditional Feels Strange
-
-In ordinary language:
-
-"If P, then Q"
-
-often suggests:
-
-- causation,
-- relevance,
-- temporal order.
-
-Material implication does not require these.
-
-It records a truth-functional relation.
-
-This creates cases that feel unintuitive.
-
-## False Antecedents
-
-If P is false, then:
-
-$$
-P \rightarrow Q
-$$
-
-is true regardless of Q.
-
-This is sometimes called a **vacuous truth**.
-
-The formal definition prioritizes truth conditions over everyday conversational meaning.
-
-## Biconditional
-
-A biconditional is written:
-
-$$
-P \leftrightarrow Q
-$$
-
-It is true when P and Q have the same truth value.
-
-It means roughly:
-
-P if and only if Q.
-
-## Truth Tables
-
-A **truth table** lists every possible assignment of truth values.
-
-For conjunction:
+Because every connective is truth-functional, we can list all the possible cases. A **truth table** does exactly this. For conjunction:
 
 | P | Q | $$P \land Q$$ |
 |---|---|---|
@@ -176,275 +34,46 @@ For conjunction:
 | F | T | F |
 | F | F | F |
 
-Truth tables provide a mechanical decision procedure.
+With truth tables, formulas fall into three kinds. A **tautology** is true under every assignment; $$P \lor \neg P$$, the law of excluded middle, is the classic example. A **contradiction** is false under every assignment, such as $$P \land \neg P$$. A **contingent** formula is true under some assignments and false under others, which is the case for most formulas that say something about the world.
 
-## Tautology
-
-A formula is a **tautology** if it is true under every truth assignment.
-
-Example:
-
-$$
-P \lor \neg P
-$$
-
-This is the law of excluded middle in classical logic.
-
-## Contradiction
-
-A formula is a **contradiction** if it is false under every truth assignment.
-
-Example:
-
-$$
-P \land \neg P
-$$
-
-It cannot be true in classical logic.
-
-## Contingency
-
-A formula is **contingent** if it is true under some assignments and false under others.
-
-Most ordinary propositions are contingent.
-
-## Logical Equivalence
-
-Two formulas are logically equivalent if they have the same truth value under every assignment.
-
-For example:
-
-$$
-P \rightarrow Q
-$$
-
-is equivalent to:
-
-$$
-\neg P \lor Q
-$$
-
-Truth tables can verify this.
-
-## De Morgan's Laws
-
-Important equivalences include:
+Two formulas are logically equivalent when they agree on every row. A truth table quickly shows that $$P \rightarrow Q$$ is equivalent to $$\neg P \lor Q$$, which is another way of seeing why a false antecedent makes the conditional true. De Morgan's laws are perhaps the most useful equivalences of all:
 
 $$
 \neg(P \land Q) \equiv \neg P \lor \neg Q
 $$
 
-and:
-
 $$
 \neg(P \lor Q) \equiv \neg P \land \neg Q
 $$
 
-These laws appear throughout logic and computing.
+Anyone who has rewritten a condition in a program has used them. Classical logic also has double negation, $$\neg\neg P \equiv P$$, although some nonclassical systems, such as intuitionistic logic, reject this law. The rules of a formal system depend on which logic we choose.
 
-## Double Negation
+Truth tables also justify the basic rules of inference. Modus ponens takes $$P$$ and $$P \rightarrow Q$$ and concludes $$Q$$. Modus tollens takes $$P \rightarrow Q$$ and $$\neg Q$$ and concludes $$\neg P$$. In both cases, a check of the four rows shows that no assignment makes the premises true and the conclusion false.
 
-In classical logic:
+## Proof, truth and decidability
 
-$$
-\neg\neg P \equiv P
-$$
+There is a second way to present the same logic. Instead of truth tables, we can choose a few axioms and inference rules, and call a formula a theorem if it can be derived from them step by step. This is the syntactic view: it manipulates symbols without asking what they mean. Truth tables give the semantic view: they say what a formula means in terms of truth values. The interesting question is whether the two views agree.
 
-Some nonclassical systems treat negation differently.
+For propositional logic they agree completely. A proof system is **sound** if every provable formula is a tautology, so that proofs never lead us to something false. It is **complete** if every tautology is provable, so that nothing true escapes the rules. Standard propositional proof systems have both properties; Emil Post proved completeness for the system of *Principia Mathematica* in his 1920 doctoral thesis. Syntax captures semantics exactly.
 
-Again, formal rules depend on the logic chosen.
-
-## Modus Ponens
-
-A standard inference rule is:
-
-$$
-P
-$$
-
-$$
-P \rightarrow Q
-$$
-
-therefore:
-
-$$
-Q
-$$
-
-This is modus ponens.
-
-## Modus Tollens
-
-Another valid rule is:
-
-$$
-P \rightarrow Q
-$$
-
-$$
-\neg Q
-$$
-
-therefore:
-
-$$
-\neg P
-$$
-
-Both can be justified semantically by truth tables.
-
-## Proof Systems
-
-Instead of using truth tables, propositional calculus can be formulated through axioms and inference rules.
-
-Then theorems are formulas derivable by proof.
-
-This creates a syntactic system.
-
-## Semantics
-
-Truth tables provide semantics.
-
-They tell us what formulas mean in terms of truth values.
-
-The same formal language therefore has two perspectives:
-
-- syntax,
-- semantics.
-
-## Soundness
-
-A propositional proof system is sound if every provable formula is semantically valid.
-
-No theorem should fail under a truth assignment.
-
-Soundness connects proof to truth.
-
-## Completeness
-
-A propositional proof system is complete if every tautology is provable.
-
-Then syntax captures all semantic validity in the system.
-
-Propositional logic has this property.
-
-## Decidability
-
-Propositional validity is decidable.
-
-Given any finite propositional formula, we can construct a truth table and determine whether it is a tautology.
-
-The procedure may be inefficient.
-
-But it terminates.
-
-## Exponential Growth
-
-If a formula contains $$n$$ independent propositional variables, a truth table has:
+Propositional validity is also **decidable**. Given any finite formula, we can build its truth table and check every row, and the procedure always stops with a yes or a no. Stopping, however, is not the same as stopping quickly. A formula with $$n$$ independent variables has a truth table with
 
 $$
 2^n
 $$
 
-rows.
+rows. Twenty variables give about a million rows; sixty give more rows than any computer could ever check. Decidable does not mean easy.
 
-The method scales poorly.
+This gap between "solvable in principle" and "solvable in practice" is the subject of the **Boolean satisfiability problem**, SAT: is there some assignment that makes a given formula true? In 1971 Stephen Cook proved that SAT is NP-complete, the first problem shown to have this property (Leonid Levin reached a similar result independently in the Soviet Union). Every problem in NP can be translated into SAT, so a fast general method for SAT would give fast methods for scheduling, planning, circuit design and much else. Nobody has found one, and most researchers believe none exists. In practice, modern SAT solvers handle huge industrial formulas from hardware and software verification remarkably well, which is a strange position: a problem believed to be hard in the worst case and routinely solved in real cases.
 
-Decidable does not mean computationally easy.
+## From logic to circuits
 
-## SAT
+George Boole had already treated logic as algebra in the 1840s and 1850s, with 1 and 0 standing for true and false and the connectives behaving like operations. In 1937 Claude Shannon, then a master's student at MIT, showed that this algebra describes networks of electrical switches. After that, the connection became physical. An AND gate implements conjunction, an OR gate disjunction, a NOT gate negation. Every processor is, at bottom, a very large propositional formula realised in silicon.
 
-The **Boolean satisfiability problem**, SAT, asks:
+The parallel goes further. Complex circuits are built from a few simple gates, just as complex formulas are built from a few connectives. A small set of rules, applied again and again, produces structures of almost any size, a theme that keeps returning in the study of recursion and computation.
 
-Is there some truth assignment making a propositional formula true?
+## What it cannot say
 
-SAT is one of the most famous problems in computer science.
+The same simplicity that makes propositional logic tractable also limits it. It cannot express "All humans are mortal" in any useful way; it can only give the whole sentence a letter. It has no way to talk about individuals, their properties, or the words "all" and "some", so it cannot see why "All humans are mortal" and "Socrates is a human" together imply "Socrates is mortal". To analyse sentences from the inside we need predicate calculus.
 
-It was the first problem shown to be NP-complete.
-
-## Why SAT Matters
-
-Many practical problems can be translated into SAT:
-
-- scheduling,
-- circuit design,
-- planning,
-- verification.
-
-A simple logical language can encode enormous computational complexity.
-
-## Boolean Algebra
-
-Propositional logic is closely related to Boolean algebra.
-
-Truth values correspond to:
-
-- 0,
-- 1.
-
-Logical connectives correspond to algebraic operations.
-
-This bridge made logic useful in digital engineering.
-
-## Digital Circuits
-
-AND gates implement conjunction.
-
-OR gates implement disjunction.
-
-NOT gates implement negation.
-
-Physical hardware realizes propositional operations.
-
-Logic became circuitry.
-
-## Logic Gates and Composition
-
-Complex circuits are built from simple gates.
-
-Likewise, complex propositions are built from simple connectives.
-
-Finite rules create large structures.
-
-This echoes themes from recursion and computation.
-
-## Limitations of Propositional Logic
-
-Propositional calculus cannot naturally express:
-
-"All humans are mortal."
-
-It can only treat the whole statement as one symbol.
-
-It cannot analyze:
-
-- individuals,
-- properties,
-- quantifiers.
-
-For that, we need predicate calculus.
-
-## Expressive Power vs Simplicity
-
-Propositional calculus is limited.
-
-That limitation makes it tractable.
-
-As formal languages become more expressive, their computational and logical behavior becomes more complex.
-
-This tradeoff will recur.
-
-## The Philosophical Lesson
-
-Propositional calculus shows how reasoning can be reduced to explicit symbolic rules over truth-functional structures.
-
-It is simple enough to mechanize completely.
-
-That success naturally invites the next step:
-
-Can we formalize statements about objects, properties, and relations?
-
-That leads to:
-
-**predicate calculus.**
+That step has a cost. As formal languages become more expressive, they lose some of the pleasant properties described here: predicate logic keeps completeness but loses decidability. Propositional calculus sits at the safe end of this trade-off. It is the one part of logic where reasoning can be reduced entirely to explicit symbolic rules and checked by a machine, and that success is exactly what makes us want to push the same method further.

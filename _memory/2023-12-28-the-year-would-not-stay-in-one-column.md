@@ -9,24 +9,14 @@ tags:
    - year-end
 ---
 
-In 2023, one line in my professional life changed: I became an Assistant Professor.
+Fix a page, finish a note, solve one technical problem, close the computer. That was how many of my evenings in 2023 ended, and if I spent an hour on a page, the page was better at the end of the hour.
 
-The title looked clean on paper. It carried years of work behind it, but the result itself could be written in a few words. It was exactly the kind of achievement that fits comfortably into a CV and makes a year look as if it moved in one clear direction.
+It mattered because little else that year worked like that. In 2023 one line of my CV changed: I became an Assistant Professor. Years of work stood behind it, and the result fitted into three words. On paper it made the whole year look as if it had moved in one clear direction.
 
-The rest of the year refused to cooperate with that version.
+It had not. There were weeks when ordinary routines broke apart and every plan had to be made smaller. Family concerns came into days arranged around work, and they did not wait for a free evening. Something urgent in the morning could stop mattering by the afternoon, because something that actually mattered had arrived. I will not list those weeks here, and what I remember is less their details than how little of them was in my hands.
 
-There were periods when ordinary routines broke apart and plans had to become smaller. Family concerns entered days that had been organized around work. Some things that had seemed urgent in the morning stopped mattering by the afternoon.
+So in the evenings I worked on my website, followed new interests, and went back to modest projects that could be improved one page or one technical change at a time. None of it touched the larger worries, and I did not expect it to.
 
-I kept making small things anyway. I worked on my website, followed new interests, and returned to modest projects that could be improved one page or one technical change at a time. They were not solutions to larger problems. They simply gave certain evenings a shape.
+A year-end summary would put the promotion under *good* and the hard weeks under *bad*. The evening pages would fit in neither column; they were what I did while waiting for the trouble to pass.
 
-I liked that scale. A large professional title had changed, but much of the year was lived through smaller acts: fixing a page, finishing a note, solving one technical problem, then closing the computer.
-
-A year-end summary could have placed the promotion in a column marked *good* and the difficult periods in another marked *bad*. The small projects would not have known where to go.
-
-That is why I remember the year less as a list than as a desk with several things on it at once.
-
-One line on the CV had moved forward.
-
-Life around it remained untidy.
-
-The page still got built.
+The title moved forward, the family worries did not wait, and on most evenings the page still got built.

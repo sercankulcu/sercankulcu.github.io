@@ -11,62 +11,32 @@ tags:
    - humanity
 ---
 
-Are humans becoming better?
+Are humans becoming better? The answer depends on what "better" means: less violent, more compassionate, more equal, better informed, freer, more careful with the planet? On some of these measures the change over the last two centuries is dramatic. On others the record is mixed, and on a few it is worse. Moral progress turns out to be several stories running at once.
 
-The answer depends on what "better" means: less violent, more compassionate, more equal, more knowledgeable, more free, more environmentally responsible?
+## What has changed
 
-The historical record is mixed.
+Start with the gains, because they are real and easy to take for granted. In 1800, roughly four in ten children worldwide died before their fifth birthday; today the figure is below one in twenty. Most adults in the world can now read, while two centuries ago only a small minority could. Britain passed the Slavery Abolition Act in 1833, and by the end of the twentieth century every country had legally abolished slavery; Mauritania was the last, in 1981, and only made it a crime in 2007. New Zealand became the first self-governing country to give women the vote in 1893, and women's exclusion from politics is now hard to defend openly almost anywhere.
 
-Many societies have abolished slavery legally, expanded women's rights, reduced child mortality, increased literacy, created broader legal equality, and developed stronger protections against torture and arbitrary power.
+Punishment changed too. England held its last public hanging in 1868 and France its last public guillotining in 1939, after crowds and photographers turned the event into a spectacle that embarrassed the government. In 1984 the United Nations adopted the Convention against Torture. Torture has not disappeared, but governments that practice it now deny it, hide it, or rename it. That shift matters, because an injustice that has to hide is politically weaker than one celebrated as virtue. The philosopher Peter Singer described this process in *The Expanding Circle* (1981): over time, the group of beings whose interests count has tended to widen, from kin to tribe to nation, and for some people to all humans and to animals.
 
-These are genuine moral and institutional advances. They should not be minimized simply because injustice remains.
+## What has not
 
-But the twentieth century also produced industrial genocide, world wars, nuclear weapons, totalitarian states, and mass displacement. Modern technology increased the scale at which humans could harm one another.
+The same modern period produced the industrial killing of the Holocaust, two world wars, the atomic bombings of Hiroshima and Nagasaki, the famines of Stalin's and Mao's states, and mass displacement on a scale earlier centuries could not have organized. Technology multiplied the harm a few decisions could cause. Our capacity to destroy has grown faster than our capacity for restraint, and that gap has not closed.
 
-Progress in capability exceeded progress in restraint.
+Violence also changes form rather than simply shrinking. A society can reduce murder while tolerating exploitation, end legal slavery while keeping people in severe economic dependence, or declare equality while reproducing old hierarchies through housing, schools, and wages. Some harm is simply moved out of sight. When the Rana Plaza garment factory collapsed near Dhaka in 2013, killing more than 1,100 workers, many shoppers in richer countries learned for the first time where their clothes were made.
 
-This creates an uncomfortable pattern. Humanity may become morally better in some norms while becoming technically more dangerous.
+## Measuring is hard
 
-Violence also changes form. A society can reduce murder while tolerating exploitation, end legal slavery while maintaining severe economic dependence, or recognize equality formally while reproducing structural inequality.
+Steven Pinker argued in *The Better Angels of Our Nature* (2011) that violence of almost every kind has declined over the long run. Critics have questioned his numbers, especially for war, where a single catastrophe can outweigh decades of calm. Both sides face the same problem of evidence. Past violence is badly recorded, so it is often undercounted, while violence today is filmed and shared within minutes, which can make the present look uniquely cruel. The opposite bias exists as well: a comfortable society can celebrate its progress while ignoring the costs it exports through supply chains and environmental damage. Any honest comparison has to keep both errors in view.
 
-Moral progress is therefore not one curve. It has dimensions.
+## Progress can be reversed
 
-There is also the problem of historical visibility. Past violence is often undercounted, while modern violence is documented instantly. This can make the present look uniquely terrible.
+Rights are not guaranteed by evolution. In the early 1930s Germany was a constitutional democracy with a free press and some of the best universities in the world; within a few years it had a one-party state and racial laws. In the 1990s Yugoslavia, where neighbors of different ethnicities had lived, worked, and married together for decades, broke apart into wars that ended with the Srebrenica massacre of 1995, in which about 8,000 Bosniak men and boys were killed. In both cases ordinary people accepted, or took part in, things they would once have rejected.
 
-The reverse bias also exists. Modern societies may celebrate progress while ignoring harms pushed out of sight through global supply chains or environmental damage.
+Human nature does not seem to have changed much in recorded history. The same capacities remain: empathy and cruelty, cooperation and domination, self-sacrifice and tribalism. What changes are the institutions and norms around them. A society can make cruelty costly or rewarding, prejudice embarrassing or prestigious, and people respond to these signals more than they like to admit. That is the reason for both hope and caution. If people were fixed as bad, reform would be pointless; if they were naturally good, institutions would be unnecessary.
 
-Comparison requires careful evidence.
+## A tentative answer
 
-Moral norms do seem capable of expanding. Public torture, once normal in many societies, became unacceptable in much of the world. Slavery, once widespread, became globally stigmatized legally. Racial hierarchy lost much of its explicit legitimacy. Women's political exclusion became harder to defend openly.
+New technologies add another layer. Digital platforms can spread outrage, and they can also expose abuses that would once have stayed hidden. Surveillance tools can serve a police state or find a missing child. Whether such tools make us better depends on the rules built around them.
 
-These shifts matter because legitimacy shapes behavior. An injustice that must hide is politically weaker than one celebrated as virtue.
-
-But norms can reverse. Rights are not evolutionarily guaranteed. Institutions can decay. Propaganda can reactivate tribalism. Fear can narrow moral concern. People can accept restrictions they previously rejected.
-
-History does not move automatically toward justice.
-
-This is perhaps the most important correction to progress narratives. Improvement is maintained, not inherited permanently.
-
-Human psychology may not have changed dramatically. The same capacities remain: empathy, cruelty, cooperation, tribalism, self-sacrifice, domination.
-
-What changes are institutions and norms. A society can make cruelty costly or reward it, make prejudice embarrassing or prestigious.
-
-Human behavior is highly responsive to context.
-
-This gives reason for both hope and caution. If people were fixed as morally terrible, reform would be impossible. If people were naturally good, institutions would be unnecessary.
-
-Reality is more demanding. We are flexible. The environment matters.
-
-Technology adds another layer. Digital platforms can amplify outrage, but they can also expose injustice. AI can increase surveillance, but it can also expand access to knowledge. Biotechnology can heal, but it can also create new risks.
-
-Moral progress now depends partly on technical governance.
-
-Are humans becoming better?
-
-Perhaps our moral vocabulary is improving faster than our instincts. We increasingly possess concepts capable of condemning cruelty universally: human rights, dignity, equality, consent, animal welfare, environmental responsibility.
-
-The question is whether institutions can make those concepts durable.
-
-Humanity does not become better because time passes. It becomes better when people build systems that make better behavior easier, worse behavior harder, and hypocrisy more visible.
-
-Progress is possible. It is not automatic.
+Perhaps the fairest answer is that our moral vocabulary has improved faster than our instincts. We now have widely shared concepts for condemning cruelty: human rights, dignity, consent, equality before the law, animal welfare. The Universal Declaration of Human Rights of 1948 put many of them into one document for the first time. Whether we are becoming better depends on whether people keep building and defending the institutions that turn those words into habits, making good behavior easier, bad behavior harder, and hypocrisy more visible. Each generation receives the gains of the last one on loan, and has to maintain them.

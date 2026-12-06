@@ -11,48 +11,18 @@ tags:
    - technology
 ---
 
-For almost all of human history, Earth had no outside observer. Every person lived on its surface. The planet was ground, sky, and horizon.
+For almost all of human history, nobody had seen the Earth from outside. Every person lived on its surface, and the planet was simply ground, sky and horizon. That changed in little more than a decade. On October 4, 1957, the Soviet Union put Sputnik, a metal sphere with four antennas, into orbit. On April 12, 1961, Yuri Gagarin became the first human in space. And on December 24, 1968, while Apollo 8 circled the Moon, the astronaut Bill Anders photographed the Earth rising above the lunar horizon. The picture, later called *Earthrise*, showed the whole of human history as a small blue and white object in black space.
 
-Then humans built machines capable of leaving it.
+The Space Age was born from rivalry as much as from curiosity. The rocket that launched Sputnik, the R-7, was designed as an intercontinental ballistic missile. Wernher von Braun, who led the American Saturn V programme, had earlier built the V-2 missiles that Nazi Germany fired at London and Antwerp, using forced labour in their production. The same engineering that could carry a warhead could carry a telescope, and the race to the Moon was partly a contest between two political systems trying to prove which was stronger. Like many human achievements, it had mixed origins.
 
-The Space Age changed geography into astronomy. Satellites entered orbit, and humans followed. For the first time, members of our species saw Earth as an object: a sphere, finite, isolated, fragile-looking.
+The rocket also grew up together with the computer. A spacecraft lives through measurement: position, velocity, fuel, temperature and signal strength must be calculated continuously. The Apollo Guidance Computer, one of the first computers built with integrated circuits, helped steer the landings, and on the ground large mainframes tracked every mission. Leaving the Earth meant turning physical reality into data, which is one reason the Space Age belongs to the digital story.
 
-The psychological impact of this perspective is difficult to quantify, but culturally it was enormous. Borders disappear from orbit. No lines separate countries. The atmosphere appears thin, oceans dominate, and human conflict becomes invisible at planetary scale.
+The cultural effect of the view from outside was large, even if it is hard to measure. From orbit there are no borders. The atmosphere looks like a thin line on the edge of the planet, the oceans dominate, and wars cannot be seen at all. Many astronauts have described a sudden sense of the planet's smallness and unity; the writer Frank White called this the "overview effect" in a 1987 book. *Earthrise* and the 1972 *Blue Marble* photograph from Apollo 17 became symbols of the environmental movement, and the first Earth Day was held in April 1970. In 1990, at the request of Carl Sagan, Voyager 1 turned its camera back from about six billion kilometres away and photographed the Earth as a single pale dot, smaller than a pixel.
 
-This produces a strange moral contrast. From the ground, nations feel enormous. From space, Earth feels small.
+The view did not create peace, but it did change how the planet is managed. Since Landsat 1 was launched in 1972, satellites have recorded forests, crops, ice and cities continuously. Weather forecasting, navigation by GPS, communication across oceans and the measurement of sea-level rise all depend on spacecraft. Deforestation in the Amazon can be mapped month by month, and storms can be followed before they reach land. The planet became measurable as one system. Measurement, however, does not guarantee action. We can see a problem in detail and still fail to solve it.
 
-The view does not automatically create peace. Astronauts remain citizens of states, space programs emerged partly from Cold War rivalry, and rockets designed for exploration are related historically to missile technology. The Space Age was born from competition as much as curiosity.
+This is where the image becomes politically awkward. If the Earth is one bounded system, there is no outside place to put our waste. The atmosphere circulates, the oceans connect, and carbon dioxide released in one country warms all of them. National parliaments can only legislate inside their borders, while the problems seen from orbit ignore those borders completely. The photograph that seemed only beautiful in 1968 now shows a mismatch between planetary systems and the institutions we use to govern ourselves.
 
-Again, human achievements carry mixed origins. The same technology capable of delivering a warhead can launch a scientific probe.
+The Space Age also opened a dream of leaving. Some people now speak of making humanity multi-planetary, with permanent settlements on the Moon or Mars. Whatever the technical future of this idea, it would not free us from ecology. A Mars base would need machines to produce air, water and food every hour of every day, and a failure in any of them could kill everyone inside. The Biosphere 2 experiment in Arizona, where eight people lived in a sealed habitat from 1991 to 1993, showed how hard this is even on Earth: oxygen levels fell so far that extra oxygen had to be pumped in. The Earth provides all of these services already, and we receive them without paying anything.
 
-Space exploration also depends on computation. Navigation, telemetry, simulation, and control systems all became essential as the computer and the rocket matured together. This is one reason the Space Age belongs to the digital story.
-
-Leaving Earth required turning physical reality into data: position, velocity, fuel, temperature, signal. A spacecraft is a machine living through measurement.
-
-Space also changed science. Satellites observe weather, climate, agriculture, oceans, ice, forests, and cities. Navigation systems coordinate transportation, communication satellites connect continents, and Earth observation makes the planet measurable as a system.
-
-This is politically significant. Environmental problems become visible globally. Deforestation can be mapped, storms tracked, and sea-level change measured. The planet becomes governable through data.
-
-But more visibility does not guarantee better action. We can know a problem and still fail to solve it.
-
-The Space Age also changes human imagination. The Moon became destination, Mars became possibility, and other planets became worlds rather than lights. The question "Are we alone?" gained scientific form as telescopes search, probes travel, and planetary science reconstructs environments no human has visited.
-
-Human curiosity leaves biology behind through machines. Robotic spacecraft become extensions of perception. A camera reaches where a body cannot.
-
-This continues an ancient pattern: the hand extended through tools, vision through telescopes, memory through writing, and now presence through machines across the Solar System.
-
-The view of Earth from outside also intensifies ecological responsibility. If Earth is one bounded system, there is no external place to dump consequences. Atmosphere circulates, oceans connect, and climate ignores borders.
-
-Planetary problems force political categories to confront physical reality. A nation can legislate locally. Carbon dioxide does not remain local.
-
-The Earth seen from space is therefore not only beautiful. It is politically inconvenient.
-
-It reveals a mismatch between planetary systems and national institutions.
-
-The Space Age also creates a new existential possibility. Could humanity leave Earth permanently, colonize other worlds, become multi-planetary? This is technologically uncertain and philosophically profound.
-
-Leaving Earth would not make us independent of ecology. It would make ecological dependence more obvious. A habitat on Mars would require life-support systems continuously. Earth already provides such a system; we simply inherit it for free.
-
-Space may therefore teach the opposite of escape. It may teach gratitude for the planet we already have.
-
-The most important image of the Space Age may not be another world. It may be Earth itself, finally seen from far enough away to understand that everyone lives in the same place.
+Seen this way, space may teach the opposite of escape. The most important picture of the Space Age is not of another world. It is of this one, photographed from far enough away to show that everyone who has ever lived has lived in the same small place, and that we have nowhere else to go.

@@ -13,424 +13,56 @@ tags:
    - logic
 ---
 
-English is a language.
+English and Turkish are languages. Python is called a programming language, and predicate logic is called a formal language. All of these systems use symbols and rules for combining them, so it is tempting to treat them as members of one family. But they are different kinds of thing, and the differences explain a great deal about why computers find human language hard and why humans find formal notation tiring.
 
-Turkish is a language.
+## Grown and Designed
 
-Python is called a programming language.
+Natural languages such as English, Turkish, Japanese and Arabic arose historically in human communities. Nobody designed them. No committee sat down and wrote English grammar from scratch; the grammar books came centuries after the language and describe what speakers already do. Natural languages also never stop changing. Words drift in meaning, pronunciation shifts, and grammatical endings wear away, all without anyone deciding it.
 
-Predicate logic is a formal language.
+A formal language is the opposite. It is specified mathematically: an alphabet of symbols, a set of formation rules, and the set of strings those rules allow. Logical calculi, regular expressions and the syntax of programming languages are all formal languages in this sense. They can change too, but the change is explicit. Python 3 was announced, documented and released in 2008, and programs written for Python 2 had to be updated deliberately. Nobody ever announced a new version of Turkish.
 
-These systems all use symbols and rules.
+Both kinds of language have grammar, and both can generate infinitely many valid expressions. The difference is not generativity. It is that natural grammar has to be inferred from the behaviour of speakers, while formal grammar is written down before anyone uses it. That is why formal languages are so much easier to analyse mathematically.
 
-But they are not the same kind of thing.
+## How Much Is Left to the Listener
 
-A major distinction is between:
+The deepest practical difference concerns ambiguity and context. Chomsky's well-known example "Flying planes can be dangerous" can mean that piloting planes is dangerous or that planes in the air are dangerous. A human reader rarely notices the problem, because the surrounding conversation settles it. Likewise "Put it there" is a complete instruction between two people standing in a kitchen, even though it names neither the object nor the place. Natural language can stay short because a human interpreter fills the gaps with shared knowledge about reference, intention and situation.
 
-- **natural languages**,
-- **formal languages**.
+Formal languages cannot count on such an interpreter, so they move the information into explicit rules. A logical formula or a program must be interpretable exactly enough to support proof, computation and verification, and an unresolved ambiguity there is a failure, not a nuance. Context is not eliminated completely, since a variable name still depends on its scope, but it is formalised and kept small.
 
-## Natural Languages
+The same difference shows up in how errors are handled. "Yesterday me go shop" is not standard English, yet any listener understands it. A compiler, by contrast, usually rejects a program with one missing bracket. Formal languages draw a sharp line between valid and invalid strings, while grammaticality in natural language is graded: some sentences feel slightly awkward, others strange, others impossible. Natural language also carries pragmatics. A sentence can imply far more than it states, and a listener reads intention behind the words. Formal systems try hard not to depend on anything unstated.
 
-Natural languages arise historically in human communities.
+Natural language is also redundant. Agreement endings, function words and predictable patterns repeat information, which helps communication survive noise. Formal notation usually prefers compactness, though programming languages add some redundancy back, through keywords and type declarations, to help human readers. Every design is a trade-off between precision and flexibility.
 
-Examples include:
+## Grammars, Machines and the Chomsky Hierarchy
 
-- English,
-- Turkish,
-- Japanese,
-- Arabic.
-
-They evolve through use rather than being fully designed in advance.
-
-## Formal Languages
-
-A formal language is mathematically specified.
-
-It consists of:
-
-- an alphabet,
-- formation rules,
-- a set of valid strings.
-
-Examples include:
-
-- logical calculi,
-- programming-language syntax,
-- regular expressions.
-
-Formal languages aim for explicit structure.
-
-## Origin
-
-Natural languages emerge.
-
-Formal languages are usually designed.
-
-No committee invented English grammar from scratch.
-
-A programming language, by contrast, has a specification.
-
-This difference affects precision.
-
-## Ambiguity
-
-Natural language is highly ambiguous.
-
-"Flying planes can be dangerous."
-
-Does it mean:
-
-piloting planes is dangerous?
-
-or
-
-planes that are flying can be dangerous?
-
-Humans often resolve ambiguity using context.
-
-Formal systems try to eliminate or control it.
-
-## Precision
-
-A formal language should make interpretation explicit enough for:
-
-- proof,
-- computation,
-- verification.
-
-Ambiguity can cause failure.
-
-Programming languages therefore define grammar carefully.
-
-Natural languages tolerate flexibility because human interpreters bring context.
-
-## Context
-
-Natural language relies heavily on shared knowledge.
-
-"Put it there."
-
-A human can understand this in context.
-
-A formal system usually requires explicit identifiers.
-
-Context is minimized or formalized.
-
-## Error Tolerance
-
-Humans can understand imperfect sentences.
-
-"Yesterday me go shop."
-
-The grammar is nonstandard.
-
-Meaning remains accessible.
-
-Compilers are usually less forgiving.
-
-A missing symbol may cause failure.
-
-## Syntax
-
-Formal languages distinguish sharply between:
-
-valid string
-
-and
-
-invalid string.
-
-Natural-language grammaticality is often more graded.
-
-Some sentences feel awkward rather than simply impossible.
-
-Human language is probabilistic as well as rule-governed.
-
-## Semantics
-
-Formal languages can have precisely defined semantics.
-
-In a programming language, an expression may denote a computational operation.
-
-In logic, an expression may be true relative to a model.
-
-Natural-language semantics is richer and more context-dependent.
-
-## Pragmatics
-
-Natural language contains pragmatics.
-
-A sentence can imply more than it states.
-
-Formal systems usually try to avoid reliance on unstated intention.
-
-This is a major difference.
-
-## Evolution
-
-Natural languages change continuously.
-
-Words shift meaning.
-
-Pronunciation evolves.
-
-Grammar changes.
-
-Formal languages can also evolve through versions.
-
-But changes are explicit and documented.
-
-## Redundancy
-
-Natural language is redundant.
-
-This helps humans communicate through noise.
-
-Formal languages often prefer compactness and precision.
-
-Still, programming languages also include redundancy for readability.
-
-Design involves tradeoffs.
-
-## Creativity
-
-Natural-language speakers produce novel expressions.
-
-Formal languages can also generate infinitely many valid expressions.
-
-The difference is not generativity itself.
-
-The difference lies in how meaning and use are grounded.
-
-## Grammar
-
-Both kinds of language have grammar.
-
-But natural grammar is inferred from speaker behavior.
-
-Formal grammar is explicitly specified.
-
-This makes formal language easier to analyze mathematically.
-
-## BNF
-
-Programming-language syntax is often described using formalisms such as **Backus-Naur Form**.
-
-For example:
+Programming-language syntax is usually described with a notation such as **Backus–Naur Form**. John Backus introduced it to describe ALGOL 58, and Peter Naur used it in the ALGOL 60 report, which made it standard. A rule looks like this:
 
 ```text
 <expr> ::= <expr> "+" <term> | <term>
 ```
 
-This is a formal generative rule.
+It says that an expression is either a term, or an expression followed by a plus sign and a term. From such rules a parser can decide exactly which strings are legal and what structure they have.
 
-It defines legal structures.
+Formal language theory also asks which machines can recognise which languages. Finite automata recognise the regular languages; pushdown automata, which add a stack, recognise the larger class of context-free languages. In 1956 Noam Chomsky organised grammars into a hierarchy by expressive power: regular, context-free, context-sensitive and recursively enumerable. The hierarchy came out of work on human language, but it became one of the foundations of theoretical computer science, compiler construction and parsing.
 
-## Automata
+Human language does not fit neatly into one level. For a long time it was argued whether natural syntax was context-free. Stuart Shieber's 1985 study of Swiss German showed that its cross-serial dependencies, in which several verbs must match several earlier noun phrases in the same order, go beyond context-free grammar. Natural syntax contains complexities that toy grammars do not capture.
 
-Formal language theory studies which machines can recognize which languages.
+## The Middle Ground
 
-Finite automata recognize regular languages.
+Many real systems sit between the two poles. Programming languages are formal in their syntax but human in their use: programmers rely on names, comments, conventions and shared intentions, so a program has a machine meaning and a human meaning at the same time. Some languages use English-like keywords such as `if`, `while` and `return`, but this surface resemblance does not make them natural languages; their syntax and semantics remain fully constrained.
 
-Pushdown automata recognize a broader class of context-free languages.
-
-This connects language to computation.
-
-## Chomsky Hierarchy
-
-The Chomsky hierarchy organizes formal grammars by expressive power:
-
-- regular,
-- context-free,
-- context-sensitive,
-- recursively enumerable.
-
-The hierarchy became central to theoretical computer science.
-
-## Human Language and the Hierarchy
-
-Natural language has inspired formal grammar theory.
-
-But no simple claim that all human language belongs neatly to one Chomsky class captures the full phenomenon.
-
-Natural syntax includes complexities beyond simple toy grammars.
-
-## Programming Languages
-
-Programming languages occupy an interesting middle ground.
-
-Their syntax is formal.
-
-Their use is human.
-
-Programmers rely on:
-
-- naming,
-- comments,
-- conventions,
-- intention.
-
-A program has machine semantics and human meaning simultaneously.
-
-## Natural-Language-Like Programming
-
-Some programming languages use English-like keywords.
-
-For example:
-
-`if`
-
-`while`
-
-`return`
-
-But surface resemblance does not make them natural languages.
-
-Their syntax and semantics remain formally constrained.
-
-## Logic
-
-Logical languages are even more abstract.
-
-Symbols such as:
+Logic goes further in the other direction. Symbols such as
 
 $$
 \forall,\ \exists,\ \land,\ \lor
 $$
 
-are assigned precise rules.
+are given precise rules, and logic gives up most of the richness of ordinary speech to gain clarity. Mathematics mixes both layers. A proof contains prose, equations and diagrams, and it needs rigorous notation and human explanation together.
 
-Logic sacrifices much of natural-language richness to gain formal clarity.
+Other domains try to make natural language behave more formally. Aircraft maintenance manuals are often written in ASD Simplified Technical English, a **controlled natural language** with a restricted vocabulary and short sentences, so that readers whose first language is not English cannot misread an instruction. Legal writing aims at precision too, yet it remains natural language: courts still have to interpret it in the light of precedent, context and institutional practice. Translation between natural languages must preserve meaning, tone and cultural implication, not just substitute symbols. A compiler translating source code into intermediate representation and machine code can be exact, because the semantics on both sides are defined.
 
-## Mathematics
+## Precision Does Not Remove Interpretation
 
-Mathematics mixes natural and formal language.
+It would be wrong to conclude that formal languages need no interpretation. Exact syntax does not make a string meaningful on its own. A logical formula needs a model in which it is true or false, and a program needs an execution model that says what its statements do. Formal precision does not abolish interpretation; it writes the interpretation down.
 
-A proof may contain:
-
-- prose,
-- equations,
-- diagrams.
-
-Mathematical communication relies on both rigorous notation and human explanation.
-
-No single layer suffices.
-
-## Controlled Natural Language
-
-Some systems restrict natural language to reduce ambiguity.
-
-For example, technical specifications may use standardized wording.
-
-This creates **controlled natural language**.
-
-It lies between everyday language and formal notation.
-
-## Legal Language
-
-Legal writing attempts precision but remains natural language.
-
-Ambiguity cannot be eliminated entirely.
-
-Interpretation depends on:
-
-- precedent,
-- context,
-- institutional practice.
-
-This shows why formalization is difficult in human domains.
-
-## Translation
-
-Natural-language translation involves more than symbol substitution.
-
-The translator must preserve:
-
-- meaning,
-- tone,
-- cultural implication.
-
-Formal-language translation can sometimes be more exact because semantics is explicitly defined.
-
-## Compilers
-
-A compiler translates from one formal representation to another.
-
-Source code becomes:
-
-- intermediate representation,
-- machine code.
-
-The translation is systematic.
-
-This is representation transformation, not human interpretation.
-
-## Formal Languages Need Interpretation Too
-
-A formal language is not meaningful merely because syntax is exact.
-
-Its symbols still require semantics.
-
-A logical formula needs a model.
-
-A program needs an execution model.
-
-Formal precision does not eliminate interpretation.
-
-It formalizes it.
-
-## Natural Languages Exploit Human Intelligence
-
-Natural languages remain efficient because humans fill gaps.
-
-We infer:
-
-- reference,
-- intention,
-- context.
-
-What looks underspecified formally can be perfectly adequate socially.
-
-Human intelligence is part of the communication system.
-
-## Formal Languages Outsource Less to Context
-
-Formal languages move more information into explicit rules.
-
-This reduces ambiguity.
-
-The price can be rigidity.
-
-Natural language is flexible partly because interpretation is distributed across speaker and listener.
-
-## The Philosophical Lesson
-
-Natural and formal languages differ less in whether they have structure than in:
-
-- how explicit the structure is,
-- how much context is permitted,
-- how semantics is fixed,
-- how error is handled.
-
-Both are representational systems.
-
-They optimize for different goals.
-
-## The Next Question
-
-Natural language is not merely used.
-
-It is acquired.
-
-Children learn complex linguistic structure with remarkable speed.
-
-How do they do it?
-
-What is learned?
-
-What might be innate?
-
-The next question is:
-
-**How do children acquire language?**
+Natural languages, for their part, are not simply sloppy formal languages. They are efficient because human intelligence is part of the communication system. What looks underspecified on paper is often perfectly adequate between people who share a situation. Formal languages put less trust in context and pay for it with rigidity; natural languages spread the work of interpretation across speaker and listener and pay for it with ambiguity. The two differ less in whether they have structure than in how explicit that structure is, how much context they allow, how their semantics is fixed and how they treat error. They are both systems of representation, built, or grown, for different jobs.

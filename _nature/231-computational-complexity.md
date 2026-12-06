@@ -12,53 +12,19 @@ tags:
    - limits
 ---
 
-Computability asks:
+Computability asks whether a problem can be solved by an algorithm at all. Computational complexity asks a more practical question: how many resources does the solution need? The difference matters because a problem can be perfectly computable and still be effectively impossible at realistic sizes. The previous essays drew the outer boundary of computation. This one looks inside it, where the boundary that matters most in daily life is not between possible and impossible but between fast and hopelessly slow.
 
-Can a problem be solved by an algorithm at all?
+## Measuring Growth
 
-Computational complexity asks:
-
-How many resources are required?
-
-This difference is crucial.
-
-A problem can be perfectly computable and still be effectively impossible at realistic scales.
-
-## Resources
-
-The most common computational resources are:
-
-- time,
-- memory.
-
-Other resources include:
-
-- communication,
-- randomness,
-- parallel processors,
-- energy.
-
-Complexity theory studies how resource needs grow with input size.
-
-## Input Size
-
-Suppose an algorithm receives an integer n.
-
-The relevant input size is usually not n itself.
-
-It is the number of bits needed to represent n:
+The main resources are time and memory, though complexity theory also studies communication, randomness, parallel processors and energy. In each case the question is the same: how does the cost grow as the input grows? Input size has to be measured carefully. If an algorithm receives an integer $$n$$, the relevant size is not $$n$$ itself but the number of bits needed to write it down, which is
 
 $$
 \Theta(\log n)
 $$
 
-Representation matters.
+This is why trying every divisor up to $$n$$ counts as a slow factoring method: it is exponential in the length of the number, even though it looks linear in $$n$$.
 
-## Time Complexity
-
-If an algorithm takes $$T(n)$$ steps on inputs of size n, we study how $$T(n)$$ grows.
-
-Examples:
+If an algorithm takes $$T(n)$$ steps on inputs of size $$n$$, we study how $$T(n)$$ grows, using the asymptotic notation that every computer science student learns early. Typical growth rates are
 
 $$
 O(n)
@@ -76,505 +42,136 @@ $$
 O(2^n)
 $$
 
-Growth rate matters more than small constant factors at large scale.
-
-## Big-O
-
-Big-O notation gives an asymptotic upper bound.
-
-If:
+Big-O gives an upper bound. Writing
 
 $$
 T(n)=O(n^2)
 $$
 
-then beyond some point, runtime grows no faster than a constant multiple of $$n^2$$.
-
-It describes scale, not exact seconds.
-
-## Omega and Theta
+means that beyond some point the running time grows no faster than a constant multiple of $$n^2$$. The lower-bound counterpart is
 
 $$
 \Omega(f(n))
 $$
 
-gives an asymptotic lower bound.
+and when upper and lower bounds match we write
 
 $$
 \Theta(f(n))
 $$
 
-means upper and lower bounds match asymptotically.
+These symbols describe scale, not seconds. At large sizes the growth rate matters far more than constant factors, which is why a better algorithm usually beats a faster machine.
 
-These symbols help describe algorithmic growth precisely.
-
-## Polynomial Time
-
-Algorithms with runtime:
+The key dividing line is between polynomial and exponential growth. An algorithm with running time
 
 $$
 O(n^k)
 $$
 
-for fixed k are called polynomial-time.
-
-Polynomial time is often treated as a rough mathematical model of efficient computation.
-
-This is imperfect but foundational.
-
-## Exponential Time
-
-An algorithm requiring:
+for a fixed $$k$$ is called polynomial-time. In 1965 Alan Cobham and Jack Edmonds independently proposed polynomial time as a mathematical model of "efficient", and the idea stuck. It is imperfect, since an algorithm running in $$n^{100}$$ steps is useless in practice, but it has proved remarkably robust. Exponential growth is different in kind. For an algorithm needing
 
 $$
 O(2^n)
 $$
 
-grows much faster.
-
-Doubling input size can square the effective search space.
-
-Exponential algorithms quickly become impractical.
-
-## Example
-
-Suppose a machine checks one billion possibilities per second.
-
-For:
+steps, doubling the input size squares the running time. Suppose a machine checks one billion possibilities per second. For
 
 $$
 2^{30}
 $$
 
-possibilities, brute force is manageable.
-
-For:
+possibilities, brute force takes about a second. For
 
 $$
 2^{100}
 $$
 
-it is not.
+it takes around $$4\times10^{13}$$ years, roughly three thousand times the age of the universe. Faster hardware cannot defeat exponential growth; at best it adds a few to the input size we can handle.
 
-Hardware improvements cannot easily defeat exponential growth.
+## P, NP and the Great Open Question
 
-## Class P
+**P** is the class of decision problems solvable in polynomial time by a deterministic algorithm. It contains shortest paths (Edsger Dijkstra's algorithm dates from 1959), linear programming (shown to be in P by Leonid Khachiyan in 1979) and, since the 2002 result of Manindra Agrawal, Neeraj Kayal and Nitin Saxena, testing whether a number is prime.
 
-**P** is the class of decision problems solvable in polynomial time by deterministic algorithms.
-
-Examples include many forms of:
-
-- sorting-related decisions,
-- shortest paths,
-- linear programming.
-
-P represents efficiently solvable problems in classical complexity theory.
-
-## Class NP
-
-**NP** is the class of decision problems whose yes answers can be verified in polynomial time given a suitable certificate.
-
-Equivalently, NP can be defined using nondeterministic polynomial-time machines.
-
-## Verification vs Discovery
-
-This distinction is intuitive.
-
-Finding a Sudoku solution may be hard.
-
-Checking a completed valid solution is easy.
-
-NP formalizes this kind of asymmetry.
-
-## P Is Contained in NP
-
-If a problem can be solved quickly, its answer can certainly be verified quickly.
-
-Therefore:
+**NP** is the class of decision problems whose yes-answers can be *checked* in polynomial time, given a suitable certificate. Sudoku gives the intuition: finding a solution to a large puzzle may be hard, but checking a completed grid is easy. Anything that can be solved quickly can also be checked quickly, so
 
 $$
 P\subseteq NP
 $$
 
-The famous question is whether the inclusion is strict.
-
-## P vs NP
-
-Does:
+The famous question is whether the inclusion is strict. Does
 
 $$
 P=NP
 $$
 
-or:
+or
 
 $$
 P\neq NP?
 $$
 
-We do not know.
+Nobody knows. In 2000 the Clay Mathematics Institute made it one of its seven Millennium Prize Problems, with a million-dollar reward. Most researchers believe the classes are different, partly because so many people have tried and failed to find fast algorithms for problems in NP. If they turned out to be equal, every efficiently checkable problem would be efficiently solvable, which would transform optimization, automated theorem search and cryptography, although the exponents and constants of the resulting algorithms would still matter.
 
-This is one of the most important open problems in mathematics and computer science.
-
-## Why P vs NP Matters
-
-If P = NP, then every efficiently verifiable problem would also be efficiently solvable in the asymptotic sense.
-
-This would transform:
-
-- optimization,
-- theorem search,
-- cryptography.
-
-But polynomial exponents and constants would still matter in practice.
-
-## NP-Complete Problems
-
-A problem is **NP-complete** if:
-
-- it is in NP,
-- every problem in NP can be reduced to it in polynomial time.
-
-NP-complete problems are the hardest problems in NP under this reduction notion.
-
-## SAT
-
-Boolean satisfiability was the first problem proved NP-complete.
-
-This is the Cook–Levin theorem.
-
-If SAT has a polynomial-time algorithm, then:
+The question became sharp because of **NP-completeness**. A problem is NP-complete if it is in NP and every problem in NP can be reduced to it in polynomial time, so it is as hard as anything in the class. In 1971 Stephen Cook proved that Boolean satisfiability (SAT), the question whether a logical formula can be made true, is NP-complete; Leonid Levin found the same result independently in the Soviet Union. So if SAT has a polynomial-time algorithm, then
 
 $$
 P=NP
 $$
 
-## Reductions Again
+A year later Richard Karp showed that twenty-one other well-known problems are NP-complete, and thousands have been added since. The decision version of the travelling salesperson problem (is there a tour of length at most $$K$$?), Clique (does a graph contain $$k$$ vertices all connected to each other?) and Independent Set ($$k$$ vertices with no edges between them) are all on the list, along with problems in scheduling, packing and puzzles. On the surface these problems look unrelated. Underneath, efficient reductions show that they share one computational core: a fast algorithm for any of them would give fast algorithms for all. This is one of the most surprising unifications in computer science.
 
-Complexity reductions transfer efficient solvability.
-
-If problem A reduces efficiently to problem B, then a fast algorithm for B gives a fast algorithm for A.
-
-Reductions create a map of problem difficulty.
-
-## Traveling Salesperson
-
-The decision version of the Traveling Salesperson Problem asks:
-
-Is there a tour of total length at most K?
-
-It is NP-complete.
-
-The optimization version seeks the shortest possible tour.
-
-## Clique
-
-Given a graph, does it contain a complete subgraph of size k?
-
-This **Clique** problem is NP-complete.
-
-Graph structure can encode general combinatorial difficulty.
-
-## Independent Set
-
-Does a graph contain k vertices with no edges among them?
-
-This is another NP-complete problem.
-
-Many apparently different problems share one computational core.
-
-## Polynomial-Time Equivalence
-
-The discovery of NP-completeness showed that:
-
-- scheduling,
-- logic,
-- graph problems,
-- puzzles
-
-can be computationally equivalent under efficient reductions.
-
-This is one of computer science's most surprising unifications.
-
-## co-NP
-
-The class **co-NP** contains complements of NP problems.
-
-For example, propositional tautology is co-NP-complete.
-
-Whether:
+The mirror image of NP is **co-NP**, the class of complements of NP problems. For SAT, a satisfying assignment is a short certificate that the answer is yes. For the complementary question, whether a formula is a tautology, no short certificate is known in general. Whether
 
 $$
 NP=coNP
 $$
 
-is unknown.
+is also open, and the question links complexity theory to the study of how long proofs must be.
 
-## Certificates
+## A Wider Map
 
-For SAT:
-
-a satisfying assignment is a short certificate.
-
-For a tautology, there is no similarly obvious short certificate known for all cases.
-
-This asymmetry connects proof complexity to complexity theory.
-
-## PSPACE
-
-**PSPACE** contains problems solvable using polynomial memory, even if they require much more time.
-
-Some games and logical problems are PSPACE-complete.
-
-Space can be reused.
-
-Time and memory create different complexity landscapes.
-
-## EXPTIME
-
-**EXPTIME** contains problems solvable in exponential time.
-
-Complexity classes form hierarchies.
-
-Unlike P vs NP, we know:
+Beyond NP lie classes defined by other resources. **PSPACE** contains problems solvable with polynomial memory, however long they take; many questions about games, such as who wins from a given position in generalized versions of chess or Go, are PSPACE-complete or harder. Memory can be reused while time cannot, so the two resources create different landscapes. **EXPTIME** contains problems solvable in exponential time. Here something is actually known: the time hierarchy theorem of Juris Hartmanis and Richard Stearns (1965) shows that more time really allows more problems to be solved, and in particular
 
 $$
 P\neq EXPTIME
 $$
 
-by time hierarchy results.
-
-## Complexity Hierarchy
-
-A simplified picture is:
+The simplified picture is
 
 $$
 P\subseteq NP\subseteq PSPACE\subseteq EXPTIME
 $$
 
-Some containments may be equalities.
+Since the two ends are different, at least one of the inclusions in between must be strict, but nobody knows which. The map is only partly drawn. The underlying difficulty is proving lower bounds: showing that *no* clever algorithm exists is far harder than finding one, and P versus NP is at heart a lower-bound question.
 
-Some are known strict.
-
-The map is only partially resolved.
-
-## Space Complexity
-
-An algorithm might take enormous time but little memory.
-
-Another may be fast but memory-intensive.
-
-Complexity is multidimensional.
-
-No single "cost" captures everything.
-
-## Randomized Complexity
-
-Randomized algorithms introduce classes such as:
-
-- BPP,
-- RP.
-
-Randomness can make algorithms dramatically faster in practice.
-
-Whether it fundamentally expands efficient computation is a deep question.
-
-## Quantum Complexity
-
-Quantum computation introduces **BQP**.
-
-Problems such as integer factoring have efficient known quantum algorithms.
-
-Factoring is not known to be NP-complete.
-
-Quantum computers reshape complexity without solving all hard problems.
-
-## Shor's Algorithm
-
-Shor's algorithm factors integers in polynomial time on an ideal quantum computer.
-
-This threatens cryptosystems based on factoring hardness.
-
-Complexity assumptions have practical consequences.
-
-## Grover's Algorithm
-
-Grover's algorithm provides a quadratic speedup for unstructured search.
-
-Classically:
+Randomness and quantum mechanics add further classes. Randomized algorithms define classes such as BPP and RP, and they are often much simpler and faster in practice, though many researchers suspect that randomness does not fundamentally enlarge what can be done efficiently. Quantum computation defines **BQP**. In 1994 Peter Shor showed that an ideal quantum computer could factor integers in polynomial time, which would break the RSA cryptosystem of 1977 and others based on similar problems. This is why standards bodies have begun replacing them; the US National Institute of Standards and Technology published its first post-quantum encryption standards in 2024. Factoring, however, is not known to be NP-complete, and quantum computers are not believed to solve NP-complete problems efficiently. Lov Grover's 1996 search algorithm shows the typical size of a quantum gain for unstructured search: classically a search needs
 
 $$
 O(N)
 $$
 
-queries.
-
-Quantumly:
+queries, quantumly
 
 $$
 O(\sqrt N)
 $$
 
-This is powerful but not an exponential miracle.
+That is a real speed-up, but quadratic, not exponential.
 
-## Lower Bounds
+## Hard Problems in Practice
 
-To prove a problem is hard, we want lower bounds.
+It is important not to confuse "computationally hard" with "uncomputable". An undecidable problem has no algorithm at all. An NP-complete problem has algorithms; the open question is only whether fast ones exist. And worst-case theory does not always predict real performance. Modern SAT solvers routinely handle industrial instances with millions of variables, from chip verification to scheduling, because real inputs have structure that the worst case ignores.
 
-But lower bounds for general computational models are notoriously difficult.
-
-P vs NP is fundamentally a lower-bound question.
-
-## Complexity vs Undecidability
-
-An undecidable problem has no algorithm.
-
-An NP-complete problem has algorithms.
-
-The issue is whether efficient ones exist.
-
-Never confuse:
-
-"computationally hard"
-
-with:
-
-"uncomputable."
-
-## Practical Algorithms
-
-Worst-case complexity does not always predict real performance.
-
-SAT solvers handle many enormous industrial instances efficiently despite NP-completeness.
-
-Instance structure matters.
-
-## Parameterized Complexity
-
-Parameterized complexity asks whether hardness can be isolated in some small parameter k.
-
-A problem may be difficult in general but efficient when k is small.
-
-This refines the simple polynomial/exponential distinction.
-
-## Fixed-Parameter Tractability
-
-A problem is fixed-parameter tractable if runtime has form roughly:
+Practitioners use several strategies to work with that structure. Parameterized complexity asks whether the hardness can be confined to a small parameter $$k$$. A problem is fixed-parameter tractable if it can be solved in time roughly
 
 $$
 f(k)n^{O(1)}
 $$
 
-The potentially expensive part depends mainly on parameter k.
+so that the expensive part depends only on $$k$$, which may be small in practice. Approximation algorithms give up exact optimality in exchange for a guaranteed bound, such as Nicos Christofides's 1976 method, which finds a travelling salesperson tour at most fifty percent longer than the best one when distances obey the triangle inequality. Heuristics give up guarantees altogether for good typical behaviour. Average-case complexity studies expected difficulty under a distribution of inputs, although choosing a realistic distribution is itself hard.
 
-This is useful for structured real-world problems.
+Cryptography turns hardness from an obstacle into a resource. Its basic requirement is an asymmetry: some tasks should be easy with a secret key and hard without it. The security of online banking rests on computational difficulty, not mathematical impossibility. The central notion is the one-way function, easy to compute and hard to invert, but no function has been proved to be one-way; doing so would itself prove that P differs from NP. Modern cryptography depends on well-studied candidates, which makes unproved complexity assumptions part of the infrastructure of society.
 
-## Approximation
+Complexity also shapes what we mean by intelligence. Planning, game playing and theorem proving all involve search spaces that grow exponentially. An intelligent system, natural or artificial, is not one that computes everything but one that avoids computing most things. The A* search algorithm of Peter Hart, Nils Nilsson and Bertram Raphael (1968) is a simple example: it uses an estimate of the remaining cost to avoid exploring hopeless paths. Exploiting structure to beat brute force is a large part of what intelligence is.
 
-For difficult optimization problems, exact optimum may be too expensive.
-
-Approximation algorithms seek near-optimal solutions with guarantees.
-
-Computational reality changes what "solution" means.
-
-## Heuristics
-
-Heuristics sacrifice guarantees for practical success.
-
-Modern optimization often combines:
-
-- exact algorithms,
-- approximation,
-- heuristics.
-
-The best method depends on stakes and scale.
-
-## Average-Case Complexity
-
-Worst-case analysis may focus on rare pathological inputs.
-
-Average-case complexity studies expected difficulty under an input distribution.
-
-But choosing the distribution can be difficult.
-
-## Cryptography
-
-Cryptography relies on asymmetry:
-
-some tasks should be easy with secret information and hard without it.
-
-Security rests on computational difficulty, not mathematical impossibility.
-
-Complexity assumptions become social infrastructure.
-
-## One-Way Functions
-
-A one-way function is easy to compute but hard to invert.
-
-Their rigorous existence is linked to major unresolved complexity assumptions.
-
-Modern cryptography depends on candidate constructions.
-
-## Complexity and Intelligence
-
-Intelligent behavior often requires searching enormous spaces.
-
-Examples:
-
-- planning,
-- game playing,
-- theorem proving.
-
-Good intelligence does not merely compute.
-
-It manages combinatorial explosion.
-
-## Heuristic Search
-
-A heuristic estimates which branch is promising.
-
-A* search, for example, uses cost estimates to avoid exploring every path.
-
-Intelligence often means exploiting structure to beat brute force.
-
-## Complexity and Nature
-
-If natural systems efficiently solve problems believed classically hard, this can reveal new computational resources.
-
-Quantum computing is one example.
-
-Physical law constrains the complexity of realizable computation.
-
-## Complexity as a Scientific Constraint
-
-A theory may predict something in principle.
-
-But if extracting the prediction requires astronomical computation, operational predictability is limited.
-
-Complexity creates an epistemic boundary inside computability.
-
-## The Philosophical Lesson
-
-Computability separates possible algorithmic tasks from impossible ones.
-
-Complexity divides the possible tasks by resource demands.
-
-Inside the computable world, scale creates another horizon.
-
-A solution that exists mathematically may still be unreachable in practice.
-
-## The Next Question
-
-Computation is not restricted to silicon.
-
-Cells regulate genes.
-
-Brains process signals.
-
-Immune systems adapt.
-
-Can living systems themselves be understood as computational systems?
-
-The next topic is:
-
-**computation in living systems.**
+Finally, complexity sets a limit on science itself. A theory may determine an outcome in principle, but if extracting the prediction needs an astronomical amount of computation, the outcome is not predictable in any practical sense. If natural systems were found to solve, quickly and reliably, problems believed to be classically hard, that would reveal a new computational resource in physics, as quantum mechanics already appears to. Computability separates the possible from the impossible; complexity shows that within the possible, scale creates a second horizon, and a solution that exists mathematically may still be out of reach. The next essay turns from silicon to living cells and asks in what sense they, too, compute.

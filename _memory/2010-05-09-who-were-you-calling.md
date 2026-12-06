@@ -7,54 +7,28 @@ tags:
    - humor
 ---
 
-My phone rang, and I answered.
+"Hello?"
 
-“Hello?”
+"Who are you?"
 
-“Who are you?” the caller asked.
+That was the caller's first sentence. He had dialled my number, and now he wanted me to identify myself before he would say whom he was trying to reach.
 
-I thought I had misunderstood. The person who had called me was asking me to identify myself before explaining whom he had intended to reach.
+"Who were you trying to call?" I asked.
 
-“Who were you trying to call?” I asked.
+"Who are you?"
 
-“Who are you?”
+I asked again, and he asked again. For a while the whole conversation had only two sentences. I could have said my name and ended it; he could have said a name and ended it. We both held on, as if the first answer were a small defeat.
 
-I repeated my question.
+Eventually he gave in. "My father."
 
-He repeated his.
+It was an answer, but it told me nothing. I still did not know who his father was, what number he had meant to dial, or why the mystery was now mine to solve. I hung up.
 
-For a while, the conversation became a machine with only two available sentences. The telephone network was working perfectly; the people using it had stopped making progress.
+I was as stubborn as he was, and I knew it even then. Still, I think the first move belongs to the person who chose the number.
 
-Eventually he answered.
+A moment later the phone rang again.
 
-“My father.”
+"Hello?"
 
-This was technically information, but not very useful information. I still did not know who his father was, which number he wanted, or why I had suddenly become responsible for solving the mystery.
+"Who are you?"
 
-I hung up.
-
-A moment later, the phone rang again.
-
-“Hello?”
-
-“Who are you?”
-
-This time the conversation was shorter.
-
-Wrong numbers usually create tiny accidental meetings between strangers. Most end politely after ten seconds. This one required two calls and still never reached the stage where either of us learned anything useful.
-
-Years later, I still think the first responsibility belongs to the person who places the call.
-
-If you call a stranger and ask, “Who are you?”
-
-the fairest answer may simply be:
-
-“The person you called.”
-
-Questions like that carry more weight than their grammar admits. On the surface, it is curiosity. Underneath, it can be suspicion, jealousy, concern, comedy, or all of them standing in a line pretending not to know each other.
-
-The phone makes private life visible in fragments. A name on a screen, a pause before answering, a tone of voice that changes slightly. People build entire theories from these crumbs.
-
-Sometimes the question is not really about the call.
-
-It is about whether someone still knows where they stand.
+This time the conversation was much shorter.

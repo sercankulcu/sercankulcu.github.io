@@ -13,91 +13,25 @@ tags:
    - syntax
 ---
 
-No human has heard every possible sentence.
+No one has heard every possible sentence, yet we understand new ones all the time. "The blue astronaut borrowed a violin from a robot on Mars" is almost certainly new to you, and still its meaning is clear at once. This is one of the defining properties of language: **finite resources can generate unbounded expression.** In 1836 the German scholar Wilhelm von Humboldt described language as making "infinite use of finite means", a phrase Noam Chomsky later made famous. This essay looks at how that works.
 
-Yet we understand new sentences constantly.
+## From Combinations to Rules
 
-Consider:
-
-"The blue astronaut borrowed a violin from a robot on Mars."
-
-You may never have encountered that exact sentence.
-
-Still, its structure is immediately intelligible.
-
-This is one of language's defining properties:
-
-**finite resources can generate unbounded expression.**
-
-## A Finite Vocabulary
-
-Every speaker knows a finite vocabulary.
-
-No human brain stores infinitely many words.
-
-Yet words can be recombined.
-
-The number of possible sequences grows enormously.
-
-Grammar makes many of those combinations structured and meaningful.
-
-## Combinatorial Explosion
-
-Suppose a tiny language has only 1,000 words.
-
-If every five-word sequence were allowed, there would be:
+Every speaker knows a finite number of words; no brain stores infinitely many. But words can be recombined, and the numbers grow very fast. Suppose a tiny language had only 1,000 words, and every five-word sequence were allowed. There would be
 
 $$
-1000^5
+1000^5 = 10^{15}
 $$
 
-possible sequences.
+possible sequences, a million billion, from five-word strings alone. Real languages have far larger vocabularies and much longer sentences, so the space of possibilities is far beyond any practical listing.
 
-That is already enormous.
-
-Real language adds:
-
-- longer sentences,
-- hierarchical structure,
-- recursion.
-
-The space grows beyond practical enumeration.
-
-## Not Every Sequence Is a Sentence
-
-Random word order is not enough.
-
-"Robot the a violin blue borrowed."
-
-The words are familiar.
-
-The structure is wrong under ordinary English grammar.
-
-Generativity requires constraints.
-
-## Grammar as Generator
-
-A grammar does not list all valid sentences.
-
-It provides rules that generate structures.
-
-For example:
+Most of those sequences, however, are not sentences. "Robot the a violin blue borrowed" uses familiar words in an order English does not allow. Generativity is not just combination; it is combination under constraints. A grammar does not list the valid sentences. It provides rules that build structures. The simplest kind of rule says what a category can consist of. The rule
 
 $$
 S \rightarrow NP\ VP
 $$
 
-A sentence consists of a noun phrase and a verb phrase.
-
-Then each of those categories can be expanded.
-
-## A Tiny Grammar
-
-Imagine:
-
-$$
-S \rightarrow NP\ VP
-$$
+says that a sentence consists of a noun phrase followed by a verb phrase. Add two more,
 
 $$
 NP \rightarrow Det\ N
@@ -107,324 +41,42 @@ $$
 VP \rightarrow V\ NP
 $$
 
-With a small lexicon, we can generate:
+and a small lexicon of determiners, nouns and verbs, and the grammar produces "The cat sees the dog", "The child likes the book" and "The robot carries the box." Three rules already give every combination of the lexicon's words that fits the pattern, and nothing else.
 
-"The cat sees the dog."
+## Recursion Removes the Ceiling
 
-"The child likes the book."
-
-"The robot carries the box."
-
-The grammar reuses structural patterns.
-
-## Recursion Expands the Space
-
-Now add:
+The step from large to unbounded comes from recursion: rules in which a category appears inside its own expansion. Add
 
 $$
 NP \rightarrow NP\ PP
 $$
 
-A noun phrase can contain another modifying phrase.
-
-Then:
-
-"the book on the table"
-
-can become:
-
-"the book on the table near the window"
-
-and continue.
-
-Recursive rules remove a fixed structural ceiling.
-
-## Relative Clauses
-
-Add:
+so that a noun phrase can contain a noun phrase plus a prepositional phrase. Now "the book on the table" can grow into "the book on the table near the window", and then "the book on the table near the window in the hall", with no fixed end. A rule for relative clauses,
 
 $$
 NP \rightarrow NP\ RelClause
 $$
 
-Now we can build:
+does the same in another direction: "the scientist who wrote the paper", then "the scientist who wrote the paper that described the experiment", and so on. Structures sit inside structures of the same kind.
 
-"the scientist who wrote the paper"
+Repetition alone is not the point. A system that writes "A A A A..." can also produce arbitrarily long strings, but it says nothing new with each step. A finite-state machine can loop forever too, yet it cannot keep track of nested dependencies, such as matching each subject with its own verb across several embedded clauses. That limitation, which Chomsky pointed out in the 1950s, is one reason linguists turned to hierarchical grammars, and it led to the classification of grammars by power that later essays in this part discuss in more detail. What matters here is that human language combines unboundedness with real structural and semantic variety.
 
-then:
+No one ever produces an infinite sentence. The claim is that the rules contain no built-in maximum depth. This is **potential infinity**: the process could go on if memory, attention, breath and time allowed. Linguists distinguish this underlying knowledge, called competence, from actual use, called performance. Center embedding shows the gap clearly. "The dog the cat chased barked" is hard but manageable. "The dog the cat the boy saw chased barked" follows the same rule one level deeper, and most readers have to work it out on paper: the boy saw the cat, the cat chased the dog, the dog barked. The grammar permits the structure; working memory struggles with it.
 
-"the scientist who wrote the paper that described the experiment"
+This also explains how a finite brain can hold an unbounded system. It does not need to store every possible depth of embedding, only a rule such as "a clause can contain another clause." Recursive representation is a form of compression. It packs an open-ended space of possibilities into a small amount of knowledge.
 
-and so on.
+## Productivity Inside Words
 
-Language creates hierarchy inside hierarchy.
+Generativity is not limited to sentences. Linguists call the ability of a rule to apply to new cases **productivity**. In 1958 the psycholinguist Jean Berko Gleason showed young children a drawing of an invented bird-like creature and said, "This is a wug. Now there are two of them. There are two..." Children of four and five answered "wugs" without hesitation, although they could never have heard the word. They had learned the plural rule, not just a list of plurals. Prefixes work the same way: if a new adjective enters English, speakers immediately understand its form with *un-*.
 
-## Potential Infinity
+Compounding can even be recursive. English allows *coffee cup*, then *coffee cup holder*, then *coffee cup holder design*. Turkish, an agglutinative language, shows morphological productivity in an extreme form, since suffixes can be stacked to build long words that express what English needs a whole clause for, as in *evlerimizdekiler*, "the ones in our houses." Speakers understand such forms because they know the rules for each suffix, not because they have memorized the whole word.
 
-No one produces an infinite sentence.
+Words also guide which structures are possible. "She slept" is complete, but "She gave" feels unfinished, because *give* expects a recipient and a thing given. The lexicon stores this information along with a word's meaning and pronunciation, so generativity is shaped both by general rules and by the properties of individual words.
 
-Human cognition is finite.
+## Meaning Follows Structure
 
-The claim is that grammar has no fixed maximum depth built into the rule system.
+We understand new sentences because meanings combine. If you know *blue*, *robot* and *borrow*, and you know how the grammar puts words together, you can interpret combinations you have never met. This is **compositionality**: syntax supplies the recipe for building the meaning of the whole from the meanings of the parts. Nested syntax often produces nested meaning, as in "I know [that she believes [that he left]]", where one proposition sits inside another. That is how language lets us represent thoughts about thoughts.
 
-This is **potential infinity**.
+Programming languages work on the same principle, and not by accident, since formal language theory grew partly out of attempts to describe linguistic structure. A grammar a few pages long defines infinitely many possible programs, and a parser checks whether a given piece of source code belongs to that language. The distinction between a possible sequence of symbols and a well-formed expression is the same in both cases. A word of caution is needed about the term **generative grammar**. "Generate" here means that the grammar specifies which structures belong to the language. It does not claim that speakers consciously run explicit rules in their heads.
 
-The process could continue if resources did.
-
-## Performance Limits
-
-Actual speakers face limits of:
-
-- memory,
-- attention,
-- breath,
-- time.
-
-A sentence can be grammatically possible but practically unreadable.
-
-Language competence and performance are different.
-
-## Center Embedding
-
-Consider:
-
-"The dog the cat the boy saw chased barked."
-
-Nested dependencies make processing difficult.
-
-The grammar may permit the structure.
-
-Working memory struggles.
-
-Generative capacity exceeds comfortable use.
-
-## Creativity Without Chaos
-
-Language is creative but constrained.
-
-Speakers produce novel sentences.
-
-They do not generate arbitrary noise.
-
-Grammar narrows possibility.
-
-Meaning narrows it further.
-
-Context narrows it again.
-
-Creativity emerges inside structure.
-
-## Productivity
-
-Linguists call this **productivity**.
-
-A productive rule can apply to new cases.
-
-For example, speakers can create new compounds or verb forms.
-
-Language is not a frozen inventory.
-
-It is a productive system.
-
-## Morphological Productivity
-
-English can form new words using patterns such as:
-
-un- + adjective.
-
-If a new adjective enters the language, speakers may understand a corresponding negated form.
-
-Finite morphological rules generate new vocabulary.
-
-## Compounding
-
-Languages can combine words into larger words.
-
-English examples include:
-
-coffee cup,
-coffee cup holder,
-coffee cup holder design.
-
-Compounding can itself become recursive.
-
-## Syntax and Lexicon Interact
-
-Not every verb behaves the same way.
-
-Compare:
-
-"She slept."
-
-"She gave him the book."
-
-The lexicon contains information about what structures words can enter.
-
-Generativity is guided by both general rules and lexical constraints.
-
-## Generativity Is Not Mere Length
-
-A system that repeats:
-
-"A A A A A..."
-
-can produce arbitrarily long strings.
-
-But this is not rich generativity.
-
-Human language supports combinatorial variation in structure and meaning.
-
-Unboundedness alone is not enough.
-
-## Meaning Composition
-
-We understand novel sentences because meanings combine.
-
-If we know:
-
-blue,
-robot,
-borrow,
-
-we can interpret new combinations.
-
-This is **compositionality**.
-
-Syntax provides the structural recipe.
-
-## Recursive Meaning
-
-Nested syntax often creates nested semantics.
-
-"I know [that she believes [that he left]]."
-
-The proposition contains another proposition.
-
-Language lets us represent mental states about mental states.
-
-## Generativity and Culture
-
-Humans do not merely generate sentences.
-
-They generate:
-
-- stories,
-- laws,
-- theories,
-- poems.
-
-Language's productive structure scales into culture.
-
-Finite grammar becomes civilization-scale expression.
-
-## Formal Languages
-
-Programming languages also use finite grammars.
-
-A small syntax definition generates infinitely many possible programs.
-
-This is not accidental.
-
-Formal language theory grew partly from attempts to understand linguistic structure.
-
-## Invalid Programs
-
-Not every symbol string is a valid program.
-
-Parsers test whether source code belongs to the language defined by a grammar.
-
-The same distinction appears in natural language:
-
-possible sequence vs well-formed expression.
-
-## Chomsky Hierarchy
-
-Formal language theory distinguishes grammar classes by expressive power.
-
-Examples include:
-
-- regular,
-- context-free,
-- context-sensitive.
-
-This **Chomsky hierarchy** became fundamental in theoretical computer science.
-
-Human language does not map perfectly onto one simple class, but the framework was historically influential.
-
-## Finite-State Limits
-
-A finite-state system can generate infinitely many strings by looping.
-
-But some nested dependencies require memory of structure.
-
-This motivates more powerful grammatical models.
-
-Hierarchy matters, not just repetition.
-
-## Generative Grammar
-
-The term **generative grammar** refers to a system that specifies which structures belong to a language.
-
-"Generate" here does not necessarily mean speakers consciously run explicit rules.
-
-It is a formal description of linguistic competence.
-
-## Novelty Is Ordinary
-
-Language creativity is not rare artistic genius.
-
-Everyday conversation is generative.
-
-People routinely say things never previously recorded.
-
-Novelty is built into grammar.
-
-## The Poverty-of-Stimulus Debate
-
-Chomskyan linguistics argued that children acquire structural knowledge despite limited and imperfect input.
-
-This motivated claims about innate constraints.
-
-Other researchers emphasize rich statistical input, interaction, and learning.
-
-The debate continues.
-
-## Finite Brain, Unbounded System
-
-A finite brain can represent a rule like:
-
-"A clause can contain another clause."
-
-It does not need to store every possible depth.
-
-This is computationally efficient.
-
-Recursive representation compresses possibility.
-
-## The Philosophical Lesson
-
-Language demonstrates the power of generative systems.
-
-A finite rule system can define an open-ended space of structured meanings.
-
-This is the same deep pattern we saw in:
-
-- fractals,
-- recursion,
-- formal mathematics.
-
-## The Next Question
-
-If grammar generates sentences, what exactly is grammar?
-
-Is it a list of rules?
-
-A mental system?
-
-A statistical pattern?
-
-A hierarchy of structures?
-
-The next question is:
-
-**What is the structure of language?**
+How children come to know such rules from limited and imperfect input is a separate and much-debated question, sometimes called the poverty-of-the-stimulus problem, and it gets its own essay later in this part. Whatever the answer, the creativity involved is ordinary, not a rare gift. Everyday conversation is full of sentences that have never been said before, and speakers produce them without effort, inside limits set by grammar, then by meaning, then by context. The same finite-to-open-ended pattern appeared earlier in this series in fractals, recursive definitions and formal mathematics, and it scales up from sentences to stories, laws, theories and poems. What remains to be asked is what grammar itself is: a list of rules, a system in the mind, a statistical pattern, or a hierarchy of structures.

@@ -10,64 +10,18 @@ tags:
    - agriculture
 ---
 
-Wealth is stored possibility. Food in a granary. Animals in a herd. Land that produces crops. Metal that can be exchanged. Money in an account.
+Wealth is stored possibility. Grain in a granary, animals in a herd, land that produces crops, silver in a box and money in a bank account all do the same job: they let resources gathered today shape the choices a person can make tomorrow. The forms have changed many times, but early farming societies already used most of them.
 
-The forms change. The principle remains.
+Our vocabulary still remembers the first great form of mobile wealth. The Latin word for money, *pecunia*, comes from *pecus*, meaning livestock. The English word "fee" goes back to Old English *feoh*, which meant cattle and also property in general. "Capital" and "cattle" share the same root in the Latin *caput*, "head", the unit in which herds were counted. Animals were an ideal store of value. They walked to market by themselves, they could be exchanged or given as bridewealth, and, unlike grain, they increased if they were looked after.
 
-Wealth allows present resources to influence future choices.
+Animals also changed how unequal societies could become. In a study published in *Nature* in November 2017, a team led by the archaeologist Timothy Kohler compared house sizes at 63 ancient sites across the world, using the size of a household's living space as a rough measure of its wealth. In both the Old World and the Americas, inequality generally rose after farming began. But in Eurasia it rose much further, while in the Americas it stayed lower. The authors pointed to one key difference: the Old World had large domesticated animals such as oxen and horses, which could pull ploughs, carry goods and fight wars. A family with oxen could farm more land than a family without, and that advantage could be passed on. In the Americas the largest domesticated animal, the llama, could carry loads but could not pull a plough.
 
-Mobile hunter-gatherers could possess valued objects, but accumulation was constrained by movement. Agriculture loosened that constraint. Stored grain can remain after harvest. Livestock can reproduce. Land can produce repeatedly. Buildings can last generations.
+Wealth also created debt. In Mesopotamia, temples, palaces and rich families lent barley and silver to farmers, to be repaid after the harvest with interest. The Sumerian word for interest, *máš*, was the same as the word for a young goat, perhaps because a loan was expected to "give birth" to more, just as a herd did. The Code of Hammurabi, around 1754 BCE, set upper limits: 20 percent a year on loans of silver and 33⅓ percent on loans of grain. A farmer who borrowed after a poor harvest and failed to repay could lose his land, and family members could be taken as debt servants.
 
-Surplus becomes durable. This is the foundation of wealth.
+The kings of Mesopotamia knew how dangerous this could become. From time to time a ruler would issue a decree cancelling many of the debts of farmers and freeing debt servants, as the Babylonian king Ammi-saduqa did in the seventeenth century BCE. These decrees were not acts of charity. A king needed free farmers to pay taxes and serve in the army, and he could not let the growing debts of ordinary families turn them all into dependants of a few creditors.
 
-Surplus creates security. A household can survive a bad week. A community can survive a poor season. Stored food supports specialists who do not farm. Craftspeople. Priests. Soldiers. Administrators. Rulers.
+Stored wealth gives a different relationship with time. A poor household has to work immediately, accept whatever terms are offered and sell its harvest when prices are low. A wealthy household can wait, store grain until prices rise, lend to others and take risks that might pay off later. In this sense wealth does more than buy objects; it buys the freedom to choose. That freedom is not shared equally. A creditor and a debtor, or a landlord and a tenant when housing is scarce, do not bargain on equal terms, because one of them has more ways out.
 
-Civilization depends on people consuming food they did not personally produce. Surplus makes that possible.
+Wealth also has no natural limit. A hunter cannot eat more than a certain amount of meat, and meat spoils. Grain, animals, land and silver can be accumulated far beyond any personal need, and a household with larger reserves survives shocks better and attracts more allies. Religions and philosophers in many cultures warned against greed, yet the systems they lived in rewarded accumulation.
 
-But surplus also creates seizure. A stored harvest can be stolen. Taxed. Redistributed. Controlled.
-
-The existence of wealth therefore creates new political questions. Who controls the surplus? Who produced it? Who decides how it is used?
-
-These questions will shape states for thousands of years.
-
-Wealth also changes status. Skill or charisma can create temporary prestige. Stored resources create durable influence. A wealthy household can host feasts. Support allies. Lend food. Pay workers. Arrange advantageous marriages.
-
-Power becomes material.
-
-This creates feedback. Wealth produces influence. Influence helps protect wealth. The cycle can continue across generations.
-
-Inheritance then turns economic difference into social class. A child receives not only genes and culture but assets. This adds a third inheritance system. Biological inheritance. Cultural inheritance. Material inheritance.
-
-Modern inequality cannot be understood without all three.
-
-Wealth also changes psychology. Once resources can be accumulated, there is no obvious natural stopping point. How much grain is enough? How much land? How many animals?
-
-Wealth converts survival into comparison. More becomes possible. Status becomes measurable through possessions. This can intensify competition.
-
-Humans evolved under scarcity, but agricultural and later commercial systems created situations where accumulation could continue beyond immediate need. The desire for security can become desire for expansion.
-
-This is not merely greed as a personal flaw. It can be structurally encouraged. A household with more reserves survives shocks better. A ruler with more resources defeats rivals. A company with more capital expands. Systems reward accumulation.
-
-Wealth therefore becomes self-reinforcing.
-
-This raises a philosophical problem. At what point does useful security become unnecessary excess?
-
-Cultures answer differently. Some praise wealth as evidence of success. Some distrust it. Religions often warn about attachment while relying on wealthy patrons. States tax wealth while protecting property. Modern societies celebrate entrepreneurship and criticize inequality simultaneously.
-
-The contradiction is ancient.
-
-Wealth creates freedom for the holder. It can reduce freedom for those dependent on the holder. A landlord and tenant do not possess equal bargaining power if housing is scarce. A creditor and debtor do not face equal risk.
-
-Economic relationships are shaped by alternatives. Wealth increases alternatives.
-
-This is one reason money later becomes so powerful. It is generalized optionality.
-
-But before money, stored agricultural surplus already created a new human world. Time itself became economically unequal. A poor household had to work immediately. A wealthy household could wait. Invest. Plan. Take risks. Support education.
-
-Surplus buys future.
-
-This may be wealth's deepest advantage. It does not merely buy objects. It buys resilience and choice.
-
-The invention of wealth therefore made civilization possible. It also created one of civilization's permanent moral problems.
-
-How should stored power be distributed?
+The Mesopotamian debt cancellations are an early attempt to deal with that tension. Rulers accepted that wealth was necessary, since temples, armies and cities all ran on stored surplus, but they also saw that unlimited accumulation could hollow out the society that produced it. Modern states face a similar problem with different tools, such as taxes, bankruptcy laws and welfare systems.

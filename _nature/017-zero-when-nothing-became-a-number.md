@@ -12,354 +12,50 @@ tags:
    - nothingness
 ---
 
-Zero is one of the strangest inventions in mathematics.
+Zero is one of the strangest inventions in mathematics. It stands for no quantity, yet modern arithmetic would be crippled without it. It marks emptiness, separates positive from negative numbers, anchors coordinate systems, supports algebra, makes positional notation work and appears everywhere in computing. Zero is not nothing, though. It is a number that lets us reason precisely about absence, and the slow discovery of that distinction changed mathematics.
 
-It represents no quantity.
+Counting begins with presence: one stone, two animals, three days. Numbers come from collections of things. How many objects are in an empty collection? To us the answer, zero, seems obvious. Historically it was not obvious at all. The ancient Egyptians, Greeks and Romans did sophisticated mathematics without treating zero as a number. Roman numerals have no symbol for it, and Greek mathematicians debated whether one was even a number, since a number was supposed to be a plurality of units. The jump from "there is nothing here" to "the quantity here is 0" is large, because it turns absence into something arithmetic can work with.
 
-Yet without it, modern arithmetic would be crippled.
+## A Placeholder Before a Number
 
-It marks emptiness, separates positive from negative, anchors coordinate systems, supports algebra, enables positional notation, and appears everywhere in computing.
+Zero's first important role was as a placeholder in a positional system, where the place of a digit changes its value. Compare 12, 102 and 1002. In 102 there are no tens, and something has to mark that empty place, or 102 and 12 look the same. In our base-ten notation, 507 means
 
-Zero is not nothing.
+$$507 = 5 \times 10^2 + 0 \times 10^1 + 7 \times 10^0$$
 
-It is a number that allows us to reason precisely about absence.
+and the zero does real work by saying that the tens position contributes nothing.
 
-That distinction changed mathematics.
+The Babylonians met this problem first. Their base-60 cuneiform system, used from around 2000 BCE, originally left a gap for an empty place, which made texts ambiguous. By roughly the third century BCE, in the Seleucid period, scribes were writing a separate sign of two slanted wedges to mark an empty position inside a number. They did not, however, use it at the end of a number, so the reader still had to judge from context whether a sign meant 2 or 120. Greek astronomers who inherited Babylonian base-60 tables also used a placeholder symbol; Ptolemy's *Almagest* (around 150 CE) writes a small circle for an empty place. On the other side of the world the Maya, whose Long Count calendar was a place-value system, used a zero sign, often drawn as a shell, in their dated inscriptions by the early centuries CE. None of these cultures, as far as we know, treated their sign as a number that could be added or multiplied.
 
-## Counting Without Zero
+That step happened in India. Indian numerals used a dot or small circle for an empty place, called *śūnya*, "empty," the same word Buddhist philosophers used for emptiness. In 628 CE the astronomer Brahmagupta, in his *Brāhmasphuṭasiddhānta*, gave rules for calculating with zero as a number in its own right: a number minus itself is zero, a number plus zero is unchanged, a number times zero is zero. He also tried to define division by zero and stated that zero divided by zero is zero, which modern mathematics rejects for reasons we will see below. The oldest undisputed zero written as a circle in India is in an inscription of 876 CE at the Chaturbhuj temple in Gwalior, which records the numbers 270 and 50.
 
-Early counting begins naturally with presence.
+From India the system travelled west. Around 825 the Persian mathematician al-Khwarizmi wrote a book on calculating with Hindu numerals; its Latin translation began *Algoritmi de numero Indorum*, and his name gave us the word "algorithm." Leonardo of Pisa, known as Fibonacci, introduced the numerals to European merchants in his *Liber Abaci* (1202). The name followed the same path: Sanskrit *śūnya* became Arabic *ṣifr*, then Latin *zephirum*, Italian *zero*, and also the English word "cipher."
 
-One stone.
+## How Zero Behaves
 
-Two animals.
-
-Three days.
-
-Numbers emerge from collections of things.
-
-But how many objects are in an empty collection?
-
-The answer seems obvious to us:
-
-zero.
-
-Historically, it was not obvious at all.
-
-A society can count effectively without treating zero as a number.
-
-The conceptual jump from "there is nothing here" to "the quantity here is 0" is significant.
-
-It turns absence into an object of arithmetic.
-
-## Placeholder Before Number
-
-One of zero's earliest important roles was as a **placeholder** in positional numeral systems.
-
-Compare:
-
-12
-
-102
-
-1002
-
-The position of a digit changes its value.
-
-A placeholder is needed to mark positions where no units of a particular power are present.
-
-In 102, there are no tens.
-
-The zero preserves the structure.
-
-Without such a marker, positional notation becomes ambiguous.
-
-This is one reason the history of zero is tied closely to the history of written number systems.
-
-## Positional Notation
-
-In base ten, the number 507 means:
-
-5 × 10² + 0 × 10¹ + 7 × 10⁰.
-
-The zero is doing real structural work.
-
-It tells us that the tens position contains no contribution.
-
-The same principle makes modern computation possible in base two.
-
-Binary numbers use zeros and ones as positional symbols.
-
-A zero bit is not "nothing in the computer."
-
-It is a physical state interpreted as the symbol 0.
-
-Again, representation and absence must be separated.
-
-## Zero Becomes a Number
-
-A placeholder is not yet a full arithmetic object.
-
-The deeper conceptual step occurs when zero can participate in operations.
-
-For example:
-
-5 + 0 = 5
-
-5 - 5 = 0
-
-0 + 0 = 0
-
-0 × 7 = 0
-
-Now zero has algebraic behavior.
-
-It is not merely a blank position in notation.
-
-It is part of the number system.
-
-## The Additive Identity
-
-Zero has a special role in arithmetic.
-
-For any number $$a$$:
+Once zero is a number, it has algebraic behaviour. For any number $$a$$,
 
 $$a + 0 = a$$
 
-This makes zero the **additive identity**.
+so zero is the **additive identity**: adding it changes nothing. This sounds trivial, but identity elements appear throughout mathematics, in algebraic structures far beyond ordinary arithmetic, and here the idea of "doing nothing" becomes a precise operation. Zero also sits between the positive and negative numbers on the number line without being either. It works as an origin from which values are measured and which changes can cross. In coordinate geometry the origin is $$(0, 0)$$ in the plane and $$(0, 0, 0)$$ in space, a chosen reference point rather than a place where nothing exists.
 
-Adding it changes nothing.
+That last point matters. In many uses zero marks a baseline, not literal emptiness. A temperature of 0°C does not mean no thermal energy; it is the freezing point of water on a chosen scale. Zero velocity means no motion relative to a chosen frame, zero altitude may mean sea level, and zero electric potential depends on a convention. Even zero probability does not always mean impossibility: if a point is chosen at random on a line segment, each exact point has probability zero, yet one of them is chosen. The symbol 0 gets its meaning from the system in which it appears, just as words get theirs from context.
 
-This sounds trivial, but identity elements are fundamental throughout mathematics.
+Division is where zero stops behaving normally. Why is $$1/0$$ not an ordinary number? Division asks for a number $$x$$ such that
 
-They appear in algebraic structures far beyond ordinary arithmetic.
+$$0 \times x = 1$$
 
-The idea of "doing nothing" becomes formalized as an operation with a stable identity.
+but multiplying zero by any ordinary number gives zero, so no such $$x$$ exists. Division by zero is undefined, and this is not an arbitrary rule; it follows from how the operations work. The expression $$0/0$$ fails for the opposite reason. We would need an $$x$$ with
 
-## Zero and Negative Numbers
+$$0 \times x = 0$$
 
-Zero separates positive and negative numbers.
+and every number satisfies that, so there is no unique answer. This is why Brahmagupta's rule that $$0/0 = 0$$ did not survive. In calculus, expressions of the form $$0/0$$ appear inside limits, but the value of the limit has to come from the functions involved, not from the symbols alone.
 
-On the number line:
+Zero and infinity often appear together. As a positive $$x$$ approaches zero, the value of $$1/x$$ grows without bound. But infinity is not simply the result of dividing by zero in ordinary real arithmetic, and that shortcut causes confusion. What calculus actually studies is what happens *as* a quantity approaches zero. Derivatives look at rates of change over smaller and smaller intervals, and integrals build totals from finer and finer pieces. The difference between zero and an arbitrarily small non-zero number is the foundation of the whole subject, which Newton and Leibniz developed in the late seventeenth century and which was put on rigorous footing, through limits, only in the nineteenth.
 
-... -3, -2, -1, 0, 1, 2, 3 ...
+## The Representation of Absence Is Present
 
-This makes zero a boundary.
+Physics is full of zeros: zero velocity, zero charge, zero net force, ground states and reference energies. None of them represents metaphysical nothingness. Each marks the absence, cancellation or baseline value of one specific measurable quantity, and a universe can contain many zeros while containing enormous structure.
 
-But zero itself is neither positive nor negative.
+Computing makes the point most clearly. Digital computers run on binary, base-two positional notation, where 0 and 1 are the only digits. A zero bit is not "nothing in the computer." It is a physical state, such as a voltage range, a magnetic orientation or a stored charge, that is read as the symbol 0. It carries information precisely because it can be told apart from the other state. Even the most famous modern use of zero shows that the representation of absence is itself present.
 
-It functions as an origin.
-
-Coordinates can be measured relative to it.
-
-Changes can cross it.
-
-Values can approach it.
-
-Zero becomes not merely absence but reference.
-
-## The Geometry of Zero
-
-In Cartesian coordinates, the origin is:
-
-(0, 0)
-
-In three dimensions:
-
-(0, 0, 0)
-
-The origin is a chosen reference point from which positions are measured.
-
-This illustrates a broader mathematical pattern.
-
-Zero often marks a baseline rather than literal nothingness.
-
-A temperature of 0°C does not mean no thermal energy.
-
-Zero velocity means no motion relative to a chosen frame.
-
-Zero electric potential depends on a reference convention.
-
-The meaning of zero depends on context.
-
-## Zero Is Not Always "Nothing"
-
-This is important.
-
-Zero dollars in an account means no monetary balance under that measure.
-
-Zero degrees Celsius does not mean no temperature.
-
-Zero altitude may mean sea level.
-
-Zero probability does not always mean logical impossibility in continuous probability models.
-
-Zero curvature has a specific geometric meaning.
-
-The symbol 0 acquires meaning from the system in which it appears.
-
-Just as words require context, numbers do too.
-
-## The Problem of Division by Zero
-
-Zero behaves normally under addition and multiplication.
-
-Division is different.
-
-Why is $$1/0$$ not an ordinary number?
-
-Division asks for a number $$x$$ such that:
-
-$$0 × x = 1$$
-
-But multiplying zero by any ordinary number gives zero.
-
-No such $$x$$ exists.
-
-So division by zero is undefined in ordinary arithmetic.
-
-This is not an arbitrary prohibition.
-
-It follows from the structure of the operations.
-
-## What About 0/0?
-
-The expression $$0/0$$ is even stranger.
-
-We seek an $$x$$ such that:
-
-$$0 × x = 0$$
-
-Every number satisfies that equation.
-
-So there is no unique answer.
-
-In calculus, expressions that take forms such as 0/0 can appear inside limits, but the limit must be determined from the surrounding functions.
-
-The symbols alone do not determine the result.
-
-## Zero and Infinity
-
-Zero and infinity often appear together.
-
-A quantity may approach zero while another grows without bound.
-
-The reciprocal relation:
-
-$$1/x$$
-
-becomes arbitrarily large as positive $$x$$ approaches zero.
-
-But infinity is not simply the result of dividing by zero in ordinary real arithmetic.
-
-That shortcut creates confusion.
-
-Both zero and infinity mark boundaries where ordinary intuition can fail.
-
-## Zero in Calculus
-
-Calculus depends deeply on quantities approaching zero.
-
-Derivatives examine rates of change through limits involving smaller and smaller intervals.
-
-Integrals build accumulated quantities from increasingly fine partitions.
-
-The concept is not "set a denominator equal to zero."
-
-It is study what happens **as a quantity approaches zero**.
-
-The distinction between zero and arbitrarily small nonzero values is foundational.
-
-## Zero in Physics
-
-Physics is full of zeros.
-
-Zero velocity.
-
-Zero charge.
-
-Zero net force.
-
-Zero temperature scales.
-
-Vacuum expectation values that may be zero or nonzero.
-
-Ground states.
-
-Reference energies.
-
-But a zero in an equation does not automatically represent metaphysical nothingness.
-
-It represents the absence, cancellation, baseline, or reference value of a specific measurable quantity.
-
-A universe can contain many zeros while still containing enormous structure.
-
-## Zero in Computing
-
-Digital computers rely on binary representation.
-
-0 and 1 are symbols associated with distinguishable physical states.
-
-A zero bit may correspond to a voltage range, magnetic orientation, charge configuration, or other implementation.
-
-The physical state is not nothing.
-
-It carries information precisely because it is distinguishable from another state.
-
-So even the most famous modern use of zero reinforces the distinction:
-
-**the representation of absence is itself present.**
-
-## The Invention of Absence
-
-Zero is powerful because it lets absence participate in structure.
-
-A missing place in a numeral can be marked.
-
-A balance can be neutral.
-
-An equation can have a root at zero.
-
-Coordinates can have an origin.
-
-Algorithms can test against zero.
-
-The concept transforms absence from a vague linguistic idea into a precise formal element.
-
-## Zero Is Something
-
-This may sound paradoxical after a chapter about nothingness.
-
-But the conclusion is simple.
-
-Zero is not metaphysical nothing.
-
-Zero is something very specific:
-
-a mathematical object representing a certain quantitative relation.
-
-Its existence within mathematics does not solve the problem of nothingness.
-
-It shows something else.
-
-Human symbolic systems can capture absence without confusing absence with non-being.
-
-## From Zero to the Empty Set
-
-Arithmetic has zero.
-
-Set theory has another formal representation of absence:
-
-the **empty set**.
-
-It contains no elements.
-
-Yet the empty set itself is an object inside set theory.
-
-That small distinction becomes extraordinarily powerful.
-
-In some constructions, the natural numbers can be built beginning with the empty set itself.
-
-So the next question becomes even stranger.
-
-**How can mathematics build an entire number system starting from an empty set?**
+So the conclusion of this post may sound paradoxical in a chapter about nothingness: zero is something. It is a specific mathematical object that represents a certain quantitative relation. Its existence does not solve the philosophical problem of nothing, but it shows that human symbol systems can capture absence without confusing it with non-being. Set theory has a second formal version of absence, the empty set, which has no elements but is itself an object, and in some constructions the natural numbers, zero included, are built from it. The next post asks how mathematics can build a whole number system starting from an empty set.

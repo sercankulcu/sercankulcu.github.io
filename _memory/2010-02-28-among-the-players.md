@@ -8,16 +8,12 @@ tags:
    - eskisehir
 ---
 
-My brother's university team won an American football game in Eskişehir, and the celebration lasted well beyond the final whistle. I was not certain enough about the exact score to record it like a journalist. What mattered to me was that his team had won and that he was among the players.
+The final whistle had gone, and my brother's university team was still celebrating. They had won an American football game in Eskişehir, he was out there among the players, and I called them warriors.
 
-A sibling's victory creates a pleasant kind of borrowed happiness. You did not train, take the hits, or earn the result, so there is nothing to claim. Still, the success enters the family as if somebody has opened a window and let good weather into the house.
+The word was an exaggeration, and it was the right size for the day. I never knew the score well enough to write it down. What I kept was that his team won and that he was one of them. Nobody was calling him the hero of the match, and I did not want them to; being one of the team made the pride cleaner.
 
-I remember calling the players warriors, which was exactly the kind of exaggeration the occasion deserved. My brother was not presented as the hero of the match. He was simply one of them, and somehow that made the pride cleaner.
+It was borrowed happiness. I had not trained, taken the hits or earned anything, yet the win came into the family the way good weather comes in through an open window.
 
-The city mattered too. Eskişehir already existed in my memory through work trips, streets, food, and people I knew there. For that night it gained another small layer: a team celebrating a win, with my brother somewhere inside the noise.
+Another game was already set for March, and the win was turning into preparation almost at once. I remember that the March game was coming, and I do not remember the score.
 
-Sports never allow celebration to last very long. Another match was already waiting in March, another opponent already had a name, and the victory had begun turning into preparation almost immediately.
-
-But on that night, none of that needed much attention. His team had won.
-
-For once, somebody else's good day was enough.
+Eskişehir was a city I already knew a little from work trips, its streets, its food and the people I had met there. That night it gained one more layer: a team celebrating, and my brother somewhere in the noise.
