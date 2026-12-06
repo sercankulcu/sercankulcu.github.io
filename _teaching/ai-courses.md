@@ -14,7 +14,7 @@ textbook:
   url: /books/yapay-zeka-ve-veri-dersleri-rehberi/
 ---
 
-![ai and data courses](/images/teaching/teaching-ai-courses.webp){: .align-left width="200" height="150" style="float: left; margin-right: 10px;"} 
+![ai and data courses](/images/teaching/teaching-ai-courses-thumb.webp){: .align-left width="200" height="150" loading="lazy" decoding="async" style="float: left; margin-right: 10px;"} 
 This course is a map of the courses around artificial intelligence and data. Each of its 38 course presentations introduces one course: the question it asks, its core concepts, a typical workflow, its prerequisites, the courses it overlaps with and the points where it differs from its nearest neighbors, its applications and tools. An opening map and a closing comparison frame the series. Each chapter also has lecture notes that work through the course's core ideas with small worked examples, and the notes are collected in a course book. There are no code examples: the aim is to help students see the field as a whole before choosing their electives.
 
 
