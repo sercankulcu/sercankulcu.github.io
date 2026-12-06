@@ -9,14 +9,38 @@ tags:
   - computing-history
 ---
 
-Google introduced Gemini on December 6, 2023, as a natively multimodal model family in three sizes: Nano (running on-device in Pixel 8 Pro phones), Pro (replacing Bard as Google's conversational AI), and Ultra (the largest version, subject to further safety testing before release). Unlike earlier Google models that added multimodal capability by aligning separate text and vision encoders, Gemini was trained from the start on interleaved sequences of text, images, audio, and video, allowing reasoning that crossed modalities within a single pass.
+Google introduced Gemini on December 6, 2023. It is the first model family from Google DeepMind, and for a year it has been the answer Google kept promising to ChatGPT and GPT-4. Nine days later, the picture is more mixed than the launch suggested.
 
-Google released benchmark results showing Gemini Ultra scoring 90.0% on the MMLU benchmark (Massive Multitask Language Understanding), which it claimed was the first model to exceed human expert-level performance on that test at 89.8%, and 59.4% on the MMMU benchmark for college-level multimodal problems. GPT-4 had scored 86.4% on MMLU.
+## Three sizes, three release dates
 
-The release followed Google's structural consolidation, in April 2023, of DeepMind (which built Gemini) with Google Brain (which had built LaMDA and PaLM) into a single unit called Google DeepMind. The combined organization had to both produce frontier research and ship it inside Search, Google Assistant on Pixel devices, Google Workspace, and Google Cloud's Vertex AI platform — a different operational challenge than a standalone AI lab with one product.
+Gemini comes in three sizes, and only two are available:
+
+- **Nano** is small enough to run on a phone. It runs on the Pixel 8 Pro, where it powers features such as summaries in the Recorder app and suggested replies.
+- **Pro** is the mid-sized model. Since launch day it has been running inside Bard, in English, in about 170 countries. On December 13 it became available to developers through Google AI Studio and Google Cloud's Vertex AI.
+- **Ultra** is the largest model and the one behind the headline numbers. Google says it needs more safety testing and will reach users early next year, in a product called Bard Advanced.
+
+Google trained the models on its own TPU chips, and on the same day it announced a new generation, the Cloud TPU v5p. Owning the whole stack, from chip to app, is one advantage OpenAI does not have.
+
+## What "natively multimodal" means
+
+Many earlier systems handled images by connecting a separate vision model to a language model. Google says Gemini was trained from the start on interleaved text, images, audio and video, so one model can reason across them in a single pass. This is a real design choice, and it should help with tasks like reading a chart or following a diagram. Whether it gives a large practical advantage over GPT-4 with vision is still unclear, because most people cannot try Ultra yet.
+
+## Reading the benchmark claims carefully
+
+Google's main claim is that Gemini Ultra scored 90.0% on MMLU, a test of 57 subjects, making it the first model to pass the 89.8% human expert score. GPT-4 had reported 86.4%. It also scored 59.4% on MMMU, a newer test of college-level problems that combine images and text.
+
+The details matter here. Google's 90.0% used a method called CoT@32: the model writes 32 chain-of-thought answers and the result is chosen from among them. GPT-4's 86.4% came from the standard 5-shot setting, where the model sees five examples and answers once. In Google's own technical report, Ultra scores about 83.7% in the 5-shot setting, below GPT-4. The comparison in the launch chart was therefore not like for like. Google did say in a footnote that the prompting methods differ, but the headline left that out. Gemini Pro, the model people can actually use today, is compared mostly with GPT-3.5, not GPT-4.
+
+The launch video caused a second problem. The "Hands-on with Gemini" video showed the model reacting smoothly, in real time, to a person drawing and moving objects. Google later confirmed that the video was edited: the model was given still frames and written prompts, and responses were shortened. Google says the prompts and outputs were real. Still, it gave a more impressive picture than the actual interaction.
+
+## Behind the release
+
+Gemini is also a test for Google's own reorganisation. In April 2023, Google merged DeepMind with Google Brain, the team behind the Transformer, LaMDA and PaLM, into a single unit called Google DeepMind. That unit now has to do frontier research and ship it inside Search, Android, Workspace and Google Cloud at the same time. A standalone lab with one chatbot has an easier job.
+
+My view: Gemini shows that Google can build a model in the same class as GPT-4, which was not obvious a year ago. But the way the benchmark numbers and the video were presented hurts trust at the exact moment Google needs it. I will judge Ultra when it is actually released.
 
 ## Afterwards
 
 Gemini Ultra launched publicly as Gemini Advanced on February 8, 2024, through a $19.99/month Google One AI Premium subscription, replacing the Bard brand entirely.
 
-**Sources:** [Introducing Gemini: our largest and most capable AI model - Google](https://blog.google/technology/ai/google-gemini-ai/)
+**Sources:** [Introducing Gemini: our largest and most capable AI model - Google](https://blog.google/technology/ai/google-gemini-ai/), [Fortune: Google VP on the Gemini demo video (11 December 2023)](https://fortune.com/2023/12/11/google-vp-gemini-ai-demo-video-completely-real-brainstorm-ai)

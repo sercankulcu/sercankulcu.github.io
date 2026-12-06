@@ -1,6 +1,6 @@
 ---
 title: Google I-O Pushes Gemini Deeper Into Search and Android
-excerpt: "Google I/O 2025 in review: Gemini 2.5, AI Mode in Search, Veo 3 and Imagen 4, Jules, Android 16 with Gemini Nano, and the shift to product integration."
+excerpt: "Google I/O 2025 in review: Gemini 2.5, AI Mode in Search, Veo 3 and Imagen 4, Jules, AI Ultra and Android XR glasses, and the shift to product integration."
 date: 2025-05-20
 permalink: /posts/2025/05/google-i-o-pushes-gemini-deeper-into-search-and-android/
 tags:
@@ -9,10 +9,36 @@ tags:
   - computing-history
 ---
 
-Google I/O 2025 was held May 20–21, 2025, at the Shoreline Amphitheatre in Mountain View, and the two-day developer conference was organized almost entirely around Gemini integration across Google's product surface. The headlining model announcement was Gemini 2.5 Pro, which Google described as its most capable model to date, alongside Gemini 2.5 Flash for high-throughput lower-cost applications. AI Mode in Google Search — an opt-in interface replacing the standard ten-blue-links results page for complex queries — was expanded from its experimental state to a broader US rollout, presenting multi-step AI-generated responses with citations and follow-up query suggestions. Project Astra, Google's universal AI assistant research prototype using a smartphone camera and screen as real-time context (first demonstrated at Google I/O 2024), was announced as the foundation for Gemini Live's expanded capabilities: the live version of Gemini on Android could now see and respond to what the phone's camera was pointed at, maintaining a spoken conversation while analyzing video frames in real time. Jules, an autonomous coding agent integrated with GitHub, was announced as capable of reading a GitHub issue, writing a fix across multiple files, running tests, and opening a pull request — competing directly with Anthropic's Claude Code and GitHub Copilot Workspace in the agentic developer tooling space.
+Google I/O opened today, May 20, at the Shoreline Amphitheatre in Mountain View, and the keynote had one subject: Gemini, everywhere. There was little time for Android itself; Google had already moved most of that news to a separate Android Show a week earlier. What was left was a long list of AI announcements, and a few numbers that explain why Google is in such a hurry.
 
-The creative and media model announcements matched the Gemini infrastructure announcements in scale. Veo 3, Google DeepMind's third-generation video generation model, introduced native audio generation synchronized with video — producing not just video frames but also dialogue, sound effects, and ambient audio matching the visual content — a capability absent from competing video models at comparable quality. Imagen 4, the latest image generation model, offered improved photorealism and text rendering within images, an area where earlier diffusion models had struggled with legible typography. NotebookLM, Google's research assistant product launched in 2023, received an update adding deeper Gemini 2.5 integration and an "Audio Overview" feature (already available) that converted uploaded documents into a synthesized podcast-style discussion. Google also announced expanded Gemini integration in Android 16, with Gemini Nano (the on-device model) powering live transcription, scam call detection, and contextual app assistance using on-device inference for privacy-sensitive applications without requiring network connectivity.
+## The numbers
 
-For developers, Google I/O 2025 emphasized the Gemini API's expanded capabilities: a 1-million-token context window across all 2.5-family models, native tool use and function calling, code execution in a sandboxed environment, and the ability for models to generate images and search the web as built-in tool calls rather than external integrations. The Google AI Studio console was updated to support multi-turn agentic workflows, and the Vertex AI platform received Gemini 2.5 availability for enterprise customers. Google reported over 7 million developers building with Gemini, with the free tier (via AI Studio) remaining available for experimentation. The overall strategic direction at I/O 2025 reinforced a pattern visible across the AI industry by mid-2025: the competitive axis had shifted from raw benchmark performance (where multiple frontier models performed comparably) to product integration depth, latency for interactive use cases, multimodal capability, and the reliability of agentic tool use — areas where a company's ability to embed AI into widely used products and infrastructure provided compounding advantages over standalone model providers.
+Sundar Pichai opened with usage figures. A year ago Google's products and APIs were processing 9.7 trillion tokens a month; now it is over 480 trillion, about fifty times more. More than 7 million developers are building with Gemini, five times last year's figure. The Gemini app has over 400 million monthly users, and AI Overviews in Search reach more than 1.5 billion users in 200 countries and territories.
 
-**Sources:** [Google I/O 2025 keynote (Google)](https://blog.google/technology/ai/io-2025-keynote/)
+The models themselves were not the main story. Gemini 2.5 Pro has been out since March. Today's additions were an updated 2.5 Flash, which Google says is second only to 2.5 Pro on the LMArena leaderboard, and "Deep Think", an experimental reasoning mode for 2.5 Pro that considers several lines of thought in parallel before answering. Google also talked about Ironwood, its seventh-generation TPU, and claimed 42.5 exaflops per pod.
+
+## Search gets an AI tab
+
+The most important announcement for ordinary users is AI Mode. It started in March as an opt-in experiment in Search Labs. From today it is rolling out to everyone in the US as a new tab in Search, next to the familiar tabs for images or news. The normal results page stays where it is. In AI Mode you ask a longer question, Gemini breaks it into many smaller searches, and you get a written answer with links and can ask follow-up questions. Google says early testers wrote queries two to three times longer than normal searches.
+
+This is a careful step. AI Overviews already sit on top of the regular results; AI Mode is a separate place you choose to go. But it is clear which direction Google wants to move, and website owners who depend on search traffic will be watching the click numbers closely.
+
+## Assistants, agents and media
+
+Project Astra, the camera-based assistant Google showed at last year's I/O, is now feeding into Gemini Live. Camera and screen sharing in Gemini Live become free for everyone: they were already on Android and are coming to iOS from today. You point your phone at something and talk about it.
+
+For developers, Jules, the coding agent Google previewed in December, enters public beta. You connect it to a GitHub repository, give it a task, and it works on its own in a Google Cloud virtual machine: it can fix bugs, write tests or update dependencies, then show you the changes to review. It works asynchronously, so you are not watching it type. That puts it in the same space as OpenAI's Codex, Anthropic's Claude Code and GitHub Copilot's agent features. The Gemini API also becomes compatible with MCP tools, and the computer-use abilities of Project Mariner are coming to developers through the API.
+
+On the media side, Veo 3 is the first Google video model that generates sound with the picture: dialogue, sound effects and background noise. Imagen 4 is the new image model, with better text inside images. Flow is a new filmmaking tool built on both. Veo 3 is going first into a new subscription called Google AI Ultra, which costs $249.99 a month in the US; the existing paid plan is renamed Google AI Pro.
+
+There was also hardware. Google showed prototype Android XR glasses and named Gentle Monster and Warby Parker as the first eyewear partners. And Project Starline, the 3D video-call booth, is now called Google Beam, with the first devices coming with HP later this year.
+
+## What it adds up to
+
+Many of these products were already known in some form. What changed today is placement: Gemini is moving into the products people already use every day, Search first. That is where Google has an advantage that a standalone model company does not. OpenAI may have the most famous chatbot, but Google has the search box, Android, Chrome and Gmail.
+
+The uncertain parts are the usual ones. Demos on stage always work. Agents that edit code or browse the web on their own still make mistakes, and AI answers in Search will be judged on every wrong answer that goes viral. The $250 plan also shows how expensive the newest models are to run.
+
+My view: the keynote was impressive in scale and a bit tiring in delivery, a new product name every few minutes. The AI Mode tab is the announcement I will remember. If it becomes the default way people search, it changes the deal between Google and the open web, and nobody on stage today really talked about that.
+
+**Sources:** [Google I/O 2025 keynote (Google)](https://blog.google/technology/ai/io-2025-keynote/), [Google I/O 2025 recap (Engadget)](https://www.engadget.com/ai/everything-announced-at-the-google-io-2025-keynote-171514495.html)

@@ -10,26 +10,36 @@ tags:
   - computing-history
 ---
 
-Apple announced plans in 2021 for child-safety features that included on-device detection of known child sexual abuse material before images were uploaded to iCloud Photos. The announcement immediately became one of the most difficult privacy debates in consumer technology.
+On August 5, Apple announced a set of child-safety features for iOS 15, iPadOS 15, watchOS 8 and macOS Monterey, due later this year in the United States. Ten days later, the argument about them has not calmed down. It has become one of the hardest privacy debates in consumer technology, partly because both sides are defending something real.
 
-The goal was serious and widely understood: reduce the spread of abusive material and help protect children. The concern was also serious: once a device can scan user content for one category of material, people worry about whether that mechanism could later be expanded, compelled, or misused.
+## Three features, often mixed up
 
-## Why The Debate Was So Intense
+Apple announced three separate things on the same page, and much of the confusion comes from that.
 
-Apple had built much of its public identity around privacy. Features such as on-device processing, encrypted messaging, and stronger permission controls positioned the company as a defender of user data. The CSAM proposal therefore felt surprising to many privacy researchers and civil-society groups.
+- **Communication safety in Messages.** For child accounts in Family Sharing, an on-device model can blur sexually explicit images and warn the child. For children under 13, parents can choose to be notified if the child views such an image anyway. Apple does not see the images.
+- **Siri and Search.** These will give information and help when someone asks about reporting abuse, and will step in when someone searches for abuse material.
+- **CSAM detection in iCloud Photos.** This is the part that caused the storm.
 
-The technical design attempted to match photos against known hashes rather than inspect arbitrary images in a broad human-readable way. But critics argued that the existence of a scanning pipeline on personal devices created a precedent that deserved careful scrutiny.
+The third feature works like this. Apple's devices will carry a database of hashes of known child sexual abuse material, supplied by the National Center for Missing and Exploited Children (NCMEC) and other child-safety organisations. Before a photo is uploaded to iCloud Photos, the phone computes a "NeuralHash" of it. This is a perceptual hash: similar images, for example a resized or recompressed copy, should give the same value, while different images should not. The phone does not learn whether a photo matched. Instead it attaches an encrypted "safety voucher" to the upload, and a cryptographic technique called private set intersection means Apple's servers can only open the vouchers once an account passes a threshold of matches. Then a human reviewer at Apple checks the flagged images, and if they confirm the material, Apple disables the account and reports it to NCMEC.
 
-## Safety And Trust
+Apple says the chance of wrongly flagging a given account is less than one in one trillion per year. On August 13, Craig Federighi told the Wall Street Journal that the threshold is around 30 matching images, a number Apple had not given before. The same day Apple published a threat-model document. It says only hashes that appear in the lists of at least two child-safety organisations in different jurisdictions will be used, and that the database will be the same on every device worldwide, so it can be audited. Federighi also admitted that announcing the Messages and iCloud features together had caused confusion. Scanning applies only to photos that are being uploaded to iCloud; turning iCloud Photos off turns it off.
 
-The controversy showed how hard it is to design technology for safety without weakening trust. People want companies to fight abuse, but they also want personal devices to remain personal. The boundary between targeted protection and general surveillance can become politically and technically fragile.
+## Why researchers objected
 
-Apple later changed course on parts of the plan, but the debate remained valuable because it forced clearer public discussion about client-side scanning, encryption, platform control, and government pressure.
+Other cloud services already scan uploaded photos for known CSAM, on their servers. Apple's argument is that its design is more private: it learns nothing about accounts below the threshold, and nothing about photos that do not match.
 
-## The Lasting Question
+The critics' answer, from the EFF, many security researchers and an open letter signed by thousands of people, is that the place where the check happens matters. Once the matching runs on the phone, the only thing stopping it from looking for other content is a policy decision and a list of hashes that users cannot inspect. A government could ask Apple to add images of a banned political symbol or a protest. Apple says it will refuse such demands. But Apple also follows local law in every country where it sells phones, and that is exactly what worries people.
 
-The episode is a reminder that privacy and safety are not abstract slogans. They become engineering decisions, policy commitments, and user experiences. A system can be built with good intentions and still raise legitimate concerns about future use.
+There are technical doubts too. A perceptual hash has to tolerate small changes, which also means two different images might produce the same hash. Researchers want to know how well NeuralHash resists deliberately made collisions, and the model itself has not been opened to outside review.
 
-Apple's 2021 CSAM announcement matters because it exposed one of the central tensions of modern computing: the same devices that protect our private lives are also expected to help prevent serious harm.
+## What makes it difficult
 
-**Sources:** [Apple's Plan to Think Different About Encryption Opens a Backdoor to Your Private Life (EFF, 5 August 2021)](https://www.eff.org/deeplinks/2021/08/apples-plan-think-different-about-encryption-opens-backdoor-your-private-life)
+Apple has spent years selling privacy as a feature: on-device processing, end-to-end encrypted iMessage, stricter app permissions, the "What happens on your iPhone stays on your iPhone" billboards. That is why this announcement surprised so many people. The design is clever, and as far as I can tell it was built carefully to reveal as little as possible. The problem is less about the cryptography than about the precedent.
+
+My own view is that both concerns are legitimate, and that the critics have the stronger long-term point. Fighting the spread of abuse material is a serious goal. But a device that checks your files against a secret list before you share them is a new kind of thing, and once it exists, the pressure to use it for other lists will not go away. I would like to see Apple publish more, let independent researchers study NeuralHash, and slow down.
+
+## Afterwards
+
+Apple later changed course on parts of the plan.
+
+**Sources:** [Apple's Plan to Think Different About Encryption Opens a Backdoor to Your Private Life (EFF, 5 August 2021)](https://www.eff.org/deeplinks/2021/08/apples-plan-think-different-about-encryption-opens-backdoor-your-private-life), [Expanded Protections for Children: Technology Summary (Apple)](https://www.apple.com/child-safety/pdf/Expanded_Protections_for_Children_Technology_Summary.pdf), [Apple Outlines Security and Privacy of CSAM Detection System in New Document (MacRumors, 13 August 2021)](https://www.macrumors.com/2021/08/13/apple-child-safety-features-new-details)
