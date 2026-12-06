@@ -41,6 +41,16 @@ COURSES = {
     'java': dict(prefix='java_ch', dir='files/java/sunumlar', dest='java', name='Java ile Nesne Yönelimli Programlama',
                  page='/teaching/object-oriented-programming-with-java/',
                  tags='#Java #NesneYönelimliProgramlama #Programlama', special={}),
+    'ileri': dict(prefix='ileri_ch', dir='files/advanced_algorithms/sunumlar', dest='ileri', name='İleri Algoritmalar',
+                  page='/teaching/advanced-algorithms/', tags='#İleriAlgoritmalar #Algoritmalar #BilgisayarMühendisliği',
+                  special={}),
+    # bolum kimligi "01", "20"
+    'dsac': dict(prefix='dsac_ch', dir='files/dsa_c/sunumlar', dest='dsac', name='C ile Veri Yapıları ve Algoritmalar',
+                 page='/teaching/data-structures-and-algorithms-with-c/', tags='#VeriYapıları #C #Algoritmalar',
+                 special={}),
+    # bolum kimligi "01_01", "06" gibi
+    'mikro': dict(prefix='mikro_ch', dir='files/microprocessors/sunumlar', dest='mikro', name='Mikroişlemciler',
+                  page='/teaching/microprocessors/', tags='#Mikroişlemciler #8086 #Assembly', special={}),
 }
 C = COURSES['ds']
 DEST = os.path.join(os.path.expanduser('~'), 'Downloads', C['dest'])

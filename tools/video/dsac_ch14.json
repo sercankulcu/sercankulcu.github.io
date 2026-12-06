@@ -1,0 +1,320 @@
+{
+ "deck": "files/dsa_c/sunumlar/Bolum_14_Hash_Tablolari.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "C ile Veri Yapıları ve Algoritmalar dersinin on dördüncü bölümü: Hash Tabloları. Bu bölümde doğrudan adreslemeden başlayıp hash fonksiyonlarını, çakışmayı, doğrusal ve karesel yoklamayı, çift hash'i, zincirlemeyi, yük faktörünü ve silindi işaretini ele alacağız."
+  },
+  {
+   "slide": 2,
+   "text": "Bu bölümün sonunda şunları yapabilmeniz bekleniyor. Anahtardan konumu hesaplayarak ortalama sabit zamanda arama yapan hash tablosunu tanımlamak. Bölme, çarpma, katlama ve dizgi hash'ini hesaplamak ve iyi bir hash fonksiyonunun özelliklerini saymak. Doğrusal ve karesel yoklama, çift hash ve zincirlemeyi adım adım uygulamak. Ekleme, arama ve silme yordamlarını malloc, free ve boş durumlarıyla birlikte C ile yazmak. Açık adreslemede silmenin neden silindi işareti gerektirdiğini göstermek. Son olarak yük faktörünün maliyete etkisini ve yeniden boyutlandırmanın amortize maliyetini açıklamak."
+  },
+  {
+   "slide": 3,
+   "text": "Önceki bölümlerde gördüğümüz yapıları arama, ekleme ve silme maliyetleriyle karşılaştıralım. Sırasız dizide sona ekleme sabit zamandadır, ama arama ve silme n mertebesindedir. Sıralı dizide ikili aramayla arama log n mertebesine iner, fakat ekleme ve silme kaydırma gerektirdiği için n mertebesindedir. Dengeli arama ağacında üç işlem de log n mertebesindedir ve sıralı gezinme de sağlanır. Hash tablosu ise ortalamada üç işlemi de sabit zamanda yapar. Bunun nedeni karşılaştırma yapmaması, konumu anahtardan hesaplamasıdır. Bedeli de vardır: sıralı gezinme, en küçük ve en büyük öğe, aralık sorguları desteklenmez ve en kötü durum n mertebesindedir."
+  },
+  {
+   "slide": 4,
+   "text": "En basit durumdan başlayalım: doğrudan adresleme tablosu. Anahtar evreni sıfırdan dokuza kadar olsun ve kullanılan anahtarlar 2, 3, 5 ve 8 olsun. Her kayıt dizide kendi anahtarının indisine yazılır: 2 numaralı yuvada Ali, 3'te Can, 5'te Ece, 8'de Naz durur. Arama, ekleme ve silme doğrudan o indise baktığı için sabit zamandadır. Koddaki arama fonksiyonu, yuvanın var alanı doluysa kaydın adresini, değilse NULL döndürür. Sorun şudur: tablo anahtar evreni kadar büyük olmalıdır. Öğrenci numarası gibi 9 haneli anahtarlarda evren 10 üzeri 9 elemanlıdır, tablo belleğe sığmaz ve yuvaların çoğu boş kalır. Çözüm, anahtarı sıfırdan m eksi bire kadar küçük bir aralığa eşleyen bir hash fonksiyonu kullanmaktır."
+  },
+  {
+   "slide": 5,
+   "text": "Şekilde dört anahtar hash fonksiyonundan geçip kovalara düşüyor. Birkaç terim tanımlayalım. Kova ya da yuva, tablonun sıfırdan m eksi bire kadar olan konumlarından biridir. Ev adresi, anahtarın hash değeri, yani anahtara ilk bakılan yerdir. Çakışma, iki farklı anahtarın aynı ev adresini almasıdır. Şekilde Ali ile Ece ikisi de 3 numaralı kovaya düşüyor. Aynı ev adresine düşen anahtarlara eş anlamlılar denir. Yük faktörü alfa, n bölü m, yani tablonun doluluk oranıdır. Tablo boyutu anahtar evreninden küçük olduğu için güvercin yuvası ilkesi gereği çakışma kaçınılmazdır. Geriye iki soru kalır: iyi bir hash fonksiyonu nasıl seçilir ve çakışma nasıl çözülür?"
+  },
+  {
+   "slide": 6,
+   "text": "Hash tablosunun gerçeklediği soyut veri tipi sözlüktür. Sözlük, anahtardan değere bir eşlemedir ve her anahtar en çok bir kez bulunur. Üç işlem tanımlanır. Ekleme, anahtar zaten varsa değeri günceller. Arama, öğenin adresini ya da anahtar yoksa NULL döndürür. Silme, anahtar yoksa yanlış döndürür. Sözlükler derleyicideki sembol tablosunda kullanılır, Horowitz konuya bu örnekle girer. Önbellekler, tekrar denetimi ve küme gerçeklemesi de başka kullanım alanlarıdır. C standart kitaplığında hazır bir hash tablosu yoktur, POSIX'te yalnızca sınırlı bir hsearch vardır. Bu yüzden C programcısının kendi tablosunu yazabilmesi gerekir."
+  },
+  {
+   "slide": 7,
+   "text": "İyi bir hash fonksiyonunun dört özelliği vardır. Birincisi hızlı olmasıdır: hesaplama anahtar uzunluğuyla orantılı olmalı ve birkaç aritmetik işlemle bitmelidir. İkincisi düzgün dağıtmasıdır: anahtarlar m kovaya olabildiğince eşit dağılmalıdır. Analizlerde buna basit düzgün hash varsayımı denir. Üçüncüsü anahtarın tüm bitlerini kullanmasıdır. Yalnızca son basamaklara bakan bir fonksiyon, örüntülü veride anahtarları aynı kovalarda toplar. Dördüncüsü deterministik olmasıdır: aynı anahtar her zaman aynı kovaya gitmelidir. Rastgelelik ancak fonksiyon seçilirken kullanılabilir."
+  },
+  {
+   "slide": 8,
+   "text": "En yaygın yöntem bölme yöntemidir: anahtarın m'ye bölümünden kalan alınır. Tabloda m 10 seçildiğinde 10, 20, 30, 40, 50 ve 60 anahtarlarının hepsi sıfır numaralı kovaya düşer, çünkü yalnızca son basamak kullanılır. 17 ve 27 de 7 numaralı kovada çakışır. m 11 seçildiğinde aynı anahtarlar farklı kovalara dağılır. CLRS'nin önerdiği kural, m için 2'nin kuvvetine yakın olmayan bir asal sayı seçmektir. m 2'nin p'inci kuvveti olursa sonuç yalnızca anahtarın en düşük p biti olur, bundan kaçınılmalıdır. C'de dikkat edilecek bir nokta da kalan işlecinin negatif sayıda negatif sonuç verebilmesidir. Bu yüzden anahtar işaretsiz tutulur ya da sonuca m eklenip yeniden mod alınır."
+  },
+  {
+   "slide": 9,
+   "text": "Çarpma yönteminde sıfır ile bir arasında bir A sabiti seçilir. Anahtar A ile çarpılır, çarpımın kesir kısmı alınır, bu kesir m ile çarpılır ve sonucun tam kısmı ev adresi olur. Bu yöntemde m'nin seçimi kritik değildir, m 2'nin bir kuvveti olabilir. Knuth, A için beşin karekökünden bir çıkarılıp ikiye bölünmesiyle elde edilen yaklaşık 0,618 değerini önerir. CLRS'deki örnekte anahtar 123456 ve m 16384 iken sonuç 67'dir. Tam sayı sürümünde A, 2 üzeri 32 ile ölçeklenmiş bir sabit olarak tutulur. Anahtar bu sabitle çarpılınca 32 biti aşan kısım atılır, bu kesir kısmını almakla aynıdır. Kalan 32 bitin en üst p biti ev adresidir. Kod için stdint başlık dosyası gerekir."
+  },
+  {
+   "slide": 10,
+   "text": "Katlama yönteminde anahtar parçalara bölünür ve parçalar toplanır. Horowitz'in örneğinde 14 haneli anahtar üç haneli parçalara ayrılır: 123, 203, 241, 112 ve 20. Kaydırmalı katlamada parçalar olduğu gibi toplanır ve sonuç 699 olur. Sınırda katlamada kâğıt katlar gibi çift sıradaki parçalar ters çevrilir: 203, 302 olur, 112 de 211 olur. Bu durumda toplam 897'dir. Orta kare yönteminde anahtarın karesi alınır ve ortadaki r bit kullanılır, tablo boyutu 2 üzeri r'dir. Orta bitler anahtarın tüm bitlerine bağlı olduğu için iyi dağılır. Bu yöntemlerde sonuç tablo boyutundan büyükse ayrıca mod m alınır."
+  },
+  {
+   "slide": 11,
+   "text": "Anahtarlar çoğu zaman dizgidir. Harf kodlarını toplamak kötü bir yoldur, çünkü abc ve cba gibi anagramlar aynı toplamı verir ve aynı kovaya düşer. Daha iyisi polinom hash'idir: her karakter, konumuna göre 31'in bir kuvvetiyle çarpılıp toplanır. Horner kuralı sayesinde her karakterde yalnız bir çarpma ve bir toplama yapılır. Böylece karakterin konumu da hash değerine girer. Soldaki dizgi hash fonksiyonu her adımda mod m alarak değerleri küçük tutar. Sağdaki djb2, Bernstein'ın fonksiyonudur: 5381'den başlar, her karakterde değeri 33 ile çarpıp karakter kodunu ekler ve mod işlemini en sona bırakır. C'de işaretsiz tamsayı taşması tanımlıdır, değer 2 üzeri w'ye göre mod alınmış gibi davranır."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "Bu slaytta dizgi hash fonksiyonunu kedi dizgisi ve m 11 için satır satır izleyeceğiz. Karakter kodları k için 107, e için 101, d için 100, i için 105'tir.",
+    "h sıfır değeriyle başlatılır.",
+    "Gösterilen karakter k, dizgi sonu karakteri değil, bu yüzden döngü sürer.",
+    "h, sıfır çarpı 31 artı 107, yani 107 olur. 107'nin 11'e bölümünden kalan 8'dir, h artık 8.",
+    "İşaretçi bir ilerledi, gösterilen karakter e. Dizgi bitmedi, döngü sürer.",
+    "h, 8 çarpı 31 artı 101, yani 349 olur. 349'un 11'e göre kalanı yine 8'dir.",
+    "Sıradaki karakter d, döngü sürer.",
+    "h, 8 çarpı 31 artı 100, yani 348 olur. Kalan 7, h artık 7.",
+    "Sıradaki karakter i, döngü sürer.",
+    "h, 7 çarpı 31 artı 105, yani 322 olur. 322'nin 11'e göre kalanı 3'tür.",
+    "İşaretçi dizgi sonu karakterine geldi, döngü koşulu yanlış olur ve dizgi biter.",
+    "Fonksiyon 3 döndürür: kedi anahtarının ev adresi 3'tür. Tam polinom 3287903 de 11'e göre 3 verir, yani her adımda mod almak sonucu değiştirmez. Maliyet dizgi uzunluğuyla doğrusaldır."
+   ]
+  },
+  {
+   "slide": 13,
+   "text": "Çakışmayı çözmenin iki temel yolu vardır. Önce şunu belirtelim: çakışma beklenenden erken gelir. Doğum günü paradoksuna göre 23 kişilik bir sınıfta iki kişinin doğum gününün aynı olma olasılığı yaklaşık yüzde 50,7'dir. Yani 365 yuvalı bir tabloya yalnızca 23 anahtar koyduğumuzda bile çakışma olasılığı yarı yarıyadır. Birinci yol açık adreslemedir: bütün öğeler tablonun içinde tutulur, ev adresi doluysa bir yoklama dizisiyle başka bir boş yuva aranır. Şekilde 11'in ev adresi olan sıfır dolu olduğu için 1, 2 ve 3 numaralı yuvalara bakılıyor. Bu yöntemde yük faktörü en çok 1 olabilir. İkinci yol zincirlemedir: her kova bir bağlı listenin başıdır ve eş anlamlılar aynı listeye eklenir. Burada yük faktörü 1'i aşabilir ve ekleme sabit zamandadır."
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "Doğrusal yoklamada ev adresi doluysa bir sonraki yuvaya geçilir. Tablo 11 yuvalı ve boş, sırasıyla 22, 1, 13, 11, 24 ve 33 eklenecek. Ev adresleri 0, 1, 2, 0, 2 ve 0.",
+    "22'nin ev adresi 0 ve yuva boş, tek denemede 0 numaralı yuvaya yazılır.",
+    "1'in ev adresi 1, boş yuvaya tek denemede yerleşir.",
+    "13'ün ev adresi 2, o da tek denemede 2 numaralı yuvaya yazılır.",
+    "11'in ev adresi 0, ama yuva 0'da 22 var. Sıradaki yuvaya bakılır.",
+    "Yuva 1'de 1 duruyor, o da dolu. Bir sonraki yuvaya geçilir.",
+    "Yuva 2'de 13 var, yine dolu. Yoklama devam eder.",
+    "Yuva 3 boş. 11, yoklama dizisi 0, 1, 2, 3 izlenerek dördüncü denemede yuva 3'e yazılır.",
+    "24'ün ev adresi 2, ama yuva 2'de 13 var. Sıradaki yuvaya bakılır.",
+    "Yuva 3'te 11 duruyor, dolu. Yoklama sürer.",
+    "Yuva 4 boş, 24 üç denemede yuva 4'e yerleşir.",
+    "33'ün ev adresi 0, yuva 0'da 22 var. Sıradaki yuvaya geçilir.",
+    "Yuva 1'de 1 var, dolu.",
+    "Yuva 2'de 13 var, dolu.",
+    "Yuva 3'te 11 var, yine dolu.",
+    "Yuva 4'te 24 var, o da dolu.",
+    "Yuva 5 boş, 33 altıncı denemede buraya yazılır. Dolu yuvalar art arda bir blok oluşturdu ve bloğa düşen her anahtar bloğu büyütüyor. Buna birincil kümelenme denir."
+   ]
+  },
+  {
+   "slide": 15,
+   "text": "Şimdi açık adreslemeyi C ile yazalım. Tablo boyutu M, 11 olarak tanımlanır. Her yuva bir anahtar ve bir durum alanı tutan bir yapıdır. Durum üç değerden birini alır: BOS yuvanın hiç kullanılmadığını, DOLU bir anahtar tuttuğunu, SILINDI ise burada silinmiş bir öğe bulunduğunu gösterir. Tablo global bir dizi olduğu için sıfırla başlar. BOS sıfıra karşılık geldiğinden başlangıçta bütün yuvalar boştur. Ekleme ev adresinden başlar ve DOLU olmayan ilk yuvaya yazar, en çok m deneme yapılır. Ekleme SILINDI durumundaki bir yuvayı yeniden kullanabilir, ancak bundan önce aynı anahtarın tabloda zaten olmadığı arama ile denetlenmelidir."
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "Bu slaytta ekleme fonksiyonunu 33 anahtarıyla satır satır izleyeceğiz. Tabloda 22, 1, 13, 11 ve 24 var, yuva 0'dan 4'e kadar dolu bir blok oluşturuyorlar. n 5, yük faktörü 5 bölü 11.",
+    "Ev adresi hesaplanır: 33'ün 11'e göre kalanı 0, yani i sıfır.",
+    "Döngü başlar, d sıfır ve 11'den küçük. İlk deneme yuva 0'da.",
+    "Yuva 0 DOLU, içinde 22 var. i bir artırılıp 11'e göre mod alınır.",
+    "d 1 oldu, ikinci deneme yuva 1'de.",
+    "Yuva 1 de DOLU, içinde 1 var. i 2'ye ilerler.",
+    "d 2, üçüncü deneme yuva 2'de.",
+    "Yuva 2 DOLU, içinde 13 var. i 3 olur.",
+    "d 3, dördüncü deneme yuva 3'te.",
+    "Yuva 3 DOLU, içinde 11 var. i 4 olur.",
+    "d 4, beşinci deneme yuva 4'te.",
+    "Yuva 4 DOLU, içinde 24 var. i 5 olur.",
+    "d 5, altıncı deneme yuva 5'te.",
+    "Yuva 5'in durumu BOS. Koşul doğru, anahtar buraya yazılacak.",
+    "Yuvanın anahtar alanına 33, durum alanına DOLU yazılır. n 6 olur.",
+    "Fonksiyon 5 döndürür. Toplam 6 yoklama gerekti, birincil kümelenme yüzünden 33 ev adresinden 5 yuva uzağa düştü."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Bu slaytta arama fonksiyonunu iki kez izleyeceğiz: önce tabloda olan 24, sonra olmayan 44. İlk olarak 24 için arama çağrılır.",
+    "Ev adresi 24'ün 11'e göre kalanı, yani 2.",
+    "Yuva 2 DOLU ama içindeki anahtar 13, aranan değil. i 3'e ilerler.",
+    "Yuva 3'te 11 var, yine başka bir anahtar. i 4 olur.",
+    "Yuva 4 DOLU ve anahtarı 24. Fonksiyon 4 döndürür, anahtar üç yoklamada bulundu.",
+    "Şimdi tabloda olmayan 44 için arama çağrılır.",
+    "Ev adresi 44'ün 11'e göre kalanı, yani 0.",
+    "Yuva 0'da 22 var, aranan değil. i 1 olur.",
+    "Yuva 1'de 1 var, başka anahtar. i 2 olur.",
+    "Yuva 2'de 13 var. i 3'e ilerler.",
+    "Yuva 3'te 11 var. i 4 olur.",
+    "Yuva 4'te 24 var. i 5 olur.",
+    "Yuva 5'te 33 var, o da aranan değil. i 6 olur.",
+    "Yuva 6 BOS. 44 tabloda olsaydı en geç buraya yerleşmiş olurdu, bu yüzden arama eksi bir döndürür. Başarısız arama 7 yoklama sürdü."
+   ]
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Karesel yoklamada denemeler ev adresinden 1, 4, 9, 16 gibi kare uzaklıklara sıçrar. Aynı boş tabloya aynı altı anahtarı ekleyeceğiz.",
+    "22, ev adresi olan yuva 0'a tek denemede yazılır.",
+    "1, ev adresi olan yuva 1'e tek denemede yazılır.",
+    "13, ev adresi olan yuva 2'ye tek denemede yazılır.",
+    "11'in ev adresi 0, ama orada 22 var. Bir sonraki deneme ev adresinin 1 ötesi.",
+    "Yuva 1'de 1 var, dolu. Sonraki deneme ev adresinin 4 ötesi.",
+    "Yuva 4 boş, 11 üçüncü denemede yuva 4'e yazılır. Yoklama dizisi 0, 1, 4 oldu.",
+    "24'ün ev adresi 2, orada 13 var. Bir sonraki deneme yuva 3.",
+    "Yuva 3 boş, 24 ikinci denemede buraya yerleşir.",
+    "33'ün ev adresi 0, orada 22 var. Sonraki deneme yuva 1.",
+    "Yuva 1 dolu. Sonraki deneme sıfır artı 4, yani yuva 4.",
+    "Yuva 4'te 11 var, dolu. Sonraki deneme sıfır artı 9, yani yuva 9.",
+    "Yuva 9 boş, 33 dördüncü denemede buraya yazılır. Birincil kümelenme kalkar, ama ev adresi aynı olan anahtarlar yine aynı diziyi izler, buna ikincil kümelenme denir. m asal ve yük faktörü en çok yarım ise boş yuva bulunması garantidir."
+   ]
+  },
+  {
+   "slide": 19,
+   "steps": [
+    "Çift hash'te adım boyunu ikinci bir hash fonksiyonu belirler. Burada birinci fonksiyon k mod 11, ikincisi 1 artı k mod 10. Böylece 11 için adım 2, 24 için 5, 33 için 4 olur.",
+    "22, ev adresi olan yuva 0'a tek denemede yazılır.",
+    "1, ev adresi olan yuva 1'e tek denemede yazılır.",
+    "13, ev adresi olan yuva 2'ye tek denemede yazılır.",
+    "11'in ev adresi 0 dolu. Adım boyu 2 olduğu için sonraki deneme yuva 2.",
+    "Yuva 2'de 13 var, dolu. 2 yuva daha atlanarak yuva 4'e bakılır.",
+    "Yuva 4 boş, 11 üçüncü denemede buraya yazılır. Yoklama dizisi 0, 2, 4.",
+    "24'ün ev adresi 2, orada 13 var. Adım boyu 5, sonraki deneme yuva 7.",
+    "Yuva 7 boş, 24 ikinci denemede buraya yerleşir.",
+    "33'ün ev adresi 0 dolu. Adım boyu 4, sonraki deneme yuva 4.",
+    "Yuva 4'te 11 var, dolu. 4 yuva daha atlanarak yuva 8'e bakılır.",
+    "Yuva 8 boş, 33 üç denemede buraya yazılır. İkinci fonksiyon hiçbir zaman sıfır vermemeli ve m ile aralarında asal olmalıdır, m asal seçilirse bu kendiliğinden sağlanır. Yoklama dizisi anahtara özgü olduğundan kümelenme en azdır."
+   ]
+  },
+  {
+   "slide": 20,
+   "text": "Aynı tabloda 33'ün üç yöntemde nereye düştüğünü karşılaştıralım. Doğrusal yoklamada dizi 0'dan 5'e kadar gitti ve 6 deneme gerekti. Karesel yoklamada dizi 0, 1, 4, 9 oldu ve 4 deneme yetti. Çift hash'te 0, 4, 8 dizisiyle 3 denemede yer bulundu. Doğrusal yoklama birincil kümelenmeye, yani bloklara yol açar. Karesel yoklamada aynı ev adresine düşenler arasında ikincil kümelenme kalır. Çift hash'te kümelenme en azdır. Doğrusal ve karesel yoklama yalnızca m farklı yoklama dizisi üretir, çift hash ise yaklaşık m kare farklı dizi üretir. Yine de doğrusal yoklama önbellek dostudur ve yük faktörü küçükken çok hızlıdır. Yük faktörü büyüdükçe kümelenme yüzünden maliyeti hızla artar."
+  },
+  {
+   "slide": 21,
+   "text": "Zincirlemede her kova bir bağlı listenin başını tutar. Burada kova sayısı MZ, 5'tir. Her düğüm bir anahtar ve sonraki düğümü gösteren bir işaretçi taşıyan bir yapıdır. Kova dizisi global olduğu için başlangıçta bütün işaretçiler NULL'dır. Ekleme fonksiyonu önce kovayı hesaplar, sonra malloc ile yeni bir düğüm için bellek ayırır. malloc NULL döndürürse bellek yoktur ve yanlış döndürülür. Yeni düğümün sonraki alanı kovanın eski başını gösterir, kova da yeni düğümü gösterecek biçimde güncellenir. Listede sıra önemli olmadığı için başa ekleme sabit zamandadır. Tekrar istenmiyorsa önce arama yapılmalıdır. Arama yalnızca kendi kovasının listesini gezer, başarılı aramada ortalama 1 artı alfa bölü 2 düğüme bakılır. Silme için düğümü listeden çıkarmak yeter, silindi işareti gerekmez."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "Bu slaytta zincirleme eklemeyi 12, 7 ve 22 anahtarlarıyla izleyeceğiz, üçü de kova 2'ye düşüyor. Kova 0'da 10, kova 4'te 4 zaten var. Önce 12 eklenir.",
+    "Kova indisi 12'nin 5'e göre kalanı, yani 2.",
+    "malloc ile yeni düğüm için bellek alınır. Dönen işaretçi NULL değil, devam edilir.",
+    "Yeni düğümün anahtar alanına 12 yazılır, sonraki alanına kova 2'nin eski başı, yani NULL konur.",
+    "Kova 2 artık yeni düğümü gösterir. 12 listenin başında, ekleme sabit zamanda bitti.",
+    "Şimdi 7 eklenir.",
+    "7'nin 5'e göre kalanı da 2, aynı kovaya düşer.",
+    "Yeni düğüm için malloc ile bellek alınır, işaretçi NULL değil.",
+    "Yeni düğüme 7 yazılır, sonraki alanı kovanın eski başı olan 12'nin düğümünü gösterir.",
+    "Kova 2 yeni düğüme bağlanır. Liste artık 7 ve 12'den oluşuyor, 7 başta.",
+    "Son olarak 22 eklenir.",
+    "22'nin 5'e göre kalanı da 2.",
+    "malloc ile yeni düğüm alınır, işaretçi NULL değil.",
+    "Yeni düğüme 22 yazılır, sonraki alanı eski baş olan 7'nin düğümünü gösterir.",
+    "Kova 2 yeni düğümü gösterir ve liste 22, 7, 12 sırasındadır. Her ekleme liste uzunluğundan bağımsız olarak sabit zamanda yapıldı."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Bu slaytta zincirleme aramayı önce tabloda olan 12, sonra olmayan 17 için izleyeceğiz. 12'nin kovası, 12'nin 5'e göre kalanı olan 2'dir.",
+    "p, kova 2'nin başını, yani 22'nin düğümünü gösterir.",
+    "p'nin gösterdiği düğümün anahtarı 22, aranan 12 değil. İlerlenir.",
+    "p, gösterdiği düğümün sonraki alanını alır, artık 7'nin düğümünde.",
+    "Anahtar 7, 12'ye eşit değil, ilerlenir.",
+    "p, 12'nin düğümüne geçer.",
+    "Anahtar 12'ye eşit. Döngü koşulu yanlış olur ve döngü durur.",
+    "Fonksiyon p'yi döndürür: anahtar bulundu, 3 düğüm gezildi.",
+    "Şimdi 17 aranır. 17'nin 5'e göre kalanı da 2.",
+    "p yine listenin başı olan 22'nin düğümünü gösterir.",
+    "22, 17'ye eşit değil, ilerlenir.",
+    "p, 7'nin düğümüne geçer.",
+    "7 de 17 değil, ilerlenir.",
+    "p, 12'nin düğümüne geçer.",
+    "12 de 17'ye eşit değil, ilerlenir.",
+    "Son düğümün sonraki alanı NULL, p artık NULL.",
+    "p NULL olduğu için liste bitti, döngüden çıkılır.",
+    "Fonksiyon NULL döndürür: 17 tabloda yok. Başarısız aramada zincirin tamamı, yani 3 düğüm tarandı."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "Bu slaytta zincirleme silmeyi 7 anahtarıyla izleyeceğiz. 7, kova 2'deki zincirin ortasında, 22 ile 12 arasında duruyor.",
+    "Kova indisi 7'nin 5'e göre kalanı, yani 2.",
+    "p listenin başını gösterir, önceki işaretçisi NULL ile başlar.",
+    "p'nin gösterdiği düğümün anahtarı 22, 7'ye eşit değil. Döngüye girilir.",
+    "Önceki işaretçisi 22'nin düğümünü, p de 7'nin düğümünü gösterir.",
+    "Şimdi p'nin gösterdiği anahtar 7. Döngü biter.",
+    "p NULL değil, yani anahtar bulundu.",
+    "Önceki işaretçisi NULL olmadığı için önceki düğümün sonraki alanına p'nin sonraki alanı yazılır. 22 artık doğrudan 12'yi gösterir ve 7 zincirden çıkar.",
+    "free ile düğümün belleği bırakılır. Bundan sonra p kullanılmamalıdır, çünkü sarkan bir işaretçi olmuştur.",
+    "Fonksiyon doğru döndürür. Baştaki düğüm silinseydi önceki işaretçisi NULL kalırdı ve kovanın baş işaretçisi güncellenirdi."
+   ]
+  },
+  {
+   "slide": 25,
+   "steps": [
+    "Bu slaytta açık adreslemede silmenin tuzağını göreceğiz. Doğrusal yoklamalı tablodan 13'ü sileceğiz. 24'ün ev adresi 2'ydi, yuva 2 ve 3 dolu olduğu için 24 yuva 4'e yerleşmişti.",
+    "Silmek için yuva 2'yi BOS yaptığımızı düşünelim.",
+    "Bu durumda 24 arandığında arama ev adresi olan yuva 2'yi boş görür ve anahtarın tabloda olmadığına karar verir. Oysa 24 tabloda, yuva 4'te duruyor.",
+    "Doğrusu yuvayı BOS yapmak yerine SILINDI durumuyla, yani silindi işaretiyle işaretlemektir.",
+    "Arama silindi işaretini boş saymaz, yuva 3 ve 4'e devam eder ve 24'ü bulur. Ekleme ise bu yuvayı yeniden kullanabilir. Çok silme yapılan tablolarda işaretler birikir ve ara sıra yeniden hash'leme gerekir."
+   ]
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "Bu slaytta silme fonksiyonunu 13 ile, ardından aramayı 24 ile izleyeceğiz. Silme önce öğenin yerini bulmak için aramayı çağırır.",
+    "Arama içinde ev adresi hesaplanır: 13'ün 11'e göre kalanı 2.",
+    "Yuva 2 DOLU ve anahtarı 13. Arama tek yoklamada 2 döndürür.",
+    "Silme fonksiyonuna 2 döndü, sıfırdan küçük olmadığı için silinecek öğe var.",
+    "Yuva 2'nin durumu SILINDI yapılır, yani silindi işareti konur.",
+    "Silme doğru döndürür.",
+    "Şimdi 24 aranır. Ev adresi 24'ün 11'e göre kalanı, yani 2.",
+    "Yuva 2 silindi işaretli. Bu durum BOS sayılmaz, arama devam eder ve i 3 olur.",
+    "Yuva 3'te 11 var, başka anahtar. i 4'e ilerler.",
+    "Yuva 4 DOLU ve anahtarı 24. Arama 4 döndürür, anahtar 3 yoklamada bulundu. Silindi işareti sayesinde arama yarıda kesilmedi."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "Yük faktörü alfa, n bölü m'dir ve beklenen yoklama sayısını belirler. Tablo başarılı ve başarısız arama maliyetlerini veriyor. Zincirlemede başarılı arama yaklaşık 1 artı alfa bölü 2, başarısız arama 1 artı alfa düğüm gerektirir. Alfa 0,9 olsa bile bu değerler 2'nin altında kalır. Doğrusal yoklamada Knuth'un formülleri geçerlidir ve alfa 1'e yaklaştıkça maliyet hızla artar. Alfa 0,9 iken başarısız arama ortalama 50,5 yoklama ister. Düzgün hash varsayımıyla açık adreslemede başarısız arama 1 bölü 1 eksi alfa yoklamadır, bu da alfa 0,9 için 10 eder. Alfa sabit tutulursa bütün işlemler ortalama sabit zamandadır. Pratikte açık adreslemede alfa 0,5 ile 0,7 arasında, zincirlemede 1 civarında tutulur. Eşik aşılınca tablo büyütülür."
+  },
+  {
+   "slide": 28,
+   "text": "Tablo büyütülürken yeniden hash'leme yapılır. Bunun için tablo, dinamik bir dizi, boyut m ve dolu yuva sayısı n tutan bir yapı olarak tanımlanır. Her eklemeden sonra n'nin iki katı m'yi aşıyorsa, yani alfa yarımı geçtiyse tablo, m'nin iki katından sonraki ilk asal boyuta büyütülür. Öğeleri yeni diziye olduğu gibi kopyalamak yetmez. Hash fonksiyonu m'ye bağlı olduğu için öğeler yeni tabloda başka yuvalara düşer, hepsi yeniden eklenmelidir. Boyut her seferinde iki katına çıktığında n ekleme için toplam kopyalama 2n'yi aşmaz. Bu yüzden ekleme başına amortize maliyet sabittir. Yeniden hash'leme silindi işaretlerini de temizler."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "Bu slaytta yeniden boyutlandırma fonksiyonunu izleyeceğiz. Eski tablo 5 yuvalı ve 3 öğeli, alfa 0,6 ve yarımı aştı. Tablo, yaklaşık iki katı olan asal sayı 11'e büyütülecek.",
+    "Eski dizinin adresi ve boyutu saklanır, çünkü öğeler oradan okunacak.",
+    "calloc ile 11 yuvalık sıfırlanmış bir dizi alınır. Sıfır BOS'a karşılık geldiği için bütün yuvalar boştur.",
+    "Bellek alındı, NULL değil. Tablo yeni diziye bağlanır, m 11 ve n sıfır yapılır.",
+    "Eski dizi baştan taranır. Eski dizinin 0 numaralı yuvası BOS, atlanır.",
+    "1 numaralı yuva da BOS, atlanır.",
+    "Eski dizinin 2 numaralı yuvasında 7 var. Yeniden hash'lenir: 7'nin 11'e göre kalanı 7, yeni tabloda yuva 7'ye yazılır. Eski ev adresi 2'ydi.",
+    "3 numaralı yuvada 12 var. 12'nin 11'e göre kalanı 1, yuva 1'e yazılır. Eski ev adresi yine 2'ydi.",
+    "4 numaralı yuvada 3 var. 3'ün 11'e göre kalanı 3, yuva 3'e yazılır.",
+    "Eski dizi free ile bırakılır. Yeni yük faktörü 3 bölü 11, yaklaşık 0,27.",
+    "Fonksiyon doğru döndürür. Bütün öğeler yeniden eklendi, işlemin maliyeti n artı m mertebesindedir."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "Bu slayt etkileşimli bir laboratuvardır. Ekranda 11 yuvalı, doğrusal yoklamalı bir tablo, ekleme, arama ve silme fonksiyonlarının C kodu ve işlem düğmeleri bulunur. Bir anahtar girip ekleme, arama ya da silme yaptırdığınızda kod satır satır çalışır, vurgulanan satır ve yoklanan yuva her adımda gösterilir. Hazır senaryolar da vardır: bu bölümde izlediğimiz 22, 1, 13, 11, 24, 33 eklemeleri ve aramalar, 13'ün silinip 24'ün aranması ve bir birincil kümelenme örneği. Laboratuvarı sunum sayfasında açıp kendiniz deneyin."
+  },
+  {
+   "slide": 31,
+   "text": "Hangi yöntemin seçileceğini özetleyelim. Zincirlemede yük faktörü 1'i aşabilir, tablo dolmaz, yalnızca yavaşlar. Silme basittir ve silindi işareti gerekmez. Kötü bir hash fonksiyonuna karşı da daha dayanıklıdır. Buna karşılık her düğüm için ek bir işaretçi ve bir malloc maliyeti vardır ve bellek dağınık olduğu için önbellek dostu değildir. Açık adreslemede ek işaretçi yoktur, bellek bitişiktir ve önbellek dostudur. Ama yük faktörü 1'i geçemez ve 1'e yaklaştıkça maliyet hızla artar. Silme için silindi işareti gerekir ve kümelenmeye karşı çift hash gibi iyi bir yoklama seçilmelidir. Kural olarak öğe sayısı öngörülemiyorsa ve çok silme varsa zincirleme, bellek ve hız kritikse, silme az ve yük faktörü düşük tutulabiliyorsa açık adresleme tercih edilir."
+  },
+  {
+   "slide": 32,
+   "text": "İşlemlerin karmaşıklığını özetleyelim. Yük faktörü sabit tutulduğunda arama, ekleme ve silme ortalama sabit zamandadır. En kötü durumda üçü de n mertebesindedir, bu da bütün anahtarlar aynı kovaya düştüğünde olur. Zincirde başa ekleme ise her zaman sabit zamandadır. Yeniden boyutlandırma n artı m mertebesindedir, ama ekleme başına amortize maliyeti sabittir. Hash tablosu sıra tutmadığı için sıralı gezinmede öğeleri ayrıca sıralamak gerekir, en küçük ya da en büyük öğe de ancak bütün tablo taranarak bulunur. En kötü durum kötü niyetli girdilerle bilerek tetiklenebilir, buna hash flooding denir. Önlem, fonksiyonu çalışma anında rastgele bir aileden seçmektir. Buna evrensel hash denir ve CLRS'de anlatılır."
+  },
+  {
+   "slide": 33,
+   "text": "Sık yapılan hatalara bakalım. Birincisi, negatif anahtarda kalan işlecinin negatif sonuç verip dizi dışına yazılmasıdır. İkincisi, m'yi 10 ya da 2'nin bir kuvveti seçip yalnızca son basamaklara veya bitlere bakmaktır. Üçüncüsü, açık adreslemede silinen yuvayı BOS yapmaktır, bu durumda aramalar yarıda kalır. Dördüncüsü, tablo doluyken sonsuz döngüye girmektir, deneme sayısı m ile sınırlanmalıdır. Beşincisi, malloc sonucunu denetlememek ve free edilmiş bir düğümü kullanmaktır. Altıncısı, yeniden boyutlandırmada öğeleri yeniden hash'lemeden eski indisleriyle kopyalamaktır."
+  },
+  {
+   "slide": 34,
+   "text": "Alıştırmalar slaytında altı soru var. İlkinde 7 yuvalı tabloya doğrusal yoklamayla 10, 17, 24 ve 3 eklenince tablonun ne olacağı soruluyor. İkincisinde aynı anahtarlar zincirlemeyle yerleştirilip en uzun zincirin uzunluğu isteniyor. Üçüncüsü 11 yuvalı tabloda karesel yoklama dizisini yazmanızı, dördüncüsü alfa 0,9 iken başarısız aramanın beklenen yoklama sayısını bulmanızı istiyor. Beşincisinde ab ve ba dizgileri için toplama hash'i ile polinom hash'ini karşılaştıracaksınız. Sonuncusu, eklemenin silindi işaretli yuvaya yazmadan önce neden arama yapması gerektiğini soruyor. Cevaplar slaytta gizli, önce kendiniz çözmeyi deneyin."
+  },
+  {
+   "slide": 35,
+   "text": "Bölümü özetleyelim. Hash tablosunun fikri, konumu anahtardan hesaplamak ve böylece arama, ekleme ve silmeyi ortalama sabit zamanda yapmaktır. Hash fonksiyonu olarak asal m ile bölme yöntemini, A yaklaşık 0,618 ile çarpma yöntemini, katlamayı ve polinom dizgi hash'ini gördük. Açık adreslemede doğrusal yoklama, karesel yoklama ve çift hash'i, bunların kümelenme davranışını ve silindi işaretini inceledik. Zincirlemede her kova bir bağlı listedir, başa ekleme sabit zamanda ve silme kolaydır. Yük faktörü küçük tutulmalı, eşik aşılınca tablo yeniden boyutlandırılmalıdır. Sınırlar da vardır: hash tablosu sıra bilgisi tutmaz, en kötü durum n mertebesindedir ve buna karşı evrensel hash kullanılabilir."
+  },
+  {
+   "slide": 36,
+   "text": "Bu bölüm için kaynaklar şunlardır. Horowitz, Sahni ve Anderson-Freed'in Fundamentals of Data Structures'in C kitabının sekizinci bölümü. Cormen ve arkadaşlarının Introduction to Algorithms kitabının on birinci bölümü. Sedgewick'in Algorithms'in C kitabının on dördüncü bölümü. Knuth'un The Art of Computer Programming serisinin üçüncü cildinde altıncı bölümün dördüncü kısmı."
+  },
+  {
+   "slide": 37,
+   "text": "Bölüm 14, Hash Tabloları burada bitiyor. Sonraki bölüm: Bölüm 15: Çizgeler."
+  }
+ ]
+}

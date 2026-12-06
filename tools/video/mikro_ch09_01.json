@@ -1,0 +1,344 @@
+{
+ "deck": "files/microprocessors/sunumlar/Bolum_09_01_Makrolar.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Mikroişlemciler dersinde Bölüm dokuz nokta birin konusu makrolar. Makro kavramını, MACRO ve ENDM ile tanımlamayı, genişletmeyi ve parametre tuzaklarını göreceğiz. Ardından makroyu prosedürle karşılaştırıp boyut hesabı yapacağız, LOCAL direktifini, PUTC ve POWER makrolarını ve emu8086.inc kütüphanesini inceleyeceğiz."
+  },
+  {
+   "slide": 2,
+   "text": "Bu bölümün sonunda MACRO ve ENDM ile parametreli makro yazabileceksiniz. Assembler'ın bir makro çağrısını metin olarak nasıl açtığını izleyeceksiniz. Makro ile prosedürü boyut, hız ve kullanım açısından karşılaştırıp duruma uygun olanı seçebileceksiniz. Etiket içeren makrolarda Duplicate declaration hatasını LOCAL direktifiyle önlemeyi öğreneceksiniz. Ekrana karakter yazan PUTC makrosunu ve üs alan POWER makrosunu adım adım çalıştıracağız. Son olarak parametre yan etkilerini, yazmaç bozulmasını ve sınır durumlarını fark etmeyi göreceğiz."
+  },
+  {
+   "slide": 3,
+   "text": "Makrolar prosedürlere benzer, tekrar eden bir kod parçasına bir ad verirler. Ancak çalışma anında çağrılmazlar. Derleme aşamasında assembler makro adını gördüğü yere onun gövdesini gerçek komutlar olarak yazar. Kodda hiç kullanılmayan bir makro görmezden gelinir ve makine koduna tek bayt eklemez. Prosedürden bir farkı da şudur: makro, kullanıldığı satırdan önce tanımlanmalıdır, çünkü assembler tanımadığı bir makroyu açamaz. Şekilde PUTC A çağrısı derleyici tarafından PUSH, MOV, INT ve POP komutlarına açılıyor. Ortaya çıkan makine kodunda hiçbir çağrı komutu yok."
+  },
+  {
+   "slide": 4,
+   "text": "Bir makro, adı, MACRO sözcüğü ve virgülle ayrılmış parametrelerle başlar. Ardından gövdedeki komutlar gelir, ENDM direktifi gövdeyi bitirir. Prosedürün sonundaki ENDP'den farklı olarak ENDM'den önce ad yeniden yazılmaz. Makroyu kullanmak için adını bir komut gibi yazıp ardından değerleri veririz. Çağrıdaki değerler biçimsel parametrelerin yerine metin olarak konur. Şekildeki örnekte üçüncü parametreye D X verildiği için MOV C X, p3 satırı MOV C X, D X olur. Parametre yazmaç, bellek ya da sabit olabilir. Assembler yalnızca metni değiştirir, oluşan komutun geçerli olup olmadığına genişletmeden sonra bakılır."
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "Bu slaytta MyMacro'nun iki çağrısının nasıl açıldığını izleyeceğiz. Önce tanım okunur: assembler makronun adını ve p1, p2, p3 parametrelerini öğrenir, henüz kod üretmez.",
+    "İlk çağrı MyMacro 1, 2, 3. Buna göre p1 yerine 1, p2 yerine 2, p3 yerine 3 konacak.",
+    "Gövdenin birinci satırı MOV A X, p1 idi. p1 yerine 1 yazıldı ve satır MOV A X, 1 oldu.",
+    "İkinci satırda p2 yerine 2 konur ve satır MOV B X, 2 olur.",
+    "Üçüncü satırda p3 yerine 3 konur ve satır MOV C X, 3 olur. Birinci çağrı üç komuta açıldı.",
+    "İkinci çağrı MyMacro 4, 5, D X. Bu kez p1 4, p2 5, p3 ise D X yazmacı oluyor.",
+    "Birinci satır MOV A X, 4 oldu.",
+    "İkinci satır MOV B X, 5 oldu.",
+    "Üçüncü satırda p3 yerine D X metni konur ve MOV C X, D X komutu oluşur. Parametre bir yazmaç adı da olabilir.",
+    "emu8086'nın gösterdiği sonuçta iki çağrı altı komuta açıldı. Sabitler on altılık biçimde gösterilir, örneğin 1 sayısı on altılık sıfır sıfır sıfır bir olarak görünür."
+   ]
+  },
+  {
+   "slide": 6,
+   "steps": [
+    "Şimdi açılmış kodu emu8086'da adım adım çalıştırıyoruz. Yüklemeden sonra C X on altılık 12, yani 18 gösterir. Bu programın bayt cinsinden boyutudur. S P on altılık F F F E.",
+    "İlk komut A X yazmacına 1 yükler.",
+    "B X yazmacı 2 oldu.",
+    "C X yazmacı 3 oldu. Birinci çağrı burada bitti, arada hiç CALL ya da RET çalışmadı.",
+    "İkinci çağrının ilk komutu A X yazmacına 4 yükler.",
+    "B X yazmacı 5 oldu.",
+    "C X yazmacına D X kopyalanır. D X başlangıçta sıfır olduğu için C X de sıfır olur.",
+    "RET çalışır ve program biter. Makro kodu boyunca S P hiç değişmedi, çünkü gövdesinde PUSH ya da POP olmayan bir makro yığını kullanmaz."
+   ]
+  },
+  {
+   "slide": 7,
+   "steps": [
+    "Bu slaytta bir parametre tuzağını izleyeceğiz. MyMacro B X, A X, 0 çağrısıyla A X ile B X'in takas edileceği sanılıyor.",
+    "A X yazmacına on altılık bir bir bir bir yüklenir.",
+    "B X yazmacına on altılık 2222 yüklenir.",
+    "Makronun birinci satırı MOV A X, B X oldu. A X artık on altılık 2222.",
+    "İkinci satır MOV B X, A X. Programcı eski A X değerini, yani bir bir bir bir'i bekliyordu. Ama A X bir önceki satırda değiştiği için B X yine 2222 oldu.",
+    "Üçüncü satır C X yazmacına sıfır yazar.",
+    "Sonuçta A X ve B X ikisi de on altılık 2222, bir bir bir bir değeri kayboldu. Makro parametresi kullanıldığı satırda okunan bir metindir, gövdenin değiştirdiği yazmaçlar parametre olarak verilmemelidir."
+   ]
+  },
+  {
+   "slide": 8,
+   "text": "TOPLA makrosu x ile y'yi toplayıp sonucu z'ye yazıyor. Aynı makro farklı parametrelerle farklı komutlara açılır. TOPLA a, b, c ve TOPLA B X, 5, C X geçerli komutlar üretir. TOPLA a, b, 7 çağrısında son satır MOV 7, A X olur ve hedef sabit olamayacağı için hata verir. k bayt boyutunda bir değişkense MOV A X, k satırında boyut uyuşmazlığı çıkar. Parametre eksik verilirse yerine boş metin konur ve eksik işlenenli bir komut oluşur. Hata makronun kullanıldığı satırda bildirilir ama nedeni gövdededir, bu yüzden hata iletisini anlamak için açılım düşünülür. MASM'da REQ eki bir parametreyi zorunlu yapar, parametreye varsayılan değer de verilebilir."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "Bu slaytta TOPLA makrosunun iki açılımını bellek değişkenleriyle izleyeceğiz. a on altılık 1200, b on altılık 0345. Birinci açılımda x yerine a yazıldı, A X on altılık 1200 oldu.",
+    "ADD A X, b çalışır. On altılık 1200 ile 0345'in toplamı 1545.",
+    "MOV c, A X ile c on altılık 1545 olur. Bellekten belleğe toplama yapılamadığı için makro A X'i ara yazmaç olarak kullanır.",
+    "İkinci açılım TOPLA c, 5, d. Aynı gövde, başka metin. x yerine c geldi, A X on altılık 1545.",
+    "y bu kez 5 sabiti. ADD A X, 5 ile A X on altılık 154A olur.",
+    "MOV d, A X ile d on altılık 154A olur. İki açılım altı komut üretti, makro A X'i bozdu ve çağıran bunu bilmelidir.",
+    "RET çalışır. İki açılım 19 bayt, RET ile birlikte 20 bayt tutar. Her TOPLA kullanımı gövdeyi yeniden yazar."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "Parametreye bir ifade verildiğinde de yalnızca metin yerine konur. İşleç önceliği, ifadenin yerleştiği satırda yeniden uygulanır. ALAN makrosu en ile boyu çarpıyor. ALAN 2 artı 3, 4 çağrısı 2 artı 3 çarpı 4 ifadesine açılır. Çarpma önce yapıldığı için A X 14 olur, beklenen ise 20 idi. Çözüm, gövdede her parametreyi paranteze almaktır, o zaman sonuç 20 çıkar. FARK 10, 4 artı 1 çağrısı da aynı nedenle 10 eksi 4 artı 1, yani 7 verir. Bu ifadeler derleme anında hesaplanır. Bu yüzden ALAN B X, 2 hata verir. Bir yazmacı çarpmak için MUL ya da SHL komutu gerekir."
+  },
+  {
+   "slide": 11,
+   "text": "Bu slayt etkileşimli bir makro genişletici. Üstte bir makro seçilir: MyMacro, PUTC ya da POWER. Yanındaki üç kutuya parametreler, bir kutuya da kullanım sayısı yazılır. Altta solda çağrı satırları, sağda assembler'ın ürettiği kod görünür. Kullanım sayısını artırarak açılan kodun nasıl büyüdüğünü görebilirsiniz. Alttaki not şunu hatırlatıyor: aynı gövde bir prosedür olsaydı gövde ve RET bir kez yazılır, her kullanım yalnızca üç baytlık bir CALL olurdu. Bu aracı sunum sayfasında kendiniz deneyin."
+  },
+  {
+   "slide": 12,
+   "text": "Prosedür CALL komutuyla çağrılır ve bellekte belirli bir adreste tek kopya olarak durur. Çağrıldığında işlemci denetimi bu bölgeye aktarır, RET ile denetim programın ana kısmına döner. Dönüş adresi yığında saklanır. Aynı prosedür yüz kez çağrılsa da dosya pek büyümez, çünkü yakın CALL komutu yalnızca üç bayttır. Parametreler yığınla ya da yazmaçlarla geçirilir. Prosedür, adı ve ENDP direktifiyle biter. Örnekteki YAZ A prosedürü A X'i saklayıp ekrana A harfi yazıyor. Ana programdaki iki CALL aynı tek kopyaya gidiyor."
+  },
+  {
+   "slide": 13,
+   "text": "Makro ise yalnızca adı yazılarak kullanılır, CALL yoktur. Program kodunda doğrudan genişletilir. Aynı makro yüz kez kullanılırsa assembler onu yüz kez açar ve çalıştırılabilir dosya giderek büyür. Parametreler makro adının ardından yazılır, makro ENDM ile biter. Gövdede etiket varsa ve makro birden fazla kullanılırsa Duplicate declaration hatası çıkabilir, bunun için LOCAL direktifi kullanılır. Şekilde PUTC A ve PUTC B ayrı ayrı sekizer baytlık koda açılıyor. İki kopya arasındaki tek fark, A L'ye yüklenen karakter baytı."
+  },
+  {
+   "slide": 14,
+   "text": "Bu tablo iki yöntemi karşılaştırıyor. Makro derleme anında metin değiştirme ile, prosedür çalışma anında CALL ve RET ile işlenir. Makro her kullanımda gövdesi kadar yer tutar. Prosedürün gövdesi bir kez yazılır, her çağrı üç bayt ekler. Makro daha hızlıdır, çünkü CALL, RET ve yığın erişimi yoktur. Makro kullanımdan önce tanımlanmalı ve etiketler için LOCAL gerektirir, prosedür herhangi bir yerde tanımlanabilir. Genel kural şudur: kısa, sık kullanılan ve hız isteyen kod makro, uzun ve çok yerde kullanılan kod prosedür olur. İkisi birlikte de kullanılabilir. Makro parametreleri yazmaçlara koyup bir prosedürü çağırabilir."
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "Bu slaytta PUTC gövdesi için kod boyutunu bir, on ve yüz kullanımda karşılaştırıyoruz. Bir kullanımda makro 8 bayt, prosedür ise gövde, RET ve CALL ile 12 bayt tutar. Burada makro daha küçük.",
+    "On kullanımda makro 80 bayt. Prosedür 9 bayt artı on CALL için 30 bayt, toplam 39 bayt.",
+    "Yüz kullanımda makro 800 bayt, prosedür 309 bayt, fark kullanım sayısıyla büyür. Hızda ise durum terstir, her CALL ve RET çifti 8086'da yaklaşık 27 saat turu ekler."
+   ]
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "Bu alıştırmada beş durum için makro mu prosedür mü kullanılacağına karar veriyoruz. Her durumda kopya sayısı ve CALL ile RET maliyeti birlikte tartılır, önce kendiniz karar verin.",
+    "Birinci durum, 200 yerde ekrana tek karakter yazmak. Makro 1600 bayt, prosedür 609 bayt tutar. Boyut önemliyse prosedür, hız önemliyse makro seçilir.",
+    "İkinci durum, iki yazmacı takas etmek. XCHG zaten tek komut olduğu için okunabilirlik adına makro yeterlidir, prosedür gereksiz yük getirir.",
+    "Üçüncü durum, 3 yerde kullanılan 300 baytlık bir sıralama algoritması. Makro 900 bayt, prosedür 309 bayt tutar, açıkça prosedür seçilir.",
+    "Dördüncü durum, sıkı bir döngüde her turda yapılan iki komutluk iş. CALL ve RET maliyeti işin kendisinden büyük olduğu için makro seçilir.",
+    "Beşinci durumda ikisi birlikte kullanılır. Makro değeri A X'e koyar ve print num prosedürünü çağırır, emu8086.inc de böyle çalışır."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Bu slaytta makronun parametreyi hazırladığı, prosedürün işi yaptığı bir program izleyeceğiz. YAZ RAKAM makrosu iki satıra açıldı: A L'ye rakamı koyar ve rakam yaz prosedürünü çağırır. İlk kopya A L'yi 4 yapar.",
+    "CALL, dönüş adresi olan on altılık 0105'i yığına iter. S P on altılık F F F C olur ve I P prosedüre geçer.",
+    "Prosedür A L'ye on altılık 30 ekler, A L on altılık 34, yani 4 karakteri olur. A H on altılık 0E yapılır ve kesme ekrana 4 yazar.",
+    "RET yığından on altılık 0105'i çeker, S P yine F F F E olur. Yürütme makronun ilk kopyasından sonraki satırda sürer.",
+    "Makronun ikinci kopyası A L'yi 7 yapar. Her kopya yalnızca beş bayttır, iki bayt MOV ve üç bayt CALL.",
+    "Yine CALL çalışır, bu kez dönüş adresi on altılık 010A. Prosedür aynı, dönüş adresi farklı.",
+    "Aynı tek prosedür kopyası çalışır. A L on altılık 37, yani 7 karakteri olur ve ekranda 47 görünür.",
+    "RET on altılık 010A adresine döner. Yığın yine boşaldı, çağıranın S P değeri korundu.",
+    "Program biter. On kullanımda bu düzen 57 bayt tutar, gövdenin tamamı makroda olsaydı 80 bayt tutardı."
+   ]
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Bu slaytta gövdesinde RET bulunan bir makronun ne yaptığını izleyeceğiz. Birinci açılım YAZ A, A L on altılık 41 olur.",
+    "A H on altılık 0E yapılır ve on altılık 10 numaralı kesme ekrana A yazar.",
+    "Şimdi makronun gövdesindeki RET çalışır. Makroya CALL ile gelinmedi, RET yığının tepesindeki sıfırı alır ve I P sıfır olur.",
+    "Sıfır adresindeki on altılık 20 numaralı kesme programı bitirir. YAZ B hiç çalışmadı, ekranda yalnızca A var. RET yalnızca CALL ile girilen prosedürde anlamlıdır."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "Bu tablo makroyu EQU ve prosedürle karşılaştırıyor. EQU tek bir değerin ya da ifadenin yerine konur ve parametresi yoktur. Makro bir ya da daha çok satırın yerine konur ve metin parametreleri alır. Prosedürde ise hiçbir şey yerine konmaz, CALL ile oraya gidilir. EQU ile makro derleme anında, prosedür çalışma anında işlenir. EQU bellekte yer kaplamaz, makro her kullanımda gövdesi kadar yer tutar, prosedür tek kopyadır. EQU ile makro, assembler'ın kaynak üzerinde yaptığı metin işlemleridir ve işlemci ikisini de hiç görmez. Tek bir sayıya ad vermek için EQU, kısa kalıplar için makro, uzun işler için prosedür seçilir."
+  },
+  {
+   "slide": 20,
+   "text": "Gövdesinde etiket olan bir makro iki kez kullanılırsa sorun çıkar. BEKLE makrosu ilk adlı etikette C X'i azaltıyor ve C X sıfır olana kadar bu etikete dönüyor. Program bu makroyu bir kez C X 5 iken, bir kez de C X 9 iken kullanıyor. Genişletmeden sonra assembler aynı ilk etiketini iki kez görür. emu8086 bu durumda Duplicate declaration hatası verir, çünkü atlamanın hangi ilk etiketine gideceği belirsizdir."
+  },
+  {
+   "slide": 21,
+   "text": "Çözüm LOCAL direktifidir. LOCAL, makro gövdesinin ilk satırı olmalıdır, yani MACRO satırından hemen sonra gelir. Burada listelenen adlar her genişletmede assembler tarafından benzersiz adlarla değiştirilir. MASM bu adları iki soru işaretinin ardından gelen 0000, sıfır sıfır sıfır bir gibi numaralarla üretir. Örnekteki MyMacro2'de label1 ve label2 etiketleri var. Birinci kullanımda bunlar sıfır sıfır sıfır sıfır ve 0001, ikinci kullanımda 0002 ve 0003 numaralı adları alır. LOCAL etiketler, değişkenler ve makro içindeki prosedür adları için kullanılabilir."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "Bu slaytta MyMacro2'yi A X 2 iken çalıştırıyoruz. Ekrandaki kodda etiketler LOCAL ile benzersiz adlara dönüştürülmüş.",
+    "A X yazmacına 2 yüklenir.",
+    "CMP A X, 2 çalışır. 2 eksi 2 sıfır olduğu için sıfır bayrağı 1 olur.",
+    "Sıfır bayrağı 1 olduğundan JE, sıfır sıfır sıfır sıfır numaralı etikete, yani label1'e atlar.",
+    "INC A X ile A X 3 olur.",
+    "ADD A X, 2 ile A X 5 olur.",
+    "Program biter. A X 3 olsaydı label2'ye atlanır, sonuç yine 5 olurdu. A X 7 olsaydı hiç atlama olmaz, sonuç 10 olurdu."
+   ]
+  },
+  {
+   "slide": 23,
+   "steps": [
+    "Bu slaytta LOCAL kullanan BEKLE makrosunun iki kopyasını izleyeceğiz. İlk etiketi birinci kopyada sıfır sıfır sıfır sıfır adını ve on altılık 0103 adresini, ikinci kopyada sıfır sıfır sıfır bir adını ve on altılık 0109 adresini aldı. C X 3 yapılır.",
+    "Birinci tur: DEC C X ile C X 2 olur, sıfır bayrağı 0. JNZ on altılık 0103 adresine döner.",
+    "İkinci tur: C X 1 olur, sıfır bayrağı yine 0, döngü 0103 adresine döner.",
+    "Üçüncü tur: C X sıfır olur ve sıfır bayrağı 1 olur. JNZ atlamaz, birinci kopya bitti.",
+    "Makronun ikinci kullanımı için C X 2 yapılır.",
+    "İkinci kopyada DEC C X ile C X 1 olur. JNZ birinci kopyanın etiketine değil, on altılık 0109 adresindeki kendi etiketine döner.",
+    "C X sıfır, sıfır bayrağı 1 olur ve döngü biter. Aynı etiket iki kez tanımlanmadığı için Duplicate declaration hatası yok.",
+    "RET ile program biter. Toplam 5 kez DEC komutu çalıştı."
+   ]
+  },
+  {
+   "slide": 24,
+   "steps": [
+    "Bu slaytta iki değerden büyüğünü bulan BUYUK makrosunun iki açılımını izleyeceğiz. x 7, y eksi 3. Birinci açılımda A X, x'in değeri olan 7'yi alır.",
+    "CMP A X, y çalışır. 7 eksi eksi 3, yani 10 bulunur. İşaret bayrağı 0, taşma bayrağı 0.",
+    "JGE işaretli karşılaştırma yapar. İşaret bayrağı taşma bayrağına eşit olduğu için sıfır sıfır sıfır sıfır etiketine atlanır. LOCAL bu kopyadaki ok etiketini sıfır sıfır sıfır sıfır yaptı.",
+    "m1 değişkenine 7 yazılır.",
+    "İkinci açılım BUYUK y, 4, m2. A X eksi 3, yani on altılık F F F D olur. CMP A X, 4 eksi 7 sonucunu verir, işaret bayrağı 1, taşma bayrağı 0.",
+    "İşaret bayrağı taşma bayrağından farklı olduğu için JGE atlamaz. İkinci kopyanın etiketi 0001, birincisiyle çakışmadı.",
+    "Büyük olan ikinci parametredir, A X 4 olur.",
+    "m2 değişkenine 4 yazılır ve RET çalışır. JAE kullanılsaydı eksi 3 işaretsiz olarak 65533 sayılır ve m2 eksi 3 olurdu."
+   ]
+  },
+  {
+   "slide": 25,
+   "text": "PUTC makrosu char parametresindeki karakteri ekrana yazar ve imleci bir sağa ilerletir. Bunun için BIOS'un on altılık 10 numaralı kesmesini, A H on altılık 0E iken kullanır. Bu teletype çıkışıdır. A L'deki karakter imlecin bulunduğu yere yazılır, satır başı, satır atlama, zil ve geri silme gibi kontrol karakterleri de yorumlanır. Makro A X'i kullandığı için başta onu yığına iter, sonda geri alır. Böylece çağıranın A X değeri bozulmaz. Bu makro emu8086.inc kütüphanesindeki PUTC ile aynıdır. Örnek programda PUTC B'den sonraki RET programı bitirir. O olmasa işlemci programın arkasındaki rastgele baytları çalıştırmaya devam ederdi."
+  },
+  {
+   "slide": 26,
+   "steps": [
+    "Bu slaytta PUTC A ve PUTC B'nin açılmış kodunu yığınla birlikte izleyeceğiz. Yüklemeden sonra C X on altılık 11, yani 17. İki kopya sekizer bayt, bir bayt da RET. Ekran boş.",
+    "PUSH A X ile A X'in değeri olan sıfır yığına saklanır, S P on altılık F F F C olur.",
+    "A L on altılık 41 olur, bu A karakteridir.",
+    "A H on altılık 0E yapılır, A X on altılık 0E41 olur.",
+    "Kesme ekrana A yazar ve imleç bir ilerler.",
+    "POP A X ile A X eski değeri olan sıfıra döner, S P yine F F F E.",
+    "İkinci kopya başlar, A X yine yığına saklanır.",
+    "A L on altılık 42 olur, bu B karakteridir.",
+    "A X on altılık 0E42 olur.",
+    "Kesme çalışır ve ekranda A B görünür.",
+    "A X yeniden sıfır olur. Makro çağıranın A X değerini bozmadı.",
+    "RET ile program biter. emu8086 ekranında çıktı A B, her PUTC kopyası sekiz bayt tutar."
+   ]
+  },
+  {
+   "slide": 27,
+   "text": "PUTC'deki A X'i saklama kalıbı büyük makrolarda dört yazmaca çıkar. Bu kalıp da bir makro olabilir. SAKLA makrosu A X, B X, C X ve D X'i sırayla yığına iter. GERI AL makrosu bunları ters sırayla çeker, çünkü yığında son giren ilk çıkar. Sıra aynı yazılırsa A X ile D X, B X ile C X yer değiştirir. Her SAKLA ve GERI AL çifti 8 bayt ve 8 yığın erişimi ekler, bu 8086'da yaklaşık 76 saat turudur. İki makro aynı gövdede birlikte kullanılmalıdır, araya giren koşullu bir çıkış yığını dengesiz bırakır. 80186 ve sonrasında PUSHA ve POPA bu işi tek komutla yapar, 8086'da bu komutlar yoktur."
+  },
+  {
+   "slide": 28,
+   "text": "POWER makrosu b tabanının e'inci kuvvetini hesaplayıp sonucu r'ye yazar. A X'i 1 ile başlatır, C X'e üssü, B X'e tabanı koyar. Döngüde MUL B X ile A X'i tabanla çarpar ve LOOP ile bu işi e kez tekrarlar. Sonunda A X'i r'ye yazar. MUL B X işaretsiz çarpmadır ve sonucu D X ile A X ikilisine yazar, bu yüzden D X de değişir. LOOP komutu C X'i bir azaltır, C X sıfır değilse etikete atlar. Örnek programda taban 2, üs 3 ve sonuç result değişkenine yazılıyor."
+  },
+  {
+   "slide": 29,
+   "steps": [
+    "Bu slaytta POWER makrosunu taban 2 ve üs 3 ile adım adım izleyeceğiz. Veriler kodun hemen arkasında, base on altılık 0113, exponent 0115, result 0117 adresinde.",
+    "A X 1 yapılır, bu geçici sonuçtur.",
+    "C X'e üs yüklenir, C X 3 olur.",
+    "B X'e taban yüklenir, B X 2 olur.",
+    "Birinci tur: MUL ile 1 çarpı 2 hesaplanır, A X 2 olur.",
+    "LOOP C X'i 2'ye indirir. C X sıfır olmadığı için döngü başına dönülür.",
+    "İkinci tur: 2 çarpı 2, A X 4 olur.",
+    "LOOP ile C X 1 olur, döngü yine döner.",
+    "Üçüncü tur: 4 çarpı 2, A X 8 olur.",
+    "LOOP ile C X sıfır olur ve döngüden çıkılır.",
+    "Sonuç result değişkenine yazılır. Bellekteki değer 8, yani 2'nin küpü.",
+    "RET ile program biter. D X sıfır kaldığı için elde bayrağı 0. Sonuç 16 biti aşsaydı yüksek kısım D X'te kalır ve makro yanlış sonuç verirdi."
+   ]
+  },
+  {
+   "slide": 30,
+   "text": "Bu makronun dört tuzağı var. Birincisi üs sıfır olduğunda ortaya çıkar. C X sıfırken LOOP önce C X'i azaltır, C X on altılık F F F F olur ve döngü 65.536 kez döner. Oysa sonuç 1 olmalıydı, çözüm JCXZ komutudur. İkincisi powerloop etiketi LOCAL değildir, makro ikinci kez kullanılınca Duplicate declaration hatası alınır. Üçüncüsü A X, B X, C X ve MUL yüzünden D X değişir. Dördüncüsü sonuç 65.535'i aşarsa yüksek kısım D X'te kalır ve yazılmaz. Düzeltilmiş sürümde etiketler LOCAL yapılır, B X, C X ve D X başta yığına saklanıp sonda geri alınır, döngüden önce JCXZ ile üssün sıfır olup olmadığına bakılır."
+  },
+  {
+   "slide": 31,
+   "steps": [
+    "Bu slaytta düzeltilmiş POWER makrosunu taban 7 ve üs 2 ile izleyeceğiz. Çağıranın B X, C X ve D X değerleri on altılık 0AAA, 0BBB ve 0CCC. Makro önce üçünü yığına saklar, S P on altılık F F F 8 olur.",
+    "A X 1, C X üs olan 2, B X taban olan 7 olur. Yazmaçlar artık makronun kullanımında.",
+    "JCXZ çalışır. C X 2 olduğu için atlama yok. Üs sıfır olsaydı doğrudan sona gidilir ve sonuç 1 olurdu.",
+    "Birinci MUL: 1 çarpı 7, A X 7 olur. MUL D X'i de yazar, D X sıfır olur.",
+    "LOOP ile C X 1 olur ve döngü başa döner.",
+    "İkinci MUL: 7 çarpı 7, A X on altılık 31, yani 49 olur.",
+    "LOOP ile C X sıfır olur ve döngüden çıkılır.",
+    "sonuc değişkenine 49 yazılır, bu 7'nin karesidir. Etiketler LOCAL ile sıfır sıfır sıfır sıfır ve sıfır sıfır sıfır bir adını aldı.",
+    "Üç POP, PUSH'ların ters sırasıyla çalışır. D X, C X ve B X eski değerlerine döner, S P F F F E olur. Makro yalnızca A X'i değiştirdi.",
+    "RET ile program biter."
+   ]
+  },
+  {
+   "slide": 32,
+   "steps": [
+    "Bu slaytta iç içe makroların nasıl açıldığını görüyoruz. PRINT2'nin gövdesindeki iki satır da birer PUTC çağrısıdır. Önce dıştaki makro açılır ve PUTC O ile PUTC K satırları oluşur.",
+    "Ardından assembler iç makroları da açar. Tek satırlık PRINT2 çağrısı on komut, yani 16 bayt üretir ve ekrana O K yazar. PUTC, PRINT2'den önce tanımlanmış olmalıdır."
+   ]
+  },
+  {
+   "slide": 33,
+   "text": "Sık kullanılan makrolar ayrı bir dosyada toplanır ve INCLUDE direktifiyle programa eklenir. emu8086 ile gelen emu8086.inc böyle bir kütüphanedir. Kullanılmayan makrolar kod üretmediği için büyük bir kütüphaneyi eklemek dosyayı büyütmez. Makrolar başka makroları da çağırabilir. Kütüphane, makroların yanında DEFINE ile başlayan makrolarla prosedürler de sunar, örneğin DEFINE SCAN NUM. Tablodaki PUTC tek karakter, PRINT bir metin yazar. PRINTN metni yazdıktan sonra yeni satıra geçer. GOTOXY imleci taşır, CURSOROFF imleci gizler. Örnek program imleci 10. sütun ve 5. satıra taşıyıp Merhaba ve bir ünlem işareti yazıyor."
+  },
+  {
+   "slide": 34,
+   "steps": [
+    "Bu slaytta emu8086.inc'deki PRINT makrosunun PRINT O K çağrısıyla açılmış hâlini izleyeceğiz. Makro A X ve S I'yı kullanacağı için önce ikisini yığına saklar.",
+    "Dizgi makronun içinde, kodun arasına gömülü. On altılık 0104 adresinde O, K ve sıfır baytı var. JMP, işlemcinin bu baytları komut sanmaması için üzerinden atlar.",
+    "LEA ile S I dizginin adresi olan on altılık 0104'ü alır. LOCAL adları her PRINT için yenidir.",
+    "A L, S I'nın gösterdiği bellek gözünden on altılık 4F, yani O karakterini alır. Dizgi kod kesiminde olduğu için C S öneki kullanılır. Değer sıfır değil, devam edilir.",
+    "S I bir ilerler, kesme ekrana O yazar ve JMP döngü başına döner.",
+    "A L on altılık 4B, yani K karakteri olur. Bu sonlandırıcı değil.",
+    "K de yazılır ve ekranda O K görünür.",
+    "A L sıfır olur. CMP ile sıfır bayrağı 1 olur ve JZ çıkışa atlar.",
+    "S I ve A X yığından geri alınır. Makro çağıranın yazmaçlarını bozmadı.",
+    "RET ile program biter. Tek satırlık PRINT O K, 26 baytlık kod ve veri üretti. PRINTN aynı işi yapıp sonuna satır başı ve satır atlama ekler."
+   ]
+  },
+  {
+   "slide": 35,
+   "text": "MASM ve TASM'da makro yazarken metni parçalamak ve birleştirmek için özel işleçler vardır. Ve işareti, parametreyi bitişik metne ekler. Örneğin SIFIRLA B çağrısı XOR B X, B X komutunu üretir. Bu işaret olmadan r X tek bir ad sayılır ve parametre yerine konmaz. Açılı ayraçlar, virgül ya da boşluk içeren bir metni tek parametre yapar. Ünlem işareti, sonraki karakteri sıradan bir karakter yapar. Yüzde işareti bir ifadeyi hesaplar ve sonucu metin olarak koyar, örneğin 4 çarpı 8 yerine 32 yazılır. İki noktalı virgülle başlayan açıklama yalnızca tanımda görünür ve açılıma kopyalanmaz. Tek noktalı virgülle yazılan açıklama ise her açılımda tekrarlanır."
+  },
+  {
+   "slide": 36,
+   "text": "Tekrar blokları adı olmayan ve tanımlandığı yerde hemen açılan makrolardır, ENDM ile biterler. REPT gövdeyi verilen sayı kadar yazar. Örnekte REPT 3 üç tane SHL A X, 1 üretir ve A X 8 ile çarpılmış olur. IRP listedeki her öğe için gövdeyi bir kez yazar, burada A X, B X ve C X için üç PUSH komutu oluşur. IRPC metindeki her karakter için bir kez yazar, O K metninden PUTC O ve PUTC K çıkar. MASM 6'da IRP ve IRPC, FOR ve FORC adlarıyla da yazılır. Sayaç gerekmez ama kod büyür, REPT 100 gövdeyi yüz kez kopyalar. LOOP ise tek kopyayla çalışır. En yaygın kullanım derleme anında sayı, maske ya da kare tabloları üretmektir."
+  },
+  {
+   "slide": 37,
+   "steps": [
+    "Bu slaytta REPT ile derlemede üretilmiş bir kare tablosunu kullanan programı izleyeceğiz. Bellekte yalnızca sekiz baytlık tablo var. LEA ile B X tablonun adresi olan on altılık 010E'yi alır.",
+    "A L 5 yapılır. Bu hem karesi aranan sayı hem de tablo indisidir.",
+    "XLAT, B X ile A L'nin toplamının gösterdiği bellek gözünü A L'ye okur. Tablonun 5 numaralı öğesi 25, yani on altılık 19. Çarpma yapılmadı, değer tablodan okundu.",
+    "İlk sonuç D L'de saklanır, D L on altılık 19 olur.",
+    "A L 7 yapılır ve XLAT tablonun 7 numaralı öğesini okur: 49, yani on altılık 31.",
+    "ADD A L, D L ile 49 ve 25 toplanır. Sonuç 74, yani on altılık 4A, bu 5'in ve 7'nin karelerinin toplamıdır.",
+    "RET ile program biter. XLAT 11 saat turu sürer, 8 bitlik MUL ise 8086'da 70 ile 77 tur arasındadır."
+   ]
+  },
+  {
+   "slide": 38,
+   "text": "Koşullu derleme direktifleri, hangi satırların koda gireceğine derleme anında karar verir. KAYDIR makrosunda IFB direktifi n parametresinin boş olup olmadığına bakar. n verilmediyse tek bir SHL komutu yazılır, verildiyse önce C L'ye n yüklenir, sonra kaydırma yapılır. İkinci örnekte HATA AYIKLA sembolü 1 olduğu için yıldız yazan satır yalnızca deneme sürümüne girer. Tabloda IF ifadenin sıfırdan farklı olmasına, IFE sıfır olmasına bakar. IFB ve IFNB parametrenin boş ya da dolu olmasına, IFIDN ve IFDIF iki metnin aynı ya da farklı olmasına bakar. Seçilmeyen dal makine koduna hiç girmez. EXITM açılımı o noktada bitirir. IFIDN ile gövdenin bozacağı bir yazmacın parametre olarak verilmesi yakalanabilir."
+  },
+  {
+   "slide": 39,
+   "steps": [
+    "Bu slaytta KAYDIR makrosunun iki çağrısının açılmış hâlini izleyeceğiz. A X 5, B X 3 yapılır, bunlar kaydırılacak değerlerdir.",
+    "KAYDIR A X çağrısında n boş, IFB dalı seçildi ve tek komut SHL A X, 1 yazıldı. A X 10, yani on altılık 0A olur.",
+    "KAYDIR B X, 3 çağrısında n 3, ELSE dalı seçildi ve MOV C L, 3 yazıldı. 8086'da 1'den büyük kaydırma sayısı C L'de verilir.",
+    "SHL B X, C L ile 3 sekizle çarpılır ve B X 24, yani on altılık 18 olur. Aynı makro iki ve dört baytlık iki farklı kod üretti.",
+    "RET ile program biter. Birinci açılım C L'ye dokunmadı, yalnız ikinci açılım değiştirdi. Hangi dalın yazılacağına assembler karar verdi."
+   ]
+  },
+  {
+   "slide": 40,
+   "text": "emu8086'nın öykünücü penceresindeki komut listesi makro adlarını değil, açılmış komutları gösterir. Tek adım çalıştırma da bu komutlar üzerinde ilerler. MASM'da liste dosyasında açılımın ne kadarının görüneceği direktiflerle seçilir. LISTMACROALL bütün satırları, LISTMACRO yalnız kod üretenleri gösterir, NOLISTMACRO açılımı gizler. Gövdedeki bir hata, makronun kullanıldığı her satırda ayrı ayrı bildirilir. Aynı hata birkaç kez görülüyorsa neden çoğunlukla gövdededir. Yeni bir makro önce düz kod olarak yazılıp denenir, çalıştıktan sonra parametreli makroya dönüştürülür. LOCAL etiketleri numaralı adlar aldığı için öykünücüde hangi kopyanın çalıştığını bu numaralar gösterir."
+  },
+  {
+   "slide": 41,
+   "text": "Bu slaytta sık yapılan makro hatalarını topluyoruz. Makroyu kullanımdan sonra tanımlamak çağrının açılamamasına yol açar, tanımlar dosyanın başına ya da INCLUDE dosyasına konur. ENDM unutulursa dosyanın geri kalanı makro gövdesi sayılır ve hata çok aşağıdaki bir satırda görünür. Etiketi LOCAL yapmamak ikinci kullanımda Duplicate declaration hatası verir. Gövdeye konan RET, çağıranın dönüş adresini alır. Gövdenin bozduğu bir yazmacı parametre olarak vermek, değerin okunmadan değişmesine yol açabilir. Parantezsiz ifade işleç önceliğini değiştirir. REPT bir döngü değildir, kopya üretir, çalışma anında tekrar için LOOP gerekir. Uzun bir gövdeyi çok kullanmak kodu büyütür, böyle bir iş prosedüre taşınır."
+  },
+  {
+   "slide": 42,
+   "text": "Bu laboratuvar slaytında makro açılımını adım adım izleyen bir öykünücü var. Hazır örnek programlar arasından biri seçilir: MyMacro, parametre tuzağı, TOPLA, LOCAL kullanan BEKLE ve BUYUK, düzeltilmiş POWER, iç içe makrolar, REPT ile kare tablosu, koşullu açılım, IRP ve IRPC, son olarak da emu8086.inc ile ekran çıktısı. Her örnekte kaynak koddaki makro çağrılarının nasıl açıldığını görüp programı adım adım çalıştırabilirsiniz. Bu bölümde izlediğimiz örnekleri sunum sayfasında kendiniz çalıştırın, parametreleri değiştirip açılımın nasıl değiştiğine bakın."
+  },
+  {
+   "slide": 43,
+   "text": "Özetleyelim. Makro, ad, MACRO sözcüğü ve parametrelerle başlar, ENDM ile biter ve kullanımdan önce tanımlanır. Genişletme derleme anında yapılan bir metin değiştirmedir, çalışma anında CALL yoktur. Parametreler metin olarak yerine konur ve değerleri kullanıldıkları satırda okunur. Makro her kullanımda gövdesi kadar büyür ama daha hızlıdır. Prosedür her çağrıda üç baytlık CALL ve CALL ile RET maliyeti getirir. LOCAL, gövdenin ilk satırında etiketleri her genişletmede benzersiz yapar. Makronun değiştirdiği yazmaçlar PUTC'deki gibi PUSH ve POP ile korunur. LOOP'tan önce C X'in sıfır olup olmadığı JCXZ ile denetlenir."
+  },
+  {
+   "slide": 44,
+   "text": "Bu slaytta altı alıştırma var. MyMacro A X, B X, C X çağrısının açılımını yazmanız ve gereksiz satırları bulmanız isteniyor. İki sözcük değişkenini toplayıp üçüncüsüne yazan TOPLA makrosunu yazmanız, PUTC 50 kez kullanıldığında makro ve prosedür olarak kaç bayt tutacağını hesaplamanız gerekiyor. POWER iki kez kullanılınca hangi hatanın alındığını ve nasıl düzeltileceğini, üs sıfırken özgün makronun kaç kez MUL çalıştırdığını bulmanız isteniyor. Son soru, bir makronun A X dışında yazmaç bozmaması için hangi komutların ekleneceği. Cevaplar slaytın altında, önce kendiniz deneyin."
+  },
+  {
+   "slide": 45,
+   "text": "Bu bölüm için kaynaklar şunlar: emu8086 yardım belgelerindeki 8086 Assembler Tutorial'ın makrolar bölümü ve emu8086.inc açıklaması, Microsoft'un MASM Programmer's Guide kitabı, K. R. Irvine'in Assembly Language for x86 Processors kitabının yedinci baskısının onuncu bölümü ve B. B. Brey'in The Intel Microprocessors kitabının sekizinci baskısı."
+  },
+  {
+   "slide": 46,
+   "text": "Bölüm dokuz nokta bir, makrolar burada bitiyor. Sonraki bölüm, Bölüm dokuz nokta iki: emu8086.inc Kütüphanesi. Bu bölümün terimlerine terim sözlüğünden bakabilirsiniz."
+  }
+ ]
+}

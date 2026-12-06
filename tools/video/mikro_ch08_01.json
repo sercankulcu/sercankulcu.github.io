@@ -1,0 +1,244 @@
+{
+ "deck": "files/microprocessors/sunumlar/Bolum_08_01_Yigin.html",
+ "voice": "tr-TR-AhmetNeural",
+ "avatar": false,
+ "segments": [
+  {
+   "slide": 1,
+   "text": "Mikroişlemciler dersi, Bölüm 8.1: Yığın. Bu bölümde yığının son giren ilk çıkar düzenini, S S ve S P yazmaçlarıyla adreslenmesini, PUSH ve POP komutlarını, yığındaki bayt sırasını, yazmaç saklama ve takas işlemlerini, PUSHF ve POPF komutlarını ve yığın güvenliğini ele alacağız."
+  },
+  {
+   "slide": 2,
+   "text": "Bölümün sonunda şunları yapabilmeniz bekleniyor. 8086 yığınının S S ve S P ile nasıl adreslendiğini ve neden aşağı doğru büyüdüğünü açıklamak. PUSH ve POP için geçerli işlenen türlerini bilmek ve her komutta S P yazmacının nasıl değiştiğini adım adım izlemek. Yığını yazmaçları saklamak, geri yüklemek ve takas etmek için doğru sırayla kullanmak. Bayrak yazmacını PUSHF ve POPF ile saklayıp geri yüklemek. Dengesiz PUSH ve POP, taşma ve yanlış sıralama hatalarını tanımak. Son olarak emu8086'da programı tek adım çalıştırırken yazmaç ve yığın pencerelerini yorumlamak."
+  },
+  {
+   "slide": 3,
+   "text": "Yığın, geçici verileri saklamak için ayrılmış bir bellek alanıdır. Günlük hayattaki üst üste konmuş tabaklar gibi düşünülebilir: yeni tabak en üste konur, alınırken de en üstteki alınır. CALL komutu prosedürün dönüş adresini yığına koyar, RET bu değeri alıp o adrese döner. INT bir kesmeyi çağırdığında bayrak yazmacı, C S ve I P yığına saklanır, IRET ile kesmeden dönülür. PUSH 16 bitlik bir değeri yığına koyar, POP 16 bitlik bir değeri yığından alır. Yığını programcı, işlemci, işletim sistemi ve BIOS yordamları kullanır. 8086'da yığına her zaman bir sözcük, yani 2 bayt yazılır. Bu yüzden A L yazmacını tek başına yığına koymak geçersizdir. Yığın yüksek adresten düşük adrese doğru, yani aşağı doğru büyür."
+  },
+  {
+   "slide": 4,
+   "steps": [
+    "Bu slaytta yığına beş sayı konup sonra geri alınacak ve çıkış sırası izlenecek. Başlangıçta yığın boştur.",
+    "PUSH ile 1 değeri yığının üstüne konur.",
+    "2 değeri yığına konur ve 1'in üstüne yerleşir.",
+    "3 değeri yığının üstüne konur.",
+    "4 değeri yığının üstüne konur.",
+    "5 değeri yığına konur. Artık yığının en üstünde son giren 5 vardır.",
+    "İlk POP en üstteki 5'i çıkarır. Çıkış sırası şimdilik yalnız 5'tir.",
+    "İkinci POP 4'ü çıkarır. Çıkış sırası 5, 4 oldu.",
+    "Sıradaki POP 3'ü çıkarır. Çıkış sırası 5, 4, 3.",
+    "POP ile 2 çıkar. Yığında yalnız ilk konan 1 kaldı.",
+    "Son POP 1'i çıkarır ve yığın yeniden boşalır. Değerler 5, 4, 3, 2, 1 olarak, yani konuldukları sıranın tersiyle geri geldi."
+   ]
+  },
+  {
+   "slide": 5,
+   "steps": [
+    "Bu slaytta yığının üstünün fiziksel adresi adım adım hesaplanacak. Yığın kesimi S S yazmacı on altılık 0700'dür, emu8086 COM programında bütün kesim yazmaçlarına bu değeri verir.",
+    "Kesim değeri 16 ile çarpılır. On altılık sistemde bu, sağa bir sıfır eklemek demektir ve on altılık 07000 elde edilir.",
+    "Bunun üzerine bağıl konum olarak yığın işaretçisi S P eklenir. S P yazmacının değeri on altılık F F F E'dir.",
+    "Toplam, on altılık 16 F F E olur. Yığının üstü 20 bitlik fiziksel adres olarak bu bellek gözündedir."
+   ]
+  },
+  {
+   "slide": 6,
+   "text": "COM programında kod, veri ve yığın aynı 64 kilobaytlık kesimi paylaşır. Kesimin başındaki ilk 256 bayt P S P alanıdır. Program on altılık sıfır bir sıfır sıfır adresinden başlayıp yukarı doğru yerleşir. Yığın ise on altılık F F F E adresinden başlar ve aşağı doğru büyür. Aradaki boş alan genellikle ikisine de yeter. Her PUSH S P yazmacını 2 azaltır, her POP 2 artırır. Çok fazla PUSH yapılırsa yığın aşağı inerek kodun ya da verinin üzerine yazabilir. Bu duruma yığın taşması denir. Şekilde dört kesim yazmacının da aynı değeri gösterdiği tek kesim düzeni görülüyor."
+  },
+  {
+   "slide": 7,
+   "text": "PUSH komutu dört tür işlenen kabul eder. Genel amaçlı yazmaçlar, örneğin A X, B X, B P ya da S P. Kesim yazmaçları, örneğin D S. Bellek işlenenleri, örneğin B X'in gösterdiği bellek gözü ya da 16 bitlik bir değişken. Sabit değerle PUSH ise 8086 ve 8088'de yoktur, 80186 ile gelmiştir. emu8086 bunu kabul eder ama gerçek 8086 için değer önce A X yazmacına taşınıp sonra yığına konmalıdır. Yalnız 16 bitlik işlenenler kullanılabilir, A L ya da bayt boyutlu bir değişken hatalıdır. Bayraklar için ayrı bir komut olan PUSHF vardır. Bir ayrıntı daha: 8086'da PUSH S P, S P azaltıldıktan sonraki değeri yazar, 80286 ve sonrası azaltmadan önceki değeri yazar."
+  },
+  {
+   "slide": 8,
+   "text": "POP komutu da genel amaçlı yazmaçlara, kesim yazmaçlarına ve 16 bitlik bellek gözlerine yazabilir. Tek istisna C S yazmacıdır. C S tek başına değiştirilirse I P aynı kalırken program rastgele bir yere atlar. Bu yüzden C S yalnız uzak dönüş, IRET ya da uzak atlama ve çağırma komutlarıyla birlikte değişir. POP için sabit işlenen anlamsızdır, çünkü alınan değer bir yere yazılmalıdır. PUSH ve POP bayrakları değiştirmez, yalnız POPF bayrak yazmacının tamamını yığından yükler. Sık kullanılan bir deyim, PUSH C S ardından POP D S yazmaktır. Kesim yazmaçları arasında doğrudan MOV olmadığı için C S'nin değeri bu yolla D S'ye kopyalanır."
+  },
+  {
+   "slide": 9,
+   "steps": [
+    "Bu slaytta PUSH ve POP komutlarının iki aşaması yığın şeması üzerinde izlenecek. Başlangıçta S P on altılık F F F E'yi gösteriyor, A X yazmacında on altılık 1234 var. F F F E gözünde DOS'un koyduğu sıfır değeri durur.",
+    "PUSH A X'in ilk aşaması: S P yazmacından 2 çıkarılır ve S P on altılık F F F C olur. Yeni üst hücre henüz yazılmadı.",
+    "İkinci aşamada kaynak değer S S ve S P'nin gösterdiği adrese yazılır. F F F C gözüne on altılık 1234 kondu.",
+    "POP B X'in ilk aşaması: S P'nin gösterdiği gözdeki değer okunur ve B X yazmacına on altılık 1234 yazılır.",
+    "İkinci aşamada S P'ye 2 eklenir ve yeniden on altılık F F F E olur. F F F C'deki 1234 silinmez, yalnız artık yığının dışında kalır. PUSH önce azaltıp sonra yazar, POP önce okuyup sonra artırır, böylece S P her an dolu olan en üst hücreyi gösterir."
+   ]
+  },
+  {
+   "slide": 10,
+   "text": "8086 bir sözcüğü belleğe düşük bayt önce gelecek biçimde yazar. Buna little-endian düzen denir. A X yazmacında on altılık 1234 varken PUSH A X yapılırsa F F F C adresine on altılık 34, yani A L'nin değeri, F F F D adresine on altılık 12, yani A H'nin değeri yazılır. Şekilde aynı veri solda sözcük olarak, sağda bayt bayt görülüyor. emu8086'nın yığın penceresi sözcükleri, bellek penceresi baytları gösterir, ikisi aynı veriyi farklı biçimde sunar. S P her zaman çift bir değerde tutulmalıdır. Tek adresteki sözcük erişimi 8086'da fazladan bir yol döngüsü harcar."
+  },
+  {
+   "slide": 11,
+   "text": "Tablo, yığını kullanan komutların neyi değiştirdiğini özetliyor. PUSH ve PUSHF S P'yi 2 azaltır, POP ve POPF 2 artırır. POP okuduğu değeri bellekten silmez. Yakın CALL dönüş adresini yığına koyar ve I P'yi hedefe götürür, yakın RET bu adresi geri alır. INT komutu bayrakları, C S ve I P'yi saklar, S P'yi 6 azaltır ve kesme bayrağı ile tuzak bayrağını sıfırlar. IRET bu üç değeri geri yükler. Bayrakları değiştiren yalnız POPF, INT ve IRET'tir. Bu nedenle bir karşılaştırmanın sonucu, yani bayraklar, PUSH ve POP arasında güvenle taşınabilir. Bayrağı saklamak gerekiyorsa PUSHF ve POPF kullanılır."
+  },
+  {
+   "slide": 12,
+   "steps": [
+    "Bu slaytta dört komutluk ilk programı adım adım çalıştıracağız ve yazmaçlarla yığını izleyeceğiz. emu8086 COM programını yüklediğinde kesim yazmaçları on altılık 0700, I P on altılık 0100, S P on altılık F F F E olur.",
+    "MOV A X, 42 çalıştı. Buradaki 42 onluk bir sayıdır, bu yüzden A X yazmacına on altılık 2A yazılır.",
+    "PUSH A X ile S P on altılık F F F C'ye iner ve bu göze on altılık 2A konur.",
+    "POP B X üstteki değeri B X'e alır, B X de on altılık 2A olur ve S P yeniden F F F E'ye döner. Değer A X'ten B X'e yığın üzerinden kopyalandı.",
+    "RET yığındaki sıfır değerini I P'ye alır. Program P S P'nin başına döner ve orada duran on altılık 20 numaralı kesme programı sonlandırır."
+   ]
+  },
+  {
+   "slide": 13,
+   "steps": [
+    "Bu programda 1, 2 ve 3 sırayla yığına konacak, sonra B X yazmacına geri alınacak. Başlangıçta S P on altılık F F F E'dir.",
+    "A X yazmacına 1 yazıldı.",
+    "PUSH ile S P on altılık F F F C oldu ve bu göze 1 kondu.",
+    "A X'e 2 yazıldı. A X'in eski değeri olan 1 yığında güvende duruyor.",
+    "İkinci PUSH ile S P on altılık F F F A oldu ve bu göze 2 kondu.",
+    "A X'e 3 yazıldı.",
+    "Üçüncü PUSH ile S P on altılık F F F 8'e indi. Yığında artık üç değer var.",
+    "İlk POP B X en üstteki 3'ü alır, son giren ilk çıkar. S P on altılık F F F A oldu.",
+    "İkinci POP B X'e 2 gelir ve S P on altılık F F F C olur.",
+    "Son POP ile B X 1 olur, S P on altılık F F F E'ye döner. Yığın başlangıç hâline geldi."
+   ]
+  },
+  {
+   "slide": 14,
+   "steps": [
+    "Bu örnekte amaç, A X yazmacını geçici olarak başka bir iş için kullanıp sonra eski değerine döndürmektir. S P on altılık F F F E'de.",
+    "A X yazmacına on altılık 1234 yazıldı.",
+    "PUSH A X ile bu değer yığına saklandı. F F F C gözünde artık on altılık 1234 var.",
+    "A X başka bir iş için kullanıldı ve değeri on altılık 5678 oldu.",
+    "POP A X ile A X eski değerine, on altılık 1234'e döndü. S P de yeniden F F F E oldu.",
+    "RET sıfır adresine döner ve program biter. Prosedürlerin girişte kullandıkları yazmaçları PUSH, çıkışta POP etmesi de bu desenin aynısıdır."
+   ]
+  },
+  {
+   "slide": 15,
+   "steps": [
+    "Bu programda iki yazmacın değeri yığın kullanılarak takas edilecek. Yükleme sonrasında C X yazmacında programın bayt sayısı olan on altılık B, yani 11 durur. S P on altılık F F F E'dir.",
+    "A X yazmacına on altılık 1212 yazıldı.",
+    "B X yazmacına on altılık 3434 yazıldı.",
+    "PUSH A X ile F F F C gözüne on altılık 1212 kondu, S P de F F F C oldu.",
+    "PUSH B X ile F F F A gözüne on altılık 3434 kondu, S P F F F A oldu.",
+    "POP A X üstteki on altılık 3434'ü A X'e alır.",
+    "POP B X sıradaki on altılık 1212'yi B X'e alır. İki yazmacın değeri yer değiştirdi.",
+    "RET ile program sona erer. POP komutları ayna sırasıyla, yani önce B X için yazılsaydı değerler yerinde kalırdı. Takası sağlayan son giren ilk çıkar düzenidir."
+   ]
+  },
+  {
+   "slide": 16,
+   "steps": [
+    "Bu örnekte üç yazmaç yığına konup farklı sırayla geri alınacak. Program BIN dosyası olarak yüklendi, C S ve S S on altılık 0100, I P sıfır, S P on altılık F F F E. Yığın başlangıçta boş.",
+    "A X yazmacına 2 yazıldı.",
+    "B X yazmacına 4 yazıldı.",
+    "C X yazmacına 8 yazıldı.",
+    "PUSH A X ile S P on altılık F F F C oldu ve bu göze 2 kondu.",
+    "PUSH B X ile S P on altılık F F F A oldu ve bu göze 4 kondu.",
+    "PUSH C X ile S P on altılık F F F 8 oldu ve bu göze 8 kondu.",
+    "POP A X üstteki değeri alır, A X artık 8'dir.",
+    "POP B X ortadaki 4'ü alır. B X'in değeri değişmedi.",
+    "POP C X en alttaki 2'yi alır ve S P F F F E'ye döner. Sonuçta A X ile C X'in değerleri yer değiştirdi."
+   ]
+  },
+  {
+   "slide": 17,
+   "steps": [
+    "Bu programda ABC metni yığın yardımıyla ekrana ters sırada yazdırılacak. Metin bellekte on altılık 0117 adresinde duruyor.",
+    "S I yazmacına metnin adresi, on altılık 0117 yazıldı.",
+    "Döngü sayacı C X yazmacına 3 yazıldı.",
+    "A L yazmacına S I'nın gösterdiği bellek gözündeki A harfi, yani on altılık 41 okundu.",
+    "PUSH A X ile A harfi yığına kondu. A H sıfır olduğu için yığına on altılık 0041 yazıldı.",
+    "S I bir artırıldı ve on altılık 0118 oldu, sıradaki karakteri gösteriyor.",
+    "LOOP komutu C X'i 1 azalttı. C X 2 olduğu için döngünün başına dönülür.",
+    "A L yazmacına B harfi, yani on altılık 42 okundu.",
+    "PUSH A X ile B harfi yığına kondu, S P on altılık F F F A oldu.",
+    "S I on altılık 0119 oldu.",
+    "LOOP sonrasında C X 1 oldu, döngü sürer.",
+    "A L yazmacına C harfi, yani on altılık 43 okundu.",
+    "PUSH A X ile C harfi yığına kondu. S P on altılık F F F 8, yığında üç karakter var.",
+    "S I on altılık 011 A oldu.",
+    "LOOP sonrasında C X sıfır oldu ve ilk döngü biter.",
+    "İkinci döngü için C X yazmacına yeniden 3 yazıldı.",
+    "POP D X üstteki değeri alır. D L yazmacında C harfi var, son giren ilk çıkar.",
+    "A H yazmacına 2 yazıldı. Bu, DOS'un karakter yazma işlevidir.",
+    "On altılık 21 numaralı kesme D L'deki C harfini ekrana yazar. A L de on altılık 43 olur.",
+    "LOOP sonrasında C X 2 oldu, döngünün başına dönülür.",
+    "POP D X ile D L yazmacına B harfi gelir.",
+    "A H yine 2 yapılır, karakter yazma işlevi seçilir.",
+    "Kesme B harfini ekrana yazar. Ekranda artık C B görünüyor.",
+    "LOOP sonrasında C X 1 oldu, döngü sürer.",
+    "POP D X ile D L yazmacına A harfi gelir. S P yeniden F F F E oldu.",
+    "A H yazmacına 2 yazılır.",
+    "Kesme A harfini ekrana yazar. Ekranda C B A görünüyor.",
+    "LOOP sonrasında C X sıfır oldu ve ikinci döngü biter.",
+    "Ekranda C B A yazıyor. Dizi yığın sayesinde ters çevrildi ve RET ile program biter."
+   ]
+  },
+  {
+   "slide": 18,
+   "steps": [
+    "Bu slaytta kısa bir programın sonunda A X, B X, C X ve S P yazmaçlarının ne olacağını tahmin etmeniz isteniyor. Başlangıçta S P on altılık F F F E. Devam etmeden önce kendiniz çözmeyi deneyin.",
+    "Üç PUSH'tan sonra yığında üstten alta on altılık 3333, 2222 ve bir bir bir bir vardır. S P on altılık F F F 8 olur.",
+    "POP A X ile A X on altılık 3333, POP C X ile C X on altılık 2222 olur. S P on altılık F F F C'dir.",
+    "PUSH A X 3333'ü yeniden yığına koyar, POP B X onu B X'e alır. Ardından gelen POP B X ile B X on altılık bir bir bir bir olur.",
+    "Sonuç: A X on altılık 3333, B X on altılık 1111, C X on altılık 2222 ve S P on altılık F F F E. Dört PUSH ve dört POP yapıldığı için yığın dengelidir."
+   ]
+  },
+  {
+   "slide": 19,
+   "text": "İki yazmacı takas etmenin üç yolu karşılaştırılıyor. Yığın yöntemi dört komut, 4 bayt ve dört bellek erişimi tutar, ama kesim yazmaçları dahil her yazmaç çifti için çalışır. Geçici yazmaç yöntemi üç MOV komutuyla 6 bayt tutar, bellek erişimi gerektirmez ama C X'in değeri bozulur. XCHG A X, B X ise yalnız 1 bayttır, en kısa ve en hızlı yoldur, ancak kesim yazmaçlarıyla kullanılamaz. Yığın yönteminin asıl değeri takas değil, saklamadır. Yazmaçları bir prosedür ya da kesme boyunca korumak, ara sonuçları geçici olarak tutmak ve PUSH D S ardından POP E S gibi kesim yazmaçlarını kopyalamak için kullanılır."
+  },
+  {
+   "slide": 20,
+   "steps": [
+    "Bu programda bir toplamanın bıraktığı bayraklar PUSHF ile saklanıp POPF ile geri yüklenecek. Başlangıçta elde ve sıfır bayrakları temiz, kesme bayrağı 1.",
+    "A X yazmacına on altılık F F F F yazıldı.",
+    "A X'e 1 eklendi. Sonuç 16 bite sığmadığı için A X sıfır olur, elde bayrağı 1 ve sıfır bayrağı 1 olur.",
+    "PUSHF bayrak yazmacının tamamını yığına koyar. Yığına on altılık F 2 5 7 yazıldı. Bu değerde elde, eşlik, yardımcı elde, sıfır ve kesme bayrakları ile 8086'da hep 1 olan bitler var.",
+    "B X yazmacına 5 yazıldı.",
+    "B X'e 3 eklendi ve sonuç 8 oldu. Elde ve sıfır bayrakları sıfırlandı, önceki toplamanın bayrakları kayboldu.",
+    "POPF yığındaki sözcüğü bayrak yazmacına yükler. Elde bayrağı ve sıfır bayrağı yeniden 1 oldu.",
+    "RET ile program biter. INT bayrakları kendiliğinden saklar, ama normal kodda bir sonucu korumak için PUSHF ve POPF gerekir."
+   ]
+  },
+  {
+   "slide": 21,
+   "text": "PUSH ve POP komutları program çalışırken geçici verileri saklar. Yığının bütünlüğü, her yolda ve her dalda eşit sayıda PUSH ve POP yapılarak korunur. Sayılar eşit olmazsa yığın bozulur ve işletim sistemine dönüş yapılamayabilir. RET, yığının üstünde bir dönüş adresi bekler. COM programında DOS başlangıçta yığına sıfır değerini koyar. RET bu değeri alınca P S P'nin başına gider ve orada duran on altılık 20 numaralı kesme programı sonlandırır. Fazla PUSH varsa RET dönüş adresi yerine son konan veriyi alır ve rastgele bir adrese atlar. Fazla POP varsa dönüş adresi bir yazmaca alınır ve RET yanlış yere döner. Yanlış sırada POP edilirse değerler karışır ve program hata vermeden yanlış çalışır."
+  },
+  {
+   "slide": 22,
+   "steps": [
+    "Bu slaytta POP'u unutulmuş bir PUSH'un sonucunu izleyeceğiz. Program sonunda RET ile DOS'a dönülmesi bekleniyor.",
+    "A X yazmacına on altılık 1234 yazıldı.",
+    "PUSH A X ile bu değer yığına kondu, ama hiç POP edilmeyecek. S P on altılık F F F C'de kaldı.",
+    "RET üstteki sözcüğü dönüş adresi sanar ve I P on altılık 1234 olur. İşlemci o adresteki rastgele baytları komut olarak çalıştırır, program çöker ya da donar. Düzeltmek için RET'ten önce POP A X eklenir, her dal ayrı ayrı sayılır."
+   ]
+  },
+  {
+   "slide": 23,
+   "text": "Yığın taşması, yığına ayrılan alandan fazla değer konması ve S P'nin yığın alanının altına inmesidir. Sonsuz özyineleme ya da döngü içinde POP'suz PUSH buna yol açar. COM programında yığın aşağı inerek kod ve verinin üzerine yazar. 8086 bunu denetlemez, hata verilmez, yalnız bellek bozulur. Alt taşma ise yığına konmamış bir değeri POP etmektir. S P on altılık F F F E iken POP yapılırsa 16 bitlik toplama sarar ve S P sıfır olur. Okunan değer çöptür ya da DOS'un sıfır sözcüğüdür. Yığın alanı, programın en derin çağrı zinciri ve en çok PUSH sayısı düşünülerek seçilir. EXE programlarında STACK direktifiyle ayrı ve yeterli bir yığın kesimi ayrılır."
+  },
+  {
+   "slide": 24,
+   "text": "Yığını güvenli kullanmak için birkaç kural var. Birincisi ayna sırasıdır: A X, B X, C X sırasıyla konan yazmaçlar C X, B X, A X sırasıyla alınır. İkincisi tek çıkıştır: prosedürde birden çok RET yerine tek bir çıkış etiketi kullanılır, POP'lar bir kez yazılır. Üçüncüsü S P'ye doğrudan dokunmamaktır. S P yalnız parametre temizlemek ya da yerel alan ayırmak için toplama veya çıkarmayla değiştirilir. Dördüncüsü B P çerçevesidir. 8086'da S P taban yazmacı olmadığı için yığındaki verilere B P üzerinden erişilir. Beşincisi, D S ya da E S'yi değiştiren yordamlar onları da saklamalıdır. Son olarak emu8086'da RET'ten önce S P'nin girişteki değerine döndüğü denetlenir."
+  },
+  {
+   "slide": 25,
+   "text": "emu8086 ile yığını izlemek için önce program derlenir ve emülatöre yüklenir. Yazmaç panelinde C S, I P, S S ve S P'nin başlangıç değerleri görülür, COM programı için bunlar on altılık 0700, 0100, 0700 ve F F F E'dir. Tek adım düğmesi her basışta bir komut çalıştırır ve değişen yazmaçları vurgular, geri adım ile işlem geri alınabilir. Alttaki stack düğmesi S S ve S P çevresindeki sözcükleri gösteren yığın penceresini açar. Ortadaki bellek listesi baytları gösterir ve little-endian düzen burada görülür. Yükleme sonrasında C X yazmacı programın bayt sayısını tutar. Bu, DOS'un DEBUG programından kalan bir gelenektir ve program buna güvenmemelidir."
+  },
+  {
+   "slide": 26,
+   "text": "Bu slayt, bölümdeki programları çalıştırabileceğiniz bir 8086 laboratuvarıdır. Listeden yedi programdan biri seçilir: PUSH A X ve POP B X, son giren ilk çıkar sırası, yığınla takas, diziyi ters çevirme, PUSHF ve POPF, dengesiz PUSH hatası ve boş yığından POP hatası. Ekranda düzenlenebilir program kodu, yazmaçlar, bayraklar, yığın ve bellek panelleri ile Adım, Oynat, Çalıştır ve Sıfırla düğmeleri bulunur. Adım düğmesi komutları tek tek yürütür ve sıradaki satırı vurgular. Programları sunum sayfasında kendiniz çalıştırıp her adımda S P'nin ve yığının nasıl değiştiğini izleyin."
+  },
+  {
+   "slide": 27,
+   "text": "Bölümü özetleyelim. Yığının üstü S S ve S P ile gösterilir, fiziksel adres S S'nin 16 katına S P eklenerek bulunur. Yığın aşağı doğru büyür: PUSH S P'yi 2 azaltır, POP 2 artırır ve birim her zaman sözcüktür. PUSH ve POP yazmaç, kesim yazmacı ve bellek işlenenleri alır, POP C S yoktur, sabitle PUSH yalnız 80186 ve sonrasında ya da emu8086'da vardır. Değerler ters sırada döner, bu yüzden saklarken ayna sırası, takasta aynı sıra kullanılır. PUSHF ve POPF bayrak yazmacını saklar ve geri yükler, PUSH ve POP bayraklara dokunmaz. Son olarak PUSH ve POP sayıları eşit olmalıdır, COM programında son RET DOS'un sıfır sözcüğünü alır."
+  },
+  {
+   "slide": 28,
+   "text": "Alıştırmalarda beş soru var. Birincisinde verilen S S ve S P değerleriyle PUSH A X sonrası baytların yazıldığı fiziksel adresler soruluyor. İkincisinde bir PUSH ve POP dizisinin sonunda A X, B X ve C X değerleri isteniyor. Üçüncüsünde yalnız PUSH ve POP ile D S'nin değerini E S'ye kopyalamanız bekleniyor. Dördüncüsünde birkaç PUSH, PUSHF ve POP sonrasında S P değeri ve C X'e ne geldiği soruluyor. Beşincisinde A X'i ve bayrakları bir işlem boyunca koruyan diziyi yazmanız isteniyor. Cevaplar slaytta açılabilir, ama önce kendiniz çözmeyi deneyin."
+  },
+  {
+   "slide": 29,
+   "text": "Bu bölümün kaynakları şunlar: Intel'in The 8086 Family User's Manual adlı kılavuzu, Barry Brey'in The Intel Microprocessors kitabı, Kip Irvine'in Assembly Language for x86 Processors kitabı ve emu8086 yardım belgelerindeki yığın konulu öğretici bölüm."
+  },
+  {
+   "slide": 30,
+   "text": "Yığın bölümünü burada bitiriyoruz. Sonraki bölüm: Bölüm 8.2, Prosedürler."
+  }
+ ]
+}
