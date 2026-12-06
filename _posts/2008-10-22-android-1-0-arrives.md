@@ -17,6 +17,6 @@ Android 1.0 lacked many features the iPhone 2.0 (launched July 11, 2008, three m
 
 ## Afterwards
 
-Android 1.5 (Cupcake, April 2009) added a virtual keyboard and video recording, and Android 2.0 (Eclair, October 2009) added multi-touch support. Android surpassed iPhone in US quarterly smartphone unit sales in Q4 2010, driven by availability across dozens of carrier-subsidized handsets at multiple price points. Andy Rubin led the platform through its first decade.
+Android 1.5 (Cupcake, April 2009) added a virtual keyboard and video recording, and Android 2.0 (Eclair, October 2009) added multi-touch support. Android surpassed iPhone in US quarterly smartphone unit sales in Q4 2010, driven by availability across dozens of carrier-subsidized handsets at multiple price points. Andy Rubin led the platform until he left Google's Android division in 2013.
 
 **Sources:** [Android Market now available for users (Android Developers Blog)](https://android-developers.googleblog.com/2008/10/android-market-now-available-for-users.html), [Canalys: Android overtakes Symbian as world's best-selling smartphone platform in Q4 2010 (Engadget)](https://www.engadget.com/2011/01/31/canalys-android-overtakes-symbian-as-worlds-best-selling-smart)

@@ -20,7 +20,7 @@ Unity is Canonical's own shell, built on top of the GNOME libraries and the Comp
 - **The global menu**. An application's menu bar no longer sits inside its window. It moves to the top panel, as on a Mac, and appears only when you move the mouse there.
 - Window buttons stay on the left, where Ubuntu moved them a year ago in 10.04.
 
-Unity first appeared in October 2010, in Ubuntu 10.10 Netbook Edition. A month later Mark Shuttleworth announced that it would become the default for desktops too. So 11.04 is the moment a netbook interface becomes the main interface for everyone. Machines whose graphics cannot run Compiz fall back to a "Ubuntu Classic" GNOME session, and you can also choose that session at the login screen.
+Unity first appeared in October 2010, in Ubuntu 10.10 Netbook Edition. A few weeks later Mark Shuttleworth announced that it would become the default for desktops too. So 11.04 is the moment a netbook interface becomes the main interface for everyone. Machines whose graphics cannot run Compiz fall back to Unity 2D, a version that does not need 3D acceleration, and you can also choose the classic GNOME session at the login screen.
 
 ## Why Canonical did it
 

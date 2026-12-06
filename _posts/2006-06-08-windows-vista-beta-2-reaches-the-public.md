@@ -29,8 +29,10 @@ That is why public feedback mattered. A desktop operating system succeeds or fai
 
 ## What It Taught
 
-Vista's reputation would later become complicated, but the beta marked an important moment in PC history. It showed that visual polish, security, and modernization could not be judged separately from performance and hardware readiness.
+The beta marked an important moment in PC history. It showed that visual polish, security, and modernization could not be judged separately from performance and hardware readiness.
 
-Many ideas associated with Vista matured more successfully in Windows 7. In that sense, Vista Beta 2 was not only a preview of one operating system; it was an early look at the design problems Microsoft had to solve for the next decade of Windows.
+## Afterwards
+
+Vista's reputation later became complicated. Many ideas associated with Vista matured more successfully in Windows 7. In that sense, Vista Beta 2 was not only a preview of one operating system; it was an early look at the design problems Microsoft had to solve for the next decade of Windows.
 
 **Sources:** [Windows Vista Beta 2 Public Release (Microsoft Windows Vista team blog)](https://learn.microsoft.com/en-us/archive/blogs/windowsvista/windows-vista-beta-2-public-release)

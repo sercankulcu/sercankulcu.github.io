@@ -13,7 +13,7 @@ AMD launched Ryzen on March 2, 2017, with three models: Ryzen 7 1800X (8 cores/1
 
 Zen replaced AMD's Bulldozer microarchitecture, which had shipped from 2011 to 2017 and consistently underperformed Intel's equivalent-generation cores in IPC (instructions per clock). Zen introduced simultaneous multithreading (AMD's equivalent of Intel's Hyper-Threading), a larger out-of-order execution window (192-entry reorder buffer), improved branch prediction, and a redesigned cache hierarchy with 512KB L2 and 8MB shared L3 per core complex. AMD manufactured Zen on GlobalFoundries' 14nm FinFET process, the same node Intel had been on since 2014 (Broadwell/Skylake), closing the manufacturing gap that had partly explained Bulldozer's efficiency deficit.
 
-AMD simultaneously announced Threadripper for HEDT and EPYC for servers, all sharing the same Zen core.
+AMD said the same Zen core would also be used in chips for HEDT and servers.
 
 ## Afterwards
 

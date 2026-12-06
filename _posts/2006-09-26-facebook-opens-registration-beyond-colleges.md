@@ -13,7 +13,7 @@ Facebook opened registration to anyone aged 13 or older with a valid email addre
 
 News Feed generated immediate backlash: a student group called "Students Against Facebook News Feed" collected 700,000 members within days, arguing that the feature exposed private behavior without consent. Mark Zuckerberg posted a response on September 8 titled "Calm down. Breathe. We hear you." and added granular privacy controls, but kept the News Feed.
 
-Facebook's technical stack in 2006 was PHP on MySQL with Memcached (distributed caching). Memcached had been open-sourced by Danga Interactive in 2003 and Facebook adopted it aggressively, caching database query results. The social graph — billions of friend relationships, each connection bidirectional, each requiring joins across profiles and activity tables — stressed relational databases in ways that drove Facebook's engineering investment in custom systems.
+Facebook's technical stack in 2006 was PHP on MySQL with Memcached (distributed caching). Memcached had been open-sourced by Danga Interactive in 2003 and Facebook adopted it aggressively, caching database query results. The social graph — a fast-growing web of friend relationships, each connection bidirectional, each requiring joins across profiles and activity tables — stressed relational databases in ways that drove Facebook's engineering investment in custom systems.
 
 ## Afterwards
 

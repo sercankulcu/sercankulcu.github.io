@@ -42,7 +42,7 @@ The Java compiler turns this into bytecode. The JVM or a native compiler turns t
 The full trace from a high-level `if` to a gate:
 
 1. `if (password.equals(storedHash))` — programmer intent
-2. Bytecode: `if_acmpne` — branch if not equal references
+2. Bytecode: `invokevirtual equals` followed by `ifeq` — call the method, then branch if the result is false (0)
 3. Machine code: `CMP` followed by `JNE` — compare and conditional jump
 4. In the processor's ALU: XOR the two values and check if the result is zero
 5. XOR is implemented in gates: for each bit position, two AND gates, two NOT gates, and one OR gate
