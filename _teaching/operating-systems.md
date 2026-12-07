@@ -43,7 +43,7 @@ Operating systems are a fundamental part of modern computing. Operating systems 
 
 İşletim sistemi donanım ile uygulamalar arasında duran ve ikisini birbirine bağlayan yazılımdır. Bu bölümde işletim sisteminin iki rolü (genişletilmiş makine ve kaynak yöneticisi), çekirdek ve kullanıcı modu ile mod geçişi, biriktirme ve kaynak paylaşımı, işletim sistemlerinin nesilden nesile tarihi, işletim sistemi için gereken donanım özeti, G/Ç yöntemlerine genel bakış ve işletim sistemi çeşitleri ele alınır.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_01_Giris.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_01_Giris.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_01_Giris_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_01_Giris_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum01) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab01)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_01_Giris.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_01_Giris.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_01_Giris_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_01_Giris_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum01) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab01) · [▶️ Video](https://youtu.be/fYqrBHE2SaI)
 
 ---
 
@@ -51,7 +51,7 @@ Operating systems are a fundamental part of modern computing. Operating systems 
 
 İşletim sistemi uygulamalara hizmetlerini sistem çağrıları üzerinden sunar. Bölüm; süreç, adres alanı, dosya ve boru gibi temel kavramları, çift modlu çalışma ve zamanlayıcıyla korumayı, sistem çağrılarının işleyişini ve POSIX ile Win32 arayüzlerini, standart C kütüphanesini anlatır. Monolitik, katmanlı, mikro çekirdekli, modüler, hibrit ve exokernel yapılar karşılaştırılır; sanal makinelere kısa bir giriş yapılır ve sistemin açılış süreci adım adım izlenir.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_02_Isletim_Sistemi_Yapilari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_02_Isletim_Sistemi_Yapilari.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_02_Isletim_Sistemi_Yapilari_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_02_Isletim_Sistemi_Yapilari_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum02) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab02)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_02_Isletim_Sistemi_Yapilari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_02_Isletim_Sistemi_Yapilari.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_02_Isletim_Sistemi_Yapilari_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_02_Isletim_Sistemi_Yapilari_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum02) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab02) · [▶️ Video](https://youtu.be/-g64mIv2cJ4)
 
 ---
 
@@ -61,7 +61,7 @@ Operating systems are a fundamental part of modern computing. Operating systems 
 
 Süreç, çalışmakta olan bir programdır. Bu bölümde sürecin bellekteki yerleşimi, fork, exec ve wait ile süreç oluşturma, kabuğun çalışma biçimi, süreç sonlandırma, zombi ve yetim süreçler, süreç durumları ve süreç kontrol bloğu, hazır ve bekleme kuyrukları, bağlam değiştirme ve maliyeti incelenir. Paylaşımlı bellek, ileti geçirme, borular ve soketlerle süreçler arası iletişim de bu bölümdedir.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_03_Surecler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_03_Surecler.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_03_Surecler_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_03_Surecler_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum03) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab03)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_03_Surecler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_03_Surecler.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_03_Surecler_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_03_Surecler_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum03) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab03) · [▶️ Video](https://youtu.be/Mk7O3SsLwvU)
 
 ---
 

@@ -88,7 +88,7 @@ Arama, bir veri kümesinde istenen öğenin yerini bulma problemidir. Bölümde 
 
 Bölümde en kısa yol problem türleri ve hepsinin üzerine kurulduğu gevşetme işlemi tanıtılır. Dijkstra algoritması öncelikli kuyrukla, negatif kenarlara izin veren Bellman-Ford algoritması negatif döngü tespitiyle, tüm çiftler arası en kısa yollar Floyd-Warshall algoritmasıyla çözülür. Sezgisel fonksiyonlarla yönlendirilen A* araması ve ağırlıksız çizgede BFS de ele alınır; algoritmalar örnek çizgeler üzerinde karşılaştırılır.
 
-- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_06_En_Kisa_Yol_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_06_En_Kisa_Yol_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_06_En_Kisa_Yol_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_06_En_Kisa_Yol_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum06/src)
+- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_06_En_Kisa_Yol_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_06_En_Kisa_Yol_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_06_En_Kisa_Yol_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_06_En_Kisa_Yol_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum06/src) · [▶️ Video](https://youtu.be/zr-4gWUzDAc)
 - 🕹️ **Simülatörler:** [En Kısa Yol Algoritmaları Simülatörü](/files/algorithms/sunumlar/Bolum_06_Shortest_Path.html) · [A* Yol Bulma Simülatörü](/files/algorithms/sunumlar/Bolum_06_AStar.html)
 
 ---
@@ -97,7 +97,7 @@ Bölümde en kısa yol problem türleri ve hepsinin üzerine kurulduğu gevşetm
 
 Minimum kapsayan ağaç, bir çizgenin bütün düğümlerini en düşük toplam ağırlıkla birbirine bağlar. Bölümde kesim ve döngü özellikleri ile bunlara dayanan Kruskal, Prim, Borůvka ve ters silme algoritmaları işlenir. Kruskal için ayrık kümeler (union-find) yapısı yol kısaltma ve rütbeye göre birleştirmeyle anlatılır; Prim algoritmasının dizi ve öncelikli kuyruk sürümleri ile Dijkstra algoritmasından farkı gösterilir.
 
-- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_07_Minimum_Kapsayan_Agac_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_07_Minimum_Kapsayan_Agac_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_07_Minimum_Kapsayan_Agac_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_07_Minimum_Kapsayan_Agac_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum07/src)
+- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_07_Minimum_Kapsayan_Agac_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_07_Minimum_Kapsayan_Agac_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_07_Minimum_Kapsayan_Agac_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_07_Minimum_Kapsayan_Agac_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum07/src) · [▶️ Video](https://youtu.be/134X0rEVKcI)
 - 🕹️ **Simülatörler:** [Minimum Kapsayan Ağaç Simülatörü](/files/algorithms/sunumlar/Bolum_07_MST.html)
 
 ---
@@ -106,7 +106,7 @@ Minimum kapsayan ağaç, bir çizgenin bütün düğümlerini en düşük toplam
 
 Ağ akışı, kapasiteli bir ağda kaynaktan hedefe gönderilebilecek en büyük akışı arar. Bölümde kapasite ve korunum kısıtları, artık ağ, artış yolu ve darboğaz kavramları ile maksimum akış–minimum kesim teoremi anlatılır. Ford-Fulkerson yöntemi ile Edmonds-Karp, Dinic ve itme–yeniden etiketleme algoritmaları karmaşıklıkları ve uygulamalarıyla birlikte ele alınır.
 
-- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_08_Ag_Akisi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_08_Ag_Akisi.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_08_Ag_Akisi_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_08_Ag_Akisi_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum08/src)
+- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_08_Ag_Akisi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_08_Ag_Akisi.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_08_Ag_Akisi_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_08_Ag_Akisi_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum08/src) · [▶️ Video](https://youtu.be/_HjMK-QTsV0)
 - 🕹️ **Simülatörler:** [Ağ Akışı Simülatörü](/files/algorithms/sunumlar/Bolum_08_Network_Flow.html)
 
 ---
@@ -117,7 +117,7 @@ Ağ akışı, kapasiteli bir ağda kaynaktan hedefe gönderilebilecek en büyük
 
 Dizgi algoritmaları metin arama, veri sıkıştırma ve biyolojik dizi çözümlemesi gibi alanların temelini oluşturur. Bölümün ilk kısmında kaba kuvvet, Knuth-Morris-Pratt, Boyer-Moore ve Rabin-Karp örüntü eşleştirme algoritmaları işlenir ve karşılaştırılır. İkinci kısımda kayıpsız sıkıştırma; çalışma uzunluğu kodlaması (RLE), LZW ve LZ78 yöntemleriyle anlatılır.
 
-- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum09/src)
+- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum09/src) · [▶️ Video](https://youtu.be/6v6WoyFZZYA)
 - 🕹️ **Simülatörler:** [Dizgi Eşleştirme Algoritmaları](/files/algorithms/sunumlar/Bolum_09_String_Matching.html)
 
 ---
@@ -126,7 +126,7 @@ Dizgi algoritmaları metin arama, veri sıkıştırma ve biyolojik dizi çözüm
 
 Bölüm, sözlüksel sıra ile LSD ve MSD basamak sıralamasıyla dizgi sıralamadan başlar. Düzenli ifadeler, sonlu durum makineleri ve örüntü eşleme otomatı, Levenshtein düzenleme uzaklığının dinamik programlamayla hesaplanması, sonek dizisi ve Burrows–Wheeler dönüşümü işlenir.
 
-- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_10_Ileri_Dizgi_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_10_Ileri_Dizgi_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_10_Ileri_Dizgi_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_10_Ileri_Dizgi_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum10/src)
+- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_10_Ileri_Dizgi_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_10_Ileri_Dizgi_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_10_Ileri_Dizgi_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_10_Ileri_Dizgi_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum10/src) · [▶️ Video](https://youtu.be/_Ma51eOJiVo)
 
 ---
 
@@ -134,7 +134,7 @@ Bölüm, sözlüksel sıra ile LSD ve MSD basamak sıralamasıyla dizgi sıralam
 
 Önek ağacı (trie), dizgileri ortak öneklerini paylaşarak saklar. Bölümde trie ekleme, arama, silme ve otomatik tamamlama işlemleriyle anlatılır; joker karakterli arama ve yazım denetimi örnekleri verilir. Üçlü arama trie'si, sıkıştırılmış trie, sonek trie'si ve birçok örüntüyü tek geçişte arayan Aho–Corasick algoritması da tanıtılır.
 
-- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_11_Trie_Veri_Yapisi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_11_Trie_Veri_Yapisi.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_11_Trie_Veri_Yapisi_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_11_Trie_Veri_Yapisi_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum11/src)
+- [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_11_Trie_Veri_Yapisi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_11_Trie_Veri_Yapisi.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_11_Trie_Veri_Yapisi_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_11_Trie_Veri_Yapisi_Calisma_Sorulari.html) · [💻 Kod](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum11/src) · [▶️ Video](https://youtu.be/oEi8T28xzPg)
 
 ---
 

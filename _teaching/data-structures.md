@@ -193,7 +193,7 @@ Küme, birbirinden farklı öğelerin sırasız topluluğudur; tekrar eden öğe
 
 A data structure decides how data sits in memory and how we get at it. This chapter starts with how text, numbers, images and sound become bits, then turns to Java: primitive and reference types, what copying a reference really copies, and how generics let one class hold any type. A stack example draws the line between an abstract data type, which says what the operations are, and a data structure, which says how they are carried out. The chapter ends with how to choose a structure and a side-by-side look at the ones covered in the course.
 
-- [🖼️ Slides](/files/data_structures/slides/Chapter_01_Introduction.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Chapter_01_Introduction.pdf) · [📖 Notes](/files/data_structures/notes/Chapter_01_Introduction_Lecture_Notes.html) · [📝 Questions](/files/data_structures/slides/Chapter_01_Introduction_Study_Questions.html) · [💻 Code](https://github.com/sercankulcu/data-structures-java-en/tree/main/Chapter01/src)
+- [🖼️ Slides](/files/data_structures/slides/Chapter_01_Introduction.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/pdf/Chapter_01_Introduction.pdf) · [📖 Notes](/files/data_structures/notes/Chapter_01_Introduction_Lecture_Notes.html) · [📝 Questions](/files/data_structures/slides/Chapter_01_Introduction_Study_Questions.html) · [💻 Code](https://github.com/sercankulcu/data-structures-java-en/tree/main/Chapter01/src) · [▶️ Video](https://youtu.be/FBFTxbQs-l8)
 
 ---
 
