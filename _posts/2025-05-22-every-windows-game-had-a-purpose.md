@@ -41,8 +41,7 @@ FreeCell, written by Jim Horne, was installed with Win32s as a 32-bit applicatio
 
 3D Pinball for Windows, with its Space Cadet table, came from Full Tilt! Pinball by Cinematronics. A version of it was included in Microsoft Plus! for Windows 95 and then in Windows NT 4.0 and later versions up to Windows XP.
 
-Dave Plummer, the Microsoft engineer who ported it to Windows NT, has explained that his version had no frame-rate limit. On the slower machine he used it ran at a normal speed, but on later, faster processors it drew thousands of frames per second and kept one CPU core fully busy. A frame limiter fixed it later. The version of the story that circulates online also says Pinball was meant to show Sun's Scott McNealy that Windows could handle real-time work. I could not find a reliable source for that part, so I treat it as a joke rather than history.
-
+Dave Plummer, the Microsoft engineer who ported it to Windows NT, has explained that his version had no frame-rate limit. On the slower machine he used it ran at a normal speed, but on later, faster processors it drew thousands of frames per second and kept one CPU core fully busy. A frame limiter fixed it later. The version of the story that circulates online also says Pinball was meant to show Sun's Scott McNealy that Windows could handle real-time work.
 ## What the games teach about technology
 
 The lesson I take from these games is simple: people learn a new tool fastest when they have a reason to use it that has nothing to do with the tool.
