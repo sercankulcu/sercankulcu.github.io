@@ -69,7 +69,7 @@ Süreç, çalışmakta olan bir programdır. Bu bölümde sürecin bellekteki ye
 
 İş parçacığı, aynı süreç içinde bağımsız ilerleyen bir yürütme akışıdır. Bölüm; çok iş parçacıklı sunucu tasarımlarını, eş zamanlılık ile paralelliği ve Amdahl yasasını, kullanıcı ve çekirdek düzeyi iş parçacıklarını ve eşleme modellerini, POSIX Pthreads ile Java iş parçacıklarını ve sanal iş parçacıklarını, iş parçacığı havuzu, fork-join ve OpenMP gibi örtük yaklaşımları ve iş parçacıklarının yol açtığı sorunları ele alır.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_04_Is_Parcaciklari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_04_Is_Parcaciklari.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_04_Is_Parcaciklari_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_04_Is_Parcaciklari_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum04) · [💻 Kod (Java)](https://github.com/sercankulcu/operating-systems-java/tree/main/Bolum04/src) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab04)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_04_Is_Parcaciklari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_04_Is_Parcaciklari.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_04_Is_Parcaciklari_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_04_Is_Parcaciklari_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum04) · [💻 Kod (Java)](https://github.com/sercankulcu/operating-systems-java/tree/main/Bolum04/src) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab04) · [▶️ Video](https://youtu.be/BpiJev2I2VA)
 
 ---
 
@@ -77,7 +77,7 @@ Süreç, çalışmakta olan bir programdır. Bu bölümde sürecin bellekteki ye
 
 Çizelgeleyici, hazır süreçlerden hangisinin işlemciyi alacağına karar verir. Bu bölümde çizelgeleme ölçütleri, FCFS, SJF, SRTF, öncelik ve Round Robin algoritmaları Gantt şemaları ve bekleme süresi hesaplarıyla, çok düzeyli geri beslemeli kuyruklar, piyango ve stride çizelgeleme anlatılır. Çok işlemcili çizelgelemede afinite ve yük dengeleme, gerçek zamanlı çizelgelemede hız monoton ve EDF ile Liu–Layland testi, son olarak Linux CFS/EEVDF ve Windows çizelgeleyicisi incelenir.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_05_CPU_Cizelgeleme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_05_CPU_Cizelgeleme.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_05_CPU_Cizelgeleme_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_05_CPU_Cizelgeleme_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum05) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab05)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_05_CPU_Cizelgeleme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_05_CPU_Cizelgeleme.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_05_CPU_Cizelgeleme_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_05_CPU_Cizelgeleme_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum05) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab05) · [▶️ Video](https://youtu.be/YkGx3nI3ygE)
 - 🕹️ **Simülatörler:** [CPU Çizelgeleme Simülatörü](/files/os/sunumlar/Bolum_05_CPU_Scheduling.html) · [Gerçek Zamanlı Çizelgeleme Simülatörü](/files/os/sunumlar/Bolum_05_Real_Time_Scheduling.html)
 
 ---
@@ -86,7 +86,7 @@ Süreç, çalışmakta olan bir programdır. Bu bölümde sürecin bellekteki ye
 
 Paylaşılan veriye eş zamanlı erişim yarış durumlarına yol açar. Bölüm; kritik bölge problemini ve çözümün üç koşulunu, Peterson algoritmasını ve modern işlemcilerde neden bozulduğunu, atomik donanım komutlarını, spinlock ve mutex'i, semaforları, sınırlı tampon, okur-yazar ve yemek yiyen filozoflar problemlerini, monitörleri ve koşul değişkenlerini, POSIX ve Java senkronizasyon araçlarını, öncelik terslemesini ve Mars Pathfinder olayını ele alır.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_06_Senkronizasyon.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_06_Senkronizasyon.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_06_Senkronizasyon_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_06_Senkronizasyon_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum06) · [💻 Kod (Java)](https://github.com/sercankulcu/operating-systems-java/tree/main/Bolum06/src) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab06)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_06_Senkronizasyon.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_06_Senkronizasyon.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_06_Senkronizasyon_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_06_Senkronizasyon_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum06) · [💻 Kod (Java)](https://github.com/sercankulcu/operating-systems-java/tree/main/Bolum06/src) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab06) · [▶️ Video](https://youtu.be/LyYNRJDn3Jo)
 - 🕹️ **Simülatörler:** [Senkronizasyon Laboratuvarı](/files/os/sunumlar/Bolum_06_Synchronization_Lab.html)
 
 ---
@@ -95,7 +95,7 @@ Paylaşılan veriye eş zamanlı erişim yarış durumlarına yol açar. Bölüm
 
 Kilitlenmede bir grup süreç, her biri ötekinin tuttuğu bir kaynağı beklediği için sonsuza dek bekler. Bu bölümde kilitlenmenin dört koşulu, kaynak tahsis çizgesi, tespit ve kurtarma algoritmaları, güvenli durum ve bankacı algoritmasıyla kaçınma, dört koşula saldırarak önleme, canlı kilit ve açlık incelenir; Java'da kilitlenme örnekleri ve jstack, lockdep gibi bulma araçları da gösterilir.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_07_Kilitlenme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_07_Kilitlenme.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_07_Kilitlenme_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_07_Kilitlenme_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum07) · [💻 Kod (Java)](https://github.com/sercankulcu/operating-systems-java/tree/main/Bolum07/src) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab07)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_07_Kilitlenme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_07_Kilitlenme.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_07_Kilitlenme_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_07_Kilitlenme_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum07) · [💻 Kod (Java)](https://github.com/sercankulcu/operating-systems-java/tree/main/Bolum07/src) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab07) · [▶️ Video](https://youtu.be/w621Xhbuf1w)
 - 🕹️ **Simülatörler:** [Kilitlenme ve Bankacı Algoritması Simülatörü](/files/os/sunumlar/Bolum_07_Deadlock_Bankers.html)
 
 ---
@@ -106,7 +106,7 @@ Kilitlenmede bir grup süreç, her biri ötekinin tuttuğu bir kaynağı bekledi
 
 Bellek yöneticisi, süreçlerin belleği güvenle paylaşmasını sağlar. Bölüm; bellek donanımını ve önbelleği, taban ve limit yazmaçlarıyla korumayı, mantıksal ve fiziksel adresi, statik ve dinamik bağlamayı, takası, bitişik tahsisi ve parçalanmayı, boş alan yönetimini, sayfalamayı, TLB ile etkin erişim süresini, çok düzeyli, hash ve ters sayfa tablolarını, kesimlemeyi ve x86, ARM ile RISC-V'deki gerçek düzenleri anlatır.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_08_Bellek_Yonetimi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_08_Bellek_Yonetimi.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_08_Bellek_Yonetimi_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_08_Bellek_Yonetimi_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum08) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab08)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_08_Bellek_Yonetimi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_08_Bellek_Yonetimi.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_08_Bellek_Yonetimi_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_08_Bellek_Yonetimi_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum08) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab08) · [▶️ Video](https://youtu.be/lLCRNN-VWD0)
 - 🕹️ **Simülatörler:** [Bellek Tahsisi Simülatörü](/files/os/sunumlar/Bolum_08_Memory_Allocation.html)
 
 ---
@@ -124,7 +124,7 @@ Sanal bellek, süreçlerin fiziksel bellekten büyük adres alanlarıyla çalı�
 
 Dosya sistemi, verinin diskte kalıcı ve düzenli biçimde saklanmasını sağlar. Bölüm; dosya ve dizin kavramlarını, yol çözümlemesini, katı ve sembolik bağları, rwx izinlerini, MBR ve GPT disk düzenini, bitişik, bağlı, FAT ve i-node tabanlı tahsis yöntemlerini, ext4 ve NTFS'yi, boş alan yönetimini, tampon önbelleğini, günlükleme, yazınca kopyalama ve fsck ile tutarlılığı, VFS ve NFS'yi ele alır.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_10_Dosya_Sistemleri.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_10_Dosya_Sistemleri.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_10_Dosya_Sistemleri_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_10_Dosya_Sistemleri_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum10) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab10)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_10_Dosya_Sistemleri.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_10_Dosya_Sistemleri.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_10_Dosya_Sistemleri_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_10_Dosya_Sistemleri_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum10) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab10) · [▶️ Video](https://youtu.be/R7ULeztFc_w)
 
 ---
 
@@ -132,7 +132,7 @@ Dosya sistemi, verinin diskte kalıcı ve düzenli biçimde saklanmasını sağl
 
 G/Ç sistemi, çok farklı hızlardaki aygıtları ortak bir arayüzle yönetir. Bu bölümde aygıt denetleyicileri ve yazmaçları, programlanmış G/Ç, kesmeler ve DMA, G/Ç yazılım katmanları ve aygıt sürücüleri, tamponlama, bloke eden ve eş zamansız G/Ç ile epoll ve io_uring, saatler, manyetik disk geometrisi ve disk kolu çizelgeleme algoritmaları, SSD, NVMe, TRIM, RAID ve kararlı depolama incelenir.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_11_Giris_Cikis.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_11_Giris_Cikis.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_11_Giris_Cikis_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_11_Giris_Cikis_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum11) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab11)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_11_Giris_Cikis.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_11_Giris_Cikis.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_11_Giris_Cikis_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_11_Giris_Cikis_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum11) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab11) · [▶️ Video](https://youtu.be/OLHDoE1cX_Q)
 - 🕹️ **Simülatörler:** [Disk Kolu Çizelgeleme Simülatörü](/files/os/sunumlar/Bolum_11_Disk_Scheduling.html) · [Kesme, DMA ve G/Ç Akışı Simülatörü](/files/os/sunumlar/Bolum_11_IO_Interrupt_DMA.html)
 
 ---
@@ -143,7 +143,7 @@ G/Ç sistemi, çok farklı hızlardaki aygıtları ortak bir arayüzle yönetir.
 
 Birden çok işlemci, işletim sistemine yeni sorunlar getirir. Bölüm; UMA ve NUMA mimarilerini, önbellek tutarlılığını ve MESI protokolünü, yanlış paylaşımı, çok işlemcili işletim sistemi modellerini, spinlock'ların ölçeklenmesini, alan paylaşımı ve çete çizelgelemeyi, çoklu bilgisayarları ve RPC'yi, hipervizörler, donanım destekli sanallaştırma ve konteynerlerle sanallaştırmayı ve dağıtık sistemlerdeki ara yazılımları ele alır.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_12_Cok_Islemcili_Sistemler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_12_Cok_Islemcili_Sistemler.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_12_Cok_Islemcili_Sistemler_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_12_Cok_Islemcili_Sistemler_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum12) · [💻 Kod (Java)](https://github.com/sercankulcu/operating-systems-java/tree/main/Bolum12/src)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_12_Cok_Islemcili_Sistemler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_12_Cok_Islemcili_Sistemler.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_12_Cok_Islemcili_Sistemler_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_12_Cok_Islemcili_Sistemler_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum12) · [💻 Kod (Java)](https://github.com/sercankulcu/operating-systems-java/tree/main/Bolum12/src) · [▶️ Video](https://youtu.be/TQznuwYmhuE)
 - 🕹️ **Simülatörler:** [Çok Çekirdekli Çizelgeleme ve Yük Dengeleme Simülatörü](/files/os/sunumlar/Bolum_12_Multicore_Scheduling.html)
 
 ---
@@ -152,7 +152,7 @@ Birden çok işlemci, işletim sistemine yeni sorunlar getirir. Bölüm; UMA ve 
 
 Güvenlik; gizlilik, bütünlük ve erişilebilirliği tehditlere karşı korumaktır. Bu bölümde kriptografinin temelleri ve TLS, koruma etki alanları, erişim denetim listeleri ve yetenekler, Bell-LaPadula ve Biba modelleri, parola saklama, çok etkenli kimlik doğrulama ve geçiş anahtarları, tampon taşması ve savunmaları, kötü amaçlı yazılımlar, korumalı alan ve SELinux, güvenli önyükleme, TPM ve Spectre gibi yan kanal saldırıları incelenir.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_13_Guvenlik.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_13_Guvenlik.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_13_Guvenlik_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_13_Guvenlik_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum13)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_13_Guvenlik.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_13_Guvenlik.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_13_Guvenlik_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_13_Guvenlik_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum13) · [▶️ Video](https://youtu.be/dEZz-3uOxX4)
 - 🕹️ **Simülatörler:** [İşletim Sistemi Koruma ve İzinler Laboratuvarı](/files/os/sunumlar/Bolum_13_Permissions_Security.html)
 
 ---
